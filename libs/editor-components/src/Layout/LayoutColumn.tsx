@@ -50,12 +50,17 @@ export const hasPaddingInsideColumnKinds = showColumnBorderKinds;
 export const maybeLeaveBehindEmptyColumn = (
   editor: MyEditor,
   fromPath: Path,
-  toPath: Path
+  toPath: Path,
+  {
+    skipSiblingCheck = false,
+  }: {
+    skipSiblingCheck?: boolean;
+  } = {}
 ) => {
   if (
     hasLayoutAncestor(editor, fromPath) &&
-    !Path.isSibling(fromPath, toPath) &&
-    !Path.equals(fromPath, toPath)
+    !Path.equals(fromPath, toPath) &&
+    (skipSiblingCheck || !Path.isSibling(fromPath, toPath))
   ) {
     insertNodes(
       editor,
@@ -107,8 +112,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       const [, dragPath] = dragEntry;
 
       withoutNormalizing(editor, () => {
-        maybeLeaveBehindEmptyColumn(editor, dragPath, dropPath);
-        smartMoveNode(editor, dragPath, dropPath, 'before');
+        maybeLeaveBehindEmptyColumn(editor, dragPath, dropPath, {
+          skipSiblingCheck: true,
+        });
+        smartMoveNode(editor, dragPath, dropPathRef.current!, 'before');
         removeNodes(editor, { at: dropPathRef.unref()! });
       });
     },
