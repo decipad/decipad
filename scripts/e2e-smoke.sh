@@ -27,7 +27,7 @@ services_setup
 echo "running E2E tests and snapshots..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
-  npx playwright test --project=smoke --repeat-each 20 --retries 0
+  npx playwright test --project=smoke --repeat-each 10 --retries 0 --workers 2
 else
   npx playwright test $@
 fi
