@@ -93,10 +93,10 @@ jobs:
         run: ./scripts/e2e-smoke.sh
 
       - name: Merge GitHub Report
-        run: npx playwright merge-reports --reporter github /home/runner/actions-runner/_work/decipad/decipad/blob-report
+        run: npx playwright merge-reports --reporter github
 
       - name: Merge into HTML Report
-        run: npx playwright merge-reports --reporter html /home/runner/actions-runner/_work/decipad/decipad/blob-report
+        run: npx playwright merge-reports --reporter html
 
       - name: Upload
         uses: actions/upload-artifact@v4
