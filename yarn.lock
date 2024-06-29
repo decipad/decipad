@@ -5143,10 +5143,10 @@
   resolved "https://registry.yarnpkg.com/@eslint/js/-/js-8.57.0.tgz#a5417ae8427873f1dd08b70b3574b453e67b5f7f"
   integrity sha512-Ys+3g2TaW7gADOJzPt83SJtCDhMjndcDMFVQ/Tj9iA1BfJzFKD9mAUXT3OenpuPHbI6P/myECxRJrofUsDx/5g==
 
-"@excalidraw/excalidraw@0.16.1":
-  version "0.16.1"
-  resolved "https://registry.yarnpkg.com/@excalidraw/excalidraw/-/excalidraw-0.16.1.tgz#a928945d567a1f5c0aa75bd1b1c05b50329eb27a"
-  integrity sha512-4zirHk7dNx6SVq2jQmYOLliqAa1h3WPVqHM5qtJyhD769VsOqwlkopAcnZMb3G1PeIMm6cf2F31quS5MVqvoOQ==
+"@excalidraw/excalidraw@0.16.4":
+  version "0.16.4"
+  resolved "https://registry.yarnpkg.com/@excalidraw/excalidraw/-/excalidraw-0.16.4.tgz#8dfac5b7d68b16133d372afc0f86abf4eaa4bd0f"
+  integrity sha512-x56YTb5jmHAJ9SP2R81ywU28Y+QlOgjmCYHVMgHKPhh1hwKzimt+Z+iz/Rf2x1JpQOJRYbfeoxiGPQNhnYwGWQ==
 
 "@fal-works/esbuild-plugin-global-externals@^2.1.2":
   version "2.1.2"
@@ -14029,12 +14029,12 @@
     lodash "^4.17.21"
     raf "^3.4.1"
 
-"@udecode/plate-excalidraw@31.1.0":
-  version "31.1.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-excalidraw/-/plate-excalidraw-31.1.0.tgz#a60819747118928125cdf1790f25aa3eb2d32961"
-  integrity sha512-VU8qV0RWX+Jx1uP5Wdkaj9agSpcN3q05R7vx58Xr3kzYSOHz6WI5pO2yCXu1G55SRhgBqhU8SvV6o6SbtV6MBg==
+"@udecode/plate-excalidraw@31.4.0":
+  version "31.4.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-excalidraw/-/plate-excalidraw-31.4.0.tgz#42548093a92333f9efaa35c9f25f268504c2e342"
+  integrity sha512-0q/hVH5/+ZUVNm2tpbnKPGlZZtiXXkdaDoBNRb0ZfrvopFJni2SDioqZpeDzTEUvYi5Xu2yS4QxbJ5FMWELyWw==
   dependencies:
-    "@excalidraw/excalidraw" "0.16.1"
+    "@excalidraw/excalidraw" "0.16.4"
 
 "@udecode/plate-floating@31.0.0":
   version "31.0.0"
