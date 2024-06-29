@@ -310,7 +310,7 @@
     "mysql": "^2.18.1",
     "nanoid": "3.3.4",
     "nearley": "2.20.1",
-    "next-auth": "4.24.3",
+    "next-auth": "^4.24.7",
     "node-fetch": "3.3.0",
     "nodemailer": "6.9.0",
     "oauth": "0.10.0",
@@ -577,6 +577,7 @@
     "braces": "3.0.3",
     "trim-newlines": "5.0.0",
     "@mdx-js/mdx": "3.0.1",
-    "browserify-sign": "4.2.3"
+    "browserify-sign": "4.2.3",
+    "tar": "7.4.0"
   }
 }
