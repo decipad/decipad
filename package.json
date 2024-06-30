@@ -575,6 +575,7 @@
     "semver": "5.7.2",
     "graphql": "^16.9.0",
     "phin": "3.7.1",
+    "got": "14.4.1",
     "ws": "8.17.1",
     "webpack-dev-middleware": "5.3.4",
     "nth-check": "2.0.1",
