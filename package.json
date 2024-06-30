@@ -312,7 +312,7 @@
     "nearley": "2.20.1",
     "next-auth": "4.24.3",
     "node-fetch": "3.3.0",
-    "nodemailer": "6.9.0",
+    "nodemailer": "6.9.14",
     "oauth": "0.10.0",
     "open": "^10.1.0",
     "openai": "^4.36.0",
