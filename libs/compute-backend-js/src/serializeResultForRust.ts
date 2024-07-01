@@ -110,103 +110,72 @@ export const serializeResultForRust = async (
     }
     case 'column': {
       const columnResult = result as Result<'column'>;
-      const cellType = columnResult.type.cellType.kind;
 
-      const cellTypeLength: number | undefined = fixedLengths[
-        resultEnumFromName(cellType) as 0 | 1 | 2 // it may not actually be one of these
-      ] as ResultType;
-      if (cellTypeLength === undefined) {
-        let dataLength = 0;
-        const dataArray = [];
-        const typeArray: BigUint64Array[] = [];
-        for await (const val of columnResult.value()) {
-          const serialized = await serializeResultForRust(
-            {
-              value: val,
-              type: columnResult.type.cellType,
-            },
-            dataLength
-          );
-          dataLength += serialized.data.length;
-
-          dataArray.push(serialized.data);
-          typeArray.push(serialized.type);
+      const dataArray: Uint8Array[] = [];
+      let dataLength = 0;
+      let uniformDataLength = true;
+      const typeArray: BigUint64Array[] = [];
+      let contentType: BigUint64Array | undefined = undefined;
+      for await (const val of columnResult.value()) {
+        const serialized = await serializeResultForRust(
+          {
+            value: val,
+            type: columnResult.type.cellType,
+          },
+          dataLength
+        );
+        if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
+          uniformDataLength = false;
         }
+        if (!contentType) {
+          contentType = serialized.type;
+        }
+        dataLength += serialized.data.length;
+        typeArray.push(serialized.type);
+        dataArray.push(serialized.data);
+      }
 
+      const data = new Uint8Array(dataLength);
+      // loop over data array and push to data
+      let dataOffset = 0;
+      for (const d of dataArray) {
+        data.set(d, dataOffset);
+        dataOffset += d.length;
+      }
+
+      // TODO this is unnecessary as it stands; but we could use it to get rid of if cellTypeLength === undefined
+      if (uniformDataLength && contentType !== undefined) {
+        // convert content type to compressed content type
+        contentType[0] = contentType[0] | (1n << 63n); // columns
+        contentType[1] = BigInt(dataArray.length); // length
+        contentType[2] = BigInt(dataArray[0].length); // content length
         // Create the type byte array
-        const type = new BigUint64Array(3 + typeArray.length * 3);
-        type[0] = BigInt(ResultType.Column); // type
-        type[1] = BigInt(offset); // offset
-        type[2] = BigInt(dataLength); // length
-        typeArray.forEach((t, i) => {
-          type[i * 3 + 3] = t[0];
-          type[i * 3 + 4] = t[1];
-          type[i * 3 + 5] = t[2];
-        });
-
-        // Create the data byte array
-        const data = new Uint8Array(dataLength);
-        // loop over data array and push to data
-        let dataOffset = 0;
-        for (const d of dataArray) {
-          data.set(d, dataOffset);
-          dataOffset += d.length;
-        }
-
+        const type = BigUint64Array.from([
+          // column type
+          BigInt(ResultType.Column), // type
+          BigInt(offset), // offset
+          BigInt(data.length), // length
+          // contents type
+          ...contentType,
+        ]);
         return {
           type,
           data,
         };
       } else {
-        const dataArray: Uint8Array[] = [];
-        let uniformDataLength = true;
-        let contentType: BigUint64Array | undefined = undefined;
-        for await (const val of columnResult.value()) {
-          const serialized = await serializeResultForRust(
-            {
-              value: val,
-              type: columnResult.type.cellType,
-            },
-            dataArray.length * cellTypeLength
-          );
-          if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
-            uniformDataLength = false;
-          }
-          if (!contentType) {
-            contentType = serialized.type;
-          }
-          dataArray.push(serialized.data);
-        }
-
-        // TODO this is unnecessary as it stands; but we could use it to get rid of if cellTypeLength === undefined
-        if (uniformDataLength && contentType !== undefined) {
-          const data = new Uint8Array(dataArray.length * cellTypeLength);
-          // loop over data array and push to data
-          let dataOffset = 0;
-          for (const d of dataArray) {
-            data.set(d, dataOffset);
-            dataOffset += d.length;
-          }
-          // convert content type to compressed content type
-          contentType[0] = contentType[0] | (1n << 63n); // columns
-          contentType[1] = BigInt(dataArray.length); // length
-          contentType[2] = BigInt(dataArray[0].length); // content length
-          // Create the type byte array
-          const type = BigUint64Array.from([
-            // column type
-            BigInt(ResultType.Column), // type
-            BigInt(offset), // offset
-            BigInt(data.length), // length
-            // contents type
-            ...contentType,
-          ]);
-          return {
-            type,
-            data,
-          };
-        } else {
-          throw new Error('Expected uniform data');
-        }
+        const type = new BigUint64Array(3 + typeArray.length * 3);
+        type[0] = BigInt(ResultType.Column); // type
+        type[1] = BigInt(offset); // offset
+        type[2] = BigInt(data.length); // length
+        typeArray.forEach((t, i) => {
+          type[i * 3 + 3] = t[0];
+          type[i * 3 + 4] = t[1];
+          type[i * 3 + 5] = t[2];
+        });
+        return {
+          type,
+          data,
+        };
       }
     }
     default: {
