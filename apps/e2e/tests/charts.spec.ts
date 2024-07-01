@@ -79,6 +79,12 @@ test('Charts', async ({ testUser: { page, notebook } }) => {
     await page.getByText('Add Value 𝑦').click();
     await page.getByTestId('chart__settings__add_moar__Column1').click();
   });
+
+  await test.step('check download chart button', async () => {
+    await page.getByTestId('drag-handle').nth(1).click();
+    await page.getByRole('menuitem').getByText('turn into').isHidden();
+    await page.getByRole('menuitem').getByText('download chart').isVisible();
+  });
 });
 
 test('check notebook with charts', async ({

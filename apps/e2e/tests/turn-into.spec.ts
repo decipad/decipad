@@ -41,6 +41,8 @@ test('Turn Into', async ({ testUser }) => {
     ).toBeVisible();
 
     await page.getByTestId('drag-handle').nth(1).click();
+    await page.getByRole('menuitem').getByText('turn into').isVisible();
+    await page.getByRole('menuitem').getByText('download chart').isHidden();
     await page.getByRole('menuitem').getByText('turn into').hover();
     await page.getByRole('menuitem').getByText('calculation').click();
 
