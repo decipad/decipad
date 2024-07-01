@@ -223,9 +223,45 @@ describe('serializeResultForRust', () => {
     expect(column).toEqual({
       type: new BigUint64Array([
         ...[4n, 0n, 3n], // column
-        ...[0n | (1n << 63n), 3n, 1n],
+        ...[0n | (1n << 63n), 3n, 1n], // booleans
       ]),
       data: new Uint8Array([1, 0, 1]),
+    });
+  });
+
+  it('should serialize a column of columns of bools', async () => {
+    const column = await serializeResultForRust(
+      {
+        type: {
+          kind: 'column',
+          indexedBy: 'number',
+          cellType: {
+            kind: 'column',
+            indexedBy: 'number',
+            cellType: { kind: 'boolean' },
+          },
+        },
+        value: async function* () {
+          yield async function* () {
+            yield true;
+            yield false;
+          };
+          yield async function* () {
+            yield false;
+            yield true;
+          };
+        },
+      },
+      0
+    );
+
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 0n, 4n], // column
+        ...[4n | (1n << 63n), 2n, 2n], // 2 x columns, length 2
+        ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
+      ]),
+      data: new Uint8Array([1, 0, 0, 1]),
     });
   });
 });

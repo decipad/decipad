@@ -158,11 +158,55 @@ export const serializeResultForRust = async (
           data,
         };
       } else {
-        const dataLength = 0;
-        const dataArray = [];
+        const dataArray: Uint8Array[] = [];
+        let uniformDataLength = true;
+        let contentType: BigUint64Array | undefined = undefined;
         for await (const val of columnResult.value()) {
+          const serialized = await serializeResultForRust(
+            {
+              value: val,
+              type: columnResult.type.cellType,
+            },
+            dataArray.length * cellTypeLength
+          );
+          if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
+            uniformDataLength = false;
+          }
+          if (!contentType) {
+            contentType = serialized.type;
+          }
+          dataArray.push(serialized.data);
         }
-        throw new Error('Not implemented yet');
+
+        // TODO this is unnecessary as it stands; but we could use it to get rid of if cellTypeLength === undefined
+        if (uniformDataLength && contentType !== undefined) {
+          const data = new Uint8Array(dataArray.length * cellTypeLength);
+          // loop over data array and push to data
+          let dataOffset = 0;
+          for (const d of dataArray) {
+            data.set(d, dataOffset);
+            dataOffset += d.length;
+          }
+          // convert content type to compressed content type
+          contentType[0] = contentType[0] | (1n << 63n); // columns
+          contentType[1] = BigInt(dataArray.length); // length
+          contentType[2] = BigInt(dataArray[0].length); // content length
+          // Create the type byte array
+          const type = BigUint64Array.from([
+            // column type
+            BigInt(ResultType.Column), // type
+            BigInt(offset), // offset
+            BigInt(data.length), // length
+            // contents type
+            ...contentType,
+          ]);
+          return {
+            type,
+            data,
+          };
+        } else {
+          throw new Error('Expected uniform data');
+        }
       }
     }
     default: {
