@@ -9,74 +9,54 @@ import {
   ResultColumn,
   ResultNumber,
   ResultString,
+  ResultBoolean,
+  Result,
 } from 'libs/language-interfaces/src/Result';
 
-type AtomicTypeDescription = {
-  type: 'string' | 'boolean' | 'fraction';
+// Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+enum ResultType {
+  Boolean,
+  Fraction,
+  Float,
+  String,
+  Column,
+}
+
+const resultEnumFromName = (name: string): ResultType => {
+  switch (name) {
+    case 'number':
+      return ResultType.Fraction;
+    case 'boolean':
+      return ResultType.Boolean;
+    case 'string':
+      return ResultType.String;
+    case 'column':
+      return ResultType.Column;
+    default:
+      throw new Error('Unsupported type');
+  }
 };
 
-type ColumnTypeDescription = {
-  type: 'column';
-  length: number;
-  content_type: TypeDescription;
-  content_lengths?: number[];
+const fixedLengths = {
+  [ResultType.Fraction]: 16,
+  [ResultType.Float]: 8,
+  [ResultType.Boolean]: 1,
 };
 
-type TableTypeDescription = {
-  type: 'table';
-  content_type: ColumnTypeDescription;
-};
-
-type TypeDescription =
-  | AtomicTypeDescription
-  | ColumnTypeDescription
-  | TableTypeDescription;
-
-type SerializedResult = {
-  type_description: TypeDescription;
+export type SerializedResult = {
+  type: BigUint64Array;
   data: Uint8Array;
 };
 
-const getOneResultType = (result: OneResult): SerializedTypeKind => {
-  // boolean
-  if (typeof result === 'boolean') {
-    return 'boolean';
-  }
-  if (typeof result === 'bigint') {
-    return 'date';
-  }
-  // DeciNumberBase is an interface, can we always assume values are an instance of DeciNumber?
-  if (result instanceof DeciNumber) {
-    return 'number';
-  }
-  if (typeof result === 'string') {
-    return 'string';
-  }
-  if (typeof result === 'function') {
-    return 'column';
-  }
-  // could be other types, but we can't really check inside as array might have zero length :( yolo I guess
-  if (Array.isArray(result)) {
-    return 'table';
-  }
-  console.log(result);
-  throw new Error('Unsupported type');
-};
-
 export const serializeResultForRust = async (
-  result: AnyResult & { type: Pick<SerializedType, 'kind'> }
+  result: AnyResult,
+  offset: number
 ): Promise<SerializedResult> => {
+  result.type.kind;
   switch (result.type.kind) {
-    case 'boolean': {
-      const data = Uint8Array.from([result.value ? 1 : 0]);
-      return {
-        type_description: { type: 'boolean' },
-        data,
-      };
-    }
     case 'number': {
-      const res = result.value as ResultNumber;
-      const { s, n = 1n, d = 1n, infinite = false } = res;
+      const value = result.value as ResultNumber;
+      const { s, n = 1n, d = 1n, infinite = false } = value;
       const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
 
       const data = BigInt64Array.from([
@@ -84,68 +64,109 @@ export const serializeResultForRust = async (
         infinite ? 0n : d || 0n,
       ]);
 
-      return {
-        type_description: { type: 'fraction' },
+      const type = BigUint64Array.from([
+        BigInt(ResultType.Fraction), // type
+        BigInt(offset), // offset
+        BigInt(fixedLengths[ResultType.Fraction]), // length
+      ]);
+
+      const serializedResult: SerializedResult = {
+        type,
         data: new Uint8Array(data.buffer),
-      } as SerializedResult;
+      };
+      return serializedResult;
+    }
+    case 'boolean': {
+      const value = result.value as ResultBoolean;
+      const data = new Uint8Array([value ? 1 : 0]);
+
+      const type = BigUint64Array.from([
+        BigInt(ResultType.Boolean), // type
+        BigInt(offset), // offset
+        BigInt(fixedLengths[ResultType.Boolean]), // length
+      ]);
+
+      const serializedResult: SerializedResult = {
+        type,
+        data,
+      };
+      return serializedResult;
     }
     case 'string': {
-      // could be a problem
-      const data = new TextEncoder().encode(result.value as ResultString);
-      return {
-        type_description: { type: 'string' },
+      const value = result.value as ResultString;
+      const data = new TextEncoder().encode(value);
+
+      const type = BigUint64Array.from([
+        BigInt(ResultType.String), // type
+        BigInt(offset), // offset
+        BigInt(data.length), // length
+      ]);
+
+      const serializedResult: SerializedResult = {
+        type,
         data,
       };
+      return serializedResult;
     }
     case 'column': {
-      const res = result.value as ResultColumn;
-      const resGenerator = res();
-      const type_description: Partial<ColumnTypeDescription> = {
-        type: 'column',
-        length: 0,
-      };
+      const columnResult = result as Result<'column'>;
+      const cellType = columnResult.type.cellType.kind;
 
-      let dataLength = 0;
-      let contentLengths: number[] = [];
-      const dataArr = [];
-      for await (const val of resGenerator) {
-        const serializedVal = await serializeResultForRust({
-          value: val,
-          type: {
-            kind: getOneResultType(val),
-          } as SerializedType,
-        });
-        if (!type_description.content_type) {
-          type_description.content_type = serializedVal.type_description;
+      const cellTypeLength: number | undefined = fixedLengths[
+        resultEnumFromName(cellType) as 0 | 1 | 2 // it may not actually be one of these
+      ] as ResultType;
+      if (cellTypeLength === undefined) {
+        let dataLength = 0;
+        const dataArray = [];
+        const typeArray: BigUint64Array[] = [];
+        for await (const val of columnResult.value()) {
+          const serialized = await serializeResultForRust(
+            {
+              value: val,
+              type: columnResult.type.cellType,
+            },
+            dataLength
+          );
+          dataLength += serialized.data.length;
+
+          dataArray.push(serialized.data);
+          typeArray.push(serialized.type);
         }
-        (type_description.length as number) += 1;
-        dataLength += serializedVal.data.length;
-        contentLengths.push(serializedVal.data.length);
 
-        dataArr.push(serializedVal.data);
+        // Create the type byte array
+        const type = new BigUint64Array(3 + typeArray.length * 3);
+        type[0] = BigInt(ResultType.Column); // type
+        type[1] = BigInt(offset); // offset
+        type[2] = BigInt(dataLength); // length
+        typeArray.forEach((t, i) => {
+          type[i * 3 + 3] = t[0];
+          type[i * 3 + 4] = t[1];
+          type[i * 3 + 5] = t[2];
+        });
+
+        // Create the data byte array
+        const data = new Uint8Array(dataLength);
+        // loop over data array and push to data
+        let dataOffset = 0;
+        for (const d of dataArray) {
+          data.set(d, dataOffset);
+          dataOffset += d.length;
+        }
+
+        return {
+          type,
+          data,
+        };
+      } else {
+        const dataLength = 0;
+        const dataArray = [];
+        for await (const val of columnResult.value()) {
+        }
+        throw new Error('Not implemented yet');
       }
-
-      if (type_description.content_type?.type === 'string') {
-        type_description.content_lengths = contentLengths;
-      }
-
-      const data = new Uint8Array(dataLength);
-      for (let i = 0, offset = 0; i < dataArr.length; i++) {
-        data.set(dataArr[i], offset);
-        offset += dataArr[i].length;
-      }
-
-      return {
-        type_description: type_description as ColumnTypeDescription,
-        data,
-      };
-    }
-    case 'table': {
-      // TODO implement!
-      throw new Error('Unsupported type');
     }
     default: {
-      throw new Error('Unsupported type');
+      throw new Error(`Unsupported type ${result.type.kind}`);
     }
   }
 };
