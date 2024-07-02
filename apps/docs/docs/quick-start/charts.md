@@ -8,7 +8,7 @@ Charts help you visualize and analyze data, making it easier to understand patte
 
 ## Create a Chart
 
-1. Type `/` in any paragraph and type **Chart**. You can select from line, bar, pie, combo, area, scatter, funnel, or radar charts.
+1. Type `/` in any paragraph and search **Chart**. You can select from line, bar, pie, combo, area, scatter, funnel, or radar charts.
 2. Use the settings button to connect the chart block to a source table with at least two columns.
 3. Choose the columns for the x and y values.
 4. Alternatively, click the `Create chart` button from any table.
