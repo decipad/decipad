@@ -1,35 +1,28 @@
 import { docs } from '@decipad/routing';
 import { FC } from 'react';
+import { Chat, Deci, Home, Show, Sidebar, Templates } from '../../../icons';
 import {
   Button,
+  HelpMenu,
   IconButton,
   Link,
   SegmentButtons,
   Tooltip,
-  HelpMenu,
 } from '../../../shared';
-import {
-  Templates,
-  Deci,
-  ArrowBack,
-  Show,
-  Sidebar,
-  Chat,
-} from '../../../icons';
 
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
-import * as Styled from './styles';
+import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
+import { NotebookPath } from '../NotebookPath/NotebookPath';
 import { GeneratedByAi } from './GeneratedByAi';
+import * as Styled from './styles';
 import {
   AccessInfo,
   Authors,
   TopbarActions,
   TopbarGenericProps,
 } from './types';
-import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
-import { NotebookPath } from '../NotebookPath/NotebookPath';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const TemplatesLink: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -167,9 +160,17 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
   if (isSharedNotebook || hasWorkspaceAccess) {
     return (
       <Styled.IconWrap>
-        <IconButton onClick={onBack} testId="go-to-workspace">
-          <ArrowBack />
-        </IconButton>
+        <Tooltip
+          hoverOnly
+          side={'right'}
+          trigger={
+            <IconButton onClick={onBack} testId="go-to-workspace">
+              <Home />
+            </IconButton>
+          }
+        >
+          <p>Back to workspace</p>
+        </Tooltip>
       </Styled.IconWrap>
     );
   }
