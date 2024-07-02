@@ -168,9 +168,13 @@ test('embed pitch on deipad @embeds', async ({ testUser }) => {
 
 test('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
   testUser,
+  unregisteredUser,
 }) => {
   test.slow();
   const { page, notebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let notebookLink = '';
 
   await notebook.focusOnBody();
   await notebook.closeSidebar();
@@ -218,6 +222,19 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await testUser.notebook.closeSidebar();
     await notebook.selectTab('New Tab');
     await notebook.selectTab('Another Tab');
+    await notebook.selectTab('New Tab');
+    await expect(
+      page.getByTestId('number-result:20'),
+      'Formula that uses integration from another tab has a calculation error or never loads'
+    ).toBeVisible();
+    notebookLink = testUser.page.url();
+    await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook with csv calculations', async () => {
+    await unregisteredUserPage.goto(notebookLink);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
     await notebook.selectTab('New Tab');
     await expect(
       page.getByTestId('number-result:20'),
