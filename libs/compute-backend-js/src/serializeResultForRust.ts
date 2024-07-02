@@ -143,7 +143,6 @@ export const serializeResultForRust = async (
         dataOffset += d.length;
       }
 
-      // TODO this is unnecessary as it stands; but we could use it to get rid of if cellTypeLength === undefined
       if (uniformDataLength && contentType !== undefined) {
         // convert content type to compressed content type
         contentType[0] = contentType[0] | (1n << 63n); // columns

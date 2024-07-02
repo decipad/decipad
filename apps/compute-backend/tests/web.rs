@@ -3,10 +3,7 @@ use js_sys::Float64Array;
 #[cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
 use compute_backend::ComputeBackend;
-use js_sys::{Float64Array, Object, Reflect};
-use compute_backend::deci_result::{decode_js_type_description, TypeDescription};
 use wasm_bindgen_test::*;
-use wasm_bindgen::JsValue;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
