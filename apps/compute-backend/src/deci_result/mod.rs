@@ -1,6 +1,5 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
-use conv::TryInto;
 use core::panic;
 use js_sys::{Object, Reflect, Uint8Array};
 use wasm_bindgen::JsCast;
@@ -52,13 +51,14 @@ fn read_i64_from_uint8array(array: &Uint8Array, offset: u32) -> i64 {
     i64::from_le_bytes(buffer)
 }
 
+// Note: we might be able to use a an optional offset param to get rid of the offset value
 fn decode_data(data: &js_sys::Uint8Array, type_description: &[u64]) -> DeciResult {
     let (is_compressed, result_type) = decode_number(type_description[0]);
     if (is_compressed) {
-        panic!("Compressed data is not supported yet");
+        panic!("Compressed data is not supported at the top level");
     } else {
-        let offset = type_description[1] as u32;
-        let length = type_description[2] as u32;
+        let offset = type_description[1] as u32; // These probably shouldn't be u32
+        let length = type_description[2] as u32; // but it mostly won't matter.
         match result_type {
             ResultType::Boolean => DeciResult::Boolean(data.get_index(offset) != 0),
 
@@ -86,16 +86,34 @@ fn decode_data(data: &js_sys::Uint8Array, type_description: &[u64]) -> DeciResul
             }
 
             ResultType::Column => {
+                let (is_compressed, content_type) = decode_number(type_description[3]);
                 let mut column_contents: Vec<DeciResult> = Vec::new();
-                let mut current_offset: usize = 3;
-                let max: usize = (offset + length) as usize;
-                while current_offset < max {
-                    let type_description_slice = &type_description[current_offset..];
-                    let result = decode_data(data, type_description_slice);
-                    column_contents.push(result);
-                    current_offset += 3;
+                // handle uncompresed case
+                if (!is_compressed) {
+                    let mut type_description_offset: usize = 3;
+                    let max: usize = (offset + length) as usize;
+                    while type_description_offset < max {
+                        let type_description_slice = &type_description[type_description_offset..];
+
+                        let result = decode_data(data, type_description_slice);
+                        column_contents.push(result);
+                        type_description_offset += 3;
+                    }
+
+                    return DeciResult::Column(column_contents);
                 }
 
+                let item_count = type_description[4];
+                let item_length = type_description[5];
+                for i in 0..item_count {
+                    let new_offset = offset + (i * item_length) as u32; // should probably be u64
+                    let mut type_description_slice = type_description[3..].to_vec();
+                    type_description_slice[0] = type_description[3] & 0x7FFFFFFFFFFFFFFF;
+                    type_description_slice[1] = new_offset as u64;
+                    type_description_slice[2] = item_length as u64;
+
+                    column_contents.push(decode_data(data, &type_description_slice));
+                }
                 return DeciResult::Column(column_contents);
             }
 
@@ -399,10 +417,9 @@ mod decode_serialized_result_tests {
 
         // Create type description for the whole column
         let mut type_description = vec![
-            4,                        // ResultType::Column
-            0,                        // offset
-            string.len() as u64,      // length
-
+            4,                   // ResultType::Column
+            0,                   // offset
+            string.len() as u64, // length
         ];
 
         let mut offset = 0;
@@ -428,6 +445,45 @@ mod decode_serialized_result_tests {
                         _ => panic!("Expected String at index {}, got {:?}", i, value),
                     }
                 }
+            }
+            _ => panic!("Expected Column result, got {:?}", result),
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn serialize_column_of_bools_test() {
+        let data = Uint8Array::new_with_length(3);
+        data.set_index(0, 1);
+        data.set_index(1, 0);
+        data.set_index(2, 1);
+
+        let type_description = vec![
+            4,             // ResultType::Column
+            0,             // offset
+            3,             // length
+            0 | (1 << 63), // ResultType::Boolean (compressed)
+            3,             // count
+            1,             // content length
+        ];
+        let result = decode_data(&data, &type_description);
+
+        // Check that result is Column(Bool(true), Bool(false), Bool(true))
+        match result {
+            DeciResult::Column(column) => {
+                assert_eq!(column.len(), 3, "Column length should be 3");
+
+                assert!(
+                    matches!(column[0], DeciResult::Boolean(true)),
+                    "First element should be Boolean(true)"
+                );
+                assert!(
+                    matches!(column[1], DeciResult::Boolean(false)),
+                    "Second element should be Boolean(false)"
+                );
+                assert!(
+                    matches!(column[2], DeciResult::Boolean(true)),
+                    "Third element should be Boolean(true)"
+                );
             }
             _ => panic!("Expected Column result, got {:?}", result),
         }
