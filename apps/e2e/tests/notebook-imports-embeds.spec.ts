@@ -235,9 +235,9 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await unregisteredUserPage.goto(notebookLink);
     await unregisteredUserNotebook.waitForEditorToLoad();
     await unregisteredUserPage.getByText('Try Decipad').waitFor();
-    await notebook.selectTab('New Tab');
+    await unregisteredUserNotebook.selectTab('New Tab');
     await expect(
-      page.getByTestId('number-result:20'),
+      unregisteredUserPage.getByTestId('number-result:20'),
       'Formula that uses integration from another tab has a calculation error or never loads'
     ).toBeVisible();
   });
