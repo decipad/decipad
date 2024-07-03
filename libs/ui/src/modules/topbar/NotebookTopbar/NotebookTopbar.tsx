@@ -4,7 +4,6 @@ import { Chat, Deci, Home, Show, Sidebar, Templates } from '../../../icons';
 import {
   Button,
   HelpMenu,
-  IconButton,
   Link,
   SegmentButtons,
   Tooltip,
@@ -152,29 +151,30 @@ const NotebookAuthors: FC<Authors> = (props) => {
   return <NotebookAvatars {...props} />;
 };
 
-const BackButton: FC<AccessInfo & TopbarActions> = ({
+const HomeButton: FC<AccessInfo & TopbarActions> = ({
   isSharedNotebook,
   hasWorkspaceAccess,
   onBack,
 }) => {
   if (isSharedNotebook || hasWorkspaceAccess) {
     return (
-      <Styled.IconWrap>
-        <Tooltip
-          hoverOnly
-          side={'right'}
-          trigger={
-            <IconButton onClick={onBack} testId="go-to-workspace">
-              <Home />
-            </IconButton>
-          }
-        >
-          <p>Back to workspace</p>
-        </Tooltip>
-      </Styled.IconWrap>
+      <SegmentButtons
+        variant="darker"
+        buttons={[
+          {
+            children: (
+              <Styled.SidebarToggleTrigger>
+                <Home />
+              </Styled.SidebarToggleTrigger>
+            ),
+            onClick: onBack,
+            tooltip: 'Back to workspace',
+            testId: 'back-to-home',
+          },
+        ]}
+      />
     );
   }
-
   return (
     <Link href="https://decipad.com">
       <Styled.IconWrap>
@@ -293,7 +293,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <BackButton {...access} {...actions} />
+          <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>
             {NotebookOptions}
             <Styled.Status data-testid="notebook-status">
@@ -352,7 +352,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <BackButton {...access} {...actions} />
+          <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>
             {NotebookOptions}
             <Styled.Status data-testid="notebook-status">
