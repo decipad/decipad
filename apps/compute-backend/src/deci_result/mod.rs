@@ -488,4 +488,62 @@ mod decode_serialized_result_tests {
             _ => panic!("Expected Column result, got {:?}", result),
         }
     }
+
+    #[wasm_bindgen_test]
+    fn serialize_column_of_column_of_bools_test() {
+        let data = Uint8Array::new_with_length(4);
+        data.set_index(0, 1);
+        data.set_index(1, 0);
+        data.set_index(2, 0);
+        data.set_index(3, 1);
+        let type_description = vec![
+            4,             // ResultType::Column
+            0,             // offset
+            3,             // length
+            4 | (1 << 63), // ResultType::Column (compressed)
+            2,             // count
+            2,             // content length
+            0 | (1 << 63), // ResultType::Boolean (compressed)
+            2,             // count
+            1,             // content length
+        ];
+        let result = decode_data(&data, &type_description);
+
+        match result {
+            DeciResult::Column(column_of_columns) => {
+                assert_eq!(column_of_columns.len(), 2, "Column length should be 2");
+
+                // Check first inner column
+                if let DeciResult::Column(ref column) = column_of_columns[0] {
+                    assert_eq!(column.len(), 2, "Inner column length should be 2");
+                    assert!(
+                        matches!(column[0], DeciResult::Boolean(true)),
+                        "First element of first inner column should be Boolean(true)"
+                    );
+                    assert!(
+                        matches!(column[1], DeciResult::Boolean(false)),
+                        "Second element of first inner column should be Boolean(false)"
+                    );
+                } else {
+                    panic!("Expected Column result, got {:?}", column_of_columns[0]);
+                }
+
+                // Check second inner column
+                if let DeciResult::Column(ref column) = column_of_columns[1] {
+                    assert_eq!(column.len(), 2, "Inner column length should be 2");
+                    assert!(
+                        matches!(column[0], DeciResult::Boolean(false)),
+                        "First element of second inner column should be Boolean(false)"
+                    );
+                    assert!(
+                        matches!(column[1], DeciResult::Boolean(true)),
+                        "Second element of second inner column should be Boolean(true)"
+                    );
+                } else {
+                    panic!("Expected Column result, got {:?}", column_of_columns[1]);
+                }
+            }
+            _ => panic!("Expected Column result, got {:?}", result),
+        }
+    }
 }
