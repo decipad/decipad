@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useRef, useState } from 'react';
 import { css } from '@emotion/react';
-import { slimBlockWidth } from '../../../styles/editor-layout';
 import {
   componentCssVars,
   cssVar,
+  cssVarHex,
   shortAnimationDuration,
   transparencyHex,
 } from 'libs/ui/src/primitives';
@@ -19,8 +19,6 @@ export type LayoutColumnBorderMode = 'always' | 'hover' | 'never';
 
 const itemStyles = css({
   position: 'relative',
-  flexGrow: 1,
-  flexBasis: `calc((${slimBlockWidth}px - 100%) * 999)`,
   border: 'solid 1px transparent',
   borderRadius: '0.5rem',
 });
@@ -57,16 +55,30 @@ const dropTargetStyles = css({
   right: 0,
 });
 
-interface LayoutColumnProps {
+export interface LayoutColumnProps {
   readonly children: ReactNode;
+  readonly relativeWidth: number;
+  readonly resizable: boolean;
+  readonly getCurrentWidth: () => number;
+  readonly getMaxWidth: () => number;
+  readonly setWidthOverride: (factor: number) => void;
+  readonly commitWidthOverride: () => void;
   readonly borderMode: LayoutColumnBorderMode;
   readonly isDragging: boolean;
   readonly isDragOver: boolean;
   readonly connectDropTarget: ConnectDropTarget;
 }
 
+const minWidth = 150;
+
 export const LayoutColumn: FC<LayoutColumnProps> = ({
   children,
+  relativeWidth,
+  resizable,
+  getCurrentWidth,
+  getMaxWidth,
+  setWidthOverride,
+  commitWidthOverride,
   borderMode,
   isDragging,
   isDragOver,
@@ -74,6 +86,8 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 }) => {
   const [darkTheme] = useThemeFromStore();
   const { Catskill, Malibu } = swatchesThemed(darkTheme);
+  const ref = useRef<HTMLLIElement>(null);
+  const [isResizing, setIsResizing] = useState(false);
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
@@ -85,14 +99,52 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
         transparencyHex(Catskill.hex, 0.2)
       );
 
+  const onPointerDown = (downEvent: React.PointerEvent) => {
+    downEvent.preventDefault();
+
+    const initialWidth = getCurrentWidth();
+    const initialMouseX = downEvent.clientX;
+    const maxWidth = getMaxWidth();
+
+    setIsResizing(true);
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      moveEvent.preventDefault();
+      const deltaX = moveEvent.clientX - initialMouseX;
+      const newWidth = Math.min(
+        Math.max(minWidth, initialWidth + deltaX),
+        maxWidth
+      );
+      setWidthOverride(newWidth);
+    };
+
+    document.addEventListener('pointermove', onPointerMove);
+
+    document.addEventListener(
+      'pointerup',
+      () => {
+        commitWidthOverride();
+        setIsResizing(false);
+        document.removeEventListener('pointermove', onPointerMove);
+      },
+      { once: true }
+    );
+  };
+
   return (
     <li
+      ref={ref}
       css={[
         itemStyles,
         borderStyles(borderMode),
         isDragging && draggingStyles,
         isDragOver && dragOverStyles,
       ]}
+      style={{
+        flexGrow: relativeWidth,
+        flexBasis: '1px',
+        minWidth: `${minWidth}px`,
+      }}
     >
       {children}
 
@@ -109,6 +161,47 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
           css={dropTargetStyles}
           contentEditable={false}
         />
+      )}
+
+      {resizable && (
+        <div
+          contentEditable={false}
+          css={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            right: 0,
+            transform: 'translateX(100%)',
+            width: '24px',
+            cursor: 'col-resize',
+            zIndex: 1,
+            display: 'flex',
+          }}
+          onPointerDown={onPointerDown}
+        >
+          <div
+            css={[
+              {
+                margin: 'auto',
+                height: '100%',
+                maxHeight: '64px',
+                width: '3px',
+                background: cssVarHex('borderDefault'),
+                borderRadius: '3px',
+                opacity: '0%',
+                transitionProperty: 'opacity',
+                transitionDuration: shortAnimationDuration,
+                '[data-type="layout"]:hover &': {
+                  opacity: '50%',
+                },
+                '*:hover > &': {
+                  opacity: '100% !important',
+                },
+              },
+              isResizing && { opacity: '100% !important' },
+            ]}
+          />
+        </div>
       )}
     </li>
   );

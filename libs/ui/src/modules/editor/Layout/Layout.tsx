@@ -1,5 +1,4 @@
-/* eslint decipad/css-prop-named-variable: 0 */
-import { FC } from 'react';
+import { forwardRef } from 'react';
 import { css } from '@emotion/react';
 
 const styles = css({
@@ -8,22 +7,13 @@ const styles = css({
   gap: '24px',
 });
 
-export const Layout: FC<React.PropsWithChildren<unknown>> = ({ children }) => {
+export const Layout = forwardRef<
+  HTMLUListElement,
+  React.PropsWithChildren<unknown>
+>(({ children }, ref) => {
   return (
-    <div
-      css={
-        [
-          // Needs to be disabled on narrow viewports; otherwise there are issues
-          // tableWrapperTransformStyles,
-          // {
-          //   width: cssVar('editorWidth'),
-          //   paddingLeft: '1rem',
-          //   paddingRight: '1rem',
-          // },
-        ]
-      }
-    >
-      <ul css={styles}>{children}</ul>
-    </div>
+    <ul ref={ref} css={styles}>
+      {children}
+    </ul>
   );
-};
+});

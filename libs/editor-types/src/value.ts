@@ -673,7 +673,9 @@ export interface SmartRefElement extends BaseElement {
 export type ColumnableElement = Exclude<
   TopLevelValue,
   { type: typeof UNCOLUMNABLE_KINDS[number] }
->;
+> & {
+  columnWidth?: number;
+};
 
 export interface LayoutElement extends BaseElement {
   type: typeof ELEMENT_LAYOUT;

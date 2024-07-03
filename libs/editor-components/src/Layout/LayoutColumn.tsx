@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, useCallback } from 'react';
 import {
   ColumnableElement,
   ELEMENT_PARAGRAPH,
@@ -13,6 +13,7 @@ import {
 import {
   LayoutColumnBorderMode,
   LayoutColumn as UILayoutColumn,
+  LayoutColumnProps as UILayoutColumnProps,
 } from '@decipad/ui';
 import {
   hasLayoutAncestor,
@@ -76,16 +77,19 @@ export const maybeLeaveBehindEmptyColumn = (
   }
 };
 
-interface LayoutColumnProps {
+interface LayoutColumnProps
+  extends Omit<
+    UILayoutColumnProps,
+    'borderMode' | 'isDragging' | 'isDragOver' | 'connectDropTarget'
+  > {
   readonly element: ColumnableElement;
   readonly layoutSelected?: boolean;
-  readonly children: ReactNode;
 }
 
 export const LayoutColumn: FC<LayoutColumnProps> = ({
   element,
   layoutSelected = false,
-  children,
+  ...props
 }) => {
   const editor = useMyEditorRef();
   const isEmpty = isEmptyColumn(element);
@@ -152,8 +156,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       isDragging={canDrop && isDragging}
       isDragOver={isOver}
       connectDropTarget={drop}
-    >
-      {children}
-    </UILayoutColumn>
+      {...props}
+    />
   );
 };
