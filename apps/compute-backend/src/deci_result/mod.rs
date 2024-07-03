@@ -51,58 +51,63 @@ fn read_i64_from_uint8array(array: &Uint8Array, offset: u32) -> i64 {
     i64::from_le_bytes(buffer)
 }
 
+fn read_f64_from_uint8array(array: &Uint8Array, offset: u32) -> f64 {
+    let mut buffer = [0u8; 8];
+    for i in 0..8 {
+        buffer[i] = array.get_index(offset + i as u32) as u8;
+    }
+    f64::from_le_bytes(buffer)
+}
+
 // Note: we might be able to use a an optional offset param to get rid of the offset value
 fn decode_data(data: &js_sys::Uint8Array, type_description: &[u64]) -> DeciResult {
     let (is_compressed, result_type) = decode_number(type_description[0]);
-    if (is_compressed) {
+    if is_compressed {
         panic!("Compressed data is not supported at the top level");
-    } else {
-        let offset = type_description[1] as u32; // These probably shouldn't be u32
-        let length = type_description[2] as u32; // but it mostly won't matter.
-        match result_type {
-            ResultType::Boolean => DeciResult::Boolean(data.get_index(offset) != 0),
+    }
 
-            ResultType::Fraction => {
-                let numerator = read_i64_from_uint8array(data, offset);
-                let denominator = read_i64_from_uint8array(data, offset + 8);
+    let offset = type_description[1] as u32; // These probably shouldn't be u32
+    let length = type_description[2] as u32; // but it mostly won't matter.
+    match result_type {
+        ResultType::Boolean => DeciResult::Boolean(data.get_index(offset) != 0),
 
-                DeciResult::Fraction(numerator, denominator)
+        ResultType::Fraction => {
+            let numerator = read_i64_from_uint8array(data, offset);
+            let denominator = read_i64_from_uint8array(data, offset + 8);
+
+            DeciResult::Fraction(numerator, denominator)
+        }
+
+        ResultType::String => {
+            let mut buffer = Vec::new();
+            for i in 0..length {
+                buffer.push(data.get_index(offset + i) as u8);
             }
 
-            ResultType::String => {
-                let mut buffer = Vec::new();
-                for i in 0..length {
-                    buffer.push(data.get_index(offset + i) as u8);
+            let string = String::from_utf8(buffer).unwrap();
+            DeciResult::String(string)
+        }
+
+        ResultType::Float => {
+            let float = read_f64_from_uint8array(data, offset);
+
+            DeciResult::Float(float)
+        }
+
+        ResultType::Column => {
+            let (is_compressed, _) = decode_number(type_description[3]);
+            let mut column_contents: Vec<DeciResult> = Vec::new();
+            if !is_compressed {
+                let mut type_description_offset: usize = 3;
+                let max: usize = (offset + length) as usize;
+                while type_description_offset < max {
+                    let type_description_slice = &type_description[type_description_offset..];
+
+                    let result = decode_data(data, type_description_slice);
+                    column_contents.push(result);
+                    type_description_offset += 3;
                 }
-
-                let string = String::from_utf8(buffer).unwrap();
-                DeciResult::String(string)
-            }
-
-            ResultType::Float => {
-                let float = read_i64_from_uint8array(data, offset);
-
-                DeciResult::Float(float as f64)
-            }
-
-            ResultType::Column => {
-                let (is_compressed, content_type) = decode_number(type_description[3]);
-                let mut column_contents: Vec<DeciResult> = Vec::new();
-                // handle uncompresed case
-                if (!is_compressed) {
-                    let mut type_description_offset: usize = 3;
-                    let max: usize = (offset + length) as usize;
-                    while type_description_offset < max {
-                        let type_description_slice = &type_description[type_description_offset..];
-
-                        let result = decode_data(data, type_description_slice);
-                        column_contents.push(result);
-                        type_description_offset += 3;
-                    }
-
-                    return DeciResult::Column(column_contents);
-                }
-
+            } else {
                 let item_count = type_description[4];
                 let item_length = type_description[5];
                 for i in 0..item_count {
@@ -114,12 +119,12 @@ fn decode_data(data: &js_sys::Uint8Array, type_description: &[u64]) -> DeciResul
 
                     column_contents.push(decode_data(data, &type_description_slice));
                 }
-                return DeciResult::Column(column_contents);
             }
+            return DeciResult::Column(column_contents);
+        }
 
-            _ => {
-                panic!("Unsupported result type")
-            }
+        _ => {
+            panic!("Unsupported result type")
         }
     }
 }
