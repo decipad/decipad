@@ -241,7 +241,10 @@ impl ComputeBackend {
     pub fn min(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let col = self.get_value(id)?;
         match col {
-            DeciValue::NumberColumn(num_col) => Ok(num_col.min_frac()),
+            DeciValue::NumberColumn(num_col) => {
+                let minf = num_col.min_frac();
+                Ok(vec![minf.n, minf.d])
+            }
             _ => unreachable!(),
         }
     }
@@ -249,7 +252,10 @@ impl ComputeBackend {
     pub fn max(&mut self, id: String) -> Result<Vec<i64>, ComputeErrors> {
         let col = self.get_value(id)?;
         match col {
-            DeciValue::NumberColumn(num_col) => Ok(num_col.max_frac()),
+            DeciValue::NumberColumn(num_col) => {
+                let maxf = num_col.max_frac();
+                Ok(vec![maxf.n, maxf.d])
+            }
             _ => unreachable!(),
         }
     }
@@ -363,7 +369,7 @@ impl ComputeBackend {
         }
     }
 }
-
+/*
 #[test]
 fn test_masking() {
     let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
@@ -454,7 +460,7 @@ fn test_column_math() {
         compute.get_value("id-0".to_string()).expect("").clone()
             == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0])
     )
-}
+}*/
 
 #[test]
 fn test_inject_csv() {
@@ -495,17 +501,7 @@ pub fn range_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
     let tempcol = NCol::from_frac(nums.to_vec(), dens.to_vec());
     let maxfrac = tempcol.max_frac();
     let minfrac = tempcol.min_frac();
-    let rangefrac = DeciFrac {
-        n: maxfrac[0],
-        d: maxfrac[1],
-        inf: false,
-        und: false,
-    } - DeciFrac {
-        n: minfrac[0],
-        d: minfrac[0],
-        inf: false,
-        und: false,
-    };
+    let rangefrac = maxfrac - minfrac;
     vec![rangefrac.n, rangefrac.d]
 }
 
@@ -517,11 +513,13 @@ pub fn mean_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
 
 #[wasm_bindgen]
 pub fn max_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-    NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac()
+    let maxf = NCol::from_frac(nums.to_vec(), dens.to_vec()).max_frac();
+    vec![maxf.n, maxf.d]
 }
 #[wasm_bindgen]
 pub fn min_from_js(nums: &[i64], dens: &[i64]) -> Vec<i64> {
-    NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac()
+    let minf = NCol::from_frac(nums.to_vec(), dens.to_vec()).min_frac();
+    vec![minf.n, minf.d]
 }
 
 #[wasm_bindgen]

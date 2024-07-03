@@ -535,7 +535,7 @@ impl NCol {
         }
     }
 
-    pub fn min_frac(&self) -> Vec<i64> {
+    pub fn min_frac(&self) -> DeciFrac {
         match self {
             NCol::FracCol(a) => {
                 let mut minfrac = a[0];
@@ -544,7 +544,7 @@ impl NCol {
                         minfrac = *frac;
                     }
                 }
-                vec![minfrac.n, minfrac.d]
+                minfrac
             }
             NCol::FloatCol(a) => {
                 let mut minval = a[0];
@@ -553,13 +553,12 @@ impl NCol {
                         minval = *val;
                     }
                 }
-                let minfrac = minval.to_frac();
-                vec![minfrac.n, minfrac.d]
+                minval.to_frac()
             }
         }
     }
 
-    pub fn max_frac(&self) -> Vec<i64> {
+    pub fn max_frac(&self) -> DeciFrac {
         match self {
             NCol::FracCol(a) => {
                 let mut maxfrac = a[0];
@@ -568,7 +567,7 @@ impl NCol {
                         maxfrac = *frac;
                     }
                 }
-                vec![maxfrac.n, maxfrac.d]
+                maxfrac
             }
             NCol::FloatCol(a) => {
                 let mut maxval = a[0];
@@ -577,8 +576,7 @@ impl NCol {
                         maxval = *val;
                     }
                 }
-                let maxfrac = maxval.to_frac();
-                vec![maxfrac.n, maxfrac.d]
+                maxval.to_frac()
             }
         }
     }
