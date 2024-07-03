@@ -1,12 +1,5 @@
 import {
-  SerializedType,
-  SerializedTypeKind,
-} from '@decipad/language-interfaces';
-import DeciNumber from '@decipad/number';
-import {
   AnyResult,
-  OneResult,
-  ResultColumn,
   ResultNumber,
   ResultString,
   ResultBoolean,
@@ -21,21 +14,6 @@ enum ResultType {
   String,
   Column,
 }
-
-const resultEnumFromName = (name: string): ResultType => {
-  switch (name) {
-    case 'number':
-      return ResultType.Fraction;
-    case 'boolean':
-      return ResultType.Boolean;
-    case 'string':
-      return ResultType.String;
-    case 'column':
-      return ResultType.Column;
-    default:
-      throw new Error('Unsupported type');
-  }
-};
 
 const fixedLengths = {
   [ResultType.Fraction]: 16,
