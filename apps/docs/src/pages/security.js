@@ -111,7 +111,7 @@ export default function Terms() {
               At N1N Ltd and its affiliates we take the security and privacy of
               our customer's data very seriously and we are constantly improving
               our security, audit, and compliance solutions with our customers
-              in mind, based on the follwoing principles:
+              in mind, based on the following principles:
               <ul>
                 <li>
                   Access should be limited to only those with a legitimate
