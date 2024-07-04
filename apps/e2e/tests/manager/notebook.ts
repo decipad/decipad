@@ -531,11 +531,11 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
+    await expect(this.notebookTitle).toBeVisible();
+    await this.notebookTitle.selectText();
+    await this.notebookTitle.fill(title);
+    await expect(this.notebookTitle).toHaveText(title);
     await expect(async () => {
-      await expect(this.notebookTitle).toBeVisible();
-      await this.notebookTitle.selectText();
-      await this.notebookTitle.fill(title);
-      await expect(this.notebookTitle).toHaveText(title);
       expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
         2
       );
