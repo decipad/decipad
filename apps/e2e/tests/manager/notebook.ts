@@ -531,10 +531,16 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
-    await expect(this.notebookTitle).toBeVisible();
-    await this.notebookTitle.selectText();
+    await expect(async () => {
+      await expect(this.notebookTitle).toBeVisible();
+      await this.notebookTitle.selectText();
+      await this.page.keyboard.press('Backspace');
+      await this.checkNotebookTitle('');
+    }).toPass();
     await this.notebookTitle.fill(title);
     await expect(this.notebookTitle).toHaveText(title);
+
+    // check topbar title also updated
     await expect(async () => {
       expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
         2
