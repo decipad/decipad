@@ -331,8 +331,10 @@ test('result widget', async ({ testUser }) => {
     await notebook.addAdvancedFormula('Hello = $5 + $1');
     await notebook.addAdvancedFormula('World = $5 + $3.33333');
     await notebook.addAdvancedFormula('Bye = $8');
-    await notebook.resultWidget.click();
-    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
+    await expect(async () => {
+      await notebook.resultWidget.click();
+      await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
+    }).toPass();
   });
 
   await test.step('shows correct result of a variable', async () => {
@@ -355,9 +357,11 @@ test('result widget', async ({ testUser }) => {
     await notebook.addAdvancedFormula('table = { hello = [1, 2, 3] }');
     await notebook.addAdvancedFormula('f(x) = x + 10');
 
-    await notebook.resultWidget.click();
-    // make sure formulas and table names weren't added to result widget
-    await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
+    await expect(async () => {
+      await notebook.resultWidget.click();
+      // make sure formulas and table names weren't added to result widget
+      await notebook.checkDropdownOptions(['Hello', 'World', 'Bye']);
+    }).toPass();
   });
 
   await test.step('check displayed option is selected', async () => {
