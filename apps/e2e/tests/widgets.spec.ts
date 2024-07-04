@@ -344,8 +344,7 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('updates the result when calculation changes', async () => {
     await page.getByText('Bye = $8').click();
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('End');
     await page.keyboard.type(' + 4');
 
     await expect(async () => {
