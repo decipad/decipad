@@ -70,7 +70,7 @@ Usually, we use outfix notation (i.e. brackets) to organise this sort of hierarc
 So what we actually do to read this data is:
 
 1. read the 1st type as a column with offset 0 and length 4
-2. start reading in contents for the column with a loop that terminates once we get to byte 4
+2. start reading in contents for the column with a loop that terminates once we get to byte `offset + length = 0 + 4 = 4`
    1. read the 2nd type as a column with offset 0 and length 2
    2. start reading in contents for the column with a loop that terminates once we get to byte `offset + length = 0 + 2 = 2`
       1. read the 3rd type as a string with offset 0 and length 1
@@ -81,21 +81,21 @@ So what we actually do to read this data is:
    3. read the 5th type as a column with offset 2 and length 2
    4. start reading in contents for the column with a loop that terminates once we get to byte `offset + length = 2 + 2 = 4`
       1. read the 6th type as a string with offset 3 and length 1
-      2. read "a" from byte 3
+      2. read "a" from byte 2
       3. read the 4th type as a string with offset 4 and length 1
-      4. read "b" from byte 4
+      4. read "b" from byte 3
       5. terminate the loop
    5. terminate the loop
 
 Sorry if that was a bit laborious.
 
-You may notice, in this serialization, the length of the type (21 bytes) has already exceeded the length of the data (4 bytes). Because the bottom level type in this example is a string, a variable length type, there's not much we can do about that. Each strings offset and length has to be noted, or we've no way of making sense of the data. But we don't always have to labour under such conditions. Sometimes we can use...
+You may notice, in this serialization, the length of the whole type (21 bytes) has already exceeded the length of the data (4 bytes). Because the bottom-level type in this example is a string, a variable length type, there's not much we can do about that. Each string's offset and length has to be noted, or we've no way of making sense of the data. But we don't always have to labour under such conditions. Sometimes we can use...
 
 ## Compressed Type Anontations
 
-When the leaf nodes of a nested data structure have a known length, we can start to be clever about how we represent them. For example, three consecutive booleans can naively be annotated with `[0][0][1] [0][1][1] [0][2][1]`, or we could represent them with a single type `[0'][3][1]` where `0'` (zero prime) represents a boolean that's been annotated to show that it's the compressed form of a boolean type, `3` is the "count" of instances of the type, and `1` is the size of the type. In general this has the form `[type'][count][size]`.
+When the leaf nodes of a nested data structure have a known length, we can start to be clever about how we represent them. For example, three consecutive booleans can naively be annotated with `[0][0][1] [0][1][1] [0][2][1]`, or we could represent them with a single type `[0'][3][1]` where `0'` (zero prime) represents a boolean that's been annotated to show that it's the compressed form of a boolean kind, `3` is the "count" of instances of the type, and `1` is the size of the type. In general this has the form `[kind'][count][size]`.
 
-You might be wondering how a type is marked as a compressed type, and the answer is that we set the first bit of the type integer to 1. This halves the size of our possible type space from 2^64 to 2^63, but I daresay we'll cope. We can encode and decode our compression marker with the following operations
+You might be wondering how a type is marked as a compressed type, and the answer is that we set the first bit of the type integer to 1. This halves the size of our possible type space from 2^64 to 2^63, but we can cope with that. We can encode and decode our compression marker with the following operations:
 
 ```TypeScript
 const encode = n => n | (1n << 63n)
@@ -105,7 +105,9 @@ const decode_type_int = n => n & 0x7FFFFFFFFFFFFFFF
 
 Once we know that a type is compressed, we can decompress it with a loop that progresses along the data array `count` times, deserializing `size`-sized chunks.
 
-Note that there are two limitations to how compressed type annotations can be used. Firstly, a compressed type annotation can't be the first type in a type description. A serialized result represents one single result, while compressed type annotations imply more than one result, so compressed type annotations can only ever appear as the sub-type of a collection type, like a column. Secondly, a compressed type annotation can only be followed by more compressed type annotations, or else by nothing. For example, in a column of columns of booleans, the columns of booleans can both be compressed, but a column of columns of strings will have to be entirely uncompressed, because strings don't have a fixed size. Another way of looking at this, is that the data must be rectangular, cuboidal, or hyperrectangular, e.g. when visualised in n-dimensions, the data should have flat sides. So:
+Note that there are two limitations to how compressed type annotations can be used. Firstly, a compressed type annotation can't be the first type in a type description. A serialized result represents one single result, while compressed type annotations imply more than one result, so compressed type annotations can only ever appear as the sub-type of a collection type, like a column. So `[bool'][3][1]` on its own is meaningless, but `[column][0][3] [bool'][3][1]` is valid.
+
+Secondly, a compressed type annotation can only be followed by more compressed type annotations, or else by nothing. For example, in a column of columns of booleans, the columns of booleans can both be compressed, but a column of columns of strings will have to be entirely uncompressed, because strings don't have a fixed size. Another way of looking at this, is that the data must be rectangular, cuboidal, or hyperrectangular, e.g. when visualised in n-dimensions, the data should have flat sides. So:
 
 ```
 [1][1][1]
@@ -120,3 +122,9 @@ can be compressed. But:
 ```
 
 can't be.
+
+## Why Length _and_ Offset?
+
+You might have noticed one or the other of length or offset is redundant in uncompressed data types. You could either have just offsets, and read in the data between two consecutive offsets, or you could have just lengths, and read in consectuive chunks of data according to their lengths. Right now we basically gain no advantage from doing having both length and offset, because we deserialize the type all in one go, and turn it into a Rust value. But in the future, we could leave the data as it is, and implement traits for iteration and random access.
+
+The iteration trait could, again, work just as well with a length or an offset value, but random access requires an offset to work, and an offset and a length to work without having to peek ahead at the next type's offset.
