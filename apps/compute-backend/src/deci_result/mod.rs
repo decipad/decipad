@@ -147,6 +147,97 @@ pub fn decode_serialized_result(val: Object) -> DeciResult {
     return decode_data(&data, &type_description);
 }
 
+pub fn encode_serialized_resut(result: DeciResult, offset_: Option<u64>) -> Object {
+    let offset = offset_.unwrap_or_else(|| 0);
+    let js_object = Object::new();
+    let mut type_description = Vec::new();
+    let mut data = Vec::new();
+
+    match result {
+        DeciResult::Boolean(value) => {
+            type_description.push(0);
+            type_description.push(offset);
+            type_description.push(1);
+
+            data.push(if value { 1 } else { 0 });
+        }
+
+        DeciResult::Fraction(numerator, denominator) => {
+            type_description.push(1);
+            type_description.push(offset);
+            type_description.push(16);
+
+            data.extend_from_slice(&numerator.to_le_bytes());
+            data.extend_from_slice(&denominator.to_le_bytes());
+        }
+
+        DeciResult::Float(value) => {
+            type_description.push(2);
+            type_description.push(offset);
+            type_description.push(8);
+
+            data.extend_from_slice(&value.to_le_bytes());
+        }
+
+        DeciResult::String(value) => {
+            type_description.push(3);
+            type_description.push(offset);
+            type_description.push(value.len() as u64);
+
+            data.extend(value.as_bytes());
+        }
+
+        DeciResult::Column(column) => {
+            type_description.push(4);
+            type_description.push(offset);
+            type_description.push(column.len() as u64);
+
+            let mut column_type_description = Vec::new();
+            let mut column_data = Vec::new();
+            for item in column {
+                let item_offset = column_data.len() as u64;
+                let item_js_object = encode_serialized_resut(item, Some(item_offset));
+                let item_type_description =
+                    Reflect::get(&item_js_object, &JsValue::from_str("type"))
+                        .unwrap()
+                        .dyn_into::<js_sys::BigUint64Array>()
+                        .unwrap();
+                let item_data = Reflect::get(&item_js_object, &JsValue::from_str("data"))
+                    .unwrap()
+                    .dyn_into::<js_sys::Uint8Array>()
+                    .unwrap();
+
+                column_type_description.extend(item_type_description.to_vec());
+                column_data.extend(item_data.to_vec());
+            }
+
+            type_description.push(column.len() as u64);
+            type_description.push(column_type_description.len() as u64);
+
+            // Convert u64 values to bytes before extending
+            for &value in &column_type_description {
+                data.extend_from_slice(&value.to_le_bytes());
+            }
+            data.extend(column_data);
+        }
+    }
+
+    // Convert type_description to BigUint64Array
+    let type_array = js_sys::BigUint64Array::new_with_length(type_description.len() as u32);
+    for (i, &value) in type_description.iter().enumerate() {
+        type_array.set_index(i as u32, value);
+    }
+
+    // Convert data to Uint8Array
+    let data_array = js_sys::Uint8Array::new_with_length(data.len() as u32);
+    data_array.copy_from(&data);
+
+    Reflect::set(&js_object, &JsValue::from_str("type"), &type_array).unwrap();
+    Reflect::set(&js_object, &JsValue::from_str("data"), &data_array).unwrap();
+
+    js_object
+}
+
 wasm_bindgen_test_configure!(run_in_browser);
 
 #[cfg(test)]
@@ -549,6 +640,311 @@ mod decode_serialized_result_tests {
                 }
             }
             _ => panic!("Expected Column result, got {:?}", result),
+        }
+    }
+}
+
+#[cfg(test)]
+#[cfg(test)]
+mod encode_serialized_result_tests {
+    use super::*;
+    use std::panic;
+
+    #[wasm_bindgen_test]
+    fn encode_boolean_test() {
+        let result = DeciResult::Boolean(true);
+        let encoded = encode_serialized_resut(result, None);
+
+        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
+        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+
+        assert!(
+            type_value.is_instance_of::<js_sys::BigUint64Array>(),
+            "Expected type to be a BigUint64Array, but it wasn't"
+        );
+        assert!(
+            data_value.is_instance_of::<js_sys::Uint8Array>(),
+            "Expected data to be a Uint8Array, but it wasn't"
+        );
+
+        let type_array = js_sys::BigUint64Array::from(type_value);
+        let data_array = js_sys::Uint8Array::from(data_value);
+
+        assert_eq!(
+            type_array.length(),
+            3,
+            "Type array length mismatch. Expected 3, got {}",
+            type_array.length()
+        );
+        assert_eq!(
+            data_array.length(),
+            1,
+            "Data array length mismatch. Expected 1, got {}",
+            data_array.length()
+        );
+
+        assert_eq!(
+            type_array.get_index(0),
+            0,
+            "First type element mismatch. Expected 0 (ResultType::Boolean), got {}",
+            type_array.get_index(0)
+        );
+        assert_eq!(
+            type_array.get_index(1),
+            0,
+            "Second type element (offset) mismatch. Expected 0, got {}",
+            type_array.get_index(1)
+        );
+        assert_eq!(
+            type_array.get_index(2),
+            1,
+            "Third type element (length) mismatch. Expected 1, got {}",
+            type_array.get_index(2)
+        );
+
+        assert_eq!(
+            data_array.get_index(0),
+            1,
+            "Data value mismatch. Expected 1 (true), got {}",
+            data_array.get_index(0)
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn encode_fraction_test() {
+        let result = DeciResult::Fraction(3, 4);
+        let encoded = encode_serialized_resut(result, None);
+
+        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
+        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+
+        assert!(
+            type_value.is_instance_of::<js_sys::BigUint64Array>(),
+            "Expected type to be a BigUint64Array, but it wasn't"
+        );
+        assert!(
+            data_value.is_instance_of::<js_sys::Uint8Array>(),
+            "Expected data to be a Uint8Array, but it wasn't"
+        );
+
+        let type_array = js_sys::BigUint64Array::from(type_value);
+        let data_array = js_sys::Uint8Array::from(data_value);
+
+        assert_eq!(
+            type_array.get_index(0),
+            1,
+            "First type element mismatch. Expected 1 (ResultType::Fraction), got {}",
+            type_array.get_index(0)
+        );
+        assert_eq!(
+            type_array.get_index(1),
+            0,
+            "Second type element (offset) mismatch. Expected 0, got {}",
+            type_array.get_index(1)
+        );
+        assert_eq!(
+            type_array.get_index(2),
+            16,
+            "Third type element (length) mismatch. Expected 16, got {}",
+            type_array.get_index(2)
+        );
+
+        let numerator = read_i64_from_uint8array(&data_array, 0);
+        let denominator = read_i64_from_uint8array(&data_array, 8);
+        assert_eq!(
+            numerator, 3,
+            "Numerator mismatch. Expected 3, got {}",
+            numerator
+        );
+        assert_eq!(
+            denominator, 4,
+            "Denominator mismatch. Expected 4, got {}",
+            denominator
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn encode_float_test() {
+        let result = DeciResult::Float(3.14);
+        let encoded = encode_serialized_resut(result, None);
+
+        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
+        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+
+        assert!(
+            type_value.is_instance_of::<js_sys::BigUint64Array>(),
+            "Expected type to be a BigUint64Array, but it wasn't"
+        );
+        assert!(
+            data_value.is_instance_of::<js_sys::Uint8Array>(),
+            "Expected data to be a Uint8Array, but it wasn't"
+        );
+
+        let type_array = js_sys::BigUint64Array::from(type_value);
+        let data_array = js_sys::Uint8Array::from(data_value);
+
+        assert_eq!(
+            type_array.get_index(0),
+            2,
+            "First type element mismatch. Expected 2 (ResultType::Float), got {}",
+            type_array.get_index(0)
+        );
+        assert_eq!(
+            type_array.get_index(1),
+            0,
+            "Second type element (offset) mismatch. Expected 0, got {}",
+            type_array.get_index(1)
+        );
+        assert_eq!(
+            type_array.get_index(2),
+            8,
+            "Third type element (length) mismatch. Expected 8, got {}",
+            type_array.get_index(2)
+        );
+
+        let float_value = read_f64_from_uint8array(&data_array, 0);
+        assert!(
+            (float_value - 3.14).abs() < f64::EPSILON,
+            "Float value mismatch. Expected 3.14, got {}",
+            float_value
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn encode_string_test() {
+        let result = DeciResult::String("Hello, World!".to_string());
+        let encoded = encode_serialized_resut(result, None);
+
+        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
+        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+
+        assert!(
+            type_value.is_instance_of::<js_sys::BigUint64Array>(),
+            "Expected type to be a BigUint64Array, but it wasn't"
+        );
+        assert!(
+            data_value.is_instance_of::<js_sys::Uint8Array>(),
+            "Expected data to be a Uint8Array, but it wasn't"
+        );
+
+        let type_array = js_sys::BigUint64Array::from(type_value);
+        let data_array = js_sys::Uint8Array::from(data_value);
+
+        assert_eq!(
+            type_array.get_index(0),
+            3,
+            "First type element mismatch. Expected 3 (ResultType::String), got {}",
+            type_array.get_index(0)
+        );
+        assert_eq!(
+            type_array.get_index(1),
+            0,
+            "Second type element (offset) mismatch. Expected 0, got {}",
+            type_array.get_index(1)
+        );
+        assert_eq!(
+            type_array.get_index(2),
+            13,
+            "Third type element (length) mismatch. Expected 13, got {}",
+            type_array.get_index(2)
+        );
+
+        let mut buffer = vec![0u8; 13];
+        data_array.copy_to(&mut buffer);
+        let string = String::from_utf8(buffer).unwrap();
+        assert_eq!(
+            string, "Hello, World!",
+            "String content mismatch. Expected 'Hello, World!', got '{}'",
+            string
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn encode_column_of_strings_test() {
+        let strings = vec!["Hello", "World", "Test"];
+        let result = DeciResult::Column(
+            strings
+                .iter()
+                .map(|&s| DeciResult::String(s.to_string()))
+                .collect(),
+        );
+        let encoded = encode_serialized_resut(result, None);
+
+        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
+        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+
+        assert!(
+            type_value.is_instance_of::<js_sys::BigUint64Array>(),
+            "Expected type to be a BigUint64Array, but it wasn't"
+        );
+        assert!(
+            data_value.is_instance_of::<js_sys::Uint8Array>(),
+            "Expected data to be a Uint8Array, but it wasn't"
+        );
+
+        let type_array = js_sys::BigUint64Array::from(type_value);
+        let data_array = js_sys::Uint8Array::from(data_value);
+
+        // Check the main column type
+        assert_eq!(
+            type_array.get_index(0),
+            4,
+            "First type element mismatch. Expected 4 (ResultType::Column), got {}",
+            type_array.get_index(0)
+        );
+        assert_eq!(
+            type_array.get_index(1),
+            0,
+            "Second type element (offset) mismatch. Expected 0, got {}",
+            type_array.get_index(1)
+        );
+        assert_eq!(
+            type_array.get_index(2),
+            14,
+            "Third type element (length) mismatch. Expected 14, got {}",
+            type_array.get_index(2)
+        );
+
+        // Check each string in the column
+        let mut offset: u32 = 0;
+        for (i, expected_string) in strings.iter().enumerate() {
+            let type_index = 3 + i * 3;
+            assert_eq!(
+                type_array.get_index(type_index as u32),
+                3,
+                "String {} type mismatch. Expected 3 (ResultType::String), got {}",
+                i,
+                type_array.get_index(type_index as u32)
+            );
+            assert_eq!(
+                type_array.get_index((type_index + 1) as u32),
+                offset as u64,
+                "String {} offset mismatch. Expected {}, got {}",
+                i,
+                offset,
+                type_array.get_index((type_index + 1) as u32)
+            );
+            assert_eq!(
+                type_array.get_index((type_index + 2) as u32),
+                expected_string.len() as u64,
+                "String {} length mismatch. Expected {}, got {}",
+                i,
+                expected_string.len(),
+                type_array.get_index((type_index + 2) as u32)
+            );
+
+            let mut buffer = vec![0u8; expected_string.len()];
+            let start = offset;
+            let end = offset + expected_string.len() as u32;
+            data_array.slice(start, end).copy_to(&mut buffer);
+            let actual_string = String::from_utf8(buffer).unwrap();
+            assert_eq!(
+                actual_string, *expected_string,
+                "String content mismatch at index {}. Expected '{}', got '{}'",
+                i, expected_string, actual_string
+            );
+
+            offset += expected_string.len() as u32;
         }
     }
 }
