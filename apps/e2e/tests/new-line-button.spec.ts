@@ -40,6 +40,7 @@ test('Basic + button to insert new line', async ({ testUser }) => {
   await test.step('press + button after structured input', async () => {
     // first column
     await page.getByTestId('add-new-line-button').nth(1).click();
+    await notebook.checkNotebookTitle('Welcome to Decipad!');
   });
 
   await test.step('press + button after table', async () => {
