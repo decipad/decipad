@@ -16,8 +16,6 @@ import {
   createResultBelow,
 } from '../utils/page/Block';
 
-import { ControlPlus } from '../utils/page/Editor';
-
 import { Timeouts } from '../utils/src';
 
 test('toggle Widget', async ({ testUser }) => {
@@ -164,7 +162,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
       .locator('div')
       .filter({ hasText: 'Edit' })
       .click();
-    await ControlPlus(page, 'A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.press('Delete');
     await page.keyboard.type('55%');
     await page.keyboard.press('Enter');
@@ -182,7 +180,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
       .locator('div')
       .filter({ hasText: 'Edit' })
       .click();
-    await ControlPlus(page, 'A');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.press('Delete');
     await page.keyboard.type('50%');
     await page.keyboard.press('Enter');
@@ -344,7 +342,7 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('updates the result when calculation changes', async () => {
     await page.getByText('Bye = $8').click();
-    await ControlPlus(page, 'a');
+    await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.type(' + 4');
 

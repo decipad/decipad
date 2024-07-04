@@ -1,7 +1,7 @@
 /* eslint-disable playwright/no-wait-for-selector */
 import type { Locator, Page } from '@playwright/test';
 import { Timeouts, cleanText } from '../src';
-import { ControlPlus, keyPress } from './Editor';
+import { keyPress } from './Editor';
 
 export async function focusTrailingParagraph(page: Page) {
   // Clicking once doesn't always work when running tests at full speed
@@ -46,7 +46,7 @@ export async function createNumberInputBelow(
 
   await page.keyboard.press('ArrowRight');
 
-  await ControlPlus(page, 'a');
+  await page.keyboard.press('ControlOrMeta+A');
 
   await page.keyboard.type(value);
 
@@ -222,13 +222,13 @@ export async function createCodeLineV2Below(
     '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
   );
 
-  await ControlPlus(page, 'a');
+  await page.keyboard.press('ControlOrMeta+A');
 
   await page.keyboard.type(variableName);
 
   await page.keyboard.press('ArrowRight');
 
-  await ControlPlus(page, 'a');
+  await page.keyboard.press('ControlOrMeta+A');
 
   await page.keyboard.type(decilang);
 
