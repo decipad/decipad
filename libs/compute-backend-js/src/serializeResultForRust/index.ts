@@ -160,3 +160,11 @@ export const serializeResultForRust = async (
     }
   }
 };
+
+export const deserializeResultFromRust = ({
+  type,
+  data,
+}: {
+  type: BigUint64Array;
+  data: Uint8Array;
+}) => {};
