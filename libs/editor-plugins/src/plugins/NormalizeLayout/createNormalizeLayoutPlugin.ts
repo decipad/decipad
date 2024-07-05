@@ -2,11 +2,14 @@
 import type { MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import { ELEMENT_LAYOUT } from '@decipad/editor-types';
 import {
+  TElement,
   getNodeChildren,
+  getParentNode,
   isElement,
   isText,
   liftNodes,
   removeNodes,
+  unsetNodes,
 } from '@udecode/plate-common';
 import type { NormalizerReturnValue } from '@decipad/editor-plugin-factories';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
@@ -33,11 +36,20 @@ const normalizeLayout =
       }
     }
 
+    // Remove columnWidth from elements outside layout
+    const parentNode = getParentNode(editor, path)?.[0];
+    if (
+      isElement(node) &&
+      'columnWidth' in node &&
+      (!isElement(parentNode) || parentNode.type !== ELEMENT_LAYOUT)
+    ) {
+      return () => unsetNodes<TElement>(editor, ['columnWidth'], { at: path });
+    }
+
     return false;
   };
 
 export const createNormalizeLayoutPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_LAYOUT_PLUGIN',
-  elementType: ELEMENT_LAYOUT,
   plugin: normalizeLayout,
 });

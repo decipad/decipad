@@ -88,3 +88,45 @@ it('cannot contain tables', () => {
   expect(editor.children).toHaveLength(1);
   expect(editor.children[0]).toHaveProperty('type', ELEMENT_TABLE);
 });
+
+it('children can have columnWidth', () => {
+  editor.children = [
+    {
+      type: ELEMENT_LAYOUT,
+      children: [
+        { type: ELEMENT_PARAGRAPH, columnWidth: 2, children: [{ text: '' }] },
+        { type: ELEMENT_PARAGRAPH, columnWidth: 1, children: [{ text: '' }] },
+      ],
+    },
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toEqual([
+    {
+      type: ELEMENT_LAYOUT,
+      children: [
+        { type: ELEMENT_PARAGRAPH, columnWidth: 2, children: [{ text: '' }] },
+        { type: ELEMENT_PARAGRAPH, columnWidth: 1, children: [{ text: '' }] },
+      ],
+    },
+  ]);
+});
+
+it('elements not inside a layout cannot have columnWidth', () => {
+  editor.children = [
+    {
+      type: 'wrapper',
+      children: [
+        { type: ELEMENT_PARAGRAPH, columnWidth: 1, children: [{ text: '' }] },
+      ],
+    },
+    { type: ELEMENT_PARAGRAPH, columnWidth: 2, children: [{ text: '' }] },
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toEqual([
+    {
+      type: 'wrapper',
+      children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }],
+    },
+    { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
+  ]);
+});
