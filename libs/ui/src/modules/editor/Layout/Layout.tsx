@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 const styles = css({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '24px',
+  gap: '16px',
 });
 
 export const Layout = forwardRef<

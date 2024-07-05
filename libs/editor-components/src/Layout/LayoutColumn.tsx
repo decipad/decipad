@@ -2,12 +2,8 @@ import { FC, useCallback } from 'react';
 import {
   ColumnableElement,
   ELEMENT_PARAGRAPH,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
   elementKinds,
   useMyEditorRef,
-  ELEMENT_BLOCKQUOTE,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -20,6 +16,8 @@ import {
   insertNodes,
   isColumnableKind,
   isEmptyColumn,
+  minColumnWidth,
+  showColumnBorder,
   smartMoveNode,
 } from '@decipad/editor-utils';
 import { DragItemNode } from '../utils';
@@ -35,16 +33,6 @@ import {
 } from '@udecode/plate-common';
 import { Path } from 'slate';
 import { nanoid } from 'nanoid';
-
-const showColumnBorderKinds: ColumnableElement['type'][] = [
-  ELEMENT_PARAGRAPH,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_BLOCKQUOTE,
-];
-
-export const hasPaddingInsideColumnKinds = showColumnBorderKinds;
 
 /**
  * If moving a node out of a layout, leave behind an empty paragraph in its
@@ -86,7 +74,11 @@ export const maybeLeaveBehindEmptyColumn = (
 interface LayoutColumnProps
   extends Omit<
     UILayoutColumnProps,
-    'borderMode' | 'isDragging' | 'isDragOver' | 'connectDropTarget'
+    | 'borderMode'
+    | 'isDragging'
+    | 'isDragOver'
+    | 'connectDropTarget'
+    | 'minWidth'
   > {
   readonly element: ColumnableElement;
   readonly layoutSelected?: boolean;
@@ -102,7 +94,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const borderMode: LayoutColumnBorderMode = (() => {
     if (isEmpty) return 'always';
-    if (!showColumnBorderKinds.includes(element.type)) return 'never';
+    if (!showColumnBorder(element.type)) return 'never';
     if (layoutSelected) return 'always';
     return 'hover';
   })();
@@ -168,12 +160,15 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const canDrop = rawCanDrop && isEmpty;
 
+  const minWidth = minColumnWidth(element.type);
+
   return (
     <UILayoutColumn
       borderMode={borderMode}
       isDragging={canDrop && isDragging}
       isDragOver={isOver}
       connectDropTarget={drop}
+      minWidth={minWidth}
       {...props}
     />
   );

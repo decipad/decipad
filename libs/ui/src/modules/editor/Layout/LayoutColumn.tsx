@@ -55,10 +55,45 @@ const dropTargetStyles = css({
   right: 0,
 });
 
+const resizeHandleWrapperStyles = css({
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: '-1px', // Account for border
+  transform: 'translateX(100%)',
+  width: '16px',
+  cursor: 'col-resize',
+  zIndex: 1,
+  display: 'flex',
+});
+
+const resizeHandleStyles = (isResizing: boolean) =>
+  css([
+    {
+      margin: 'auto',
+      height: '100%',
+      maxHeight: '64px',
+      width: '3px',
+      background: cssVarHex('borderDefault'),
+      borderRadius: '3px',
+      opacity: '0%',
+      transitionProperty: 'opacity',
+      transitionDuration: shortAnimationDuration,
+      '[data-type="layout"]:hover &': {
+        opacity: '50%',
+      },
+      '*:hover > &': {
+        opacity: '100% !important',
+      },
+    },
+    isResizing && { opacity: '100% !important' },
+  ]);
+
 export interface LayoutColumnProps {
   readonly children: ReactNode;
   readonly relativeWidth: number;
   readonly resizable: boolean;
+  readonly minWidth: number;
   readonly getCurrentWidth: () => number;
   readonly getMaxWidth: () => number;
   readonly setWidthOverride: (factor: number) => void;
@@ -69,12 +104,11 @@ export interface LayoutColumnProps {
   readonly connectDropTarget: ConnectDropTarget;
 }
 
-const minWidth = 150;
-
 export const LayoutColumn: FC<LayoutColumnProps> = ({
   children,
   relativeWidth,
   resizable,
+  minWidth,
   getCurrentWidth,
   getMaxWidth,
   setWidthOverride,
@@ -166,41 +200,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       {resizable && (
         <div
           contentEditable={false}
-          css={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            right: 0,
-            transform: 'translateX(100%)',
-            width: '24px',
-            cursor: 'col-resize',
-            zIndex: 1,
-            display: 'flex',
-          }}
+          css={resizeHandleWrapperStyles}
           onPointerDown={onPointerDown}
         >
-          <div
-            css={[
-              {
-                margin: 'auto',
-                height: '100%',
-                maxHeight: '64px',
-                width: '3px',
-                background: cssVarHex('borderDefault'),
-                borderRadius: '3px',
-                opacity: '0%',
-                transitionProperty: 'opacity',
-                transitionDuration: shortAnimationDuration,
-                '[data-type="layout"]:hover &': {
-                  opacity: '50%',
-                },
-                '*:hover > &': {
-                  opacity: '100% !important',
-                },
-              },
-              isResizing && { opacity: '100% !important' },
-            ]}
-          />
+          <div css={resizeHandleStyles(isResizing)} />
         </div>
       )}
     </li>

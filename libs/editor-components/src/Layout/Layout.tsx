@@ -11,6 +11,7 @@ import {
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { minColumnWidth } from '@decipad/editor-utils';
 
 const useStableGetter = <T,>(value: T) => {
   const ref = useRef(value);
@@ -23,8 +24,6 @@ const normalizeRelativeWidths = (widths: number[]) => {
   const min = Math.min(...widths);
   return widths.map((w) => w / min);
 };
-
-const minWidth = 150;
 
 export const Layout: PlateComponent = ({ attributes, children, element }) => {
   if (!element || element.type !== ELEMENT_LAYOUT) {
@@ -40,25 +39,27 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
 
   const dependencyId = element.children.map((child) => child.id);
 
+  const getNthColumnMinWidth = (columnIndex: number) =>
+    minColumnWidth(element.children[columnIndex].type);
+
   const getNthColumnWidth = (columnIndex: number) =>
-    ref.current?.children[columnIndex]?.clientWidth;
+    ref.current?.children[columnIndex]?.clientWidth ??
+    getNthColumnMinWidth(columnIndex);
 
   const getGetMaxWidth = (columnIndex: number) => () => {
     const columnWidth = getNthColumnWidth(columnIndex);
-    if (!columnWidth) return minWidth;
-
     const nextColumnWidth = getNthColumnWidth(columnIndex + 1);
-    if (!nextColumnWidth) return minWidth;
-
-    return columnWidth + nextColumnWidth - minWidth;
+    return (
+      columnWidth + nextColumnWidth - getNthColumnMinWidth(columnIndex + 1)
+    );
   };
 
   const [widthOverrides, setWidthOverrides] = useState<Partial<number[]>>([]);
   const getWidthOverrides = useStableGetter(widthOverrides);
 
   const getSetWidthOverride = (columnIndex: number) => (newWidth: number) => {
-    const newWidthOverrides = element.children.map(
-      (_child, i) => getNthColumnWidth(i) ?? minWidth
+    const newWidthOverrides = element.children.map((_child, i) =>
+      getNthColumnWidth(i)
     );
 
     const oldWidth = newWidthOverrides[columnIndex];
@@ -114,7 +115,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
                   widthOverrides[index] ?? childElement.columnWidth ?? 1
                 }
                 resizable={index !== element.children.length - 1}
-                getCurrentWidth={() => getNthColumnWidth(index) ?? minWidth}
+                getCurrentWidth={() => getNthColumnWidth(index)}
                 getMaxWidth={getGetMaxWidth(index)}
                 setWidthOverride={getSetWidthOverride(index)}
                 commitWidthOverride={commitWidthOverride}

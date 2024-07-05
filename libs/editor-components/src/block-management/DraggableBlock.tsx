@@ -22,6 +22,7 @@ import {
   generateVarName,
   getCodeLineSource,
   insertNodes,
+  showColumnBorder,
 } from '@decipad/editor-utils';
 import {
   dndPreviewActions,
@@ -70,7 +71,6 @@ import { dndStore, useDnd } from '../utils/useDnd';
 import { useBlockActions } from './hooks';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
-import { hasPaddingInsideColumnKinds } from '../Layout/LayoutColumn';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -142,8 +142,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const tabs = useFilteredTabs();
     const insideLayout = useInsideLayoutContext();
 
-    const hasPadding =
-      insideLayout && hasPaddingInsideColumnKinds.includes(element.type as any);
+    const hasPadding = insideLayout && showColumnBorder(element.type as any);
 
     const event = useContext(ClientEventsContext);
 

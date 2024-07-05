@@ -6,11 +6,43 @@ import type {
   MyEditor,
   ParagraphElement,
 } from '@decipad/editor-types';
-import { ELEMENT_LAYOUT, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import {
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_LAYOUT,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
 import { insertNodes } from './insertNodes';
 import { requirePathBelowBlock } from './path';
+
+type ColumnableElementKind = ColumnableElement['type'];
+
+const showColumnBorderKinds: ColumnableElementKind[] = [
+  ELEMENT_PARAGRAPH,
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_BLOCKQUOTE,
+];
+
+export const showColumnBorder = (elementType: ColumnableElementKind) =>
+  showColumnBorderKinds.includes(elementType);
+
+const defaultMinColumnWidth = 150;
+
+const minColumnWidths: Partial<Record<ColumnableElementKind, number>> = {
+  [ELEMENT_VARIABLE_DEF]: 185,
+  [ELEMENT_CODE_LINE_V2]: 300,
+};
+
+export const minColumnWidth = (elementType: ColumnableElementKind) =>
+  minColumnWidths[elementType] ?? defaultMinColumnWidth;
 
 export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   return !!getAboveNodeSafe(editor, {
