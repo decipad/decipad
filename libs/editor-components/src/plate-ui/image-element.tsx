@@ -86,7 +86,7 @@ export const ImageElement: ImageComponent = withHOC(
 
     return (
       <MediaPopover pluginKey={ELEMENT_IMAGE}>
-        <PlateElement className={cn('py-2.5', className)} {...(props as any)}>
+        <PlateElement className={className} {...(props as any)}>
           <Draggable
             blockKind="media"
             element={element as ImageElementType}
