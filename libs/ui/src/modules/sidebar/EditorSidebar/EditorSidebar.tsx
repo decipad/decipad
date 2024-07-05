@@ -47,11 +47,15 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
 export const EditorSidebar: FC<EditorSidebarProps> = ({
   children,
   search,
+  items,
   setSearch,
 }) => {
-  const [variable, block] = Children.toArray(children);
-  const [activeTab, setActiveTab] = useState<SelectedTab>('variable');
+  const hasDataToShow = Array.isArray(items) && items.length > 1;
 
+  const [variable, block] = Children.toArray(children);
+  const [activeTab, setActiveTab] = useState<SelectedTab>(
+    hasDataToShow ? 'variable' : 'block'
+  );
   return (
     <div css={sidebarColumnStyles} data-testid="editor-sidebar">
       <TabsRoot
