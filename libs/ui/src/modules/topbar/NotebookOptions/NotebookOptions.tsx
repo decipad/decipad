@@ -7,6 +7,8 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import { FC, ReactNode, useContext, useState } from 'react';
 import {
   Archive,
@@ -46,6 +48,17 @@ export interface NotebookOptionsProps {
   // inside the notebook.
   readonly notebookStatus?: ReactNode;
 }
+
+const downloadPDF = () => {
+  const element = document.getElementById('overflowing-editor');
+  html2canvas(element).then((canvas) => {
+    const imgData = canvas.toDataURL('image/png');
+    // eslint-disable-next-line new-cap
+    const pdf = new jsPDF();
+    pdf.addImage(imgData, 'PNG', 0, 0);
+    pdf.save('download.pdf');
+  });
+};
 
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
   permissionType,
@@ -146,6 +159,13 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 </TriggerMenuItem>
               }
             >
+              <MenuItem
+                onSelect={() => {
+                  downloadPDF();
+                }}
+              >
+                PDF
+              </MenuItem>
               <MenuItem
                 onSelect={() => {
                   actions.onDownloadNotebook(id);
