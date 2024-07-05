@@ -15,6 +15,8 @@ import {
   ELEMENT_LAYOUT,
   ELEMENT_PARAGRAPH,
   ELEMENT_VARIABLE_DEF,
+  UNCOLUMNABLE_KINDS,
+  topLevelBlockKinds,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
@@ -22,6 +24,16 @@ import { insertNodes } from './insertNodes';
 import { requirePathBelowBlock } from './path';
 
 type ColumnableElementKind = ColumnableElement['type'];
+
+export const isColumnableKind = <K extends string>(
+  kind: K
+): K extends ColumnableElementKind
+  ? true
+  : string extends K
+  ? boolean
+  : false =>
+  (topLevelBlockKinds.includes(kind) &&
+    !UNCOLUMNABLE_KINDS.includes(kind as any)) as any;
 
 const showColumnBorderKinds: ColumnableElementKind[] = [
   ELEMENT_PARAGRAPH,
