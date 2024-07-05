@@ -14,6 +14,7 @@ export { CommandH2 } from './CommandH2';
 export { CommandImage } from './CommandImage';
 export { CommandInput } from './CommandInput';
 export { CommandIntegrations } from './CommandIntegrations';
+export { CommandLayout } from './CommandLayout';
 export { CommandLine } from './CommandLine';
 export { CommandNotion } from './CommandNotion';
 export { CommandNumber } from './CommandNumber';

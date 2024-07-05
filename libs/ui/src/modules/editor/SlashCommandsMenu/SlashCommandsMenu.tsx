@@ -16,6 +16,7 @@ import {
   CommandImage,
   CommandInput,
   CommandIntegrations,
+  CommandLayout,
   CommandLine,
   CommandNumber,
   CommandPie,
@@ -325,7 +326,7 @@ const writingGroup = {
     {
       command: 'layout',
       title: 'Layout',
-      icon: <CommandSketch />, // TODO
+      icon: <CommandLayout />,
       description: 'Structure notebook with columns and widths',
       enabled: true,
       extraSearchTerms: ['columns', 'full width'],
