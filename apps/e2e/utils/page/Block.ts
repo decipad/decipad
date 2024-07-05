@@ -204,37 +204,6 @@ export async function createDateBelow(page: Page, identifier: string) {
   await page.keyboard.type(identifier);
 }
 
-export async function createCodeLineV2Below(
-  page: Page,
-  variableName: string,
-  decilang: string
-) {
-  await focusTrailingParagraph(page);
-
-  await keyPress(page, '=');
-
-  await page.waitForSelector(
-    '[data-slate-editor] [data-testid="codeline-varname"]'
-  );
-
-  // Select the varname (we default to the code itself)
-  await page.click(
-    '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
-  );
-
-  await page.keyboard.press('ControlOrMeta+A');
-
-  await page.keyboard.type(variableName);
-
-  await page.keyboard.press('ArrowRight');
-
-  await page.keyboard.press('ControlOrMeta+A');
-
-  await page.keyboard.type(decilang);
-
-  await page.waitForSelector('[data-slate-editor] code >> nth=-1');
-}
-
 export async function createEmbedBelow(page: Page) {
   await createWithSlashCommand(page, '/embed');
 }
