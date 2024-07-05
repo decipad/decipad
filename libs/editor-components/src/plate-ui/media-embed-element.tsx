@@ -25,6 +25,7 @@ import { Caption, CaptionTextarea } from './caption';
 import { cn, componentCssVars, p14Regular } from '@decipad/ui';
 import type { DraggableBlock } from '../block-management/index';
 import { draggableStyles } from './image-element';
+import { useInsideLayoutContext } from '@decipad/react-contexts';
 
 const resizableSelectedStyles = css({
   background: componentCssVars('TableSelectionBackgroundColor'),
@@ -45,6 +46,9 @@ export const MediaEmbedElement: Component = withHOC(
   ({ draggableBlock: Draggable, readOnly, className, ...props }) => {
     const { children, element } = props;
 
+    const insideLayout = useInsideLayoutContext();
+    const resizable = !insideLayout && !readOnly;
+
     const {
       align = 'center',
       focused,
@@ -56,7 +60,8 @@ export const MediaEmbedElement: Component = withHOC(
     } = useMediaState({
       urlParsers: [parseTwitterUrl, parseVideoUrl],
     });
-    const width = useResizableStore().get.width();
+    const resizableWidth = useResizableStore().get.width();
+    const width = insideLayout ? '100%' : resizableWidth;
     const provider = embed?.provider;
 
     const isSelected = !readOnly && focused && selected;
@@ -79,6 +84,8 @@ export const MediaEmbedElement: Component = withHOC(
               <Resizable
                 css={isSelected && resizableSelectedStyles}
                 align={align}
+                controlWidth={!insideLayout}
+                hasPadding={false}
                 options={{
                   align,
                   readOnly,
@@ -86,7 +93,7 @@ export const MediaEmbedElement: Component = withHOC(
                   minWidth: isTweet ? 300 : 100,
                 }}
               >
-                {!readOnly && (
+                {resizable && (
                   <ResizeHandle
                     options={{ direction: 'left' }}
                     className={mediaResizeHandleVariants({ direction: 'left' })}
@@ -142,7 +149,7 @@ export const MediaEmbedElement: Component = withHOC(
                   </div>
                 )}
 
-                {!readOnly && (
+                {resizable && (
                   <ResizeHandle
                     options={{ direction: 'right' }}
                     className={mediaResizeHandleVariants({
