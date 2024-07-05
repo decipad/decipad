@@ -44,6 +44,7 @@ export type TopbarGenericProps = {
   readonly access: AccessInfo;
   readonly actions: TopbarActions;
   readonly authors: Authors;
+  readonly notebookName: string;
 
   readonly isEmbed: boolean;
 

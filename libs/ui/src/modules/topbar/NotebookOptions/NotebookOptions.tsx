@@ -1,30 +1,30 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   NotebookMetaDataFragment,
   WorkspaceSwitcherWorkspaceFragment,
 } from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
-import { FC, ReactNode, useState, useContext } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
+import { FC, ReactNode, useContext, useState } from 'react';
 import {
   Archive,
-  Duplicate,
   Download,
+  Duplicate,
   FolderOpen,
   GitBranch,
   Move,
   Trash,
 } from '../../../icons';
-import { MenuList } from '../../../shared/molecules';
 import {
   cssVar,
   p12Medium,
   p12Regular,
   shortAnimationDuration,
 } from '../../../primitives';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
-import { ClientEventsContext } from '@decipad/client-events';
+import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
+import { MenuList } from '../../../shared/molecules';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
@@ -139,15 +139,23 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         )}
         {permissionType !== 'READ' && (
           <>
-            <MenuItem
-              icon={<Download />}
-              onSelect={() => {
-                actions.onDownloadNotebook(id);
-                setIsOpen(false);
-              }}
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<Download />}>
+                  <MinDiv>Download</MinDiv>
+                </TriggerMenuItem>
+              }
             >
-              Download
-            </MenuItem>
+              <MenuItem
+                onSelect={() => {
+                  actions.onDownloadNotebook(id);
+                  setIsOpen(false);
+                }}
+              >
+                JSON
+              </MenuItem>
+            </MenuList>
+
             <MenuItem
               icon={<GitBranch />}
               onSelect={() => {
