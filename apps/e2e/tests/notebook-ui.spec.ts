@@ -132,6 +132,44 @@ test('number catalog snapshot @sidebar', async ({ testUser }) => {
   await snapshot(page, 'Notebook: Number Catalog');
 });
 
+test('check notebooks with calculations open on data tab @sidebar', async ({
+  testUser,
+}) => {
+  const { page, notebook } = testUser;
+  await testUser.importNotebook(notebookSource);
+  await testUser.notebook.waitForEditorToLoad();
+  await notebook.checkNotebookTitle('Number Catalog Test');
+  await notebook.openSidebar();
+  // make sure data tab is open when there are calculations on the notebook
+  await expect(page.getByPlaceholder('Search for variables...')).toBeVisible();
+  await expect(page.getByAltText('Define your inputs')).toBeVisible();
+});
+
+test('checks new notebooks open on insert tab and data tab after calculations are added @sidebar', async ({
+  testUser,
+}) => {
+  const { page, notebook, workspace } = testUser;
+  await notebook.returnToWorkspace();
+  await workspace.createNewNotebook();
+  await testUser.notebook.waitForEditorToLoad();
+  await expect(page.getByPlaceholder('Search for blocks...')).toBeVisible();
+  await notebook.addBlockSidebar('slider');
+
+  const sliderInput = notebook.getSliderLocator('Slider');
+  await sliderInput.waitFor({ state: 'visible' });
+
+  await notebook.closeSidebar();
+  await notebook.addFormula('Calculation', 'Slider + 1');
+
+  await page.reload();
+  await testUser.notebook.waitForEditorToLoad();
+
+  await notebook.openSidebar();
+  // make sure data tab is open when there are calculations on the notebook
+  await expect(page.getByPlaceholder('Search for variables...')).toBeVisible();
+  await expect(page.getByAltText('Define your inputs')).toBeVisible();
+});
+
 test('basic tabs funcionality @tabs', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('create 4 new tabs tabs called Tab #', async () => {
