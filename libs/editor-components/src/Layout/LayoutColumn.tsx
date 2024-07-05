@@ -28,7 +28,9 @@ import {
   createPathRef,
   findNode,
   findNodePath,
+  getNode,
   removeNodes,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { Path } from 'slate';
@@ -63,12 +65,16 @@ export const maybeLeaveBehindEmptyColumn = (
     !Path.equals(fromPath, toPath) &&
     (skipSiblingCheck || !Path.isSibling(fromPath, toPath))
   ) {
+    const { columnWidth = 1 } =
+      getNode<ColumnableElement>(editor, fromPath) ?? {};
+
     insertNodes(
       editor,
       [
         {
           type: ELEMENT_PARAGRAPH,
           id: nanoid(),
+          columnWidth,
           children: [{ text: '' }],
         },
       ],
@@ -119,6 +125,18 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
         maybeLeaveBehindEmptyColumn(editor, dragPath, dropPath, {
           skipSiblingCheck: true,
         });
+
+        // Copy columnWidth from empty column onto dragged node
+        setNodes(
+          editor,
+          {
+            columnWidth: element.columnWidth ?? 1,
+          },
+          {
+            at: dragPath,
+          }
+        );
+
         smartMoveNode(editor, dragPath, dropPathRef.current!, 'before');
         removeNodes(editor, { at: dropPathRef.unref()! });
       });
