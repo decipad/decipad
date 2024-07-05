@@ -5,7 +5,10 @@ import { ELEMENT_LAYOUT, useMyEditorRef } from '@decipad/editor-types';
 import { Layout as UILayout } from '@decipad/ui';
 import { LayoutColumn } from './LayoutColumn';
 import { useSelected } from 'slate-react';
-import { InsideLayoutContext } from '@decipad/react-contexts';
+import {
+  InsideLayoutContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import {
   findNodePath,
   setNodes,
@@ -34,6 +37,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
   }
 
   const editor = useMyEditorRef();
+  const readOnly = useIsEditorReadOnly();
   const selected = useSelected();
   const ref = useRef<HTMLUListElement>(null);
 
@@ -114,7 +118,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
                 relativeWidth={
                   widthOverrides[index] ?? childElement.columnWidth ?? 1
                 }
-                resizable={index !== element.children.length - 1}
+                resizable={!readOnly && index !== element.children.length - 1}
                 getCurrentWidth={() => getNthColumnWidth(index)}
                 getMaxWidth={getGetMaxWidth(index)}
                 setWidthOverride={getSetWidthOverride(index)}
