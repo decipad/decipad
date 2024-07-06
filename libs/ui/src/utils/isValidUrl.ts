@@ -1,8 +1,8 @@
 export const isValidURL = (urlString: string): boolean => {
   try {
     // eslint-disable-next-line no-new
-    new URL(urlString);
-    return true;
+    const parsedUrl = new URL(urlString);
+    return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
   } catch (e) {
     return false;
   }
