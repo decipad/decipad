@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import DeciNumber from '@decipad/number';
-import { serializeResultForRust } from 'libs/compute-backend-js/src/serializeResultForRust';
+import {
+  deserializeResultFromRust,
+  serializeResultForRust,
+} from 'libs/compute-backend-js/src/serializeResultForRust';
 
 describe('serializeResultForRust', () => {
   it('should serialize true', async () => {
@@ -265,3 +268,96 @@ describe('serializeResultForRust', () => {
     });
   });
 });
+
+// describe('deserializeResultFromRust', () => {
+//   it('should deserialize boolean true', () => {
+//     const serializedTrue = {
+//       type: BigUint64Array.from([0n, 0n, 1n]),
+//       data: new Uint8Array([1]),
+//     };
+
+//     const result = deserializeResultFromRust(serializedTrue);
+//     expect(result).toEqual({
+//       type: { kind: 'boolean' },
+//       value: true,
+//     });
+//   });
+
+//   it('should deserialize boolean false', () => {
+//     const serializedFalse = {
+//       type: BigUint64Array.from([0n, 0n, 1n]),
+//       data: new Uint8Array([0]),
+//     };
+
+//     const result = deserializeResultFromRust(serializedFalse);
+//     expect(result).toEqual({
+//       type: { kind: 'boolean' },
+//       value: false,
+//     });
+//   });
+
+//   it('should deserialize positive fractions', () => {
+//     const serializedOneThird = {
+//       type: new BigUint64Array([1n, 0n, 16n]),
+//       data: new Uint8Array(new BigInt64Array([1n, 3n]).buffer),
+//     };
+
+//     const result = deserializeResultFromRust(serializedOneThird);
+//     expect(result).toEqual({
+//       type: { kind: 'number' },
+//       value: new DeciNumber({ n: 1n, d: 3n }),
+//     });
+//   });
+
+//   it('should deserialize negative fractions', () => {
+//     const serializedNegativeOneHalf = {
+//       type: new BigUint64Array([1n, 0n, 16n]),
+//       data: new Uint8Array(new BigInt64Array([-1n, 2n]).buffer),
+//     };
+
+//     const result = deserializeResultFromRust(serializedNegativeOneHalf);
+//     expect(result).toEqual({
+//       type: { kind: 'number' },
+//       value: new DeciNumber({ n: -1n, d: 2n }),
+//     });
+//   });
+
+//   it('should deserialize infinity', () => {
+//     const serializedInfinity = {
+//       type: new BigUint64Array([1n, 0n, 16n]),
+//       data: new Uint8Array(new BigInt64Array([1n, 0n]).buffer),
+//     };
+
+//     const result = deserializeResultFromRust(serializedInfinity);
+//     expect(result).toEqual({
+//       type: { kind: 'number' },
+//       value: new DeciNumber({ infinite: true }),
+//     });
+//   });
+
+//   it('should deserialize negative infinity', () => {
+//     const serializedNegativeInfinity = {
+//       type: new BigUint64Array([1n, 0n, 16n]),
+//       data: new Uint8Array(new BigInt64Array([-1n, 0n]).buffer),
+//     };
+
+//     const result = deserializeResultFromRust(serializedNegativeInfinity);
+//     expect(result).toEqual({
+//       type: { kind: 'number' },
+//       value: new DeciNumber({ s: -1n, infinite: true }),
+//     });
+//   });
+
+//   it('should deserialize a string', () => {
+//     const serializedString = {
+//       type: new BigUint64Array([3n, 0n, 13n]),
+//       data: new TextEncoder().encode('Hello, world!'),
+//     };
+
+//     const result = deserializeResultFromRust(serializedString);
+//     expect(result).toEqual({
+//       type: { kind: 'string' },
+//       value: 'Hello, world!',
+//     });
+//   });
+// });

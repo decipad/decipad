@@ -6,7 +6,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 use wasm_bindgen_test::*;
 
-#[derive(PartialEq, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum DeciResult {
     Boolean(bool),
     String(String),
@@ -194,9 +194,9 @@ pub fn encode_serialized_resut(result: DeciResult, offset_: Option<u64>) -> Obje
 
             let mut column_type_description = Vec::new();
             let mut column_data = Vec::new();
-            for item in column {
+            for item in &column {
                 let item_offset = column_data.len() as u64;
-                let item_js_object = encode_serialized_resut(item, Some(item_offset));
+                let item_js_object = encode_serialized_resut(item.clone(), Some(item_offset));
                 let item_type_description =
                     Reflect::get(&item_js_object, &JsValue::from_str("type"))
                         .unwrap()

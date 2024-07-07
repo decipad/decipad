@@ -1,3 +1,4 @@
+import DeciNumber from '@decipad/number';
 import {
   AnyResult,
   ResultNumber,
@@ -161,10 +162,124 @@ export const serializeResultForRust = async (
   }
 };
 
-export const deserializeResultFromRust = ({
-  type,
-  data,
-}: {
+function decodeNumber(number: bigint): [boolean, ResultType] {
+  const firstBit = (number & BigInt(1 << 63)) !== BigInt(0);
+  const originalNumber = Number(number & BigInt(0x7fffffffffffffff));
+
+  let result: ResultType;
+  switch (originalNumber) {
+    case 0:
+      result = ResultType.Boolean;
+      break;
+    case 1:
+      result = ResultType.Fraction;
+      break;
+    case 2:
+      result = ResultType.Float;
+      break;
+    case 3:
+      result = ResultType.String;
+      break;
+    case 4:
+      result = ResultType.Column;
+      break;
+    default:
+      throw new Error(`Invalid ResultType value: ${originalNumber}`);
+  }
+
+  return [firstBit, result];
+}
+
+function readBigIntFromUint8Array(array: Uint8Array, offset: number): bigint {
+  const buffer = array.slice(offset, offset + 8);
+  return BigInt(new DataView(buffer.buffer).getBigInt64(0, true));
+}
+
+function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
+  const buffer = array.slice(offset, offset + 8);
+  return new DataView(buffer.buffer).getFloat64(0, true);
+}
+
+const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
+  const [isCompressed, resultType] = decodeNumber(typeDescription[0]);
+  if (isCompressed) {
+    throw new Error('Compressed data is not supported at the top level');
+  }
+
+  const offset = Number(typeDescription[1]);
+  const length = Number(typeDescription[2]);
+
+  switch (resultType) {
+    case ResultType.Boolean:
+      return { type: { kind: 'boolean' }, value: data[offset] !== 0 };
+
+    case ResultType.Fraction: {
+      const numerator = readBigIntFromUint8Array(data, offset);
+      const denominator = readBigIntFromUint8Array(data, offset + 8);
+      return {
+        type: { kind: 'number' },
+        value: new DeciNumber({ n: numerator, d: denominator }),
+      };
+    }
+
+    case ResultType.String: {
+      const buffer = data.slice(offset, offset + length);
+      const value = new TextDecoder().decode(buffer);
+      return { type: { kind: 'string' }, value };
+    }
+
+    case ResultType.Float: {
+      throw new Error('Floats are not supported yet');
+    }
+
+    case ResultType.Column: {
+      const [isCompressed] = decodeNumber(typeDescription[3]);
+      const columnContents: Result[] = [];
+
+      if (!isCompressed) {
+        let typeDescriptionOffset = 3;
+        const max = offset + length;
+        while (typeDescriptionOffset < max) {
+          const typeDescriptionSlice = typeDescription.slice(
+            typeDescriptionOffset
+          );
+          const result = decodeData(data, typeDescriptionSlice);
+          columnContents.push(result);
+          typeDescriptionOffset += 3;
+        }
+      } else {
+        const itemCount = Number(typeDescription[4]);
+        const itemLength = Number(typeDescription[5]);
+        for (let i = 0; i < itemCount; i++) {
+          const newOffset = offset + i * itemLength;
+          const typeDescriptionSlice = [...typeDescription.slice(3)];
+          typeDescriptionSlice[0] =
+            typeDescriptionSlice[0] & BigInt(0x7fffffffffffffff);
+          typeDescriptionSlice[1] = BigInt(newOffset);
+          typeDescriptionSlice[2] = BigInt(itemLength);
+
+          columnContents.push(decodeData(data, typeDescriptionSlice));
+        }
+      }
+      return {
+        type: {
+          kind: 'column',
+          cellType: { kind: 'anything' },
+          indexedBy: 'number',
+        }, // TODO fix this
+        value: columnContents,
+      };
+    }
+
+    default:
+      throw new Error('Unsupported result type');
+  }
+};
+
+export const deserializeResultFromRust = (val: {
   type: BigUint64Array;
   data: Uint8Array;
-}) => {};
+}): Result => {
+  const typeDescription = Array.from(val.type);
+  return decodeData(val.data, typeDescription);
+};
