@@ -1,7 +1,7 @@
 import { Button, cssVar, isValidURL, sanitizeInput } from '@decipad/ui';
 import { assertInstanceOf } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { FC, useRef } from 'react';
+import { FC, useMemo, useRef } from 'react';
 import { URLRunner } from '../../runners';
 import { ConnectionProps } from '../types';
 
@@ -9,6 +9,11 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
   assertInstanceOf(runner, URLRunner);
 
   const inputUrlRef = useRef<HTMLInputElement>(null);
+
+  const isValidUrl = useMemo(() => {
+    const url = inputUrlRef.current?.value;
+    return url != null && isValidURL(url);
+  }, [inputUrlRef]);
 
   const onImportUrl = async () => {
     const url = inputUrlRef.current?.value;
@@ -25,7 +30,7 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
   return (
     <Wrapper>
       <input ref={inputUrlRef} type="text" placeholder="Google Sheet URL" />
-      <Button type="primary" onClick={onImportUrl}>
+      <Button type="primary" onClick={onImportUrl} disabled={!isValidUrl}>
         Import
       </Button>
     </Wrapper>
