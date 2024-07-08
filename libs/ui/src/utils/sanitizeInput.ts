@@ -1,8 +1,5 @@
 import DOMPurify from 'dompurify';
-
-function sanitizeUrl(url: string) {
-  return url.replace(/[^-A-Za-z0-9+&@#/%?=~_|!:,.;()]/g, '');
-}
+import { isValidURL } from './isUrl';
 
 export const sanitizeInput = ({
   input,
@@ -12,10 +9,10 @@ export const sanitizeInput = ({
   isURL: boolean;
 }) => {
   if (isURL) {
-    // doesnt check for validity of URLS
-    // use `isValidURL` in your function for that
-    // this is just to prevent XSS attacks
-    return sanitizeUrl(input);
+    if (isValidURL(input)) {
+      return input;
+    }
+    return '';
   }
   return DOMPurify.sanitize(input);
 };
