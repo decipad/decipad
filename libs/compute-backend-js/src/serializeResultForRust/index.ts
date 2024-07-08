@@ -5,6 +5,8 @@ import {
   ResultString,
   ResultBoolean,
   Result,
+  ResultGenerator,
+  OneResult,
 } from 'libs/language-interfaces/src/Result';
 
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
@@ -164,7 +166,9 @@ export const serializeResultForRust = async (
 
 function decodeNumber(number: bigint): [boolean, ResultType] {
   const firstBit = (number & BigInt(1 << 63)) !== BigInt(0);
-  const originalNumber = Number(number & BigInt(0x7fffffffffffffff));
+  const originalNumber = Number(
+    number & ((BigInt(1) << BigInt(63)) - BigInt(1))
+  );
 
   let result: ResultType;
   switch (originalNumber) {
@@ -202,6 +206,7 @@ function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
 
 const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
   const [isCompressed, resultType] = decodeNumber(typeDescription[0]);
+
   if (isCompressed) {
     throw new Error('Compressed data is not supported at the top level');
   }
@@ -216,9 +221,17 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
     case ResultType.Fraction: {
       const numerator = readBigIntFromUint8Array(data, offset);
       const denominator = readBigIntFromUint8Array(data, offset + 8);
+      let deciNumber: DeciNumber;
+      if (denominator === 0n && numerator > 0n) {
+        deciNumber = new DeciNumber({ infinite: true });
+      } else if (denominator === 0n && numerator < 0n) {
+        deciNumber = new DeciNumber({ infinite: true, s: -1 });
+      } else {
+        deciNumber = new DeciNumber({ n: numerator, d: denominator, s: 1n });
+      }
       return {
         type: { kind: 'number' },
-        value: new DeciNumber({ n: numerator, d: denominator }),
+        value: deciNumber,
       };
     }
 
@@ -234,40 +247,50 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
 
     case ResultType.Column: {
       const [isCompressed] = decodeNumber(typeDescription[3]);
-      const columnContents: Result[] = [];
 
+      let generator: ResultGenerator;
       if (!isCompressed) {
-        let typeDescriptionOffset = 3;
-        const max = offset + length;
-        while (typeDescriptionOffset < max) {
-          const typeDescriptionSlice = typeDescription.slice(
-            typeDescriptionOffset
-          );
-          const result = decodeData(data, typeDescriptionSlice);
-          columnContents.push(result);
-          typeDescriptionOffset += 3;
-        }
+        generator = async function* () {
+          let typeDescriptionOffset = 3;
+          let lastIngestedBytePosition = offset;
+          const max = offset + length;
+          while (lastIngestedBytePosition < max) {
+            const typeDescriptionSlice = typeDescription.slice(
+              typeDescriptionOffset
+            );
+            const result = decodeData(data, typeDescriptionSlice);
+            console.log(result.value);
+            yield result.value as OneResult; // TODO get rid of "as"
+            typeDescriptionOffset += 3;
+            lastIngestedBytePosition =
+              Number(typeDescriptionSlice[1]) + Number(typeDescriptionSlice[2]);
+          }
+        };
       } else {
-        const itemCount = Number(typeDescription[4]);
-        const itemLength = Number(typeDescription[5]);
-        for (let i = 0; i < itemCount; i++) {
-          const newOffset = offset + i * itemLength;
-          const typeDescriptionSlice = [...typeDescription.slice(3)];
-          typeDescriptionSlice[0] =
-            typeDescriptionSlice[0] & BigInt(0x7fffffffffffffff);
-          typeDescriptionSlice[1] = BigInt(newOffset);
-          typeDescriptionSlice[2] = BigInt(itemLength);
+        generator = async function* () {
+          const itemCount = Number(typeDescription[4]);
+          const itemLength = Number(typeDescription[5]);
+          for (let i = 0; i < itemCount; i++) {
+            const newOffset = offset + i * itemLength;
+            const typeDescriptionSlice = [...typeDescription.slice(3)];
+            typeDescriptionSlice[0] =
+              typeDescriptionSlice[0] & ((BigInt(1) << BigInt(63)) - BigInt(1));
+            typeDescriptionSlice[1] = BigInt(newOffset);
+            typeDescriptionSlice[2] = BigInt(itemLength);
 
-          columnContents.push(decodeData(data, typeDescriptionSlice));
-        }
+            // TODO get rid of "as"
+            yield decodeData(data, typeDescriptionSlice).value as OneResult;
+          }
+        };
       }
+
       return {
         type: {
           kind: 'column',
-          cellType: { kind: 'anything' },
+          cellType: { kind: 'anything' }, // TODO fix this
           indexedBy: 'number',
-        }, // TODO fix this
-        value: columnContents,
+        },
+        value: generator,
       };
     }
 
