@@ -5,7 +5,6 @@ import { HashLink, NavHashLink } from '@xzar90/react-router-hash-link';
 import { AnchorHTMLAttributes, ComponentProps, ReactNode } from 'react';
 import { RouteObject, matchRoutes } from 'react-router-dom';
 import { useHasRouter } from './routing';
-import { sanitizeInput } from './sanitizeInput';
 
 const SERVER_SIDE_ROUTE_OBJECTS: Array<RouteObject> =
   SERVER_SIDE_ROUTES.flatMap((route) => [
@@ -137,13 +136,11 @@ export const Anchor: React.FC<AnchorProps> = ({
     );
   }
 
-  const safeUrl = sanitizeInput({ input: resolved || '', isURL: true });
-
   return (
     <a
       {...props}
       className={className}
-      href={safeUrl}
+      href={resolved}
       target={sameApp || sameTab ? undefined : '_blank'}
       rel={internal ? undefined : 'noreferrer noopener'}
     />
