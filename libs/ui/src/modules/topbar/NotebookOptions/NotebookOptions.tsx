@@ -4,11 +4,10 @@ import {
   WorkspaceSwitcherWorkspaceFragment,
 } from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import { FC, ReactNode, useContext, useState } from 'react';
 import {
   Archive,
@@ -27,7 +26,7 @@ import {
 } from '../../../primitives';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import { MenuList } from '../../../shared/molecules';
-
+import { downloadPDF } from './downloadPdf';
 export interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly isArchived: boolean;
@@ -49,17 +48,6 @@ export interface NotebookOptionsProps {
   readonly notebookStatus?: ReactNode;
 }
 
-const downloadPDF = () => {
-  const element = document.getElementById('overflowing-editor');
-  html2canvas(element).then((canvas) => {
-    const imgData = canvas.toDataURL('image/png');
-    // eslint-disable-next-line new-cap
-    const pdf = new jsPDF();
-    pdf.addImage(imgData, 'PNG', 0, 0);
-    pdf.save('download.pdf');
-  });
-};
-
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
   permissionType,
   trigger,
@@ -76,6 +64,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
+  const toast = useToast();
 
   return (
     <div css={menuActionsStyles}>
@@ -155,13 +144,13 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuList
               itemTrigger={
                 <TriggerMenuItem icon={<Download />}>
-                  <MinDiv>Download</MinDiv>
+                  <MinDiv>Export</MinDiv>
                 </TriggerMenuItem>
               }
             >
               <MenuItem
                 onSelect={() => {
-                  downloadPDF();
+                  downloadPDF(`${workspaceId}-${id}`, toast);
                 }}
               >
                 PDF
