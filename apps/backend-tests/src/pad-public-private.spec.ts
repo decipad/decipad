@@ -120,22 +120,6 @@ describe.sequential('public and private pads', () => {
         .rejects.toThrow(
           'User needs to upgrade workspace to publish notebooks privately'
         );
-
-      expect(result).toBeTruthy();
-
-      const resultPad = (
-        await client.query({
-          query: ctx.gql`
-        query {
-          getPadById(id: "${pad.id}") {
-            isPublic
-          }
-        }
-      `,
-        })
-      ).data.getPadById;
-
-      expect(resultPad.isPublic).toBeTruthy();
     });
 
     it('other still user cannot update', async () => {

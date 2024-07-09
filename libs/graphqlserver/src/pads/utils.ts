@@ -1,6 +1,8 @@
 import tables from '@decipad/tables';
 
-export const isNotebookOnPremiumWorkspace = (workspaceId: string): boolean => {
+export const isNotebookOnPremiumWorkspace = async (
+  workspaceId?: string
+): Promise<boolean> => {
   if (!workspaceId) {
     return false;
   }

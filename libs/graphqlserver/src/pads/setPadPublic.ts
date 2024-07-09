@@ -4,6 +4,7 @@ import { UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
 import type { MutationResolvers } from '@decipad/graphqlserver-types';
 import { PublishedVersionName } from '@decipad/interfaces';
+import { isNotebookOnPremiumWorkspace } from './utils';
 
 const notebooks = resource('notebook');
 
@@ -56,7 +57,7 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
   }
 
   if (
-    isNotebookOnPremiumWorkspace(pad.workspace_id) &&
+    (await isNotebookOnPremiumWorkspace(pad.workspace_id)) &&
     publishState === 'PUBLIC'
   ) {
     throw new UserInputError(
