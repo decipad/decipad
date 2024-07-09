@@ -1,5 +1,6 @@
 mod infer;
 mod parse;
+mod tests;
 mod types;
 
 use crate::types::DeciCommon;
