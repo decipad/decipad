@@ -1,7 +1,6 @@
 import { once } from '@decipad/utils';
 import type { SupportedEnvKey } from './default';
 import { defaultEnv } from './default';
-import { env } from '@decipad/client-env';
 
 export { defaultEnv };
 
@@ -18,6 +17,6 @@ export const valueOrDefault = (
 
 export const thirdParty = once(() => ({
   googleSheets: {
-    apiKey: env.VITE_GOOGLESHEETS_API_KEY,
+    apiKey: (import.meta as any).env.VITE_GOOGLESHEETS_API_KEY,
   },
 }));
