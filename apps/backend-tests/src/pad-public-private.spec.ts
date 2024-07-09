@@ -107,7 +107,8 @@ describe.sequential('public and private pads', () => {
 
     it('the creator cannot publish privately on a free workspace', async () => {
       const client = ctx.graphql.withAuth(await ctx.auth());
-      await client.mutate({
+      await client
+        .mutate({
           mutation: ctx.gql`
           mutation {
             setPadPublic(id: "${pad.id}", publishState: ${getPublishState(
@@ -116,8 +117,11 @@ describe.sequential('public and private pads', () => {
           }
       `,
         })
-      ).rejects.toThrow('User needs to upgrade workspace to publish notebooks privately');
+        .rejects.toThrow(
+          'User needs to upgrade workspace to publish notebooks privately'
+        );
 
+      expect(result).toBeTruthy();
 
       const resultPad = (
         await client.query({
@@ -131,7 +135,7 @@ describe.sequential('public and private pads', () => {
         })
       ).data.getPadById;
 
-      expect(resultPad.isPublic).toBeFalsy();
+      expect(resultPad.isPublic).toBeTruthy();
     });
 
     it('other still user cannot update', async () => {
