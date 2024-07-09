@@ -57,7 +57,7 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
   }
 
   if (
-    (await isNotebookOnPremiumWorkspace(pad.workspace_id)) &&
+    !(await isNotebookOnPremiumWorkspace(pad.workspace_id)) &&
     publishState === 'PUBLIC'
   ) {
     throw new UserInputError(
