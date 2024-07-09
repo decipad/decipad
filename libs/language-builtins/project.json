@@ -18,7 +18,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/language-builtins"],
       "options": {
-        "command": "npx vitest --run",
+        "command": "npx vitest --run && npx vitest bench --outputJson benchmark.json",
         "cwd": "libs/language-builtins"
       }
     },
