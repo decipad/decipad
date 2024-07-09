@@ -50,3 +50,8 @@ fn test_string() {
     ]);
     println!("{}", res1.get_string());
 }
+
+pub fn sum_runtime(dim: usize) {
+    println!("{}", dim);
+    let res1 = DeciResult::Column(vec![DeciResult::Float(100.0); dim]);
+}

@@ -1,6 +1,6 @@
 mod infer;
 mod parse;
-mod tests;
+pub mod tests;
 mod types;
 
 use infer::infer_columns;

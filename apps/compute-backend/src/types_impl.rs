@@ -403,25 +403,15 @@ impl DeciResult {
     pub fn sum_float(&self) -> DeciResult {
         match self {
             DeciResult::Column(column) => {
-                let mut tempType = DeciResult::Fraction(0, 1);
+                let mut tempType = DeciResult::Float(0.0);
 
-                for fraction in column {
-                    match fraction {
-                        DeciResult::Fraction(numerator, denominator) => {
-                            // Use the existing lcm function to find the common denominator
-                            tempType = tempType + DeciResult::Fraction(*numerator, *denominator);
-                        }
-                        DeciResult::Float(f) => tempType = tempType + DeciResult::Float(*f),
-                        DeciResult::Column(_) => {
-                            tempType = tempType + fraction.sum_float();
-                        }
-                        _ => panic!("Expected a Fraction in the Column"),
-                    }
+                for item in column {
+                    tempType = tempType + item.clone();
                 }
                 tempType
             }
             DeciResult::Float(f) => DeciResult::Float(*f),
-            DeciResult::Fraction(n, d) => DeciResult::Fraction(*n, *d),
+            DeciResult::Fraction(n, d) => DeciResult::Fraction(*n, *d).to_float(),
             _ => panic!("Expected a Column of Fractions"),
         }
     }
