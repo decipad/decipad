@@ -51,8 +51,22 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
     throw new UserInputError('No such pad');
   }
 
+  const workspaceId = pad.workspace_id;
+  let isNotebookOnPremiumPlan = false;
+
+  if (workspaceId) {
+    const workspace = await data.workspaces.get({ id: workspaceId });
+    isNotebookOnPremiumPlan = !!workspace?.isPremium;
+  }
+
   if (pad.banned) {
     throw new UserInputError('Pad is banned');
+  }
+
+  if (!isNotebookOnPremiumPlan && publishState === 'PUBLIC') {
+    throw new UserInputError(
+      'User needs to upgrade workspace to publish notebooks privately'
+    );
   }
 
   const isPublic = publishState !== 'PRIVATE';
