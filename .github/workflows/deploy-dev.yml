@@ -84,7 +84,7 @@ jobs:
           DECI_S3_ACCESS_KEY_ID: '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
           DECI_S3_SECRET_ACCESS_KEY: '${{secrets.DECI_S3_SECRET_ACCESS_KEY}}'
           DECI_S3_PADS_BUCKET: '${{vars.DECI_S3_PADS_BUCKET}}'
-          DECI_S3_PAD_BACKUPS_BUCKET: '${{vars.DEV_DECI_STAGING_S3_PAD_BACKUPS_BUCKET}}'
+          DECI_S3_PAD_BACKUPS_BUCKET: '${{vars.DEV_DECI_S3_PAD_BACKUPS_BUCKET}}'
           DECI_S3_ATTACHMENTS_BUCKET: '${{vars.DEV_DECI_S3_ATTACHMENTS_BUCKET}}'
           DECI_GOOGLESHEETS_API_KEY: '${{secrets.DECI_GOOGLESHEETS_API_KEY}}'
           DECI_GOOGLESHEETS_CLIENT_ID: '${{secrets.DECI_GOOGLESHEETS_CLIENT_ID}}'
@@ -127,7 +127,7 @@ jobs:
           scripts/pull-sam.sh
 
           cd apps/backend
-          export PATH=./node_modules/.bin:$PATH
+          export PATH=../../node_modules/.bin:$PATH
           arc env staging NODE_OPTIONS --enable-source-maps --max_old_space_size=32768
           cd ../..
           scripts/push-sam.sh
