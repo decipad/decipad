@@ -1,5 +1,5 @@
-// eslint-disable-next-line no-restricted-imports
 import { describe, it, expect } from 'vitest';
+// eslint-disable-next-line no-restricted-imports
 import { parseUnit, buildType as t } from '@decipad/language-types';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
 import { parseFunctionSignature, parseType } from './parseType';

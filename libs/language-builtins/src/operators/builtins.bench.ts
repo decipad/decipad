@@ -1,6 +1,8 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, bench } from 'vitest';
 import { operators } from './operators';
 import { FullBuiltinSpec } from '../types';
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { makeContext } from '../utils/testUtils';
 

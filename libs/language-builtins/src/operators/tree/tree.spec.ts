@@ -1,5 +1,5 @@
-// eslint-disable-next-line no-restricted-imports
 import { describe, it, expect } from 'vitest';
+// eslint-disable-next-line no-restricted-imports
 import { Value, buildType } from '@decipad/language-types';
 import { makeContext } from '../../utils/testUtils';
 import { getInstanceof } from '@decipad/utils';
