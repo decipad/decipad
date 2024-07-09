@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import { describe, bench } from 'vitest';
 import { operators } from '../operators';
 import { FullBuiltinSpec } from '../../types';
