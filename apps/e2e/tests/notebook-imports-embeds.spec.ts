@@ -225,3 +225,39 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     ).toBeVisible();
   });
 });
+
+test('CSV integrations are visible on public notebooks', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  test.slow();
+  const { page, notebook } = testUser;
+
+  await notebook.focusOnBody();
+  await notebook.closeSidebar();
+
+  await test.step('importing csv link through csv panel with link', async () => {
+    await notebook.addCSV({
+      method: 'link',
+      link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
+      firstRowHeader: false,
+      varName: 'Variable',
+    });
+
+    await expect(
+      page.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+
+  await test.step('publish notebook', async () => {
+    await notebook.publishNotebook();
+  });
+
+  await test.step('Unregistered user can see integration', async () => {
+    await unregisteredUser.page.goto(page.url());
+
+    await expect(
+      unregisteredUser.page.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+});
