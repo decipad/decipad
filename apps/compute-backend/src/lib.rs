@@ -3,14 +3,13 @@ mod parse;
 mod tests;
 mod types;
 
-use crate::types::DeciCommon;
 use infer::infer_columns;
 
-use deci_result::{decode_serialized_result, DeciResult};
+use deci_result::decode_serialized_result;
 use js_sys;
 use js_sys::Float64Array;
 use num::integer::lcm;
-use types::{DeciFloat, DeciFrac, DeciType, DeciValue, NCol};
+use types::{DeciResult, DeciType};
 mod comparators;
 mod types_impl;
 use js_sys::{Array, BigInt64Array, Object};
@@ -46,32 +45,43 @@ pub enum ComputeErrors {
 pub fn internal_parse_csv(
     csv: &String,
     is_first_header_row: bool,
-) -> Result<(Vec<String>, Vec<DeciValue>), ComputeErrors> {
+) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
     let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
     let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
 
     let mut injected_result_names: Vec<String> = Vec::new();
-    let mut injested_result: Vec<DeciValue> = Vec::new();
+    let mut injested_result: Vec<DeciResult> = Vec::new();
 
     for (index, col) in parsed_csv.iter().enumerate() {
         let inferred_column_type = &inferred_columns[index];
 
         let cohersed_column = match inferred_column_type {
-            DeciType::String => DeciValue::StringColumn(col.value.to_vec()),
-            DeciType::Number => DeciValue::NumberColumn(NCol::from_float(
+            DeciType::String => DeciResult::Column(
                 col.value
                     .iter()
-                    .map(|value| value.parse::<f64>().expect("could not parse inferred col"))
+                    .map(|x| DeciResult::String(x.to_string()))
                     .collect(),
-            )),
-            DeciType::Boolean => DeciValue::BooleanColumn(
+            ),
+            DeciType::Number => DeciResult::Column(
                 col.value
                     .iter()
                     .map(|value| {
-                        value
-                            .to_lowercase()
-                            .parse::<bool>()
-                            .expect("could not parse inferred col")
+                        DeciResult::Float(
+                            value.parse::<f64>().expect("could not parse inferred col"),
+                        )
+                    })
+                    .collect(),
+            ),
+            DeciType::Boolean => DeciResult::Column(
+                col.value
+                    .iter()
+                    .map(|value| {
+                        DeciResult::Boolean(
+                            value
+                                .to_lowercase()
+                                .parse::<bool>()
+                                .expect("could not parse inferred col"),
+                        )
                     })
                     .collect(),
             ),
@@ -85,6 +95,8 @@ pub fn internal_parse_csv(
     Ok((injected_result_names, injested_result))
 }
 
+// -- Can't really convert this function at the moment - will need to use the Result encoder to pass values to js. Once I have access to this, it will be easy. --
+/*
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, ComputeErrors> {
     let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row)?;
@@ -120,10 +132,10 @@ pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, Compu
 
     Ok(obj)
 }
-
+*/
 #[wasm_bindgen]
 pub struct ComputeBackend {
-    values: HashMap<String, DeciValue>,
+    values: HashMap<String, DeciResult>,
 }
 
 ///
@@ -135,7 +147,10 @@ impl ComputeBackend {
     pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
         let numbers = value.to_vec();
 
-        self.values.insert(id, DeciValue::from_floats(numbers));
+        self.values.insert(
+            id,
+            DeciResult::Column(numbers.iter().map(|x| DeciResult::Float(*x)).collect()),
+        );
     }
 
     pub fn insert_number_column_frac(
@@ -144,10 +159,19 @@ impl ComputeBackend {
         nums: &BigInt64Array,
         dens: &BigInt64Array,
     ) {
-        let num = nums.to_vec();
-        let den = dens.to_vec();
+        let numsN = nums.to_vec();
+        let densN = dens.to_vec();
 
-        self.values.insert(id, DeciValue::from_fracs(num, den));
+        self.values.insert(
+            id,
+            DeciResult::Column(
+                numsN
+                    .iter()
+                    .zip(densN.iter())
+                    .map(|(n, d)| DeciResult::Fraction(*n, *d))
+                    .collect(),
+            ),
+        );
     }
 }
 
@@ -165,19 +189,10 @@ impl ComputeBackend {
      * It then returns the IDs of the columns or an error.
      */
 
-    pub fn insert_number_column(&mut self, id: String, value: &Float64Array) {
-        let numbers = value.to_vec();
-
-        self.values.insert(id, DeciValue::from_floats(numbers));
-    }
-
-    /*
-     * only for floats and such
-     */
     pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
-            DeciValue::NumberColumn(col) => col,
+            DeciResult::Column(col) => col,
             _ => unreachable!(),
         };
 
@@ -191,9 +206,10 @@ impl ComputeBackend {
         assert!(start_usize < end_usize);
 
         Some(
-            number_column
-                .get_slice(start_usize, end_usize)
-                .to_vec_float(),
+            number_column[start_usize..end_usize]
+                .iter()
+                .map(|x| x.get_float())
+                .collect(),
         )
     }
 
@@ -203,7 +219,7 @@ impl ComputeBackend {
     pub fn get_slice_string(&mut self, id: String, start: i64, end: i64) -> Option<Vec<String>> {
         let column = self.values.get(&id)?;
         let number_column = match column {
-            DeciValue::StringColumn(col) => col,
+            DeciResult::Column(col) => col,
             _ => unreachable!(),
         };
 
@@ -216,12 +232,17 @@ impl ComputeBackend {
 
         assert!(start_usize < end_usize);
 
-        Some(number_column[start_usize..end_usize].to_vec())
+        Some(
+            number_column[start_usize..end_usize]
+                .iter()
+                .map(|x| x.get_string())
+                .collect(),
+        )
     }
 
-    fn get_value(&mut self, id: String) -> Result<&DeciValue, ComputeErrors> {
+    fn get_value(&mut self, id: String) -> Result<DeciResult, ComputeErrors> {
         match self.values.get(&id) {
-            Some(v) => Ok(v),
+            Some(v) => Ok(v.clone()),
             None => Err(ComputeErrors::UnknownId),
         }
     }
@@ -232,13 +253,10 @@ impl ComputeBackend {
      *
      * @throws Rust Result are exceptions in JS.
      */
-    pub fn sum(&mut self, id: String) -> Result<f64, ComputeErrors> {
-        let column = self.get_value(id)?;
+    pub fn sum(&mut self, id: String) -> f64 {
+        let column: DeciResult = self.get_value(id).unwrap();
 
-        match column {
-            DeciValue::NumberColumn(number_column) => Ok(number_column.sum_float().get_float()),
-            _ => unreachable!(),
-        }
+        column.sum_float().get_float()
     }
 
     pub fn sum_from_js(&mut self, value: &Float64Array) -> f64 {
@@ -265,32 +283,7 @@ impl ComputeBackend {
 
     pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
         let res = decode_serialized_result(result);
-        // implement the rest of this function
-        match res {
-            DeciResult::Column(column) => {
-                let mut sum_numerator: i64 = 0;
-                let mut sum_denominator: i64 = 1;
-
-                for fraction in column {
-                    match fraction {
-                        DeciResult::Fraction(numerator, denominator) => {
-                            // Use the existing lcm function to find the common denominator
-                            let new_denominator = lcm(sum_denominator, denominator);
-
-                            // Adjust the existing sum and the new fraction to the common denominator
-                            sum_numerator = sum_numerator * (new_denominator / sum_denominator)
-                                + numerator * (new_denominator / denominator);
-                            sum_denominator = new_denominator;
-                        }
-                        _ => panic!("Expected a Fraction in the Column"),
-                    }
-                }
-
-                // Convert the final sum to a floating-point number
-                sum_numerator as f64 / sum_denominator as f64
-            }
-            _ => panic!("Expected a Column of Fractions"),
-        }
+        res.sum_float().get_float()
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
@@ -298,31 +291,25 @@ impl ComputeBackend {
         log(&format!("{:?}", res));
         return true;
     }
-    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
-        let column = self.get_value(id)?;
 
-        match column.gt_num(DeciFrac {
-            n: n,
-            d: d,
-            inf: false,
-            und: false,
-        }) {
-            Some(out) => {
-                let outcol = DeciValue::BooleanColumn(out);
-                Ok(column.mask_with(outcol).unwrap().toJsVal())
-            }
-            None => Err(ComputeErrors::IncorrectType),
+    // -- Temporary - Needs to return serialized type --
+    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) {
+        let column: DeciResult = self.get_value(id).unwrap();
+        let mut out: DeciResult = DeciResult::Float(0.0);
+        match column.gt_num(DeciResult::Fraction(n, d)) {
+            DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
+            _ => panic!("Impossible return type"),
         }
+        //out is the value that needs to be passed into the serializer and returned
     }
+
+    // -- Implement all these functions once result is ready --
+
+    /*
     pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.ge_num(DeciFrac {
-            n: n,
-            d: d,
-            inf: false,
-            und: false,
-        }) {
+        match column.ge_num(DeciResult::Fraction(n, d)) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -333,12 +320,7 @@ impl ComputeBackend {
     pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.lt_num(DeciFrac {
-            n: n,
-            d: d,
-            inf: false,
-            und: false,
-        }) {
+        match column.lt_num(DeciResult::Fraction(n, d)) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -349,12 +331,7 @@ impl ComputeBackend {
     pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.le_num(DeciFrac {
-            n: n,
-            d: d,
-            inf: false,
-            und: false,
-        }) {
+        match column.le_num(DeciResult::Fraction(n, d)) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -365,12 +342,7 @@ impl ComputeBackend {
     pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 
-        match column.eq_num(DeciFrac {
-            n: n,
-            d: d,
-            inf: false,
-            und: false,
-        }) {
+        match column.eq_num(DeciResult::Fraction(n, d)) {
             Some(out) => {
                 let outcol = DeciValue::BooleanColumn(out);
                 Ok(column.mask_with(outcol).unwrap().toJsVal())
@@ -378,6 +350,7 @@ impl ComputeBackend {
             None => Err(ComputeErrors::IncorrectType),
         }
     }
+    */
 }
 /*
 #[test]

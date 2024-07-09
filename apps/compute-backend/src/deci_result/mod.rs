@@ -1,20 +1,11 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
+use crate::types::DeciResult;
 use core::panic;
 use js_sys::{Object, Reflect, Uint8Array};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
 use wasm_bindgen_test::*;
-
-#[derive(Clone, PartialEq, Debug)]
-pub enum DeciResult {
-    Boolean(bool),
-    String(String),
-    Fraction(i64, i64),
-    Float(f64),
-    Column(Vec<DeciResult>),
-}
-
 enum ResultType {
     Boolean = 0,
     Fraction = 1,

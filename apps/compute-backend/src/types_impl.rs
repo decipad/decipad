@@ -54,6 +54,23 @@ impl DeciResult {
         }
     }
 
+    pub fn get_string(&self) -> String {
+        match self {
+            DeciResult::String(s) => s.to_string(),
+            DeciResult::Float(f) => f.to_string(),
+            DeciResult::Fraction(n, d) => format!("{n}/{d}"),
+            DeciResult::Boolean(b) => b.to_string(),
+            DeciResult::Column(items) => format!(
+                "[{}]",
+                items
+                    .iter()
+                    .map(|x| x.get_string())
+                    .collect::<Vec<String>>()
+                    .join(", ")
+            ),
+        }
+    }
+
     pub fn reduce(&mut self) {
         match self {
             DeciResult::Fraction(n, d) => {
@@ -385,14 +402,27 @@ impl DeciResult {
 
     pub fn sum_float(&self) -> DeciResult {
         match self {
-            DeciResult::Column(items) => {
-                let mut sum = DeciResult::Float(0.0);
-                for item in items.iter() {
-                    sum = sum + item.clone();
+            DeciResult::Column(column) => {
+                let mut tempType = DeciResult::Fraction(0, 1);
+
+                for fraction in column {
+                    match fraction {
+                        DeciResult::Fraction(numerator, denominator) => {
+                            // Use the existing lcm function to find the common denominator
+                            tempType = tempType + DeciResult::Fraction(*numerator, *denominator);
+                        }
+                        DeciResult::Float(f) => tempType = tempType + DeciResult::Float(*f),
+                        DeciResult::Column(_) => {
+                            tempType = tempType + fraction.sum_float();
+                        }
+                        _ => panic!("Expected a Fraction in the Column"),
+                    }
                 }
-                sum
+                tempType
             }
-            _ => panic!("Can't sum non-column"),
+            DeciResult::Float(f) => DeciResult::Float(*f),
+            DeciResult::Fraction(n, d) => DeciResult::Fraction(*n, *d),
+            _ => panic!("Expected a Column of Fractions"),
         }
     }
 

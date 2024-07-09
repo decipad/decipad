@@ -40,3 +40,13 @@ fn test_results() {
         ])
     )
 }
+
+#[test]
+fn test_string() {
+    let res1 = DeciResult::Column(vec![
+        dcolFromVec(vec![1, 2, 3]),
+        dcolFromVec(vec![4, 5, 6]),
+        dcolFromVec(vec![7, 8, 9]),
+    ]);
+    println!("{}", res1.get_string());
+}
