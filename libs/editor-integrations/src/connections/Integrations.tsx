@@ -139,7 +139,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     loading
   );
 
-  useCreateIntegration(editor, runner);
+  useCreateIntegration(editor, runner, notebookId);
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
