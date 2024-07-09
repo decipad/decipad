@@ -5,7 +5,7 @@ mod types;
 
 use infer::infer_columns;
 
-use deci_result::decode_serialized_result;
+use deci_result::{decode_serialized_result, encode_serialized_resut};
 use js_sys;
 use js_sys::Float64Array;
 use num::integer::lcm;
@@ -95,44 +95,15 @@ pub fn internal_parse_csv(
     Ok((injected_result_names, injested_result))
 }
 
-// -- Can't really convert this function at the moment - will need to use the Result encoder to pass values to js. Once I have access to this, it will be easy. --
-/*
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, ComputeErrors> {
     let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row)?;
 
-    let column_values = Array::new();
-
-    for col in csv_columns {
-        let js_value_arr: Vec<JsValue> = match col {
-            DeciValue::NumberColumn(c) => match c {
-                NCol::FloatCol(float_col) => {
-                    float_col.iter().map(|v| JsValue::from_f64(v.val)).collect()
-                }
-                _ => unreachable!(),
-            },
-            DeciValue::BooleanColumn(c) => c.iter().map(|v| JsValue::from_bool(*v)).collect(),
-            DeciValue::StringColumn(c) => c.iter().map(|v| JsValue::from_str(v)).collect(),
-        };
-
-        column_values.push(&Array::from_iter(js_value_arr.iter()));
-    }
-
-    let js_column_names: Vec<JsValue> = column_names.iter().map(|v| JsValue::from_str(v)).collect();
-
-    let obj = Object::new();
-
-    _ = js_sys::Reflect::set(
-        &obj,
-        &"column_names".into(),
-        &Array::from_iter(js_column_names.iter()),
-    );
-
-    _ = js_sys::Reflect::set(&obj, &"column_values".into(), &column_values);
-
-    Ok(obj)
+    Ok(encode_serialized_resut(
+        DeciResult::Column(csv_columns),
+        None,
+    ))
 }
-*/
 #[wasm_bindgen]
 pub struct ComputeBackend {
     values: HashMap<String, DeciResult>,
@@ -292,65 +263,60 @@ impl ComputeBackend {
         return true;
     }
 
-    // -- Temporary - Needs to return serialized type --
-    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) {
+    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
         let mut out: DeciResult = DeciResult::Float(0.0);
         match column.gt_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
+        encode_serialized_resut(out, None)
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    // -- Implement all these functions once result is ready --
-
-    /*
-    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
-        let column = self.get_value(id)?;
-
+    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+        let column: DeciResult = self.get_value(id).unwrap();
+        let mut out: DeciResult = DeciResult::Float(0.0);
         match column.ge_num(DeciResult::Fraction(n, d)) {
-            Some(out) => {
-                let outcol = DeciValue::BooleanColumn(out);
-                Ok(column.mask_with(outcol).unwrap().toJsVal())
-            }
-            None => Err(ComputeErrors::IncorrectType),
+            DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
+            _ => panic!("Impossible return type"),
         }
+        encode_serialized_resut(out, None)
+        //out is the value that needs to be passed into the serializer and returned
     }
-    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
-        let column = self.get_value(id)?;
 
+    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+        let column: DeciResult = self.get_value(id).unwrap();
+        let mut out: DeciResult = DeciResult::Float(0.0);
         match column.lt_num(DeciResult::Fraction(n, d)) {
-            Some(out) => {
-                let outcol = DeciValue::BooleanColumn(out);
-                Ok(column.mask_with(outcol).unwrap().toJsVal())
-            }
-            None => Err(ComputeErrors::IncorrectType),
+            DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
+            _ => panic!("Impossible return type"),
         }
+        encode_serialized_resut(out, None)
+        //out is the value that needs to be passed into the serializer and returned
     }
-    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
-        let column = self.get_value(id)?;
 
+    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+        let column: DeciResult = self.get_value(id).unwrap();
+        let mut out: DeciResult = DeciResult::Float(0.0);
         match column.le_num(DeciResult::Fraction(n, d)) {
-            Some(out) => {
-                let outcol = DeciValue::BooleanColumn(out);
-                Ok(column.mask_with(outcol).unwrap().toJsVal())
-            }
-            None => Err(ComputeErrors::IncorrectType),
+            DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
+            _ => panic!("Impossible return type"),
         }
+        encode_serialized_resut(out, None)
+        //out is the value that needs to be passed into the serializer and returned
     }
-    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
-        let column = self.get_value(id)?;
 
+    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+        let column: DeciResult = self.get_value(id).unwrap();
+        let mut out: DeciResult = DeciResult::Float(0.0);
         match column.eq_num(DeciResult::Fraction(n, d)) {
-            Some(out) => {
-                let outcol = DeciValue::BooleanColumn(out);
-                Ok(column.mask_with(outcol).unwrap().toJsVal())
-            }
-            None => Err(ComputeErrors::IncorrectType),
+            DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
+            _ => panic!("Impossible return type"),
         }
+        encode_serialized_resut(out, None)
+        //out is the value that needs to be passed into the serializer and returned
     }
-    */
 }
 /*
 #[test]
