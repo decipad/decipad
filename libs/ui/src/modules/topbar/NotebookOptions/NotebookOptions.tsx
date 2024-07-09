@@ -25,7 +25,7 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
-import { MenuList } from '../../../shared/molecules';
+import { BetaBadge, MenuList } from '../../../shared/molecules';
 import { downloadPDF } from './downloadPdf';
 export interface NotebookOptionsProps {
   readonly notebookId: string;
@@ -151,14 +151,37 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
               <MenuItem
                 onSelect={() => {
                   downloadPDF(`${workspaceId}-${id}`, toast);
+                  clientEvent({
+                    segmentEvent: {
+                      type: 'action',
+                      action: 'Notebook Downloaded',
+                      props: {
+                        analytics_source: 'frontend',
+                        format: 'pdf',
+                      },
+                    },
+                  });
                 }}
               >
-                PDF
+                <span>PDF</span>
+                <div css={{ display: 'inline-block', marginLeft: 20 }}>
+                  <BetaBadge />
+                </div>
               </MenuItem>
               <MenuItem
                 onSelect={() => {
                   actions.onDownloadNotebook(id);
                   setIsOpen(false);
+                  clientEvent({
+                    segmentEvent: {
+                      type: 'action',
+                      action: 'Notebook Downloaded',
+                      props: {
+                        analytics_source: 'frontend',
+                        format: 'json',
+                      },
+                    },
+                  });
                 }}
               >
                 JSON

@@ -2,7 +2,7 @@ import type { ToastContextType } from '@decipad/toast';
 
 declare module './downloadPdf' {
   export const downloadPDF: (
-    nId: number,
+    nId: string,
     toast: ToastContextType
   ) => Promise<void>;
 }
