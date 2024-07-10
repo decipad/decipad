@@ -91,16 +91,15 @@ export const serializeResultForRust = async (
     }
     case 'column': {
       const columnResult = result as Result<'column'>;
-
       const dataArray: Uint8Array[] = [];
+      const typeArray: BigUint64Array[] = [];
       let dataLength = 0;
       let uniformDataLength = true;
-      const typeArray: BigUint64Array[] = [];
-      let contentType: BigUint64Array | undefined = undefined;
-      for await (const val of columnResult.value()) {
+      let contentTypeInt: BigUint64Array | undefined = undefined;
+      for await (const value of columnResult.value()) {
         const serialized = await serializeResultForRust(
           {
-            value: val,
+            value,
             type: columnResult.type.cellType,
           },
           dataLength
@@ -108,8 +107,8 @@ export const serializeResultForRust = async (
         if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
           uniformDataLength = false;
         }
-        if (!contentType) {
-          contentType = serialized.type;
+        if (!contentTypeInt) {
+          contentTypeInt = serialized.type;
         }
         dataLength += serialized.data.length;
         typeArray.push(serialized.type);
@@ -123,48 +122,57 @@ export const serializeResultForRust = async (
         data.set(d, dataOffset);
         dataOffset += d.length;
       }
+      const contentIsCollectionType =
+        columnResult.type.cellType.kind === 'column';
+      if (contentIsCollectionType) {
+        const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
+        let collectionTypesOffset = 0;
+        let atomicTypesOffset = atomicTypesIndex * 3 + 3;
 
-      if (uniformDataLength && contentType !== undefined) {
-        // convert content type to compressed content type
-        contentType[0] = contentType[0] | (1n << 63n); // columns
-        contentType[1] = BigInt(dataArray.length); // length
-        contentType[2] = BigInt(dataArray[0].length); // content length
-        // Create the type byte array
-        const type = BigUint64Array.from([
-          // column type
-          BigInt(ResultType.Column), // type
-          BigInt(dataOffset), // offset
-          BigInt(data.length), // length
-          // contents type
-          ...contentType,
-        ]);
-        return {
-          type,
-          data,
-        };
-      } else {
-        // uncompressed
-        console.log(typeArray);
         const type = new BigUint64Array(3 + typeArray.length * 3);
-        type[0] = BigInt(ResultType.Column); // type
-        type[1] = BigInt(1); // offset
-        type[2] = BigInt(typeArray.length); // length
 
-        let dataTypeOffset = 0;
-        typeArray.forEach((ta) => {
-          dataTypeOffset += Number(3n * ta[1] + 3n * ta[2]);
+        typeArray.forEach((ts) => {
+          const collectionTypes = ts.subarray(0, atomicTypesIndex);
+          const atomicTypes = ts.subarray(atomicTypesIndex);
+          console.log('ct', collectionTypes);
+          console.log('at', atomicTypes);
+
+          collectionTypes.forEach((ct) => {
+            type[collectionTypesOffset] = ct;
+            collectionTypesOffset += 1;
+          });
+          atomicTypes.forEach((at) => {
+            type[atomicTypesOffset] = at;
+            collectionTypesOffset += 1;
+          });
         });
-        console.log('dataTypeOffset', dataTypeOffset);
+        return { type, data };
+      } else {
+        const type = new BigUint64Array(3 + typeArray.length * 3);
+        type[0] = BigInt(ResultType.Column);
+        type[1] = 1n;
+        type[2] = BigInt(typeArray.length);
+        typeArray.forEach((t, i) => {
+          type[i * 3 + 3] = t[0];
+          type[i * 3 + 4] = t[1];
+          type[i * 3 + 5] = t[2];
+        });
+
         return {
           type,
           data,
         };
       }
     }
+
     default: {
       throw new Error(`Unsupported type ${result.type.kind}`);
     }
   }
+};
+
+const isAtomic = (resultType: ResultType) => {
+  return resultType === ResultType.Column ? false : true;
 };
 
 function decodeNumber(number: bigint): [boolean, ResultType] {

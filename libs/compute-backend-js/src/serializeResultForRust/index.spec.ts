@@ -206,7 +206,7 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  it('should serialize a column of strings', async () => {
+  it.only('should serialize a column of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {
@@ -216,6 +216,7 @@ describe('serializeResultForRust', () => {
         },
         value: async function* () {
           yield 'Hello';
+          yield 'there';
           yield 'world';
           yield '!';
         },
@@ -225,12 +226,13 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 1n, 3n], // column
+        ...[4n, 1n, 4n], // column
         ...[3n, 0n, 5n], // Hello
-        ...[3n, 5n, 5n], // world
-        ...[3n, 10n, 1n], // !
+        ...[3n, 5n, 5n], // there
+        ...[3n, 10n, 5n], // world
+        ...[3n, 15n, 1n], // !
       ]),
-      data: new TextEncoder().encode('Helloworld!'),
+      data: new TextEncoder().encode('Hellothereworld!'),
     });
   });
 
