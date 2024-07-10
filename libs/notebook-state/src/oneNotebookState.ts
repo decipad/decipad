@@ -5,8 +5,8 @@ import { take } from 'rxjs';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
-import { createRemoteComputerClient } from '@decipad/remote-computer';
-import { getComputer } from '@decipad/computer';
+import { Result, createRemoteComputerClient } from '@decipad/remote-computer';
+import { getComputer, materializeResult } from '@decipad/computer';
 import { isServerSideRendering } from '@decipad/support';
 import { type Computer } from '@decipad/computer-interfaces';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
@@ -17,6 +17,7 @@ import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
+import { pushResultToComputer } from '../../editor-live-connect/src';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -115,6 +116,39 @@ export const createNotebookStore = (
       if (!computer) {
         throw new Error('Where is my computer');
       }
+
+      window.exportResults = async (): Promise<string> => {
+        const results = computer.results$.get();
+
+        const goodResults: Record<string, [string, Result.Result]> = {};
+
+        for (const [id, result] of Object.entries(results.blockResults)) {
+          if (result.type === 'identified-error') {
+            continue;
+          }
+
+          const varName = computer.getSymbolDefinedInBlock(id);
+          if (varName == null) {
+            continue;
+          }
+
+          // eslint-disable-next-line no-await-in-loop
+          const materializedResult = await materializeResult(result.result);
+
+          goodResults[id] = [varName, materializedResult];
+        }
+
+        return JSON.stringify(goodResults);
+      };
+
+      window.importResults = (stringResults: string) => {
+        const goodResults: Record<string, [string, Result.Result]> =
+          JSON.parse(stringResults);
+
+        for (const [id, [varName, result]] of Object.entries(goodResults)) {
+          pushResultToComputer(computer, id, varName, result);
+        }
+      };
 
       const controller = new EditorController(notebookId, plugins);
       const blockProcessor = new BlockProcessor(
