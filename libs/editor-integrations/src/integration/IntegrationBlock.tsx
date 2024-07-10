@@ -58,9 +58,9 @@ export const IntegrationBlock: PlateComponent = ({
 
   const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
-  const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
+  const [setSidebar, setBlockId] = useNotebookMetaData((s) => [
     s.setSidebar,
-    s.setIntegrationBlockId,
+    s.setBlockId,
   ]);
 
   const editor = useMyEditorRef();
@@ -99,7 +99,7 @@ export const IntegrationBlock: PlateComponent = ({
       text: 'Edit',
       onClick: () => {
         setSidebar('edit-integration');
-        setIntegrationBlockId(element.id);
+        setBlockId(element.id);
       },
       icon: <icons.Edit />,
     },

@@ -1,8 +1,8 @@
-import type { FC } from 'react';
-import { SidebarComponentProps } from './types';
 import { EditIntegration } from '@decipad/editor-integrations';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import type { FC } from 'react';
+import { SidebarComponentProps } from './types';
 
 const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
   notebookId,
@@ -12,14 +12,14 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
     variables: { id: notebookId },
   });
 
-  const integrationBlockId = useNotebookMetaData((s) => s.integrationBlockId);
+  const [blockId] = useNotebookMetaData((s) => [s.blockId]);
 
   const workspaceId = meta.data?.getPadById?.workspace?.id;
   if (workspaceId == null) {
     return <>Sorry, you cannot use integrations right now.</>;
   }
 
-  if (integrationBlockId == null) {
+  if (blockId == null) {
     return (
       <>
         Sorry, but we don't know which integration you are editing, please
@@ -32,7 +32,7 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
     <EditIntegration
       workspaceId={workspaceId}
       editor={editor}
-      integrationBlockId={integrationBlockId}
+      blockId={blockId}
     />
   );
 };

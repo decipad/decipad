@@ -34,8 +34,8 @@ export interface NotebookMetaDataType {
   readonly workspacePlan: string;
   readonly setWorkspacePlan: (workspacePlan: string) => void;
 
-  readonly integrationBlockId: string | undefined;
-  readonly setIntegrationBlockId: (blockId: string) => void;
+  readonly blockId: string | undefined;
+  readonly setBlockId: (blockId: string) => void;
 }
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
@@ -44,9 +44,9 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       return {
         sidebarTab: 'block',
         // hahahahha, try remove the `as undefined`.
-        integrationBlockId: undefined as undefined,
-        setIntegrationBlockId(blockId) {
-          set({ integrationBlockId: blockId });
+        blockId: undefined as undefined,
+        setBlockId(blockId) {
+          set({ blockId: blockId });
         },
 
         sidebarComponent: isE2E() ? 'closed' : 'default-sidebar',

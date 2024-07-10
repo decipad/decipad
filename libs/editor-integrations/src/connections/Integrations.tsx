@@ -1,16 +1,37 @@
+import { Computer } from '@decipad/computer-interfaces';
+import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
-  getConnectionDisplayLabel,
-  useConnectionStore,
-  useResourceUsage,
-  useNotebookMetaData,
+  useComputer,
+  useEditorController,
+  useGlobalFindNode,
+  useGlobalFindNodeEntry,
+  useLiveConnectionWorker,
+} from '@decipad/editor-hooks';
+import {
+  ELEMENT_INTEGRATION,
+  ImportElementSource,
+  IntegrationTypes,
+  MyEditor,
+} from '@decipad/editor-types';
+import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
+import {
   ExecutionContext,
+  getConnectionDisplayLabel,
   TExecution,
+  useConnectionStore,
+  useNotebookMetaData,
+  useResourceUsage,
 } from '@decipad/react-contexts';
+import { Result } from '@decipad/remote-computer';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   S,
   SelectIntegration,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
+import { getNodeString } from '@udecode/plate-common';
+import { Close } from 'libs/ui/src/icons';
+import omit from 'lodash/omit';
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -20,33 +41,13 @@ import {
   useResetState,
 } from '../hooks';
 import {
-  ImportElementSource,
-  IntegrationTypes,
-  MyEditor,
-} from '@decipad/editor-types';
-import { UpgradeWarningBlock } from '@decipad/editor-components';
-import {
   CodeRunner,
   GenericContainerRunner,
   URLRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
-import { notebooks, useRouteParams } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
-import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
-import { Close } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
-import {
-  useComputer,
-  useEditorController,
-  useGlobalFindNode,
-  useGlobalFindNodeEntry,
-  useLiveConnectionWorker,
-} from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
-import { getNodeString } from '@udecode/plate-common';
-import omit from 'lodash/omit';
-import { Computer } from '@decipad/computer-interfaces';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -203,7 +204,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   return <ConcreteIntegration {...props} />;
 };
 
-type EditIntegrationProps = IntegrationProps & { integrationBlockId: string };
+type EditIntegrationProps = IntegrationProps & { blockId: string };
 type ConcreteEditIntegrationProps = EditIntegrationProps & {
   block: IntegrationTypes.IntegrationBlock;
 };
@@ -337,11 +338,11 @@ export const EditIntegration: FC<EditIntegrationProps> = (props) => {
     );
   }
 
-  const block = findNode((n) => n.id === props.integrationBlockId) as
+  const block = findNode((n) => n.id === props.blockId) as
     | IntegrationTypes.IntegrationBlock
     | undefined;
 
-  if (block == null || block.type !== 'integration-block') {
+  if (block == null || block.type !== ELEMENT_INTEGRATION) {
     return (
       <EmptyWrapper>
         Sorry, this integration seems to not exist in your notebook.
