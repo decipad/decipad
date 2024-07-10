@@ -6123,7 +6123,7 @@
     "@opensearch-project/opensearch" "^2.2.1"
     memoizee "^0.4.15"
 
-"@nasa-gcn/architect-plugin-search@^1.2.0":
+"@nasa-gcn/architect-plugin-search@1.3.0":
   version "1.3.0"
   resolved "https://registry.yarnpkg.com/@nasa-gcn/architect-plugin-search/-/architect-plugin-search-1.3.0.tgz#8ae8156a1fad1fe093a9cc7f352e379e4d598f1f"
   integrity sha512-yPhXsyWjrsDUWpQoUkKBbpJii47Cp7vBvmaINjGjNd25b9LoCNH97WS6jailODTP1O5mN1a4T/SpNqAxsSwQ8w==
