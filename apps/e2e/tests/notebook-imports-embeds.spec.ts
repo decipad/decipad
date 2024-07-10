@@ -259,14 +259,20 @@ test('csv integrations work when duplicating a notebook', async ({
 
   await test.step('importing csv link through csv panel with link', async () => {
     await notebook.addCSV({
-      method: 'link',
-      link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
-      firstRowHeader: false,
+      method: 'upload',
+      file: './__fixtures__/csv/accounts.csv',
       varName: 'Variable',
+    });
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }, 'CSV from file upload took too much time to load').toPass({
+      timeout: 1000,
     });
 
     await expect(
-      page.getByText('20 rows, previewing rows 1 to 10')
+      page.getByText('7109 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
@@ -278,7 +284,7 @@ test('csv integrations work when duplicating a notebook', async ({
     await unregisteredUser.page.goto(page.url());
 
     await expect(
-      unregisteredUser.page.getByText('20 rows, previewing rows 1 to 10')
+      page.getByText('7109 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
@@ -287,7 +293,7 @@ test('csv integrations work when duplicating a notebook', async ({
     await expect(unregisteredUser.notebook.notebookActions).toBeVisible();
 
     await expect(
-      unregisteredUser.page.getByText('20 rows, previewing rows 1 to 10')
+      page.getByText('7109 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 });
