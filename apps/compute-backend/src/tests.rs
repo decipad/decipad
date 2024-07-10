@@ -1,11 +1,5 @@
-use crate::deci_result::decode_serialized_result;
 use crate::types::DeciResult;
-use conv::{ApproxInto, UnwrapOrInf};
 use js_sys;
-use js_sys::Float64Array;
-use js_sys::{Array, BigInt64Array, Object};
-use num::integer::{gcd, lcm};
-use std::{collections::HashMap, iter::FromIterator};
 
 pub fn dcolFromVec(input: Vec<i64>) -> DeciResult {
     DeciResult::Column(input.iter().map(|x| DeciResult::Float(*x as f64)).collect())

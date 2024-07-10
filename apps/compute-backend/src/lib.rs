@@ -12,9 +12,9 @@ use num::integer::lcm;
 use types::{DeciResult, DeciType};
 mod comparators;
 mod types_impl;
-use js_sys::{Array, BigInt64Array, Object};
+use js_sys::{BigInt64Array, Object};
 use parse::csv_to_parsed;
-use std::{collections::HashMap, iter::FromIterator};
+use std::{collections::HashMap};
 use wasm_bindgen::prelude::*;
 
 pub mod deci_result;

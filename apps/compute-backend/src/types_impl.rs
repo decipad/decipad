@@ -1,6 +1,4 @@
 use std::{
-    cmp::min,
-    iter::FromIterator,
     ops::{Add, Div, Mul, Sub},
 };
 
@@ -10,12 +8,10 @@ use num::{
     Zero,
 };
 
-use conv::{ApproxInto, UnwrapOrInf};
-use wasm_bindgen::JsValue;
+use conv::{ApproxInto};
 
 use crate::types::DeciResult;
 
-use js_sys::{Array, Object};
 
 ///
 /// This file contains the implementation functions for Rust primitives

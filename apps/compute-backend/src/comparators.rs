@@ -2,9 +2,7 @@ use conv::ApproxInto;
 
 use crate::types::DeciResult;
 
-use crate::types_impl;
 
-use core::fmt;
 use std::cmp::{PartialEq, PartialOrd};
 
 impl PartialEq for DeciResult {
