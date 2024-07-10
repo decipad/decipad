@@ -1,5 +1,4 @@
 use crate::types::DeciResult;
-use js_sys;
 
 pub fn dcolFromVec(input: Vec<i64>) -> DeciResult {
     DeciResult::Column(input.iter().map(|x| DeciResult::Float(*x as f64)).collect())
