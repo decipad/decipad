@@ -31,7 +31,7 @@ export type SerializedResult = {
 
 export const serializeResultForRust = async (
   result: AnyResult,
-  offset: number
+  dataOffset: number
 ): Promise<SerializedResult> => {
   result.type.kind;
   switch (result.type.kind) {
@@ -47,7 +47,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.Fraction), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(fixedLengths[ResultType.Fraction]), // length
       ]);
 
@@ -63,7 +63,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.Boolean), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(fixedLengths[ResultType.Boolean]), // length
       ]);
 
@@ -79,7 +79,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.String), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(data.length), // length
       ]);
 
@@ -91,16 +91,15 @@ export const serializeResultForRust = async (
     }
     case 'column': {
       const columnResult = result as Result<'column'>;
-
       const dataArray: Uint8Array[] = [];
+      const typeArray: BigUint64Array[] = [];
       let dataLength = 0;
       let uniformDataLength = true;
-      const typeArray: BigUint64Array[] = [];
-      let contentType: BigUint64Array | undefined = undefined;
-      for await (const val of columnResult.value()) {
+      let contentTypeInt: BigUint64Array | undefined = undefined;
+      for await (const value of columnResult.value()) {
         const serialized = await serializeResultForRust(
           {
-            value: val,
+            value,
             type: columnResult.type.cellType,
           },
           dataLength
@@ -108,8 +107,8 @@ export const serializeResultForRust = async (
         if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
           uniformDataLength = false;
         }
-        if (!contentType) {
-          contentType = serialized.type;
+        if (!contentTypeInt) {
+          contentTypeInt = serialized.type;
         }
         dataLength += serialized.data.length;
         typeArray.push(serialized.type);
@@ -123,45 +122,63 @@ export const serializeResultForRust = async (
         data.set(d, dataOffset);
         dataOffset += d.length;
       }
+      const contentIsCollectionType =
+        columnResult.type.cellType.kind === 'column';
+      if (contentIsCollectionType) {
+        const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
 
-      if (uniformDataLength && contentType !== undefined) {
-        // convert content type to compressed content type
-        contentType[0] = contentType[0] | (1n << 63n); // columns
-        contentType[1] = BigInt(dataArray.length); // length
-        contentType[2] = BigInt(dataArray[0].length); // content length
-        // Create the type byte array
-        const type = BigUint64Array.from([
-          // column type
-          BigInt(ResultType.Column), // type
-          BigInt(offset), // offset
-          BigInt(data.length), // length
-          // contents type
-          ...contentType,
-        ]);
-        return {
-          type,
-          data,
-        };
+        let typeArrayLength = 3;
+        typeArray.forEach((ta) => (typeArrayLength += ta.length));
+        const type = new BigUint64Array(typeArrayLength);
+
+        let collectionTypesOffset = 0;
+        let atomicTypesOffset = atomicTypesIndex + 3;
+
+        typeArray.forEach((ts) => {
+          const collectionTypes = ts.subarray(0, atomicTypesIndex);
+          const atomicTypes = ts.subarray(atomicTypesIndex);
+          console.log('ct', collectionTypes);
+          console.log('at', atomicTypes);
+
+          collectionTypes.forEach((ct) => {
+            console.log(collectionTypesOffset);
+            type[collectionTypesOffset] = ct;
+            collectionTypesOffset += 1;
+          });
+          atomicTypes.forEach((at) => {
+            type[atomicTypesOffset] = at;
+            atomicTypesOffset += 1;
+          });
+          console.log('type', type);
+        });
+
+        return { type, data };
       } else {
         const type = new BigUint64Array(3 + typeArray.length * 3);
-        type[0] = BigInt(ResultType.Column); // type
-        type[1] = BigInt(offset); // offset
-        type[2] = BigInt(data.length); // length
+        type[0] = BigInt(ResultType.Column);
+        type[1] = 1n;
+        type[2] = BigInt(typeArray.length);
         typeArray.forEach((t, i) => {
           type[i * 3 + 3] = t[0];
           type[i * 3 + 4] = t[1];
           type[i * 3 + 5] = t[2];
         });
+
         return {
           type,
           data,
         };
       }
     }
+
     default: {
       throw new Error(`Unsupported type ${result.type.kind}`);
     }
   }
+};
+
+const isAtomic = (resultType: ResultType) => {
+  return resultType === ResultType.Column ? false : true;
 };
 
 function decodeNumber(number: bigint): [boolean, ResultType] {
@@ -204,19 +221,26 @@ function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
   return new DataView(buffer.buffer).getFloat64(0, true);
 }
 
-const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
-  const [isCompressed, resultType] = decodeNumber(typeDescription[0]);
+const decodeData = (
+  data: Uint8Array,
+  typeDescription: bigint[],
+  typeDescriptionPointer = 0
+): Result => {
+  const [isCompressed, resultType] = decodeNumber(
+    typeDescription[3 * typeDescriptionPointer]
+  );
 
   if (isCompressed) {
     throw new Error('Compressed data is not supported at the top level');
   }
 
-  const offset = Number(typeDescription[1]);
-  const length = Number(typeDescription[2]);
+  const offset = Number(typeDescription[3 * typeDescriptionPointer + 1]);
+  const length = Number(typeDescription[3 * typeDescriptionPointer + 2]);
 
   switch (resultType) {
-    case ResultType.Boolean:
+    case ResultType.Boolean: {
       return { type: { kind: 'boolean' }, value: data[offset] !== 0 };
+    }
 
     case ResultType.Fraction: {
       const numerator = readBigIntFromUint8Array(data, offset);
@@ -247,23 +271,18 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
 
     case ResultType.Column: {
       const [isCompressed] = decodeNumber(typeDescription[3]);
+      const dataTypeOffset = offset;
+      const dataTypeLength = length;
 
       let generator: ResultGenerator;
       if (!isCompressed) {
         generator = async function* () {
-          let typeDescriptionOffset = 3;
-          let lastIngestedBytePosition = offset;
-          const max = offset + length;
-          while (lastIngestedBytePosition < max) {
-            const typeDescriptionSlice = typeDescription.slice(
-              typeDescriptionOffset
-            );
-            const result = decodeData(data, typeDescriptionSlice);
-            console.log(result.value);
-            yield result.value as OneResult; // TODO get rid of "as"
-            typeDescriptionOffset += 3;
-            lastIngestedBytePosition =
-              Number(typeDescriptionSlice[1]) + Number(typeDescriptionSlice[2]);
+          for (
+            let i = dataTypeOffset;
+            i < dataTypeOffset + dataTypeLength;
+            i++
+          ) {
+            yield decodeData(data, typeDescription, i).value as OneResult;
           }
         };
       } else {
@@ -283,7 +302,6 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
           }
         };
       }
-
       return {
         type: {
           kind: 'column',
@@ -303,6 +321,7 @@ export const deserializeResultFromRust = (val: {
   type: BigUint64Array;
   data: Uint8Array;
 }): Result => {
-  const typeDescription = Array.from(val.type);
-  return decodeData(val.data, typeDescription);
+  const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
+  const result = decodeData(val.data, typeDescription);
+  return result;
 };

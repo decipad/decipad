@@ -206,7 +206,7 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  it('should serialize a column of strings', async () => {
+  it.only('should serialize a column of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {
@@ -216,6 +216,7 @@ describe('serializeResultForRust', () => {
         },
         value: async function* () {
           yield 'Hello';
+          yield 'there';
           yield 'world';
           yield '!';
         },
@@ -225,12 +226,13 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 0n, 11n], // column
+        ...[4n, 1n, 4n], // column
         ...[3n, 0n, 5n], // Hello
-        ...[3n, 5n, 5n], // world
-        ...[3n, 10n, 1n], // !
+        ...[3n, 5n, 5n], // there
+        ...[3n, 10n, 5n], // world
+        ...[3n, 15n, 1n], // !
       ]),
-      data: new TextEncoder().encode('Helloworld!'),
+      data: new TextEncoder().encode('Hellothereworld!'),
     });
   });
 
@@ -267,6 +269,46 @@ describe('serializeResultForRust', () => {
         ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
       ]),
       data: new Uint8Array([1, 0, 0, 1]),
+    });
+  });
+
+  it.only('should serialize a column of columns of strings', async () => {
+    const column = await serializeResultForRust(
+      {
+        type: {
+          kind: 'column',
+          indexedBy: 'number',
+          cellType: {
+            kind: 'column',
+            indexedBy: 'number',
+            cellType: { kind: 'string' },
+          },
+        },
+        value: async function* () {
+          yield async function* () {
+            yield 'Hello';
+            yield 'World!';
+          };
+          yield async function* () {
+            yield 'Deci';
+            yield 'Pad';
+          };
+        },
+      },
+      0
+    );
+
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 1n, 2n], // outer column
+        ...[4n, 3n, 2n], // first inner column
+        ...[4n, 5n, 2n], // second inner column
+        ...[3n, 0n, 5n], // Hello
+        ...[3n, 5n, 6n], // World!
+        ...[3n, 10n, 4n], // Deci
+        ...[3n, 13n, 3n], // Pad
+      ]),
+      data: new TextEncoder().encode('HelloWorld!DeciPad'),
     });
   });
 });
@@ -393,8 +435,14 @@ describe('deserializeResultFromRust', () => {
 
   it('should deserialize uncompressed column of booleans', async () => {
     const serialized = createSerializedResult(
-      [4n, 0n, 3n, 0n, 0n, 1n, 0n, 1n, 1n, 0n, 2n, 1n],
-      [1, 0, 1]
+      [
+        ...[4n, 1n, 4n], // column
+        ...[0n, 0n, 1n], // boolean
+        ...[0n, 1n, 1n], // boolean
+        ...[0n, 2n, 1n], // boolean
+        ...[0n, 3n, 1n], // boolean
+      ],
+      [1, 0, 1, 0]
     );
 
     const result = deserializeResultFromRust(serialized);
@@ -406,24 +454,16 @@ describe('deserializeResultFromRust', () => {
       values.push(value);
     }
 
-    expect(values).toEqual([true, false, true]);
+    expect(values).toEqual([true, false, true, false]);
   });
 
   it('should deserialize uncompressed column of fractions', async () => {
     const serialized: SerializedResult = {
       type: new BigUint64Array([
-        4n,
-        0n,
-        48n,
-        1n,
-        0n,
-        16n,
-        1n,
-        16n,
-        16n,
-        1n,
-        32n,
-        16n,
+        ...[4n, 1n, 3n],
+        ...[1n, 0n, 16n],
+        ...[1n, 16n, 16n],
+        ...[1n, 32n, 16n],
       ]),
       data: new Uint8Array(new BigInt64Array([1n, 2n, 3n, 4n, 5n, 6n]).buffer),
     };
@@ -463,7 +503,7 @@ describe('deserializeResultFromRust', () => {
 
   it('should deserialize uncompressed column of strings', async () => {
     const serialized = createSerializedResult(
-      [4n, 0n, 14n, 3n, 0n, 5n, 3n, 5n, 5n, 3n, 10n, 4n],
+      [...[4n, 1n, 3n], ...[3n, 0n, 5n], ...[3n, 5n, 5n], ...[3n, 10n, 4n]],
       [72, 101, 108, 108, 111, 87, 111, 114, 108, 100, 84, 101, 115, 116]
     );
 
@@ -536,14 +576,14 @@ describe('deserializeResultFromRust', () => {
     `);
   });
 
-  it.only('should deserialize nested columns (uncompressed)', async () => {
+  it('should deserialize nested columns (uncompressed)', async () => {
     const serialized = createSerializedResult(
       [
-        ...[4n, 0n, 4n], // col
-        ...[4n, 0n, 2n], // col
+        ...[4n, 1n, 2n], // col
+        ...[4n, 3n, 2n], // subcol
+        ...[4n, 5n, 2n], // subcol
         ...[0n, 0n, 1n], // bool
         ...[0n, 1n, 1n], // bool
-        ...[4n, 2n, 2n], // col
         ...[0n, 2n, 1n], // bool
         ...[0n, 3n, 1n], // bool
       ],
@@ -563,54 +603,54 @@ describe('deserializeResultFromRust', () => {
     expect(values[0]).toBeInstanceOf(Function); // AsyncGenerator
     expect(values[1]).toBeInstanceOf(Function); // AsyncGenerator
 
-    // const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
-    // const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
+    const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
+    const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
 
-    // const subValues1 = [];
-    // for await (const value of subColumn1()) {
-    //   subValues1.push(value);
-    // }
-    // expect(subValues1).toEqual([true, false]);
+    const subValues1 = [];
+    for await (const value of subColumn1()) {
+      subValues1.push(value);
+    }
+    expect(subValues1).toEqual([true, false]);
 
-    // const subValues2 = [];
-    // for await (const value of subColumn2()) {
-    //   subValues2.push(value);
-    // }
-    // expect(subValues2).toEqual([false, true]);
+    const subValues2 = [];
+    for await (const value of subColumn2()) {
+      subValues2.push(value);
+    }
+    expect(subValues2).toEqual([false, true]);
   });
 
-  // it('should deserialize nested columns (compressed)', async () => {
-  //   const serialized = createSerializedResult(
-  //     [4n, 0n, 4n, 9223372036854775812n, 2n, 2n, 9223372036854775808n, 2n, 1n],
-  //     [1, 0, 0, 1]
-  //   );
+  it('should deserialize nested columns (compressed)', async () => {
+    const serialized = createSerializedResult(
+      [4n, 0n, 4n, 9223372036854775812n, 2n, 2n, 9223372036854775808n, 2n, 1n],
+      [1, 0, 0, 1]
+    );
 
-  //   const result = deserializeResultFromRust(serialized);
-  //   expect(result.type.kind).toBe('column');
+    const result = deserializeResultFromRust(serialized);
+    expect(result.type.kind).toBe('column');
 
-  //   const columnData = result.value as () => AsyncGenerator<OneResult>;
-  //   const values = [];
-  //   for await (const value of columnData()) {
-  //     values.push(value);
-  //   }
+    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const values = [];
+    for await (const value of columnData()) {
+      values.push(value);
+    }
 
-  //   expect(values).toHaveLength(2);
-  //   expect(values[0]).toBeInstanceOf(Function); // AsyncGenerator
-  //   expect(values[1]).toBeInstanceOf(Function); // AsyncGenerator
+    expect(values).toHaveLength(2);
+    expect(values[0]).toBeInstanceOf(Function); // AsyncGenerator
+    expect(values[1]).toBeInstanceOf(Function); // AsyncGenerator
 
-  //   const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
-  //   const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
+    const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
+    const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
 
-  //   const subValues1 = [];
-  //   for await (const value of subColumn1()) {
-  //     subValues1.push(value);
-  //   }
-  //   expect(subValues1).toEqual([true, false]);
+    const subValues1 = [];
+    for await (const value of subColumn1()) {
+      subValues1.push(value);
+    }
+    expect(subValues1).toEqual([true, false]);
 
-  //   const subValues2 = [];
-  //   for await (const value of subColumn2()) {
-  //     subValues2.push(value);
-  //   }
-  //   expect(subValues2).toEqual([false, true]);
-  // });
+    const subValues2 = [];
+    for await (const value of subColumn2()) {
+      subValues2.push(value);
+    }
+    expect(subValues2).toEqual([false, true]);
+  });
 });
