@@ -565,6 +565,14 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   expires_at?: number;
 }
 
+export interface ExternalDataSourceSnapshotRecord extends TableRecordBase {
+  // The "foreign" key pointing to original external data.
+  external_data_id: string;
+
+  // URI of the S3 bucket the actual data is stored in.
+  resource_uri: string;
+}
+
 export interface SecretRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
@@ -701,6 +709,7 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  externaldatasnapshots: DataTable<ExternalDataSourceSnapshotRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
