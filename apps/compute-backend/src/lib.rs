@@ -265,7 +265,7 @@ impl ComputeBackend {
 
     pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
-        let mut out: DeciResult = DeciResult::Float(0.0);
+        let out;
         match column.gt_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
@@ -276,7 +276,7 @@ impl ComputeBackend {
 
     pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
-        let mut out: DeciResult = DeciResult::Float(0.0);
+        let out;
         match column.ge_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
@@ -287,7 +287,7 @@ impl ComputeBackend {
 
     pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
-        let mut out: DeciResult = DeciResult::Float(0.0);
+        let out;
         match column.lt_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
@@ -298,7 +298,7 @@ impl ComputeBackend {
 
     pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
-        let mut out: DeciResult = DeciResult::Float(0.0);
+        let out;
         match column.le_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
@@ -309,7 +309,7 @@ impl ComputeBackend {
 
     pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
-        let mut out: DeciResult = DeciResult::Float(0.0);
+        let out;
         match column.eq_num(DeciResult::Fraction(n, d)) {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),

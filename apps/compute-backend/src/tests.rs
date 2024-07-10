@@ -4,7 +4,7 @@ use conv::{ApproxInto, UnwrapOrInf};
 use js_sys;
 use js_sys::Float64Array;
 use js_sys::{Array, BigInt64Array, Object};
-use num::integer::lcm;
+use num::integer::{gcd, lcm};
 use std::{collections::HashMap, iter::FromIterator};
 
 pub fn dcolFromVec(input: Vec<i64>) -> DeciResult {
@@ -51,7 +51,13 @@ fn test_string() {
     println!("{}", res1.get_string());
 }
 
-pub fn sum_runtime(dim: usize) {
-    println!("{}", dim);
-    let res1 = DeciResult::Column(vec![DeciResult::Float(100.0); dim]);
+pub fn sum_runtime(dim: usize) -> bool {
+    let res1 = DeciResult::Column(
+        (1..dim)
+            .map(|x| DeciResult::Fraction(1, x as i64))
+            .collect(),
+    );
+    let decisum = res1.sum_frac().get_string();
+    println!("{decisum}");
+    return false;
 }
