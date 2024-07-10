@@ -131,7 +131,9 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       <p>
                         {PublishingIconMap.PUBLIC}
                         {PublishingTextMap.PUBLIC}
-                        {!isPremium && <S.Badge>Upgrade</S.Badge>}
+                        {!isPremium && (
+                          <S.Badge data-testid="upgrade-badge">Upgrade</S.Badge>
+                        )}
                       </p>
                       <span>
                         Only people you share the link with can view this
