@@ -27,6 +27,46 @@ const getAttachmentId = (url: string) => {
   return attachmentId;
 };
 
+const useOnBeforeCreateIntegration = (notebookId: string) => {
+  const [, addAttachmentToNotebook] = useAddAttachmentToNotebookMutation();
+
+  const onBeforeCreateIntegration = useCallback(
+    async (
+      block: IntegrationTypes.IntegrationBlock
+    ): Promise<IntegrationTypes.IntegrationBlock> => {
+      switch (block.integrationType.type) {
+        case 'csv': {
+          const attachmentId = getAttachmentId(block.integrationType.csvUrl);
+          const res = await addAttachmentToNotebook({
+            attachmentId,
+            notebookId,
+          });
+
+          if (res.data?.addAttachmentToPad == null) {
+            return block;
+          }
+
+          const newBlock: IntegrationTypes.IntegrationBlock = {
+            ...block,
+            integrationType: {
+              ...block.integrationType,
+              csvUrl: res.data.addAttachmentToPad.url,
+            },
+          };
+
+          return newBlock;
+        }
+        default: {
+          return block;
+        }
+      }
+    },
+    [addAttachmentToNotebook, notebookId]
+  );
+
+  return onBeforeCreateIntegration;
+};
+
 /**
  * Used to create an integration with all its state in the editor
  */
@@ -35,43 +75,10 @@ export const useCreateIntegration = (
   runner: GenericContainerRunner,
   notebookId: string
 ) => {
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+  const onBeforeCreateIntegration = useOnBeforeCreateIntegration(notebookId);
   const createIntegration = useConnectionStore(
     (state) => state.createIntegration
-  );
-
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
-
-  const [, addAttachmentToNotebook] = useAddAttachmentToNotebookMutation();
-
-  const onBeforeCreateIntegration = useCallback(
-    async (
-      block: IntegrationTypes.IntegrationBlock
-    ): Promise<IntegrationTypes.IntegrationBlock> => {
-      if (block.integrationType.type !== 'csv') {
-        return block;
-      }
-
-      const attachmentId = getAttachmentId(block.integrationType.csvUrl);
-      const res = await addAttachmentToNotebook({
-        attachmentId,
-        notebookId,
-      });
-
-      if (res.data?.addAttachmentToPad == null) {
-        return block;
-      }
-
-      const newBlock: IntegrationTypes.IntegrationBlock = {
-        ...block,
-        integrationType: {
-          ...block.integrationType,
-          csvUrl: res.data.addAttachmentToPad.url,
-        },
-      };
-
-      return newBlock;
-    },
-    [addAttachmentToNotebook, notebookId]
   );
 
   useEffect(() => {
