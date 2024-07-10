@@ -249,7 +249,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
 
 test('csv integrations work when duplicating a notebook', async ({
   testUser,
-  unregisteredUser,
+  anotherRandomFreeUser,
 }) => {
   test.slow();
   const { page, notebook } = testUser;
@@ -277,11 +277,12 @@ test('csv integrations work when duplicating a notebook', async ({
   });
 
   await test.step('publish notebook', async () => {
+    await notebook.focusOnBody();
     await notebook.publishNotebook();
   });
 
   await test.step('Unregistered user can see integration', async () => {
-    await unregisteredUser.page.goto(page.url());
+    await anotherRandomFreeUser.page.goto(page.url());
 
     await expect(
       page.getByText('7109 rows, previewing rows 1 to 10')
@@ -289,8 +290,8 @@ test('csv integrations work when duplicating a notebook', async ({
   });
 
   await test.step('Unregistered user can duplicate notebook with integrations', async () => {
-    await unregisteredUser.notebook.topRightDuplicateNotebook.click();
-    await expect(unregisteredUser.notebook.notebookActions).toBeVisible();
+    await anotherRandomFreeUser.notebook.topRightDuplicateNotebook.click();
+    await expect(anotherRandomFreeUser.notebook.notebookActions).toBeVisible();
 
     await expect(
       page.getByText('7109 rows, previewing rows 1 to 10')
