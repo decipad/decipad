@@ -247,7 +247,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
   });
 });
 
-test('CSV integrations are visible on public notebooks', async ({
+test('csv integrations work when duplicating a notebook', async ({
   testUser,
   unregisteredUser,
 }) => {
@@ -276,6 +276,15 @@ test('CSV integrations are visible on public notebooks', async ({
 
   await test.step('Unregistered user can see integration', async () => {
     await unregisteredUser.page.goto(page.url());
+
+    await expect(
+      unregisteredUser.page.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+
+  await test.step('Unregistered user can duplicate notebook with integrations', async () => {
+    await unregisteredUser.notebook.topRightDuplicateNotebook.click();
+    await expect(unregisteredUser.notebook.notebookActions).toBeVisible();
 
     await expect(
       unregisteredUser.page.getByText('20 rows, previewing rows 1 to 10')
