@@ -126,10 +126,13 @@ export const serializeResultForRust = async (
         columnResult.type.cellType.kind === 'column';
       if (contentIsCollectionType) {
         const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
-        let collectionTypesOffset = 0;
-        let atomicTypesOffset = atomicTypesIndex * 3 + 3;
 
-        const type = new BigUint64Array(3 + typeArray.length * 3);
+        let typeArrayLength = 3;
+        typeArray.forEach((ta) => (typeArrayLength += ta.length));
+        const type = new BigUint64Array(typeArrayLength);
+
+        let collectionTypesOffset = 0;
+        let atomicTypesOffset = atomicTypesIndex + 3;
 
         typeArray.forEach((ts) => {
           const collectionTypes = ts.subarray(0, atomicTypesIndex);
@@ -138,14 +141,17 @@ export const serializeResultForRust = async (
           console.log('at', atomicTypes);
 
           collectionTypes.forEach((ct) => {
+            console.log(collectionTypesOffset);
             type[collectionTypesOffset] = ct;
             collectionTypesOffset += 1;
           });
           atomicTypes.forEach((at) => {
             type[atomicTypesOffset] = at;
-            collectionTypesOffset += 1;
+            atomicTypesOffset += 1;
           });
+          console.log('type', type);
         });
+
         return { type, data };
       } else {
         const type = new BigUint64Array(3 + typeArray.length * 3);
