@@ -7,7 +7,6 @@ import {
   ELEMENT_TITLE,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import assert from 'assert';
 import { IsTitle } from '../utils';
 import {
   type TNodeEntry,
@@ -57,7 +56,10 @@ const findOrInsertTitlePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
     //
 
     const title = editor.children[titleIndex] as TitleElement;
-    assert(IsTitle(title), 'Should be a title');
+
+    if (!IsTitle(title)) {
+      throw new Error('Should be a title');
+    }
 
     editor.apply({
       type: 'remove_node',
@@ -80,10 +82,11 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
   if (!Editor.isEditor(node)) return false;
 
-  assert(
-    editor.children.length >= 1,
-    '`findOrInsertTitlePlugin` should have ran before this, and ensured a title'
-  );
+  if (editor.children.length < 1) {
+    throw new Error(
+      '`findOrInsertTitlePlugin` should have ran before this, and ensured a title'
+    );
+  }
 
   const tab = editor.children.find((n: any) => n.type === ELEMENT_TAB);
 
