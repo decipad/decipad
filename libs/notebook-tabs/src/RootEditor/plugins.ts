@@ -125,10 +125,11 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
     });
 
     const title = editor.children[0] as TitleElement;
-    assert(
-      title?.type === ELEMENT_TITLE,
-      `0th child should always be title. Got ${JSON.stringify(title)}`
-    );
+    if (title?.type !== ELEMENT_TITLE) {
+      throw new Error(
+        `0th child should always be title. Got ${JSON.stringify(title)}`
+      );
+    }
 
     editor.apply({
       type: 'remove_text',
@@ -154,10 +155,11 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   const tab = editor.children[1] as TabElement;
 
   // Null chaining, just in case.
-  assert(
-    tab?.type === ELEMENT_TAB,
-    `First element should always be a tab. Got ${JSON.stringify(tab)}`
-  );
+  if (tab?.type !== ELEMENT_TAB) {
+    throw new Error(
+      `First element should always be a tab. Got ${JSON.stringify(tab)}`
+    );
+  }
 
   editor.apply({
     type: 'move_node',
