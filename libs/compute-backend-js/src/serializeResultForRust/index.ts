@@ -31,7 +31,7 @@ export type SerializedResult = {
 
 export const serializeResultForRust = async (
   result: AnyResult,
-  offset: number
+  dataOffset: number
 ): Promise<SerializedResult> => {
   result.type.kind;
   switch (result.type.kind) {
@@ -47,7 +47,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.Fraction), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(fixedLengths[ResultType.Fraction]), // length
       ]);
 
@@ -63,7 +63,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.Boolean), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(fixedLengths[ResultType.Boolean]), // length
       ]);
 
@@ -79,7 +79,7 @@ export const serializeResultForRust = async (
 
       const type = BigUint64Array.from([
         BigInt(ResultType.String), // type
-        BigInt(offset), // offset
+        BigInt(dataOffset), // offset
         BigInt(data.length), // length
       ]);
 
@@ -133,7 +133,7 @@ export const serializeResultForRust = async (
         const type = BigUint64Array.from([
           // column type
           BigInt(ResultType.Column), // type
-          BigInt(offset), // offset
+          BigInt(dataOffset), // offset
           BigInt(data.length), // length
           // contents type
           ...contentType,
@@ -143,15 +143,18 @@ export const serializeResultForRust = async (
           data,
         };
       } else {
+        // uncompressed
+        console.log(typeArray);
         const type = new BigUint64Array(3 + typeArray.length * 3);
         type[0] = BigInt(ResultType.Column); // type
-        type[1] = BigInt(offset); // offset
-        type[2] = BigInt(data.length); // length
-        typeArray.forEach((t, i) => {
-          type[i * 3 + 3] = t[0];
-          type[i * 3 + 4] = t[1];
-          type[i * 3 + 5] = t[2];
+        type[1] = BigInt(1); // offset
+        type[2] = BigInt(typeArray.length); // length
+
+        let dataTypeOffset = 0;
+        typeArray.forEach((ta) => {
+          dataTypeOffset += Number(3n * ta[1] + 3n * ta[2]);
         });
+        console.log('dataTypeOffset', dataTypeOffset);
         return {
           type,
           data,
@@ -204,19 +207,26 @@ function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
   return new DataView(buffer.buffer).getFloat64(0, true);
 }
 
-const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
-  const [isCompressed, resultType] = decodeNumber(typeDescription[0]);
+const decodeData = (
+  data: Uint8Array,
+  typeDescription: bigint[],
+  typeDescriptionPointer = 0
+): Result => {
+  const [isCompressed, resultType] = decodeNumber(
+    typeDescription[3 * typeDescriptionPointer]
+  );
 
   if (isCompressed) {
     throw new Error('Compressed data is not supported at the top level');
   }
 
-  const offset = Number(typeDescription[1]);
-  const length = Number(typeDescription[2]);
+  const offset = Number(typeDescription[3 * typeDescriptionPointer + 1]);
+  const length = Number(typeDescription[3 * typeDescriptionPointer + 2]);
 
   switch (resultType) {
-    case ResultType.Boolean:
+    case ResultType.Boolean: {
       return { type: { kind: 'boolean' }, value: data[offset] !== 0 };
+    }
 
     case ResultType.Fraction: {
       const numerator = readBigIntFromUint8Array(data, offset);
@@ -247,23 +257,18 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
 
     case ResultType.Column: {
       const [isCompressed] = decodeNumber(typeDescription[3]);
+      const dataTypeOffset = offset;
+      const dataTypeLength = length;
 
       let generator: ResultGenerator;
       if (!isCompressed) {
         generator = async function* () {
-          let typeDescriptionOffset = 3;
-          let lastIngestedBytePosition = offset;
-          const max = offset + length;
-          while (lastIngestedBytePosition < max) {
-            const typeDescriptionSlice = typeDescription.slice(
-              typeDescriptionOffset
-            );
-            const result = decodeData(data, typeDescriptionSlice);
-            console.log(result.value);
-            yield result.value as OneResult; // TODO get rid of "as"
-            typeDescriptionOffset += 3;
-            lastIngestedBytePosition =
-              Number(typeDescriptionSlice[1]) + Number(typeDescriptionSlice[2]);
+          for (
+            let i = dataTypeOffset;
+            i < dataTypeOffset + dataTypeLength;
+            i++
+          ) {
+            yield decodeData(data, typeDescription, i).value as OneResult;
           }
         };
       } else {
@@ -283,7 +288,6 @@ const decodeData = (data: Uint8Array, typeDescription: bigint[]): Result => {
           }
         };
       }
-
       return {
         type: {
           kind: 'column',
@@ -303,6 +307,7 @@ export const deserializeResultFromRust = (val: {
   type: BigUint64Array;
   data: Uint8Array;
 }): Result => {
-  const typeDescription = Array.from(val.type);
-  return decodeData(val.data, typeDescription);
+  const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
+  const result = decodeData(val.data, typeDescription);
+  return result;
 };

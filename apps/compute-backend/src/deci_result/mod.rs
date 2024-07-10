@@ -503,7 +503,7 @@ mod decode_serialized_result_tests {
     }
 
     #[wasm_bindgen_test]
-    fn serialize_column_of_strings_test() {
+    fn deserialize_column_of_strings_test() {
         let string_values = vec!["Hello", "World", "🌍", "Test", ""];
         let string = "HelloWorld🌍Test";
         let data = Uint8Array::new_with_length(string.len() as u32);
@@ -547,7 +547,7 @@ mod decode_serialized_result_tests {
     }
 
     #[wasm_bindgen_test]
-    fn serialize_column_of_bools_test() {
+    fn deserialize_column_of_bools_test() {
         let data = Uint8Array::new_with_length(3);
         data.set_index(0, 1);
         data.set_index(1, 0);
@@ -586,7 +586,7 @@ mod decode_serialized_result_tests {
     }
 
     #[wasm_bindgen_test]
-    fn serialize_column_of_column_of_bools_test() {
+    fn deserialize_column_of_column_of_bools_test() {
         let data = Uint8Array::new_with_length(4);
         data.set_index(0, 1);
         data.set_index(1, 0);
