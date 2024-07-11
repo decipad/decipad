@@ -31,7 +31,7 @@ export type SerializedResult = {
 
 export const serializeResultForRust = async (
   result: AnyResult,
-  dataOffset: number
+  dataOffset: number = 0
 ): Promise<SerializedResult> => {
   result.type.kind;
   switch (result.type.kind) {
@@ -130,27 +130,48 @@ export const serializeResultForRust = async (
         let typeArrayLength = 3;
         typeArray.forEach((ta) => (typeArrayLength += ta.length));
         const type = new BigUint64Array(typeArrayLength);
+        type[0] = 4n;
+        type[1] = 1n;
+        type[2] = BigInt(typeArray.length);
 
-        let collectionTypesOffset = 0;
-        let atomicTypesOffset = atomicTypesIndex + 3;
+        console.log('typeArray', typeArray);
+        console.log('atomicTypesIndex', atomicTypesIndex);
+        let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3; // <--- This value, she is wrong
+        let cumulativeDataLength = 0n;
 
-        typeArray.forEach((ts) => {
+        const positionsDict = new Map<string, number>();
+        typeArray.forEach((ts, index) => {
           const collectionTypes = ts.subarray(0, atomicTypesIndex);
           const atomicTypes = ts.subarray(atomicTypesIndex);
-          console.log('ct', collectionTypes);
-          console.log('at', atomicTypes);
+          // uses the old type position of a type as a key, saves the new type position of the type as a
 
-          collectionTypes.forEach((ct) => {
-            console.log(collectionTypesOffset);
-            type[collectionTypesOffset] = ct;
-            collectionTypesOffset += 1;
-          });
-          atomicTypes.forEach((at) => {
-            type[atomicTypesOffset] = at;
-            atomicTypesOffset += 1;
-          });
-          console.log('type', type);
+          for (let i = 0; i <= collectionTypes.length / 3; i++) {
+            type[atomicTypesOffset] = atomicTypes[i * 3];
+            type[atomicTypesOffset + 1] = cumulativeDataLength;
+            type[atomicTypesOffset + 2] = atomicTypes[i * 3 + 2];
+            atomicTypesOffset += 3;
+            cumulativeDataLength += atomicTypes[i * 3 + 2];
+            positionsDict.set(`${index}:${i}`, atomicTypesOffset / 3 - 1);
+          }
         });
+
+        console.log('about to loop');
+        let collectionTypesOffset = atomicTypesIndex * typeArray.length;
+        for (let i = typeArray.length - 1; i >= 0; i--) {
+          const ts = typeArray[i];
+          const collectionTypes = ts.subarray(0, atomicTypesIndex);
+          // loop backwards over collection types
+          for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
+            type[collectionTypesOffset] = collectionTypes[j * 3];
+            const newPosition = positionsDict.get(`${i}:${j}`);
+            type[collectionTypesOffset + 1] = BigInt(newPosition as number);
+            type[collectionTypesOffset + 2] = collectionTypes[j * 3 + 2];
+            console.log('collectionTypesOffset', collectionTypesOffset);
+            console.log(type[j], type[j + 1], type[j + 2]);
+            collectionTypesOffset -= 3;
+          }
+        }
+        console.log('type', type);
 
         return { type, data };
       } else {
