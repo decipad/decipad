@@ -9,14 +9,11 @@ import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import type { APIGatewayProxyResultV2 } from 'aws-lambda';
 import fetch from 'isomorphic-fetch';
-import { checkNotebookOrWorkspaceAccess } from './checkAccess';
-import { s3 as s3Config } from '@decipad/backend-config';
-import { nanoid } from 'nanoid';
+import { checkNotebookAccess, checkWorkspaceAccess } from './checkAccess';
 import {
-  GetObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from '@aws-sdk/client-s3';
+  getLatestExternalDataSnapshot,
+  saveData,
+} from './external-data-snapshots';
 
 const fetchExternalDataSource = async (
   id: string
@@ -52,88 +49,6 @@ const markKeyAsErrored = async (key: ExternalKeyRecord, error: string) => {
   key.lastError = error;
   await data.externaldatasourcekeys.put(key);
 };
-
-/**
- * Save the data from requesting an external data.
- *
- * Whilst checking for n-number of previously saved items, so we
- * don't create a tone of stuff on S3.
- */
-async function saveData(
-  externalDataId: string,
-  snapshot: Buffer
-): Promise<void> {
-  const { buckets, ...config } = s3Config();
-
-  const data = await tables();
-  const s3 = new S3Client(config);
-
-  const snapshotCreationTime = Date.now();
-  const externalDataSnapshotId = nanoid();
-  const externalDataS3Key = `${externalDataSnapshotId}_${snapshotCreationTime}`;
-
-  const command = new PutObjectCommand({
-    Bucket: buckets.externalDataSnapshots,
-    Key: externalDataS3Key,
-
-    Body: snapshot,
-  });
-
-  await s3.send(command);
-
-  await data.externaldatasnapshots.put({
-    id: externalDataSnapshotId,
-    external_data_id: externalDataId,
-    resource_uri: externalDataS3Key,
-    createdAt: snapshotCreationTime,
-  });
-}
-
-async function getDataFromS3(key: string): Promise<Buffer> {
-  const { buckets, ...config } = s3Config();
-  const s3 = new S3Client(config);
-
-  const command = new GetObjectCommand({
-    Bucket: buckets.externalDataSnapshots,
-    Key: key,
-  });
-
-  const { Body } = await s3.send(command);
-
-  if (Body == null) {
-    throw Boom.badRequest('Could not find snapshot of the data.');
-  }
-
-  return Buffer.from(await Body.transformToByteArray());
-}
-
-async function getLatestExternalDataSnapshot(
-  externalDataId: string
-): Promise<Buffer | undefined> {
-  const data = await tables();
-  const { Items: externalDataSnapshots } =
-    await data.externaldatasnapshots.query({
-      IndexName: 'byExternalData',
-      KeyConditionExpression: 'external_data_id = :external_data_id',
-      ExpressionAttributeValues: {
-        ':external_data_id': externalDataId,
-      },
-    });
-
-  externalDataSnapshots.sort((a, b) => b.createdAt! - a.createdAt!);
-
-  console.log(externalDataSnapshots);
-
-  const latestSource = externalDataSnapshots.at(0);
-
-  // We couldn't find any snapshot from this external data.
-  // This can mean it never got saved, or got cleaned up.
-  if (latestSource == null) {
-    return undefined;
-  }
-
-  return getDataFromS3(latestSource.resource_uri);
-}
 
 // ---------------------------------------
 // HTTP Methods
@@ -192,6 +107,8 @@ const proxy = async (
 export const data: Handler = async (event) => {
   const externalDataSourceId = getDefined(getDefined(event.pathParameters).id);
 
+  const providedPadId = event.queryStringParameters?.padId;
+
   const externalDataSource = await fetchExternalDataSource(
     externalDataSourceId
   );
@@ -202,41 +119,47 @@ export const data: Handler = async (event) => {
     };
   }
 
+  const padId = externalDataSource.padId ?? providedPadId;
+
   try {
-    await checkNotebookOrWorkspaceAccess({
-      workspaceId: externalDataSource.workspace_id,
-      notebookId: externalDataSource.padId,
-      event,
-    });
-  } catch (e) {
-    // If we caught, this means the user doesn't have access to the resource.
-    // So, we can present them with the latest up to data snapshot,
-    // But the logic needs to be better here. We don't actually want to give this
-    // to random fucking people.
-    // TODO: fix this shit.
-
-    const latestSnapshot = await getLatestExternalDataSnapshot(
-      externalDataSourceId
-    );
-
-    if (latestSnapshot == null) {
-      throw Boom.badRequest('Could not find a data snapshot');
+    // TODO: External data could be on the pad level.
+    await checkWorkspaceAccess(externalDataSource.workspace_id!, event, 'READ');
+    // request fresh data.
+    const key = await getAccessKey(externalDataSource);
+    if (!key) {
+      throw Boom.forbidden('Needs authentication');
     }
 
-    return {
-      statusCode: 200,
-      body: latestSnapshot.toString('base64'),
-      isBase64Encoded: true,
-    };
+    const url = event.queryStringParameters?.url;
+    const method = event.queryStringParameters?.method;
+
+    return proxy(externalDataSource, key, url, method);
+  } catch (e) {
+    if (padId == null) {
+      throw Boom.unauthorized();
+    }
+
+    try {
+      // If we caught, this means the user doesn't have access to the workspace.
+      // So, we can present them with the latest up to data snapshot,
+
+      await checkNotebookAccess(padId, event, 'READ');
+
+      const latestSnapshot = await getLatestExternalDataSnapshot(
+        externalDataSourceId
+      );
+
+      if (latestSnapshot == null) {
+        throw Boom.badRequest('Could not find a data snapshot');
+      }
+
+      return {
+        statusCode: 200,
+        body: latestSnapshot.toString('base64'),
+        isBase64Encoded: true,
+      };
+    } catch (otherE) {
+      throw Boom.unauthorized();
+    }
   }
-
-  const key = await getAccessKey(externalDataSource);
-  if (!key) {
-    throw Boom.forbidden('Needs authentication');
-  }
-
-  const url = event.queryStringParameters?.url;
-  const method = event.queryStringParameters?.method;
-
-  return proxy(externalDataSource, key, url, method);
 };
