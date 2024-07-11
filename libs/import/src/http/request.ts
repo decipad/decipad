@@ -14,6 +14,7 @@ interface RequestResponse {
 
 interface RequestOptions {
   proxy?: URL;
+  padId?: string;
 }
 
 function getFetchUrl(url: URL, proxy?: URL): URL {
@@ -39,6 +40,10 @@ export async function request(
   };
 
   const fetchUrl = getFetchUrl(url, options.proxy);
+
+  if (options.padId != null) {
+    fetchUrl.searchParams.set('padId', options.padId);
+  }
 
   const response = await fetch(fetchUrl, fetchOptions);
 

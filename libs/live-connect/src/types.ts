@@ -28,6 +28,7 @@ export interface SubscribeParams {
   delimiter?: string;
   liveQuery?: LiveQueryElement;
   subId?: string;
+  padId?: string;
   query?: string;
   useCache?: boolean;
 }
