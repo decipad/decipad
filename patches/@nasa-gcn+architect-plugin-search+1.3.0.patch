@@ -21,6 +21,10 @@ index 7fbcf4f..a835f04 100644
 +    if (process.env.DEPLOY_NAME !== 'alpha' && process.env.DEPLOY_NAME !== 'dev') {
 +      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
 +      return { node: "http://localhost:" + port };
++    }
++    if (stage !== "production" && stage !== "staging") {
++      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
++      return { node: "http://localhost:" + port };
      } else if (arc.search) {
        return services2;
      } else {
