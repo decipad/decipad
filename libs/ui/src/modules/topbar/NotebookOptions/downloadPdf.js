@@ -3,10 +3,10 @@ import html2pdf from 'html2pdf.js';
 const WIDTH_MARGIN = 5;
 const HEIGHT_MARGIN = 5;
 
-export const downloadPDF = async (nId, toast) => {
+export const downloadPDF = async (nId) => {
   const element = document.getElementById('overflowing-editor');
   if (!element) {
-    toast('Failed to download pdf', 'warning');
+    throw new Error('Failed to download pdf');
     return;
   }
   const fileName = `pdf-${nId}-${new Date().toLocaleDateString('de-DE')}.pdf`;
@@ -27,6 +27,6 @@ export const downloadPDF = async (nId, toast) => {
 
     await html2pdf().set(opt).from(element).save();
   } catch (error) {
-    toast('Failed to generate pdf', 'error');
+    throw new Error('Failed to generate pdf');
   }
 };

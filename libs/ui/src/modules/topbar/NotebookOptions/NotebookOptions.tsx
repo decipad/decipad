@@ -150,17 +150,21 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             >
               <MenuItem
                 onSelect={() => {
-                  downloadPDF(`${workspaceId}-${id}`, toast);
-                  clientEvent({
-                    segmentEvent: {
-                      type: 'action',
-                      action: 'Notebook Downloaded',
-                      props: {
-                        analytics_source: 'frontend',
-                        format: 'pdf',
+                  try {
+                    downloadPDF(`${workspaceId}-${id}`, toast);
+                    clientEvent({
+                      segmentEvent: {
+                        type: 'action',
+                        action: 'Notebook Downloaded',
+                        props: {
+                          analytics_source: 'frontend',
+                          format: 'pdf',
+                        },
                       },
-                    },
-                  });
+                    });
+                  } catch (error) {
+                    toast((error as Error).message, 'warning');
+                  }
                 }}
               >
                 <span>PDF</span>
