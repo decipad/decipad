@@ -13,13 +13,18 @@ import { nanoid } from 'nanoid';
 // We could potentially increase this for premium users.
 const MAX_SNAPSHOT_NUMBER = 5;
 
+function getKey(externalDataId: string, url: string | undefined): string {
+  return `/external-data/${externalDataId}/url/${url ?? 'null'}`;
+}
+
 /**
  * @returns all the external data snapshots from the table,
  * sorted by data (newest first), so you can check `.at(0)`, to get,
  * the latest snapshot.
  */
 async function getSortedExternalDataSnapshotRecords(
-  externalDataId: string
+  externalDataId: string,
+  url: string | undefined
 ): Promise<Array<ExternalDataSourceSnapshotRecord>> {
   const data = await tables();
 
@@ -28,7 +33,7 @@ async function getSortedExternalDataSnapshotRecords(
       IndexName: 'byExternalData',
       KeyConditionExpression: 'external_data_id = :external_data_id',
       ExpressionAttributeValues: {
-        ':external_data_id': externalDataId,
+        ':external_data_id': getKey(externalDataId, url),
       },
     });
 
@@ -56,14 +61,16 @@ async function getDataFromS3(key: string): Promise<Buffer> {
 }
 
 async function maybeDeleteOldestSnapshot(
-  externalDataId: string
+  externalDataId: string,
+  url: string | undefined
 ): Promise<void> {
   const { buckets, ...config } = s3Config();
   const s3 = new S3Client(config);
   const data = await tables();
 
   const externalDataSnapshots = await getSortedExternalDataSnapshotRecords(
-    externalDataId
+    externalDataId,
+    url
   );
 
   if (externalDataSnapshots.length <= MAX_SNAPSHOT_NUMBER) {
@@ -91,9 +98,10 @@ async function maybeDeleteOldestSnapshot(
  */
 export async function saveData(
   externalDataId: string,
+  url: string | undefined,
   snapshot: Buffer
 ): Promise<void> {
-  await maybeDeleteOldestSnapshot(externalDataId);
+  await maybeDeleteOldestSnapshot(externalDataId, url);
 
   const { buckets, ...config } = s3Config();
 
@@ -115,7 +123,7 @@ export async function saveData(
 
   await data.externaldatasnapshots.put({
     id: externalDataSnapshotId,
-    external_data_id: externalDataId,
+    external_data_id: getKey(externalDataId, url),
     resource_uri: externalDataS3Key,
     createdAt: snapshotCreationTime,
   });
@@ -126,10 +134,12 @@ export async function saveData(
  * It is possible that there isn't any saved snapshot, although this is fairly unlikely.
  */
 export async function getLatestExternalDataSnapshot(
-  externalDataId: string
+  externalDataId: string,
+  url: string | undefined
 ): Promise<Buffer | undefined> {
   const externalDataSnapshots = await getSortedExternalDataSnapshotRecords(
-    externalDataId
+    externalDataId,
+    url
   );
   const latestSource = externalDataSnapshots.at(0);
 

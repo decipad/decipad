@@ -93,8 +93,6 @@ const proxy = async (
 
   if (resp.status >= 300) {
     await markKeyAsErrored(key, body.toString('utf-8'));
-  } else {
-    await saveData(dataSource.id, body);
   }
 
   return {
@@ -108,6 +106,8 @@ export const data: Handler = async (event) => {
   const externalDataSourceId = getDefined(getDefined(event.pathParameters).id);
 
   const providedPadId = event.queryStringParameters?.padId;
+  const url = event.queryStringParameters?.url;
+  const method = event.queryStringParameters?.method;
 
   const externalDataSource = await fetchExternalDataSource(
     externalDataSourceId
@@ -125,15 +125,24 @@ export const data: Handler = async (event) => {
     // TODO: External data could be on the pad level.
     await checkWorkspaceAccess(externalDataSource.workspace_id!, event, 'READ');
     // request fresh data.
+    // TODO: the throws here are caught ans stuff
     const key = await getAccessKey(externalDataSource);
     if (!key) {
       throw Boom.forbidden('Needs authentication');
     }
 
-    const url = event.queryStringParameters?.url;
-    const method = event.queryStringParameters?.method;
+    const response = await proxy(externalDataSource, key, url, method);
+    if (typeof response !== 'object') {
+      throw Boom.internal();
+    }
 
-    return proxy(externalDataSource, key, url, method);
+    await saveData(
+      externalDataSource.id,
+      url,
+      Buffer.from(response.body!, 'base64')
+    );
+
+    return response;
   } catch (e) {
     if (padId == null) {
       throw Boom.unauthorized();
@@ -146,7 +155,8 @@ export const data: Handler = async (event) => {
       await checkNotebookAccess(padId, event, 'READ');
 
       const latestSnapshot = await getLatestExternalDataSnapshot(
-        externalDataSourceId
+        externalDataSourceId,
+        url
       );
 
       if (latestSnapshot == null) {
