@@ -132,7 +132,7 @@ test.describe('staging performance checks', () => {
   });
 
   test('leaves workspace clean', async ({}) => {
-    await page.goto(`https://${stagingURL}.decipadstaging.com`);
+    await page.goto(stagingURL);
 
     // restored an empty workspace for the next test
     await deleteAllWorkspaceNotebooks(page, workspace);
