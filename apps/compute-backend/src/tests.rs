@@ -44,7 +44,7 @@ fn test_string() {
     println!("{}", res1.get_string());
 }
 
-pub fn sum_runtime(dim: usize) -> bool {
+pub fn sum_2d(dim: usize) -> bool {
     let res1 = DeciResult::Column(
         (1..dim)
             .map(|x| {
@@ -52,8 +52,27 @@ pub fn sum_runtime(dim: usize) -> bool {
             })
             .collect(),
     );
-    let decisum = res1.sum_frac().get_string();
-    println!("{decisum}");
+    let decisum = res1.sum_frac();
+    return false;
+}
+
+pub fn sum_1d(dim: usize) -> bool {
+    let res1 = DeciResult::Column(
+        (1..dim)
+            .map(|x| DeciResult::Fraction(x as i64, 1))
+            .collect(),
+    );
+    let decisum = res1.sum_frac();
+    return false;
+}
+
+pub fn sum_reciprocals(dim: usize) -> bool {
+    let res1 = DeciResult::Column(
+        (1..dim)
+            .map(|x| DeciResult::Fraction(1, x as i64))
+            .collect(),
+    );
+    let decisum = res1.sum_frac();
     return false;
 }
 
@@ -62,9 +81,7 @@ pub fn print_test() {
     let dim: usize = 5;
     let res1 = DeciResult::Column(
         (1..dim)
-            .map(|x| {
-                DeciResult::Column((1..x).map(|y| DeciResult::Fraction(y as i64, 1)).collect())
-            })
+            .map(|x| DeciResult::Column((1..x).map(|y| DeciResult::new_float(y as f64)).collect()))
             .collect(),
     );
     let decisum = res1.get_string();

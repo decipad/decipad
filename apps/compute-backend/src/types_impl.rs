@@ -45,7 +45,7 @@ impl DeciResult {
 
     pub fn new_float(f: f64) -> DeciResult {
         if (f * 100.0).fract() == 0.0 {
-            DeciResult::Fraction((f * 100.0) as i64, 1)
+            DeciResult::Fraction((f * 100.0) as i64, 100)
         } else {
             DeciResult::Float(f)
         }
