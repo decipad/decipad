@@ -200,14 +200,14 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 0n, 3n], // column
+        ...[4n, 1n, 3n], // column
         ...[0n | (1n << 63n), 3n, 1n], // booleans
       ]),
       data: new Uint8Array([1, 0, 1]),
     });
   });
 
-  it.only('should serialize a column of strings', async () => {
+  it('should serialize a column of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {
@@ -265,7 +265,7 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 0n, 4n], // column
+        ...[4n, 1n, 4n], // column
         ...[4n | (1n << 63n), 2n, 2n], // 2 x columns, length 2
         ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
       ]),
@@ -273,7 +273,7 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  it.only('should serialize a column of columns of strings', async () => {
+  it('should serialize a column of columns of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {

@@ -122,73 +122,93 @@ export const serializeResultForRust = async (
         data.set(d, dataOffset);
         dataOffset += d.length;
       }
-      const contentIsCollectionType =
-        columnResult.type.cellType.kind === 'column';
-      if (contentIsCollectionType) {
-        const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
 
-        let typeArrayLength = 3;
-        typeArray.forEach((ta) => (typeArrayLength += ta.length));
-        const type = new BigUint64Array(typeArrayLength);
-        type[0] = 4n;
-        type[1] = 1n;
-        type[2] = BigInt(typeArray.length);
-
-        console.log('typeArray', typeArray);
-        console.log('atomicTypesIndex', atomicTypesIndex);
-        let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3; // <--- This value, she is wrong
-        let cumulativeDataLength = 0n;
-
-        const positionsDict = new Map<string, number>();
-        typeArray.forEach((ts, index) => {
-          const collectionTypes = ts.subarray(0, atomicTypesIndex);
-          const atomicTypes = ts.subarray(atomicTypesIndex);
-          // uses the old type position of a type as a key, saves the new type position of the type as a
-
-          for (let i = 0; i <= collectionTypes.length / 3; i++) {
-            type[atomicTypesOffset] = atomicTypes[i * 3];
-            type[atomicTypesOffset + 1] = cumulativeDataLength;
-            type[atomicTypesOffset + 2] = atomicTypes[i * 3 + 2];
-            atomicTypesOffset += 3;
-            cumulativeDataLength += atomicTypes[i * 3 + 2];
-            positionsDict.set(`${index}:${i}`, atomicTypesOffset / 3 - 1);
-          }
-        });
-
-        console.log('about to loop');
-        let collectionTypesOffset = atomicTypesIndex * typeArray.length;
-        for (let i = typeArray.length - 1; i >= 0; i--) {
-          const ts = typeArray[i];
-          const collectionTypes = ts.subarray(0, atomicTypesIndex);
-          // loop backwards over collection types
-          for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
-            type[collectionTypesOffset] = collectionTypes[j * 3];
-            const newPosition = positionsDict.get(`${i}:${j}`);
-            type[collectionTypesOffset + 1] = BigInt(newPosition as number);
-            type[collectionTypesOffset + 2] = collectionTypes[j * 3 + 2];
-            console.log('collectionTypesOffset', collectionTypesOffset);
-            console.log(type[j], type[j + 1], type[j + 2]);
-            collectionTypesOffset -= 3;
-          }
-        }
-        console.log('type', type);
-
-        return { type, data };
-      } else {
-        const type = new BigUint64Array(3 + typeArray.length * 3);
-        type[0] = BigInt(ResultType.Column);
-        type[1] = 1n;
-        type[2] = BigInt(typeArray.length);
-        typeArray.forEach((t, i) => {
-          type[i * 3 + 3] = t[0];
-          type[i * 3 + 4] = t[1];
-          type[i * 3 + 5] = t[2];
-        });
-
+      if (uniformDataLength && contentTypeInt !== undefined) {
+        // convert content type to compressed content type
+        contentTypeInt[0] = contentTypeInt[0] | (1n << 63n); // columns
+        contentTypeInt[1] = BigInt(dataArray.length); // length
+        contentTypeInt[2] = BigInt(dataArray[0].length); // content length
+        // Create the type byte array
+        const type = BigUint64Array.from([
+          // column type
+          BigInt(ResultType.Column), // type
+          BigInt(1n), // offset... this is wrong for now
+          BigInt(data.length), // length
+          // contents type
+          ...contentTypeInt,
+        ]);
         return {
           type,
           data,
         };
+      } else {
+        const contentIsCollectionType =
+          columnResult.type.cellType.kind === 'column';
+        if (contentIsCollectionType) {
+          const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
+
+          let typeArrayLength = 3;
+          typeArray.forEach((ta) => (typeArrayLength += ta.length));
+          const type = new BigUint64Array(typeArrayLength);
+          type[0] = 4n;
+          type[1] = 1n;
+          type[2] = BigInt(typeArray.length);
+
+          console.log('typeArray', typeArray);
+          console.log('atomicTypesIndex', atomicTypesIndex);
+          let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3; // <--- This value, she is wrong
+          let cumulativeDataLength = 0n;
+
+          const positionsDict = new Map<string, number>();
+          typeArray.forEach((ts, index) => {
+            const collectionTypes = ts.subarray(0, atomicTypesIndex);
+            const atomicTypes = ts.subarray(atomicTypesIndex);
+            // uses the old type position of a type as a key, saves the new type position of the type as a
+
+            for (let i = 0; i <= collectionTypes.length / 3; i++) {
+              type[atomicTypesOffset] = atomicTypes[i * 3];
+              type[atomicTypesOffset + 1] = cumulativeDataLength;
+              type[atomicTypesOffset + 2] = atomicTypes[i * 3 + 2];
+              atomicTypesOffset += 3;
+              cumulativeDataLength += atomicTypes[i * 3 + 2];
+              positionsDict.set(`${index}:${i}`, atomicTypesOffset / 3 - 1);
+            }
+          });
+
+          let collectionTypesOffset = atomicTypesIndex * typeArray.length;
+          for (let i = typeArray.length - 1; i >= 0; i--) {
+            const ts = typeArray[i];
+            const collectionTypes = ts.subarray(0, atomicTypesIndex);
+            // loop backwards over collection types
+            for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
+              type[collectionTypesOffset] = collectionTypes[j * 3];
+              const newPosition = positionsDict.get(`${i}:${j}`);
+              type[collectionTypesOffset + 1] = BigInt(newPosition as number);
+              type[collectionTypesOffset + 2] = collectionTypes[j * 3 + 2];
+              console.log('collectionTypesOffset', collectionTypesOffset);
+              console.log(type[j], type[j + 1], type[j + 2]);
+              collectionTypesOffset -= 3;
+            }
+          }
+          console.log('type', type);
+
+          return { type, data };
+        } else {
+          const type = new BigUint64Array(3 + typeArray.length * 3);
+          type[0] = BigInt(ResultType.Column);
+          type[1] = 1n;
+          type[2] = BigInt(typeArray.length);
+          typeArray.forEach((t, i) => {
+            type[i * 3 + 3] = t[0];
+            type[i * 3 + 4] = t[1];
+            type[i * 3 + 5] = t[2];
+          });
+
+          return {
+            type,
+            data,
+          };
+        }
       }
     }
 
