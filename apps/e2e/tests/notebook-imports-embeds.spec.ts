@@ -249,6 +249,10 @@ test('CSV integrations are visible on public notebooks', async ({
     ).toBeVisible();
   });
 
+  // Wait for CSV to be placed in the document.
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await notebook.page.waitForTimeout(5_000);
+
   await test.step('publish notebook', async () => {
     await notebook.publishNotebook();
   });
