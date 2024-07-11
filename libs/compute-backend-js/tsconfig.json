@@ -3,12 +3,7 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "WebWorker"]
   },
-  "include": [
-    "src",
-    "vitest.config.ts",
-    "../../vite.config.ts",
-    "../../vite.web.config.ts"
-  ],
+  "include": ["src"],
   "references": [
     {
       "path": "../number"

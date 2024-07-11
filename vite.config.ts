@@ -10,10 +10,11 @@ const plugins = [
     plugins: [['@swc/plugin-emotion', {}]],
   }),
   tsconfigPaths(),
+  wasm(),
 ];
 
 const viteConfig: UserConfig = {
-  plugins: [wasm()],
+  plugins: [plugins],
   build: {
     sourcemap: true,
     outDir: './dist/apps/frontend',
