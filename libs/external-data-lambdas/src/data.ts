@@ -119,18 +119,22 @@ export const data: Handler = async (event) => {
     };
   }
 
+  const key = await getAccessKey(externalDataSource);
+  if (!key) {
+    throw Boom.forbidden('Needs authentication');
+  }
+
   const padId = externalDataSource.padId ?? providedPadId;
 
-  try {
-    // TODO: External data could be on the pad level.
-    await checkWorkspaceAccess(externalDataSource.workspace_id!, event, 'READ');
-    // request fresh data.
-    // TODO: the throws here are caught ans stuff
-    const key = await getAccessKey(externalDataSource);
-    if (!key) {
-      throw Boom.forbidden('Needs authentication');
-    }
+  const hasWorkspaceAccess = await checkWorkspaceAccess(
+    externalDataSource.workspace_id!,
+    event,
+    'READ'
+  )
+    .then(() => true)
+    .catch(() => false);
 
+  if (hasWorkspaceAccess) {
     const response = await proxy(externalDataSource, key, url, method);
     if (typeof response !== 'object') {
       throw Boom.internal();
@@ -143,33 +147,32 @@ export const data: Handler = async (event) => {
     );
 
     return response;
-  } catch (e) {
-    if (padId == null) {
-      throw Boom.unauthorized();
-    }
-
-    try {
-      // If we caught, this means the user doesn't have access to the workspace.
-      // So, we can present them with the latest up to data snapshot,
-
-      await checkNotebookAccess(padId, event, 'READ');
-
-      const latestSnapshot = await getLatestExternalDataSnapshot(
-        externalDataSourceId,
-        url
-      );
-
-      if (latestSnapshot == null) {
-        throw Boom.badRequest('Could not find a data snapshot');
-      }
-
-      return {
-        statusCode: 200,
-        body: latestSnapshot.toString('base64'),
-        isBase64Encoded: true,
-      };
-    } catch (otherE) {
-      throw Boom.unauthorized();
-    }
   }
+
+  if (padId == null) {
+    throw Boom.badRequest('Could not find a PadID provided');
+  }
+
+  const hasNotebookAccess = await checkNotebookAccess(padId, event, 'READ')
+    .then(() => true)
+    .catch(() => false);
+
+  if (hasNotebookAccess) {
+    const latestSnapshot = await getLatestExternalDataSnapshot(
+      externalDataSourceId,
+      url
+    );
+
+    if (latestSnapshot == null) {
+      throw Boom.badRequest('Could not find a data snapshot');
+    }
+
+    return {
+      statusCode: 200,
+      body: latestSnapshot.toString('base64'),
+      isBase64Encoded: true,
+    };
+  }
+
+  throw Boom.unauthorized();
 };
