@@ -52,6 +52,68 @@ impl DeciResult {
     }
 }
 
+// -- Reducers--
+impl DeciResult {
+    pub fn mean(&self) -> DeciResult {
+        match self {
+            DeciResult::Column(items) => match items[0] {
+                DeciResult::Column(_) => {
+                    return DeciResult::Column(items.iter().map(|x| x.mean()).collect());
+                }
+                _ => {
+                    return self.sum_frac() * DeciResult::Fraction(1, self.len() as i64);
+                }
+            },
+            _ => panic!("Can't take mean of a non-column"),
+        }
+    }
+
+    pub fn min(&self) -> DeciResult {
+        match self {
+            DeciResult::Column(items) => match items[0] {
+                DeciResult::Column(_) => {
+                    return DeciResult::Column(items.iter().map(|x| x.min()).collect());
+                }
+                _ => {
+                    let mut minval = &items[0];
+                    for item in items.iter().skip(1) {
+                        if *item < *minval {
+                            minval = item;
+                        }
+                    }
+                    minval.clone()
+                }
+            },
+            _ => panic!("Can't take min of a non-column"),
+        }
+    }
+
+    pub fn max(&self) -> DeciResult {
+        match self {
+            DeciResult::Column(items) => match items[0] {
+                DeciResult::Column(_) => {
+                    return DeciResult::Column(items.iter().map(|x| x.max()).collect());
+                }
+                _ => {
+                    let mut maxval = &items[0];
+                    for item in items.iter().skip(1) {
+                        if *item > *maxval {
+                            maxval = item;
+                        }
+                    }
+                    maxval.clone()
+                }
+            },
+            _ => panic!("Can't take max of a non-column"),
+        }
+    }
+
+    pub fn range(&self) -> DeciResult {
+        self.max() - self.min()
+    }
+}
+
+// -- Getters --
 impl DeciResult {
     pub fn get_frac(&self) -> (i64, i64) {
         let frac = self.to_frac();
@@ -453,50 +515,6 @@ impl DeciResult {
         match self {
             DeciResult::Column(items) => DeciResult::Column(items[start..end].to_vec()),
             _ => panic!("Can't slice non-column"),
-        }
-    }
-
-    pub fn min_frac(&self) -> DeciResult {
-        match self {
-            DeciResult::Column(items) => match items[0] {
-                DeciResult::Column(_) => {
-                    let compressed =
-                        DeciResult::Column(items.iter().map(|x| x.min_frac()).collect());
-                    compressed.min_frac()
-                }
-                _ => {
-                    let mut minval = items[0].clone();
-                    for item in items.iter() {
-                        if *item < minval {
-                            minval = item.clone();
-                        }
-                    }
-                    minval
-                }
-            },
-            _ => panic!("Can't take min of non-column"),
-        }
-    }
-
-    pub fn max_frac(&self) -> DeciResult {
-        match self {
-            DeciResult::Column(items) => match items[0] {
-                DeciResult::Column(_) => {
-                    let compressed =
-                        DeciResult::Column(items.iter().map(|x| x.min_frac()).collect());
-                    compressed.min_frac()
-                }
-                _ => {
-                    let mut minval = items[0].clone();
-                    for item in items.iter() {
-                        if *item > minval {
-                            minval = item.clone();
-                        }
-                    }
-                    minval
-                }
-            },
-            _ => panic!("Can't take min of non-column"),
         }
     }
 

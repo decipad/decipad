@@ -339,3 +339,19 @@ fn test_masking() {
             .get_string()
     );
 }
+
+#[test]
+fn test_mean() {
+    let my_deci = DeciResult::Column(
+        [1, 2, 3, 4, 5]
+            .map(|x| {
+                DeciResult::Column(
+                    [x + 0, x + 1, x + 2, x + 3, x + 4]
+                        .map(|x| DeciResult::Fraction(x, 1))
+                        .to_vec(),
+                )
+            })
+            .to_vec(),
+    );
+    println!("{}", my_deci.range().get_string());
+}
