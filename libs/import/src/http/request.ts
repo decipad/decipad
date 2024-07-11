@@ -41,7 +41,10 @@ export async function request(
 
   const fetchUrl = getFetchUrl(url, options.proxy);
 
-  if (options.padId != null) {
+  // Only add PadID if we are proxying the request.
+  // Otherwise we can mess up the actual URL, since we
+  // are requesting directly.
+  if (options.proxy != null && options.padId != null) {
     fetchUrl.searchParams.set('padId', options.padId);
   }
 
