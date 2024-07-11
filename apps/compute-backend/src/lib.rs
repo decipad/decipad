@@ -14,7 +14,7 @@ mod comparators;
 mod types_impl;
 use js_sys::{BigInt64Array, Object};
 use parse::csv_to_parsed;
-use std::{collections::HashMap};
+use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 
 pub mod deci_result;
@@ -318,130 +318,24 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 }
-/*
+
 #[test]
 fn test_masking() {
-    let myVec = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
-    let myDeciVal = DeciValue::from_floats(myVec);
-    let boolmask = DeciValue::BooleanColumn(
-        myDeciVal
-            .ge_num(DeciFrac {
-                n: 8,
-                d: 2,
-                inf: false,
-                und: false,
+    let my_deci = DeciResult::Column(
+        [1, 2, 3, 4, 5]
+            .map(|x| {
+                DeciResult::Column(
+                    [x + 0, x + 1, x + 2, x + 3, x + 4]
+                        .map(|x| DeciResult::Fraction(x, 1))
+                        .to_vec(),
+                )
             })
-            .unwrap(),
+            .to_vec(),
     );
-    let out = myDeciVal.mask_with(boolmask).unwrap();
-    match out {
-        DeciValue::NumberColumn(col) => {
-            assert_eq!(col.to_vec_float(), vec![4.0, 5.0, 6.0])
-        }
-        _ => panic!("wrong type"),
-    }
-}
-
-#[test]
-fn test_column_math() {
-    let mut compute = ComputeBackend::new();
-
-    compute.values.insert(
-        "id-0".to_string(),
-        DeciValue::NumberColumn(NCol::from_float(vec![1.0, 2.0, 1.0])),
-    );
-    compute.values.insert(
-        "id-1".to_string(),
-        DeciValue::NumberColumn(NCol::from_float(vec![2.0, 4.0, 1.0])),
-    );
-    compute.values.insert(
-        "id-2".to_string(),
-        DeciValue::NumberColumn(NCol::from_float(vec![3.0, 6.0, 1.0])),
-    );
-    compute.values.insert(
-        "id-3".to_string(),
-        DeciValue::NumberColumn(NCol::from_float(vec![4.0, 8.0, 1.0])),
-    );
-    compute.values.insert(
-        "id-4".to_string(),
-        DeciValue::NumberColumn(NCol::from_float(vec![5.0, 10.0, 1.0])),
-    );
-
-    // Test Adding Scalar to col
-    assert_eq!(
-        compute
-            .get_value("id-0".to_string())
-            .expect("to return defined")
-            .clone()
-            + 1,
-        DeciValue::from_floats(vec![2.0, 3.0, 2.0])
-    );
-
-    //Test Adding col to col
-    assert_eq!(
-        compute
-            .get_value("id-0".to_string())
-            .expect("to return defined")
-            .clone()
-            + compute
-                .get_value("id-1".to_string())
-                .expect("to return defined")
-                .clone(),
-        DeciValue::from_floats(vec![3.0, 6.0, 2.0])
-    );
-
-    //Test column scalar multiplication, subtraction, equating
-    let myvar = compute
-        .get_value("id-0".to_string())
-        .expect("to return defined")
-        .clone()
-        * 2;
-    assert_eq!(
-        myvar - DeciValue::from_floats(vec![0.0, 0.0, 1.0]),
-        *compute
-            .get_value("id-1".to_string())
-            .expect("to return defined")
-    );
-    let temp1 = compute.get_value("id-1".to_string()).expect("").clone();
-
     println!(
         "{}",
-        compute.get_value("id-0".to_string()).expect("").clone()
-            == temp1 + DeciValue::from_floats(vec![-1.0, -2.0, 0.0])
-    )
+        my_deci
+            .mask_with(my_deci.lt_num(DeciResult::Float(5.0)))
+            .get_string()
+    );
 }
-
-#[test]
-fn test_inject_csv() {
-    let csv = "year,make,model,description,good
-        1948,Porsche,356,Luxury sports car,true
-        1967,Ford,Mustang fastback 1967,American car,False";
-
-    let (names, res) = internal_parse_csv(&csv.to_string(), true).expect("to not have errors");
-
-    assert_eq!(names[0], "year");
-    assert_eq!(names[1], "make");
-    assert_eq!(names[2], "model");
-    assert_eq!(names[3], "description");
-    assert_eq!(names[4], "good");
-
-    assert_eq!(res[0], DeciValue::from_floats(vec![1948.0, 1967.0]));
-
-    assert_eq!(
-        res[1],
-        DeciValue::StringColumn(vec!["Porsche".to_string(), "Ford".to_string()])
-    );
-    assert_eq!(
-        res[2],
-        DeciValue::StringColumn(vec!["356".to_string(), "Mustang fastback 1967".to_string()])
-    );
-    assert_eq!(
-        res[3],
-        DeciValue::StringColumn(vec![
-            "Luxury sports car".to_string(),
-            "American car".to_string()
-        ])
-    );
-    assert_eq!(res[4], DeciValue::BooleanColumn(vec![true, false]));
-}
-*/

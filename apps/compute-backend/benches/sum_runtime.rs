@@ -6,7 +6,7 @@ fn bench_sum_runtime(c: &mut Criterion) {
     c.bench_function("bench_sum_runtime", |b| {
         b.iter(|| {
             let mut overflowcount = 0;
-            std::hint::black_box(for i in 10000000..=10000000 {
+            std::hint::black_box(for i in 10000..=10000 {
                 if sum_runtime(i) {
                     overflowcount += 1;
                 }

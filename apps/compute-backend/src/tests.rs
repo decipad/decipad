@@ -47,10 +47,26 @@ fn test_string() {
 pub fn sum_runtime(dim: usize) -> bool {
     let res1 = DeciResult::Column(
         (1..dim)
-            .map(|x| DeciResult::Fraction(1, x as i64))
+            .map(|x| {
+                DeciResult::Column((1..x).map(|y| DeciResult::Fraction(y as i64, 1)).collect())
+            })
             .collect(),
     );
     let decisum = res1.sum_frac().get_string();
     println!("{decisum}");
     return false;
+}
+
+#[test]
+pub fn print_test() {
+    let dim: usize = 5;
+    let res1 = DeciResult::Column(
+        (1..dim)
+            .map(|x| {
+                DeciResult::Column((1..x).map(|y| DeciResult::Fraction(y as i64, 1)).collect())
+            })
+            .collect(),
+    );
+    let decisum = res1.get_string();
+    println!("{decisum}");
 }

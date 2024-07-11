@@ -1,6 +1,4 @@
-use std::{
-    ops::{Add, Div, Mul, Sub},
-};
+use std::ops::{Add, Div, Mul, Sub};
 
 /* ----Implements easy to use zero (mostly good for summing and similar)----  */
 use num::{
@@ -8,10 +6,9 @@ use num::{
     Zero,
 };
 
-use conv::{ApproxInto};
+use conv::ApproxInto;
 
 use crate::types::DeciResult;
-
 
 ///
 /// This file contains the implementation functions for Rust primitives
@@ -30,6 +27,27 @@ impl Zero for DeciResult {
             DeciResult::Fraction(n, d) => *n == 0 && *d != 0,
             DeciResult::Float(a) => *a == 0.0,
             DeciResult::Column(_) => false,
+        }
+    }
+}
+
+// --Constructors--
+impl DeciResult {
+    pub fn new_frac(n: i64, d: i64) -> DeciResult {
+        let g = gcd(n, d);
+        let (mut redN, mut redD) = (n / g, d / g);
+        if 100 % redD == 0 {
+            redN = 100 * redN / redD;
+            redD = 100;
+        }
+        DeciResult::Fraction(redN, redD)
+    }
+
+    pub fn new_float(f: f64) -> DeciResult {
+        if (f * 100.0).fract() == 0.0 {
+            DeciResult::Fraction((f * 100.0) as i64, 1)
+        } else {
+            DeciResult::Float(f)
         }
     }
 }
@@ -388,12 +406,17 @@ impl DeciResult {
     pub fn sum_float(&self) -> DeciResult {
         match self {
             DeciResult::Column(column) => {
-                let mut tempType = DeciResult::Float(0.0);
+                let mut sum = DeciResult::Float(0.0);
 
                 for item in column {
-                    tempType = tempType + item.clone();
+                    match item {
+                        DeciResult::Column(_) => {
+                            sum = sum + item.sum_float();
+                        }
+                        _ => sum = sum + item.clone(),
+                    }
                 }
-                tempType
+                sum
             }
             DeciResult::Float(f) => DeciResult::Float(*f),
             DeciResult::Fraction(n, d) => DeciResult::Fraction(*n, *d).to_float(),
@@ -406,7 +429,12 @@ impl DeciResult {
             DeciResult::Column(items) => {
                 let mut sum = DeciResult::Fraction(0, 1);
                 for item in items {
-                    sum = sum + item.clone();
+                    match item {
+                        DeciResult::Column(_) => {
+                            sum = sum + item.sum_frac();
+                        }
+                        _ => sum = sum + item.clone(),
+                    }
                 }
                 sum
             }
@@ -474,60 +502,85 @@ impl DeciResult {
 
     pub fn eq_num(&self, val: DeciResult) -> DeciResult {
         match self {
-            DeciResult::Column(items) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| DeciResult::Boolean(*x == val))
-                    .collect(),
-            ),
+            DeciResult::Column(items) => match &items[0] {
+                DeciResult::Column(_) => {
+                    DeciResult::Column(items.iter().map(|x| x.eq_num(val.clone())).collect())
+                }
+                _ => DeciResult::Column(
+                    items
+                        .iter()
+                        .map(|x| DeciResult::Boolean(*x == val))
+                        .collect(),
+                ),
+            },
             _ => panic!("Mask functions should be called on a column with a value"),
         }
     }
 
     pub fn gt_num(&self, val: DeciResult) -> DeciResult {
         match self {
-            DeciResult::Column(items) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| DeciResult::Boolean(*x > val))
-                    .collect(),
-            ),
+            DeciResult::Column(items) => match &items[0] {
+                DeciResult::Column(_) => {
+                    DeciResult::Column(items.iter().map(|x| x.gt_num(val.clone())).collect())
+                }
+                _ => DeciResult::Column(
+                    items
+                        .iter()
+                        .map(|x| DeciResult::Boolean(*x > val))
+                        .collect(),
+                ),
+            },
             _ => panic!("Mask functions should be called on a column with a value"),
         }
     }
 
     pub fn ge_num(&self, val: DeciResult) -> DeciResult {
         match self {
-            DeciResult::Column(items) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| DeciResult::Boolean(*x > val))
-                    .collect(),
-            ),
+            DeciResult::Column(items) => match &items[0] {
+                DeciResult::Column(_) => {
+                    DeciResult::Column(items.iter().map(|x| x.ge_num(val.clone())).collect())
+                }
+                _ => DeciResult::Column(
+                    items
+                        .iter()
+                        .map(|x| DeciResult::Boolean(*x >= val))
+                        .collect(),
+                ),
+            },
             _ => panic!("Mask functions should be called on a column with a value"),
         }
     }
 
     pub fn lt_num(&self, val: DeciResult) -> DeciResult {
         match self {
-            DeciResult::Column(items) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| DeciResult::Boolean(*x > val))
-                    .collect(),
-            ),
+            DeciResult::Column(items) => match &items[0] {
+                DeciResult::Column(_) => {
+                    DeciResult::Column(items.iter().map(|x| x.lt_num(val.clone())).collect())
+                }
+                _ => DeciResult::Column(
+                    items
+                        .iter()
+                        .map(|x| DeciResult::Boolean(*x < val))
+                        .collect(),
+                ),
+            },
             _ => panic!("Mask functions should be called on a column with a value"),
         }
     }
 
     pub fn le_num(&self, val: DeciResult) -> DeciResult {
         match self {
-            DeciResult::Column(items) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| DeciResult::Boolean(*x > val))
-                    .collect(),
-            ),
+            DeciResult::Column(items) => match &items[0] {
+                DeciResult::Column(_) => {
+                    DeciResult::Column(items.iter().map(|x| x.le_num(val.clone())).collect())
+                }
+                _ => DeciResult::Column(
+                    items
+                        .iter()
+                        .map(|x| DeciResult::Boolean(*x <= val))
+                        .collect(),
+                ),
+            },
             _ => panic!("Mask functions should be called on a column with a value"),
         }
     }
