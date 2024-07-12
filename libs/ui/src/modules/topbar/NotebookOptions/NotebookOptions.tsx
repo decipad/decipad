@@ -151,7 +151,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
               <MenuItem
                 onSelect={() => {
                   try {
-                    downloadPDF(`${workspaceId}-${id}`, toast);
+                    downloadPDF(`${workspaceId}-${id}`);
                     clientEvent({
                       segmentEvent: {
                         type: 'action',

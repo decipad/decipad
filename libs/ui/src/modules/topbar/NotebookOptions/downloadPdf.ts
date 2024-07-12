@@ -3,7 +3,7 @@ import html2pdf from 'html2pdf.js';
 const WIDTH_MARGIN = 5;
 const HEIGHT_MARGIN = 5;
 
-export const downloadPDF = async (nId) => {
+export const downloadPDF = async (nId: string) => {
   const element = document.getElementById('overflowing-editor');
   if (!element) {
     throw new Error('Failed to download pdf');
