@@ -78,13 +78,30 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
-          <S.NotebookSpacingWrapper
-            ref={overflowingDiv}
-            id="overflowing-editor"
+          <div
+            css={{
+              width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              height: '100%',
+            }}
           >
-            {notebook}
-          </S.NotebookSpacingWrapper>
-          {tabs}
+            <S.NotebookSpacingWrapper
+              ref={overflowingDiv}
+              id="overflowing-editor"
+            >
+              <div css={{ width: '100%', display: 'flex' }}>
+                <div css={{ width: '100%' }}>{notebook}</div>
+                <div
+                  id="oh-portal-my-portal"
+                  css={{
+                    height: '100%',
+                  }}
+                ></div>
+              </div>
+            </S.NotebookSpacingWrapper>
+            {tabs}
+          </div>
         </S.ArticleWrapper>
         {showSidebar && (
           <S.AsideWrapper sidebarComponent={sidebarComponent}>

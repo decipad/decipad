@@ -103,7 +103,6 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   width: '100%',
   borderRadius: '16px',
   display: 'flex',
-  flexDirection: 'column',
 
   [tabletScreenQuery]: {
     width: '100%',
