@@ -73,7 +73,7 @@ async function maybeDeleteOldestSnapshot(
     url
   );
 
-  if (externalDataSnapshots.length <= MAX_SNAPSHOT_NUMBER) {
+  if (externalDataSnapshots.length < MAX_SNAPSHOT_NUMBER) {
     return;
   }
 
@@ -150,4 +150,21 @@ export async function getLatestExternalDataSnapshot(
   }
 
   return getDataFromS3(latestSource.resource_uri);
+}
+
+/**
+ * @returns all the buffers (in descending creation time order), for a specific externalDataId + Url pair
+ */
+export async function getAllExternalDataSnapshots(
+  externalDataId: string,
+  url: string | undefined
+): Promise<Array<Buffer>> {
+  const externalDataSnapshots = await getSortedExternalDataSnapshotRecords(
+    externalDataId,
+    url
+  );
+
+  return Promise.all(
+    externalDataSnapshots.map((s) => getDataFromS3(s.resource_uri))
+  );
 }
