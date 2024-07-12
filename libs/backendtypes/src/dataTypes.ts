@@ -578,6 +578,12 @@ export interface ExternalDataSourceSnapshotRecord extends TableRecordBase {
   external_data_id: string;
   external_data_url: string;
 
+  //
+  // A data snapshot could be tagged with a published_snapshot_id,
+  // which means it's tied to a certain published version.
+  //
+  published_snapshot_id?: string;
+
   // URI of the S3 bucket the actual data is stored in.
   resource_uri: string;
 }

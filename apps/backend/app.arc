@@ -252,6 +252,7 @@ externaldatasnapshots
   id *String
   external_data_id String
   external_data_url String
+  published_snapshot_id String
   resource_uri String
 
 docsync

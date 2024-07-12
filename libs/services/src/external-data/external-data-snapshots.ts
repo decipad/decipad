@@ -69,6 +69,31 @@ async function getSortedExternalDataSnapshotRecords(
   return externalDataSnapshots;
 }
 
+async function getSortedExternalDataPublishedRecord(
+  externalDataId: string,
+  url: string | undefined,
+  publishedId: string
+): Promise<Array<ExternalDataSourceSnapshotRecord>> {
+  const data = await tables();
+
+  const { Items: externalDataSnapshots } =
+    await data.externaldatasnapshots.query({
+      IndexName: 'byExternalData',
+      KeyConditionExpression:
+        'external_data_id = :external_data_id AND external_data_url = :external_data_url',
+      FilterExpression: 'published_snapshot_id = :published_snapshot_id',
+      ExpressionAttributeValues: {
+        ':external_data_id': externalDataId,
+        ':external_data_url': getUrl(url),
+        ':published_snapshot_id': publishedId,
+      },
+    });
+
+  externalDataSnapshots.sort((a, b) => b.createdAt! - a.createdAt!);
+
+  return externalDataSnapshots;
+}
+
 /**
  * @returns all the external data snapshots for an external data
  * for any URL.
@@ -125,21 +150,28 @@ async function maybeDeleteOldestSnapshot(
     url
   );
 
-  if (externalDataSnapshots.length < MAX_SNAPSHOT_NUMBER) {
+  const filteredExternalDataSnapshots = externalDataSnapshots.filter(
+    (s) => s.published_snapshot_id == null
+  );
+
+  if (filteredExternalDataSnapshots.length < MAX_SNAPSHOT_NUMBER) {
     return;
   }
 
-  const oldestSnapshot =
-    externalDataSnapshots[externalDataSnapshots.length - 1];
+  await Promise.all(
+    filteredExternalDataSnapshots
+      .slice(MAX_SNAPSHOT_NUMBER - 1)
+      .map(async (s) => {
+        const command = new DeleteObjectCommand({
+          Bucket: buckets.externalDataSnapshots,
+          Key: s.resource_uri,
+        });
 
-  const command = new DeleteObjectCommand({
-    Bucket: buckets.externalDataSnapshots,
-    Key: oldestSnapshot.resource_uri,
-  });
+        await s3.send(command);
 
-  await s3.send(command);
-
-  await data.externaldatasnapshots.delete({ id: oldestSnapshot.id });
+        await data.externaldatasnapshots.delete({ id: s.id });
+      })
+  );
 }
 
 /**
@@ -206,9 +238,34 @@ export async function getLatestExternalDataSnapshot(
 }
 
 /**
+ * Takes into account `publishedId`.
+ * @see `getLatestExternalDataSnapshot`
+ */
+export async function getLatestExternalDataSnapshotWithPublish(
+  externalDataId: string,
+  url: string | undefined,
+  publishedId: string
+): Promise<Buffer | undefined> {
+  const externalDataSnapshots = await getSortedExternalDataPublishedRecord(
+    externalDataId,
+    url,
+    publishedId
+  );
+  const latestSource = externalDataSnapshots.at(0);
+
+  // We couldn't find any snapshot from this external data.
+  // This can mean it never got saved, or got cleaned up.
+  if (latestSource == null) {
+    return undefined;
+  }
+
+  return getDataFromS3(latestSource.resource_uri);
+}
+
+/**
  * @returns all the buffers (in descending creation time order), for a specific externalDataId + Url pair
  */
-export async function getAllExternalDataSnapshots(
+export async function getAllExternalDataSnapshotsUrl(
   externalDataId: string,
   url: string | undefined
 ): Promise<Array<Buffer>> {
@@ -222,6 +279,26 @@ export async function getAllExternalDataSnapshots(
   );
 }
 
+/**
+ * @returns all the buffers (in descending creation time order), for external data (ignoring URLs).
+ */
+export async function getAllExternalDataSnapshots(
+  externalDataId: string
+): Promise<Array<Buffer>> {
+  const externalDataSnapshots = await getAllSortedExternalDataRecords(
+    externalDataId
+  );
+
+  return Promise.all(
+    externalDataSnapshots.map((s) => getDataFromS3(s.resource_uri))
+  );
+}
+
+/**
+ * Removes all data snapshots from a specific externalDataId
+ *
+ * This will remove them from DynamoDB and S3, be careful when using it.
+ */
 export async function deleteAllExternalDataSnapshots(
   externalDataId: string
 ): Promise<void> {
@@ -243,5 +320,58 @@ export async function deleteAllExternalDataSnapshots(
       await s3.send(command);
       await data.externaldatasnapshots.delete({ id: s.id });
     })
+  );
+}
+
+/**
+ * Looks at all latest external data snapshots and.
+ * 1. Gets all latest snapshot for all URLs
+ * 2. Remove published tag from old published snapshots (if any exist)
+ * 3. Adds published ID tag to mark these as published.
+ * 4. Run deletion process to clean up old snapshots if needed.
+ */
+export async function setSnapshotsAsPublished(
+  externalDataId: string,
+  publishedId: string
+): Promise<void> {
+  const data = await tables();
+
+  const savedSnapshots = await getAllSortedExternalDataRecords(externalDataId);
+
+  // Gets all latest snapshot for all URLs
+
+  const snapshotsToPublish: Array<ExternalDataSourceSnapshotRecord> = [];
+  const urlFound = new Set<string>();
+
+  for (const record of savedSnapshots) {
+    if (urlFound.has(record.external_data_url)) {
+      continue;
+    }
+
+    urlFound.add(record.external_data_url);
+    snapshotsToPublish.push(record);
+  }
+
+  // Remove published tag from old published snapshots (if any exist)
+  await Promise.all(
+    savedSnapshots
+      .filter((s) => s.published_snapshot_id === publishedId)
+      .map(async (s) => {
+        s.published_snapshot_id = undefined;
+        await data.externaldatasnapshots.put(s);
+      })
+  );
+
+  for (const record of snapshotsToPublish) {
+    record.published_snapshot_id = publishedId;
+  }
+
+  await Promise.all(snapshotsToPublish.map(data.externaldatasnapshots.put));
+
+  // Run deletion process to clean up old snapshots if needed
+  await Promise.all(
+    Array.from(urlFound.keys()).map((key) =>
+      maybeDeleteOldestSnapshot(externalDataId, key)
+    )
   );
 }
