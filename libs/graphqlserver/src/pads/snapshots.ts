@@ -156,12 +156,11 @@ export const createOrUpdateSnapshot: MutationResolvers['createOrUpdateSnapshot']
     //
 
     const notebookExternalDataIds = publishExternalData(snapshotData.value);
-    for (const externalDataId of notebookExternalDataIds) {
-      await externaldata.setSnapshotsAsPublished(
-        externalDataId,
-        existingSnapshot.id
-      );
-    }
+    await Promise.all(
+      notebookExternalDataIds.map((id) =>
+        externaldata.setSnapshotsAsPublished(id, existingSnapshot.id)
+      )
+    );
 
     if (pad.isTemplate && forceSearchIndexUpdate) {
       await indexNotebook(pad, stringify(snapshotData.value));
