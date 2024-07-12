@@ -1,8 +1,8 @@
-import { Children, useCallback, useRef, useState } from 'react';
+import { Children, useCallback, useMemo, useRef, useState } from 'react';
 import { DraggableBlock } from '../block-management';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_LAYOUT, useMyEditorRef } from '@decipad/editor-types';
-import { Layout as UILayout } from '@decipad/ui';
+import { Layout as UILayout, layoutColumnGap, useMergedRef } from '@decipad/ui';
 import { LayoutColumn } from './LayoutColumn';
 import { useSelected } from 'slate-react';
 import {
@@ -15,6 +15,7 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { minColumnWidth } from '@decipad/editor-utils';
+import { useElementWidth } from '@decipad/react-utils';
 
 const useStableGetter = <T,>(value: T) => {
   const ref = useRef(value);
@@ -39,15 +40,30 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const selected = useSelected();
-  const ref = useRef<HTMLUListElement>(null);
+  const layoutRef = useRef<HTMLUListElement>(null);
+  const [availableWidthRef, availableWidth] =
+    useElementWidth<HTMLUListElement>();
 
   const dependencyId = element.children.map((child) => child.id);
+
+  const totalMinWidth = useMemo(() => {
+    const sumOfMinWidths = element.children.reduce(
+      (sum, { type }) => sum + minColumnWidth(type),
+      0
+    );
+
+    const totalGaps = layoutColumnGap * (element.children.length - 1);
+
+    return sumOfMinWidths + totalGaps;
+  }, [element]);
+
+  const hasSufficientWidth = availableWidth >= totalMinWidth;
 
   const getNthColumnMinWidth = (columnIndex: number) =>
     minColumnWidth(element.children[columnIndex].type);
 
   const getNthColumnWidth = (columnIndex: number) =>
-    ref.current?.children[columnIndex]?.clientWidth ??
+    layoutRef.current?.children[columnIndex]?.clientWidth ??
     getNthColumnMinWidth(columnIndex);
 
   const getGetMaxWidth = (columnIndex: number) => () => {
@@ -99,16 +115,19 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
     setWidthOverrides([]);
   };
 
+  const ref = useMergedRef(layoutRef, availableWidthRef);
+
   return (
     <DraggableBlock
       blockKind="layout"
       element={element}
       fullWidth={element.width === 'full'}
       dependencyId={dependencyId}
+      data-layout={hasSufficientWidth ? 'columns' : 'rows'}
       {...attributes}
     >
       <InsideLayoutContext.Provider value={true}>
-        <UILayout ref={ref}>
+        <UILayout ref={ref} insufficientWidth={!hasSufficientWidth}>
           {Children.map(children, (child, index) => {
             const childElement = element.children[index];
             return (
@@ -118,7 +137,11 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
                 relativeWidth={
                   widthOverrides[index] ?? childElement.columnWidth ?? 1
                 }
-                resizable={!readOnly && index !== element.children.length - 1}
+                resizable={
+                  !readOnly &&
+                  hasSufficientWidth &&
+                  index !== element.children.length - 1
+                }
                 getCurrentWidth={() => getNthColumnWidth(index)}
                 getMaxWidth={getGetMaxWidth(index)}
                 setWidthOverride={getSetWidthOverride(index)}

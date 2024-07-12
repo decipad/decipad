@@ -95,12 +95,18 @@ const fullWidthPaddingLeft = fullWidthPadding;
 const fullWidthPaddingRight = fullWidthPadding - editorBlockOffset;
 
 const fullWidthStyles = css({
-  transform: `translateX(calc(-1 * (${cssVar(
-    'editorWidth'
-  )} - ${slimBlockWidth}px) / 2 + ${fullWidthPaddingLeft}px))`,
-  width: `calc(${cssVar('editorWidth')} - ${
-    fullWidthPaddingLeft + fullWidthPaddingRight
-  }px)`,
+  transform: `translateX(min(
+    ${fullWidthPaddingLeft}px -
+    (
+      ${cssVar('editorWidth')} -
+      ${slimBlockWidth}px
+    ) / 2,
+    0px
+  ))`,
+  minWidth: `calc(
+    ${cssVar('editorWidth')} -
+    ${fullWidthPaddingLeft + fullWidthPaddingRight}px
+  )`,
 });
 
 export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<

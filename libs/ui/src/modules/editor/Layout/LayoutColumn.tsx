@@ -12,6 +12,7 @@ import { droppablePatternStyles } from 'libs/ui/src/styles/droppablePattern';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { swatchesThemed } from 'libs/ui/src/utils';
 import { ConnectDropTarget } from 'react-dnd';
+import { layoutColumnGap } from './Layout';
 
 const borderColor = cssVar('borderDefault');
 
@@ -61,7 +62,7 @@ const resizeHandleWrapperStyles = css({
   bottom: 0,
   right: '-1px', // Account for border
   transform: 'translateX(100%)',
-  width: '16px',
+  width: `${layoutColumnGap}px`,
   cursor: 'col-resize',
   zIndex: 1,
   display: 'flex',

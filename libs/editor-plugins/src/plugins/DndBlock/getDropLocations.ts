@@ -1,9 +1,10 @@
-import type { MyEditor, MyElement } from '@decipad/editor-types';
+import type { LayoutElement, MyEditor, MyElement } from '@decipad/editor-types';
 import { ELEMENT_LAYOUT } from '@decipad/editor-types';
-import { getNode, getNodeChildren } from '@udecode/plate-common';
-import { getNodeRect } from './getNodeRect';
+import { getNodeChildren, toDOMNode } from '@udecode/plate-common';
 import type { DropArea, DropLine, DropLocation } from './types';
 import { findElementById, isColumnableKind } from '@decipad/editor-utils';
+import { blockGap, columnGap } from './constants';
+import { getNodeRect } from './getNodeRect';
 
 export interface GetDropLocationsOptions {
   allowColumns?: boolean;
@@ -29,9 +30,36 @@ const getHorizontalDropLines = (
 ): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
-  let previousWasBeingDragged = false;
+  const blocks = editorChildren.flatMap((entry) => {
+    const returnBlocks = [entry];
+    const [node, path] = entry;
 
-  return editorChildren.flatMap(([node, path]) => {
+    if (node.type === ELEMENT_LAYOUT) {
+      const domNode = toDOMNode(editor, node);
+      if (domNode && domNode.dataset.layout === 'rows') {
+        returnBlocks.push(...getNodeChildren(editor, path));
+      }
+    }
+
+    return returnBlocks;
+  });
+
+  let previousWasBeingDragged = false;
+  let previousYEnd: number | null = null;
+
+  return blocks.flatMap(([node, path]) => {
+    const rect = getNodeRect(editor, node);
+    if (!rect) return [];
+
+    const { xStart, xEnd, yStart, yEnd } = rect;
+
+    const yBetween =
+      previousYEnd === null
+        ? yStart - blockGap / 2
+        : (yStart + previousYEnd) / 2;
+
+    previousYEnd = yEnd;
+
     /**
      * Do not return a drop line between a pair of nodes that are both being
      * dragged.
@@ -42,11 +70,6 @@ const getHorizontalDropLines = (
     if (isPairOfDraggedNodes) {
       return [];
     }
-
-    const rect = getNodeRect(editor, node, path);
-    if (!rect) return [];
-
-    const { yStart, xStart, xEnd } = rect;
     const crossAxis = { start: xStart, end: xEnd };
 
     const dropLineAbove: DropLine = {
@@ -54,7 +77,7 @@ const getHorizontalDropLines = (
       id: node.id,
       path,
       direction: 'before',
-      mainAxis: yStart,
+      mainAxis: yBetween,
       crossAxis,
       confineToCrossAxis: false,
     };
@@ -66,7 +89,10 @@ const getHorizontalDropLines = (
 type PartialVerticalDropLine = Pick<
   DropLine,
   'type' | 'id' | 'path' | 'direction' | 'confineToCrossAxis'
->;
+> & {
+  node: MyElement;
+  layoutNode?: LayoutElement;
+};
 
 const getVerticalDropLines = (
   editor: MyEditor,
@@ -74,8 +100,8 @@ const getVerticalDropLines = (
 ): DropLine[] => {
   const editorChildren = Array.from(getNodeChildren(editor, []));
 
-  const partialVerticalDropLines: PartialVerticalDropLine[] =
-    editorChildren.flatMap(([node, path]) => {
+  const partialVerticalDropLines = editorChildren.flatMap(
+    ([node, path]): PartialVerticalDropLine[] => {
       // Can't drag a node into a column with itself
       if (draggingIds.includes(node.id)) return [];
 
@@ -84,6 +110,12 @@ const getVerticalDropLines = (
        * to the left and right of each column.
        */
       if (node.type === ELEMENT_LAYOUT) {
+        const domNode = toDOMNode(editor, node);
+
+        if (!domNode || domNode.dataset.layout !== 'columns') {
+          return [];
+        }
+
         const nodeChildren = Array.from(getNodeChildren(editor, path));
 
         return nodeChildren.flatMap(([childNode, childPath], index) => {
@@ -96,7 +128,9 @@ const getVerticalDropLines = (
           return directions.map((direction) => ({
             type: 'verticalDropLine',
             id: childNode.id,
+            node: childNode,
             path: childPath,
+            layoutNode: node,
             direction,
             confineToCrossAxis: true,
           }));
@@ -111,6 +145,7 @@ const getVerticalDropLines = (
         return (['before', 'after'] as const).map((direction) => ({
           type: 'verticalDropLine',
           id: node.id,
+          node,
           path,
           direction,
           confineToCrossAxis: true,
@@ -118,27 +153,42 @@ const getVerticalDropLines = (
       }
 
       return [];
-    });
+    }
+  );
 
-  return partialVerticalDropLines.flatMap((partialDropLine) => {
-    const { path, direction } = partialDropLine;
+  const previousXEnd: number | null = null;
 
-    const node = getNode(editor, path);
-    if (!node) return [];
+  return partialVerticalDropLines.flatMap(
+    ({ node, layoutNode, ...partialDropLine }) => {
+      const { direction } = partialDropLine;
 
-    const rect = getNodeRect(editor, node, path);
-    if (!rect) return [];
+      const rect = getNodeRect(editor, node);
+      if (!rect) return [];
 
-    const { xStart, yStart, xEnd, yEnd } = rect;
+      const xRef = direction === 'before' ? rect.xStart : rect.xEnd;
+      const xDirection = direction === 'before' ? -1 : 1;
 
-    return [
-      {
-        ...partialDropLine,
-        mainAxis: direction === 'before' ? xStart : xEnd,
-        crossAxis: { start: yStart, end: yEnd },
-      },
-    ];
-  });
+      const xBetween =
+        direction === 'after' || previousXEnd === null
+          ? xRef + (xDirection * columnGap) / 2
+          : (xRef + previousXEnd) / 2;
+
+      const layoutRect = layoutNode ? getNodeRect(editor, layoutNode) : null;
+
+      const layoutOrSelfRect = layoutRect ?? rect;
+
+      return [
+        {
+          ...partialDropLine,
+          mainAxis: xBetween,
+          crossAxis: {
+            start: layoutOrSelfRect.yStart - blockGap / 2,
+            end: layoutOrSelfRect.yEnd + blockGap / 2,
+          },
+        },
+      ];
+    }
+  );
 };
 
 const getDropAreas = (
@@ -155,7 +205,7 @@ const getDropAreas = (
 
   const [node, path] = entry;
 
-  const nodeRect = getNodeRect(editor, node, path);
+  const nodeRect = getNodeRect(editor, node);
   if (!nodeRect) return [];
 
   return [
@@ -167,13 +217,13 @@ const getDropAreas = (
         // Left
         {
           xStart: 0, // FIXME
-          xEnd: nodeRect.xStart,
+          xEnd: nodeRect.xStart - columnGap,
           yStart: nodeRect.yStart,
           yEnd: nodeRect.yEnd,
         },
         // Right
         {
-          xStart: nodeRect.xEnd,
+          xStart: nodeRect.xEnd + columnGap,
           xEnd: window.innerWidth, // FIXME
           yStart: nodeRect.yStart,
           yEnd: nodeRect.yEnd,
