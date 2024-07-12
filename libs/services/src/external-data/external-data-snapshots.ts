@@ -13,8 +13,8 @@ import { nanoid } from 'nanoid';
 // We could potentially increase this for premium users.
 const MAX_SNAPSHOT_NUMBER = 5;
 
-function getKey(externalDataId: string, url: string | undefined): string {
-  return `/external-data/${externalDataId}/url/${url ?? 'null'}`;
+function getUrl(url: string | undefined): string {
+  return url ?? 'null';
 }
 
 /**
@@ -31,9 +31,36 @@ async function getSortedExternalDataSnapshotRecords(
   const { Items: externalDataSnapshots } =
     await data.externaldatasnapshots.query({
       IndexName: 'byExternalData',
+      KeyConditionExpression:
+        'external_data_id = :external_data_id AND external_data_url = :external_data_url',
+      ExpressionAttributeValues: {
+        ':external_data_id': externalDataId,
+        ':external_data_url': getUrl(url),
+      },
+    });
+
+  externalDataSnapshots.sort((a, b) => b.createdAt! - a.createdAt!);
+
+  return externalDataSnapshots;
+}
+
+/**
+ * @returns all the external data snapshots for an external data
+ * for any URL.
+ *
+ * @see `getSortedExternalDataSnapshotRecords`, for a similar function.
+ */
+async function getAllSortedExternalDataRecords(
+  externalDataId: string
+): Promise<Array<ExternalDataSourceSnapshotRecord>> {
+  const data = await tables();
+
+  const { Items: externalDataSnapshots } =
+    await data.externaldatasnapshots.query({
+      IndexName: 'byExternalData',
       KeyConditionExpression: 'external_data_id = :external_data_id',
       ExpressionAttributeValues: {
-        ':external_data_id': getKey(externalDataId, url),
+        ':external_data_id': externalDataId,
       },
     });
 
@@ -123,7 +150,8 @@ export async function saveData(
 
   await data.externaldatasnapshots.put({
     id: externalDataSnapshotId,
-    external_data_id: getKey(externalDataId, url),
+    external_data_id: externalDataId,
+    external_data_url: getUrl(url),
     resource_uri: externalDataS3Key,
     createdAt: snapshotCreationTime,
   });
@@ -166,5 +194,29 @@ export async function getAllExternalDataSnapshots(
 
   return Promise.all(
     externalDataSnapshots.map((s) => getDataFromS3(s.resource_uri))
+  );
+}
+
+export async function deleteAllExternalDataSnapshots(
+  externalDataId: string
+): Promise<void> {
+  const { buckets, ...config } = s3Config();
+  const s3 = new S3Client(config);
+  const data = await tables();
+
+  const externalDataSnapshots = await getAllSortedExternalDataRecords(
+    externalDataId
+  );
+
+  await Promise.all(
+    externalDataSnapshots.map(async (s) => {
+      const command = new DeleteObjectCommand({
+        Bucket: buckets.externalDataSnapshots,
+        Key: s.resource_uri,
+      });
+
+      await s3.send(command);
+      await data.externaldatasnapshots.delete({ id: s.id });
+    })
   );
 }

@@ -566,12 +566,17 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
 }
 
 export interface ExternalDataSourceSnapshotRecord extends TableRecordBase {
-  // The composite "foreign" key pointing to original external data.
-  // /external-data/{ID}/url/{URL}
   //
-  // The URL is here because an external data can request various URLs,
-  // and so we must store snapshots of each of these.
+  // We need both an external_data_id and external_data_url, because a single
+  // external_data can have multiple URL it points to, and hence we want to
+  // capture snapshots from various sources.
+  //
+  // For example, google sheets needs metadata before making a request, which
+  // is a different URL
+  //
+
   external_data_id: string;
+  external_data_url: string;
 
   // URI of the S3 bucket the actual data is stored in.
   resource_uri: string;

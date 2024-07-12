@@ -10,10 +10,7 @@ import Boom from '@hapi/boom';
 import type { APIGatewayProxyResultV2 } from 'aws-lambda';
 import fetch from 'isomorphic-fetch';
 import { checkNotebookAccess, checkWorkspaceAccess } from './checkAccess';
-import {
-  getLatestExternalDataSnapshot,
-  saveData,
-} from './external-data-snapshots';
+import { externaldata } from '@decipad/services';
 
 const fetchExternalDataSource = async (
   id: string
@@ -140,7 +137,7 @@ export const data: Handler = async (event) => {
       throw Boom.internal();
     }
 
-    await saveData(
+    await externaldata.saveData(
       externalDataSource.id,
       url,
       Buffer.from(response.body!, 'base64')
@@ -158,7 +155,7 @@ export const data: Handler = async (event) => {
     .catch(() => false);
 
   if (hasNotebookAccess) {
-    const latestSnapshot = await getLatestExternalDataSnapshot(
+    const latestSnapshot = await externaldata.getLatestExternalDataSnapshot(
       externalDataSourceId,
       url
     );

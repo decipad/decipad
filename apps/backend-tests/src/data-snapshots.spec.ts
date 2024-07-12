@@ -4,7 +4,7 @@
 /* eslint-disable jest/expect-expect */
 import { describe, it, expect } from 'vitest';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import * as DataSnapshots from '../../../libs/external-data-lambdas/src/external-data-snapshots';
+import * as DataSnapshots from '../../../libs/services/src/external-data/external-data-snapshots';
 
 describe.sequential('Data Snapshots', () => {
   test('Data Snapshots', () => {
@@ -78,6 +78,22 @@ describe.sequential('Data Snapshots', () => {
       );
 
       expect(emptyData).toHaveLength(0);
+    });
+
+    it('Can delete all snapshots for single external data', async () => {
+      await DataSnapshots.deleteAllExternalDataSnapshots(EXTERNAL_DATA_1);
+
+      const dataUrl1 = await DataSnapshots.getAllExternalDataSnapshots(
+        EXTERNAL_DATA_1,
+        URL_1
+      );
+      const dataUrl2 = await DataSnapshots.getAllExternalDataSnapshots(
+        EXTERNAL_DATA_1,
+        URL_2
+      );
+
+      expect(dataUrl1).toHaveLength(0);
+      expect(dataUrl2).toHaveLength(0);
     });
   });
 });

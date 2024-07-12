@@ -251,6 +251,7 @@ externaldatasourcekeys
 externaldatasnapshots
   id *String
   external_data_id String
+  external_data_url String
   resource_uri String
 
 docsync
@@ -483,6 +484,7 @@ externaldatasourcekeys
 
 externaldatasnapshots
   external_data_id *String
+  external_data_url **String
   name byExternalData
 
 docsyncsnapshots
