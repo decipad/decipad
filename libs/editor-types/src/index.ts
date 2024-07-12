@@ -36,6 +36,14 @@ export const alwaysWritableElementTypes = [
   elementKindsModule.ELEMENT_COLUMNS,
 ];
 
+export const SIDEBAR_KINDS: readonly string[] = Object.freeze([
+  elementKindsModule.ELEMENT_SLIDER,
+]);
+
+export const SIDEBAR_MARKS: readonly string[] = Object.freeze([
+  markKinds.MARK_MAGICNUMBER,
+]);
+
 export const allElementKinds: readonly string[] = Object.freeze(
   Object.values(elementKinds)
 );

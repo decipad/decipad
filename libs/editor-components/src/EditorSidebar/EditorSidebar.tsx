@@ -1,6 +1,14 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { type AutocompleteName } from '@decipad/language-interfaces';
+import { useComputer } from '@decipad/editor-hooks';
+import {
+  SIDEBAR_KINDS,
+  SIDEBAR_MARKS,
+  type MyEditor,
+  type MyNode,
+  type SlashCommand,
+} from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { type AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
@@ -8,16 +16,16 @@ import {
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
+import { getNodeEntries, isElement } from '@udecode/plate-common';
 import type { FC } from 'react';
 import { useCallback, useContext, useMemo, useState } from 'react';
+import { Path } from 'slate';
 import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
+import { groupByTab } from './groupByTab';
 import { selectCatalogNames } from './selectCatalogNames';
 import { toVar } from './toVar';
-import type { MyEditor, SlashCommand } from '@decipad/editor-types';
-import { groupByTab } from './groupByTab';
-import { useComputer } from '@decipad/editor-hooks';
 
 const catalogDebounceTimeMs = 1_000;
 
@@ -26,6 +34,7 @@ interface EditorSidebarProps {
 }
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
+  console.log('render');
   const notebookMetaData = useNotebookMetaData();
 
   const onDragStart = useMemo(
@@ -91,6 +100,38 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
     () => groupByTab(filteredItems),
     [filteredItems]
   );
+
+  const pathContainsSelection = (path: Path) => {
+    const { selection } = editor;
+    if (!selection) {
+      return false;
+    }
+    return [selection.anchor, selection.focus].every(
+      ({ path: selectionPath }) =>
+        Path.equals(path, selectionPath) || Path.isAncestor(path, selectionPath)
+    );
+  };
+
+  const nodeHasSidebarControls = (node: MyNode) => {
+    console.log(node);
+    if (isElement(node)) {
+      return SIDEBAR_KINDS.includes(node.type);
+    }
+
+    return SIDEBAR_MARKS.some((mark) => mark in node);
+  };
+
+  const selectedNodes = [...getNodeEntries(editor)].filter(([node, path]) => {
+    console.log({
+      node,
+      path,
+      pcs: pathContainsSelection(path),
+      nhsc: nodeHasSidebarControls(node),
+    });
+    return pathContainsSelection(path) && nodeHasSidebarControls(node);
+  });
+
+  console.log(selectedNodes);
 
   return (
     <ErrorBoundary fallback={<></>}>
