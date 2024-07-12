@@ -63,7 +63,7 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
     width: '100%',
     display: 'flex',
     justifyContent: 'flex-end',
-    padding: '0px 24px 4px',
+    padding: '0px 24px 16px',
     gap: '24px',
     [tabletScreenQuery]: {
       gap: 0,
@@ -113,56 +113,28 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   ...(props.isEmbed && {
     margin: '0px',
   }),
+
+  '> :last-child': {
+    borderBottomLeftRadius: '16px',
+    borderBottomRightRadius: '16px',
+  },
 }));
 
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   backgroundColor: cssVar('backgroundMain'),
-  borderTopLeftRadius: '16px',
-  borderTopRightRadius: '16px',
   paddingTop: '64px',
   paddingBottom: '200px',
   width: '100%',
   height: '100%',
   overflowX: 'hidden',
+
+  borderTopLeftRadius: '16px',
+  borderTopRightRadius: '16px',
+
   [smallScreenQuery]: {
     padding: '16px',
   },
 });
-
-type Position = 'left' | 'right';
-
-export const BorderRadiusWrapper = styled.div<{
-  position: Position;
-  offset?: number;
-}>`
-  display: ${({ offset }) => (offset === null ? 'none' : 'block')};
-  background-color: ${cssVar('backgroundAccent')};
-  width: 16px;
-  height: 16px;
-  top: ${HEADER_HEIGHT};
-  ${({ position, offset }) =>
-    position === 'left'
-      ? css`
-          left: ${offset}px;
-          &:before {
-            border-top-left-radius: 16px;
-          }
-        `
-      : css`
-          left: ${offset}px;
-          &:before {
-            border-top-right-radius: 16px;
-          }
-        `}
-  &:before {
-    display: block;
-    content: '';
-    background-color: ${cssVar('backgroundMain')};
-    width: 16px;
-    height: 16px;
-    z-index: 1;
-  }
-`;
 
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
