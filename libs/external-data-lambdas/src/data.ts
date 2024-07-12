@@ -9,8 +9,13 @@ import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import type { APIGatewayProxyResultV2 } from 'aws-lambda';
 import fetch from 'isomorphic-fetch';
-import { checkNotebookAccess, checkWorkspaceAccess } from './checkAccess';
+import {
+  checkNotebookAccess,
+  checkNotebookAccessNoPublic,
+  checkWorkspaceAccess,
+} from './checkAccess';
 import { externaldata } from '@decipad/services';
+import { PublishedVersionName } from '@decipad/interfaces';
 
 const fetchExternalDataSource = async (
   id: string
@@ -150,7 +155,11 @@ export const data: Handler = async (event) => {
     throw Boom.badRequest('Could not find a PadID provided');
   }
 
-  const hasNotebookAccess = await checkNotebookAccess(padId, event, 'READ')
+  const hasNotebookAccess = await checkNotebookAccessNoPublic(
+    padId,
+    event,
+    'READ'
+  )
     .then(() => true)
     .catch(() => false);
 
@@ -159,6 +168,46 @@ export const data: Handler = async (event) => {
       externalDataSourceId,
       url
     );
+
+    if (latestSnapshot == null) {
+      throw Boom.badRequest('Could not find a data snapshot');
+    }
+
+    return {
+      statusCode: 200,
+      body: latestSnapshot.toString('base64'),
+      isBase64Encoded: true,
+    };
+  }
+
+  const hasPublicNotebookAccess = await checkNotebookAccess(
+    padId,
+    event,
+    'READ'
+  )
+    .then(() => true)
+    .catch(() => false);
+
+  if (hasPublicNotebookAccess) {
+    const dataTables = await tables();
+    const snapshotRec = (
+      await dataTables.docsyncsnapshots.query({
+        IndexName: 'byDocsyncIdAndSnapshotName',
+        KeyConditionExpression:
+          'docsync_id = :docsyncId and snapshotName = :snapshotName',
+        ExpressionAttributeValues: {
+          ':docsyncId': padId,
+          ':snapshotName': PublishedVersionName.Published,
+        },
+      })
+    ).Items[0];
+
+    const latestSnapshot =
+      await externaldata.getLatestExternalDataSnapshotWithPublish(
+        externalDataSourceId,
+        url,
+        snapshotRec.id
+      );
 
     if (latestSnapshot == null) {
       throw Boom.badRequest('Could not find a data snapshot');
