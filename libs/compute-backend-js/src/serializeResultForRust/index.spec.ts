@@ -6,6 +6,7 @@ import {
   serializeResultForRust,
 } from 'libs/compute-backend-js/src/serializeResultForRust';
 import { OneResult } from 'libs/language-interfaces/src/Result';
+import { chunk } from 'lodash';
 
 describe('serializeResultForRust', () => {
   it('should serialize true', async () => {
@@ -199,14 +200,14 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 0n, 3n], // column
+        ...[4n, 1n, 3n], // column
         ...[0n | (1n << 63n), 3n, 1n], // booleans
       ]),
       data: new Uint8Array([1, 0, 1]),
     });
   });
 
-  it.only('should serialize a column of strings', async () => {
+  it('should serialize a column of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {
@@ -264,7 +265,7 @@ describe('serializeResultForRust', () => {
 
     expect(column).toEqual({
       type: new BigUint64Array([
-        ...[4n, 0n, 4n], // column
+        ...[4n, 1n, 4n], // column
         ...[4n | (1n << 63n), 2n, 2n], // 2 x columns, length 2
         ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
       ]),
@@ -272,7 +273,7 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  it.only('should serialize a column of columns of strings', async () => {
+  it('should serialize a column of columns of strings', async () => {
     const column = await serializeResultForRust(
       {
         type: {
@@ -298,19 +299,19 @@ describe('serializeResultForRust', () => {
       0
     );
 
-    expect(column).toEqual({
-      type: new BigUint64Array([
-        ...[4n, 1n, 2n], // outer column
-        ...[4n, 3n, 2n], // first inner column
-        ...[4n, 5n, 2n], // second inner column
-        ...[3n, 0n, 5n], // Hello
-        ...[3n, 5n, 6n], // World!
-        ...[3n, 10n, 4n], // Deci
-        ...[3n, 13n, 3n], // Pad
-      ]),
-      data: new TextEncoder().encode('HelloWorld!DeciPad'),
-    });
+    expect(chunk(Array.from(column.type), 3)).toEqual([
+      [4n, 1n, 2n], // outer column
+      [4n, 3n, 2n], // first inner column
+      [4n, 5n, 2n], // second inner column
+      [3n, 0n, 5n], // Hello
+      [3n, 5n, 6n], // World!
+      [3n, 11n, 4n], // Deci
+      [3n, 15n, 3n], // Pad
+    ]);
+    expect(column.data).toEqual(new TextEncoder().encode('HelloWorld!DeciPad'));
   });
+
+  // TODO test 3-dimensional strings
 });
 
 describe('deserializeResultFromRust', () => {
