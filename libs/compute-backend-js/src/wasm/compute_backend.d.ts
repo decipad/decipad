@@ -75,11 +75,6 @@ export class ComputeBackend {
   constructor();
 /**
 * @param {string} id
-* @param {Float64Array} value
-*/
-  insert_number_column(id: string, value: Float64Array): void;
-/**
-* @param {string} id
 * @param {bigint} start
 * @param {bigint} end
 * @returns {Float64Array | undefined}

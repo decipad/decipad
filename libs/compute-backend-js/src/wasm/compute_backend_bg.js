@@ -8,9 +8,18 @@ const heap = new Array(128).fill(undefined);
 
 heap.push(undefined, null, true, false);
 
-function getObject(idx) { return heap[idx]; }
-
 let heap_next = heap.length;
+
+function addHeapObject(obj) {
+    if (heap_next === heap.length) heap.push(heap.length + 1);
+    const idx = heap_next;
+    heap_next = heap[idx];
+
+    heap[idx] = obj;
+    return idx;
+}
+
+function getObject(idx) { return heap[idx]; }
 
 function dropObject(idx) {
     if (idx < 132) return;
@@ -22,15 +31,6 @@ function takeObject(idx) {
     const ret = getObject(idx);
     dropObject(idx);
     return ret;
-}
-
-function addHeapObject(obj) {
-    if (heap_next === heap.length) heap.push(heap.length + 1);
-    const idx = heap_next;
-    heap_next = heap[idx];
-
-    heap[idx] = obj;
-    return idx;
 }
 
 const lTextDecoder = typeof TextDecoder === 'undefined' ? (0, module.require)('util').TextDecoder : TextDecoder;
@@ -398,7 +398,7 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_91(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_88(arg0, arg1, arg2, arg3, arg4) {
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h27fbc6d6755e1f58(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
@@ -409,7 +409,7 @@ function handleError(f, args) {
         wasm.__wbindgen_exn_store(addHeapObject(e));
     }
 }
-function __wbg_adapter_108(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_103(arg0, arg1, arg2, arg3) {
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h7b422848723f859b(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
@@ -446,7 +446,7 @@ export class ComputeBackend {
         try {
             const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_insert_number_column(this.__wbg_ptr, ptr0, len0, addBorrowedObject(value));
+            wasm.computebackend_insert_number_column_float(this.__wbg_ptr, ptr0, len0, addBorrowedObject(value));
         } finally {
             heap[stack_pointer++] = undefined;
         }
@@ -472,19 +472,6 @@ export class ComputeBackend {
         const ret = wasm.computebackend_new();
         this.__wbg_ptr = ret >>> 0;
         return this;
-    }
-    /**
-    * @param {string} id
-    * @param {Float64Array} value
-    */
-    insert_number_column(id, value) {
-        try {
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_insert_number_column(this.__wbg_ptr, ptr0, len0, addBorrowedObject(value));
-        } finally {
-            heap[stack_pointer++] = undefined;
-        }
     }
     /**
     * @param {string} id
@@ -545,21 +532,10 @@ export class ComputeBackend {
     * @returns {number}
     */
     sum(id) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_sum(retptr, this.__wbg_ptr, ptr0, len0);
-            var r0 = getFloat64Memory0()[retptr / 8 + 0];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            var r3 = getInt32Memory0()[retptr / 4 + 3];
-            if (r3) {
-                throw takeObject(r2);
-            }
-            return r0;
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_sum(this.__wbg_ptr, ptr0, len0);
+        return ret;
     }
     /**
     * @param {Float64Array} value
@@ -618,21 +594,10 @@ export class ComputeBackend {
     * @returns {object}
     */
     gt_mask(id, n, d) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_gt_mask(retptr, this.__wbg_ptr, ptr0, len0, n, d);
-            var r0 = getInt32Memory0()[retptr / 4 + 0];
-            var r1 = getInt32Memory0()[retptr / 4 + 1];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            if (r2) {
-                throw takeObject(r1);
-            }
-            return takeObject(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_gt_mask(this.__wbg_ptr, ptr0, len0, n, d);
+        return takeObject(ret);
     }
     /**
     * @param {string} id
@@ -641,21 +606,10 @@ export class ComputeBackend {
     * @returns {object}
     */
     ge_mask(id, n, d) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_ge_mask(retptr, this.__wbg_ptr, ptr0, len0, n, d);
-            var r0 = getInt32Memory0()[retptr / 4 + 0];
-            var r1 = getInt32Memory0()[retptr / 4 + 1];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            if (r2) {
-                throw takeObject(r1);
-            }
-            return takeObject(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_ge_mask(this.__wbg_ptr, ptr0, len0, n, d);
+        return takeObject(ret);
     }
     /**
     * @param {string} id
@@ -664,21 +618,10 @@ export class ComputeBackend {
     * @returns {object}
     */
     lt_mask(id, n, d) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_lt_mask(retptr, this.__wbg_ptr, ptr0, len0, n, d);
-            var r0 = getInt32Memory0()[retptr / 4 + 0];
-            var r1 = getInt32Memory0()[retptr / 4 + 1];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            if (r2) {
-                throw takeObject(r1);
-            }
-            return takeObject(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_lt_mask(this.__wbg_ptr, ptr0, len0, n, d);
+        return takeObject(ret);
     }
     /**
     * @param {string} id
@@ -687,21 +630,10 @@ export class ComputeBackend {
     * @returns {object}
     */
     le_mask(id, n, d) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_le_mask(retptr, this.__wbg_ptr, ptr0, len0, n, d);
-            var r0 = getInt32Memory0()[retptr / 4 + 0];
-            var r1 = getInt32Memory0()[retptr / 4 + 1];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            if (r2) {
-                throw takeObject(r1);
-            }
-            return takeObject(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_le_mask(this.__wbg_ptr, ptr0, len0, n, d);
+        return takeObject(ret);
     }
     /**
     * @param {string} id
@@ -710,21 +642,10 @@ export class ComputeBackend {
     * @returns {object}
     */
     eq_mask(id, n, d) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_eq_mask(retptr, this.__wbg_ptr, ptr0, len0, n, d);
-            var r0 = getInt32Memory0()[retptr / 4 + 0];
-            var r1 = getInt32Memory0()[retptr / 4 + 1];
-            var r2 = getInt32Memory0()[retptr / 4 + 2];
-            if (r2) {
-                throw takeObject(r1);
-            }
-            return takeObject(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_eq_mask(this.__wbg_ptr, ptr0, len0, n, d);
+        return takeObject(ret);
     }
 }
 
@@ -793,22 +714,22 @@ export class WasmBindgenTestContext {
     }
 }
 
-export function __wbindgen_object_drop_ref(arg0) {
-    takeObject(arg0);
-};
-
 export function __wbindgen_number_new(arg0) {
     const ret = arg0;
     return addHeapObject(ret);
 };
 
-export function __wbindgen_string_new(arg0, arg1) {
-    const ret = getStringFromWasm0(arg0, arg1);
-    return addHeapObject(ret);
+export function __wbindgen_object_drop_ref(arg0) {
+    takeObject(arg0);
 };
 
 export function __wbg_log_369e1e0d6b6cd9dc(arg0, arg1) {
     console.log(getStringFromWasm0(arg0, arg1));
+};
+
+export function __wbindgen_string_new(arg0, arg1) {
+    const ret = getStringFromWasm0(arg0, arg1);
+    return addHeapObject(ret);
 };
 
 export function __wbg_log_28eee4e6432efd24(arg0, arg1) {
@@ -948,11 +869,6 @@ export function __wbindgen_is_function(arg0) {
     return ret;
 };
 
-export function __wbg_new_16b304a2cfa7ff4a() {
-    const ret = new Array();
-    return addHeapObject(ret);
-};
-
 export function __wbg_newnoargs_e258087cd0daa0ea(arg0, arg1) {
     const ret = new Function(getStringFromWasm0(arg0, arg1));
     return addHeapObject(ret);
@@ -1005,7 +921,7 @@ export function __wbg_forEach_2be8de7347d63332(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_91(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_88(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1014,11 +930,6 @@ export function __wbg_forEach_2be8de7347d63332(arg0, arg1, arg2) {
     } finally {
         state0.a = state0.b = 0;
     }
-};
-
-export function __wbg_push_a5b05aedc7234f9f(arg0, arg1) {
-    const ret = getObject(arg0).push(getObject(arg1));
-    return ret;
 };
 
 export function __wbg_message_5bf28016c2b49cfb(arg0) {
@@ -1043,7 +954,7 @@ export function __wbg_new_81740750da40724f(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_108(a, state0.b, arg0, arg1);
+                return __wbg_adapter_103(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1068,6 +979,25 @@ export function __wbg_then_0c86a60e8fcfe9f6(arg0, arg1) {
 export function __wbg_buffer_12d079cc21e14bdb(arg0) {
     const ret = getObject(arg0).buffer;
     return addHeapObject(ret);
+};
+
+export function __wbg_newwithbyteoffsetandlength_aa4a17c33a06e5cb(arg0, arg1, arg2) {
+    const ret = new Uint8Array(getObject(arg0), arg1 >>> 0, arg2 >>> 0);
+    return addHeapObject(ret);
+};
+
+export function __wbg_new_63b92bc8671ed464(arg0) {
+    const ret = new Uint8Array(getObject(arg0));
+    return addHeapObject(ret);
+};
+
+export function __wbg_set_a47bac70306a19a7(arg0, arg1, arg2) {
+    getObject(arg0).set(getObject(arg1), arg2 >>> 0);
+};
+
+export function __wbg_length_c20a40f15020d68a(arg0) {
+    const ret = getObject(arg0).length;
+    return ret;
 };
 
 export function __wbg_new_5e4931c0e7b0d773(arg0) {
@@ -1123,6 +1053,11 @@ export function __wbg_instanceof_Uint8Array_2b3bbecd033d19f6(arg0) {
     return ret;
 };
 
+export function __wbg_newwithlength_e9b4878cebadb3d3(arg0) {
+    const ret = new Uint8Array(arg0 >>> 0);
+    return addHeapObject(ret);
+};
+
 export function __wbg_getindex_03d06b4e7ea3475e(arg0, arg1) {
     const ret = getObject(arg0)[arg1 >>> 0];
     return ret;
@@ -1137,6 +1072,15 @@ export function __wbg_instanceof_BigUint64Array_22ed209f9bb433ad(arg0) {
     }
     const ret = result;
     return ret;
+};
+
+export function __wbg_newwithlength_6d0981376591d055(arg0) {
+    const ret = new BigUint64Array(arg0 >>> 0);
+    return addHeapObject(ret);
+};
+
+export function __wbg_setindex_32397dfce7dc7496(arg0, arg1, arg2) {
+    getObject(arg0)[arg1 >>> 0] = BigInt.asUintN(64, arg2);
 };
 
 export function __wbg_set_1f9b04f170055d33() { return handleError(function (arg0, arg1, arg2) {
@@ -1161,8 +1105,8 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper520(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 117, __wbg_adapter_24);
+export function __wbindgen_closure_wrapper521(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 123, __wbg_adapter_24);
     return addHeapObject(ret);
 };
 

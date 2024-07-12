@@ -254,7 +254,8 @@ impl ComputeBackend {
 
     pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
         let res = decode_serialized_result(result);
-        res.sum_float().get_float()
+        log(&format!("{:?}", res.get_string()));
+        res.sum_frac().get_float()
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
