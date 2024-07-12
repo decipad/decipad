@@ -3,12 +3,14 @@ import { normalizeEditor } from '@udecode/plate-common';
 import type { LayoutElement } from '@decipad/editor-types';
 import {
   createMyPlateEditor,
+  ELEMENT_IMAGE,
   ELEMENT_LAYOUT,
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
 import { createNormalizeLayoutPlugin } from './createNormalizeLayoutPlugin';
+import { nanoid } from 'nanoid';
 
 let editor: TEditor;
 beforeEach(() => {
@@ -21,8 +23,10 @@ it('cannot be empty', () => {
   editor.children = [
     {
       type: ELEMENT_LAYOUT,
-      children: [],
-    },
+      id: nanoid(),
+      width: 'full',
+      children: [] as any,
+    } satisfies LayoutElement,
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(0);
@@ -32,8 +36,12 @@ it('can contain any number of elements', () => {
   editor.children = [
     {
       type: ELEMENT_LAYOUT,
-      children: [{ type: ELEMENT_PARAGRAPH, children: [{ text: 'First' }] }],
-    },
+      id: nanoid(),
+      width: 'full',
+      children: [
+        { type: ELEMENT_PARAGRAPH, children: [{ text: 'First' }] },
+      ] as any,
+    } satisfies LayoutElement,
   ];
 
   normalizeEditor(editor, { force: true });
@@ -81,8 +89,10 @@ it('cannot contain tables', () => {
   editor.children = [
     {
       type: ELEMENT_LAYOUT,
-      children: [{ type: ELEMENT_TABLE, children: [{ text: '' }] }],
-    },
+      id: nanoid(),
+      width: 'full',
+      children: [{ type: ELEMENT_TABLE, children: [{ text: '' }] }] as any,
+    } satisfies LayoutElement,
   ];
   normalizeEditor(editor, { force: true });
   expect(editor.children).toHaveLength(1);
@@ -129,4 +139,62 @@ it('elements not inside a layout cannot have columnWidth', () => {
     },
     { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
   ]);
+});
+
+it('unwraps single-column layouts with no width prop', () => {
+  editor.children = [
+    {
+      type: ELEMENT_LAYOUT,
+      id: nanoid(),
+      children: [{ type: ELEMENT_IMAGE, children: [{ text: '' }] }] as any,
+    } satisfies LayoutElement,
+  ];
+
+  normalizeEditor(editor, { force: true });
+  expect(editor.children[0]).toHaveProperty('type', ELEMENT_IMAGE);
+});
+
+it('unwraps single-column layouts with default width', () => {
+  editor.children = [
+    {
+      type: ELEMENT_LAYOUT,
+      id: nanoid(),
+      width: 'default',
+      children: [{ type: ELEMENT_IMAGE, children: [{ text: '' }] }] as any,
+    } satisfies LayoutElement,
+  ];
+
+  normalizeEditor(editor, { force: true });
+  expect(editor.children[0]).toHaveProperty('type', ELEMENT_IMAGE);
+});
+
+it('does not unwrap single-column layouts with full width', () => {
+  editor.children = [
+    {
+      type: ELEMENT_LAYOUT,
+      id: nanoid(),
+      width: 'full',
+      children: [{ type: ELEMENT_IMAGE, children: [{ text: '' }] }] as any,
+    } satisfies LayoutElement,
+  ];
+
+  normalizeEditor(editor, { force: true });
+  expect(editor.children[0]).toHaveProperty('type', ELEMENT_LAYOUT);
+});
+
+it('does not unwrap layouts with multiple columns', () => {
+  editor.children = [
+    {
+      type: ELEMENT_LAYOUT,
+      id: nanoid(),
+      width: 'default',
+      children: [
+        { type: ELEMENT_IMAGE, children: [{ text: '' }] },
+        { type: ELEMENT_IMAGE, children: [{ text: '' }] },
+      ] as any,
+    } satisfies LayoutElement,
+  ];
+
+  normalizeEditor(editor, { force: true });
+  expect(editor.children[0]).toHaveProperty('type', ELEMENT_LAYOUT);
 });
