@@ -89,7 +89,7 @@ const ComponentWidths: Record<
   publishing: { default: SIDEBAR_WIDTH },
   ai: { default: ASSISTANT_WIDTH },
   closed: { default: '0px' },
-  annotations: { default: SIDEBAR_WIDTH, tablet: '0px' },
+  annotations: { default: '0px', tablet: '0px' },
   integrations: { default: INTEGRATIONS_WIDTH },
   'edit-integration': { default: INTEGRATIONS_WIDTH },
 };

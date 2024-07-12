@@ -13,12 +13,7 @@ export const Container = styled.div({
 });
 
 export const Placeholder = styled.div({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  height: 'calc(100vh - 80px)',
-
+  height: '100%',
   textAlign: 'center',
   display: 'flex',
   flexDirection: 'column',

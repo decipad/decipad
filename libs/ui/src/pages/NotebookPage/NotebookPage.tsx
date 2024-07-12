@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ReactNode } from 'react';
+import { FC, ReactNode } from 'react';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
@@ -92,23 +92,39 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
             >
               <div css={{ width: '100%', display: 'flex' }}>
                 <div css={{ width: '100%' }}>{notebook}</div>
-                <div
-                  id="oh-portal-my-portal"
-                  css={{
-                    height: '100%',
-                  }}
-                ></div>
+                <div id="oh-portal-my-portal"></div>
               </div>
             </S.NotebookSpacingWrapper>
             {tabs}
           </div>
         </S.ArticleWrapper>
-        {showSidebar && (
-          <S.AsideWrapper sidebarComponent={sidebarComponent}>
-            {sidebar}
-          </S.AsideWrapper>
-        )}
+        <SidebarExtra
+          showSidebar={showSidebar}
+          sidebarComponent={sidebarComponent}
+        >
+          {sidebar}
+        </SidebarExtra>
       </S.MainWrapper>
     </S.AppWrapper>
+  );
+};
+
+const SidebarExtra: FC<{
+  showSidebar: boolean;
+  sidebarComponent: SidebarComponent;
+  children: ReactNode;
+}> = ({ showSidebar, sidebarComponent, children }) => {
+  if (!showSidebar) {
+    return null;
+  }
+
+  if (sidebarComponent === 'annotations') {
+    return <>{children}</>;
+  }
+
+  return (
+    <S.AsideWrapper sidebarComponent={sidebarComponent}>
+      {children}
+    </S.AsideWrapper>
   );
 };
