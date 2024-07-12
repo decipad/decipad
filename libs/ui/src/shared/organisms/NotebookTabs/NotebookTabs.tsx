@@ -595,38 +595,34 @@ const TabsWrapper = styled(TabsPrimitive.Root)<{
   isFirstTab: boolean;
   width: string;
 }>((props) => ({
-  position: 'fixed',
-  bottom: 0,
-  paddingBottom: '16px',
-  zIndex: 10,
   display: 'flex',
   flex: props.isEmbed ? '0 0 40px' : '0 0 52px',
   width: props.width,
   backgroundColor: cssVar('backgroundAccent'),
-
-  ...((props.hasScroll || props.isFirstTab) && {
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      top: -16,
-      left: 0,
-      width: '16px',
-      height: '16px',
-      backgroundColor: cssVar('backgroundMain'),
-    },
-  }),
-
-  ...(props.hasScroll && {
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: -16,
-      right: 0,
-      width: '16px',
-      height: '16px',
-      backgroundColor: cssVar('backgroundMain'),
-    },
-  }),
+  //
+  // ...((props.hasScroll || props.isFirstTab) && {
+  //   '&::before': {
+  //     content: '""',
+  //     position: 'absolute',
+  //     top: -16,
+  //     left: 0,
+  //     width: '16px',
+  //     height: '16px',
+  //     backgroundColor: cssVar('backgroundMain'),
+  //   },
+  // }),
+  //
+  // ...(props.hasScroll && {
+  //   '&::after': {
+  //     content: '""',
+  //     position: 'absolute',
+  //     top: -16,
+  //     right: 0,
+  //     width: '16px',
+  //     height: '16px',
+  //     backgroundColor: cssVar('backgroundMain'),
+  //   },
+  // }),
 }));
 
 const TabsScrollWrapper = styled.div(

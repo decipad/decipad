@@ -22,28 +22,28 @@ const HEADER_HEIGHT = '64px';
  */
 export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
   width: '100%',
+  height: '100vh',
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
+  backgroundColor: cssVar('backgroundAccent'),
+
   ...(!isE2E &&
     props.isEmbed && {
       border: `1px solid ${cssVar('borderDefault')}`,
     }),
 
-  /* E2E */
+  // This is because Percy is funny with the snapshots.
   ...(isE2E && {
     height: 'unset',
   }),
 
   '& > header': {
-    position: 'fixed',
     height: HEADER_HEIGHT,
     width: '100%',
     padding: '0px 24px',
-    backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
     alignItems: 'center',
-    zIndex: 50,
 
     [smallScreenQuery]: {
       padding: '4px 8px 0px',
@@ -63,10 +63,8 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
     width: '100%',
     display: 'flex',
     justifyContent: 'flex-end',
-    backgroundColor: cssVar('backgroundAccent'),
     padding: '0px 24px 4px',
     gap: '24px',
-    marginTop: HEADER_HEIGHT,
     [tabletScreenQuery]: {
       gap: 0,
     },
@@ -101,8 +99,6 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   minWidth: '0px',
   // min-width: 0 is very important
   // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
-  backgroundColor: cssVar('backgroundMain'),
-  paddingBottom: '56px',
   height: '100%',
   width: '100%',
   borderRadius: '16px',
@@ -121,7 +117,8 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
 
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   backgroundColor: cssVar('backgroundMain'),
-  borderRadius: '16px',
+  borderTopLeftRadius: '16px',
+  borderTopRightRadius: '16px',
   paddingTop: '64px',
   paddingBottom: '200px',
   width: '100%',
@@ -142,7 +139,6 @@ export const BorderRadiusWrapper = styled.div<{
   background-color: ${cssVar('backgroundAccent')};
   width: 16px;
   height: 16px;
-  position: fixed;
   top: ${HEADER_HEIGHT};
   ${({ position, offset }) =>
     position === 'left'
@@ -186,7 +182,6 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
     overflow: 'visible',
     '& > :first-child': css({
       maxHeight: 'calc(100vh - 80px)',
-      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
       width: ComponentWidths[props.sidebarComponent].default,
       height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
     }),
@@ -194,20 +189,13 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
       display: 'none',
     },
     [tabletScreenQuery]: {
+      position: 'absolute',
       background: cssVar('backgroundMain'),
-      position: props.sidebarComponent === 'annotations' ? 'static' : 'fixed',
       ...(ComponentWidths[props.sidebarComponent].tablet && {
         width: ComponentWidths[props.sidebarComponent].tablet,
       }),
-      '& > :first-child': {
-        position: 'static',
-      },
 
-      height:
-        props.sidebarComponent === 'publishing' ||
-        props.sidebarComponent === 'annotations'
-          ? 'fit-content'
-          : 'calc(100vh - 80px)',
+      height: 'fit-content',
       border: `solid 1px ${cssVar('borderDefault')}`,
       borderRight: 'none',
       boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
