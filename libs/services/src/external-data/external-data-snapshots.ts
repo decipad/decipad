@@ -10,6 +10,31 @@ import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { nanoid } from 'nanoid';
 
+/**
+ * EXTERNAL DATA SNAPSHOTS
+ *
+ * What are they?
+ *
+ * When you request data from an external data as the owner of that external-data,
+ * you will be able to request fresh data straight from the source.
+ *
+ * However, readers will not be able to (rightfully so), because they don't have access
+ * to that external data.
+ *
+ * The solution, is to save snapshots of the external data as you go.
+ * 1. The owner requests data from an external source.
+ * 2. That data is captured and stored in S3 on our side.
+ * 3. A readers opens a notebook and attempts to read the external data
+ * 4. Instead of attempting to request the actual external source, we send them the
+ *    latest up to data snapshot.
+ *
+ * Some considerations
+ * - An external data could have multiple requests. (Metadata + real data for example).
+ * - We save a max of 5, to avoid cluttering our S3 buckets with stale data.
+ * - Upon deletion of the external data (graphql-side), we delete all snapshots.
+ * - Currently, we don't count this as storage.
+ */
+
 // We could potentially increase this for premium users.
 const MAX_SNAPSHOT_NUMBER = 5;
 
