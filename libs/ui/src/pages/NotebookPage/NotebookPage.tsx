@@ -4,6 +4,7 @@ import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
+import { cssVar } from '../../primitives';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -90,8 +91,18 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               ref={overflowingDiv}
               id="overflowing-editor"
             >
-              <div css={{ width: '100%', display: 'flex' }}>
-                <div css={{ width: '100%' }}>{notebook}</div>
+              <div css={{ width: '100%', height: '100%', display: 'flex' }}>
+                <div
+                  css={{
+                    width: '100%',
+
+                    backgroundColor: cssVar('backgroundMain'),
+                    paddingTop: '64px',
+                    paddingBottom: '200px',
+                  }}
+                >
+                  {notebook}
+                </div>
                 <div id="oh-portal-my-portal"></div>
               </div>
             </S.NotebookSpacingWrapper>
