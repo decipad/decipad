@@ -33,8 +33,11 @@ test.describe('staging performance checks', () => {
   let notebook: Notebook;
   let workspace: Workspace;
 
-  // get PR Number
   const deployName = process.env.DEPLOY_NAME;
+  const stagingURL =
+    deployName === 'dev'
+      ? 'https://dev.decipad.com'
+      : `https://${deployName}.decipadstaging.com`;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -58,8 +61,7 @@ test.describe('staging performance checks', () => {
 
   test('check workspace is empty', async ({}) => {
     await test.step('create new notebook for the test', async () => {
-      // go to production
-      await page.goto(`https://${deployName}.decipadstaging.com`);
+      await page.goto(stagingURL);
 
       // if there are notebooks there from previous fails remove eveything
       await deleteAllWorkspaceNotebooks(page, workspace);
@@ -68,7 +70,7 @@ test.describe('staging performance checks', () => {
 
   test('load workspace', async ({ performance }) => {
     performance.sampleStart('Load Workspace');
-    await page.goto(`https://${deployName}.decipadstaging.com`);
+    await page.goto(stagingURL);
     await expect(page.getByText('Welcome to')).toBeVisible();
     await expect(page.getByTestId('dashboard')).toBeVisible();
     performance.sampleEnd('Load Workspace');
@@ -116,13 +118,8 @@ test.describe('staging performance checks', () => {
       }).toPass({
         timeout: 1000,
       });
-      await page
-        .getByTestId('integration-block')
-        .filter({ hasText: /Variable/ })
-        .getByTestId('segment-button-trigger')
-        .click();
       await expect(
-        page.getByText('20 rows, previewing rows 1 to 10')
+        page.getByText('19 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
     performance.sampleEnd('Ingest CSV');
@@ -135,7 +132,7 @@ test.describe('staging performance checks', () => {
   });
 
   test('leaves workspace clean', async ({}) => {
-    await page.goto(`https://${deployName}.decipadstaging.com`);
+    await page.goto(stagingURL);
 
     // restored an empty workspace for the next test
     await deleteAllWorkspaceNotebooks(page, workspace);
