@@ -1,14 +1,27 @@
-// @ts-ignore
-import html2pdf from 'html2pdf.js';
-
 const WIDTH_MARGIN = 5;
 const HEIGHT_MARGIN = 5;
 
-export const downloadPDF = async (nId: string) => {
+let html2pdfAvailable = false;
+
+function checkHtml2PdfAvailability() {
+  if (typeof window.html2pdf !== 'undefined') {
+    html2pdfAvailable = true;
+    clearInterval(checkInterval);
+  }
+}
+
+const checkInterval = setInterval(checkHtml2PdfAvailability, 10000);
+
+export const downloadPDF = async (nId) => {
+  if (!html2pdfAvailable) {
+    throw new Error('Failed to initiate html to pdf');
+  }
+
   const element = document.getElementById('overflowing-editor');
   if (!element) {
     throw new Error('Failed to download pdf');
   }
+
   const fileName = `pdf-${nId}-${new Date().toLocaleDateString('de-DE')}.pdf`;
 
   try {
@@ -25,7 +38,7 @@ export const downloadPDF = async (nId: string) => {
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
     };
 
-    await html2pdf().set(opt).from(element).save();
+    await window.html2pdf().set(opt).from(element).save();
   } catch (error) {
     throw new Error('Failed to generate pdf');
   }

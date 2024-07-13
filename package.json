@@ -273,7 +273,6 @@
     "handlebars": "^4.7.7",
     "html-escaper": "^3.0.3",
     "html2canvas": "^1.4.1",
-    "html2pdf.js": "^0.10.2",
     "htmlescape": "^1.1.1",
     "idb-keyval": "^6.2.1",
     "immer": "10.0.2",

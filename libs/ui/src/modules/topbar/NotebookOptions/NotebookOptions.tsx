@@ -9,6 +9,7 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
 import { FC, ReactNode, useContext, useState } from 'react';
+import { Helmet } from 'react-helmet';
 import {
   Archive,
   Download,
@@ -68,37 +69,79 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   const toast = useToast();
 
   return (
-    <div css={menuActionsStyles}>
-      <MenuList
-        root
-        dropdown
-        align="end"
-        side="bottom"
-        sideOffset={10}
-        open={isOpen}
-        onChangeOpen={setIsOpen}
-        trigger={trigger}
-      >
-        {permissionType === 'READ' && (
-          <ReaderInfo>
-            As a Reader, you can not download or copy this notebook.
-          </ReaderInfo>
-        )}
-        {workspaces.length !== 0 &&
-          permissionType !== 'READ' &&
-          (workspaces.length > 1 ? (
+    <>
+      <Helmet>
+        <script
+          src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+          integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+        ></script>
+      </Helmet>
+      <div css={menuActionsStyles}>
+        <MenuList
+          root
+          dropdown
+          align="end"
+          side="bottom"
+          sideOffset={10}
+          open={isOpen}
+          onChangeOpen={setIsOpen}
+          trigger={trigger}
+        >
+          {permissionType === 'READ' && (
+            <ReaderInfo>
+              As a Reader, you can not download or copy this notebook.
+            </ReaderInfo>
+          )}
+          {workspaces.length !== 0 &&
+            permissionType !== 'READ' &&
+            (workspaces.length > 1 ? (
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem icon={<Duplicate />}>
+                    <MinDiv>Duplicate in</MinDiv>
+                  </TriggerMenuItem>
+                }
+              >
+                {workspaces.map((workspace) => (
+                  <MenuItem
+                    key={workspace.id}
+                    onSelect={() => {
+                      onDuplicate(workspace.id);
+                      setIsOpen(false);
+                    }}
+                  >
+                    {workspace.name}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            ) : (
+              <MenuItem
+                icon={<Duplicate />}
+                onSelect={() => {
+                  onDuplicate(workspaceForDuplicate ?? workspaceId);
+                  setIsOpen(false);
+                }}
+              >
+                <MinDiv>Duplicate</MinDiv>
+              </MenuItem>
+            ))}
+          {permissionType !== 'READ' && notebookStatus && <>{notebookStatus}</>}
+          {permissionType === 'ADMIN' && workspaces.length > 1 && (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Duplicate />}>
-                  <MinDiv>Duplicate in</MinDiv>
+                <TriggerMenuItem icon={<Move />}>
+                  <MinDiv>Move to workspace</MinDiv>
                 </TriggerMenuItem>
               }
             >
               {workspaces.map((workspace) => (
                 <MenuItem
                   key={workspace.id}
+                  icon={<Move />}
                   onSelect={() => {
-                    onDuplicate(workspace.id);
+                    actions.onMoveToWorkspace(id, workspace.id, workspaceId);
                     setIsOpen(false);
                   }}
                 >
@@ -106,146 +149,114 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 </MenuItem>
               ))}
             </MenuList>
-          ) : (
-            <MenuItem
-              icon={<Duplicate />}
-              onSelect={() => {
-                onDuplicate(workspaceForDuplicate ?? workspaceId);
-                setIsOpen(false);
-              }}
-            >
-              <MinDiv>Duplicate</MinDiv>
-            </MenuItem>
-          ))}
-        {permissionType !== 'READ' && notebookStatus && <>{notebookStatus}</>}
-        {permissionType === 'ADMIN' && workspaces.length > 1 && (
-          <MenuList
-            itemTrigger={
-              <TriggerMenuItem icon={<Move />}>
-                <MinDiv>Move to workspace</MinDiv>
-              </TriggerMenuItem>
-            }
-          >
-            {workspaces.map((workspace) => (
-              <MenuItem
-                key={workspace.id}
-                icon={<Move />}
-                onSelect={() => {
-                  actions.onMoveToWorkspace(id, workspace.id, workspaceId);
-                  setIsOpen(false);
-                }}
+          )}
+          {permissionType !== 'READ' && (
+            <>
+              <MenuList
+                itemTrigger={
+                  <TriggerMenuItem icon={<Download />}>
+                    <MinDiv>Export</MinDiv>
+                  </TriggerMenuItem>
+                }
               >
-                {workspace.name}
-              </MenuItem>
-            ))}
-          </MenuList>
-        )}
-        {permissionType !== 'READ' && (
-          <>
-            <MenuList
-              itemTrigger={
-                <TriggerMenuItem icon={<Download />}>
-                  <MinDiv>Export</MinDiv>
-                </TriggerMenuItem>
-              }
-            >
-              <MenuItem
-                onSelect={() => {
-                  try {
-                    downloadPDF(`${workspaceId}-${id}`);
+                <MenuItem
+                  onSelect={() => {
+                    try {
+                      downloadPDF(`${workspaceId}-${id}`);
+                      clientEvent({
+                        segmentEvent: {
+                          type: 'action',
+                          action: 'Notebook Downloaded',
+                          props: {
+                            analytics_source: 'frontend',
+                            format: 'pdf',
+                          },
+                        },
+                      });
+                    } catch (error) {
+                      toast((error as Error).message, 'warning');
+                    }
+                  }}
+                >
+                  <span>PDF</span>
+                  <div css={betaWrapper}>
+                    <BetaBadge />
+                  </div>
+                </MenuItem>
+                <MenuItem
+                  onSelect={() => {
+                    actions.onDownloadNotebook(id);
+                    setIsOpen(false);
                     clientEvent({
                       segmentEvent: {
                         type: 'action',
                         action: 'Notebook Downloaded',
                         props: {
                           analytics_source: 'frontend',
-                          format: 'pdf',
+                          format: 'json',
                         },
                       },
                     });
-                  } catch (error) {
-                    toast((error as Error).message, 'warning');
-                  }
-                }}
-              >
-                <span>PDF</span>
-                <div css={betaWrapper}>
-                  <BetaBadge />
-                </div>
-              </MenuItem>
+                  }}
+                >
+                  JSON
+                </MenuItem>
+              </MenuList>
+
               <MenuItem
+                icon={<GitBranch />}
                 onSelect={() => {
-                  actions.onDownloadNotebook(id);
+                  actions.onDownloadNotebookHistory(id);
                   setIsOpen(false);
                   clientEvent({
                     segmentEvent: {
                       type: 'action',
-                      action: 'Notebook Downloaded',
+                      action: 'Exported Notebook History',
                       props: {
                         analytics_source: 'frontend',
-                        format: 'json',
                       },
                     },
                   });
                 }}
               >
-                JSON
+                Version History
               </MenuItem>
-            </MenuList>
-
+            </>
+          )}
+          {permissionType !== 'READ' && isArchived && (
             <MenuItem
-              icon={<GitBranch />}
+              icon={<FolderOpen />}
               onSelect={() => {
-                actions.onDownloadNotebookHistory(id);
+                actions.onUnarchiveNotebook(id);
                 setIsOpen(false);
-                clientEvent({
-                  segmentEvent: {
-                    type: 'action',
-                    action: 'Exported Notebook History',
-                    props: {
-                      analytics_source: 'frontend',
-                    },
-                  },
-                });
               }}
             >
-              Version History
+              Unarchive
             </MenuItem>
-          </>
-        )}
-        {permissionType !== 'READ' && isArchived && (
-          <MenuItem
-            icon={<FolderOpen />}
-            onSelect={() => {
-              actions.onUnarchiveNotebook(id);
-              setIsOpen(false);
-            }}
-          >
-            Unarchive
-          </MenuItem>
-        )}
+          )}
 
-        {permissionType !== 'READ' && (canDelete || !isArchived) && (
-          <MenuItem
-            icon={isArchived ? <Trash /> : <Archive />}
-            onSelect={() => {
-              actions.onDeleteNotebook(id, true);
-              setIsOpen(false);
-            }}
-          >
-            {isArchived ? 'Delete' : 'Archive'}
-          </MenuItem>
-        )}
+          {permissionType !== 'READ' && (canDelete || !isArchived) && (
+            <MenuItem
+              icon={isArchived ? <Trash /> : <Archive />}
+              onSelect={() => {
+                actions.onDeleteNotebook(id, true);
+                setIsOpen(false);
+              }}
+            >
+              {isArchived ? 'Delete' : 'Archive'}
+            </MenuItem>
+          )}
 
-        {creationDate && (
-          <li css={creationDateStyles}>
-            <Dates>
-              <span> Created: {format(creationDate, 'd MMM y')}</span>
-            </Dates>
-          </li>
-        )}
-      </MenuList>
-    </div>
+          {creationDate && (
+            <li css={creationDateStyles}>
+              <Dates>
+                <span> Created: {format(creationDate, 'd MMM y')}</span>
+              </Dates>
+            </li>
+          )}
+        </MenuList>
+      </div>
+    </>
   );
 };
 
