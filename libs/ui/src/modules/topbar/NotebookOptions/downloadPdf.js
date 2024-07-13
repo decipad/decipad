@@ -4,14 +4,10 @@ const HEIGHT_MARGIN = 5;
 let html2pdfAvailable = false;
 
 function checkHtml2PdfAvailability() {
-  if (typeof window.html2pdf !== 'undefined') {
+  if (window && typeof window.html2pdf !== 'undefined') {
     html2pdfAvailable = true;
     clearInterval(checkInterval);
   }
-}
-
-if (!window) {
-  return;
 }
 
 const checkInterval = setInterval(checkHtml2PdfAvailability, 10000);
