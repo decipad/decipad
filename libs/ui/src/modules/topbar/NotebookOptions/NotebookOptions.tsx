@@ -27,6 +27,7 @@ import {
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import { BetaBadge, MenuList } from '../../../shared/molecules';
 import { downloadPDF } from './downloadPdf';
+
 export interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly isArchived: boolean;
@@ -168,7 +169,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 }}
               >
                 <span>PDF</span>
-                <div css={{ display: 'inline-block', marginLeft: 20 }}>
+                <div css={betaWrapper}>
                   <BetaBadge />
                 </div>
               </MenuItem>
@@ -286,3 +287,5 @@ const ReaderInfo = styled.li(p12Regular, {
   width: '152px',
   listStyle: 'none',
 });
+
+const betaWrapper = css({ display: 'inline-block', marginLeft: 20 });
