@@ -199,14 +199,7 @@
     }
   },
   "files": [],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.stories.ts",
-    "**/*.stories.tsx",
-    "**/storybook-utils/*.tsx",
-    "**/storybook-utils/*.ts"
-  ],
+  "exclude": ["node_modules", "dist"],
   "include": [],
   "ts-node": {
     "compilerOptions": {

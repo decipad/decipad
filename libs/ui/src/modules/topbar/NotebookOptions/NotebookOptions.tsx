@@ -27,6 +27,7 @@ import {
 } from '../../../primitives';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import { BetaBadge, MenuList } from '../../../shared/molecules';
+// @ts-ignore
 import { downloadPDF } from './downloadPdf';
 
 export interface NotebookOptionsProps {

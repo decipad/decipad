@@ -10,6 +10,10 @@ function checkHtml2PdfAvailability() {
   }
 }
 
+if (!window) {
+  return;
+}
+
 const checkInterval = setInterval(checkHtml2PdfAvailability, 10000);
 
 export const downloadPDF = async (nId) => {
