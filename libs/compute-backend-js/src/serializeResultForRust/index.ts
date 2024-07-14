@@ -8,7 +8,8 @@ import {
   ResultGenerator,
   OneResult,
 } from 'libs/language-interfaces/src/Result';
-
+import { chunk } from 'lodash';
+const chunk3 = <T>(x: Array<T>) => chunk(x, 3);
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
   Boolean,
@@ -145,8 +146,10 @@ export const serializeResultForRust = async (
         const contentIsCollectionType =
           columnResult.type.cellType.kind === 'column';
         if (contentIsCollectionType) {
-          const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
-
+          const atomicTypesIndex = typeArray[0].findIndex((x, i) => {
+            if (i % 3) return false; // ignore all but every third element
+            return x !== 4n;
+          });
           let typeArrayLength = 3;
           typeArray.forEach((ta) => (typeArrayLength += ta.length));
           const type = new BigUint64Array(typeArrayLength);
@@ -154,43 +157,53 @@ export const serializeResultForRust = async (
           type[1] = 1n;
           type[2] = BigInt(typeArray.length);
 
-          console.log('typeArray', typeArray);
-          console.log('atomicTypesIndex', atomicTypesIndex);
-          let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3; // <--- This value, she is wrong
+          let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3;
           let cumulativeDataLength = 0n;
 
+          // Uses the old type position of a type as a key, saves the new type position of the type as a
           const positionsDict = new Map<string, number>();
-          typeArray.forEach((ts, index) => {
-            const collectionTypes = ts.subarray(0, atomicTypesIndex);
+          typeArray.forEach((ts, i) => {
             const atomicTypes = ts.subarray(atomicTypesIndex);
-            // uses the old type position of a type as a key, saves the new type position of the type as a
 
-            for (let i = 0; i <= collectionTypes.length / 3; i++) {
-              type[atomicTypesOffset] = atomicTypes[i * 3];
+            console.log('ts', chunk3(Array.from(ts)));
+            for (let j = 0; j < atomicTypes.length; j += 3) {
+              type[atomicTypesOffset] = atomicTypes[j];
               type[atomicTypesOffset + 1] = cumulativeDataLength;
-              type[atomicTypesOffset + 2] = atomicTypes[i * 3 + 2];
+              type[atomicTypesOffset + 2] = atomicTypes[j + 2];
+              // The first number i refers to the ith array
+              // The second number is the the index that would be used by other types to refer to this type.
+              // i.e. it's its index in the original array divided by 3
+              const positionInOriginalArray = (atomicTypesIndex + j) / 3;
+              positionsDict.set(
+                `${i}:${positionInOriginalArray}`,
+                atomicTypesOffset / 3
+              );
               atomicTypesOffset += 3;
-              cumulativeDataLength += atomicTypes[i * 3 + 2];
-              positionsDict.set(`${index}:${i}`, atomicTypesOffset / 3 - 1);
+              cumulativeDataLength += atomicTypes[j + 2];
             }
           });
 
+          console.log('positionsDict', positionsDict);
           let collectionTypesOffset = atomicTypesIndex * typeArray.length;
           for (let i = typeArray.length - 1; i >= 0; i--) {
             const ts = typeArray[i];
             const collectionTypes = ts.subarray(0, atomicTypesIndex);
             // loop backwards over collection types
             for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
-              type[collectionTypesOffset] = collectionTypes[j * 3];
-              const newPosition = positionsDict.get(`${i}:${j}`);
+              type[collectionTypesOffset] = collectionTypes[j];
+              const oldPosition = collectionTypes[j + 1];
+              const newPosition = positionsDict.get(`${i}:${oldPosition}`);
               type[collectionTypesOffset + 1] = BigInt(newPosition as number);
-              type[collectionTypesOffset + 2] = collectionTypes[j * 3 + 2];
-              console.log('collectionTypesOffset', collectionTypesOffset);
-              console.log(type[j], type[j + 1], type[j + 2]);
+              type[collectionTypesOffset + 2] = collectionTypes[j + 2];
+              const positionInOriginalArray = j / 3;
+              // Save the new position of the type for use by types that refer to this
+              positionsDict.set(
+                `${i}:${positionInOriginalArray}`,
+                collectionTypesOffset / 3
+              );
               collectionTypesOffset -= 3;
             }
           }
-          console.log('type', type);
 
           return { type, data };
         } else {

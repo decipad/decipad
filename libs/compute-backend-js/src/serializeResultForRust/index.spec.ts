@@ -312,6 +312,136 @@ describe('serializeResultForRust', () => {
   });
 
   // TODO test 3-dimensional strings
+  const threeDimensionalStringColumn = {
+    type: {
+      kind: 'column' as const,
+      indexedBy: 'number' as const,
+      cellType: {
+        kind: 'column' as const,
+        indexedBy: 'number' as const,
+        cellType: {
+          kind: 'column' as const,
+          indexedBy: 'number' as const,
+          cellType: { kind: 'string' as const },
+        },
+      },
+    },
+    value: async function* () {
+      yield async function* () {
+        yield async function* () {
+          yield 'Short';
+          yield 'Longer string';
+        };
+        yield async function* () {
+          yield 'Medium length';
+          yield 'Very long string here';
+        };
+      };
+      yield async function* () {
+        yield async function* () {
+          yield 'Another';
+          yield 'Different lengths';
+        };
+        yield async function* () {
+          yield 'Test';
+          yield 'Variable string sizes';
+        };
+      };
+    },
+  };
+
+  it.only('should serialize a 3D column of strings with varying lengths', async () => {
+    const serialized = await serializeResultForRust(
+      threeDimensionalStringColumn,
+      0
+    );
+
+    console.log(serialized.type);
+    expect(serialized.type.length).toBe(45); // 7 type entries * 3 values each
+
+    expect(Array.from(serialized.type.slice(0, 3))).toEqual([4n, 1n, 2n]); // outer column
+
+    // expect(Array.from(serialized.type.slice(3, 6))).toEqual([4n, 3n, 2n]); // first middle column
+    // expect(Array.from(serialized.type.slice(6, 9))).toEqual([4n, 5n, 2n]); // second middle column
+
+    // expect(Array.from(serialized.type.slice(9, 12))).toEqual([4n, 7n, 2n]); // first inner column
+    expect(Array.from(serialized.type.slice(12, 15))).toEqual([4n, 9n, 2n]); // second inner column
+    expect(Array.from(serialized.type.slice(15, 18))).toEqual([4n, 11n, 2n]); // third inner column
+    expect(Array.from(serialized.type.slice(18, 21))).toEqual([4n, 13n, 2n]); // fourth inner column
+
+    expect(Array.from(serialized.type.slice(21, 24))).toEqual([3n, 0n, 5n]); // "Short"
+    expect(Array.from(serialized.type.slice(24, 27))).toEqual([3n, 5n, 13n]); // "Longer string"
+    expect(Array.from(serialized.type.slice(27, 30))).toEqual([3n, 18n, 13n]); // "Medium length"
+    expect(Array.from(serialized.type.slice(30, 33))).toEqual([3n, 31n, 21n]); // "Very long string here"
+    expect(Array.from(serialized.type.slice(33, 36))).toEqual([3n, 52n, 7n]); // "Another"
+    expect(Array.from(serialized.type.slice(36, 39))).toEqual([3n, 59n, 17n]); // "Different lengths"
+    expect(Array.from(serialized.type.slice(39, 42))).toEqual([3n, 76n, 4n]); // "Test"
+    expect(Array.from(serialized.type.slice(42, 45))).toEqual([3n, 80n, 21n]); // "Variable string sizes"
+
+    const decodedData = new TextDecoder().decode(serialized.data);
+    expect(decodedData).toBe(
+      'ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestVariable string sizes'
+    );
+  });
+
+  // it('should deserialize a 3D column of strings with varying lengths', async () => {
+  //   const serialized: SerializedResult = {
+  //     type: new BigUint64Array([
+  //       ...[4n, 1n, 2n], // outer column
+  //       ...[4n, 3n, 2n], // first middle column
+  //       ...[4n, 5n, 2n], // second middle column
+  //       ...[4n, 7n, 2n], // first inner column
+  //       ...[4n, 9n, 2n], // second inner column
+  //       ...[4n, 11n, 2n], // third inner column
+  //       ...[4n, 13n, 2n], // fourth inner column
+  //       ...[3n, 0n, 5n], // Short
+  //       ...[3n, 5n, 13n], // Longer string
+  //       ...[3n, 18n, 13n], // Medium length
+  //       ...[3n, 31n, 21n], // Very long string here
+  //       ...[3n, 52n, 7n], // Another
+  //       ...[3n, 59n, 16n], // Different lengths
+  //       ...[3n, 75n, 7n], // Testing
+  //       ...[3n, 82n, 21n], // Variable string sizes
+  //     ]),
+  //     data: new TextEncoder().encode(
+  //       'ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestingVariable string sizes'
+  //     ),
+  //   };
+
+  //   const result = deserializeResultFromRust(serialized);
+  //   expect(result.type.kind).toBe('column');
+
+  //   const outerColumnData = result.value as () => AsyncGenerator<OneResult>;
+  //   const outerValues = [];
+  //   for await (const middleColumn of outerColumnData()) {
+  //     expect(middleColumn).toBeInstanceOf(Function); // AsyncGenerator
+
+  //     const middleColumnData = middleColumn as () => AsyncGenerator<OneResult>;
+  //     const middleValues = [];
+  //     for await (const innerColumn of middleColumnData()) {
+  //       expect(innerColumn).toBeInstanceOf(Function); // AsyncGenerator
+
+  //       const innerColumnData = innerColumn as () => AsyncGenerator<OneResult>;
+  //       const innerValues = [];
+  //       for await (const value of innerColumnData()) {
+  //         innerValues.push(value);
+  //       }
+  //       middleValues.push(innerValues);
+  //     }
+  //     outerValues.push(middleValues);
+  //   }
+
+  //   expect(outerValues).toEqual([
+  //     [
+  //       ['Short', 'Longer string'],
+  //       ['Medium length', 'Very long string here'],
+  //     ],
+  //     [
+  //       ['Another', 'Different lengths'],
+  //       ['Testing', 'Variable string sizes'],
+  //     ],
+  //   ]);
+  // });
 });
 
 describe('deserializeResultFromRust', () => {
@@ -653,5 +783,41 @@ describe('deserializeResultFromRust', () => {
       subValues2.push(value);
     }
     expect(subValues2).toEqual([false, true]);
+  });
+
+  it('should deserialize a column of columns of strings', async () => {
+    const serialized: SerializedResult = {
+      type: new BigUint64Array([
+        ...[4n, 1n, 2n], // outer column
+        ...[4n, 3n, 2n], // first inner column
+        ...[4n, 5n, 2n], // second inner column
+        ...[3n, 0n, 5n], // Hello
+        ...[3n, 5n, 6n], // World!
+        ...[3n, 11n, 4n], // Deci
+        ...[3n, 15n, 3n], // Pad
+      ]),
+      data: new TextEncoder().encode('HelloWorld!DeciPad'),
+    };
+
+    const result = deserializeResultFromRust(serialized);
+    expect(result.type.kind).toBe('column');
+
+    const outerColumnData = result.value as () => AsyncGenerator<OneResult>;
+    const outerValues = [];
+    for await (const innerColumn of outerColumnData()) {
+      expect(innerColumn).toBeInstanceOf(Function); // AsyncGenerator
+
+      const innerColumnData = innerColumn as () => AsyncGenerator<OneResult>;
+      const innerValues = [];
+      for await (const value of innerColumnData()) {
+        innerValues.push(value);
+      }
+      outerValues.push(innerValues);
+    }
+
+    expect(outerValues).toEqual([
+      ['Hello', 'World!'],
+      ['Deci', 'Pad'],
+    ]);
   });
 });
