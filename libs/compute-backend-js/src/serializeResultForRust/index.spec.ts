@@ -305,7 +305,6 @@ describe('serializeResultForRust', () => {
       threeDimensionalStringColumn
     );
 
-    console.log(serialized.type);
     expect(serialized.type.length).toBe(45); // 7 type entries * 3 values each
 
     expect(Array.from(serialized.type.slice(0, 3))).toEqual([4n, 1n, 2n]); // outer column
