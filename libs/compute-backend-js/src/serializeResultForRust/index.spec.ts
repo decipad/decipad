@@ -445,7 +445,7 @@ describe('serializeResultForRust', () => {
   // });
 });
 
-describe('newSerializeResultForRust', () => {
+describe.only('newSerializeResultForRust', () => {
   it('should serialize a string', () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
@@ -497,7 +497,7 @@ describe('newSerializeResultForRust', () => {
     // new TextEncoder().encode('Hellothereworld!'),
   });
 
-  it.only('should serialize a column of columns of strings', async () => {
+  it('should serialize a column of columns of strings', async () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
     await newSerializeResultForRust(
@@ -537,7 +537,16 @@ describe('newSerializeResultForRust', () => {
       [3, 11, 4], // Deci
       [3, 15, 3], // Pad
     ]);
-    expect(dataArray).toEqual(new TextEncoder().encode('HelloWorld!DeciPad'));
+    const concatenatedData = dataArray.reduce((acc, curr) => {
+      const combined = new Uint8Array(acc.length + curr.length);
+      combined.set(acc);
+      combined.set(curr, acc.length);
+      return combined;
+    }, new Uint8Array());
+
+    expect(concatenatedData).toEqual(
+      new TextEncoder().encode('HelloWorld!DeciPad')
+    );
   });
 });
 

@@ -36,13 +36,12 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
   dataArray: Uint8Array[],
   dataLength = { n: 0 } // allow this value to be mutated globally
 ) => {
-  console.log('results', results);
   const nextResults: AnyResult[] = [];
+  const initialTypeArrayLength = typeArray.length;
   for (const result of results) {
     switch (result.type.kind) {
       case 'string': {
         const value = result.value as ResultString;
-        const offset = dataArray.length;
         const data = new TextEncoder().encode(value);
         dataArray.push(data);
 
@@ -54,10 +53,8 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
       }
       case 'column': {
         const columnResult = result as Result<'column'>;
-        // const childrenAreAtomic = columnResult.type.cellType.kind !== 'column';
-        // const offset = typeArray.length;
         typeArray.push(ResultType.Column);
-        typeArray.push(-1); // come back to this later
+        typeArray.push(-1); // Placeholder value; fixed after loop.
 
         let childCount = 0;
         for await (const value of columnResult.value()) {
@@ -71,6 +68,14 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
         break;
       }
     }
+  }
+
+  // Time to fix those placeholder values
+  let offset = typeArray.length / 3;
+  for (let i = initialTypeArrayLength; i < typeArray.length; i += 3) {
+    if (typeArray[i] !== 4) break;
+    typeArray[i + 1] = offset;
+    offset += typeArray[i + 2];
   }
 
   if (nextResults.length > 0) {
