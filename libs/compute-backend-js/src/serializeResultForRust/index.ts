@@ -30,7 +30,7 @@ export type SerializedResult = {
   data: Uint8Array;
 };
 
-export const newSerializeResultForRust = async <T extends AnyResult>(
+export const serializeResultForRustIter = async <T extends AnyResult>(
   results: T[],
   typeArray: number[],
   dataArray: Uint8Array[],
@@ -40,6 +40,35 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
   const initialTypeArrayLength = typeArray.length;
   for (const result of results) {
     switch (result.type.kind) {
+      case 'boolean': {
+        const value = result.value as ResultBoolean;
+        const data = new Uint8Array([value ? 1 : 0]);
+        dataArray.push(data);
+
+        typeArray.push(ResultType.Boolean);
+        typeArray.push(dataLength.n);
+        typeArray.push(fixedLengths[ResultType.Boolean]);
+        dataLength.n += fixedLengths[ResultType.Boolean];
+        break;
+      }
+      case 'number': {
+        const value = result.value as ResultNumber;
+        const { s, n = 1n, d = 1n, infinite = false } = value;
+        const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
+
+        const data = new BigInt64Array([
+          BigInt(ns) * (n || 0n),
+          infinite ? 0n : d || 0n,
+        ]);
+
+        dataArray.push(new Uint8Array(data.buffer));
+
+        typeArray.push(ResultType.Fraction);
+        typeArray.push(dataLength.n);
+        typeArray.push(fixedLengths[ResultType.Fraction]);
+        dataLength.n += fixedLengths[ResultType.Fraction];
+        break;
+      }
       case 'string': {
         const value = result.value as ResultString;
         const data = new TextEncoder().encode(value);
@@ -79,7 +108,7 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
   }
 
   if (nextResults.length > 0) {
-    await newSerializeResultForRust(
+    await serializeResultForRustIter(
       nextResults,
       typeArray,
       dataArray,
@@ -89,155 +118,31 @@ export const newSerializeResultForRust = async <T extends AnyResult>(
 };
 
 export const serializeResultForRust = async (
-  result: AnyResult,
-  dataOffset: number = 0
+  result: AnyResult
 ): Promise<SerializedResult> => {
-  switch (result.type.kind) {
-    case 'number': {
-      const value = result.value as ResultNumber;
-      const { s, n = 1n, d = 1n, infinite = false } = value;
-      const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
+  const typeArray: number[] = [];
+  const dataArray: Uint8Array[] = [];
+  const dataLength = { n: 0 };
 
-      const data = BigInt64Array.from([
-        BigInt(ns) * (n || 0n),
-        infinite ? 0n : d || 0n,
-      ]);
+  await serializeResultForRustIter([result], typeArray, dataArray, dataLength);
 
-      const type = BigUint64Array.from([
-        BigInt(ResultType.Fraction), // type
-        BigInt(dataOffset), // offset
-        BigInt(fixedLengths[ResultType.Fraction]), // length
-      ]);
+  const totalTypeLength = typeArray.length;
+  const type = new BigUint64Array(totalTypeLength);
 
-      const serializedResult: SerializedResult = {
-        type,
-        data: new Uint8Array(data.buffer),
-      };
-      return serializedResult;
-    }
-    case 'boolean': {
-      const value = result.value as ResultBoolean;
-      const data = new Uint8Array([value ? 1 : 0]);
-
-      const type = BigUint64Array.from([
-        BigInt(ResultType.Boolean), // type
-        BigInt(dataOffset), // offset
-        BigInt(fixedLengths[ResultType.Boolean]), // length
-      ]);
-
-      const serializedResult: SerializedResult = {
-        type,
-        data,
-      };
-      return serializedResult;
-    }
-    case 'string': {
-      const value = result.value as ResultString;
-      const data = new TextEncoder().encode(value);
-
-      const type = BigUint64Array.from([
-        BigInt(ResultType.String), // type
-        BigInt(dataOffset), // offset
-        BigInt(data.length), // length
-      ]);
-
-      const serializedResult: SerializedResult = {
-        type,
-        data,
-      };
-      return serializedResult;
-    }
-    case 'column': {
-      const columnResult = result as Result<'column'>;
-      const dataArray: Uint8Array[] = [];
-      const typeArray: BigUint64Array[] = [];
-      let dataLength = 0;
-      let uniformDataLength = true;
-      let contentTypeInt: BigUint64Array | undefined = undefined;
-      for await (const value of columnResult.value()) {
-        const serialized = await serializeResultForRust(
-          {
-            value,
-            type: columnResult.type.cellType,
-          },
-          dataLength
-        );
-        if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
-          uniformDataLength = false;
-        }
-        if (!contentTypeInt) {
-          contentTypeInt = serialized.type;
-        }
-        dataLength += serialized.data.length;
-        typeArray.push(serialized.type);
-        dataArray.push(serialized.data);
-      }
-
-      const data = new Uint8Array(dataLength);
-      // loop over data array and push to data
-      let dataOffset = 0;
-      for (const d of dataArray) {
-        data.set(d, dataOffset);
-        dataOffset += d.length;
-      }
-
-      if (uniformDataLength && contentTypeInt !== undefined) {
-        // convert content type to compressed content type
-        contentTypeInt[0] = contentTypeInt[0] | (1n << 63n); // columns
-        contentTypeInt[1] = BigInt(dataArray.length); // length
-        contentTypeInt[2] = BigInt(dataArray[0].length); // content length
-        // Create the type byte array
-        const type = BigUint64Array.from([
-          // column type
-          BigInt(ResultType.Column), // type
-          BigInt(1n), // offset... this is wrong for now
-          BigInt(data.length), // length
-          // contents type
-          ...contentTypeInt,
-        ]);
-        return {
-          type,
-          data,
-        };
-      } else {
-        const contentIsCollectionType =
-          columnResult.type.cellType.kind === 'column';
-        if (contentIsCollectionType) {
-          const atomicTypesIndex = typeArray[0].findIndex((x, i) => {
-            if (i % 3) return false; // ignore all but every third element
-            return x !== 4n;
-          });
-          let typeArrayLength = 3;
-          typeArray.forEach((ta) => (typeArrayLength += ta.length));
-          const type = new BigUint64Array(typeArrayLength);
-          type[0] = 4n;
-          type[1] = 1n;
-          type[2] = BigInt(typeArray.length);
-
-          return { type, data };
-        } else {
-          const type = new BigUint64Array(3 + typeArray.length * 3);
-          type[0] = BigInt(ResultType.Column);
-          type[1] = 1n;
-          type[2] = BigInt(typeArray.length);
-          typeArray.forEach((t, i) => {
-            type[i * 3 + 3] = t[0];
-            type[i * 3 + 4] = t[1];
-            type[i * 3 + 5] = t[2];
-          });
-
-          return {
-            type,
-            data,
-          };
-        }
-      }
-    }
-
-    default: {
-      throw new Error(`Unsupported type ${result.type.kind}`);
-    }
+  for (let i = 0; i < totalTypeLength; i++) {
+    type[i] = BigInt(typeArray[i]);
   }
+
+  const totalDataLength = dataLength.n;
+  const data = new Uint8Array(totalDataLength);
+  let offset = 0;
+
+  for (const arr of dataArray) {
+    data.set(arr, offset);
+    offset += arr.length;
+  }
+
+  return { type, data };
 };
 
 type ArrayNodes = [BigUint64Array, number[]];

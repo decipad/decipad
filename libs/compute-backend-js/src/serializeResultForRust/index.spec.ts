@@ -3,7 +3,7 @@ import DeciNumber from '@decipad/number';
 import {
   SerializedResult,
   deserializeResultFromRust,
-  newSerializeResultForRust,
+  serializeResultForRustIter,
   serializeResultForRust,
 } from 'libs/compute-backend-js/src/serializeResultForRust';
 import { OneResult } from 'libs/language-interfaces/src/Result';
@@ -11,13 +11,10 @@ import { chunk } from 'lodash';
 
 describe('serializeResultForRust', () => {
   it('should serialize true', async () => {
-    const resultTrue = await serializeResultForRust(
-      {
-        type: { kind: 'boolean' },
-        value: true,
-      },
-      0
-    );
+    const resultTrue = await serializeResultForRust({
+      type: { kind: 'boolean' },
+      value: true,
+    });
 
     expect(resultTrue).toEqual({
       type: BigUint64Array.from([0n, 0n, 1n]),
@@ -26,13 +23,10 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize false', async () => {
-    const resultTrue = await serializeResultForRust(
-      {
-        type: { kind: 'boolean' },
-        value: false,
-      },
-      0
-    );
+    const resultTrue = await serializeResultForRust({
+      type: { kind: 'boolean' },
+      value: false,
+    });
 
     expect(resultTrue).toEqual({
       type: BigUint64Array.from([0n, 0n, 1n]),
@@ -41,13 +35,10 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize positive integers', async () => {
-    const one = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: 1n, s: 1n, infinite: false }),
-      },
-      0
-    );
+    const one = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: 1n, s: 1n, infinite: false }),
+    });
 
     expect(one).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
@@ -56,13 +47,10 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize fractions', async () => {
-    const oneThird = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: 3n, s: 1 }),
-      },
-      0
-    );
+    const oneThird = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: 3n, s: 1 }),
+    });
 
     expect(oneThird).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
@@ -71,24 +59,18 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize zero', async () => {
-    const zero = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 0n, d: 1n, s: 1n }),
-      },
-      0
-    );
+    const zero = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 0n, d: 1n, s: 1n }),
+    });
     expect(zero).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([0n, 1n]).buffer),
     });
-    const negativeZero = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 0n, d: 1n, s: -1n }),
-      },
-      0
-    );
+    const negativeZero = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 0n, d: 1n, s: -1n }),
+    });
     expect(negativeZero).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([0n, 1n]).buffer),
@@ -96,46 +78,34 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize negative numbers', async () => {
-    const negativeOne = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
-      },
-      0
-    );
+    const negativeOne = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
+    });
     expect(negativeOne).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 1n]).buffer),
     });
-    const negativeDenominator = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: -1n, s: 1n, infinite: false }),
-      },
-      0
-    );
+    const negativeDenominator = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: -1n, s: 1n, infinite: false }),
+    });
     expect(negativeDenominator).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 1n]).buffer),
     });
-    const negativeBoth = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: -1n, s: -1n, infinite: false }),
-      },
-      0
-    );
+    const negativeBoth = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: -1n, s: -1n, infinite: false }),
+    });
     expect(negativeBoth).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([1n, 1n]).buffer),
     });
-    const negativeSign = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
-      },
-      0
-    );
+    const negativeSign = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
+    });
     expect(negativeSign).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 1n]).buffer),
@@ -143,24 +113,18 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize infinity', async () => {
-    const positiveInfinity = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ infinite: true }),
-      },
-      0
-    );
+    const positiveInfinity = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ infinite: true }),
+    });
     expect(positiveInfinity).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([1n, 0n]).buffer),
     });
-    const negativeInfinity = await serializeResultForRust(
-      {
-        type: { kind: 'number' },
-        value: new DeciNumber({ s: -1n, infinite: true }),
-      },
-      0
-    );
+    const negativeInfinity = await serializeResultForRust({
+      type: { kind: 'number' },
+      value: new DeciNumber({ s: -1n, infinite: true }),
+    });
     expect(negativeInfinity).toEqual({
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 0n]).buffer),
@@ -168,13 +132,10 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a string', async () => {
-    const result = await serializeResultForRust(
-      {
-        type: { kind: 'string' },
-        value: 'Hello, world!',
-      },
-      0
-    );
+    const result = await serializeResultForRust({
+      type: { kind: 'string' },
+      value: 'Hello, world!',
+    });
 
     expect(result).toEqual({
       type: new BigUint64Array([3n, 0n, 13n]),
@@ -183,21 +144,18 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a column of bools', async () => {
-    const column = await serializeResultForRust(
-      {
-        type: {
-          kind: 'column',
-          indexedBy: 'number',
-          cellType: { kind: 'boolean' },
-        },
-        value: async function* () {
-          yield true;
-          yield false;
-          yield true;
-        },
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: { kind: 'boolean' },
       },
-      0
-    );
+      value: async function* () {
+        yield true;
+        yield false;
+        yield true;
+      },
+    });
 
     expect(column).toEqual({
       type: new BigUint64Array([
@@ -209,22 +167,19 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a column of strings', async () => {
-    const column = await serializeResultForRust(
-      {
-        type: {
-          kind: 'column',
-          indexedBy: 'number',
-          cellType: { kind: 'string' },
-        },
-        value: async function* () {
-          yield 'Hello';
-          yield 'there';
-          yield 'world';
-          yield '!';
-        },
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: { kind: 'string' },
       },
-      0
-    );
+      value: async function* () {
+        yield 'Hello';
+        yield 'there';
+        yield 'world';
+        yield '!';
+      },
+    });
 
     expect(column).toEqual({
       type: new BigUint64Array([
@@ -239,30 +194,27 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a column of columns of bools', async () => {
-    const column = await serializeResultForRust(
-      {
-        type: {
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: {
           kind: 'column',
           indexedBy: 'number',
-          cellType: {
-            kind: 'column',
-            indexedBy: 'number',
-            cellType: { kind: 'boolean' },
-          },
-        },
-        value: async function* () {
-          yield async function* () {
-            yield true;
-            yield false;
-          };
-          yield async function* () {
-            yield false;
-            yield true;
-          };
+          cellType: { kind: 'boolean' },
         },
       },
-      0
-    );
+      value: async function* () {
+        yield async function* () {
+          yield true;
+          yield false;
+        };
+        yield async function* () {
+          yield false;
+          yield true;
+        };
+      },
+    });
 
     expect(column).toEqual({
       type: new BigUint64Array([
@@ -275,30 +227,27 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a column of columns of strings', async () => {
-    const column = await serializeResultForRust(
-      {
-        type: {
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: {
           kind: 'column',
           indexedBy: 'number',
-          cellType: {
-            kind: 'column',
-            indexedBy: 'number',
-            cellType: { kind: 'string' },
-          },
-        },
-        value: async function* () {
-          yield async function* () {
-            yield 'Hello';
-            yield 'World!';
-          };
-          yield async function* () {
-            yield 'Deci';
-            yield 'Pad';
-          };
+          cellType: { kind: 'string' },
         },
       },
-      0
-    );
+      value: async function* () {
+        yield async function* () {
+          yield 'Hello';
+          yield 'World!';
+        };
+        yield async function* () {
+          yield 'Deci';
+          yield 'Pad';
+        };
+      },
+    });
 
     expect(chunk(Array.from(column.type), 3)).toEqual([
       [4n, 1n, 2n], // outer column
@@ -353,8 +302,7 @@ describe('serializeResultForRust', () => {
 
   it('should serialize a 3D column of strings with varying lengths', async () => {
     const serialized = await serializeResultForRust(
-      threeDimensionalStringColumn,
-      0
+      threeDimensionalStringColumn
     );
 
     console.log(serialized.type);
@@ -445,11 +393,11 @@ describe('serializeResultForRust', () => {
   // });
 });
 
-describe.only('newSerializeResultForRust', () => {
+describe('newSerializeResultForRust', () => {
   it('should serialize a string', () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
-    newSerializeResultForRust(
+    serializeResultForRustIter(
       [
         {
           value: 'my string',
@@ -467,7 +415,7 @@ describe.only('newSerializeResultForRust', () => {
   it('should serialize a column of strings', async () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
-    await newSerializeResultForRust(
+    await serializeResultForRustIter(
       [
         {
           type: {
@@ -500,7 +448,7 @@ describe.only('newSerializeResultForRust', () => {
   it('should serialize a column of columns of strings', async () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
-    await newSerializeResultForRust(
+    await serializeResultForRustIter(
       [
         {
           type: {
@@ -590,7 +538,7 @@ describe.only('newSerializeResultForRust', () => {
     const typeArray: number[] = [];
     const dataArray: Uint8Array[] = [];
 
-    await newSerializeResultForRust(
+    await serializeResultForRustIter(
       [threeDimensionalStringColumn],
       typeArray,
       dataArray
