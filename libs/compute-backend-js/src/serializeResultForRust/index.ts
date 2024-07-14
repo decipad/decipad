@@ -30,11 +30,63 @@ export type SerializedResult = {
   data: Uint8Array;
 };
 
+export const newSerializeResultForRust = async <T extends AnyResult>(
+  results: T[],
+  typeArray: number[],
+  dataArray: Uint8Array[],
+  dataLength = { n: 0 } // allow this value to be mutated globally
+) => {
+  console.log('results', results);
+  const nextResults: AnyResult[] = [];
+  for (const result of results) {
+    switch (result.type.kind) {
+      case 'string': {
+        const value = result.value as ResultString;
+        const offset = dataArray.length;
+        const data = new TextEncoder().encode(value);
+        dataArray.push(data);
+
+        typeArray.push(ResultType.String);
+        typeArray.push(dataLength.n);
+        typeArray.push(data.length);
+        dataLength.n += data.length;
+        break;
+      }
+      case 'column': {
+        const columnResult = result as Result<'column'>;
+        // const childrenAreAtomic = columnResult.type.cellType.kind !== 'column';
+        // const offset = typeArray.length;
+        typeArray.push(ResultType.Column);
+        typeArray.push(-1); // come back to this later
+
+        let childCount = 0;
+        for await (const value of columnResult.value()) {
+          childCount += 1;
+          nextResults.push({
+            value,
+            type: columnResult.type.cellType,
+          });
+        }
+        typeArray.push(childCount);
+        break;
+      }
+    }
+  }
+
+  if (nextResults.length > 0) {
+    await newSerializeResultForRust(
+      nextResults,
+      typeArray,
+      dataArray,
+      dataLength
+    );
+  }
+};
+
 export const serializeResultForRust = async (
   result: AnyResult,
   dataOffset: number = 0
 ): Promise<SerializedResult> => {
-  result.type.kind;
   switch (result.type.kind) {
     case 'number': {
       const value = result.value as ResultNumber;
@@ -157,54 +209,6 @@ export const serializeResultForRust = async (
           type[1] = 1n;
           type[2] = BigInt(typeArray.length);
 
-          let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3;
-          let cumulativeDataLength = 0n;
-
-          // Uses the old type position of a type as a key, saves the new type position of the type as a
-          const positionsDict = new Map<string, number>();
-          typeArray.forEach((ts, i) => {
-            const atomicTypes = ts.subarray(atomicTypesIndex);
-
-            console.log('ts', chunk3(Array.from(ts)));
-            for (let j = 0; j < atomicTypes.length; j += 3) {
-              type[atomicTypesOffset] = atomicTypes[j];
-              type[atomicTypesOffset + 1] = cumulativeDataLength;
-              type[atomicTypesOffset + 2] = atomicTypes[j + 2];
-              // The first number i refers to the ith array
-              // The second number is the the index that would be used by other types to refer to this type.
-              // i.e. it's its index in the original array divided by 3
-              const positionInOriginalArray = (atomicTypesIndex + j) / 3;
-              positionsDict.set(
-                `${i}:${positionInOriginalArray}`,
-                atomicTypesOffset / 3
-              );
-              atomicTypesOffset += 3;
-              cumulativeDataLength += atomicTypes[j + 2];
-            }
-          });
-
-          console.log('positionsDict', positionsDict);
-          let collectionTypesOffset = atomicTypesIndex * typeArray.length;
-          for (let i = typeArray.length - 1; i >= 0; i--) {
-            const ts = typeArray[i];
-            const collectionTypes = ts.subarray(0, atomicTypesIndex);
-            // loop backwards over collection types
-            for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
-              type[collectionTypesOffset] = collectionTypes[j];
-              const oldPosition = collectionTypes[j + 1];
-              const newPosition = positionsDict.get(`${i}:${oldPosition}`);
-              type[collectionTypesOffset + 1] = BigInt(newPosition as number);
-              type[collectionTypesOffset + 2] = collectionTypes[j + 2];
-              const positionInOriginalArray = j / 3;
-              // Save the new position of the type for use by types that refer to this
-              positionsDict.set(
-                `${i}:${positionInOriginalArray}`,
-                collectionTypesOffset / 3
-              );
-              collectionTypesOffset -= 3;
-            }
-          }
-
           return { type, data };
         } else {
           const type = new BigUint64Array(3 + typeArray.length * 3);
@@ -228,6 +232,45 @@ export const serializeResultForRust = async (
     default: {
       throw new Error(`Unsupported type ${result.type.kind}`);
     }
+  }
+};
+
+type ArrayNodes = [BigUint64Array, number[]];
+export const recursiveFn = (
+  newTypeArray: BigUint64Array,
+  oldTypeArrays: ArrayNodes[],
+  newArrayIndex: { index: number } // Wrapped in an object so we can mutate it
+) => {
+  const newArg: ArrayNodes[] = [];
+  oldTypeArrays.forEach(([oldTypeArray, nodePositions]) => {
+    const an: ArrayNodes = [oldTypeArray, []];
+    nodePositions.forEach((position) => {
+      const { index } = newArrayIndex;
+      const nodeType = oldTypeArray[position * 3];
+      const childrenOffset = oldTypeArray[position * 3 + 1];
+      const childrenCount = oldTypeArray[position * 3 + 2];
+      // Put the current node in the new position
+      newTypeArray[index * 3] = nodeType;
+      newTypeArray[index * 3 + 1] = childrenOffset;
+      newTypeArray[index * 3 + 2] = childrenCount;
+
+      newArrayIndex.index += 1;
+
+      // if node type isn't a column then return
+      const [, resultType] = decodeNumber(nodeType);
+      if (resultType !== ResultType.Column) {
+        return;
+      }
+
+      for (let i = 0n; i < childrenCount; i++) {
+        const childOffset = childrenOffset + i;
+        an[1].push(Number(childOffset));
+      }
+    });
+    newArg.push(an);
+  });
+  if (newArg.length) {
+    recursiveFn(newTypeArray, newArg, newArrayIndex);
   }
 };
 

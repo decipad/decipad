@@ -3,6 +3,7 @@ import DeciNumber from '@decipad/number';
 import {
   SerializedResult,
   deserializeResultFromRust,
+  newSerializeResultForRust,
   serializeResultForRust,
 } from 'libs/compute-backend-js/src/serializeResultForRust';
 import { OneResult } from 'libs/language-interfaces/src/Result';
@@ -350,7 +351,7 @@ describe('serializeResultForRust', () => {
     },
   };
 
-  it.only('should serialize a 3D column of strings with varying lengths', async () => {
+  it('should serialize a 3D column of strings with varying lengths', async () => {
     const serialized = await serializeResultForRust(
       threeDimensionalStringColumn,
       0
@@ -442,6 +443,102 @@ describe('serializeResultForRust', () => {
   //     ],
   //   ]);
   // });
+});
+
+describe('newSerializeResultForRust', () => {
+  it('should serialize a string', () => {
+    const typeArray: number[] = [];
+    const dataArray: Uint8Array[] = [];
+    newSerializeResultForRust(
+      [
+        {
+          value: 'my string',
+          type: { kind: 'string' },
+        },
+      ],
+      typeArray,
+      dataArray
+    );
+
+    expect(typeArray).toEqual([3, 0, 9]);
+    expect(dataArray).toEqual([new TextEncoder().encode('my string')]);
+  });
+
+  it('should serialize a column of strings', async () => {
+    const typeArray: number[] = [];
+    const dataArray: Uint8Array[] = [];
+    await newSerializeResultForRust(
+      [
+        {
+          type: {
+            kind: 'column',
+            indexedBy: 'number',
+            cellType: { kind: 'string' },
+          },
+          value: async function* () {
+            yield 'Hello';
+            yield 'there';
+            yield 'world';
+            yield '!';
+          },
+        },
+      ],
+      typeArray,
+      dataArray
+    );
+
+    expect(typeArray).toEqual([
+      ...[4, 1, 4], // column
+      ...[3, 0, 5], // Hello
+      ...[3, 5, 5], // there
+      ...[3, 10, 5], // world
+      ...[3, 15, 1], // !
+    ]);
+    // new TextEncoder().encode('Hellothereworld!'),
+  });
+
+  it.only('should serialize a column of columns of strings', async () => {
+    const typeArray: number[] = [];
+    const dataArray: Uint8Array[] = [];
+    await newSerializeResultForRust(
+      [
+        {
+          type: {
+            kind: 'column',
+            indexedBy: 'number',
+            cellType: {
+              kind: 'column',
+              indexedBy: 'number',
+              cellType: { kind: 'string' },
+            },
+          },
+          value: async function* () {
+            yield async function* () {
+              yield 'Hello';
+              yield 'World!';
+            };
+            yield async function* () {
+              yield 'Deci';
+              yield 'Pad';
+            };
+          },
+        },
+      ],
+      typeArray,
+      dataArray
+    );
+
+    expect(chunk(typeArray, 3)).toEqual([
+      [4, 1, 2], // outer column
+      [4, 3, 2], // first inner column
+      [4, 5, 2], // second inner column
+      [3, 0, 5], // Hello
+      [3, 5, 6], // World!
+      [3, 11, 4], // Deci
+      [3, 15, 3], // Pad
+    ]);
+    expect(dataArray).toEqual(new TextEncoder().encode('HelloWorld!DeciPad'));
+  });
 });
 
 describe('deserializeResultFromRust', () => {
