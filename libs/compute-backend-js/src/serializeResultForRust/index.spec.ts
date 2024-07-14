@@ -548,6 +548,87 @@ describe.only('newSerializeResultForRust', () => {
       new TextEncoder().encode('HelloWorld!DeciPad')
     );
   });
+
+  it('should serialize a 3D column of strings with varying lengths', async () => {
+    const threeDimensionalStringColumn = {
+      type: {
+        kind: 'column' as const,
+        indexedBy: 'number' as const,
+        cellType: {
+          kind: 'column' as const,
+          indexedBy: 'number' as const,
+          cellType: {
+            kind: 'column' as const,
+            indexedBy: 'number' as const,
+            cellType: { kind: 'string' as const },
+          },
+        },
+      },
+      value: async function* () {
+        yield async function* () {
+          yield async function* () {
+            yield 'Short';
+            yield 'Longer string';
+          };
+          yield async function* () {
+            yield 'Medium length';
+            yield 'Very long string here';
+          };
+        };
+        yield async function* () {
+          yield async function* () {
+            yield 'Another';
+            yield 'Different lengths';
+          };
+          yield async function* () {
+            yield 'Test';
+            yield 'Variable string sizes';
+          };
+        };
+      },
+    };
+    const typeArray: number[] = [];
+    const dataArray: Uint8Array[] = [];
+
+    await newSerializeResultForRust(
+      [threeDimensionalStringColumn],
+      typeArray,
+      dataArray
+    );
+
+    expect(typeArray.length).toBe(45); // 7 type entries * 3 values each
+
+    expect(typeArray.slice(0, 3)).toEqual([4, 1, 2]); // outer column
+
+    expect(typeArray.slice(3, 6)).toEqual([4, 3, 2]); // first middle column
+    expect(typeArray.slice(6, 9)).toEqual([4, 5, 2]); // second middle column
+    expect(typeArray.slice(9, 12)).toEqual([4, 7, 2]); // first inner column
+    expect(typeArray.slice(12, 15)).toEqual([4, 9, 2]); // second inner column
+    expect(typeArray.slice(15, 18)).toEqual([4, 11, 2]); // third inner column
+    expect(typeArray.slice(18, 21)).toEqual([4, 13, 2]); // fourth inner column
+
+    expect(typeArray.slice(21, 24)).toEqual([3, 0, 5]); // "Short"
+    expect(typeArray.slice(24, 27)).toEqual([3, 5, 13]); // "Longer string"
+    expect(typeArray.slice(27, 30)).toEqual([3, 18, 13]); // "Medium length"
+    expect(typeArray.slice(30, 33)).toEqual([3, 31, 21]); // "Very long string here"
+    expect(typeArray.slice(33, 36)).toEqual([3, 52, 7]); // "Another"
+    expect(typeArray.slice(36, 39)).toEqual([3, 59, 17]); // "Different lengths"
+    expect(typeArray.slice(39, 42)).toEqual([3, 76, 4]); // "Test"
+    expect(typeArray.slice(42, 45)).toEqual([3, 80, 21]); // "Variable string sizes"
+
+    const concatenatedData = dataArray.reduce((acc, curr) => {
+      const combined = new Uint8Array(acc.length + curr.length);
+      combined.set(acc);
+      combined.set(curr, acc.length);
+      return combined;
+    }, new Uint8Array());
+
+    expect(concatenatedData).toEqual(
+      new TextEncoder().encode(
+        'ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestVariable string sizes'
+      )
+    );
+  });
 });
 
 describe('deserializeResultFromRust', () => {
