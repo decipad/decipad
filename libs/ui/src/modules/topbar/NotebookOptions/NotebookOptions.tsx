@@ -26,6 +26,11 @@ import {
 } from '../../../primitives';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import { BetaBadge, MenuList } from '../../../shared/molecules';
+// @ts-ignore
+import * as html2pdf from 'html2pdf';
+
+const PDF_WIDTH_MARGIN = 5;
+const PDF_HEIGHT_MARGIN = 5;
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
@@ -66,8 +71,38 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   const clientEvent = useContext(ClientEventsContext);
   const toast = useToast();
 
-  const downloadPDF = (_: string) => {
-    toast('Not implemented yet', 'warning');
+  const downloadPDF = (nId: string) => {
+    const element = document.getElementById('overflowing-editor');
+    if (!element) {
+      toast('Failed to download pdf', 'warning');
+    }
+
+    const fileName = `pdf-${nId}-${new Date().toLocaleDateString('de-DE')}.pdf`;
+
+    const opt = {
+      margin: [PDF_HEIGHT_MARGIN, PDF_WIDTH_MARGIN],
+      filename: fileName,
+      image: { type: 'png', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        scrollY: -window.scrollY,
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    };
+
+    html2pdf()
+      .set(opt)
+      .from(element)
+      .save()
+      .then(() => {
+        toast('PDF has been saved successfully', 'success');
+      })
+      .catch((error: any) => {
+        console.error(error);
+        toast('Error while saving PDF', 'warning');
+      });
   };
 
   return (
