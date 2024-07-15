@@ -65,7 +65,7 @@ export const withUpdateComputerOverride =
     const maybeCompute = debounce(pushCompute, debounceEditorChangesMs);
 
     for (const block of editor.children) {
-      dirtyBlocksSet.set(block.id, block);
+      dirtyBlocksSet.set(block.id ?? '', block);
     }
 
     const removeNode = (id: string) => {
@@ -83,13 +83,13 @@ export const withUpdateComputerOverride =
       for (const path of affectedPaths(op)) {
         const node = getNode(editor, path);
         if (isElement(node)) {
-          dirtyBlocksSet.set(node.id, node);
+          dirtyBlocksSet.set(node.id ?? '', node);
         }
       }
       if (op.type === 'remove_node') {
         const { node } = op;
         if (isElement(node)) {
-          removeNode((node as MyElement).id);
+          removeNode((node as MyElement).id ?? '');
           if (op.path.length > 1) {
             const rootBlockEntry = findNode(editor, {
               at: op.path.slice(0, 1),
@@ -97,7 +97,7 @@ export const withUpdateComputerOverride =
             if (rootBlockEntry) {
               const [rootBlock] = rootBlockEntry;
               if (isElement(rootBlock)) {
-                dirtyBlocksSet.set(rootBlock.id, rootBlock);
+                dirtyBlocksSet.set(rootBlock.id ?? '', rootBlock);
               }
             }
           }
@@ -115,7 +115,7 @@ export const withUpdateComputerOverride =
           if (oldEntry) {
             const [oldNode] = oldEntry;
             if (isElement(oldNode)) {
-              dirtyBlocksSet.set(oldNode.id, oldNode);
+              dirtyBlocksSet.set(oldNode.id ?? '', oldNode);
             }
           }
         }
@@ -126,7 +126,7 @@ export const withUpdateComputerOverride =
           if (newEntry) {
             const [newNode] = newEntry;
             if (isElement(newNode)) {
-              dirtyBlocksSet.set(newNode.id, newNode);
+              dirtyBlocksSet.set(newNode.id ?? '', newNode);
             }
           }
         }

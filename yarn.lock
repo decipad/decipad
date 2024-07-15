@@ -13629,33 +13629,33 @@
   dependencies:
     prismjs "^1.29.0"
 
-"@udecode/plate-common@31.3.2":
-  version "31.3.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-common/-/plate-common-31.3.2.tgz#cd2c35599850e7e7404aa6c4716d6ad8bb5900cc"
-  integrity sha512-yhfFoJUlX81gOur093uDXrZu8lflm43DpcRhjHtX0pE6MiwSWIGygTNdjyXEE/MWC4/mwdeU1k94ahCXkfiffw==
+"@udecode/plate-common@^36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-common/-/plate-common-36.0.6.tgz#b5ca75099a1ec2ba9bfac32344086fc2bde56f61"
+  integrity sha512-CtNv4eJ6J9DwmGbbHY4iF0eQGqHzKQWdqi3y9DDw6ovZrR24RvuSgJGwduWLmtO5OHPtUccKFx9539zBofpa+Q==
   dependencies:
-    "@udecode/plate-core" "31.3.2"
-    "@udecode/plate-utils" "31.3.2"
-    "@udecode/react-utils" "31.0.0"
-    "@udecode/slate" "31.0.0"
-    "@udecode/slate-react" "31.0.0"
-    "@udecode/slate-utils" "31.3.2"
+    "@udecode/plate-core" "36.0.6"
+    "@udecode/plate-utils" "36.0.6"
+    "@udecode/react-utils" "33.0.0"
+    "@udecode/slate" "36.0.6"
+    "@udecode/slate-react" "36.0.6"
+    "@udecode/slate-utils" "36.0.6"
     "@udecode/utils" "31.0.0"
 
-"@udecode/plate-core@31.3.2":
-  version "31.3.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-31.3.2.tgz#155a03e4659602e28b2ab092593e97393d0ce3a6"
-  integrity sha512-sBEB2vMu2KG4/KTBwyui1mBzORBm+tPg05p/mk+/Ihy/gBlxBpIyiuRUo3iRD9ZTm+sAJLZT5e3Vv8wWyu3Bfg==
+"@udecode/plate-core@36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-36.0.6.tgz#59f5de99b55fbb138296b96b71e7daccc7e1c802"
+  integrity sha512-mjBQzNpYN5CbqNFSDp+lA+tYC2wbuzrAQzN+D3OtgKSpazeXOhY14OwmqIDE8zFLffeXwHlOngbd4kDzF6Aa0A==
   dependencies:
-    "@udecode/slate" "31.0.0"
-    "@udecode/slate-react" "31.0.0"
-    "@udecode/slate-utils" "31.3.2"
+    "@udecode/slate" "36.0.6"
+    "@udecode/slate-react" "36.0.6"
+    "@udecode/slate-utils" "36.0.6"
     "@udecode/utils" "31.0.0"
     clsx "^1.2.1"
     is-hotkey "^0.2.0"
     jotai "^2.7.1"
     jotai-optics "0.3.2"
-    jotai-x "^1.2.2"
+    jotai-x "^1.2.3"
     lodash "^4.17.21"
     nanoid "^3.3.7"
     optics-ts "2.4.1"
@@ -13751,6 +13751,13 @@
   dependencies:
     js-video-url-parser "^0.5.1"
 
+"@udecode/plate-media@^36.0.10":
+  version "36.0.10"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-media/-/plate-media-36.0.10.tgz#eefe247ea7ce509652510c346bb82505c08c202e"
+  integrity sha512-MNZsYPk+FDVvkRkbf1strNdrmBc0E+/yYOzEAqt70Snjg4V4uUC6MTQ8dF3He7mtk18mYfTZN8p43K0FwSjvEA==
+  dependencies:
+    js-video-url-parser "^0.5.1"
+
 "@udecode/plate-node-id@31.0.0":
   version "31.0.0"
   resolved "https://registry.yarnpkg.com/@udecode/plate-node-id/-/plate-node-id-31.0.0.tgz#cfb5e8f1c6eff2cde572f3691e94582696b733fb"
@@ -13831,16 +13838,16 @@
     "@udecode/plate-resizable" "31.0.0"
     lodash "^4.17.21"
 
-"@udecode/plate-utils@31.3.2":
-  version "31.3.2"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-utils/-/plate-utils-31.3.2.tgz#8652cf1342613a250d652271e83dc55cb589ccf7"
-  integrity sha512-IedyGPqF/yrSjc1ODBSM5xZXC5yPORyqq5vFlk+uNV4khPMDer2PMGnv5se6yVQhSMdAN81gLtlFKONDKIjAjQ==
+"@udecode/plate-utils@36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-utils/-/plate-utils-36.0.6.tgz#cb663cca5d6e40d7e9fb53932fa47d3fc877a581"
+  integrity sha512-gK/KWgXITzsvqSKA0EShXdHiNKTnqtcLzQ1fDXr0PMyuKMlEJ3VB7GsuyLBcUPhO8qJf91XA0BuyVUYLnQp96w==
   dependencies:
-    "@udecode/plate-core" "31.3.2"
-    "@udecode/react-utils" "31.0.0"
-    "@udecode/slate" "31.0.0"
-    "@udecode/slate-react" "31.0.0"
-    "@udecode/slate-utils" "31.3.2"
+    "@udecode/plate-core" "36.0.6"
+    "@udecode/react-utils" "33.0.0"
+    "@udecode/slate" "36.0.6"
+    "@udecode/slate-react" "36.0.6"
+    "@udecode/slate-utils" "36.0.6"
     "@udecode/utils" "31.0.0"
     clsx "^1.2.1"
     lodash "^4.17.21"
@@ -13854,28 +13861,37 @@
     "@udecode/utils" "31.0.0"
     clsx "^1.2.1"
 
-"@udecode/slate-react@31.0.0":
-  version "31.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/slate-react/-/slate-react-31.0.0.tgz#f0ff4bd4b3b3e0f6c137b0de7f3babd388eb40d7"
-  integrity sha512-+xYLSZO7u9KrJoCY88udFVT29fp4waX0mFM+gmhd10Kfb/l5xB5yt5248PCqbkehwb93TBntODXtbQzmwNFkag==
+"@udecode/react-utils@33.0.0":
+  version "33.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/react-utils/-/react-utils-33.0.0.tgz#cf7867a8607ff56236ce985e3d7706f6f268f5df"
+  integrity sha512-ptFyi2mivkyd/HUVWj1PXCCXLVBecLQ3b6DweNesoabdlf/43aUetL4oHVCXr97TAKck7xi2MZbSUNlMAmLhmA==
   dependencies:
-    "@udecode/react-utils" "31.0.0"
-    "@udecode/slate" "31.0.0"
+    "@radix-ui/react-slot" "^1.0.2"
+    "@udecode/utils" "31.0.0"
+    clsx "^1.2.1"
+
+"@udecode/slate-react@36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/slate-react/-/slate-react-36.0.6.tgz#bec2978be150261886e5bbc0e031af7bc84fb3e6"
+  integrity sha512-kJ9MbUWwlYinroDdDevN5jW/pW3FmxOs6QOSL74vlhxe6wB5SeyvARO2NRF8/MEcE89Il8cjT4rrh+q1RiHc7Q==
+  dependencies:
+    "@udecode/react-utils" "33.0.0"
+    "@udecode/slate" "36.0.6"
     "@udecode/utils" "31.0.0"
 
-"@udecode/slate-utils@31.3.2":
-  version "31.3.2"
-  resolved "https://registry.yarnpkg.com/@udecode/slate-utils/-/slate-utils-31.3.2.tgz#6994197a436451685ce0df9c717826c18703770d"
-  integrity sha512-ziQN60VItE9GHE7B8+sBnXFJ3P8bVJhfYA0TiwBtjRSoyUWIglUwCbFSBP+QsHmsNp8m+YztPavK6djjczD30Q==
+"@udecode/slate-utils@36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/slate-utils/-/slate-utils-36.0.6.tgz#e487e3c25d0997ca75da4bd29aee57caa8a4c61b"
+  integrity sha512-Vxp005SRawW41fTnHhQiPVAsWT6pjjK4p5Mpp4L5CcAoXCguHZORTiAXFHV83+N4nyLoMG7O74fkJkzn07mSsA==
   dependencies:
-    "@udecode/slate" "31.0.0"
+    "@udecode/slate" "36.0.6"
     "@udecode/utils" "31.0.0"
     lodash "^4.17.21"
 
-"@udecode/slate@31.0.0":
-  version "31.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/slate/-/slate-31.0.0.tgz#0db6fde169b682d5b3b9b1a373e5ffd4a4a72179"
-  integrity sha512-VK84em/ZQYgu2PnXBLG8ON47n3DAZZL//yA3oWs4J3hTg92UTXpizNZiwk9iA+mb+xcRomwuWwpTUCyE8VI3rQ==
+"@udecode/slate@36.0.6":
+  version "36.0.6"
+  resolved "https://registry.yarnpkg.com/@udecode/slate/-/slate-36.0.6.tgz#7286f1e7c296febece974f47f6410b28ca00dcea"
+  integrity sha512-b5K/7vOkzHDmjX+Nyz7gk6Z9drC7w+FNKfhKLM3SI991Vvat5KVoew9kGF5Sc4etjwDI5oQVNAehYOS/N7lHxA==
   dependencies:
     "@udecode/utils" "31.0.0"
 
@@ -22943,10 +22959,10 @@ jotai-optics@0.3.2:
   resolved "https://registry.yarnpkg.com/jotai-optics/-/jotai-optics-0.3.2.tgz#5d2f14be4742dbd905028ed6bfc765796f8d1de6"
   integrity sha512-RH6SvqU5hmkVqnHmaqf9zBXvIAs4jLxkDHS4fr5ljuBKHs8+HQ02v+9hX7ahTppxx6dUb0GGUE80jQKJ0kFTLw==
 
-jotai-x@^1.2.2:
-  version "1.2.2"
-  resolved "https://registry.yarnpkg.com/jotai-x/-/jotai-x-1.2.2.tgz#91ce0c52af6a30aaceeaad48641405997efc9d36"
-  integrity sha512-HaFl3O4aKdBdeTyuzzcvnBWvicXkxl0DBINsqasqWrL7mZov4AAuXUSAsAY817UDwMe1+k77uBazUCFlaiyU3A==
+jotai-x@^1.2.3:
+  version "1.2.4"
+  resolved "https://registry.yarnpkg.com/jotai-x/-/jotai-x-1.2.4.tgz#8dfc8fc40c9a026eca7b532d8fd0ef4f497ae74e"
+  integrity sha512-FyLrAR/ZDtmaWgif4cNRuJvMam/RSFv+B11/p4T427ws/T+8WhZzwmULwNogG6ZbZq+v1XpH6f9aN1lYqY5dLg==
 
 jotai@^2.7.1:
   version "2.8.0"
