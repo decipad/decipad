@@ -1,9 +1,7 @@
 mod column;
-mod comparators_eq;
 mod infer;
 mod parse;
 mod types;
-mod types_impl_comp;
 
 use crate::types::DeciCommon;
 use infer::infer_columns;
