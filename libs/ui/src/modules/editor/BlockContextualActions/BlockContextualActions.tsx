@@ -31,11 +31,11 @@ export const BlockContextualActions: React.FC<BlockContextualActionsProps> = ({
     return <>{children}</>;
   }
   return (
-    <Styled.Wrapper
+    <Styled.BlockWrapper
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
-      <div style={{ position: 'absolute', top: 4, right: -28 }}>
+      <Styled.ButtonsWrapper>
         {contextualActions.map(({ id, icon, onClick }) => (
           <Styled.Button
             key={id}
@@ -47,8 +47,8 @@ export const BlockContextualActions: React.FC<BlockContextualActionsProps> = ({
             {icon}
           </Styled.Button>
         ))}
-      </div>
+      </Styled.ButtonsWrapper>
       {children}
-    </Styled.Wrapper>
+    </Styled.BlockWrapper>
   );
 };
