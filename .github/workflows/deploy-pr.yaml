@@ -167,7 +167,7 @@ jobs:
 
   performance-tests:
     name: 🔬 Run Staging Performance Tests
-    runs-on: buildjet-2vcpu-ubuntu-2204
+    runs-on: buildjet-4vcpu-ubuntu-2204
     needs: deploy
     timeout-minutes: 25
     concurrency:
@@ -184,11 +184,11 @@ jobs:
             ~/.cache/yarn
             node_modules
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-
+          
       - name: Uses wasm-pack
         uses: jetli/wasm-pack-action@v0.4.0
         with:
-          version: 'latest'
+           version: 'latest'
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: buildjet/setup-node@v4
