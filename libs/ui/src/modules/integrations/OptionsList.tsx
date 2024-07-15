@@ -25,8 +25,6 @@ export const OptionsList = <T extends BasicSelector>({
 
   extraOption,
   onSelect,
-
-  disabled,
 }: UISelectConnectionProps<T>): ReturnType<FC> => {
   const [open, setOpen] = useState(false);
 
