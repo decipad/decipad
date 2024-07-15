@@ -1,4 +1,4 @@
-use crate::types::{DeciValue, NCol};
+use crate::types::types::{DeciValue, NCol};
 
 pub struct SortedColumn {
     column: DeciValue,

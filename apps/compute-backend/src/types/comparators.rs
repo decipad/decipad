@@ -1,4 +1,4 @@
-use crate::types::{DeciCommon, DeciFloat, DeciFrac, DeciValue, NCol};
+use super::types::{DeciCommon, DeciFloat, DeciFrac, DeciValue, NCol};
 use conv::ApproxInto;
 use std::cmp::{PartialEq, PartialOrd};
 

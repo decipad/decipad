@@ -1,17 +1,14 @@
-mod column;
 mod infer;
 mod parse;
 mod types;
+mod value;
 
-use crate::types::DeciCommon;
 use infer::infer_columns;
 
-use types::{DeciFrac, DeciType, DeciValue, NCol};
-mod comparators;
-mod types_impl;
 use js_sys::{Array, BigInt64Array, Float64Array, Object};
 use parse::csv_to_parsed;
 use std::{collections::HashMap, iter::FromIterator};
+use types::types::{DeciCommon, DeciFrac, DeciType, DeciValue, NCol};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
