@@ -35,7 +35,8 @@ import {
 import { parseSimpleValue } from '@decipad/remote-computer';
 import {
   BlockAnnotations,
-  BlockCommentButton,
+  BlockContextualActions,
+  BlockContextualActionsProps,
   EditorBlock,
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
@@ -72,6 +73,7 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { useBlockActions } from './hooks';
+import { Chat } from 'libs/ui/src/icons';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -112,6 +114,7 @@ type DraggableBlockProps = {
   readonly hasPreviousSibling?: boolean; // used for code line blocks
   readonly fullWidth?: boolean;
   readonly onDownloadChart?: () => void;
+  readonly contextualActions?: BlockContextualActionsProps['contextualActions'];
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
@@ -143,6 +146,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       dependencyId,
       fullWidth = false,
       onDownloadChart,
+      contextualActions: contextualActionsProp = [],
       ...props
     },
     forwardedRef
@@ -340,6 +344,15 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const [blockHighlighted, setBlockHighlighted] = useState(false);
 
+    const contextualActions = [...contextualActionsProp];
+    if (canComment) {
+      contextualActions.unshift({
+        id: 'comment',
+        icon: <Chat />,
+        onClick: handleAnnotation,
+      });
+    }
+
     if (deleted) {
       return null;
     }
@@ -356,14 +369,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           }
           annotationsHovered={blockHighlighted}
         >
-          <BlockCommentButton
-            canComment={canComment}
-            onComment={handleAnnotation}
-          >
+          <BlockContextualActions contextualActions={contextualActions}>
             <BlockErrorBoundary element={element}>
               {children}
             </BlockErrorBoundary>
-          </BlockCommentButton>
+          </BlockContextualActions>
 
           {'getElementById' in document &&
             document.getElementById('annotations-container') &&
@@ -427,14 +437,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             data-testid="draggable-block"
           >
             <BlockSelectable element={element}>
-              <BlockCommentButton
-                canComment={canComment}
-                onComment={handleAnnotation}
-              >
+              <BlockContextualActions contextualActions={contextualActions}>
                 <BlockErrorBoundary element={element}>
                   <div ref={previewHtmlRef}>{children}</div>
                 </BlockErrorBoundary>
-              </BlockCommentButton>
+              </BlockContextualActions>
             </BlockSelectable>
           </DraggableBlockStyled>
 

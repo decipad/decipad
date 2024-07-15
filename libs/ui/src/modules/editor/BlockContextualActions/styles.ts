@@ -15,9 +15,10 @@ export const Wrapper = styled.div({
 });
 
 export const Button = styled(motion.button)({
-  position: 'absolute',
-  top: 4,
-  right: -28,
+  // position: 'absolute',
+  // top: 4,
+  // right: -28,
+  display: 'block',
   height: 20,
   width: 20,
   opacity: 0,

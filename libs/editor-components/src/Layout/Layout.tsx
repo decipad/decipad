@@ -1,7 +1,11 @@
 import { Children, useCallback, useMemo, useRef, useState } from 'react';
 import { DraggableBlock } from '../block-management';
-import type { PlateComponent } from '@decipad/editor-types';
-import { ELEMENT_LAYOUT, useMyEditorRef } from '@decipad/editor-types';
+import type { LayoutElement, PlateComponent } from '@decipad/editor-types';
+import {
+  ELEMENT_LAYOUT,
+  ELEMENT_PARAGRAPH,
+  useMyEditorRef,
+} from '@decipad/editor-types';
 import { Layout as UILayout, layoutColumnGap, useMergedRef } from '@decipad/ui';
 import { LayoutColumn } from './LayoutColumn';
 import { useSelected } from 'slate-react';
@@ -14,8 +18,9 @@ import {
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
-import { minColumnWidth } from '@decipad/editor-utils';
+import { insertNodes, minColumnWidth } from '@decipad/editor-utils';
 import { useElementWidth } from '@decipad/react-utils';
+import { nanoid } from 'nanoid';
 
 const useStableGetter = <T,>(value: T) => {
   const ref = useRef(value);
@@ -115,6 +120,47 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
     setWidthOverrides([]);
   };
 
+  const addColumn = () => {
+    const path = findNodePath(editor, element);
+    if (!path) return;
+
+    const newColumnPath = [...path, element.children.length];
+
+    insertNodes(
+      editor,
+      [
+        {
+          type: ELEMENT_PARAGRAPH,
+          id: nanoid(),
+          children: [{ text: '' }],
+        },
+      ],
+      {
+        at: newColumnPath,
+      }
+    );
+  };
+
+  const toggleWidth = () => {
+    const path = findNodePath(editor, element);
+    if (!path) return;
+
+    setNodes(
+      editor,
+      {
+        width: (
+          {
+            full: 'default',
+            default: 'full',
+          } as const
+        )[element.width ?? 'default'],
+      } satisfies Partial<LayoutElement>,
+      {
+        at: path,
+      }
+    );
+  };
+
   const ref = useMergedRef(layoutRef, availableWidthRef);
 
   return (
@@ -124,6 +170,22 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
       fullWidth={element.width === 'full'}
       dependencyId={dependencyId}
       data-layout={hasSufficientWidth ? 'columns' : 'rows'}
+      contextualActions={
+        readOnly
+          ? []
+          : [
+              {
+                id: 'add-column',
+                icon: '+',
+                onClick: addColumn,
+              },
+              {
+                id: 'toggle-width',
+                icon: '↔',
+                onClick: toggleWidth,
+              },
+            ]
+      }
       {...attributes}
     >
       <InsideLayoutContext.Provider value={true}>
