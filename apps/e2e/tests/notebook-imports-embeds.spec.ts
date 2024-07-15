@@ -240,7 +240,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       unregisteredUserPage.getByTestId('number-result:20'),
       'Formula that uses integration from another tab has a calculation error or never loads'
     ).toBeVisible();
-    await notebook.selectTab('Another Tab');
+    await unregisteredUserNotebook.selectTab('Another Tab');
     await expect(
       unregisteredUserPage.getByText('20 rows, previewing rows 1 to 10')
     ).toBeVisible();
