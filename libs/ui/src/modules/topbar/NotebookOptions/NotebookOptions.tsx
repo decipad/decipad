@@ -8,6 +8,7 @@ import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
+import html2PDF from 'jspdf-html2canvas';
 import { FC, ReactNode, useContext, useState } from 'react';
 import {
   Archive,
@@ -66,8 +67,36 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   const clientEvent = useContext(ClientEventsContext);
   const toast = useToast();
 
-  const downloadPDF = (_: string) => {
-    toast('Not implemented yet', 'warning');
+  const downloadPDF = async (notebookId: string) => {
+    const element = document.getElementById('overflowing-editor');
+    if (!element) {
+      toast('Notebook element not found', 'warning');
+      return;
+    }
+
+    const fileName = `pdf-${notebookId}-${new Date().toLocaleDateString(
+      'de-DE'
+    )}.pdf`;
+
+    try {
+      await html2PDF(element, {
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait',
+        },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          scrollY: -window.scrollY,
+        },
+        output: fileName,
+      });
+      toast('PDF generated successfully', 'success');
+    } catch (error) {
+      toast('Error generating PDF', 'warning');
+    }
   };
 
   return (

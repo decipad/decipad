@@ -287,6 +287,7 @@
     "json-stringify-safe": "^5.0.1",
     "jsondiffpatch": "^0.5.0",
     "jsonpath-plus": "^8.1.0",
+    "jspdf-html2canvas": "^1.5.2",
     "jsurl": "^0.1.5",
     "just-permutations": "2.2.0",
     "knex": "^3.1.0",
