@@ -900,40 +900,40 @@ impl DeciValue {
     pub fn eq_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.eq_num(val)),
-            DeciValue::BooleanColumn(a) => None,
-            DeciValue::StringColumn(a) => None,
+            DeciValue::BooleanColumn(_a) => None,
+            DeciValue::StringColumn(_a) => None,
         }
     }
 
     pub fn gt_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.gt_num(val)),
-            DeciValue::BooleanColumn(a) => None,
-            DeciValue::StringColumn(a) => None,
+            DeciValue::BooleanColumn(_a) => None,
+            DeciValue::StringColumn(_a) => None,
         }
     }
 
     pub fn ge_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.ge_num(val)),
-            DeciValue::BooleanColumn(a) => None,
-            DeciValue::StringColumn(a) => None,
+            DeciValue::BooleanColumn(_a) => None,
+            DeciValue::StringColumn(_a) => None,
         }
     }
 
     pub fn lt_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.lt_num(val)),
-            DeciValue::BooleanColumn(a) => None,
-            DeciValue::StringColumn(a) => None,
+            DeciValue::BooleanColumn(_a) => None,
+            DeciValue::StringColumn(_a) => None,
         }
     }
 
     pub fn le_num(&self, val: DeciFrac) -> Option<Vec<bool>> {
         match self {
             DeciValue::NumberColumn(a) => Some(a.le_num(val)),
-            DeciValue::BooleanColumn(a) => None,
-            DeciValue::StringColumn(a) => None,
+            DeciValue::BooleanColumn(_a) => None,
+            DeciValue::StringColumn(_a) => None,
         }
     }
 
@@ -973,7 +973,7 @@ impl DeciValue {
         }
     }
 
-    pub fn toJsVal(self) -> Object {
+    pub fn to_js_val(self) -> Object {
         let obj = Object::new();
         match self {
             DeciValue::NumberColumn(ncol) => {

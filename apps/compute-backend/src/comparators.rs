@@ -1,8 +1,5 @@
-use conv::ApproxInto;
-
 use crate::types::{DeciCommon, DeciFloat, DeciFrac, DeciValue, NCol};
-
-use core::fmt;
+use conv::ApproxInto;
 use std::cmp::{PartialEq, PartialOrd};
 
 impl PartialEq for DeciFloat {
