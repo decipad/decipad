@@ -278,8 +278,15 @@ const resolvers: Resolvers = {
         minimumPermissionType: 'WRITE',
       });
 
+      await notebooks.expectAuthorizedForGraphql({
+        context,
+        resourceIds: [`/pads/${padId}`],
+        minimumPermissionType: 'WRITE',
+      });
+
       const padAttachment: FileAttachmentRecord = {
         ...attachment,
+        resource_uri: `/pads/${padId}`,
 
         // Careful, add the ID after, otherwise it will be overriden.
         id: nanoid(),

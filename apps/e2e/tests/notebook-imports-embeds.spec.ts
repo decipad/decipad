@@ -276,6 +276,10 @@ test('csv integrations work when duplicating a notebook', async ({
     ).toBeVisible();
   });
 
+  // Wait for CSV to be placed in the document.
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await notebook.page.waitForTimeout(5_000);
+
   await test.step('publish notebook', async () => {
     await notebook.focusOnBody();
     await notebook.publishNotebook();

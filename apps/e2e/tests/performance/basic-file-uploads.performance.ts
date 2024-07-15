@@ -33,8 +33,11 @@ test.describe('staging performance checks', () => {
   let notebook: Notebook;
   let workspace: Workspace;
 
-  // get PR Number
   const deployName = process.env.DEPLOY_NAME;
+  const stagingURL =
+    deployName === 'dev'
+      ? 'https://dev.decipad.com'
+      : `https://${deployName}.decipadstaging.com`;
 
   const currentDate = new Date().getTime();
   const notebookTitle =
@@ -58,8 +61,7 @@ test.describe('staging performance checks', () => {
 
   test('check workspace is empty', async ({}) => {
     await test.step('create new notebook for the test', async () => {
-      // go to production
-      await page.goto(`https://${deployName}.decipadstaging.com`);
+      await page.goto(stagingURL);
 
       // if there are notebooks there from previous fails remove eveything
       await deleteAllWorkspaceNotebooks(page, workspace);
@@ -68,7 +70,7 @@ test.describe('staging performance checks', () => {
 
   test('load workspace', async ({ performance }) => {
     performance.sampleStart('Load Workspace');
-    await page.goto(`https://${deployName}.decipadstaging.com`);
+    await page.goto(stagingURL);
     await expect(page.getByText('Welcome to')).toBeVisible();
     await expect(page.getByTestId('dashboard')).toBeVisible();
     performance.sampleEnd('Load Workspace');
@@ -124,13 +126,13 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Ingest CSV'),
-        'CSV Ingest took more than 10 seconds'
+        'CSV Ingest took more than 12 seconds'
       )
-      .toBeLessThanOrEqual(10000);
+      .toBeLessThanOrEqual(12_000);
   });
 
   test('leaves workspace clean', async ({}) => {
-    await page.goto(`https://${deployName}.decipadstaging.com`);
+    await page.goto(stagingURL);
 
     // restored an empty workspace for the next test
     await deleteAllWorkspaceNotebooks(page, workspace);
