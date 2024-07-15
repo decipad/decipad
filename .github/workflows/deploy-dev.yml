@@ -160,7 +160,7 @@ jobs:
 
   performance-tests:
     name: 🔬 Run Dev Performance Tests
-    runs-on: buildjet-4vcpu-ubuntu-2204
+    runs-on: buildjet-2vcpu-ubuntu-2204
     needs: deploy
     timeout-minutes: 25
     concurrency:
