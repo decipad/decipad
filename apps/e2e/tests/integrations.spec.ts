@@ -6,7 +6,6 @@ import {
   Timeouts,
   snapshot,
 } from '../utils/src';
-import { ControlPlus } from '../utils/page/Editor';
 import os from 'node:os';
 import type { User } from './manager/test-users';
 
@@ -419,13 +418,13 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
   });
 
   await test.step('checks can add reference to formula in another notebook', async () => {
-    await page.getByTestId('go-to-workspace').click();
+    await page.getByTestId('segment-button-trigger-back-to-home').click();
     await workspace.createNewNotebook();
     await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     IntegrationNotebookURL = page.url();
     await notebook.selectLastParagraph();
-    await ControlPlus(testUser.page, 'V');
+    await testUser.page.keyboard.press('ControlOrMeta+V');
     await page.getByText('Decipad notebook Integration').click();
     await expect(async () => {
       await expect(

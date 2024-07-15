@@ -35,6 +35,8 @@ const envVarNames = [
   'DECI_S3_PAD_BACKUPS_BUCKET',
   'DECI_S3_ATTACHMENTS_BUCKET',
   'DECI_GOOGLESHEETS_API_KEY',
+  'ALPHA_DECI_GOOGLESHEETS_CLIENT_ID',
+  'ALPHA_DECI_GOOGLESHEETS_CLIENT_SECRET',
   'DECI_GOOGLESHEETS_CLIENT_ID',
   'DECI_GOOGLESHEETS_CLIENT_SECRET',
   'DISCORD_PUBLIC_KEY',
@@ -116,7 +118,6 @@ async function esBuildOptions(env) {
     external: [
       'aws-sdk',
       '@aws-sdk/*',
-      'sharp',
       'canvas',
       'jsdom',
       'better-sqlite3',
@@ -172,10 +173,6 @@ const env = getEnv();
 printEnv(env);
 console.log('');
 
-const installLambdaDependencies = async () => {
-  await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
-};
-
 const hackyGraphqlBuild = async () => {
   await pExec(join(__dirname, 'hacky-build-graphql.sh'));
 };
@@ -188,8 +185,6 @@ const buildTraditionalLambdas = async () => {
     const ctx = await esbuild.context({ ...buildOptions });
     await ctx.watch();
   } else {
-    // console.log('esbuild options: ', buildOptions);
-    // console.log('');
     await esbuild.build(buildOptions);
   }
 };
@@ -208,7 +203,6 @@ const buildSSRLambdas = async (watch) => {
 
 (async () => {
   await hackyGraphqlBuild();
-  await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
     // await buildSSRLambdas();
