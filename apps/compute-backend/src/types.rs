@@ -15,7 +15,7 @@ pub struct DeciFloat {
     pub und: bool,
 }
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, Ord)]
 pub struct DeciFrac {
     pub n: i64,
     pub d: i64,

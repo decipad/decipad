@@ -1,5 +1,5 @@
 use std::{
-    cmp::min,
+    cmp::{min, Ordering},
     iter::FromIterator,
     ops::{Add, Div, Mul, Sub},
 };
@@ -21,6 +21,25 @@ use js_sys::{Array, Object};
 /// This file contains the implementation functions for Rust primitives
 /// that represent DeciValues in Rustland.
 ///
+
+impl Ord for DeciFloat {
+    fn cmp(&self, other: &Self) -> Ordering {
+        let are_both_defined = !self.inf && !other.inf && !self.und && !other.und;
+
+        if are_both_defined {
+            if self.val == other.val {
+                Ordering::Equal
+            } else if self.val < other.val {
+                Ordering::Less
+            } else {
+                Ordering::Greater
+            }
+        } else {
+            // what should we do here?
+            Ordering::Equal
+        }
+    }
+}
 
 impl Zero for DeciFloat {
     fn zero() -> DeciFloat {
