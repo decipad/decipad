@@ -27,7 +27,7 @@ import {
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import { BetaBadge, MenuList } from '../../../shared/molecules';
 // @ts-ignore
-import * as html2pdf from 'html2pdf';
+import html2pdf from 'html2pdf.js';
 
 const PDF_WIDTH_MARGIN = 5;
 const PDF_HEIGHT_MARGIN = 5;
