@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { motion } from 'framer-motion';
 import {
   cssVar,
   normalShadow,
@@ -13,7 +12,7 @@ type AnnotationProps = {
   scroll: number;
 };
 
-export const Annotation = styled(motion.div)<AnnotationProps>(
+export const Annotation = styled.div<AnnotationProps>(
   ({ collapsed, offset, scroll }) => [
     {
       top: offset + 16,
@@ -32,7 +31,7 @@ export const Annotation = styled(motion.div)<AnnotationProps>(
       display: 'flex',
       flexDirection: 'column',
       gap: '16px',
-      maxHeight: `calc(100vh - ${offset}px + ${scroll}px - 96px)`,
+      // maxHeight: `calc(100vh - ${offset}px + ${scroll}px - 96px)`,
       overflowX: 'hidden',
 
       [tabletScreenQuery]: {

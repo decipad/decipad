@@ -4,7 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { useAnnotations, useNotebookId } from '@decipad/react-contexts';
 import { CollapsedAnnotation } from '../CollapsedAnnotation/CollapsedAnnotation';
-import { useVerticalOffset } from 'libs/ui/src/hooks';
+import { useBetterVerticalOffset } from 'libs/ui/src/hooks';
 
 import { NewAnnotation } from '../NewAnnotation/NewAnnotation';
 import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
@@ -56,7 +56,8 @@ export const BlockAnnotations = ({
     collapseAnnotation();
   });
 
-  const offset = useVerticalOffset(articleRef, blockRef);
+  // const offset = useVerticalOffset(articleRef, blockRef);
+  const offset = useBetterVerticalOffset(blockRef);
 
   const [scrollY, setScrollY] = useState(0);
 
@@ -108,19 +109,19 @@ export const BlockAnnotations = ({
     return (
       <AnimatePresence>
         <Styled.Annotation
-          layoutScroll
-          initial={{
-            opacity: 0,
-            y: 10,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            y: -10,
-          }}
+          // layoutScroll
+          // initial={{
+          //   opacity: 0,
+          //   y: 10,
+          // }}
+          // animate={{
+          //   opacity: 1,
+          //   y: 0,
+          // }}
+          // exit={{
+          //   opacity: 0,
+          //   y: -10,
+          // }}
           collapsed={false}
           offset={offset}
           scroll={scrollY}

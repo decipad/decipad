@@ -75,7 +75,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
       <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
-          ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
@@ -97,6 +96,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                   display: 'flex',
                   gap: sidebarComponent === 'annotations' ? '16px' : '0px',
                 }}
+                id="this-one-lol"
               >
                 <div
                   css={{

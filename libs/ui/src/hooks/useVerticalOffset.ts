@@ -39,3 +39,32 @@ export const useVerticalOffset = (
 
   return offset;
 };
+
+export const useBetterVerticalOffset = (
+  blockRef: RefObject<HTMLElement>
+): number => {
+  const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    if (blockRef.current == null) {
+      throw new Error('BlockRef provided cannot point to a null element');
+    }
+
+    const element = blockRef.current!;
+
+    const blockObserver = new ResizeObserver((entries) => {
+      const block = entries[0];
+      const { top } = block.target.getBoundingClientRect();
+
+      setOffset(top);
+    });
+
+    blockObserver.observe(element);
+
+    return () => {
+      blockObserver.unobserve(element);
+    };
+  }, [blockRef]);
+
+  return offset - 64;
+};
