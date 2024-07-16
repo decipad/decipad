@@ -130,7 +130,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
-  const [aPlaceholder] = useState(placeholderForCalculationLine());
+  const [aPlaceholder] = useState(placeholderForCalculationLine);
 
   const isPortalVisible = teleport != null && portal != null;
 

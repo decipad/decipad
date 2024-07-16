@@ -137,6 +137,9 @@ const codeStyles = css(code, {
 const placeholderStyles = css(codeStyles, {
   opacity: 0.4,
   pointerEvents: 'none',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 
   [smallScreenQuery]: {
     position: 'absolute',
