@@ -9,11 +9,10 @@ import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 type AnnotationProps = {
   collapsed: boolean;
   offset: number;
-  scroll: number;
 };
 
 export const Annotation = styled.div<AnnotationProps>(
-  ({ collapsed, offset, scroll }) => [
+  ({ collapsed, offset }) => [
     {
       top: offset + 16,
       zIndex: collapsed ? 0 : 1,

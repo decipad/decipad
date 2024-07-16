@@ -12,10 +12,10 @@ interface NotebookPageProps {
   readonly sidebar: ReactNode;
   readonly tabs: ReactNode;
   readonly isEmbed: boolean;
+
   // Undefined means we haven't loaded yet
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
-  readonly articleRef: React.RefObject<HTMLElement>;
 }
 
 const ALLOWED_READER_SIDEBAR_COMPONENTS: SidebarComponent[] = ['annotations'];
@@ -46,14 +46,7 @@ function getShowSidebar(
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
-  const {
-    topbar,
-    notebook,
-    sidebar,
-    tabs,
-    isEmbed = false,
-    articleRef,
-  } = props;
+  const { topbar, notebook, sidebar, tabs, isEmbed = false } = props;
 
   const sidebarComponent = useNotebookMetaData(
     (state) => state.sidebarComponent

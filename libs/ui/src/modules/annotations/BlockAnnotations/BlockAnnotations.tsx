@@ -12,8 +12,7 @@ import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
 import { useActiveElement } from '@decipad/react-utils';
-import { useCallback, useEffect, useState } from 'react';
-import debounce from 'lodash/debounce';
+import { useCallback } from 'react';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -30,13 +29,8 @@ export const BlockAnnotations = ({
   blockRef: React.RefObject<HTMLElement>;
   setBlockHighlighted: (value: boolean) => void;
 }) => {
-  const {
-    annotations,
-    articleRef,
-    expandedBlockId,
-    handleExpandedBlockId,
-    scenarioId,
-  } = useAnnotations();
+  const { annotations, expandedBlockId, handleExpandedBlockId, scenarioId } =
+    useAnnotations();
   const notbeookId = useNotebookId();
 
   const collapseAnnotation = useCallback(() => {
@@ -56,10 +50,7 @@ export const BlockAnnotations = ({
     collapseAnnotation();
   });
 
-  // const offset = useVerticalOffset(articleRef, blockRef);
   const offset = useBetterVerticalOffset(blockRef);
-
-  const [scrollY, setScrollY] = useState(0);
 
   const onDeleteAnnotation = useCallback(
     (id: string) => {
@@ -67,33 +58,6 @@ export const BlockAnnotations = ({
     },
     [deleteAnnotation]
   );
-
-  const updateScrollPosition = debounce((scrollValue: number) => {
-    setScrollY(scrollValue);
-  }, 50);
-
-  useEffect(() => {
-    let requestID: number | null = null;
-
-    const handleScroll = () => {
-      if (requestID !== null) {
-        cancelAnimationFrame(requestID);
-      }
-
-      requestID = requestAnimationFrame(() => {
-        updateScrollPosition(window.scrollY);
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (requestID !== null) {
-        cancelAnimationFrame(requestID);
-      }
-    };
-  }, [updateScrollPosition]);
 
   const collapsed = expandedBlockId !== blockId;
 
@@ -124,7 +88,6 @@ export const BlockAnnotations = ({
           // }}
           collapsed={false}
           offset={offset}
-          scroll={scrollY}
           ref={containerRef}
         >
           <NewAnnotation
@@ -159,23 +122,22 @@ export const BlockAnnotations = ({
   return (
     <AnimatePresence>
       <Styled.Annotation
-        scroll={scrollY}
         collapsed={collapsed}
         offset={offset}
         ref={containerRef}
-        initial={{
-          opacity: 0,
-          y: 10,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-          maxHeight: `calc(100vh - ${offset}px + ${scrollY}px - 96px)`,
-        }}
-        exit={{
-          opacity: 0,
-          y: -10,
-        }}
+        // initial={{
+        //   opacity: 0,
+        //   y: 10,
+        // }}
+        // animate={{
+        //   opacity: 1,
+        //   y: 0,
+        //   maxHeight: `calc(100vh - ${offset}px + ${scrollY}px - 96px)`,
+        // }}
+        // exit={{
+        //   opacity: 0,
+        //   y: -10,
+        // }}
         onMouseEnter={() => setBlockHighlighted(true)}
         onMouseLeave={() => setBlockHighlighted(false)}
       >
