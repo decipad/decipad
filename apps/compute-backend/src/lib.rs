@@ -5,7 +5,7 @@ mod types;
 use crate::types::DeciCommon;
 use infer::infer_columns;
 
-use deci_result::{decode_serialized_result, DeciResult};
+use deci_result::DeciResult;
 use js_sys;
 use js_sys::Float64Array;
 use num::integer::lcm;
@@ -262,41 +262,42 @@ impl ComputeBackend {
         return vec![sum, my_lcm];
     }
 
-    pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
-        let res = decode_serialized_result(result);
-        // implement the rest of this function
-        match res {
-            DeciResult::Column(column) => {
-                let mut sum_numerator: i64 = 0;
-                let mut sum_denominator: i64 = 1;
+    // pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
+    //     let res = decode_serialized_result(result);
+    //     // implement the rest of this function
+    //     match res {
+    //         DeciResult::Column(column) => {
+    //             let mut sum_numerator: i64 = 0;
+    //             let mut sum_denominator: i64 = 1;
 
-                for fraction in column {
-                    match fraction {
-                        DeciResult::Fraction(numerator, denominator) => {
-                            // Use the existing lcm function to find the common denominator
-                            let new_denominator = lcm(sum_denominator, denominator);
+    //             for fraction in column {
+    //                 match fraction {
+    //                     DeciResult::Fraction(numerator, denominator) => {
+    //                         // Use the existing lcm function to find the common denominator
+    //                         let new_denominator = lcm(sum_denominator, denominator);
 
-                            // Adjust the existing sum and the new fraction to the common denominator
-                            sum_numerator = sum_numerator * (new_denominator / sum_denominator)
-                                + numerator * (new_denominator / denominator);
-                            sum_denominator = new_denominator;
-                        }
-                        _ => panic!("Expected a Fraction in the Column"),
-                    }
-                }
+    //                         // Adjust the existing sum and the new fraction to the common denominator
+    //                         sum_numerator = sum_numerator * (new_denominator / sum_denominator)
+    //                             + numerator * (new_denominator / denominator);
+    //                         sum_denominator = new_denominator;
+    //                     }
+    //                     _ => panic!("Expected a Fraction in the Column"),
+    //                 }
+    //             }
 
-                // Convert the final sum to a floating-point number
-                sum_numerator as f64 / sum_denominator as f64
-            }
-            _ => panic!("Expected a Column of Fractions"),
-        }
-    }
+    //             // Convert the final sum to a floating-point number
+    //             sum_numerator as f64 / sum_denominator as f64
+    //         }
+    //         _ => panic!("Expected a Column of Fractions"),
+    //     }
+    // }
 
-    pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
-        let res = decode_serialized_result(result);
-        log(&format!("{:?}", res));
-        return true;
-    }
+    // pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
+    //     let res = decode_serialized_result(result);
+    //     log(&format!("{:?}", res));
+    //     return true;
+    // }
+
     pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Result<Object, ComputeErrors> {
         let column = self.get_value(id)?;
 

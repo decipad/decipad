@@ -1,3 +1,4 @@
+import { all } from '@decipad/generator-utils';
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -38,6 +39,11 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
 ) => {
   const nextResults: AnyResult[] = [];
   const initialTypeArrayLength = typeArray.length;
+  let dataArrayLength = dataArray.length;
+  let childLength: number | undefined = undefined;
+
+  // leaving this unused for now; but will be needed to compress data at some point
+  let childrenHaveUniformLength = true;
   for (const result of results) {
     switch (result.type.kind) {
       case 'boolean': {
@@ -86,6 +92,7 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
         typeArray.push(-1); // Placeholder value; fixed after loop.
 
         let childCount = 0;
+        // TODO use: all(columnResult.value());
         for await (const value of columnResult.value()) {
           childCount += 1;
           nextResults.push({
@@ -96,6 +103,13 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
         typeArray.push(childCount);
         break;
       }
+    }
+    const lengthDelta = dataArrayLength - dataArray.length;
+    dataArrayLength = dataArray.length;
+    if (childLength === undefined) {
+      childLength = lengthDelta;
+    } else if (childLength !== lengthDelta) {
+      childrenHaveUniformLength = false;
     }
   }
 
@@ -145,49 +159,6 @@ export const serializeResultForRust = async (
   return { type, data };
 };
 
-type ArrayNodes = [BigUint64Array, number[]];
-export const recursiveFn = (
-  newTypeArray: BigUint64Array,
-  oldTypeArrays: ArrayNodes[],
-  newArrayIndex: { index: number } // Wrapped in an object so we can mutate it
-) => {
-  const newArg: ArrayNodes[] = [];
-  oldTypeArrays.forEach(([oldTypeArray, nodePositions]) => {
-    const an: ArrayNodes = [oldTypeArray, []];
-    nodePositions.forEach((position) => {
-      const { index } = newArrayIndex;
-      const nodeType = oldTypeArray[position * 3];
-      const childrenOffset = oldTypeArray[position * 3 + 1];
-      const childrenCount = oldTypeArray[position * 3 + 2];
-      // Put the current node in the new position
-      newTypeArray[index * 3] = nodeType;
-      newTypeArray[index * 3 + 1] = childrenOffset;
-      newTypeArray[index * 3 + 2] = childrenCount;
-
-      newArrayIndex.index += 1;
-
-      // if node type isn't a column then return
-      const [, resultType] = decodeNumber(nodeType);
-      if (resultType !== ResultType.Column) {
-        return;
-      }
-
-      for (let i = 0n; i < childrenCount; i++) {
-        const childOffset = childrenOffset + i;
-        an[1].push(Number(childOffset));
-      }
-    });
-    newArg.push(an);
-  });
-  if (newArg.length) {
-    recursiveFn(newTypeArray, newArg, newArrayIndex);
-  }
-};
-
-const isAtomic = (resultType: ResultType) => {
-  return resultType === ResultType.Column ? false : true;
-};
-
 function decodeNumber(number: bigint): [boolean, ResultType] {
   const firstBit = (number & BigInt(1 << 63)) !== BigInt(0);
   const originalNumber = Number(
@@ -221,11 +192,6 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
 function readBigIntFromUint8Array(array: Uint8Array, offset: number): bigint {
   const buffer = array.slice(offset, offset + 8);
   return BigInt(new DataView(buffer.buffer).getBigInt64(0, true));
-}
-
-function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
-  const buffer = array.slice(offset, offset + 8);
-  return new DataView(buffer.buffer).getFloat64(0, true);
 }
 
 const decodeData = (
