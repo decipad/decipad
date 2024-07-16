@@ -208,6 +208,12 @@ const getDropAreas = (
   const nodeRect = getNodeRect(editor, node);
   if (!nodeRect) return [];
 
+  const editorRect = toDOMNode(
+    editor,
+    editor
+  )?.parentElement?.getBoundingClientRect();
+  if (!editorRect) return [];
+
   return [
     {
       type: 'dropArea',
@@ -216,7 +222,7 @@ const getDropAreas = (
       rects: [
         // Left
         {
-          xStart: 0, // FIXME
+          xStart: editorRect.left,
           xEnd: nodeRect.xStart - columnGap,
           yStart: nodeRect.yStart,
           yEnd: nodeRect.yEnd,
@@ -224,7 +230,7 @@ const getDropAreas = (
         // Right
         {
           xStart: nodeRect.xEnd + columnGap,
-          xEnd: window.innerWidth, // FIXME
+          xEnd: editorRect.right,
           yStart: nodeRect.yStart,
           yEnd: nodeRect.yEnd,
         },
