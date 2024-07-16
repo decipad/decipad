@@ -13773,15 +13773,15 @@
   resolved "https://registry.yarnpkg.com/@udecode/plate-resizable/-/plate-resizable-36.0.0.tgz#e98921dc40a6c399dc156f1d571daf623596ddbd"
   integrity sha512-q8LDQONh46IAsFaMTiUxOcMNKz4qhKtABwbfi4TvPgTj9r5fDL2UGitvpwxHxMoXPYGfe4l/xvve4ShtutPoyA==
 
-"@udecode/plate-select@^33.0.0":
-  version "33.0.0"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-select/-/plate-select-33.0.0.tgz#56fecea56227556cab3d7b3557ef01ddc6c59350"
-  integrity sha512-jQCM1qW3q2FmhOIRChw+U/jeCkwF3QadgIOwCG4qyXPWSzHay3lgz+waBPLrdVlpJ6B9D0q5jPyzb+2EPOal5Q==
+"@udecode/plate-select@^36.0.0":
+  version "36.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-select/-/plate-select-36.0.0.tgz#30e9b7fca3d450caecb1f06f08e66e79fbe92770"
+  integrity sha512-cMP+UXYftb/cTJKbrShltk5K1y9z94J7sCUQCqJllOu+VvLKUVkLOokqQC42Vp2zUhGgvIzjCGcL2pPec9Iexg==
 
-"@udecode/plate-selection@^36.0.8":
-  version "36.0.8"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-selection/-/plate-selection-36.0.8.tgz#cf604e1fd97f0daa867a2c84e78ecf2bf25e5d9e"
-  integrity sha512-rWL7pnUr/bESrtjCaVznIprLGDWeAI3G35doxhKfNdxXR0K9C7Q6IesqGM+fv69dzQFc4aJSKbGSyczwewcASA==
+"@udecode/plate-selection@^33.0.0":
+  version "33.0.0"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-selection/-/plate-selection-33.0.0.tgz#445ba32ced45a2dbbbb809d1a2ec808d135df840"
+  integrity sha512-3fjGKpoSAjPzoFAyKGAHArFpdVUW86oaQ07Vmg4Qd3JuSIO3+GubqFY8pSk0317zMW1vdfOnx8cBsb2+z6+ioQ==
   dependencies:
     "@viselect/vanilla" "3.2.5"
     copy-to-clipboard "^3.3.3"
