@@ -1,10 +1,9 @@
-import { isElement, wrapNodes } from '@udecode/plate-common';
+import { findNode, isElement, wrapNodes } from '@udecode/plate-common';
 import { Path } from 'slate';
 import type {
   ColumnableElement,
   LayoutElement,
   MyEditor,
-  ParagraphElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_BLOCKQUOTE,
@@ -86,16 +85,29 @@ export const insertLayoutBelow = async (
   editor: MyEditor,
   path: Path
 ): Promise<void> => {
-  const getEmptyParagraph = (): ParagraphElement => ({
-    id: nanoid(),
-    type: ELEMENT_PARAGRAPH,
-    children: [{ text: '' }],
-  });
+  // Copy width and column widths from previous layout if present
+  const previousLayout = findNode<LayoutElement>(editor, {
+    match: { type: ELEMENT_LAYOUT },
+    at: Path.previous(path.slice(0, 1)),
+  })?.[0];
+
+  const width = previousLayout?.width;
+
+  const children = (previousLayout?.children ?? [undefined, undefined]).map(
+    (child) =>
+      ({
+        id: nanoid(),
+        columnWidth: child?.columnWidth,
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '' }],
+      } satisfies ColumnableElement)
+  ) as LayoutElement['children'];
 
   const layout: LayoutElement = {
     id: nanoid(),
     type: ELEMENT_LAYOUT,
-    children: [getEmptyParagraph(), getEmptyParagraph()],
+    width,
+    children,
   };
 
   insertNodes(editor, [layout], {
