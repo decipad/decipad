@@ -84,14 +84,20 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               width: '100%',
               display: 'flex',
               flexDirection: 'column',
-              height: '100%',
             }}
           >
             <S.NotebookSpacingWrapper
               ref={overflowingDiv}
               id="overflowing-editor"
             >
-              <div css={{ width: '100%', height: '100%', display: 'flex' }}>
+              <div
+                css={{
+                  minHeight: '100%',
+                  width: '100%',
+                  display: 'flex',
+                  gap: sidebarComponent === 'annotations' ? '16px' : '0px',
+                }}
+              >
                 <div
                   css={{
                     width: '100%',
@@ -99,6 +105,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                     backgroundColor: cssVar('backgroundMain'),
                     paddingTop: '64px',
                     paddingBottom: '200px',
+                    borderRadius: '16px',
                   }}
                 >
                   {notebook}
