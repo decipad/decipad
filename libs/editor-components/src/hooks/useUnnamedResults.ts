@@ -45,7 +45,7 @@ export const useUnnamedResults = () => {
       }
       return {
         sourceCode: text,
-        blockId: codeline.id,
+        blockId: codeline.id ?? '',
       };
     })
     .filter((n): n is SourceResult => n !== undefined);

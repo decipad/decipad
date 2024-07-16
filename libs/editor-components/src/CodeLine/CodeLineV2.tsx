@@ -135,11 +135,11 @@ export const CodeLineV2: PlateComponent = ({
     useWatchTeleported,
   } = useEditorTeleportContext();
 
-  useWatchTeleported(lineId, element);
+  useWatchTeleported(lineId ?? '', element);
 
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
 
   const onTeleportDismiss = useCallback(() => {
     closeEditor(element.id, focusNumber);

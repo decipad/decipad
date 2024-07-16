@@ -201,7 +201,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const onMouseDown = useCallback(() => {
       if (element.type === ELEMENT_TABLE) {
-        dndPreviewActions.draggingId(element.id);
+        dndPreviewActions.draggingId(element.id ?? '');
       }
     }, [element.id, element.type]);
 
