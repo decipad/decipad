@@ -535,6 +535,15 @@ describe('Deci number', () => {
       }
     `);
 
+    expect(fromNumber(1.0000001).pow(fromNumber(200))).toMatchInlineSnapshot(`
+      DeciNumber {
+    "d": 1n,
+    "infinite": false,
+    "n": 100002000019900131340n,
+    "s": 1n,
+      }
+    `);
+
     expect(fromNumber(-5).pow(fromNumber(-10))).toMatchInlineSnapshot(`
       DeciNumber {
         "d": 9765625n,
