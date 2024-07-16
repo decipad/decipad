@@ -2,7 +2,7 @@ import { forwardRef, useImperativeHandle, useReducer } from 'react';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { useDragDropManager } from 'react-dnd';
 import { getDropLocationForMonitor } from './getDropLocationForMonitor';
-import { BlockDropLine as UIBlockDropLine } from '@decipad/ui';
+import { BlockDropLine, BlockDropArea } from '@decipad/ui';
 
 export interface BlockDropLocationRef {
   update: () => void;
@@ -29,19 +29,8 @@ export const BlockDropLocation = forwardRef<BlockDropLocationRef>(
 
       return (
         <>
-          {rects.map(({ xStart, xEnd, yStart, yEnd }, index) => (
-            <div
-              key={index}
-              style={{
-                position: 'fixed',
-                left: xStart,
-                width: xEnd - xStart,
-                top: yStart,
-                height: yEnd - yStart,
-                background: 'red',
-                pointerEvents: 'none',
-              }}
-            />
+          {rects.map((rect, index) => (
+            <BlockDropArea key={index} {...rect} />
           ))}
         </>
       );
@@ -49,7 +38,7 @@ export const BlockDropLocation = forwardRef<BlockDropLocationRef>(
     const { mainAxis, crossAxis } = dropLocation;
 
     return (
-      <UIBlockDropLine
+      <BlockDropLine
         variant={
           (
             {
