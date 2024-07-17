@@ -160,7 +160,6 @@ export const InEditorSidebar = styled.div({
   [tabletScreenQuery]: {
     position: 'absolute',
     right: 0,
-    zIndex: 50,
   },
 });
 
