@@ -12,6 +12,12 @@
   "references": [
     {
       "path": "../remote-computer"
+    },
+    {
+      "path": "../number"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

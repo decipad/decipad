@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import DeciNumber from '@decipad/number';
-import {
-  SerializedResult,
-  deserializeResultFromRust,
-  serializeResultForRustIter,
-  serializeResultForRust,
-} from 'libs/compute-backend-js/src/serializeResultForRust';
-import { OneResult } from 'libs/language-interfaces/src/Result';
+import { Result } from '@decipad/language-interfaces';
 import { chunk } from 'lodash';
+import { deserializeResult, SerializedResult, serializeResult } from '.';
 
-describe('serializeResultForRust', () => {
+describe('serializeResult', () => {
   it('should serialize true', async () => {
-    const resultTrue = await serializeResultForRust({
+    const resultTrue = await serializeResult({
       type: { kind: 'boolean' },
       value: true,
     });
@@ -23,7 +18,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize false', async () => {
-    const resultTrue = await serializeResultForRust({
+    const resultTrue = await serializeResult({
       type: { kind: 'boolean' },
       value: false,
     });
@@ -35,7 +30,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize positive integers', async () => {
-    const one = await serializeResultForRust({
+    const one = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: 1n, s: 1n, infinite: false }),
     });
@@ -47,7 +42,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize fractions', async () => {
-    const oneThird = await serializeResultForRust({
+    const oneThird = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: 3n, s: 1 }),
     });
@@ -59,7 +54,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize zero', async () => {
-    const zero = await serializeResultForRust({
+    const zero = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 0n, d: 1n, s: 1n }),
     });
@@ -67,7 +62,7 @@ describe('serializeResultForRust', () => {
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([0n, 1n]).buffer),
     });
-    const negativeZero = await serializeResultForRust({
+    const negativeZero = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 0n, d: 1n, s: -1n }),
     });
@@ -78,7 +73,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize negative numbers', async () => {
-    const negativeOne = await serializeResultForRust({
+    const negativeOne = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
     });
@@ -86,7 +81,7 @@ describe('serializeResultForRust', () => {
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 1n]).buffer),
     });
-    const negativeDenominator = await serializeResultForRust({
+    const negativeDenominator = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: -1n, s: 1n, infinite: false }),
     });
@@ -94,7 +89,7 @@ describe('serializeResultForRust', () => {
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([-1n, 1n]).buffer),
     });
-    const negativeBoth = await serializeResultForRust({
+    const negativeBoth = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: -1n, s: -1n, infinite: false }),
     });
@@ -102,7 +97,7 @@ describe('serializeResultForRust', () => {
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([1n, 1n]).buffer),
     });
-    const negativeSign = await serializeResultForRust({
+    const negativeSign = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ n: 1n, d: 1n, s: -1n, infinite: false }),
     });
@@ -113,7 +108,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize infinity', async () => {
-    const positiveInfinity = await serializeResultForRust({
+    const positiveInfinity = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ infinite: true }),
     });
@@ -121,7 +116,7 @@ describe('serializeResultForRust', () => {
       type: new BigUint64Array([1n, 0n, 16n]),
       data: new Uint8Array(new BigInt64Array([1n, 0n]).buffer),
     });
-    const negativeInfinity = await serializeResultForRust({
+    const negativeInfinity = await serializeResult({
       type: { kind: 'number' },
       value: new DeciNumber({ s: -1n, infinite: true }),
     });
@@ -132,7 +127,7 @@ describe('serializeResultForRust', () => {
   });
 
   it('should serialize a string', async () => {
-    const result = await serializeResultForRust({
+    const result = await serializeResult({
       type: { kind: 'string' },
       value: 'Hello, world!',
     });
@@ -167,7 +162,7 @@ describe('serializeResultForRust', () => {
   // });
 
   it('should serialize a column of strings', async () => {
-    const column = await serializeResultForRust({
+    const column = await serializeResult({
       type: {
         kind: 'column',
         indexedBy: 'number',
@@ -194,7 +189,7 @@ describe('serializeResultForRust', () => {
   });
 
   // it('should serialize a column of columns of bools', async () => {
-  //   const column = await serializeResultForRust({
+  //   const column = await serializeResult({
   //     type: {
   //       kind: 'column',
   //       indexedBy: 'number',
@@ -227,7 +222,7 @@ describe('serializeResultForRust', () => {
   // });
 
   it('should serialize a column of columns of strings', async () => {
-    const column = await serializeResultForRust({
+    const column = await serializeResult({
       type: {
         kind: 'column',
         indexedBy: 'number',
@@ -301,9 +296,7 @@ describe('serializeResultForRust', () => {
   };
 
   it('should serialize a 3D column of strings with varying lengths', async () => {
-    const serialized = await serializeResultForRust(
-      threeDimensionalStringColumn
-    );
+    const serialized = await serializeResult(threeDimensionalStringColumn);
 
     expect(serialized.type.length).toBe(45); // 7 type entries * 3 values each
 
@@ -333,14 +326,14 @@ describe('serializeResultForRust', () => {
   });
 });
 
-describe('deserializeResultFromRust', () => {
+describe('deserializeResult', () => {
   it('should deserialize boolean true', () => {
     const serializedTrue = {
       type: BigUint64Array.from([0n, 0n, 1n]),
       data: new Uint8Array([1]),
     };
 
-    const result = deserializeResultFromRust(serializedTrue);
+    const result = deserializeResult(serializedTrue);
     expect(result).toEqual({
       type: { kind: 'boolean' },
       value: true,
@@ -353,7 +346,7 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array([0]),
     };
 
-    const result = deserializeResultFromRust(serializedFalse);
+    const result = deserializeResult(serializedFalse);
     expect(result).toEqual({
       type: { kind: 'boolean' },
       value: false,
@@ -366,7 +359,7 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([1n, 3n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serializedOneThird);
+    const result = deserializeResult(serializedOneThird);
     expect(result).toMatchInlineSnapshot(`
       {
         "type": {
@@ -388,7 +381,7 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([-1n, 2n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serializedNegativeOneHalf);
+    const result = deserializeResult(serializedNegativeOneHalf);
     expect(result).toMatchInlineSnapshot(`
       {
         "type": {
@@ -410,7 +403,7 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([1n, 0n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serializedInfinity);
+    const result = deserializeResult(serializedInfinity);
     expect(result).toEqual({
       type: { kind: 'number' },
       value: new DeciNumber({ infinite: true }),
@@ -423,7 +416,7 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([-1n, 0n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serializedNegativeInfinity);
+    const result = deserializeResult(serializedNegativeInfinity);
     expect(result).toEqual({
       type: { kind: 'number' },
       value: new DeciNumber({ s: -1n, infinite: true }),
@@ -436,7 +429,7 @@ describe('deserializeResultFromRust', () => {
       data: new TextEncoder().encode('Hello, world!'),
     };
 
-    const result = deserializeResultFromRust(serializedString);
+    const result = deserializeResult(serializedString);
     expect(result).toEqual({
       type: { kind: 'string' },
       value: 'Hello, world!',
@@ -465,10 +458,10 @@ describe('deserializeResultFromRust', () => {
       [1, 0, 1, 0]
     );
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -488,10 +481,10 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([1n, 2n, 3n, 4n, 5n, 6n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -527,10 +520,10 @@ describe('deserializeResultFromRust', () => {
       [72, 101, 108, 108, 111, 87, 111, 114, 108, 100, 84, 101, 115, 116]
     );
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -545,10 +538,10 @@ describe('deserializeResultFromRust', () => {
       [1, 0, 1]
     );
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -563,10 +556,10 @@ describe('deserializeResultFromRust', () => {
       data: new Uint8Array(new BigInt64Array([1n, 2n, 3n, 4n, 5n, 6n]).buffer),
     };
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -610,10 +603,10 @@ describe('deserializeResultFromRust', () => {
       [1, 0, 0, 1]
     );
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -623,8 +616,8 @@ describe('deserializeResultFromRust', () => {
     expect(values[0]).toBeInstanceOf(Function); // AsyncGenerator
     expect(values[1]).toBeInstanceOf(Function); // AsyncGenerator
 
-    const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
-    const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
+    const subColumn1 = values[0] as () => AsyncGenerator<Result.OneResult>;
+    const subColumn2 = values[1] as () => AsyncGenerator<Result.OneResult>;
 
     const subValues1 = [];
     for await (const value of subColumn1()) {
@@ -645,10 +638,10 @@ describe('deserializeResultFromRust', () => {
       [1, 0, 0, 1]
     );
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const columnData = result.value as () => AsyncGenerator<OneResult>;
+    const columnData = result.value as () => AsyncGenerator<Result.OneResult>;
     const values = [];
     for await (const value of columnData()) {
       values.push(value);
@@ -658,8 +651,8 @@ describe('deserializeResultFromRust', () => {
     expect(values[0]).toBeInstanceOf(Function); // AsyncGenerator
     expect(values[1]).toBeInstanceOf(Function); // AsyncGenerator
 
-    const subColumn1 = values[0] as () => AsyncGenerator<OneResult>;
-    const subColumn2 = values[1] as () => AsyncGenerator<OneResult>;
+    const subColumn1 = values[0] as () => AsyncGenerator<Result.OneResult>;
+    const subColumn2 = values[1] as () => AsyncGenerator<Result.OneResult>;
 
     const subValues1 = [];
     for await (const value of subColumn1()) {
@@ -688,15 +681,17 @@ describe('deserializeResultFromRust', () => {
       data: new TextEncoder().encode('HelloWorld!DeciPad'),
     };
 
-    const result = deserializeResultFromRust(serialized);
+    const result = deserializeResult(serialized);
     expect(result.type.kind).toBe('column');
 
-    const outerColumnData = result.value as () => AsyncGenerator<OneResult>;
+    const outerColumnData =
+      result.value as () => AsyncGenerator<Result.OneResult>;
     const outerValues = [];
     for await (const innerColumn of outerColumnData()) {
       expect(innerColumn).toBeInstanceOf(Function); // AsyncGenerator
 
-      const innerColumnData = innerColumn as () => AsyncGenerator<OneResult>;
+      const innerColumnData =
+        innerColumn as () => AsyncGenerator<Result.OneResult>;
       const innerValues = [];
       for await (const value of innerColumnData()) {
         innerValues.push(value);

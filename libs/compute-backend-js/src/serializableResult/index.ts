@@ -1,4 +1,3 @@
-import { all } from '@decipad/generator-utils';
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -31,7 +30,7 @@ export type SerializedResult = {
   data: Uint8Array;
 };
 
-export const serializeResultForRustIter = async <T extends AnyResult>(
+export const serializeResultIter = async <T extends AnyResult>(
   results: T[],
   typeArray: number[],
   dataArray: Uint8Array[],
@@ -122,23 +121,18 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
   }
 
   if (nextResults.length > 0) {
-    await serializeResultForRustIter(
-      nextResults,
-      typeArray,
-      dataArray,
-      dataLength
-    );
+    await serializeResultIter(nextResults, typeArray, dataArray, dataLength);
   }
 };
 
-export const serializeResultForRust = async (
+export const serializeResult = async (
   result: AnyResult
 ): Promise<SerializedResult> => {
   const typeArray: number[] = [];
   const dataArray: Uint8Array[] = [];
   const dataLength = { n: 0 };
 
-  await serializeResultForRustIter([result], typeArray, dataArray, dataLength);
+  await serializeResultIter([result], typeArray, dataArray, dataLength);
 
   const totalTypeLength = typeArray.length;
   const type = new BigUint64Array(totalTypeLength);
@@ -290,7 +284,7 @@ const decodeData = (
   }
 };
 
-export const deserializeResultFromRust = (val: {
+export const deserializeResult = (val: {
   type: BigUint64Array;
   data: Uint8Array;
 }): Result => {
