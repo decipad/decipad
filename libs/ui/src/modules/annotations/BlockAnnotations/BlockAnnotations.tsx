@@ -4,7 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { useAnnotations, useNotebookId } from '@decipad/react-contexts';
 import { CollapsedAnnotation } from '../CollapsedAnnotation/CollapsedAnnotation';
-import { useBetterVerticalOffset } from 'libs/ui/src/hooks';
+import { useVerticalOffset } from 'libs/ui/src/hooks';
 
 import { NewAnnotation } from '../NewAnnotation/NewAnnotation';
 import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
@@ -69,7 +69,7 @@ const CurrentBlockAnnotations: FC<BlockAnnotationsProps & { blockAnnotations: Ar
   collapsed,
   blockAnnotations,
 }) => {
-  const offset = useBetterVerticalOffset(blockRef);
+  const offset = useVerticalOffset(blockRef);
   const notebookId = useNotebookId();
   const { onExpandAnnotation, onDeleteAnnotation } = useAnnotationActions(blockId)
   const { scenarioId } = useAnnotations();
@@ -120,7 +120,7 @@ const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
   blockId,
   blockRef,
 }) => {
-  const offset = useBetterVerticalOffset(blockRef);
+  const offset = useVerticalOffset(blockRef);
   const { scenarioId } = useAnnotations();
   const notebookId = useNotebookId();
 

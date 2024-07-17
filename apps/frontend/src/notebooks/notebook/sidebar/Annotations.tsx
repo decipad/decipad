@@ -1,4 +1,4 @@
-import { Annotations as UIAnnotations } from '@decipad/ui';
+import { Annotations as UIAnnotations, IN_EDITOR_SIDEBAR_ID } from '@decipad/ui';
 import { createPortal } from 'react-dom';
 
 type AnnotationsProps = {
@@ -8,7 +8,7 @@ type AnnotationsProps = {
 const Annotations: React.FC<AnnotationsProps> = ({ notebookId }) => {
   return createPortal(
     <UIAnnotations notebookId={notebookId} />,
-    document.getElementById('oh-portal-my-portal')!
+    document.getElementById(IN_EDITOR_SIDEBAR_ID)!
   );
 };
 

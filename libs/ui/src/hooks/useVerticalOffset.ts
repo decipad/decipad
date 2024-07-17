@@ -1,8 +1,9 @@
 import { useState, useEffect, RefObject } from 'react';
+import { OVERFLOWING_EDITOR_ID } from '../constants';
 
 const PADDING_TOP = 200;
 
-export const useBetterVerticalOffset = (
+export const useVerticalOffset = (
   blockRef: RefObject<HTMLElement>
 ): number => {
   const [offset, setOffset] = useState(0);
@@ -12,11 +13,8 @@ export const useBetterVerticalOffset = (
       throw new Error('BlockRef provided cannot point to a null element');
     }
 
-    const wrapperElement = document.getElementById("this-one-lol")!;
+    const wrapperElement = document.getElementById(OVERFLOWING_EDITOR_ID)!;
     const element = blockRef.current!;
-
-    // TODO.
-    // This might not work because it doesnt get me the actual height of the thing.
 
     const blockObserver = new ResizeObserver(() => {
       setOffset(element.offsetTop);

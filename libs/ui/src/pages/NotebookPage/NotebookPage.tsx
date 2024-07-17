@@ -4,7 +4,7 @@ import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
-import { cssVar, tabletScreenQuery } from '../../primitives';
+import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -82,39 +82,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               ref={overflowingDiv}
               id="overflowing-editor"
             >
-              <div
-                css={{
-                  minHeight: '100%',
-                  width: '100%',
-                  display: 'flex',
-                  gap: sidebarComponent === 'annotations' ? '16px' : '0px',
-                  position: 'relative'
-                }}
-                id="this-one-lol"
+              <S.OverflowingEditor
+                id={OVERFLOWING_EDITOR_ID}
+                showGap={sidebarComponent ==='annotations'}
               >
-                <div
-                  css={{
-                    width: '100%',
-
-                    backgroundColor: cssVar('backgroundMain'),
-                    paddingTop: '64px',
-                    paddingBottom: '200px',
-                    borderRadius: '16px',
-                  }}
+                <S.PaddingEditor
                 >
                   {notebook}
-                </div>
-                <div id="oh-portal-my-portal" css={{
-                    flexGrow: 0,
-                    minHeight: '100%',
-                    position: 'relative',
-                    [tabletScreenQuery]: {
-                      position: 'absolute',
-                      right: 0,
-                      zIndex: 50,
-                    }
-                  }}></div>
-              </div>
+                </S.PaddingEditor>
+                <S.InEditorSidebar id={IN_EDITOR_SIDEBAR_ID}></S.InEditorSidebar>
+              </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
             {tabs}
           </div>

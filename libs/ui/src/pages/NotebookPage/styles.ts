@@ -119,6 +119,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   },
 }));
 
+// TODO: merge this one down.
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   // backgroundColor: cssVar('backgroundMain'),
   // paddingTop: '64px',
@@ -135,12 +136,39 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   },
 });
 
+export const OverflowingEditor = styled.div<{ showGap: boolean }>(props => ({
+  minHeight: '100%',
+  width: '100%',
+  display: 'flex',
+  gap: props.showGap ? '16px' : '0px',
+  position: 'relative'
+}));
+
+export const PaddingEditor = styled.div({
+                    width: '100%',
+
+                    backgroundColor: cssVar('backgroundMain'),
+                    paddingTop: '64px',
+                    paddingBottom: '200px',
+                    borderRadius: '16px',
+})
+
+export const InEditorSidebar = styled.div({
+                    flexGrow: 0,
+                    minHeight: '100%',
+                    position: 'relative',
+                    [tabletScreenQuery]: {
+                      position: 'absolute',
+                      right: 0,
+                      zIndex: 50,
+}
+});
+
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
 }
 
-export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
-  return {
+export const AsideWrapper = styled.aside<AsideWrapperProps>(hideOnPrint, (props) => ({
     position: 'relative',
     display: 'flex',
     justifyContent: 'flex-end',
@@ -172,6 +200,4 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
       boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
       padding: 0,
     },
-    hideOnPrint,
-  ];
-});
+}));
