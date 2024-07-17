@@ -17,13 +17,14 @@ const column = await serializeResultForRust(
       cellType: { kind: 'number' },
     },
     async *value() {
-      for (let i = 1; i <= 10; i++) {
+      for (let i = 1; i <= 2; i++) {
         yield new DeciNumber({ n: BigInt(i), d: 1n, s: 1n });
       }
     },
   },
   0
 );
+console.log(column);
 
 bench('wasm sum first million ints', async () => {
   const sum =
@@ -41,5 +42,4 @@ bench('ts sum first million ints', async () => {
     makeContext(),
     []
   );
-  console.log('ts: ', sum);
 });

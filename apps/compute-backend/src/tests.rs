@@ -1,4 +1,8 @@
+use js_sys::{Object, Uint8Array};
+
+use crate::deci_result::decode_data;
 use crate::types::DeciResult;
+use wasm_bindgen_test::*;
 
 pub fn dcolFromVec(input: Vec<i64>) -> DeciResult {
     DeciResult::Column(input.iter().map(|x| DeciResult::Float(*x as f64)).collect())
@@ -32,6 +36,19 @@ fn test_results() {
             dcolFromVec(vec![10, 10, 10]),
         ])
     )
+}
+
+#[test]
+fn test_reducers() {
+    let res1 = DeciResult::Column(vec![
+        dcolFromVec(vec![1, 2, 3]),
+        dcolFromVec(vec![4, 5, 6]),
+        dcolFromVec(vec![7, 8, 9]),
+    ]);
+    println!("mean: {}", res1.mean().get_string());
+    println!("max: {}", res1.max().get_string());
+    println!("min: {}", res1.min().get_string());
+    println!("range: {}", res1.range().get_string());
 }
 
 #[test]

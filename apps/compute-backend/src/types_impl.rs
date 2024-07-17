@@ -134,7 +134,7 @@ impl DeciResult {
         match self {
             DeciResult::String(s) => s.to_string(),
             DeciResult::Float(f) => f.to_string(),
-            DeciResult::Fraction(n, d) => format!("{n}/{d}"),
+            DeciResult::Fraction(n, d) => format!("{}/{}", *n, *d),
             DeciResult::Boolean(b) => b.to_string(),
             DeciResult::Column(items) => format!(
                 "[{}]",
