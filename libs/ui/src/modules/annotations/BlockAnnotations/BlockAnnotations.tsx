@@ -22,7 +22,7 @@ export type Annotation = NonNullable<AnnotationArray[number]>;
 type BlockAnnotationsProps = Readonly<{
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
-  setBlockHighlighted: (value: boolean) => void;
+  setBlockHighlighted: (_value: boolean) => void;
 }>;
 
 type UseAnnotationActionsReturn = {
