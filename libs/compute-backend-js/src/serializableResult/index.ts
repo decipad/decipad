@@ -36,8 +36,6 @@ export const serializeResultIter = async <T extends AnyResult>(
 ) => {
   const nextResults: AnyResult[] = [];
   const initialTypeArrayLength = typeArray.length;
-  let dataArrayLength = dataArray.length;
-  let childLength: number | undefined = undefined;
 
   // leaving this unused for now; but will be needed to compress data at some point
   for (const result of results) {
@@ -99,13 +97,6 @@ export const serializeResultIter = async <T extends AnyResult>(
         typeArray.push(childCount);
         break;
       }
-    }
-    const lengthDelta = dataArrayLength - dataArray.length;
-    dataArrayLength = dataArray.length;
-    if (childLength === undefined) {
-      childLength = lengthDelta;
-    } else if (childLength !== lengthDelta) {
-      childrenHaveUniformLength = false;
     }
   }
 
