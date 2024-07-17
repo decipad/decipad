@@ -1,5 +1,47 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
+use js_sys::{BigUint64Array, Uint8Array};
+use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = console)]
+    fn log(s: &str);
+}
+
+#[wasm_bindgen]
+pub struct SerializedResult {
+    type_array: BigUint64Array,
+    data: Uint8Array,
+}
+
+#[wasm_bindgen]
+impl SerializedResult {
+    #[wasm_bindgen(constructor)]
+    pub fn new(type_array: BigUint64Array, data: Uint8Array) -> SerializedResult {
+        SerializedResult { type_array, data }
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn type_array(&self) -> BigUint64Array {
+        self.type_array.clone()
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn data(&self) -> Uint8Array {
+        self.data.clone()
+    }
+}
+
+#[derive(Clone, PartialEq, Debug)]
+pub enum DeciResult {
+    Boolean(bool),
+    String(String),
+    Fraction(i64, i64),
+    Float(f64),
+    Column(Vec<DeciResult>),
+}
+
 use crate::types::DeciResult;
 use core::panic;
 use js_sys::{Object, Reflect, Uint8Array};
@@ -21,6 +63,72 @@ extern "C" {
     fn log(s: &str);
 }
 
+fn serialize_result_iter(
+    results: &[DeciResult],
+    type_array: &mut Vec<usize>,
+    data_array: &mut Vec<u8>,
+    data_length: &mut usize,
+) -> Result<(), JsValue> {
+    let mut nextResults: Vec<DeciResult> = Vec::new();
+
+    let initial_type_array_length = type_array.len();
+    for result in results {
+        match result {
+            DeciResult::Boolean(value) => {
+                data_array.push(if *value { 1 } else { 0 });
+                type_array.extend_from_slice(&[
+                    ResultType::Boolean as usize,
+                    *data_length as usize,
+                    1,
+                ]);
+                *data_length += 1;
+            }
+            DeciResult::Fraction(n, d) => {
+                data_array.extend_from_slice(&n.to_le_bytes());
+                data_array.extend_from_slice(&d.to_le_bytes());
+                type_array.extend_from_slice(&[
+                    ResultType::Fraction as usize,
+                    *data_length as usize,
+                    16,
+                ]);
+                *data_length += 16;
+            }
+            DeciResult::String(value) => {
+                let bytes = value.as_bytes();
+                data_array.extend_from_slice(bytes);
+                type_array.extend_from_slice(&[
+                    ResultType::String as usize,
+                    *data_length as usize,
+                    bytes.len() as usize,
+                ]);
+                *data_length += bytes.len();
+            }
+            DeciResult::Column(values) => {
+                type_array.extend_from_slice(&[
+                    ResultType::Column as usize,
+                    0, // Placeholder value
+                    values.len(),
+                ]);
+
+                for value in values {
+                    nextResults.push(value.clone());
+                }
+            }
+            DeciResult::Float(_) => {
+                return Err(JsValue::from_str("Float serialization not implemented"))
+            }
+        }
+    }
+
+    // Time to fix placeholder values
+    let mut offset = type_array.len() / 3;
+    // log offset  and type_array.len
+    for i in (initial_type_array_length..type_array.len()).step_by(3) {
+        if type_array[i] != ResultType::Column as usize {
+            break;
+        }
+        type_array[i + 1] = offset as usize;
+        offset += type_array[i + 2];
 fn decode_number(number: u64) -> (bool, ResultType) {
     // Extract the first bit
     let first_bit = ((number >> 63) & 1) != 0;
@@ -45,199 +153,138 @@ fn read_i64_from_uint8array(array: &Uint8Array, offset: u32) -> i64 {
     for i in 0..8 {
         buffer[i] = array.get_index(offset + i as u32) as u8;
     }
-    i64::from_le_bytes(buffer)
-}
 
-fn read_f64_from_uint8array(array: &Uint8Array, offset: u32) -> f64 {
-    let mut buffer = [0u8; 8];
-    for i in 0..8 {
-        buffer[i] = array.get_index(offset + i as u32) as u8;
+    if !nextResults.is_empty() {
+        serialize_result_iter(&nextResults, type_array, data_array, data_length)?;
     }
-    f64::from_le_bytes(buffer)
+
+    Ok(())
 }
 
-// Note: we might be able to use a an optional offset param to get rid of the offset value
-pub fn decode_data(data: &js_sys::Uint8Array, type_description: &[u64]) -> DeciResult {
-    let (is_compressed, result_type) = decode_number(type_description[0]);
+pub fn serialize_result(result: DeciResult) -> Result<SerializedResult, JsValue> {
+    let mut type_array = Vec::new();
+    let mut data_array = Vec::new();
+    let mut data_length = 0;
+
+    serialize_result_iter(
+        &[result],
+        &mut type_array,
+        &mut data_array,
+        &mut data_length,
+    )?;
+
+    let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
+    for (i, &value) in type_array.iter().enumerate() {
+        type_array_js.set_index(i as u32, value as u64);
+    }
+
+    let data_array_js = Uint8Array::new_with_length(data_array.len() as u32);
+    data_array_js.copy_from(&data_array);
+
+    Ok(SerializedResult::new(type_array_js, data_array_js))
+}
+
+pub fn deserialize_result(val: SerializedResult) -> Result<DeciResult, JsValue> {
+    let type_description: Vec<u64> = val.type_array().to_vec();
+    let data = val.data();
+
+    decode_data(&data, &type_description, 0)
+}
+
+fn decode_data(
+    data: &Uint8Array,
+    type_description: &[u64],
+    type_description_pointer: usize,
+) -> Result<DeciResult, JsValue> {
+    let (is_compressed, result_type) =
+        decode_number(type_description[3 * type_description_pointer]);
+
     if is_compressed {
-        panic!("Compressed data is not supported at the top level");
+        return Err(JsValue::from_str(
+            "Compressed data is not supported at the top level",
+        ));
     }
 
-    let offset = type_description[1] as u32; // These probably shouldn't be u32
-    let length = type_description[2] as u32; // but it mostly won't matter.
-    match result_type {
-        ResultType::Boolean => DeciResult::Boolean(data.get_index(offset) != 0),
+    let offset = type_description[3 * type_description_pointer + 1] as usize;
+    let length = type_description[3 * type_description_pointer + 2] as usize;
 
+    match result_type {
+        ResultType::Boolean => Ok(DeciResult::Boolean(data.get_index(offset as u32) != 0)),
         ResultType::Fraction => {
             let numerator = read_i64_from_uint8array(data, offset);
             let denominator = read_i64_from_uint8array(data, offset + 8);
-
-            DeciResult::Fraction(numerator, denominator)
+            Ok(DeciResult::Fraction(numerator, denominator))
         }
-
         ResultType::String => {
-            let mut buffer = Vec::new();
-            for i in 0..length {
-                buffer.push(data.get_index(offset + i) as u8);
-            }
-
-            let string = String::from_utf8(buffer).unwrap();
-            DeciResult::String(string)
+            let buffer = data.slice(offset as u32, (offset + length) as u32);
+            let value = String::from_utf8(buffer.to_vec())
+                .map_err(|e| JsValue::from_str(&format!("Invalid UTF-8 sequence: {}", e)))?;
+            Ok(DeciResult::String(value))
         }
-
-        ResultType::Float => {
-            let float = read_f64_from_uint8array(data, offset);
-
-            DeciResult::Float(float)
-        }
-
+        ResultType::Float => Err(JsValue::from_str("Floats are not supported yet")),
         ResultType::Column => {
             let (is_compressed, _) = decode_number(type_description[3]);
-            let mut column_contents: Vec<DeciResult> = Vec::new();
+            let data_type_offset = offset;
+            let data_type_length = length;
+
             if !is_compressed {
-                let mut type_description_offset: usize = 3;
-                let max: usize = (offset + length) as usize;
-                while type_description_offset < max {
-                    let type_description_slice = &type_description[type_description_offset..];
-                    let result = decode_data(data, type_description_slice);
-                    column_contents.push(result);
-                    type_description_offset += 3;
+                let mut column = Vec::new();
+                for i in data_type_offset..data_type_offset + data_type_length {
+                    let item = decode_data(data, type_description, i)?;
+                    column.push(item);
                 }
+                Ok(DeciResult::Column(column))
             } else {
-                let item_count = type_description[4];
-                let item_length = type_description[5];
+                let item_count = type_description[4] as usize;
+                let item_length = type_description[5] as usize;
+                let mut column = Vec::with_capacity(item_count);
+
                 for i in 0..item_count {
-                    let new_offset = offset + (i * item_length) as u32; // should probably be u64
+                    let new_offset = offset + i * item_length;
                     let mut type_description_slice = type_description[3..].to_vec();
-                    type_description_slice[0] = type_description[3] & 0x7FFFFFFFFFFFFFFF;
+                    type_description_slice[0] &= (1 << 63) - 1;
                     type_description_slice[1] = new_offset as u64;
                     type_description_slice[2] = item_length as u64;
 
-                    column_contents.push(decode_data(data, &type_description_slice));
+                    let item = decode_data(data, &type_description_slice, 0)?;
+                    column.push(item);
                 }
+                Ok(DeciResult::Column(column))
             }
-            return DeciResult::Column(column_contents);
-        }
-
-        _ => {
-            panic!("Unsupported result type")
         }
     }
 }
 
-pub fn decode_serialized_result(val: Object) -> DeciResult {
-    let type_description = Reflect::get(&val, &JsValue::from_str("type")).unwrap();
-    if !type_description.is_instance_of::<js_sys::BigUint64Array>() {
-        panic!("Expected a BigUint64Array");
-    }
+fn decode_number(number: u64) -> (bool, ResultType) {
+    let is_compressed = (number & (1u64 << 63)) != 0;
+    let original_number = number & 0x7FFFFFFFFFFFFFFFu64; // Clear the highest bit
 
-    let type_description = js_sys::BigUint64Array::from(type_description);
-    let type_description: Vec<u64> = type_description.to_vec();
+    let result_type = match original_number {
+        0 => ResultType::Boolean,
+        1 => ResultType::Fraction,
+        2 => ResultType::Float,
+        3 => ResultType::String,
+        4 => ResultType::Column,
+        _ => panic!("Invalid ResultType value: {}", original_number),
+    };
 
-    let data = Reflect::get(&val, &JsValue::from_str("data")).unwrap();
-    if !data.is_instance_of::<js_sys::Uint8Array>() {
-        panic!("Expected a Uint8Array");
-    }
-
-    let data = js_sys::Uint8Array::from(data);
-    return decode_data(&data, &type_description);
+    (is_compressed, result_type)
 }
 
-pub fn encode_serialized_resut(result: DeciResult, offset_: Option<u64>) -> Object {
-    let offset = offset_.unwrap_or_else(|| 0);
-    let js_object = Object::new();
-    let mut type_description = Vec::new();
-    let mut data = Vec::new();
-
-    match result {
-        DeciResult::Boolean(value) => {
-            type_description.push(0);
-            type_description.push(offset);
-            type_description.push(1);
-
-            data.push(if value { 1 } else { 0 });
-        }
-
-        DeciResult::Fraction(numerator, denominator) => {
-            type_description.push(1);
-            type_description.push(offset);
-            type_description.push(16);
-
-            data.extend_from_slice(&numerator.to_le_bytes());
-            data.extend_from_slice(&denominator.to_le_bytes());
-        }
-
-        DeciResult::Float(value) => {
-            type_description.push(2);
-            type_description.push(offset);
-            type_description.push(8);
-
-            data.extend_from_slice(&value.to_le_bytes());
-        }
-
-        DeciResult::String(value) => {
-            type_description.push(3);
-            type_description.push(offset);
-            type_description.push(value.len() as u64);
-
-            data.extend(value.as_bytes());
-        }
-
-        DeciResult::Column(column) => {
-            type_description.push(4);
-            type_description.push(offset);
-            type_description.push(column.len() as u64);
-
-            let mut column_type_description = Vec::new();
-            let mut column_data = Vec::new();
-            for item in &column {
-                let item_offset = column_data.len() as u64;
-                let item_js_object = encode_serialized_resut(item.clone(), Some(item_offset));
-                let item_type_description =
-                    Reflect::get(&item_js_object, &JsValue::from_str("type"))
-                        .unwrap()
-                        .dyn_into::<js_sys::BigUint64Array>()
-                        .unwrap();
-                let item_data = Reflect::get(&item_js_object, &JsValue::from_str("data"))
-                    .unwrap()
-                    .dyn_into::<js_sys::Uint8Array>()
-                    .unwrap();
-
-                column_type_description.extend(item_type_description.to_vec());
-                column_data.extend(item_data.to_vec());
-            }
-
-            type_description.push(column.len() as u64);
-            type_description.push(column_type_description.len() as u64);
-
-            // Convert u64 values to bytes before extending
-            for &value in &column_type_description {
-                data.extend_from_slice(&value.to_le_bytes());
-            }
-            data.extend(column_data);
-        }
+fn read_i64_from_uint8array(array: &Uint8Array, offset: usize) -> i64 {
+    let mut buffer = [0u8; 8];
+    for i in 0..8 {
+        buffer[i] = array.get_index((offset + i) as u32) as u8;
     }
-
-    // Convert type_description to BigUint64Array
-    let type_array = js_sys::BigUint64Array::new_with_length(type_description.len() as u32);
-    for (i, &value) in type_description.iter().enumerate() {
-        type_array.set_index(i as u32, value);
-    }
-
-    // Convert data to Uint8Array
-    let data_array = js_sys::Uint8Array::new_with_length(data.len() as u32);
-    data_array.copy_from(&data);
-
-    Reflect::set(&js_object, &JsValue::from_str("type"), &type_array).unwrap();
-    Reflect::set(&js_object, &JsValue::from_str("data"), &data_array).unwrap();
-
-    js_object
+    i64::from_le_bytes(buffer)
 }
+
+use wasm_bindgen_test::wasm_bindgen_test_configure;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
 #[cfg(test)]
-mod decode_serialized_result_tests {
+mod serialize_result_tests {
     use super::*;
     use std::panic;
 
@@ -256,708 +303,471 @@ mod decode_serialized_result_tests {
             "[1/1, 2/1]".to_string()
         );
     }
+    use wasm_bindgen_test::*;
 
     #[wasm_bindgen_test]
-    fn deserialize_boolean_test() {
-        // Test for true value
-        {
-            let data = Uint8Array::new_with_length(1);
-            data.set_index(0, 1); // true is represented by 1
-
-            let type_description = vec![
-                0, // ResultType::Boolean (0) and not compressed
-                0, // offset
-                1, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::Boolean(value) => assert!(value, "Expected true, but got false"),
-                _ => panic!("Expected Boolean result, but got something else"),
-            }
-        }
-
-        // Test for false value
-        {
-            let data = Uint8Array::new_with_length(1);
-            data.set_index(0, 0); // false is represented by 0
-
-            let type_description = vec![
-                0, // ResultType::Boolean (0) and not compressed
-                0, // offset
-                1, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::Boolean(value) => assert!(!value, "Expected false, but got true"),
-                _ => panic!("Expected Boolean result, but got something else"),
-            }
-        }
+    fn test_serialize_true() {
+        let result = serialize_result(DeciResult::Boolean(true)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![0, 0, 1]);
+        assert_eq!(result.data().to_vec(), vec![1]);
     }
 
     #[wasm_bindgen_test]
-    fn deserialize_fraction_test() {
-        // Test for positive fraction (3/4)
-        {
-            let data = Uint8Array::new_with_length(16);
-            data.set_index(0, 3); // numerator (little-endian)
-            data.set_index(8, 4); // denominator (little-endian)
-
-            let type_description = vec![
-                1,  // ResultType::Fraction (1) and not compressed
-                0,  // offset
-                16, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::Fraction(numerator, denominator) => {
-                    assert_eq!(numerator, 3, "Expected numerator 3, but got {}", numerator);
-                    assert_eq!(
-                        denominator, 4,
-                        "Expected denominator 4, but got {}",
-                        denominator
-                    );
-                }
-                _ => panic!("Expected Fraction result, but got something else"),
-            }
-        }
-
-        // Test for negative fraction (-5/2)
-        {
-            let numerator: i64 = -5;
-            let denominator: i64 = 2;
-            let mut data = Vec::new();
-            data.extend_from_slice(&numerator.to_le_bytes());
-            data.extend_from_slice(&denominator.to_le_bytes());
-            let uint8_array = Uint8Array::from(&data[..]);
-            let type_description = vec![
-                1,  // ResultType::Fraction (1) and not compressed
-                0,  // offset
-                16, // length
-            ];
-
-            let result = decode_data(&uint8_array, &type_description);
-            match result {
-                DeciResult::Fraction(numerator, denominator) => {
-                    assert_eq!(
-                        numerator, -5,
-                        "Expected numerator -5, but got {}",
-                        numerator
-                    );
-                    assert_eq!(
-                        denominator, 2,
-                        "Expected denominator 2, but got {}",
-                        denominator
-                    );
-                }
-                _ => panic!("Expected Fraction result, but got something else"),
-            }
-        }
-
-        // Test for zero numerator (0/1)
-        {
-            let numerator: i64 = 0;
-            let denominator: i64 = 1;
-            let mut data = Vec::new();
-            data.extend_from_slice(&numerator.to_le_bytes());
-            data.extend_from_slice(&denominator.to_le_bytes());
-            let uint8_array = Uint8Array::from(&data[..]);
-            let type_description = vec![
-                1,  // ResultType::Fraction (1) and not compressed
-                0,  // offset
-                16, // length
-            ];
-
-            let result = decode_data(&uint8_array, &type_description);
-            match result {
-                DeciResult::Fraction(numerator, denominator) => {
-                    assert_eq!(numerator, 0, "Expected numerator 0, but got {}", numerator);
-                    assert_eq!(
-                        denominator, 1,
-                        "Expected denominator 1, but got {}",
-                        denominator
-                    );
-                }
-                _ => panic!("Expected Fraction result, but got something else"),
-            }
-        }
-
-        // Test for large numbers (2^60 / 2^30)
-        {
-            let numerator: i64 = 2_i64.pow(60);
-            let denominator: i64 = 2_i64.pow(30);
-            let mut data = Vec::new();
-            data.extend_from_slice(&numerator.to_le_bytes());
-            data.extend_from_slice(&denominator.to_le_bytes());
-            let uint8_array = Uint8Array::from(&data[..]);
-            let type_description = vec![
-                1,  // ResultType::Fraction (1) and not compressed
-                0,  // offset
-                16, // length
-            ];
-
-            let result = decode_data(&uint8_array, &type_description);
-            match result {
-                DeciResult::Fraction(numerator, denominator) => {
-                    assert_eq!(
-                        numerator, 1152921504606846976,
-                        "Expected numerator 1152921504606846976, but got {}",
-                        numerator
-                    );
-                    assert_eq!(
-                        denominator, 1073741824,
-                        "Expected denominator 1073741824, but got {}",
-                        denominator
-                    );
-                }
-                _ => panic!("Expected Fraction result, but got something else"),
-            }
-        }
+    fn test_serialize_false() {
+        let result = serialize_result(DeciResult::Boolean(false)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![0, 0, 1]);
+        assert_eq!(result.data().to_vec(), vec![0]);
     }
 
     #[wasm_bindgen_test]
-    fn deserialize_string_test() {
-        // Test for a simple ASCII string
-        {
-            let test_string = "Hello, World!";
-            let data = Uint8Array::new_with_length(test_string.len() as u32);
-            for (i, &byte) in test_string.as_bytes().iter().enumerate() {
-                data.set_index(i as u32, byte);
-            }
-
-            let type_description = vec![
-                3,                        // ResultType::String (3) and not compressed
-                0,                        // offset
-                test_string.len() as u64, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::String(value) => assert_eq!(
-                    value, test_string,
-                    "Expected '{}', but got '{}'",
-                    test_string, value
-                ),
-                _ => panic!("Expected String result, but got something else"),
-            }
-        }
-
-        // Test for an empty string
-        {
-            let data = Uint8Array::new_with_length(0);
-            let type_description = vec![
-                3, // ResultType::String (3) and not compressed
-                0, // offset
-                0, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::String(value) => {
-                    assert_eq!(value, "", "Expected empty string, but got '{}'", value)
-                }
-                _ => panic!("Expected String result, but got something else"),
-            }
-        }
-
-        // Test for a string with non-ASCII characters
-        {
-            let test_string = "こんにちは世界";
-            let utf8_bytes = test_string.as_bytes();
-            let data = Uint8Array::new_with_length(utf8_bytes.len() as u32);
-            for (i, &byte) in utf8_bytes.iter().enumerate() {
-                data.set_index(i as u32, byte);
-            }
-
-            let type_description = vec![
-                3,                       // ResultType::String (3) and not compressed
-                0,                       // offset
-                utf8_bytes.len() as u64, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::String(value) => assert_eq!(
-                    value, test_string,
-                    "Expected '{}', but got '{}'",
-                    test_string, value
-                ),
-                _ => panic!("Expected String result, but got something else"),
-            }
-        }
-
-        // Test for a string with special characters
-        {
-            let test_string = "!@#$%^&*()_+{}[]|\\:;\"'<>,.?/~`";
-            let data = Uint8Array::new_with_length(test_string.len() as u32);
-            for (i, &byte) in test_string.as_bytes().iter().enumerate() {
-                data.set_index(i as u32, byte);
-            }
-
-            let type_description = vec![
-                3,                        // ResultType::String (3) and not compressed
-                0,                        // offset
-                test_string.len() as u64, // length
-            ];
-
-            let result = decode_data(&data, &type_description);
-            match result {
-                DeciResult::String(value) => assert_eq!(
-                    value, test_string,
-                    "Expected '{}', but got '{}'",
-                    test_string, value
-                ),
-                _ => panic!("Expected String result, but got something else"),
-            }
-        }
+    fn test_serialize_positive_integers() {
+        let result = serialize_result(DeciResult::Fraction(1, 1)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![1, 0, 16]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+        );
     }
 
     #[wasm_bindgen_test]
-    fn deserialize_column_of_strings_test() {
-        let string_values = vec!["Hello", "World", "🌍", "Test", ""];
-        let string = "HelloWorld🌍Test";
-        let data = Uint8Array::new_with_length(string.len() as u32);
-        for (i, &byte) in string.as_bytes().iter().enumerate() {
-            data.set_index(i as u32, byte);
-        }
+    fn test_serialize_fractions() {
+        let result = serialize_result(DeciResult::Fraction(1, 3)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![1, 0, 16]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]
+        );
+    }
 
-        // Create type description for the whole column
-        let mut type_description = vec![
-            4,                   // ResultType::Column
-            0,                   // offset
-            string.len() as u64, // length
+    #[wasm_bindgen_test]
+    fn test_serialize_zero() {
+        let result = serialize_result(DeciResult::Fraction(0, 1)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![1, 0, 16]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_negative_numbers() {
+        let result = serialize_result(DeciResult::Fraction(-1, 1)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![1, 0, 16]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![255, 255, 255, 255, 255, 255, 255, 255, 1, 0, 0, 0, 0, 0, 0, 0]
+        );
+
+        let result = serialize_result(DeciResult::Fraction(1, -1)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![1, 0, 16]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255]
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_string() {
+        let result = serialize_result(DeciResult::String("Hello, world!".to_string())).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![3, 0, 13]);
+        assert_eq!(result.data().to_vec(), "Hello, world!".as_bytes().to_vec());
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_column_of_strings() {
+        let column = DeciResult::Column(vec![
+            DeciResult::String("Hello".to_string()),
+            DeciResult::String("there".to_string()),
+            DeciResult::String("world".to_string()),
+            DeciResult::String("!".to_string()),
+        ]);
+        let result = serialize_result(column).unwrap();
+
+        let expected_type = vec![
+            4, 1, 4, // column
+            3, 0, 5, // Hello
+            3, 5, 5, // there
+            3, 10, 5, // world
+            3, 15, 1, // !
         ];
+        assert_eq!(result.type_array().to_vec(), expected_type);
 
-        let mut offset = 0;
-        for i in 0..string_values.len() {
-            type_description.push(3); // ResultType::String
-            type_description.push(offset); // offset
-            type_description.push(string_values[i].len() as u64); // length
-            offset += string_values[i].len() as u64;
-        }
-
-        // Decode the data
-        let result = decode_data(&data, &type_description);
-
-        // Assert the result
-        match result {
-            DeciResult::Column(column) => {
-                assert_eq!(column.len(), string_values.len(), "Column length mismatch");
-                for (i, value) in column.iter().enumerate() {
-                    match value {
-                        DeciResult::String(s) => {
-                            assert_eq!(s, string_values[i], "String at index {} doesn't match", i)
-                        }
-                        _ => panic!("Expected String at index {}, got {:?}", i, value),
-                    }
-                }
-            }
-            _ => panic!("Expected Column result, got {:?}", result),
-        }
+        let expected_data = "Hellothereworld!".as_bytes().to_vec();
+        assert_eq!(result.data().to_vec(), expected_data);
     }
 
     #[wasm_bindgen_test]
-    fn deserialize_column_of_bools_test() {
-        let data = Uint8Array::new_with_length(3);
-        data.set_index(0, 1);
-        data.set_index(1, 0);
-        data.set_index(2, 1);
+    fn test_serialize_column_of_columns_of_strings() {
+        let column = DeciResult::Column(vec![
+            DeciResult::Column(vec![
+                DeciResult::String("Hello".to_string()),
+                DeciResult::String("World!".to_string()),
+            ]),
+            DeciResult::Column(vec![
+                DeciResult::String("Deci".to_string()),
+                DeciResult::String("Pad".to_string()),
+            ]),
+        ]);
+        let result = serialize_result(column).unwrap();
 
-        let type_description = vec![
-            4,             // ResultType::Column
-            0,             // offset
-            3,             // length
-            0 | (1 << 63), // ResultType::Boolean (compressed)
-            3,             // count
-            1,             // content length
+        let expected_type = vec![
+            4, 1, 2, // outer column
+            4, 3, 2, // first inner column
+            4, 5, 2, // second inner column
+            3, 0, 5, // Hello
+            3, 5, 6, // World!
+            3, 11, 4, // Deci
+            3, 15, 3, // Pad
         ];
-        let result = decode_data(&data, &type_description);
+        assert_eq!(result.type_array().to_vec(), expected_type);
 
-        // Check that result is Column(Bool(true), Bool(false), Bool(true))
-        match result {
-            DeciResult::Column(column) => {
-                assert_eq!(column.len(), 3, "Column length should be 3");
-
-                assert!(
-                    matches!(column[0], DeciResult::Boolean(true)),
-                    "First element should be Boolean(true)"
-                );
-                assert!(
-                    matches!(column[1], DeciResult::Boolean(false)),
-                    "Second element should be Boolean(false)"
-                );
-                assert!(
-                    matches!(column[2], DeciResult::Boolean(true)),
-                    "Third element should be Boolean(true)"
-                );
-            }
-            _ => panic!("Expected Column result, got {:?}", result),
-        }
+        let expected_data = "HelloWorld!DeciPad".as_bytes().to_vec();
+        assert_eq!(result.data().to_vec(), expected_data);
     }
 
     #[wasm_bindgen_test]
-    fn deserialize_column_of_column_of_bools_test() {
-        let data = Uint8Array::new_with_length(4);
-        data.set_index(0, 1);
-        data.set_index(1, 0);
-        data.set_index(2, 0);
-        data.set_index(3, 1);
-        let type_description = vec![
-            4,             // ResultType::Column
-            0,             // offset
-            3,             // length
-            4 | (1 << 63), // ResultType::Column (compressed)
-            2,             // count
-            2,             // content length
-            0 | (1 << 63), // ResultType::Boolean (compressed)
-            2,             // count
-            1,             // content length
+    fn test_serialize_3d_column_of_strings() {
+        let column = DeciResult::Column(vec![
+            DeciResult::Column(vec![
+                DeciResult::Column(vec![
+                    DeciResult::String("Short".to_string()),
+                    DeciResult::String("Longer string".to_string()),
+                ]),
+                DeciResult::Column(vec![
+                    DeciResult::String("Medium length".to_string()),
+                    DeciResult::String("Very long string here".to_string()),
+                ]),
+            ]),
+            DeciResult::Column(vec![
+                DeciResult::Column(vec![
+                    DeciResult::String("Another".to_string()),
+                    DeciResult::String("Different lengths".to_string()),
+                ]),
+                DeciResult::Column(vec![
+                    DeciResult::String("Test".to_string()),
+                    DeciResult::String("Variable string sizes".to_string()),
+                ]),
+            ]),
+        ]);
+        let result = serialize_result(column).unwrap();
+
+        let expected_type = vec![
+            4, 1, 2, // outer column
+            4, 3, 2, // first middle column
+            4, 5, 2, // second middle column
+            4, 7, 2, // first inner column
+            4, 9, 2, // second inner column
+            4, 11, 2, // third inner column
+            4, 13, 2, // fourth inner column
+            3, 0, 5, // "Short"
+            3, 5, 13, // "Longer string"
+            3, 18, 13, // "Medium length"
+            3, 31, 21, // "Very long string here"
+            3, 52, 7, // "Another"
+            3, 59, 17, // "Different lengths"
+            3, 76, 4, // "Test"
+            3, 80, 21, // "Variable string sizes"
         ];
-        let result = decode_data(&data, &type_description);
+        assert_eq!(result.type_array().to_vec(), expected_type);
 
-        match result {
-            DeciResult::Column(column_of_columns) => {
-                assert_eq!(column_of_columns.len(), 2, "Column length should be 2");
-
-                // Check first inner column
-                if let DeciResult::Column(ref column) = column_of_columns[0] {
-                    assert_eq!(column.len(), 2, "Inner column length should be 2");
-                    assert!(
-                        matches!(column[0], DeciResult::Boolean(true)),
-                        "First element of first inner column should be Boolean(true)"
-                    );
-                    assert!(
-                        matches!(column[1], DeciResult::Boolean(false)),
-                        "Second element of first inner column should be Boolean(false)"
-                    );
-                } else {
-                    panic!("Expected Column result, got {:?}", column_of_columns[0]);
-                }
-
-                // Check second inner column
-                if let DeciResult::Column(ref column) = column_of_columns[1] {
-                    assert_eq!(column.len(), 2, "Inner column length should be 2");
-                    assert!(
-                        matches!(column[0], DeciResult::Boolean(false)),
-                        "First element of second inner column should be Boolean(false)"
-                    );
-                    assert!(
-                        matches!(column[1], DeciResult::Boolean(true)),
-                        "Second element of second inner column should be Boolean(true)"
-                    );
-                } else {
-                    panic!("Expected Column result, got {:?}", column_of_columns[1]);
-                }
-            }
-            _ => panic!("Expected Column result, got {:?}", result),
-        }
+        let expected_data = "ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestVariable string sizes".as_bytes().to_vec();
+        assert_eq!(result.data().to_vec(), expected_data);
     }
 }
 
 #[cfg(test)]
-#[cfg(test)]
-mod encode_serialized_result_tests {
+mod deserialize_result_tests {
     use super::*;
-    use std::panic;
+    use wasm_bindgen_test::*;
 
-    #[wasm_bindgen_test]
-    fn encode_boolean_test() {
-        let result = DeciResult::Boolean(true);
-        let encoded = encode_serialized_resut(result, None);
+    fn create_serialized_result(type_array: Vec<u64>, data: Vec<u8>) -> SerializedResult {
+        let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
+        for (i, &value) in type_array.iter().enumerate() {
+            type_array_js.set_index(i as u32, value);
+        }
 
-        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
-        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+        let data_array_js = Uint8Array::new_with_length(data.len() as u32);
+        data_array_js.copy_from(&data);
 
-        assert!(
-            type_value.is_instance_of::<js_sys::BigUint64Array>(),
-            "Expected type to be a BigUint64Array, but it wasn't"
-        );
-        assert!(
-            data_value.is_instance_of::<js_sys::Uint8Array>(),
-            "Expected data to be a Uint8Array, but it wasn't"
-        );
-
-        let type_array = js_sys::BigUint64Array::from(type_value);
-        let data_array = js_sys::Uint8Array::from(data_value);
-
-        assert_eq!(
-            type_array.length(),
-            3,
-            "Type array length mismatch. Expected 3, got {}",
-            type_array.length()
-        );
-        assert_eq!(
-            data_array.length(),
-            1,
-            "Data array length mismatch. Expected 1, got {}",
-            data_array.length()
-        );
-
-        assert_eq!(
-            type_array.get_index(0),
-            0,
-            "First type element mismatch. Expected 0 (ResultType::Boolean), got {}",
-            type_array.get_index(0)
-        );
-        assert_eq!(
-            type_array.get_index(1),
-            0,
-            "Second type element (offset) mismatch. Expected 0, got {}",
-            type_array.get_index(1)
-        );
-        assert_eq!(
-            type_array.get_index(2),
-            1,
-            "Third type element (length) mismatch. Expected 1, got {}",
-            type_array.get_index(2)
-        );
-
-        assert_eq!(
-            data_array.get_index(0),
-            1,
-            "Data value mismatch. Expected 1 (true), got {}",
-            data_array.get_index(0)
-        );
+        SerializedResult::new(type_array_js, data_array_js)
     }
 
     #[wasm_bindgen_test]
-    fn encode_fraction_test() {
-        let result = DeciResult::Fraction(3, 4);
-        let encoded = encode_serialized_resut(result, None);
-
-        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
-        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
-
-        assert!(
-            type_value.is_instance_of::<js_sys::BigUint64Array>(),
-            "Expected type to be a BigUint64Array, but it wasn't"
-        );
-        assert!(
-            data_value.is_instance_of::<js_sys::Uint8Array>(),
-            "Expected data to be a Uint8Array, but it wasn't"
-        );
-
-        let type_array = js_sys::BigUint64Array::from(type_value);
-        let data_array = js_sys::Uint8Array::from(data_value);
-
-        assert_eq!(
-            type_array.get_index(0),
-            1,
-            "First type element mismatch. Expected 1 (ResultType::Fraction), got {}",
-            type_array.get_index(0)
-        );
-        assert_eq!(
-            type_array.get_index(1),
-            0,
-            "Second type element (offset) mismatch. Expected 0, got {}",
-            type_array.get_index(1)
-        );
-        assert_eq!(
-            type_array.get_index(2),
-            16,
-            "Third type element (length) mismatch. Expected 16, got {}",
-            type_array.get_index(2)
-        );
-
-        let numerator = read_i64_from_uint8array(&data_array, 0);
-        let denominator = read_i64_from_uint8array(&data_array, 8);
-        assert_eq!(
-            numerator, 3,
-            "Numerator mismatch. Expected 3, got {}",
-            numerator
-        );
-        assert_eq!(
-            denominator, 4,
-            "Denominator mismatch. Expected 4, got {}",
-            denominator
-        );
+    fn test_deserialize_boolean_true() {
+        let serialized = create_serialized_result(vec![0, 0, 1], vec![1]);
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Boolean(true));
     }
 
     #[wasm_bindgen_test]
-    fn encode_float_test() {
-        let result = DeciResult::Float(3.14);
-        let encoded = encode_serialized_resut(result, None);
-
-        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
-        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
-
-        assert!(
-            type_value.is_instance_of::<js_sys::BigUint64Array>(),
-            "Expected type to be a BigUint64Array, but it wasn't"
-        );
-        assert!(
-            data_value.is_instance_of::<js_sys::Uint8Array>(),
-            "Expected data to be a Uint8Array, but it wasn't"
-        );
-
-        let type_array = js_sys::BigUint64Array::from(type_value);
-        let data_array = js_sys::Uint8Array::from(data_value);
-
-        assert_eq!(
-            type_array.get_index(0),
-            2,
-            "First type element mismatch. Expected 2 (ResultType::Float), got {}",
-            type_array.get_index(0)
-        );
-        assert_eq!(
-            type_array.get_index(1),
-            0,
-            "Second type element (offset) mismatch. Expected 0, got {}",
-            type_array.get_index(1)
-        );
-        assert_eq!(
-            type_array.get_index(2),
-            8,
-            "Third type element (length) mismatch. Expected 8, got {}",
-            type_array.get_index(2)
-        );
-
-        let float_value = read_f64_from_uint8array(&data_array, 0);
-        assert!(
-            (float_value - 3.14).abs() < f64::EPSILON,
-            "Float value mismatch. Expected 3.14, got {}",
-            float_value
-        );
+    fn test_deserialize_boolean_false() {
+        let serialized = create_serialized_result(vec![0, 0, 1], vec![0]);
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Boolean(false));
     }
 
     #[wasm_bindgen_test]
-    fn encode_string_test() {
-        let result = DeciResult::String("Hello, World!".to_string());
-        let encoded = encode_serialized_resut(result, None);
-
-        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
-        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
-
-        assert!(
-            type_value.is_instance_of::<js_sys::BigUint64Array>(),
-            "Expected type to be a BigUint64Array, but it wasn't"
+    fn test_deserialize_positive_fraction() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0],
         );
-        assert!(
-            data_value.is_instance_of::<js_sys::Uint8Array>(),
-            "Expected data to be a Uint8Array, but it wasn't"
-        );
-
-        let type_array = js_sys::BigUint64Array::from(type_value);
-        let data_array = js_sys::Uint8Array::from(data_value);
-
-        assert_eq!(
-            type_array.get_index(0),
-            3,
-            "First type element mismatch. Expected 3 (ResultType::String), got {}",
-            type_array.get_index(0)
-        );
-        assert_eq!(
-            type_array.get_index(1),
-            0,
-            "Second type element (offset) mismatch. Expected 0, got {}",
-            type_array.get_index(1)
-        );
-        assert_eq!(
-            type_array.get_index(2),
-            13,
-            "Third type element (length) mismatch. Expected 13, got {}",
-            type_array.get_index(2)
-        );
-
-        let mut buffer = vec![0u8; 13];
-        data_array.copy_to(&mut buffer);
-        let string = String::from_utf8(buffer).unwrap();
-        assert_eq!(
-            string, "Hello, World!",
-            "String content mismatch. Expected 'Hello, World!', got '{}'",
-            string
-        );
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(1, 3));
     }
 
-    /*
     #[wasm_bindgen_test]
-    fn encode_column_of_strings_test() {
-        let strings = vec!["Hello", "World", "Test"];
-        let result = DeciResult::Column(
-            strings
-                .iter()
-                .map(|&s| DeciResult::String(s.to_string()))
-                .collect(),
+    fn test_deserialize_negative_fraction() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![
+                255, 255, 255, 255, 255, 255, 255, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+            ],
         );
-        let encoded = encode_serialized_resut(result, None);
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(-1, 2));
+    }
 
-        let type_value = Reflect::get(&encoded, &JsValue::from_str("type")).unwrap();
-        let data_value = Reflect::get(&encoded, &JsValue::from_str("data")).unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialize_infinity() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        );
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(1, 0));
+    }
 
-        assert!(
-            type_value.is_instance_of::<js_sys::BigUint64Array>(),
-            "Expected type to be a BigUint64Array, but it wasn't"
+    #[wasm_bindgen_test]
+    fn test_deserialize_negative_infinity() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![
+                255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
+            ],
         );
-        assert!(
-            data_value.is_instance_of::<js_sys::Uint8Array>(),
-            "Expected data to be a Uint8Array, but it wasn't"
-        );
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(-1, 0));
+    }
 
-        let type_array = js_sys::BigUint64Array::from(type_value);
-        let data_array = js_sys::Uint8Array::from(data_value);
+    #[wasm_bindgen_test]
+    fn test_deserialize_string() {
+        let serialized = create_serialized_result(vec![3, 0, 13], b"Hello, world!".to_vec());
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::String("Hello, world!".to_string()));
+    }
 
-        // Check the main column type
-        assert_eq!(
-            type_array.get_index(0),
-            4,
-            "First type element mismatch. Expected 4 (ResultType::Column), got {}",
-            type_array.get_index(0)
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_booleans() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 4, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1],
+            vec![1, 0, 1, 0],
         );
-        assert_eq!(
-            type_array.get_index(1),
-            0,
-            "Second type element (offset) mismatch. Expected 0, got {}",
-            type_array.get_index(1)
-        );
-        assert_eq!(
-            type_array.get_index(2),
-            14,
-            "Third type element (length) mismatch. Expected 14, got {}",
-            type_array.get_index(2)
-        );
-
-        // Check each string in the column
-        let mut offset: u32 = 0;
-        for (i, expected_string) in strings.iter().enumerate() {
-            let type_index = 3 + i * 3;
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
             assert_eq!(
-                type_array.get_index(type_index as u32),
-                3,
-                "String {} type mismatch. Expected 3 (ResultType::String), got {}",
-                i,
-                type_array.get_index(type_index as u32)
+                values,
+                vec![
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false),
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false)
+                ]
             );
-            assert_eq!(
-                type_array.get_index((type_index + 1) as u32),
-                offset as u64,
-                "String {} offset mismatch. Expected {}, got {}",
-                i,
-                offset,
-                type_array.get_index((type_index + 1) as u32)
-            );
-            assert_eq!(
-                type_array.get_index((type_index + 2) as u32),
-                expected_string.len() as u64,
-                "String {} length mismatch. Expected {}, got {}",
-                i,
-                expected_string.len(),
-                type_array.get_index((type_index + 2) as u32)
-            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
 
-            let mut buffer = vec![0u8; expected_string.len()];
-            let start = offset;
-            let end = offset + expected_string.len() as u32;
-            data_array.slice(start, end).copy_to(&mut buffer);
-            let actual_string = String::from_utf8(buffer).unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_fractions() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 3, 1, 0, 16, 1, 16, 16, 1, 32, 16],
+            vec![
+                1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+                0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
             assert_eq!(
-                actual_string, *expected_string,
-                "String content mismatch at index {}. Expected '{}', got '{}'",
-                i, expected_string, actual_string
+                values,
+                vec![
+                    DeciResult::Fraction(1, 2),
+                    DeciResult::Fraction(3, 4),
+                    DeciResult::Fraction(5, 6)
+                ]
             );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
 
-            offset += expected_string.len() as u32;
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_strings() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 3, 3, 0, 5, 3, 5, 5, 3, 10, 4],
+            b"HelloWorldTest".to_vec(),
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::String("Hello".to_string()),
+                    DeciResult::String("World".to_string()),
+                    DeciResult::String("Test".to_string())
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_compressed_column_of_booleans() {
+        let serialized =
+            create_serialized_result(vec![4, 0, 3, 9223372036854775808, 3, 1], vec![1, 0, 1]);
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false),
+                    DeciResult::Boolean(true)
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_compressed_column_of_fractions() {
+        let serialized = create_serialized_result(
+            vec![4, 0, 48, 9223372036854775809, 3, 16],
+            vec![
+                1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+                0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::Fraction(1, 2),
+                    DeciResult::Fraction(3, 4),
+                    DeciResult::Fraction(5, 6)
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_nested_columns_uncompressed() {
+        let serialized = create_serialized_result(
+            vec![
+                4, 1, 2, 4, 3, 2, 4, 5, 2, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1,
+            ],
+            vec![1, 0, 0, 1],
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
+                assert_eq!(
+                    inner1,
+                    &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
+                );
+                assert_eq!(
+                    inner2,
+                    &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
+                );
+            } else {
+                panic!("Expected nested Columns");
+            }
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_nested_columns_compressed() {
+        let serialized = create_serialized_result(
+            vec![
+                4,
+                0,
+                4,
+                9223372036854775812,
+                2,
+                2,
+                9223372036854775808,
+                2,
+                1,
+            ],
+            vec![1, 0, 0, 1],
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
+                assert_eq!(
+                    inner1,
+                    &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
+                );
+                assert_eq!(
+                    inner2,
+                    &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
+                );
+            } else {
+                panic!("Expected nested Columns");
+            }
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_column_of_columns_of_strings() {
+        let serialized = create_serialized_result(
+            vec![
+                4, 1, 2, 4, 3, 2, 4, 5, 2, 3, 0, 5, 3, 5, 6, 3, 11, 4, 3, 15, 3,
+            ],
+            b"HelloWorld!DeciPad".to_vec(),
+        );
+        let result = deserialize_result(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
+                assert_eq!(
+                    inner1,
+                    &vec![
+                        DeciResult::String("Hello".to_string()),
+                        DeciResult::String("World!".to_string())
+                    ]
+                );
+                assert_eq!(
+                    inner2,
+                    &vec![
+                        DeciResult::String("Deci".to_string()),
+                        DeciResult::String("Pad".to_string())
+                    ]
+                );
+            } else {
+                panic!("Expected nested Columns");
+            }
+        } else {
+            panic!("Expected Column result");
         }
     }*/
 }

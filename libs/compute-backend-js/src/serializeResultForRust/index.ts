@@ -1,3 +1,4 @@
+import { all } from '@decipad/generator-utils';
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -8,7 +9,8 @@ import {
   ResultGenerator,
   OneResult,
 } from 'libs/language-interfaces/src/Result';
-
+import { chunk } from 'lodash';
+const chunk3 = <T>(x: Array<T>) => chunk(x, 3);
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
   Boolean,
@@ -29,197 +31,132 @@ export type SerializedResult = {
   data: Uint8Array;
 };
 
-export const serializeResultForRust = async (
-  result: AnyResult,
-  dataOffset: number = 0
-): Promise<SerializedResult> => {
-  result.type.kind;
-  switch (result.type.kind) {
-    case 'number': {
-      const value = result.value as ResultNumber;
-      const { s, n = 1n, d = 1n, infinite = false } = value;
-      const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
+export const serializeResultForRustIter = async <T extends AnyResult>(
+  results: T[],
+  typeArray: number[],
+  dataArray: Uint8Array[],
+  dataLength = { n: 0 } // allow this value to be mutated globally
+) => {
+  const nextResults: AnyResult[] = [];
+  const initialTypeArrayLength = typeArray.length;
+  let dataArrayLength = dataArray.length;
+  let childLength: number | undefined = undefined;
 
-      const data = BigInt64Array.from([
-        BigInt(ns) * (n || 0n),
-        infinite ? 0n : d || 0n,
-      ]);
+  // leaving this unused for now; but will be needed to compress data at some point
+  let childrenHaveUniformLength = true;
+  for (const result of results) {
+    switch (result.type.kind) {
+      case 'boolean': {
+        const value = result.value as ResultBoolean;
+        const data = new Uint8Array([value ? 1 : 0]);
+        dataArray.push(data);
 
-      const type = BigUint64Array.from([
-        BigInt(ResultType.Fraction), // type
-        BigInt(dataOffset), // offset
-        BigInt(fixedLengths[ResultType.Fraction]), // length
-      ]);
+        typeArray.push(ResultType.Boolean);
+        typeArray.push(dataLength.n);
+        typeArray.push(fixedLengths[ResultType.Boolean]);
+        dataLength.n += fixedLengths[ResultType.Boolean];
+        break;
+      }
+      case 'number': {
+        const value = result.value as ResultNumber;
+        const { s, n = 1n, d = 1n, infinite = false } = value;
+        const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
 
-      const serializedResult: SerializedResult = {
-        type,
-        data: new Uint8Array(data.buffer),
-      };
-      return serializedResult;
-    }
-    case 'boolean': {
-      const value = result.value as ResultBoolean;
-      const data = new Uint8Array([value ? 1 : 0]);
+        const data = new BigInt64Array([
+          BigInt(ns) * (n || 0n),
+          infinite ? 0n : d || 0n,
+        ]);
 
-      const type = BigUint64Array.from([
-        BigInt(ResultType.Boolean), // type
-        BigInt(dataOffset), // offset
-        BigInt(fixedLengths[ResultType.Boolean]), // length
-      ]);
+        dataArray.push(new Uint8Array(data.buffer));
 
-      const serializedResult: SerializedResult = {
-        type,
-        data,
-      };
-      return serializedResult;
-    }
-    case 'string': {
-      const value = result.value as ResultString;
-      const data = new TextEncoder().encode(value);
+        typeArray.push(ResultType.Fraction);
+        typeArray.push(dataLength.n);
+        typeArray.push(fixedLengths[ResultType.Fraction]);
+        dataLength.n += fixedLengths[ResultType.Fraction];
+        break;
+      }
+      case 'string': {
+        const value = result.value as ResultString;
+        const data = new TextEncoder().encode(value);
+        dataArray.push(data);
 
-      const type = BigUint64Array.from([
-        BigInt(ResultType.String), // type
-        BigInt(dataOffset), // offset
-        BigInt(data.length), // length
-      ]);
+        typeArray.push(ResultType.String);
+        typeArray.push(dataLength.n);
+        typeArray.push(data.length);
+        dataLength.n += data.length;
+        break;
+      }
+      case 'column': {
+        const columnResult = result as Result<'column'>;
+        typeArray.push(ResultType.Column);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
 
-      const serializedResult: SerializedResult = {
-        type,
-        data,
-      };
-      return serializedResult;
-    }
-    case 'column': {
-      const columnResult = result as Result<'column'>;
-      const dataArray: Uint8Array[] = [];
-      const typeArray: BigUint64Array[] = [];
-      let dataLength = 0;
-      let uniformDataLength = true;
-      let contentTypeInt: BigUint64Array | undefined = undefined;
-      for await (const value of columnResult.value()) {
-        const serialized = await serializeResultForRust(
-          {
+        let childCount = 0;
+        // TODO use: all(columnResult.value());
+        for await (const value of columnResult.value()) {
+          childCount += 1;
+          nextResults.push({
             value,
             type: columnResult.type.cellType,
-          },
-          dataLength
-        );
-        if (dataArray[0] && serialized.data.length !== dataArray[0].length) {
-          uniformDataLength = false;
-        }
-        if (!contentTypeInt) {
-          contentTypeInt = serialized.type;
-        }
-        dataLength += serialized.data.length;
-        typeArray.push(serialized.type);
-        dataArray.push(serialized.data);
-      }
-
-      const data = new Uint8Array(dataLength);
-      // loop over data array and push to data
-      let dataOffset = 0;
-      for (const d of dataArray) {
-        data.set(d, dataOffset);
-        dataOffset += d.length;
-      }
-
-      if (uniformDataLength && contentTypeInt !== undefined) {
-        // convert content type to compressed content type
-        contentTypeInt[0] = contentTypeInt[0] | (1n << 63n); // columns
-        contentTypeInt[1] = BigInt(dataArray.length); // length
-        contentTypeInt[2] = BigInt(dataArray[0].length); // content length
-        // Create the type byte array
-        const type = BigUint64Array.from([
-          // column type
-          BigInt(ResultType.Column), // type
-          BigInt(1n), // offset... this is wrong for now
-          BigInt(data.length), // length
-          // contents type
-          ...contentTypeInt,
-        ]);
-        return {
-          type,
-          data,
-        };
-      } else {
-        const contentIsCollectionType =
-          columnResult.type.cellType.kind === 'column';
-        if (contentIsCollectionType) {
-          const atomicTypesIndex = Number(typeArray[0][1] + typeArray[0][2]);
-
-          let typeArrayLength = 3;
-          typeArray.forEach((ta) => (typeArrayLength += ta.length));
-          const type = new BigUint64Array(typeArrayLength);
-          type[0] = 4n;
-          type[1] = 1n;
-          type[2] = BigInt(typeArray.length);
-
-          console.log('typeArray', typeArray);
-          console.log('atomicTypesIndex', atomicTypesIndex);
-          let atomicTypesOffset = atomicTypesIndex * typeArray.length + 3; // <--- This value, she is wrong
-          let cumulativeDataLength = 0n;
-
-          const positionsDict = new Map<string, number>();
-          typeArray.forEach((ts, index) => {
-            const collectionTypes = ts.subarray(0, atomicTypesIndex);
-            const atomicTypes = ts.subarray(atomicTypesIndex);
-            // uses the old type position of a type as a key, saves the new type position of the type as a
-
-            for (let i = 0; i <= collectionTypes.length / 3; i++) {
-              type[atomicTypesOffset] = atomicTypes[i * 3];
-              type[atomicTypesOffset + 1] = cumulativeDataLength;
-              type[atomicTypesOffset + 2] = atomicTypes[i * 3 + 2];
-              atomicTypesOffset += 3;
-              cumulativeDataLength += atomicTypes[i * 3 + 2];
-              positionsDict.set(`${index}:${i}`, atomicTypesOffset / 3 - 1);
-            }
           });
-
-          let collectionTypesOffset = atomicTypesIndex * typeArray.length;
-          for (let i = typeArray.length - 1; i >= 0; i--) {
-            const ts = typeArray[i];
-            const collectionTypes = ts.subarray(0, atomicTypesIndex);
-            // loop backwards over collection types
-            for (let j = collectionTypes.length - 3; j >= 0; j -= 3) {
-              type[collectionTypesOffset] = collectionTypes[j * 3];
-              const newPosition = positionsDict.get(`${i}:${j}`);
-              type[collectionTypesOffset + 1] = BigInt(newPosition as number);
-              type[collectionTypesOffset + 2] = collectionTypes[j * 3 + 2];
-              console.log('collectionTypesOffset', collectionTypesOffset);
-              console.log(type[j], type[j + 1], type[j + 2]);
-              collectionTypesOffset -= 3;
-            }
-          }
-          console.log('type', type);
-
-          return { type, data };
-        } else {
-          const type = new BigUint64Array(3 + typeArray.length * 3);
-          type[0] = BigInt(ResultType.Column);
-          type[1] = 1n;
-          type[2] = BigInt(typeArray.length);
-          typeArray.forEach((t, i) => {
-            type[i * 3 + 3] = t[0];
-            type[i * 3 + 4] = t[1];
-            type[i * 3 + 5] = t[2];
-          });
-
-          return {
-            type,
-            data,
-          };
         }
+        typeArray.push(childCount);
+        break;
       }
     }
-
-    default: {
-      throw new Error(`Unsupported type ${result.type.kind}`);
+    const lengthDelta = dataArrayLength - dataArray.length;
+    dataArrayLength = dataArray.length;
+    if (childLength === undefined) {
+      childLength = lengthDelta;
+    } else if (childLength !== lengthDelta) {
+      childrenHaveUniformLength = false;
     }
+  }
+
+  // Time to fix those placeholder values
+  let offset = typeArray.length / 3;
+  for (let i = initialTypeArrayLength; i < typeArray.length; i += 3) {
+    if (typeArray[i] !== 4) break;
+    typeArray[i + 1] = offset;
+    offset += typeArray[i + 2];
+  }
+
+  if (nextResults.length > 0) {
+    await serializeResultForRustIter(
+      nextResults,
+      typeArray,
+      dataArray,
+      dataLength
+    );
   }
 };
 
-const isAtomic = (resultType: ResultType) => {
-  return resultType === ResultType.Column ? false : true;
+export const serializeResultForRust = async (
+  result: AnyResult
+): Promise<SerializedResult> => {
+  const typeArray: number[] = [];
+  const dataArray: Uint8Array[] = [];
+  const dataLength = { n: 0 };
+
+  await serializeResultForRustIter([result], typeArray, dataArray, dataLength);
+
+  const totalTypeLength = typeArray.length;
+  const type = new BigUint64Array(totalTypeLength);
+
+  for (let i = 0; i < totalTypeLength; i++) {
+    type[i] = BigInt(typeArray[i]);
+  }
+
+  const totalDataLength = dataLength.n;
+  const data = new Uint8Array(totalDataLength);
+  let offset = 0;
+
+  for (const arr of dataArray) {
+    data.set(arr, offset);
+    offset += arr.length;
+  }
+
+  return { type, data };
 };
 
 function decodeNumber(number: bigint): [boolean, ResultType] {
@@ -255,11 +192,6 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
 function readBigIntFromUint8Array(array: Uint8Array, offset: number): bigint {
   const buffer = array.slice(offset, offset + 8);
   return BigInt(new DataView(buffer.buffer).getBigInt64(0, true));
-}
-
-function readNumberFromUint8Array(array: Uint8Array, offset: number): number {
-  const buffer = array.slice(offset, offset + 8);
-  return new DataView(buffer.buffer).getFloat64(0, true);
 }
 
 const decodeData = (
