@@ -18,7 +18,11 @@ export const useVerticalOffset = (blockRef: RefObject<HTMLElement>): number => {
       setOffset(element.offsetTop);
     });
 
-    blockObserver.observe(wrapperElement, { attributes: true, childList: true, subtree: true });
+    blockObserver.observe(wrapperElement, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+    });
 
     setOffset(element.offsetTop);
 
