@@ -143,7 +143,11 @@ export const PaddingEditor = styled.div({
   backgroundColor: cssVar('backgroundMain'),
   paddingTop: '64px',
   paddingBottom: '200px',
-  borderRadius: '16px',
+
+  [tabletScreenQuery]: {
+    paddingTop: '16px',
+    paddingBottom: '16px',
+  },
 });
 
 export const InEditorSidebar = styled.div({
