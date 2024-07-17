@@ -4,7 +4,7 @@ import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
-import { cssVar } from '../../primitives';
+import { cssVar, tabletScreenQuery } from '../../primitives';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -88,6 +88,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                   width: '100%',
                   display: 'flex',
                   gap: sidebarComponent === 'annotations' ? '16px' : '0px',
+                  position: 'relative'
                 }}
                 id="this-one-lol"
               >
@@ -103,7 +104,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                 >
                   {notebook}
                 </div>
-                <div id="oh-portal-my-portal"></div>
+                <div id="oh-portal-my-portal" css={{
+                    flexGrow: 0,
+                    minHeight: '100%',
+                    position: 'relative',
+                    [tabletScreenQuery]: {
+                      position: 'absolute',
+                      right: 0,
+                      zIndex: 50,
+                    }
+                  }}></div>
               </div>
             </S.NotebookSpacingWrapper>
             {tabs}

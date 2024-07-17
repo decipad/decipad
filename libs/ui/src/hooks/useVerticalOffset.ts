@@ -1,6 +1,6 @@
 import { useState, useEffect, RefObject } from 'react';
 
-const PADDING_TOP = 120;
+const PADDING_TOP = 200;
 
 export const useBetterVerticalOffset = (
   blockRef: RefObject<HTMLElement>
