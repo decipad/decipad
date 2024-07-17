@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
 
+const PADDING_TOP = 100;
+
 // Used to align comments with their blocks
 export const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -50,21 +52,21 @@ export const useBetterVerticalOffset = (
       throw new Error('BlockRef provided cannot point to a null element');
     }
 
+    const wrapperElement = document.getElementById("this-one-lol")!;
     const element = blockRef.current!;
 
-    const blockObserver = new ResizeObserver((entries) => {
-      const block = entries[0];
-      const { top } = block.target.getBoundingClientRect();
+    const blockObserver = new ResizeObserver(() => {
+      const { top } = element.getBoundingClientRect();
 
       setOffset(top);
     });
 
-    blockObserver.observe(element);
+    blockObserver.observe(wrapperElement);
 
     return () => {
-      blockObserver.unobserve(element);
+      blockObserver.unobserve(wrapperElement);
     };
   }, [blockRef]);
 
-  return offset - 64;
+  return offset - PADDING_TOP;
 };

@@ -11,8 +11,7 @@ import { SingleAnnotation } from '../SingleAnnotation/SingleAnnotation';
 
 import * as Styled from './styles';
 import { AnimatePresence } from 'framer-motion';
-import { useActiveElement } from '@decipad/react-utils';
-import { useCallback } from 'react';
+import { useCallback, FC } from 'react';
 
 export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -20,37 +19,34 @@ export type AnnotationArray = NonNullable<
 
 export type Annotation = NonNullable<AnnotationArray[number]>;
 
-export const BlockAnnotations = ({
-  blockId,
-  blockRef,
-  setBlockHighlighted,
-}: {
+type BlockAnnotationsProps = Readonly<{
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
   setBlockHighlighted: (value: boolean) => void;
-}) => {
-  const { annotations, expandedBlockId, handleExpandedBlockId, scenarioId } =
-    useAnnotations();
-  const notbeookId = useNotebookId();
+}>
 
-  const collapseAnnotation = useCallback(() => {
+type UseAnnotationActionsReturn = {
+  onCollapseAnnotation: () => void;
+  onExpandAnnotation: () => void;
+  onDeleteAnnotation: (id: string) => void;
+}
+
+const useAnnotationActions = (blockId: string): UseAnnotationActionsReturn => {
+  const { expandedBlockId, handleExpandedBlockId } = useAnnotations();
+
+  const onCollapseAnnotation = useCallback(() => {
     if (blockId === expandedBlockId) {
       handleExpandedBlockId(null);
     }
   }, [handleExpandedBlockId, blockId, expandedBlockId]);
 
-  const expandAnnotation = useCallback(() => {
+  const onExpandAnnotation = useCallback(() => {
     if (blockId !== expandedBlockId) {
       handleExpandedBlockId(blockId);
     }
   }, [handleExpandedBlockId, blockId, expandedBlockId]);
 
   const [, deleteAnnotation] = useDeleteAnnotationMutation();
-  const containerRef = useActiveElement(() => {
-    collapseAnnotation();
-  });
-
-  const offset = useBetterVerticalOffset(blockRef);
 
   const onDeleteAnnotation = useCallback(
     (id: string) => {
@@ -59,92 +55,37 @@ export const BlockAnnotations = ({
     [deleteAnnotation]
   );
 
-  const collapsed = expandedBlockId !== blockId;
-
-  if (annotations === undefined) {
-    return null;
+  return {
+    onCollapseAnnotation,
+    onExpandAnnotation,
+    onDeleteAnnotation
   }
+}
 
-  const blockAnnotations = annotations.filter(
-    (annotation): annotation is Annotation => annotation?.block_id === blockId
-  );
+const CurrentBlockAnnotations: FC<BlockAnnotationsProps & { blockAnnotations: Array<Annotation>, collapsed: boolean }> = ({
+  blockId,
+  blockRef,
+  setBlockHighlighted,
+  collapsed,
+  blockAnnotations,
+}) => {
+  const offset = useBetterVerticalOffset(blockRef);
+  const notebookId = useNotebookId();
+  const { onExpandAnnotation, onDeleteAnnotation } = useAnnotationActions(blockId)
+  const { scenarioId } = useAnnotations();
 
-  if (blockAnnotations.length === 0 && expandedBlockId === blockId) {
-    return (
-      <AnimatePresence>
-        <Styled.Annotation
-          // layoutScroll
-          // initial={{
-          //   opacity: 0,
-          //   y: 10,
-          // }}
-          // animate={{
-          //   opacity: 1,
-          //   y: 0,
-          // }}
-          // exit={{
-          //   opacity: 0,
-          //   y: -10,
-          // }}
-          collapsed={false}
-          offset={offset}
-          ref={containerRef}
-        >
-          <NewAnnotation
-            isReply={true}
-            blockId={blockId}
-            notebookId={notbeookId}
-            scenarioId={scenarioId}
-          />
-        </Styled.Annotation>
-      </AnimatePresence>
-    );
-  }
-
-  if (blockAnnotations.length === 0) {
-    return null;
-  }
-
-  blockAnnotations.sort((a, b) => {
-    return (
-      new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime()
-    );
-  });
-  // return null if no block has annotations for current scenario
-  if (
-    blockAnnotations.every(
-      (annotation) => annotation.scenario_id !== scenarioId
-    )
-  ) {
-    return null;
-  }
-
-  return (
+return (
     <AnimatePresence>
       <Styled.Annotation
         collapsed={collapsed}
         offset={offset}
-        ref={containerRef}
-        // initial={{
-        //   opacity: 0,
-        //   y: 10,
-        // }}
-        // animate={{
-        //   opacity: 1,
-        //   y: 0,
-        //   maxHeight: `calc(100vh - ${offset}px + ${scrollY}px - 96px)`,
-        // }}
-        // exit={{
-        //   opacity: 0,
-        //   y: -10,
-        // }}
         onMouseEnter={() => setBlockHighlighted(true)}
         onMouseLeave={() => setBlockHighlighted(false)}
       >
         {collapsed ? (
           <CollapsedAnnotation
             collapsed={collapsed}
-            expandAnnotation={expandAnnotation}
+            expandAnnotation={onExpandAnnotation}
             annotations={blockAnnotations}
           />
         ) : (
@@ -165,12 +106,83 @@ export const BlockAnnotations = ({
             <NewAnnotation
               isReply={false}
               blockId={blockId}
-              notebookId={notbeookId}
+              notebookId={notebookId}
               scenarioId={scenarioId}
             />
           </>
         )}
       </Styled.Annotation>
     </AnimatePresence>
+  )
+}
+
+const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
+  blockId,
+  blockRef,
+}) => {
+  const offset = useBetterVerticalOffset(blockRef);
+  const { scenarioId } = useAnnotations();
+  const notebookId = useNotebookId();
+
+  return (
+      <AnimatePresence>
+        <Styled.Annotation
+          collapsed={false}
+          offset={offset}
+        >
+          <NewAnnotation
+            isReply={true}
+            blockId={blockId}
+            notebookId={notebookId}
+            scenarioId={scenarioId}
+          />
+        </Styled.Annotation>
+      </AnimatePresence>
+  )
+}
+
+export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
+  const { annotations, expandedBlockId, scenarioId } =
+    useAnnotations();
+
+  const collapsed = expandedBlockId !== props.blockId;
+
+  if (annotations == null) {
+    return null;
+  }
+
+  // TODO
+  //
+  // Move this following code into `useAnnotations`,
+  // And make it Record<string, Array<Annotations>>.
+  // It would simply (plus speed up), these.
+
+  const blockAnnotations = annotations.filter(
+    (annotation): annotation is Annotation => annotation?.block_id === props.blockId && annotation?.scenario_id === scenarioId
   );
+
+  blockAnnotations.sort((a, b) => {
+    return (
+      new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime()
+    );
+  });
+
+  //
+  // If no block annotations exist, but we aren't collapsed,
+  // then the user is creating a new annotation.
+  //
+  if (blockAnnotations.length === 0 && !collapsed) {
+    return <NewBlockAnnotations {...props} />
+  }
+
+  //
+  // Otherwise, we do have some annotations, so we must show them to the user.
+  // These could be collapsed or opened.
+  //
+
+  if (blockAnnotations.length > 0) {
+    return <CurrentBlockAnnotations {...props} blockAnnotations={blockAnnotations} collapsed={collapsed} />
+  }
+
+  return null;
 };
