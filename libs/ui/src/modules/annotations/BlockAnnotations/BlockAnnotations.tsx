@@ -74,6 +74,8 @@ const CurrentBlockAnnotations: FC<BlockAnnotationsProps & { blockAnnotations: Ar
   const { onExpandAnnotation, onDeleteAnnotation } = useAnnotationActions(blockId)
   const { scenarioId } = useAnnotations();
 
+  console.log(offset);
+
 return (
     <AnimatePresence>
       <Styled.Annotation
