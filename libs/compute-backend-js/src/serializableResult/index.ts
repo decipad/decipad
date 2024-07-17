@@ -8,8 +8,6 @@ import {
   ResultGenerator,
   OneResult,
 } from 'libs/language-interfaces/src/Result';
-import { chunk } from 'lodash';
-const chunk3 = <T>(x: Array<T>) => chunk(x, 3);
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
   Boolean,
@@ -42,7 +40,6 @@ export const serializeResultIter = async <T extends AnyResult>(
   let childLength: number | undefined = undefined;
 
   // leaving this unused for now; but will be needed to compress data at some point
-  let childrenHaveUniformLength = true;
   for (const result of results) {
     switch (result.type.kind) {
       case 'boolean': {
