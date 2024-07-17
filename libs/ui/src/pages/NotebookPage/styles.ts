@@ -7,6 +7,7 @@ import {
   smallScreenQuery,
   tabletScreenQuery,
 } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 // needed for screenshot testing
@@ -171,5 +172,6 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => {
       boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
       padding: 0,
     },
-  };
+    hideOnPrint,
+  ];
 });
