@@ -67,6 +67,7 @@ export interface ImportParams {
   url: URL;
   proxy?: URL;
   provider?: ImportElementSource;
+  padId?: string;
 }
 export interface ImportOptions {
   identifyIslands?: boolean;
@@ -74,7 +75,6 @@ export interface ImportOptions {
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
   doNotTryExpressionNumbersParse?: boolean;
   maxCellCount?: number;
-  subId?: number | string;
 
   jsonPath?: string;
   delimiter?: string;
