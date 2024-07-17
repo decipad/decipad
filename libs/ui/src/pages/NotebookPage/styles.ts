@@ -121,19 +121,12 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
 
 // TODO: merge this one down.
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
-  // backgroundColor: cssVar('backgroundMain'),
-  // paddingTop: '64px',
-  // paddingBottom: '200px',
   width: '100%',
   height: '100%',
   overflowX: 'hidden',
 
   borderTopLeftRadius: '16px',
   borderTopRightRadius: '16px',
-
-  [smallScreenQuery]: {
-    padding: '16px',
-  },
 });
 
 export const OverflowingEditor = styled.div<{ showGap: boolean }>((props) => ({
