@@ -14,14 +14,16 @@ export const useVerticalOffset = (blockRef: RefObject<HTMLElement>): number => {
     const wrapperElement = document.getElementById(OVERFLOWING_EDITOR_ID)!;
     const element = blockRef.current!;
 
-    const blockObserver = new ResizeObserver(() => {
+    const blockObserver = new MutationObserver(() => {
       setOffset(element.offsetTop);
     });
 
-    blockObserver.observe(wrapperElement);
+    blockObserver.observe(wrapperElement, { attributes: true, childList: true, subtree: true });
+
+    setOffset(element.offsetTop);
 
     return () => {
-      blockObserver.unobserve(wrapperElement);
+      blockObserver.disconnect();
     };
   }, [blockRef]);
 
