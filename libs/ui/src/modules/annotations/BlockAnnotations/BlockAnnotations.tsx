@@ -23,13 +23,13 @@ type BlockAnnotationsProps = Readonly<{
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
   setBlockHighlighted: (value: boolean) => void;
-}>
+}>;
 
 type UseAnnotationActionsReturn = {
   onCollapseAnnotation: () => void;
   onExpandAnnotation: () => void;
   onDeleteAnnotation: (id: string) => void;
-}
+};
 
 const useAnnotationActions = (blockId: string): UseAnnotationActionsReturn => {
   const { expandedBlockId, handleExpandedBlockId } = useAnnotations();
@@ -58,11 +58,16 @@ const useAnnotationActions = (blockId: string): UseAnnotationActionsReturn => {
   return {
     onCollapseAnnotation,
     onExpandAnnotation,
-    onDeleteAnnotation
-  }
-}
+    onDeleteAnnotation,
+  };
+};
 
-const CurrentBlockAnnotations: FC<BlockAnnotationsProps & { blockAnnotations: Array<Annotation>, collapsed: boolean }> = ({
+const CurrentBlockAnnotations: FC<
+  BlockAnnotationsProps & {
+    blockAnnotations: Array<Annotation>;
+    collapsed: boolean;
+  }
+> = ({
   blockId,
   blockRef,
   setBlockHighlighted,
@@ -71,10 +76,11 @@ const CurrentBlockAnnotations: FC<BlockAnnotationsProps & { blockAnnotations: Ar
 }) => {
   const offset = useVerticalOffset(blockRef);
   const notebookId = useNotebookId();
-  const { onExpandAnnotation, onDeleteAnnotation } = useAnnotationActions(blockId)
+  const { onExpandAnnotation, onDeleteAnnotation } =
+    useAnnotationActions(blockId);
   const { scenarioId } = useAnnotations();
 
-return (
+  return (
     <AnimatePresence>
       <Styled.Annotation
         collapsed={collapsed}
@@ -113,8 +119,8 @@ return (
         )}
       </Styled.Annotation>
     </AnimatePresence>
-  )
-}
+  );
+};
 
 const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
   blockId,
@@ -125,25 +131,21 @@ const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
   const notebookId = useNotebookId();
 
   return (
-      <AnimatePresence>
-        <Styled.Annotation
-          collapsed={false}
-          offset={offset}
-        >
-          <NewAnnotation
-            isReply={true}
-            blockId={blockId}
-            notebookId={notebookId}
-            scenarioId={scenarioId}
-          />
-        </Styled.Annotation>
-      </AnimatePresence>
-  )
-}
+    <AnimatePresence>
+      <Styled.Annotation collapsed={false} offset={offset}>
+        <NewAnnotation
+          isReply={true}
+          blockId={blockId}
+          notebookId={notebookId}
+          scenarioId={scenarioId}
+        />
+      </Styled.Annotation>
+    </AnimatePresence>
+  );
+};
 
 export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
-  const { annotations, expandedBlockId, scenarioId } =
-    useAnnotations();
+  const { annotations, expandedBlockId, scenarioId } = useAnnotations();
 
   const collapsed = expandedBlockId !== props.blockId;
 
@@ -158,7 +160,9 @@ export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
   // It would simply (plus speed up), these.
 
   const blockAnnotations = annotations.filter(
-    (annotation): annotation is Annotation => annotation?.block_id === props.blockId && annotation?.scenario_id === scenarioId
+    (annotation): annotation is Annotation =>
+      annotation?.block_id === props.blockId &&
+      annotation?.scenario_id === scenarioId
   );
 
   blockAnnotations.sort((a, b) => {
@@ -172,7 +176,7 @@ export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
   // then the user is creating a new annotation.
   //
   if (blockAnnotations.length === 0 && !collapsed) {
-    return <NewBlockAnnotations {...props} />
+    return <NewBlockAnnotations {...props} />;
   }
 
   //
@@ -181,7 +185,13 @@ export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
   //
 
   if (blockAnnotations.length > 0) {
-    return <CurrentBlockAnnotations {...props} blockAnnotations={blockAnnotations} collapsed={collapsed} />
+    return (
+      <CurrentBlockAnnotations
+        {...props}
+        blockAnnotations={blockAnnotations}
+        collapsed={collapsed}
+      />
+    );
   }
 
   return null;

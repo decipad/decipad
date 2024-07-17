@@ -3,9 +3,7 @@ import { OVERFLOWING_EDITOR_ID } from '../constants';
 
 const PADDING_TOP = 200;
 
-export const useVerticalOffset = (
-  blockRef: RefObject<HTMLElement>
-): number => {
+export const useVerticalOffset = (blockRef: RefObject<HTMLElement>): number => {
   const [offset, setOffset] = useState(0);
 
   useEffect(() => {

@@ -1,4 +1,7 @@
-import { Annotations as UIAnnotations, IN_EDITOR_SIDEBAR_ID } from '@decipad/ui';
+import {
+  Annotations as UIAnnotations,
+  IN_EDITOR_SIDEBAR_ID,
+} from '@decipad/ui';
 import { createPortal } from 'react-dom';
 
 type AnnotationsProps = {

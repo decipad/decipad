@@ -84,13 +84,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
             >
               <S.OverflowingEditor
                 id={OVERFLOWING_EDITOR_ID}
-                showGap={sidebarComponent ==='annotations'}
+                showGap={sidebarComponent === 'annotations'}
               >
-                <S.PaddingEditor
-                >
-                  {notebook}
-                </S.PaddingEditor>
-                <S.InEditorSidebar id={IN_EDITOR_SIDEBAR_ID}></S.InEditorSidebar>
+                <S.PaddingEditor>{notebook}</S.PaddingEditor>
+                <S.InEditorSidebar
+                  id={IN_EDITOR_SIDEBAR_ID}
+                ></S.InEditorSidebar>
               </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
             {tabs}
