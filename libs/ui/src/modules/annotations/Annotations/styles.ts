@@ -7,7 +7,7 @@ import {
 } from 'libs/ui/src/primitives';
 
 export const Container = styled.div({
-  width: '240px',
+  width: '320px',
   height: '100%',
   position: 'relative',
 });

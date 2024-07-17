@@ -15,6 +15,7 @@ export const Annotation = styled.div<AnnotationProps>(
   ({ collapsed, offset }) => [
     {
       top: offset,
+      transition: 'top 0.2s',
       zIndex: collapsed ? 0 : 1,
       position: 'absolute',
       width: '100%',
