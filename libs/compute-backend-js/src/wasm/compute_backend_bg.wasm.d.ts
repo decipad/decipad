@@ -2,7 +2,7 @@
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
 export function greet(): void;
-export function parse_csv(a: number, b: number, c: number, d: number): void;
+export function parse_csv(a: number, b: number, c: number): number;
 export function __wbg_computebackend_free(a: number): void;
 export function computebackend_insert_number_column_float(a: number, b: number, c: number, d: number): void;
 export function computebackend_insert_number_column_frac(a: number, b: number, c: number, d: number, e: number): void;
@@ -19,6 +19,10 @@ export function computebackend_ge_mask(a: number, b: number, c: number, d: numbe
 export function computebackend_lt_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_le_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_eq_mask(a: number, b: number, c: number, d: number, e: number): number;
+export function __wbg_serializedresult_free(a: number): void;
+export function serializedresult_new(a: number, b: number): number;
+export function serializedresult_type_array(a: number): number;
+export function serializedresult_data(a: number): number;
 export function __wbg_wasmbindgentestcontext_free(a: number): void;
 export function wasmbindgentestcontext_new(): number;
 export function wasmbindgentestcontext_args(a: number, b: number, c: number): void;

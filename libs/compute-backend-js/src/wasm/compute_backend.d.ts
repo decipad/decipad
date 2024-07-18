@@ -156,6 +156,22 @@ export class ComputeBackend {
   eq_mask(id: string, n: bigint, d: bigint): object;
 }
 /**
+*/
+export class SerializedResult {
+  free(): void;
+/**
+* @param {BigUint64Array} type_array
+* @param {Uint8Array} data
+*/
+  constructor(type_array: BigUint64Array, data: Uint8Array);
+/**
+*/
+  readonly data: Uint8Array;
+/**
+*/
+  readonly type_array: BigUint64Array;
+}
+/**
 * Runtime test harness support instantiated in JS.
 *
 * The node.js entry script instantiates a `Context` here which is used to

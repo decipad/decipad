@@ -1,6 +1,5 @@
 use js_sys::{Object, Uint8Array};
 
-use crate::deci_result::decode_data;
 use crate::types::DeciResult;
 use wasm_bindgen_test::*;
 

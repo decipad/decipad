@@ -5,7 +5,7 @@ mod types;
 
 use infer::infer_columns;
 
-use deci_result::{decode_serialized_result, encode_serialized_resut};
+use deci_result::{deserialize_result, serialize_result, SerializedResult};
 use js_sys;
 use js_sys::Float64Array;
 use num::integer::lcm;
@@ -96,13 +96,10 @@ pub fn internal_parse_csv(
 }
 
 #[wasm_bindgen]
-pub fn parse_csv(csv: String, is_first_header_row: bool) -> Result<Object, ComputeErrors> {
-    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row)?;
+pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
+    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row).unwrap();
 
-    Ok(encode_serialized_resut(
-        DeciResult::Column(csv_columns),
-        None,
-    ))
+    serialize_result(DeciResult::Column(csv_columns))
 }
 #[wasm_bindgen]
 pub struct ComputeBackend {
@@ -253,13 +250,13 @@ impl ComputeBackend {
     }
 
     pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
-        let res = decode_serialized_result(result);
+        let res = deserialize_result(result).unwrap();
         log(&format!("{:?}", res.get_string()));
         res.sum_frac().get_float()
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
-        let res = decode_serialized_result(result);
+        let res = deserialize_result(result);
         log(&format!("{:?}", res));
         return true;
     }
@@ -271,7 +268,7 @@ impl ComputeBackend {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
-        encode_serialized_resut(out, None)
+        serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
 
@@ -282,7 +279,7 @@ impl ComputeBackend {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
-        encode_serialized_resut(out, None)
+        serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
 
@@ -293,7 +290,7 @@ impl ComputeBackend {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
-        encode_serialized_resut(out, None)
+        serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
 
@@ -304,7 +301,7 @@ impl ComputeBackend {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
-        encode_serialized_resut(out, None)
+        serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
 
@@ -315,7 +312,7 @@ impl ComputeBackend {
             DeciResult::Column(items) => out = column.mask_with(DeciResult::Column(items)),
             _ => panic!("Impossible return type"),
         }
-        encode_serialized_resut(out, None)
+        serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
 }
