@@ -6,8 +6,10 @@ import {
   tabletScreenQuery,
 } from 'libs/ui/src/primitives';
 
+const ANNOTATIONS_WIDTH = '320px';
+
 export const Container = styled.div({
-  width: '320px',
+  width: ANNOTATIONS_WIDTH,
   height: '100%',
   position: 'relative',
 
@@ -17,8 +19,22 @@ export const Container = styled.div({
   marginRight: '8px',
 });
 
+const BOTTOM_AND_TOP_SIZE = '80px';
+
 export const Placeholder = styled.div({
-  height: '100%',
+  // We need to to not scroll with the editor.
+  position: 'fixed',
+
+  // top-bar size
+  top: 64,
+
+  // margin-right size
+  right: 16,
+
+  zIndex: 100,
+  width: ANNOTATIONS_WIDTH,
+
+  height: `calc(100vh - ${BOTTOM_AND_TOP_SIZE})`,
   textAlign: 'center',
   display: 'flex',
   flexDirection: 'column',
