@@ -156,11 +156,6 @@ export const PaddingEditor = styled.div({
 
   borderTopLeftRadius: '16px',
   borderTopRightRadius: '16px',
-
-  [tabletScreenQuery]: {
-    paddingTop: '16px',
-    paddingBottom: '16px',
-  },
 });
 
 export const InEditorSidebar = styled.div({
