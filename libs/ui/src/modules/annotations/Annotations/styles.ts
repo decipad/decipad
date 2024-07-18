@@ -10,6 +10,11 @@ export const Container = styled.div({
   width: '320px',
   height: '100%',
   position: 'relative',
+
+  marginLeft: '16px',
+
+  // A bit smaller, to accomodate for scroll bars, that have 8px width.
+  marginRight: '8px',
 });
 
 export const Placeholder = styled.div({

@@ -1,5 +1,4 @@
 import { SidebarComponent } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import {
   cssVar,
@@ -55,28 +54,32 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
 /**
  * Used to wrap the editor + sidebar
  */
-export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
-  (props) => ({
-    // min-height: 0 is very important
-    // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
-    minHeight: '0px',
-    height: '100%',
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'flex-end',
-    padding: '0px 24px 16px',
-    gap: '24px',
-    [tabletScreenQuery]: {
-      gap: 0,
-    },
-    [smallScreenQuery]: {
-      padding: '0px 4px 12px',
-      ...(props.hasTabs && {
-        paddingBottom: '0px',
-      }),
-    },
-  })
-);
+export const MainWrapper = styled.main<{
+  isEmbed: boolean;
+  hasTabs: boolean;
+  isInEditorSidebar: boolean;
+}>((props) => ({
+  // min-height: 0 is very important
+  // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
+  minHeight: '0px',
+  height: '100%',
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'flex-end',
+
+  padding: props.isInEditorSidebar ? '0px 0px 16px 16px' : '0px 24px 16px 16px',
+
+  gap: '24px',
+  [tabletScreenQuery]: {
+    gap: 0,
+  },
+  [smallScreenQuery]: {
+    padding: '0px 4px 12px',
+    ...(props.hasTabs && {
+      paddingBottom: '0px',
+    }),
+  },
+}));
 
 type ArticleWrapperProps = {
   isEmbed: boolean;
@@ -124,18 +127,24 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   width: '100%',
   height: '100%',
   overflowX: 'hidden',
+  overflowY: 'scroll',
+
+  '&::-webkit-scrollbar-track': {
+    backgroundColor: cssVar('backgroundMain'),
+  },
+
+  // backgroundColor: cssVar('backgroundMain'),
 
   borderTopLeftRadius: '16px',
   borderTopRightRadius: '16px',
 });
 
-export const OverflowingEditor = styled.div<{ showGap: boolean }>((props) => ({
+export const OverflowingEditor = styled.div({
   minHeight: '100%',
   width: '100%',
   display: 'flex',
-  gap: props.showGap ? '16px' : '0px',
   position: 'relative',
-}));
+});
 
 export const PaddingEditor = styled.div({
   width: '100%',
@@ -143,6 +152,9 @@ export const PaddingEditor = styled.div({
   backgroundColor: cssVar('backgroundMain'),
   paddingTop: '64px',
   paddingBottom: '200px',
+
+  borderTopLeftRadius: '16px',
+  borderTopRightRadius: '16px',
 
   [tabletScreenQuery]: {
     paddingTop: '16px',
@@ -173,18 +185,21 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     overflowY: 'auto',
     flexShrink: 0,
     width: ComponentWidths[props.sidebarComponent].default,
-    height: 'calc(100% - 12px)',
+    height: '100%',
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
-    '& > :first-child': css({
+
+    '& > :first-child': {
       maxHeight: 'calc(100vh - 80px)',
       width: ComponentWidths[props.sidebarComponent].default,
       height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
-    }),
+    },
+
     [smallScreenQuery]: {
       display: 'none',
     },
+
     [tabletScreenQuery]: {
       position: 'absolute',
       background: cssVar('backgroundMain'),

@@ -65,7 +65,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
 
-      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
+      <S.MainWrapper
+        isEmbed={isEmbed}
+        hasTabs={!!tabs}
+        ref={scrollToRef}
+        isInEditorSidebar={sidebarComponent === 'annotations'}
+      >
         <S.ArticleWrapper
           isEmbed={isEmbed}
           onDragEnd={onDragEnd}
@@ -82,17 +87,24 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               ref={overflowingDiv}
               id="overflowing-editor"
             >
-              <S.OverflowingEditor
-                id={OVERFLOWING_EDITOR_ID}
-                showGap={sidebarComponent === 'annotations'}
-              >
+              <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
                 <S.PaddingEditor>{notebook}</S.PaddingEditor>
                 <S.InEditorSidebar
                   id={IN_EDITOR_SIDEBAR_ID}
                 ></S.InEditorSidebar>
               </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
-            {tabs}
+            <div
+              css={{
+                display: 'flex',
+                width:
+                  sidebarComponent === 'annotations'
+                    ? 'calc(100% - 320px - 32px)'
+                    : '100%',
+              }}
+            >
+              {tabs}
+            </div>
           </div>
         </S.ArticleWrapper>
         <SidebarExtra
