@@ -39,7 +39,7 @@ export const Annotation = styled.div<AnnotationProps>(
         right: 24,
         left: 'auto',
         top: offset,
-        zIndex: 50
+        zIndex: 50,
       },
     },
     deciOverflowYStyles,
