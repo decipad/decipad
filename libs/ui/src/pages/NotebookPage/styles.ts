@@ -72,6 +72,7 @@ export const MainWrapper = styled.main<{
   gap: '24px',
   [tabletScreenQuery]: {
     gap: 0,
+    padding: '0px 16px 16px 16px',
   },
   [smallScreenQuery]: {
     padding: '0px 4px 12px',

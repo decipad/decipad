@@ -5,6 +5,7 @@ import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
+import { tabletScreenQuery } from '../../primitives';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -101,6 +102,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                   sidebarComponent === 'annotations'
                     ? 'calc(100% - 320px - 32px)'
                     : '100%',
+
+                [tabletScreenQuery]: {
+                  width: '100%',
+                },
               }}
             >
               {tabs}
