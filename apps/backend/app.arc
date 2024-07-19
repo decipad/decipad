@@ -329,6 +329,51 @@ resourceusages
 resourceusagehistory
   id *String
 
+# Temporal Service Configuration
+TemporalExecutions:
+  AttributeDefinitions:
+    - AttributeName: ShardId
+      AttributeType: S
+  KeySchema:
+    - AttributeName: ShardId
+      KeyType: HASH
+  ProvisionedThroughput:
+    ReadCapacityUnits: 5
+    WriteCapacityUnits: 5
+
+TemporalNamespaces:
+  AttributeDefinitions:
+    - AttributeName: Namespace
+      AttributeType: S
+  KeySchema:
+    - AttributeName: Namespace
+      KeyType: HASH
+  ProvisionedThroughput:
+    ReadCapacityUnits: 5
+    WriteCapacityUnits: 5
+
+TemporalTasks:
+  AttributeDefinitions:
+    - AttributeName: TaskQueue
+      AttributeType: S
+  KeySchema:
+    - AttributeName: TaskQueue
+      KeyType: HASH
+  ProvisionedThroughput:
+    ReadCapacityUnits: 5
+    WriteCapacityUnits: 5
+
+TemporalActivityInfo:
+  AttributeDefinitions:
+    - AttributeName: ActivityID
+      AttributeType: S
+  KeySchema:
+    - AttributeName: ActivityID
+      KeyType: HASH
+  ProvisionedThroughput:
+    ReadCapacityUnits: 5
+    WriteCapacityUnits: 5
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -553,51 +598,6 @@ timeout 60
 runtime nodejs18.x
 
 # Temporal Service Configuration
-@tables
-TemporalExecutions:
-  AttributeDefinitions:
-    - AttributeName: ShardId
-      AttributeType: S
-  KeySchema:
-    - AttributeName: ShardId
-      KeyType: HASH
-  ProvisionedThroughput:
-    ReadCapacityUnits: 5
-    WriteCapacityUnits: 5
-
-TemporalNamespaces:
-  AttributeDefinitions:
-    - AttributeName: Namespace
-      AttributeType: S
-  KeySchema:
-    - AttributeName: Namespace
-      KeyType: HASH
-  ProvisionedThroughput:
-    ReadCapacityUnits: 5
-    WriteCapacityUnits: 5
-
-TemporalTasks:
-  AttributeDefinitions:
-    - AttributeName: TaskQueue
-      AttributeType: S
-  KeySchema:
-    - AttributeName: TaskQueue
-      KeyType: HASH
-  ProvisionedThroughput:
-    ReadCapacityUnits: 5
-    WriteCapacityUnits: 5
-
-TemporalActivityInfo:
-  AttributeDefinitions:
-    - AttributeName: ActivityID
-      AttributeType: S
-  KeySchema:
-    - AttributeName: ActivityID
-      KeyType: HASH
-  ProvisionedThroughput:
-    ReadCapacityUnits: 5
-    WriteCapacityUnits: 5
-
 @services
 temporal:
   memory: 1024
