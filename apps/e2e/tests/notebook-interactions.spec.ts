@@ -267,3 +267,18 @@ test('check notebook scroll with clicks', async ({ testUser }) => {
     expect(initialscrollPosition !== newscrollPosition).toBeTruthy();
   });
 });
+
+test('copy and paste paragraph', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+  await notebook.focusOnBody();
+  await page.keyboard.type('hello world');
+  const text = page.getByText('hello world');
+  await expect(text).toBeVisible();
+
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('ControlOrMeta+C');
+  await notebook.selectLastParagraph();
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(await text.count()).toBe(2);
+});
