@@ -596,36 +596,3 @@ nasa-gcn/architect-functions-search
 region eu-west-2
 timeout 60
 runtime nodejs18.x
-
-# Temporal Service Configuration
-@services
-temporal:
-  memory: 1024
-  cpu: 512
-  docker: true
-  env:
-    DB: dynamodb
-    DYNAMODB_TABLE: TemporalExecutions
-    DYNAMODB_NAMESPACE_TABLE: TemporalNamespaces
-    DYNAMODB_TASK_TABLE: TemporalTasks
-    DYNAMODB_ACTIVITY_TABLE: TemporalActivityInfo
-  ports:
-    - "7233:7233"
-  image: temporalio/auto-setup:1.9.0
-  subnets:
-    - subnet-0bd4b680f82cf30c9
-    - subnet-0c38dc6c7bceec394
-    - subnet-0c0ef034c345f5de6
-    ## Production values - figure out how to switch between environments
-    # - subnet-11f2d178
-    # - subnet-0d680be2f587d9d2e
-    # - subnet-504e212a
-    # - subnet-04c4364781c4cc563
-    # - subnet-1efa4752
-    # - subnet-05a9729f3d4a238d0
-  securityGroups:
-    - sg-0b9980c94a4064cf6
-  ## Production values - figure out how to switch between environments
-    # - sg-0353413f93ff127d7
-    # - sg-d2a000aa
-  assignPublicIp: ENABLED
