@@ -5,7 +5,11 @@ import { ELEMENT_H1 } from '@udecode/plate-heading';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import type { TEditor } from '@udecode/plate-common';
 import { vi, it, expect } from 'vitest';
-import { ELEMENT_DATA_TAB, ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
+import {
+  ELEMENT_DATA_TAB,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+} from '@decipad/editor-types';
 
 vi.mock('nanoid', () => ({
   nanoid: () => 'mocked-id',
@@ -21,7 +25,7 @@ const EXPECTED_NOTEBOOK = [
         text: 'Welcome to Decipad!',
       },
     ],
-    type:ELEMENT_TITLE,
+    type: ELEMENT_TITLE,
   },
   {
     type: ELEMENT_DATA_TAB,

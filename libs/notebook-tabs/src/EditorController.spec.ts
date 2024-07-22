@@ -1,5 +1,10 @@
 import { vi, it, describe, expect } from 'vitest';
-import { ELEMENT_DATA_TAB, MyValue, TabElement, TitleElement } from '@decipad/editor-types';
+import {
+  ELEMENT_DATA_TAB,
+  MyValue,
+  TabElement,
+  TitleElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
@@ -1070,10 +1075,10 @@ describe.sequential('EditorController', () => {
             ],
             type: 'title',
           },
-        {
-          type: ELEMENT_DATA_TAB,
-          children: [],
-        },
+          {
+            type: ELEMENT_DATA_TAB,
+            children: [],
+          },
           {
             children: [
               {
@@ -1120,10 +1125,10 @@ describe.sequential('EditorController', () => {
             ],
             type: 'title',
           },
-        {
-          type: ELEMENT_DATA_TAB,
-          children: [],
-        },
+          {
+            type: ELEMENT_DATA_TAB,
+            children: [],
+          },
           {
             children: [
               {
@@ -1162,10 +1167,10 @@ describe.sequential('EditorController', () => {
             id: 'titleid',
             type: 'title',
           },
-        {
-          type: ELEMENT_DATA_TAB,
-          children: [],
-        },
+          {
+            type: ELEMENT_DATA_TAB,
+            children: [],
+          },
           {
             children: [
               {
@@ -1226,10 +1231,10 @@ describe.sequential('EditorController', () => {
             ],
             type: 'title',
           },
-        {
-          type: ELEMENT_DATA_TAB,
-          children: [],
-        },
+          {
+            type: ELEMENT_DATA_TAB,
+            children: [],
+          },
           {
             children: [
               {
@@ -1343,7 +1348,7 @@ describe.sequential('EditorController', () => {
   describe.sequential('With sub-editor plugins', () => {
     it.only('works with a plugin that ensures a paragraph on every sub-editor', () => {
       const controller = new EditorController('id', [
-        createTrailingParagraphPlugin()
+        createTrailingParagraphPlugin(),
       ]);
       controller.forceNormalize();
 

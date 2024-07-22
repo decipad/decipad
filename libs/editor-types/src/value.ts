@@ -840,7 +840,11 @@ export type TopLevelValue =
   | SubmitForm
   | IntegrationTypes.IntegrationBlock;
 
-export type NotebookValue = [TitleElement, DataTabElement, ...Array<TabElement>];
+export type NotebookValue = [
+  TitleElement,
+  DataTabElement,
+  ...Array<TabElement>
+];
 
 export type DataTabValue = Array<DataTabChildrenElement>;
 

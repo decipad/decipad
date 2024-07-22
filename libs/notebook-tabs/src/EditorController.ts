@@ -278,7 +278,7 @@ export class EditorController implements RootEditorController {
       {
         id: this.dataTabEditor.id,
         type: ELEMENT_DATA_TAB,
-        children: this.dataTabEditor.children
+        children: this.dataTabEditor.children,
       },
       ...this.tabEditors.map(
         (subEditor): TabElement => ({
@@ -495,8 +495,8 @@ export class EditorController implements RootEditorController {
       this.dataTabEditor.apply({
         type: 'insert_node',
         path: [index],
-        node: child
-      })
+        node: child,
+      });
     }
   }
 

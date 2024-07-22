@@ -1,4 +1,9 @@
-import { DataTabElement, ELEMENT_DATA_TAB, TabElement, TitleElement } from '@decipad/editor-types';
+import {
+  DataTabElement,
+  ELEMENT_DATA_TAB,
+  TabElement,
+  TitleElement,
+} from '@decipad/editor-types';
 import { ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
 import type { TOperation } from '@udecode/plate-common';
 import { Element, Text } from 'slate';
