@@ -5,9 +5,15 @@ import { tree } from '../tree';
 import { buildType, Value } from '@decipad/language-types';
 import { makeContext } from '../../utils/testUtils';
 import { BuiltinContextUtils } from '../../types';
+import { from, slice } from '@decipad/generator-utils';
 
 const randomWords = (count: number) =>
   Array.from({ length: count }, () => Math.random().toString(36).substring(7));
+
+const generator = <T>(col: Array<T>) => {
+  const colGen = from(col);
+  return (start?: number, end?: number) => slice(colGen, start, end);
+};
 
 describe('tree', () => {
   let context: BuiltinContextUtils;
@@ -15,17 +21,21 @@ describe('tree', () => {
   const rowCount = 2_000;
 
   const sourceTable = Value.Table.fromMapping({
-    Column1: Value.Column.fromValues(
-      randomWords(rowCount).map(Value.StringValue.fromValue)
+    Column1: Value.LeanColumn.fromGeneratorAndType(
+      generator(randomWords(rowCount)),
+      { kind: 'string' }
     ),
-    Column2: Value.Column.fromValues(
-      randomWords(rowCount).map(Value.StringValue.fromValue)
+    Column2: Value.LeanColumn.fromGeneratorAndType(
+      generator(randomWords(rowCount)),
+      { kind: 'string' }
     ),
-    Column3: Value.Column.fromValues(
-      randomWords(rowCount).map(Value.StringValue.fromValue)
+    Column3: Value.LeanColumn.fromGeneratorAndType(
+      generator(randomWords(rowCount)),
+      { kind: 'string' }
     ),
-    Column4: Value.Column.fromValues(
-      randomWords(rowCount).map(Value.StringValue.fromValue)
+    Column4: Value.LeanColumn.fromGeneratorAndType(
+      generator(randomWords(rowCount)),
+      { kind: 'string' }
     ),
   });
 
