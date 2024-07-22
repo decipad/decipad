@@ -3,6 +3,7 @@ import type { DeciNumberInput } from '@decipad/number';
 import type DeciNumber from '@decipad/number';
 import { from } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
+import { ColumnBase } from './ColumnBase';
 
 export type Comparable =
   | string
@@ -19,10 +20,11 @@ export type Comparable =
 
 export type ColumnLikeResult<T extends Comparable = Comparable> = ColumnLike<T>;
 
-export class Column<T extends Comparable> implements ColumnLike<T> {
+export class Column<T extends Comparable> extends ColumnBase<T> {
   readonly _values: ReadonlyArray<T>;
 
   constructor(values: T[]) {
+    super();
     if (!Array.isArray(values)) {
       throw new TypeError('expected values to be array');
     }

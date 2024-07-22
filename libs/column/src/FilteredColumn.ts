@@ -1,11 +1,13 @@
 import { filter, slice } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
+import { ColumnBase } from './ColumnBase';
 
-export class FilteredColumn<TValue> implements ColumnLike<TValue> {
+export class FilteredColumn<TValue> extends ColumnBase<TValue> {
   readonly map: boolean[];
   readonly sourceColumn: ColumnLike<TValue>;
 
   constructor(col: ColumnLike<TValue>, map: boolean[]) {
+    super();
     this.sourceColumn = col;
     this.map = map;
   }

@@ -1,19 +1,20 @@
-import { empty, from, generate, slice } from '@decipad/generator-utils';
+import { empty, generate } from '@decipad/generator-utils';
 import { getDefined } from '@decipad/utils';
 import type { ColumnLike } from './ColumnLike';
+import { ColumnBase } from './ColumnBase';
 
 /* eslint-disable no-underscore-dangle */
-export class MappedColumn<TValue> implements ColumnLike<TValue> {
+export class MappedColumn<TValue> extends ColumnBase<TValue> {
   readonly map: number[];
   readonly source: ColumnLike<TValue>;
-  private cache: Promise<Array<TValue>> | undefined;
 
   constructor(col: ColumnLike<TValue>, map: number[]) {
+    super();
     this.source = col;
     this.map = map;
   }
 
-  #values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
     if (this.map.length < 1) {
       return empty();
     }
@@ -30,41 +31,6 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
       const pos = getDefined(this.map[index], `no map at position ${index}`);
       return this.source.atIndex(pos) as TValue;
     });
-  }
-
-  #cacheAndYieldValues(start = 0, end = Infinity): AsyncGenerator<TValue> {
-    // console.log('cacheAndYieldValues', start, end);
-    const toBeCached: Array<TValue> | undefined =
-      start === 0 && end === Infinity ? [] : undefined;
-
-    let done: ((value: TValue[]) => void) | undefined;
-    if (toBeCached) {
-      this.cache = new Promise<TValue[]>((resolve) => {
-        done = resolve;
-      });
-    }
-
-    if (toBeCached) {
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      const self = this;
-      return (async function* generateValues() {
-        for await (const value of self.#values(start, end)) {
-          toBeCached?.push(value);
-          yield value;
-        }
-        if (toBeCached != null && done != null) {
-          done(toBeCached);
-        }
-      })();
-    }
-    return this.#values(start, end);
-  }
-
-  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
-    if (this.cache) {
-      return slice(from(this.cache), start, end);
-    }
-    return this.#cacheAndYieldValues(start, end);
   }
 
   async rowCount() {
