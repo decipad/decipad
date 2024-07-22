@@ -5,6 +5,7 @@ import { ELEMENT_H1 } from '@udecode/plate-heading';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import type { TEditor } from '@udecode/plate-common';
 import { vi, it, expect } from 'vitest';
+import { ELEMENT_DATA_TAB, ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
 
 vi.mock('nanoid', () => ({
   nanoid: () => 'mocked-id',
@@ -20,7 +21,11 @@ const EXPECTED_NOTEBOOK = [
         text: 'Welcome to Decipad!',
       },
     ],
-    type: 'title',
+    type:ELEMENT_TITLE,
+  },
+  {
+    type: ELEMENT_DATA_TAB,
+    children: [],
   },
   {
     children: [
@@ -33,7 +38,7 @@ const EXPECTED_NOTEBOOK = [
         type: 'p',
       },
     ],
-    type: 'tab',
+    type: ELEMENT_TAB,
   },
 ];
 
@@ -41,12 +46,17 @@ it('normalizes empty notebook', () => {
   editor.children = [];
   editor.normalize();
 
-  expect(editor.children).toHaveLength(2);
+  // Title + DataTab + Tab
+  expect(editor.children).toHaveLength(3);
   expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
 });
 
 it('shifts title to the correct place', () => {
   editor.children = [
+    {
+      type: ELEMENT_DATA_TAB,
+      children: [],
+    },
     {
       children: [
         {
@@ -71,7 +81,7 @@ it('shifts title to the correct place', () => {
   ] as any;
   editor.normalize();
 
-  expect(editor.children).toHaveLength(2);
+  expect(editor.children).toHaveLength(3);
   expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
 });
 
@@ -89,7 +99,7 @@ it('migrates old notebooks', () => {
 
   editor.normalize();
 
-  expect(editor.children).toHaveLength(2);
+  expect(editor.children).toHaveLength(3);
   expect(editor.children).toMatchObject([
     {
       children: [
@@ -99,6 +109,10 @@ it('migrates old notebooks', () => {
       ],
       id: 'mocked-id',
       type: 'title',
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      children: [],
     },
     {
       children: [
@@ -140,6 +154,10 @@ it('fixes different order notebooks', () => {
         },
       ],
       type: 'title',
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      children: [],
     },
     {
       children: [

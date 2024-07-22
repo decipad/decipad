@@ -57,6 +57,8 @@ import type {
 import type {
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_DATA_TAB,
+  ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_DIAMOND,
   ELEMENT_DRAW_IMAGE,
   ELEMENT_DROPDOWN,
@@ -798,6 +800,18 @@ export interface TitleElement extends BaseElement {
   type: typeof ELEMENT_TITLE;
   id: string;
   children: [{ text: string }];
+}
+
+export interface DataTabChildrenElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_CHILDREN;
+  id: string;
+  children: [{ text: string }];
+}
+
+export interface DataTabElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB;
+  id: string;
+  children: Array<DataTabChildrenElement>;
 }
 
 export type TopLevelValue =

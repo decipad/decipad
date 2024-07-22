@@ -1,5 +1,5 @@
 import { Editor, Element } from 'slate';
-import type { TabElement, TitleElement } from '@decipad/editor-types';
+import { DataTabElement, ELEMENT_DATA_TAB, TabElement, TitleElement } from '@decipad/editor-types';
 import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
@@ -113,7 +113,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   if (isEditor(node)) return false;
   if (!isElement(node)) return false;
 
-  if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB) return false;
+  if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB || node.type === ELEMENT_DATA_TAB) return false;
 
   if (node.type === ELEMENT_H1 && isFirstOfOldNodes(path)) {
     const oldTitle = node.children[0].text as string;
@@ -214,10 +214,30 @@ const removeExtraTitles: CurriedNormalizePlugin = (editor) => (entry) => {
   return true;
 };
 
+const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
+  const [node] = entry;
+
+  if (!isEditor(node)) return false;
+  if (editor.children.at(1)?.type === ELEMENT_DATA_TAB) return false;
+
+  editor.apply({
+    type: 'insert_node',
+    path: [1],
+    node: {
+      type: ELEMENT_DATA_TAB,
+      id: nanoid(),
+      children: [],
+    } satisfies DataTabElement
+  })
+
+  return true;
+}
+
 export const normalizers = (editor: TEditor): Array<NormalizePlugin> => [
   findOrInsertTitlePlugin(editor),
   ensureOneTabPlugin(editor),
   migrateOlderNodes(editor),
   ensureParagraphInTab(editor),
   removeExtraTitles(editor),
+  ensureDataTab(editor)
 ];
