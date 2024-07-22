@@ -1,16 +1,14 @@
 import { map } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
-import { ColumnBase } from './ColumnBase';
 
 type MapFunction<TValue> = (value: TValue, index: number) => Promise<TValue>;
 
 /* eslint-disable no-underscore-dangle */
-export class FMappedColumn<TValue> extends ColumnBase<TValue> {
+export class FMappedColumn<TValue> implements ColumnLike<TValue> {
   readonly map: MapFunction<TValue>;
   readonly source: ColumnLike<TValue>;
 
   constructor(col: ColumnLike<TValue>, mapF: MapFunction<TValue>) {
-    super();
     this.source = col;
     this.map = mapF;
   }

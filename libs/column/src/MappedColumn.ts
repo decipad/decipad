@@ -1,15 +1,13 @@
 import { empty, generate } from '@decipad/generator-utils';
 import { getDefined } from '@decipad/utils';
 import type { ColumnLike } from './ColumnLike';
-import { ColumnBase } from './ColumnBase';
 
 /* eslint-disable no-underscore-dangle */
-export class MappedColumn<TValue> extends ColumnBase<TValue> {
+export class MappedColumn<TValue> implements ColumnLike<TValue> {
   readonly map: number[];
   readonly source: ColumnLike<TValue>;
 
   constructor(col: ColumnLike<TValue>, map: number[]) {
-    super();
     this.source = col;
     this.map = map;
   }

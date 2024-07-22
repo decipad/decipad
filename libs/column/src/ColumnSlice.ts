@@ -1,14 +1,12 @@
 import { firstOrUndefined, slice } from '@decipad/generator-utils';
 import type { ColumnLike } from './ColumnLike';
-import { ColumnBase } from './ColumnBase';
 
-export class ColumnSlice<TValue> extends ColumnBase<TValue> {
+export class ColumnSlice<TValue> implements ColumnLike<TValue> {
   readonly begin: number;
   readonly end: number;
   readonly sourceColumn: ColumnLike<TValue>;
 
   constructor(sourceColumn: ColumnLike<TValue>, begin: number, end: number) {
-    super();
     this.sourceColumn = sourceColumn;
     this.begin = begin;
     this.end = end;

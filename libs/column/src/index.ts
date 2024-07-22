@@ -1,4 +1,3 @@
-export * from './ColumnBase';
 export * from './ColumnLike';
 export * from './Column';
 export * from './MappedColumn';

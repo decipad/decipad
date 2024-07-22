@@ -1,12 +1,10 @@
-import { ColumnBase } from './ColumnBase';
 import type { ColumnLike } from './ColumnLike';
 
-export class FilteredColumnStream<TValue> extends ColumnBase<TValue> {
+export class FilteredColumnStream<TValue> implements ColumnLike<TValue> {
   readonly map: ColumnLike<boolean>;
   readonly sourceColumn: ColumnLike<TValue>;
 
   constructor(col: ColumnLike<TValue>, map: ColumnLike<boolean>) {
-    super();
     this.sourceColumn = col;
     this.map = map;
   }
