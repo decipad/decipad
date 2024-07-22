@@ -142,6 +142,8 @@ export class BlockProcessor {
       this.Computer
     );
 
+    console.log(changedProgram);
+
     await this.Computer.pushComputeDelta({
       program: {
         upsert: changedProgram,
