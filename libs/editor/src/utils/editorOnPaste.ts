@@ -5,6 +5,7 @@ import type {
   TopLevelValue,
   MyNode,
   ElementKind,
+  MyValue,
 } from '@decipad/editor-types';
 import {
   ELEMENT_CALLOUT,
@@ -53,7 +54,9 @@ export const editorOnPaste = (
 
   if (e.clipboardData.types.includes('application/x-slate-fragment')) {
     const data = e.clipboardData.getData('application/x-slate-fragment');
-    let decodedData = JSON.parse(decodeURIComponent(window.atob(data)));
+    let decodedData: MyValue = JSON.parse(
+      decodeURIComponent(window.atob(data))
+    );
 
     if (topLevelNode?.type !== ELEMENT_TABLE) {
       decodedData = decodedData.map((node: MyNode) => clone(computer, node));
