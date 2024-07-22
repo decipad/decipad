@@ -33,15 +33,18 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
   }
 
   #cacheAndYieldValues(start = 0, end = Infinity): AsyncGenerator<TValue> {
-    const cache = [];
+    const cache: Array<TValue> | undefined =
+      start === 0 && end === Infinity ? [] : undefined;
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const self = this;
     return (async function* generateValues() {
       for await (const value of self.#values(start, end)) {
-        cache.push(value);
+        cache?.push(value);
         yield value;
       }
-      self.cache = cache;
+      if (cache != null) {
+        self.cache = cache;
+      }
     })();
   }
 
