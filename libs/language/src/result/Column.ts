@@ -1,16 +1,15 @@
 /* eslint-disable no-underscore-dangle */
-import { ColumnBase, type ColumnLike } from '@decipad/column';
+import type { ColumnLike } from '@decipad/column';
 import { from } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Comparable } from '@decipad/language-types';
 
 export type ColumnLikeResult<T = Comparable> = ColumnLike<T>;
 
-export class Column<T = Comparable> extends ColumnBase<T> {
+export class Column<T = Comparable> implements ColumnLike<T> {
   readonly _values: ReadonlyArray<T>;
 
   constructor(values: T[]) {
-    super();
     this._values = values as ReadonlyArray<T>;
   }
   async atIndex(i: number) {
