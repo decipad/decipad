@@ -206,7 +206,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     '& > :first-child': {
       maxHeight: 'calc(100vh - 80px)',
       width: ComponentWidths[props.sidebarComponent].default,
-      height: props.sidebarComponent === 'publishing' ? 'auto' : '100%',
+      height: props.sidebarComponent === 'publishing' ? undefined : '100%',
     },
 
     [smallScreenQuery]: {

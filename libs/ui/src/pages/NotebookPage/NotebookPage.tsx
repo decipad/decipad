@@ -82,9 +82,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               ref={overflowingDiv}
               id="overflowing-editor"
             >
+              {!isInEditorSidebar && <SketchyTopRightEditorCorner />}
               <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
                 <S.PaddingEditor>
-                  <SketchyTopRightEditorCorner />
+                  {isInEditorSidebar && <SketchyTopRightEditorCorner />}
                   {notebook}
                 </S.PaddingEditor>
                 <S.InEditorSidebar
