@@ -60,6 +60,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   } = useDraggingScroll<HTMLDivElement>();
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
+  const isInEditorSidebar = sidebarComponent === 'annotations';
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
@@ -69,7 +70,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         isEmbed={isEmbed}
         hasTabs={!!tabs}
         ref={scrollToRef}
-        isInEditorSidebar={sidebarComponent === 'annotations'}
+        isInEditorSidebar={isInEditorSidebar}
       >
         <S.ArticleWrapper
           isEmbed={isEmbed}
@@ -82,16 +83,17 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               id="overflowing-editor"
             >
               <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
-                <S.PaddingEditor>{notebook}</S.PaddingEditor>
+                <S.PaddingEditor>
+                  <SketchyTopRightEditorCorner />
+                  {notebook}
+                </S.PaddingEditor>
                 <S.InEditorSidebar
                   id={IN_EDITOR_SIDEBAR_ID}
                 ></S.InEditorSidebar>
               </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
             {tabs != null && (
-              <S.TabWrapper
-                isInEditorSidebar={sidebarComponent === 'annotations'}
-              >
+              <S.TabWrapper isInEditorSidebar={isInEditorSidebar}>
                 {tabs}
               </S.TabWrapper>
             )}
@@ -127,3 +129,11 @@ const SidebarExtra: FC<{
     </S.AsideWrapper>
   );
 };
+
+const SketchyTopRightEditorCorner: FC = () => (
+  <S.TopRightWrapper>
+    <div>
+      <div />
+    </div>
+  </S.TopRightWrapper>
+);

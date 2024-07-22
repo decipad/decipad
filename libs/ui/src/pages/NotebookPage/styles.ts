@@ -161,6 +161,18 @@ export const PaddingEditor = styled.div({
   backgroundColor: cssVar('backgroundMain'),
   paddingTop: '64px',
   paddingBottom: '200px',
+
+  position: 'relative',
+
+  // '::before': {
+  //   display: 'absolute',
+  //   content: '""',
+  //   top: 0,
+  //   right: 0,
+  //   width: '16px',
+  //   height: '16px',
+  //   backgroundColor: 'red',
+  // },
 });
 
 export const InEditorSidebar = styled.div({
@@ -216,3 +228,25 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     },
   })
 );
+
+export const TopRightWrapper = styled.div({
+  position: 'absolute',
+  width: '16px',
+  height: '16px',
+  right: 0,
+  top: 0,
+
+  '> div': {
+    position: 'fixed',
+    width: '16px',
+    height: '16px',
+    backgroundColor: cssVar('backgroundAccent'),
+    '> div': {
+      position: 'fixed',
+      width: '16px',
+      height: '16px',
+      borderTopRightRadius: '16px',
+      backgroundColor: cssVar('backgroundMain'),
+    },
+  },
+});
