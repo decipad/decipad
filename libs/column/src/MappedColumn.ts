@@ -1,4 +1,4 @@
-import { empty, generate } from '@decipad/generator-utils';
+import { empty, from, generate, slice } from '@decipad/generator-utils';
 import { getDefined } from '@decipad/utils';
 import type { ColumnLike } from './ColumnLike';
 
@@ -6,13 +6,14 @@ import type { ColumnLike } from './ColumnLike';
 export class MappedColumn<TValue> implements ColumnLike<TValue> {
   readonly map: number[];
   readonly source: ColumnLike<TValue>;
+  private cache: Array<TValue> | undefined;
 
   constructor(col: ColumnLike<TValue>, map: number[]) {
     this.source = col;
     this.map = map;
   }
 
-  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+  #values(start = 0, end = Infinity): AsyncGenerator<TValue> {
     if (this.map.length < 1) {
       return empty();
     }
@@ -29,6 +30,26 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
       const pos = getDefined(this.map[index], `no map at position ${index}`);
       return this.source.atIndex(pos) as TValue;
     });
+  }
+
+  #cacheAndYieldValues(start = 0, end = Infinity): AsyncGenerator<TValue> {
+    const cache = [];
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const self = this;
+    return (async function* generateValues() {
+      for await (const value of self.#values(start, end)) {
+        cache.push(value);
+        yield value;
+      }
+      self.cache = cache;
+    })();
+  }
+
+  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+    if (this.cache) {
+      return slice(from(this.cache), start, end);
+    }
+    return this.#cacheAndYieldValues(start, end);
   }
 
   async rowCount() {
