@@ -5,7 +5,6 @@ import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
-import { tabletScreenQuery } from '../../primitives';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -77,13 +76,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
-          <div
-            css={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
+          <S.EditorAndTabWrapper>
             <S.NotebookSpacingWrapper
               ref={overflowingDiv}
               id="overflowing-editor"
@@ -95,22 +88,14 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
                 ></S.InEditorSidebar>
               </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
-            <div
-              css={{
-                display: 'flex',
-                width:
-                  sidebarComponent === 'annotations'
-                    ? 'calc(100% - 320px - 32px)'
-                    : '100%',
-
-                [tabletScreenQuery]: {
-                  width: '100%',
-                },
-              }}
-            >
-              {tabs}
-            </div>
-          </div>
+            {tabs != null && (
+              <S.TabWrapper
+                isInEditorSidebar={sidebarComponent === 'annotations'}
+              >
+                {tabs}
+              </S.TabWrapper>
+            )}
+          </S.EditorAndTabWrapper>
         </S.ArticleWrapper>
         <SidebarExtra
           showSidebar={showSidebar}

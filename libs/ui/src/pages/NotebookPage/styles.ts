@@ -105,7 +105,6 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   // min-width: 0 is very important
   // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
   width: '100%',
-  borderRadius: '16px',
   display: 'flex',
 
   [tabletScreenQuery]: {
@@ -116,14 +115,28 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   ...(props.isEmbed && {
     margin: '0px',
   }),
-
-  '> :last-child': {
-    borderBottomLeftRadius: '16px',
-    borderBottomRightRadius: '16px',
-  },
 }));
 
-// TODO: merge this one down.
+export const EditorAndTabWrapper = styled.div({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+
+  borderRadius: '16px',
+  overflow: 'hidden',
+});
+
+export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
+  (props) => ({
+    display: 'flex',
+    width: props.isInEditorSidebar ? 'calc(100% - 320px - 32px)' : '100%',
+
+    [tabletScreenQuery]: {
+      width: '100%',
+    },
+  })
+);
+
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   width: '100%',
   height: '100%',
@@ -133,11 +146,6 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   '&::-webkit-scrollbar-track': {
     backgroundColor: cssVar('backgroundMain'),
   },
-
-  // backgroundColor: cssVar('backgroundMain'),
-
-  borderTopLeftRadius: '16px',
-  borderTopRightRadius: '16px',
 });
 
 export const OverflowingEditor = styled.div({
@@ -153,9 +161,6 @@ export const PaddingEditor = styled.div({
   backgroundColor: cssVar('backgroundMain'),
   paddingTop: '64px',
   paddingBottom: '200px',
-
-  borderTopLeftRadius: '16px',
-  borderTopRightRadius: '16px',
 });
 
 export const InEditorSidebar = styled.div({
