@@ -19,7 +19,7 @@ test('Checks notebook embeds @embeds', async ({ testUser }) => {
   ).toBeVisible();
 
   await page.setContent(`
-    <h1>Mocked Stripe Checkout Page</h1><button id="redirect_button" onClick="window.location.replace('${currentRoute}')">Redirect do Decipad</button>
+    <button id="redirect_button" onClick="window.location.replace('${currentRoute}')">Redirect do Decipad</button>
   `);
   await page.click('#redirect_button');
 
