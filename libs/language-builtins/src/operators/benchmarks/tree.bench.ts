@@ -18,7 +18,7 @@ const generator = <T>(col: Array<T>) => {
 describe('tree', () => {
   let context: BuiltinContextUtils;
 
-  const rowCount = 2_000;
+  const rowCount = 500;
 
   const sourceTable = Value.Table.fromMapping({
     Column1: Value.LeanColumn.fromGeneratorAndType(
