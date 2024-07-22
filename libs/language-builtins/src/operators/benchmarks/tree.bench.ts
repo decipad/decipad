@@ -12,7 +12,7 @@ const randomWords = (count: number) =>
 describe('tree', () => {
   let context: BuiltinContextUtils;
 
-  const rowCount = 1000;
+  const rowCount = 2_000;
 
   const sourceTable = Value.Table.fromMapping({
     Column1: Value.Column.fromValues(
@@ -45,7 +45,6 @@ describe('tree', () => {
       );
     },
     {
-      iterations: 1,
       throws: true,
       setup: () => {
         context = makeContext();
