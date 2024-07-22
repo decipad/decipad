@@ -220,7 +220,7 @@ function makeMutClosure(arg0, arg1, dtor, f) {
     return real;
 }
 function __wbg_adapter_26(arg0, arg1, arg2) {
-    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h02f6796a04877a0e(arg0, arg1, addHeapObject(arg2));
+    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h4e70bdcabdd9d6f5(arg0, arg1, addHeapObject(arg2));
 }
 
 /**
@@ -387,8 +387,8 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_93(arg0, arg1, arg2, arg3, arg4) {
-    wasm.wasm_bindgen__convert__closures__invoke3_mut__h27fbc6d6755e1f58(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
+function __wbg_adapter_96(arg0, arg1, arg2, arg3, arg4) {
+    wasm.wasm_bindgen__convert__closures__invoke3_mut__h01edd8e2b43b0a4e(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
 function handleError(f, args) {
@@ -398,16 +398,16 @@ function handleError(f, args) {
         wasm.__wbindgen_exn_store(addHeapObject(e));
     }
 }
-function __wbg_adapter_108(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen__convert__closures__invoke2_mut__h7b422848723f859b(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
+function __wbg_adapter_111(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen__convert__closures__invoke2_mut__h6efeb0d8eaf4b568(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 /**
 */
-export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
+export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
 /**
 */
-export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
+export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
 
 const ComputeBackendFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
@@ -566,6 +566,30 @@ export class ComputeBackend {
     */
     sum_result_fraction_column(result) {
         const ret = wasm.computebackend_sum_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
+        return ret;
+    }
+    /**
+    * @param {object} result
+    * @returns {number}
+    */
+    min_result_fraction_column(result) {
+        const ret = wasm.computebackend_min_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
+        return ret;
+    }
+    /**
+    * @param {object} result
+    * @returns {number}
+    */
+    max_result_fraction_column(result) {
+        const ret = wasm.computebackend_max_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
+        return ret;
+    }
+    /**
+    * @param {object} result
+    * @returns {number}
+    */
+    mean_result_fraction_column(result) {
+        const ret = wasm.computebackend_mean_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
         return ret;
     }
     /**
@@ -959,7 +983,7 @@ export function __wbg_forEach_2be8de7347d63332(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_93(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_96(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -992,7 +1016,7 @@ export function __wbg_new_81740750da40724f(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_108(a, state0.b, arg0, arg1);
+                return __wbg_adapter_111(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1148,7 +1172,7 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper528(arg0, arg1, arg2) {
+export function __wbindgen_closure_wrapper564(arg0, arg1, arg2) {
     const ret = makeMutClosure(arg0, arg1, 120, __wbg_adapter_26);
     return addHeapObject(ret);
 };

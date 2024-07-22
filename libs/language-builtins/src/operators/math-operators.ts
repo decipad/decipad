@@ -3,6 +3,7 @@ import type { DeciNumberBase } from '@decipad/number';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, produce, getInstanceof } from '@decipad/utils';
 import { sort } from '@decipad/column';
+import { computeBackendSingleton, serializeResultForRust } from '@decipad/wasm';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
@@ -56,59 +57,64 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
 const firstArgumentReducedFunctor = async ([t]: Type[]) => t.reduced();
 
 const max = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
-  let max: ValueTypes.Value | undefined;
-  if (!Value.isColumnLike(value)) {
-    return Promise.resolve(value);
-  }
-
-  for await (const val of value.values()) {
-    if (max) {
-      if (compare(val, max) > 0) {
-        max = val;
+  const column = await serializeResultForRust({
+    type: {
+      kind: 'column',
+      indexedBy: 'number',
+      cellType: { kind: 'number' },
+    },
+    async *value() {
+      for await (const i of Value.getColumnLike(value).values()) {
+        yield coherceToFraction(await i.getData());
       }
-    } else {
-      max = val;
-    }
-  }
-  if (max == null) {
-    throw new RuntimeError('max: no elements');
-  }
-  return max;
+    },
+  });
+
+  const max =
+    computeBackendSingleton.computeBackend.max_result_fraction_column(column);
+
+  return Value.Scalar.fromValue(max);
 };
 
 const min = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
-  let min: ValueTypes.Value | undefined;
-  if (!Value.isColumnLike(value)) {
-    return Promise.resolve(value);
-  }
-  for await (const val of value.values()) {
-    if (min) {
-      if (compare(val, min) < 0) {
-        min = val;
+  const column = await serializeResultForRust({
+    type: {
+      kind: 'column',
+      indexedBy: 'number',
+      cellType: { kind: 'number' },
+    },
+    async *value() {
+      for await (const i of Value.getColumnLike(value).values()) {
+        yield coherceToFraction(await i.getData());
       }
-    } else {
-      min = val;
-    }
-  }
-  if (min == null) {
-    throw new RuntimeError('min: no elements');
-  }
-  return min;
+    },
+  });
+
+  const min =
+    computeBackendSingleton.computeBackend.min_result_fraction_column(column);
+
+  return Value.Scalar.fromValue(min);
 };
 
 const average = async ([
   value,
 ]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
-  let acc = ZERO;
-  if (!Value.isColumnLike(value)) {
-    return Promise.resolve(value);
-  }
-  let count = 0n;
-  for await (const val of value.values()) {
-    count += 1n;
-    acc = acc.add(coherceToFraction(await val.getData()));
-  }
-  return Value.Scalar.fromValue(acc.div(N(count)));
+  const column = await serializeResultForRust({
+    type: {
+      kind: 'column',
+      indexedBy: 'number',
+      cellType: { kind: 'number' },
+    },
+    async *value() {
+      for await (const i of Value.getColumnLike(value).values()) {
+        yield coherceToFraction(await i.getData());
+      }
+    },
+  });
+
+  const mean =
+    computeBackendSingleton.computeBackend.mean_result_fraction_column(column);
+  return Value.Scalar.fromValue(mean);
 };
 
 const median = async (

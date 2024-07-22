@@ -30,16 +30,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         computeBackendSingleton.computeBackend.sum_result_fraction_column(
           column
         );
-      /*
-      for await (const v of Value.getColumnLike(nums).values()) {
-        const f = coherceToFraction(await v.getData());
-        if (f.infinite) {
-          return Value.Scalar.fromValue(f);
-        }
-        const ff = f.valueOf();
-        acc += ff;
-      }
-        */
 
       return Value.Scalar.fromValue(sum);
     },

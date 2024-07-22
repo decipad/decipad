@@ -249,10 +249,24 @@ impl ComputeBackend {
         return vec![sum, my_lcm];
     }
 
-    pub fn sum_result_fraction_column(&mut self, result: js_sys::Object) -> f64 {
+    pub fn sum_result_fraction_column(&self, result: js_sys::Object) -> f64 {
         let res = deserialize_result(result).unwrap();
-        log(&format!("{:?}", res.get_string()));
         res.sum_frac().get_float()
+    }
+
+    pub fn min_result_fraction_column(&self, result: js_sys::Object) -> f64 {
+        let res = deserialize_result(result).unwrap();
+        res.min().get_float()
+    }
+
+    pub fn max_result_fraction_column(&self, result: js_sys::Object) -> f64 {
+        let res = deserialize_result(result).unwrap();
+        res.max().get_float()
+    }
+
+    pub fn mean_result_fraction_column(&self, result: js_sys::Object) -> f64 {
+        let res = deserialize_result(result).unwrap();
+        res.mean().get_float()
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
