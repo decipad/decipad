@@ -63,6 +63,7 @@ import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import stringify from 'json-stringify-safe';
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
+import { SUB_EDITOR_OFFSET } from './constants';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
@@ -71,6 +72,8 @@ const DATA_TAB_INDEX = 0;
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
 );
+
+const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
 
 /**
  * Editor Controller Class
@@ -530,14 +533,17 @@ export class EditorController implements RootEditorController {
       return;
     }
 
-    [this.tabEditors[op.path[0] - 1], this.tabEditors[op.newPath[0] - 1]] = [
-      this.tabEditors[op.newPath[0] - 1],
-      this.tabEditors[op.path[0] - 1],
+    const originalIndex = getOffsetIndex(op.path[0]);
+    const newIndex = getOffsetIndex(op.newPath[0]);
+
+    [this.tabEditors[originalIndex], this.tabEditors[newIndex]] = [
+      this.tabEditors[newIndex],
+      this.tabEditors[originalIndex],
     ];
 
-    [this.children[op.path[0]], this.children[op.newPath[0]]] = [
-      this.children[op.newPath[0]],
-      this.children[op.path[0]],
+    [this.children[originalIndex + 1], this.children[newIndex + 1]] = [
+      this.children[newIndex + 1],
+      this.children[originalIndex + 1],
     ];
   }
 
@@ -545,11 +551,13 @@ export class EditorController implements RootEditorController {
     if (path.length < 1) {
       throw new Error('Could not get target editor from empty path');
     }
+
     const [rootChildIndex] = path;
     if (rootChildIndex === 0) {
       return [this.titleEditor, true];
     }
-    const tabEditor = this.tabEditors[rootChildIndex - 1];
+
+    const tabEditor = this.tabEditors[getOffsetIndex(rootChildIndex)];
     if (!tabEditor) {
       throw new Error(
         `Could not get tab editor for child index ${rootChildIndex}`
@@ -571,7 +579,7 @@ export class EditorController implements RootEditorController {
     }
 
     if (!isTitleEditor) {
-      const tabIndex = op.path[0] - 1;
+      const tabIndex = getOffsetIndex(op.path[0]);
       const tab = this.tabEditors[tabIndex];
       if (tab) {
         for (const [key, value] of Object.entries(op.newProperties)) {
@@ -590,8 +598,7 @@ export class EditorController implements RootEditorController {
   }
 
   private RemoveTabOp(op: TRemoveNodeOperation<TabElement>): void {
-    const index = op.path[0];
-    this.tabEditors.splice(index - 1, 1);
+    this.tabEditors.splice(getOffsetIndex(op.path[0]), 1);
     this.events.next({ type: 'remove-tab' });
   }
 
@@ -616,13 +623,11 @@ export class EditorController implements RootEditorController {
   }
 
   private unguardedApply(op: TOperation): void {
-    // console.log('>>>>> EditorController unguardedApply', op);
     if (op.FROM_ROOT) {
       return;
     }
 
     const isTopLevel = this.handleTopLevelOps(op);
-    // console.log('isTopLevel', isTopLevel);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
       // Remote event to the title (no need to translate down)
@@ -632,19 +637,17 @@ export class EditorController implements RootEditorController {
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);
         translatedOp.FROM_ROOT = true;
-        const tabEditorIndex = tabIndex - 1;
+
+        const tabEditorIndex = getOffsetIndex(tabIndex);
         const tabEditor = this.tabEditors[tabEditorIndex];
+
         if (!tabEditor) {
           console.error('editor controller apply', op);
           console.error('tab editors count:', this.tabEditors.length);
           console.error('children count:', this.children.length);
           throw new Error(`Could not find editor at index ${tabEditorIndex}`);
         }
-        // console.log(
-        //   'going to apply to tab editor',
-        //   tabEditorIndex,
-        //   translatedOp
-        // );
+
         tabEditor.apply(translatedOp);
       }
     }
@@ -862,7 +865,7 @@ export class EditorController implements RootEditorController {
         throw new Error(`Could not find tab editor with id ${tabId}`);
       }
 
-      const translatedOp = translateOpUp(tabIndex + 1, op);
+      const translatedOp = translateOpUp(tabIndex + SUB_EDITOR_OFFSET, op);
 
       translatedOp.IS_LOCAL = true;
       this.apply(translatedOp);

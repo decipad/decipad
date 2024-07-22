@@ -237,7 +237,7 @@ export const normalizers = (editor: TEditor): Array<NormalizePlugin> => [
   findOrInsertTitlePlugin(editor),
   ensureOneTabPlugin(editor),
   migrateOlderNodes(editor),
+  ensureDataTab(editor),
   ensureParagraphInTab(editor),
   removeExtraTitles(editor),
-  ensureDataTab(editor)
 ];
