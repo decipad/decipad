@@ -6,7 +6,7 @@ import type { ColumnLike } from './ColumnLike';
 export class MappedColumn<TValue> implements ColumnLike<TValue> {
   readonly map: number[];
   readonly source: ColumnLike<TValue>;
-  private cache: Array<TValue> | undefined;
+  private cache: Promise<Array<TValue>> | undefined;
 
   constructor(col: ColumnLike<TValue>, map: number[]) {
     this.source = col;
@@ -33,19 +33,31 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
   }
 
   #cacheAndYieldValues(start = 0, end = Infinity): AsyncGenerator<TValue> {
-    const cache: Array<TValue> | undefined =
+    // console.log('cacheAndYieldValues', start, end);
+    const toBeCached: Array<TValue> | undefined =
       start === 0 && end === Infinity ? [] : undefined;
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
-    const self = this;
-    return (async function* generateValues() {
-      for await (const value of self.#values(start, end)) {
-        cache?.push(value);
-        yield value;
-      }
-      if (cache != null) {
-        self.cache = cache;
-      }
-    })();
+
+    let done: ((value: TValue[]) => void) | undefined;
+    if (toBeCached) {
+      this.cache = new Promise<TValue[]>((resolve) => {
+        done = resolve;
+      });
+    }
+
+    if (toBeCached) {
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      const self = this;
+      return (async function* generateValues() {
+        for await (const value of self.#values(start, end)) {
+          toBeCached?.push(value);
+          yield value;
+        }
+        if (toBeCached != null && done != null) {
+          done(toBeCached);
+        }
+      })();
+    }
+    return this.#values(start, end);
   }
 
   values(start = 0, end = Infinity): AsyncGenerator<TValue> {
