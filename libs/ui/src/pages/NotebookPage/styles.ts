@@ -67,7 +67,7 @@ export const MainWrapper = styled.main<{
   display: 'flex',
   justifyContent: 'flex-end',
 
-  padding: props.isInEditorSidebar ? '0px 0px 16px 16px' : '0px 24px 16px 16px',
+  padding: props.isInEditorSidebar ? '0px 0px 16px 24px' : '0px 24px 16px 24px',
 
   gap: '24px',
   [tabletScreenQuery]: {
