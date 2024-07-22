@@ -3,8 +3,10 @@ import { OVERFLOWING_EDITOR_ID } from '../constants';
 
 const PADDING_TOP = 200;
 
-export const useVerticalOffset = (blockRef: RefObject<HTMLElement>): number => {
-  const [offset, setOffset] = useState(0);
+export const useVerticalOffset = (
+  blockRef: RefObject<HTMLElement>
+): number | undefined => {
+  const [offset, setOffset] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     if (blockRef.current == null) {
@@ -30,6 +32,10 @@ export const useVerticalOffset = (blockRef: RefObject<HTMLElement>): number => {
       blockObserver.disconnect();
     };
   }, [blockRef]);
+
+  if (offset == null) {
+    return undefined;
+  }
 
   return offset + PADDING_TOP;
 };

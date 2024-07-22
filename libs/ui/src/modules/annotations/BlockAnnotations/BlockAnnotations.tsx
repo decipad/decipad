@@ -80,6 +80,10 @@ const CurrentBlockAnnotations: FC<
     useAnnotationActions(blockId);
   const { scenarioId } = useAnnotations();
 
+  if (offset == null) {
+    return null;
+  }
+
   return (
     <AnimatePresence>
       <Styled.Annotation
@@ -129,6 +133,10 @@ const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
   const offset = useVerticalOffset(blockRef);
   const { scenarioId } = useAnnotations();
   const notebookId = useNotebookId();
+
+  if (offset == null) {
+    return null;
+  }
 
   return (
     <AnimatePresence>
