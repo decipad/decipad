@@ -24,8 +24,11 @@ import {
   isElement,
   removeNodes,
 } from '@udecode/plate-common';
-import type {
+import {
   AnyElement,
+  DataTabElement,
+  DataTabValue,
+  ELEMENT_DATA_TAB,
   MyEditor,
   MyPlatePlugin,
   MyTabEditor,
@@ -47,7 +50,7 @@ import {
   translateOpUp,
   translatePathUp,
 } from './TranslatePaths';
-import { IsTab, IsTitle } from './utils';
+import { IsDataTab, IsTab, IsTitle } from './utils';
 import {
   type BaseEditor,
   createEditor,
@@ -63,23 +66,11 @@ import { normalizers } from './RootEditor/plugins';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
+const DATA_TAB_INDEX = 0;
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
 );
-
-/**
- * Helper error class to make errors more visible on sentry.
- */
-
-export class OutOfSyncError extends Error {
-  public op: TOperation;
-
-  constructor(error: string, op: TOperation) {
-    super(error);
-    this.op = op;
-  }
-}
 
 /**
  * Editor Controller Class
@@ -103,6 +94,7 @@ export class EditorController implements RootEditorController {
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
   private mirrorEditor: PlateEditor<NotebookValue>;
+  private dataTabEditor: PlateEditor<DataTabValue>;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -116,6 +108,7 @@ export class EditorController implements RootEditorController {
     this.events = new Subject();
     this.titleEditor = this.createTitleEditor();
     this.mirrorEditor = this.createMirrorEditor();
+    this.dataTabEditor = this.createDataTabEditor();
   }
 
   private debugPrintMirrorState() {
@@ -201,6 +194,39 @@ export class EditorController implements RootEditorController {
     return mirrorEditor;
   }
 
+  private createDataTabEditor(): PlateEditor<DataTabValue> {
+    const dataTabEditor = createPlateEditor<DataTabValue>({
+      plugins: [],
+    });
+
+    const { apply, onChange } = dataTabEditor;
+
+    dataTabEditor.apply = (op) => {
+      // Cancel any selection events.
+      if (op.type === 'set_selection') {
+        return;
+      }
+
+      if (op.FROM_ROOT) {
+        this.events.next({ type: 'any-change', op });
+        apply(op);
+        return;
+      }
+
+      const translatedOp = translateOpUp(DATA_TAB_INDEX, op);
+
+      translatedOp.IS_LOCAL = true;
+      this.apply(translatedOp);
+    };
+
+    dataTabEditor.onChange = () => {
+      onChange();
+      this.onChange();
+    };
+
+    return dataTabEditor;
+  }
+
   public selectTab(tabIndex: number) {
     this.selectedTab = tabIndex;
   }
@@ -246,6 +272,11 @@ export class EditorController implements RootEditorController {
   public get children(): NotebookValue {
     return [
       this.titleEditor.children[0] as TitleElement,
+      {
+        id: this.dataTabEditor.id,
+        type: ELEMENT_DATA_TAB,
+        children: this.dataTabEditor.children
+      },
       ...this.tabEditors.map(
         (subEditor): TabElement => ({
           type: ELEMENT_TAB,
@@ -381,6 +412,12 @@ export class EditorController implements RootEditorController {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
           return true;
         }
+
+        if (IsDataTab(op.node)) {
+          this.InsertDataTab(op as TInsertNodeOperation<DataTabElement>);
+          return true;
+        }
+
         if (childIndex === 0) {
           this.InsertTitle(op as TInsertNodeOperation<AnyElement>);
           return true;
@@ -443,6 +480,20 @@ export class EditorController implements RootEditorController {
     op.FROM_ROOT = true;
     if (IsTitle(op.node)) {
       this.titleEditor.apply(op);
+    }
+  }
+
+  private InsertDataTab(op: TInsertNodeOperation<DataTabElement>): void {
+    op.FROM_ROOT = true;
+
+    this.dataTabEditor.id = op.node.id;
+
+    for (const [index, child] of op.node.children.entries()) {
+      this.dataTabEditor.apply({
+        type: 'insert_node',
+        path: [index],
+        node: child
+      })
     }
   }
 

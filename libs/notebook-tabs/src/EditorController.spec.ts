@@ -1,5 +1,5 @@
 import { vi, it, describe, expect } from 'vitest';
-import type { MyValue, TabElement, TitleElement } from '@decipad/editor-types';
+import { ELEMENT_DATA_TAB, MyValue, TabElement, TitleElement } from '@decipad/editor-types';
 import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
@@ -34,6 +34,10 @@ describe.sequential('EditorController', () => {
             },
           ],
           type: 'title',
+        },
+        {
+          type: ELEMENT_DATA_TAB,
+          children: [],
         },
         {
           children: [
@@ -71,6 +75,10 @@ describe.sequential('EditorController', () => {
             },
           ],
           type: 'title',
+        },
+        {
+          type: ELEMENT_DATA_TAB,
+          children: [],
         },
         {
           children: [
@@ -119,6 +127,10 @@ describe.sequential('EditorController', () => {
             },
           ],
           type: 'title',
+        },
+        {
+          type: ELEMENT_DATA_TAB,
+          children: [],
         },
         {
           children: [
@@ -178,6 +190,10 @@ describe.sequential('EditorController', () => {
           type: 'title',
         },
         {
+          type: ELEMENT_DATA_TAB,
+          children: [],
+        },
+        {
           children: [
             {
               children: [
@@ -203,7 +219,7 @@ describe.sequential('EditorController', () => {
     });
   });
 
-  describe.sequential('Sub editors behavior', () => {
+  describe.sequential.only('Sub editors behavior', () => {
     it('should update controller children object if editor changes', () => {
       const controller = new EditorController('id', []);
 
@@ -238,8 +254,10 @@ describe.sequential('EditorController', () => {
         });
       });
 
+      debugger;
+
       expect(Array.from(controller.getAllTabEditors())).toHaveLength(1);
-      expect(controller.children).toHaveLength(2);
+      expect(controller.children).toHaveLength(3);
 
       const editor = controller.getAllTabEditors()[0];
 

@@ -49,6 +49,8 @@ export const normalizeCurried =
 
     let normalizeMax = 0;
 
+    debugger;
+
     topLoop: while (normalizeMax < 200) {
       normalizeMax++;
 
