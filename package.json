@@ -508,7 +508,7 @@
     "eslint-plugin-jest": "28.6.0",
     "eslint-plugin-playwright": "1.6.0",
     "eslint-plugin-prettier": "4.2.1",
-    "eslint-plugin-react": "7.34.0",
+    "eslint-plugin-react": "7.35.0",
     "eslint-plugin-react-hooks": "4.6.0",
     "eslint-plugin-tailwindcss": "3.17.4",
     "eslint-plugin-testing-library": "6.2.0",
@@ -554,7 +554,7 @@
     "vitest-canvas-mock": "^0.3.3",
     "vitest-dom": "^0.1.1",
     "vitest-fetch-mock": "^0.2.2",
-    "webpack": "5.92.1",
+    "webpack": "5.93.0",
     "webpack-bundle-analyzer": "^4.10.0",
     "worker-loader": "^3.0.8",
     "ws": "8.18.0"
