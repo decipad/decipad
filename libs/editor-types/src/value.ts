@@ -868,6 +868,8 @@ export type PlainTextChildren = [PlainText];
 export type AnyElement =
   | TitleElement
   | TabElement
+  | DataTabElement
+  | DataTabChildrenElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode

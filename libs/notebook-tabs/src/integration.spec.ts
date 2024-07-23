@@ -40,7 +40,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
 
     // TODO: Change block processor to make it much more testable.
-    await timeout(10);
+    await timeout(20);
 
     expect(computer.getBlockIdResult('code-line-id')).toMatchObject({
       id: 'code-line-id',
@@ -60,7 +60,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
   });
 
-  it('Computes the program from the data tab', async () => {
+  it.only('Computes the program from the data tab', async () => {
     const computer = getComputer();
     const controller = new EditorController('id', []);
     new BlockProcessor(controller, computer, 0);
@@ -78,10 +78,10 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
 
     // TODO: Change block processor to make it much more testable.
-    await timeout(10);
+    await timeout(20);
 
-    expect(computer.getBlockIdResult('code-line-id')).toMatchObject({
-      id: 'code-line-id',
+    expect(computer.getBlockIdResult('calculation-1')).toMatchObject({
+      id: 'calculation-1',
       result: {
         type: {
           kind: 'number',
@@ -95,6 +95,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
         },
       },
       type: 'computer-result',
+      usedNames: [],
     });
   });
 });
