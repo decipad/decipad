@@ -173,10 +173,11 @@ export const NotebookPublishingPopUp = ({
                 }}
               />
               <TabsTrigger
+                // TODO: change ids to "share"
                 testId="publish-tab"
                 name="publishing"
                 trigger={{
-                  label: 'Publish',
+                  label: 'Share',
                   disabled: false,
                 }}
               />

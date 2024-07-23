@@ -40,4 +40,14 @@ export interface NotebookMetaActionsReturn {
     notebookId: string,
     allowDuplicate: boolean
   ) => Promise<void>;
+
+  onUpdateAllowComment: (
+    notebookId: string,
+    allowComment: boolean
+  ) => Promise<void>;
+
+  onUpdateEnableAnalytics: (
+    notebookId: string,
+    enableAnalytics: boolean
+  ) => Promise<void>;
 }

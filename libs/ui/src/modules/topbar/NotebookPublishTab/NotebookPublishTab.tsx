@@ -1,8 +1,17 @@
 /* eslint-disable complexity */
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
-import { CaretDown, Check, Link, Lock, World } from '../../../icons';
-import { Button, Dot, Tooltip } from '../../../shared';
+import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
+import {
+  Button,
+  Dot,
+  SidebarIcon,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+  Tooltip,
+} from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
@@ -44,6 +53,10 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
 }) => {
   const isPublished = publishingState !== 'PRIVATE';
 
+  const [linkTypeTab, setLinkTypeTab] = useState<'public' | 'private'>(
+    isPremium ? 'private' : 'public'
+  );
+
   const clientEvent = useContext(ClientEventsContext);
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
@@ -57,6 +70,60 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
           <S.BasicGap>
             <S.PublishingWriting />
           </S.BasicGap>
+          <TabsRoot defaultValue={linkTypeTab} onValueChange={setLinkTypeTab}>
+            <TabsList fullWidth>
+              <TabsTrigger
+                testId="public-link-tab"
+                name="public"
+                trigger={{
+                  children: (
+                    <SidebarIcon description={'Public Link'} icon={<Globe />} />
+                  ),
+                  label: 'Public',
+                  disabled: false,
+                }}
+              />
+              <TabsTrigger
+                testId="private-link-tab"
+                name="private"
+                trigger={{
+                  children: (
+                    <SidebarIcon description={'Private Link'} icon={<Lock />} />
+                  ),
+                  label: 'Private',
+                  disabled: false,
+                }}
+              />
+            </TabsList>
+            <TabsContent name="public">
+              <S.TabContents>
+                <S.TabDescription>
+                  Anyone can view this notebook. It will appear in search
+                  engines, on your profile, and in the notebook gallery on our
+                  website.
+                </S.TabDescription>
+                <PublishControls
+                  notebookId={notebookId}
+                  allowDuplicate={allowDuplicate}
+                  onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                />
+                <Button
+                  type="tertiaryAlt"
+                  onClick={() => onPublish(notebookId)}
+                >
+                  <span css={S.publishNewChangesStyles}>
+                    {publishedVersionState === 'unpublished-changes' &&
+                      !open && <Dot noBorder size={8} position="relative" />}
+                    {publishedVersionState === 'first-time-publish'
+                      ? 'Create link'
+                      : 'Update with new changes'}
+                  </span>
+                </Button>
+              </S.TabContents>
+            </TabsContent>
+            <TabsContent name="private">hello there private</TabsContent>
+          </TabsRoot>
+
           <S.BasicGap css={S.HackyButNeededZIndexStyles}>
             <Popover.Root open={open} onOpenChange={setOpen}>
               <Popover.Trigger>
@@ -146,12 +213,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 </div>
               </Popover.Content>
             </Popover.Root>
-            <PublishControls
-              notebookId={notebookId}
-              publishedStatus={publishingState}
-              allowDuplicate={allowDuplicate}
-              onChangeAllowDuplicate={onUpdateAllowDuplicate}
-            />
           </S.BasicGap>
         </>
       )}

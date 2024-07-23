@@ -5,21 +5,23 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 interface PublishControlsProps {
   readonly notebookId: string;
-  readonly publishedStatus: S.NotebookPublishTabProps['publishingState'];
   readonly allowDuplicate: boolean;
   readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
+  readonly allowComment?: boolean;
+  readonly onChangeAllowComment?: NotebookMetaActionsReturn['onUpdateAllowComment'];
+  readonly enableAnalytics?: boolean;
+  readonly onChangeEnableAnalytics?: NotebookMetaActionsReturn['onUpdateEnableAnalytics'];
 }
 
 export const PublishControls: FC<PublishControlsProps> = ({
   notebookId,
-  publishedStatus,
   allowDuplicate,
   onChangeAllowDuplicate,
+  allowComment,
+  onChangeAllowComment,
+  enableAnalytics,
+  onChangeEnableAnalytics,
 }) => {
-  if (publishedStatus !== 'PUBLIC') {
-    return null;
-  }
-
   return (
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
@@ -32,6 +34,30 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         />
       </S.PublishingControlsItem>
+      {allowComment && onChangeAllowComment && (
+        <S.PublishingControlsItem>
+          <S.Text>Allow readers to comment</S.Text>
+          <Toggle
+            active={allowComment}
+            variant="small-toggle"
+            onChange={(newActive) =>
+              onChangeAllowComment(notebookId, newActive)
+            }
+          />
+        </S.PublishingControlsItem>
+      )}
+      {enableAnalytics && onChangeEnableAnalytics && (
+        <S.PublishingControlsItem>
+          <S.Text>Enable analytics</S.Text>
+          <Toggle
+            active={enableAnalytics}
+            variant="small-toggle"
+            onChange={(newActive) =>
+              onChangeEnableAnalytics(notebookId, newActive)
+            }
+          />
+        </S.PublishingControlsItem>
+      )}
     </S.PublishingControlsWrapper>
   );
 };
