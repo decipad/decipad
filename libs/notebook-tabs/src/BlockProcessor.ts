@@ -212,8 +212,10 @@ export class BlockProcessor {
     return false;
   }
 
-  public RemoveNode(id: string, tabIndex: number) {
+  public RemoveNode(id: string) {
+    let tabIndex = -1;
     for (const editor of this.rootEditor.getAllTabEditors()) {
+      tabIndex += 1;
       if (this.blockStillExistsElsewhere(id, tabIndex)) {
         continue;
       }
@@ -230,7 +232,7 @@ export class BlockProcessor {
               (derivedFromBlockId) => derivedFromBlockId === blockId
             )
           ) {
-            this.RemoveNode(nodeId, tabIndex);
+            this.RemoveNode(nodeId);
           }
         }
       }
@@ -251,7 +253,7 @@ export class BlockProcessor {
     if (op.type === 'remove_node') {
       const { node } = op;
       if (isElement(node) && 'id' in node && typeof node.id === 'string') {
-        this.RemoveNode((node as any).id, op.path[0]);
+        this.RemoveNode((node as any).id);
         if (op.path.length > 2) {
           const rootBlock = this.rootEditor.getNode(op.path.slice(0, 2));
           if (rootBlock) {
