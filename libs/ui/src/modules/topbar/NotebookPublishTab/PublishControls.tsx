@@ -34,30 +34,32 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         />
       </S.PublishingControlsItem>
-      {allowComment && onChangeAllowComment && (
-        <S.PublishingControlsItem>
-          <S.Text>Allow readers to comment</S.Text>
-          <Toggle
-            active={allowComment}
-            variant="small-toggle"
-            onChange={(newActive) =>
-              onChangeAllowComment(notebookId, newActive)
-            }
-          />
-        </S.PublishingControlsItem>
-      )}
-      {enableAnalytics && onChangeEnableAnalytics && (
-        <S.PublishingControlsItem>
-          <S.Text>Enable analytics</S.Text>
-          <Toggle
-            active={enableAnalytics}
-            variant="small-toggle"
-            onChange={(newActive) =>
-              onChangeEnableAnalytics(notebookId, newActive)
-            }
-          />
-        </S.PublishingControlsItem>
-      )}
+      {allowComment !== undefined &&
+        typeof onChangeAllowComment === 'function' && (
+          <S.PublishingControlsItem>
+            <S.Text>Allow readers to comment</S.Text>
+            <Toggle
+              active={allowComment}
+              variant="small-toggle"
+              onChange={(newActive) =>
+                onChangeAllowComment(notebookId, newActive)
+              }
+            />
+          </S.PublishingControlsItem>
+        )}
+      {enableAnalytics !== undefined &&
+        typeof onChangeEnableAnalytics === 'function' && (
+          <S.PublishingControlsItem>
+            <S.Text>Enable analytics</S.Text>
+            <Toggle
+              active={enableAnalytics}
+              variant="small-toggle"
+              onChange={(newActive) =>
+                onChangeEnableAnalytics(notebookId, newActive)
+              }
+            />
+          </S.PublishingControlsItem>
+        )}
     </S.PublishingControlsWrapper>
   );
 };

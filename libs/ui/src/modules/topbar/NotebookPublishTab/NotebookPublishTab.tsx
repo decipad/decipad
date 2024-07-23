@@ -16,10 +16,14 @@ import CopyToClipboard from 'react-copy-to-clipboard';
 import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Publish_State } from '@decipad/graphql-client';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  useCurrentWorkspaceStore,
+  usePublishingStore,
+} from '@decipad/react-contexts';
 import * as Popover from '@radix-ui/react-popover';
 import * as S from './styles';
 import { PublishControls } from './PublishControls';
+import { nanoid } from 'nanoid';
 
 const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
@@ -62,6 +66,10 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
     useState(false);
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
   const [open, setOpen] = useState(false);
+
+  const createPrivateLink = usePublishingStore(
+    (state) => state.createPrivateLink
+  );
 
   return (
     <div css={S.innerPopUpStyles}>
@@ -107,9 +115,13 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   allowDuplicate={allowDuplicate}
                   onChangeAllowDuplicate={onUpdateAllowDuplicate}
                 />
+
                 <Button
                   type="tertiaryAlt"
-                  onClick={() => onPublish(notebookId)}
+                  onClick={() => {
+                    onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                    onPublish(notebookId);
+                  }}
                 >
                   <span css={S.publishNewChangesStyles}>
                     {publishedVersionState === 'unpublished-changes' &&
@@ -119,12 +131,125 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       : 'Update with new changes'}
                   </span>
                 </Button>
+                {isPublished && (
+                  <S.BasicGap>
+                    <S.PublishedDate
+                      currentSnapshot={currentSnapshot}
+                      publishedVersionState={publishedVersionState}
+                    />
+                    {isAdmin && publishedVersionState !== 'up-to-date' && (
+                      <div css={S.groupStyles}>
+                        <div css={S.horizontalGroupStyles}>
+                          <Button
+                            size="extraSlim"
+                            type={
+                              publishedVersionState === 'first-time-publish'
+                                ? 'primaryBrand'
+                                : 'tertiaryAlt'
+                            }
+                            onClick={() => onPublish(notebookId)}
+                            testId="publish-changes"
+                          >
+                            <span css={S.publishNewChangesStyles}>
+                              {publishedVersionState ===
+                                'unpublished-changes' &&
+                                !open && (
+                                  <Dot noBorder size={8} position="relative" />
+                                )}
+                              {publishedVersionState === 'first-time-publish'
+                                ? 'Publish'
+                                : 'Publish with new changes'}
+                            </span>
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                    {publishedVersionState !== 'first-time-publish' && (
+                      <div css={S.groupStyles}>
+                        <div css={S.clipboardWrapperStyles}>
+                          <div css={S.copyButtonStyles}>
+                            <Tooltip
+                              variant="small"
+                              open={copiedPublicStatusVisible}
+                              usePortal={false}
+                              trigger={
+                                <div>
+                                  <CopyToClipboard
+                                    text={link}
+                                    options={{ format: 'text/plain' }}
+                                    onCopy={() => {
+                                      setCopiedPublicStatusVisible(true);
+                                      setTimeout(() => {
+                                        setCopiedPublicStatusVisible(false);
+                                      }, 1000);
+                                      // Analytics
+                                      clientEvent({
+                                        segmentEvent: {
+                                          type: 'action',
+                                          action: 'Notebook Share Link Copied',
+                                          props: {
+                                            analytics_source: 'frontend',
+                                          },
+                                        },
+                                      });
+                                    }}
+                                  >
+                                    <button
+                                      aria-roledescription="copy url to clipboard"
+                                      data-testid="copy-published-link"
+                                      css={S.copyInnerButtonStyles}
+                                    >
+                                      <Link />
+                                      <span>Copy</span>
+                                    </button>
+                                  </CopyToClipboard>
+                                </div>
+                              }
+                            >
+                              <p>Copied!</p>
+                            </Tooltip>
+                          </div>
+
+                          <p css={S.padLinkTextStyles}>
+                            {link.replace(/https?:\/\//, '')}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </S.BasicGap>
+                )}
               </S.TabContents>
             </TabsContent>
-            <TabsContent name="private">hello there private</TabsContent>
+            <TabsContent name="private">
+              <S.TabContents>
+                <S.TabDescription>
+                  Only people with the link can view this document. It won’t
+                  appear in search engines, on your profile, or in the notebook
+                  gallery.
+                </S.TabDescription>
+                <PublishControls
+                  notebookId={notebookId}
+                  allowDuplicate={allowDuplicate}
+                  onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                  allowComment={false}
+                  onChangeAllowComment={() => {}}
+                  enableAnalytics={false}
+                  onChangeEnableAnalytics={() => {}}
+                />
+
+                <Button
+                  type="tertiaryAlt"
+                  onClick={() =>
+                    setTimeout(() => createPrivateLink(nanoid(8)), 150)
+                  }
+                >
+                  Create new link
+                </Button>
+              </S.TabContents>
+            </TabsContent>
           </TabsRoot>
 
-          <S.BasicGap css={S.HackyButNeededZIndexStyles}>
+          {/* <S.BasicGap css={S.HackyButNeededZIndexStyles}>
             <Popover.Root open={open} onOpenChange={setOpen}>
               <Popover.Trigger>
                 <div css={S.triggerStyles} data-testid="publish-dropdown">
@@ -213,92 +338,8 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 </div>
               </Popover.Content>
             </Popover.Root>
-          </S.BasicGap>
+          </S.BasicGap> */}
         </>
-      )}
-      {isPublished && (
-        <S.BasicGap>
-          <S.PublishedDate
-            currentSnapshot={currentSnapshot}
-            publishedVersionState={publishedVersionState}
-          />
-          {isAdmin && publishedVersionState !== 'up-to-date' && (
-            <div css={S.groupStyles}>
-              <div css={S.horizontalGroupStyles}>
-                <Button
-                  size="extraSlim"
-                  type={
-                    publishedVersionState === 'first-time-publish'
-                      ? 'primaryBrand'
-                      : 'tertiaryAlt'
-                  }
-                  onClick={() => onPublish(notebookId)}
-                  testId="publish-changes"
-                >
-                  <span css={S.publishNewChangesStyles}>
-                    {publishedVersionState === 'unpublished-changes' &&
-                      !open && <Dot noBorder size={8} position="relative" />}
-                    {publishedVersionState === 'first-time-publish'
-                      ? 'Publish'
-                      : 'Publish with new changes'}
-                  </span>
-                </Button>
-              </div>
-            </div>
-          )}
-          {publishedVersionState !== 'first-time-publish' && (
-            <div css={S.groupStyles}>
-              <div css={S.clipboardWrapperStyles}>
-                <div css={S.copyButtonStyles}>
-                  <Tooltip
-                    variant="small"
-                    open={copiedPublicStatusVisible}
-                    usePortal={false}
-                    trigger={
-                      <div>
-                        <CopyToClipboard
-                          text={link}
-                          options={{ format: 'text/plain' }}
-                          onCopy={() => {
-                            setCopiedPublicStatusVisible(true);
-                            setTimeout(() => {
-                              setCopiedPublicStatusVisible(false);
-                            }, 1000);
-                            // Analytics
-                            clientEvent({
-                              segmentEvent: {
-                                type: 'action',
-                                action: 'Notebook Share Link Copied',
-                                props: {
-                                  analytics_source: 'frontend',
-                                },
-                              },
-                            });
-                          }}
-                        >
-                          <button
-                            aria-roledescription="copy url to clipboard"
-                            data-testid="copy-published-link"
-                            css={S.copyInnerButtonStyles}
-                          >
-                            <Link />
-                            <span>Copy</span>
-                          </button>
-                        </CopyToClipboard>
-                      </div>
-                    }
-                  >
-                    <p>Copied!</p>
-                  </Tooltip>
-                </div>
-
-                <p css={S.padLinkTextStyles}>
-                  {link.replace(/https?:\/\//, '')}
-                </p>
-              </div>
-            </div>
-          )}
-        </S.BasicGap>
       )}
     </div>
   );

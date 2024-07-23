@@ -9,10 +9,21 @@ import type {
   NotebookMetaActionsReturn,
   PublishedVersionState,
 } from '@decipad/interfaces';
-import { useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  useNotebookMetaData,
+  usePublishingStore,
+} from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
-import { NotebookPublishingPopUp } from '@decipad/ui';
+import {
+  cssVar,
+  NotebookPublishingPopUp,
+  p12Medium,
+  p13Medium,
+  p13Regular,
+  p14Medium,
+  p15Medium,
+} from '@decipad/ui';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import {
@@ -21,6 +32,7 @@ import {
 } from '../../../hooks';
 import { usePublishedVersionState } from '../hooks';
 import type { SidebarComponentProps } from './types';
+import { BarChart, Chat, Trash } from 'libs/ui/src/icons';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -130,6 +142,12 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     docsync,
   });
 
+  const privateLinks = usePublishingStore((store) => store.privateLinks);
+
+  const deletePrivateLink = usePublishingStore(
+    (store) => store.deletePrivateLink
+  );
+
   const publishedVersionState: PublishedVersionState =
     localPublish.localPublishState != null
       ? 'first-time-publish'
@@ -169,32 +187,128 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     localPublish.localPublishState ?? getPublishingState(data);
 
   return (
-    <NotebookPublishingPopUp
-      isPremium={isPremiumWorkspace}
-      notebookName={notebookName}
-      workspaceId={data?.workspace?.id ?? ''}
-      hasPaywall={!allowInviting}
-      invitedUsers={data?.access.users}
-      nrOfTeamMembers={data?.workspace?.membersCount}
-      manageTeamURL={manageTeamURL}
-      teamName={data?.workspace?.name ?? ''}
-      isAdmin={data?.myPermissionType === 'ADMIN'}
-      snapshots={data?.snapshots ?? []}
-      notebookId={notebookId}
-      publishingState={publishingState}
-      publishedVersionState={publishedVersionState}
-      onUpdatePublish={localPublish.onUpdatePublish}
-      onPublish={localPublish.onPublish}
-      onInvite={accessActions.onInviteByEmail}
-      onChange={accessActions.onChangeAccess}
-      onRemove={accessActions.onRemoveAccess}
-      selectedTab={selectedTab}
-      allowDuplicate={data?.canPublicDuplicate ?? true}
-      onChangeSelectedTab={onChangeSelectedTab}
-      onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
-      canInviteReaders={canInviteReaders}
-      canInviteEditors={canInviteEditors}
-    />
+    // TODO: move to separate component
+    <div css={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <NotebookPublishingPopUp
+        isPremium={isPremiumWorkspace}
+        notebookName={notebookName}
+        workspaceId={data?.workspace?.id ?? ''}
+        hasPaywall={!allowInviting}
+        invitedUsers={data?.access.users}
+        nrOfTeamMembers={data?.workspace?.membersCount}
+        manageTeamURL={manageTeamURL}
+        teamName={data?.workspace?.name ?? ''}
+        isAdmin={data?.myPermissionType === 'ADMIN'}
+        snapshots={data?.snapshots ?? []}
+        notebookId={notebookId}
+        publishingState={publishingState}
+        publishedVersionState={publishedVersionState}
+        onUpdatePublish={localPublish.onUpdatePublish}
+        onPublish={localPublish.onPublish}
+        onInvite={accessActions.onInviteByEmail}
+        onChange={accessActions.onChangeAccess}
+        onRemove={accessActions.onRemoveAccess}
+        selectedTab={selectedTab}
+        allowDuplicate={data?.canPublicDuplicate ?? true}
+        onChangeSelectedTab={onChangeSelectedTab}
+        onUpdateAllowDuplicate={actions.onUpdateAllowDuplicate}
+        canInviteReaders={canInviteReaders}
+        canInviteEditors={canInviteEditors}
+      />
+      {privateLinks && privateLinks.length > 0 && (
+        <div
+          css={{
+            position: 'absolute',
+            width: '100%',
+            top: 440,
+
+            background: cssVar('backgroundMain'),
+            borderRadius: 16,
+            padding: 16,
+            border: `1px solid ${cssVar('borderDefault')}`,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <span css={[{ color: cssVar('textHeavy') }, p15Medium]}>
+            Link analytics
+          </span>
+          <span css={[{ color: cssVar('textSubdued') }, p13Regular]}>
+            Manage your created links, keep an eye on the interactions and
+            insights generated
+          </span>
+          {privateLinks.map((link) => (
+            <div
+              css={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+              key={link}
+            >
+              <span css={[{ color: cssVar('textSubdued') }, p13Medium]}>
+                {link}
+              </span>
+              <div css={{ display: 'flex', gap: 2 }}>
+                <div
+                  css={{
+                    background: cssVar('backgroundDefault'),
+                    borderRadius: 4,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: 4,
+                    gap: 4,
+                  }}
+                >
+                  <span css={{ display: 'grid', height: 14, width: 14 }}>
+                    <BarChart />
+                  </span>
+                  <span css={[{ color: cssVar('textDefault') }, p13Medium]}>
+                    0
+                  </span>
+                </div>
+                <div
+                  css={{
+                    background: cssVar('backgroundDefault'),
+                    borderRadius: 4,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: 4,
+                    gap: 4,
+                  }}
+                >
+                  <span css={{ display: 'grid', height: 14, width: 14 }}>
+                    <Chat />
+                  </span>
+                  <span css={[{ color: cssVar('textDefault') }, p13Medium]}>
+                    0
+                  </span>
+                </div>
+                <div
+                  css={{
+                    background: cssVar('backgroundDefault'),
+                    borderRadius: 4,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: 4,
+                    gap: 4,
+                  }}
+                  onClick={() => deletePrivateLink(link)}
+                >
+                  <span css={{ display: 'grid', height: 14, width: 14 }}>
+                    <Trash />
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 

@@ -208,7 +208,7 @@ export const TabContents = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
-  padding: '16px 0px',
+  padding: '16px 0px 0px',
 });
 
 export const TabDescription = styled.p({

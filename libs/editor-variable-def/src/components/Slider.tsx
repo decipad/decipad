@@ -7,10 +7,21 @@ import { Slider as UISlider } from '@decipad/ui';
 import { useCallback, useContext } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useOnSliderChange } from '../hooks';
+import { useCreateAnnotationMutation } from '@decipad/graphql-client';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_SLIDER);
   const [value, onChange, setSyncValues] = useOnSliderChange(element);
+
+  const [, createAnnotation] = useCreateAnnotationMutation();
+
+  const onAnnotateSlider = async () => {
+    await createAnnotation({
+      content: annotation,
+      blockId,
+      padId: notebookId,
+    });
+  };
 
   // Analytics
   const userEvents = useContext(ClientEventsContext);
