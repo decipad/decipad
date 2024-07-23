@@ -18,6 +18,7 @@ import {
   isElement,
 } from '@udecode/plate-common';
 import { isFirstOfOldNodes } from './utils';
+import { FIRST_TAB_INDEX } from '../constants';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: TEditor) => NormalizePlugin;
@@ -89,9 +90,9 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
   if (!Editor.isEditor(node)) return false;
 
-  if (editor.children.length < 1) {
+  if (editor.children.length < 2) {
     throw new Error(
-      'findOrInsertTitlePlugin` should have ran before this, and ensured a title'
+      'findOrInsertTitlePlugin` should have ran before this, and ensured a title, and `ensureDataTab` as well.'
     );
   }
 
@@ -100,7 +101,7 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   if (tab == null) {
     editor.apply({
       type: 'insert_node',
-      path: [1],
+      path: [FIRST_TAB_INDEX],
       node: {
         type: ELEMENT_TAB,
         id: nanoid(),
@@ -175,7 +176,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   // Needs to be moved into the tab (This plugin runs AFTER the ensureOneTabPlugin).
   //
 
-  const tab = editor.children[1] as TabElement;
+  const tab = editor.children[FIRST_TAB_INDEX] as TabElement;
 
   // Null chaining, just in case.
   if (tab?.type !== ELEMENT_TAB) {
@@ -187,7 +188,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   editor.apply({
     type: 'move_node',
     path,
-    newPath: [1, tab.children.length],
+    newPath: [FIRST_TAB_INDEX, tab.children.length],
   });
 
   return true;
@@ -320,9 +321,9 @@ const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
 
 export const normalizers = (editor: TEditor): Array<NormalizePlugin> => [
   findOrInsertTitlePlugin(editor),
+  ensureDataTab(editor),
   ensureOneTabPlugin(editor),
   migrateOlderNodes(editor),
-  ensureDataTab(editor),
   ensureParagraphInTab(editor),
   removeExtraTitles(editor),
 ];

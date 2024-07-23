@@ -36,8 +36,6 @@ import {
   TabElement,
   TitleElement,
   UserIconKey,
-} from '@decipad/editor-types';
-import {
   createMyPlateEditor,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
@@ -63,11 +61,12 @@ import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import stringify from 'json-stringify-safe';
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
-import { SUB_EDITOR_OFFSET } from './constants';
-
-const INITIAL_TAB_NAME = 'New Tab';
-const TITLE_EDITOR_INDEX = 0;
-const DATA_TAB_INDEX = 0;
+import {
+  DATA_TAB_INDEX,
+  INITIAL_TAB_NAME,
+  SUB_EDITOR_OFFSET,
+  TITLE_INDEX,
+} from './constants';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
@@ -388,6 +387,7 @@ export class EditorController implements RootEditorController {
     withoutNormalizingEditors(
       [
         this.mirrorEditor,
+        this.dataTabEditor,
         this.titleEditor as unknown as TEditor,
         ...this.tabEditors,
       ],
@@ -453,11 +453,15 @@ export class EditorController implements RootEditorController {
         }
         // moving a node from one tab to another
         const [tabIndex, translatedOp] = translateOpDown(op);
+
         const sourceNode = getDefined(
           getNode(this.mirrorEditor, op.newPath)
         ) as TDescendant;
+
+        const offsetTabIndex = getOffsetIndex(tabIndex);
+
         if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
-          this.tabEditors[tabIndex - 1].apply({
+          this.tabEditors[offsetTabIndex].apply({
             type: 'remove_node',
             path: translatedOp.path,
             node: sourceNode,
@@ -465,7 +469,7 @@ export class EditorController implements RootEditorController {
           });
         }
         if (IsTab(targetBlock)) {
-          this.tabEditors[tabIndex - 1].apply({
+          this.tabEditors[offsetTabIndex].apply({
             type: 'insert_node',
             path: translatedOp.newPath,
             node: sourceNode,
@@ -631,9 +635,14 @@ export class EditorController implements RootEditorController {
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
       // Remote event to the title (no need to translate down)
-      if (childIndex === TITLE_EDITOR_INDEX) {
+      if (childIndex === TITLE_INDEX) {
         op.FROM_ROOT = true;
         this.titleEditor.apply(op);
+      } else if (childIndex === DATA_TAB_INDEX) {
+        op.FROM_ROOT = true;
+
+        const [, translatedOp] = translateOpDown(op);
+        this.dataTabEditor.apply(translatedOp);
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);
         translatedOp.FROM_ROOT = true;

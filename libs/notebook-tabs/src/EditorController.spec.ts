@@ -1,6 +1,8 @@
 import { vi, it, describe, expect } from 'vitest';
 import {
+  DataTabChildrenElement,
   ELEMENT_DATA_TAB,
+  ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
@@ -278,7 +280,7 @@ describe.sequential('EditorController', () => {
   });
 
   describe.sequential('Migrating old documents into tabs (hard tests)', () => {
-    it('HARD TEST | Migrates a big notebook', () => {
+    it.only('HARD TEST | Migrates a big notebook', () => {
       // I recommend folding this.
       const notebook = [
         {
@@ -1344,7 +1346,7 @@ describe.sequential('EditorController', () => {
   });
 
   describe.sequential('With sub-editor plugins', () => {
-    it.only('works with a plugin that ensures a paragraph on every sub-editor', () => {
+    it('works with a plugin that ensures a paragraph on every sub-editor', () => {
       const controller = new EditorController('id', [
         createTrailingParagraphPlugin(),
       ]);
@@ -1432,6 +1434,23 @@ describe.sequential('EditorController', () => {
       });
 
       expect(controller.getTitle()).toBe('my title');
+    });
+  });
+
+  describe.sequential('Data tab', () => {
+    it('allows for changes to the data tab', () => {
+      const controller = new EditorController('id', []);
+      controller.forceNormalize();
+
+      controller.apply({
+        type: 'insert_node',
+        path: [1, 0],
+        node: {
+          id: 'calc-1',
+          type: ELEMENT_DATA_TAB_CHILDREN,
+          children: [{ text: 'a = 5' }],
+        } satisfies DataTabChildrenElement,
+      });
     });
   });
 });
