@@ -84,10 +84,11 @@ describe('treeToTable', async () => {
     []
   );
 
+  const realm = new ScopedRealm(undefined, new ScopedInferContext({}));
+
   bench(
     `make table from data view that originated from table with 4 columns and ${rowCount} rows of strings and no options`,
     async () => {
-      const realm = new ScopedRealm(undefined, new ScopedInferContext({}));
       await treeToTable.value(realm, treeType, treeValue);
     },
     {
