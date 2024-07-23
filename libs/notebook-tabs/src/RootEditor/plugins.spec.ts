@@ -178,3 +178,123 @@ it('fixes different order notebooks', () => {
     },
   ]);
 });
+
+it('only allows one data tab per notebook', () => {
+  editor.children = [
+    {
+      type: 'tab',
+      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'first-one',
+      children: [],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'second-one',
+      children: [],
+    },
+    {
+      type: 'title',
+      children: [{ text: 'my title' }],
+    },
+  ] as any;
+
+  editor.normalize();
+
+  expect(editor.children).toMatchInlineSnapshot(`
+    [
+      {
+        "children": [
+          {
+            "text": "my title",
+          },
+        ],
+        "type": "title",
+      },
+      {
+        "children": [],
+        "id": "first-one",
+        "type": "data-tab",
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "tab paragraph",
+              },
+            ],
+            "type": "p",
+          },
+        ],
+        "type": "tab",
+      },
+    ]
+  `);
+});
+
+it('prefer to keep the data tab with most children', () => {
+  editor.children = [
+    {
+      type: 'tab',
+      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'first-one',
+      children: [],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'second-one',
+      children: [
+        {
+          text: 'some claculation',
+        },
+      ],
+    },
+    {
+      type: 'title',
+      children: [{ text: 'my title' }],
+    },
+  ] as any;
+
+  editor.normalize();
+
+  expect(editor.children).toMatchInlineSnapshot(`
+    [
+      {
+        "children": [
+          {
+            "text": "my title",
+          },
+        ],
+        "type": "title",
+      },
+      {
+        "children": [
+          {
+            "text": "some claculation",
+          },
+        ],
+        "id": "second-one",
+        "type": "data-tab",
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "tab paragraph",
+              },
+            ],
+            "type": "p",
+          },
+        ],
+        "type": "tab",
+      },
+    ]
+  `);
+});

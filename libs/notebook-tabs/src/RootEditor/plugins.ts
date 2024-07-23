@@ -1,15 +1,13 @@
 import { Editor, Element } from 'slate';
 import {
-  DataTabElement,
   ELEMENT_DATA_TAB,
-  TabElement,
-  TitleElement,
-} from '@decipad/editor-types';
-import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  DataTabElement,
+  TabElement,
+  TitleElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { IsTitle } from '../utils';
@@ -83,6 +81,10 @@ const findOrInsertTitlePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   return false;
 };
 
+//
+// Makes sure that there is always at least one tab per notebook.
+// After the title.
+//
 const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
   if (!Editor.isEditor(node)) return false;
@@ -112,6 +114,16 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   return false;
 };
 
+//
+// Older notebooks didn't have tabs. They consisted of:
+// H1Element, Array<AnyElement>
+//
+// But now we have everything in tabs, so this takes the old nodes,
+// and places them inside a tab.
+//
+// This plugin should be ran after the `ensureOneTabPlugin`, to that there
+// is a tab to move into.
+//
 const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node, path] = entry;
 
@@ -181,6 +193,9 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   return true;
 };
 
+//
+// Ensures that every tab has at least one paragraph inside.
+//
 const ensureParagraphInTab: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node, path] = entry;
   if (!Element.isElement(node)) return false;
@@ -224,20 +239,80 @@ const removeExtraTitles: CurriedNormalizePlugin = (editor) => (entry) => {
   return true;
 };
 
+//
+// Ensures there is at least one data tab per notebook.
+// - It will try and find a data tab if one exists and move it to the correct place.
+// - It will also remove any extras.
+//
 const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
 
   if (!isEditor(node)) return false;
-  if (editor.children.at(1)?.type === ELEMENT_DATA_TAB) return false;
+
+  const dataTabs: Array<[number, DataTabElement]> = [];
+  for (const [index, child] of editor.children.entries()) {
+    if (child.type !== ELEMENT_DATA_TAB) {
+      continue;
+    }
+
+    dataTabs.push([index, child as DataTabElement]);
+  }
+
+  //
+  // We have the correct placement of the data tab.
+  // But do we have any extras? If so, let's remove them.
+  //
+  if (editor.children.at(1)?.type === ELEMENT_DATA_TAB) {
+    if (dataTabs.length === 1) return false;
+
+    // Remove in reverse, so that the paths don't change as you remove thing.
+    for (const [index, dataTab] of dataTabs.toReversed()) {
+      if (index === 1) {
+        continue;
+      }
+
+      editor.apply({
+        type: 'remove_node',
+        path: [index],
+        node: dataTab,
+      });
+    }
+
+    return true;
+  }
+
+  dataTabs.sort(([, a], [, b]) => b.children.length - a.children.length);
+
+  //
+  // If no data tabs are found, let's insert a brand new one.
+  //
+
+  if (dataTabs.length === 0) {
+    editor.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: ELEMENT_DATA_TAB,
+        id: nanoid(),
+        children: [],
+      } satisfies DataTabElement,
+    });
+
+    return true;
+  }
+
+  //
+  // Otherwise, let's look in our sorted list for the data tab with the most children.
+  // Because it can happen that multiple data tabs are entered, and we don't want to
+  // by accident delete the one that actually contains the information.
+  //
+
+  const [index] = dataTabs[0];
 
   editor.apply({
-    type: 'insert_node',
-    path: [1],
-    node: {
-      type: ELEMENT_DATA_TAB,
-      id: nanoid(),
-      children: [],
-    } satisfies DataTabElement,
+    type: 'move_node',
+    newPath: [1],
+    path: [index],
   });
 
   return true;
