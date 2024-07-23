@@ -227,7 +227,8 @@ export type ImportElementSource =
   | 'redshift'
   | 'mssql'
   | 'mariadb'
-  | 'notion';
+  | 'notion'
+  | 'temporal';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -243,6 +244,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mssql: 'MySQL',
   mariadb: 'MariaDB',
   notion: 'Notion',
+  temporal: 'Temp',
 };
 
 export interface ImportElement extends BaseElement {

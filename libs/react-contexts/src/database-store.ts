@@ -25,6 +25,7 @@ export function getConnectionDisplayLabel(
 export interface IntegrationStore {
   stage: Stage;
   connectionType: ImportElementSource | undefined;
+  useTemporal?: boolean;
 
   varName: string;
   rawResult: string | undefined;
@@ -60,6 +61,7 @@ export interface IntegrationStore {
         | 'columnsToHide'
         | 'typeMapping'
         | 'existingIntegrationOptions'
+        | 'useTemporal'
       >
     >
   ) => void;
@@ -136,6 +138,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     set({
       stage: 'pick-integration',
       connectionType: undefined,
+      temporal: false,
       createIntegration: false,
       varName: generatedNames(),
       resultPreview: undefined,

@@ -57,7 +57,7 @@ const useRunner = (
   notebookId: string,
   computer: Computer,
   connectionType: ImportElementSource
-): GenericContainerRunner => {
+): GenericContainerRunner | any => {
   const worker = useLiveConnectionWorker();
   return useMemo(() => {
     switch (connectionType) {

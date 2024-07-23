@@ -63,4 +63,17 @@ export const IntegrationList: ComponentProps<
     },
     enabled: true,
   },
+  {
+    icon: <ThumbnailGoogleSheet />,
+    title: 'G Sheets via Temporal',
+    description: 'Integrate Google Sheets using temporal.io',
+    onClick: () => {
+      store.Set({
+        connectionType: 'gsheets',
+        stage: 'connect',
+        useTemporal: true,
+      });
+    },
+    enabled: isFlagEnabled('TEMPORAL_INTEGRATION'),
+  },
 ];

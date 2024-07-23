@@ -100,7 +100,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 
   public async import(): Promise<Result.Result | Error | undefined> {
-    throw new Error('Cannot direclty use abstract methods import function');
+    throw new Error('Cannot directly use abstract methods import function');
   }
 }
 

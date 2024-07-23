@@ -7,6 +7,7 @@ export interface ConnectionProps {
   notebookId: string;
 
   type: ImportElementSource;
+  useTemporal?: boolean;
 
   runner: GenericContainerRunner;
   onRun: () => void;

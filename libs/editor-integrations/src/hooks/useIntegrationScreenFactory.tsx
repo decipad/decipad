@@ -30,6 +30,7 @@ export const useIntegrationScreenFactory = (
         return (
           <Connection
             type={store.connectionType!}
+            useTemporal={store.useTemporal}
             workspaceId={workspaceId}
             notebookId={notebookId}
             runner={runner}
