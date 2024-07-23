@@ -1558,6 +1558,44 @@ export class Notebook {
     });
   }
 
+  async pasteHtmlIntoParagraph(
+    // Must not contain inter-element whitespace
+    html: string
+  ) {
+    // eslint-disable-next-line no-shadow
+    const eventHandle = await this.page.evaluateHandle((html) => {
+      const event = new Event('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      Object.assign(event, {
+        inputType: 'insertFromPaste',
+        dataTransfer: {
+          getData: (type: string) => {
+            if (type === 'text/html') return html;
+            return '';
+          },
+          types: ['text/plain', 'text/html'],
+          constructor: { name: 'DataTransfer' },
+        },
+        getTargetRanges: () => [],
+      });
+
+      return event;
+    }, html);
+
+    const cellElement = await this.notebookParagraph.last().elementHandle();
+
+    await this.page.evaluate(
+      // eslint-disable-next-line no-shadow
+      ({ cellElement, eventHandle }) => {
+        cellElement!.dispatchEvent(eventHandle!);
+      },
+      { cellElement, eventHandle }
+    );
+  }
+
   /**
    * Download notebook using options menu.
    *

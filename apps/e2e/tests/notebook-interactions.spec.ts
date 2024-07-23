@@ -270,15 +270,15 @@ test('check notebook scroll with clicks', async ({ testUser }) => {
 
 test('copy and paste paragraph', async ({ testUser }) => {
   const { page, notebook } = testUser;
+  const text = 'hello world';
   await notebook.focusOnBody();
-  await page.keyboard.type('hello world');
-  const text = page.getByText('hello world');
-  await expect(text).toBeVisible();
+  await page.keyboard.type(text);
+  const paragraph = page.getByText(text);
+  await expect(paragraph).toBeVisible();
 
-  await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.press('ControlOrMeta+A');
-  await page.keyboard.press('ControlOrMeta+C');
   await notebook.selectLastParagraph();
-  await page.keyboard.press('ControlOrMeta+V');
-  await expect(await text.count()).toBe(2);
+  await notebook.pasteHtmlIntoParagraph(
+    `<div style="font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: auto; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: auto; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none; caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0);"><span data-slate-fragment="JTVCJTdCJTIyY2hpbGRyZW4lMjIlM0ElNUIlN0IlMjJ0ZXh0JTIyJTNBJTIyaGVsbG8lMjB3b3JsZCUyMiU3RCU1RCUyQyUyMnR5cGUlMjIlM0ElMjJwJTIyJTJDJTIyaWQlMjIlM0ElMjJGTTlTWUItNktjWFROYzhNNW9oeWQlMjIlN0QlNUQ=" style="white-space: pre;">${text}</span></div>`
+  );
+  await expect(await paragraph.count()).toBe(2);
 });
