@@ -347,6 +347,7 @@ type Pad {
   padConnectionParams: PadConnectionParams!
   initialState: String
   snapshots: [PadSnapshot!]!
+  aliases: [PadAlias!]!
   document: String!
   isTemplate: Boolean
 
@@ -372,6 +373,12 @@ type PadSnapshot {
   updatedAt: DateTime
   data: String
   version: String
+}
+
+type PadAlias {
+  id: ID!
+  alias: String!
+  padId: ID!
 }
 
 input CreateOrUpdateSnapshotInput {
@@ -447,6 +454,9 @@ extend type Mutation {
   createSnapshot(notebookId: ID!): Boolean!
 
   claimNotebook(notebookId: ID!): Pad
+
+  addAlias(alias: String!, padId: ID!): PadAlias!
+  removeAlias(id: ID!): Boolean
 }
 
 extend type Subscription {

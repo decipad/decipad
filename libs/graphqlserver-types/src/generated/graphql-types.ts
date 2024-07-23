@@ -198,6 +198,7 @@ export type LogInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  addAlias: PadAlias;
   addAttachmentToPad?: Maybe<Attachment>;
   addNotebookToSection?: Maybe<Scalars['Boolean']['output']>;
   addSectionToWorkspace?: Maybe<Section>;
@@ -226,6 +227,7 @@ export type Mutation = {
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
+  removeAlias?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromWorkspace?: Maybe<AttachmentResource>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
@@ -264,6 +266,12 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
+};
+
+
+export type MutationAddAliasArgs = {
+  alias: Scalars['String']['input'];
+  padId: Scalars['ID']['input'];
 };
 
 
@@ -421,6 +429,11 @@ export type MutationMovePadArgs = {
 
 
 export type MutationRefreshExternalDataTokenArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationRemoveAliasArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -667,6 +680,7 @@ export type Publish_State =
 export type Pad = {
   __typename?: 'Pad';
   access: ResourceAccess;
+  aliases: Array<PadAlias>;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
   banned?: Maybe<Scalars['Boolean']['output']>;
@@ -690,6 +704,13 @@ export type Pad = {
   userAllowsPublicHighlighting?: Maybe<Scalars['Boolean']['output']>;
   workspace?: Maybe<Workspace>;
   workspaceId?: Maybe<Scalars['ID']['output']>;
+};
+
+export type PadAlias = {
+  __typename?: 'PadAlias';
+  alias: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  padId: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -1343,6 +1364,7 @@ export type ResolversTypes = {
   NewResourceQuotaLimit: ResolverTypeWrapper<NewResourceQuotaLimit>;
   PUBLISH_STATE: Publish_State;
   Pad: ResolverTypeWrapper<Pad>;
+  PadAlias: ResolverTypeWrapper<PadAlias>;
   PadChanges: ResolverTypeWrapper<PadChanges>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
   PadInput: PadInput;
@@ -1428,6 +1450,7 @@ export type ResolversParentTypes = {
   Mutation: {};
   NewResourceQuotaLimit: NewResourceQuotaLimit;
   Pad: Pad;
+  PadAlias: PadAlias;
   PadChanges: PadChanges;
   PadConnectionParams: PadConnectionParams;
   PadInput: PadInput;
@@ -1590,6 +1613,7 @@ export type KeyValueResolvers<ContextType = GraphqlContext, ParentType extends R
 };
 
 export type MutationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  addAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationAddAliasArgs, 'alias' | 'padId'>>;
   addAttachmentToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAddAttachmentToPadArgs, 'attachmentId' | 'padId'>>;
   addNotebookToSection?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddNotebookToSectionArgs, 'notebookId' | 'sectionId'>>;
   addSectionToWorkspace?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<MutationAddSectionToWorkspaceArgs, 'section' | 'workspaceId'>>;
@@ -1618,6 +1642,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
   refreshExternalDataToken?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationRefreshExternalDataTokenArgs, 'id'>>;
+  removeAlias?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAliasArgs, 'id'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
   removeAttachmentFromWorkspace?: Resolver<Maybe<ResolversTypes['AttachmentResource']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromWorkspaceArgs, 'attachmentId'>>;
   removeExternalDataSource?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>>;
@@ -1665,6 +1690,7 @@ export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentT
 
 export type PadResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Pad'] = ResolversParentTypes['Pad']> = {
   access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
+  aliases?: Resolver<Array<ResolversTypes['PadAlias']>, ParentType, ContextType>;
   archived?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
   banned?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
@@ -1688,6 +1714,13 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   userAllowsPublicHighlighting?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
   workspaceId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type PadAliasResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAlias'] = ResolversParentTypes['PadAlias']> = {
+  alias?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  padId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2071,6 +2104,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Mutation?: MutationResolvers<ContextType>;
   NewResourceQuotaLimit?: NewResourceQuotaLimitResolvers<ContextType>;
   Pad?: PadResolvers<ContextType>;
+  PadAlias?: PadAliasResolvers<ContextType>;
   PadChanges?: PadChangesResolvers<ContextType>;
   PadConnectionParams?: PadConnectionParamsResolvers<ContextType>;
   PadSnapshot?: PadSnapshotResolvers<ContextType>;

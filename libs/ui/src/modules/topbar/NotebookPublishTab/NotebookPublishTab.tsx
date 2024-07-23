@@ -1,10 +1,19 @@
 /* eslint-disable complexity */
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
-import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
+import {
+  CaretDown,
+  Check,
+  Globe,
+  Link,
+  Lock,
+  Trash,
+  World,
+} from '../../../icons';
 import {
   Button,
   Dot,
+  IconButton,
   SidebarIcon,
   TabsContent,
   TabsList,
@@ -65,7 +74,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
-  const [open, setOpen] = useState(false);
 
   const createPrivateLink = usePublishingStore(
     (state) => state.createPrivateLink
@@ -123,20 +131,15 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     onPublish(notebookId);
                   }}
                 >
-                  <span css={S.publishNewChangesStyles}>
-                    {publishedVersionState === 'unpublished-changes' &&
-                      !open && <Dot noBorder size={8} position="relative" />}
-                    {publishedVersionState === 'first-time-publish'
-                      ? 'Create link'
-                      : 'Update with new changes'}
-                  </span>
+                  {publishedVersionState}
                 </Button>
+
                 {isPublished && (
                   <S.BasicGap>
-                    <S.PublishedDate
+                    {/* <S.PublishedDate
                       currentSnapshot={currentSnapshot}
                       publishedVersionState={publishedVersionState}
-                    />
+                    /> */}
                     {isAdmin && publishedVersionState !== 'up-to-date' && (
                       <div css={S.groupStyles}>
                         <div css={S.horizontalGroupStyles}>

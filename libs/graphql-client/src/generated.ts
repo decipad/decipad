@@ -199,6 +199,7 @@ export type LogInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  addAlias: PadAlias;
   addAttachmentToPad?: Maybe<Attachment>;
   addNotebookToSection?: Maybe<Scalars['Boolean']['output']>;
   addSectionToWorkspace?: Maybe<Section>;
@@ -227,6 +228,7 @@ export type Mutation = {
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
   refreshExternalDataToken: Scalars['String']['output'];
+  removeAlias?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromWorkspace?: Maybe<AttachmentResource>;
   removeExternalDataSource?: Maybe<Scalars['Boolean']['output']>;
@@ -265,6 +267,12 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
+};
+
+
+export type MutationAddAliasArgs = {
+  alias: Scalars['String']['input'];
+  padId: Scalars['ID']['input'];
 };
 
 
@@ -422,6 +430,11 @@ export type MutationMovePadArgs = {
 
 
 export type MutationRefreshExternalDataTokenArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationRemoveAliasArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -668,6 +681,7 @@ export type Publish_State =
 export type Pad = {
   __typename?: 'Pad';
   access: ResourceAccess;
+  aliases: Array<PadAlias>;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
   banned?: Maybe<Scalars['Boolean']['output']>;
@@ -691,6 +705,13 @@ export type Pad = {
   userAllowsPublicHighlighting?: Maybe<Scalars['Boolean']['output']>;
   workspace?: Maybe<Workspace>;
   workspaceId?: Maybe<Scalars['ID']['output']>;
+};
+
+export type PadAlias = {
+  __typename?: 'PadAlias';
+  alias: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  padId: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -1236,6 +1257,14 @@ export type WorkspacesChanges = {
   removed: Array<Scalars['ID']['output']>;
   updated: Array<Workspace>;
 };
+
+export type AddAliasMutationVariables = Exact<{
+  alias: Scalars['String']['input'];
+  padId: Scalars['ID']['input'];
+}>;
+
+
+export type AddAliasMutation = { __typename?: 'Mutation', addAlias: { __typename?: 'PadAlias', id: string, alias: string } };
 
 export type AttachFileToNotebookMutationVariables = Exact<{
   handle: Scalars['ID']['input'];
@@ -2052,6 +2081,18 @@ export const WorkspaceNotebookFragmentDoc = gql`
   myPermissionType
 }
     `;
+export const AddAliasDocument = gql`
+    mutation AddAlias($alias: String!, $padId: ID!) {
+  addAlias(alias: $alias, padId: $padId) {
+    id
+    alias
+  }
+}
+    `;
+
+export function useAddAliasMutation() {
+  return Urql.useMutation<AddAliasMutation, AddAliasMutationVariables>(AddAliasDocument);
+};
 export const AttachFileToNotebookDocument = gql`
     mutation AttachFileToNotebook($handle: ID!) {
   attachFileToPad(handle: $handle) {
@@ -3019,6 +3060,7 @@ export type GraphCacheKeysConfig = {
   KeyValue?: (data: WithTypename<KeyValue>) => null | string,
   NewResourceQuotaLimit?: (data: WithTypename<NewResourceQuotaLimit>) => null | string,
   Pad?: (data: WithTypename<Pad>) => null | string,
+  PadAlias?: (data: WithTypename<PadAlias>) => null | string,
   PadChanges?: (data: WithTypename<PadChanges>) => null | string,
   PadConnectionParams?: (data: WithTypename<PadConnectionParams>) => null | string,
   PadSnapshot?: (data: WithTypename<PadSnapshot>) => null | string,
@@ -3170,6 +3212,7 @@ export type GraphCacheResolvers = {
   },
   Pad?: {
     access?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<ResourceAccess> | string>,
+    aliases?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<PadAlias> | string>>,
     archived?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['Boolean'] | string>,
     attachments?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<Attachment> | string>>,
     banned?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -3193,6 +3236,11 @@ export type GraphCacheResolvers = {
     userAllowsPublicHighlighting?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['Boolean'] | string>,
     workspace?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<Workspace> | string>,
     workspaceId?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['ID'] | string>
+  },
+  PadAlias?: {
+    alias?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>,
+    padId?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>
   },
   PadChanges?: {
     added?: GraphCacheResolver<WithTypename<PadChanges>, Record<string, never>, Array<WithTypename<Pad> | string>>,
@@ -3445,6 +3493,7 @@ export type GraphCacheResolvers = {
 };
 
 export type GraphCacheOptimisticUpdaters = {
+  addAlias?: GraphCacheOptimisticMutationResolver<MutationAddAliasArgs, WithTypename<PadAlias>>,
   addAttachmentToPad?: GraphCacheOptimisticMutationResolver<MutationAddAttachmentToPadArgs, Maybe<WithTypename<Attachment>>>,
   addNotebookToSection?: GraphCacheOptimisticMutationResolver<MutationAddNotebookToSectionArgs, Maybe<Scalars['Boolean']>>,
   addSectionToWorkspace?: GraphCacheOptimisticMutationResolver<MutationAddSectionToWorkspaceArgs, Maybe<WithTypename<Section>>>,
@@ -3473,6 +3522,7 @@ export type GraphCacheOptimisticUpdaters = {
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   refreshExternalDataToken?: GraphCacheOptimisticMutationResolver<MutationRefreshExternalDataTokenArgs, Scalars['String']>,
+  removeAlias?: GraphCacheOptimisticMutationResolver<MutationRemoveAliasArgs, Maybe<Scalars['Boolean']>>,
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
   removeAttachmentFromWorkspace?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromWorkspaceArgs, Maybe<WithTypename<AttachmentResource>>>,
   removeExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationRemoveExternalDataSourceArgs, Maybe<Scalars['Boolean']>>,
@@ -3539,6 +3589,7 @@ export type GraphCacheUpdaters = {
     workspaces?: GraphCacheUpdateResolver<{ workspaces: Array<WithTypename<Workspace>> }, Record<string, never>>
   },
   Mutation?: {
+    addAlias?: GraphCacheUpdateResolver<{ addAlias: WithTypename<PadAlias> }, MutationAddAliasArgs>,
     addAttachmentToPad?: GraphCacheUpdateResolver<{ addAttachmentToPad: Maybe<WithTypename<Attachment>> }, MutationAddAttachmentToPadArgs>,
     addNotebookToSection?: GraphCacheUpdateResolver<{ addNotebookToSection: Maybe<Scalars['Boolean']> }, MutationAddNotebookToSectionArgs>,
     addSectionToWorkspace?: GraphCacheUpdateResolver<{ addSectionToWorkspace: Maybe<WithTypename<Section>> }, MutationAddSectionToWorkspaceArgs>,
@@ -3567,6 +3618,7 @@ export type GraphCacheUpdaters = {
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     refreshExternalDataToken?: GraphCacheUpdateResolver<{ refreshExternalDataToken: Scalars['String'] }, MutationRefreshExternalDataTokenArgs>,
+    removeAlias?: GraphCacheUpdateResolver<{ removeAlias: Maybe<Scalars['Boolean']> }, MutationRemoveAliasArgs>,
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
     removeAttachmentFromWorkspace?: GraphCacheUpdateResolver<{ removeAttachmentFromWorkspace: Maybe<WithTypename<AttachmentResource>> }, MutationRemoveAttachmentFromWorkspaceArgs>,
     removeExternalDataSource?: GraphCacheUpdateResolver<{ removeExternalDataSource: Maybe<Scalars['Boolean']> }, MutationRemoveExternalDataSourceArgs>,
@@ -3699,6 +3751,7 @@ export type GraphCacheUpdaters = {
   },
   Pad?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
+    aliases?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     archived?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     attachments?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     banned?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
@@ -3722,6 +3775,11 @@ export type GraphCacheUpdaters = {
     userAllowsPublicHighlighting?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     workspaceId?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>
+  },
+  PadAlias?: {
+    alias?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
+    padId?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>
   },
   PadChanges?: {
     added?: GraphCacheUpdateResolver<Maybe<WithTypename<PadChanges>>, Record<string, never>>,

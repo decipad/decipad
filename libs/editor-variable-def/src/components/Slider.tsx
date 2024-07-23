@@ -2,26 +2,23 @@ import type { PlateComponent } from '@decipad/editor-types';
 import { ClientEventsContext } from '@decipad/client-events';
 import { ELEMENT_SLIDER } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useIsEditorReadOnly, useNotebookId } from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
 import { useCallback, useContext } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useOnSliderChange } from '../hooks';
 import { useCreateAnnotationMutation } from '@decipad/graphql-client';
+import { useParentNodeEntry } from '@decipad/editor-hooks';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_SLIDER);
   const [value, onChange, setSyncValues] = useOnSliderChange(element);
 
-  const [, createAnnotation] = useCreateAnnotationMutation();
+  const parentEntry = useParentNodeEntry(element);
 
-  const onAnnotateSlider = async () => {
-    await createAnnotation({
-      content: annotation,
-      blockId,
-      padId: notebookId,
-    });
-  };
+  const notebookId = useNotebookId();
+
+  const [, createAnnotation] = useCreateAnnotationMutation();
 
   // Analytics
   const userEvents = useContext(ClientEventsContext);
@@ -55,9 +52,17 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
         min={Number(element.min)}
         max={Number(element.max)}
         step={Number(element.step)}
-        onChange={(e) => {
+        onChange={async (e) => {
           setSyncValues(false);
           onChange(e);
+
+          await createAnnotation({
+            content: `### ${
+              parentEntry[0].children[0].children[0].text
+            } ${value} ${e.toString()}`,
+            blockId: parentEntry[0].id,
+            padId: notebookId,
+          });
         }}
         value={value ?? 0}
         color={color}

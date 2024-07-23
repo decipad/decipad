@@ -655,6 +655,12 @@ export interface AnnotationRecord extends TableRecordBase {
   dateUpdated?: number;
 }
 
+export interface AliasRecord extends TableRecordBase {
+  id: string;
+  alias: string;
+  pad_id: string;
+}
+
 export interface ScenarioRecord extends TableRecordBase {
   pad_id: string;
   scenario_name?: string;
@@ -731,6 +737,7 @@ export interface EnhancedDataTables {
   annotations: EnhancedDataTable<AnnotationRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
+  aliases: EnhancedDataTable<AliasRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

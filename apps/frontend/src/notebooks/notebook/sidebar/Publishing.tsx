@@ -186,6 +186,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const publishingState =
     localPublish.localPublishState ?? getPublishingState(data);
 
+  console.log(data);
+
   return (
     // TODO: move to separate component
     <div css={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

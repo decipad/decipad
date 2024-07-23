@@ -195,6 +195,12 @@ pads
   icon String
   workspace_id String
 
+aliases
+  id *String
+  pad_id String
+  alias String
+  workspace_id String
+
 sections
   id *String
   name String
@@ -301,9 +307,11 @@ annotations
   id *String
   comment String
   suggestion String
+  type String
   scenario_id String
   user_id String
   pad_id String
+  alias_id String
   block_id String
   dateUpdated Number
 
@@ -500,6 +508,10 @@ docsyncsnapshots
 secrets
   workspace_id *String
   name byWorkspace
+
+aliases
+  pad_id *String
+  name byPadId
 
 annotations
   pad_id *String
