@@ -253,7 +253,7 @@ export class BlockProcessor {
     if (op.type === 'remove_node') {
       const { node } = op;
       if (isElement(node) && 'id' in node && typeof node.id === 'string') {
-        this.RemoveNode((node as any).id);
+        this.RemoveNode(node.id);
         if (op.path.length > 2) {
           const rootBlock = this.rootEditor.getNode(op.path.slice(0, 2));
           if (rootBlock) {
