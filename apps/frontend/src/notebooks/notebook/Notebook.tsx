@@ -30,6 +30,7 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
+import { DataDrawer } from './DataDrawer';
 
 /**
  * Entire Application Wrapper.
@@ -155,6 +156,7 @@ export const Notebook: FC = () => {
                   />
                 ) : null
               }
+              dataDrawer={<DataDrawer />}
               isEmbed={isEmbed}
               isReadOnly={docsync?.isReadOnly}
               permission={notebookMetadaData?.getPadById?.myPermissionType}

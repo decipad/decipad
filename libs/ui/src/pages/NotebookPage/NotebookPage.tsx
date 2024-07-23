@@ -11,6 +11,8 @@ interface NotebookPageProps {
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
   readonly tabs: ReactNode;
+  readonly dataDrawer: ReactNode;
+
   readonly isEmbed: boolean;
 
   // Undefined means we haven't loaded yet
@@ -46,7 +48,14 @@ function getShowSidebar(
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
-  const { topbar, notebook, sidebar, tabs, isEmbed = false } = props;
+  const {
+    topbar,
+    notebook,
+    sidebar,
+    tabs,
+    dataDrawer,
+    isEmbed = false,
+  } = props;
 
   const sidebarComponent = useNotebookMetaData(
     (state) => state.sidebarComponent
@@ -99,6 +108,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
+          {dataDrawer != null && (
+            <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
+              {dataDrawer}
+            </S.DataDrawer>
+          )}
         </S.ArticleWrapper>
         <SidebarExtra
           showSidebar={showSidebar}

@@ -92,8 +92,6 @@ export class BlockProcessor {
     this.DirtyBlocksSet.clear();
     this.SetAllBlocksDirty();
 
-    debugger;
-
     let wholeProgram = await editorToProgram(
       this.rootEditor,
       this.DirtyBlocksSet.values() as Iterable<AnyElement>,
