@@ -1,7 +1,21 @@
 import styled from '@emotion/styled';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
+import { createEditor } from 'slate';
+import { withReact } from 'slate-react';
+
+const OpenDataDrawer: FC = () => {
+  const codeEditor = useMemo(() => withReact(createEditor()), []);
+
+  return (
+    <DataDrawerWrapper>
+      <input type="text" placeholder="varname here" />
+
+      <button>Submit</button>
+    </DataDrawerWrapper>
+  );
+};
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
@@ -15,17 +29,7 @@ export const DataDrawer: FC = () => {
     return null;
   }
 
-  return (
-    <DataDrawerWrapper>
-      <button
-        onClick={() => {
-          setIsAddingNewVariable(false);
-        }}
-      >
-        Closing this
-      </button>
-    </DataDrawerWrapper>
-  );
+  return <OpenDataDrawer />;
 };
 
 const DataDrawerWrapper = styled.div({
