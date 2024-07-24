@@ -648,6 +648,7 @@ export interface ExternalKeyRecord extends TableRecordBase {
 export interface AnnotationRecord extends TableRecordBase {
   content: string;
   pad_id: string;
+  alias_id: string;
   user_id: string;
   block_id: string;
   scenario_id?: string;
@@ -659,6 +660,14 @@ export interface AliasRecord extends TableRecordBase {
   id: string;
   alias: string;
   pad_id: string;
+}
+
+export interface AliasEventRecord extends TableRecordBase {
+  id: string;
+  alias_id: string;
+  event: string;
+  data: string;
+  created_at: number;
 }
 
 export interface ScenarioRecord extends TableRecordBase {
@@ -738,6 +747,7 @@ export interface EnhancedDataTables {
   scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
   aliases: EnhancedDataTable<AliasRecord>;
+  aliasevents: EnhancedDataTable<AliasEventRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

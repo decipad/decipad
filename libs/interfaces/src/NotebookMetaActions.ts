@@ -51,7 +51,7 @@ export interface NotebookMetaActionsReturn {
     enableAnalytics: boolean
   ) => Promise<void>;
 
-  onAddNotebookAlias: (notebookId: string, alias: string) => Promise<void>;
+  onAddAlias: (notebookId: string, alias: string) => Promise<void>;
 
-  onRemoveNotebookAlias: (aliasId: string) => Promise<void>;
+  onRemoveAlias: (aliasId: string) => Promise<void>;
 }

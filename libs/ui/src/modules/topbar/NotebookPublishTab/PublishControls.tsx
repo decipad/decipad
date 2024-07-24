@@ -9,8 +9,6 @@ interface PublishControlsProps {
   readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
   readonly allowComment?: boolean;
   readonly onChangeAllowComment?: NotebookMetaActionsReturn['onUpdateAllowComment'];
-  readonly enableAnalytics?: boolean;
-  readonly onChangeEnableAnalytics?: NotebookMetaActionsReturn['onUpdateEnableAnalytics'];
 }
 
 export const PublishControls: FC<PublishControlsProps> = ({
@@ -19,8 +17,6 @@ export const PublishControls: FC<PublishControlsProps> = ({
   onChangeAllowDuplicate,
   allowComment,
   onChangeAllowComment,
-  enableAnalytics,
-  onChangeEnableAnalytics,
 }) => {
   return (
     <S.PublishingControlsWrapper>
@@ -43,19 +39,6 @@ export const PublishControls: FC<PublishControlsProps> = ({
               variant="small-toggle"
               onChange={(newActive) =>
                 onChangeAllowComment(notebookId, newActive)
-              }
-            />
-          </S.PublishingControlsItem>
-        )}
-      {enableAnalytics !== undefined &&
-        typeof onChangeEnableAnalytics === 'function' && (
-          <S.PublishingControlsItem>
-            <S.Text>Enable analytics</S.Text>
-            <Toggle
-              active={enableAnalytics}
-              variant="small-toggle"
-              onChange={(newActive) =>
-                onChangeEnableAnalytics(notebookId, newActive)
               }
             />
           </S.PublishingControlsItem>

@@ -23,6 +23,7 @@ export type Scalars = {
 
 export type Annotation = {
   __typename?: 'Annotation';
+  alias_id: Scalars['String']['output'];
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
   dateCreated: Scalars['Float']['output'];
@@ -30,6 +31,7 @@ export type Annotation = {
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
   scenario_id?: Maybe<Scalars['String']['output']>;
+  type: Scalars['String']['output'];
   user?: Maybe<AnnotationUser>;
   user_id: Scalars['String']['output'];
 };
@@ -227,6 +229,7 @@ export type Mutation = {
   incrementResourceUsage?: Maybe<ResourceUsage>;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
+  recordAliasEvent?: Maybe<Scalars['Boolean']['output']>;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAlias?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
@@ -316,10 +319,12 @@ export type MutationClaimNotebookArgs = {
 
 
 export type MutationCreateAnnotationArgs = {
+  aliasId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   padId: Scalars['String']['input'];
   scenarioId?: InputMaybe<Scalars['String']['input']>;
+  type: Scalars['String']['input'];
 };
 
 
@@ -426,6 +431,13 @@ export type MutationMovePadArgs = {
   fromWorkspaceId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
+};
+
+
+export type MutationRecordAliasEventArgs = {
+  aliasId: Scalars['ID']['input'];
+  data: Scalars['String']['input'];
+  event: Scalars['String']['input'];
 };
 
 
@@ -712,6 +724,15 @@ export type PadAlias = {
   alias: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   pad_id: Scalars['ID']['output'];
+};
+
+export type PadAliasEvent = {
+  __typename?: 'PadAliasEvent';
+  alias_id: Scalars['ID']['output'];
+  created_at: Scalars['DateTime']['output'];
+  data: Scalars['String']['output'];
+  event: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -1337,12 +1358,14 @@ export type ClaimNotebookMutation = { __typename?: 'Mutation', claimNotebook?: {
 
 export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
+  type: Scalars['String']['input'];
   padId: Scalars['String']['input'];
+  aliasId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
 }>;
 
 
-export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null } | null };
+export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, type: string, pad_id: string, alias_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null } | null };
 
 export type CreateExternalDataSourceMutationVariables = Exact<{
   dataSource: ExternalDataSourceCreateInput;
@@ -1418,7 +1441,7 @@ export type DeleteAnnotationMutationVariables = Exact<{
 }>;
 
 
-export type DeleteAnnotationMutation = { __typename?: 'Mutation', deleteAnnotation?: { __typename?: 'Annotation', id: string, content: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
+export type DeleteAnnotationMutation = { __typename?: 'Mutation', deleteAnnotation?: { __typename?: 'Annotation', id: string, type: string, content: string, alias_id: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
 
 export type DeleteNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1491,6 +1514,15 @@ export type MoveNotebookMutationVariables = Exact<{
 
 
 export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typename?: 'Pad', id: string, workspaceId?: string | null } };
+
+export type RecordAliasEventMutationVariables = Exact<{
+  aliasId: Scalars['ID']['input'];
+  event: Scalars['String']['input'];
+  data: Scalars['String']['input'];
+}>;
+
+
+export type RecordAliasEventMutation = { __typename?: 'Mutation', recordAliasEvent?: boolean | null };
 
 export type RefreshKeyMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -2260,11 +2292,19 @@ export function useClaimNotebookMutation() {
   return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateAnnotationDocument = gql`
-    mutation CreateAnnotation($content: String!, $padId: String!, $blockId: String!) {
-  createAnnotation(content: $content, padId: $padId, blockId: $blockId) {
+    mutation CreateAnnotation($content: String!, $type: String!, $padId: String!, $aliasId: String!, $blockId: String!) {
+  createAnnotation(
+    content: $content
+    padId: $padId
+    blockId: $blockId
+    aliasId: $aliasId
+    type: $type
+  ) {
     id
     content
+    type
     pad_id
+    alias_id
     block_id
     dateCreated
     dateUpdated
@@ -2384,7 +2424,9 @@ export const DeleteAnnotationDocument = gql`
     mutation DeleteAnnotation($annotationId: String!) {
   deleteAnnotation(id: $annotationId) {
     id
+    type
     content
+    alias_id
     pad_id
     block_id
     dateCreated
@@ -2498,6 +2540,15 @@ export const MoveNotebookDocument = gql`
 
 export function useMoveNotebookMutation() {
   return Urql.useMutation<MoveNotebookMutation, MoveNotebookMutationVariables>(MoveNotebookDocument);
+};
+export const RecordAliasEventDocument = gql`
+    mutation RecordAliasEvent($aliasId: ID!, $event: String!, $data: String!) {
+  recordAliasEvent(aliasId: $aliasId, event: $event, data: $data)
+}
+    `;
+
+export function useRecordAliasEventMutation() {
+  return Urql.useMutation<RecordAliasEventMutation, RecordAliasEventMutationVariables>(RecordAliasEventDocument);
 };
 export const RefreshKeyDocument = gql`
     mutation RefreshKey($id: ID!) {
@@ -3077,6 +3128,7 @@ export type GraphCacheKeysConfig = {
   NewResourceQuotaLimit?: (data: WithTypename<NewResourceQuotaLimit>) => null | string,
   Pad?: (data: WithTypename<Pad>) => null | string,
   PadAlias?: (data: WithTypename<PadAlias>) => null | string,
+  PadAliasEvent?: (data: WithTypename<PadAliasEvent>) => null | string,
   PadChanges?: (data: WithTypename<PadChanges>) => null | string,
   PadConnectionParams?: (data: WithTypename<PadConnectionParams>) => null | string,
   PadSnapshot?: (data: WithTypename<PadSnapshot>) => null | string,
@@ -3144,6 +3196,7 @@ export type GraphCacheResolvers = {
     workspaces?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<Workspace> | string>>
   },
   Annotation?: {
+    alias_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     block_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     content?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     dateCreated?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['Float'] | string>,
@@ -3151,6 +3204,7 @@ export type GraphCacheResolvers = {
     id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     scenario_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
+    type?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     user?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, WithTypename<AnnotationUser> | string>,
     user_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>
   },
@@ -3257,6 +3311,13 @@ export type GraphCacheResolvers = {
     alias?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>
+  },
+  PadAliasEvent?: {
+    alias_id?: GraphCacheResolver<WithTypename<PadAliasEvent>, Record<string, never>, Scalars['ID'] | string>,
+    created_at?: GraphCacheResolver<WithTypename<PadAliasEvent>, Record<string, never>, Scalars['DateTime'] | string>,
+    data?: GraphCacheResolver<WithTypename<PadAliasEvent>, Record<string, never>, Scalars['String'] | string>,
+    event?: GraphCacheResolver<WithTypename<PadAliasEvent>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<PadAliasEvent>, Record<string, never>, Scalars['ID'] | string>
   },
   PadChanges?: {
     added?: GraphCacheResolver<WithTypename<PadChanges>, Record<string, never>, Array<WithTypename<Pad> | string>>,
@@ -3537,6 +3598,7 @@ export type GraphCacheOptimisticUpdaters = {
   incrementResourceUsage?: GraphCacheOptimisticMutationResolver<MutationIncrementResourceUsageArgs, Maybe<WithTypename<ResourceUsage>>>,
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
+  recordAliasEvent?: GraphCacheOptimisticMutationResolver<MutationRecordAliasEventArgs, Maybe<Scalars['Boolean']>>,
   refreshExternalDataToken?: GraphCacheOptimisticMutationResolver<MutationRefreshExternalDataTokenArgs, Scalars['String']>,
   removeAlias?: GraphCacheOptimisticMutationResolver<MutationRemoveAliasArgs, Maybe<Scalars['Boolean']>>,
   removeAttachmentFromPad?: GraphCacheOptimisticMutationResolver<MutationRemoveAttachmentFromPadArgs, Maybe<Scalars['Boolean']>>,
@@ -3633,6 +3695,7 @@ export type GraphCacheUpdaters = {
     incrementResourceUsage?: GraphCacheUpdateResolver<{ incrementResourceUsage: Maybe<WithTypename<ResourceUsage>> }, MutationIncrementResourceUsageArgs>,
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
+    recordAliasEvent?: GraphCacheUpdateResolver<{ recordAliasEvent: Maybe<Scalars['Boolean']> }, MutationRecordAliasEventArgs>,
     refreshExternalDataToken?: GraphCacheUpdateResolver<{ refreshExternalDataToken: Scalars['String'] }, MutationRefreshExternalDataTokenArgs>,
     removeAlias?: GraphCacheUpdateResolver<{ removeAlias: Maybe<Scalars['Boolean']> }, MutationRemoveAliasArgs>,
     removeAttachmentFromPad?: GraphCacheUpdateResolver<{ removeAttachmentFromPad: Maybe<Scalars['Boolean']> }, MutationRemoveAttachmentFromPadArgs>,
@@ -3683,6 +3746,7 @@ export type GraphCacheUpdaters = {
     workspacesChanged?: GraphCacheUpdateResolver<{ workspacesChanged: WithTypename<WorkspacesChanges> }, Record<string, never>>
   },
   Annotation?: {
+    alias_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     block_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     content?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     dateCreated?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
@@ -3690,6 +3754,7 @@ export type GraphCacheUpdaters = {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     scenario_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
+    type?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     user?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>
   },
@@ -3796,6 +3861,13 @@ export type GraphCacheUpdaters = {
     alias?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>
+  },
+  PadAliasEvent?: {
+    alias_id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAliasEvent>>, Record<string, never>>,
+    created_at?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAliasEvent>>, Record<string, never>>,
+    data?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAliasEvent>>, Record<string, never>>,
+    event?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAliasEvent>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAliasEvent>>, Record<string, never>>
   },
   PadChanges?: {
     added?: GraphCacheUpdateResolver<Maybe<WithTypename<PadChanges>>, Record<string, never>>,

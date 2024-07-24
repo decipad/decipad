@@ -27,7 +27,11 @@ const resolvers: Resolvers = {
     },
   },
   Mutation: {
-    createAnnotation: async (_, { padId, content, blockId }, context) => {
+    createAnnotation: async (
+      _,
+      { padId, aliasId, content, type, blockId },
+      context
+    ) => {
       const data = await tables();
       const { user } = context;
 
@@ -38,7 +42,9 @@ const resolvers: Resolvers = {
 
       const annotation: AnnotationRecord = {
         id: nanoid(),
+        type,
         pad_id: padId,
+        alias_id: aliasId,
         content,
         block_id: blockId,
         user_id: user.id,

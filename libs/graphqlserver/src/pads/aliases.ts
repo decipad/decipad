@@ -5,6 +5,7 @@ import { resource } from '@decipad/backend-resources';
 import type { MutationResolvers } from '@decipad/graphqlserver-types';
 import { nanoid } from 'nanoid';
 import { AliasRecord } from '@decipad/backendtypes';
+import { timestamp } from '@decipad/backend-utils';
 
 const notebooks = resource('notebook');
 
@@ -58,6 +59,29 @@ export const removeAlias: MutationResolvers['removeAlias'] = async (
   }
 
   await data.aliases.delete({ id: aliasId });
+
+  return true;
+};
+
+export const recordAliasEvent: MutationResolvers['recordAliasEvent'] = async (
+  _,
+  { aliasId, event, data: eventData }
+) => {
+  const data = await tables();
+
+  const alias = await data.aliasevents.get({ id: aliasId });
+
+  if (!alias) {
+    throw new UserInputError('Alias not found');
+  }
+
+  await data.aliasevents.put({
+    id: nanoid(),
+    alias_id: aliasId,
+    event,
+    data: eventData,
+    created_at: timestamp(),
+  });
 
   return true;
 };

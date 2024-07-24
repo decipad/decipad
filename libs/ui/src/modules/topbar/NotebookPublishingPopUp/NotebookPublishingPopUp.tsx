@@ -85,6 +85,8 @@ export type NotebookSharingPopUpProps = Pick<
     readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
     readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
     readonly onUpdateAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
+    readonly onAddAlias: NotebookMetaActionsReturn['onAddAlias'];
+    readonly onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 
     readonly selectedTab: SidebarPublishingTab;
     readonly onChangeSelectedTab: (tab: SidebarPublishingTab) => void;
@@ -113,6 +115,9 @@ export const NotebookPublishingPopUp = ({
   allowDuplicate,
 
   onPublish,
+
+  onAddAlias,
+  onRemoveAlias,
 
   isPremium,
   publishingState,
@@ -221,6 +226,8 @@ export const NotebookPublishingPopUp = ({
                   currentSnapshot={currentSnapshot}
                   onUpdatePublish={onUpdatePublish}
                   onPublish={onPublish}
+                  onAddAlias={onAddAlias}
+                  onRemoveAlias={onRemoveAlias}
                   allowDuplicate={allowDuplicate}
                   onUpdateAllowDuplicate={onUpdateAllowDuplicate}
                 />
@@ -268,6 +275,8 @@ export const NotebookPublishingPopUp = ({
                   onUpdatePublish={onUpdatePublish}
                   onPublish={onPublish}
                   allowDuplicate={allowDuplicate}
+                  onAddAlias={onAddAlias}
+                  onRemoveAlias={onRemoveAlias}
                   onUpdateAllowDuplicate={onUpdateAllowDuplicate}
                 />
               </div>

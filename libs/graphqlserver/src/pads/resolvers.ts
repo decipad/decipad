@@ -42,7 +42,7 @@ import type {
 import { claimNotebook } from './claimNotebook';
 import { PublishedVersionName } from '@decipad/interfaces';
 import { subscriptions } from '@decipad/services';
-import { addAlias, removeAlias } from './aliases';
+import { addAlias, recordAliasEvent, removeAlias } from './aliases';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -177,6 +177,7 @@ const resolvers: Resolvers = {
     movePad,
     addAlias,
     removeAlias,
+    recordAliasEvent,
     importPad: async (parent, args, context) =>
       padResource.toGraphql(await importPad(parent, args, context)),
 

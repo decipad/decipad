@@ -1,0 +1,3 @@
+mutation RecordAliasEvent($aliasId: ID!, $event: String!, $data: String!) {
+  recordAliasEvent(aliasId: $aliasId, event: $event, data: $data)
+}

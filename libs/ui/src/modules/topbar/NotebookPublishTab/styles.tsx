@@ -261,6 +261,8 @@ export interface NotebookPublishTabProps {
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   readonly onUpdateAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
+  readonly onAddAlias: NotebookMetaActionsReturn['onAddAlias'];
+  readonly onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 }
 
 // ==============================================

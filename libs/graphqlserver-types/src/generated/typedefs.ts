@@ -8,6 +8,30 @@ type ResourceAccess {
   roles: [RoleAccess!]!
   users: [UserAccess!]!
 }
+type PadAlias {
+  id: ID!
+  alias: String!
+  pad_id: ID!
+}
+
+type PadAliasEvent {
+  id: ID!
+  alias_id: ID!
+  event: String!
+  data: String!
+  created_at: DateTime!
+}
+
+extend type Query {
+  getAliasesByPadId(padId: String!): [PadAlias!]
+}
+
+extend type Mutation {
+  addAlias(alias: String!, padId: ID!): PadAlias!
+  removeAlias(id: ID!): Boolean
+
+  recordAliasEvent(aliasId: ID!, event: String!, data: String!): Boolean
+}
 type AnnotationUser {
   id: ID!
   username: String!
@@ -17,9 +41,11 @@ type AnnotationUser {
 type Annotation {
   id: ID!
   content: String!
+  type: String!
   user_id: String!
   pad_id: String!
   block_id: String!
+  alias_id: String!
   scenario_id: String
   dateCreated: Float!
   dateUpdated: Float
@@ -34,7 +60,9 @@ extend type Query {
 extend type Mutation {
   createAnnotation(
     content: String!
+    type: String!
     padId: String!
+    aliasId: String!
     blockId: String!
     scenarioId: String
   ): Annotation
@@ -375,12 +403,6 @@ type PadSnapshot {
   version: String
 }
 
-type PadAlias {
-  id: ID!
-  alias: String!
-  pad_id: ID!
-}
-
 input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
@@ -454,9 +476,6 @@ extend type Mutation {
   createSnapshot(notebookId: ID!): Boolean!
 
   claimNotebook(notebookId: ID!): Pad
-
-  addAlias(alias: String!, padId: ID!): PadAlias!
-  removeAlias(id: ID!): Boolean
 }
 
 extend type Subscription {

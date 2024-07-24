@@ -1,0 +1,119 @@
+import tables from '@decipad/tables';
+
+import { UserInputError } from 'apollo-server-lambda';
+import { resource } from '@decipad/backend-resources';
+import type {
+  MutationResolvers,
+  Resolvers,
+} from '@decipad/graphqlserver-types';
+import { nanoid } from 'nanoid';
+import { AliasRecord } from '@decipad/backendtypes';
+import { timestamp } from '@decipad/backend-utils';
+
+const notebooks = resource('notebook');
+
+const addAlias: MutationResolvers['addAlias'] = async (
+  _,
+  { alias, padId },
+  context
+) => {
+  const { user } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: padId,
+    minimumPermissionType: 'ADMIN',
+  });
+  if (user?.banned) {
+    throw new UserInputError('User is banned');
+  }
+  const data = await tables();
+
+  const aliasRecord: AliasRecord = {
+    id: nanoid(),
+    pad_id: padId,
+    alias,
+  };
+
+  await data.aliases.put(aliasRecord);
+
+  return aliasRecord;
+};
+
+const removeAlias: MutationResolvers['removeAlias'] = async (
+  _,
+  { id: aliasId },
+  context
+) => {
+  const data = await tables();
+
+  const alias = await data.aliases.get({ id: aliasId });
+
+  if (!alias) {
+    throw new UserInputError('Alias not found');
+  }
+
+  const { user } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: alias.pad_id,
+    minimumPermissionType: 'ADMIN',
+  });
+
+  if (user?.banned) {
+    throw new UserInputError('User is banned');
+  }
+
+  await data.aliases.delete({ id: aliasId });
+
+  return true;
+};
+
+const recordAliasEvent: MutationResolvers['recordAliasEvent'] = async (
+  _,
+  { aliasId, event, data: eventData }
+) => {
+  const data = await tables();
+
+  const alias = await data.aliasevents.get({ id: aliasId });
+
+  if (!alias) {
+    throw new UserInputError('Alias not found');
+  }
+
+  await data.aliasevents.put({
+    id: nanoid(),
+    alias_id: aliasId,
+    event,
+    data: eventData,
+    created_at: timestamp(),
+  });
+
+  return true;
+};
+
+const resolvers: Resolvers = {
+  Query: {
+    getAliasesByPadId: async (_, { padId }, context) => {
+      if (!context.user) {
+        return [];
+      }
+      const data = await tables();
+
+      const query = {
+        IndexName: 'byPadId',
+        KeyConditionExpression: 'pad_id = :padId',
+        ExpressionAttributeValues: {
+          ':padId': padId,
+        },
+      };
+      const aliases = await data.annotations.query(query);
+
+      return aliases.Items;
+    },
+  },
+  Mutation: {
+    addAlias,
+    removeAlias,
+    recordAliasEvent,
+  },
+};
+
+export default resolvers;

@@ -201,6 +201,13 @@ aliases
   alias String
   workspace_id String
 
+aliasevents
+  id *String
+  alias_id String
+  event String
+  data String
+  created_at Number
+
 sections
   id *String
   name String
@@ -512,6 +519,10 @@ secrets
 aliases
   pad_id *String
   name byPadId
+
+aliasevents
+  alias_id *String
+  name byAliasId
 
 annotations
   pad_id *String

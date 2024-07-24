@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   useAddAliasMutation,
   useCreateOrUpdateNotebookSnapshotMutation,
+  useDeleteAliasMutation,
   useDeleteNotebookMutation,
   useDuplicateNotebookMutation,
   useMoveNotebookMutation,
@@ -81,9 +82,14 @@ export function useNotebookMetaActions(
     'Unable to change allow duplicate permission'
   );
 
-  const addNotebookAlias = useMutationResultHandler(
+  const addAlias = useMutationResultHandler(
     useAddAliasMutation()[1],
     'Unable to add notebook alias'
+  );
+
+  const removeAlias = useMutationResultHandler(
+    useDeleteAliasMutation()[1],
+    'Unable to remove notebook alias'
   );
 
   // const removeNotebookAlias = useMutationResultHandler(
@@ -297,13 +303,18 @@ export function useNotebookMetaActions(
     [updateAllowDuplicate]
   );
 
-  const onAddNotebookAlias = useCallback<
-    NotebookMetaActionsReturn['onAddNotebookAlias']
-  >(
+  const onAddAlias = useCallback<NotebookMetaActionsReturn['onAddAlias']>(
     async (notebookId, alias) => {
-      await addNotebookAlias({ padId: notebookId, alias });
+      await addAlias({ padId: notebookId, alias });
     },
-    [addNotebookAlias]
+    [addAlias]
+  );
+
+  const onRemoveAlias = useCallback<NotebookMetaActionsReturn['onRemoveAlias']>(
+    async (aliasId) => {
+      await removeAlias({ aliasId });
+    },
+    [removeAlias]
   );
 
   return {
@@ -318,6 +329,7 @@ export function useNotebookMetaActions(
     onUpdatePublishState,
     onPublishNotebook,
     onUpdateAllowDuplicate,
-    onAddNotebookAlias,
+    onAddAlias,
+    onRemoveAlias,
   };
 }

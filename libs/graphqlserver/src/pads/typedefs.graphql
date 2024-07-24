@@ -87,12 +87,6 @@ type PadSnapshot {
   version: String
 }
 
-type PadAlias {
-  id: ID!
-  alias: String!
-  pad_id: ID!
-}
-
 input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
@@ -166,9 +160,6 @@ extend type Mutation {
   createSnapshot(notebookId: ID!): Boolean!
 
   claimNotebook(notebookId: ID!): Pad
-
-  addAlias(alias: String!, padId: ID!): PadAlias!
-  removeAlias(id: ID!): Boolean
 }
 
 extend type Subscription {
