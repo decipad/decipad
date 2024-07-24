@@ -711,7 +711,7 @@ export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  padId: Scalars['ID']['output'];
+  pad_id: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -1405,6 +1405,13 @@ export type CreateWorkspaceSecretMutationVariables = Exact<{
 
 
 export type CreateWorkspaceSecretMutation = { __typename?: 'Mutation', createSecret: { __typename?: 'Secret', id: string, name: string } };
+
+export type DeleteAliasMutationVariables = Exact<{
+  aliasId: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteAliasMutation = { __typename?: 'Mutation', removeAlias?: boolean | null };
 
 export type DeleteAnnotationMutationVariables = Exact<{
   annotationId: Scalars['String']['input'];
@@ -2364,6 +2371,15 @@ export const CreateWorkspaceSecretDocument = gql`
 export function useCreateWorkspaceSecretMutation() {
   return Urql.useMutation<CreateWorkspaceSecretMutation, CreateWorkspaceSecretMutationVariables>(CreateWorkspaceSecretDocument);
 };
+export const DeleteAliasDocument = gql`
+    mutation DeleteAlias($aliasId: ID!) {
+  removeAlias(id: $aliasId)
+}
+    `;
+
+export function useDeleteAliasMutation() {
+  return Urql.useMutation<DeleteAliasMutation, DeleteAliasMutationVariables>(DeleteAliasDocument);
+};
 export const DeleteAnnotationDocument = gql`
     mutation DeleteAnnotation($annotationId: String!) {
   deleteAnnotation(id: $annotationId) {
@@ -3240,7 +3256,7 @@ export type GraphCacheResolvers = {
   PadAlias?: {
     alias?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>,
-    padId?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>
+    pad_id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>
   },
   PadChanges?: {
     added?: GraphCacheResolver<WithTypename<PadChanges>, Record<string, never>, Array<WithTypename<Pad> | string>>,
@@ -3779,7 +3795,7 @@ export type GraphCacheUpdaters = {
   PadAlias?: {
     alias?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
-    padId?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>
+    pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>
   },
   PadChanges?: {
     added?: GraphCacheUpdateResolver<Maybe<WithTypename<PadChanges>>, Record<string, never>>,

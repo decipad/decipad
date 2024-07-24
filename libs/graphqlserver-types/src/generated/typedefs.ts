@@ -378,7 +378,7 @@ type PadSnapshot {
 type PadAlias {
   id: ID!
   alias: String!
-  padId: ID!
+  pad_id: ID!
 }
 
 input CreateOrUpdateSnapshotInput {

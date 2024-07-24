@@ -710,7 +710,7 @@ export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  padId: Scalars['ID']['output'];
+  pad_id: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -1720,7 +1720,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
 export type PadAliasResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAlias'] = ResolversParentTypes['PadAlias']> = {
   alias?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  padId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  pad_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

@@ -2,6 +2,7 @@
 import { useCallback, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  useAddAliasMutation,
   useCreateOrUpdateNotebookSnapshotMutation,
   useDeleteNotebookMutation,
   useDuplicateNotebookMutation,
@@ -81,14 +82,14 @@ export function useNotebookMetaActions(
   );
 
   const addNotebookAlias = useMutationResultHandler(
-    useAddNotebookAliasMutation()[1],
+    useAddAliasMutation()[1],
     'Unable to add notebook alias'
   );
 
-  const removeNotebookAlias = useMutationResultHandler(
-    useRemoveNotebookAliasMutation()[1],
-    'Unable to remove notebook alias'
-  );
+  // const removeNotebookAlias = useMutationResultHandler(
+  //   useRemoveNotebookAliasMutation()[1],
+  //   'Unable to remove notebook alias'
+  // );
 
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
@@ -296,6 +297,15 @@ export function useNotebookMetaActions(
     [updateAllowDuplicate]
   );
 
+  const onAddNotebookAlias = useCallback<
+    NotebookMetaActionsReturn['onAddNotebookAlias']
+  >(
+    async (notebookId, alias) => {
+      await addNotebookAlias({ padId: notebookId, alias });
+    },
+    [addNotebookAlias]
+  );
+
   return {
     onDeleteNotebook,
     onUnarchiveNotebook,
@@ -308,5 +318,6 @@ export function useNotebookMetaActions(
     onUpdatePublishState,
     onPublishNotebook,
     onUpdateAllowDuplicate,
+    onAddNotebookAlias,
   };
 }

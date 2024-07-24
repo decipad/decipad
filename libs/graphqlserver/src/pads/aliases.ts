@@ -4,6 +4,7 @@ import { UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
 import type { MutationResolvers } from '@decipad/graphqlserver-types';
 import { nanoid } from 'nanoid';
+import { AliasRecord } from '@decipad/backendtypes';
 
 const notebooks = resource('notebook');
 
@@ -24,26 +25,31 @@ export const addAlias: MutationResolvers['addAlias'] = async (
 
   const aliasRecord: AliasRecord = {
     id: nanoid(),
-    padId,
+    pad_id: padId,
     alias,
   };
 
-  const newAlias = await data.aliases.put(aliasRecord);
+  await data.aliases.put(aliasRecord);
 
-  return newAlias;
+  return aliasRecord;
 };
 
 export const removeAlias: MutationResolvers['removeAlias'] = async (
   _,
-  { aliasId },
+  { id: aliasId },
   context
 ) => {
   const data = await tables();
+
   const alias = await data.aliases.get({ id: aliasId });
+
+  if (!alias) {
+    throw new UserInputError('Alias not found');
+  }
 
   const { user } = await notebooks.expectAuthorizedForGraphql({
     context,
-    recordId: alias.padId,
+    recordId: alias.pad_id,
     minimumPermissionType: 'ADMIN',
   });
 
