@@ -535,7 +535,7 @@ test('Checks google sheet integrations with link works', async ({
       );
     await testUser.page.getByRole('button', { name: 'Import' }).click();
     await expect(
-      await testUser.page.getByText('Integration loaded successfully!')
+      testUser.page.getByText('Integration loaded successfully!')
     ).toBeVisible();
     await testUser.page.getByRole('button', { name: 'Continue' }).click();
 
