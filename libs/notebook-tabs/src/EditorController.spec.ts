@@ -1,10 +1,12 @@
 import { vi, it, describe, expect } from 'vitest';
 import {
   DataTabChildrenElement,
+  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
+  ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   MyValue,
@@ -1448,7 +1450,16 @@ describe.sequential('EditorController', () => {
         node: {
           id: 'calc-1',
           type: ELEMENT_DATA_TAB_CHILDREN,
-          children: [{ text: 'a = 5' }],
+          children: [
+            {
+              type: ELEMENT_STRUCTURED_VARNAME,
+              children: [{ text: 'My Var Name' }],
+            },
+            {
+              type: ELEMENT_CODE_LINE_V2_CODE,
+              children: [{ text: '5' }],
+            },
+          ],
         } satisfies DataTabChildrenElement,
       });
     });

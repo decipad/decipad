@@ -1,7 +1,8 @@
 import { ELEMENT_DATA_TAB_CHILDREN } from '@decipad/editor-types';
 import type { InteractiveLanguageElement } from '../types';
-import { parseElementAsSourceCode } from '../utils/parseElementAsSourceCode';
 import { getNodeString } from '@udecode/plate-common';
+import { getCodeLineSource } from '@decipad/editor-utils';
+import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 
 export const DataTabChildren: InteractiveLanguageElement = {
   type: ELEMENT_DATA_TAB_CHILDREN,
@@ -10,6 +11,11 @@ export const DataTabChildren: InteractiveLanguageElement = {
       return [];
     }
 
-    return parseElementAsSourceCode(block.id, getNodeString(block));
+    const [nameBlock, codeBlock] = block.children;
+
+    const varName = getNodeString(nameBlock);
+    const expression = getCodeLineSource(codeBlock);
+
+    return parseElementAsVariableAssignment(block.id, varName, expression);
   },
 };

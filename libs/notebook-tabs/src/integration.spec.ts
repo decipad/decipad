@@ -5,7 +5,9 @@ import {
   CodeLineElement,
   DataTabChildrenElement,
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { BlockProcessor } from './BlockProcessor';
 import { getComputer } from '@decipad/computer';
@@ -73,7 +75,16 @@ describe('Integrations between BlockProcessor and EditorController', () => {
       node: {
         id: 'calculation-1',
         type: ELEMENT_DATA_TAB_CHILDREN,
-        children: [{ text: 'A = 5' }],
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            children: [{ text: 'My Var Name' }],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            children: [{ text: '5' }],
+          },
+        ],
       } satisfies DataTabChildrenElement,
     });
 

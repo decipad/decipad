@@ -805,7 +805,7 @@ export interface TitleElement extends BaseElement {
 export interface DataTabChildrenElement extends BaseElement {
   type: typeof ELEMENT_DATA_TAB_CHILDREN;
   id: string;
-  children: [{ text: string }];
+  children: [StructuredVarnameElement, CodeLineV2ElementCode];
 }
 
 export interface DataTabElement extends BaseElement {
