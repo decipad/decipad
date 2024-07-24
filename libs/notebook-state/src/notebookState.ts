@@ -1,6 +1,6 @@
 import { captureException } from '@sentry/browser';
 import { setErrorReporter } from '@decipad/remote-computer';
-import { useStore } from 'zustand';
+import { useStoreWithEqualityFn } from 'zustand/traditional';
 import type { StoreApi } from 'zustand';
 import type { NotebookState } from './state';
 import { createNotebookStore } from './oneNotebookState';
@@ -36,5 +36,14 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
   return store;
 };
 
-export const useNotebookState = (notebookId: string) =>
-  useStore(getNotebookStore(notebookId));
+export const useNotebookState = <U = NotebookState>(
+  notebookId: string,
+  selector: Parameters<
+    typeof useStoreWithEqualityFn<ReturnType<typeof getNotebookStore>, U>
+  >[1] = (state) => state as U
+) => {
+  const notebookStore = getNotebookStore(notebookId);
+  const partialStore = useStoreWithEqualityFn(notebookStore, selector);
+
+  return partialStore;
+};

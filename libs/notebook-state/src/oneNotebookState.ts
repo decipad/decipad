@@ -17,6 +17,7 @@ import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
+import { dataDrawerState } from './dataDrawerState';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -52,6 +53,8 @@ const initialState = (): Omit<
       return resolveNotebookLoadedPromise;
     },
     liveConnectionWorker: once(() => createLiveConnectWorker()),
+
+    ...dataDrawerState(),
   };
 };
 
@@ -272,6 +275,7 @@ export const createNotebookStore = (
     setInitialFocusDone: () => {
       set({ initialFocusDone: true });
     },
+
     destroy: () => {
       const { syncClientState, editor, liveConnectionWorker } = get();
       if (syncClientState === 'created') {
