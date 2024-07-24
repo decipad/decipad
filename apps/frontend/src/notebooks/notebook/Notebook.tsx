@@ -29,7 +29,13 @@ import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
-import { Editor, Sidebar, Tabs, Topbar } from './LoadComponents';
+import {
+  Editor,
+  NavigationSidebar,
+  Sidebar,
+  Tabs,
+  Topbar,
+} from './LoadComponents';
 
 /**
  * Entire Application Wrapper.
@@ -127,8 +133,8 @@ export const Notebook: FC = () => {
           >
             <NotebookPage
               leftSidebar={
-                <Suspense>
-                  <Sidebar {...props} />
+                <Suspense fallback={<p>loading state</p>}>
+                  <NavigationSidebar {...props} />
                 </Suspense>
               }
               notebook={
