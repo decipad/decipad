@@ -2,7 +2,6 @@ import { RecursiveDecoder } from './types';
 import { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, getResultGenerator } from '@decipad/language-types';
-import { scan } from '@decipad/generator-utils';
 
 export const decodeColumn: RecursiveDecoder = async (
   type,
@@ -38,9 +37,5 @@ export const decodeColumn: RecursiveDecoder = async (
     offset
   );
 
-  const resultGen = getResultGenerator(await column.getData());
-
-  await scan(resultGen());
-
-  return [resultGen, offset];
+  return [getResultGenerator(await column.getData()), offset];
 };
