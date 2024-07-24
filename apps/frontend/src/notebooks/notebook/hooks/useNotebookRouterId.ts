@@ -7,3 +7,9 @@ export const useNotebookRouterId = (): string => {
 
   return notebookId;
 };
+
+export const useIsEmbed = (): boolean => {
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+
+  return Boolean(_embed);
+};

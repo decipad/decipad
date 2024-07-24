@@ -18,14 +18,19 @@ import { toVar } from './toVar';
 import type { MyEditor, SlashCommand } from '@decipad/editor-types';
 import { groupByTab } from './groupByTab';
 import { useComputer } from '@decipad/editor-hooks';
+import { useNotebookState } from '@decipad/notebook-state';
 
 const catalogDebounceTimeMs = 1_000;
 
 interface EditorSidebarProps {
+  notebookId: string;
   editor: MyEditor;
 }
 
-export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
+export const EditorSidebar: FC<EditorSidebarProps> = ({
+  notebookId,
+  editor,
+}) => {
   const notebookMetaData = useNotebookMetaData();
 
   const onDragStart = useMemo(
@@ -37,6 +42,11 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
   const computer = useComputer();
 
   const clientEvent = useContext(ClientEventsContext);
+
+  const setIsAddingNewVariable = useNotebookState(
+    notebookId,
+    (s) => s.setIsAddingNewVariable
+  );
 
   const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
@@ -104,6 +114,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
           items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
+          toggleAddNewVariable={() => setIsAddingNewVariable(true)}
         />
         <SlashCommandsMenu
           variant="inline"

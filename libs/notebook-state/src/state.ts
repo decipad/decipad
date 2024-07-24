@@ -17,6 +17,7 @@ export type EnhancedPromise<T> = typeof Promise & {
 
 export type DataDrawerState = {
   isAddingNewVariable: boolean;
+  setIsAddingNewVariable: (v: boolean) => void;
 };
 
 export type EditorState = {

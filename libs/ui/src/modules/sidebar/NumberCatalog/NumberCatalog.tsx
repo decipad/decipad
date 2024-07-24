@@ -19,12 +19,15 @@ interface NumberCatalogProps {
   onDragEnd?: (e: React.DragEvent) => void;
   items: Record<string, NumberCatalogItemType[]>;
   alignment?: 'right' | 'left';
+
+  toggleAddNewVariable: () => void;
 }
 
 export const NumberCatalog = ({
   onDragStart,
   onDragEnd,
   items = {},
+  toggleAddNewVariable,
 }: NumberCatalogProps) => {
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -49,7 +52,7 @@ export const NumberCatalog = ({
   }
 
   if (!Object.keys(items).length) {
-    return null;
+    return <button onClick={toggleAddNewVariable}>Add new variable +</button>;
   }
 
   return (
@@ -64,6 +67,7 @@ export const NumberCatalog = ({
               {items[tab].map((item) => getNumberCatalogItemComponent(item))}
             </div>
           ))}
+          <button onClick={toggleAddNewVariable}>Add new variable +</button>
         </div>
       </div>
     </div>

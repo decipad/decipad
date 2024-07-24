@@ -15,7 +15,9 @@ setErrorReporter((err) => {
 
 const notebooks = new Map<string, StoreApi<NotebookState>>();
 
-const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
+export const getNotebookStore = (
+  notebookId: string
+): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
   if (store != null) return store;
 
