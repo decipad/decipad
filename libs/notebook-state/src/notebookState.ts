@@ -17,20 +17,22 @@ const notebooks = new Map<string, StoreApi<NotebookState>>();
 
 const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
-  if (!store) {
-    const onDestroy = () => {
-      setTimeout(() => {
-        if (store?.getState().destroyed) {
-          // eslint-disable-next-line no-console
-          console.log(`notebook ${notebookId} state destroyed`);
-          store?.getState().computer?.terminate();
-          notebooks.delete(notebookId);
-        }
-      }, NOTEBOOK_DESTROY_DELAY_MS);
-    };
-    store = createNotebookStore(notebookId, onDestroy);
-    notebooks.set(notebookId, store);
-  }
+  if (store != null) return store;
+
+  const onDestroy = () => {
+    setTimeout(() => {
+      if (!store?.getState().destroy) return;
+
+      // eslint-disable-next-line no-console
+      console.log(`notebook ${notebookId} state destroyed`);
+      store?.getState().computer?.terminate();
+      notebooks.delete(notebookId);
+    }, NOTEBOOK_DESTROY_DELAY_MS);
+  };
+
+  store = createNotebookStore(notebookId, onDestroy);
+  notebooks.set(notebookId, store);
+
   return store;
 };
 
