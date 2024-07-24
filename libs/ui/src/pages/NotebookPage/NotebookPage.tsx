@@ -1,10 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode } from 'react';
+import React, { FC, ReactNode } from 'react';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { PermissionType } from '../../types';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
+import { shouldRenderComponent } from '@decipad/react-utils';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -108,7 +109,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
-          {dataDrawer != null && (
+          {shouldRenderComponent(dataDrawer) && (
             <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
               {dataDrawer}
             </S.DataDrawer>

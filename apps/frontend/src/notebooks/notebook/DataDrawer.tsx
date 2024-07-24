@@ -12,15 +12,7 @@ export const DataDrawer: FC = () => {
   );
 
   if (!isAddingNewVariable) {
-    return (
-      <button
-        onClick={() => {
-          setIsAddingNewVariable(false);
-        }}
-      >
-        Closing this
-      </button>
-    );
+    return null;
   }
 
   return (

@@ -143,6 +143,9 @@ export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
 
 export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
   (props) => ({
+    position: 'relative',
+    zIndex: 50, // Above `dropzoneDetector`
+
     width: props.isInEditorSidebar ? 'calc(100% - 320px - 32px)' : '100%',
     background: cssVar('backgroundMain'),
     borderRadius: '16px',
