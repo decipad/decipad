@@ -31,5 +31,4 @@ export const DataDrawer: FC = () => {
 const DataDrawerWrapper = styled.div({
   display: 'flex',
   height: '200px',
-  zIndex: 60,
 });
