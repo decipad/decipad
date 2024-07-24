@@ -2,15 +2,40 @@ import styled from '@emotion/styled';
 import { FC, useMemo } from 'react';
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
-import { createEditor } from 'slate';
-import { withReact } from 'slate-react';
+import {
+  DataTabValue,
+  createMyPlateDataTabEditor,
+} from '@decipad/editor-types';
+import { Plate, PlateContent } from '@udecode/plate-common';
 
 const OpenDataDrawer: FC = () => {
-  const codeEditor = useMemo(() => withReact(createEditor()), []);
+  const codeEditor = useMemo(() => createMyPlateDataTabEditor({}), []);
 
   return (
     <DataDrawerWrapper>
-      <input type="text" placeholder="varname here" />
+      <Plate<DataTabValue>
+        editor={codeEditor}
+        initialValue={[
+          {
+            type: 'data-tab-children',
+            id: 'bruh',
+            children: [
+              {
+                type: 'structured_varname',
+                id: 'dnsa',
+                children: [{ text: 'varname' }],
+              },
+              {
+                type: 'code_line_v2_code',
+                id: 'dnsa',
+                children: [{ text: '...' }],
+              },
+            ],
+          },
+        ]}
+      >
+        <PlateContent />
+      </Plate>
 
       <button>Submit</button>
     </DataDrawerWrapper>
