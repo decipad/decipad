@@ -18,8 +18,6 @@ export const editorToProgram = async (
 ): Promise<Program> => {
   const program: Program = [];
 
-  debugger;
-
   for (const element of blocks) {
     if (!('type' in element) || !('id' in element)) {
       continue;
