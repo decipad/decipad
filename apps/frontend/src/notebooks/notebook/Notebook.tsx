@@ -1,3 +1,4 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
@@ -5,31 +6,30 @@ import {
 } from '@decipad/graphql-client';
 import {
   AnnotationArray,
-  useCurrentWorkspaceStore,
+  AnnotationsProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   useAiCreditsStore,
-  AnnotationsProvider,
+  useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
+  AddCreditsModal,
   EditorPlaceholder,
   NotebookPage,
-  TopbarPlaceholder,
-  AddCreditsModal,
   PaywallModal,
+  TopbarPlaceholder,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
+import { useInitializeResourceUsage } from '../../hooks';
+import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
-import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
-import { ClientEventsContext } from '@decipad/client-events';
-import { useInitializeResourceUsage } from '../../hooks';
+import { Editor, Sidebar, Tabs, Topbar } from './LoadComponents';
 
 /**
  * Entire Application Wrapper.
@@ -126,6 +126,11 @@ export const Notebook: FC = () => {
             }}
           >
             <NotebookPage
+              leftSidebar={
+                <Suspense>
+                  <Sidebar {...props} />
+                </Suspense>
+              }
               notebook={
                 <Suspense fallback={<EditorPlaceholder />}>
                   <Editor

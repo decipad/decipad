@@ -67,7 +67,7 @@ export const MainWrapper = styled.main<{
   display: 'flex',
   justifyContent: 'flex-end',
 
-  padding: props.isInEditorSidebar ? '0px 0px 16px 24px' : '0px 24px 16px 24px',
+  padding: props.isInEditorSidebar ? '0px 0px 16px 0px' : '0px 24px 16px 0px',
 
   gap: '24px',
   [tabletScreenQuery]: {
@@ -187,17 +187,18 @@ export const InEditorSidebar = styled.div({
 
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
+  readonly position?: 'left' | 'right';
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>(
   hideOnPrint,
-  (props) => ({
+  ({ position = 'right', sidebarComponent }) => ({
     position: 'relative',
     display: 'flex',
     justifyContent: 'flex-end',
     overflowY: 'auto',
     flexShrink: 0,
-    width: ComponentWidths[props.sidebarComponent].default,
+    width: ComponentWidths[sidebarComponent].default,
     height: '100%',
     borderRadius: '16px',
     zIndex: 40,
@@ -205,8 +206,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
 
     '& > :first-child': {
       maxHeight: 'calc(100vh - 80px)',
-      width: ComponentWidths[props.sidebarComponent].default,
-      height: props.sidebarComponent === 'publishing' ? undefined : '100%',
+      width: ComponentWidths[sidebarComponent].default,
+      height: sidebarComponent === 'publishing' ? undefined : '100%',
     },
 
     [smallScreenQuery]: {
@@ -216,8 +217,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     [tabletScreenQuery]: {
       position: 'absolute',
       background: cssVar('backgroundMain'),
-      ...(ComponentWidths[props.sidebarComponent].tablet && {
-        width: ComponentWidths[props.sidebarComponent].tablet,
+      ...(ComponentWidths[sidebarComponent].tablet && {
+        width: ComponentWidths[sidebarComponent].tablet,
       }),
 
       height: 'fit-content',
@@ -226,6 +227,11 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
       boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
       padding: 0,
     },
+
+    ...(position === 'left' && {
+      order: -1,
+      borderRight: 'none',
+    }),
   })
 );
 

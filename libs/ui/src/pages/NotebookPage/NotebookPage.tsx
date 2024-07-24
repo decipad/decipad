@@ -1,19 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode } from 'react';
-import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import * as S from './styles';
-import { PermissionType } from '../../types';
+import { FC, ReactNode } from 'react';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
+import { useDraggingScroll, useScrollToHash } from '../../hooks';
+import { PermissionType } from '../../types';
+import * as S from './styles';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
+  readonly leftSidebar?: ReactNode;
   readonly tabs: ReactNode;
   readonly isEmbed: boolean;
-
-  // Undefined means we haven't loaded yet
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
 }
@@ -46,7 +45,14 @@ function getShowSidebar(
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
-  const { topbar, notebook, sidebar, tabs, isEmbed = false } = props;
+  const {
+    topbar,
+    notebook,
+    sidebar,
+    leftSidebar,
+    tabs,
+    isEmbed = false,
+  } = props;
 
   const sidebarComponent = useNotebookMetaData(
     (state) => state.sidebarComponent
@@ -65,13 +71,19 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   return (
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
-
       <S.MainWrapper
         isEmbed={isEmbed}
         hasTabs={!!tabs}
         ref={scrollToRef}
         isInEditorSidebar={isInEditorSidebar}
       >
+        <SidebarExtra
+          showSidebar={!!leftSidebar}
+          sidebarComponent={sidebarComponent}
+          position="left"
+        >
+          {leftSidebar}
+        </SidebarExtra>
         <S.ArticleWrapper
           isEmbed={isEmbed}
           onDragEnd={onDragEnd}
@@ -115,7 +127,8 @@ const SidebarExtra: FC<{
   showSidebar: boolean;
   sidebarComponent: SidebarComponent;
   children: ReactNode;
-}> = ({ showSidebar, sidebarComponent, children }) => {
+  position?: 'left' | 'right';
+}> = ({ showSidebar, sidebarComponent, children, position = 'right' }) => {
   if (!showSidebar) {
     return null;
   }
@@ -125,7 +138,7 @@ const SidebarExtra: FC<{
   }
 
   return (
-    <S.AsideWrapper sidebarComponent={sidebarComponent}>
+    <S.AsideWrapper sidebarComponent={sidebarComponent} position={position}>
       {children}
     </S.AsideWrapper>
   );
