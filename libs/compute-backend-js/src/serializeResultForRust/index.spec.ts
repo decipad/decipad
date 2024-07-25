@@ -1,13 +1,14 @@
+/* eslint-disable func-names */
+/* eslint-disable no-bitwise */
 import { describe, expect, it } from 'vitest';
 import DeciNumber from '@decipad/number';
 import {
   SerializedResult,
   deserializeResultFromRust,
-  serializeResultForRustIter,
   serializeResultForRust,
 } from 'libs/compute-backend-js/src/serializeResultForRust';
 import { OneResult } from 'libs/language-interfaces/src/Result';
-import { chunk } from 'lodash';
+import chunk from 'lodash/chunk';
 
 describe('serializeResultForRust', () => {
   it('should serialize true', async () => {
@@ -143,28 +144,28 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  // it('should serialize a column of bools', async () => {
-  //   const column = await serializeResultForRust({
-  //     type: {
-  //       kind: 'column',
-  //       indexedBy: 'number',
-  //       cellType: { kind: 'boolean' },
-  //     },
-  //     value: async function* () {
-  //       yield true;
-  //       yield false;
-  //       yield true;
-  //     },
-  //   });
+  it.skip('should serialize a column of bools', async () => {
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: { kind: 'boolean' },
+      },
+      async *value() {
+        yield true;
+        yield false;
+        yield true;
+      },
+    });
 
-  //   expect(column).toEqual({
-  //     type: new BigUint64Array([
-  //       ...[4n, 1n, 3n], // column
-  //       ...[0n | (1n << 63n), 3n, 1n], // booleans
-  //     ]),
-  //     data: new Uint8Array([1, 0, 1]),
-  //   });
-  // });
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 1n, 3n], // column
+        ...[0n | (1n << 63n), 3n, 1n], // booleans
+      ]),
+      data: new Uint8Array([1, 0, 1]),
+    });
+  });
 
   it('should serialize a column of strings', async () => {
     const column = await serializeResultForRust({
@@ -173,7 +174,7 @@ describe('serializeResultForRust', () => {
         indexedBy: 'number',
         cellType: { kind: 'string' },
       },
-      value: async function* () {
+      async *value() {
         yield 'Hello';
         yield 'there';
         yield 'world';
@@ -193,38 +194,38 @@ describe('serializeResultForRust', () => {
     });
   });
 
-  // it('should serialize a column of columns of bools', async () => {
-  //   const column = await serializeResultForRust({
-  //     type: {
-  //       kind: 'column',
-  //       indexedBy: 'number',
-  //       cellType: {
-  //         kind: 'column',
-  //         indexedBy: 'number',
-  //         cellType: { kind: 'boolean' },
-  //       },
-  //     },
-  //     value: async function* () {
-  //       yield async function* () {
-  //         yield true;
-  //         yield false;
-  //       };
-  //       yield async function* () {
-  //         yield false;
-  //         yield true;
-  //       };
-  //     },
-  //   });
+  it.skip('should serialize a column of columns of bools', async () => {
+    const column = await serializeResultForRust({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: {
+          kind: 'column',
+          indexedBy: 'number',
+          cellType: { kind: 'boolean' },
+        },
+      },
+      async *value() {
+        yield async function* () {
+          yield true;
+          yield false;
+        };
+        yield async function* () {
+          yield false;
+          yield true;
+        };
+      },
+    });
 
-  //   expect(column).toEqual({
-  //     type: new BigUint64Array([
-  //       ...[4n, 1n, 4n], // column
-  //       ...[4n | (1n << 63n), 2n, 2n], // 2 x columns, length 2
-  //       ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
-  //     ]),
-  //     data: new Uint8Array([1, 0, 0, 1]),
-  //   });
-  // });
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 1n, 4n], // column
+        ...[4n | (1n << 63n), 2n, 2n], // 2 x columns, length 2
+        ...[0n | (1n << 63n), 2n, 1n], // 2 x booleans, length 1
+      ]),
+      data: new Uint8Array([1, 0, 0, 1]),
+    });
+  });
 
   it('should serialize a column of columns of strings', async () => {
     const column = await serializeResultForRust({
@@ -237,7 +238,7 @@ describe('serializeResultForRust', () => {
           cellType: { kind: 'string' },
         },
       },
-      value: async function* () {
+      async *value() {
         yield async function* () {
           yield 'Hello';
           yield 'World!';
@@ -276,7 +277,7 @@ describe('serializeResultForRust', () => {
         },
       },
     },
-    value: async function* () {
+    async *value() {
       yield async function* () {
         yield async function* () {
           yield 'Short';
