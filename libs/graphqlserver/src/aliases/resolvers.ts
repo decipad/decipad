@@ -66,20 +66,27 @@ const removeAlias: MutationResolvers['removeAlias'] = async (
   return true;
 };
 
-const recordAliasEvent: MutationResolvers['recordAliasEvent'] = async (
+const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
   _,
-  { aliasId, event, data: eventData }
+  { padId, aliasId, event, data: eventData }
 ) => {
   const data = await tables();
 
-  const alias = await data.aliasevents.get({ id: aliasId });
+  const pad = await data.pads.get({ id: padId });
+
+  if (!pad) {
+    throw new UserInputError('Pad not found');
+  }
+
+  const alias = await data.padevents.get({ id: aliasId });
 
   if (!alias) {
     throw new UserInputError('Alias not found');
   }
 
-  await data.aliasevents.put({
+  await data.padevents.put({
     id: nanoid(),
+    pad_id: padId,
     alias_id: aliasId,
     event,
     data: eventData,
@@ -112,7 +119,7 @@ const resolvers: Resolvers = {
   Mutation: {
     addAlias,
     removeAlias,
-    recordAliasEvent,
+    recordPadEvent,
   },
   PadAlias: {
     annotations: async (alias) => {
@@ -127,6 +134,19 @@ const resolvers: Resolvers = {
       const annotations = await data.annotations.query(query);
 
       return annotations.Items;
+    },
+    events: async (alias) => {
+      const data = await tables();
+      const query = {
+        IndexName: 'byAliasId',
+        KeyConditionExpression: 'alias_id = :aliasId',
+        ExpressionAttributeValues: {
+          ':aliasId': alias.id,
+        },
+      };
+      const events = await data.padevents.query(query);
+
+      return events;
     },
   },
 };

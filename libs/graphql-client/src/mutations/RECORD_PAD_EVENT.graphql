@@ -1,0 +1,8 @@
+mutation RecordPadEvent(
+  $padId: ID!
+  $aliasId: ID!
+  $event: String!
+  $data: String!
+) {
+  recordPadEvent(padId: $padId, aliasId: $aliasId, event: $event, data: $data)
+}

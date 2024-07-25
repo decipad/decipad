@@ -57,6 +57,8 @@ export const Notebook: FC = () => {
     variables: { id: notebookId },
   });
 
+  // const [, recordPadEvent] = useRecordPadEventMutation();
+
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
   useEffect(() => {

@@ -663,8 +663,9 @@ export interface AliasRecord extends TableRecordBase {
   pad_id: string;
 }
 
-export interface AliasEventRecord extends TableRecordBase {
+export interface PadEventRecord extends TableRecordBase {
   id: string;
+  pad_id: string;
   alias_id: string;
   event: string;
   data: string;
@@ -748,7 +749,7 @@ export interface EnhancedDataTables {
   scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
   aliases: EnhancedDataTable<AliasRecord>;
-  aliasevents: EnhancedDataTable<AliasEventRecord>;
+  padevents: EnhancedDataTable<PadEventRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

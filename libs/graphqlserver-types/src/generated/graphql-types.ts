@@ -228,7 +228,7 @@ export type Mutation = {
   incrementResourceUsage?: Maybe<ResourceUsage>;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
-  recordAliasEvent?: Maybe<Scalars['Boolean']['output']>;
+  recordPadEvent?: Maybe<Scalars['Boolean']['output']>;
   refreshExternalDataToken: Scalars['String']['output'];
   removeAlias?: Maybe<Scalars['Boolean']['output']>;
   removeAttachmentFromPad?: Maybe<Scalars['Boolean']['output']>;
@@ -433,10 +433,11 @@ export type MutationMovePadArgs = {
 };
 
 
-export type MutationRecordAliasEventArgs = {
+export type MutationRecordPadEventArgs = {
   aliasId: Scalars['ID']['input'];
   data: Scalars['String']['input'];
   event: Scalars['String']['input'];
+  padId: Scalars['ID']['input'];
 };
 
 
@@ -722,17 +723,9 @@ export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
   annotations?: Maybe<Array<Annotation>>;
+  events?: Maybe<Array<PadEvent>>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['ID']['output'];
-};
-
-export type PadAliasEvent = {
-  __typename?: 'PadAliasEvent';
-  alias_id: Scalars['ID']['output'];
-  created_at: Scalars['DateTime']['output'];
-  data: Scalars['String']['output'];
-  event: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
 };
 
 export type PadChanges = {
@@ -746,6 +739,15 @@ export type PadConnectionParams = {
   __typename?: 'PadConnectionParams';
   token: Scalars['String']['output'];
   url: Scalars['String']['output'];
+};
+
+export type PadEvent = {
+  __typename?: 'PadEvent';
+  alias_id: Scalars['ID']['output'];
+  created_at: Scalars['DateTime']['output'];
+  data: Scalars['String']['output'];
+  event: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
 };
 
 export type PadInput = {
@@ -1393,9 +1395,9 @@ export type ResolversTypes = {
   PUBLISH_STATE: Publish_State;
   Pad: ResolverTypeWrapper<Pad>;
   PadAlias: ResolverTypeWrapper<PadAlias>;
-  PadAliasEvent: ResolverTypeWrapper<PadAliasEvent>;
   PadChanges: ResolverTypeWrapper<PadChanges>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
+  PadEvent: ResolverTypeWrapper<PadEvent>;
   PadInput: PadInput;
   PadSnapshot: ResolverTypeWrapper<PadSnapshot>;
   PageInput: PageInput;
@@ -1480,9 +1482,9 @@ export type ResolversParentTypes = {
   NewResourceQuotaLimit: NewResourceQuotaLimit;
   Pad: Pad;
   PadAlias: PadAlias;
-  PadAliasEvent: PadAliasEvent;
   PadChanges: PadChanges;
   PadConnectionParams: PadConnectionParams;
+  PadEvent: PadEvent;
   PadInput: PadInput;
   PadSnapshot: PadSnapshot;
   PageInput: PageInput;
@@ -1673,7 +1675,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   incrementResourceUsage?: Resolver<Maybe<ResolversTypes['ResourceUsage']>, ParentType, ContextType, RequireFields<MutationIncrementResourceUsageArgs, 'amount' | 'resourceType' | 'workspaceId'>>;
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
-  recordAliasEvent?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRecordAliasEventArgs, 'aliasId' | 'data' | 'event'>>;
+  recordPadEvent?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRecordPadEventArgs, 'aliasId' | 'data' | 'event' | 'padId'>>;
   refreshExternalDataToken?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationRefreshExternalDataTokenArgs, 'id'>>;
   removeAlias?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAliasArgs, 'id'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
@@ -1753,17 +1755,9 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
 export type PadAliasResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAlias'] = ResolversParentTypes['PadAlias']> = {
   alias?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   annotations?: Resolver<Maybe<Array<ResolversTypes['Annotation']>>, ParentType, ContextType>;
+  events?: Resolver<Maybe<Array<ResolversTypes['PadEvent']>>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type PadAliasEventResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAliasEvent'] = ResolversParentTypes['PadAliasEvent']> = {
-  alias_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  created_at?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  data?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  event?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1777,6 +1771,15 @@ export type PadChangesResolvers<ContextType = GraphqlContext, ParentType extends
 export type PadConnectionParamsResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadConnectionParams'] = ResolversParentTypes['PadConnectionParams']> = {
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type PadEventResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadEvent'] = ResolversParentTypes['PadEvent']> = {
+  alias_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  created_at?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  data?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  event?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2149,9 +2152,9 @@ export type Resolvers<ContextType = GraphqlContext> = {
   NewResourceQuotaLimit?: NewResourceQuotaLimitResolvers<ContextType>;
   Pad?: PadResolvers<ContextType>;
   PadAlias?: PadAliasResolvers<ContextType>;
-  PadAliasEvent?: PadAliasEventResolvers<ContextType>;
   PadChanges?: PadChangesResolvers<ContextType>;
   PadConnectionParams?: PadConnectionParamsResolvers<ContextType>;
+  PadEvent?: PadEventResolvers<ContextType>;
   PadSnapshot?: PadSnapshotResolvers<ContextType>;
   Pageable?: PageableResolvers<ContextType>;
   PagedPadResult?: PagedPadResultResolvers<ContextType>;

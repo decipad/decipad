@@ -201,8 +201,9 @@ aliases
   alias String
   workspace_id String
 
-aliasevents
+padevents
   id *String
+  pad_id String
   alias_id String
   event String
   data String
@@ -520,7 +521,7 @@ aliases
   pad_id *String
   name byPadId
 
-aliasevents
+padevents
   alias_id *String
   name byAliasId
 

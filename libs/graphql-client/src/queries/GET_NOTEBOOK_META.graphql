@@ -38,6 +38,12 @@ fragment NotebookMetaData on Pad {
       id
       content
     }
+    events {
+      id
+      event
+      data
+      created_at
+    }
   }
   workspace {
     id

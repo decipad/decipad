@@ -24,4 +24,3 @@ export * from './editor-controller';
 export * from './resource-usage';
 export * from './ai-credits';
 export * from './annotation-context';
-export * from './publishing';
