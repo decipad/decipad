@@ -211,6 +211,7 @@ export class EditorController implements RootEditorController {
 
       if (op.FROM_ROOT) {
         this.events.next({ type: 'any-change', op });
+
         apply(op);
         return;
       }
@@ -416,7 +417,7 @@ export class EditorController implements RootEditorController {
           return true;
         }
 
-        if (IsDataTab(op.node)) {
+        if (IsDataTab(op.node) && op.path[0] === DATA_TAB_INDEX) {
           this.InsertDataTab(op as TInsertNodeOperation<DataTabElement>);
           return true;
         }
@@ -500,6 +501,7 @@ export class EditorController implements RootEditorController {
         type: 'insert_node',
         path: [index],
         node: child,
+        FROM_ROOT: true,
       });
     }
   }
