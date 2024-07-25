@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand';
 import type { NotebookState } from './state';
 import { createNotebookStore } from './oneNotebookState';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 const NOTEBOOK_DESTROY_DELAY_MS = 5_000;
 
@@ -15,7 +16,10 @@ setErrorReporter((err) => {
 
 const notebooks = new Map<string, StoreApi<NotebookState>>();
 
-const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
+const getNotebookStore = (
+  notebookId: string,
+  isReadOnly: boolean
+): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
   if (!store) {
     const onDestroy = () => {
@@ -28,11 +32,12 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
         }
       }, NOTEBOOK_DESTROY_DELAY_MS);
     };
-    store = createNotebookStore(notebookId, onDestroy);
+    store = createNotebookStore(notebookId, onDestroy, isReadOnly);
     notebooks.set(notebookId, store);
   }
   return store;
 };
 
-export const useNotebookState = (notebookId: string) =>
-  useStore(getNotebookStore(notebookId));
+export const useNotebookState = (notebookId: string) => {
+  return useStore(getNotebookStore(notebookId, useIsEditorReadOnly()));
+};
