@@ -10,9 +10,11 @@ import {
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
+  DataTabChildrenElement,
   DataTabValue,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_DATA_TAB_CHILDREN,
   PlateComponent,
 } from '@decipad/editor-types';
 import {
@@ -36,9 +38,12 @@ import {
 import { CodeResult, cssVar } from '@decipad/ui';
 import { parseExpression } from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
+import { EditorController } from '@decipad/notebook-tabs';
+import { nanoid } from 'nanoid';
 
 type OpenDataDrawerProps = {
   computer: Computer;
+  controller: EditorController;
 };
 
 const DataDrawerContext = createContext<{ computer: Computer }>({
@@ -120,17 +125,23 @@ const createDataDrawerEditor = (
   return editor;
 };
 
-const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer }) => {
+const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
   const onSubmit = () => {
-    console.log(codeEditor.children);
-
     if (codeEditor.children.length !== 1) {
       throw new Error('went wrong somewhere');
     }
 
-    const [varName, code] = codeEditor.children[0].children;
+    controller.apply({
+      type: 'insert_node',
+      path: [1, controller.children[1].children.length],
+      node: {
+        id: nanoid(),
+        type: ELEMENT_DATA_TAB_CHILDREN,
+        children: codeEditor.children[0].children,
+      } satisfies DataTabChildrenElement,
+    });
   };
 
   return (
@@ -170,7 +181,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer }) => {
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
-  const [isAddingNewVariable, _setIsAddingNewVariable, computer] =
+  const [isAddingNewVariable, _setIsAddingNewVariable, computer, editor] =
     useNotebookState(
       notebookId,
       (state) =>
@@ -178,14 +189,20 @@ export const DataDrawer: FC = () => {
           state.isAddingNewVariable,
           state.setIsAddingNewVariable,
           state.computer,
+          state.editor,
         ] as const
     );
 
-  if (!isAddingNewVariable || computer == null) {
+  if (
+    !isAddingNewVariable ||
+    computer == null ||
+    editor == null ||
+    !(editor instanceof EditorController)
+  ) {
     return null;
   }
 
-  return <OpenDataDrawer computer={computer} />;
+  return <OpenDataDrawer computer={computer} controller={editor} />;
 };
 
 const DataDrawerWrapper = styled.div({
