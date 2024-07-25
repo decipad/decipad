@@ -19,7 +19,9 @@ impl FilteredColumn {
     pub fn get_filtered(&mut self) -> DeciResult {
         self.set_filtered();
 
-        self.filtered_column.clone().expect("Should not be None after set_filtered call")
+        self.filtered_column
+            .clone()
+            .expect("Should not be None after set_filtered call")
     }
 
     pub fn new(

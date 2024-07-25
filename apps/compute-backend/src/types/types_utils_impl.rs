@@ -2,15 +2,15 @@ use super::types::DeciResult;
 use std::cmp::Ordering;
 
 impl Ord for DeciResult {
-  fn cmp(&self, other: &Self) -> Ordering {
-    if self == other {
-      Ordering::Equal
-    } else if self > other {
-      Ordering::Greater
-    } else {
-      Ordering::Less
+    fn cmp(&self, other: &Self) -> Ordering {
+        if self == other {
+            Ordering::Equal
+        } else if self > other {
+            Ordering::Greater
+        } else {
+            Ordering::Less
+        }
     }
-  }
 }
 
 impl DeciResult {
@@ -208,15 +208,12 @@ impl DeciResult {
     }
 
     pub fn sort(&mut self) -> DeciResult {
-      match self {
-        DeciResult::Column(items) => {
-          items.sort();
-          self.clone()
+        match self {
+            DeciResult::Column(items) => {
+                items.sort();
+                self.clone()
+            }
+            _ => self.clone(),
         }
-        _ => {
-          self.clone()
-        }
-      }
     }
 }
-

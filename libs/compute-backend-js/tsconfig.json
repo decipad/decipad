@@ -3,7 +3,12 @@
   "compilerOptions": {
     "lib": ["esnext", "dom", "WebWorker"]
   },
-  "include": ["src"],
+  "include": [
+    "src",
+    "vitest.config.ts",
+    "../../vite.config.ts",
+    "../../vite.web.config.ts"
+  ],
   "references": [
     {
       "path": "../number"
@@ -12,7 +17,10 @@
       "path": "../remote-computer"
     },
     {
-      "path": "../language-builtins"
+      "path": "../number"
+    },
+    {
+      "path": "../language-interfaces"
     }
   ]
 }

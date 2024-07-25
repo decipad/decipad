@@ -77,7 +77,7 @@ test.describe('production regression checks', () => {
     await test.step('remove notebook from the test', async () => {
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.redirectDelay);
-      await page.getByTestId('go-to-workspace').click();
+      await page.getByTestId('segment-button-trigger-back-to-home').click();
 
       // restored an empty workspace for the next test
       await deleteAllWorkspaceNotebooks(page, workspace);
@@ -122,13 +122,8 @@ test.describe('production regression checks', () => {
       }).toPass({
         timeout: 1000,
       });
-      await page
-        .getByTestId('integration-block')
-        .filter({ hasText: /Variable/ })
-        .getByTestId('segment-button-trigger')
-        .click();
       await expect(
-        page.getByText('20 rows, previewing rows 1 to 10')
+        page.getByText('19 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
   });

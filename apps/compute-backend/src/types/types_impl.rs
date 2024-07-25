@@ -209,7 +209,6 @@ impl DeciResult {
             _ => panic!("Cannot take reciprocal of this item"),
         }
     }
-
 }
 
 impl Add for DeciResult {

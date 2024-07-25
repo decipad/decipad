@@ -3,6 +3,7 @@ mod parse;
 pub mod tests;
 mod types;
 mod value;
+mod value;
 
 use infer::infer_columns;
 
