@@ -721,6 +721,7 @@ export type Pad = {
 export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
+  annotations?: Maybe<Array<Annotation>>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['ID']['output'];
 };
@@ -1751,6 +1752,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
 
 export type PadAliasResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAlias'] = ResolversParentTypes['PadAlias']> = {
   alias?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  annotations?: Resolver<Maybe<Array<ResolversTypes['Annotation']>>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

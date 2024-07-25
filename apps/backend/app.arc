@@ -532,6 +532,10 @@ annotations
   scenario_id *String
   name byScenarioId
 
+annotations
+  alias_id *String
+  name byAliasId
+
 scenarios
   pad_id *String
   name byPadId

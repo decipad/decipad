@@ -647,6 +647,7 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
 export interface AnnotationRecord extends TableRecordBase {
   content: string;
+  type: string;
   pad_id: string;
   alias_id: string;
   user_id: string;

@@ -34,6 +34,10 @@ fragment NotebookMetaData on Pad {
   aliases {
     id
     alias
+    annotations {
+      id
+      content
+    }
   }
   workspace {
     id

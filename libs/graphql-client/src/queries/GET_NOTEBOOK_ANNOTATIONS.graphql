@@ -2,6 +2,8 @@ query GetNotebookAnnotations($notebookId: String!) {
   getAnnotationsByPadId(padId: $notebookId) {
     id
     content
+    type
+    alias_id
     pad_id
     block_id
     scenario_id

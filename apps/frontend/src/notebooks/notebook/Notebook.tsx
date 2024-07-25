@@ -43,6 +43,7 @@ export const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     embed: _embed,
+    alias: _alias,
   } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
@@ -118,6 +119,7 @@ export const Notebook: FC = () => {
             value={{
               annotations,
               setAnnotations,
+              aliasId: _alias || null,
               scenarioId: scenarioId || null,
               expandedBlockId,
               handleExpandedBlockId,

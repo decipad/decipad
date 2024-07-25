@@ -114,6 +114,21 @@ const resolvers: Resolvers = {
     removeAlias,
     recordAliasEvent,
   },
+  PadAlias: {
+    annotations: async (alias) => {
+      const data = await tables();
+      const query = {
+        IndexName: 'byAliasId',
+        KeyConditionExpression: 'alias_id = :aliasId',
+        ExpressionAttributeValues: {
+          ':aliasId': alias.id,
+        },
+      };
+      const annotations = await data.annotations.query(query);
+
+      return annotations.Items;
+    },
+  },
 };
 
 export default resolvers;

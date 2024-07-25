@@ -2,6 +2,7 @@ type PadAlias {
   id: ID!
   alias: String!
   pad_id: ID!
+  annotations: [Annotation!]
 }
 
 type PadAliasEvent {

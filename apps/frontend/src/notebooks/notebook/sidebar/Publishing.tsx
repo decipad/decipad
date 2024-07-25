@@ -199,6 +199,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         canInviteEditors={canInviteEditors}
       />
       <NotebookAliases
+        notebookId={notebookId}
+        notebookName={notebookName}
         aliases={data?.aliases ?? []}
         onRemoveAlias={actions.onRemoveAlias}
       />

@@ -1,5 +1,8 @@
+import { useActiveTabId } from '@decipad/editor-hooks';
 import { PadAlias } from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { notebooks } from '@decipad/routing';
+import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import {
   cssVar,
@@ -10,6 +13,8 @@ import {
 import { FC } from 'react';
 
 type NotebookAliasesProps = {
+  notebookId: string;
+  notebookName: string;
   aliases: Omit<PadAlias, 'pad_id'>[];
   onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 };
@@ -35,6 +40,7 @@ const itemStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   gap: '8px',
+  wordBreak: 'break-all',
 });
 
 const nameStyles = css(p14Regular, {
@@ -42,9 +48,25 @@ const nameStyles = css(p14Regular, {
 });
 
 export const NotebookAliases: FC<NotebookAliasesProps> = ({
+  notebookId,
+  notebookName,
   aliases,
   onRemoveAlias,
 }) => {
+  const activeTabId = useActiveTabId();
+
+  const link = (aliasId: string) =>
+    isServerSideRendering()
+      ? ''
+      : new URL(
+          notebooks({}).notebook({
+            notebook: { id: notebookId, name: notebookName },
+            tab: activeTabId,
+            alias: aliasId,
+          }).$,
+          window.location.origin
+        ).toString();
+
   return (
     <div css={wrapperStyles}>
       <p css={titleStyles}>Link analytics</p>
@@ -52,9 +74,12 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
         Manage your created links, keep an eye on the interactions and insights
         generated from them.
       </p>
-      {aliases.map(({ alias, id }) => (
+      {aliases.map(({ alias, id, annotations }) => (
         <div key={id} css={itemStyles}>
-          <span css={nameStyles}>{alias}</span>
+          <span css={nameStyles}>
+            {alias} to {link(id)}
+          </span>
+          <span>{annotations?.length || 0}</span>
           <button
             onClick={() => onRemoveAlias(id)}
             className="text-xs text-gray-400 hover:text-gray-500"
