@@ -573,9 +573,9 @@ export class Notebook {
     }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
-    // checks menu had openned
+    // checks menu had opened
     await expect(
-      this.page.getByRole('menu'),
+      this.page.locator('#overflowing_editor_id').getByRole('menu'),
       'Block menu is visible'
     ).toBeVisible();
     await this.page.getByTestId(`menu-item-${command}`).first().click();
@@ -1114,9 +1114,19 @@ export class Notebook {
   );
    * ```
    */
-  async addEmbed(link: string) {
+  async addEmbed(
+    link: string,
+    options: { typeManually?: boolean } = { typeManually: false }
+  ) {
     await this.openEmbedUploader();
-    await this.page.getByPlaceholder('Paste the embed link here').fill(link);
+    // eslint-disable-next-line no-unused-expressions
+    options.typeManually
+      ? await this.page
+          .getByPlaceholder('Paste the embed link here')
+          .pressSequentially(link)
+      : await this.page
+          .getByPlaceholder('Paste the embed link here')
+          .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1191,6 +1201,9 @@ export class Notebook {
       await this.page.keyboard.type(option.varName);
     }
 
+    // A request is made before creating the integration. Which has to be waited for
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(2_000);
     await this.page.getByText('Continue').click();
   }
 
@@ -1556,8 +1569,9 @@ export class Notebook {
    */
   async download() {
     await this.notebookActions.click();
+    await this.page.getByText('Export').click();
     const exportButton = (await this.page.waitForSelector(
-      'div[role="menuitem"] span:has-text("Download")'
+      '[role="menuitem"]:has-text("JSON")'
     ))!;
     const [fileContent] = await Promise.all([
       this.waitForDownload(),
