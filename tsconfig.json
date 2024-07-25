@@ -159,6 +159,9 @@
       "@decipad/remote-computer-cache/client": [
         "libs/remote-computer-cache/src/client/index.ts"
       ],
+      "@decipad/remote-computer-cache/worker": [
+        "libs/remote-computer-cache/src/worker/index.ts"
+      ],
       "@decipad/remote-computer-cache/server": [
         "libs/remote-computer-cache/src/server/index.ts"
       ],

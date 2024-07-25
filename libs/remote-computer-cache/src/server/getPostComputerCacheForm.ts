@@ -26,6 +26,7 @@ async function getS3PostForm(key: string): Promise<CreateAttachmentFormResult> {
   }).then(({ url, ...data }) => ({
     ...data,
     url: fixURL(url),
+    key,
   }));
 }
 
