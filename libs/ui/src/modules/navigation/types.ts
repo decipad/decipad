@@ -1,3 +1,5 @@
+import { Section } from '../../types';
+
 export type NavigationSidebarProps = Readonly<{
-  notebookId?: string;
+  sections: Section[];
 }>;

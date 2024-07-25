@@ -11,16 +11,12 @@ import type { NavigationSidebarProps } from './types';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
-export const NavigationSidebar: FC<NavigationSidebarProps> = () => {
+export const NavigationSidebar: FC<NavigationSidebarProps> = ({ sections }) => {
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
       <NavigationList>
         {[
-          [
-            { id: '123', color: '#ff4412', name: 'Work' },
-            { id: '123', color: '#034ff2', name: 'Personal' },
-            { id: '123', color: '#afff1a', name: 'Jokes' },
-          ].map((section) => {
+          sections.map((section) => {
             const selected = true;
             return (
               <SectionItem
