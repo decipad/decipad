@@ -79,7 +79,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
       >
         <SidebarExtra
           showSidebar={!!leftSidebar}
-          sidebarComponent={sidebarComponent}
+          sidebarComponent={'navigation-sidebar'}
           position="left"
         >
           {leftSidebar}

@@ -12,6 +12,7 @@ export type SidebarComponentsWithoutClosed =
   | 'publishing'
   | 'annotations'
   | 'integrations'
+  | 'navigation-sidebar'
   | 'edit-integration';
 
 export type SidebarPublishingTab = 'collaborators' | 'publishing' | 'embed';
