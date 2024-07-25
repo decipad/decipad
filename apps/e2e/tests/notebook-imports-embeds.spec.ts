@@ -2,7 +2,7 @@ import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { snapshot } from '../utils/src';
 import notebookSource from '../__fixtures__/013-new-welcome.json';
-import { writeInTable, doubleClickCell } from '../utils/page/Table';
+import { doubleClickCell } from '../utils/page/Table';
 
 test('import image via upload @imports @images', async ({ testUser }) => {
   const { page, notebook } = testUser;
