@@ -34,6 +34,13 @@ export const groupStyles = css({
   gap: '8px',
 });
 
+export const aliasInputStyles = css(p14Medium, {
+  color: cssVar('textHeavy'),
+  padding: '6px 12px',
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+});
+
 export const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 
 export const titleAndToggleStyles = css(horizontalGroupStyles, {

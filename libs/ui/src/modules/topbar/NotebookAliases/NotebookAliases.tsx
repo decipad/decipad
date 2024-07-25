@@ -17,6 +17,7 @@ import { P12Medium } from 'libs/ui/src/primitives/text.stories';
 import { FC } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import { format, fromUnixTime } from 'date-fns';
 
 type NotebookAliasesProps = {
   notebookId: string;
@@ -124,11 +125,34 @@ const deleteButtonStyles = css({
 });
 
 const dataPopoverStyles = css({
+  width: 360,
   padding: '8px',
   backgroundColor: cssVar('backgroundMain'),
   borderRadius: '6px',
   color: cssVar('textHeavy'),
   border: `1px solid ${cssVar('borderDefault')}`,
+});
+
+const eventDataItemStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  padding: '8px 0',
+  borderBottom: `1px solid ${cssVar('borderSubdued')}`,
+});
+
+const eventDataItemTitleStyles = css(p14Medium, {
+  color: cssVar('textHeavy'),
+  display: 'flex',
+  gap: 4,
+});
+
+const eventDataItemDateStyles = css(p14Regular, {
+  color: cssVar('textSubdued'),
+});
+
+const eventDataItemMetaStyles = css(p14Medium, {
+  color: cssVar('textSubdued'),
 });
 
 export const NotebookAliases: FC<NotebookAliasesProps> = ({
@@ -206,11 +230,14 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
                 >
                   {events &&
                     events.map((event) => (
-                      <div key={event.id}>
-                        <p>{event.meta}</p>
-                        <p>{event.data}</p>
-                        <p>{event.event}</p>
-                        <p>{event.created_at}</p>
+                      <div css={eventDataItemStyles} key={event.id}>
+                        <p css={eventDataItemTitleStyles}>
+                          <span>{event.event}</span>
+                          <span css={eventDataItemDateStyles}>
+                            {event.created_at}
+                          </span>
+                        </p>
+                        <p css={eventDataItemMetaStyles}>{event.meta}</p>
                       </div>
                     ))}
                 </Popover.Content>

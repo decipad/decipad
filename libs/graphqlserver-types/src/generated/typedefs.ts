@@ -59,6 +59,7 @@ type Annotation {
   dateCreated: Float!
   dateUpdated: Float
   user: AnnotationUser
+  alias: PadAlias
   meta: String
 }
 

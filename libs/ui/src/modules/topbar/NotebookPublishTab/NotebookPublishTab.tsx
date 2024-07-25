@@ -23,6 +23,7 @@ import {
 
 import * as S from './styles';
 import { PublishControls } from './PublishControls';
+import { aliasInputStyles } from './styles';
 
 /**
  * Publishing controls UI.
@@ -123,7 +124,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           Delete public link
                         </Button>
 
-                        <span>-----------</span>
                         {publishedVersionState !== 'up-to-date' && (
                           <Button
                             type="primaryBrand"
@@ -139,33 +139,29 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           </Button>
                         )}
                         {publishedVersionState !== 'first-time-publish' && (
-                          <>
-                            <p css={S.padLinkTextStyles}>{link}</p>
-
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
+                          <CopyToClipboard
+                            text={link}
+                            options={{ format: 'text/plain' }}
+                            onCopy={() => {
+                              // Analytics
+                              clientEvent({
+                                segmentEvent: {
+                                  type: 'action',
+                                  action: 'Notebook Share Link Copied',
+                                  props: {
+                                    analytics_source: 'frontend',
                                   },
-                                });
-                              }}
+                                },
+                              });
+                            }}
+                          >
+                            <Button
+                              testId="copy-published-link"
+                              type="tertiaryAlt"
                             >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          </>
+                              Copy link
+                            </Button>
+                          </CopyToClipboard>
                         )}
                       </>
                     )}
@@ -183,8 +179,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   notebookId={notebookId}
                   allowDuplicate={allowDuplicate}
                   onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                  allowComment={false}
-                  onChangeAllowComment={() => {}}
                 />
 
                 {isAdmin && (
@@ -210,7 +204,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           Delete private link
                         </Button>
 
-                        <span>-----------</span>
                         {publishedVersionState !== 'up-to-date' && (
                           <Button
                             type="primaryBrand"
@@ -226,43 +219,41 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           </Button>
                         )}
                         {publishedVersionState !== 'first-time-publish' && (
-                          <>
-                            <p css={S.padLinkTextStyles}>{link}</p>
-
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
+                          <CopyToClipboard
+                            text={link}
+                            options={{ format: 'text/plain' }}
+                            onCopy={() => {
+                              // Analytics
+                              clientEvent({
+                                segmentEvent: {
+                                  type: 'action',
+                                  action: 'Notebook Share Link Copied',
+                                  props: {
+                                    analytics_source: 'frontend',
                                   },
-                                });
-                              }}
+                                },
+                              });
+                            }}
+                          >
+                            <Button
+                              testId="copy-published-link"
+                              type="tertiaryAlt"
                             >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          </>
+                              Copy link
+                            </Button>
+                          </CopyToClipboard>
                         )}
-                        <span>-----------</span>
+
                         <input
                           type="text"
+                          css={aliasInputStyles}
                           value={aliasName}
                           onChange={(e) => setAliasName(e.target.value)}
                         />
                         <Button
                           type="tertiaryAlt"
                           onClick={() => onAddAlias(notebookId, aliasName)}
+                          disabled={!aliasName || aliasName.length < 3}
                         >
                           Add alias
                         </Button>

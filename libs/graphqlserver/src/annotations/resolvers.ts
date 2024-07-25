@@ -43,9 +43,9 @@ const resolvers: Resolvers = {
         alias_id: aliasId,
         content,
         block_id: blockId,
-        meta,
+        meta: meta ?? '',
         user_id: user?.id ?? null,
-        dateCreated: timestamp(),
+        dateCreated: new Date().getTime(),
       };
       await data.annotations.put(annotation);
       return annotation;
@@ -89,6 +89,17 @@ const resolvers: Resolvers = {
         id: user.id,
         username: user.name,
         avatar: user.image || undefined,
+      };
+    },
+    alias: async (annotation) => {
+      const data = await tables();
+      const alias = await data.aliases.get({ id: annotation.alias_id });
+      if (!alias) {
+        return null;
+      }
+      return {
+        id: alias.id,
+        alias: alias.alias,
       };
     },
   },

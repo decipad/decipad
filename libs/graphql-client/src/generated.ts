@@ -23,6 +23,7 @@ export type Scalars = {
 
 export type Annotation = {
   __typename?: 'Annotation';
+  alias?: Maybe<PadAlias>;
   alias_id: Scalars['String']['output'];
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
@@ -1763,7 +1764,7 @@ export type GetNotebookAnnotationsQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getAnnotationsByPadId?: Array<{ __typename?: 'Annotation', id: string, content: string, type: string, alias_id: string, pad_id: string, block_id: string, scenario_id?: string | null, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null } | null> | null };
+export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getAnnotationsByPadId?: Array<{ __typename?: 'Annotation', id: string, content: string, type: string, alias_id: string, pad_id: string, meta?: string | null, block_id: string, scenario_id?: string | null, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null, alias?: { __typename?: 'PadAlias', id: string, alias: string } | null } | null> | null };
 
 export type NotebookSnapshotFragment = { __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null };
 
@@ -2989,6 +2990,7 @@ export const GetNotebookAnnotationsDocument = gql`
     type
     alias_id
     pad_id
+    meta
     block_id
     scenario_id
     dateCreated
@@ -2997,6 +2999,10 @@ export const GetNotebookAnnotationsDocument = gql`
       id
       username
       avatar
+    }
+    alias {
+      id
+      alias
     }
   }
 }
@@ -3259,6 +3265,7 @@ export type GraphCacheResolvers = {
     workspaces?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<Workspace> | string>>
   },
   Annotation?: {
+    alias?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, WithTypename<PadAlias> | string>,
     alias_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     block_id?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
     content?: GraphCacheResolver<WithTypename<Annotation>, Record<string, never>, Scalars['String'] | string>,
@@ -3814,6 +3821,7 @@ export type GraphCacheUpdaters = {
     workspacesChanged?: GraphCacheUpdateResolver<{ workspacesChanged: WithTypename<WorkspacesChanges> }, Record<string, never>>
   },
   Annotation?: {
+    alias?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     alias_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     block_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,
     content?: GraphCacheUpdateResolver<Maybe<WithTypename<Annotation>>, Record<string, never>>,

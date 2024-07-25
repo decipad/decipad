@@ -44,9 +44,8 @@ const renderAnnotationString = (annotationString: string) => {
         </span>
 
         <div css={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
+          {'->'}
           <span>{arrr[2]}</span>
-          {' -> '}
-          <span>{arrr[3]}</span>
         </div>
       </div>
     );
@@ -67,6 +66,8 @@ export const SingleAnnotation = ({
   content,
   dateCreated,
   deleteAnnotation,
+  meta,
+  alias,
 }: Annotation & {
   deleteAnnotation: (annotationId: string) => void;
 }) => {
@@ -96,40 +97,53 @@ export const SingleAnnotation = ({
           size={20}
         />
       </Styled.Avatar>
-      <Styled.Header>
-        <Styled.Meta>
-          <Styled.Username>{user?.username}</Styled.Username>
-          <Tooltip
-            trigger={
-              <Styled.Date>
-                {format(fromUnixTime(dateCreated / 1000), `MMM do`)}
-              </Styled.Date>
-            }
-          >
-            <p>
-              {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
-            </p>
-          </Tooltip>
-        </Styled.Meta>
-        {canDelete && (
-          <MenuList
-            root
-            dropdown
-            align="end"
-            sideOffset={4}
-            portal={false}
-            trigger={
-              <Styled.MenuButton>
-                <Ellipsis />
-              </Styled.MenuButton>
-            }
-          >
-            <MenuItem onSelect={() => handleDelete(id)}>
-              <p css={{ minWidth: '132px' }}>Delete</p>
-            </MenuItem>
-          </MenuList>
+      <Styled.HeaderWrapper>
+        <Styled.Header>
+          <Styled.Meta>
+            <Styled.Username>
+              {user?.username || meta?.split(' ').slice(0, 3).join(' ')}
+            </Styled.Username>
+
+            <Tooltip
+              trigger={
+                <Styled.Date>
+                  {format(fromUnixTime(dateCreated / 1000), `MMM do`)}
+                </Styled.Date>
+              }
+            >
+              <p>
+                {format(
+                  fromUnixTime(dateCreated / 1000),
+                  `HH:mm, MMM do, yyyy`
+                )}
+              </p>
+            </Tooltip>
+          </Styled.Meta>
+
+          {canDelete && (
+            <MenuList
+              root
+              dropdown
+              align="end"
+              sideOffset={4}
+              portal={false}
+              trigger={
+                <Styled.MenuButton>
+                  <Ellipsis />
+                </Styled.MenuButton>
+              }
+            >
+              <MenuItem onSelect={() => handleDelete(id)}>
+                <p css={{ minWidth: '132px' }}>Delete</p>
+              </MenuItem>
+            </MenuList>
+          )}
+        </Styled.Header>
+        {alias && (
+          <Styled.Subtitle>Annotated on {alias?.alias} link</Styled.Subtitle>
         )}
-      </Styled.Header>
+      </Styled.HeaderWrapper>
+
       <Styled.Content>{renderAnnotationString(content)}</Styled.Content>
     </Styled.Wrapper>
   );
