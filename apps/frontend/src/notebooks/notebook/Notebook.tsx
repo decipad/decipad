@@ -133,7 +133,7 @@ export const Notebook: FC = () => {
           >
             <NotebookPage
               leftSidebar={
-                <Suspense fallback={<p>loading state</p>}>
+                <Suspense fallback={<p>todo: loading state</p>}>
                   <NavigationSidebar {...props} />
                 </Suspense>
               }

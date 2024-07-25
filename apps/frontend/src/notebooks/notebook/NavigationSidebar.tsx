@@ -1,3 +1,4 @@
+import { NavigationSidebar as NavigationComponentSidebar } from '@decipad/editor-components';
 import { FC } from 'react';
 
 export interface NavigationSidebarProps {
@@ -5,7 +6,7 @@ export interface NavigationSidebarProps {
 }
 
 const NavigationSidebar: FC<NavigationSidebarProps> = ({ notebookId }) => {
-  return <p>{notebookId}</p>;
+  return <NavigationComponentSidebar>{notebookId}</NavigationComponentSidebar>;
 };
 
 export default NavigationSidebar;
