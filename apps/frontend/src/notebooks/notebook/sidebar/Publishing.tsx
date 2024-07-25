@@ -169,7 +169,14 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     localPublish.localPublishState ?? getPublishingState(data);
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column' }}>
+    <div
+      css={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
+        overflowY: 'auto',
+      }}
+    >
       <NotebookPublishingPopUp
         isPremium={isPremiumWorkspace}
         notebookName={notebookName}

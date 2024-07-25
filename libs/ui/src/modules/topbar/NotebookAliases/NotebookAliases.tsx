@@ -4,13 +4,19 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
+import { Chat, Duplicate, LineChart, Trash } from 'libs/ui/src/icons';
+import * as Popover from '@radix-ui/react-popover';
 import {
   cssVar,
+  p12Medium,
   p13Regular,
   p14Medium,
   p14Regular,
 } from 'libs/ui/src/primitives';
+import { P12Medium } from 'libs/ui/src/primitives/text.stories';
 import { FC } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 type NotebookAliasesProps = {
   notebookId: string;
@@ -23,7 +29,17 @@ const wrapperStyles = css({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '12px',
+  backgroundColor: cssVar('backgroundMain'),
+  borderRadius: '16px',
+  padding: '16px',
+});
+
+const headerStyles = css({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
 });
 
 const titleStyles = css(p14Medium, {
@@ -40,11 +56,79 @@ const itemStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   gap: '8px',
-  wordBreak: 'break-all',
 });
 
-const nameStyles = css(p14Regular, {
+const nameStyles = css(p14Medium, {
+  display: 'flex',
+  flex: '0 0 50%',
+  alignItems: 'center',
+  gap: '4px',
   color: cssVar('textHeavy'),
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+
+  '&:hover': {
+    color: cssVar('textDefault'),
+  },
+});
+
+const copyIconStyles = css({
+  display: 'grid',
+  height: '14px',
+  width: '14px',
+});
+
+const actionContainerStyles = css({
+  display: 'flex',
+  gap: 4,
+  alignItems: 'center',
+});
+
+const insightContainerStyles = css({
+  display: 'flex',
+  gap: 1,
+  borderRadius: '6px',
+  overflow: 'hidden',
+});
+
+const insightStyles = css(p12Medium, {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  padding: '5px 8px',
+  backgroundColor: cssVar('backgroundDefault'),
+  color: cssVar('textHeavy'),
+  cursor: 'pointer',
+});
+
+const insightIconStyles = css({
+  display: 'grid',
+  height: '14px',
+  width: '14px',
+});
+
+const deleteButtonStyles = css({
+  display: 'grid',
+  height: '24px',
+  width: '24px',
+  padding: '5px',
+  borderRadius: '6px',
+  backgroundColor: cssVar('backgroundDefault'),
+  color: cssVar('textHeavy'),
+  cursor: 'pointer',
+
+  '&:hover': {
+    color: cssVar('textDefault'),
+  },
+});
+
+const dataPopoverStyles = css({
+  padding: '8px',
+  backgroundColor: cssVar('backgroundMain'),
+  borderRadius: '6px',
+  color: cssVar('textHeavy'),
+  border: `1px solid ${cssVar('borderDefault')}`,
 });
 
 export const NotebookAliases: FC<NotebookAliasesProps> = ({
@@ -54,6 +138,10 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
   onRemoveAlias,
 }) => {
   const activeTabId = useActiveTabId();
+
+  const sidebarData = useNotebookMetaData((state) => ({
+    toggleSidebar: state.toggleSidebar,
+  }));
 
   const link = (aliasId: string) =>
     isServerSideRendering()
@@ -69,23 +157,69 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
 
   return (
     <div css={wrapperStyles}>
-      <p css={titleStyles}>Link analytics</p>
-      <p css={bodyStyles}>
-        Manage your created links, keep an eye on the interactions and insights
-        generated from them.
-      </p>
-      {aliases.map(({ alias, id, annotations }) => (
+      <div css={headerStyles}>
+        <p css={titleStyles}>Link analytics</p>
+        <p css={bodyStyles}>
+          Manage your created links, keep an eye on the interactions and
+          insights generated from them.
+        </p>
+      </div>
+      {aliases.map(({ alias, id, annotations, events }) => (
         <div key={id} css={itemStyles}>
-          <span css={nameStyles}>
-            {alias} to {link(id)}
-          </span>
-          <span>{annotations?.length || 0}</span>
-          <button
-            onClick={() => onRemoveAlias(id)}
-            className="text-xs text-gray-400 hover:text-gray-500"
-          >
-            Remove
-          </button>
+          <CopyToClipboard text={link(id)}>
+            <button css={nameStyles}>
+              {alias}
+              <span css={copyIconStyles}>
+                <Duplicate />
+              </span>
+            </button>
+          </CopyToClipboard>
+
+          <div css={actionContainerStyles}>
+            <div css={insightContainerStyles}>
+              <div
+                css={insightStyles}
+                onClick={() => sidebarData.toggleSidebar('annotations')}
+              >
+                <span css={insightIconStyles}>
+                  <Chat />
+                </span>
+                <span>{annotations?.length || 0}</span>
+              </div>
+
+              <Popover.Root>
+                <Popover.Trigger>
+                  <div css={insightStyles}>
+                    <span css={insightIconStyles}>
+                      <LineChart />
+                    </span>
+                    <span>{events?.length || 0}</span>
+                  </div>
+                </Popover.Trigger>
+
+                <Popover.Content
+                  avoidCollisions={true}
+                  css={dataPopoverStyles}
+                  sideOffset={4}
+                  hideWhenDetached={true}
+                  sticky="always"
+                >
+                  {events &&
+                    events.map((event) => (
+                      <div key={event.id}>
+                        <p>{event.meta}</p>
+                        <p>{event.data}</p>
+                        <p>{event.event}</p>
+                        <p>{event.created_at}</p>
+                      </div>
+                    ))}
+                </Popover.Content>
+              </Popover.Root>
+            </div>
+            <button css={deleteButtonStyles} onClick={() => onRemoveAlias(id)}>
+              <Trash />
+            </button>
+          </div>
         </div>
       ))}
     </div>

@@ -4,6 +4,7 @@ mutation CreateAnnotation(
   $padId: String!
   $aliasId: String!
   $blockId: String!
+  $meta: String
 ) {
   createAnnotation(
     content: $content
@@ -11,6 +12,7 @@ mutation CreateAnnotation(
     blockId: $blockId
     aliasId: $aliasId
     type: $type
+    meta: $meta
   ) {
     id
     content

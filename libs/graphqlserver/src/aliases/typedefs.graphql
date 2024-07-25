@@ -4,6 +4,7 @@ type PadEvent {
   event: String!
   data: String!
   created_at: DateTime!
+  meta: String
 }
 
 type PadAlias {
@@ -27,5 +28,6 @@ extend type Mutation {
     padId: ID!
     event: String!
     data: String!
+    meta: String
   ): Boolean
 }

@@ -2,6 +2,7 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useRecordPadEventMutation,
 } from '@decipad/graphql-client';
 import {
   AnnotationArray,
@@ -31,6 +32,74 @@ import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
 
+const getAnonMeta = async () => {
+  const getBrowserName = (userAgent: string) => {
+    // The order matters here, and this may report false positives for unlisted browsers.
+
+    if (userAgent.includes('Firefox')) {
+      // "Mozilla/5.0 (X11; Linux i686; rv:104.0) Gecko/20100101 Firefox/104.0"
+      return 'Mozilla Firefox';
+    }
+    if (userAgent.includes('SamsungBrowser')) {
+      // "Mozilla/5.0 (Linux; Android 9; SAMSUNG SM-G955F Build/PPR1.180610.011) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/9.4 Chrome/67.0.3396.87 Mobile Safari/537.36"
+      return 'Samsung Internet';
+    }
+    if (userAgent.includes('Opera') || userAgent.includes('OPR')) {
+      // "Mozilla/5.0 (Macintosh; Intel Mac OS X 12_5_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36 OPR/90.0.4480.54"
+      return 'Opera';
+    }
+    if (userAgent.includes('Edge')) {
+      // "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299"
+      return 'Microsoft Edge (Legacy)';
+    }
+    if (userAgent.includes('Edg')) {
+      // "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36 Edg/104.0.1293.70"
+      return 'Microsoft Edge (Chromium)';
+    }
+    if (userAgent.includes('Chrome')) {
+      // "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36"
+      return 'Google Chrome or Chromium';
+    }
+    if (userAgent.includes('Safari')) {
+      // "Mozilla/5.0 (iPhone; CPU iPhone OS 15_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1"
+      return 'Apple Safari';
+    }
+    return 'unknown';
+  };
+
+  if (typeof window === 'undefined') {
+    return 'Unknown location using Unknown device and Unknown browser';
+  }
+  // Get browser information
+  const browser = getBrowserName(navigator.userAgent);
+
+  // Determine device type based on userAgent
+  const { userAgent } = navigator;
+
+  let device = 'Desktop';
+  if (/Mobi|Android/i.test(userAgent)) {
+    device = 'Mobile';
+  } else if (/Tablet|iPad/i.test(userAgent)) {
+    device = 'Tablet';
+  }
+
+  let city = 'Unknown location';
+
+  const getData = async () => {
+    try {
+      const response = await fetch(`http://ip-api.com/json/`);
+      const data = await response.json();
+      city = data.city;
+    } catch (error) {
+      console.error('Error fetching city data:', error);
+    }
+  };
+
+  await getData();
+
+  return `Someone from ${city} using ${device} ${browser}`;
+};
+
 /**
  * Entire Application Wrapper.
  *
@@ -43,7 +112,7 @@ export const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     embed: _embed,
-    alias: _alias,
+    alias: aliasId,
   } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
@@ -57,7 +126,40 @@ export const Notebook: FC = () => {
     variables: { id: notebookId },
   });
 
-  // const [, recordPadEvent] = useRecordPadEventMutation();
+  const [, recordPadEvent] = useRecordPadEventMutation();
+
+  const onRecordPadEvent = useCallback(
+    async (event: string, data: string, meta: string) => {
+      await recordPadEvent({
+        padId: notebookId,
+        aliasId: aliasId || notebookId,
+        event,
+        data,
+        meta,
+      });
+    },
+    [notebookId, recordPadEvent, aliasId]
+  );
+
+  const onRecordReaderLoadPad = useCallback(
+    async (data: string) => {
+      const meta = await getAnonMeta();
+      if (!docsync?.isReadOnly) {
+        return;
+      }
+      await onRecordPadEvent('notebook_load', data, meta);
+    },
+    [onRecordPadEvent, docsync?.isReadOnly]
+  );
+
+  // TODO: fix all this stuffs
+  useEffect(() => {
+    if (!docsync) {
+      return;
+    }
+
+    onRecordReaderLoadPad('Notebook loaded');
+  }, [onRecordReaderLoadPad, docsync]);
 
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
@@ -121,7 +223,7 @@ export const Notebook: FC = () => {
             value={{
               annotations,
               setAnnotations,
-              aliasId: _alias || null,
+              aliasId: aliasId || null,
               scenarioId: scenarioId || null,
               expandedBlockId,
               handleExpandedBlockId,

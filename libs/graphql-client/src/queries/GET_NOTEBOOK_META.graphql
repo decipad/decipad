@@ -37,12 +37,14 @@ fragment NotebookMetaData on Pad {
     annotations {
       id
       content
+      meta
     }
     events {
       id
       event
       data
       created_at
+      meta
     }
   }
   workspace {

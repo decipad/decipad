@@ -28,6 +28,7 @@ export type Annotation = {
   dateCreated: Scalars['Float']['output'];
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
+  meta?: Maybe<Scalars['String']['output']>;
   pad_id: Scalars['String']['output'];
   scenario_id?: Maybe<Scalars['String']['output']>;
   type: Scalars['String']['output'];
@@ -321,6 +322,7 @@ export type MutationCreateAnnotationArgs = {
   aliasId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
+  meta?: InputMaybe<Scalars['String']['input']>;
   padId: Scalars['String']['input'];
   scenarioId?: InputMaybe<Scalars['String']['input']>;
   type: Scalars['String']['input'];
@@ -437,6 +439,7 @@ export type MutationRecordPadEventArgs = {
   aliasId: Scalars['ID']['input'];
   data: Scalars['String']['input'];
   event: Scalars['String']['input'];
+  meta?: InputMaybe<Scalars['String']['input']>;
   padId: Scalars['ID']['input'];
 };
 
@@ -748,6 +751,7 @@ export type PadEvent = {
   data: Scalars['String']['output'];
   event: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+  meta?: Maybe<Scalars['String']['output']>;
 };
 
 export type PadInput = {
@@ -1543,6 +1547,7 @@ export type AnnotationResolvers<ContextType = GraphqlContext, ParentType extends
   dateCreated?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   dateUpdated?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  meta?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   scenario_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1780,6 +1785,7 @@ export type PadEventResolvers<ContextType = GraphqlContext, ParentType extends R
   data?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   event?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  meta?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

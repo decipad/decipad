@@ -207,6 +207,7 @@ padevents
   alias_id String
   event String
   data String
+  meta String
   created_at Number
 
 sections
@@ -321,6 +322,7 @@ annotations
   pad_id String
   alias_id String
   block_id String
+  meta String
   dateUpdated Number
 
 anonusers

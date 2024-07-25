@@ -122,10 +122,13 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       > = {
         __typename: 'Annotation',
         id: nanoid(),
+        type: args.type,
         dateCreated: new Date().getTime(),
         dateUpdated: new Date().getTime(),
         content: args.content,
+        alias_id: args.aliasId,
         pad_id: args.padId,
+        meta: args.meta,
         scenario_id: null,
         ...(session?.user
           ? {
@@ -185,7 +188,9 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
 
             data.getAnnotationsByPadId.push({
               dateCreated: new Date().getTime(),
+              type: args.type,
               content: args.content,
+              alias_id: args.aliasId,
               pad_id: args.padId,
               block_id: args.blockId,
               id: nanoid(),

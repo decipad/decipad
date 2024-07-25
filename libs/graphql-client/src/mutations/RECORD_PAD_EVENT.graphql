@@ -3,6 +3,13 @@ mutation RecordPadEvent(
   $aliasId: ID!
   $event: String!
   $data: String!
+  $meta: String
 ) {
-  recordPadEvent(padId: $padId, aliasId: $aliasId, event: $event, data: $data)
+  recordPadEvent(
+    padId: $padId
+    aliasId: $aliasId
+    event: $event
+    data: $data
+    meta: $meta
+  )
 }

@@ -1,4 +1,5 @@
 import { resource } from '@decipad/backend-resources';
+import { timestamp } from '@decipad/backend-utils';
 import type { AnnotationRecord } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
@@ -29,16 +30,11 @@ const resolvers: Resolvers = {
   Mutation: {
     createAnnotation: async (
       _,
-      { padId, aliasId, content, type, blockId },
+      { padId, aliasId, content, type, meta, blockId },
       context
     ) => {
       const data = await tables();
       const { user } = context;
-
-      // We don't want to allow anonymous user comments until scenarios have been enabled
-      if (!user) {
-        throw new Error('User not authenticated');
-      }
 
       const annotation: AnnotationRecord = {
         id: nanoid(),
@@ -47,8 +43,9 @@ const resolvers: Resolvers = {
         alias_id: aliasId,
         content,
         block_id: blockId,
-        user_id: user.id,
-        dateCreated: new Date().getTime(),
+        meta,
+        user_id: user?.id ?? null,
+        dateCreated: timestamp(),
       };
       await data.annotations.put(annotation);
       return annotation;

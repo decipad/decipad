@@ -650,7 +650,8 @@ export interface AnnotationRecord extends TableRecordBase {
   type: string;
   pad_id: string;
   alias_id: string;
-  user_id: string;
+  user_id: string | null;
+  meta: string | null;
   block_id: string;
   scenario_id?: string;
   dateCreated: number;
@@ -668,6 +669,7 @@ export interface PadEventRecord extends TableRecordBase {
   pad_id: string;
   alias_id: string;
   event: string;
+  meta: string;
   data: string;
   created_at: number;
 }

@@ -14,6 +14,7 @@ type PadEvent {
   event: String!
   data: String!
   created_at: DateTime!
+  meta: String
 }
 
 type PadAlias {
@@ -37,6 +38,7 @@ extend type Mutation {
     padId: ID!
     event: String!
     data: String!
+    meta: String
   ): Boolean
 }
 type AnnotationUser {
@@ -57,6 +59,7 @@ type Annotation {
   dateCreated: Float!
   dateUpdated: Float
   user: AnnotationUser
+  meta: String
 }
 
 extend type Query {
@@ -72,6 +75,7 @@ extend type Mutation {
     aliasId: String!
     blockId: String!
     scenarioId: String
+    meta: String
   ): Annotation
   updateAnnotation(id: String!, content: String!): Annotation
   deleteAnnotation(id: String!): Annotation

@@ -15,7 +15,7 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { cssVar, smallScreenQuery, smallShadow } from '../../../primitives';
+import { cssVar, smallScreenQuery } from '../../../primitives';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
@@ -35,7 +35,6 @@ const popUpStyles = css({
   },
 
   backgroundColor: cssVar('backgroundMain'),
-  boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
 
 /**

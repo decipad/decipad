@@ -68,7 +68,7 @@ const removeAlias: MutationResolvers['removeAlias'] = async (
 
 const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
   _,
-  { padId, aliasId, event, data: eventData }
+  { padId, aliasId, event, data: eventData, meta }
 ) => {
   const data = await tables();
 
@@ -78,17 +78,12 @@ const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
     throw new UserInputError('Pad not found');
   }
 
-  const alias = await data.padevents.get({ id: aliasId });
-
-  if (!alias) {
-    throw new UserInputError('Alias not found');
-  }
-
   await data.padevents.put({
     id: nanoid(),
     pad_id: padId,
     alias_id: aliasId,
     event,
+    meta: meta ?? '',
     data: eventData,
     created_at: timestamp(),
   });
@@ -146,7 +141,7 @@ const resolvers: Resolvers = {
       };
       const events = await data.padevents.query(query);
 
-      return events;
+      return events.Items;
     },
   },
 };
