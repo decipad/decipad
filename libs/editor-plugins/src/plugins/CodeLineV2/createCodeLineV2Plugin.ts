@@ -25,12 +25,14 @@ const createCodeLineRootPlugin = (_computer: Computer) => ({
   isElement: true,
   component: CodeLineV2,
 });
+
 const createCodeLineVarnamePlugin = (_computer: Computer) => ({
   key: ELEMENT_STRUCTURED_VARNAME,
   isElement: true,
   component: CodeLineV2Varname,
 });
-const createCodeLineCodeTextPlugin = <
+
+export const createCodeLineCodeTextPlugin = <
   TV extends Value = MyValue,
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >(

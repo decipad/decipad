@@ -187,6 +187,8 @@ export const decorateCode = <
           | ParagraphElement;
         const entry = _entry as ENodeEntry<TV>;
 
+        debugger;
+
         const nodeId = getRootNodeId<TV, TE>(editor as TE, entry);
         const sourceString = getCodeLineSource(node);
 

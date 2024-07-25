@@ -26,9 +26,9 @@ export const getNotebookStore = (
       if (!store?.getState().destroy) return;
 
       // eslint-disable-next-line no-console
-      console.log(`notebook ${notebookId} state destroyed`);
-      store?.getState().computer?.terminate();
-      notebooks.delete(notebookId);
+      // console.log(`notebook ${notebookId} state destroyed`);
+      // store?.getState().computer?.terminate();
+      // notebooks.delete(notebookId);
     }, NOTEBOOK_DESTROY_DELAY_MS);
   };
 

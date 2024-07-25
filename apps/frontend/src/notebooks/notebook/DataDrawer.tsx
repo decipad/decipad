@@ -1,15 +1,48 @@
 import styled from '@emotion/styled';
-import { FC, useMemo } from 'react';
+import { FC, useState } from 'react';
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
+import { DataTabValue, ELEMENT_CODE_LINE_V2_CODE } from '@decipad/editor-types';
 import {
-  DataTabValue,
-  createMyPlateDataTabEditor,
-} from '@decipad/editor-types';
-import { Plate, PlateContent } from '@udecode/plate-common';
+  Plate,
+  PlateContent,
+  PlateEditor,
+  PlatePlugin,
+  createPlateEditor,
+} from '@udecode/plate-common';
+import { Computer } from '@decipad/computer-interfaces';
+import { decorateCode } from '@decipad/editor-utils';
+import {
+  createAutoCompleteMenuPlugin,
+  createSmartRefPlugin,
+} from '@decipad/editor-plugins';
 
-const OpenDataDrawer: FC = () => {
-  const codeEditor = useMemo(() => createMyPlateDataTabEditor({}), []);
+type OpenDataDrawerProps = {
+  computer: Computer;
+};
+const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
+  key: 'cell-editor-input',
+  decorate: decorateCode(computer, ELEMENT_CODE_LINE_V2_CODE),
+});
+
+const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer }) => {
+  const [codeEditor] = useState(() => {
+    const plugins = [createDataDrawerInputPlugin(computer)];
+
+    plugins.push(
+      createAutoCompleteMenuPlugin({
+        options: {
+          mode: 'tableCell',
+        },
+      })
+    );
+
+    plugins.push(createSmartRefPlugin());
+
+    return createPlateEditor<DataTabValue, PlateEditor<DataTabValue>>({
+      plugins,
+    });
+  });
 
   return (
     <DataDrawerWrapper>
@@ -44,17 +77,22 @@ const OpenDataDrawer: FC = () => {
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
-  const [isAddingNewVariable, setIsAddingNewVariable] = useNotebookState(
-    notebookId,
-    (state) =>
-      [state.isAddingNewVariable, state.setIsAddingNewVariable] as const
-  );
+  const [isAddingNewVariable, _setIsAddingNewVariable, computer] =
+    useNotebookState(
+      notebookId,
+      (state) =>
+        [
+          state.isAddingNewVariable,
+          state.setIsAddingNewVariable,
+          state.computer,
+        ] as const
+    );
 
-  if (!isAddingNewVariable) {
+  if (!isAddingNewVariable || computer == null) {
     return null;
   }
 
-  return <OpenDataDrawer />;
+  return <OpenDataDrawer computer={computer} />;
 };
 
 const DataDrawerWrapper = styled.div({
