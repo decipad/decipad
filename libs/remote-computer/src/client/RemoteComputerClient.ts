@@ -58,6 +58,8 @@ import type { TSubscribeToRemote } from '../types/SubscriptionCentral';
 import { enrichComputeDelta } from './enrichComputeDelta';
 import { remotePlainSubject } from './remotePlainSubject';
 import { createSubscriptionCentral } from './SubscriptionCentral';
+import { decodeRemoteNotebookResults } from './decodeRemoteNotebookResults';
+import { PROTOCOL_VERSION } from '../constants';
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -528,9 +530,13 @@ export const createRemoteComputerClientFromWorker = (
     async #fetchNotebookResultsFromRemoteCache() {
       const resultsArrayBuffer = await fetchRawRemoteResults(notebookId);
       if (!this.#gotFirstResults) {
-        const notebookResults = await parseRawRemoteResults(resultsArrayBuffer);
-        if (!this.#gotFirstResults) {
-          this.results.next(notebookResults);
+        const remoteNotebookResults = await parseRawRemoteResults(
+          resultsArrayBuffer,
+          PROTOCOL_VERSION,
+          decodeRemoteNotebookResults
+        );
+        if (!this.#gotFirstResults && remoteNotebookResults) {
+          this.results.next(remoteNotebookResults);
         }
       }
     }

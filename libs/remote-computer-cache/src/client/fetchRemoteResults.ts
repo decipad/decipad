@@ -1,5 +1,4 @@
 import { fetch } from '@decipad/fetch';
-import { type NotebookResults } from '@decipad/computer-interfaces';
 
 export const fetchRawRemoteResults = async (
   notebookId: string
@@ -16,6 +15,15 @@ export const fetchRawRemoteResults = async (
   return fetchResult.arrayBuffer();
 };
 
-export const parseRawRemoteResults = async (
-  rawResults: ArrayBuffer
-): Promise<NotebookResults> => {};
+export const parseRawRemoteResults = async <T>(
+  rawResults: ArrayBuffer,
+  expectedProtocolVersion: number,
+  decode: (buffer: DataView, offset: number) => Promise<T>
+): Promise<T | undefined> => {
+  const dataView = new DataView(rawResults);
+  const remoteProtocolVersion = dataView.getUint32(0); // codec version
+  if (remoteProtocolVersion !== expectedProtocolVersion) {
+    return undefined;
+  }
+  return decode(dataView, 4);
+};
