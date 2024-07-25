@@ -1,4 +1,4 @@
-use wasm_bindgen::{prelude::*};
+use wasm_bindgen::prelude::*;
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 #[wasm_bindgen]

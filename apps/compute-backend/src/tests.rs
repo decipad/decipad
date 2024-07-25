@@ -1,6 +1,6 @@
 use js_sys::{Object, Uint8Array};
 
-use crate::types::DeciResult;
+use crate::DeciResult;
 use wasm_bindgen_test::*;
 
 pub fn dcolFromVec(input: Vec<i64>) -> DeciResult {
@@ -45,8 +45,8 @@ fn test_reducers() {
         dcolFromVec(vec![7, 8, 9]),
     ]);
     println!("mean: {}", res1.mean().get_string());
-    println!("max: {}", res1.max().get_string());
-    println!("min: {}", res1.min().get_string());
+    println!("max: {}", res1.max_val().get_string());
+    println!("min: {}", res1.min_val().get_string());
     println!("range: {}", res1.range().get_string());
 }
 

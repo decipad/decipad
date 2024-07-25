@@ -2,21 +2,19 @@ mod infer;
 mod parse;
 pub mod tests;
 mod types;
+mod value;
 
 use infer::infer_columns;
 
 use deci_result::{deserialize_result, serialize_result, SerializedResult};
 use js_sys;
 use js_sys::Float64Array;
-use num::integer::lcm;
-use types::{DeciResult, DeciType};
-mod comparators;
-mod types_impl;
 use js_sys::{BigInt64Array, Object};
+use num::integer::lcm;
 use parse::csv_to_parsed;
 use std::collections::HashMap;
+use types::types::{DeciResult, DeciType};
 use wasm_bindgen::prelude::*;
-
 pub mod deci_result;
 
 #[wasm_bindgen]
@@ -256,12 +254,12 @@ impl ComputeBackend {
 
     pub fn min_result_fraction_column(&self, result: js_sys::Object) -> f64 {
         let res = deserialize_result(result).unwrap();
-        res.min().get_float()
+        res.min_val().get_float()
     }
 
     pub fn max_result_fraction_column(&self, result: js_sys::Object) -> f64 {
         let res = deserialize_result(result).unwrap();
-        res.max().get_float()
+        res.max_val().get_float()
     }
 
     pub fn mean_result_fraction_column(&self, result: js_sys::Object) -> f64 {
