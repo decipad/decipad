@@ -58,24 +58,25 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   const { computer } = useDataDrawerContext();
   const [varName, code] = Children.toArray(children);
 
+  const codeLineSource = getCodeLineSource(element.children[1]);
+  const isEmpty = codeLineSource.trim().length === 0;
+
   const result = useResolved(
     useMemo(() => {
-      const expression = parseExpression(
-        getCodeLineSource(element.children[1])
-      );
+      const expression = parseExpression(codeLineSource);
       if (expression.solution == null) {
         return undefined;
       }
 
       return computer.expressionResult(expression.solution);
-    }, [computer, element.children])
+    }, [codeLineSource, computer])
   );
 
   return (
     <DataDrawerEditor>
       <div>{varName}</div>
       <div>{code}</div>
-      {result && (
+      {result && !isEmpty && (
         <aside>
           <CodeResult {...result} />
         </aside>
