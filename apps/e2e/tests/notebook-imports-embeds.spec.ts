@@ -1,6 +1,7 @@
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { snapshot } from '../utils/src';
+import notebookSource from '../__fixtures__/013-new-welcome.json';
 
 test('import image via upload @imports @images', async ({ testUser }) => {
   const { page, notebook } = testUser;
@@ -302,4 +303,43 @@ test('csv integrations work when duplicating a notebook', async ({
       page.getByText('7109 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
+});
+
+test('csv calculations propagate @csv', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  const { notebook } = testUser;
+  await testUser.importNotebook(notebookSource);
+  await testUser.notebook.waitForEditorToLoad();
+
+  await notebook.addCSV({
+    method: 'upload',
+    file: '/Users/decipad/Documents/GitHub/apps/e2e/__fixtures__/csv/funnel.csv',
+    varName: 'Funnel',
+  });
+
+  await notebook.addFormula(
+    'ClosedLookup',
+    `lookup(Funnel, Funnel.Stage == "Closed").London`
+  );
+
+  await testUser.page.getByTestId('chart-settings-button').first().click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
+  await testUser.page.getByTestId('chart-settings-button').nth(2).click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
+  const sharedPageLocation = await testUser.notebook.publishNotebook();
+
+  await randomFreeUser.page.goto(sharedPageLocation!);
+  await randomFreeUser.notebook.waitForEditorToLoad();
+  await randomFreeUser.notebook.checkCalculationErrors();
+  await snapshot(randomFreeUser.page, 'Notebook: Welcome to decipad 2.0');
 });
