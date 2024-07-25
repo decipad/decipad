@@ -92,7 +92,7 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
   await test.step('importing csv file through csv panel with file', async () => {
     await notebook.addCSV({
       method: 'upload',
-      file: '__fixtures__/csvaccounts.csv',
+      file: '__fixtures__/csv/accounts.csv',
       varName: 'Variable',
     });
     await expect(async () => {
