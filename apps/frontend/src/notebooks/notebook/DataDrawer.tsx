@@ -1,5 +1,12 @@
 import styled from '@emotion/styled';
-import { Children, FC, useState } from 'react';
+import {
+  Children,
+  FC,
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
@@ -16,22 +23,48 @@ import {
   createPlateEditor,
 } from '@udecode/plate-common';
 import { Computer } from '@decipad/computer-interfaces';
-import { assertElementType, decorateCode } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  decorateCode,
+  getCodeLineSource,
+} from '@decipad/editor-utils';
 import {
   createAutoCompleteMenuPlugin,
   createSmartRefPlugin,
   createCodeLineV2Normalizers,
 } from '@decipad/editor-plugins';
-import { cssVar } from '@decipad/ui';
+import { CodeResult, cssVar } from '@decipad/ui';
+import { parseExpression } from '@decipad/remote-computer';
+import { useResolved } from '@decipad/react-utils';
 
 type OpenDataDrawerProps = {
   computer: Computer;
 };
 
+const DataDrawerContext = createContext<{ computer: Computer }>({
+  computer: {} as any,
+});
+
+const useDataDrawerContext = () => useContext(DataDrawerContext);
+
 const CodeLineV2: PlateComponent = ({ children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
+  const { computer } = useDataDrawerContext();
   const [varName, code] = Children.toArray(children);
+
+  const result = useResolved(
+    useMemo(() => {
+      const expression = parseExpression(
+        getCodeLineSource(element.children[1])
+      );
+      if (expression.solution == null) {
+        return undefined;
+      }
+
+      return computer.expressionResult(expression.solution);
+    }, [computer, element.children])
+  );
 
   return (
     <div
@@ -46,6 +79,7 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
     >
       <div>{varName}</div>
       <div>{code}</div>
+      {result && <CodeResult {...result} />}
     </div>
   );
 };
@@ -100,35 +134,37 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer }) => {
   };
 
   return (
-    <DataDrawerWrapper>
-      <Plate<DataTabValue>
-        editor={codeEditor}
-        initialValue={[
-          {
-            // could probably change it to be the same as the structured input?
-            // Maybe not, because that might evolve on its own...
-            type: ELEMENT_CODE_LINE_V2,
-            id: 'bruh',
-            children: [
-              {
-                type: 'structured_varname',
-                id: 'dnsa',
-                children: [{ text: 'varname' }],
-              },
-              {
-                type: 'code_line_v2_code',
-                id: 'dnsa',
-                children: [{ text: '...' }],
-              },
-            ],
-          },
-        ]}
-      >
-        <PlateContent />
-      </Plate>
+    <DataDrawerContext.Provider value={{ computer }}>
+      <DataDrawerWrapper>
+        <Plate<DataTabValue>
+          editor={codeEditor}
+          initialValue={[
+            {
+              // could probably change it to be the same as the structured input?
+              // Maybe not, because that might evolve on its own...
+              type: ELEMENT_CODE_LINE_V2,
+              id: 'bruh',
+              children: [
+                {
+                  type: 'structured_varname',
+                  id: 'dnsa',
+                  children: [{ text: 'varname' }],
+                },
+                {
+                  type: 'code_line_v2_code',
+                  id: 'dnsa',
+                  children: [{ text: '...' }],
+                },
+              ],
+            },
+          ]}
+        >
+          <PlateContent />
+        </Plate>
 
-      <button onClick={onSubmit}>Submit</button>
-    </DataDrawerWrapper>
+        <button onClick={onSubmit}>Submit</button>
+      </DataDrawerWrapper>
+    </DataDrawerContext.Provider>
   );
 };
 
