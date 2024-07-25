@@ -1,9 +1,5 @@
-import type { MyEditor } from '@decipad/editor-types';
-import {
-  findPathById,
-  hasLayoutAncestor,
-  isColumnableKind,
-} from '@decipad/editor-utils';
+import { ELEMENT_LAYOUT, type MyEditor } from '@decipad/editor-types';
+import { findElementById, isColumnableKind } from '@decipad/editor-utils';
 import type { DragDropMonitor } from './types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
@@ -19,17 +15,27 @@ export const getDropLocationForMonitor = (
   // In case a different kind of item is being dragged
   if (!item || !('type' in item) || !('selectedIds' in item)) return null;
 
-  const path = findPathById(editor, item.id);
-  if (!path) return null;
+  const nodeEntry = findElementById(editor, item.id);
+  if (!nodeEntry) return null;
+  const [node, path] = nodeEntry;
+
+  const isColumnable = isColumnableKind(node.type);
+  const draggingIds = getDraggingIds(item);
 
   // Prevent multiple selected nodes from being dragged into a column
-  const allowColumns =
-    isColumnableKind(item.type) && item.selectedIds.size <= 1;
+  const allowColumns = isColumnable && draggingIds.length === 1;
 
+  /**
+   * Columnable blocks can be dropped onto their own margin to wrap them in a
+   * new full-width layout. Layouts that aren't already full-width can be
+   * dropped onto their own margin to make them full-width.
+   */
+  const isTopLevel = path.length === 1;
+  const isNonFullWidthLayout =
+    node.type === ELEMENT_LAYOUT && node.width !== 'full';
   const allowDragOntoOwnMargin =
-    isColumnableKind(item.type) && !hasLayoutAncestor(editor, path);
+    isTopLevel && (isColumnable || isNonFullWidthLayout);
 
-  const draggingIds = getDraggingIds(item);
   const dropLocations = getDropLocations(editor, {
     allowColumns,
     allowDragOntoOwnMargin,

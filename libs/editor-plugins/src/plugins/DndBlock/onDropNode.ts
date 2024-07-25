@@ -1,4 +1,8 @@
-import { type MyEditor } from '@decipad/editor-types';
+import {
+  ELEMENT_LAYOUT,
+  LayoutElement,
+  type MyEditor,
+} from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
 import {
@@ -13,6 +17,7 @@ import {
   createPathRef,
   getNodeEntries,
   isElement,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { getAnalytics } from '@decipad/client-events';
@@ -92,5 +97,11 @@ const onDropNodeArea = (editor: MyEditor, item: DragItemNode) => {
   const dragPath = findPathById(editor, item.id);
   if (!dragPath) return;
 
-  wrapIntoLayout(editor, dragPath, 'full');
+  if (item.type === ELEMENT_LAYOUT) {
+    setNodes(editor, { width: 'full' } satisfies Partial<LayoutElement>, {
+      at: dragPath,
+    });
+  } else {
+    wrapIntoLayout(editor, dragPath, 'full');
+  }
 };
