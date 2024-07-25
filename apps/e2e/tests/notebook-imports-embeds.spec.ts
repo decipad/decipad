@@ -333,6 +333,12 @@ test('csv calculations propagate @csv', async ({
     .getByRole('menuitem', { name: 'Funnel', exact: true })
     .click();
 
+  await testUser.page.getByTestId('chart-settings-button').nth(1).click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
   await testUser.page.getByTestId('chart-settings-button').nth(2).click();
   await testUser.page.getByText('Source Table').click();
   await testUser.page
