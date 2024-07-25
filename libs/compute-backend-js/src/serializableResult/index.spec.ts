@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import DeciNumber from '@decipad/number';
-import { Result } from '@decipad/language-interfaces';
+import { Result, SerializedType } from '@decipad/language-interfaces';
 import { chunk } from 'lodash';
 import { deserializeResult, SerializedResult, serializeResult } from '.';
 
@@ -135,6 +135,34 @@ describe('serializeResult', () => {
     expect(result).toEqual({
       type: new BigUint64Array([3n, 0n, 13n]),
       data: new TextEncoder().encode('Hello, world!'),
+    });
+  });
+
+  it('should serialize a date that has a value', async () => {
+    const result = await serializeResult({
+      type: { kind: 'date', date: 'day' },
+      value: BigInt(new Date('2024-01-01T00:00:00.000Z').getTime()),
+    });
+
+    const data = new Uint8Array(9);
+    data.set([4], 0);
+    data.set(new Uint8Array(new BigInt64Array([1704067200000n]).buffer), 1);
+
+    expect(result).toEqual({
+      type: new BigUint64Array([5n, 0n, 9n]),
+      data,
+    });
+  });
+
+  it('should serialize a date that has no value', async () => {
+    const result = await serializeResult({
+      type: { kind: 'date', date: 'day' },
+      value: undefined,
+    });
+
+    expect(result).toEqual({
+      type: new BigUint64Array([5n, 0n, 1n]),
+      data: new Uint8Array([4]),
     });
   });
 
@@ -324,6 +352,112 @@ describe('serializeResult', () => {
       'ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestVariable string sizes'
     );
   });
+
+  it('should serialize a table', async () => {
+    const table = {
+      type: {
+        columnNames: ['T1', 'T2'],
+        columnTypes: [
+          {
+            kind: 'string',
+          },
+          {
+            kind: 'string',
+          },
+        ],
+        delegatesIndexTo: 'exprRef_block_0',
+        indexName: 'exprRef_block_0',
+        kind: 'table',
+      } as SerializedType,
+      value: [
+        async function* () {
+          yield 'Short';
+          yield 'Longer string';
+        },
+        async function* () {
+          yield 'Medium length';
+          yield 'Very long string here';
+        },
+      ],
+    };
+
+    const serialized = await serializeResult(table);
+    expect(chunk(Array.from(serialized.type), 3)).toEqual([
+      [6n, 1n, 3n],
+      [3n, 0n, 146n], // description string
+      [4n, 4n, 2n], // column
+      [4n, 6n, 2n], // column
+      [3n, 146n, 5n], // T1
+      [3n, 151n, 13n], // T1
+      [3n, 164n, 13n], // T2
+      [3n, 177n, 21n], // T2
+    ]);
+    expect(new TextDecoder().decode(serialized.data)).toEqual(
+      '{"columnNames":["T1","T2"],"columnTypes":[{"kind":"string"},{"kind":"string"}],"delegatesIndexTo":"exprRef_block_0","indexName":"exprRef_block_0"}' +
+        'ShortLonger stringMedium lengthVery long string here'
+    );
+  });
+
+  it('should serialize a materialized column of strings', async () => {
+    const column = await serializeResult({
+      type: {
+        kind: 'materialized-column',
+        indexedBy: 'number',
+        cellType: { kind: 'string' },
+      },
+      value: ['Hello', 'there', 'world', '!'],
+    });
+
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 1n, 4n], // column
+        ...[3n, 0n, 5n], // Hello
+        ...[3n, 5n, 5n], // there
+        ...[3n, 10n, 5n], // world
+        ...[3n, 15n, 1n], // !
+      ]),
+      data: new TextEncoder().encode('Hellothereworld!'),
+    });
+  });
+
+  it('should serialize a materialized table', async () => {
+    const table = {
+      type: {
+        columnNames: ['T1', 'T2'],
+        columnTypes: [
+          {
+            kind: 'string',
+          },
+          {
+            kind: 'string',
+          },
+        ],
+        delegatesIndexTo: 'exprRef_block_0',
+        indexName: 'exprRef_block_0',
+        kind: 'materialized-table',
+      } as SerializedType,
+      value: [
+        ['Short', 'Longer string'],
+        ['Medium length', 'Very long string here'],
+      ],
+    };
+
+    const serialized = await serializeResult(table);
+    expect(chunk(Array.from(serialized.type), 3)).toEqual([
+      [6n, 1n, 3n],
+      [3n, 0n, 146n], // description string
+      [4n, 4n, 2n], // column
+      [4n, 6n, 2n], // column
+      [3n, 146n, 5n], // T1
+      [3n, 151n, 13n], // T1
+      [3n, 164n, 13n], // T2
+      [3n, 177n, 21n], // T2
+    ]);
+    expect(new TextDecoder().decode(serialized.data)).toEqual(
+      '{"columnNames":["T1","T2"],"columnTypes":[{"kind":"string"},{"kind":"string"}],"delegatesIndexTo":"exprRef_block_0","indexName":"exprRef_block_0"}' +
+        'ShortLonger stringMedium lengthVery long string here'
+    );
+  });
 });
 
 describe('deserializeResult', () => {
@@ -445,6 +579,36 @@ describe('deserializeResult', () => {
       data: new Uint8Array(data),
     };
   }
+
+  it('should deserialize a date with a value', () => {
+    const data = new Uint8Array(9);
+    data.set([4], 0);
+    data.set(new Uint8Array(new BigInt64Array([1704067200000n]).buffer), 1);
+
+    const serializedDate = {
+      type: new BigUint64Array([5n, 0n, 9n]),
+      data,
+    };
+
+    const result = deserializeResult(serializedDate);
+    expect(result).toEqual({
+      type: { kind: 'date', date: 'day' },
+      value: 1704067200000n,
+    });
+  });
+
+  it('should deserialize a date with no value', () => {
+    const serializedDate = {
+      type: new BigUint64Array([5n, 0n, 1n]),
+      data: new Uint8Array([4]),
+    };
+
+    const result = deserializeResult(serializedDate);
+    expect(result).toEqual({
+      type: { kind: 'date', date: 'day' },
+      value: undefined,
+    });
+  });
 
   it('should deserialize uncompressed column of booleans', async () => {
     const serialized = createSerializedResult(

@@ -30,6 +30,8 @@ pub enum ComputeErrors {
     InferError,
 }
 
+pub mod deci_result;
+
 /*
  * Takes the raw string of CSV, coherses it and stores the type in WASM.
  * It then returns the IDs of the columns or an error.
@@ -313,6 +315,7 @@ impl ComputeBackend {
         }
     }
 }
+
 
 #[test]
 fn test_masking() {

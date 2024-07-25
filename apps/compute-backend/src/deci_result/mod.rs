@@ -1,6 +1,9 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
+use chrono::NaiveDateTime;
+use csv::Error;
 use js_sys::{BigUint64Array, Uint8Array};
+use std::io::ErrorKind;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -33,6 +36,19 @@ impl SerializedResult {
     }
 }
 
+#[derive(Clone, PartialEq, Debug, Copy)]
+pub enum DateSpecificity {
+    None = 0,
+    Year,
+    Quarter,
+    Month,
+    Day,
+    Hour,
+    Minute,
+    Second,
+    Millisecond,
+}
+
 #[derive(Clone, PartialEq, Debug)]
 pub enum DeciResult {
     Boolean(bool),
@@ -40,6 +56,7 @@ pub enum DeciResult {
     Fraction(i64, i64),
     Float(f64),
     Column(Vec<DeciResult>),
+    Date(Option<NaiveDateTime>, DateSpecificity),
 }
 
 enum ResultType {
@@ -48,6 +65,7 @@ enum ResultType {
     Float = 2,
     String = 3,
     Column = 4,
+    Date = 5,
 }
 
 fn serialize_result_iter(
@@ -55,7 +73,7 @@ fn serialize_result_iter(
     type_array: &mut Vec<usize>,
     data_array: &mut Vec<u8>,
     data_length: &mut usize,
-) -> Result<(), JsValue> {
+) -> Result<(), ErrorKind> {
     let mut nextResults: Vec<DeciResult> = Vec::new();
 
     let initial_type_array_length = type_array.len();
@@ -90,6 +108,24 @@ fn serialize_result_iter(
                 ]);
                 *data_length += bytes.len();
             }
+            DeciResult::Date(date, specificity) => {
+                data_array.extend_from_slice(&[*specificity as u8]);
+
+                let mut length = 1;
+                if let Some(date) = date {
+                    let ms: i64 = date.timestamp_millis();
+                    data_array.extend_from_slice(&ms.to_le_bytes());
+                    length += 8;
+                }
+
+                type_array.extend_from_slice(&[
+                    ResultType::Date as usize,
+                    *data_length as usize,
+                    length,
+                ]);
+
+                *data_length += length;
+            }
             DeciResult::Column(values) => {
                 type_array.extend_from_slice(&[
                     ResultType::Column as usize,
@@ -101,9 +137,7 @@ fn serialize_result_iter(
                     nextResults.push(value.clone());
                 }
             }
-            DeciResult::Float(_) => {
-                return Err(JsValue::from_str("Float serialization not implemented"))
-            }
+            DeciResult::Float(_) => return Err(ErrorKind::InvalidData),
         }
     }
 
@@ -125,7 +159,7 @@ fn serialize_result_iter(
     Ok(())
 }
 
-pub fn serialize_result(result: DeciResult) -> Result<SerializedResult, JsValue> {
+pub fn serialize_result(result: DeciResult) -> Result<SerializedResult, ErrorKind> {
     let mut type_array = Vec::new();
     let mut data_array = Vec::new();
     let mut data_length = 0;
@@ -152,10 +186,10 @@ pub fn deserialize_result(val: SerializedResult) -> Result<DeciResult, JsValue> 
     let type_description: Vec<u64> = val.type_array().to_vec();
     let data = val.data();
 
-    decode_data(&data, &type_description, 0)
+    deserialize_data_iter(&data, &type_description, 0)
 }
 
-fn decode_data(
+fn deserialize_data_iter(
     data: &Uint8Array,
     type_description: &[u64],
     type_description_pointer: usize,
@@ -186,6 +220,29 @@ fn decode_data(
             Ok(DeciResult::String(value))
         }
         ResultType::Float => Err(JsValue::from_str("Floats are not supported yet")),
+        ResultType::Date => {
+            let date_specificity_number = data.get_index(offset as u32) as u8;
+            let date_specificity = match date_specificity_number {
+                0 => DateSpecificity::None,
+                1 => DateSpecificity::Year,
+                2 => DateSpecificity::Quarter,
+                3 => DateSpecificity::Month,
+                4 => DateSpecificity::Day,
+                5 => DateSpecificity::Hour,
+                6 => DateSpecificity::Minute,
+                7 => DateSpecificity::Second,
+                8 => DateSpecificity::Millisecond,
+                _ => return Err(JsValue::from_str("Invalid DateSpecificity value")),
+            };
+
+            let date = if length > 1 {
+                let ms = read_i64_from_uint8array(data, offset + 1);
+                Some(NaiveDateTime::from_timestamp(ms / 1000, 0))
+            } else {
+                None
+            };
+            Ok(DeciResult::Date(date, date_specificity))
+        }
         ResultType::Column => {
             let (is_compressed, _) = decode_number(type_description[3]);
             let data_type_offset = offset;
@@ -194,7 +251,7 @@ fn decode_data(
             if !is_compressed {
                 let mut column = Vec::new();
                 for i in data_type_offset..data_type_offset + data_type_length {
-                    let item = decode_data(data, type_description, i)?;
+                    let item = deserialize_data_iter(data, type_description, i)?;
                     column.push(item);
                 }
                 Ok(DeciResult::Column(column))
@@ -210,7 +267,7 @@ fn decode_data(
                     type_description_slice[1] = new_offset as u64;
                     type_description_slice[2] = item_length as u64;
 
-                    let item = decode_data(data, &type_description_slice, 0)?;
+                    let item = deserialize_data_iter(data, &type_description_slice, 0)?;
                     column.push(item);
                 }
                 Ok(DeciResult::Column(column))
@@ -229,6 +286,7 @@ fn decode_number(number: u64) -> (bool, ResultType) {
         2 => ResultType::Float,
         3 => ResultType::String,
         4 => ResultType::Column,
+        5 => ResultType::Date,
         _ => panic!("Invalid ResultType value: {}", original_number),
     };
 
@@ -311,6 +369,24 @@ mod serialize_result_tests {
             result.data().to_vec(),
             vec![1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255]
         );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_date_with_value() {
+        let date = NaiveDateTime::from_timestamp(1721668184, 0);
+        let result = serialize_result(DeciResult::Date(Some(date), DateSpecificity::Day)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![5, 0, 9]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![4, 192, 167, 107, 219, 144, 1, 0, 0]
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_date_without_value() {
+        let result = serialize_result(DeciResult::Date(None, DateSpecificity::Day)).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![5, 0, 1]);
+        assert_eq!(result.data().to_vec(), vec![4]);
     }
 
     #[wasm_bindgen_test]
@@ -495,6 +571,25 @@ mod deserialize_result_tests {
         );
         let result = deserialize_result(serialized).unwrap();
         assert_eq!(result, DeciResult::Fraction(-1, 0));
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_date_with_value() {
+        let serializde = create_serialized_result(
+            vec![5, 0, 9],
+            vec![4, 192, 167, 107, 219, 144, 1, 0, 0],
+        );
+        let result = deserialize_result(serializde).unwrap();
+        assert_eq!(
+            result,
+            DeciResult::Date(Some(NaiveDateTime::from_timestamp(1721668184, 0)), DateSpecificity::Day)
+        );
+    }
+    #[wasm_bindgen_test]
+    fn test_deserialize_date_without_value() { 
+        let serialized = create_serialized_result(vec![5, 0, 1], vec![4]);
+        let result = deserialize_result(serialized).unwrap();
+        assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));
     }
 
     #[wasm_bindgen_test]

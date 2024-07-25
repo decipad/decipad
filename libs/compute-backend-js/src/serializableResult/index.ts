@@ -7,14 +7,18 @@ import {
   Result,
   ResultGenerator,
   OneResult,
+  ResultDate,
 } from 'libs/language-interfaces/src/Result';
+import { Specificity } from 'libs/language-interfaces/src/Time';
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
-  Boolean,
-  Fraction,
-  Float,
-  String,
-  Column,
+  Boolean = 0,
+  Fraction = 1,
+  Float = 2,
+  String = 3,
+  Column = 4, // All columns are materialized in Rust, so this is a materialized column too
+  Date = 5,
+  Table = 6,
 }
 
 const fixedLengths = {
@@ -69,6 +73,23 @@ export const serializeResultIter = async <T extends AnyResult>(
         dataLength.n += fixedLengths[ResultType.Fraction];
         break;
       }
+      case 'date': {
+        const value = result.value as ResultDate;
+        const specificity = result.type.date;
+        dataArray.push(new Uint8Array([timeSpecificityToNumber(specificity)]));
+        let contentLength = 1; // 1 is length of specificity
+        if (value !== undefined) {
+          const data = new Uint8Array(new BigUint64Array([value]).buffer);
+          dataArray.push(data);
+          contentLength += 8;
+        }
+
+        typeArray.push(ResultType.Date);
+        typeArray.push(dataLength.n);
+        typeArray.push(contentLength);
+        dataLength.n += contentLength;
+        break;
+      }
       case 'string': {
         const value = result.value as ResultString;
         const data = new TextEncoder().encode(value);
@@ -97,13 +118,99 @@ export const serializeResultIter = async <T extends AnyResult>(
         typeArray.push(childCount);
         break;
       }
+      case 'table': {
+        const tableResult = result as Result<'table'>;
+        typeArray.push(ResultType.Table);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
+        const {
+          kind: _kinda,
+          symbol: _symbol,
+          node: _node,
+          ...meta
+        } = result.type;
+
+        let childCount = 1;
+        nextResults.push({
+          value: JSON.stringify(meta),
+          type: { kind: 'string' },
+        });
+        for await (const value of tableResult.value) {
+          const cellType = result.type.columnTypes[childCount - 1];
+
+          if (cellType === undefined) {
+            throw new Error('Column type not found');
+          }
+          nextResults.push({
+            value,
+            type: {
+              kind: 'column',
+              cellType,
+              indexedBy: 'number',
+            },
+          });
+          childCount += 1;
+        }
+        typeArray.push(childCount);
+        break;
+      }
+      case 'materialized-column': {
+        const columnResult = result as Result<'materialized-column'>;
+        typeArray.push(ResultType.Column);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
+
+        // TODO use: all(columnResult.value());
+        for (let i = 0; i < columnResult.value.length; i++) {
+          const value = columnResult.value[i];
+          nextResults.push({
+            value,
+            type: columnResult.type.cellType,
+          });
+        }
+        typeArray.push(columnResult.value.length);
+        break;
+      }
+      case 'materialized-table': {
+        const tableResult = result as Result<'materialized-table'>;
+        typeArray.push(ResultType.Table);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
+        const {
+          kind: _kinda,
+          symbol: _symbol,
+          node: _node,
+          ...meta
+        } = result.type;
+
+        let childCount = 1;
+        nextResults.push({
+          value: JSON.stringify(meta),
+          type: { kind: 'string' },
+        });
+        for (const value of tableResult.value) {
+          const cellType = result.type.columnTypes[childCount - 1];
+
+          if (cellType === undefined) {
+            throw new Error('Column type not found');
+          }
+          nextResults.push({
+            value,
+            type: {
+              kind: 'materialized-column',
+              cellType,
+              indexedBy: 'number',
+            },
+          });
+          childCount += 1;
+        }
+        typeArray.push(childCount);
+        break;
+      }
     }
   }
 
   // Time to fix those placeholder values
   let offset = typeArray.length / 3;
   for (let i = initialTypeArrayLength; i < typeArray.length; i += 3) {
-    if (typeArray[i] !== 4) break;
+    if (typeArray[i] !== 4 && typeArray[i] !== 6) continue;
     typeArray[i + 1] = offset;
     offset += typeArray[i + 2];
   }
@@ -164,6 +271,9 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
     case 4:
       result = ResultType.Column;
       break;
+    case 5:
+      result = ResultType.Date;
+      break;
     default:
       throw new Error(`Invalid ResultType value: ${originalNumber}`);
   }
@@ -176,7 +286,55 @@ function readBigIntFromUint8Array(array: Uint8Array, offset: number): bigint {
   return BigInt(new DataView(buffer.buffer).getBigInt64(0, true));
 }
 
-const decodeData = (
+const timeSpecificityToNumber = (specificity: Specificity): number => {
+  switch (specificity) {
+    case 'undefined':
+      return 0;
+    case 'year':
+      return 1;
+    case 'quarter':
+      return 2;
+    case 'month':
+      return 3;
+    case 'day':
+      return 4;
+    case 'hour':
+      return 5;
+    case 'minute':
+      return 6;
+    case 'second':
+      return 7;
+    case 'millisecond':
+      return 8;
+  }
+};
+
+const numberToTimeSpecificity = (number: number): Specificity => {
+  switch (number) {
+    case 0:
+      return 'undefined';
+    case 1:
+      return 'year';
+    case 2:
+      return 'quarter';
+    case 3:
+      return 'month';
+    case 4:
+      return 'day';
+    case 5:
+      return 'hour';
+    case 6:
+      return 'minute';
+    case 7:
+      return 'second';
+    case 8:
+      return 'millisecond';
+    default:
+      throw new Error(`Invalid time specificity number: ${number}`);
+  }
+};
+
+const deserializeResultIter = (
   data: Uint8Array,
   typeDescription: bigint[],
   typeDescriptionPointer = 0
@@ -214,6 +372,13 @@ const decodeData = (
       };
     }
 
+    case ResultType.Date: {
+      const specificity = numberToTimeSpecificity(Number(data[offset]));
+      const value =
+        length === 1 ? undefined : readBigIntFromUint8Array(data, offset + 1);
+      return { type: { kind: 'date', date: specificity }, value };
+    }
+
     case ResultType.String: {
       const buffer = data.slice(offset, offset + length);
       const value = new TextDecoder().decode(buffer);
@@ -237,7 +402,8 @@ const decodeData = (
             i < dataTypeOffset + dataTypeLength;
             i++
           ) {
-            yield decodeData(data, typeDescription, i).value as OneResult;
+            yield deserializeResultIter(data, typeDescription, i)
+              .value as OneResult;
           }
         };
       } else {
@@ -253,7 +419,8 @@ const decodeData = (
             typeDescriptionSlice[2] = BigInt(itemLength);
 
             // TODO get rid of "as"
-            yield decodeData(data, typeDescriptionSlice).value as OneResult;
+            yield deserializeResultIter(data, typeDescriptionSlice)
+              .value as OneResult;
           }
         };
       }
@@ -266,9 +433,8 @@ const decodeData = (
         value: generator,
       };
     }
-
-    default:
-      throw new Error('Unsupported result type');
+    case ResultType.Table: {
+    }
   }
 };
 
@@ -277,6 +443,6 @@ export const deserializeResult = (val: {
   data: Uint8Array;
 }): Result => {
   const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
-  const result = decodeData(val.data, typeDescription);
+  const result = deserializeResultIter(val.data, typeDescription);
   return result;
 };
