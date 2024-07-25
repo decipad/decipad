@@ -6,7 +6,12 @@
     "vitest.config.ts",
     "../../vite.config.ts"
   ],
-  "references": [{ "path": "../backend-config" }],
+  "references": [
+    { "path": "../backend-config" },
+    { "path": "../fetch" },
+    ,
+    { "path": "../computer-interfaces" }
+  ],
   "compilerOptions": {
     "lib": ["esnext", "webworker"]
   }
