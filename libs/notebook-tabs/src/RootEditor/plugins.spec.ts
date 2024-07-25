@@ -298,3 +298,207 @@ it('prefer to keep the data tab with most children', () => {
     ]
   `);
 });
+
+it('keeps the children from a data tab that is removed', () => {
+  editor.children = [
+    {
+      type: 'tab',
+      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'first-one',
+      children: [
+        {
+          id: '1',
+          text: 'more calculations',
+        },
+        {
+          id: '2',
+          text: 'even more calculations',
+        },
+      ],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'second-one',
+      children: [
+        {
+          id: '3',
+          text: 'some claculation',
+        },
+      ],
+    },
+    {
+      type: 'title',
+      children: [{ text: 'my title' }],
+    },
+  ] as any;
+
+  editor.normalize();
+
+  expect(editor.children).toMatchObject([
+    {
+      children: [
+        {
+          text: 'my title',
+        },
+      ],
+      type: 'title',
+    },
+    {
+      children: [
+        {
+          id: '3',
+          text: 'some claculation',
+        },
+        {
+          id: '1',
+          text: 'more calculations',
+        },
+        {
+          id: '2',
+          text: 'even more calculations',
+        },
+      ],
+      id: 'first-one',
+      type: 'data-tab',
+    },
+    {
+      children: [
+        {
+          children: [
+            {
+              text: 'tab paragraph',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      type: 'tab',
+    },
+  ]);
+});
+
+it('Merges all children from all data tabs regarless of position.', () => {
+  editor.children = [
+    {
+      type: 'tab',
+      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'first-one',
+      children: [
+        {
+          id: '1',
+          text: 'more calculations',
+        },
+        {
+          id: '2',
+          text: 'even more calculations',
+        },
+      ],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'second-one',
+      children: [
+        {
+          id: '3',
+          text: 'some claculation',
+        },
+      ],
+    },
+    {
+      type: 'title',
+      children: [{ text: 'my title' }],
+    },
+    {
+      type: ELEMENT_DATA_TAB,
+      id: 'third-one',
+      children: [
+        {
+          id: '4',
+          text: '4',
+        },
+        {
+          id: '5',
+          text: '5',
+        },
+        {
+          id: '6',
+          text: '6',
+        },
+        {
+          id: '7',
+          text: '7',
+        },
+      ],
+    },
+  ] as any;
+
+  editor.normalize();
+
+  expect(editor.children).toMatchObject([
+    {
+      children: [
+        {
+          text: 'my title',
+        },
+      ],
+      type: 'title',
+    },
+    {
+      children: [
+        {
+          id: '3',
+          text: 'some claculation',
+        },
+        {
+          id: '3',
+          text: 'some claculation',
+        },
+        {
+          id: '2',
+          text: 'even more calculations',
+        },
+        {
+          id: '1',
+          text: 'more calculations',
+        },
+        {
+          id: '4',
+          text: '4',
+        },
+        {
+          id: '5',
+          text: '5',
+        },
+        {
+          id: '6',
+          text: '6',
+        },
+        {
+          id: '7',
+          text: '7',
+        },
+      ],
+      id: 'third-one',
+      type: 'data-tab',
+    },
+    {
+      children: [
+        {
+          children: [
+            {
+              text: 'tab paragraph',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      type: 'tab',
+    },
+  ]);
+});

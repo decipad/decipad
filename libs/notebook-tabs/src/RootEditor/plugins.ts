@@ -18,7 +18,7 @@ import {
   isElement,
 } from '@udecode/plate-common';
 import { isFirstOfOldNodes } from './utils';
-import { FIRST_TAB_INDEX } from '../constants';
+import { DATA_TAB_INDEX, FIRST_TAB_INDEX } from '../constants';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: TEditor) => NormalizePlugin;
@@ -260,34 +260,8 @@ const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
   }
 
   //
-  // We have the correct placement of the data tab.
-  // But do we have any extras? If so, let's remove them.
-  //
-  if (editor.children.at(1)?.type === ELEMENT_DATA_TAB) {
-    if (dataTabs.length === 1) return false;
-
-    // Remove in reverse, so that the paths don't change as you remove thing.
-    for (const [index, dataTab] of dataTabs.toReversed()) {
-      if (index === 1) {
-        continue;
-      }
-
-      editor.apply({
-        type: 'remove_node',
-        path: [index],
-        node: dataTab,
-      });
-    }
-
-    return true;
-  }
-
-  dataTabs.sort(([, a], [, b]) => b.children.length - a.children.length);
-
-  //
   // If no data tabs are found, let's insert a brand new one.
   //
-
   if (dataTabs.length === 0) {
     editor.apply({
       type: 'insert_node',
@@ -303,18 +277,88 @@ const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
   }
 
   //
-  // Otherwise, let's look in our sorted list for the data tab with the most children.
+  // We're all good. Data tab is in the correct place,
+  // and we only have one of them.
+  //
+  if (
+    editor.children[DATA_TAB_INDEX].type === ELEMENT_DATA_TAB &&
+    dataTabs.length === 1
+  ) {
+    return false;
+  }
+
+  //
+  // At this point we guarantee we have at least one data tab.
+  // But we could have more, so we have to fix a few problems.
+  //
+
+  const sortedDataTabs = dataTabs.toSorted(
+    ([, a], [, b]) => b.children.length - a.children.length
+  );
+
+  const [index, tabWithMostChildren] = sortedDataTabs[0];
+  const [firstTabIndex, firstTab] = dataTabs[0];
+
+  //
+  // Let's look in our sorted list for the data tab with the most children.
   // Because it can happen that multiple data tabs are entered, and we don't want to
   // by accident delete the one that actually contains the information.
   //
 
-  const [index] = dataTabs[0];
+  if (tabWithMostChildren.id !== firstTab.id) {
+    editor.apply({
+      type: 'move_node',
+      newPath: [firstTabIndex],
+      path: [index],
+    });
 
-  editor.apply({
-    type: 'move_node',
-    newPath: [1],
-    path: [index],
-  });
+    return true;
+  }
+
+  //
+  // The data tab could be in a strange place still.
+  //
+  if (editor.children[DATA_TAB_INDEX].type !== ELEMENT_DATA_TAB) {
+    editor.apply({
+      type: 'move_node',
+      newPath: [DATA_TAB_INDEX],
+      path: [index],
+    });
+
+    return true;
+  }
+
+  //
+  // Now we have the data tabs in the correct place, but still in the document.
+  // Let's take the children from every tab that isn't in first place and move them
+  // into the correct data tab.
+  // Then we can safely delete all the others.
+  //
+  const dataTabChildrenToMove = dataTabs
+    .slice(1)
+    .flatMap(([, tab]) => tab.children);
+
+  for (const child of dataTabChildrenToMove) {
+    editor.apply({
+      type: 'insert_node',
+      path: [DATA_TAB_INDEX, 0],
+      node: child,
+    });
+  }
+
+  for (const [i, tab] of dataTabs.slice(1)) {
+    if (i === 1) {
+      throw new Error(
+        'ASSERTION: Should never remove the first data tab at this stage.'
+      );
+    }
+
+    editor.apply({
+      type: 'remove_node',
+      path: [i],
+      node: tab,
+    });
+  }
 
   return true;
 };
