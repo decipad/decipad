@@ -86,10 +86,13 @@ export const insertLayoutBelow = async (
   path: Path
 ): Promise<void> => {
   // Copy width and column widths from previous layout if present
-  const previousLayout = findNode<LayoutElement>(editor, {
-    match: { type: ELEMENT_LAYOUT },
-    at: Path.previous(path.slice(0, 1)),
-  })?.[0];
+  const previousLayout =
+    path[0] === 0
+      ? undefined
+      : findNode<LayoutElement>(editor, {
+          match: { type: ELEMENT_LAYOUT },
+          at: Path.previous(path.slice(0, 1)),
+        })?.[0];
 
   const width = previousLayout?.width;
 
