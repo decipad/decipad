@@ -157,7 +157,6 @@ export class RPC extends EventEmitter {
             } as IRPCReply<unknown>)
         )
         .then((packet) => {
-          this.emit('sendReply', packet);
           this.post(packet);
         })
         .catch((err) => {
@@ -286,10 +285,6 @@ export class RPC extends EventEmitter {
       return;
     }
 
-    // postMessage does not guarantee message order, reorder messages as needed.
-    // Reset the call counter when we get a "ready" so that the other end sees
-    // calls starting from 0.
-
     if (this.isReadySignal(packet)) {
       const params: { protocolVersion: string } | undefined = (
         packet.type === 'method' ? packet.params : packet.result
@@ -299,8 +294,6 @@ export class RPC extends EventEmitter {
       } else {
         this.remoteProtocolVersion = '1.0';
       }
-
-      this.emit('isReady', true);
     }
 
     this.dispatchIncoming(packet);
@@ -309,7 +302,6 @@ export class RPC extends EventEmitter {
   private dispatchIncoming(packet: RPCMessage<unknown>) {
     switch (packet.type) {
       case 'method':
-        this.emit('recvMethod', packet);
         if (this.listeners(packet.method).length > 0) {
           this.emit(packet.method, packet);
           return;
@@ -327,7 +319,6 @@ export class RPC extends EventEmitter {
         });
         break;
       case 'reply':
-        this.emit('recvReply', packet);
         this.handleReply(packet);
         break;
       default:
