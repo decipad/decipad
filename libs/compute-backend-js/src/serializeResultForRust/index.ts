@@ -1,4 +1,6 @@
-import { all } from '@decipad/generator-utils';
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-bitwise */
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -9,9 +11,9 @@ import {
   ResultGenerator,
   OneResult,
 } from 'libs/language-interfaces/src/Result';
-import { chunk } from 'lodash';
-const chunk3 = <T>(x: Array<T>) => chunk(x, 3);
+
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+// eslint-disable-next-line no-shadow
 enum ResultType {
   Boolean,
   Fraction,
@@ -40,10 +42,10 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
   const nextResults: AnyResult[] = [];
   const initialTypeArrayLength = typeArray.length;
   let dataArrayLength = dataArray.length;
-  let childLength: number | undefined = undefined;
+  let childLength: number | undefined;
 
   // leaving this unused for now; but will be needed to compress data at some point
-  let childrenHaveUniformLength = true;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   for (const result of results) {
     switch (result.type.kind) {
       case 'boolean': {
@@ -109,7 +111,7 @@ export const serializeResultForRustIter = async <T extends AnyResult>(
     if (childLength === undefined) {
       childLength = lengthDelta;
     } else if (childLength !== lengthDelta) {
-      childrenHaveUniformLength = false;
+      // childrenHaveUniformLength = false;
     }
   }
 
@@ -243,13 +245,13 @@ const decodeData = (
     }
 
     case ResultType.Column: {
-      const [isCompressed] = decodeNumber(typeDescription[3]);
+      const [isCompressedColumn] = decodeNumber(typeDescription[3]);
       const dataTypeOffset = offset;
       const dataTypeLength = length;
 
       let generator: ResultGenerator;
-      if (!isCompressed) {
-        generator = async function* () {
+      if (!isCompressedColumn) {
+        generator = async function* columnGenerator() {
           for (
             let i = dataTypeOffset;
             i < dataTypeOffset + dataTypeLength;
@@ -259,14 +261,13 @@ const decodeData = (
           }
         };
       } else {
-        generator = async function* () {
+        generator = async function* columnGenerator() {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
           for (let i = 0; i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
-            typeDescriptionSlice[0] =
-              typeDescriptionSlice[0] & ((BigInt(1) << BigInt(63)) - BigInt(1));
+            typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
             typeDescriptionSlice[1] = BigInt(newOffset);
             typeDescriptionSlice[2] = BigInt(itemLength);
 
