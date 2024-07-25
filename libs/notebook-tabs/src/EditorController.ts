@@ -201,6 +201,8 @@ export class EditorController implements RootEditorController {
       plugins: [],
     });
 
+    dataTabEditor.normalize = normalizeCurried(dataTabEditor, []);
+
     const { apply, onChange } = dataTabEditor;
 
     dataTabEditor.apply = (op) => {

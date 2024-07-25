@@ -5,7 +5,7 @@ import type { StoreApi } from 'zustand';
 import type { NotebookState } from './state';
 import { createNotebookStore } from './oneNotebookState';
 
-const NOTEBOOK_DESTROY_DELAY_MS = 5_000;
+const NOTEBOOK_DESTROY_DELAY_MS = 5000;
 
 // set the computer's error reporter
 setErrorReporter((err) => {
@@ -23,12 +23,13 @@ export const getNotebookStore = (
 
   const onDestroy = () => {
     setTimeout(() => {
-      if (!store?.getState().destroy) return;
+      if (!store?.getState().destroyed) return;
 
       // eslint-disable-next-line no-console
-      // console.log(`notebook ${notebookId} state destroyed`);
-      // store?.getState().computer?.terminate();
-      // notebooks.delete(notebookId);
+      console.log(`notebook ${notebookId} state destroyed`);
+
+      store?.getState().computer?.terminate();
+      notebooks.delete(notebookId);
     }, NOTEBOOK_DESTROY_DELAY_MS);
   };
 
