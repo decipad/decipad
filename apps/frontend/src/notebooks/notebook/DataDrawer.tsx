@@ -35,7 +35,7 @@ import {
   createSmartRefPlugin,
   createCodeLineV2Normalizers,
 } from '@decipad/editor-plugins';
-import { CodeResult, cssVar } from '@decipad/ui';
+import { Button, CodeResult, cssVar, p13Medium } from '@decipad/ui';
 import { parseExpression } from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
 import { EditorController } from '@decipad/notebook-tabs';
@@ -72,20 +72,15 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   );
 
   return (
-    <div
-      css={{
-        display: 'flex',
-        gap: '16px',
-        '> div': {
-          border: `1px solid ${cssVar('borderDefault')}`,
-          padding: '4px 8px',
-        },
-      }}
-    >
+    <DataDrawerEditor>
       <div>{varName}</div>
       <div>{code}</div>
-      {result && <CodeResult {...result} />}
-    </div>
+      {result && (
+        <aside>
+          <CodeResult {...result} />
+        </aside>
+      )}
+    </DataDrawerEditor>
   );
 };
 
@@ -147,6 +142,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
   return (
     <DataDrawerContext.Provider value={{ computer }}>
       <DataDrawerWrapper>
+        <p css={p13Medium}>Add Variable</p>
         <Plate<DataTabValue>
           editor={codeEditor}
           initialValue={[
@@ -159,12 +155,12 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
                 {
                   type: 'structured_varname',
                   id: 'dnsa',
-                  children: [{ text: 'varname' }],
+                  children: [{ text: 'Variable' }],
                 },
                 {
                   type: 'code_line_v2_code',
                   id: 'dnsa',
-                  children: [{ text: '...' }],
+                  children: [{ text: '' }],
                 },
               ],
             },
@@ -173,7 +169,11 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
           <PlateContent />
         </Plate>
 
-        <button onClick={onSubmit}>Submit</button>
+        <div>
+          <Button type="primary" onClick={onSubmit}>
+            Submit
+          </Button>
+        </div>
       </DataDrawerWrapper>
     </DataDrawerContext.Provider>
   );
@@ -207,5 +207,44 @@ export const DataDrawer: FC = () => {
 
 const DataDrawerWrapper = styled.div({
   display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
   height: '200px',
+
+  '> div:last-of-type': {
+    marginTop: 'auto',
+  },
+});
+
+const DataDrawerEditor = styled.div({
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '16px',
+  width: '100%',
+  height: '32px',
+
+  '> div': {
+    width: '100%',
+  },
+
+  '> div:first-of-type': {
+    borderRadius: '8px',
+    border: `1px solid ${cssVar('borderDefault')}`,
+
+    flexGrow: 0,
+    flexBasis: '240px',
+    padding: '8px 12px',
+  },
+
+  '> div:last-of-type': {
+    borderRadius: '8px',
+    border: `1px solid ${cssVar('borderDefault')}`,
+    padding: '8px 12px',
+    display: 'flex',
+
+    '::before': {
+      content: '"="',
+      marginRight: '8px',
+    },
+  },
 });
