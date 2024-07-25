@@ -818,6 +818,7 @@ export type PermissionType =
 export type Query = {
   __typename?: 'Query';
   featuredPad?: Maybe<Pad>;
+  getAliasesByPadId?: Maybe<Array<PadAlias>>;
   getAnnotationsByPadId?: Maybe<Array<Maybe<Annotation>>>;
   getCreditsPlans?: Maybe<CreditsPlan>;
   getExternalDataSource: ExternalDataSource;
@@ -839,6 +840,11 @@ export type Query = {
   tags: Array<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
   workspaces: Array<Workspace>;
+};
+
+
+export type QueryGetAliasesByPadIdArgs = {
+  padId: Scalars['String']['input'];
 };
 
 
@@ -1285,7 +1291,7 @@ export type AddAliasMutationVariables = Exact<{
 }>;
 
 
-export type AddAliasMutation = { __typename?: 'Mutation', addAlias: { __typename?: 'PadAlias', id: string, alias: string } };
+export type AddAliasMutation = { __typename?: 'Mutation', addAlias: { __typename?: 'PadAlias', id: string, alias: string, pad_id: string } };
 
 export type AttachFileToNotebookMutationVariables = Exact<{
   handle: Scalars['ID']['input'];
@@ -1735,6 +1741,13 @@ export type GetExternalDataSourcesWorkspaceQueryVariables = Exact<{
 
 export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getExternalDataSourcesWorkspace: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> }> };
 
+export type GetNotebookAliasesQueryVariables = Exact<{
+  notebookId: Scalars['String']['input'];
+}>;
+
+
+export type GetNotebookAliasesQuery = { __typename?: 'Query', getAliasesByPadId?: Array<{ __typename?: 'PadAlias', id: string, alias: string, pad_id: string }> | null };
+
 export type GetNotebookAnnotationsQueryVariables = Exact<{
   notebookId: Scalars['String']['input'];
 }>;
@@ -1762,7 +1775,7 @@ export type UserAccessMetaFragment = { __typename?: 'UserAccess', permission: Pe
 
 export type WorkspaceSubscriptionWithDataFragment = { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number };
 
-export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } };
+export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } };
 
 export type NotebookWorkspacesDataFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -1771,7 +1784,7 @@ export type GetNotebookMetaQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
+export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
 export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
@@ -1969,6 +1982,10 @@ export const NotebookMetaDataFragmentDoc = gql`
   initialState
   gist
   canPublicDuplicate
+  aliases {
+    id
+    alias
+  }
   workspace {
     id
     name
@@ -2125,6 +2142,7 @@ export const AddAliasDocument = gql`
   addAlias(alias: $alias, padId: $padId) {
     id
     alias
+    pad_id
   }
 }
     `;
@@ -2921,6 +2939,19 @@ export const GetExternalDataSourcesWorkspaceDocument = gql`
 export function useGetExternalDataSourcesWorkspaceQuery(options: Omit<Urql.UseQueryArgs<GetExternalDataSourcesWorkspaceQueryVariables>, 'query'>) {
   return Urql.useQuery<GetExternalDataSourcesWorkspaceQuery, GetExternalDataSourcesWorkspaceQueryVariables>({ query: GetExternalDataSourcesWorkspaceDocument, ...options });
 };
+export const GetNotebookAliasesDocument = gql`
+    query GetNotebookAliases($notebookId: String!) {
+  getAliasesByPadId(padId: $notebookId) {
+    id
+    alias
+    pad_id
+  }
+}
+    `;
+
+export function useGetNotebookAliasesQuery(options: Omit<Urql.UseQueryArgs<GetNotebookAliasesQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetNotebookAliasesQuery, GetNotebookAliasesQueryVariables>({ query: GetNotebookAliasesDocument, ...options });
+};
 export const GetNotebookAnnotationsDocument = gql`
     query GetNotebookAnnotations($notebookId: String!) {
   getAnnotationsByPadId(padId: $notebookId) {
@@ -3173,6 +3204,7 @@ export type GraphCacheKeysConfig = {
 export type GraphCacheResolvers = {
   Query?: {
     featuredPad?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<Pad> | string>,
+    getAliasesByPadId?: GraphCacheResolver<WithTypename<Query>, QueryGetAliasesByPadIdArgs, Array<WithTypename<PadAlias> | string>>,
     getAnnotationsByPadId?: GraphCacheResolver<WithTypename<Query>, QueryGetAnnotationsByPadIdArgs, Array<WithTypename<Annotation> | string>>,
     getCreditsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<CreditsPlan> | string>,
     getExternalDataSource?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourceArgs, WithTypename<ExternalDataSource> | string>,
@@ -3644,6 +3676,7 @@ export type GraphCacheOptimisticUpdaters = {
 export type GraphCacheUpdaters = {
   Query?: {
     featuredPad?: GraphCacheUpdateResolver<{ featuredPad: Maybe<WithTypename<Pad>> }, Record<string, never>>,
+    getAliasesByPadId?: GraphCacheUpdateResolver<{ getAliasesByPadId: Maybe<Array<WithTypename<PadAlias>>> }, QueryGetAliasesByPadIdArgs>,
     getAnnotationsByPadId?: GraphCacheUpdateResolver<{ getAnnotationsByPadId: Maybe<Array<WithTypename<Annotation>>> }, QueryGetAnnotationsByPadIdArgs>,
     getCreditsPlans?: GraphCacheUpdateResolver<{ getCreditsPlans: Maybe<WithTypename<CreditsPlan>> }, Record<string, never>>,
     getExternalDataSource?: GraphCacheUpdateResolver<{ getExternalDataSource: WithTypename<ExternalDataSource> }, QueryGetExternalDataSourceArgs>,

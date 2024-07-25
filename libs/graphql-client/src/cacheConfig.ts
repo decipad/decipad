@@ -20,6 +20,7 @@ import type {
   GetNotebookByIdQuery,
   GetNotebookByIdQueryVariables,
   ExternalDataSourceFragmentFragment,
+  PadAlias,
 } from './generated';
 import {
   GetExternalDataSourcesWorkspaceDocument,
@@ -208,6 +209,27 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           id: args.id,
         });
       },
+      addAlias: (result, args, cache) => {
+        cache.updateQuery<GetNotebookMetaQuery>(
+          { query: GetNotebookMetaDocument, variables: { id: args.padId } },
+          (data) => {
+            if (!data?.getPadById) {
+              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+            }
+
+            data.getPadById?.aliases.push(result.addAlias as PadAlias);
+            return data;
+          }
+        );
+      },
+
+      removeAlias: (_result, args, cache) => {
+        cache.invalidate({
+          __typename: 'PadAlias',
+          id: args.id,
+        });
+      },
+
       removeWorkspace: (_result, args, cache) => {
         cache.invalidate({
           __typename: 'Workspace',

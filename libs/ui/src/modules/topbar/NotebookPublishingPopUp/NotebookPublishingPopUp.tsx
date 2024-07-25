@@ -68,6 +68,7 @@ export type NotebookSharingPopUpProps = Pick<
     'publishingState' | 'isPremium'
   > & {
     readonly snapshots: NotebookMetaDataFragment['snapshots'];
+
     readonly hasPaywall?: boolean;
     readonly invitedUsers?: UserAccessMetaFragment[] | null;
     readonly nrOfTeamMembers?: number | null;

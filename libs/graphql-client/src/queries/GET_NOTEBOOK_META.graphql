@@ -31,6 +31,10 @@ fragment NotebookMetaData on Pad {
   initialState
   gist
   canPublicDuplicate
+  aliases {
+    id
+    alias
+  }
   workspace {
     id
     name

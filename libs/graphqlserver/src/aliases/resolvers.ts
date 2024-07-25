@@ -104,7 +104,7 @@ const resolvers: Resolvers = {
           ':padId': padId,
         },
       };
-      const aliases = await data.annotations.query(query);
+      const aliases = await data.aliases.query(query);
 
       return aliases.Items;
     },

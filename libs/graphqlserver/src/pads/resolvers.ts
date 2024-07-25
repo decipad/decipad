@@ -318,6 +318,21 @@ const resolvers: Resolvers = {
       });
     },
 
+    async aliases(pad) {
+      const data = await tables();
+
+      const query = {
+        IndexName: 'byPadId',
+        KeyConditionExpression: 'pad_id = :padId',
+        ExpressionAttributeValues: {
+          ':padId': pad.id,
+        },
+      };
+      const aliases = await data.aliases.query(query);
+
+      return aliases.Items;
+    },
+
     async document(pad) {
       const initialState = await getNotebookInitialState(pad.id);
       const doc = new YDoc();
