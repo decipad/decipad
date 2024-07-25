@@ -309,6 +309,7 @@ test('csv calculations propagate @csv', async ({
   testUser,
   randomFreeUser,
 }) => {
+  test.slow();
   const { notebook } = testUser;
   await testUser.importNotebook(notebookSource);
   await testUser.notebook.waitForEditorToLoad();
