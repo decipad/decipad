@@ -319,11 +319,13 @@ test('csv calculations propagate @csv', async ({
     varName: 'Funnel',
   });
 
+  // to be removed once smart refs autoresolve works on column refs
   await notebook.addFormula(
     'ClosedLookup',
     `lookup(Funnel, Funnel.Stage == "Closed").London`
   );
 
+  // to be removed when autosesolve smart refs work on charts
   await testUser.page.getByTestId('chart-settings-button').first().click();
   await testUser.page.getByText('Source Table').click();
   await testUser.page
