@@ -73,6 +73,7 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
     element,
     codeLineSource
   );
+  const isSimpleValue = Boolean(simpleValue);
 
   const expression = useMemo(() => {
     const parsedExpression = parseExpression(codeLineSource);
@@ -98,12 +99,16 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
       <div>
         <div>{varName}</div>
         <div contentEditable={false}>
-          <StructuredInputUnits
-            unit={simpleValue?.unit ?? expression}
-            onChangeUnit={simpleValue ? onChangeUnit : () => {}}
-            readOnly={false}
-            disableOpen={!simpleValue}
-          />
+          {isSimpleValue ? (
+            <StructuredInputUnits
+              unit={simpleValue?.unit ?? expression}
+              onChangeUnit={simpleValue ? onChangeUnit : () => {}}
+              readOnly={false}
+              disableOpen={!simpleValue}
+            />
+          ) : (
+            <span>Formula</span>
+          )}
         </div>
       </div>
       <div>
