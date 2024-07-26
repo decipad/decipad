@@ -10,6 +10,7 @@ import {
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
+  CellValueType,
   DataTabChildrenElement,
   DataTabValue,
   ELEMENT_CODE_LINE_V2,
@@ -35,8 +36,18 @@ import {
   createSmartRefPlugin,
   createCodeLineV2Normalizers,
 } from '@decipad/editor-plugins';
-import { Button, CodeResult, cssVar, p13Medium } from '@decipad/ui';
-import { parseExpression } from '@decipad/remote-computer';
+import {
+  Button,
+  CodeResult,
+  VariableTypeMenu,
+  cssVar,
+  p14Bold,
+} from '@decipad/ui';
+import {
+  Format,
+  SerializedType,
+  parseExpression,
+} from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
 import { EditorController } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
@@ -58,6 +69,11 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   const { computer } = useDataDrawerContext();
   const [varName, code] = Children.toArray(children);
 
+  const [type, setType] = useState<CellValueType>({
+    kind: 'number',
+    unit: null,
+  });
+
   const codeLineSource = getCodeLineSource(element.children[1]);
   const isEmpty = codeLineSource.trim().length === 0;
 
@@ -73,14 +89,32 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   );
 
   return (
-    <DataDrawerEditor>
-      <div>{varName}</div>
-      <div>{code}</div>
-      {result && !isEmpty && (
-        <aside>
-          <CodeResult {...result} />
-        </aside>
-      )}
+    <DataDrawerEditor spellCheck={false}>
+      <div>
+        <div>{varName}</div>
+        <div contentEditable={false}>
+          <VariableTypeMenu
+            trigger={
+              <div>
+                {Format.formatTypeToBasicString(
+                  'en-UK',
+                  type as SerializedType
+                )}
+              </div>
+            }
+            type={type}
+            onChangeType={setType}
+          />
+        </div>
+      </div>
+      <div>
+        <div>{code}</div>
+        {result && !isEmpty && (
+          <aside>
+            <CodeResult {...result} />
+          </aside>
+        )}
+      </div>
     </DataDrawerEditor>
   );
 };
@@ -143,7 +177,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
   return (
     <DataDrawerContext.Provider value={{ computer }}>
       <DataDrawerWrapper>
-        <p css={p13Medium}>Add Variable</p>
+        <p css={p14Bold}>Add Variable</p>
         <Plate<DataTabValue>
           editor={codeEditor}
           initialValue={[
@@ -220,9 +254,11 @@ const DataDrawerWrapper = styled.div({
 const DataDrawerEditor = styled.div({
   display: 'flex',
   justifyContent: 'center',
-  gap: '16px',
+  gap: '8px',
   width: '100%',
   height: '32px',
+
+  color: cssVar('textTitle'),
 
   '> div': {
     width: '100%',
@@ -234,7 +270,31 @@ const DataDrawerEditor = styled.div({
 
     flexGrow: 0,
     flexBasis: '240px',
-    padding: '8px 12px',
+
+    display: 'flex',
+
+    '> div:first-of-type': {
+      border: `1px solid ${cssVar('borderDefault')}`,
+      width: '100%',
+      borderRadius: '8px',
+
+      padding: '0px 8px',
+
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+
+      whiteSpace: 'nowrap',
+    },
+
+    '> div:last-of-type': {
+      width: '100%',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+
+      padding: '0px 8px',
+    },
   },
 
   '> div:last-of-type': {
@@ -246,6 +306,10 @@ const DataDrawerEditor = styled.div({
     '::before': {
       content: '"="',
       marginRight: '8px',
+    },
+
+    '> aside': {
+      marginLeft: 'auto',
     },
   },
 });
