@@ -2,22 +2,28 @@ import { FC } from 'react';
 import * as S from './styles';
 import { Toggle } from '../../../shared';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface PublishControlsProps {
   readonly notebookId: string;
   readonly allowDuplicate: boolean;
   readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
-  readonly allowComment?: boolean;
-  readonly onChangeAllowComment?: NotebookMetaActionsReturn['onUpdateAllowComment'];
+  readonly publishedStatus: S.NotebookPublishTabProps['publishingState'];
 }
 
 export const PublishControls: FC<PublishControlsProps> = ({
   notebookId,
   allowDuplicate,
+  publishedStatus,
   onChangeAllowDuplicate,
-  allowComment,
-  onChangeAllowComment,
 }) => {
+  if (
+    publishedStatus !== 'PUBLIC' &&
+    !isFlagEnabled('PRIVATE_LINK_ANALYTICS')
+  ) {
+    return null;
+  }
+
   return (
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
@@ -30,19 +36,6 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         />
       </S.PublishingControlsItem>
-      {allowComment !== undefined &&
-        typeof onChangeAllowComment === 'function' && (
-          <S.PublishingControlsItem>
-            <S.Text>Allow readers to comment</S.Text>
-            <Toggle
-              active={allowComment}
-              variant="small-toggle"
-              onChange={(newActive) =>
-                onChangeAllowComment(notebookId, newActive)
-              }
-            />
-          </S.PublishingControlsItem>
-        )}
     </S.PublishingControlsWrapper>
   );
 };

@@ -1,5 +1,5 @@
 import { useActiveTabId } from '@decipad/editor-hooks';
-import { GetNotebookMetaQuery, PadAlias } from '@decipad/graphql-client';
+import { GetNotebookMetaQuery } from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -21,7 +21,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 type NotebookAliasesProps = {
   notebookId: string;
   notebookName: string;
-  aliases: GetNotebookMetaQuery['getPadById']['aliases'];
+  aliases: NonNullable<GetNotebookMetaQuery['getPadById']>['aliases'];
   onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 };
 

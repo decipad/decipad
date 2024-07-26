@@ -41,16 +41,6 @@ export interface NotebookMetaActionsReturn {
     allowDuplicate: boolean
   ) => Promise<void>;
 
-  onUpdateAllowComment: (
-    notebookId: string,
-    allowComment: boolean
-  ) => Promise<void>;
-
-  onUpdateEnableAnalytics: (
-    notebookId: string,
-    enableAnalytics: boolean
-  ) => Promise<void>;
-
   onAddAlias: (notebookId: string, alias: string) => Promise<void>;
 
   onRemoveAlias: (aliasId: string) => Promise<void>;
