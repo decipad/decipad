@@ -7,28 +7,50 @@ export const putRemoteResult = async <T>(
   encode: (o: T) => Promise<Blob>
 ) => {
   const formFetchResult = await fetch(
-    `/api/pads/${encodeURIComponent(notebookId)}/computer-cache`,
+    `/api/pads/${encodeURIComponent(notebookId)}/computercache`,
     {
       method: 'POST',
     }
   );
   if (!formFetchResult.ok) {
+    // eslint-disable-next-line no-console
+    console.error(
+      'Failed to fetch remote cache form',
+      formFetchResult.statusText,
+      await formFetchResult.text()
+    );
     throw new Error(
       `Failed to fetch remote cache for notebook ${notebookId}: ${formFetchResult.statusText}`
     );
   }
 
   const form = (await formFetchResult.json()) as CreateAttachmentFormResult;
+  console.log('Remote computer cache: form data from server:', form);
 
   const formData = new FormData();
   for (const [key, value] of Object.entries(form.fields)) {
+    console.log('Remote computer cache: appending to form data', key, value);
     formData.append(key, value);
   }
+  formData.append('Content-Type', 'application/octet-stream');
   formData.append('file', await encode(result), form.key);
 
-  await fetch(form.url, {
-    method: 'POST',
+  console.log('Remote computer cache: uploading', form.url, formData);
+
+  const putResult = await fetch(form.url, {
     body: formData,
-    headers: { 'content-type': form.fields.ContentType },
+    method: 'POST',
   });
+
+  if (!putResult.ok) {
+    // eslint-disable-next-line no-console
+    console.error(
+      'Failed to put remote cache',
+      putResult.statusText,
+      await putResult.text()
+    );
+    throw new Error(
+      `Failed to put remote cache for notebook ${notebookId}: ${putResult.statusText}`
+    );
+  }
 };

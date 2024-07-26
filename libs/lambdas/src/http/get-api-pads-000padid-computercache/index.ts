@@ -10,9 +10,6 @@ export const handler = handle(async (event, user) => {
   if (!notebookId) {
     throw Boom.notAcceptable('missing parameters');
   }
-  if (!user) {
-    throw Boom.unauthorized('User not authenticated');
-  }
 
   // Check that the user is authorised to access this pad
   await notebooks.expectAuthorized({

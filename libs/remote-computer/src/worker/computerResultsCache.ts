@@ -79,7 +79,7 @@ export const createComputerResultsCache = (
       if (cachedResults != null && !emittedFirstResults) {
         console.log('Results cache: emitting first results', cachedResults);
         latestCachedResults = cachedResults;
-        computer.results.next(cachedResults);
+        // computer.results.next(cachedResults);
       } else {
         console.log('No locally cached results found');
       }

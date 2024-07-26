@@ -73,15 +73,10 @@ const initialNotebookResults: NotebookResults = {
   indexLabels: new Map(),
 };
 
-export interface RemoteComputerClientOptions {
-  isReadOnly?: boolean;
-}
-
 export const createRemoteComputerClientFromWorker = (
   notebookId: string,
   workerWorker: Worker,
-  onError: (error: Error) => unknown,
-  options?: RemoteComputerClientOptions
+  onError: (error: Error) => unknown
 ) => {
   const worker = createWorkerClient<
     TCommonTypedSubscriptionParams<TCommonSubjectName>,
@@ -536,6 +531,7 @@ export const createRemoteComputerClientFromWorker = (
           decodeRemoteNotebookResults
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
+          console.log('fetched notebook cache, applying it');
           this.results.next(remoteNotebookResults);
         }
       }
@@ -552,14 +548,12 @@ export const createRemoteComputerClientFromWorker = (
           this.#gotFirstResults = true;
         }
       });
-      if (!options?.isReadOnly) {
-        this.#fetchNotebookResultsFromRemoteCache().catch((err) => {
-          console.error(
-            'Error trying to fetch notebook results from the remote cache',
-            err
-          );
-        });
-      }
+      this.#fetchNotebookResultsFromRemoteCache().catch((err) => {
+        console.error(
+          'Error trying to fetch notebook results from the remote cache',
+          err
+        );
+      });
     }
   }
   return new RemoteComputerClient();
@@ -567,22 +561,17 @@ export const createRemoteComputerClientFromWorker = (
 
 export const createRemoteComputerClient = (
   notebookId: string,
-  onError: (err: Error) => unknown,
-  options?: RemoteComputerClientOptions
+  onError: (err: Error) => unknown
 ): Computer => {
   const worker = createComputerWorker();
   worker.onerror = (ev: ErrorEvent) => {
     // eslint-disable-next-line no-console
+
     console.error('Worker error', ev);
     ev.preventDefault();
     onError(ev.error);
   };
-  return createRemoteComputerClientFromWorker(
-    notebookId,
-    worker,
-    onError,
-    options
-  );
+  return createRemoteComputerClientFromWorker(notebookId, worker, onError);
 };
 
 const defaultOnError = (err: Error) => {
@@ -594,12 +583,10 @@ export const getRemoteComputer = ({
   notebookId,
   onError,
   initialProgram,
-  options,
 }: GetRemoteComputerOptions) => {
   const computer = createRemoteComputerClient(
     notebookId,
-    onError ?? defaultOnError,
-    options
+    onError ?? defaultOnError
   );
   if (initialProgram) {
     computer

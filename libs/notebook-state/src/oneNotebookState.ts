@@ -70,30 +70,23 @@ const supportsRemoteComputer = () => {
   return true;
 };
 
-const createComputer = (notebookId: string, isReadOnly: boolean): Computer => {
+const createComputer = (notebookId: string): Computer => {
   if (supportsRemoteComputer()) {
-    return createRemoteComputerClient(
-      notebookId,
-      (err) => {
-        console.error('notebook store: Error in remote computer client', err);
-        captureException(err);
-      },
-      {
-        isReadOnly,
-      }
-    );
+    return createRemoteComputerClient(notebookId, (err) => {
+      console.error('notebook store: Error in remote computer client', err);
+      captureException(err);
+    });
   }
   return getComputer();
 };
 
 export const createNotebookStore = (
   notebookId: string,
-  onDestroy: () => void,
-  isReadOnly: boolean
+  onDestroy: () => void
 ) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
-    computer: createComputer(notebookId, isReadOnly),
+    computer: createComputer(notebookId),
     initEditor: (
       _notebookId,
       { docsync, plugins, onChangeTitle },
