@@ -438,9 +438,8 @@ export type MutationMovePadArgs = {
 
 export type MutationRecordPadEventArgs = {
   aliasId: Scalars['ID']['input'];
-  data: Scalars['String']['input'];
-  event: Scalars['String']['input'];
   meta?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
   padId: Scalars['ID']['input'];
 };
 
@@ -748,11 +747,10 @@ export type PadConnectionParams = {
 export type PadEvent = {
   __typename?: 'PadEvent';
   alias_id: Scalars['ID']['output'];
-  created_at: Scalars['DateTime']['output'];
-  data: Scalars['String']['output'];
-  event: Scalars['String']['output'];
+  created_at: Scalars['Float']['output'];
   id: Scalars['ID']['output'];
   meta?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
 };
 
 export type PadInput = {
@@ -1682,7 +1680,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   incrementResourceUsage?: Resolver<Maybe<ResolversTypes['ResourceUsage']>, ParentType, ContextType, RequireFields<MutationIncrementResourceUsageArgs, 'amount' | 'resourceType' | 'workspaceId'>>;
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
-  recordPadEvent?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRecordPadEventArgs, 'aliasId' | 'data' | 'event' | 'padId'>>;
+  recordPadEvent?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRecordPadEventArgs, 'aliasId' | 'name' | 'padId'>>;
   refreshExternalDataToken?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationRefreshExternalDataTokenArgs, 'id'>>;
   removeAlias?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAliasArgs, 'id'>>;
   removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
@@ -1783,11 +1781,10 @@ export type PadConnectionParamsResolvers<ContextType = GraphqlContext, ParentTyp
 
 export type PadEventResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadEvent'] = ResolversParentTypes['PadEvent']> = {
   alias_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  created_at?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  data?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  event?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  created_at?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   meta?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

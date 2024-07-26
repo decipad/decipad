@@ -439,9 +439,8 @@ export type MutationMovePadArgs = {
 
 export type MutationRecordPadEventArgs = {
   aliasId: Scalars['ID']['input'];
-  data: Scalars['String']['input'];
-  event: Scalars['String']['input'];
   meta?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
   padId: Scalars['ID']['input'];
 };
 
@@ -749,11 +748,10 @@ export type PadConnectionParams = {
 export type PadEvent = {
   __typename?: 'PadEvent';
   alias_id: Scalars['ID']['output'];
-  created_at: Scalars['DateTime']['output'];
-  data: Scalars['String']['output'];
-  event: Scalars['String']['output'];
+  created_at: Scalars['Float']['output'];
   id: Scalars['ID']['output'];
   meta?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
 };
 
 export type PadInput = {
@@ -1533,8 +1531,7 @@ export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typen
 export type RecordPadEventMutationVariables = Exact<{
   padId: Scalars['ID']['input'];
   aliasId: Scalars['ID']['input'];
-  event: Scalars['String']['input'];
-  data: Scalars['String']['input'];
+  name: Scalars['String']['input'];
   meta?: InputMaybe<Scalars['String']['input']>;
 }>;
 
@@ -1786,7 +1783,7 @@ export type UserAccessMetaFragment = { __typename?: 'UserAccess', permission: Pe
 
 export type WorkspaceSubscriptionWithDataFragment = { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number };
 
-export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string, annotations?: Array<{ __typename?: 'Annotation', id: string, content: string, meta?: string | null }> | null, events?: Array<{ __typename?: 'PadEvent', id: string, event: string, data: string, created_at: any, meta?: string | null }> | null }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } };
+export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string, annotations?: Array<{ __typename?: 'Annotation', id: string, content: string, meta?: string | null }> | null, events?: Array<{ __typename?: 'PadEvent', id: string, name: string, created_at: number, meta?: string | null }> | null }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } };
 
 export type NotebookWorkspacesDataFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -1795,7 +1792,7 @@ export type GetNotebookMetaQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string, annotations?: Array<{ __typename?: 'Annotation', id: string, content: string, meta?: string | null }> | null, events?: Array<{ __typename?: 'PadEvent', id: string, event: string, data: string, created_at: any, meta?: string | null }> | null }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
+export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, userAllowsPublicHighlighting?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, archived?: boolean | null, aliases: Array<{ __typename?: 'PadAlias', id: string, alias: string, annotations?: Array<{ __typename?: 'Annotation', id: string, content: string, meta?: string | null }> | null, events?: Array<{ __typename?: 'PadEvent', id: string, name: string, created_at: number, meta?: string | null }> | null }>, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null> | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, paymentStatus: SubscriptionPaymentStatus, credits: number, queries: number, seats?: number | null, editors?: number | null, readers?: number | null, storage: number } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
 export type GetStripeCheckoutSessionInfoQueryVariables = Exact<{
   priceId: Scalars['ID']['input'];
@@ -2003,8 +2000,7 @@ export const NotebookMetaDataFragmentDoc = gql`
     }
     events {
       id
-      event
-      data
+      name
       created_at
       meta
     }
@@ -2584,14 +2580,8 @@ export function useMoveNotebookMutation() {
   return Urql.useMutation<MoveNotebookMutation, MoveNotebookMutationVariables>(MoveNotebookDocument);
 };
 export const RecordPadEventDocument = gql`
-    mutation RecordPadEvent($padId: ID!, $aliasId: ID!, $event: String!, $data: String!, $meta: String) {
-  recordPadEvent(
-    padId: $padId
-    aliasId: $aliasId
-    event: $event
-    data: $data
-    meta: $meta
-  )
+    mutation RecordPadEvent($padId: ID!, $aliasId: ID!, $name: String!, $meta: String) {
+  recordPadEvent(padId: $padId, aliasId: $aliasId, name: $name, meta: $meta)
 }
     `;
 
@@ -3396,11 +3386,10 @@ export type GraphCacheResolvers = {
   },
   PadEvent?: {
     alias_id?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['ID'] | string>,
-    created_at?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['DateTime'] | string>,
-    data?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['String'] | string>,
-    event?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['String'] | string>,
+    created_at?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['Float'] | string>,
     id?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['ID'] | string>,
-    meta?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['String'] | string>
+    meta?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['String'] | string>,
+    name?: GraphCacheResolver<WithTypename<PadEvent>, Record<string, never>, Scalars['String'] | string>
   },
   PadSnapshot?: {
     createdAt?: GraphCacheResolver<WithTypename<PadSnapshot>, Record<string, never>, Scalars['DateTime'] | string>,
@@ -3953,10 +3942,9 @@ export type GraphCacheUpdaters = {
   PadEvent?: {
     alias_id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
     created_at?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
-    data?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
-    event?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
-    meta?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>
+    meta?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>,
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<PadEvent>>, Record<string, never>>
   },
   PadSnapshot?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<PadSnapshot>>, Record<string, never>>,

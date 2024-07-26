@@ -68,7 +68,7 @@ const removeAlias: MutationResolvers['removeAlias'] = async (
 
 const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
   _,
-  { padId, aliasId, event, data: eventData, meta }
+  { padId, aliasId, name, meta }
 ) => {
   const data = await tables();
 
@@ -82,9 +82,8 @@ const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
     id: nanoid(),
     pad_id: padId,
     alias_id: aliasId,
-    event,
+    name,
     meta: meta ?? '',
-    data: eventData,
     created_at: new Date().getTime(),
   });
 

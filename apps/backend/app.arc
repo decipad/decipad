@@ -197,16 +197,16 @@ pads
 
 aliases
   id *String
+  name String
   pad_id String
-  alias String
   workspace_id String
+  created_at Number
 
 padevents
   id *String
   pad_id String
   alias_id String
-  event String
-  data String
+  name String
   meta String
   created_at Number
 

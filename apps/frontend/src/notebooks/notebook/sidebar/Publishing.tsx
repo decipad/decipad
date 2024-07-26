@@ -21,6 +21,7 @@ import {
 } from '../../../hooks';
 import { usePublishedVersionState } from '../hooks';
 import type { SidebarComponentProps } from './types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -205,12 +206,14 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         canInviteReaders={canInviteReaders}
         canInviteEditors={canInviteEditors}
       />
-      <NotebookAliases
-        notebookId={notebookId}
-        notebookName={notebookName}
-        aliases={data?.aliases ?? []}
-        onRemoveAlias={actions.onRemoveAlias}
-      />
+      {isFlagEnabled('PRIVATE_LINK_ANALYTICS') && (
+        <NotebookAliases
+          notebookId={notebookId}
+          notebookName={notebookName}
+          aliases={data?.aliases ?? []}
+          onRemoveAlias={actions.onRemoveAlias}
+        />
+      )}
     </div>
   );
 };

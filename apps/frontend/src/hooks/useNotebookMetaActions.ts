@@ -92,11 +92,6 @@ export function useNotebookMetaActions(
     'Unable to remove notebook alias'
   );
 
-  // const removeNotebookAlias = useMutationResultHandler(
-  //   useRemoveNotebookAliasMutation()[1],
-  //   'Unable to remove notebook alias'
-  // );
-
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
   const onDeleteNotebook = useCallback<

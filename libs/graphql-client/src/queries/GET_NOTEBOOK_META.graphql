@@ -41,8 +41,7 @@ fragment NotebookMetaData on Pad {
     }
     events {
       id
-      event
-      data
+      name
       created_at
       meta
     }

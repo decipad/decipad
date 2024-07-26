@@ -1,5 +1,5 @@
 import { useActiveTabId } from '@decipad/editor-hooks';
-import { PadAlias } from '@decipad/graphql-client';
+import { GetNotebookMetaQuery, PadAlias } from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -13,16 +13,15 @@ import {
   p14Medium,
   p14Regular,
 } from 'libs/ui/src/primitives';
-import { P12Medium } from 'libs/ui/src/primitives/text.stories';
+
 import { FC } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { format, fromUnixTime } from 'date-fns';
 
 type NotebookAliasesProps = {
   notebookId: string;
   notebookName: string;
-  aliases: Omit<PadAlias, 'pad_id'>[];
+  aliases: GetNotebookMetaQuery['getPadById']['aliases'];
   onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 };
 
@@ -178,6 +177,10 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
           }).$,
           window.location.origin
         ).toString();
+
+  if (aliases.length === 0) {
+    return null;
+  }
 
   return (
     <div css={wrapperStyles}>

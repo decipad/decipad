@@ -11,10 +11,9 @@ type ResourceAccess {
 type PadEvent {
   id: ID!
   alias_id: ID!
-  event: String!
-  data: String!
-  created_at: DateTime!
+  name: String!
   meta: String
+  created_at: Float!
 }
 
 type PadAlias {
@@ -33,13 +32,7 @@ extend type Mutation {
   addAlias(alias: String!, padId: ID!): PadAlias!
   removeAlias(id: ID!): Boolean
 
-  recordPadEvent(
-    aliasId: ID!
-    padId: ID!
-    event: String!
-    data: String!
-    meta: String
-  ): Boolean
+  recordPadEvent(aliasId: ID!, padId: ID!, name: String!, meta: String): Boolean
 }
 type AnnotationUser {
   id: ID!
