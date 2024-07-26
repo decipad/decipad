@@ -10,7 +10,6 @@ import {
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
-  CellValueType,
   DataTabChildrenElement,
   DataTabValue,
   ELEMENT_CODE_LINE_V2,
@@ -39,18 +38,15 @@ import {
 import {
   Button,
   CodeResult,
-  VariableTypeMenu,
+  StructuredInputUnits,
   cssVar,
   p14Bold,
 } from '@decipad/ui';
-import {
-  Format,
-  SerializedType,
-  parseExpression,
-} from '@decipad/remote-computer';
+import { parseExpression } from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
 import { EditorController } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
+import { useSimpleValueInfo } from '@decipad/editor-components';
 
 type OpenDataDrawerProps = {
   computer: Computer;
@@ -69,13 +65,16 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   const { computer } = useDataDrawerContext();
   const [varName, code] = Children.toArray(children);
 
-  const [type, setType] = useState<CellValueType>({
-    kind: 'number',
-    unit: null,
-  });
-
   const codeLineSource = getCodeLineSource(element.children[1]);
   const isEmpty = codeLineSource.trim().length === 0;
+
+  const { simpleValue, onChangeUnit } = useSimpleValueInfo(
+    computer,
+    element,
+    codeLineSource
+  );
+
+  const isSimpleValue = Boolean(simpleValue);
 
   const result = useResolved(
     useMemo(() => {
@@ -93,18 +92,13 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
       <div>
         <div>{varName}</div>
         <div contentEditable={false}>
-          <VariableTypeMenu
-            trigger={
-              <div>
-                {Format.formatTypeToBasicString(
-                  'en-UK',
-                  type as SerializedType
-                )}
-              </div>
-            }
-            type={type}
-            onChangeType={setType}
-          />
+          {isSimpleValue && (
+            <StructuredInputUnits
+              unit={simpleValue!.unit}
+              onChangeUnit={onChangeUnit}
+              readOnly={false}
+            />
+          )}
         </div>
       </div>
       <div>
