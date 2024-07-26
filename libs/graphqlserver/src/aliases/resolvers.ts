@@ -8,7 +8,6 @@ import type {
 } from '@decipad/graphqlserver-types';
 import { nanoid } from 'nanoid';
 import { AliasRecord } from '@decipad/backendtypes';
-import { timestamp } from '@decipad/backend-utils';
 
 const notebooks = resource('notebook');
 

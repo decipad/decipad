@@ -660,7 +660,7 @@ export interface AnnotationRecord extends TableRecordBase {
 
 export interface AliasRecord extends TableRecordBase {
   id: string;
-  name: string;
+  alias: string;
   pad_id: string;
 }
 
