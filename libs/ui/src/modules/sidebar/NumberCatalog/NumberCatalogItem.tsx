@@ -72,56 +72,46 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <>
-      <button
-        onClick={() => {
-          debugger;
-          onClick();
-        }}
+    <div onClick={onClick}>
+      <div
+        draggable
+        onDragStart={
+          onDragStart &&
+          onDragStart({
+            blockId,
+            asText,
+            result: result.result,
+          })
+        }
+        onDragEnd={onDragEnd}
+        css={numberCatalogListItemStyles}
       >
-        edit
-      </button>
-      <div>
-        <div
-          draggable
-          onDragStart={
-            onDragStart &&
-            onDragStart({
-              blockId,
-              asText,
-              result: result.result,
-            })
-          }
-          onDragEnd={onDragEnd}
-          css={numberCatalogListItemStyles}
+        <span data-drag-handle css={dragHandleStyles}>
+          <DragHandle />
+        </span>
+        <span
+          css={css(p14Medium, {
+            position: 'relative',
+            whiteSpace: 'nowrap',
+            textOverflow: 'ellipsis',
+            overflow: 'hidden',
+            minWidth: 0,
+            display: 'inline-flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+          })}
         >
-          <span data-drag-handle css={dragHandleStyles}>
-            <DragHandle />
-          </span>
+          {name}
           <span
             css={css(p14Medium, {
-              position: 'relative',
-              whiteSpace: 'nowrap',
-              textOverflow: 'ellipsis',
-              overflow: 'hidden',
-              minWidth: 0,
-              display: 'inline-flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
+              color: cssVar('textSubdued'),
             })}
           >
-            {name}
-            <span
-              css={css(p14Medium, {
-                color: cssVar('textSubdued'),
-              })}
-            >
-              {displayResultType(result.result)}
-            </span>
+            {displayResultType(result.result)}
           </span>
-        </div>
+        </span>
       </div>
-    </>
+    </div>
   );
 };
 

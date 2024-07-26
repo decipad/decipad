@@ -4,6 +4,7 @@ import {
   FC,
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -50,15 +51,18 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
 import { useSimpleValueInfo } from '@decipad/editor-components';
 
-type OpenDataDrawerProps = {
+type OpenDataDrawerCommonProps = {
   computer: Computer;
   controller: EditorController;
-  mode: 'edit' | 'create';
+};
 
-  // Change this to be less weird.
-  // Technically this allows for mode = 'edit' and editingId=  undefined,
-  // which is wrong.
-  editingId: string | undefined;
+type CreateVariableDataDrawerProps = OpenDataDrawerCommonProps & {
+  mode: 'create';
+};
+
+type EditVariableDataDrawerProps = OpenDataDrawerCommonProps & {
+  mode: 'edit';
+  editingId: string;
 };
 
 const DataDrawerContext = createContext<{ computer: Computer }>({
@@ -166,21 +170,76 @@ const createDataDrawerEditor = (
   return editor;
 };
 
-const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
+const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   computer,
   controller,
-  mode,
   editingId,
+}) => {
+  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+
+  const blockIndex = controller.children[1].children.findIndex(
+    (c) => c.id === editingId
+  );
+  if (blockIndex === -1) {
+    throw new Error('Do not know where this block is.');
+  }
+
+  const block = controller.children[1].children[blockIndex];
+
+  useEffect(() => {
+    const { apply } = codeEditor;
+
+    codeEditor.apply = function proxyToController(op) {
+      apply(op);
+
+      if (op.type === 'set_selection') {
+        return;
+      }
+
+      controller.apply({
+        ...op,
+        path: [1, blockIndex, ...op.path.slice(1)],
+      });
+    };
+
+    return () => {
+      codeEditor.apply = apply;
+    };
+  }, [blockIndex, codeEditor, controller]);
+
+  const [varName, code] = block.children;
+
+  return (
+    <DataDrawerContext.Provider value={{ computer }}>
+      <DataDrawerWrapper>
+        <p css={p14Bold}>Edit Variable</p>
+        <Plate<DataTabValue>
+          editor={codeEditor}
+          initialValue={[
+            {
+              // could probably change it to be the same as the structured input?
+              // Maybe not, because that might evolve on its own...
+              type: ELEMENT_CODE_LINE_V2,
+              id: 'bruh',
+              children: [varName, code],
+            },
+          ]}
+        >
+          <PlateContent />
+        </Plate>
+      </DataDrawerWrapper>
+    </DataDrawerContext.Provider>
+  );
+};
+
+const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
+  computer,
+  controller,
 }) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
   const [error, setError] = useState<'var-exists' | undefined>(undefined);
 
-  const block =
-    editingId != null
-      ? controller.children[1].children.find((c) => c.id === editingId)
-      : undefined;
-
-  const onCreateVariable = () => {
+  const onSubmit = () => {
     const exists = computer.variableExists(
       getNodeString(codeEditor.children[0].children[0]).trim()
     );
@@ -198,57 +257,6 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
         children: codeEditor.children[0].children,
       } satisfies DataTabChildrenElement,
     });
-  };
-
-  const onEditVariable = () => {
-    if (editingId == null) {
-      throw new Error('cannot be null here, but will be fixed anyways.');
-    }
-
-    const dataChildIndex = controller.children[1].children.findIndex(
-      (c) => c.id === editingId
-    );
-
-    if (dataChildIndex === -1) {
-      throw new Error('sorry boss, could not find it.');
-    }
-
-    const dataChild = controller.children[1].children[dataChildIndex];
-    const code = dataChild.children[1];
-
-    controller.withoutNormalizing(() => {
-      for (let i = code.children.length - 1; i >= 0; i--) {
-        controller.apply({
-          type: 'remove_node',
-          path: [1, dataChildIndex, 1, i],
-          node: code.children[i],
-        });
-      }
-
-      const editedCode = codeEditor.children[0].children[1];
-
-      for (let i = 0; i < editedCode.children.length; i++) {
-        controller.apply({
-          type: 'insert_node',
-          path: [1, dataChildIndex, 1, i],
-          node: editedCode.children[i],
-        });
-      }
-    });
-  };
-
-  const onSubmit = () => {
-    if (codeEditor.children.length !== 1) {
-      throw new Error('went wrong somewhere');
-    }
-
-    switch (mode) {
-      case 'create':
-        onCreateVariable();
-        return;
-      case 'edit':
-        onEditVariable();
-    }
   };
 
   return (
@@ -276,10 +284,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
                   id: 'dnsa',
                   children: [
                     {
-                      text:
-                        mode === 'create'
-                          ? 'Variable'
-                          : getNodeString(block!.children[0]),
+                      text: 'Variable',
                     },
                   ],
                 },
@@ -288,10 +293,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
                   id: 'dnsa',
                   children: [
                     {
-                      text:
-                        mode === 'create'
-                          ? ''
-                          : getNodeString(block!.children[1]),
+                      text: '',
                     },
                   ],
                 },
@@ -302,14 +304,14 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
           <PlateContent />
         </Plate>
 
-        <div>
+        <footer>
           {error && <p css={p13Bold}>This variable already exists.</p>}
           <div>
             <Button type="primary" onClick={onSubmit}>
-              {mode === 'create' ? 'Create Variable' : 'Edit Variable'}
+              Create Variable
             </Button>
           </div>
-        </div>
+        </footer>
       </DataDrawerWrapper>
     </DataDrawerContext.Provider>
   );
@@ -338,14 +340,25 @@ export const DataDrawer: FC = () => {
     return null;
   }
 
-  return (
-    <OpenDataDrawer
-      computer={computer}
-      controller={editor}
-      mode={isAddingOrEditingVariable}
-      editingId={editingId}
-    />
-  );
+  switch (isAddingOrEditingVariable) {
+    case 'create':
+      return (
+        <CreateVariableDataDrawer
+          computer={computer}
+          controller={editor}
+          mode={isAddingOrEditingVariable}
+        />
+      );
+    case 'edit':
+      return (
+        <EditVariableDataDrawer
+          computer={computer}
+          controller={editor}
+          mode={isAddingOrEditingVariable}
+          editingId={editingId!}
+        />
+      );
+  }
 };
 
 const DataDrawerWrapper = styled.div({
@@ -354,7 +367,7 @@ const DataDrawerWrapper = styled.div({
   gap: '16px',
   height: '200px',
 
-  '> div:last-of-type': {
+  '> footer:last-of-type': {
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
