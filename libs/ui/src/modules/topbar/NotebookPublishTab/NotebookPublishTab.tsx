@@ -4,6 +4,7 @@
 import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
 import {
   Button,
+  Dot,
   SidebarIcon,
   TabsContent,
   TabsList,

@@ -2,16 +2,16 @@ mutation CreateAnnotation(
   $content: String!
   $type: String!
   $padId: String!
-  $aliasId: String!
   $blockId: String!
+  $aliasId: String
   $meta: String
 ) {
   createAnnotation(
     content: $content
+    type: $type
     padId: $padId
     blockId: $blockId
     aliasId: $aliasId
-    type: $type
     meta: $meta
   ) {
     id

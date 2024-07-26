@@ -23,7 +23,7 @@ export type Scalars = {
 export type Annotation = {
   __typename?: 'Annotation';
   alias?: Maybe<PadAlias>;
-  alias_id: Scalars['String']['output'];
+  alias_id?: Maybe<Scalars['String']['output']>;
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
   dateCreated: Scalars['Float']['output'];
@@ -34,7 +34,7 @@ export type Annotation = {
   scenario_id?: Maybe<Scalars['String']['output']>;
   type: Scalars['String']['output'];
   user?: Maybe<AnnotationUser>;
-  user_id: Scalars['String']['output'];
+  user_id?: Maybe<Scalars['String']['output']>;
 };
 
 export type AnnotationUser = {
@@ -320,7 +320,7 @@ export type MutationClaimNotebookArgs = {
 
 
 export type MutationCreateAnnotationArgs = {
-  aliasId: Scalars['String']['input'];
+  aliasId?: InputMaybe<Scalars['String']['input']>;
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   meta?: InputMaybe<Scalars['String']['input']>;
@@ -1541,7 +1541,7 @@ export type ResolversParentTypes = {
 
 export type AnnotationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Annotation'] = ResolversParentTypes['Annotation']> = {
   alias?: Resolver<Maybe<ResolversTypes['PadAlias']>, ParentType, ContextType>;
-  alias_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  alias_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   dateCreated?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
@@ -1552,7 +1552,7 @@ export type AnnotationResolvers<ContextType = GraphqlContext, ParentType extends
   scenario_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   type?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<Maybe<ResolversTypes['AnnotationUser']>, ParentType, ContextType>;
-  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  user_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1660,7 +1660,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
   attachFileToWorkspace?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToWorkspaceArgs, 'handle'>>;
   claimNotebook?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
-  createAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationCreateAnnotationArgs, 'aliasId' | 'blockId' | 'content' | 'padId' | 'type'>>;
+  createAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationCreateAnnotationArgs, 'blockId' | 'content' | 'padId' | 'type'>>;
   createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
   createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;

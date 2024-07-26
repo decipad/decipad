@@ -24,7 +24,7 @@ export type Scalars = {
 export type Annotation = {
   __typename?: 'Annotation';
   alias?: Maybe<PadAlias>;
-  alias_id: Scalars['String']['output'];
+  alias_id?: Maybe<Scalars['String']['output']>;
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
   dateCreated: Scalars['Float']['output'];
@@ -35,7 +35,7 @@ export type Annotation = {
   scenario_id?: Maybe<Scalars['String']['output']>;
   type: Scalars['String']['output'];
   user?: Maybe<AnnotationUser>;
-  user_id: Scalars['String']['output'];
+  user_id?: Maybe<Scalars['String']['output']>;
 };
 
 export type AnnotationUser = {
@@ -321,7 +321,7 @@ export type MutationClaimNotebookArgs = {
 
 
 export type MutationCreateAnnotationArgs = {
-  aliasId: Scalars['String']['input'];
+  aliasId?: InputMaybe<Scalars['String']['input']>;
   blockId: Scalars['String']['input'];
   content: Scalars['String']['input'];
   meta?: InputMaybe<Scalars['String']['input']>;
@@ -1372,13 +1372,13 @@ export type CreateAnnotationMutationVariables = Exact<{
   content: Scalars['String']['input'];
   type: Scalars['String']['input'];
   padId: Scalars['String']['input'];
-  aliasId: Scalars['String']['input'];
   blockId: Scalars['String']['input'];
+  aliasId?: InputMaybe<Scalars['String']['input']>;
   meta?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, type: string, pad_id: string, alias_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null } | null };
+export type CreateAnnotationMutation = { __typename?: 'Mutation', createAnnotation?: { __typename?: 'Annotation', id: string, content: string, type: string, pad_id: string, alias_id?: string | null, block_id: string, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null } | null };
 
 export type CreateExternalDataSourceMutationVariables = Exact<{
   dataSource: ExternalDataSourceCreateInput;
@@ -1454,7 +1454,7 @@ export type DeleteAnnotationMutationVariables = Exact<{
 }>;
 
 
-export type DeleteAnnotationMutation = { __typename?: 'Mutation', deleteAnnotation?: { __typename?: 'Annotation', id: string, type: string, content: string, alias_id: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
+export type DeleteAnnotationMutation = { __typename?: 'Mutation', deleteAnnotation?: { __typename?: 'Annotation', id: string, type: string, content: string, alias_id?: string | null, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null };
 
 export type DeleteNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1761,7 +1761,7 @@ export type GetNotebookAnnotationsQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getAnnotationsByPadId?: Array<{ __typename?: 'Annotation', id: string, content: string, type: string, alias_id: string, pad_id: string, meta?: string | null, block_id: string, scenario_id?: string | null, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null, alias?: { __typename?: 'PadAlias', id: string, alias: string } | null } | null> | null };
+export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getAnnotationsByPadId?: Array<{ __typename?: 'Annotation', id: string, content: string, type: string, alias_id?: string | null, pad_id: string, meta?: string | null, block_id: string, scenario_id?: string | null, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'AnnotationUser', id: string, username: string, avatar?: string | null } | null, alias?: { __typename?: 'PadAlias', id: string, alias: string } | null } | null> | null };
 
 export type NotebookSnapshotFragment = { __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null };
 
@@ -2329,13 +2329,13 @@ export function useClaimNotebookMutation() {
   return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateAnnotationDocument = gql`
-    mutation CreateAnnotation($content: String!, $type: String!, $padId: String!, $aliasId: String!, $blockId: String!, $meta: String) {
+    mutation CreateAnnotation($content: String!, $type: String!, $padId: String!, $blockId: String!, $aliasId: String, $meta: String) {
   createAnnotation(
     content: $content
+    type: $type
     padId: $padId
     blockId: $blockId
     aliasId: $aliasId
-    type: $type
     meta: $meta
   ) {
     id

@@ -44,10 +44,10 @@ type Annotation {
   id: ID!
   content: String!
   type: String!
-  user_id: String!
+  user_id: String
   pad_id: String!
   block_id: String!
-  alias_id: String!
+  alias_id: String
   scenario_id: String
   dateCreated: Float!
   dateUpdated: Float
@@ -66,8 +66,8 @@ extend type Mutation {
     content: String!
     type: String!
     padId: String!
-    aliasId: String!
     blockId: String!
+    aliasId: String
     scenarioId: String
     meta: String
   ): Annotation

@@ -1,6 +1,5 @@
 import { resource } from '@decipad/backend-resources';
-import { timestamp } from '@decipad/backend-utils';
-import type { AnnotationRecord } from '@decipad/backendtypes';
+import { AnnotationRecord } from '@decipad/backendtypes';
 import type { Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
@@ -40,10 +39,10 @@ const resolvers: Resolvers = {
         id: nanoid(),
         type,
         pad_id: padId,
-        alias_id: aliasId,
+        alias_id: aliasId ?? null,
         content,
         block_id: blockId,
-        meta: meta ?? '',
+        meta: meta ?? null,
         user_id: user?.id ?? null,
         dateCreated: new Date().getTime(),
       };
@@ -99,7 +98,8 @@ const resolvers: Resolvers = {
       }
       return {
         id: alias.id,
-        alias: alias.alias,
+        alias: alias.name,
+        pad_id: alias.pad_id,
       };
     },
   },
