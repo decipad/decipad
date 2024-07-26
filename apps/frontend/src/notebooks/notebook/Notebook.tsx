@@ -66,7 +66,7 @@ export const Notebook: FC = () => {
       await recordPadEvent({
         padId: notebookId,
         aliasId: aliasId ?? '',
-        event: name,
+        name,
         meta,
       });
     },

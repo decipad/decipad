@@ -19,7 +19,7 @@ type AnnotationArray = NonNullable<
 type Annotation = NonNullable<AnnotationArray[number]>;
 
 const renderSuggestionString = (suggestion: string) => {
-  const arr = suggestion.split(' ');
+  const arr = suggestion.split(', ');
   return (
     <div
       css={[
@@ -38,12 +38,12 @@ const renderSuggestionString = (suggestion: string) => {
           borderRadius: 4,
         }}
       >
-        {arr[1]}
+        {arr[0]}
       </span>
 
       <div css={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
         {'->'}
-        <span>{arr[2]}</span>
+        <span>{arr[1]}</span>
       </div>
     </div>
   );
@@ -102,7 +102,10 @@ export const SingleAnnotation = ({
         <Styled.Header>
           <Styled.Meta>
             <Styled.Username>
-              {user?.username || meta?.split(' ').slice(0, 3).join(' ')}
+              {user?.username ||
+                `Someone from ${
+                  meta ? meta.split(', ')[0] : 'unknown location'
+                }`}
             </Styled.Username>
 
             <Tooltip
