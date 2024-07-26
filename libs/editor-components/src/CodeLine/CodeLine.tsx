@@ -177,6 +177,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             hasPreviousSibling={
               !teleport && !insideLayout && siblingCodeLines?.hasPrevious
             }
+            insideLayout={insideLayout}
             element={element}
           >
             {children}
