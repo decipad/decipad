@@ -1,6 +1,9 @@
 import { resource } from '@decipad/backend-resources';
-import { AnnotationRecord } from '@decipad/backendtypes';
-import type { Resolvers } from '@decipad/graphqlserver-types';
+import type {
+  Annotation,
+  PadAlias,
+  Resolvers,
+} from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
@@ -35,15 +38,16 @@ const resolvers: Resolvers = {
       const data = await tables();
       const { user } = context;
 
-      const annotation: AnnotationRecord = {
+      const annotation = {
         id: nanoid(),
         type,
         pad_id: padId,
-        alias_id: aliasId ?? null,
+        alias_id: aliasId,
+
         content,
         block_id: blockId,
-        meta: meta ?? null,
-        user_id: user?.id ?? null,
+        meta: meta ?? '',
+        user_id: user?.id ?? '',
         dateCreated: new Date().getTime(),
       };
       await data.annotations.put(annotation);
@@ -74,11 +78,15 @@ const resolvers: Resolvers = {
 
       await data.annotations.delete({ id });
 
-      return annotation;
+      return annotation as Annotation;
     },
   },
   Annotation: {
     user: async (annotation) => {
+      if (!annotation.user_id) {
+        return null;
+      }
+
       const data = await tables();
       const user = await data.users.get({ id: annotation.user_id });
       if (!user) {
@@ -91,6 +99,9 @@ const resolvers: Resolvers = {
       };
     },
     alias: async (annotation) => {
+      if (!annotation.alias_id) {
+        return undefined;
+      }
       const data = await tables();
       const alias = await data.aliases.get({ id: annotation.alias_id });
       if (!alias) {
@@ -98,9 +109,9 @@ const resolvers: Resolvers = {
       }
       return {
         id: alias.id,
-        alias: alias.name,
+        alias: alias.alias,
         pad_id: alias.pad_id,
-      };
+      } as PadAlias;
     },
   },
 };

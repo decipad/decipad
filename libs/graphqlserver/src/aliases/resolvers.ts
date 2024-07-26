@@ -7,7 +7,6 @@ import type {
   Resolvers,
 } from '@decipad/graphqlserver-types';
 import { nanoid } from 'nanoid';
-import { AliasRecord } from '@decipad/backendtypes';
 
 const notebooks = resource('notebook');
 
@@ -26,7 +25,7 @@ const addAlias: MutationResolvers['addAlias'] = async (
   }
   const data = await tables();
 
-  const aliasRecord: AliasRecord = {
+  const aliasRecord = {
     id: nanoid(),
     pad_id: padId,
     alias,

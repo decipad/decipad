@@ -17,6 +17,7 @@ import {
 import { FC } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import { format, fromUnixTime } from 'date-fns';
 
 type NotebookAliasesProps = {
   notebookId: string;
@@ -232,17 +233,19 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
                   sticky="always"
                 >
                   {events &&
-                    events.map((event) => (
-                      <div css={eventDataItemStyles} key={event.id}>
-                        <p css={eventDataItemTitleStyles}>
-                          <span>{event.event}</span>
-                          <span css={eventDataItemDateStyles}>
-                            {event.created_at}
-                          </span>
-                        </p>
-                        <p css={eventDataItemMetaStyles}>{event.meta}</p>
-                      </div>
-                    ))}
+                    events.map(
+                      ({ name, created_at: createdAt, meta, id: eventId }) => (
+                        <div css={eventDataItemStyles} key={eventId}>
+                          <p css={eventDataItemTitleStyles}>
+                            <span>{name}</span>
+                            <span css={eventDataItemDateStyles}>
+                              {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+                            </span>
+                          </p>
+                          <p css={eventDataItemMetaStyles}>{meta}</p>
+                        </div>
+                      )
+                    )}
                 </Popover.Content>
               </Popover.Root>
             </div>

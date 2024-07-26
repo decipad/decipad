@@ -18,8 +18,8 @@ type PadEvent {
 
 type PadAlias {
   id: ID!
-  alias: String!
   pad_id: ID!
+  alias: String!
   annotations: [Annotation!]
   events: [PadEvent!]
 }
