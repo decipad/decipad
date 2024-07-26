@@ -10,10 +10,17 @@
         "command": "yarn tsc -b libs/compute-backend-js"
       }
     },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest --run",
+        "cwd": "libs/compute-backend-js"
+      }
+    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "../../node_modules/.bin/madge --circular src",
+        "command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
         "cwd": "libs/compute-backend-js"
       }
     }

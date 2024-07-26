@@ -64,7 +64,7 @@ const getHorizontalDropLines = (
      * Do not return a drop line between a pair of nodes that are both being
      * dragged.
      */
-    const isBeingDragged = draggingIds.includes(node.id);
+    const isBeingDragged = draggingIds.includes(node.id ?? '');
     const isPairOfDraggedNodes = isBeingDragged && previousWasBeingDragged;
     previousWasBeingDragged = isBeingDragged;
     if (isPairOfDraggedNodes) {
@@ -74,7 +74,7 @@ const getHorizontalDropLines = (
 
     const dropLineAbove: DropLine = {
       type: 'horizontalDropLine',
-      id: node.id,
+      id: node.id ?? '',
       path,
       direction: 'before',
       mainAxis: yBetween,
@@ -103,7 +103,7 @@ const getVerticalDropLines = (
   const partialVerticalDropLines = editorChildren.flatMap(
     ([node, path]): PartialVerticalDropLine[] => {
       // Can't drag a node into a column with itself
-      if (draggingIds.includes(node.id)) return [];
+      if (draggingIds.includes(node.id ?? '')) return [];
 
       /**
        * If the node is a group of columns, we want to return drop lines
@@ -127,7 +127,7 @@ const getVerticalDropLines = (
 
           return directions.map((direction) => ({
             type: 'verticalDropLine',
-            id: childNode.id,
+            id: childNode.id ?? '',
             node: childNode,
             path: childPath,
             layoutNode: node,
@@ -144,7 +144,7 @@ const getVerticalDropLines = (
       if (isColumnableKind(node.type)) {
         return (['before', 'after'] as const).map((direction) => ({
           type: 'verticalDropLine',
-          id: node.id,
+          id: node.id ?? '',
           node,
           path,
           direction,
@@ -217,7 +217,7 @@ const getDropAreas = (
   return [
     {
       type: 'dropArea',
-      id: node.id,
+      id: node.id ?? '',
       path,
       rects: [
         // Left

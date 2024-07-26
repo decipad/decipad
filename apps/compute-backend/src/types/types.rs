@@ -1,5 +1,4 @@
-use js_sys::{Array, BigInt64Array, Object};
-use wasm_bindgen::{convert::WasmAbi, prelude::*};
+use wasm_bindgen::prelude::*;
 
 pub trait DeciCommon {
     fn get_frac(&self) -> (i64, i64);
@@ -16,7 +15,7 @@ pub struct DeciFloat {
     pub und: bool,
 }
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Copy, Clone, Ord)]
 pub struct DeciFrac {
     pub n: i64,
     pub d: i64,
@@ -46,4 +45,13 @@ pub enum DeciType {
     Boolean,
     Column,
     Table,
+}
+
+#[derive(Clone, Debug)]
+pub enum DeciResult {
+    Boolean(bool),
+    String(String),
+    Fraction(i64, i64),
+    Float(f64),
+    Column(Vec<DeciResult>),
 }
