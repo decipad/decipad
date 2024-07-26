@@ -21,6 +21,7 @@ interface NumberCatalogProps {
   alignment?: 'right' | 'left';
 
   toggleAddNewVariable: () => void;
+  editVariable: (id: string) => void;
 }
 
 export const NumberCatalog = ({
@@ -28,6 +29,7 @@ export const NumberCatalog = ({
   onDragEnd,
   items = {},
   toggleAddNewVariable,
+  editVariable,
 }: NumberCatalogProps) => {
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -44,6 +46,7 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
+            onClick={() => editVariable(item.blockId)}
           />
         );
       default:

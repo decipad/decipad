@@ -16,8 +16,13 @@ export type EnhancedPromise<T> = typeof Promise & {
 };
 
 export type DataDrawerState = {
-  isAddingNewVariable: boolean;
-  setIsAddingNewVariable: (v: boolean) => void;
+  isAddingOrEditingVariable: 'edit' | 'create' | undefined;
+
+  // Use when you want to create a new variable.
+  setAddVariable: () => void;
+
+  editingVariableId: string | undefined;
+  setEditingVariable: (id: string) => void;
 };
 
 export type EditorState = {

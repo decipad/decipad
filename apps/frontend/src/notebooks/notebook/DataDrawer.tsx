@@ -53,6 +53,12 @@ import { useSimpleValueInfo } from '@decipad/editor-components';
 type OpenDataDrawerProps = {
   computer: Computer;
   controller: EditorController;
+  mode: 'edit' | 'create';
+
+  // Change this to be less weird.
+  // Technically this allows for mode = 'edit' and editingId=  undefined,
+  // which is wrong.
+  editingId: string | undefined;
 };
 
 const DataDrawerContext = createContext<{ computer: Computer }>({
@@ -106,7 +112,6 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
               unit={simpleValue?.unit ?? expression}
               onChangeUnit={simpleValue ? onChangeUnit : () => {}}
               readOnly={false}
-              disableOpen={!simpleValue}
             />
           ) : (
             <span>Formula</span>
@@ -161,15 +166,21 @@ const createDataDrawerEditor = (
   return editor;
 };
 
-const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
+const OpenDataDrawer: FC<OpenDataDrawerProps> = ({
+  computer,
+  controller,
+  mode,
+  editingId,
+}) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
   const [error, setError] = useState<'var-exists' | undefined>(undefined);
 
-  const onSubmit = () => {
-    if (codeEditor.children.length !== 1) {
-      throw new Error('went wrong somewhere');
-    }
+  const block =
+    editingId != null
+      ? controller.children[1].children.find((c) => c.id === editingId)
+      : undefined;
 
+  const onCreateVariable = () => {
     const exists = computer.variableExists(
       getNodeString(codeEditor.children[0].children[0]).trim()
     );
@@ -187,6 +198,57 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
         children: codeEditor.children[0].children,
       } satisfies DataTabChildrenElement,
     });
+  };
+
+  const onEditVariable = () => {
+    if (editingId == null) {
+      throw new Error('cannot be null here, but will be fixed anyways.');
+    }
+
+    const dataChildIndex = controller.children[1].children.findIndex(
+      (c) => c.id === editingId
+    );
+
+    if (dataChildIndex === -1) {
+      throw new Error('sorry boss, could not find it.');
+    }
+
+    const dataChild = controller.children[1].children[dataChildIndex];
+    const code = dataChild.children[1];
+
+    controller.withoutNormalizing(() => {
+      for (let i = code.children.length - 1; i >= 0; i--) {
+        controller.apply({
+          type: 'remove_node',
+          path: [1, dataChildIndex, 1, i],
+          node: code.children[i],
+        });
+      }
+
+      const editedCode = codeEditor.children[0].children[1];
+
+      for (let i = 0; i < editedCode.children.length; i++) {
+        controller.apply({
+          type: 'insert_node',
+          path: [1, dataChildIndex, 1, i],
+          node: editedCode.children[i],
+        });
+      }
+    });
+  };
+
+  const onSubmit = () => {
+    if (codeEditor.children.length !== 1) {
+      throw new Error('went wrong somewhere');
+    }
+
+    switch (mode) {
+      case 'create':
+        onCreateVariable();
+        return;
+      case 'edit':
+        onEditVariable();
+    }
   };
 
   return (
@@ -212,12 +274,26 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
                 {
                   type: 'structured_varname',
                   id: 'dnsa',
-                  children: [{ text: 'Variable' }],
+                  children: [
+                    {
+                      text:
+                        mode === 'create'
+                          ? 'Variable'
+                          : getNodeString(block!.children[0]),
+                    },
+                  ],
                 },
                 {
                   type: 'code_line_v2_code',
                   id: 'dnsa',
-                  children: [{ text: '' }],
+                  children: [
+                    {
+                      text:
+                        mode === 'create'
+                          ? ''
+                          : getNodeString(block!.children[1]),
+                    },
+                  ],
                 },
               ],
             },
@@ -230,7 +306,7 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
           {error && <p css={p13Bold}>This variable already exists.</p>}
           <div>
             <Button type="primary" onClick={onSubmit}>
-              Submit
+              {mode === 'create' ? 'Create Variable' : 'Edit Variable'}
             </Button>
           </div>
         </div>
@@ -241,20 +317,20 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
-  const [isAddingNewVariable, _setIsAddingNewVariable, computer, editor] =
+  const [isAddingOrEditingVariable, editingId, computer, editor] =
     useNotebookState(
       notebookId,
       (state) =>
         [
-          state.isAddingNewVariable,
-          state.setIsAddingNewVariable,
+          state.isAddingOrEditingVariable,
+          state.editingVariableId,
           state.computer,
           state.editor,
         ] as const
     );
 
   if (
-    !isAddingNewVariable ||
+    isAddingOrEditingVariable == null ||
     computer == null ||
     editor == null ||
     !(editor instanceof EditorController)
@@ -262,7 +338,14 @@ export const DataDrawer: FC = () => {
     return null;
   }
 
-  return <OpenDataDrawer computer={computer} controller={editor} />;
+  return (
+    <OpenDataDrawer
+      computer={computer}
+      controller={editor}
+      mode={isAddingOrEditingVariable}
+      editingId={editingId}
+    />
+  );
 };
 
 const DataDrawerWrapper = styled.div({

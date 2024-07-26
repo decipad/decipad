@@ -28,8 +28,10 @@ const initialState = (): Omit<
   | 'destroy'
   | 'setInitialFocusDone'
   | 'computer'
-  | 'isAddingNewVariable'
-  | 'setIsAddingNewVariable'
+  | 'isAddingOrEditingVariable'
+  | 'editingVariableId'
+  | 'setAddVariable'
+  | 'setEditingVariable'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -289,8 +291,20 @@ export const createNotebookStore = (
       }
     },
 
-    isAddingNewVariable: false,
-    setIsAddingNewVariable(isAddingNewVariable) {
-      set(() => ({ isAddingNewVariable }));
+    isAddingOrEditingVariable: undefined,
+    editingVariableId: undefined,
+
+    setAddVariable() {
+      set(() => ({
+        isAddingOrEditingVariable: 'create',
+        editingVariableId: undefined,
+      }));
+    },
+
+    setEditingVariable(id) {
+      set(() => ({
+        isAddingOrEditingVariable: 'edit',
+        editingVariableId: id,
+      }));
     },
   }));

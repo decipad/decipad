@@ -43,9 +43,9 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const setIsAddingNewVariable = useNotebookState(
+  const [setAddVariable, setEditingVariable] = useNotebookState(
     notebookId,
-    (s) => s.setIsAddingNewVariable
+    (s) => [s.setAddVariable, s.setEditingVariable] as const
   );
 
   const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
@@ -114,7 +114,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          toggleAddNewVariable={() => setIsAddingNewVariable(true)}
+          toggleAddNewVariable={setAddVariable}
+          editVariable={setEditingVariable}
         />
         <SlashCommandsMenu
           variant="inline"

@@ -14,6 +14,7 @@ interface NumberProps {
   blockId: string;
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
+  onClick?: () => void;
 }
 
 export const NumberCatalogItem = ({
@@ -21,6 +22,7 @@ export const NumberCatalogItem = ({
   blockId,
   onDragStart,
   onDragEnd,
+  onClick,
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
@@ -70,46 +72,56 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <div>
-      <div
-        draggable
-        onDragStart={
-          onDragStart &&
-          onDragStart({
-            blockId,
-            asText,
-            result: result.result,
-          })
-        }
-        onDragEnd={onDragEnd}
-        css={numberCatalogListItemStyles}
+    <>
+      <button
+        onClick={() => {
+          debugger;
+          onClick();
+        }}
       >
-        <span data-drag-handle css={dragHandleStyles}>
-          <DragHandle />
-        </span>
-        <span
-          css={css(p14Medium, {
-            position: 'relative',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            overflow: 'hidden',
-            minWidth: 0,
-            display: 'inline-flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-          })}
+        edit
+      </button>
+      <div>
+        <div
+          draggable
+          onDragStart={
+            onDragStart &&
+            onDragStart({
+              blockId,
+              asText,
+              result: result.result,
+            })
+          }
+          onDragEnd={onDragEnd}
+          css={numberCatalogListItemStyles}
         >
-          {name}
+          <span data-drag-handle css={dragHandleStyles}>
+            <DragHandle />
+          </span>
           <span
             css={css(p14Medium, {
-              color: cssVar('textSubdued'),
+              position: 'relative',
+              whiteSpace: 'nowrap',
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              minWidth: 0,
+              display: 'inline-flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
             })}
           >
-            {displayResultType(result.result)}
+            {name}
+            <span
+              css={css(p14Medium, {
+                color: cssVar('textSubdued'),
+              })}
+            >
+              {displayResultType(result.result)}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
