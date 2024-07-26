@@ -132,6 +132,11 @@ const PLACEHOLDERS = {
   formula: '14 * 3',
 };
 
+/**
+ * FIXME: This component is pushing the limit of acceptable complexity as per
+ * the `complexity` eslint rule.
+ */
+
 export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
   HTMLDivElement,
   DraggableBlockProps

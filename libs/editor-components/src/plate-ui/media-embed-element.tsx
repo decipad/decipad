@@ -69,10 +69,7 @@ export const MediaEmbedElement: Component = withHOC(
 
     return (
       <MediaPopover pluginKey={ELEMENT_MEDIA_EMBED}>
-        <PlateElement
-          className={cn('relative', className)}
-          {...(props as any)}
-        >
+        <PlateElement className={cn('relative', className)} {...(props as any)}>
           <Draggable
             blockKind="media"
             element={element as MediaEmbedElementType}
