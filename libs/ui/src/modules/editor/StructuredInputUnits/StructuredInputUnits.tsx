@@ -17,13 +17,11 @@ import { p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
-import { noop } from '@decipad/utils';
 
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;
   readonly onChangeUnit: (unit?: AST.Expression | '%' | undefined) => void;
   readonly readOnly?: boolean;
-  readonly disableOpen?: boolean;
 }
 
 const ExpandableColumnsArr = [
@@ -116,7 +114,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   unit,
   onChangeUnit,
   readOnly = false,
-  disableOpen = false,
 }) => {
   // No sub menu can be open at the same time
   const [open, setOpen] = useState(false);
@@ -153,7 +150,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           root
           dropdown
           open={open}
-          onChangeOpen={disableOpen ? noop : setOpen}
+          onChangeOpen={setOpen}
           trigger={
             <span css={categoryAndCaretStyles}>
               <span css={p13Medium}>
@@ -162,18 +159,16 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 {'\uFEFF'}
                 {stringUnit || 'Units'}
               </span>
-              {!disableOpen && (
-                <span
-                  css={{
-                    width: 16,
-                    height: 16,
-                    display: 'grid',
-                  }}
-                  data-testid="unit-picker-button"
-                >
-                  <CaretDown />
-                </span>
-              )}
+              <span
+                css={{
+                  width: 16,
+                  height: 16,
+                  display: 'grid',
+                }}
+                data-testid="unit-picker-button"
+              >
+                <CaretDown />
+              </span>
             </span>
           }
         >
