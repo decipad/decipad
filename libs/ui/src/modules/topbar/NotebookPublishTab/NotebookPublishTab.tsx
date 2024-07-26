@@ -125,6 +125,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   <PublishControls
                     notebookId={notebookId}
                     allowDuplicate={allowDuplicate}
+                    publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
                   />
                   {isAdmin && (
@@ -204,6 +205,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   <PublishControls
                     notebookId={notebookId}
                     allowDuplicate={allowDuplicate}
+                    publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
                   />
 

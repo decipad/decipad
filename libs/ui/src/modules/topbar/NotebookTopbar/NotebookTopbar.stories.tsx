@@ -103,6 +103,8 @@ const args: ComponentProps<typeof NotebookTopbar> = {
       onChangeSelectedTab={() => {}}
       allowDuplicate={false}
       onUpdateAllowDuplicate={async () => {}}
+      onAddAlias={async () => {}}
+      onRemoveAlias={async () => {}}
     />
   ),
   access: {
