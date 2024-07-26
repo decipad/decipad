@@ -65,7 +65,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
       content: annotation,
       blockId,
       type: 'comment',
-      aliasId: aliasId ?? notebookId,
+      aliasId,
       padId: notebookId,
     });
     if (res.error) {

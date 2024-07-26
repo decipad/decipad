@@ -10,7 +10,7 @@ import { Ellipsis } from 'libs/ui/src/icons';
 import { useAnnotations } from '@decipad/react-contexts';
 import { useSession } from 'next-auth/react';
 import { User } from 'next-auth';
-import { p14Medium, cssVar } from '@decipad/ui';
+import { cssVar, p14Medium } from 'libs/ui/src/primitives';
 
 type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getAnnotationsByPadId']
@@ -18,38 +18,38 @@ type AnnotationArray = NonNullable<
 
 type Annotation = NonNullable<AnnotationArray[number]>;
 
-const renderAnnotationString = (annotationString: string) => {
-  if (annotationString.includes('###')) {
-    const arrr = annotationString.split(' ');
-
-    return (
-      <div
-        css={[
-          {
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          },
-          p14Medium,
-        ]}
+const renderSuggestionString = (suggestion: string) => {
+  const arr = suggestion.split(' ');
+  return (
+    <div
+      css={[
+        {
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        p14Medium,
+      ]}
+    >
+      <span
+        css={{
+          padding: '2px 6px',
+          background: cssVar('backgroundDefault'),
+          borderRadius: 4,
+        }}
       >
-        <span
-          css={{
-            padding: '2px 6px',
-            background: cssVar('backgroundDefault'),
-            borderRadius: 4,
-          }}
-        >
-          {arrr[1]}
-        </span>
+        {arr[1]}
+      </span>
 
-        <div css={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
-          {'->'}
-          <span>{arrr[2]}</span>
-        </div>
+      <div css={{ display: 'flex', alignItems: 'center', marginRight: 4 }}>
+        {'->'}
+        <span>{arr[2]}</span>
       </div>
-    );
-  }
+    </div>
+  );
+};
+
+const renderAnnotationString = (annotationString: string) => {
   return annotationString.split('\n').map((str, index) => {
     return (
       <span key={index}>
@@ -64,6 +64,7 @@ export const SingleAnnotation = ({
   id,
   user,
   content,
+  type,
   dateCreated,
   deleteAnnotation,
   meta,
@@ -144,7 +145,11 @@ export const SingleAnnotation = ({
         )}
       </Styled.HeaderWrapper>
 
-      <Styled.Content>{renderAnnotationString(content)}</Styled.Content>
+      <Styled.Content>
+        {type === 'comment'
+          ? renderAnnotationString(content)
+          : renderSuggestionString(content)}
+      </Styled.Content>
     </Styled.Wrapper>
   );
 };
