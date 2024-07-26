@@ -50,10 +50,13 @@ import { useResolved } from '@decipad/react-utils';
 import { EditorController } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
 import { useSimpleValueInfo } from '@decipad/editor-components';
+import { Close } from 'libs/ui/src/icons';
 
 type OpenDataDrawerCommonProps = {
   computer: Computer;
   controller: EditorController;
+
+  onClose: () => void;
 };
 
 type CreateVariableDataDrawerProps = OpenDataDrawerCommonProps & {
@@ -174,6 +177,7 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   computer,
   controller,
   editingId,
+  onClose,
 }) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
@@ -212,7 +216,10 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   return (
     <DataDrawerContext.Provider value={{ computer }}>
       <DataDrawerWrapper>
-        <p css={p14Bold}>Edit Variable</p>
+        <div>
+          <p css={p14Bold}>Edit Variable</p>
+          <Close onClick={onClose} />
+        </div>
         <Plate<DataTabValue>
           editor={codeEditor}
           initialValue={[
@@ -235,6 +242,7 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
 const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
   computer,
   controller,
+  onClose,
 }) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
   const [error, setError] = useState<'var-exists' | undefined>(undefined);
@@ -262,7 +270,10 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
   return (
     <DataDrawerContext.Provider value={{ computer }}>
       <DataDrawerWrapper>
-        <p css={p14Bold}>Add Variable</p>
+        <div>
+          <p css={p14Bold}>Add Variable</p>
+          <Close onClick={onClose} />
+        </div>
         <Plate<DataTabValue>
           editor={codeEditor}
           onSelectionChange={() => {
@@ -319,17 +330,23 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
-  const [isAddingOrEditingVariable, editingId, computer, editor] =
-    useNotebookState(
-      notebookId,
-      (state) =>
-        [
-          state.isAddingOrEditingVariable,
-          state.editingVariableId,
-          state.computer,
-          state.editor,
-        ] as const
-    );
+  const [
+    isAddingOrEditingVariable,
+    editingId,
+    closeDataDrawer,
+    computer,
+    editor,
+  ] = useNotebookState(
+    notebookId,
+    (state) =>
+      [
+        state.isAddingOrEditingVariable,
+        state.editingVariableId,
+        state.closeDataDrawer,
+        state.computer,
+        state.editor,
+      ] as const
+  );
 
   if (
     isAddingOrEditingVariable == null ||
@@ -347,6 +364,7 @@ export const DataDrawer: FC = () => {
           computer={computer}
           controller={editor}
           mode={isAddingOrEditingVariable}
+          onClose={closeDataDrawer}
         />
       );
     case 'edit':
@@ -356,6 +374,7 @@ export const DataDrawer: FC = () => {
           controller={editor}
           mode={isAddingOrEditingVariable}
           editingId={editingId!}
+          onClose={closeDataDrawer}
         />
       );
   }
@@ -366,6 +385,20 @@ const DataDrawerWrapper = styled.div({
   flexDirection: 'column',
   gap: '16px',
   height: '200px',
+
+  '> div:first-of-type': {
+    width: '100%',
+
+    display: 'flex',
+    alignItems: 'center',
+
+    svg: {
+      cursor: 'pointer',
+      marginLeft: 'auto',
+      width: '24px',
+      height: '24px',
+    },
+  },
 
   '> footer:last-of-type': {
     display: 'flex',

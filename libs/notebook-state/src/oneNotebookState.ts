@@ -32,6 +32,7 @@ const initialState = (): Omit<
   | 'editingVariableId'
   | 'setAddVariable'
   | 'setEditingVariable'
+  | 'closeDataDrawer'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -305,6 +306,13 @@ export const createNotebookStore = (
       set(() => ({
         isAddingOrEditingVariable: 'edit',
         editingVariableId: id,
+      }));
+    },
+
+    closeDataDrawer() {
+      set(() => ({
+        isAddingOrEditingVariable: undefined,
+        editingVariableId: undefined,
       }));
     },
   }));
