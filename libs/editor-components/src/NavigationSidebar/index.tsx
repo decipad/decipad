@@ -1,15 +1,16 @@
 import { useGetWorkspacesWithSharedNotebooksQuery } from '@decipad/graphql-client';
+import { WorkspaceInfo } from '@decipad/react-contexts';
 import { Spinner, NavigationSidebar as UINavigationSidebar } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import type { FC } from 'react';
 
 interface NavigationSidebarProps {
   readonly notebookId: string;
-  readonly workspaceId: string;
+  readonly workspaceInfo: WorkspaceInfo;
 }
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
-  workspaceId,
+  workspaceInfo,
 }) => {
   // todo: this should be a query for only sections
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
@@ -21,20 +22,22 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   }
 
   const { workspaces } = data;
+  const { id: workspaceId, name: workspaceName } = workspaceInfo;
 
-  const workspaceInfo = workspaces.find(
+  const sections = workspaces.find(
     (workspace) => workspace.id === workspaceId
-  );
+  )?.sections;
 
-  if (!workspaceInfo) {
+  if (!sections) {
     return <></>;
   }
 
-  const { sections } = workspaceInfo;
-
   return (
     <ErrorBoundary fallback={<></>}>
-      <UINavigationSidebar sections={sections} />
+      <UINavigationSidebar
+        sections={sections}
+        folderName={workspaceName ?? 'Folders'}
+      />
     </ErrorBoundary>
   );
 };

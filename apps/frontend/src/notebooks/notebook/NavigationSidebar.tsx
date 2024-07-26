@@ -1,19 +1,20 @@
 import { NavigationSidebar as NavigationComponentSidebar } from '@decipad/editor-components';
+import { WorkspaceInfo } from '@decipad/react-contexts';
 import { FC } from 'react';
 
 export interface NavigationSidebarProps {
   readonly notebookId: string;
-  readonly workspaceId: string;
+  readonly workspaceInfo: WorkspaceInfo;
 }
 
 const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebookId,
-  workspaceId,
+  workspaceInfo,
 }) => {
   return (
     <NavigationComponentSidebar
       notebookId={notebookId}
-      workspaceId={workspaceId}
+      workspaceInfo={workspaceInfo}
     />
   );
 };

@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import {
   cssVar,
   easingTiming,
+  p14Bold,
   p14Medium,
   transparencyHex,
 } from '../../primitives';
@@ -15,10 +16,7 @@ export const NavigationSidebarWrapperStyles = styled.div(
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-    padding: '16px 8px 16px 16px',
     marginLeft: 24,
-    backgroundColor: cssVar('backgroundMain'),
-    borderRadius: 16,
   },
   deciOverflowYStyles
 );
@@ -99,3 +97,13 @@ export const TextWrapper = styled.span(p14Medium, {
     color: cssVar('textSubdued'),
   },
 });
+
+export const WorkspaceTitle = styled.div([
+  p14Bold,
+  {
+    color: cssVar('textHeavy'),
+    lineHeight: '30px',
+    flexShrink: 0,
+    paddingBottom: 8,
+  },
+]);

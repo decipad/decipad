@@ -112,8 +112,6 @@ export const Notebook: FC = () => {
 
   const editorClientEvents = useEditorClientEvents(notebookId);
 
-  const workspaceId = workspaceInfo.id ?? '';
-
   if (error) {
     return getNotebookError(error);
   }
@@ -136,7 +134,7 @@ export const Notebook: FC = () => {
             <NotebookPage
               leftSidebar={
                 <Suspense fallback={<p>todo: loading state</p>}>
-                  <NavigationSidebar {...props} workspaceId={workspaceId} />
+                  <NavigationSidebar {...props} workspaceInfo={workspaceInfo} />
                 </Suspense>
               }
               notebook={
@@ -181,7 +179,7 @@ export const Notebook: FC = () => {
               {isUpgradeWorkspaceModalOpen && (
                 <PaywallModal
                   onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-                  workspaceId={workspaceId}
+                  workspaceId={workspaceInfo.id ?? ''}
                   hasFreeWorkspaceSlot={false}
                   currentPlan={workspaceInfo.plan ?? undefined}
                   isCreatingNewWorkspace={false}

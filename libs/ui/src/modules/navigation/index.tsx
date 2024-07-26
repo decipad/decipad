@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { Add, Ellipsis, Folder } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { MenuItem, MenuList } from '../../shared';
+import { Divider, MenuItem, MenuList } from '../../shared';
 import { colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationItem } from '../workspace/NavigationItem/NavigationItem';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
@@ -11,9 +11,13 @@ import type { NavigationSidebarProps } from './types';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
-export const NavigationSidebar: FC<NavigationSidebarProps> = ({ sections }) => {
+export const NavigationSidebar: FC<NavigationSidebarProps> = ({
+  sections,
+  folderName,
+}) => {
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
+      <Styled.WorkspaceTitle>{folderName}</Styled.WorkspaceTitle>
       <NavigationList>
         {[
           sections.map((section) => {
@@ -80,6 +84,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({ sections }) => {
           </NavigationItem>,
         ]}
       </NavigationList>
+      <Divider />
     </Styled.NavigationSidebarWrapperStyles>
   );
 };
