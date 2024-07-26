@@ -115,6 +115,7 @@ type DraggableBlockProps = {
   readonly fullWidth?: boolean;
   readonly onDownloadChart?: () => void;
   readonly contextualActions?: BlockContextualActionsProps['contextualActions'];
+  readonly isCommentable?: boolean;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
   | 'blockKind'
@@ -143,6 +144,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted = noop,
       hasPreviousSibling,
       isCentered,
+      isCommentable: isCommentableProp = true,
       dependencyId,
       fullWidth = false,
       onDownloadChart,
@@ -232,7 +234,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const canComment = !!permission && !insideLayout;
+    const canComment = isCommentableProp && !!permission && !insideLayout;
 
     const handleAnnotation = useCallback(() => {
       handleExpandedBlockId(element.id);

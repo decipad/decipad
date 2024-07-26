@@ -16,8 +16,11 @@ export const BlockWrapper = styled.div({
 
 export const ButtonsWrapper = styled.div({
   position: 'absolute',
+  display: 'flex',
+  gap: '2px',
   top: 4,
-  right: -28,
+  right: -8,
+  transform: 'translateX(100%)',
 });
 
 export const Button = styled(motion.button)({

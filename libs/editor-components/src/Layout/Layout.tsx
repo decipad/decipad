@@ -21,6 +21,7 @@ import {
 import { insertNodes, minColumnWidth } from '@decipad/editor-utils';
 import { useElementWidth } from '@decipad/react-utils';
 import { nanoid } from 'nanoid';
+import { Add, FullWidthLayout, DefaultWidthLayout } from 'libs/ui/src/icons';
 
 const useStableGetter = <T,>(value: T) => {
   const ref = useRef(value);
@@ -176,16 +177,22 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
           : [
               {
                 id: 'add-column',
-                icon: '+',
+                icon: <Add />,
                 onClick: addColumn,
               },
               {
                 id: 'toggle-width',
-                icon: '↔',
+                icon:
+                  element.width === 'full' ? (
+                    <DefaultWidthLayout />
+                  ) : (
+                    <FullWidthLayout />
+                  ),
                 onClick: toggleWidth,
               },
             ]
       }
+      isCommentable={false}
       {...attributes}
     >
       <InsideLayoutContext.Provider value={true}>
