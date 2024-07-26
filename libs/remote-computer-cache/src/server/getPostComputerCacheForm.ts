@@ -2,7 +2,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { S3Client } from '@aws-sdk/client-s3';
 import { s3 as s3Config, app as getAppConfig } from '@decipad/backend-config';
 import { CreateAttachmentFormResult } from '../types';
-import { computerResultFilePath } from './computerResultFilePath';
+import { computerResultFilePath } from '../utils/computerResultFilePath';
 import { fixURL } from './fixURL';
 
 const { buckets, ...config } = s3Config();

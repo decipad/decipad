@@ -13,6 +13,15 @@ export const putRemoteResult = async <T>(
     }
   );
   if (!formFetchResult.ok) {
+    if (formFetchResult.status.toString().startsWith('4')) {
+      // user error
+      // eslint-disable-next-line no-console
+      console.warn(
+        'Remote cache put: user error (user is probably not authorized)'
+      );
+      return;
+    }
+
     // eslint-disable-next-line no-console
     console.error(
       'Failed to fetch remote cache form',
@@ -25,17 +34,13 @@ export const putRemoteResult = async <T>(
   }
 
   const form = (await formFetchResult.json()) as CreateAttachmentFormResult;
-  console.log('Remote computer cache: form data from server:', form);
 
   const formData = new FormData();
   for (const [key, value] of Object.entries(form.fields)) {
-    console.log('Remote computer cache: appending to form data', key, value);
     formData.append(key, value);
   }
   formData.append('Content-Type', 'application/octet-stream');
   formData.append('file', await encode(result), form.key);
-
-  console.log('Remote computer cache: uploading', form.url, formData);
 
   const putResult = await fetch(form.url, {
     body: formData,

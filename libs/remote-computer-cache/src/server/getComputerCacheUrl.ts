@@ -1,7 +1,7 @@
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { s3 as s3Config, app as getAppConfig } from '@decipad/backend-config';
-import { computerResultFilePath } from './computerResultFilePath';
+import { computerResultFilePath } from '../utils/computerResultFilePath';
 import { fixURL } from './fixURL';
 
 const { buckets, ...config } = s3Config();

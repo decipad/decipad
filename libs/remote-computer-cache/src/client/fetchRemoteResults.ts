@@ -14,7 +14,6 @@ export const fetchRawRemoteResults = async (
 
   const { url } = await fetchRemoteSignedUrlResult.json();
 
-  console.log('Signed URL for fetching remote cache:', url);
   const cacheFetchResult = await fetch(url);
   if (!cacheFetchResult.ok) {
     throw new Error(
