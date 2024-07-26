@@ -85,7 +85,8 @@ describe('NotebookPublishingPopUp organism', () => {
       isPremium: false,
       publishingState: 'PUBLIC',
       onUpdatePublish: () => noop as any,
-
+      onAddAlias: () => noop as any,
+      onRemoveAlias: () => noop as any,
       notebookId: 'id',
       allowDuplicate: true,
       onUpdateAllowDuplicate: async () => {},
@@ -112,7 +113,8 @@ describe('NotebookPublishingPopUp organism', () => {
       publishingState: 'PUBLIC',
       isAdmin: true,
       onUpdatePublish: () => noop as any,
-
+      onAddAlias: () => noop as any,
+      onRemoveAlias: () => noop as any,
       notebookId: 'id',
 
       allowDuplicate: true,

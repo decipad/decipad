@@ -13,7 +13,7 @@ import {
   Tooltip,
 } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { FC, useContext, useState } from 'react';
+import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';

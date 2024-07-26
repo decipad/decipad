@@ -61,6 +61,8 @@ const args: ComponentProps<typeof NotebookTopbar> = {
         onUpdatePublishState: async () => {},
         onPublishNotebook: async () => {},
         onUpdateAllowDuplicate: async () => {},
+        onAddAlias: async () => {},
+        onRemoveAlias: async () => {},
       }}
       creationDate={new Date()}
       workspaceId={workspaceId}
