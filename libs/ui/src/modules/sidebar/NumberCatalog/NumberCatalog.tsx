@@ -12,6 +12,7 @@ export type NumberCatalogItemType = {
   blockId: string;
   type: 'h2' | 'h3' | 'var';
   currentTab: boolean;
+  dataTab: boolean;
 };
 
 interface NumberCatalogProps {
@@ -47,6 +48,7 @@ export const NumberCatalog = ({
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
             onClick={() => editVariable(item.blockId)}
+            isDataTab={item.dataTab}
           />
         );
       default:

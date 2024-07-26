@@ -8,6 +8,7 @@ import { DragHandle } from '../../../icons';
 import { cssVar, p14Medium } from '../../../primitives';
 import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
+import { noop } from '@decipad/utils';
 
 interface NumberProps {
   name: string;
@@ -15,6 +16,7 @@ interface NumberProps {
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
   onClick?: () => void;
+  isDataTab?: boolean;
 }
 
 export const NumberCatalogItem = ({
@@ -23,6 +25,7 @@ export const NumberCatalogItem = ({
   onDragStart,
   onDragEnd,
   onClick,
+  isDataTab = false,
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
@@ -72,7 +75,7 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <div onClick={onClick}>
+    <div onClick={!isDataTab ? noop : onClick}>
       <div
         draggable
         onDragStart={
