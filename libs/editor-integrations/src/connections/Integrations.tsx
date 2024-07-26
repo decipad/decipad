@@ -56,7 +56,8 @@ interface IntegrationProps {
 const useRunner = (
   notebookId: string,
   computer: Computer,
-  connectionType: ImportElementSource
+  connectionType: ImportElementSource,
+  isTemporal = false
 ): GenericContainerRunner | any => {
   const worker = useLiveConnectionWorker();
   return useMemo(() => {
@@ -68,7 +69,8 @@ const useRunner = (
           undefined,
           undefined,
           connectionType,
-          notebookId
+          notebookId,
+          isTemporal
         );
         r.setIsFirstRowHeader(true);
 

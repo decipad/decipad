@@ -21,7 +21,6 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
   }, [url]);
 
   const onImportUrl = async () => {
-    const url = inputUrlRef.current?.value;
     if (url == null || !isValidURL(url)) {
       console.error('Url is invalid or not provided');
       return;
