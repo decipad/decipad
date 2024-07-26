@@ -23,6 +23,7 @@ import {
   PlateEditor,
   PlatePlugin,
   createPlateEditor,
+  getNodeString,
 } from '@udecode/plate-common';
 import { Computer } from '@decipad/computer-interfaces';
 import {
@@ -40,6 +41,7 @@ import {
   CodeResult,
   StructuredInputUnits,
   cssVar,
+  p13Bold,
   p14Bold,
 } from '@decipad/ui';
 import { parseExpression } from '@decipad/remote-computer';
@@ -114,7 +116,7 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
       <div>
         <div>{code}</div>
         {result && !isEmpty && (
-          <aside>
+          <aside contentEditable={false}>
             <CodeResult {...result} />
           </aside>
         )}
@@ -161,10 +163,19 @@ const createDataDrawerEditor = (
 
 const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+  const [error, setError] = useState<'var-exists' | undefined>(undefined);
 
   const onSubmit = () => {
     if (codeEditor.children.length !== 1) {
       throw new Error('went wrong somewhere');
+    }
+
+    const exists = computer.variableExists(
+      getNodeString(codeEditor.children[0].children[0]).trim()
+    );
+    if (exists) {
+      setError('var-exists');
+      return;
     }
 
     controller.apply({
@@ -184,6 +195,13 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
         <p css={p14Bold}>Add Variable</p>
         <Plate<DataTabValue>
           editor={codeEditor}
+          onSelectionChange={() => {
+            if (error == null) {
+              return;
+            }
+
+            setError(undefined);
+          }}
           initialValue={[
             {
               // could probably change it to be the same as the structured input?
@@ -209,9 +227,12 @@ const OpenDataDrawer: FC<OpenDataDrawerProps> = ({ computer, controller }) => {
         </Plate>
 
         <div>
-          <Button type="primary" onClick={onSubmit}>
-            Submit
-          </Button>
+          {error && <p css={p13Bold}>This variable already exists.</p>}
+          <div>
+            <Button type="primary" onClick={onSubmit}>
+              Submit
+            </Button>
+          </div>
         </div>
       </DataDrawerWrapper>
     </DataDrawerContext.Provider>
@@ -251,6 +272,9 @@ const DataDrawerWrapper = styled.div({
   height: '200px',
 
   '> div:last-of-type': {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
     marginTop: 'auto',
   },
 });
