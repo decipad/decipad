@@ -262,6 +262,20 @@ export const createRemoteComputerClientFromWorker = (
       return parsed?.definesVariable;
     }
     getVarBlockId(varName: string): string | undefined {
+      const isColumnName = varName.includes('.');
+      if (isColumnName) {
+        for (const p of this.#latestProgram.values()) {
+          console.log('getVarBlockId', p.definesTableColumn);
+          if (
+            p.definesTableColumn &&
+            p.definesTableColumn.join('.') === varName
+          ) {
+            console.log('getVarBlockId found', varName, p.id);
+            return p.id;
+          }
+        }
+      }
+
       const identifier = varName.includes('.') // table.name
         ? varName.split('.')
         : varName;
