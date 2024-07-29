@@ -13,7 +13,7 @@ import {
   Scale,
   Timer,
 } from '../../../icons';
-import { componentCssVars, p13Medium } from '../../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
@@ -177,7 +177,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                     display: 'inline-flex',
                   },
                   variant === 'colourful' && {
-                    color: componentCssVars('DataDrawerUnitColour'),
+                    color: cssVar('themeTextSubdued'),
                   },
                 ]}
               >

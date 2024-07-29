@@ -1,4 +1,4 @@
-import { componentCssVars, cssVar, p13Medium } from '@decipad/ui';
+import { cssVar, p13Medium } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const DataDrawerEditor = styled.div({
@@ -67,7 +67,7 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
   display: 'inline-flex',
   alignItems: 'center',
   gap: '2px',
-  color: componentCssVars('DataDrawerUnitColour'),
+  color: cssVar('themeTextSubdued'),
   svg: { width: '16px', height: '16px' },
   span: { display: 'inline-flex', alignItems: 'center' },
 });
