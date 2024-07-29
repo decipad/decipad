@@ -2,6 +2,7 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useRecordPadEventMutation,
 } from '@decipad/graphql-client';
 import {
   AnnotationArray,
@@ -31,6 +32,8 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
 import { DataDrawer } from './DataDrawer';
 import { useIsEmbed, useNotebookRouterId } from './hooks';
+import { getAnonUserMetadata } from '@decipad/utils';
+import { notebooks, useRouteParams } from '@decipad/routing';
 
 /**
  * Entire Application Wrapper.
@@ -43,6 +46,7 @@ import { useIsEmbed, useNotebookRouterId } from './hooks';
 export const Notebook: FC = () => {
   const notebookId = useNotebookRouterId();
   const isEmbed = useIsEmbed();
+  const { alias: aliasId } = useRouteParams(notebooks({}).notebook);
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
@@ -53,6 +57,35 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const [, recordPadEvent] = useRecordPadEventMutation();
+
+  const onRecordPadEvent = useCallback(
+    async (name: string, meta: string) => {
+      await recordPadEvent({
+        padId: notebookId,
+        aliasId: aliasId ?? '',
+        name,
+        meta,
+      });
+    },
+    [notebookId, recordPadEvent, aliasId]
+  );
+
+  // TODO: fix all this stuffs
+  useEffect(() => {
+    const onRecordReaderLoadPad = async () => {
+      const meta = (await getAnonUserMetadata()).join(', ');
+      if (!docsync?.isReadOnly) {
+        return;
+      }
+      await onRecordPadEvent('notebook_load', meta);
+    };
+
+    if (docsync) {
+      onRecordReaderLoadPad();
+    }
+  }, [docsync, onRecordPadEvent]);
 
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
@@ -116,6 +149,7 @@ export const Notebook: FC = () => {
             value={{
               annotations,
               setAnnotations,
+              aliasId: aliasId || null,
               scenarioId: scenarioId || null,
               expandedBlockId,
               handleExpandedBlockId,
