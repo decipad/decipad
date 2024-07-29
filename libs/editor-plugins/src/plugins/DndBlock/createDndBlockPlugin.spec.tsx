@@ -72,8 +72,8 @@ beforeEach(() => {
 });
 
 // Return a drop line below the second block
-vi.mock('./getDropLineForMonitor', () => ({
-  getDropLineForMonitor: () =>
+vi.mock('./getDropLocationForMonitor', () => ({
+  getDropLocationForMonitor: () =>
     ({
       type: 'horizontalDropLine',
       id: '1',
