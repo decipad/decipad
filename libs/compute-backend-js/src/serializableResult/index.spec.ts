@@ -458,6 +458,107 @@ describe('serializeResult', () => {
         'ShortLonger stringMedium lengthVery long string here'
     );
   });
+
+  it('should serialize a range containing bigints', async () => {
+    const range = await serializeResult({
+      type: { kind: 'range', rangeOf: { kind: 'number' } },
+      value: [2n, 8n],
+    });
+
+    expect(range).toEqual({
+      type: new BigUint64Array([7n, 0n, 32n]),
+      data: new Uint8Array(new BigInt64Array([2n, 1n, 8n, 1n]).buffer),
+    });
+  });
+
+  it('should serialize a range containing DeciNumbers', async () => {
+    const range = await serializeResult({
+      type: { kind: 'range', rangeOf: { kind: 'number' } },
+      value: [
+        new DeciNumber({ n: 2n, d: 1n, s: 1n }),
+        new DeciNumber({ n: 8n, d: 1n, s: 1n }),
+      ],
+    });
+
+    expect(range).toEqual({
+      type: new BigUint64Array([7n, 0n, 32n]),
+      data: new Uint8Array(new BigInt64Array([2n, 1n, 8n, 1n]).buffer),
+    });
+  });
+
+  it('should serialize a row', async () => {
+    const row = await serializeResult({
+      type: {
+        kind: 'row',
+        rowIndexName: 'rowIndexName',
+        rowCellTypes: [{ kind: 'string' }, { kind: 'number' }],
+        rowCellNames: ['String', 'Number'],
+      },
+      value: ['Hello there', new DeciNumber({ n: 1n, d: 3n, s: 1n })],
+    });
+    const rowIndexNameData = new TextEncoder().encode('rowIndexName');
+    const cell1NameData = new TextEncoder().encode('String');
+    const cell1Data = new TextEncoder().encode('Hello there');
+    const cell2NameData = new TextEncoder().encode('Number');
+    const cell2Data = new Uint8Array(new BigInt64Array([1n, 3n]).buffer);
+    expect(chunk(row.type, 3)).toEqual([
+      [8n, 1n, 2n], // row
+      [3n, 0n, 12n], // rowIndexName
+      [3n, 12n, 6n], // String
+      [3n, 18n, 11n], // Hello there
+      [3n, 29n, 6n], // Number
+      [1n, 35n, 16n], // 1/3
+    ]);
+    expect(row.data).toEqual(
+      new Uint8Array([
+        ...rowIndexNameData,
+        ...cell1NameData,
+        ...cell1Data,
+        ...cell2NameData,
+        ...cell2Data,
+      ])
+    );
+  });
+
+  it('should serialize a type error', async () => {
+    const result = await serializeResult({
+      type: {
+        kind: 'type-error',
+        errorCause: {
+          errType: 'free-form',
+          message: 'Some error message',
+        },
+        errorLocation: {
+          start: { line: 1, column: 1, char: 1 },
+          end: { line: 2, column: 2, char: 2 },
+        },
+      },
+      value: null,
+    });
+
+    expect(result).toEqual({
+      type: new BigUint64Array([9n, 0n, 1n, 3n, 0n, 163n]),
+      data: new Uint8Array(
+        new TextEncoder().encode(
+          '{"errorCause":{"errType":"free-form","message":"Some error message"},"errorLocation":{"start":{"line":1,"column":1,"char":1},"end":{"line":2,"column":2,"char":2}}}'
+        ).buffer
+      ),
+    });
+  });
+
+  it('should serialize pending', async () => {
+    const result = await serializeResult({
+      type: {
+        kind: 'pending',
+      },
+      value: null,
+    });
+
+    expect(result).toEqual({
+      type: new BigUint64Array([10n, 0n, 0n]),
+      data: new Uint8Array(0),
+    });
+  });
 });
 
 describe('deserializeResult', () => {
@@ -867,5 +968,179 @@ describe('deserializeResult', () => {
       ['Hello', 'World!'],
       ['Deci', 'Pad'],
     ]);
+  });
+
+  it('should deserialize a date that has a value', () => {
+    const data = new Uint8Array(9);
+    data.set([4], 0);
+    data.set(new Uint8Array(new BigInt64Array([1704067200000n]).buffer), 1);
+
+    const serializedDate: SerializedResult = {
+      type: new BigUint64Array([5n, 0n, 9n]),
+      data,
+    };
+
+    const result = deserializeResult(serializedDate);
+    expect(result).toEqual({
+      type: { kind: 'date', date: 'day' },
+      value: 1704067200000n,
+    });
+  });
+
+  it('should deserialize a date that has no value', () => {
+    const serializedDate: SerializedResult = {
+      type: new BigUint64Array([5n, 0n, 1n]),
+      data: new Uint8Array([4]),
+    };
+
+    const result = deserializeResult(serializedDate);
+    expect(result).toEqual({
+      type: { kind: 'date', date: 'day' },
+      value: undefined,
+    });
+  });
+
+  it('should deserialize a range', () => {
+    const serializedRange: SerializedResult = {
+      type: new BigUint64Array([7n, 0n, 32n]),
+      data: new Uint8Array(new BigInt64Array([2n, 1n, 8n, 1n]).buffer),
+    };
+
+    const result = deserializeResult(serializedRange);
+    expect(result).toEqual({
+      type: {
+        kind: 'range',
+        rangeOf: { kind: 'number' },
+      },
+      value: [new DeciNumber(2n), new DeciNumber(8n)],
+    });
+  });
+
+  it('should deserialize a table', () => {
+    const serializedTable: SerializedResult = {
+      type: new BigUint64Array([
+        6n,
+        1n,
+        3n,
+        3n,
+        0n,
+        146n, // description string
+        4n,
+        4n,
+        2n, // column
+        4n,
+        6n,
+        2n, // column
+        3n,
+        146n,
+        5n, // T1
+        3n,
+        151n,
+        13n, // T1
+        3n,
+        164n,
+        13n, // T2
+        3n,
+        177n,
+        21n, // T2
+      ]),
+      data: new TextEncoder().encode(
+        '{"columnNames":["T1","T2"],"columnTypes":[{"kind":"string"},{"kind":"string"}],"delegatesIndexTo":"exprRef_block_0","indexName":"exprRef_block_0"}' +
+          'ShortLonger stringMedium lengthVery long string here'
+      ),
+    };
+
+    const result = deserializeResult(serializedTable) as Result.Result<'table'>;
+    expect(result.type.kind).toBe('table');
+    expect(result.type.columnNames).toEqual(['T1', 'T2']);
+    expect(result.type.columnTypes).toEqual([
+      { kind: 'string' },
+      { kind: 'string' },
+    ]);
+    expect(result.type.delegatesIndexTo).toBe('exprRef_block_0');
+    expect(result.type.indexName).toBe('exprRef_block_0');
+
+    expect(result.value).toHaveLength(2);
+    expect(result.value[0]).toBeInstanceOf(Function); // AsyncGenerator
+    expect(result.value[1]).toBeInstanceOf(Function); // AsyncGenerator
+  });
+
+  it('should deserialize a row', () => {
+    const rowIndexNameData = new TextEncoder().encode('rowIndexName');
+    const cell1NameData = new TextEncoder().encode('String');
+    const cell1Data = new TextEncoder().encode('Hello there');
+    const cell2NameData = new TextEncoder().encode('Number');
+    const cell2Data = new Uint8Array(new BigInt64Array([1n, 3n]).buffer);
+
+    const serializedRow: SerializedResult = {
+      type: new BigUint64Array([
+        ...[8n, 1n, 2n], // row
+        ...[3n, 0n, 12n], // rowIndexName
+        ...[3n, 12n, 6n], // String
+        ...[3n, 18n, 11n], // Hello there
+        ...[3n, 29n, 6n], // Number
+        ...[1n, 35n, 16n], // 1/3
+      ]),
+      data: new Uint8Array([
+        ...rowIndexNameData,
+        ...cell1NameData,
+        ...cell1Data,
+        ...cell2NameData,
+        ...cell2Data,
+      ]),
+    };
+
+    const result = deserializeResult(serializedRow);
+
+    expect(result).toEqual({
+      type: {
+        kind: 'row',
+        rowIndexName: 'rowIndexName',
+        rowCellTypes: [{ kind: 'string' }, { kind: 'number' }],
+        rowCellNames: ['String', 'Number'],
+      },
+      value: ['Hello there', new DeciNumber({ n: 1n, d: 3n, s: 1n })],
+    });
+  });
+
+  it('should deserialize a type error', () => {
+    const errorData = {
+      errorCause: {
+        errType: 'free-form',
+        message: 'Some error message',
+      },
+      errorLocation: {
+        start: { line: 1, column: 1, char: 1 },
+        end: { line: 2, column: 2, char: 2 },
+      },
+    };
+
+    const serializedTypeError: SerializedResult = {
+      type: new BigUint64Array([9n, 0n, 1n, 3n, 0n, 163n]),
+      data: new Uint8Array(new TextEncoder().encode(JSON.stringify(errorData))),
+    };
+
+    const result = deserializeResult(serializedTypeError);
+
+    expect(result).toEqual({
+      type: {
+        kind: 'type-error',
+        ...errorData,
+      },
+      value: undefined,
+    });
+  });
+
+  it('should deserialize a pending result', () => {
+    const serializedPending: SerializedResult = {
+      type: new BigUint64Array([10n, 0n, 0n]),
+      data: new Uint8Array(0),
+    };
+
+    const result = deserializeResult(serializedPending);
+    expect(result).toEqual({
+      type: { kind: 'pending' },
+      value: undefined,
+    });
   });
 });
