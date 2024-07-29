@@ -45,8 +45,7 @@ any /api/pads/:padid/export
 get /api/pads/:padid/logs
 get /api/pads/:padid/backups/export
 post /api/pads/:padid/backups
-post /api/pads/:padid/computercache
-get /api/pads/:padid/computercache
+any /api/pads/:padid/computercache
 get /api/pads/:padid
 post /api/pads/:padid/fetch
 post /api/discord

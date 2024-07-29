@@ -4,7 +4,8 @@ import { CreateAttachmentFormResult } from '../types';
 export const putRemoteResult = async <T>(
   notebookId: string,
   result: T,
-  encode: (o: T) => Promise<Blob>
+  encode: (o: T) => Promise<ArrayBuffer>,
+  protocolVersion: number
 ) => {
   const formFetchResult = await fetch(
     `/api/pads/${encodeURIComponent(notebookId)}/computercache`,
@@ -39,7 +40,12 @@ export const putRemoteResult = async <T>(
   for (const [key, value] of Object.entries(form.fields)) {
     formData.append(key, value);
   }
-  formData.append('file', await encode(result), form.key);
+
+  // encode result
+  const encoded = await encode(result);
+  const header = new DataView(new ArrayBuffer(4));
+  header.setUint32(0, protocolVersion);
+  formData.append('file', new Blob([header, encoded]), form.key);
 
   const putResult = await fetch(form.url, {
     body: formData,

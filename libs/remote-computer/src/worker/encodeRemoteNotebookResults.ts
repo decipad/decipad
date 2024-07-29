@@ -8,7 +8,7 @@ import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
 
 export const encodeRemoteNotebookResults = async (
   results: NotebookResults
-): Promise<Blob> => {
+): Promise<ArrayBuffer> => {
   const partiallyEncoded = await encodeFullNotebookResults(results);
   const encode = encodingToBuffer({
     rootValueKeys: ['blockResults', 'indexLabels'],
@@ -16,5 +16,5 @@ export const encodeRemoteNotebookResults = async (
   const buffer = createResizableArrayBuffer(1024);
   const dataView = new Value.GrowableDataView(buffer);
   const offset = await encode(partiallyEncoded, buffer, dataView, 0);
-  return new Blob([dataView.seal(offset)]);
+  return dataView.seal(offset);
 };

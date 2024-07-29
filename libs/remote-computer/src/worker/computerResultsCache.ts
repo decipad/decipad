@@ -9,6 +9,7 @@ import { SerializedNotebookResults } from '../types/serializedTypes';
 import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
 import { decodeFullNotebookResults } from '../decode/decodeFullNotebookResults';
 import { encodeRemoteNotebookResults } from './encodeRemoteNotebookResults';
+import { PROTOCOL_VERSION } from '../constants';
 
 const CACHE_RESULTS_DEBOUNCE_TIME_MS = 3000;
 
@@ -38,7 +39,12 @@ export const createComputerResultsCache = (
   };
 
   const saveCacheResultsRemotely = async (results: NotebookResults) => {
-    return putRemoteResult(notebookId, results, encodeRemoteNotebookResults)
+    return putRemoteResult(
+      notebookId,
+      results,
+      encodeRemoteNotebookResults,
+      PROTOCOL_VERSION
+    )
       .then(() => {
         console.log('Cached results remotely', results);
       })
