@@ -39,7 +39,6 @@ export const putRemoteResult = async <T>(
   for (const [key, value] of Object.entries(form.fields)) {
     formData.append(key, value);
   }
-  formData.append('Content-Type', 'application/octet-stream');
   formData.append('file', await encode(result), form.key);
 
   const putResult = await fetch(form.url, {
