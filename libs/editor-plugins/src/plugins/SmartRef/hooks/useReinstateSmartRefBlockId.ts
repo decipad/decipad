@@ -67,6 +67,7 @@ export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
                     { columnId: newBlockId, blockId: newTableBlockId },
                     { at: elPath }
                   );
+                  setMissingRef(false);
                 }
               } else {
                 setNodes(editor, { blockId: newBlockId }, { at: elPath });
