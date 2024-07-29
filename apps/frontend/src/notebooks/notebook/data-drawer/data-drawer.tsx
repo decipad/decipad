@@ -19,6 +19,8 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
+import { useNotebookState } from '@decipad/notebook-state';
+import { useNotebookRouterId } from '../hooks';
 
 type OpenDataDrawerCommonProps = {
   computer: Computer;
@@ -110,6 +112,13 @@ export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
   const [error, setError] = useState<'var-exists' | undefined>(undefined);
 
+  const notebookId = useNotebookRouterId();
+
+  const setEditingVariable = useNotebookState(
+    notebookId,
+    (state) => state.setEditingVariable
+  );
+
   const onSubmit = () => {
     const exists = computer.variableExists(
       getNodeString(codeEditor.children[0].children[0]).trim()
@@ -119,15 +128,19 @@ export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
       return;
     }
 
+    const newVariableId = nanoid();
+
     controller.apply({
       type: 'insert_node',
       path: [1, controller.children[1].children.length],
       node: {
-        id: nanoid(),
+        id: newVariableId,
         type: ELEMENT_DATA_TAB_CHILDREN,
         children: codeEditor.children[0].children,
       } satisfies DataTabChildrenElement,
     });
+
+    setEditingVariable(newVariableId);
   };
 
   return (
