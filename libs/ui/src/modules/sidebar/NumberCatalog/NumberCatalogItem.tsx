@@ -92,35 +92,9 @@ export const NumberCatalogItem = ({
         <span data-drag-handle css={dragHandleStyles}>
           <DragHandle />
         </span>
-        <span
-          css={css(p14Medium, {
-            position: 'relative',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            overflow: 'hidden',
-            minWidth: 0,
-            display: 'inline-flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-          })}
-        >
-          <span
-            css={{
-              maxWidth: '200px',
-              textOverflow: 'ellipsis',
-              overflow: 'hidden',
-              display: 'inline-block',
-            }}
-          >
-            {name}
-          </span>
-          <span
-            css={css(p14Medium, {
-              color: cssVar('textSubdued'),
-            })}
-          >
-            {displayResultType(result.result)}
-          </span>
+        <span css={contentWrapper}>
+          <span>{name}</span>
+          <span>{displayResultType(result.result)}</span>
         </span>
       </div>
     </div>
@@ -160,5 +134,27 @@ export const numberCatalogListItemStyles = css(p14Medium, {
       mixBlendMode: 'initial',
       color: cssVar('themeTextSubdued'),
     },
+  },
+});
+
+const contentWrapper = css(p14Medium, {
+  position: 'relative',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  minWidth: 0,
+  display: 'inline-flex',
+  alignItems: 'baseline',
+  justifyContent: 'space-between',
+
+  '> span:first-of-type': {
+    maxWidth: '200px',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    display: 'inline-block',
+  },
+
+  '> span:last-of-type': {
+    color: cssVar('textSubdued'),
   },
 });

@@ -74,13 +74,7 @@ export const NumberCatalog = ({
           ))}
         </div>
 
-        <button
-          css={[
-            p13Medium,
-            { paddingLeft: '16px', color: cssVar('textDisabled') },
-          ]}
-          onClick={toggleAddNewVariable}
-        >
+        <button css={newVariableButton} onClick={toggleAddNewVariable}>
           + New Variable
         </button>
       </div>
@@ -121,4 +115,9 @@ const groupStyles = css({
 const groupHeadingStyles = css(p14Medium, {
   color: cssVar('textSubdued'),
   padding: '4px 8px',
+});
+
+const newVariableButton = css(p13Medium, {
+  paddingLeft: '16px',
+  color: cssVar('textDisabled'),
 });
