@@ -12,6 +12,7 @@ import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 import { getComputer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
+import { createTrailingParagraphPlugin } from '../TrailingParagraph';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
@@ -19,7 +20,11 @@ beforeEach(() => {
   const computer = getComputer();
   plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
-    plugins: [plugin, createNormalizeCodeLinePlugin(computer)],
+    plugins: [
+      plugin,
+      createTrailingParagraphPlugin(),
+      createNormalizeCodeLinePlugin(computer),
+    ],
   });
 });
 
