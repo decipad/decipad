@@ -546,6 +546,15 @@ export const createRemoteComputerClientFromWorker = (
             'Remote computer cache: fetched notebook cache, applying it'
           );
           this.results.next(remoteNotebookResults);
+        } else {
+          if (this.#gotFirstResults) {
+            console.log(
+              'Did not apply remote cache, already got first results'
+            );
+          }
+          if (!remoteNotebookResults) {
+            console.log('Did not apply remote cache, no remote results');
+          }
         }
       }
     }
