@@ -234,7 +234,6 @@ export class Computer implements ComputerInterface {
     if (isColumnName) {
       const columnBlockId = this.latestProgram.asSequence.find((p) => {
         if (p.definesTableColumn) {
-          console.log('p.definesTableColumn', p.definesTableColumn);
           return p.definesTableColumn.join('.') === varName;
         }
         return false;
