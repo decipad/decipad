@@ -41,8 +41,10 @@ import {
   Button,
   CodeResult,
   StructuredInputUnits,
+  componentCssVars,
   cssVar,
   p13Bold,
+  p13Medium,
   p14Bold,
 } from '@decipad/ui';
 import { parseExpression } from '@decipad/remote-computer';
@@ -50,7 +52,7 @@ import { useResolved } from '@decipad/react-utils';
 import { EditorController } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
 import { useSimpleValueInfo } from '@decipad/editor-components';
-import { Close } from 'libs/ui/src/icons';
+import { Close, Formula } from 'libs/ui/src/icons';
 
 type OpenDataDrawerCommonProps = {
   computer: Computer;
@@ -137,7 +139,21 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
               variant="colourful"
             />
           ) : (
-            <span>Formula</span>
+            <span
+              css={[
+                p13Medium,
+                {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  color: componentCssVars('DataDrawerUnitColour'),
+                  svg: { width: '16px', height: '16px' },
+                  span: { display: 'inline-flex', alignItems: 'center' },
+                },
+              ]}
+            >
+              <Formula /> <span>Formula</span>
+            </span>
           )}
         </div>
       </div>
