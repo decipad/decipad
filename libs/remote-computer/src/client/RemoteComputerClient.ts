@@ -527,15 +527,24 @@ export const createRemoteComputerClientFromWorker = (
 
     // fetch remote cache
     async #fetchNotebookResultsFromRemoteCache() {
+      console.log(
+        'Remote computer cache: fetching notebook results from remote cache'
+      );
       const resultsArrayBuffer = await fetchRawRemoteResults(notebookId);
       if (!this.#gotFirstResults) {
+        console.log(
+          'Remote computer cache: parsing raw remote results',
+          resultsArrayBuffer
+        );
         const remoteNotebookResults = await parseRawRemoteResults(
           resultsArrayBuffer,
           PROTOCOL_VERSION,
           decodeRemoteNotebookResults
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
-          console.log('fetched notebook cache, applying it');
+          console.log(
+            'Remote computer cache: fetched notebook cache, applying it'
+          );
           this.results.next(remoteNotebookResults);
         }
       }
