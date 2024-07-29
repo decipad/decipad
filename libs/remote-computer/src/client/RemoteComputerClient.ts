@@ -527,12 +527,12 @@ export const createRemoteComputerClientFromWorker = (
 
     // fetch remote cache
     async #fetchNotebookResultsFromRemoteCache() {
-      console.log(
+      debug(
         'Remote computer cache: fetching notebook results from remote cache'
       );
       const resultsArrayBuffer = await fetchRawRemoteResults(notebookId);
       if (!this.#gotFirstResults) {
-        console.log(
+        debug(
           'Remote computer cache: parsing raw remote results',
           resultsArrayBuffer
         );
@@ -542,19 +542,13 @@ export const createRemoteComputerClientFromWorker = (
           decodeRemoteNotebookResults
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
-          console.log(
-            'Remote computer cache: fetched notebook cache, applying it'
-          );
+          debug('Remote computer cache: fetched notebook cache, applying it');
           this.results.next(remoteNotebookResults);
-        } else {
-          if (this.#gotFirstResults) {
-            console.log(
-              'Did not apply remote cache, already got first results'
-            );
-          }
-          if (!remoteNotebookResults) {
-            console.log('Did not apply remote cache, no remote results');
-          }
+        } else if (!remoteNotebookResults) {
+          console.warn(
+            'Did not apply remote cache because of no remote results, which may mean that the cache has an outdated encoding',
+            resultsArrayBuffer
+          );
         }
       }
     }
@@ -567,7 +561,6 @@ export const createRemoteComputerClientFromWorker = (
       this.#resultsMonitorSubscription = this.results.subscribe((results) => {
         debug('Results updated', results);
         if (!this.#gotFirstResults && !areNotebookResultsEmpty(results)) {
-          console.log('got first results', results);
           this.#gotFirstResults = true;
         }
       });

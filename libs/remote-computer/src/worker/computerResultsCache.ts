@@ -10,6 +10,7 @@ import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
 import { decodeFullNotebookResults } from '../decode/decodeFullNotebookResults';
 import { encodeRemoteNotebookResults } from './encodeRemoteNotebookResults';
 import { PROTOCOL_VERSION } from '../constants';
+import { debug } from '../debug';
 
 const CACHE_RESULTS_DEBOUNCE_TIME_MS = 3000;
 
@@ -30,7 +31,7 @@ export const createComputerResultsCache = (
     cache
       .set(notebookId, results)
       .finally(() => {
-        console.log('Cached results locally', results);
+        debug('Cached results locally', results);
       })
       .catch((err) => {
         console.error('Failed to save results to local cache', err);
@@ -46,7 +47,7 @@ export const createComputerResultsCache = (
       PROTOCOL_VERSION
     )
       .then(() => {
-        console.log('Cached results remotely', results);
+        debug('Cached results remotely', results);
       })
       .catch((err) => {
         console.error('Failed to save results to remote cache', err);
@@ -83,11 +84,11 @@ export const createComputerResultsCache = (
     try {
       const cachedResults = await cache.get(notebookId);
       if (cachedResults != null && !emittedFirstResults) {
-        console.log('Results cache: emitting first results', cachedResults);
+        debug('Results cache: emitting first results', cachedResults);
         latestCachedResults = cachedResults;
-        // computer.results.next(cachedResults);
+        computer.results.next(cachedResults);
       } else {
-        console.log('No locally cached results found');
+        debug('No locally cached results found');
       }
     } catch (err) {
       console.error('Error decoding cached results', err);
