@@ -2,6 +2,7 @@
 /* eslint-disable no-underscore-dangle */
 import { nanoid } from 'nanoid';
 import type { Observable, Subscription } from 'rxjs';
+import isEmpty from 'lodash/isEmpty';
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
 import type {
   Computer,
@@ -72,6 +73,9 @@ const initialNotebookResults: NotebookResults = {
   blockResults: {},
   indexLabels: new Map(),
 };
+
+const areNotebookResultsEmpty = (results: NotebookResults) =>
+  isEmpty(results.blockResults);
 
 export const createRemoteComputerClientFromWorker = (
   notebookId: string,
@@ -544,7 +548,7 @@ export const createRemoteComputerClientFromWorker = (
       this.#initialize().catch(onError);
       this.#resultsMonitorSubscription = this.results.subscribe((results) => {
         debug('Results updated', results);
-        if (!this.#gotFirstResults && results !== initialNotebookResults) {
+        if (!this.#gotFirstResults && !areNotebookResultsEmpty(results)) {
           console.log('got first results', results);
           this.#gotFirstResults = true;
         }
