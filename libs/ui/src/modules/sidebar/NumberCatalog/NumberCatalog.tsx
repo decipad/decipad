@@ -57,7 +57,7 @@ export const NumberCatalog = ({
   }
 
   if (!Object.keys(items).length) {
-    return <button onClick={toggleAddNewVariable}>Add new variable +</button>;
+    return <button onClick={toggleAddNewVariable}>+ New Variable</button>;
   }
 
   return (
