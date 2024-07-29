@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
-import { cssVar, p14Medium } from '../../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../../primitives';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -72,8 +72,17 @@ export const NumberCatalog = ({
               {items[tab].map((item) => getNumberCatalogItemComponent(item))}
             </div>
           ))}
-          <button onClick={toggleAddNewVariable}>Add new variable +</button>
         </div>
+
+        <button
+          css={[
+            p13Medium,
+            { paddingLeft: '16px', color: cssVar('textDisabled') },
+          ]}
+          onClick={toggleAddNewVariable}
+        >
+          + New Variable
+        </button>
       </div>
     </div>
   );

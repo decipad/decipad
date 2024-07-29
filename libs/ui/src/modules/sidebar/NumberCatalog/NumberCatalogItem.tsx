@@ -104,7 +104,16 @@ export const NumberCatalogItem = ({
             justifyContent: 'space-between',
           })}
         >
-          {name}
+          <span
+            css={{
+              maxWidth: '200px',
+              textOverflow: 'ellipsis',
+              overflow: 'hidden',
+              display: 'inline-block',
+            }}
+          >
+            {name}
+          </span>
           <span
             css={css(p14Medium, {
               color: cssVar('textSubdued'),
