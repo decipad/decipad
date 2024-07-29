@@ -11,8 +11,8 @@ import {
 import { useNotebookRouterId } from './hooks';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
+  CodeLineV2Element,
   DataTabChildrenElement,
-  DataTabValue,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
@@ -67,6 +67,8 @@ type EditVariableDataDrawerProps = OpenDataDrawerCommonProps & {
   mode: 'edit';
   editingId: string;
 };
+
+type DataDrawerEditorValue = [CodeLineV2Element];
 
 const DataDrawerContext = createContext<{ computer: Computer }>({
   computer: {} as any,
@@ -150,7 +152,7 @@ const createCodeLineRootPlugin = (): PlatePlugin => ({
 
 const createDataDrawerEditor = (
   computer: Computer
-): PlateEditor<DataTabValue> => {
+): PlateEditor<DataDrawerEditorValue> => {
   const plugins = [createDataDrawerInputPlugin(computer)];
 
   plugins.push(
@@ -166,7 +168,10 @@ const createDataDrawerEditor = (
 
   plugins.push(createCodeLineRootPlugin());
 
-  const editor = createPlateEditor<DataTabValue, PlateEditor<DataTabValue>>({
+  const editor = createPlateEditor<
+    DataDrawerEditorValue,
+    PlateEditor<DataDrawerEditorValue>
+  >({
     plugins,
   });
 
@@ -220,7 +225,7 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
           <p css={p14Bold}>Edit Variable</p>
           <Close onClick={onClose} />
         </div>
-        <Plate<DataTabValue>
+        <Plate<DataDrawerEditorValue>
           editor={codeEditor}
           initialValue={[
             {
@@ -274,7 +279,7 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
           <p css={p14Bold}>Add Variable</p>
           <Close onClick={onClose} />
         </div>
-        <Plate<DataTabValue>
+        <Plate<DataDrawerEditorValue>
           editor={codeEditor}
           onSelectionChange={() => {
             if (error == null) {
