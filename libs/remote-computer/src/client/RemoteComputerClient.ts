@@ -545,6 +545,7 @@ export const createRemoteComputerClientFromWorker = (
       this.#resultsMonitorSubscription = this.results.subscribe((results) => {
         debug('Results updated', results);
         if (!this.#gotFirstResults && results !== initialNotebookResults) {
+          console.log('got first results', results);
           this.#gotFirstResults = true;
         }
       });
