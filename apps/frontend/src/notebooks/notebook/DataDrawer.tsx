@@ -134,6 +134,7 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
               unit={simpleValue?.unit ?? expression}
               onChangeUnit={simpleValue ? onChangeUnit : () => {}}
               readOnly={false}
+              variant="colourful"
             />
           ) : (
             <span>Formula</span>
@@ -308,7 +309,7 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
           initialValue={[
             {
               type: ELEMENT_CODE_LINE_V2,
-              id: 'bruh',
+              id: nanoid(),
               children: [
                 {
                   type: 'structured_varname',
