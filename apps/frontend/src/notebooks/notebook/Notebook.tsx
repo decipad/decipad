@@ -3,6 +3,7 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useRecordPadEventMutation,
 } from '@decipad/graphql-client';
 import {
   AnnotationArray,
@@ -21,6 +22,7 @@ import {
   PaywallModal,
   TopbarPlaceholder,
 } from '@decipad/ui';
+import { getAnonUserMetadata } from '@decipad/utils';
 import type { FC } from 'react';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -49,6 +51,7 @@ export const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     embed: _embed,
+    alias: aliasId,
   } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
@@ -61,6 +64,35 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const [, recordPadEvent] = useRecordPadEventMutation();
+
+  const onRecordPadEvent = useCallback(
+    async (name: string, meta: string) => {
+      await recordPadEvent({
+        padId: notebookId,
+        aliasId: aliasId ?? '',
+        name,
+        meta,
+      });
+    },
+    [notebookId, recordPadEvent, aliasId]
+  );
+
+  // TODO: fix all this stuffs
+  useEffect(() => {
+    const onRecordReaderLoadPad = async () => {
+      const meta = (await getAnonUserMetadata()).join(', ');
+      if (!docsync?.isReadOnly) {
+        return;
+      }
+      await onRecordPadEvent('notebook_load', meta);
+    };
+
+    if (docsync) {
+      onRecordReaderLoadPad();
+    }
+  }, [docsync, onRecordPadEvent]);
 
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
@@ -124,6 +156,7 @@ export const Notebook: FC = () => {
             value={{
               annotations,
               setAnnotations,
+              aliasId: aliasId || null,
               scenarioId: scenarioId || null,
               expandedBlockId,
               handleExpandedBlockId,

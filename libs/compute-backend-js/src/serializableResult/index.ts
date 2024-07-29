@@ -1,3 +1,6 @@
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-bitwise */
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -8,7 +11,9 @@ import {
   ResultGenerator,
   OneResult,
 } from 'libs/language-interfaces/src/Result';
+
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+// eslint-disable-next-line no-shadow
 enum ResultType {
   Boolean,
   Fraction,
@@ -225,13 +230,13 @@ const decodeData = (
     }
 
     case ResultType.Column: {
-      const [isCompressed] = decodeNumber(typeDescription[3]);
+      const [isCompressedColumn] = decodeNumber(typeDescription[3]);
       const dataTypeOffset = offset;
       const dataTypeLength = length;
 
       let generator: ResultGenerator;
-      if (!isCompressed) {
-        generator = async function* () {
+      if (!isCompressedColumn) {
+        generator = async function* columnGenerator() {
           for (
             let i = dataTypeOffset;
             i < dataTypeOffset + dataTypeLength;
@@ -241,14 +246,13 @@ const decodeData = (
           }
         };
       } else {
-        generator = async function* () {
+        generator = async function* columnGenerator() {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
           for (let i = 0; i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
-            typeDescriptionSlice[0] =
-              typeDescriptionSlice[0] & ((BigInt(1) << BigInt(63)) - BigInt(1));
+            typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
             typeDescriptionSlice[1] = BigInt(newOffset);
             typeDescriptionSlice[2] = BigInt(itemLength);
 
