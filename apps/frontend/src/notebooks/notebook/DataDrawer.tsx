@@ -236,7 +236,9 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Edit Variable</p>
-          <Close onClick={onClose} />
+          <div>
+            <Close onClick={onClose} />
+          </div>
         </div>
         <Plate<DataDrawerEditorValue>
           editor={codeEditor}
@@ -290,7 +292,9 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Add Variable</p>
-          <Close onClick={onClose} />
+          <div>
+            <Close onClick={onClose} />
+          </div>
         </div>
         <Plate<DataDrawerEditorValue>
           editor={codeEditor}
@@ -408,11 +412,21 @@ const DataDrawerWrapper = styled.div({
     display: 'flex',
     alignItems: 'center',
 
-    svg: {
-      cursor: 'pointer',
-      marginLeft: 'auto',
+    '> div:first-of-type': {
       width: '24px',
       height: '24px',
+      borderRadius: '8px',
+      padding: '4px',
+      marginLeft: 'auto',
+
+      border: `1px solid ${cssVar('borderDefault')}`,
+      backgroundColor: cssVar('backgroundAccent'),
+
+      svg: {
+        cursor: 'pointer',
+        width: '100%',
+        height: '100%',
+      },
     },
   },
 
