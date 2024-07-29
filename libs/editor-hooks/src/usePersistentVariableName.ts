@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AutocompleteName } from '@decipad/language-interfaces';
+
+export interface VarInfo {
+  name?: string;
+  blockId?: string;
+}
 
 export const usePersistentVariableName = (
   blockId: string | undefined,
-  variableNames: AutocompleteName[],
+  variableNames: VarInfo[],
   onChangeBlockId: (newBlockId: string) => void
 ): void => {
   const [lastKnownHumanVarName, setLastKnownHumanVarName] = useState<
