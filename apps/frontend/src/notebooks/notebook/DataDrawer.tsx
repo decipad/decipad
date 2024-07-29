@@ -114,7 +114,20 @@ const CodeLineV2: PlateComponent = ({ children, element }) => {
   return (
     <DataDrawerEditor spellCheck={false}>
       <div>
-        <div>{varName}</div>
+        <div
+          css={{
+            '::before': {
+              content:
+                getNodeString(element.children[0]).length === 0
+                  ? '"Enter name..."'
+                  : '""',
+              position: 'absolute',
+              color: cssVar('textDisabled'),
+            },
+          }}
+        >
+          {varName}
+        </div>
         <div contentEditable={false}>
           {isSimpleValue ? (
             <StructuredInputUnits
@@ -232,7 +245,7 @@ const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
               // could probably change it to be the same as the structured input?
               // Maybe not, because that might evolve on its own...
               type: ELEMENT_CODE_LINE_V2,
-              id: 'bruh',
+              id: nanoid(),
               children: [varName, code],
             },
           ]}
@@ -290,23 +303,21 @@ const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
           }}
           initialValue={[
             {
-              // could probably change it to be the same as the structured input?
-              // Maybe not, because that might evolve on its own...
               type: ELEMENT_CODE_LINE_V2,
               id: 'bruh',
               children: [
                 {
                   type: 'structured_varname',
-                  id: 'dnsa',
+                  id: nanoid(),
                   children: [
                     {
-                      text: 'Variable',
+                      text: '',
                     },
                   ],
                 },
                 {
                   type: 'code_line_v2_code',
-                  id: 'dnsa',
+                  id: nanoid(),
                   children: [
                     {
                       text: '',
@@ -430,8 +441,7 @@ const DataDrawerEditor = styled.div({
     borderRadius: '8px',
     border: `1px solid ${cssVar('borderDefault')}`,
 
-    flexGrow: 0,
-    flexBasis: '240px',
+    flexBasis: '300px',
 
     display: 'flex',
 
@@ -446,7 +456,7 @@ const DataDrawerEditor = styled.div({
       justifyContent: 'center',
       alignItems: 'center',
 
-      whiteSpace: 'nowrap',
+      whiteSpace: 'pre',
     },
 
     '> div:last-of-type': {
