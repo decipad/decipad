@@ -30,10 +30,10 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
-import { DataDrawer } from './DataDrawer';
 import { useIsEmbed, useNotebookRouterId } from './hooks';
 import { getAnonUserMetadata } from '@decipad/utils';
 import { notebooks, useRouteParams } from '@decipad/routing';
+import { DataDrawer } from './data-drawer';
 
 /**
  * Entire Application Wrapper.
