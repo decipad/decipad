@@ -214,6 +214,7 @@ export const serializeResultIter = async <T extends Result>(
         const tableResult = result as Result<'materialized-table'>;
         typeArray.push(ResultType.Table);
         typeArray.push(-1); // Placeholder value; fixed after loop.
+        typeArray.push(tableResult.value.length);
 
         nextResults.push(
           tableResult.type.indexName == null
@@ -238,9 +239,9 @@ export const serializeResultIter = async <T extends Result>(
           });
         }
 
-        let childCount = 0;
-        for (const value of tableResult.value) {
-          const cellType = result.type.columnTypes[childCount];
+        for (let i = 0; i < tableResult.value.length; i++) {
+          const value = tableResult.value[i];
+          const cellType = result.type.columnTypes[i];
 
           if (cellType === undefined) {
             throw new Error('Column type not found');
@@ -253,9 +254,7 @@ export const serializeResultIter = async <T extends Result>(
               indexedBy: 'number',
             },
           });
-          childCount += 1;
         }
-        typeArray.push(childCount);
         break;
       }
 
