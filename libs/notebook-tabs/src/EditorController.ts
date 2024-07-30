@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
@@ -408,82 +409,83 @@ export class EditorController implements RootEditorController {
    * Various error throwing, and its crutial this part works perfectly.
    */
   private handleTopLevelOps(op: TOperation): boolean {
-    if (op.type !== 'set_selection' && op.path.length === 1) {
-      // Must be a top level operation.
-      const [childIndex] = op.path;
+    if (op.type === 'set_selection' || op.path.length !== 1) {
+      return false;
+    }
 
-      if (op.type === 'insert_node') {
-        if (IsTab(op.node)) {
-          // console.log('handleTopLevelOps: is tab and going to insert it', op);
-          this.InsertTab(op as TInsertNodeOperation<TabElement>);
-          return true;
-        }
+    // Must be a top level operation.
+    const [childIndex] = op.path;
 
-        if (IsDataTab(op.node) && op.path[0] === DATA_TAB_INDEX) {
-          this.InsertDataTab(op as TInsertNodeOperation<DataTabElement>);
-          return true;
-        }
-
-        if (childIndex === 0) {
-          this.InsertTitle(op as TInsertNodeOperation<AnyElement>);
-          return true;
-        }
-      } else if (op.type === 'set_node') {
-        this.SetElementProps(op);
-      } else if (op.type === 'remove_node') {
-        if (IsTab(op.node)) {
-          this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
-        }
-      } else if (op.type === 'move_node') {
-        const sourceBlock = getNode(this.mirrorEditor, [op.path[0]]);
-        const targetBlock = getNode(this.mirrorEditor, [op.newPath[0]]);
-        if (
-          op.path.length === 1 &&
-          op.newPath.length === 1 &&
-          IsTab(sourceBlock) &&
-          IsTab(targetBlock)
-        ) {
-          this.MoveTab(op);
-          return true;
-        }
-        if (!IsTab(sourceBlock) && !IsTab(targetBlock)) {
-          return true;
-        }
-        if (sourceBlock === targetBlock) {
-          const [tabIndex, translatedOp] = translateOpDown(op);
-          this.tabEditors[tabIndex - 1].apply(translatedOp);
-          return true;
-        }
-        // moving a node from one tab to another
-        const [tabIndex, translatedOp] = translateOpDown(op);
-
-        const sourceNode = getDefined(
-          getNode(this.mirrorEditor, op.newPath)
-        ) as TDescendant;
-
-        const offsetTabIndex = getOffsetIndex(tabIndex);
-
-        if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
-          this.tabEditors[offsetTabIndex].apply({
-            type: 'remove_node',
-            path: translatedOp.path,
-            node: sourceNode,
-            FROM_ROOT: true,
-          });
-        }
-        if (IsTab(targetBlock)) {
-          this.tabEditors[offsetTabIndex].apply({
-            type: 'insert_node',
-            path: translatedOp.newPath,
-            node: sourceNode,
-            FROM_ROOT: true,
-          });
-        }
+    if (op.type === 'insert_node') {
+      if (IsTab(op.node)) {
+        // console.log('handleTopLevelOps: is tab and going to insert it', op);
+        this.InsertTab(op as TInsertNodeOperation<TabElement>);
+        return true;
       }
 
-      return true;
+      if (IsDataTab(op.node) && op.path[0] === DATA_TAB_INDEX) {
+        this.InsertDataTab(op as TInsertNodeOperation<DataTabElement>);
+        return true;
+      }
+
+      if (childIndex === 0) {
+        this.InsertTitle(op as TInsertNodeOperation<AnyElement>);
+        return true;
+      }
+    } else if (op.type === 'set_node') {
+      this.SetElementProps(op);
+    } else if (op.type === 'remove_node') {
+      if (IsTab(op.node)) {
+        this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
+      }
+    } else if (op.type === 'move_node') {
+      const sourceBlock = getNode(this.mirrorEditor, [op.path[0]]);
+      const targetBlock = getNode(this.mirrorEditor, [op.newPath[0]]);
+      if (
+        op.path.length === 1 &&
+        op.newPath.length === 1 &&
+        IsTab(sourceBlock) &&
+        IsTab(targetBlock)
+      ) {
+        this.MoveTab(op);
+        return true;
+      }
+      if (!IsTab(sourceBlock) && !IsTab(targetBlock)) {
+        return true;
+      }
+      if (sourceBlock === targetBlock) {
+        const [tabIndex, translatedOp] = translateOpDown(op);
+        this.tabEditors[tabIndex - 1].apply(translatedOp);
+        return true;
+      }
+      // moving a node from one tab to another
+      const [tabIndex, translatedOp] = translateOpDown(op);
+
+      const sourceNode = getDefined(
+        getNode(this.mirrorEditor, op.newPath)
+      ) as TDescendant;
+
+      const offsetTabIndex = getOffsetIndex(tabIndex);
+
+      if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
+        this.tabEditors[offsetTabIndex].apply({
+          type: 'remove_node',
+          path: translatedOp.path,
+          node: sourceNode,
+          FROM_ROOT: true,
+        });
+      }
+      if (IsTab(targetBlock)) {
+        this.tabEditors[offsetTabIndex].apply({
+          type: 'insert_node',
+          path: translatedOp.newPath,
+          node: sourceNode,
+          FROM_ROOT: true,
+        });
+      }
     }
-    return false;
+
+    return true;
   }
 
   private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {

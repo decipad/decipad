@@ -57,7 +57,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   useEditorEvents(editor);
 
   const init = useCallback(() => {
-    console.log('initializing again');
     if (notebookMetaLoaded && plugins) {
       initEditor(
         notebookId,

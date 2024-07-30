@@ -3,8 +3,9 @@ import {
   ELEMENT_DATA_TAB,
   TabElement,
   TitleElement,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
 } from '@decipad/editor-types';
-import { ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
 import type { TOperation } from '@udecode/plate-common';
 import { Element, Text } from 'slate';
 

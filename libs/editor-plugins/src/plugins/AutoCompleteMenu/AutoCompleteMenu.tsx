@@ -142,8 +142,6 @@ const AutoCompleteWrapper = ({
 
   const isInTable = useTableCaption();
 
-  console.log(identifiers);
-
   if (!identifiers.length) {
     return null;
   }
