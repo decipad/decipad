@@ -43,7 +43,6 @@ export const createNormalizeCodeLineV2Plugin = <
 >() =>
   createNormalizerPlugin<TV, TE>({
     name: 'NORMALIZE_CODE_LINE_V2',
-    elementType: ELEMENT_CODE_LINE_V2,
     acceptableSubElements: [
       ELEMENT_STRUCTURED_VARNAME,
       ELEMENT_CODE_LINE_V2_CODE,

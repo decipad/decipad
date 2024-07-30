@@ -1,4 +1,4 @@
-import { it } from 'vitest';
+import { it, expect } from 'vitest';
 import { createDataTabEditor } from './dataTabEditor';
 import { ELEMENT_DATA_TAB_CHILDREN } from '@decipad/editor-types';
 
@@ -8,7 +8,7 @@ it('only allows data tab element children to be present', () => {
   editor.children = [{ type: 'not-correct', children: [] }] as any;
   editor.normalize({ force: true });
 
-  expect(editor.children).toMatchInlineSnapshot();
+  expect(editor.children).toMatchObject([]);
 });
 
 it('normalizes empty elements correctly', () => {
@@ -17,17 +17,27 @@ it('normalizes empty elements correctly', () => {
   editor.children = [{ type: ELEMENT_DATA_TAB_CHILDREN, children: [] }] as any;
   editor.normalize({ force: true });
 
-  expect(editor.children).toMatchInlineSnapshot();
-});
-
-it('fixes duplicate IDs', () => {
-  const editor = createDataTabEditor();
-
-  editor.children = [
-    { id: '1', type: ELEMENT_DATA_TAB_CHILDREN, children: [] },
-    { id: '1', type: ELEMENT_DATA_TAB_CHILDREN, children: [] },
-  ] as any;
-  editor.normalize({ force: true });
-
-  expect(editor.children).toMatchInlineSnapshot();
+  expect(editor.children).toMatchObject([
+    {
+      children: [
+        {
+          children: [
+            {
+              text: '',
+            },
+          ],
+          type: 'structured_varname',
+        },
+        {
+          children: [
+            {
+              text: '',
+            },
+          ],
+          type: 'code_line_v2_code',
+        },
+      ],
+      type: 'data-tab-children',
+    },
+  ]);
 });

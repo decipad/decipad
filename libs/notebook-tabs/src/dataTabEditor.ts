@@ -8,7 +8,6 @@ import {
 } from '@udecode/plate-common';
 import {
   createNormalizerPluginFactory,
-  createNormalizeElementIdPlugin,
   createCodeLineV2NoUiPlugin,
 } from '@decipad/editor-plugin-factories';
 import { getComputer } from '@decipad/computer';
@@ -42,7 +41,6 @@ export const createDataTabEditor = () => {
     plugins: [
       dataTabStructureNormalizer(),
       createCodeLineV2NoUiPlugin(getComputer()) as PlatePlugin,
-      createNormalizeElementIdPlugin()(),
     ],
   });
 };
