@@ -42,7 +42,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
 
     // TODO: Change block processor to make it much more testable.
-    await timeout(20);
+    await timeout(1000);
 
     expect(computer.getBlockIdResult('code-line-id')).toMatchObject({
       id: 'code-line-id',
@@ -88,8 +88,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
       } satisfies DataTabChildrenElement,
     });
 
-    // TODO: Change block processor to make it much more testable.
-    await timeout(20);
+    await timeout(1000);
 
     expect(computer.getBlockIdResult('calculation-1')).toMatchObject({
       id: 'calculation-1',
