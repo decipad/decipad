@@ -3,13 +3,17 @@ extern crate wasm_bindgen_test;
 use chrono::NaiveDateTime;
 use csv::Error;
 use js_sys::{BigUint64Array, Uint8Array};
-use std::io::ErrorKind;
+use std::{collections::HashMap, io::ErrorKind};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
+}
+
+macro_rules! console_log {
+    ($($t:tt)*) => (log(&format!($($t)*)))
 }
 
 #[wasm_bindgen]
@@ -49,6 +53,12 @@ pub enum DateSpecificity {
     Millisecond,
 }
 
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct Row {
+    pub row_index_name: String,
+    pub cells: HashMap<String, DeciResult>,
+}
+
 #[derive(Clone, PartialEq, Debug)]
 pub enum DeciResult {
     Boolean(bool),
@@ -57,6 +67,11 @@ pub enum DeciResult {
     Float(f64),
     Column(Vec<DeciResult>),
     Date(Option<NaiveDateTime>, DateSpecificity),
+    Table(Vec<DeciResult>),
+    Range(Vec<DeciResult>),
+    Row(Row),
+    TypeError,
+    Pending,
 }
 
 enum ResultType {
@@ -66,6 +81,11 @@ enum ResultType {
     String = 3,
     Column = 4,
     Date = 5,
+    Table = 6,
+    Range = 7,
+    Row = 8,
+    TypeError = 9,
+    Pending = 10,
 }
 
 fn serialize_result_iter(
@@ -74,7 +94,7 @@ fn serialize_result_iter(
     data_array: &mut Vec<u8>,
     data_length: &mut usize,
 ) -> Result<(), ErrorKind> {
-    let mut nextResults: Vec<DeciResult> = Vec::new();
+    let mut next_results: Vec<DeciResult> = Vec::new();
 
     let initial_type_array_length = type_array.len();
     for result in results {
@@ -134,28 +154,95 @@ fn serialize_result_iter(
                 ]);
 
                 for value in values {
-                    nextResults.push(value.clone());
+                    next_results.push(value.clone());
                 }
             }
+            DeciResult::Range(range_values) => {
+                type_array.extend_from_slice(&[
+                    ResultType::Range as usize,
+                    *data_length as usize,
+                    32, // Fixed length for Range (2 * 16 bytes for two DeciNumbers)
+                ]);
+                *data_length += 32;
+
+                if range_values.len() != 2 {
+                    return Err(ErrorKind::InvalidData);
+                }
+
+                for value in range_values {
+                    match value {
+                        DeciResult::Fraction(n, d) => {
+                            data_array.extend_from_slice(&n.to_le_bytes());
+                            data_array.extend_from_slice(&d.to_le_bytes());
+                        }
+                        _ => return Err(ErrorKind::InvalidData),
+                    }
+                }
+            }
+
             DeciResult::Float(_) => return Err(ErrorKind::InvalidData),
+
+            DeciResult::Table(table) => {
+                type_array.extend_from_slice(&[
+                    ResultType::Table as usize,
+                    0,               // placeholder value
+                    table.len() as usize,
+                ])
+            },
+
+            DeciResult::Row(row) => {
+                type_array.extend_from_slice(&[
+                    ResultType::Row as usize,
+                    0,               // placeholder value
+                    row.cells.len(), // +1 for row_index_name
+                ]);
+
+                // Serialize row index name
+                next_results.push(DeciResult::String(row.row_index_name.clone()));
+
+                // Serialize each cell
+                for (name, value) in &row.cells {
+                    next_results.push(DeciResult::String(name.clone()));
+                    next_results.push(value.clone());
+                }
+            }
+
+            DeciResult::TypeError => return Err(ErrorKind::InvalidData),
+            DeciResult::Pending => return Err(ErrorKind::InvalidData),
         }
     }
 
     // Time to fix placeholder values
     let mut offset = type_array.len() / 3;
-    // log offset  and type_array.len
     for i in (initial_type_array_length..type_array.len()).step_by(3) {
-        if type_array[i] != ResultType::Column as usize {
-            break;
+        if type_array[i] != ResultType::Column as usize
+            && type_array[i] != ResultType::Table as usize
+            && type_array[i] != ResultType::Row as usize
+        {
+            continue;
         }
+        console_log!("offest {}", offset);
         type_array[i + 1] = offset as usize;
         offset += type_array[i + 2];
     }
 
-    if !nextResults.is_empty() {
-        serialize_result_iter(&nextResults, type_array, data_array, data_length)?;
+    if !next_results.is_empty() {
+        serialize_result_iter(&next_results, type_array, data_array, data_length)?;
     }
 
+    Ok(())
+}
+
+fn serialize_string(
+    s: &str,
+    type_array: &mut Vec<usize>,
+    data_array: &mut Vec<u8>,
+    data_length: &mut usize,
+) -> Result<(), ErrorKind> {
+    let bytes = s.as_bytes();
+    type_array.extend_from_slice(&[ResultType::String as usize, *data_length, bytes.len()]);
+    data_array.extend_from_slice(bytes);
+    *data_length += bytes.len();
     Ok(())
 }
 
@@ -273,6 +360,11 @@ fn deserialize_data_iter(
                 Ok(DeciResult::Column(column))
             }
         }
+        ResultType::Range => Err(JsValue::from_str("Floats are not supported yet")),
+        ResultType::Table => Err(JsValue::from_str("Floats are not supported yet")),
+        ResultType::Row => Err(JsValue::from_str("Floats are not supported yet")),
+        ResultType::TypeError => Err(JsValue::from_str("Floats are not supported yet")),
+        ResultType::Pending => Err(JsValue::from_str("Floats are not supported yet")),
     }
 }
 
@@ -496,6 +588,91 @@ mod serialize_result_tests {
         let expected_data = "ShortLonger stringMedium lengthVery long string hereAnotherDifferent lengthsTestVariable string sizes".as_bytes().to_vec();
         assert_eq!(result.data().to_vec(), expected_data);
     }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_range() {
+        let range = DeciResult::Range(vec![DeciResult::Fraction(2, 1), DeciResult::Fraction(8, 1)]);
+        let result = serialize_result(range).unwrap();
+
+        assert_eq!(result.type_array().to_vec(), vec![7, 0, 32]);
+        assert_eq!(
+            result.data().to_vec(),
+            vec![
+                2, 0, 0, 0, 0, 0, 0, 0, // 2n
+                1, 0, 0, 0, 0, 0, 0, 0, // 1n
+                8, 0, 0, 0, 0, 0, 0, 0, // 8n
+                1, 0, 0, 0, 0, 0, 0, 0, // 1n
+            ]
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_row() {
+        let mut cells = HashMap::new();
+        cells.insert(
+            "String".to_string(),
+            DeciResult::String("Hello there".to_string()),
+        );
+        cells.insert("Number".to_string(), DeciResult::Fraction(1, 3));
+
+        let row = DeciResult::Row(Row {
+            row_index_name: "rowIndexName".to_string(),
+            cells,
+        });
+
+        let result = serialize_result(row).unwrap();
+
+        // Check the type array length
+        assert_eq!(result.type_array().length(), 6 * 3);
+
+        // Check the first entry (Row type)
+        assert_eq!(result.type_array().get_index(0), 8);
+        assert_eq!(result.type_array().get_index(1), 1);
+        assert_eq!(result.type_array().get_index(2), 2);
+
+        // Check the second entry (rowIndexName)
+        assert_eq!(result.type_array().get_index(3), 3);
+        assert_eq!(result.type_array().get_index(4), 0);
+        assert_eq!(result.type_array().get_index(5), 12);
+
+        // Check the remaining entries without assuming order
+        let mut found_string = false;
+        let mut found_number = false;
+
+        for i in 2..6 {
+            let entry_type = result.type_array().get_index(i * 3);
+            let entry_length = result.type_array().get_index(i * 3 + 2);
+
+            if entry_type == 3 && entry_length == 6 {
+                // String key
+                found_string = true;
+            } else if entry_type == 3 && entry_length == 11 {
+                // String value
+                found_string = true;
+            } else if entry_type == 3 && entry_length == 6 {
+                // Number key
+                found_number = true;
+            } else if entry_type == 1 && entry_length == 16 {
+                // Fraction value
+                found_number = true;
+            }
+        }
+
+        assert!(found_string, "String entry not found");
+        assert!(found_number, "Number entry not found");
+
+        // Check the data content
+        let data_str = String::from_utf8(result.data().to_vec()).unwrap();
+        assert!(data_str.contains("rowIndexName"));
+        assert!(data_str.contains("String"));
+        assert!(data_str.contains("Hello there"));
+        assert!(data_str.contains("Number"));
+
+        // Check for the presence of 1 and 3 as little-endian i64
+        let data = result.data().to_vec();
+        assert!(data.windows(8).any(|window| window == 1i64.to_le_bytes()));
+        assert!(data.windows(8).any(|window| window == 3i64.to_le_bytes()));
+    }
 }
 
 #[cfg(test)]
@@ -575,18 +752,19 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_date_with_value() {
-        let serializde = create_serialized_result(
-            vec![5, 0, 9],
-            vec![4, 192, 167, 107, 219, 144, 1, 0, 0],
-        );
+        let serializde =
+            create_serialized_result(vec![5, 0, 9], vec![4, 192, 167, 107, 219, 144, 1, 0, 0]);
         let result = deserialize_result(serializde).unwrap();
         assert_eq!(
             result,
-            DeciResult::Date(Some(NaiveDateTime::from_timestamp(1721668184, 0)), DateSpecificity::Day)
+            DeciResult::Date(
+                Some(NaiveDateTime::from_timestamp(1721668184, 0)),
+                DateSpecificity::Day
+            )
         );
     }
     #[wasm_bindgen_test]
-    fn test_deserialize_date_without_value() { 
+    fn test_deserialize_date_without_value() {
         let serialized = create_serialized_result(vec![5, 0, 1], vec![4]);
         let result = deserialize_result(serialized).unwrap();
         assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));

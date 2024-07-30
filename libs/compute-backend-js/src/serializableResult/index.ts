@@ -1,3 +1,7 @@
+import {
+  SerializedType,
+  SerializedTypeKind,
+} from '@decipad/language-interfaces';
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -46,6 +50,16 @@ const deciNumberToUint8Array = (deciNumber: DeciNumber): Uint8Array => {
     infinite ? 0n : d || 0n,
   ]);
   return new Uint8Array(bigintArray.buffer);
+};
+
+// Used to represent null values in metadata
+const nullColumn: Result<'column'> = {
+  type: {
+    kind: 'column',
+    cellType: { kind: 'anything' },
+    indexedBy: null,
+  },
+  value: [] as any,
 };
 
 export const serializeResultIter = async <T extends Result>(
@@ -128,23 +142,38 @@ export const serializeResultIter = async <T extends Result>(
         break;
       }
       case 'table': {
+        // [indexName, delegatesIndexTo, columnNames[], columns[]]
+        // Note: indexName and delegatesIndexTo are nullable, we use an empty column to represent null
         const tableResult = result as Result<'table'>;
         typeArray.push(ResultType.Table);
         typeArray.push(-1); // Placeholder value; fixed after loop.
-        const {
-          kind: _kinda,
-          symbol: _symbol,
-          node: _node,
-          ...meta
-        } = result.type;
 
-        let childCount = 1;
-        nextResults.push({
-          value: JSON.stringify(meta),
-          type: { kind: 'string' },
-        });
+        nextResults.push(
+          tableResult.type.indexName == null
+            ? nullColumn
+            : {
+                type: { kind: 'string' },
+                value: tableResult.type.indexName,
+              }
+        );
+        nextResults.push(
+          tableResult.type.delegatesIndexTo == null // == because it can be undefined or null
+            ? nullColumn
+            : {
+                type: { kind: 'string' },
+                value: tableResult.type.delegatesIndexTo,
+              }
+        );
+        for (const columnName of tableResult.type.columnNames) {
+          nextResults.push({
+            type: { kind: 'string' },
+            value: columnName,
+          });
+        }
+
+        let childCount = 0;
         for await (const value of tableResult.value) {
-          const cellType = result.type.columnTypes[childCount - 1];
+          const cellType = result.type.columnTypes[childCount];
 
           if (cellType === undefined) {
             throw new Error('Column type not found');
@@ -178,24 +207,40 @@ export const serializeResultIter = async <T extends Result>(
         typeArray.push(columnResult.value.length);
         break;
       }
+
       case 'materialized-table': {
+        // [indexName, delegatesIndexTo, ...columnNames, ...columns]
+        // Note: indexName and delegatesIndexTo are nullable, we use an empty column to represent null
         const tableResult = result as Result<'materialized-table'>;
         typeArray.push(ResultType.Table);
         typeArray.push(-1); // Placeholder value; fixed after loop.
-        const {
-          kind: _kinda,
-          symbol: _symbol,
-          node: _node,
-          ...meta
-        } = result.type;
 
-        let childCount = 1;
-        nextResults.push({
-          value: JSON.stringify(meta),
-          type: { kind: 'string' },
-        });
+        nextResults.push(
+          tableResult.type.indexName == null
+            ? nullColumn
+            : {
+                type: { kind: 'string' },
+                value: tableResult.type.indexName,
+              }
+        );
+        nextResults.push(
+          tableResult.type.delegatesIndexTo == null // == because it can be undefined or null
+            ? nullColumn
+            : {
+                type: { kind: 'string' },
+                value: tableResult.type.delegatesIndexTo,
+              }
+        );
+        for (const columnName of tableResult.type.columnNames) {
+          nextResults.push({
+            type: { kind: 'string' },
+            value: columnName,
+          });
+        }
+
+        let childCount = 0;
         for (const value of tableResult.value) {
-          const cellType = result.type.columnTypes[childCount - 1];
+          const cellType = result.type.columnTypes[childCount];
 
           if (cellType === undefined) {
             throw new Error('Column type not found');
@@ -336,8 +381,13 @@ export const serializeResultIter = async <T extends Result>(
   // Time to fix those placeholder values
   let offset = typeArray.length / 3;
   for (let i = initialTypeArrayLength; i < typeArray.length; i += 3) {
-    if (typeArray[i] !== 4 && typeArray[i] !== 6 && typeArray[i] !== 8)
+    if (
+      typeArray[i] !== ResultType.Column &&
+      typeArray[i] !== ResultType.Table &&
+      typeArray[i] !== ResultType.Row
+    ) {
       continue;
+    }
     typeArray[i + 1] = offset;
     offset += typeArray[i + 2];
   }
@@ -566,10 +616,18 @@ const deserializeResultIter = (
           }
         };
       }
+
+      const firstResult = deserializeResultIter(
+        data,
+        typeDescription,
+        dataTypeOffset
+      );
+      const cellType = firstResult.type;
+
       return {
         type: {
           kind: 'column',
-          cellType: { kind: 'anything' }, // TODO fix this
+          cellType,
           indexedBy: 'number',
         },
         value: generator,
@@ -599,32 +657,60 @@ const deserializeResultIter = (
     }
 
     case ResultType.Table: {
-      const childCount = Number(
-        typeDescription[3 * typeDescriptionPointer + 2]
-      );
-      const metaResult = deserializeResultIter(
+      const childCount = Number(typeDescription[typeDescriptionPointer + 2]);
+      const indexNameResult = deserializeResultIter(
         data,
         typeDescription,
         typeDescriptionPointer + 1
-      ) as Result<'string'>;
-      const meta = JSON.parse(metaResult.value);
+      );
+      const indexName =
+        indexNameResult.type.kind === 'string'
+          ? (indexNameResult.value as string)
+          : null;
 
-      const columns: Result<'column'>[] = [];
-      for (let i = 1; i < childCount; i++) {
-        columns.push(
-          deserializeResultIter(
-            data,
-            typeDescription,
-            typeDescriptionPointer + 1 + i
-          ) as Result<'column'>
+      const delegatesIndexToResult = deserializeResultIter(
+        data,
+        typeDescription,
+        typeDescriptionPointer + 2
+      );
+      const delegatesIndexTo =
+        delegatesIndexToResult.type.kind === 'string'
+          ? (delegatesIndexToResult.value as string)
+          : null;
+
+      const columnNames: string[] = [];
+      for (let i = 0; i < childCount; i++) {
+        const res = deserializeResultIter(
+          data,
+          typeDescription,
+          typeDescriptionPointer + 3 + i
         );
+        if (res.type.kind !== 'string') {
+          throw new Error('Expected string');
+        }
+        columnNames.push(res.value as string);
+      }
+
+      const columnTypes: Result['type'][] = [];
+      const columns: Result<'column'>[] = [];
+      for (let i = 0; i < childCount; i++) {
+        const res = deserializeResultIter(
+          data,
+          typeDescription,
+          typeDescriptionPointer + 3 + childCount + i
+        ) as Result<'column'>;
+        console.log(res);
+        columnTypes.push(res.type.cellType);
+        columns.push(res);
       }
 
       return {
         type: {
           kind: 'table',
-          columnTypes: columns.map((col) => col.type.cellType),
-          ...meta,
+          columnTypes,
+          columnNames,
+          delegatesIndexTo,
+          indexName,
         },
         value: columns.map((col) => col.value),
       };
