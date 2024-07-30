@@ -6,6 +6,7 @@ import {
   CreateVariableDataDrawer,
   EditVariableDataDrawer,
 } from './data-drawer';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const DataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
@@ -31,7 +32,8 @@ export const DataDrawer: FC = () => {
     isAddingOrEditingVariable == null ||
     computer == null ||
     editor == null ||
-    !(editor instanceof EditorController)
+    !(editor instanceof EditorController) ||
+    !isFlagEnabled('DATA_DRAWER')
   ) {
     return null;
   }

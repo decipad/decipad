@@ -6,6 +6,7 @@ import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p13Medium, p14Medium } from '../../../primitives';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -57,7 +58,9 @@ export const NumberCatalog = ({
   }
 
   if (!Object.keys(items).length) {
-    return <button onClick={toggleAddNewVariable}>+ New Variable</button>;
+    return isFlagEnabled('DATA_DRAWER') ? (
+      <button onClick={toggleAddNewVariable}>+ New Variable</button>
+    ) : null;
   }
 
   return (
@@ -74,9 +77,11 @@ export const NumberCatalog = ({
           ))}
         </div>
 
-        <button css={newVariableButton} onClick={toggleAddNewVariable}>
-          + New Variable
-        </button>
+        {isFlagEnabled('DATA_DRAWER') && (
+          <button css={newVariableButton} onClick={toggleAddNewVariable}>
+            + New Variable
+          </button>
+        )}
       </div>
     </div>
   );
