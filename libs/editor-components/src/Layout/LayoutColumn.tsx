@@ -33,6 +33,7 @@ import {
 } from '@udecode/plate-common';
 import { Path } from 'slate';
 import { nanoid } from 'nanoid';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 /**
  * If moving a node out of a layout, leave behind an empty paragraph in its
@@ -91,8 +92,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 }) => {
   const editor = useMyEditorRef();
   const isEmpty = isEmptyColumn(element);
+  const readOnly = useIsEditorReadOnly();
 
   const borderMode: LayoutColumnBorderMode = (() => {
+    if (readOnly) return 'never';
     if (isEmpty) return 'always';
     if (!showColumnBorder(element.type)) return 'never';
     if (layoutSelected) return 'always';
