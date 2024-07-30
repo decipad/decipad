@@ -1,7 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import {
   createAutoCompleteMenuPlugin,
-  createCodeLineV2Normalizers,
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@udecode/plate-common';
 import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue } from './types';
+import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',

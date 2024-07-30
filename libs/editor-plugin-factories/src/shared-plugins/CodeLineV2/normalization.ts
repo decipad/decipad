@@ -26,7 +26,7 @@ import {
   type NormalizerReturnValue,
   createNormalizerPlugin,
 } from '@decipad/editor-plugin-factories';
-import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
+import { normalizePlainTextChildren } from '../utils';
 
 const assertElementType = (
   node: TElement

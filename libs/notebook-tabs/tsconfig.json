@@ -9,7 +9,6 @@
   "references": [
     { "path": "../editor-types" },
     { "path": "../editor-plugin-factories" },
-    { "path": "../editor-plugins" },
     { "path": "../routing" },
     { "path": "../editor-language-elements" },
     { "path": "../computer-interfaces" }

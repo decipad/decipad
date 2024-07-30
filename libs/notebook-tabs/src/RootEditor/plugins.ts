@@ -292,12 +292,11 @@ const ensureDataTab: CurriedNormalizePlugin = (editor) => (entry) => {
   // But we could have more, so we have to fix a few problems.
   //
 
-  const sortedDataTabs = dataTabs.toSorted(
-    ([, a], [, b]) => b.children.length - a.children.length
-  );
-
-  const [index, tabWithMostChildren] = sortedDataTabs[0];
   const [firstTabIndex, firstTab] = dataTabs[0];
+
+  dataTabs.sort(([, a], [, b]) => b.children.length - a.children.length);
+
+  const [index, tabWithMostChildren] = dataTabs[0];
 
   //
   // Let's look in our sorted list for the data tab with the most children.

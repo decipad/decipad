@@ -6,11 +6,11 @@ import {
   isEditor,
   removeNodes,
 } from '@udecode/plate-common';
-import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import {
-  createCodeLineV2NoUiPlugin,
+  createNormalizerPluginFactory,
   createNormalizeElementIdPlugin,
-} from '@decipad/editor-plugins';
+  createCodeLineV2NoUiPlugin,
+} from '@decipad/editor-plugin-factories';
 import { getComputer } from '@decipad/computer';
 
 const dataTabStructureNormalizer = createNormalizerPluginFactory<
