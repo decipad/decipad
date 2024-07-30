@@ -62,7 +62,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
   });
 
-  it.only('Computes the program from the data tab', async () => {
+  it('Computes the program from the data tab', async () => {
     const computer = getComputer();
     const controller = new EditorController('id', []);
     new BlockProcessor(controller, computer, 0);

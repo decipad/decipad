@@ -282,7 +282,7 @@ describe.sequential('EditorController', () => {
   });
 
   describe.sequential('Migrating old documents into tabs (hard tests)', () => {
-    it.only('HARD TEST | Migrates a big notebook', () => {
+    it('HARD TEST | Migrates a big notebook', () => {
       // I recommend folding this.
       const notebook = [
         {
