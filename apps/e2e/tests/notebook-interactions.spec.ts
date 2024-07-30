@@ -270,8 +270,6 @@ test('text formatter with mouse', async ({ testUser }) => {
   ]);
 
   // compare the before styles with the current styles.
-  console.log(textStyles);
-  console.log(beforeTextStyles);
   expect(textStyles[0] > beforeTextStyles[0]).toBe(true);
   expect(textStyles[1] !== beforeTextStyles[1]).toBe(true);
 });
