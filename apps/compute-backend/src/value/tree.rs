@@ -111,3 +111,14 @@ fn tree_multiple_columns() {
     assert!(child1[0].value == DeciResult::new_float(3.0));
     assert!(child2[0].value == DeciResult::new_float(4.0));
 }
+
+#[test]
+fn tree_repeat_values() {
+    let column1 = DeciResult::from_float(vec![1.0, 1.0, 2.0]);
+    let column2 = DeciResult::from_float(vec![3.0, 4.0, 5.0]);
+
+    let column_of_columns = DeciResult::Column(vec![column1.clone(), column2.clone()]);
+
+    let tree = Tree::new(column_of_columns);
+    assert!(tree.top_level_nodes.len() == 2);
+}
