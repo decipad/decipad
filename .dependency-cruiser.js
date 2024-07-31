@@ -27,7 +27,7 @@ module.exports = {
     {
       name: 'warn-circular-problematic',
       comment: 'This dependency is part of a circular relationship',
-      severity: 'warn',
+      severity: process.env.CI ? 'ignore' : 'warn',
       from: {
         path: problematic,
       },
