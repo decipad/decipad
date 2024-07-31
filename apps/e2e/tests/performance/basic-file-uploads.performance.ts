@@ -134,7 +134,7 @@ test.describe('staging performance checks', () => {
   test('text formatter with mouse', async ({}) => {
     await notebook.selectLastParagraph();
     await page.keyboard.type('this is the content for the first paragraph');
-    await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+    await expect(page.getByTestId('paragraph-wrapper').nth(1)).toHaveText(
       'this is the content for the first paragraph'
     );
 
