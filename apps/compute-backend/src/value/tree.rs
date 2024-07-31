@@ -36,25 +36,6 @@ impl Tree {
         }
 
         return nodes;
-
-        /*
-        for index in 0..nodes.len() {
-            let (start, end) = slices[index];
-
-            let next_column_items = &next_column.as_column()[start..=end];
-            let mut next_sorted_column =
-                SortedColumn::new(DeciResult::Column(next_column_items.to_vec()));
-
-            let next_column_slices = contiguous_slice(&next_sorted_column.get_sorted().as_column());
-
-            for (start, _) in next_column_slices {
-                nodes[index].children.push(TreeNode {
-                    value: next_column_items[start].clone(),
-                    children: vec![],
-                })
-            }
-        }
-        */
     }
 
     fn construct_tree(&mut self, result: &DeciResult) {
