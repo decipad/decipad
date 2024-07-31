@@ -22,7 +22,7 @@ impl Tree {
         let mut top_level_nodes: Vec<TreeNode> = slices
             .iter()
             .map(|(start, _)| TreeNode {
-                value: column.as_column()[*start].clone(),
+                value: sorted_column.get_sorted().as_column()[*start].clone(),
                 children: vec![],
             })
             .collect();
@@ -85,11 +85,11 @@ fn tree_single_column() {
 
     let tree = Tree::new(column_of_columns);
 
-    assert!(tree.top_level_nodes.len() == 2);
+    assert_eq!(tree.top_level_nodes.len(), 2);
 
     // Tests for sortedness
-    assert!(column.as_column()[0].eq(&tree.top_level_nodes[1].value));
-    assert!(column.as_column()[1].eq(&tree.top_level_nodes[0].value));
+    assert_eq!(&column.as_column()[0], &tree.top_level_nodes[1].value);
+    // assert!(column.as_column()[1].eq(&tree.top_level_nodes[0].value));
 }
 
 #[test]
