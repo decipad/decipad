@@ -65,13 +65,12 @@ export const IntegrationList: ComponentProps<
   },
   {
     icon: <ThumbnailGoogleSheet />,
-    title: 'G Sheets via Temporal',
-    description: 'Integrate Google Sheets using temporal.io',
+    title: 'HubSpot',
+    description: "This doesn't integrate anything",
     onClick: () => {
       store.Set({
-        connectionType: 'gsheets',
+        connectionType: 'hubspot',
         stage: 'connect',
-        useTemporal: true,
       });
     },
     enabled: isFlagEnabled('TEMPORAL_INTEGRATION'),

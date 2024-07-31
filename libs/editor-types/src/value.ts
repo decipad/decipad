@@ -226,7 +226,7 @@ export type ImportElementSource =
   | 'mssql'
   | 'mariadb'
   | 'notion'
-  | 'temporal';
+  | 'hubspot';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -242,7 +242,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mssql: 'MySQL',
   mariadb: 'MariaDB',
   notion: 'Notion',
-  temporal: 'Temp',
+  hubspot: 'HubSpot',
 };
 
 export interface ImportElement extends BaseElement {

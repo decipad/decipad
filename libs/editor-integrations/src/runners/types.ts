@@ -130,16 +130,13 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
   private padId: string | undefined;
 
-  private isTemporal: boolean;
-
   // TODO, this sucks, change to object
   constructor(
     worker: LiveConnectionWorker,
     url?: string,
     types?: TypeArray,
     source?: ImportElementSource,
-    padId?: string,
-    isTemporal?: boolean
+    padId?: string
   ) {
     super(types);
 
@@ -148,7 +145,6 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.source = source ?? 'csv';
     this.query = '';
     this.padId = padId;
-    this.isTemporal = !!isTemporal;
   }
 
   public setUrl(url: string): void {
