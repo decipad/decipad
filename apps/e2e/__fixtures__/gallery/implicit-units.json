@@ -3,7 +3,7 @@
 		{
 			"children": [
 				{
-					"text": "Welcome to Decipad!"
+					"text": "Check implicit units work"
 				}
 			],
 			"type": "title",
@@ -236,6 +236,45 @@
 					"type": "table",
 					"version": 2,
 					"hideFormulas": false
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Variable"
+								}
+							],
+							"type": "structured_varname",
+							"id": "GYOqhzco7C24uEcRiQ0RU"
+						},
+						{
+							"children": [
+								{
+									"text": "sum("
+								},
+								{
+									"children": [
+										{
+											"text": ""
+										}
+									],
+									"id": "ps_UP9JtW__xkAhjDPfwc",
+									"type": "smart-ref",
+									"blockId": "D-SGvcoFGfSkVeEjsgF50",
+									"columnId": "7620c8fyc6AUZrB8otK1S",
+									"lastSeenVariableName": "Table.Tot"
+								},
+								{
+									"text": ") == £4400"
+								}
+							],
+							"type": "code_line_v2_code",
+							"id": "Ixx29abvxA6kMfdKYbDvT"
+						}
+					],
+					"id": "0SHRo0yDMOWYnrFjJfKYV",
+					"type": "code_line_v2"
 				},
 				{
 					"children": [
