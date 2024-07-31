@@ -1,4 +1,5 @@
 use wasm_bindgen::prelude::*;
+use num_bigint::BigInt;
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 #[wasm_bindgen]
@@ -15,6 +16,7 @@ pub enum DeciResult {
     Boolean(bool),
     String(String),
     Fraction(i64, i64),
+    ArbFraction(BigInt, BigInt),
     Float(f64),
     Column(Vec<DeciResult>),
 }

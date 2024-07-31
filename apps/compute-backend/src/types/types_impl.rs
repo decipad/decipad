@@ -1,12 +1,14 @@
 use std::ops::{Add, Div, Mul, Sub};
+use num_bigint::BigInt;
 
 /* ----Implements easy to use zero (mostly good for summing and similar)----  */
 use num::{
-    integer::{gcd, lcm},
-    Zero,
+    integer::{gcd, lcm}, FromPrimitive, Zero
 };
 
 use conv::ApproxInto;
+
+use crate::deci_result;
 
 use super::types::DeciResult;
 
@@ -118,6 +120,7 @@ impl DeciResult {
         match self {
             DeciResult::String(s) => s.to_string(),
             DeciResult::Float(f) => f.to_string(),
+            DeciResult::ArbFraction(n, d) => format!("{}/{}", *n, *d),
             DeciResult::Fraction(n, d) => format!("{}/{}", *n, *d),
             DeciResult::Boolean(b) => b.to_string(),
             DeciResult::Column(items) => format!(
@@ -190,6 +193,7 @@ impl DeciResult {
     pub fn negate(&self) -> DeciResult {
         match self {
             DeciResult::Float(a) => DeciResult::Float(-*a),
+            DeciResult::ArbFraction(n, d) => DeciResult::ArbFraction(-n.clone(), d.clone()),
             DeciResult::Fraction(n, d) => DeciResult::Fraction(-*n, *d),
             DeciResult::Column(items) => {
                 DeciResult::Column(items.iter().map(|x| x.negate()).collect())
@@ -211,34 +215,57 @@ impl DeciResult {
     }
 }
 
-impl Add for DeciResult {
+impl DeciResult {
+  fn add(&self, other: &DeciResult) -> DeciResult {
+    match (self, other)  {
+      (DeciResult::Float(a), DeciResult::Float(b)) => {
+        DeciResult::Float(*a + *b)
+      }
+      (DeciResult::Column(items1), DeciResult::Column(items2)) => {
+        DeciResult::Column(items1.iter().zip(items2.iter()).map(|(a, b)| a.add(b)).collect())
+      }
+      _ => panic!("soon")
+    }
+  }
+}
+
+impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
     type Output = DeciResult;
 
-    fn add(self, other: DeciResult) -> DeciResult {
+    fn add(self, other: &'b DeciResult) -> DeciResult {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(a + b),
             (DeciResult::Float(a), DeciResult::Fraction(n, d)) => {
-                DeciResult::Float(a) + DeciResult::Fraction(n, d).to_float()
+                &DeciResult::Float(*a) + &DeciResult::Fraction(*n, *d).to_float()
             }
             (DeciResult::Float(a), DeciResult::Column(items)) => DeciResult::Column(
                 items
                     .iter()
-                    .map(|x| x.clone() + DeciResult::Float(a))
+                    .map(|x| x + self)
                     .collect(),
             ),
 
             (DeciResult::Fraction(n, d), DeciResult::Float(a)) => {
-                DeciResult::Fraction(n, d).to_float() + DeciResult::Float(a)
+                &self.to_float() + other
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+              if d1 == d2 {
+                let n = n1 + n2;
+                return DeciResult::ArbFraction(n, *d1)
+              }
+
+              let denlcm = lcm(*d1, *d2);
+              let num = (denlcm * n1 / d1) + (denlcm * n2 / d2);
+
+              return DeciResult::ArbFraction(num, denlcm)
             }
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
                 if d1 == d2 {
-                    let n = n1.checked_add(n2);
+                    let n = n1.checked_add(*n2);
                     match n {
-                        Some(num) => return DeciResult::Fraction(num, d1),
+                        Some(num) => return DeciResult::Fraction(num, *d1),
                         None => {
-                            return DeciResult::Float(
-                                (n1 as f64 / d1 as f64) + (n2 as f64 / d2 as f64),
-                            );
+                            return &DeciResult::ArbFraction(BigInt::from_i64(*n1).unwrap(), BigInt::from_i64(*d1).unwrap()) + &DeciResult::ArbFraction(BigInt::from_i64(*n2).unwrap(), BigInt::from_i64(*d2).unwrap());
                         }
                     }
                 }
