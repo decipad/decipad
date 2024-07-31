@@ -1,1 +1,1 @@
-export * from './createCodeLineV2Ui';
+export * from './createCodeLineV2Plugin';
