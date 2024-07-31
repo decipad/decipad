@@ -1,5 +1,16 @@
 use crate::types::types::DeciResult;
 
+struct IndexedDeciResult<'a>(usize, &'a DeciResult);
+
+impl<'a> PartialEq for IndexedDeciResult<'a> {
+    fn eq(&self, other: &Self) -> bool {
+        let IndexedDeciResult(_, self_result) = self;
+        let IndexedDeciResult(_, other_result) = other;
+
+        return self_result == other_result;
+    }
+}
+
 pub struct SortedColumn {
     column: DeciResult,
     sort_map: Option<Vec<usize>>,
@@ -25,12 +36,13 @@ impl SortedColumn {
         self.sorted_column = Some(DeciResult::Column(result_column));
     }
 
-    pub fn get_sorted(mut self) -> DeciResult {
-        if let Some(existing_sorted_column) = self.sorted_column {
-            existing_sorted_column
+    pub fn get_sorted(&mut self) -> DeciResult {
+        if let Some(existing_sorted_column) = &self.sorted_column {
+            existing_sorted_column.clone()
         } else {
             self.sort_and_save();
             self.sorted_column
+                .clone()
                 .expect("Should not be None, since sort_and_save was called.")
         }
     }
