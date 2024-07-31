@@ -1,4 +1,4 @@
-pub fn contiguous_slice<T: Eq>(values: &T) -> Vec<(usize, usize)> {
+pub fn contiguous_slice<T: Eq>(values: &Vec<T>) -> Vec<(usize, usize)> {
     let mut slices = vec![];
 
     let mut marker: usize = 0;
@@ -8,9 +8,11 @@ pub fn contiguous_slice<T: Eq>(values: &T) -> Vec<(usize, usize)> {
             continue;
         }
 
-        slices.push((marker, index));
+        slices.push((marker, index - 1));
         marker = index;
     }
+
+    slices.push((marker, values.len() - 1));
 
     slices
 }
@@ -29,9 +31,9 @@ fn test_contiguous_slice_harder() {
     let slices3 = contiguous_slice(&vec![10, 10, 10, 30, 40, 41, 41, 41, 41, 50, 50, 100, 100]);
 
     assert_eq!(slices1, vec![(0, 1), (2, 3), (4, 5)]);
-    assert_eq!(slices2, vec![(0, 10)]);
+    assert_eq!(slices2, vec![(0, 9)]);
     assert_eq!(
         slices3,
-        vec![(0, 2), (3, 3), (4, 4), (5, 9), (10, 11), (11, 12)]
+        vec![(0, 2), (3, 3), (4, 4), (5, 8), (9, 10), (11, 12)]
     );
 }
