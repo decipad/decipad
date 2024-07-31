@@ -103,8 +103,11 @@ fn tree_multiple_columns() {
     assert!(column1.as_column()[1].eq(&tree.top_level_nodes[1].value));
 
     let child1 = &tree.top_level_nodes[0].children;
-    let child2 = &tree.top_level_nodes[0].children;
+    let child2 = &tree.top_level_nodes[1].children;
 
     assert!(child1.len() == 1);
     assert!(child2.len() == 1);
+
+    assert!(child1[0].value == DeciResult::new_float(3.0));
+    assert!(child2[0].value == DeciResult::new_float(4.0));
 }
