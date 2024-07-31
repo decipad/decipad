@@ -271,6 +271,12 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
 
               return DeciResult::ArbFraction(num, denlcm)
             }
+            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+              &self.to_arb() + other
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
+              self + &other.to_arb()
+            }
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
                 if d1 == d2 {
                     let n = n1.checked_add(*n2);

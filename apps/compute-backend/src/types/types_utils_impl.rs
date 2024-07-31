@@ -58,7 +58,9 @@ impl DeciResult {
                         DeciResult::Column(_) => {
                             sum = &sum + &item.sum_frac();
                         }
-                        _ => sum = &sum + item
+                        _ => {
+                          sum = &sum + item
+                        }
                     }
                 }
                 sum
