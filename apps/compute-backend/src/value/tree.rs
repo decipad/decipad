@@ -14,7 +14,7 @@ pub struct Tree {
 
 impl Tree {
     fn construct_node(result: &[DeciResult], start: usize, end: usize) -> Vec<TreeNode> {
-        let column = &result[0];
+        let column = &result[0].get_slice(start, end+1);
         let mut sorted_column = SortedColumn::new(column.clone());
         let slices = contiguous_slice(sorted_column.get_sorted().as_column());
 
@@ -26,8 +26,18 @@ impl Tree {
             })
             .collect();
 
-        let next_column = &result.as_column()[1];
+        if result.len() == 1 {
+          return nodes;
+        }
 
+        for index in 0..nodes.len() {
+          let (s, e) = slices[index];
+          nodes[index].children = Tree::construct_node(&result[1..], s + start, e + start);
+        }
+
+        return nodes;
+
+        /*
         for index in 0..nodes.len() {
             let (start, end) = slices[index];
 
@@ -44,8 +54,7 @@ impl Tree {
                 })
             }
         }
-
-        self.top_level_nodes = nodes;
+        */
     }
 
     fn construct_tree(&mut self, result: &DeciResult) {
@@ -67,23 +76,11 @@ impl Tree {
             return;
         }
 
-        let next_column = &result.as_column()[1];
+        let small_result = &result.as_column()[1..];
 
         for index in 0..top_level_nodes.len() {
             let (start, end) = slices[index];
-
-            let next_column_items = &next_column.as_column()[start..=end];
-            let mut next_sorted_column =
-                SortedColumn::new(DeciResult::Column(next_column_items.to_vec()));
-
-            let next_column_slices = contiguous_slice(&next_sorted_column.get_sorted().as_column());
-
-            for (start, _) in next_column_slices {
-                top_level_nodes[index].children.push(TreeNode {
-                    value: next_column_items[start].clone(),
-                    children: vec![],
-                })
-            }
+            top_level_nodes[index].children = Tree::construct_node(small_result, start, end);
         }
 
         self.top_level_nodes = top_level_nodes;
