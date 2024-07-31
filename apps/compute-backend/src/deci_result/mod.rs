@@ -120,6 +120,9 @@ fn serialize_result_iter(
             DeciResult::Float(_) => {
                 return Err(JsValue::from_str("Float serialization not implemented"))
             }
+            DeciResult::ArbFraction(_, _) => {
+              return Err(JsValue::from_str("Arbitrary Precision serialization not implemented"))
+            }
         }
     }
 

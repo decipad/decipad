@@ -179,6 +179,18 @@ impl DeciResult {
         }
     }
 
+    pub fn to_arb(&self) -> DeciResult {
+      match self {
+        DeciResult::Fraction(n, d) => DeciResult::ArbFraction(BigInt::from_i64(*n).unwrap(), BigInt::from_i64(*d).unwrap()),
+        DeciResult::ArbFraction(n, d) => self.clone(),
+        DeciResult::Float(f) => self.to_frac().to_arb(),
+        DeciResult::Column(items) => {
+          DeciResult::Column(items.iter().map(|x| x.to_arb()).collect())
+        }
+        _ => panic!("Cannot convert type to arbitrary"),
+      }
+    }
+
     pub fn to_float(&self) -> DeciResult {
         match self {
             DeciResult::Fraction(n, d) => DeciResult::Float(*n as f64 / *d as f64),
@@ -251,11 +263,11 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
             (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
               if d1 == d2 {
                 let n = n1 + n2;
-                return DeciResult::ArbFraction(n, *d1)
+                return DeciResult::ArbFraction(n, d1.clone())
               }
 
-              let denlcm = lcm(*d1, *d2);
-              let num = (denlcm * n1 / d1) + (denlcm * n2 / d2);
+              let denlcm = lcm(d1.clone(), d2.clone());
+              let num = (denlcm.clone() * n1 / d1) + (denlcm.clone() * n2 / d2);
 
               return DeciResult::ArbFraction(num, denlcm)
             }
@@ -270,24 +282,24 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                     }
                 }
 
-                let mylcm = lcm(d1, d2);
-                let nLeft = n1.checked_mul(mylcm / d1);
-                let nRight = n2.checked_mul(mylcm / d2);
+                let mylcm = lcm(*d1, *d2);
+                let n_left = n1.checked_mul(mylcm / d1);
+                let n_right = n2.checked_mul(mylcm / d2);
                 let n;
 
-                match (nLeft, nRight) {
+                match (n_left, n_right) {
                     (Some(l), Some(r)) => {
                         n = (l).checked_add(r);
                     }
                     _ => {
-                        let g1 = gcd(n1, d1);
-                        let g2 = gcd(n2, d2);
+                        let g1 = gcd(*n1, *d1);
+                        let g2 = gcd(*n2, *d2);
                         if g1 > 1 || g2 > 1 {
-                            return DeciResult::Fraction(n1 / g1, d1 / g1)
-                                + DeciResult::Fraction(n2 / g2, d2 / g2);
+                            return &DeciResult::Fraction(n1 / g1, d1 / g1)
+                                + &DeciResult::Fraction(n2 / g2, d2 / g2);
                         } else {
-                            return DeciResult::Fraction(n1, d1).to_float()
-                                + DeciResult::Fraction(n2, d2).to_float();
+                            return &self.to_arb()
+                                + &other.to_arb();
                         }
                     }
                 }
@@ -298,14 +310,14 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                         return DeciResult::Fraction(a / mygcd, den / mygcd);
                     }
                     None => {
-                        let g1 = gcd(n1, d1);
-                        let g2 = gcd(n2, d2);
+                        let g1 = gcd(*n1, *d1);
+                        let g2 = gcd(*n2, *d2);
                         if g1 > 1 || g2 > 1 {
-                            return DeciResult::Fraction(n1 / g1, d1 / g1)
-                                + DeciResult::Fraction(n2 / g2, d2 / g2);
+                            return &DeciResult::Fraction(n1 / g1, d1 / g1)
+                                + &DeciResult::Fraction(n2 / g2, d2 / g2);
                         } else {
-                            return DeciResult::Fraction(n1, d1).to_float()
-                                + DeciResult::Fraction(n2, d2).to_float();
+                            return &self.to_arb()
+                                + &other.to_arb();
                         }
                     }
                 }
@@ -313,32 +325,39 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
             (DeciResult::Fraction(n, d), DeciResult::Column(items)) => DeciResult::Column(
                 items
                     .iter()
-                    .map(|x| x.clone() + DeciResult::Fraction(n, d))
+                    .map(|x| x + self)
                     .collect(),
             ),
 
             (DeciResult::Column(items), DeciResult::Float(a)) => DeciResult::Column(
                 items
                     .iter()
-                    .map(|x| x.clone() + DeciResult::Float(a))
+                    .map(|x| x + other)
                     .collect(),
             ),
             (DeciResult::Column(items), DeciResult::Fraction(n, d)) => DeciResult::Column(
                 items
                     .iter()
-                    .map(|x| x.clone() + DeciResult::Fraction(n, d))
+                    .map(|x| x + other)
                     .collect(),
             ),
             (DeciResult::Column(items1), DeciResult::Column(items2)) => DeciResult::Column(
                 items1
                     .iter()
                     .zip(items2.iter())
-                    .map(|(a, b)| a.clone() + b.clone())
+                    .map(|(a, b)| a + b)
                     .collect(),
             ),
             _ => panic!("Cannot add these types"),
         }
     }
+}
+
+impl Add for DeciResult {
+  type Output = DeciResult;
+  fn add(self, other: DeciResult) -> DeciResult {
+    &self + &other
+  }
 }
 
 impl<T> Add<T> for DeciResult
@@ -348,7 +367,7 @@ where
     type Output = DeciResult;
 
     fn add(self, other: T) -> DeciResult {
-        self + DeciResult::Float(other.approx_into().unwrap())
+        &self + &DeciResult::Float(other.approx_into().unwrap())
     }
 }
 
@@ -356,7 +375,7 @@ impl Sub for DeciResult {
     type Output = DeciResult;
 
     fn sub(self, other: DeciResult) -> DeciResult {
-        self + other.negate()
+        &self + &other.negate()
     }
 }
 
