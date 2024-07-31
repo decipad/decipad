@@ -26,6 +26,7 @@ export const availableFlags = [
   'ENABLE_COMMENTS',
   'GOOGLE_SHEET_INTEGRATION',
   'TEMPORAL_INTEGRATION',
+  'PRIVATE_LINK_ANALYTICS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
