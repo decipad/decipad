@@ -320,23 +320,9 @@ export const serializeResultIter = async <T extends Result>(
       }
 
       case 'type-error': {
-        const errorResult = result as Result<'type-error'>;
         typeArray.push(ResultType.TypeError);
         typeArray.push(dataLength.n);
-        typeArray.push(1);
-
-        const errorObject = {
-          errorCause: errorResult.type.errorCause,
-          errorLocation: errorResult.type.errorLocation,
-        };
-        const errorObjectStr = JSON.stringify(errorObject);
-        const errorObjectData = new TextEncoder().encode(errorObjectStr);
-        typeArray.push(ResultType.String);
-        typeArray.push(dataLength.n);
-        typeArray.push(errorObjectStr.length);
-
-        dataArray.push(errorObjectData);
-        dataLength.n += errorObjectData.length;
+        typeArray.push(0);
         break;
       }
       case 'pending': {
@@ -763,21 +749,14 @@ const deserializeResultIter = (
     }
 
     case ResultType.TypeError: {
-      // Deserialize the error information string
-      const errorInfoResult = deserializeResultIter(
-        data,
-        typeDescription,
-        typeDescriptionPointer + 1
-      ) as Result<'string'>;
-
-      // Parse the error information
-      const errorInfo = JSON.parse(errorInfoResult.value);
-
       return {
         type: {
           kind: 'type-error',
-          errorCause: errorInfo.errorCause,
-          errorLocation: errorInfo.errorLocation,
+          errorCause: {
+            errType: 'free-form',
+            // This isn't ideal, but would require a lot of work on the Rust side to make it better.
+            message: 'Error message lost in ABI translation.',
+          },
         },
         value: undefined,
       };

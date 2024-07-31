@@ -233,8 +233,22 @@ fn serialize_result_iter(
                 }
             }
 
-            DeciResult::TypeError => return Err(ErrorKind::InvalidData),
-            DeciResult::Pending => return Err(ErrorKind::InvalidData),
+            DeciResult::TypeError => {
+                type_array.extend_from_slice(&[
+                    ResultType::TypeError as usize,
+                    *data_length as usize,
+                    0,
+                ]);
+
+            }
+            DeciResult::Pending => {
+                type_array.extend_from_slice(&[
+                    ResultType::Pending as usize,
+                    *data_length as usize,
+                    0,
+                ]);
+
+            }
         }
     }
 
@@ -853,6 +867,20 @@ mod serialize_result_tests {
             .to_vec();
         assert_eq!(data, expected_data);
     }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_type_error() {
+        let result = serialize_result(DeciResult::TypeError).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![9, 0, 0]);
+        assert_eq!(result.data().to_vec(), vec![]);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_pending() {
+        let result = serialize_result(DeciResult::Pending).unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![10, 0, 0]);
+        assert_eq!(result.data().to_vec(), vec![]);
+    }
 }
 
 #[cfg(test)]
@@ -1318,8 +1346,8 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_type_error() {
-        let type_array = BigUint64Array::from(&[9, 0, 0][..]);  // Pending
-        let data_array = Uint8Array::new_with_length(0);  // Empty data for Pending
+        let type_array = BigUint64Array::from(&[9, 0, 0][..]); // Pending
+        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
 
         let serialized_type_error = SerializedResult::new(type_array, data_array);
 
@@ -1330,8 +1358,8 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_pending() {
-        let type_array = BigUint64Array::from(&[10, 0, 0][..]);  // Pending
-        let data_array = Uint8Array::new_with_length(0);  // Empty data for Pending
+        let type_array = BigUint64Array::from(&[10, 0, 0][..]); // Pending
+        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
 
         let serialized_pending = SerializedResult::new(type_array, data_array);
 
@@ -1339,5 +1367,4 @@ mod deserialize_result_tests {
 
         assert_eq!(result, DeciResult::Pending);
     }
-
 }

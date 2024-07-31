@@ -549,12 +549,8 @@ describe('serializeResult', () => {
     });
 
     expect(result).toEqual({
-      type: new BigUint64Array([9n, 0n, 1n, 3n, 0n, 163n]),
-      data: new Uint8Array(
-        new TextEncoder().encode(
-          '{"errorCause":{"errType":"free-form","message":"Some error message"},"errorLocation":{"start":{"line":1,"column":1,"char":1},"end":{"line":2,"column":2,"char":2}}}'
-        ).buffer
-      ),
+      type: new BigUint64Array([9n, 0n, 0n]),
+      data: new Uint8Array(),
     });
   });
 
@@ -1107,20 +1103,9 @@ describe('deserializeResult', () => {
   });
 
   it('should deserialize a type error', () => {
-    const errorData = {
-      errorCause: {
-        errType: 'free-form',
-        message: 'Some error message',
-      },
-      errorLocation: {
-        start: { line: 1, column: 1, char: 1 },
-        end: { line: 2, column: 2, char: 2 },
-      },
-    };
-
     const serializedTypeError: SerializedResult = {
-      type: new BigUint64Array([9n, 0n, 1n, 3n, 0n, 163n]),
-      data: new Uint8Array(new TextEncoder().encode(JSON.stringify(errorData))),
+      type: new BigUint64Array([9n, 0n, 0n]),
+      data: new Uint8Array(),
     };
 
     const result = deserializeResult(serializedTypeError);
@@ -1128,7 +1113,10 @@ describe('deserializeResult', () => {
     expect(result).toEqual({
       type: {
         kind: 'type-error',
-        ...errorData,
+        errorCause: {
+          errType: 'free-form',
+          message: 'Error message lost in ABI translation.',
+        },
       },
       value: undefined,
     });
