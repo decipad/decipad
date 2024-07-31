@@ -156,6 +156,15 @@
       "@decipad/remote-computer-worker/client": [
         "libs/remote-computer-worker/src/client/index.ts"
       ],
+      "@decipad/remote-computer-cache/client": [
+        "libs/remote-computer-cache/src/client/index.ts"
+      ],
+      "@decipad/remote-computer-cache/worker": [
+        "libs/remote-computer-cache/src/worker/index.ts"
+      ],
+      "@decipad/remote-computer-cache/server": [
+        "libs/remote-computer-cache/src/server/index.ts"
+      ],
       "@decipad/retry": ["libs/retry/src/index.ts"],
       "@decipad/routing": ["libs/routing/src/index.ts"],
       "@decipad/server-side-rendering": [
@@ -191,11 +200,13 @@
       "@decipad/ui": ["libs/ui/src/index.ts"],
       "@decipad/universal-compare": ["libs/universal-compare/src/index.ts"],
       "@decipad/utils": ["libs/utils/src/index.ts"],
+      "@decipad/wasm": ["libs/compute-backend-js/src/index.ts"],
       "@decipad/webpack-config": ["libs/webpack-config/src/index.ts"],
       "@decipad/y-dynamodb": ["libs/y-dynamodb/src/index.ts"],
       "@decipad/y-indexeddb": ["libs/y-indexeddb/src/index.ts"],
       "@decipad/y-lambdawebsocket": ["libs/y-lambdawebsocket/src/index.ts"],
-      "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"]
+      "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
+      "@decipad/postmessage-rpc": ["libs/postmessage-rpc/src/index.ts"]
     }
   },
   "files": [],

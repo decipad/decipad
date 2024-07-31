@@ -40,6 +40,7 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 */
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
+<<<<<<< HEAD
 */
 export enum ComputeErrors {
   IncorrectType = 0,
@@ -47,6 +48,8 @@ export enum ComputeErrors {
   InferError = 2,
 }
 /**
+=======
+>>>>>>> main
 */
 export enum DeciType {
   Number = 0,
@@ -75,11 +78,6 @@ export class ComputeBackend {
   constructor();
 /**
 * @param {string} id
-* @param {Float64Array} value
-*/
-  insert_number_column(id: string, value: Float64Array): void;
-/**
-* @param {string} id
 * @param {bigint} start
 * @param {bigint} end
 * @returns {Float64Array | undefined}
@@ -103,6 +101,42 @@ export class ComputeBackend {
 * @returns {number}
 */
   sum(id: string): number;
+/**
+* @param {Float64Array} value
+* @returns {number}
+*/
+  sum_from_js(value: Float64Array): number;
+/**
+* @param {BigInt64Array} numerators
+* @param {BigInt64Array} denominator
+* @returns {BigInt64Array}
+*/
+  sum_from_js_frac(numerators: BigInt64Array, denominator: BigInt64Array): BigInt64Array;
+/**
+* @param {object} result
+* @returns {number}
+*/
+  sum_result_fraction_column(result: object): number;
+/**
+* @param {object} result
+* @returns {number}
+*/
+  min_result_fraction_column(result: object): number;
+/**
+* @param {object} result
+* @returns {number}
+*/
+  max_result_fraction_column(result: object): number;
+/**
+* @param {object} result
+* @returns {number}
+*/
+  mean_result_fraction_column(result: object): number;
+/**
+* @param {object} result
+* @returns {boolean}
+*/
+  test_deserialization(result: object): boolean;
 /**
 * @param {string} id
 * @param {bigint} n

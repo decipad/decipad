@@ -1,4 +1,3 @@
-/* eslint-disable playwright/no-skipped-test */
 import os from 'node:os';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
@@ -83,7 +82,7 @@ test('Count how many times table cells render', async ({ testUser }) => {
   });
 });
 
-test.skip('Basic Table Interactions + Collisions', async ({ testUser }) => {
+test('Basic Table Interactions + Collisions', async ({ testUser }) => {
   await test.step('creates 2 tables and names them', async () => {
     await testUser.notebook.focusOnBody();
     await createTable(testUser.page);
@@ -235,7 +234,7 @@ test.skip('Basic Table Interactions + Collisions', async ({ testUser }) => {
   });
 });
 
-test.skip('Basic Table', async ({ testUser }) => {
+test('Basic Table', async ({ testUser }) => {
   await test.step('creates table', async () => {
     await testUser.notebook.focusOnBody();
     await createTable(testUser.page);
@@ -858,4 +857,15 @@ test('table categories', async ({ testUser }) => {
       tableCopy.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
   }
+});
+
+test('table smart row', async ({ testUser }) => {
+  await testUser.notebook.focusOnBody();
+  await createTable(testUser.page);
+  await writeInTable(testUser.page, '200 € per hour', 1, 1);
+  await writeInTable(testUser.page, '150', 2, 1);
+  await writeInTable(testUser.page, '160', 3, 1);
+  await clickCalculateFirstColumn(testUser.page, 'Table');
+  await testUser.page.getByText('Sum').click();
+  await expect(testUser.page.getByText('€510 per hour')).toBeVisible();
 });

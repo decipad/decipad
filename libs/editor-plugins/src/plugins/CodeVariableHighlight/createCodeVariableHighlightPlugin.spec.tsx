@@ -100,9 +100,9 @@ describe.sequential('variable highlights', () => {
     const { getByText, getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -153,9 +153,9 @@ describe.sequential('variable highlights', () => {
     const { getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -214,9 +214,9 @@ describe.sequential('variable highlights', () => {
     const { getByText, getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -270,9 +270,9 @@ describe.sequential('variable highlights', () => {
     const { getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -321,9 +321,9 @@ describe.sequential('variable highlights', () => {
     const { getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -417,9 +417,9 @@ describe.sequential('variable highlights', () => {
     const { getAllByText } = render(
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},

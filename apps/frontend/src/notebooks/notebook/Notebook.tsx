@@ -2,6 +2,7 @@ import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useRecordPadEventMutation,
 } from '@decipad/graphql-client';
 import {
   AnnotationArray,
@@ -18,7 +19,6 @@ import {
   NotebookPage,
   TopbarPlaceholder,
   AddCreditsModal,
-  useSetCssVarWidth,
   PaywallModal,
 } from '@decipad/ui';
 import type { FC } from 'react';
@@ -31,6 +31,7 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
+import { getAnonUserMetadata } from '@decipad/utils';
 
 /**
  * Entire Application Wrapper.
@@ -44,6 +45,7 @@ export const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     embed: _embed,
+    alias: aliasId,
   } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
@@ -56,6 +58,37 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const [, recordPadEvent] = useRecordPadEventMutation();
+
+  const onRecordPadEvent = useCallback(
+    async (name: string, meta: string) => {
+      if (aliasId) {
+        await recordPadEvent({
+          padId: notebookId,
+          aliasId,
+          name,
+          meta,
+        });
+      }
+    },
+    [notebookId, recordPadEvent, aliasId]
+  );
+
+  // TODO: fix all this stuffs
+  useEffect(() => {
+    const onRecordReaderLoadPad = async () => {
+      const meta = (await getAnonUserMetadata()).join(', ');
+      if (!docsync?.isReadOnly) {
+        return;
+      }
+      await onRecordPadEvent('notebook_load', meta);
+    };
+
+    if (docsync) {
+      onRecordReaderLoadPad();
+    }
+  }, [docsync, onRecordPadEvent]);
 
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
@@ -78,7 +111,6 @@ export const Notebook: FC = () => {
     workspaceInfo,
   } = useCurrentWorkspaceStore();
 
-  const articleRef = useSetCssVarWidth('editorWidth');
   const [scenarioId] = useScenarioNavigate();
   const props = {
     notebookId,
@@ -120,7 +152,7 @@ export const Notebook: FC = () => {
             value={{
               annotations,
               setAnnotations,
-              articleRef,
+              aliasId: aliasId || null,
               scenarioId: scenarioId || null,
               expandedBlockId,
               handleExpandedBlockId,
@@ -144,7 +176,6 @@ export const Notebook: FC = () => {
                   <Topbar {...props} />
                 </Suspense>
               }
-              articleRef={articleRef}
               sidebar={
                 <Suspense>
                   <Sidebar {...props} />

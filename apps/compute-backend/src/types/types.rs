@@ -1,41 +1,6 @@
 use wasm_bindgen::prelude::*;
-
-pub trait DeciCommon {
-    fn get_frac(&self) -> (i64, i64);
-    fn get_float(&self) -> f64;
-    fn reduce(&mut self);
-    fn to_frac(&self) -> DeciFrac;
-    fn to_float(&self) -> DeciFloat;
-}
-
-#[derive(Debug, Copy, Clone)]
-pub struct DeciFloat {
-    pub val: f64,
-    pub inf: bool,
-    pub und: bool,
-}
-
-#[derive(Debug, Copy, Clone, Ord)]
-pub struct DeciFrac {
-    pub n: i64,
-    pub d: i64,
-    pub inf: bool,
-    pub und: bool,
-}
-
-#[derive(Debug, Clone)]
-pub enum NCol {
-    FracCol(Vec<DeciFrac>),
-    FloatCol(Vec<DeciFloat>),
-}
-
-// Results | Extract into seperate file
-#[derive(Debug, Clone)]
-pub enum DeciValue {
-    NumberColumn(NCol),
-    BooleanColumn(Vec<bool>),
-    StringColumn(Vec<String>),
-}
+use chrono::NaiveDateTime;
+use std::{collections::HashMap, io::ErrorKind};
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 #[wasm_bindgen]
@@ -47,6 +12,34 @@ pub enum DeciType {
     Table,
 }
 
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct Row {
+    pub row_index_name: String,
+    pub cells: HashMap<String, DeciResult>,
+}
+
+#[derive(Clone, PartialEq, Debug, Default)]
+pub struct Table {
+    pub index_name: Option<String>,
+    pub delegates_index_to: Option<String>,
+    pub column_names: Vec<String>,
+    pub columns: Vec<Vec<DeciResult>>,
+}
+
+
+#[derive(Clone, PartialEq, Debug, Copy)]
+pub enum DateSpecificity {
+    None = 0,
+    Year,
+    Quarter,
+    Month,
+    Day,
+    Hour,
+    Minute,
+    Second,
+    Millisecond,
+}
+
 #[derive(Clone, Debug)]
 pub enum DeciResult {
     Boolean(bool),
@@ -54,4 +47,10 @@ pub enum DeciResult {
     Fraction(i64, i64),
     Float(f64),
     Column(Vec<DeciResult>),
+    Date(Option<NaiveDateTime>, DateSpecificity),
+    Table(Table),
+    Range(Vec<DeciResult>),
+    Row(Row),
+    TypeError,
+    Pending,
 }

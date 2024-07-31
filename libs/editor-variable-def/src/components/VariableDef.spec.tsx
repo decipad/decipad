@@ -1,3 +1,4 @@
+import { it, describe, beforeEach, expect } from 'vitest';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -67,9 +68,9 @@ describe('Variable def expression element', () => {
     wrapper = ({ children }) => (
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},
@@ -146,9 +147,9 @@ describe('Variable def slider element', () => {
     wrapper = ({ children }) => (
       <AnnotationsProvider
         value={{
+          aliasId: null,
           annotations: [],
           setAnnotations: () => {},
-          articleRef: { current: null },
           scenarioId: null,
           expandedBlockId: null,
           handleExpandedBlockId: () => {},

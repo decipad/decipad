@@ -1,7 +1,6 @@
-import {
-  SerializedType,
-  SerializedTypeKind,
-} from '@decipad/language-interfaces';
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-bitwise */
 import DeciNumber from '@decipad/number';
 import {
   AnyResult,
@@ -331,35 +330,6 @@ export const serializeResultIter = async <T extends Result>(
         typeArray.push(0);
         break;
       }
-      // removing for now as it's untested
-      // case 'function': {
-      //   const functionResult = result as Result<'function'>;
-      //   typeArray.push(ResultType.Function);
-      //   typeArray.push(dataLength.n);
-      //   typeArray.push(3);
-      //   const body = JSON.stringify(functionResult.value.body);
-
-      //   nextResults.push({
-      //     type: { kind: 'string' },
-      //     value: body,
-      //   });
-      //   nextResults.push({
-      //     type: {
-      //       kind: 'materialized-column',
-      //       cellType: { kind: 'string' },
-      //       indexedBy: 'number',
-      //     },
-      //     value: functionResult.value.argumentNames,
-      //   });
-      //   const data = await functionResult.value.getData();
-      //   nextResults.push({
-      //     type: {
-      //       kind: 'anything',
-      //     },
-      //     value: data,
-      //   });
-      //   break;
-      // }
     }
   }
 
@@ -684,7 +654,6 @@ const deserializeResultIter = (
           typeDescription,
           typeDescriptionPointer + 3 + childCount + i
         ) as Result<'column'>;
-        console.log(res);
         columnTypes.push(res.type.cellType);
         columns.push(res);
       }
