@@ -49,11 +49,9 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   const blockIndex = controller.children[1].children.findIndex(
     (c) => c.id === editingId
   );
-  if (blockIndex === -1) {
-    throw new Error('Do not know where this block is.');
-  }
 
-  const block = controller.children[1].children[blockIndex];
+  const block =
+    blockIndex === -1 ? undefined : controller.children[1].children[blockIndex];
 
   useEffect(() => {
     const { apply } = codeEditor;
@@ -76,6 +74,10 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
     };
   }, [blockIndex, codeEditor, controller]);
 
+  if (block == null) {
+    return <div>Loading...</div>;
+  }
+
   const [varName, code] = block.children;
 
   return (
@@ -83,8 +85,8 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Edit Variable</p>
-          <div>
-            <Close onClick={onClose} />
+          <div onClick={onClose}>
+            <Close />
           </div>
         </div>
         <Plate<DataDrawerEditorValue>
@@ -148,8 +150,8 @@ export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Add Variable</p>
-          <div>
-            <Close onClick={onClose} />
+          <div onClick={onClose}>
+            <Close />
           </div>
         </div>
         <Plate<DataDrawerEditorValue>
