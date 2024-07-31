@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-imports */
 import { Writable } from 'utility-types';
 import { getConstantByName } from '@decipad/language-builtins';
