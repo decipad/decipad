@@ -43,6 +43,7 @@ criterion = {version = "0.5.1"}
 # Tell `rustc` to optimize for small code size.
 opt-level = "s"
 
+
 [[bench]]
 name = "sum_runtime"
 harness = false
