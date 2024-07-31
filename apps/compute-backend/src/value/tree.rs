@@ -13,6 +13,41 @@ pub struct Tree {
 }
 
 impl Tree {
+    fn construct_node(result: &[DeciResult], start: usize, end: usize) -> Vec<TreeNode> {
+        let column = &result[0];
+        let mut sorted_column = SortedColumn::new(column.clone());
+        let slices = contiguous_slice(sorted_column.get_sorted().as_column());
+
+        let mut nodes: Vec<TreeNode> = slices
+            .iter()
+            .map(|(start, _)| TreeNode {
+                value: sorted_column.get_sorted().as_column()[*start].clone(),
+                children: vec![],
+            })
+            .collect();
+
+        let next_column = &result.as_column()[1];
+
+        for index in 0..nodes.len() {
+            let (start, end) = slices[index];
+
+            let next_column_items = &next_column.as_column()[start..=end];
+            let mut next_sorted_column =
+                SortedColumn::new(DeciResult::Column(next_column_items.to_vec()));
+
+            let next_column_slices = contiguous_slice(&next_sorted_column.get_sorted().as_column());
+
+            for (start, _) in next_column_slices {
+                nodes[index].children.push(TreeNode {
+                    value: next_column_items[start].clone(),
+                    children: vec![],
+                })
+            }
+        }
+
+        self.top_level_nodes = nodes;
+    }
+
     fn construct_tree(&mut self, result: &DeciResult) {
         let column = &result.as_column()[0];
         let mut sorted_column = SortedColumn::new(column.clone());
@@ -164,4 +199,40 @@ fn tree_repeat_column_values() {
 
     assert_eq!(child2[0].value, DeciResult::Float(5.0));
     assert_eq!(child2[1].value, DeciResult::Float(7.0));
+}
+
+//
+// 1 -> [3 -> [10, 20]];
+// 2 -> [5 -> [40, 40], 7 -> [50]]
+//
+
+#[test]
+fn tree_recursive_columns() {
+    let column1 = DeciResult::from_float(vec![1.0, 1.0, 2.0, 2.0, 2.0]);
+    let column2 = DeciResult::from_float(vec![3.0, 3.0, 5.0, 5.0, 7.0]);
+    let column3 = DeciResult::from_float(vec![10.0, 20.0, 30.0, 40.0, 50.0]);
+
+    let column_of_columns =
+        DeciResult::Column(vec![column1.clone(), column2.clone(), column3.clone()]);
+
+    let tree = Tree::new(column_of_columns);
+    assert!(tree.top_level_nodes.len() == 2);
+
+    let child1 = &tree.top_level_nodes[0].children;
+    let child2 = &tree.top_level_nodes[1].children;
+
+    assert_eq!(child1.len(), 1);
+    assert_eq!(child2.len(), 2);
+
+    assert_eq!(child1[0].value, DeciResult::Float(3.0));
+
+    assert_eq!(child2[0].value, DeciResult::Float(5.0));
+    assert_eq!(child2[1].value, DeciResult::Float(7.0));
+
+    let nested_child1 = &child1[0].children; // [10, 20]
+
+    assert_eq!(nested_child1.len(), 2);
+
+    assert_eq!(nested_child1[0].value, DeciResult::Float(10.0));
+    assert_eq!(nested_child1[1].value, DeciResult::Float(20.0));
 }
