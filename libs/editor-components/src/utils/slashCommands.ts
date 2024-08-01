@@ -159,7 +159,7 @@ export const execute = async ({
         await insertDrawBelow(editor, path);
         break;
       case 'layout':
-        await insertLayoutBelow(editor, path);
+        insertLayoutBelow(editor, path);
         break;
       case 'upload-image':
         setFileType('image' as FileType);

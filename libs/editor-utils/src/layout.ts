@@ -81,10 +81,7 @@ export const wrapIntoLayout = (
   }
 };
 
-export const insertLayoutBelow = async (
-  editor: MyEditor,
-  path: Path
-): Promise<void> => {
+export const insertLayoutBelow = (editor: MyEditor, path: Path) => {
   // Copy width and column widths from previous layout if present
   const previousLayout =
     path[0] === 0
