@@ -13,53 +13,53 @@ export const DataDrawerEditor = styled.div({
   '> div': {
     width: '100%',
   },
+});
+
+export const DataDrawerNameWrapper = styled.div({
+  borderRadius: '8px',
+  border: `1px solid ${cssVar('borderDefault')}`,
+
+  flexBasis: '300px',
+
+  display: 'flex',
 
   '> div:first-of-type': {
-    borderRadius: '8px',
     border: `1px solid ${cssVar('borderDefault')}`,
+    width: '100%',
+    borderRadius: '8px',
 
-    flexBasis: '300px',
+    padding: '0px 8px',
 
     display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
 
-    '> div:first-of-type': {
-      border: `1px solid ${cssVar('borderDefault')}`,
-      width: '100%',
-      borderRadius: '8px',
-
-      padding: '0px 8px',
-
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-
-      whiteSpace: 'pre',
-    },
-
-    '> div:last-of-type': {
-      width: '100%',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-
-      padding: '0px 8px',
-    },
+    whiteSpace: 'pre',
   },
 
   '> div:last-of-type': {
-    borderRadius: '8px',
-    border: `1px solid ${cssVar('borderDefault')}`,
-    padding: '8px 12px',
+    width: '100%',
     display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
 
-    '::before': {
-      content: '"="',
-      marginRight: '8px',
-    },
+    padding: '0px 8px',
+  },
+});
 
-    '> aside': {
-      marginLeft: 'auto',
-    },
+export const DataDrawerCodeWrapper = styled.div({
+  borderRadius: '8px',
+  border: `1px solid ${cssVar('borderDefault')}`,
+  padding: '8px 12px',
+  display: 'flex',
+
+  '::before': {
+    content: '"="',
+    marginRight: '8px',
+  },
+
+  '> aside': {
+    marginLeft: 'auto',
   },
 });
 
@@ -83,23 +83,6 @@ export const DataDrawerWrapper = styled.div({
 
     display: 'flex',
     alignItems: 'center',
-
-    '> div:first-of-type': {
-      width: '24px',
-      height: '24px',
-      borderRadius: '8px',
-      padding: '4px',
-      marginLeft: 'auto',
-
-      border: `1px solid ${cssVar('borderDefault')}`,
-      backgroundColor: cssVar('backgroundAccent'),
-
-      svg: {
-        cursor: 'pointer',
-        width: '100%',
-        height: '100%',
-      },
-    },
   },
 
   '> footer:last-of-type': {
@@ -107,5 +90,22 @@ export const DataDrawerWrapper = styled.div({
     flexDirection: 'column',
     gap: '4px',
     marginTop: 'auto',
+  },
+});
+
+export const DataDrawerCloseButton = styled.div({
+  width: '24px',
+  height: '24px',
+  borderRadius: '8px',
+  padding: '4px',
+  marginLeft: 'auto',
+
+  border: `1px solid ${cssVar('borderDefault')}`,
+  backgroundColor: cssVar('backgroundAccent'),
+
+  svg: {
+    cursor: 'pointer',
+    width: '100%',
+    height: '100%',
   },
 });

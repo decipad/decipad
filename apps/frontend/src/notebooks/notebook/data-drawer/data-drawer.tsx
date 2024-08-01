@@ -3,7 +3,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { FC, useEffect, useState } from 'react';
 import { createDataDrawerEditor } from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
-import { DataDrawerWrapper } from './styles';
+import { DataDrawerCloseButton, DataDrawerWrapper } from './styles';
 import { Close } from 'libs/ui/src/icons';
 import { Button, p13Bold, p14Bold } from '@decipad/ui';
 import {
@@ -85,9 +85,9 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Edit Variable</p>
-          <div onClick={onClose}>
+          <DataDrawerCloseButton onClick={onClose}>
             <Close />
-          </div>
+          </DataDrawerCloseButton>
         </div>
         <Plate<DataDrawerEditorValue>
           editor={codeEditor}
@@ -150,9 +150,9 @@ export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>Add Variable</p>
-          <div onClick={onClose}>
+          <DataDrawerCloseButton onClick={onClose}>
             <Close />
-          </div>
+          </DataDrawerCloseButton>
         </div>
         <Plate<DataDrawerEditorValue>
           editor={codeEditor}

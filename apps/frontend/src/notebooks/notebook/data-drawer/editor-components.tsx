@@ -5,7 +5,12 @@ import { Children, useMemo } from 'react';
 import { useDataDrawerContext } from './types';
 import { parseExpression } from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
-import { DataDrawerEditor, FormulaUnitDrawer } from './styles';
+import {
+  DataDrawerCodeWrapper,
+  DataDrawerEditor,
+  DataDrawerNameWrapper,
+  FormulaUnitDrawer,
+} from './styles';
 import { CodeResult, StructuredInputUnits, cssVar } from '@decipad/ui';
 import { Formula } from 'libs/ui/src/icons';
 import { getNodeString } from '@udecode/plate-common';
@@ -50,7 +55,7 @@ export const DataDrawerEditingComponent: PlateComponent = ({
 
   return (
     <DataDrawerEditor spellCheck={false}>
-      <div>
+      <DataDrawerNameWrapper>
         <div
           css={{
             '::before': {
@@ -79,15 +84,15 @@ export const DataDrawerEditingComponent: PlateComponent = ({
             </FormulaUnitDrawer>
           )}
         </div>
-      </div>
-      <div>
+      </DataDrawerNameWrapper>
+      <DataDrawerCodeWrapper>
         <div>{code}</div>
         {result && !isEmpty && (
           <aside contentEditable={false}>
             <CodeResult {...result} />
           </aside>
         )}
-      </div>
+      </DataDrawerCodeWrapper>
     </DataDrawerEditor>
   );
 };
