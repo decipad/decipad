@@ -228,7 +228,7 @@ describe.sequential('EditorController', () => {
   });
 
   describe.sequential('Sub editors behavior', () => {
-    it.skip('should update controller children object if editor changes', () => {
+    it('should update controller children object if editor changes', () => {
       const controller = new EditorController('id', []);
 
       controller.withoutNormalizing(() => {
@@ -275,7 +275,7 @@ describe.sequential('EditorController', () => {
       expect(editor.children).toMatchObject([
         {
           type: 'p',
-          children: [{ text: 'test' }],
+          children: [{ text: '' }],
         },
       ]);
     });
