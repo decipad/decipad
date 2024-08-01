@@ -18,6 +18,7 @@ import { blockAlignment, editorLayout } from '../../../styles';
 import { BlockDragHandle } from '../BlockDragHandle/BlockDragHandle';
 import { EditorBlock } from '../EditorBlock/EditorBlock';
 import { NewElementLine } from '../NewElementLine/NewElementLine';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -116,6 +117,7 @@ export const DraggableBlock = ({
   isMultipleSelection = false,
   insideLayout = false,
   hasPadding = false,
+  fullWidth = false,
   isCentered = false,
   hasPreviousSibling,
 
@@ -148,6 +150,7 @@ export const DraggableBlock = ({
     <EditorBlock
       isHidden={isHidden}
       blockKind={blockKind}
+      fullWidth={fullWidth}
       ref={blockRef}
       {...props}
     >
@@ -258,6 +261,9 @@ export const DraggableBlock = ({
           css={[
             isHidden ? hiddenEditorBlockStyle : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
+            // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
+            !insideLayout &&
+              !fullWidth && { maxWidth: slimBlockWidth, width: '100%' },
             hasPadding && { padding: '0.75rem' },
           ]}
           // See LayoutColumn in @decipad/editor-components
