@@ -168,28 +168,51 @@ describe('serializeResult', () => {
     });
   });
 
-  // it('should serialize a column of bools', async () => {
-  //   const column = await serializeResultForRust({
-  //     type: {
-  //       kind: 'column',
-  //       indexedBy: 'number',
-  //       cellType: { kind: 'boolean' },
-  //     },
-  //     value: async function* () {
-  //       yield true;
-  //       yield false;
-  //       yield true;
-  //     },
-  //   });
+  it.skip('should serialize a column of bools with compression', async () => {
+    const column = await serializeResult({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: { kind: 'boolean' },
+      },
+      value: async function* () {
+        yield true;
+        yield false;
+        yield true;
+      },
+    });
 
-  //   expect(column).toEqual({
-  //     type: new BigUint64Array([
-  //       ...[4n, 1n, 3n], // column
-  //       ...[0n | (1n << 63n), 3n, 1n], // booleans
-  //     ]),
-  //     data: new Uint8Array([1, 0, 1]),
-  //   });
-  // });
+    expect(column).toEqual({
+      type: new BigUint64Array([
+        ...[4n, 1n, 3n], // column
+        ...[0n | (1n << 63n), 3n, 1n], // booleans
+      ]),
+      data: new Uint8Array([1, 0, 1]),
+    });
+  });
+
+  it('should serialize a column of bools without compression', async () => {
+    const result = await serializeResult({
+      type: {
+        kind: 'column',
+        indexedBy: 'number',
+        cellType: { kind: 'boolean' },
+      },
+      value: async function* () {
+        yield true;
+        yield false;
+        yield true;
+      },
+    });
+
+    expect(chunk(Array.from(result.type), 3)).toEqual([
+      [4n, 1n, 3n], // column
+      [0n, 0n, 1n],
+      [0n, 1n, 1n],
+      [0n, 2n, 1n],
+    ]);
+    expect(result.data).toEqual(new Uint8Array([1, 0, 1]));
+  });
 
   it('should serialize a column of strings', async () => {
     const column = await serializeResult({
