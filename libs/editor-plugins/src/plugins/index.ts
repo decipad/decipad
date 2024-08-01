@@ -29,7 +29,6 @@ export * from './MagicNumber';
 export * from './Media';
 export * from './Migrations/index';
 export * from './NormalizeLayout';
-export * from './NormalizeColumns';
 export * from './NormalizeEditor';
 export * from './NormalizeLinkPlugin';
 export * from './NormalizeListPlugin';

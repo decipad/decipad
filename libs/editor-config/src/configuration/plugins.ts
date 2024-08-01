@@ -36,7 +36,6 @@ import {
   createMigrateStructuredInputs,
   createMigrateTableDropdownToId,
   createNavigationPlugin,
-  createNormalizeCodeLinePlugin,
   createNormalizeLayoutPlugin,
   createNormalizeEditorPlugin,
   createNormalizeLinkPlugin,
