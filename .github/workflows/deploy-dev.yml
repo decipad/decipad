@@ -236,6 +236,9 @@ jobs:
           path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
           retention-days: 3
 
+      - name: Upload Summary Results
+        run: yarn upload-performance-results
+
   notify-performance:
     name: Discord Notification for Performance Tests
     runs-on: ubuntu-latest
