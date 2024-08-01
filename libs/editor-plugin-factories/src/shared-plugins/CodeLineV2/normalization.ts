@@ -22,11 +22,11 @@ import {
   isElement,
 } from '@udecode/plate-common';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
-import {
-  type NormalizerReturnValue,
-  createNormalizerPlugin,
-} from '@decipad/editor-plugin-factories';
 import { normalizePlainTextChildren } from '../utils';
+import {
+  NormalizerReturnValue,
+  createNormalizerPlugin,
+} from '../../normalizerPlugin';
 
 const assertElementType = (
   node: TElement
