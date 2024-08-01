@@ -29,6 +29,8 @@ import { Subject } from 'rxjs';
 import { useInitializeResourceUsage } from '../../hooks';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ErrorPage } from '../../meta';
+import { DataDrawer } from './data-drawer';
+import { useIsEmbed, useNotebookRouterId } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import {
@@ -48,12 +50,9 @@ import {
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = () => {
-  const {
-    notebook: { id: notebookId },
-    embed: _embed,
-    alias: aliasId,
-  } = useRouteParams(notebooks({}).notebook);
-  const isEmbed = Boolean(_embed);
+  const notebookId = useNotebookRouterId();
+  const isEmbed = useIsEmbed();
+  const { alias: aliasId } = useRouteParams(notebooks({}).notebook);
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
@@ -69,12 +68,14 @@ export const Notebook: FC = () => {
 
   const onRecordPadEvent = useCallback(
     async (name: string, meta: string) => {
-      await recordPadEvent({
-        padId: notebookId,
-        aliasId: aliasId ?? '',
-        name,
-        meta,
-      });
+      if (aliasId) {
+        await recordPadEvent({
+          padId: notebookId,
+          aliasId,
+          name,
+          meta,
+        });
+      }
     },
     [notebookId, recordPadEvent, aliasId]
   );
@@ -199,6 +200,7 @@ export const Notebook: FC = () => {
                   />
                 ) : null
               }
+              dataDrawer={<DataDrawer />}
               isEmbed={isEmbed}
               isReadOnly={docsync?.isReadOnly}
               permission={notebookMetadaData?.getPadById?.myPermissionType}

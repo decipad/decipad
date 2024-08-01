@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import { FC, ReactNode } from 'react';
+import { shouldRenderComponent } from '@decipad/react-utils';
+import React, { FC, ReactNode } from 'react';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { PermissionType } from '../../types';
@@ -12,6 +13,8 @@ interface NotebookPageProps {
   readonly sidebar: ReactNode;
   readonly leftSidebar?: ReactNode;
   readonly tabs: ReactNode;
+  readonly dataDrawer: ReactNode;
+
   readonly isEmbed: boolean;
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
@@ -51,6 +54,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     sidebar,
     leftSidebar,
     tabs,
+    dataDrawer,
     isEmbed = false,
   } = props;
 
@@ -111,6 +115,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
+          {shouldRenderComponent(dataDrawer) && (
+            <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
+              {dataDrawer}
+            </S.DataDrawer>
+          )}
         </S.ArticleWrapper>
         <SidebarExtra
           showSidebar={showSidebar}
