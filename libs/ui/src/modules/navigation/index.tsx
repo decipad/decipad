@@ -1,9 +1,8 @@
 import { FC } from 'react';
-import { Add, Ellipsis, Folder } from '../../icons';
+import { Folder } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { Divider, MenuItem, MenuList } from '../../shared';
+import { Divider } from '../../shared';
 import { colorSwatches, DNDItemTypes } from '../../utils';
-import { NavigationItem } from '../workspace/NavigationItem/NavigationItem';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
 import * as Styled from './styles';
@@ -30,40 +29,12 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
-                isActive={selected}
+                isActive={false}
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
                 }
                 key={`section-item-${section.id}`}
-                MenuComponent={
-                  selected ? (
-                    <MenuList
-                      root
-                      dropdown
-                      modal={false}
-                      align="start"
-                      side="bottom"
-                      trigger={
-                        <Styled.IconWrapper as="button" color={section.color}>
-                          <Ellipsis />
-                        </Styled.IconWrapper>
-                      }
-                    >
-                      <MenuItem
-                        key={`menu-folder-rename-${section.id}`}
-                        onSelect={() => {}}
-                      >
-                        <div css={minWidthForItemStyles}>Edit</div>
-                      </MenuItem>
-                      <MenuItem
-                        key={`menu-folder-delete-${section.id}`}
-                        onSelect={() => {}}
-                      >
-                        <div css={minWidthForItemStyles}>Delete</div>
-                      </MenuItem>
-                    </MenuList>
-                  ) : undefined
-                }
+                MenuComponent={undefined}
               >
                 <Styled.ItemWrapper>
                   <Styled.IconWrapper color={section.color}>
@@ -74,17 +45,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
               </SectionItem>
             );
           }),
-          <NavigationItem onClick={() => {}} isActive={false} key="new-folder">
-            <Styled.ItemWrapper data-testid="new-section-button" isButton>
-              <Styled.IconWrapper>
-                <Add />
-              </Styled.IconWrapper>
-              <Styled.TextWrapper>New folder</Styled.TextWrapper>
-            </Styled.ItemWrapper>
-          </NavigationItem>,
         ]}
       </NavigationList>
-      <Divider />
+      <div css={{ padding: '10px 0' }}>
+        <Divider />
+      </div>
     </Styled.NavigationSidebarWrapperStyles>
   );
 };
