@@ -63,6 +63,7 @@ const Playground: React.FC = () => {
         articleRef={articleRef}
         sidebar={null}
         tabs={null}
+        dataDrawer={null}
         isEmbed={false}
         isReadOnly={false}
       />
