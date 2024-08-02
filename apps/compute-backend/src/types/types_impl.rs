@@ -443,7 +443,15 @@ impl<'a, 'b> Mul<&'b DeciResult> for &'a DeciResult {
             (DeciResult::Fraction(n, d), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x * self).collect())
             }
-
+            (DeciResult::ArbFraction(n, d), DeciResult::Float(a)) => {
+              &self.to_float() * other
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
+              self * &other.to_arb()
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+              DeciResult::ArbFraction(n1 * n2, d1 * d2)
+            }
             (DeciResult::Column(items), DeciResult::Float(a)) => {
                 DeciResult::Column(items.iter().map(|x| x * other).collect())
             }
@@ -471,9 +479,10 @@ where
 {
     type Output = DeciResult;
     fn mul(self, other: T) -> DeciResult {
-        self * DeciResult::Float(other.approx_into().unwrap())
+        &self * &DeciResult::Float(other.approx_into().unwrap())
     }
 }
+
 
 impl Div for DeciResult {
     type Output = DeciResult;
