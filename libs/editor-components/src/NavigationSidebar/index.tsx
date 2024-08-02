@@ -1,16 +1,25 @@
 import { useGetWorkspacesWithSharedNotebooksQuery } from '@decipad/graphql-client';
 import { WorkspaceInfo } from '@decipad/react-contexts';
-import { Spinner, NavigationSidebar as UINavigationSidebar } from '@decipad/ui';
+import {
+  NumberCatalogItemType,
+  Spinner,
+  NavigationSidebar as UINavigationSidebar,
+} from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import type { FC } from 'react';
+import type { Dispatch, FC, ReactNode, SetStateAction } from 'react';
 
 interface NavigationSidebarProps {
   readonly notebookId: string;
   readonly workspaceInfo: WorkspaceInfo;
+  readonly items?: NumberCatalogItemType[];
+  readonly children: ReactNode;
+  readonly search: string;
+  readonly setSearch: Dispatch<SetStateAction<string>>;
 }
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaceInfo,
+  children,
 }) => {
   // todo: this should be a query for only sections
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
@@ -37,6 +46,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <UINavigationSidebar
         sections={sections}
         folderName={workspaceName ?? 'Folders'}
+        numberCatalog={children}
       />
     </ErrorBoundary>
   );

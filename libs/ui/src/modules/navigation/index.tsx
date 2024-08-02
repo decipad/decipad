@@ -1,3 +1,4 @@
+/* eslint-disable decipad/css-prop-named-variable */
 import { FC } from 'react';
 import { Folder } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
@@ -13,6 +14,7 @@ export const minWidthForItemStyles = { minWidth: '132px' };
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   sections,
   folderName,
+  numberCatalog,
 }) => {
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
@@ -20,7 +22,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <NavigationList>
         {[
           sections.map((section) => {
-            const selected = true;
+            const selected = false;
             return (
               <SectionItem
                 ident={0}
@@ -29,7 +31,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
-                isActive={false}
+                isActive={selected}
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
                 }
@@ -50,6 +52,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
+      {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
 };
