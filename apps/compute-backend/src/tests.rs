@@ -92,6 +92,17 @@ pub fn sum_reciprocals(dim: usize) -> bool {
     return false;
 }
 
+pub fn sum_columns(dim: usize) -> bool {
+  let res1 = DeciResult::Column(
+    (1..dim).map(|x| DeciResult::Column(vec![DeciResult::Fraction(x as i64, 1); dim])).collect()
+  );
+  let mut sum = res1.as_column()[0].clone();
+  for item in res1.as_column() {
+    sum = sum + item.clone();
+  }
+  return false;
+}
+
 #[test]
 pub fn print_test() {
     let dim: usize = 5;
