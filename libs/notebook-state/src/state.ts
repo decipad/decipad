@@ -4,6 +4,7 @@ import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import type { BlockProcessor } from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import type { LiveConnectionWorker } from '@decipad/live-connect';
+import { Subject } from 'rxjs';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
@@ -50,6 +51,8 @@ export type EditorState = {
   initialFocusDone: boolean;
   destroyed?: boolean;
   isNewNotebook: boolean;
+
+  editorChanges: Subject<undefined>;
 };
 
 export type NotebookState = EditorState & DataDrawerState;

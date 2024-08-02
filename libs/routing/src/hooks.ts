@@ -1,6 +1,8 @@
 import { useRouteParams } from 'typesafe-routes/react-router';
 import notebooks from './notebooks';
 
+const NO_DOCSYNC_EDITOR_ID = 'no-docsync-editor-id';
+
 /**
  * Extended version of the notebook route params.
  *
@@ -15,9 +17,9 @@ export const useNotebookRoute = () => {
   return {
     ...notebookParams,
     isEmbed: Boolean(notebookParams.embed),
-    notebookName: notebookParams.notebook.name,
+    notebookName: notebookParams.notebook?.name,
 
-    notebookId: notebookParams.notebook.id,
+    notebookId: notebookParams.notebook?.id ?? NO_DOCSYNC_EDITOR_ID,
     aliasId: notebookParams.alias,
     tabId: notebookParams.tab,
   };

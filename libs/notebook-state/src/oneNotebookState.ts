@@ -1,7 +1,7 @@
 /* eslint-disable no-labels */
 import { createStore } from 'zustand';
 import { UAParser } from 'ua-parser-js';
-import { take } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
@@ -60,6 +60,7 @@ const initialState = (): Omit<
       return resolveNotebookLoadedPromise;
     },
     liveConnectionWorker: once(() => createLiveConnectWorker()),
+    editorChanges: new Subject(),
   };
 };
 
