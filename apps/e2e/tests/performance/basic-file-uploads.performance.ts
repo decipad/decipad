@@ -191,7 +191,7 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Adding Data View'),
-        'CSV Ingest took more than 3 seconds'
+        'Adding Data View took more than 3 seconds'
       )
       .toBeLessThanOrEqual(3_000);
 
@@ -213,8 +213,8 @@ test.describe('staging performance checks', () => {
     performance.sampleEnd('Aggregation Data View');
     expect
       .soft(
-        performance.getSampleTime('Adding Data View'),
-        'CSV Ingest took more than 3 seconds'
+        performance.getSampleTime('Aggregation Data View'),
+        'Data View Aggregation took more than 3 seconds'
       )
       .toBeLessThanOrEqual(3_000);
 
