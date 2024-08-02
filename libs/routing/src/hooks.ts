@@ -21,6 +21,7 @@ export const useNotebookRoute = () => {
 
     notebookId: notebookParams.notebook?.id ?? NO_DOCSYNC_EDITOR_ID,
     aliasId: notebookParams.alias,
+    scenarioId: notebookParams.scenario,
     tabId: notebookParams.tab,
   };
 };

@@ -4,10 +4,8 @@ import {
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
 import {
-  AnnotationArray,
   useCurrentWorkspaceStore,
   useAiCreditsStore,
-  AnnotationsProvider,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
@@ -18,10 +16,9 @@ import {
   PaywallModal,
 } from '@decipad/ui';
 import type { FC } from 'react';
-import { Suspense, useState, useEffect, useCallback } from 'react';
+import { Suspense, useEffect, useCallback } from 'react';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
-import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
@@ -45,9 +42,18 @@ export const Notebook: FC = () => {
 
   const { setWorkspacePlan } = useNotebookMetaData();
 
+  const setPermission = useNotebookWithIdState((s) => s.setPermission);
+
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  useEffect(() => {
+    setPermission(
+      notebookMetadaData?.getPadById?.myPermissionType ?? undefined
+    );
+  }, [notebookMetadaData?.getPadById?.myPermissionType, setPermission]);
+
   const isReadOnly = useIsReadOnlyPermission();
 
   const [, recordPadEvent] = useRecordPadEventMutation();
@@ -100,8 +106,6 @@ export const Notebook: FC = () => {
     workspaceInfo,
   } = useCurrentWorkspaceStore();
 
-  const [scenarioId] = useScenarioNavigate();
-
   const docsync = useNotebookWithIdState((s) => s.editor);
 
   const props = {
@@ -109,91 +113,57 @@ export const Notebook: FC = () => {
     docsync,
   };
 
-  const [expandedBlockId, setExpandedBlockId] = useState<string | null>(null);
-
-  const { setSidebar, sidebar } = useNotebookMetaData((state) => ({
-    setSidebar: state.setSidebar,
-    sidebar: state.sidebarComponent,
-  }));
-
-  const handleExpandedBlockId = useCallback(
-    (blockId: string | null) => {
-      if (sidebar !== 'annotations') {
-        setSidebar('annotations');
-      }
-      setExpandedBlockId(blockId);
-    },
-    [setExpandedBlockId, setSidebar, sidebar]
-  );
-
-  const [annotations, setAnnotations] = useState<AnnotationArray | undefined>(
-    undefined
-  );
-
   const editorClientEvents = useEditorClientEvents(notebookId);
 
   return (
     <NotebookErrorBoundary>
       <ClientEventsContext.Provider value={editorClientEvents}>
-        <AnnotationsProvider
-          value={{
-            annotations,
-            setAnnotations,
-            aliasId: aliasId || null,
-            scenarioId: scenarioId || null,
-            expandedBlockId,
-            handleExpandedBlockId,
-            permission:
-              notebookMetadaData?.getPadById?.myPermissionType ?? null,
-          }}
-        >
-          <NotebookPage
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <Editor notebookId={notebookId} docsync={docsync} />
-              </Suspense>
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <Topbar {...props} />
-              </Suspense>
-            }
-            sidebar={
-              <Suspense>
-                <Sidebar {...props} />
-              </Suspense>
-            }
-            tabs={
-              !isEmbed && docsync ? (
-                <Tabs
-                  notebookId={notebookId}
-                  controller={docsync}
-                  docsync={docsync}
-                />
-              ) : null
-            }
-            dataDrawer={<DataDrawer />}
-            isEmbed={isEmbed}
-            isReadOnly={docsync?.isReadOnly}
-            permission={notebookMetadaData?.getPadById?.myPermissionType}
-          />
-          <Suspense>
-            {isBuyCreditsModalOpen && (
-              <AddCreditsModal
-                closeAction={() => setIsBuyCreditsModalOpen(false)}
+        <NotebookPage
+          notebook={
+            <Suspense fallback={<EditorPlaceholder />}>
+              <Editor notebookId={notebookId} docsync={docsync} />
+            </Suspense>
+          }
+          topbar={
+            <Suspense fallback={<TopbarPlaceholder />}>
+              <Topbar {...props} />
+            </Suspense>
+          }
+          sidebar={
+            <Suspense>
+              <Sidebar {...props} />
+            </Suspense>
+          }
+          tabs={
+            !isEmbed && docsync ? (
+              <Tabs
+                notebookId={notebookId}
+                controller={docsync}
+                docsync={docsync}
               />
-            )}
-            {isUpgradeWorkspaceModalOpen && (
-              <PaywallModal
-                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-                workspaceId={workspaceInfo.id ?? ''}
-                hasFreeWorkspaceSlot={false}
-                currentPlan={workspaceInfo.plan ?? undefined}
-                isCreatingNewWorkspace={false}
-              />
-            )}
-          </Suspense>
-        </AnnotationsProvider>
+            ) : null
+          }
+          dataDrawer={<DataDrawer />}
+          isEmbed={isEmbed}
+          isReadOnly={docsync?.isReadOnly}
+          permission={notebookMetadaData?.getPadById?.myPermissionType}
+        />
+        <Suspense>
+          {isBuyCreditsModalOpen && (
+            <AddCreditsModal
+              closeAction={() => setIsBuyCreditsModalOpen(false)}
+            />
+          )}
+          {isUpgradeWorkspaceModalOpen && (
+            <PaywallModal
+              onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+              workspaceId={workspaceInfo.id ?? ''}
+              hasFreeWorkspaceSlot={false}
+              currentPlan={workspaceInfo.plan ?? undefined}
+              isCreatingNewWorkspace={false}
+            />
+          )}
+        </Suspense>
       </ClientEventsContext.Provider>
     </NotebookErrorBoundary>
   );

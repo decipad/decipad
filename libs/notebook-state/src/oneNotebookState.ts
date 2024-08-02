@@ -33,6 +33,12 @@ const initialState = (): Omit<
   | 'setAddVariable'
   | 'setEditingVariable'
   | 'closeDataDrawer'
+  | 'handleExpandedBlockId'
+  | 'setPermission'
+  | 'setAnnotations'
+  | 'permission'
+  | 'expandedBlockId'
+  | 'annotations'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -295,6 +301,8 @@ export const createNotebookStore = (
       }
     },
 
+    // Data Drawer
+
     isAddingOrEditingVariable: undefined,
     editingVariableId: undefined,
 
@@ -317,5 +325,23 @@ export const createNotebookStore = (
         isAddingOrEditingVariable: undefined,
         editingVariableId: undefined,
       }));
+    },
+
+    // Annotations
+
+    annotations: [],
+    expandedBlockId: undefined,
+    permission: undefined,
+
+    handleExpandedBlockId(id) {
+      set(() => ({ expandedBlockId: id }));
+    },
+
+    setPermission(permission) {
+      set(() => ({ permission }));
+    },
+
+    setAnnotations(annotations) {
+      set(() => ({ annotations }));
     },
   }));

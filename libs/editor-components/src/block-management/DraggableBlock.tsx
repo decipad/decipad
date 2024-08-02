@@ -27,7 +27,6 @@ import {
 } from '@decipad/editor-utils';
 import {
   dndPreviewActions,
-  useAnnotations,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { parseSimpleValue } from '@decipad/remote-computer';
@@ -70,6 +69,7 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { useBlockActions } from './hooks';
+import { useAnnotations } from '@decipad/notebook-state';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
   '> div': {
@@ -224,7 +224,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
     const handleAnnotation = useCallback(() => {
-      handleExpandedBlockId(element.id ?? null);
+      if (element.id == null) {
+        return;
+      }
+
+      handleExpandedBlockId(element.id);
     }, [element.id, handleExpandedBlockId]);
 
     const handleDuplicate = useCallback(() => {

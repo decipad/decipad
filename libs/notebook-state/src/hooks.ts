@@ -1,6 +1,6 @@
 import { getNotebookStore } from './notebookState';
 import { useStoreWithEqualityFn } from 'zustand/traditional';
-import { NotebookState } from './state';
+import { NotebookState, AnnotationsState } from './state';
 import { useNotebookRoute } from '@decipad/routing';
 import { EditorController } from '@decipad/notebook-tabs';
 import { getDefined } from '@decipad/utils';
@@ -36,4 +36,14 @@ export const useNotebookWithIdState = <U = NotebookState>(
 
 export const useEditorController = (): EditorController => {
   return getDefined(useNotebookWithIdState((s) => s.controller));
+};
+
+export const useAnnotations = (): Omit<AnnotationsState, 'setPermission'> => {
+  return useNotebookWithIdState((s) => ({
+    annotations: s.annotations,
+    handleExpandedBlockId: s.handleExpandedBlockId,
+    expandedBlockId: s.expandedBlockId,
+    permission: s.permission,
+    setAnnotations: s.setAnnotations,
+  }));
 };

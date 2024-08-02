@@ -5,6 +5,10 @@ import type { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import type { LiveConnectionWorker } from '@decipad/live-connect';
 import { Subject } from 'rxjs';
+import {
+  GetNotebookAnnotationsQuery,
+  PermissionType,
+} from '@decipad/graphql-client';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
@@ -24,6 +28,24 @@ export type DataDrawerState = {
   setAddVariable: () => void;
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;
+};
+
+export type AnnotationsState = {
+  annotations: NonNullable<
+    GetNotebookAnnotationsQuery['getAnnotationsByPadId']
+  >;
+  setAnnotations: (
+    annotations: NonNullable<
+      GetNotebookAnnotationsQuery['getAnnotationsByPadId']
+    >
+  ) => void;
+
+  expandedBlockId: string | undefined;
+
+  handleExpandedBlockId: (id: string | undefined) => void;
+
+  permission: PermissionType | undefined;
+  setPermission: (permissionType: PermissionType | undefined) => void;
 };
 
 export type EditorState = {
@@ -57,4 +79,4 @@ export type EditorState = {
   editorChanges: Subject<undefined>;
 };
 
-export type NotebookState = EditorState & DataDrawerState;
+export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
