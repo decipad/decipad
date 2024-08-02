@@ -3,8 +3,10 @@ use std::ops::{Add, Div, Mul, Sub};
 
 /* ----Implements easy to use zero (mostly good for summing and similar)----  */
 use num::{
+    abs,
     integer::{gcd, lcm},
-    FromPrimitive, Zero,
+    traits::ConstZero,
+    FromPrimitive, ToPrimitive, Zero,
 };
 
 use conv::ApproxInto;
@@ -154,6 +156,15 @@ impl DeciResult {
                 *n = neg * *n / gcd as i64;
                 *d = *d / gcd as i64;
             }
+            DeciResult::ArbFraction(n, d) => {
+                let gcd = gcd(abs(n.clone()), d.clone());
+                let mut neg = BigInt::from(1);
+                if n.clone() < BigInt::ZERO {
+                    neg = -neg;
+                }
+                *n = neg * n.clone() / &gcd;
+                *d = d.clone() / gcd;
+            }
             DeciResult::Column(items) => {
                 for item in items.iter_mut() {
                     item.reduce();
@@ -206,6 +217,9 @@ impl DeciResult {
     pub fn to_float(&self) -> DeciResult {
         match self {
             DeciResult::Fraction(n, d) => DeciResult::Float(*n as f64 / *d as f64),
+            DeciResult::ArbFraction(n, d) => {
+                DeciResult::Float(n.to_f64().unwrap() / d.to_f64().unwrap())
+            }
             DeciResult::Float(a) => DeciResult::Float(*a),
             DeciResult::Column(items) => {
                 DeciResult::Column(items.iter().map(|x| x.to_float()).collect())
@@ -231,11 +245,19 @@ impl DeciResult {
         match self {
             DeciResult::Float(a) => DeciResult::Float(1.0 / *a),
             DeciResult::Fraction(n, d) => DeciResult::Fraction(*d, *n),
+            DeciResult::ArbFraction(n, d) => DeciResult::ArbFraction(d.clone(), n.clone()),
             DeciResult::Column(items) => {
                 DeciResult::Column(items.iter().map(|x| x.reciprocal()).collect())
             }
             _ => panic!("Cannot take reciprocal of this item"),
         }
+    }
+}
+
+impl Add for DeciResult {
+    type Output = DeciResult;
+    fn add(self, other: DeciResult) -> DeciResult {
+        &self + &other
     }
 }
 
@@ -245,32 +267,13 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
     fn add(self, other: &'b DeciResult) -> DeciResult {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(a + b),
-            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => {
-                &DeciResult::Float(*a) + &DeciResult::Fraction(*n, *d).to_float()
-            }
+            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => self + &other.to_float(),
+            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => &self.to_arb() + other,
             (DeciResult::Float(a), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x + self).collect())
             }
 
             (DeciResult::Fraction(n, d), DeciResult::Float(a)) => &self.to_float() + other,
-            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
-                if *d1 == *d2 {
-                    let n = n1 + n2;
-                    return DeciResult::ArbFraction(n, d1.clone());
-                }
-
-                let denlcm = lcm(d1.clone(), d2.clone());
-                let a = &denlcm;
-                let num = (&denlcm * n1 / d1) + (&denlcm * n2 / d2);
-
-                return DeciResult::ArbFraction(num, denlcm);
-            }
-            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
-                &self.to_arb() + other
-            }
-            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
-                self + &other.to_arb()
-            }
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
                 if d1 == d2 {
                     let n = n1.checked_add(*n2);
@@ -328,14 +331,38 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                     }
                 }
             }
+            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+                &self.to_arb() + other
+            }
             (DeciResult::Fraction(n, d), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x + self).collect())
             }
+            (DeciResult::ArbFraction(n, d), DeciResult::Float(a)) => self + &other.to_arb(),
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
+                self + &other.to_arb()
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+                if *d1 == *d2 {
+                    let n = n1 + n2;
+                    return DeciResult::ArbFraction(n, d1.clone());
+                }
 
+                let denlcm = lcm(d1.clone(), d2.clone());
+                let a = &denlcm;
+                let num = (&denlcm * n1 / d1) + (&denlcm * n2 / d2);
+
+                return DeciResult::ArbFraction(num, denlcm);
+            }
+            (DeciResult::ArbFraction(n, d), DeciResult::Column(items)) => {
+                DeciResult::Column(items.iter().map(|x| x + self).collect())
+            }
             (DeciResult::Column(items), DeciResult::Float(a)) => {
                 DeciResult::Column(items.iter().map(|x| x + other).collect())
             }
             (DeciResult::Column(items), DeciResult::Fraction(n, d)) => {
+                DeciResult::Column(items.iter().map(|x| x + other).collect())
+            }
+            (DeciResult::Column(items), DeciResult::ArbFraction(n, d)) => {
                 DeciResult::Column(items.iter().map(|x| x + other).collect())
             }
             (DeciResult::Column(items1), DeciResult::Column(items2)) => DeciResult::Column(
@@ -347,13 +374,6 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
             ),
             _ => panic!("Cannot add these types"),
         }
-    }
-}
-
-impl Add for DeciResult {
-    type Output = DeciResult;
-    fn add(self, other: DeciResult) -> DeciResult {
-        &self + &other
     }
 }
 
@@ -389,58 +409,55 @@ where
 
 impl Mul for DeciResult {
     type Output = DeciResult;
-
     fn mul(self, other: DeciResult) -> DeciResult {
-        match (self, other) {
-            (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(a * b),
-            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => {
-                DeciResult::Float(a) * DeciResult::Fraction(n, d).to_float()
-            }
-            (DeciResult::Float(a), DeciResult::Column(items)) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| x.clone() * DeciResult::Float(a))
-                    .collect(),
-            ),
+        &self * &other
+    }
+}
 
-            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => {
-                DeciResult::Fraction(n, d).to_float() * DeciResult::Float(a)
+impl<'a, 'b> Mul<&'b DeciResult> for &'a DeciResult {
+    type Output = DeciResult;
+
+    fn mul(self, other: &DeciResult) -> DeciResult {
+        match (self, other) {
+            (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(*a * *b),
+            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => self * &other.to_float(),
+            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => &self.to_arb() * other,
+            (DeciResult::Float(a), DeciResult::Column(items)) => {
+                DeciResult::Column(items.iter().map(|x| x * self).collect())
             }
+
+            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => &self.to_float() * other,
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
-                let newnum = n1.checked_mul(n2);
-                let newden = d1.checked_mul(d2);
+                let newnum = n1.checked_mul(*n2);
+                let newden = d1.checked_mul(*d2);
                 match (newnum, newden) {
                     (Some(n), Some(d)) => DeciResult::Fraction(n, d),
                     _ => {
-                        return DeciResult::Fraction(n1, d1).to_float()
-                            * DeciResult::Fraction(n2, d2).to_float();
+                        return &self.to_arb() * &other.to_arb();
                     }
                 }
             }
-            (DeciResult::Fraction(n, d), DeciResult::Column(items)) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| x.clone() * DeciResult::Fraction(n, d))
-                    .collect(),
-            ),
+            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+                &self.to_arb() * other
+            }
+            (DeciResult::Fraction(n, d), DeciResult::Column(items)) => {
+                DeciResult::Column(items.iter().map(|x| x * self).collect())
+            }
 
-            (DeciResult::Column(items), DeciResult::Float(a)) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| x.clone() * DeciResult::Float(a))
-                    .collect(),
-            ),
-            (DeciResult::Column(items), DeciResult::Fraction(n, d)) => DeciResult::Column(
-                items
-                    .iter()
-                    .map(|x| x.clone() * DeciResult::Fraction(n, d))
-                    .collect(),
-            ),
+            (DeciResult::Column(items), DeciResult::Float(a)) => {
+                DeciResult::Column(items.iter().map(|x| x * other).collect())
+            }
+            (DeciResult::Column(items), DeciResult::Fraction(n, d)) => {
+                DeciResult::Column(items.iter().map(|x| x * other).collect())
+            }
+            (DeciResult::Column(items), DeciResult::ArbFraction(n, d)) => {
+                DeciResult::Column(items.iter().map(|x| x * other).collect())
+            }
             (DeciResult::Column(items1), DeciResult::Column(items2)) => DeciResult::Column(
                 items1
                     .iter()
                     .zip(items2.iter())
-                    .map(|(a, b)| a.clone() * b.clone())
+                    .map(|(a, b)| a * b)
                     .collect(),
             ),
             _ => panic!("Cannot multiply these types"),
@@ -462,7 +479,7 @@ impl Div for DeciResult {
     type Output = DeciResult;
 
     fn div(self, other: DeciResult) -> DeciResult {
-        self * other.reciprocal()
+        &self * &other.reciprocal()
     }
 }
 
