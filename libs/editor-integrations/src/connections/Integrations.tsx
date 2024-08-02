@@ -38,7 +38,6 @@ import { Close } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import {
   useComputer,
-  useEditorController,
   useGlobalFindNode,
   useGlobalFindNodeEntry,
   useLiveConnectionWorker,
@@ -47,6 +46,7 @@ import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
+import { useEditorController } from '@decipad/notebook-state';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -226,6 +226,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
   const findNode = useGlobalFindNode();
   const findNodeEntry = useGlobalFindNodeEntry();
+
   const controller = useEditorController();
 
   if (findNode == null || findNodeEntry == null || controller == null) {

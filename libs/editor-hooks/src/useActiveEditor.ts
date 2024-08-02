@@ -1,20 +1,11 @@
-import { useContext, useEffect, useState } from 'react';
-import type {
-  MyEditor,
-  MinimalRootEditorWithEventsAndTabs,
-} from '@decipad/editor-types';
+import { useEffect, useState } from 'react';
+import type { MyEditor } from '@decipad/editor-types';
 import { useNotebookRoute } from '@decipad/routing';
-import { ControllerProvider } from '@decipad/react-contexts';
-/**
- * Reactive hook that returns the existing tabs.
- */
-/**
- * Returns the `MyEditor` object the user is currently looking at.
- */
-export function useActiveEditor(
-  controller: MinimalRootEditorWithEventsAndTabs | undefined
-): MyEditor | undefined {
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+
+export function useActiveEditor(): MyEditor | undefined {
   const { tabId } = useNotebookRoute();
+  const controller = useNotebookWithIdState((s) => s.controller);
 
   const [editor, setEditor] = useState<MyEditor | undefined>(undefined);
 
@@ -28,10 +19,4 @@ export function useActiveEditor(
   }, [controller, tabId]);
 
   return editor;
-}
-
-export function useEditorController():
-  | MinimalRootEditorWithEventsAndTabs
-  | undefined {
-  return useContext(ControllerProvider);
 }

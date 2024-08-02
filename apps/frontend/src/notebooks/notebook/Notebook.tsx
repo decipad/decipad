@@ -7,7 +7,6 @@ import {
 import {
   AnnotationArray,
   useCurrentWorkspaceStore,
-  ControllerProvider,
   useAiCreditsStore,
   AnnotationsProvider,
   useNotebookMetaData,
@@ -138,74 +137,71 @@ export const Notebook: FC = () => {
   }
 
   return (
-    <ControllerProvider.Provider value={docsync}>
-      <ClientEventsContext.Provider value={editorClientEvents}>
-        <AnnotationsProvider
-          value={{
-            annotations,
-            setAnnotations,
-            aliasId: aliasId || null,
-            scenarioId: scenarioId || null,
-            expandedBlockId,
-            handleExpandedBlockId,
-            permission:
-              notebookMetadaData?.getPadById?.myPermissionType ?? null,
-          }}
-        >
-          <NotebookPage
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <Editor
-                  notebookId={notebookId}
-                  docsync={docsync}
-                  setDocsync={setDocsync}
-                  setError={setError}
-                />
-              </Suspense>
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <Topbar {...props} />
-              </Suspense>
-            }
-            sidebar={
-              <Suspense>
-                <Sidebar {...props} />
-              </Suspense>
-            }
-            tabs={
-              !isEmbed && docsync ? (
-                <Tabs
-                  notebookId={notebookId}
-                  controller={docsync}
-                  docsync={docsync}
-                />
-              ) : null
-            }
-            dataDrawer={<DataDrawer />}
-            isEmbed={isEmbed}
-            isReadOnly={docsync?.isReadOnly}
-            permission={notebookMetadaData?.getPadById?.myPermissionType}
-          />
-          <Suspense>
-            {isBuyCreditsModalOpen && (
-              <AddCreditsModal
-                closeAction={() => setIsBuyCreditsModalOpen(false)}
+    <ClientEventsContext.Provider value={editorClientEvents}>
+      <AnnotationsProvider
+        value={{
+          annotations,
+          setAnnotations,
+          aliasId: aliasId || null,
+          scenarioId: scenarioId || null,
+          expandedBlockId,
+          handleExpandedBlockId,
+          permission: notebookMetadaData?.getPadById?.myPermissionType ?? null,
+        }}
+      >
+        <NotebookPage
+          notebook={
+            <Suspense fallback={<EditorPlaceholder />}>
+              <Editor
+                notebookId={notebookId}
+                docsync={docsync}
+                setDocsync={setDocsync}
+                setError={setError}
               />
-            )}
-            {isUpgradeWorkspaceModalOpen && (
-              <PaywallModal
-                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-                workspaceId={workspaceInfo.id ?? ''}
-                hasFreeWorkspaceSlot={false}
-                currentPlan={workspaceInfo.plan ?? undefined}
-                isCreatingNewWorkspace={false}
+            </Suspense>
+          }
+          topbar={
+            <Suspense fallback={<TopbarPlaceholder />}>
+              <Topbar {...props} />
+            </Suspense>
+          }
+          sidebar={
+            <Suspense>
+              <Sidebar {...props} />
+            </Suspense>
+          }
+          tabs={
+            !isEmbed && docsync ? (
+              <Tabs
+                notebookId={notebookId}
+                controller={docsync}
+                docsync={docsync}
               />
-            )}
-          </Suspense>
-        </AnnotationsProvider>
-      </ClientEventsContext.Provider>
-    </ControllerProvider.Provider>
+            ) : null
+          }
+          dataDrawer={<DataDrawer />}
+          isEmbed={isEmbed}
+          isReadOnly={docsync?.isReadOnly}
+          permission={notebookMetadaData?.getPadById?.myPermissionType}
+        />
+        <Suspense>
+          {isBuyCreditsModalOpen && (
+            <AddCreditsModal
+              closeAction={() => setIsBuyCreditsModalOpen(false)}
+            />
+          )}
+          {isUpgradeWorkspaceModalOpen && (
+            <PaywallModal
+              onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+              workspaceId={workspaceInfo.id ?? ''}
+              hasFreeWorkspaceSlot={false}
+              currentPlan={workspaceInfo.plan ?? undefined}
+              isCreatingNewWorkspace={false}
+            />
+          )}
+        </Suspense>
+      </AnnotationsProvider>
+    </ClientEventsContext.Provider>
   );
 };
 

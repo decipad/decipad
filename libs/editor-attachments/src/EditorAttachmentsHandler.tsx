@@ -59,7 +59,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   );
   const canDropState = dndStore.use.canDrop();
 
-  const activeEditor = useActiveEditor(editor);
+  const activeEditor = useActiveEditor();
 
   const onUploadProgress = useCallback(
     (file: File) => (progressEvent: AxiosProgressEvent) => {

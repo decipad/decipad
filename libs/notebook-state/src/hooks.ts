@@ -2,6 +2,8 @@ import { getNotebookStore } from './notebookState';
 import { useStoreWithEqualityFn } from 'zustand/traditional';
 import { NotebookState } from './state';
 import { useNotebookRoute } from '@decipad/routing';
+import { EditorController } from '@decipad/notebook-tabs';
+import { getDefined } from '@decipad/utils';
 
 type StateSelectorType<U> = Parameters<
   typeof useStoreWithEqualityFn<ReturnType<typeof getNotebookStore>, U>
@@ -23,4 +25,15 @@ export const useNotebookWithIdState = <U = NotebookState>(
   const { notebookId } = useNotebookRoute();
 
   return useNotebookState(notebookId, selector);
+};
+
+// ==================================================
+// Helper hooks.
+//
+// Uses the hooks above but provider some more type
+// safery to make life easier
+// ==================================================
+
+export const useEditorController = (): EditorController => {
+  return getDefined(useNotebookWithIdState((s) => s.controller));
 };

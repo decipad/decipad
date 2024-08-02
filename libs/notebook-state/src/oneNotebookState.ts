@@ -46,6 +46,7 @@ const initialState = (): Omit<
     }) as unknown as EnhancedPromise<DocSyncEditor>;
   return {
     blockProcessor: undefined,
+    controller: undefined,
     syncClientState: 'idle',
     editor: undefined,
     loadedFromLocal: false,
@@ -267,6 +268,7 @@ export const createNotebookStore = (
 
       set({
         editor: docSyncEditor,
+        controller,
         notebookHref: isServerSideRendering() ? '' : window.location.pathname,
         syncClientState: 'created',
         loadedFromLocal: false,
