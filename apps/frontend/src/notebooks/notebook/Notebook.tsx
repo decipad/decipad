@@ -1,4 +1,3 @@
-import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
@@ -30,6 +29,8 @@ import { useInitializeResourceUsage } from '../../hooks';
 import { getAnonUserMetadata } from '@decipad/utils';
 import { DataDrawer } from './data-drawer';
 import { useNotebookRoute } from '@decipad/routing';
+import { useIsReadOnlyPermission } from './hooks';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 /**
  * Entire Application Wrapper.
@@ -42,7 +43,6 @@ import { useNotebookRoute } from '@decipad/routing';
 export const Notebook: FC = () => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
 
-  const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [error, setError] = useState<Error | undefined>(undefined);
 
   const { setWorkspacePlan } = useNotebookMetaData();
@@ -50,6 +50,7 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+  const isReadOnly = useIsReadOnlyPermission();
 
   const [, recordPadEvent] = useRecordPadEventMutation();
 
@@ -71,16 +72,14 @@ export const Notebook: FC = () => {
   useEffect(() => {
     const onRecordReaderLoadPad = async () => {
       const meta = (await getAnonUserMetadata()).join(', ');
-      if (!docsync?.isReadOnly) {
+      if (isReadOnly) {
         return;
       }
       await onRecordPadEvent('notebook_load', meta);
     };
 
-    if (docsync) {
-      onRecordReaderLoadPad();
-    }
-  }, [docsync, onRecordPadEvent]);
+    onRecordReaderLoadPad();
+  }, [isReadOnly, onRecordPadEvent]);
 
   useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
 
@@ -104,6 +103,9 @@ export const Notebook: FC = () => {
   } = useCurrentWorkspaceStore();
 
   const [scenarioId] = useScenarioNavigate();
+
+  const docsync = useNotebookWithIdState((s) => s.editor);
+
   const props = {
     notebookId,
     docsync,
@@ -155,7 +157,6 @@ export const Notebook: FC = () => {
               <Editor
                 notebookId={notebookId}
                 docsync={docsync}
-                setDocsync={setDocsync}
                 setError={setError}
               />
             </Suspense>

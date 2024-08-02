@@ -15,7 +15,6 @@ import { Frame } from '../../meta';
 export interface EditorProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
-  readonly setDocsync: (docsync: DocSyncEditor) => void;
   readonly setError: (error: Error | undefined) => void;
 }
 
@@ -24,12 +23,7 @@ export interface EditorProps {
  *
  * Responsible for loading all backend data it needs.
  */
-const AppEditor: FC<EditorProps> = ({
-  notebookId,
-  docsync,
-  setDocsync,
-  setError,
-}) => {
+const AppEditor: FC<EditorProps> = ({ notebookId, docsync, setError }) => {
   const actions = useNotebookStateAndActions({
     notebookId,
     docsync,
@@ -73,7 +67,6 @@ const AppEditor: FC<EditorProps> = ({
             secret={undefined}
             notebookId={notebookId}
             onNotebookTitleChange={onNotebookTitleChange}
-            onDocsync={setDocsync}
             notebookMetaLoaded={actions.notebook != null}
             workspaceId={actions.notebook?.workspace?.id ?? ''}
             readOnly={actions.isReadOnly}

@@ -28,7 +28,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   secret,
   connectionParams,
   initialState,
-  onDocsync,
   onNotebookTitleChange,
 }) => {
   const { data: session } = useSession();
@@ -107,16 +106,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     };
   }, [destroy, notebookId]);
 
-  // docSync
-
-  useEffect(() => {
-    if (editor) {
-      onDocsync(editor);
-    }
-  }, [editor, onDocsync]);
-
   useNotebookWarning({ notebookId });
-
   useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
 
   const readOrSuspendEditor = useMemo(
