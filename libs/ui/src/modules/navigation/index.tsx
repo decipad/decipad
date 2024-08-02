@@ -52,6 +52,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
+      <Styled.WorkspaceTitle>Data</Styled.WorkspaceTitle>
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
