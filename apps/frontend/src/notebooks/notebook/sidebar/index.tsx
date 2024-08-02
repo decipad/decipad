@@ -35,7 +35,11 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
   const component = useNotebookMetaData((s) => s.sidebarComponent);
 
   const editor = useActiveEditor(props.docsync);
-  if (component === 'closed' || editor == null) {
+  if (
+    component === 'closed' ||
+    component === 'navigation-sidebar' ||
+    editor == null
+  ) {
     return null;
   }
 
