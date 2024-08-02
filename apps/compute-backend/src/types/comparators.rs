@@ -1,4 +1,5 @@
 use conv::ApproxInto;
+use num_bigint::BigInt;
 
 use super::types::DeciResult;
 
@@ -8,13 +9,16 @@ impl PartialEq for DeciResult {
     fn eq(&self, other: &DeciResult) -> bool {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => *a == *b,
-            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => {
-                DeciResult::Float(*a) == DeciResult::Fraction(*n, *d).to_float()
-            }
-            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => {
-                DeciResult::Float(*a) == DeciResult::Fraction(*n, *d).to_float()
-            }
+            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => self == &other.to_float(),
+            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => self == &other.to_float(),
+            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => other == &self.to_float(),
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => *n1 * *d2 == *n2 * *d1,
+            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+                &self.to_arb() == other
+            }
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Float(a)) => &self.to_float() == other,
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => self == &other.to_arb(),
+            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => n1 * d2 == n2 * d1,
             (DeciResult::Boolean(b1), DeciResult::Boolean(b2)) => *b1 == *b2,
             (DeciResult::String(s1), DeciResult::String(s2)) => *s1 == *s2,
             (DeciResult::Column(items1), DeciResult::Column(items2)) => items1
@@ -47,8 +51,13 @@ impl PartialOrd for DeciResult {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => *a < *b,
             (DeciResult::Float(a), DeciResult::Fraction(n, d)) => *a < *n as f64 / *d as f64,
+            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => self < &other.to_float(),
             (DeciResult::Fraction(n, d), DeciResult::Float(a)) => (*n as f64 / *d as f64) < *a,
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => *n1 * *d2 < *n2 * *d1,
+            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => &self.to_arb() < other,
+            (DeciResult::ArbFraction(n, d), DeciResult::Float(a)) => &self.to_float() < other,
+            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => self < &other.to_arb(),
+            (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => n1 * d2 < n2 * d1,
             (DeciResult::String(s1), DeciResult::String(s2)) => s1 < s2,
             (DeciResult::Boolean(b1), DeciResult::Boolean(b2)) => !*b1 && *b2,
             _ => panic!("Can't compare these types"),
@@ -56,17 +65,18 @@ impl PartialOrd for DeciResult {
     }
 
     fn le(&self, other: &DeciResult) -> bool {
-        return *self < *other || *self == *other;
+        return self < other || self == other;
     }
 
     fn gt(&self, other: &DeciResult) -> bool {
-        return !(*self <= *other);
+        return !(self <= other);
     }
 
     fn ge(&self, other: &DeciResult) -> bool {
-        return *self > *other || *self == *other;
+        return self > other || self == other;
     }
 }
+
 
 impl<T> PartialOrd<T> for DeciResult
 where
@@ -77,18 +87,18 @@ where
     }
 
     fn lt(&self, other: &T) -> bool {
-        *self < DeciResult::Float(other.clone().approx_into().unwrap())
+        self < &DeciResult::Float(other.clone().approx_into().unwrap())
     }
 
     fn le(&self, other: &T) -> bool {
-        *self <= DeciResult::Float(other.clone().approx_into().unwrap())
+        self <= &DeciResult::Float(other.clone().approx_into().unwrap())
     }
 
     fn gt(&self, other: &T) -> bool {
-        *self > DeciResult::Float(other.clone().approx_into().unwrap())
+        self > &DeciResult::Float(other.clone().approx_into().unwrap())
     }
 
     fn ge(&self, other: &T) -> bool {
-        *self >= DeciResult::Float(other.clone().approx_into().unwrap())
+        self >= &DeciResult::Float(other.clone().approx_into().unwrap())
     }
 }
