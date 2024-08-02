@@ -10,14 +10,14 @@ const preciselyEncodeBigint = (
 ): number => {
   let offset = _offset;
   let value = _value;
-  if (value < 0) {
-    value = -value;
-    --value;
-    value <<= 1n;
-    value |= 1n;
-  } else {
-    value <<= 1n;
-  }
+  // if (value < 0) {
+  //   value = -value;
+  //   --value;
+  //   value <<= 1n;
+  //   value |= 1n;
+  // } else {
+  //   value <<= 1n;
+  // }
 
   while (value >= CONTINUE) {
     buffer.setUint8(offset, Number((value & REST_MASK) | CONTINUE));

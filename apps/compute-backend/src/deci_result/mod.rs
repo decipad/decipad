@@ -4,6 +4,9 @@ use crate::types::types::{DateSpecificity, Row, Table};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
+use num_bigint::{BigInt, Sign};
+use num_traits::{One, Signed, ToPrimitive, Zero};
+use std::mem::size_of;
 use std::{collections::HashMap, io::ErrorKind};
 use wasm_bindgen::prelude::*;
 
@@ -53,6 +56,60 @@ enum ResultType {
     Row = 8,
     TypeError = 9,
     Pending = 10,
+    ArbitraryFraction = 11,
+}
+
+const SIGNIFICANT_BITS: u32 = 7;
+const CONTINUE: u8 = 1 << SIGNIFICANT_BITS;
+const REST_MASK: u8 = CONTINUE - 1;
+
+pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: BigInt) -> usize {
+    if (value < BigInt::zero()) {
+        value <<= 1;
+        value |= BigInt::one();
+    } else {
+        value <<= 1;
+    }
+
+    let offset = original_offset + size_of::<u32>();
+    let (_, bytes) = value.to_bytes_be();
+
+    let len = bytes.len() as u32;
+    buffer.push((len >> 24) as u8);
+    buffer.push((len >> 16) as u8);
+    buffer.push((len >> 8) as u8);
+    buffer.push((len) as u8);
+    bytes.iter().for_each(|byte| buffer.push(*byte));
+
+    offset + len as usize
+}
+
+pub fn decode_big_int(buffer: &Uint8Array, mut offset: usize) -> (BigInt, usize) {
+    let length = u32::from_be_bytes([
+        buffer.get_index(offset as u32) as u8,
+        buffer.get_index((offset + 1) as u32) as u8,
+        buffer.get_index((offset + 2) as u32) as u8,
+        buffer.get_index((offset + 3) as u32) as u8,
+    ]) as usize;
+    offset += size_of::<u32>();
+
+    let mut value = BigInt::zero() - BigInt::one();
+    for i in (0..length).rev() {
+        value += BigInt::one();
+        value <<= SIGNIFICANT_BITS;
+        value |= BigInt::from(buffer.get_index((offset + i) as u32) as u8 & REST_MASK);
+    }
+    offset += length;
+
+    if &value & BigInt::one() == BigInt::one() {
+        value >>= 1;
+        value += BigInt::one();
+        value = -value;
+    } else {
+        value >>= 1;
+    }
+
+    (value, offset)
 }
 
 pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult, JsValue> {
@@ -109,6 +166,19 @@ fn serialize_result_iter(
                 ]);
                 *data_length += 16;
             }
+
+            DeciResult::ArbitraryFraction(n, d) => {
+                let numerator_offset = encode_big_int(data_array, *data_length, n.clone());
+                let denominator_offset = encode_big_int(data_array, numerator_offset, d.clone());
+
+                type_array.extend_from_slice(&[
+                    ResultType::ArbitraryFraction as usize,
+                    *data_length as usize,
+                    denominator_offset,
+                ]);
+                *data_length += denominator_offset;
+            }
+
             DeciResult::String(value) => {
                 let bytes = value.as_bytes();
                 data_array.extend_from_slice(bytes);
@@ -344,6 +414,11 @@ fn deserialize_data_iter(
             let denominator = read_i64_from_uint8array(data, offset + 8);
             Ok(DeciResult::Fraction(numerator, denominator))
         }
+        ResultType::ArbitraryFraction => {
+            let (numerator, numerator_offset) = decode_big_int(data, offset);
+            let (denominator, _denominator_offset) = decode_big_int(data, numerator_offset);
+            Ok(DeciResult::ArbitraryFraction(numerator, denominator))
+        }
         ResultType::String => {
             let buffer = data.slice(offset as u32, (offset + length) as u32);
             let value = String::from_utf8(buffer.to_vec())
@@ -559,6 +634,8 @@ use wasm_bindgen_test::wasm_bindgen_test_configure;
 wasm_bindgen_test_configure!(run_in_browser);
 #[cfg(test)]
 mod serialize_result_tests {
+    use std::str::FromStr;
+
     use super::*;
     use wasm_bindgen_test::*;
 
@@ -621,6 +698,737 @@ mod serialize_result_tests {
             result.data().to_vec(),
             vec![1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255]
         );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_arbitrary_fraction() {
+        let result = serialize_result_internal(DeciResult::ArbitraryFraction(
+            BigInt::from(1),
+            BigInt::from(2),
+        ))
+        .unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![11, 0, 10]);
+        assert_eq!(result.data().to_vec(), vec![0, 0, 0, 1, 2, 0, 0, 0, 1, 4]);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_really_big_arbitrary_fraction() {
+        let numerator =
+            BigInt::from_str("1189242266311298097986843979979816113623218530233116691614040514185247022195204198844876946793466766585567122298245572035602893621548531436948744330144832666119212097765405084496547968754459777242608939559827078370950263955706569157083419454002858062607403313379631011615034719463198885425053041533214276391294462878131935095911843534875187464576281961384589513841015342209735295593913297743190460395256449946622801655683395632954250335746706067480413944004242291424530217131889736651046664964054688638890098197338088365806846439851589037623048762666183525318766710116134286078596383357206224471031968005664344925563908503787189022850264597092446163614487870622937450201279974025663717864690129860114283018454698869499915778776199002005").unwrap();
+            let denominator = 
+            BigInt::from_str("5002009916778775199949688964548103824110689210964687173665204799721020547392260787844163616442907954620582209817873058093655294434665008691301744226027533836958706824316110176678135253816662678403267309851589346486085638808337918900988368864504694666401566379881317120354241922424004493140847606076475330524592365933865561082266499446525930640913477923193955925379022435101483159854831691826754647815784353481195905391318782644921936724123351403505245888913649174305161101369733133047062608582004549143807519656075593620590738707289559398062427779544578697456944805045677902129116662384410334478496341358451263982065302755428922217655856676643976496784488914025912207425814150404161966113320358123263116189799793486897908921136622429811").unwrap();
+        let result = serialize_result_internal(DeciResult::ArbitraryFraction(
+            numerator, denominator
+        ))
+        .unwrap();
+        assert_eq!(result.type_array().to_vec(), vec![11, 0, 707]);
+        assert_eq!(result.data().to_vec(), vec![0,
+        0,
+        1,
+        93,
+        170,
+        221,
+        214,
+        242,
+        152,
+        151,
+        204,
+        140,
+        237,
+        137,
+        230,
+        182,
+        221,
+        133,
+        203,
+        181,
+        154,
+        151,
+        228,
+        135,
+        187,
+        210,
+        235,
+        162,
+        252,
+        245,
+        235,
+        223,
+        222,
+        255,
+        172,
+        224,
+        236,
+        193,
+        164,
+        218,
+        242,
+        153,
+        253,
+        157,
+        207,
+        152,
+        185,
+        248,
+        179,
+        200,
+        155,
+        218,
+        229,
+        150,
+        142,
+        151,
+        192,
+        228,
+        190,
+        213,
+        254,
+        245,
+        234,
+        199,
+        195,
+        132,
+        202,
+        245,
+        255,
+        247,
+        217,
+        149,
+        133,
+        137,
+        208,
+        154,
+        168,
+        220,
+        173,
+        143,
+        200,
+        241,
+        237,
+        230,
+        139,
+        159,
+        198,
+        192,
+        235,
+        174,
+        220,
+        231,
+        232,
+        167,
+        142,
+        215,
+        171,
+        235,
+        200,
+        216,
+        147,
+        220,
+        164,
+        254,
+        247,
+        229,
+        156,
+        132,
+        169,
+        194,
+        206,
+        254,
+        216,
+        140,
+        128,
+        167,
+        187,
+        158,
+        180,
+        146,
+        182,
+        162,
+        232,
+        176,
+        159,
+        248,
+        151,
+        187,
+        183,
+        206,
+        223,
+        203,
+        135,
+        183,
+        170,
+        138,
+        171,
+        143,
+        184,
+        150,
+        159,
+        232,
+        165,
+        197,
+        244,
+        134,
+        231,
+        222,
+        244,
+        251,
+        164,
+        154,
+        201,
+        190,
+        176,
+        169,
+        205,
+        209,
+        233,
+        180,
+        232,
+        184,
+        140,
+        230,
+        192,
+        207,
+        251,
+        212,
+        162,
+        211,
+        215,
+        223,
+        252,
+        230,
+        178,
+        179,
+        252,
+        215,
+        141,
+        200,
+        255,
+        155,
+        149,
+        146,
+        129,
+        234,
+        245,
+        212,
+        168,
+        245,
+        203,
+        170,
+        226,
+        201,
+        204,
+        188,
+        207,
+        182,
+        162,
+        166,
+        132,
+        134,
+        157,
+        203,
+        210,
+        251,
+        185,
+        231,
+        181,
+        235,
+        183,
+        189,
+        207,
+        180,
+        147,
+        152,
+        158,
+        194,
+        251,
+        195,
+        203,
+        155,
+        179,
+        201,
+        227,
+        221,
+        178,
+        200,
+        149,
+        161,
+        145,
+        236,
+        196,
+        206,
+        234,
+        186,
+        199,
+        216,
+        209,
+        241,
+        225,
+        221,
+        252,
+        176,
+        225,
+        141,
+        194,
+        200,
+        205,
+        174,
+        191,
+        254,
+        129,
+        191,
+        145,
+        166,
+        169,
+        224,
+        164,
+        168,
+        193,
+        151,
+        242,
+        201,
+        197,
+        171,
+        168,
+        233,
+        146,
+        180,
+        228,
+        153,
+        224,
+        176,
+        180,
+        128,
+        233,
+        242,
+        193,
+        202,
+        175,
+        197,
+        227,
+        186,
+        230,
+        130,
+        154,
+        185,
+        231,
+        218,
+        160,
+        211,
+        173,
+        159,
+        240,
+        198,
+        179,
+        209,
+        229,
+        168,
+        200,
+        247,
+        199,
+        234,
+        216,
+        188,
+        138,
+        253,
+        141,
+        222,
+        128,
+        204,
+        213,
+        244,
+        229,
+        183,
+        204,
+        250,
+        253,
+        143,
+        215,
+        195,
+        228,
+        164,
+        252,
+        182,
+        162,
+        177,
+        221,
+        192,
+        205,
+        206,
+        179,
+        165,
+        199,
+        233,
+        202,
+        192,
+        176,
+        230,
+        231,
+        234,
+        182,
+        252,
+        200,
+        221,
+        218,
+        153,
+        143,
+        192,
+        140,
+        222,
+        115,
+        0,
+        0,
+        1,
+        94,
+        230,
+        152,
+        234,
+        244,
+        142,
+        235,
+        249,
+        228,
+        132,
+        157,
+        199,
+        215,
+        250,
+        211,
+        221,
+        164,
+        230,
+        144,
+        240,
+        231,
+        183,
+        143,
+        224,
+        207,
+        230,
+        187,
+        178,
+        199,
+        183,
+        227,
+        211,
+        196,
+        155,
+        162,
+        179,
+        244,
+        164,
+        210,
+        161,
+        198,
+        178,
+        223,
+        220,
+        254,
+        221,
+        242,
+        237,
+        168,
+        217,
+        220,
+        164,
+        199,
+        130,
+        185,
+        239,
+        215,
+        164,
+        186,
+        144,
+        208,
+        165,
+        253,
+        252,
+        149,
+        185,
+        250,
+        143,
+        168,
+        228,
+        177,
+        197,
+        152,
+        146,
+        220,
+        185,
+        129,
+        156,
+        177,
+        151,
+        175,
+        130,
+        168,
+        223,
+        213,
+        244,
+        163,
+        135,
+        140,
+        135,
+        188,
+        173,
+        231,
+        179,
+        216,
+        242,
+        196,
+        192,
+        163,
+        186,
+        247,
+        190,
+        128,
+        147,
+        234,
+        194,
+        213,
+        237,
+        179,
+        186,
+        140,
+        136,
+        227,
+        129,
+        183,
+        220,
+        202,
+        242,
+        222,
+        255,
+        237,
+        192,
+        198,
+        232,
+        152,
+        232,
+        231,
+        193,
+        220,
+        214,
+        201,
+        208,
+        232,
+        129,
+        152,
+        191,
+        201,
+        190,
+        221,
+        241,
+        223,
+        170,
+        243,
+        219,
+        175,
+        161,
+        166,
+        248,
+        160,
+        136,
+        236,
+        152,
+        247,
+        226,
+        234,
+        220,
+        147,
+        219,
+        166,
+        178,
+        132,
+        190,
+        145,
+        145,
+        246,
+        165,
+        221,
+        130,
+        134,
+        158,
+        165,
+        150,
+        168,
+        211,
+        139,
+        239,
+        155,
+        164,
+        173,
+        221,
+        160,
+        163,
+        187,
+        179,
+        220,
+        175,
+        189,
+        227,
+        230,
+        151,
+        187,
+        194,
+        235,
+        131,
+        138,
+        172,
+        195,
+        254,
+        175,
+        182,
+        128,
+        162,
+        137,
+        130,
+        184,
+        185,
+        173,
+        251,
+        181,
+        219,
+        188,
+        217,
+        217,
+        167,
+        158,
+        156,
+        158,
+        159,
+        220,
+        130,
+        201,
+        223,
+        215,
+        240,
+        209,
+        169,
+        157,
+        138,
+        229,
+        147,
+        205,
+        239,
+        153,
+        247,
+        181,
+        161,
+        199,
+        242,
+        137,
+        254,
+        194,
+        184,
+        234,
+        139,
+        133,
+        236,
+        160,
+        198,
+        141,
+        144,
+        188,
+        188,
+        144,
+        159,
+        192,
+        255,
+        237,
+        148,
+        249,
+        226,
+        170,
+        128,
+        228,
+        221,
+        143,
+        188,
+        146,
+        180,
+        158,
+        243,
+        133,
+        191,
+        140,
+        161,
+        190,
+        205,
+        204,
+        152,
+        252,
+        129,
+        163,
+        210,
+        162,
+        228,
+        182,
+        143,
+        232,
+        177,
+        187,
+        235,
+        189,
+        176,
+        172,
+        200,
+        129,
+        177,
+        246,
+        163,
+        162,
+        181,
+        234,
+        232,
+        205,
+        162,
+        179,
+        139,
+        158,
+        203,
+        198,
+        239,
+        160,
+        236,
+        141,
+        214,
+        209,
+        231,
+        143,
+        165,
+        207,
+        252,
+        184,
+        247,
+        136,
+        148,
+        210,
+        210,
+        190,
+        130,
+        136,
+        192,
+        134,
+        226,
+        146,
+        210,
+        129,
+        214,
+        134,
+        204,
+        235,
+        160,
+        212,
+        182,
+        220,
+        198,
+        162,
+        243,
+        181,
+        180,
+        130,
+        234,
+        2,]);
     }
 
     #[wasm_bindgen_test]
@@ -901,489 +1709,489 @@ mod serialize_result_tests {
         assert_eq!(result.type_array().to_vec(), vec![10, 0, 0]);
         assert_eq!(result.data().to_vec(), vec![]);
     }
+}
 
-    #[cfg(test)]
-    mod deserialize_result_tests {
-        use super::*;
-        use wasm_bindgen_test::*;
+#[cfg(test)]
+mod deserialize_result_tests {
+    use super::*;
+    use wasm_bindgen_test::*;
 
-        fn create_serialized_result(type_array: Vec<u64>, data: Vec<u8>) -> SerializedResult {
-            let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
-            for (i, &value) in type_array.iter().enumerate() {
-                type_array_js.set_index(i as u32, value);
-            }
-
-            let data_array_js = Uint8Array::new_with_length(data.len() as u32);
-            data_array_js.copy_from(&data);
-
-            SerializedResult::new(type_array_js, data_array_js)
-        }
-        #[wasm_bindgen_test]
-        fn test_deserialize_boolean_true() {
-            let serialized = create_serialized_result(vec![0, 0, 1], vec![1]);
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Boolean(true));
+    fn create_serialized_result(type_array: Vec<u64>, data: Vec<u8>) -> SerializedResult {
+        let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
+        for (i, &value) in type_array.iter().enumerate() {
+            type_array_js.set_index(i as u32, value);
         }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_boolean_false() {
-            let serialized = create_serialized_result(vec![0, 0, 1], vec![0]);
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Boolean(false));
-        }
+        let data_array_js = Uint8Array::new_with_length(data.len() as u32);
+        data_array_js.copy_from(&data);
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_positive_fraction() {
-            let serialized = create_serialized_result(
-                vec![1, 0, 16],
-                vec![1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Fraction(1, 3));
-        }
+        SerializedResult::new(type_array_js, data_array_js)
+    }
+    #[wasm_bindgen_test]
+    fn test_deserialize_boolean_true() {
+        let serialized = create_serialized_result(vec![0, 0, 1], vec![1]);
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Boolean(true));
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_negative_fraction() {
-            let serialized = create_serialized_result(
-                vec![1, 0, 16],
-                vec![
-                    255, 255, 255, 255, 255, 255, 255, 255, 2, 0, 0, 0, 0, 0, 0, 0,
-                ],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Fraction(-1, 2));
-        }
+    #[wasm_bindgen_test]
+    fn test_deserialize_boolean_false() {
+        let serialized = create_serialized_result(vec![0, 0, 1], vec![0]);
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Boolean(false));
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_infinity() {
-            let serialized = create_serialized_result(
-                vec![1, 0, 16],
-                vec![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Fraction(1, 0));
-        }
+    #[wasm_bindgen_test]
+    fn test_deserialize_positive_fraction() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(1, 3));
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_negative_infinity() {
-            let serialized = create_serialized_result(
-                vec![1, 0, 16],
-                vec![
-                    255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
-                ],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Fraction(-1, 0));
-        }
+    #[wasm_bindgen_test]
+    fn test_deserialize_negative_fraction() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![
+                255, 255, 255, 255, 255, 255, 255, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(-1, 2));
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_date_with_value() {
-            let serializde =
-                create_serialized_result(vec![5, 0, 9], vec![4, 192, 167, 107, 219, 144, 1, 0, 0]);
-            let result = deserialize_result_internal(serializde).unwrap();
+    #[wasm_bindgen_test]
+    fn test_deserialize_infinity() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(1, 0));
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_negative_infinity() {
+        let serialized = create_serialized_result(
+            vec![1, 0, 16],
+            vec![
+                255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Fraction(-1, 0));
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_date_with_value() {
+        let serializde =
+            create_serialized_result(vec![5, 0, 9], vec![4, 192, 167, 107, 219, 144, 1, 0, 0]);
+        let result = deserialize_result_internal(serializde).unwrap();
+        assert_eq!(
+            result,
+            DeciResult::Date(
+                Some(NaiveDateTime::from_timestamp(1721668184, 0)),
+                DateSpecificity::Day
+            )
+        );
+    }
+    #[wasm_bindgen_test]
+    fn test_deserialize_date_without_value() {
+        let serialized = create_serialized_result(vec![5, 0, 1], vec![4]);
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_string() {
+        let serialized = create_serialized_result(vec![3, 0, 13], b"Hello, world!".to_vec());
+        let result = deserialize_result_internal(serialized).unwrap();
+        assert_eq!(result, DeciResult::String("Hello, world!".to_string()));
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_booleans() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 4, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1],
+            vec![1, 0, 1, 0],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
             assert_eq!(
-                result,
-                DeciResult::Date(
-                    Some(NaiveDateTime::from_timestamp(1721668184, 0)),
-                    DateSpecificity::Day
-                )
-            );
-        }
-        #[wasm_bindgen_test]
-        fn test_deserialize_date_without_value() {
-            let serialized = create_serialized_result(vec![5, 0, 1], vec![4]);
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_string() {
-            let serialized = create_serialized_result(vec![3, 0, 13], b"Hello, world!".to_vec());
-            let result = deserialize_result_internal(serialized).unwrap();
-            assert_eq!(result, DeciResult::String("Hello, world!".to_string()));
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_uncompressed_column_of_booleans() {
-            let serialized = create_serialized_result(
-                vec![4, 1, 4, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1],
-                vec![1, 0, 1, 0],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(values) = result {
-                assert_eq!(
-                    values,
-                    vec![
-                        DeciResult::Boolean(true),
-                        DeciResult::Boolean(false),
-                        DeciResult::Boolean(true),
-                        DeciResult::Boolean(false)
-                    ]
-                );
-            } else {
-                panic!("Expected Column result");
-            }
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_uncompressed_column_of_fractions() {
-            let serialized = create_serialized_result(
-                vec![4, 1, 3, 1, 0, 16, 1, 16, 16, 1, 32, 16],
+                values,
                 vec![
-                    1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0,
-                    0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
-                ],
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false),
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false)
+                ]
             );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(values) = result {
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_fractions() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 3, 1, 0, 16, 1, 16, 16, 1, 32, 16],
+            vec![
+                1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+                0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::Fraction(1, 2),
+                    DeciResult::Fraction(3, 4),
+                    DeciResult::Fraction(5, 6)
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_uncompressed_column_of_strings() {
+        let serialized = create_serialized_result(
+            vec![4, 1, 3, 3, 0, 5, 3, 5, 5, 3, 10, 4],
+            b"HelloWorldTest".to_vec(),
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::String("Hello".to_string()),
+                    DeciResult::String("World".to_string()),
+                    DeciResult::String("Test".to_string())
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_compressed_column_of_booleans() {
+        let serialized =
+            create_serialized_result(vec![4, 0, 3, 9223372036854775808, 3, 1], vec![1, 0, 1]);
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::Boolean(true),
+                    DeciResult::Boolean(false),
+                    DeciResult::Boolean(true)
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_compressed_column_of_fractions() {
+        let serialized = create_serialized_result(
+            vec![4, 0, 48, 9223372036854775809, 3, 16],
+            vec![
+                1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+                0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(values) = result {
+            assert_eq!(
+                values,
+                vec![
+                    DeciResult::Fraction(1, 2),
+                    DeciResult::Fraction(3, 4),
+                    DeciResult::Fraction(5, 6)
+                ]
+            );
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_nested_columns_uncompressed() {
+        let serialized = create_serialized_result(
+            vec![
+                4, 1, 2, 4, 3, 2, 4, 5, 2, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1,
+            ],
+            vec![1, 0, 0, 1],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
                 assert_eq!(
-                    values,
-                    vec![
-                        DeciResult::Fraction(1, 2),
-                        DeciResult::Fraction(3, 4),
-                        DeciResult::Fraction(5, 6)
-                    ]
+                    inner1,
+                    &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
+                );
+                assert_eq!(
+                    inner2,
+                    &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
                 );
             } else {
-                panic!("Expected Column result");
+                panic!("Expected nested Columns");
             }
+        } else {
+            panic!("Expected Column result");
         }
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_uncompressed_column_of_strings() {
-            let serialized = create_serialized_result(
-                vec![4, 1, 3, 3, 0, 5, 3, 5, 5, 3, 10, 4],
-                b"HelloWorldTest".to_vec(),
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(values) = result {
+    #[wasm_bindgen_test]
+    fn test_deserialize_nested_columns_compressed() {
+        let serialized = create_serialized_result(
+            vec![
+                4,
+                0,
+                4,
+                9223372036854775812,
+                2,
+                2,
+                9223372036854775808,
+                2,
+                1,
+            ],
+            vec![1, 0, 0, 1],
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
                 assert_eq!(
-                    values,
-                    vec![
+                    inner1,
+                    &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
+                );
+                assert_eq!(
+                    inner2,
+                    &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
+                );
+            } else {
+                panic!("Expected nested Columns");
+            }
+        } else {
+            panic!("Expected Column result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_column_of_columns_of_strings() {
+        let serialized = create_serialized_result(
+            vec![
+                4, 1, 2, 4, 3, 2, 4, 5, 2, 3, 0, 5, 3, 5, 6, 3, 11, 4, 3, 15, 3,
+            ],
+            b"HelloWorld!DeciPad".to_vec(),
+        );
+        let result = deserialize_result_internal(serialized).unwrap();
+        if let DeciResult::Column(outer_values) = result {
+            assert_eq!(outer_values.len(), 2);
+            if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
+                (&outer_values[0], &outer_values[1])
+            {
+                assert_eq!(
+                    inner1,
+                    &vec![
                         DeciResult::String("Hello".to_string()),
-                        DeciResult::String("World".to_string()),
-                        DeciResult::String("Test".to_string())
+                        DeciResult::String("World!".to_string())
                     ]
                 );
-            } else {
-                panic!("Expected Column result");
-            }
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_compressed_column_of_booleans() {
-            let serialized =
-                create_serialized_result(vec![4, 0, 3, 9223372036854775808, 3, 1], vec![1, 0, 1]);
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(values) = result {
                 assert_eq!(
-                    values,
-                    vec![
-                        DeciResult::Boolean(true),
-                        DeciResult::Boolean(false),
-                        DeciResult::Boolean(true)
+                    inner2,
+                    &vec![
+                        DeciResult::String("Deci".to_string()),
+                        DeciResult::String("Pad".to_string())
                     ]
                 );
             } else {
-                panic!("Expected Column result");
+                panic!("Expected nested Columns");
             }
+        } else {
+            panic!("Expected Column result");
         }
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_compressed_column_of_fractions() {
-            let serialized = create_serialized_result(
-                vec![4, 0, 48, 9223372036854775809, 3, 16],
-                vec![
-                    1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0,
-                    0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0,
-                ],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(values) = result {
-                assert_eq!(
-                    values,
-                    vec![
-                        DeciResult::Fraction(1, 2),
-                        DeciResult::Fraction(3, 4),
-                        DeciResult::Fraction(5, 6)
-                    ]
-                );
-            } else {
-                panic!("Expected Column result");
+    #[wasm_bindgen_test]
+    fn test_deserialize_range() {
+        // Prepare test data
+        let type_array = BigUint64Array::from(&[7, 0, 32][..]);
+        let data = Uint8Array::from(
+            &[
+                2, 0, 0, 0, 0, 0, 0, 0, // 2n
+                1, 0, 0, 0, 0, 0, 0, 0, // 1n
+                8, 0, 0, 0, 0, 0, 0, 0, // 8n
+                1, 0, 0, 0, 0, 0, 0, 0, // 1n
+            ][..],
+        );
+
+        let serialized_range = SerializedResult::new(type_array, data);
+
+        let result = deserialize_result_internal(serialized_range).unwrap();
+
+        match result {
+            DeciResult::Range(range) => {
+                assert_eq!(range.len(), 2);
+                assert_eq!(range[0], DeciResult::Fraction(2, 1));
+                assert_eq!(range[1], DeciResult::Fraction(8, 1));
             }
+            _ => panic!("Expected Range result"),
         }
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_nested_columns_uncompressed() {
-            let serialized = create_serialized_result(
-                vec![
-                    4, 1, 2, 4, 3, 2, 4, 5, 2, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 3, 1,
-                ],
-                vec![1, 0, 0, 1],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(outer_values) = result {
-                assert_eq!(outer_values.len(), 2);
-                if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
-                    (&outer_values[0], &outer_values[1])
-                {
-                    assert_eq!(
-                        inner1,
-                        &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
-                    );
-                    assert_eq!(
-                        inner2,
-                        &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
-                    );
-                } else {
-                    panic!("Expected nested Columns");
-                }
-            } else {
-                panic!("Expected Column result");
-            }
-        }
+    #[wasm_bindgen_test]
+    fn test_deserialize_row() {
+        // Prepare test data
+        let row_index_name_data = "rowIndexName".as_bytes();
+        let cell1_name_data = "String".as_bytes();
+        let cell1_data = "Hello there".as_bytes();
+        let cell2_name_data = "Number".as_bytes();
+        let cell2_data = &[1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]; // 1/3 as two i64
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_nested_columns_compressed() {
-            let serialized = create_serialized_result(
-                vec![
-                    4,
-                    0,
-                    4,
-                    9223372036854775812,
-                    2,
-                    2,
-                    9223372036854775808,
-                    2,
-                    1,
-                ],
-                vec![1, 0, 0, 1],
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(outer_values) = result {
-                assert_eq!(outer_values.len(), 2);
-                if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
-                    (&outer_values[0], &outer_values[1])
-                {
-                    assert_eq!(
-                        inner1,
-                        &vec![DeciResult::Boolean(true), DeciResult::Boolean(false)]
-                    );
-                    assert_eq!(
-                        inner2,
-                        &vec![DeciResult::Boolean(false), DeciResult::Boolean(true)]
-                    );
-                } else {
-                    panic!("Expected nested Columns");
-                }
-            } else {
-                panic!("Expected Column result");
-            }
-        }
+        let mut data = Vec::new();
+        data.extend_from_slice(row_index_name_data);
+        data.extend_from_slice(cell1_name_data);
+        data.extend_from_slice(cell1_data);
+        data.extend_from_slice(cell2_name_data);
+        data.extend_from_slice(cell2_data);
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_column_of_columns_of_strings() {
-            let serialized = create_serialized_result(
-                vec![
-                    4, 1, 2, 4, 3, 2, 4, 5, 2, 3, 0, 5, 3, 5, 6, 3, 11, 4, 3, 15, 3,
-                ],
-                b"HelloWorld!DeciPad".to_vec(),
-            );
-            let result = deserialize_result_internal(serialized).unwrap();
-            if let DeciResult::Column(outer_values) = result {
-                assert_eq!(outer_values.len(), 2);
-                if let (DeciResult::Column(inner1), DeciResult::Column(inner2)) =
-                    (&outer_values[0], &outer_values[1])
-                {
-                    assert_eq!(
-                        inner1,
-                        &vec![
-                            DeciResult::String("Hello".to_string()),
-                            DeciResult::String("World!".to_string())
-                        ]
-                    );
-                    assert_eq!(
-                        inner2,
-                        &vec![
-                            DeciResult::String("Deci".to_string()),
-                            DeciResult::String("Pad".to_string())
-                        ]
-                    );
-                } else {
-                    panic!("Expected nested Columns");
-                }
-            } else {
-                panic!("Expected Column result");
-            }
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_range() {
-            // Prepare test data
-            let type_array = BigUint64Array::from(&[7, 0, 32][..]);
-            let data = Uint8Array::from(
+        let serialized_row = SerializedResult::new(
+            BigUint64Array::from(
                 &[
-                    2, 0, 0, 0, 0, 0, 0, 0, // 2n
-                    1, 0, 0, 0, 0, 0, 0, 0, // 1n
-                    8, 0, 0, 0, 0, 0, 0, 0, // 8n
-                    1, 0, 0, 0, 0, 0, 0, 0, // 1n
+                    8, 1, 2, // row
+                    3, 0, 12, // rowIndexName
+                    3, 12, 6, // String
+                    3, 18, 11, // Hello there
+                    3, 29, 6, // Number
+                    1, 35, 16, // 1/3
                 ][..],
+            ),
+            Uint8Array::from(&data[..]),
+        );
+
+        let result = deserialize_result_internal(serialized_row).unwrap();
+
+        if let DeciResult::Row(row) = result {
+            assert_eq!(row.row_index_name, "rowIndexName");
+            assert_eq!(row.cells.len(), 2);
+
+            let string_cell = row.cells.get("String").unwrap();
+            let number_cell = row.cells.get("Number").unwrap();
+
+            assert_eq!(*string_cell, DeciResult::String("Hello there".to_string()));
+            assert_eq!(*number_cell, DeciResult::Fraction(1, 3));
+        } else {
+            panic!("Expected Row result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_table() {
+        let data_string = [
+            "exprRef_block_0_ind",
+            "exprRef_block_0_del",
+            "T1",
+            "T2",
+            "Short",
+            "Longer string",
+            "Medium length",
+            "Very long string here",
+        ]
+        .join("");
+
+        let data_array = Uint8Array::new_with_length(data_string.len() as u32);
+        data_array.copy_from(&data_string.as_bytes());
+
+        let serialized_table = SerializedResult::new(
+            BigUint64Array::from(
+                &[
+                    6, 1, 2, // table
+                    3, 0, 19, // indexName
+                    3, 19, 19, // delegatesIndexTo
+                    3, 38, 2, // T1
+                    3, 40, 2, // T2
+                    4, 7, 2, // column
+                    4, 9, 2, // column
+                    3, 42, 5, // T1
+                    3, 47, 13, // T1
+                    3, 60, 13, // T2
+                    3, 73, 21, // T2
+                ][..],
+            ),
+            data_array,
+        );
+
+        // Deserialize the table
+        let result = deserialize_result_internal(serialized_table).unwrap();
+
+        // Check the deserialized result
+        if let DeciResult::Table(table) = result {
+            assert_eq!(table.index_name, Some("exprRef_block_0_ind".to_string()));
+            assert_eq!(
+                table.delegates_index_to,
+                Some("exprRef_block_0_del".to_string())
+            );
+            assert_eq!(table.column_names, vec!["T1".to_string(), "T2".to_string()]);
+
+            assert_eq!(table.columns.len(), 2);
+
+            // Check first column
+            assert_eq!(
+                table.columns[0],
+                vec![
+                    DeciResult::String("Short".to_string()),
+                    DeciResult::String("Longer string".to_string())
+                ]
             );
 
-            let serialized_range = SerializedResult::new(type_array, data);
-
-            let result = deserialize_result_internal(serialized_range).unwrap();
-
-            match result {
-                DeciResult::Range(range) => {
-                    assert_eq!(range.len(), 2);
-                    assert_eq!(range[0], DeciResult::Fraction(2, 1));
-                    assert_eq!(range[1], DeciResult::Fraction(8, 1));
-                }
-                _ => panic!("Expected Range result"),
-            }
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_row() {
-            // Prepare test data
-            let row_index_name_data = "rowIndexName".as_bytes();
-            let cell1_name_data = "String".as_bytes();
-            let cell1_data = "Hello there".as_bytes();
-            let cell2_name_data = "Number".as_bytes();
-            let cell2_data = &[1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0]; // 1/3 as two i64
-
-            let mut data = Vec::new();
-            data.extend_from_slice(row_index_name_data);
-            data.extend_from_slice(cell1_name_data);
-            data.extend_from_slice(cell1_data);
-            data.extend_from_slice(cell2_name_data);
-            data.extend_from_slice(cell2_data);
-
-            let serialized_row = SerializedResult::new(
-                BigUint64Array::from(
-                    &[
-                        8, 1, 2, // row
-                        3, 0, 12, // rowIndexName
-                        3, 12, 6, // String
-                        3, 18, 11, // Hello there
-                        3, 29, 6, // Number
-                        1, 35, 16, // 1/3
-                    ][..],
-                ),
-                Uint8Array::from(&data[..]),
+            // Check second column
+            assert_eq!(
+                table.columns[1],
+                vec![
+                    DeciResult::String("Medium length".to_string()),
+                    DeciResult::String("Very long string here".to_string())
+                ]
             );
-
-            let result = deserialize_result_internal(serialized_row).unwrap();
-
-            if let DeciResult::Row(row) = result {
-                assert_eq!(row.row_index_name, "rowIndexName");
-                assert_eq!(row.cells.len(), 2);
-
-                let string_cell = row.cells.get("String").unwrap();
-                let number_cell = row.cells.get("Number").unwrap();
-
-                assert_eq!(*string_cell, DeciResult::String("Hello there".to_string()));
-                assert_eq!(*number_cell, DeciResult::Fraction(1, 3));
-            } else {
-                panic!("Expected Row result");
-            }
+        } else {
+            panic!("Expected Table result");
         }
+    }
 
-        #[wasm_bindgen_test]
-        fn test_deserialize_table() {
-            let data_string = [
-                "exprRef_block_0_ind",
-                "exprRef_block_0_del",
-                "T1",
-                "T2",
-                "Short",
-                "Longer string",
-                "Medium length",
-                "Very long string here",
-            ]
-            .join("");
+    #[wasm_bindgen_test]
+    fn test_deserialize_type_error() {
+        let type_array = BigUint64Array::from(&[9, 0, 0][..]); // Pending
+        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
 
-            let data_array = Uint8Array::new_with_length(data_string.len() as u32);
-            data_array.copy_from(&data_string.as_bytes());
+        let serialized_type_error = SerializedResult::new(type_array, data_array);
 
-            let serialized_table = SerializedResult::new(
-                BigUint64Array::from(
-                    &[
-                        6, 1, 2, // table
-                        3, 0, 19, // indexName
-                        3, 19, 19, // delegatesIndexTo
-                        3, 38, 2, // T1
-                        3, 40, 2, // T2
-                        4, 7, 2, // column
-                        4, 9, 2, // column
-                        3, 42, 5, // T1
-                        3, 47, 13, // T1
-                        3, 60, 13, // T2
-                        3, 73, 21, // T2
-                    ][..],
-                ),
-                data_array,
-            );
+        let result = deserialize_result_internal(serialized_type_error).unwrap();
 
-            // Deserialize the table
-            let result = deserialize_result_internal(serialized_table).unwrap();
+        assert_eq!(result, DeciResult::TypeError);
+    }
 
-            // Check the deserialized result
-            if let DeciResult::Table(table) = result {
-                assert_eq!(table.index_name, Some("exprRef_block_0_ind".to_string()));
-                assert_eq!(
-                    table.delegates_index_to,
-                    Some("exprRef_block_0_del".to_string())
-                );
-                assert_eq!(table.column_names, vec!["T1".to_string(), "T2".to_string()]);
+    #[wasm_bindgen_test]
+    fn test_deserialize_pending() {
+        let type_array = BigUint64Array::from(&[10, 0, 0][..]); // Pending
+        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
 
-                assert_eq!(table.columns.len(), 2);
+        let serialized_pending = SerializedResult::new(type_array, data_array);
 
-                // Check first column
-                assert_eq!(
-                    table.columns[0],
-                    vec![
-                        DeciResult::String("Short".to_string()),
-                        DeciResult::String("Longer string".to_string())
-                    ]
-                );
+        let result = deserialize_result_internal(serialized_pending).unwrap();
 
-                // Check second column
-                assert_eq!(
-                    table.columns[1],
-                    vec![
-                        DeciResult::String("Medium length".to_string()),
-                        DeciResult::String("Very long string here".to_string())
-                    ]
-                );
-            } else {
-                panic!("Expected Table result");
-            }
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_type_error() {
-            let type_array = BigUint64Array::from(&[9, 0, 0][..]); // Pending
-            let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
-
-            let serialized_type_error = SerializedResult::new(type_array, data_array);
-
-            let result = deserialize_result_internal(serialized_type_error).unwrap();
-
-            assert_eq!(result, DeciResult::TypeError);
-        }
-
-        #[wasm_bindgen_test]
-        fn test_deserialize_pending() {
-            let type_array = BigUint64Array::from(&[10, 0, 0][..]); // Pending
-            let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
-
-            let serialized_pending = SerializedResult::new(type_array, data_array);
-
-            let result = deserialize_result_internal(serialized_pending).unwrap();
-
-            assert_eq!(result, DeciResult::Pending);
-        }
+        assert_eq!(result, DeciResult::Pending);
     }
 }

@@ -2,6 +2,9 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-bitwise */
 import DeciNumber from '@decipad/number';
+import { decodeBigInt, encodeBigInt } from '@decipad/remote-computer-codec';
+import { createResizableArrayBuffer } from '@decipad/language-utils';
+import { Value } from '@decipad/language-types';
 import {
   AnyResult,
   Result,
@@ -22,8 +25,7 @@ enum ResultType {
   Row = 8,
   TypeError = 9,
   Pending = 10,
-  // Function = 11,
-  // Tree = 12,
+  BigFraction = 11,
 }
 
 const fixedLengths = {
@@ -85,14 +87,32 @@ export const serializeResultIter = async <T extends Result>(
         break;
       }
       case 'number': {
-        dataArray.push(
-          deciNumberToUint8Array((result as Result<'number'>).value)
+        const {
+          s,
+          n = 1n,
+          d = 1n,
+          infinite = false,
+        } = (result as Result<'number'>).value;
+        const ns = s === undefined ? 1 : s < 0 ? -1 : 1;
+        const numerator = BigInt(ns) * (n || 0n);
+        const denominator = infinite ? 0n : d || 0n;
+
+        const buffer = createResizableArrayBuffer(2);
+        const view = new Value.GrowableDataView(buffer);
+        const offsetAfterNumerator = encodeBigInt(view, 0, numerator);
+
+        const offsetAfterDenominator = encodeBigInt(
+          view,
+          offsetAfterNumerator,
+          denominator
         );
 
-        typeArray.push(ResultType.Fraction);
+        dataArray.push(new Uint8Array(view.buffer, 0, offsetAfterDenominator));
+
+        typeArray.push(ResultType.BigFraction);
         typeArray.push(dataLength.n);
-        typeArray.push(fixedLengths[ResultType.Fraction]);
-        dataLength.n += fixedLengths[ResultType.Fraction];
+        typeArray.push(offsetAfterDenominator);
+        dataLength.n += offsetAfterDenominator;
         break;
       }
       case 'date': {
@@ -421,6 +441,9 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
     case 10:
       result = ResultType.Pending;
       break;
+    case 11:
+      result = ResultType.BigFraction;
+      break;
     default:
       throw new Error(`Invalid ResultType value: ${originalNumber}`);
   }
@@ -714,6 +737,28 @@ const deserializeResultIter = (
           rowIndexName,
         },
         value: rowCells,
+      };
+    }
+
+    case ResultType.BigFraction: {
+      const view = new Value.GrowableDataView(data.buffer);
+      const [numerator, newOffset] = decodeBigInt(
+        view,
+        Number(typeDescription[3 * typeDescriptionPointer + 1])
+      );
+
+      const [denominator] = decodeBigInt(view, newOffset);
+      let deciNumber: DeciNumber;
+      if (denominator === 0n && numerator > 0n) {
+        deciNumber = new DeciNumber({ infinite: true });
+      } else if (denominator === 0n && numerator < 0n) {
+        deciNumber = new DeciNumber({ infinite: true, s: -1 });
+      } else {
+        deciNumber = new DeciNumber({ n: numerator, d: denominator, s: 1n });
+      }
+      return {
+        type: { kind: 'number' },
+        value: deciNumber,
       };
     }
 
