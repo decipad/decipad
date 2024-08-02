@@ -11,11 +11,11 @@ import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
 import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { Frame } from '../../meta';
+import { notebookErrorFactory } from './Errors';
 
 export interface EditorProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
-  readonly setError: (error: Error | undefined) => void;
 }
 
 /**
@@ -23,7 +23,7 @@ export interface EditorProps {
  *
  * Responsible for loading all backend data it needs.
  */
-const AppEditor: FC<EditorProps> = ({ notebookId, docsync, setError }) => {
+const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
   const actions = useNotebookStateAndActions({
     notebookId,
     docsync,
@@ -31,9 +31,9 @@ const AppEditor: FC<EditorProps> = ({ notebookId, docsync, setError }) => {
 
   useEffect(() => {
     if (actions.error) {
-      setError(actions.error);
+      throw notebookErrorFactory(actions.error.message);
     }
-  }, [actions.error, setError]);
+  }, [actions.error]);
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 

@@ -19,7 +19,6 @@ import {
 } from '@decipad/ui';
 import type { FC } from 'react';
 import { Suspense, useState, useEffect, useCallback } from 'react';
-import { ErrorPage } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
 import { useScenarioNavigate } from './hooks/useScenarioNavigate';
@@ -31,6 +30,7 @@ import { DataDrawer } from './data-drawer';
 import { useNotebookRoute } from '@decipad/routing';
 import { useIsReadOnlyPermission } from './hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { NotebookErrorBoundary } from './Errors';
 
 /**
  * Entire Application Wrapper.
@@ -42,8 +42,6 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
  */
 export const Notebook: FC = () => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
-
-  const [error, setError] = useState<Error | undefined>(undefined);
 
   const { setWorkspacePlan } = useNotebookMetaData();
 
@@ -134,85 +132,71 @@ export const Notebook: FC = () => {
 
   const editorClientEvents = useEditorClientEvents(notebookId);
 
-  if (error) {
-    return getNotebookError(error);
-  }
-
   return (
-    <ClientEventsContext.Provider value={editorClientEvents}>
-      <AnnotationsProvider
-        value={{
-          annotations,
-          setAnnotations,
-          aliasId: aliasId || null,
-          scenarioId: scenarioId || null,
-          expandedBlockId,
-          handleExpandedBlockId,
-          permission: notebookMetadaData?.getPadById?.myPermissionType ?? null,
-        }}
-      >
-        <NotebookPage
-          notebook={
-            <Suspense fallback={<EditorPlaceholder />}>
-              <Editor
-                notebookId={notebookId}
-                docsync={docsync}
-                setError={setError}
+    <NotebookErrorBoundary>
+      <ClientEventsContext.Provider value={editorClientEvents}>
+        <AnnotationsProvider
+          value={{
+            annotations,
+            setAnnotations,
+            aliasId: aliasId || null,
+            scenarioId: scenarioId || null,
+            expandedBlockId,
+            handleExpandedBlockId,
+            permission:
+              notebookMetadaData?.getPadById?.myPermissionType ?? null,
+          }}
+        >
+          <NotebookPage
+            notebook={
+              <Suspense fallback={<EditorPlaceholder />}>
+                <Editor notebookId={notebookId} docsync={docsync} />
+              </Suspense>
+            }
+            topbar={
+              <Suspense fallback={<TopbarPlaceholder />}>
+                <Topbar {...props} />
+              </Suspense>
+            }
+            sidebar={
+              <Suspense>
+                <Sidebar {...props} />
+              </Suspense>
+            }
+            tabs={
+              !isEmbed && docsync ? (
+                <Tabs
+                  notebookId={notebookId}
+                  controller={docsync}
+                  docsync={docsync}
+                />
+              ) : null
+            }
+            dataDrawer={<DataDrawer />}
+            isEmbed={isEmbed}
+            isReadOnly={docsync?.isReadOnly}
+            permission={notebookMetadaData?.getPadById?.myPermissionType}
+          />
+          <Suspense>
+            {isBuyCreditsModalOpen && (
+              <AddCreditsModal
+                closeAction={() => setIsBuyCreditsModalOpen(false)}
               />
-            </Suspense>
-          }
-          topbar={
-            <Suspense fallback={<TopbarPlaceholder />}>
-              <Topbar {...props} />
-            </Suspense>
-          }
-          sidebar={
-            <Suspense>
-              <Sidebar {...props} />
-            </Suspense>
-          }
-          tabs={
-            !isEmbed && docsync ? (
-              <Tabs
-                notebookId={notebookId}
-                controller={docsync}
-                docsync={docsync}
+            )}
+            {isUpgradeWorkspaceModalOpen && (
+              <PaywallModal
+                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+                workspaceId={workspaceInfo.id ?? ''}
+                hasFreeWorkspaceSlot={false}
+                currentPlan={workspaceInfo.plan ?? undefined}
+                isCreatingNewWorkspace={false}
               />
-            ) : null
-          }
-          dataDrawer={<DataDrawer />}
-          isEmbed={isEmbed}
-          isReadOnly={docsync?.isReadOnly}
-          permission={notebookMetadaData?.getPadById?.myPermissionType}
-        />
-        <Suspense>
-          {isBuyCreditsModalOpen && (
-            <AddCreditsModal
-              closeAction={() => setIsBuyCreditsModalOpen(false)}
-            />
-          )}
-          {isUpgradeWorkspaceModalOpen && (
-            <PaywallModal
-              onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-              workspaceId={workspaceInfo.id ?? ''}
-              hasFreeWorkspaceSlot={false}
-              currentPlan={workspaceInfo.plan ?? undefined}
-              isCreatingNewWorkspace={false}
-            />
-          )}
-        </Suspense>
-      </AnnotationsProvider>
-    </ClientEventsContext.Provider>
+            )}
+          </Suspense>
+        </AnnotationsProvider>
+      </ClientEventsContext.Provider>
+    </NotebookErrorBoundary>
   );
 };
 
 export default Notebook;
-
-export function getNotebookError(error: Error | undefined): JSX.Element | null {
-  if (error) {
-    if (/no such/i.test(error?.message) || /forbidden/i.test(error?.message))
-      return <ErrorPage Heading="h1" wellKnown="404" />;
-    throw error;
-  }
-  return null;
-}
