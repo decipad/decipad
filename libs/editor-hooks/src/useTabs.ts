@@ -4,10 +4,9 @@ import type {
   TopLevelValue,
 } from '@decipad/editor-types';
 import { ControllerProvider } from '@decipad/react-contexts';
-import { notebooks } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { insertNodes } from '@udecode/plate-common';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { useRouteParams } from 'typesafe-routes/react-router';
 
 // eslint-disable-next-line no-underscore-dangle
 function _useTabs(
@@ -58,11 +57,13 @@ export const useTabs = (isReadOnly?: boolean): ReturnType<typeof _useTabs> => {
 export const useActiveTabId = (): string | undefined => {
   const controller = useContext(ControllerProvider);
   const tabs = _useTabs(controller);
-  const { tab } = useRouteParams(notebooks({}).notebook);
+  const { tabId } = useNotebookRoute();
 
   if (tabs.length === 0) return undefined;
 
-  const activeTabId = !tab ? tabs[0].id : tabs.find((t) => t.id === tab)?.id;
+  const activeTabId = !tabId
+    ? tabs[0].id
+    : tabs.find((t) => t.id === tabId)?.id;
 
   return activeTabId;
 };
@@ -84,13 +85,14 @@ export const useMoveToTab = (): MoveTabCallback => {
   const controller = useContext(ControllerProvider);
 
   const tabs = _useTabs(controller);
-  const { tab } = useRouteParams(notebooks({}).notebook);
+  const { tabId } = useNotebookRoute();
 
-  const activeTabIndex = tab == null ? 0 : tabs.findIndex((t) => t.id === tab);
+  const activeTabIndex =
+    tabId == null ? 0 : tabs.findIndex((t) => t.id === tabId);
 
   const callback = useCallback(
-    (tabId: string, node: TopLevelValue): void => {
-      const tabIndex = tabs.findIndex((t) => t.id === tabId);
+    (newTabId: string, node: TopLevelValue): void => {
+      const tabIndex = tabs.findIndex((t) => t.id === newTabId);
       if (tabIndex === -1) {
         throw new Error(
           'TabID could not be found in tabs, look out for parameters.'

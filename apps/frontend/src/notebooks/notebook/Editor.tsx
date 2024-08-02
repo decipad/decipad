@@ -1,9 +1,8 @@
 import type { FC } from 'react';
 import { useEffect, useMemo } from 'react';
-import { useRouteParams } from 'typesafe-routes/react-router';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { Notebook as NotebookEditor } from '@decipad/notebook';
-import { notebooks } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import {
   EditorStylesContext,
   ExternalDataSourcesContextProvider,
@@ -48,8 +47,7 @@ const AppEditor: FC<EditorProps> = ({
     notebookId,
     actions.notebook?.name
   );
-  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
-  const isEmbed = Boolean(_embed);
+  const { isEmbed } = useNotebookRoute();
 
   const pageTitle = useMemo(() => actions.notebook?.name, [actions.notebook]);
 

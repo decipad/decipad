@@ -3,8 +3,7 @@ import type {
   MyEditor,
   MinimalRootEditorWithEventsAndTabs,
 } from '@decipad/editor-types';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { ControllerProvider } from '@decipad/react-contexts';
 /**
  * Reactive hook that returns the existing tabs.
@@ -15,7 +14,7 @@ import { ControllerProvider } from '@decipad/react-contexts';
 export function useActiveEditor(
   controller: MinimalRootEditorWithEventsAndTabs | undefined
 ): MyEditor | undefined {
-  const { tab } = useRouteParams(notebooks({}).notebook);
+  const { tabId } = useNotebookRoute();
 
   const [editor, setEditor] = useState<MyEditor | undefined>(undefined);
 
@@ -25,8 +24,8 @@ export function useActiveEditor(
       return;
     }
 
-    setEditor(controller.getTabEditor(tab));
-  }, [controller, tab]);
+    setEditor(controller.getTabEditor(tabId));
+  }, [controller, tabId]);
 
   return editor;
 }

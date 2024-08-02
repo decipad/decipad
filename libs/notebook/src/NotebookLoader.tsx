@@ -11,8 +11,7 @@ import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { TabEditorComponent } from '@decipad/editor';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
@@ -140,7 +139,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     throw lastValueFrom(computer.results);
   }
 
-  const { tab: tabId } = useRouteParams(notebooks({}).notebook);
+  const { tabId } = useNotebookRoute();
 
   if (editor) {
     return (

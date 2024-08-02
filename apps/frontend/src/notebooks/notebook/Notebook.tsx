@@ -30,10 +30,9 @@ import { useScenarioNavigate } from './hooks/useScenarioNavigate';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
-import { useIsEmbed, useNotebookRouterId } from './hooks';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { notebooks, useRouteParams } from '@decipad/routing';
 import { DataDrawer } from './data-drawer';
+import { useNotebookRoute } from '@decipad/routing';
 
 /**
  * Entire Application Wrapper.
@@ -44,9 +43,7 @@ import { DataDrawer } from './data-drawer';
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = () => {
-  const notebookId = useNotebookRouterId();
-  const isEmbed = useIsEmbed();
-  const { alias: aliasId } = useRouteParams(notebooks({}).notebook);
+  const { notebookId, isEmbed, aliasId } = useNotebookRoute();
 
   const [changeSubject] = useState(() => new Subject<undefined>());
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
