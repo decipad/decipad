@@ -32,7 +32,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 }) => {
   const { data: session } = useSession();
 
-  const {
+  const [
     notebookLoadedPromise,
     initEditor,
     editor,
@@ -41,7 +41,20 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     timedOutLoadingFromRemote,
     destroy,
     hasNotSavedRemotelyInAWhile,
-  } = useNotebookState(notebookId);
+  ] = useNotebookState(
+    notebookId,
+    (s) =>
+      [
+        s.notebookLoadedPromise,
+        s.initEditor,
+        s.editor,
+        s.computer,
+        s.loadedFromRemote,
+        s.timedOutLoadingFromRemote,
+        s.destroy,
+        s.hasNotSavedRemotelyInAWhile,
+      ] as const
+  );
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
   const interactions = useEditorUserInteractionsContext();

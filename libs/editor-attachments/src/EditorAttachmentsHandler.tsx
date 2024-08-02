@@ -53,7 +53,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 }) => {
   const toast = useToast();
   const computer = useComputer();
-  const { editor } = useNotebookState(notebookId);
+  const editor = useNotebookState(notebookId, (s) => s.editor);
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
   );

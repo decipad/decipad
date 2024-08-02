@@ -11,7 +11,7 @@ type StateSelectorType<U> = Parameters<
 
 export const useNotebookState = <U = NotebookState>(
   notebookId: string,
-  selector: StateSelectorType<U> = (state) => state as U
+  selector: StateSelectorType<U>
 ) => {
   const notebookStore = getNotebookStore(notebookId);
   const partialStore = useStoreWithEqualityFn(notebookStore, selector);
@@ -20,7 +20,7 @@ export const useNotebookState = <U = NotebookState>(
 };
 
 export const useNotebookWithIdState = <U = NotebookState>(
-  selector: StateSelectorType<U> = (state) => state as U
+  selector: StateSelectorType<U>
 ) => {
   const { notebookId } = useNotebookRoute();
 
