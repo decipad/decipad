@@ -7,7 +7,7 @@ import { joinFunctorNoAutomap, joinValuesNoAutomap } from './join';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
-    argCount: 2,
+    argCount: [2, 3],
     functorNoAutomap: lookupFunctorNoAutomap,
     fnValuesNoAutomap: lookupValuesNoAutomap,
     explanation: 'Lookup first row that matches a condition.',

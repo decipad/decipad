@@ -1,4 +1,4 @@
-import type { Result } from '@decipad/language-interfaces';
+import { Result, Value } from '@decipad/language-interfaces';
 import { RuntimeError } from '../RuntimeError';
 import type { TableValue } from './TableValue';
 import { count, first, map, slice, unzip } from '@decipad/generator-utils';
@@ -9,6 +9,7 @@ import {
   fromGeneratorFunctionPromiseToGeneratorFunction,
   fromGeneratorFunctionsPromiseToGeneratorFunctions,
 } from '../utils/fromGeneratorFunctionPromiseToGeneratorFunction';
+import { PromiseOrType } from '@decipad/utils';
 
 type TableRowGenerator = (
   start?: number,
@@ -121,6 +122,22 @@ export class GeneratorTable implements TableValue {
             (start = 0, end = Infinity) =>
               slice(colGen, start, end)
         )
+    );
+  }
+
+  async mapColumns(
+    mapFn: (
+      col: Value.ColumnLikeValue,
+      index: number
+    ) => PromiseOrType<Value.ColumnLikeValue>
+  ) {
+    return GeneratorTable.fromNamedColumns(
+      async (start, end) => {
+        const { columns } = this;
+        return map(rows, async (row) => mapFn(row));
+      },
+      this.columnNames,
+      this.columnTypes
     );
   }
 }
