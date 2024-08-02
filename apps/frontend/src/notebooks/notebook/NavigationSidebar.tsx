@@ -22,7 +22,7 @@ import { FC, useCallback, useMemo, useState } from 'react';
 export interface NavigationSidebarProps {
   readonly notebookId: string;
   readonly workspaceInfo: WorkspaceInfo;
-  readonly docsync: DocSyncEditor;
+  readonly docsync?: DocSyncEditor;
 }
 
 const NavigationSidebar: FC<NavigationSidebarProps> = ({
@@ -47,7 +47,9 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   const catalog = useMemo(
     () =>
-      editor && catalogItems(editor, docsync as unknown as EditorController),
+      editor &&
+      docsync &&
+      catalogItems(editor, docsync as unknown as EditorController),
     [editor, docsync]
   );
 
@@ -76,7 +78,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     [filteredItems]
   );
 
-  if (editor == null) {
+  if (editor == null || docsync == null) {
     return null;
   }
 

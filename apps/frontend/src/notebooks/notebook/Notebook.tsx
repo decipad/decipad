@@ -1,5 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import type { DocSyncEditor } from '@decipad/docsync';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
@@ -167,9 +168,14 @@ export const Notebook: FC = () => {
           >
             <NotebookPage
               leftSidebar={
-                <Suspense fallback={<p>todo: loading state</p>}>
-                  <NavigationSidebar {...props} workspaceInfo={workspaceInfo} />
-                </Suspense>
+                isFlagEnabled('NAV_SIDEBAR') ? (
+                  <Suspense fallback={<p>todo: loading state</p>}>
+                    <NavigationSidebar
+                      {...props}
+                      workspaceInfo={workspaceInfo}
+                    />
+                  </Suspense>
+                ) : null
               }
               notebook={
                 <Suspense fallback={<EditorPlaceholder />}>
