@@ -848,3 +848,69 @@ test('Premium Feature - Allow duplicate, prevent users from duplicating', async 
     ).toBeVisible();
   });
 });
+
+test('basic publishing analytics test @publishing-v2', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  let notebookURL = '';
+  await test.step('Activate feature flag for testing', async () => {
+    const e2eFlags = {
+      PRIVATE_LINK_ANALYTICS: true,
+    };
+    const flags = JSON.stringify(e2eFlags);
+
+    await testUser.page.evaluate(
+      (f) => localStorage.setItem('deciFeatureFlags', f),
+      flags
+    );
+
+    await testUser.page.reload();
+  });
+
+  await test.step('create notebook', async () => {
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('testing publishing analytics');
+    notebookURL = await testUser.notebook.publishNotebookV2();
+  });
+
+  await unregisteredUser.page.goto(notebookURL);
+  await unregisteredUser.notebook.waitForEditorToLoad;
+  await expect(
+    testUser.page.getByText('testing publishing analytics')
+  ).toBeVisible();
+});
+
+test('basic private publishing analytics test @publishing-v2', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  let notebookURL = '';
+  await test.step('Activate feature flag for testing', async () => {
+    const e2eFlags = {
+      PRIVATE_LINK_ANALYTICS: true,
+    };
+    const flags = JSON.stringify(e2eFlags);
+
+    await testUser.page.evaluate(
+      (f) => localStorage.setItem('deciFeatureFlags', f),
+      flags
+    );
+
+    await testUser.page.reload();
+  });
+
+  await test.step('create notebook', async () => {
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('testing publishing analytics');
+    await testUser.notebook.publishNotebookV2();
+    notebookURL = await testUser.notebook.publishPrivateURLV2();
+  });
+
+  await unregisteredUser.page.goto(notebookURL);
+  await unregisteredUser.notebook.waitForEditorToLoad;
+  await expect(
+    testUser.page.getByText('testing publishing analytics')
+  ).toBeVisible();
+});
