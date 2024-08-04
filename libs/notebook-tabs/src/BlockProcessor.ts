@@ -27,7 +27,7 @@ export class BlockProcessor {
 
   public DirtyBlocksSet: Map<string, EElement<NotebookValue>>;
 
-  public MaybeCompute: () => void;
+  public DebouncedComputeCompute: () => void;
 
   private isFirst: boolean;
 
@@ -44,7 +44,7 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    this.MaybeCompute = debounce(
+    this.DebouncedComputeCompute = debounce(
       this.PushCompute.bind(this),
       debounceEditorChangesMs
     );
@@ -63,7 +63,7 @@ export class BlockProcessor {
 
     rootEditor.onChange = () => {
       onChange.bind(rootEditor)();
-      this.MaybeCompute();
+      this.DebouncedComputeCompute();
     };
   }
 
