@@ -11,6 +11,7 @@ import {
 } from '../utils/fromGeneratorFunctionPromiseToGeneratorFunction';
 import { PromiseOrType } from '@decipad/utils';
 import { Table } from './Table';
+import { ColumnLikeValue } from 'libs/language-interfaces/src/Value';
 
 type TableRowGenerator = (
   start?: number,
@@ -64,7 +65,7 @@ export class GeneratorTable implements TableValue {
     );
   }
 
-  get columns() {
+  get columns(): ColumnLikeValue[] {
     const genFnsPromises = this.columnTypes.map(typedResultToValue);
     const genFns = Promise.all(genFnsPromises).then(async (convFns) =>
       this.getColumnsOneResultGenFunctions(convFns)
