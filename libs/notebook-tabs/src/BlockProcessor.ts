@@ -1,9 +1,10 @@
 /* eslint-disable complexity */
-/* eslint-disable complexity */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-param-reassign */
 
+import debounce from 'lodash/debounce';
+import type { EElement, TOperation } from '@udecode/plate-common';
+import { isElement } from '@udecode/plate-common';
 import type { Computer } from '@decipad/computer-interfaces';
 import {
   type MyElement,
@@ -13,13 +14,10 @@ import {
   ELEMENT_DATA_TAB,
 } from '@decipad/editor-types';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import debounce from 'lodash/debounce';
-import type { EElement, TOperation } from '@udecode/plate-common';
-import { isElement } from '@udecode/plate-common';
+import { fnQueue } from '@decipad/fnqueue';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
-import { fnQueue } from '@decipad/fnqueue';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -51,6 +49,7 @@ export class BlockProcessor {
 
     const { apply, onChange } = rootEditor;
 
+    // eslint-disable-next-line no-param-reassign
     rootEditor.apply = (op) => {
       if (op.type !== 'remove_node') {
         apply.bind(rootEditor)(op);
@@ -61,6 +60,7 @@ export class BlockProcessor {
       }
     };
 
+    // eslint-disable-next-line no-param-reassign
     rootEditor.onChange = () => {
       onChange.bind(rootEditor)();
       this.DebouncedComputeCompute();
