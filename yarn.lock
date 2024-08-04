@@ -29619,10 +29619,10 @@ swap-case@^2.0.2:
   dependencies:
     tslib "^2.0.3"
 
-swc-plugin-import-meta-env@^1.5.0:
-  version "1.5.0"
-  resolved "https://registry.yarnpkg.com/swc-plugin-import-meta-env/-/swc-plugin-import-meta-env-1.5.0.tgz#eea76f7a93262905c8c8246fc4185c7cc74acdcb"
-  integrity sha512-+wTerBMYcXH9wku1UO+5STtgm8cFuXYC1GGi0c/fiaOQhcHZGU3tAHyWmkJ2mZdjBlo0I05IYuICbfC5VzG+DA==
+swc-plugin-import-meta-env@^1.7.6:
+  version "1.7.6"
+  resolved "https://registry.yarnpkg.com/swc-plugin-import-meta-env/-/swc-plugin-import-meta-env-1.7.6.tgz#f06ad27b0666a098633290d9859de1078ea3c39d"
+  integrity sha512-wKIJVUXtDAElqu5h14ALreetak6BnlLbOX+Q3kyeiRcpXANOYGcgKfVTWJRJykxPe6loI1h0XEXbhjOjmi4xBA==
 
 swr@^2.2.0:
   version "2.2.4"
