@@ -10,6 +10,7 @@ import {
   fromGeneratorFunctionsPromiseToGeneratorFunctions,
 } from '../utils/fromGeneratorFunctionPromiseToGeneratorFunction';
 import { PromiseOrType } from '@decipad/utils';
+import { Table } from './Table';
 
 type TableRowGenerator = (
   start?: number,
@@ -112,16 +113,19 @@ export class GeneratorTable implements TableValue {
     );
   }
 
+  private async getCoumnGenerators() {
+    return first(unzip(this.generateRows(), this.columnNames.length));
+  }
+
   async getData(): Promise<Result.ResultGenerator[]> {
     // we need to transform the data from row-oriented to column-oriented
     // here, unzip emits an array of generators as its first and sole value, each of which emits a column
-    return first(unzip(this.generateRows(), this.columnNames.length)).then(
-      (colGens) =>
-        colGens.map(
-          (colGen): Result.ResultGenerator =>
-            (start = 0, end = Infinity) =>
-              slice(colGen, start, end)
-        )
+    return this.getCoumnGenerators().then((colGens) =>
+      colGens.map(
+        (colGen): Result.ResultGenerator =>
+          (start = 0, end = Infinity) =>
+            slice(colGen, start, end)
+      )
     );
   }
 
@@ -131,13 +135,6 @@ export class GeneratorTable implements TableValue {
       index: number
     ) => PromiseOrType<Value.ColumnLikeValue>
   ) {
-    return GeneratorTable.fromNamedColumns(
-      async (start, end) => {
-        const { columns } = this;
-        return map(rows, async (row) => mapFn(row));
-      },
-      this.columnNames,
-      this.columnTypes
-    );
+    return Table.fromNamedColumns(await Promise.all(this.columns.map(mapFn)));
   }
 }

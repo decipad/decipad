@@ -15,33 +15,37 @@ import type { FullBuiltinSpec } from '../../types';
 import { findIndex, map } from '@decipad/generator-utils';
 
 export const lookupFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] =
-  async ([table, cond]) => {
+  async ([tableOrColumn, cond, defaultValue]) => {
     const isBoolColumn = await (
       await (await cond.isColumn()).reduced()
     ).isScalar('boolean');
 
-    const whenTable = async (table: Type) =>
-      (await (await table.isTable()).withMinimumColumnCount(1)).mapType(
-        async (table) => {
-          const columnTypes = getDefined(table.columnTypes);
-          const columnNames = getDefined(table.columnNames);
-
-          return (
-            await Type.either(isBoolColumn, columnTypes[0].sameAs(cond))
-          ).mapType(() => t.row(columnTypes, columnNames, table.indexName));
-        }
-      );
-
-    if (table.cellType != null) {
-      return (await table.isColumn()).reduced();
+    let resultType: Type;
+    if (tableOrColumn.cellType != null) {
+      resultType = await (await tableOrColumn.isColumn()).reduced();
     } else {
-      return whenTable(table);
+      resultType = await (
+        await (await tableOrColumn.isTable()).withMinimumColumnCount(1)
+      ).mapType(async (table) => {
+        const columnTypes = getDefined(table.columnTypes);
+        const columnNames = getDefined(table.columnNames);
+
+        return (
+          await Type.either(isBoolColumn, columnTypes[0].sameAs(cond))
+        ).mapType(() => t.row(columnTypes, columnNames, table.indexName));
+      });
     }
+
+    if (defaultValue != null) {
+      return resultType.sameAs(defaultValue);
+    }
+
+    return resultType;
   };
 
 export const lookupValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] =
   async (
-    [tableOrColumn, needle],
+    [tableOrColumn, needle, defaultValue],
     // eslint-disable-next-line default-param-last
     [tableType] = [],
     ctx
@@ -87,6 +91,9 @@ export const lookupValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] =
     }
 
     if (rowIndex === -1) {
+      if (defaultValue != null) {
+        return defaultValue;
+      }
       throw new RuntimeError(`Could not find a row with the given condition`);
     }
 
