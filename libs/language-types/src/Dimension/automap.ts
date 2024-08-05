@@ -14,11 +14,11 @@ import { groupTypesByDimension } from './groupTypesByDimension';
 import { createLazyOperation } from './LazyOperation';
 import { getReductionPlan } from './getReductionPlan';
 import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
-import { Column, FMappedColumn } from '../Value';
+import { Column, FMappedColumn, isTableValue } from '../Value';
 import { buildResult } from '../utils/buildResult';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { resultToValue } from '../utils/resultToValue';
-import type { Value } from '@decipad/language-interfaces';
+import type { Result, Value } from '@decipad/language-interfaces';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
@@ -117,6 +117,17 @@ export const automapTypes = async (
   }
 };
 
+const getMeta = (argValues: Value.Value[]): Result.ResultMetadataColumn => {
+  return {
+    labels: argValues
+      .filter((v) => isTableValue(v) || isColumnLike(v))
+      .map(
+        (v) =>
+          (v as Value.TableValue | Value.ColumnLikeValue).meta.labels?.[0] ?? ''
+      ),
+  };
+};
+
 export const automapValues = async (
   ctx: ContextUtils,
   argTypes: Type[],
@@ -147,7 +158,13 @@ export const automapValues = async (
       return mapFn(values, reducedArgTypes, ctx);
     };
 
-    return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes);
+    return createLazyOperation(
+      ctx,
+      mapFnAndTypes,
+      argValues,
+      argTypes,
+      getMeta(argValues)
+    );
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
 
@@ -172,6 +189,7 @@ export const automapValues = async (
                 mapFn
               )
             ).getData(),
+          argValue.meta,
           `automapValues`
         );
       }
@@ -233,15 +251,19 @@ export const automapValuesForReducer = async (
       'reducers always take columnar arguments'
     );
     // TODO: replace with a more efficient implementation that uses OneResult results
-    return Column.fromGenerator((start?: number, end?: number) => {
-      return map(argCol.values(start, end), async (v) => {
-        return automapValuesForReducer(
-          await argType.reduced(),
-          getColumnLike(v),
-          utils,
-          mapFn
-        );
-      });
-    }, `automapValuesForReducer<${serializeType(argType).kind}>`);
+    return Column.fromGenerator(
+      (start?: number, end?: number) => {
+        return map(argCol.values(start, end), async (v) => {
+          return automapValuesForReducer(
+            await argType.reduced(),
+            getColumnLike(v),
+            utils,
+            mapFn
+          );
+        });
+      },
+      argCol.meta,
+      `automapValuesForReducer<${serializeType(argType).kind}>`
+    );
   }
 };

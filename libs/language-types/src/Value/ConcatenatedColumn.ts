@@ -26,7 +26,9 @@ const ConcatenatedColumn = implementColumnLike(
       this.column1 = column1;
       this.column2 = column2;
       this.meta = {
-        labels: this.column1.meta.labels.concat(this.column2.meta.labels),
+        labels: this.column1.meta.labels?.concat(
+          this.column2.meta.labels ?? []
+        ),
       };
     }
 

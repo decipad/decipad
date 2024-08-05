@@ -61,7 +61,7 @@ export type OneResult =
   | ResultFunction;
 
 export interface ResultMetadataColumn {
-  labels: string[];
+  labels?: string[];
 }
 
 export type ResultMetadata<T extends SerializedTypeKind = SerializedTypeKind> =

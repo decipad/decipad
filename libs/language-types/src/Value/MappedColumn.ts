@@ -20,8 +20,9 @@ export class MappedColumn
     this.sourceColumn = source;
   }
   get meta(): Result.ResultMetadataColumn {
+    const { labels } = this.sourceColumn.meta;
     return {
-      labels: this.map.map((i) => this.sourceColumn.meta.labels[i]),
+      labels: labels && this.map.map((i) => labels[i]),
     };
   }
 
