@@ -232,7 +232,7 @@ fn serialize_result_iter(
                 ]);
             }
             DeciResult::ArbFraction(_, _) => {
-              return Err(JsValue::from_str("Arbitrary Precision serialization not implemented"))
+              return Err(ErrorKind::Unsupported);
             }
         }
     }
