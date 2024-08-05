@@ -491,7 +491,6 @@ export class Computer implements ComputerInterface {
       dimensions.pop(); // remove tip
 
       const deepLengths = await getDeepLengths(result.value);
-      console.log('deepLengths', deepLengths);
       if (dimensions.length !== deepLengths.length) {
         return undefined;
       }
