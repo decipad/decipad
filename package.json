@@ -71,7 +71,8 @@
     "clean": "rm -rf dist apps/backend/public libs/*/*.tsbuildinfo apps/*/*.tsbuildinfo libs/*/*/.cache apps/*/*/.cache apps/frontend/node_modules/.vite",
     "clean:deps": "rm -rf node_modules apps/backend/node_modules apps/frontend/node_modules",
     "clean:all": "yarn clean && yarn clean:deps",
-    "update_ai_indexes": "./libs/backend-code-assistant/scripts/index-language-docs/updateRealIndex.js"
+    "update_ai_indexes": "./libs/backend-code-assistant/scripts/index-language-docs/updateRealIndex.js",
+    "upload-performance-results": "./scripts/upload-performance-results.sh"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,yml,yaml,md}": [
@@ -339,7 +340,7 @@
     "react-dnd-preview": "8.0.0",
     "react-dnd-touch-backend": "16.0.1",
     "react-dom": "18.2.0",
-    "react-email": "2.0.0",
+    "react-email": "2.1.6",
     "react-error-boundary": "4.0.10",
     "react-ga": "^3.3.1",
     "react-gravatar": "^2.6.3",
@@ -589,6 +590,7 @@
     "trim-newlines": "5.0.0",
     "@mdx-js/mdx": "3.0.1",
     "browserify-sign": "4.2.3",
+    "fast-xml-parser": "4.4.1",
     "socks": "2.8.3"
   }
 }
