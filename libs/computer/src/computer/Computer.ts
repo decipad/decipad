@@ -508,7 +508,7 @@ export class Computer implements ComputerInterface {
           undefined;
         return {
           indexedBy,
-          labels: indexedBy && results.indexLabels.get(indexedBy),
+          labels: indexedBy ? results.indexLabels.get(indexedBy) : [],
           dimensionLength,
         };
       });
