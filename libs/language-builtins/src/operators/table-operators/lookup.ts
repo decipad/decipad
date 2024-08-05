@@ -76,7 +76,6 @@ export const lookupValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] =
       )()) {
         currentIndex += 1;
         if ((await compare(value as Comparable, needleValue)) === 0) {
-          console.log('');
           rowIndex = currentIndex;
           break;
         }
