@@ -12,8 +12,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     fnValuesNoAutomap: lookupValuesNoAutomap,
     explanation: 'Lookup first row that matches a condition.',
     formulaGroup: 'Tables',
-    syntax: 'lookup(Table, Column Condition)',
-    example: 'lookup(Prices, Prices.Discount == 10%)',
+    syntax: 'lookup(Table, Column Condition, [Default Value])',
+    example: 'lookup(Prices, Prices.Discount == 10%, 0)',
   },
 
   sortby: {
