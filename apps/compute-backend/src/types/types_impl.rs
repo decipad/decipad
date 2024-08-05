@@ -5,14 +5,11 @@ use std::ops::{Add, Div, Mul, Sub};
 use num::{
     abs,
     integer::{gcd, lcm},
-    traits::ConstZero,
-    FromPrimitive, ToPrimitive, Zero,
+    FromPrimitive, ToPrimitive,
 };
 
 use conv::ApproxInto;
 
-
-use crate::deci_result;
 
 use super::types::{DateSpecificity, DeciResult};
 
@@ -34,12 +31,12 @@ fn biglcm(a: &BigInt, b: &BigInt) -> BigInt {
 impl DeciResult {
     pub fn new_frac(n: i64, d: i64) -> DeciResult {
         let g = gcd(n, d);
-        let (mut redN, mut redD) = (n / g, d / g);
-        if 100 % redD == 0 {
-            redN = 100 * redN / redD;
-            redD = 100;
+        let (mut red_n, mut red_d) = (n / g, d / g);
+        if 100 % red_d == 0 {
+            red_n = 100 * red_n / red_d;
+            red_d = 100;
         }
-        DeciResult::Fraction(redN, redD)
+        DeciResult::Fraction(red_n, red_d)
     }
 
     pub fn new_float(f: f64) -> DeciResult {
@@ -223,8 +220,8 @@ impl DeciResult {
                 BigInt::from_i64(*n).unwrap(),
                 BigInt::from_i64(*d).unwrap(),
             ),
-            DeciResult::ArbFraction(n, d) => self.clone(),
-            DeciResult::Float(f) => self.to_frac().to_arb(),
+            DeciResult::ArbFraction(_n, _d) => self.clone(),
+            DeciResult::Float(_f) => self.to_frac().to_arb(),
             DeciResult::Column(items) => {
                 DeciResult::Column(items.iter().map(|x| x.to_arb()).collect())
             }
@@ -286,13 +283,13 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
     fn add(self, other: &'b DeciResult) -> DeciResult {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(a + b),
-            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => self + &other.to_float(),
-            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => &self.to_arb() + other,
-            (DeciResult::Float(a), DeciResult::Column(items)) => {
+            (DeciResult::Float(_a), DeciResult::Fraction(_n, _d)) => self + &other.to_float(),
+            (DeciResult::Float(_a), DeciResult::ArbFraction(_n, _d)) => &self.to_arb() + other,
+            (DeciResult::Float(_a), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x + self).collect())
             }
 
-            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => &self.to_float() + other,
+            (DeciResult::Fraction(_n, _d), DeciResult::Float(_a)) => &self.to_float() + other,
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
                 if d1 == d2 {
                     let n = n1.checked_add(*n2);
@@ -350,14 +347,14 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                     }
                 }
             }
-            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+            (DeciResult::Fraction(_n1, _d1), DeciResult::ArbFraction(_n2, _d2)) => {
                 &self.to_arb() + other
             }
-            (DeciResult::Fraction(n, d), DeciResult::Column(items)) => {
+            (DeciResult::Fraction(_n, _d), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x + self).collect())
             }
-            (DeciResult::ArbFraction(n, d), DeciResult::Float(a)) => self + &other.to_arb(),
-            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
+            (DeciResult::ArbFraction(_n, _d), DeciResult::Float(_a)) => self + &other.to_arb(),
+            (DeciResult::ArbFraction(_n1, _d1), DeciResult::Fraction(_n2, _d2)) => {
                 self + &other.to_arb()
             }
             (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
@@ -367,21 +364,20 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                 }
 
                 let denlcm = lcm(d1.clone(), d2.clone());
-                let a = &denlcm;
                 let num = (&denlcm * n1 / d1) + (&denlcm * n2 / d2);
 
                 return DeciResult::ArbFraction(num, denlcm);
             }
-            (DeciResult::ArbFraction(n, d), DeciResult::Column(items)) => {
+            (DeciResult::ArbFraction(_n, _d), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x + self).collect())
             }
-            (DeciResult::Column(items), DeciResult::Float(a)) => {
+            (DeciResult::Column(items), DeciResult::Float(_a)) => {
                 DeciResult::Column(items.iter().map(|x| x + other).collect())
             }
-            (DeciResult::Column(items), DeciResult::Fraction(n, d)) => {
+            (DeciResult::Column(items), DeciResult::Fraction(_n, _d)) => {
                 DeciResult::Column(items.iter().map(|x| x + other).collect())
             }
-            (DeciResult::Column(items), DeciResult::ArbFraction(n, d)) => {
+            (DeciResult::Column(items), DeciResult::ArbFraction(_n, _d)) => {
                 DeciResult::Column(items.iter().map(|x| x + other).collect())
             }
             (DeciResult::Column(items1), DeciResult::Column(items2)) => DeciResult::Column(
@@ -439,13 +435,13 @@ impl<'a, 'b> Mul<&'b DeciResult> for &'a DeciResult {
     fn mul(self, other: &DeciResult) -> DeciResult {
         match (self, other) {
             (DeciResult::Float(a), DeciResult::Float(b)) => DeciResult::Float(*a * *b),
-            (DeciResult::Float(a), DeciResult::Fraction(n, d)) => self * &other.to_float(),
-            (DeciResult::Float(a), DeciResult::ArbFraction(n, d)) => &self.to_arb() * other,
-            (DeciResult::Float(a), DeciResult::Column(items)) => {
+            (DeciResult::Float(_a), DeciResult::Fraction(_n, _d)) => self * &other.to_float(),
+            (DeciResult::Float(_a), DeciResult::ArbFraction(_n, _d)) => &self.to_arb() * other,
+            (DeciResult::Float(_a), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x * self).collect())
             }
 
-            (DeciResult::Fraction(n, d), DeciResult::Float(a)) => &self.to_float() * other,
+            (DeciResult::Fraction(_n, _d), DeciResult::Float(_a)) => &self.to_float() * other,
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
                 let newnum = n1.checked_mul(*n2);
                 let newden = d1.checked_mul(*d2);
@@ -456,28 +452,28 @@ impl<'a, 'b> Mul<&'b DeciResult> for &'a DeciResult {
                     }
                 }
             }
-            (DeciResult::Fraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
+            (DeciResult::Fraction(_n1, _d1), DeciResult::ArbFraction(_n2, _d2)) => {
                 &self.to_arb() * other
             }
-            (DeciResult::Fraction(n, d), DeciResult::Column(items)) => {
+            (DeciResult::Fraction(_n, _d), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x * self).collect())
             }
-            (DeciResult::ArbFraction(n, d), DeciResult::Float(a)) => {
+            (DeciResult::ArbFraction(_n, _d), DeciResult::Float(_a)) => {
               &self.to_float() * other
             }
-            (DeciResult::ArbFraction(n1, d1), DeciResult::Fraction(n2, d2)) => {
+            (DeciResult::ArbFraction(_n1, _d1), DeciResult::Fraction(_n2, _d2)) => {
               self * &other.to_arb()
             }
             (DeciResult::ArbFraction(n1, d1), DeciResult::ArbFraction(n2, d2)) => {
               DeciResult::ArbFraction(n1 * n2, d1 * d2)
             }
-            (DeciResult::Column(items), DeciResult::Float(a)) => {
+            (DeciResult::Column(items), DeciResult::Float(_a)) => {
                 DeciResult::Column(items.iter().map(|x| x * other).collect())
             }
-            (DeciResult::Column(items), DeciResult::Fraction(n, d)) => {
+            (DeciResult::Column(items), DeciResult::Fraction(_n, _d)) => {
                 DeciResult::Column(items.iter().map(|x| x * other).collect())
             }
-            (DeciResult::Column(items), DeciResult::ArbFraction(n, d)) => {
+            (DeciResult::Column(items), DeciResult::ArbFraction(_n, _d)) => {
                 DeciResult::Column(items.iter().map(|x| x * other).collect())
             }
             (DeciResult::Column(items1), DeciResult::Column(items2)) => DeciResult::Column(
