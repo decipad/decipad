@@ -19,6 +19,12 @@ export class MappedColumn
     super(source, map);
     this.sourceColumn = source;
   }
+  get meta(): Result.ResultMetadataColumn {
+    return {
+      labels: this.map.map((i) => this.sourceColumn.meta.labels[i]),
+    };
+  }
+
   async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
@@ -43,6 +49,7 @@ export class MappedColumn
     return new MappedColumn(
       Column.fromGenerator(
         columnValueToValueGeneratorFunction(column),
+        column.meta,
         `MappedColumn`
       ),
       map

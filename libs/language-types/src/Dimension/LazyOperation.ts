@@ -1,5 +1,5 @@
 /* eslint-disable no-underscore-dangle */
-import type { Dimension, Value } from '@decipad/language-interfaces';
+import type { Dimension, Result, Value } from '@decipad/language-interfaces';
 import { getDefined, zip } from '@decipad/utils';
 import type { MinimalTensor } from '../Value';
 import { isColumnLike } from '../Value';
@@ -24,9 +24,16 @@ const LazyOperation = implementColumnLike(
     readonly args: HypercubeArg[];
     private _uniqDimensions: DimensionId[] | undefined;
 
-    constructor(op: OperationFunction, args: HypercubeArg[]) {
+    public meta: Result.ResultMetadataColumn;
+
+    constructor(
+      op: OperationFunction,
+      args: HypercubeArg[],
+      meta: Result.ResultMetadataColumn
+    ) {
       this.op = op;
       this.args = args;
+      this.meta = meta;
     }
 
     async dimensionIds(): Promise<DimensionId[]> {

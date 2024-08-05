@@ -4,6 +4,7 @@ import { values } from '../utils/values';
 import { isLowLevelMinimalTensor } from '../utils/isLowLevelMinimalTensor';
 import { getDimensionLength } from '../utils/getDimensionLength';
 import { projectHypercube } from '../utils/projectHypercube';
+import { ResultMetadataColumn } from 'libs/language-interfaces/src/Result';
 
 type TLazyAtIndex = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
@@ -20,10 +21,16 @@ type TLazyAtIndex = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 class LazyAtIndex implements TLazyAtIndex {
   index: number;
   innerHC: Value.ColumnLikeValue;
+  meta: ResultMetadataColumn;
 
-  constructor(innerHC: Value.ColumnLikeValue, index: number) {
+  constructor(
+    innerHC: Value.ColumnLikeValue,
+    index: number,
+    meta: ResultMetadataColumn
+  ) {
     this.innerHC = innerHC;
     this.index = index;
+    this.meta = meta;
   }
 
   async dimensions() {
@@ -60,7 +67,7 @@ class LazyAtIndex implements TLazyAtIndex {
     if ((await this.dimensions()).length === 1) {
       return this.lowLevelGet(i);
     } else {
-      return createLazyAtIndex(this, i);
+      return createLazyAtIndex(this, i, this.meta);
     }
   }
 
@@ -71,11 +78,12 @@ class LazyAtIndex implements TLazyAtIndex {
 
 export const createLazyAtIndex = async (
   innerHC: Value.ColumnLikeValue,
-  index: number
+  index: number,
+  meta: ResultMetadataColumn
 ): Promise<Value.ColumnLikeValue> => {
   const { dimensionLength } = (await innerHC.dimensions())[0];
   if (index < 0 || index >= (await getDimensionLength(dimensionLength))) {
     throw new Error(`panic: index ${index} out of bounds`);
   }
-  return new LazyAtIndex(innerHC, index);
+  return new LazyAtIndex(innerHC, index, meta);
 };

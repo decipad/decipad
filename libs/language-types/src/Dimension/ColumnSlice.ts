@@ -29,6 +29,12 @@ const ColumnSlice = implementColumnLike(
       ];
     }
 
+    get meta() {
+      return {
+        labels: this.sourceColumn.meta.labels.slice(this.begin, this.end),
+      };
+    }
+
     async dimensions() {
       return Promise.resolve(this._dimensions);
     }

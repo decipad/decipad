@@ -13,9 +13,14 @@ export class FilteredColumn
 {
   private sourceColumn2: Value.ColumnLikeValue;
 
+  meta: Result.ResultMetadataColumn;
+
   constructor(column: Value.ColumnLikeValue, map: boolean[]) {
     super(column, map);
     this.sourceColumn2 = column;
+    this.meta = {
+      labels: column.meta.labels.filter((_, i) => map[i]),
+    };
   }
 
   async getData(): Promise<Result.OneResult> {

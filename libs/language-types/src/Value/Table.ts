@@ -21,6 +21,12 @@ export class Table implements TableValue {
     this.columnNames = columnNames;
   }
 
+  get meta(): Result.ResultMetadataColumn {
+    return {
+      labels: this.columns[0].meta.labels,
+    };
+  }
+
   static fromNamedColumns(
     columns: Value.Value[] = [],
     columnNames: string[] = []

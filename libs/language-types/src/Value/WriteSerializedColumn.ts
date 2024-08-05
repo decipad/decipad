@@ -19,6 +19,9 @@ export class WriteSerializedColumn<T extends Result.OneResult>
     this.encoder = encoder;
     this.source = source;
   }
+  get meta() {
+    return this.source.meta;
+  }
   values(start?: number, end?: number) {
     return this.source.values(start, end);
   }

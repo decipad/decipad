@@ -503,9 +503,12 @@ export class Computer implements ComputerInterface {
           (tableUserBlock && tableUserBlock.definesVariable) ??
           tableAbstractName ??
           undefined;
+        const indexLabels = indexedBy
+          ? results.indexLabels.get(indexedBy)
+          : undefined;
         return {
           indexedBy,
-          labels: results.indexLabels.get(indexedBy ?? ''),
+          labels: indexLabels,
           dimensionLength,
         };
       });

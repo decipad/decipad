@@ -39,6 +39,10 @@ const SwappedDimensions = implementColumnLike(
       this.dominantDimensionIndex = dominantDimensionIndex;
     }
 
+    get meta() {
+      return this.unswappedHC.meta;
+    }
+
     async dimensions() {
       return Promise.resolve(getDefined(this._dimensions));
     }
