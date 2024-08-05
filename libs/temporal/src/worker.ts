@@ -1,22 +1,18 @@
-// import { Worker } from '@temporalio/worker';
-// import * as activities from './activities';
-// import { namespace, taskQueueName } from './shared';
+import { Worker } from '@temporalio/worker';
 
-export async function runWorker(workflow: string) {
+export async function runWorker(source: string) {
+  console.log('source ::: ', source);
   // Register Workflows and Activities with the Worker and connect to
   // the Temporal server.
-  // const worker = await Worker.create({
-  //   workflowsPath: require.resolve('./workflows'),
-  //   activities: {},
-  //   namespace: '',
-  //   taskQueue: '', //taskQueueName,
-  // });
+  const worker = await Worker.create({
+    workflowsPath: require.resolve(`./workflows/${source}`),
+    activities: await import(`./activities/${source}`),
+    namespace: 'integrations',
+    taskQueue: `${source}-integration`,
+  });
 
   // Start accepting tasks from the Task Queue.
-  //await worker.run();
-
-  console.log('workflow: ', workflow);
-  return Promise.resolve({ hello: 'world' });
+  await worker.run();
 }
 
 // run().catch((err) => {
