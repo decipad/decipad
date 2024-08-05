@@ -469,7 +469,6 @@ export class Computer implements ComputerInterface {
       results,
       result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
-      console.log('explainDimensions$', { results, result });
       // We now have a column or matrix
 
       const getDeepLengths = async (
@@ -508,7 +507,7 @@ export class Computer implements ComputerInterface {
           undefined;
         return {
           indexedBy,
-          labels: indexedBy ? results.indexLabels.get(indexedBy) : [],
+          labels: indexedBy ? results.indexLabels.get(indexedBy) : undefined,
           dimensionLength,
         };
       });
