@@ -8,6 +8,7 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
+import { TemporalWorker } from '@decipad/temporal';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 import {
@@ -319,5 +320,68 @@ export class CodeRunner
 
   public deinit(): void {
     this.worker.kill();
+  }
+}
+
+export class TemporalRunner
+  extends GenericContainerRunner
+  implements GenericRunner
+{
+  // private notebookId: string;
+  // private source: string;
+  private worker: TemporalWorker;
+
+  constructor(notebookId: string, source: string, types?: TypeArray) {
+    super(types);
+
+    //this.notebookId = notebookId;
+    //this.source = source;
+    console.log('notebookId: ', notebookId);
+    this.worker = new TemporalWorker(source);
+  }
+
+  private async getWorker(): Promise<TemporalWorker> {
+    return this.worker;
+  }
+
+  public async import(): Promise<any> {
+    const worker = await this.getWorker();
+
+    console.log('worker: ', worker);
+
+    // let resolveProm: (_: Result.Result | undefined) => void = () => {};
+
+    // const resultPromise = new Promise<Result.Result | undefined>((resolve) => {
+    //   resolveProm = resolve;
+    // });
+
+    //   const unsubPromise = worker.subscribe(
+    //     {
+    //       useFirstRowAsHeader: this.getIsFirstRowHeader(),
+    //       query: this.query,
+
+    //       url: this.url,
+    //       columnTypeCoercions: this.getSubscribeTypes(),
+    //       proxy: this.proxy,
+    //       source: this.source,
+    //       maxCellCount: 10_000_000_000_000,
+    //       useCache: this.source === 'csv',
+    //       padId: this.padId,
+    //     },
+    //     async (_, __, res) => {
+    //       if (res.loading == null || res.loading) {
+    //         return;
+    //       }
+    //       const unsubValue = await unsubPromise;
+
+    //       const hydratedResult = hydrateResult(res.result);
+
+    //       this.setLatestResult(hydratedResult);
+    //       resolveProm(hydratedResult);
+    //       unsubValue();
+    //     }
+    //   );
+
+    //   return resultPromise;
   }
 }

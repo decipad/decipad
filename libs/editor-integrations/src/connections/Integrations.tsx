@@ -29,6 +29,7 @@ import {
   CodeRunner,
   GenericContainerRunner,
   URLRunner,
+  TemporalRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
 import { notebooks, useRouteParams } from '@decipad/routing';
@@ -84,6 +85,8 @@ const useRunner = (
         );
       case 'codeconnection':
         return new CodeRunner(notebookId, computer, undefined);
+      case 'hubspot':
+        return new TemporalRunner(notebookId, connectionType);
       default:
         throw new Error('NOT IMPLEMENTED');
     }

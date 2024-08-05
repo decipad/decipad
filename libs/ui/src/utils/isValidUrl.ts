@@ -20,8 +20,6 @@ export const isValidURL = (
     const parsedUrl = new URL(urlString);
     const allowedProtocols = ['http:', 'https:', 'mailto:', 'tel:'];
 
-    console.log('parsedUrl: ', parsedUrl);
-
     if (allowedProtocols.includes(parsedUrl.protocol)) {
       // http needs host, mailto and tel do not
       return parsedUrl.protocol.startsWith('http') ? !!parsedUrl.host : true;
