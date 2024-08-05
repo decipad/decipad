@@ -469,16 +469,18 @@ export class Computer implements ComputerInterface {
       results,
       result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
+      console.log('explainDimensions$', { results, result });
       // We now have a column or matrix
 
       const getDeepLengths = async (
         value: Result.OneResult
       ): Promise<number[]> => {
         if (isResultGenerator(value)) {
-          return [
-            await count(value()),
-            ...(await getDeepLengths(await first(value()))),
-          ];
+          const firstCount = await count(value());
+          if (firstCount === 0) {
+            return [0];
+          }
+          return [firstCount, ...(await getDeepLengths(await first(value())))];
         }
         return Array.isArray(value)
           ? [value.length, ...(await getDeepLengths(value[0]))]
@@ -490,6 +492,7 @@ export class Computer implements ComputerInterface {
       dimensions.pop(); // remove tip
 
       const deepLengths = await getDeepLengths(result.value);
+      console.log('deepLengths', deepLengths);
       if (dimensions.length !== deepLengths.length) {
         return undefined;
       }
@@ -505,7 +508,7 @@ export class Computer implements ComputerInterface {
           undefined;
         return {
           indexedBy,
-          labels: results.indexLabels.get(indexedBy ?? ''),
+          labels: indexedBy && results.indexLabels.get(indexedBy),
           dimensionLength,
         };
       });
