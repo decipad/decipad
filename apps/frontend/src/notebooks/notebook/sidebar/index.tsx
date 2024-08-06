@@ -34,12 +34,8 @@ const SidebarComponents: Record<
 const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
   const component = useNotebookMetaData((s) => s.sidebarComponent);
 
-  const editor = useActiveEditor(props.docsync);
-  if (
-    component === 'closed' ||
-    component === 'navigation-sidebar' ||
-    editor == null
-  ) {
+  const editor = useActiveEditor();
+  if (component === 'closed' || component === 'navigation-sidebar' || editor == null) {
     return null;
   }
 
