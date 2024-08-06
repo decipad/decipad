@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { SidebarComponent } from '@decipad/react-contexts';
 import styled from '@emotion/styled';
 import {
@@ -67,7 +68,9 @@ export const MainWrapper = styled.main<{
   display: 'flex',
   justifyContent: 'flex-end',
 
-  padding: props.isInEditorSidebar ? '0px 0px 16px 0px' : '0px 24px 16px 0px',
+  padding: props.isInEditorSidebar
+    ? `0px 0px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`
+    : `0px 24px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`,
 
   gap: '24px',
   [tabletScreenQuery]: {
