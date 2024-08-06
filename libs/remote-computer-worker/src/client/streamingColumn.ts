@@ -35,7 +35,9 @@ export const streamingColumn = (
       recursiveDecoderToReadSerializedColumnDecoder(decode, cellType, decoders),
       new DataView(value),
       [],
-      0
+      0,
+      // TODO: get this data from the buffer
+      { labels: undefined }
     );
     yield* getResultGenerator(await column.getData())();
   };

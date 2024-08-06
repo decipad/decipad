@@ -12,6 +12,7 @@ export interface TBaseNotificationParams<TMeta extends object> {
 export type SerializedResult = {
   type: SerializedType;
   value: ArrayBuffer;
+  meta: Result.ResultMetadata;
 };
 
 export type TSerializedNotificationParams<TMeta extends object> = Omit<

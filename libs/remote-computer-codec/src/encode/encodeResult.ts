@@ -7,6 +7,7 @@ import type { RecursiveEncoder } from './types';
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },
   value: Unknown,
+  meta: undefined,
 };
 
 export const encodeResult = async (
@@ -22,11 +23,5 @@ export const encodeResult = async (
   let offset = _offset;
   offset = encodeType(buffer, offset, result.type);
 
-  return encoders[result.type.kind](
-    result.type,
-    buffer,
-    result.value ?? Unknown,
-    offset,
-    encoders
-  );
+  return encoders[result.type.kind](result, buffer, offset, encoders);
 };

@@ -1,12 +1,12 @@
 import type { Type } from '../Type';
-import { Table, isTableValue } from './Table';
+import { Table } from './Table';
 import zip from 'lodash.zip';
 import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
-import type { TableValue } from './TableValue';
+import { getTableValue, isTableValue, type TableValue } from './TableValue';
 import type { Value } from '@decipad/language-interfaces';
 
-const sortTableByType = (table: TableValue, type: Type): Table => {
+const sortTableByType = (table: TableValue, type: Type): TableValue => {
   const sorted = zip(table.columnNames, table.columns).sort(
     ([name1], [name2]) =>
       (type.columnNames?.indexOf(name1 as string) ?? 0) -
@@ -26,16 +26,17 @@ export const sortValue = <V extends Value.Value>(
   // Checking that declaration is a table
   const { columnNames, columnTypes } = type;
   if (
+    !isTableValue(value) ||
     !columnNames ||
     columnNames.length === 0 ||
     !columnTypes ||
-    columnTypes.length === 0 ||
-    !isTableValue(value)
+    columnTypes.length === 0
   ) {
     return [type, value];
   }
 
-  const tableValue = sortTableByType(value, type);
+  const a = getTableValue(value);
+  const tableValue = sortTableByType(a, type);
 
   const namesAndTypes: Array<
     [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]

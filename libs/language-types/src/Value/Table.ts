@@ -1,16 +1,10 @@
 import { isColumnLike } from './ColumnLike';
 import { EmptyColumn } from './EmptyColumn';
 import type { AnyMapping } from '@decipad/utils';
-import {
-  anyMappingToMap,
-  filterUnzipped,
-  getInstanceof,
-  unzip,
-} from '@decipad/utils';
+import { anyMappingToMap, filterUnzipped, unzip } from '@decipad/utils';
 import type { Result, Value } from '@decipad/language-interfaces';
 import { RuntimeError } from '../RuntimeError';
 import type { TableValue } from './TableValue';
-import { GeneratorTable } from './GeneratorTable';
 
 export class Table implements TableValue {
   columns: Value.ColumnLikeValue[];
@@ -78,15 +72,3 @@ export class Table implements TableValue {
     return Table.fromNamedColumns(columns, names);
   }
 }
-
-export const isTableValue = (
-  v: Value.Value | undefined | null
-): v is Table | GeneratorTable =>
-  (v instanceof Table || v instanceof GeneratorTable) &&
-  v.columnNames != null &&
-  v.columns != null;
-
-export const getTableValue = (v: unknown): Table | GeneratorTable =>
-  v instanceof Table
-    ? getInstanceof(v, Table)
-    : getInstanceof(v, GeneratorTable);

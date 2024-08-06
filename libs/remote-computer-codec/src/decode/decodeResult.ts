@@ -17,5 +17,6 @@ export const decodeResult = async (
   let value: Result.OneResult;
   // eslint-disable-next-line prefer-const
   [value, offset] = await decoders[type.kind](type, buffer, offset, decoders);
-  return [{ type, value }, offset];
+  // TODO: encode and decode metadata
+  return [{ type, value, meta: undefined }, offset];
 };

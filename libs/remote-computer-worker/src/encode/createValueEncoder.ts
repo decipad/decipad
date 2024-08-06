@@ -13,7 +13,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
     offset: number,
     result: Result.Result
   ): Promise<number> => {
-    let { type, value } = result;
+    let { type, value, meta } = result;
     if (value == null) {
       value = Unknown;
       type = { kind: 'anything' };
@@ -38,7 +38,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
       case 'materialized-column':
       case 'column': {
         const valueId = nanoid();
-        remoteValueStore.set(valueId, { type, value });
+        remoteValueStore.set(valueId, { type, value, meta });
         // just send the id of the value so that it can be streamed later
         return encodeString(buffer, offset, valueId);
       }

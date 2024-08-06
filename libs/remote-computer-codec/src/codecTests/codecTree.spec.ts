@@ -15,6 +15,7 @@ describe('encode and decode tree', () => {
   const undefinedResult: Result.Result = {
     type: { kind: 'nothing' },
     value: Unknown,
+    meta: undefined,
   };
 
   it('can decode empty tree', async () => {
@@ -27,7 +28,7 @@ describe('encode and decode tree', () => {
     const treeDecoder = valueDecoder(emptyTreeType);
     const tree = Value.Tree.from(
       Unknown,
-      { type: { kind: 'nothing' }, value: Unknown },
+      { type: { kind: 'nothing' }, value: Unknown, meta: undefined },
       [],
       []
     );
@@ -61,6 +62,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(1),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -76,6 +78,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(10),
+                    meta: undefined,
                   },
                 },
               ]
@@ -93,6 +96,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(10),
+                meta: undefined,
               },
             },
           ]
@@ -107,6 +111,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(5),
+            meta: undefined,
           },
         },
         {
@@ -120,6 +125,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(150),
+            meta: undefined,
           },
         },
       ]
@@ -154,6 +160,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(1),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -169,6 +176,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(10),
+                    meta: undefined,
                   },
                 },
               ]
@@ -186,6 +194,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(10),
+                meta: undefined,
               },
             },
           ]
@@ -198,6 +207,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(2),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -213,6 +223,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(20),
+                    meta: undefined,
                   },
                 },
               ]
@@ -230,6 +241,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(20),
+                meta: undefined,
               },
             },
           ]
@@ -242,6 +254,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(3),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -257,6 +270,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(30),
+                    meta: undefined,
                   },
                 },
               ]
@@ -274,6 +288,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(30),
+                meta: undefined,
               },
             },
           ]
@@ -286,6 +301,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(4),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -301,6 +317,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(40),
+                    meta: undefined,
                   },
                 },
               ]
@@ -318,6 +335,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(40),
+                meta: undefined,
               },
             },
           ]
@@ -330,6 +348,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(5),
+            meta: undefined,
           },
           [
             Value.Tree.from(
@@ -345,6 +364,7 @@ describe('encode and decode tree', () => {
                       unit: null,
                     },
                     value: N(50),
+                    meta: undefined,
                   },
                 },
               ]
@@ -362,6 +382,7 @@ describe('encode and decode tree', () => {
                   unit: null,
                 },
                 value: N(50),
+                meta: undefined,
               },
             },
           ]
@@ -376,6 +397,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(5),
+            meta: undefined,
           },
         },
         {
@@ -389,6 +411,7 @@ describe('encode and decode tree', () => {
               unit: null,
             },
             value: N(150),
+            meta: undefined,
           },
         },
       ]

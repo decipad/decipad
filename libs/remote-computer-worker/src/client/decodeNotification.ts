@@ -26,6 +26,7 @@ export const decodeNotification = async <TMeta extends object = object>(
                 notification.result.type
               )
             )[0],
+            meta: notification.result.meta,
           },
   };
 };
