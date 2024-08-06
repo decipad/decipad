@@ -13,5 +13,5 @@ export function useActiveEditor(): MyEditor | undefined {
     }
 
     return controller.getTabEditor(tabId);
-  }, [controller, tabId])
+  }, [controller, tabId]);
 }
