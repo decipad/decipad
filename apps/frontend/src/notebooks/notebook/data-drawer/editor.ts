@@ -22,6 +22,7 @@ import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
+import { EditorController } from '@decipad/notebook-tabs';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
