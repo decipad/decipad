@@ -307,6 +307,7 @@ it('can pass on injected data', async () => {
     'external-reference-id': {
       type: serializeType(t.column(t.string())),
       value: ['Hello', 'World'],
+      meta: { labels: undefined },
     },
   };
   expect(

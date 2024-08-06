@@ -2494,6 +2494,9 @@ describe('Dates', () => {
 });
 
 describe('Injected external data', () => {
+  const meta = {
+    labels: undefined,
+  };
   it('can be injected into the language', async () => {
     expect(
       await runAST(block(n('externalref', 'random-id')), {
@@ -2501,6 +2504,7 @@ describe('Injected external data', () => {
           'random-id': {
             type: serializeType(t.column(t.string())),
             value: ['Hello', 'World'],
+            meta,
           },
         },
       })

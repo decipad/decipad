@@ -22,6 +22,7 @@ export const createNotificationEncoder = (
           : {
               type: notification.result.type,
               value: await encodeResult(notification.result),
+              meta: notification.result.meta,
             },
     };
   };

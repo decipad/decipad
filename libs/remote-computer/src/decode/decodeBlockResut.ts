@@ -20,7 +20,7 @@ export const decodeBlockResult = async (
     return blockResult;
   }
   if (blockResult?.type === 'computer-result') {
-    const { type, value } = blockResult.result;
+    const { type, value, meta } = blockResult.result;
     const [decodedType] = decodeType(new DataView(type), 0);
     const [resultValue] = await decodeRemoteValue(
       context,
@@ -34,6 +34,7 @@ export const decodeBlockResult = async (
       result: {
         type: decodedType,
         value: resultValue,
+        meta: meta ? JSON.parse(new TextDecoder().decode(meta)) : undefined,
       },
     };
   }

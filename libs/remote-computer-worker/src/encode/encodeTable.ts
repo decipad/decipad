@@ -8,9 +8,9 @@ import type { RemoteValueStore } from '../types';
 
 export const encodeTable = async (
   remoteValueStore: RemoteValueStore,
-  type: Result.Result['type'],
-  value: Result.Result['value']
+  result: Result.Result
 ): Promise<ArrayBuffer> => {
+  const { type, value, meta } = result;
   if (type.kind !== 'table' && type.kind !== 'materialized-table') {
     throw new TypeError(`Expected table-like type and got ${type.kind}`);
   }
@@ -40,7 +40,7 @@ export const encodeTable = async (
       indexedBy: type.indexName,
     };
     const valueId = nanoid();
-    remoteValueStore.set(valueId, { type: encoderSType, value: col });
+    remoteValueStore.set(valueId, { type: encoderSType, value: col, meta });
     // just send the id of the value so that it can be streamed later
     offset = encodeString(targetBuffer, offset, valueId);
   }

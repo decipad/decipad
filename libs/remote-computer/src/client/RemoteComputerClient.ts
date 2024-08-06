@@ -65,6 +65,7 @@ import { PROTOCOL_VERSION } from '../constants';
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
   value: Unknown,
+  meta: undefined,
 };
 
 const RemoteComputerClientSymbol = Symbol('RemoteComputerClient');

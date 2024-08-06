@@ -22,7 +22,7 @@ export const createResultDecoder = (context: ClientWorkerContext) => {
   return async (
     result: SerializedResult
   ): Promise<WithEncoded<Result.Result, SerializedResult>> => {
-    const { type: typeBuffer, value: valueBuffer } = result;
+    const { type: typeBuffer, value: valueBuffer, meta: metaBuffer } = result;
     const typeView = getDataView(typeBuffer);
     const [type] = decodeType(typeView, 0);
 
@@ -33,6 +33,9 @@ export const createResultDecoder = (context: ClientWorkerContext) => {
       __encoded: result,
       type,
       value,
+      meta: metaBuffer
+        ? JSON.parse(new TextDecoder().decode(metaBuffer))
+        : undefined,
     };
   };
 };

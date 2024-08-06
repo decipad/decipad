@@ -15,6 +15,7 @@ import { debug } from './debug';
 const unknownRemoteValue: Result.Result = {
   type: { kind: 'anything' },
   value: Unknown,
+  meta: undefined,
 };
 
 export const createWorkerWorker = <
@@ -70,11 +71,11 @@ export const createWorkerWorker = <
         value.type.kind === 'materialized-column'
       ) {
         // serialize column
-        return encodeColumn(value.type, value.value, start, end);
+        return encodeColumn(value, start, end);
       }
 
       // serialize table
-      return encodeTable(remoteValueStore, value.type, value.value);
+      return encodeTable(remoteValueStore, value);
     }
   );
 

@@ -119,12 +119,17 @@ describe('getIndexLabels', () => {
       'Dates',
       Value.Table.fromNamedColumns(
         [
-          Value.Column.fromValues([
-            Value.DateValue.fromDateAndSpecificity(
-              Time.parseUTCDate('2020-01'),
-              'month'
-            ),
-          ]),
+          Value.Column.fromValues(
+            [
+              Value.DateValue.fromDateAndSpecificity(
+                Time.parseUTCDate('2020-01'),
+                'month'
+              ),
+            ],
+            {
+              labels: undefined,
+            }
+          ),
         ],
         ['Dates']
       )

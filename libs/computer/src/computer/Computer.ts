@@ -786,6 +786,7 @@ export class Computer implements ComputerInterface {
               message: (err as Error).message,
             },
           },
+          meta: undefined,
         };
       }
     });

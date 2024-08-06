@@ -143,7 +143,10 @@ const treeToTableValue = async (
     columns.map((col, colIndex) => {
       const columnType = serializeType(columnTypes[colIndex]);
       return Value.Column.fromValues(
-        col.map((cell) => resultToValue({ type: columnType, value: cell }))
+        col.map((cell) =>
+          resultToValue({ type: columnType, value: cell, meta: undefined })
+        ),
+        { labels: undefined }
       );
     }),
     fixColumnNames(getDefined(sourceType.columnNames))

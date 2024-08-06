@@ -11,7 +11,7 @@ import { WithEncoded } from '../types/WithEncoded';
 export const encodeResult = async (
   result: WithEncoded<Result.Result, SerializedResult>
 ): Promise<SerializedResult> => {
-  const { type, value, __encoded } = result;
+  const { type, value, meta, __encoded } = result;
   if (__encoded) {
     return __encoded;
   }
@@ -29,5 +29,6 @@ export const encodeResult = async (
   return {
     type: typeBuffer.seal(typeLength),
     value: valueBuffer.seal(valueLength),
+    meta: meta ? new TextEncoder().encode(JSON.stringify(meta)) : undefined,
   };
 };
