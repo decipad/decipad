@@ -13,6 +13,9 @@ it('can summarize longer lists', async () => {
         },
       },
       value: [N(1), N(2), N(3)],
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"column of number"`);
 
@@ -26,6 +29,9 @@ it('can summarize longer lists', async () => {
         },
       },
       value: ['hello', 'world'],
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"column of string"`);
 });
@@ -40,6 +46,9 @@ it('shows ranges', async () => {
         },
       },
       value: [N(1), N(10)],
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"range(1 through 10)"`);
 });
@@ -55,6 +64,9 @@ it('displays type errors', async () => {
         ],
       },
       value: N(1, 2),
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatch(/unit|second|meter/i);
 });
@@ -74,6 +86,9 @@ it('displays numbers with units', async () => {
         ],
       },
       value: N(1_000_000_000),
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"1 gigasecond"`);
 });
@@ -85,6 +100,9 @@ it('random types', async () => {
         kind: 'nothing',
       },
       value: Unknown,
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"nothing"`);
   expect(
@@ -93,6 +111,9 @@ it('random types', async () => {
         kind: 'boolean',
       },
       value: true,
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"true"`);
   expect(
@@ -102,6 +123,9 @@ it('random types', async () => {
         date: 'year',
       },
       value: 1577836800000n,
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"2020"`);
   expect(
@@ -113,6 +137,9 @@ it('random types', async () => {
         body: undefined,
       },
       value: Unknown,
+      meta: {
+        labels: undefined,
+      },
     })
   ).toMatchInlineSnapshot(`"function"`);
 });
