@@ -1,78 +1,49 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, useEffect, useState } from 'react';
-import { createDataDrawerEditor } from './editor';
+import { FC, ReactNode } from 'react';
+import {
+  CREATING_VARIABLE_INITIAL_VALUE,
+  useCreatingDataDrawer,
+  useEditingDataDrawer,
+} from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
 import { DataDrawerCloseButton, DataDrawerWrapper } from './styles';
 import { Close } from 'libs/ui/src/icons';
 import { Button, p13Bold, p14Bold } from '@decipad/ui';
-import {
-  Plate,
-  PlateContent,
-  getNodeString,
-  nanoid,
-} from '@udecode/plate-common';
-import {
-  DataTabChildrenElement,
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_DATA_TAB_CHILDREN,
-  ELEMENT_STRUCTURED_VARNAME,
-} from '@decipad/editor-types';
+import { Plate, PlateContent, nanoid } from '@udecode/plate-common';
+import { ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useNotebookRouterId } from '../hooks';
 
-type OpenDataDrawerCommonProps = {
+export const DataDrawerComponent: FC<{
   computer: Computer;
   controller: EditorController;
-
+  children: ReactNode;
   onClose: () => void;
+}> = ({ computer, controller, children, onClose }) => {
+  return (
+    <DataDrawerContext.Provider value={{ computer, controller }}>
+      <DataDrawerWrapper>
+        <div>
+          <p css={p14Bold}>Add Variable</p>
+          <DataDrawerCloseButton onClick={onClose}>
+            <Close />
+          </DataDrawerCloseButton>
+        </div>
+        {children}
+      </DataDrawerWrapper>
+    </DataDrawerContext.Provider>
+  );
 };
 
-type CreateVariableDataDrawerProps = OpenDataDrawerCommonProps & {
-  mode: 'create';
-};
-
-type EditVariableDataDrawerProps = OpenDataDrawerCommonProps & {
-  mode: 'edit';
+type EditVariableDataDrawerProps = {
   editingId: string;
 };
 
 export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
-  computer,
-  controller,
   editingId,
-  onClose,
 }) => {
-  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
-
-  const blockIndex = controller.children[1].children.findIndex(
-    (c) => c.id === editingId
-  );
-
-  const block =
-    blockIndex === -1 ? undefined : controller.children[1].children[blockIndex];
-
-  useEffect(() => {
-    const { apply } = codeEditor;
-
-    codeEditor.apply = function proxyToController(op) {
-      apply(op);
-
-      if (op.type === 'set_selection') {
-        return;
-      }
-
-      controller.apply({
-        ...op,
-        path: [1, blockIndex, ...op.path.slice(1)],
-      });
-    };
-
-    return () => {
-      codeEditor.apply = apply;
-    };
-  }, [blockIndex, codeEditor, controller]);
+  const { block, codeEditor } = useEditingDataDrawer(editingId);
 
   if (block == null) {
     return <div>Loading...</div>;
@@ -81,39 +52,22 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   const [varName, code] = block.children;
 
   return (
-    <DataDrawerContext.Provider value={{ computer }}>
-      <DataDrawerWrapper>
-        <div>
-          <p css={p14Bold}>Edit Variable</p>
-          <DataDrawerCloseButton onClick={onClose}>
-            <Close />
-          </DataDrawerCloseButton>
-        </div>
-        <Plate<DataDrawerEditorValue>
-          editor={codeEditor}
-          initialValue={[
-            {
-              type: ELEMENT_CODE_LINE_V2,
-              id: nanoid(),
-              children: [varName, code],
-            },
-          ]}
-        >
-          <PlateContent />
-        </Plate>
-      </DataDrawerWrapper>
-    </DataDrawerContext.Provider>
+    <Plate<DataDrawerEditorValue>
+      editor={codeEditor}
+      initialValue={[
+        {
+          type: ELEMENT_CODE_LINE_V2,
+          id: nanoid(),
+          children: [varName, code],
+        },
+      ]}
+    >
+      <PlateContent />
+    </Plate>
   );
 };
 
-export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
-  computer,
-  controller,
-  onClose,
-}) => {
-  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
-  const [error, setError] = useState<'var-exists' | undefined>(undefined);
-
+export const CreateVariableDataDrawer: FC = () => {
   const notebookId = useNotebookRouterId();
 
   const setEditingVariable = useNotebookState(
@@ -121,86 +75,32 @@ export const CreateVariableDataDrawer: FC<CreateVariableDataDrawerProps> = ({
     (state) => state.setEditingVariable
   );
 
-  const onSubmit = () => {
-    const exists = computer.variableExists(
-      getNodeString(codeEditor.children[0].children[0]).trim()
-    );
-    if (exists) {
-      setError('var-exists');
-      return;
-    }
-
-    const newVariableId = nanoid();
-
-    controller.apply({
-      type: 'insert_node',
-      path: [1, controller.children[1].children.length],
-      node: {
-        id: newVariableId,
-        type: ELEMENT_DATA_TAB_CHILDREN,
-        children: codeEditor.children[0].children,
-      } satisfies DataTabChildrenElement,
-    });
-
-    setEditingVariable(newVariableId);
-  };
+  const { codeEditor, setError, error, onSubmit } =
+    useCreatingDataDrawer(setEditingVariable);
 
   return (
-    <DataDrawerContext.Provider value={{ computer }}>
-      <DataDrawerWrapper>
-        <div>
-          <p css={p14Bold}>Add Variable</p>
-          <DataDrawerCloseButton onClick={onClose}>
-            <Close />
-          </DataDrawerCloseButton>
-        </div>
-        <Plate<DataDrawerEditorValue>
-          editor={codeEditor}
-          onSelectionChange={() => {
-            if (error == null) {
-              return;
-            }
+    <>
+      <Plate<DataDrawerEditorValue>
+        editor={codeEditor}
+        onSelectionChange={() => {
+          if (error == null) {
+            return;
+          }
 
-            setError(undefined);
-          }}
-          initialValue={[
-            {
-              type: ELEMENT_CODE_LINE_V2,
-              id: nanoid(),
-              children: [
-                {
-                  type: ELEMENT_STRUCTURED_VARNAME,
-                  id: nanoid(),
-                  children: [
-                    {
-                      text: '',
-                    },
-                  ],
-                },
-                {
-                  type: ELEMENT_CODE_LINE_V2_CODE,
-                  id: nanoid(),
-                  children: [
-                    {
-                      text: '',
-                    },
-                  ],
-                },
-              ],
-            },
-          ]}
-        >
-          <PlateContent />
-        </Plate>
-        <footer>
-          {error && <p css={p13Bold}>This variable already exists.</p>}
-          <div>
-            <Button type="primary" onClick={onSubmit}>
-              Create Variable
-            </Button>
-          </div>
-        </footer>
-      </DataDrawerWrapper>
-    </DataDrawerContext.Provider>
+          setError(undefined);
+        }}
+        initialValue={CREATING_VARIABLE_INITIAL_VALUE}
+      >
+        <PlateContent />
+      </Plate>
+      <footer>
+        {error && <p css={p13Bold}>This variable already exists.</p>}
+        <div>
+          <Button type="primary" onClick={onSubmit}>
+            Create Variable
+          </Button>
+        </div>
+      </footer>
+    </>
   );
 };

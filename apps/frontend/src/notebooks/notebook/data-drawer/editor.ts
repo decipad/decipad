@@ -4,18 +4,24 @@ import {
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import {
+  DataTabChildrenElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import {
   PlateEditor,
   PlatePlugin,
   createPlateEditor,
+  getNodeString,
+  nanoid,
 } from '@udecode/plate-common';
 import { DataDrawerEditingComponent } from './editor-components';
-import { DataDrawerEditorValue } from './types';
+import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
+import { useEffect, useState } from 'react';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -55,3 +61,134 @@ export const createDataDrawerEditor = (
 
   return editor;
 };
+
+type UseEditorDataDrawerReturn = {
+  block: DataTabChildrenElement | undefined;
+  codeEditor: PlateEditor<DataDrawerEditorValue>;
+};
+
+export const useEditingDataDrawer = (
+  editingId: string
+): UseEditorDataDrawerReturn => {
+  const { computer, controller } = useDataDrawerContext();
+  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+
+  //
+  // Because `controller.children` is a computed field.
+  // It's return value changes references each time.
+  // Making useMemo pointless here.
+  //
+
+  const blockIndex = controller.children[1].children.findIndex(
+    (c) => c.id === editingId
+  );
+
+  const block =
+    blockIndex === -1 ? undefined : controller.children[1].children[blockIndex];
+
+  useEffect(() => {
+    const { apply } = codeEditor;
+
+    codeEditor.apply = function proxyToController(op) {
+      apply(op);
+
+      if (op.type === 'set_selection') {
+        return;
+      }
+
+      controller.apply({
+        ...op,
+        path: [1, blockIndex, ...op.path.slice(1)],
+      });
+    };
+
+    return () => {
+      codeEditor.apply = apply;
+    };
+  }, [blockIndex, codeEditor, controller]);
+
+  return {
+    block,
+    codeEditor,
+  };
+};
+
+type UseCreatingDataDrawerReturn = {
+  onSubmit: () => void;
+  codeEditor: PlateEditor<DataDrawerEditorValue>;
+  error: 'var-exists' | undefined;
+  setError: (error: UseCreatingDataDrawerReturn['error']) => void;
+};
+
+export const useCreatingDataDrawer = (
+  onEditVariable: (editingId: string) => void
+) => {
+  const { computer, controller } = useDataDrawerContext();
+  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+
+  const [error, setError] =
+    useState<UseCreatingDataDrawerReturn['error']>(undefined);
+
+  //
+  // Depends on codeEditor children.
+  // Meaning any change to the data drawer would trigger `useCallback` ,
+  // making it more of a burden.
+  //
+  function onSubmit() {
+    const exists = computer.variableExists(
+      getNodeString(codeEditor.children[0].children[0]).trim()
+    );
+    if (exists) {
+      setError('var-exists');
+      return;
+    }
+
+    const newVariableId = nanoid();
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1, controller.children[1].children.length],
+      node: {
+        id: newVariableId,
+        type: ELEMENT_DATA_TAB_CHILDREN,
+        children: codeEditor.children[0].children,
+      } satisfies DataTabChildrenElement,
+    });
+
+    onEditVariable(newVariableId);
+  }
+
+  return {
+    onSubmit,
+    error,
+    setError,
+    codeEditor,
+  };
+};
+
+export const CREATING_VARIABLE_INITIAL_VALUE: DataDrawerEditorValue = [
+  {
+    type: ELEMENT_CODE_LINE_V2,
+    id: nanoid(),
+    children: [
+      {
+        type: ELEMENT_STRUCTURED_VARNAME,
+        id: nanoid(),
+        children: [
+          {
+            text: '',
+          },
+        ],
+      },
+      {
+        type: ELEMENT_CODE_LINE_V2_CODE,
+        id: nanoid(),
+        children: [
+          {
+            text: '',
+          },
+        ],
+      },
+    ],
+  },
+];
