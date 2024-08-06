@@ -4,6 +4,7 @@ import {
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import {
+    CodeLineV2Element,
   DataTabChildrenElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -87,14 +88,26 @@ export const useEditingDataDrawer = (
     };
 
     if (block != null) {
+
       const [node] = block;
       const [varName, code] = node.children;
+
 
       if (codeEditor.children.length > 0) {
         apply({ type: 'remove_node', path: [0], node: codeEditor.children[0]});
       }
 
-      apply({ type: 'insert_node', path: [0], node: { type: ELEMENT_CODE_LINE_V2, children: [varName, code]}})
+      const editedVarName: CodeLineV2Element['children'][0] = {
+        type: ELEMENT_STRUCTURED_VARNAME,
+        children: varName.children,
+      };
+
+      const editedCode: CodeLineV2Element['children'][1] = {
+        type: ELEMENT_CODE_LINE_V2_CODE,
+        children: code.children,
+      };
+
+      apply({ type: 'insert_node', path: [0], node: { type: ELEMENT_CODE_LINE_V2, children: [editedVarName, editedCode]}})
     }
 
     return () => {
