@@ -36,6 +36,8 @@ export const DataDrawer: FC = () => {
     return null;
   }
 
+  console.log(editingId);
+
   return (
     <DataDrawerComponent
       computer={computer}

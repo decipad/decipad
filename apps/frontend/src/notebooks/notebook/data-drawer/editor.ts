@@ -80,15 +80,27 @@ export const useEditingDataDrawer = (
     const { apply } = codeEditor;
 
     const proxy = controllerProxy(controller, editingId);
+
     codeEditor.apply = function proxyToController(op) {
       apply(op);
       proxy(op);
     };
 
+    if (block != null) {
+      const [node] = block;
+      const [varName, code] = node.children;
+
+      if (codeEditor.children.length > 0) {
+        apply({ type: 'remove_node', path: [0], node: codeEditor.children[0]});
+      }
+
+      apply({ type: 'insert_node', path: [0], node: { type: ELEMENT_CODE_LINE_V2, children: [varName, code]}})
+    }
+
     return () => {
       codeEditor.apply = apply;
     };
-  }, [codeEditor, controller]);
+  }, [codeEditor, controller, block]);
 
   return {
     block: block == null ? undefined : block[0],

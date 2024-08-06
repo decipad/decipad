@@ -49,18 +49,9 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
     return <div>Loading...</div>;
   }
 
-  const [varName, code] = block.children;
-
   return (
     <Plate<DataDrawerEditorValue>
       editor={codeEditor}
-      initialValue={[
-        {
-          type: ELEMENT_CODE_LINE_V2,
-          id: nanoid(),
-          children: [varName, code],
-        },
-      ]}
     >
       <PlateContent />
     </Plate>
