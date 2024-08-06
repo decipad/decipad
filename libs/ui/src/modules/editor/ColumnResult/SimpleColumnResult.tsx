@@ -42,7 +42,7 @@ const MAX_CELLS_PER_PAGE = 10;
 
 export const SimpleColumnResult: FC<
   CodeResultProps<'column'> | CodeResultProps<'materialized-column'>
-> = ({ type, value, element }) => {
+> = ({ type, value, meta, element }) => {
   const all = useMemo(
     (): Result.ResultColumn =>
       Array.isArray(value) ? () => from(value) : value,
@@ -84,6 +84,7 @@ export const SimpleColumnResult: FC<
                     <CodeResult
                       type={type.cellType}
                       value={oneValue as Result.Result['value']}
+                      meta={meta}
                       element={element}
                     />
                   </span>
