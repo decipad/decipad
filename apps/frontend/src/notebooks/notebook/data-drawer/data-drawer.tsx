@@ -11,9 +11,8 @@ import { DataDrawerCloseButton, DataDrawerWrapper } from './styles';
 import { Close } from 'libs/ui/src/icons';
 import { Button, p13Bold, p14Bold } from '@decipad/ui';
 import { Plate, PlateContent, nanoid } from '@udecode/plate-common';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
-import { useNotebookState } from '@decipad/notebook-state';
-import { useNotebookRouterId } from '../hooks';
 
 export const DataDrawerComponent: FC<{
   computer: Computer;
@@ -69,10 +68,7 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
 };
 
 export const CreateVariableDataDrawer: FC = () => {
-  const notebookId = useNotebookRouterId();
-
-  const setEditingVariable = useNotebookState(
-    notebookId,
+  const setEditingVariable = useNotebookWithIdState(
     (state) => state.setEditingVariable
   );
 
