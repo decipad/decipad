@@ -28,6 +28,7 @@ export const availableFlags = [
   'PRIVATE_LINK_ANALYTICS',
 
   'DATA_DRAWER',
+  'TEMPORAL_INTEGRATION',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

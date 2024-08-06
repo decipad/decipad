@@ -28,6 +28,7 @@ import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
   CodeRunner,
   GenericContainerRunner,
+  TemporalRunner,
   URLRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
@@ -82,6 +83,8 @@ const useRunner = (
           connectionType,
           notebookId
         );
+      case 'hubspot':
+        return new TemporalRunner(notebookId, connectionType);
       case 'codeconnection':
         return new CodeRunner(notebookId, computer, undefined);
       default:

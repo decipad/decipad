@@ -8,6 +8,7 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
+import { TemporalWorker } from '@decipad/temporal';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 import {
@@ -100,7 +101,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 
   public async import(): Promise<Result.Result | Error | undefined> {
-    throw new Error('Cannot direclty use abstract methods import function');
+    throw new Error('Cannot directly use abstract methods import function');
   }
 }
 
@@ -319,5 +320,30 @@ export class CodeRunner
 
   public deinit(): void {
     this.worker.kill();
+  }
+}
+
+export class TemporalRunner
+  extends GenericContainerRunner
+  implements GenericRunner
+{
+  private worker: TemporalWorker;
+
+  constructor(notebookId: string, connectionSource: string, types?: TypeArray) {
+    super(types);
+
+    console.log('NotebookId: ', notebookId);
+
+    this.worker = new TemporalWorker(connectionSource);
+  }
+
+  private async getWorker(): Promise<TemporalWorker> {
+    return this.worker;
+  }
+
+  public async import(): Promise<any> {
+    const worker = this.getWorker();
+
+    console.log('Worker: ', worker);
   }
 }

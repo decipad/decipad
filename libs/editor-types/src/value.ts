@@ -220,6 +220,7 @@ export type ImportElementSource =
   | 'codeconnection'
   | 'gsheets'
   | 'csv'
+  | 'hubspot'
   | 'json'
   | 'postgresql'
   | 'mysql'
@@ -234,6 +235,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
   codeconnection: 'JS',
   gsheets: 'Google Sheets',
+  hubspot: 'HubSpot',
   csv: 'CSV',
   json: 'JSON',
   postgresql: 'Postgres',

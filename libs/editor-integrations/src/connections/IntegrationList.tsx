@@ -63,4 +63,13 @@ export const IntegrationList: ComponentProps<
     },
     enabled: true,
   },
+  {
+    icon: <ThumbnailGoogleSheet />,
+    title: 'HubSpot',
+    description: 'Integrate HubSpot with Temporal',
+    onClick: () => {
+      store.Set({ connectionType: 'hubspot', stage: 'connect' });
+    },
+    enabled: isFlagEnabled('TEMPORAL_INTEGRATION'),
+  },
 ];
