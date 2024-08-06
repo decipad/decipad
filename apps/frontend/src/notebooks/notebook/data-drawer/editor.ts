@@ -22,7 +22,7 @@ import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
-import { EditorController } from '@decipad/notebook-tabs';
+import { controllerProxy } from './controller-proxy';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -90,17 +90,10 @@ export const useEditingDataDrawer = (
   useEffect(() => {
     const { apply } = codeEditor;
 
+    const proxy = controllerProxy(controller, editingId);
     codeEditor.apply = function proxyToController(op) {
       apply(op);
-
-      if (op.type === 'set_selection') {
-        return;
-      }
-
-      controller.apply({
-        ...op,
-        path: [1, blockIndex, ...op.path.slice(1)],
-      });
+      proxy(op);
     };
 
     return () => {

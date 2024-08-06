@@ -20,12 +20,13 @@ export const DataDrawerComponent: FC<{
   controller: EditorController;
   children: ReactNode;
   onClose: () => void;
-}> = ({ computer, controller, children, onClose }) => {
+  title: string;
+}> = ({ computer, controller, children, onClose, title }) => {
   return (
     <DataDrawerContext.Provider value={{ computer, controller }}>
       <DataDrawerWrapper>
         <div>
-          <p css={p14Bold}>Add Variable</p>
+          <p css={p14Bold}>{title}</p>
           <DataDrawerCloseButton onClick={onClose}>
             <Close />
           </DataDrawerCloseButton>

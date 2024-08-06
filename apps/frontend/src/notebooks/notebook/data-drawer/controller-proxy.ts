@@ -26,7 +26,7 @@ export const controllerProxy = (
 ): ((op: TOperation) => void) => {
   const entry = findTopLevelEntry(controller, blockId);
   if (entry == null) {
-    throw new Error('Could not find this block');
+    return () => {}
   }
 
   const [child, path] = entry;
@@ -36,11 +36,9 @@ export const controllerProxy = (
       return;
     }
 
-    debugger;
-
     controller.apply({
       ...op,
-      path: [...path, ...op.path],
+      path: [...path, ...op.path.slice(1)],
     });
   };
 };
