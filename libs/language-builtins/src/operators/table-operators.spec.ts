@@ -15,6 +15,7 @@ import type { FullBuiltinSpec } from '../types';
 setupDeciNumberSnapshotSerializer();
 
 describe('table operators', () => {
+  const emptyMeta = { labels: undefined };
   it('concatenates tables', async () => {
     expect(
       await materializeOneResult(
@@ -407,12 +408,15 @@ describe('table operators', () => {
     const tableValue = Value.Table.fromNamedColumns(
       [
         Value.fromJS(['The Thing']),
-        Value.Column.fromValues([
-          Value.DateValue.fromDateAndSpecificity(
-            BigInt(new Date('2022-03-01').getTime()),
-            'day'
-          ),
-        ]),
+        Value.Column.fromValues(
+          [
+            Value.DateValue.fromDateAndSpecificity(
+              BigInt(new Date('2022-03-01').getTime()),
+              'day'
+            ),
+          ],
+          emptyMeta
+        ),
       ],
       ['Index', 'Value']
     );
