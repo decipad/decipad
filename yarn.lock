@@ -11420,6 +11420,11 @@
   dependencies:
     "@swc/counter" "^0.1.3"
 
+"@swc/wasm@^1.7.6":
+  version "1.7.6"
+  resolved "https://registry.yarnpkg.com/@swc/wasm/-/wasm-1.7.6.tgz#4ab26822f39f19e09058b7d092e5056d1fde9b12"
+  integrity sha512-M9ht+rLa8episEQh9tLwdtUhMR1rtJXqk4S42o3AyeadEy81gEgJpS/+qQzp2fK9YIwQK/1y/vHd4K1wFQlpoQ==
+
 "@szmarczak/http-timer@^5.0.1":
   version "5.0.1"
   resolved "https://registry.yarnpkg.com/@szmarczak/http-timer/-/http-timer-5.0.1.tgz#c7c1bf1141cdd4751b0399c8fc7b8b664cd5be3a"
@@ -11427,66 +11432,66 @@
   dependencies:
     defer-to-connect "^2.0.1"
 
-"@temporalio/activity@1.10.2", "@temporalio/activity@^1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/activity/-/activity-1.10.2.tgz#c4af11c1499dd570927f167502c9af696f836927"
-  integrity sha512-dKpG2igwEa433wBK0ps4J2hTZo7DeYJlM45tHBbHbrCv2I5PKm5psPDdsrkn6OOZaM4nH23M3EK+M7FRLPo2rQ==
+"@temporalio/activity@1.10.3", "@temporalio/activity@^1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/activity/-/activity-1.10.3.tgz#1d6c1969aad67079aa4658de22ae7986403e820e"
+  integrity sha512-2wGEnH3lzfRkAPsM29Uih4jaXPjsRDCsXdSFJqmHz2fxcfodcjSjgTAJERFKRVOb9JfYmzsITRIrkKAfs3kvxA==
   dependencies:
-    "@temporalio/common" "1.10.2"
+    "@temporalio/common" "1.10.3"
     abort-controller "^3.0.0"
 
-"@temporalio/client@1.10.2", "@temporalio/client@^1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/client/-/client-1.10.2.tgz#e018c465fc157a87e582ce5ea2389245436cdfd7"
-  integrity sha512-6DdafD0ZfidUwysV4WXvafwymFDueBpzC+v5bunwMuIozD1xOTDl2vCVuk+KTNH0drDKMWKxFH7WTaITgIHrlA==
+"@temporalio/client@1.10.3", "@temporalio/client@^1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/client/-/client-1.10.3.tgz#d8a87effcffdeaeab18d528d45d9813680ec6af1"
+  integrity sha512-0xGYlURFoHrWByIJB3vNCaY7p9lnUkvrlA4uVAG92AwI0z/kcXdkUwn+VTOBBJi83iX6NZ0QS47HA6sCr00OPw==
   dependencies:
     "@grpc/grpc-js" "^1.10.6"
-    "@temporalio/common" "1.10.2"
-    "@temporalio/proto" "1.10.2"
+    "@temporalio/common" "1.10.3"
+    "@temporalio/proto" "1.10.3"
     abort-controller "^3.0.0"
     long "^5.2.3"
     uuid "^9.0.1"
 
-"@temporalio/common@1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/common/-/common-1.10.2.tgz#68fc5a629e776e695395850e8731e18495b3f602"
-  integrity sha512-uEZVLwfc/AhbOIJfrnqu+FsDjWZ+ZGw8mTDn/eFYobJcgLq04TLQ12RZXEO0ItjpCKWD8QEIu3jsvvr3c/lNow==
+"@temporalio/common@1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/common/-/common-1.10.3.tgz#6cbe5c4ca2ec1aafdfcd139e9cafe64ac3e578d3"
+  integrity sha512-0LF4UZQomMy+K3dGR0PGkBAqBByavjldeUKyMONtDrVqtq4sO2+2NtLW9mvmXGCH15jsabye1pQZdZxlTGP/CQ==
   dependencies:
-    "@temporalio/proto" "1.10.2"
+    "@temporalio/proto" "1.10.3"
     long "^5.2.3"
     ms "^3.0.0-canary.1"
     proto3-json-serializer "^2.0.0"
 
-"@temporalio/core-bridge@1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/core-bridge/-/core-bridge-1.10.2.tgz#a44b855ec93ea6f56c408b0470df0b983e76facc"
-  integrity sha512-uJj3C+XLVu91zE/50Yj237+GbbllywOkMogVEOvmDQJb8PEEvabnsmDiSHXrklxu94MGlSCiiE1Fcwaz1oBzaA==
+"@temporalio/core-bridge@1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/core-bridge/-/core-bridge-1.10.3.tgz#56ab064007b78465d1c8bf3d53473da8d717e14d"
+  integrity sha512-TJV8Th8h0pv6gwwEqcTUIbOZVqfKj/6qWgNBnZuHi3BYd1WKzvXGGg0r1gorwlfapaC3Mms/Rqed9Xlnl9xjDQ==
   dependencies:
-    "@temporalio/common" "1.10.2"
+    "@temporalio/common" "1.10.3"
     arg "^5.0.2"
     cargo-cp-artifact "^0.1.8"
     which "^4.0.0"
 
-"@temporalio/proto@1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/proto/-/proto-1.10.2.tgz#377cbce4ca216d419f47e3a37d2e074ed8b58ea1"
-  integrity sha512-D/rWt2DWjXdTNmQk/5bxv72vhUFMcq78h2ek4m1TVLBOmWjAlf7NWYweRDZyXdq9LJ9Z7Cr4Yh8LhSXyv4Pe0Q==
+"@temporalio/proto@1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/proto/-/proto-1.10.3.tgz#c317ac3866c1539b22c8b789a7f5056d1f6fa1fa"
+  integrity sha512-ugp04SpQFNmOa0+/kpg2vLfWMBPD2UW4s4XRaN23v9RREZ0HqV+DB+ZTT+03F9jeZlIFB0hxbF1Xd65tAF6fKg==
   dependencies:
     long "^5.2.3"
     protobufjs "^7.2.5"
 
-"@temporalio/worker@^1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/worker/-/worker-1.10.2.tgz#943734cf47f7ce9afd41a80eec676cc864775e0a"
-  integrity sha512-OPJinpsaPXos8X5cjn+ucmM4h0qz6EK0ZQBuN2qtMaKmeyFg2msLbYJ3XQ53jhztHhRHERnAekYrm1EZa2riCw==
+"@temporalio/worker@^1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/worker/-/worker-1.10.3.tgz#2ef54ce920206683c28366830ef4409a829e8768"
+  integrity sha512-IGHSpp9usFcn1kuYs234xOP2xjBJVyEtjborV8ZEFi9Eu01s7BfrNrVZUMQjs6dRTOCvvvkiFhU3MNuyk2qkWA==
   dependencies:
     "@swc/core" "^1.3.102"
-    "@temporalio/activity" "1.10.2"
-    "@temporalio/client" "1.10.2"
-    "@temporalio/common" "1.10.2"
-    "@temporalio/core-bridge" "1.10.2"
-    "@temporalio/proto" "1.10.2"
-    "@temporalio/workflow" "1.10.2"
+    "@temporalio/activity" "1.10.3"
+    "@temporalio/client" "1.10.3"
+    "@temporalio/common" "1.10.3"
+    "@temporalio/core-bridge" "1.10.3"
+    "@temporalio/proto" "1.10.3"
+    "@temporalio/workflow" "1.10.3"
     abort-controller "^3.0.0"
     heap-js "^2.3.0"
     memfs "^4.6.0"
@@ -11498,13 +11503,13 @@
     unionfs "^4.5.1"
     webpack "^5.89.0"
 
-"@temporalio/workflow@1.10.2", "@temporalio/workflow@^1.10.2":
-  version "1.10.2"
-  resolved "https://registry.yarnpkg.com/@temporalio/workflow/-/workflow-1.10.2.tgz#15d30ee8b1504099376ea391a4a87c522d84f744"
-  integrity sha512-awPfqsZro43o0x17loNO3uJnlaRrb8Ht1tfqSQb+Az/yuCI/7XR+f8Js90az42qZ2Nv+JWjHAvhveLjN9f2QUg==
+"@temporalio/workflow@1.10.3", "@temporalio/workflow@^1.10.3":
+  version "1.10.3"
+  resolved "https://registry.yarnpkg.com/@temporalio/workflow/-/workflow-1.10.3.tgz#b74e778f09bb3ce19ded83ad2116f91998f10515"
+  integrity sha512-XnP1Srb4r1dhl4g5U/KDTSSJ9zixIeqBd5lfC0wol257ItjfJPJgXAYUNg0YqPg4HyE77OlG7Qh6qhyAU80ubg==
   dependencies:
-    "@temporalio/common" "1.10.2"
-    "@temporalio/proto" "1.10.2"
+    "@temporalio/common" "1.10.3"
+    "@temporalio/proto" "1.10.3"
 
 "@testing-library/dom@^9.0.0", "@testing-library/dom@^9.3.4":
   version "9.3.4"
@@ -30495,6 +30500,25 @@ ts-node@10.9.1, ts-node@^10.7.0:
   version "10.9.1"
   resolved "https://registry.yarnpkg.com/ts-node/-/ts-node-10.9.1.tgz#e73de9102958af9e1f0b168a6ff320e25adcff4b"
   integrity sha512-NtVysVPkxxrwFGUUxGYhfux8k78pQB3JqYBXlLRZgdGUqTO5wU/UyHop5p70iEbGhB7q5KmiZiU0Y3KlJrScEw==
+  dependencies:
+    "@cspotcode/source-map-support" "^0.8.0"
+    "@tsconfig/node10" "^1.0.7"
+    "@tsconfig/node12" "^1.0.7"
+    "@tsconfig/node14" "^1.0.0"
+    "@tsconfig/node16" "^1.0.2"
+    acorn "^8.4.1"
+    acorn-walk "^8.1.1"
+    arg "^4.1.0"
+    create-require "^1.1.0"
+    diff "^4.0.1"
+    make-error "^1.1.1"
+    v8-compile-cache-lib "^3.0.1"
+    yn "3.1.1"
+
+ts-node@^10.9.1:
+  version "10.9.2"
+  resolved "https://registry.yarnpkg.com/ts-node/-/ts-node-10.9.2.tgz#70f021c9e185bccdca820e26dc413805c101c71f"
+  integrity sha512-f0FFpIdcHgn8zcPSbf1dRevwt047YMnaiJM3u2w2RewrB+fob/zePZcrOyQoLMMO7aBIddLcQIEK5dYjkLnGrQ==
   dependencies:
     "@cspotcode/source-map-support" "^0.8.0"
     "@tsconfig/node10" "^1.0.7"
