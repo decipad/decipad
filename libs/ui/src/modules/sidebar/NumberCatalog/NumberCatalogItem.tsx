@@ -75,7 +75,7 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <div onClick={!isDataTab ? noop : onClick}>
+    <div onClick={onClick}>
       <div
         draggable
         onDragStart={

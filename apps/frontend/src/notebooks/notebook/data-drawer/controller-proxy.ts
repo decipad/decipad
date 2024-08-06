@@ -3,7 +3,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { isElement, TOperation } from '@udecode/plate-common';
 import { Path } from 'slate';
 
-const findTopLevelEntry = (
+export const findTopLevelEntry = (
   controller: EditorController,
   blockId: string
 ): [TopLevelValue | DataTabChildrenElement, Path] | undefined => {

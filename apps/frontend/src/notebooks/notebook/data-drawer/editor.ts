@@ -22,7 +22,7 @@ import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
-import { controllerProxy } from './controller-proxy';
+import { controllerProxy, findTopLevelEntry } from './controller-proxy';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -74,18 +74,7 @@ export const useEditingDataDrawer = (
   const { computer, controller } = useDataDrawerContext();
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
-  //
-  // Because `controller.children` is a computed field.
-  // It's return value changes references each time.
-  // Making useMemo pointless here.
-  //
-
-  const blockIndex = controller.children[1].children.findIndex(
-    (c) => c.id === editingId
-  );
-
-  const block =
-    blockIndex === -1 ? undefined : controller.children[1].children[blockIndex];
+  const block = findTopLevelEntry(controller, editingId);
 
   useEffect(() => {
     const { apply } = codeEditor;
@@ -99,10 +88,10 @@ export const useEditingDataDrawer = (
     return () => {
       codeEditor.apply = apply;
     };
-  }, [blockIndex, codeEditor, controller]);
+  }, [codeEditor, controller]);
 
   return {
-    block,
+    block: block == null ? undefined : block[0],
     codeEditor,
   };
 };
