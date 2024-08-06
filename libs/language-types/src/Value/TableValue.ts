@@ -1,4 +1,5 @@
 import type { Result, Value } from '@decipad/language-interfaces';
+import { PromiseOrType } from '@decipad/utils';
 
 export interface TableValue extends Value.Value {
   columns: Value.ColumnLikeValue[];
@@ -6,4 +7,10 @@ export interface TableValue extends Value.Value {
   tableRowCount(): Promise<number | undefined>;
   getColumn(name: string): Value.ColumnLikeValue;
   meta: Result.ResultMetadataColumn;
+  mapColumns(
+    mapFn: (
+      col: Value.ColumnLikeValue,
+      index: number
+    ) => PromiseOrType<Value.ColumnLikeValue>
+  ): Promise<TableValue>;
 }
