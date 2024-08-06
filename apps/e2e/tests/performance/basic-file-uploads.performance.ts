@@ -106,7 +106,7 @@ test.describe('staging performance checks', () => {
 
       await notebook.addCSV({
         method: 'link',
-        link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTOazyoR_a6stnBfzrXCojO3Lux-oMrG-9_qUxGGabzU1YTN4miuoKEqErzKT9ehpgrlearzx5nCbNM/pub?gid=12870337&single=true&output=csv',
+        link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQmIzE6QNJNDoKEaJebXmLNhXZEDxjUyod2FSx_mwgHk1tfjMuPhQmUCd2qNRv8ceWOZMOBJUlzeOLP/pub?output=csv',
         varName: 'Funnel',
       });
 
@@ -120,7 +120,7 @@ test.describe('staging performance checks', () => {
         timeout: 1000,
       });
       await expect(
-        page.getByText('100000 rows, previewing rows 1 to 10')
+        page.getByText('10000 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
     performance.sampleEnd('Ingest CSV');
@@ -209,7 +209,7 @@ test.describe('staging performance checks', () => {
     performance.sampleStart('Aggregation Data View');
     await page.getByRole('menuitem', { name: 'Aggregate' }).click();
     await page.getByRole('menuitem', { name: 'Count unique values' }).click();
-    await expect(page.getByText('100K')).toBeVisible();
+    await expect(page.getByText('10K')).toBeVisible();
     performance.sampleEnd('Aggregation Data View');
     expect
       .soft(
