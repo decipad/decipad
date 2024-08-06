@@ -5,6 +5,7 @@ import {
   GlobalThemeStyles,
   NotebookPage,
   PlaygroundTopBar,
+  useSetCssVarWidth,
 } from '@decipad/ui';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
@@ -24,8 +25,11 @@ const Playground: React.FC = () => {
 
   useAnimateMutations();
 
+  const articleRef = useSetCssVarWidth('editorWidth');
+
   return (
     <NotebookPage
+      articleRef={articleRef}
       topbar={<PlaygroundTopBar />}
       notebook={
         <div data-editorloaded data-hydrated={!isServerSideRendering()}>

@@ -14,6 +14,7 @@ import {
   TopbarPlaceholder,
   AddCreditsModal,
   PaywallModal,
+  useSetCssVarWidth,
 } from '@decipad/ui';
 import type { FC } from 'react';
 import { Suspense, useEffect, useCallback } from 'react';
@@ -108,6 +109,7 @@ export const Notebook: FC = () => {
 
   const docsync = useNotebookWithIdState((s) => s.editor);
 
+  const articleRef = useSetCssVarWidth('editorWidth');
   const props = {
     notebookId,
     docsync,
@@ -119,6 +121,7 @@ export const Notebook: FC = () => {
     <NotebookErrorBoundary>
       <ClientEventsContext.Provider value={editorClientEvents}>
         <NotebookPage
+          articleRef={articleRef}
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
               <Editor notebookId={notebookId} docsync={docsync} />
