@@ -364,6 +364,7 @@ describe('it works with un-materialized tables and columns', () => {
           },
         },
         value: resultGenerator,
+        meta: { labels: ['a', 'b', 'c'] },
       },
       epoch: 1n,
     };
@@ -424,6 +425,9 @@ describe('it works with un-materialized tables and columns', () => {
           columnNames: ['1', '2'],
         },
         value: [generateResultGenerator(1), generateResultGenerator(2)],
+        meta: {
+          labels: ['1', '2', '3'],
+        },
       },
       epoch: 1n,
     };
