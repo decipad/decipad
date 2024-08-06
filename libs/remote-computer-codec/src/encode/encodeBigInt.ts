@@ -16,13 +16,9 @@ const preciselyEncodeBigint = (
     value <<= 1n;
     value |= 1n;
   } else {
-    console.log('value before', value);
     value <<= 1n;
-    console.log('value after', value);
   }
 
-  console.log('continue', CONTINUE);
-  console.log('rest mask', REST_MASK);
   while (value >= CONTINUE) {
     buffer.setUint8(offset, Number((value & REST_MASK) | CONTINUE));
     value >>= SIGNIFICANT_BITS;
@@ -30,7 +26,6 @@ const preciselyEncodeBigint = (
     offset += 1;
   }
 
-  console.log('number', Number(value));
   buffer.setUint8(offset, Number(value));
   offset += 1;
 
