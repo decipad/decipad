@@ -203,8 +203,7 @@ export interface TableColumnAssign extends BasicNode {
     tableName: TablePartialDef,
     columnName: ColDef,
     value: Expression,
-    sortOrder?: number,
-    rowCount?: number
+    sortOrder?: number
   ];
 }
 
