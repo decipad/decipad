@@ -22,6 +22,7 @@ import {
   NotebookPage,
   PaywallModal,
   TopbarPlaceholder,
+  useSetCssVarWidth,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
 import type { FC } from 'react';
@@ -117,6 +118,7 @@ export const Notebook: FC = () => {
     workspaceInfo,
   } = useCurrentWorkspaceStore();
 
+  const articleRef = useSetCssVarWidth('editorWidth');
   const [scenarioId] = useScenarioNavigate();
   const props = {
     notebookId,
@@ -192,6 +194,7 @@ export const Notebook: FC = () => {
                   <Topbar {...props} />
                 </Suspense>
               }
+              articleRef={articleRef}
               sidebar={
                 <Suspense>
                   <Sidebar {...props} />

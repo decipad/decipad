@@ -18,6 +18,7 @@ interface NotebookPageProps {
   readonly isEmbed: boolean;
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
+  readonly articleRef: React.RefObject<HTMLElement>;
 }
 
 const ALLOWED_READER_SIDEBAR_COMPONENTS: SidebarComponent[] = ['annotations'];
@@ -54,8 +55,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     sidebar,
     leftSidebar,
     tabs,
-    dataDrawer,
     isEmbed = false,
+    articleRef,
+    dataDrawer,
   } = props;
 
   const sidebarComponent = useNotebookMetaData(
@@ -90,6 +92,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         </SidebarExtra>
         <S.ArticleWrapper
           isEmbed={isEmbed}
+          ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >

@@ -6,6 +6,7 @@ import { cssVar, transparency, transparencyHex } from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../../utils';
 
 import { OpaqueColor } from '@decipad/utils';
+import { droppablePatternStyles } from 'libs/ui/src/styles/droppablePattern';
 import * as Styled from './styles';
 
 type DNDType = {
@@ -63,16 +64,7 @@ export const SectionItem = ({
     <Styled.ItemWrapper
       ref={drop}
       css={[
-        canDrop &&
-          css({
-            background: `repeating-linear-gradient(
-              45deg,
-              ${weakColor},
-              ${weakColor} 8px,
-              ${weakestColor} 8px,
-              ${weakestColor} 16px
-            )`,
-          }),
+        canDrop && droppablePatternStyles(weakColor, weakestColor),
         canDrop &&
           isOver &&
           css({
