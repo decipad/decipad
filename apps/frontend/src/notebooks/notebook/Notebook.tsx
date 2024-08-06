@@ -1,23 +1,9 @@
-import { ClientEventsContext } from '@decipad/client-events';
-import type { DocSyncEditor } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
-import {
-  AnnotationArray,
-  AnnotationsProvider,
-  ControllerProvider,
-  EditorChangeContextProvider,
-  useAiCreditsStore,
-  useCurrentWorkspaceStore,
-  useCurrentWorkspaceStore,
-  useAiCreditsStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
-import { notebooks, useRouteParams } from '@decipad/routing';
 import {
   AddCreditsModal,
   EditorPlaceholder,
@@ -26,28 +12,16 @@ import {
   TopbarPlaceholder,
   useSetCssVarWidth,
 } from '@decipad/ui';
-import { getAnonUserMetadata } from '@decipad/utils';
-import type { FC } from 'react';
-import { Suspense, useCallback, useEffect, useState } from 'react';
-import { Subject } from 'rxjs';
-import { useInitializeResourceUsage } from '../../hooks';
-import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
-import { ErrorPage } from '../../meta';
-import { DataDrawer } from './data-drawer';
-import { useIsEmbed, useNotebookRouterId } from './hooks';
-import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { useScenarioNavigate } from './hooks/useScenarioNavigate';
-import {
-  Editor,
-  NavigationSidebar,
-  Sidebar,
-  Tabs,
-  Topbar,
-} from './LoadComponents';
 import type { FC } from 'react';
 import { Suspense, useEffect, useCallback } from 'react';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { Topbar, Tabs, Sidebar, Editor } from './LoadComponents';
+import {
+  Topbar,
+  Tabs,
+  Sidebar,
+  Editor,
+  NavigationSidebar,
+} from './LoadComponents';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useInitializeResourceUsage } from '../../hooks';
@@ -57,6 +31,11 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useIsReadOnlyPermission } from './hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { NotebookErrorBoundary } from './Errors';
+import {
+  useAiCreditsStore,
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 
 /**
  * Entire Application Wrapper.
@@ -155,16 +134,13 @@ export const Notebook: FC = () => {
               <Editor notebookId={notebookId} docsync={docsync} />
             </Suspense>
           }
-              leftSidebar={
-                isFlagEnabled('NAV_SIDEBAR') ? (
-                  <Suspense fallback={<p>todo: loading state</p>}>
-                    <NavigationSidebar
-                      {...props}
-                      workspaceInfo={workspaceInfo}
-                    />
-                  </Suspense>
-                ) : null
-              }
+          leftSidebar={
+            isFlagEnabled('NAV_SIDEBAR') ? (
+              <Suspense fallback={<p>todo: loading state</p>}>
+                <NavigationSidebar {...props} workspaceInfo={workspaceInfo} />
+              </Suspense>
+            ) : null
+          }
           topbar={
             <Suspense fallback={<TopbarPlaceholder />}>
               <Topbar {...props} />
