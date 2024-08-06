@@ -68,6 +68,7 @@ export const TableResultCell: FC<TableResultCellProps> = ({
               result: {
                 type: columnType,
                 value: cellValue,
+                meta: undefined,
               },
             }
           )(e);
