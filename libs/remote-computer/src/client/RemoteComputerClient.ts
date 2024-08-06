@@ -1,10 +1,9 @@
 /* eslint-disable no-console */
 /* eslint-disable no-underscore-dangle */
-import { nanoid } from 'nanoid';
 import type { Observable, Subscription } from 'rxjs';
 import isEmpty from 'lodash/isEmpty';
 import { createWorkerClient } from '@decipad/remote-computer-worker/client';
-import type {
+import {
   Computer,
   ComputeDeltaRequest,
   IdentifiedError,
@@ -13,6 +12,7 @@ import type {
   ProgramBlock,
   ResultType,
   NotebookResultStream,
+  DimensionExplanation,
 } from '@decipad/computer-interfaces';
 import { createComputerWorker } from '../worker/createComputerWorker';
 import { remoteListenerHelper } from './remoteListenerHelper';
@@ -25,7 +25,7 @@ import {
   AST,
 } from '@decipad/language-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
-import { identity, type PromiseOrType } from '@decipad/utils';
+import { identity, PromiseOrType, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { getExprRef } from '@decipad/computer';
 import {
@@ -61,6 +61,9 @@ import { remotePlainSubject } from './remotePlainSubject';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import { decodeRemoteNotebookResults } from './decodeRemoteNotebookResults';
 import { PROTOCOL_VERSION } from '../constants';
+import { deserializeType, isResultGenerator } from '@decipad/language';
+import { linearizeType } from 'libs/language-types/src/Dimension';
+import { count, first } from '@decipad/generator-utils';
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -278,7 +281,7 @@ export const createRemoteComputerClientFromWorker = (
       const parsed = this.#latestProgram.get(blockId);
       return parsed?.definesVariable;
     }
-    getVarBlockId(varName: string): string | undefined {
+    getVarBlock(varName: string): ProgramBlock | undefined {
       const isColumnName = varName.includes('.');
       if (isColumnName) {
         for (const p of this.#latestProgram.values()) {
@@ -300,16 +303,20 @@ export const createRemoteComputerClientFromWorker = (
           (block.definesVariable === identifier ||
             getExprRef(block.id) === identifier)
         ) {
-          return block.id;
+          return block;
         }
         if (
           block.definesTableColumn &&
           block.definesTableColumn.join('.') === varName
         ) {
-          return block.id;
+          return block;
         }
       }
       return undefined;
+    }
+
+    getVarBlockId(varName: string): string | undefined {
+      return this.getVarBlock(varName)?.id;
     }
     expressionType = calling<'expressionType'>('expressionType');
     pushExternalDataUpdate(values: [string, Result.Result][]): Promise<void> {
@@ -521,11 +528,56 @@ export const createRemoteComputerClientFromWorker = (
       ([blockId]) => blockId ?? ''
     );
 
-    explainDimensions$ = remoteListenerHelper(
-      'explainDimensions$',
-      subscriptionCentral,
-      undefined,
-      () => nanoid()
+    explainDimensions$ = listenerHelper(
+      this.results,
+      async (
+        results,
+        result: Result.Result<'materialized-column'> | Result.Result<'column'>
+      ): Promise<DimensionExplanation[] | undefined> => {
+        const getDeepLengths = async (
+          value: Result.OneResult
+        ): Promise<number[]> => {
+          if (isResultGenerator(value)) {
+            const firstCount = await count(value());
+            if (firstCount === 0) {
+              return [0];
+            }
+            return [
+              firstCount,
+              ...(await getDeepLengths(await first(value()))),
+            ];
+          }
+          return Array.isArray(value)
+            ? [value.length, ...(await getDeepLengths(value[0]))]
+            : [];
+        };
+
+        const deserialisedType = deserializeType(result.type);
+        const dimensions = linearizeType(deserialisedType);
+        dimensions.pop(); // remove tip
+
+        const deepLengths = await getDeepLengths(result.value);
+        if (dimensions.length !== deepLengths.length) {
+          return undefined;
+        }
+
+        return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+          const { indexedBy: tableAbstractName } = type;
+          const tableUserBlock =
+            (tableAbstractName && this.getVarBlock(tableAbstractName)) ||
+            undefined;
+          const indexedBy =
+            tableUserBlock?.definesVariable ?? tableAbstractName ?? undefined;
+          const indexLabels = indexedBy
+            ? results.indexLabels.get(indexedBy)
+            : undefined;
+          return {
+            indexedBy,
+            labels: indexLabels,
+            dimensionLength,
+          };
+        });
+      }
     );
 
     _terminate = calling<'terminate'>('terminate');
