@@ -64,36 +64,32 @@ enum ResultType {
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
     let bytes = value.to_signed_bytes_le();
-
     let len = bytes.len() as u32;
-    buffer.push((len >> 24) as u8);
-    buffer.push((len >> 16) as u8);
-    buffer.push((len >> 8) as u8);
     buffer.push((len) as u8);
+    buffer.push((len >> 8) as u8);
+    buffer.push((len >> 16) as u8);
+    buffer.push((len >> 24) as u8);
     bytes.iter().for_each(|byte| buffer.push(*byte));
-
     offset + len as usize
 }
 
 pub fn decode_big_int(buffer: &Uint8Array, mut offset: usize) -> (BigInt, usize) {
-    let length = u32::from_be_bytes([
+    let length = u32::from_le_bytes([
         buffer.get_index(offset as u32) as u8,
         buffer.get_index((offset + 1) as u32) as u8,
         buffer.get_index((offset + 2) as u32) as u8,
         buffer.get_index((offset + 3) as u32) as u8,
     ]) as usize;
-
     offset += 4;
-
     let mut vec = Vec::with_capacity(length);
     for i in 0..length {
         vec.push(buffer.get_index((offset + i) as u32) as u8);
     }
-
     offset += length;
     let value = BigInt::from_signed_bytes_le(&vec);
     (value, offset)
 }
+
 
 pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult, JsValue> {
     // Check if the value is an object
@@ -692,7 +688,7 @@ mod serialize_result_tests {
         ))
         .unwrap();
         assert_eq!(result.type_array().to_vec(), vec![11, 0, 10]);
-        assert_eq!(result.data().to_vec(), vec![0, 0, 0, 1, 1, 0, 0, 0, 1, 2]);
+        assert_eq!(result.data().to_vec(), vec![1, 0, 0, 0, 1, 1, 0, 0, 0, 2]);
     }
 
     #[wasm_bindgen_test]
@@ -703,7 +699,7 @@ mod serialize_result_tests {
         ))
         .unwrap();
         assert_eq!(result.type_array().to_vec(), vec![11, 0, 10]);
-        assert_eq!(result.data().to_vec(), vec![0, 0, 0, 1, 255, 0, 0, 0, 1, 2]);
+        assert_eq!(result.data().to_vec(), vec![1, 0, 0, 0, 255, 1, 0, 0, 0, 2]);
     }
 
     #[wasm_bindgen_test]
@@ -719,7 +715,7 @@ mod serialize_result_tests {
         assert_eq!(
             result.data().to_vec(),
             vec![
-                0, 0, 1, 50, 149, 247, 58, 207, 96, 154, 13, 183, 226, 124, 243, 26, 152, 182, 13,
+                50, 1, 0, 0, 149, 247, 58, 207, 96, 154, 13, 183, 226, 124, 243, 26, 152, 182, 13,
                 166, 140, 224, 77, 217, 163, 190, 157, 13, 254, 2, 92, 225, 182, 176, 180, 157,
                 107, 252, 30, 104, 70, 151, 167, 37, 57, 91, 243, 229, 129, 9, 150, 127, 214, 191,
                 125, 141, 36, 22, 150, 118, 64, 94, 107, 49, 40, 162, 155, 84, 215, 5, 73, 202,
@@ -736,7 +732,7 @@ mod serialize_result_tests {
                 67, 111, 67, 84, 23, 40, 126, 164, 73, 205, 169, 36, 30, 185, 206, 246, 22, 126,
                 199, 55, 208, 180, 214, 205, 184, 230, 222, 15, 193, 18, 203, 165, 254, 109, 36,
                 243, 6, 157, 79, 154, 9, 169, 94, 6, 99, 103, 244, 250, 214, 79, 122, 183, 26, 72,
-                176, 241, 165, 3, 0, 0, 1, 50, 115, 102, 93, 127, 176, 245, 229, 130, 7, 137, 221,
+                176, 241, 165, 3, 50, 1, 0, 0, 115, 102, 93, 127, 176, 245, 229, 130, 7, 137, 221,
                 83, 189, 165, 115, 36, 142, 198, 65, 194, 208, 51, 111, 134, 196, 145, 169, 69,
                 206, 136, 86, 47, 77, 69, 199, 25, 184, 251, 247, 206, 221, 41, 109, 183, 132, 28,
                 232, 224, 216, 210, 46, 18, 53, 249, 251, 22, 221, 30, 146, 42, 203, 140, 153, 73,
@@ -1115,7 +1111,7 @@ mod deserialize_result_tests {
     #[wasm_bindgen_test]
     fn test_deserialize_arbitrary_fraction() {
         let serialized =
-            create_serialized_result(vec![11, 0, 10], vec![0, 0, 0, 1, 1, 0, 0, 0, 1, 2]);
+            create_serialized_result(vec![11, 0, 10], vec![1, 0, 0, 0, 1, 1, 0, 0, 0, 2]);
         let result = deserialize_result_internal(serialized).unwrap();
         if let DeciResult::ArbitraryFraction(numerator, denominator) = result {
             assert_eq!(numerator, BigInt::from(1));
@@ -1128,7 +1124,7 @@ mod deserialize_result_tests {
     #[wasm_bindgen_test]
     fn test_deserialize_neg_arbitrary_fraction() {
         let serialized =
-            create_serialized_result(vec![11, 0, 10], vec![0, 0, 0, 1, 255, 0, 0, 0, 1, 2]);
+            create_serialized_result(vec![11, 0, 10], vec![1, 0, 0, 0, 255, 1, 0, 0, 0, 2]);
         let result = deserialize_result_internal(serialized).unwrap();
         if let DeciResult::ArbitraryFraction(numerator, denominator) = result {
             assert_eq!(numerator, BigInt::from(-1));
@@ -1143,7 +1139,7 @@ mod deserialize_result_tests {
         let serialized = create_serialized_result(
             vec![11, 0, 620],
             vec![
-                0, 0, 1, 50, 149, 247, 58, 207, 96, 154, 13, 183, 226, 124, 243, 26, 152, 182, 13,
+                50, 1, 0, 0, 149, 247, 58, 207, 96, 154, 13, 183, 226, 124, 243, 26, 152, 182, 13,
                 166, 140, 224, 77, 217, 163, 190, 157, 13, 254, 2, 92, 225, 182, 176, 180, 157,
                 107, 252, 30, 104, 70, 151, 167, 37, 57, 91, 243, 229, 129, 9, 150, 127, 214, 191,
                 125, 141, 36, 22, 150, 118, 64, 94, 107, 49, 40, 162, 155, 84, 215, 5, 73, 202,
@@ -1160,7 +1156,7 @@ mod deserialize_result_tests {
                 67, 111, 67, 84, 23, 40, 126, 164, 73, 205, 169, 36, 30, 185, 206, 246, 22, 126,
                 199, 55, 208, 180, 214, 205, 184, 230, 222, 15, 193, 18, 203, 165, 254, 109, 36,
                 243, 6, 157, 79, 154, 9, 169, 94, 6, 99, 103, 244, 250, 214, 79, 122, 183, 26, 72,
-                176, 241, 165, 3, 0, 0, 1, 50, 115, 102, 93, 127, 176, 245, 229, 130, 7, 137, 221,
+                176, 241, 165, 3, 50, 1, 0, 0, 115, 102, 93, 127, 176, 245, 229, 130, 7, 137, 221,
                 83, 189, 165, 115, 36, 142, 198, 65, 194, 208, 51, 111, 134, 196, 145, 169, 69,
                 206, 136, 86, 47, 77, 69, 199, 25, 184, 251, 247, 206, 221, 41, 109, 183, 132, 28,
                 232, 224, 216, 210, 46, 18, 53, 249, 251, 22, 221, 30, 146, 42, 203, 140, 153, 73,

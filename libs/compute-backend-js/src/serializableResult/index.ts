@@ -73,11 +73,10 @@ const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
 
   // Write length (4 bytes, big-endian)
   const len = bytes.length;
-  buffer[0] = (len >> 24) & FULL_BYTE;
-  buffer[1] = (len >> 16) & FULL_BYTE;
-  buffer[2] = (len >> 8) & FULL_BYTE;
-  buffer[3] = len & FULL_BYTE;
-
+  buffer[0] = len & FULL_BYTE;
+  buffer[1] = (len >> 8) & FULL_BYTE;
+  buffer[2] = (len >> 16) & FULL_BYTE;
+  buffer[3] = (len >> 24) & FULL_BYTE;
   // Write BigInt bytes
   buffer.set(bytes, 4);
 
@@ -707,10 +706,10 @@ const deserializeResultIter = (
       let ptr = offset;
       for (let i = 0; i < 4; i++) {
         const length =
-          (data[ptr] << 24) |
-          (data[ptr + 1] << 16) |
-          (data[ptr + 2] << 8) |
-          data[ptr + 3];
+          data[ptr] |
+          (data[ptr + 1] << 8) |
+          (data[ptr + 2] << 16) |
+          (data[ptr + 3] << 24);
         ptr += 4;
         bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length));
         ptr += length;
@@ -846,10 +845,10 @@ const deserializeResultIter = (
 
     case ResultType.BigFraction: {
       const numeratorLength =
-        (data[offset] << 24) |
-        (data[offset + 1] << 16) |
-        (data[offset + 2] << 8) |
-        data[offset + 3];
+        data[offset] |
+        (data[offset + 1] << 8) |
+        (data[offset + 2] << 16) |
+        (data[offset + 3] << 24);
 
       const numerator = deserializeUint8ArrayToBigInt(
         data,
@@ -858,10 +857,10 @@ const deserializeResultIter = (
       );
       const newOffset = offset + numeratorLength + 4;
       const denominatorLength =
-        (data[newOffset] << 24) |
-        (data[newOffset + 1] << 16) |
-        (data[newOffset + 2] << 8) |
-        data[newOffset + 3];
+        data[newOffset] |
+        (data[newOffset + 1] << 8) |
+        (data[newOffset + 2] << 16) |
+        (data[newOffset + 3] << 24);
       const denominator = deserializeUint8ArrayToBigInt(
         data,
         newOffset + 4,

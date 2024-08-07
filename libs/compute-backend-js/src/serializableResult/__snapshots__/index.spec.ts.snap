@@ -3,10 +3,10 @@
 exports[`serializeResult > should serialize a really big number 1`] = `
 {
   "data": Uint8Array [
-    0,
-    0,
-    1,
     50,
+    1,
+    0,
+    0,
     149,
     247,
     58,
@@ -313,10 +313,10 @@ exports[`serializeResult > should serialize a really big number 1`] = `
     241,
     165,
     3,
-    0,
-    0,
-    1,
     50,
+    1,
+    0,
+    0,
     115,
     102,
     93,

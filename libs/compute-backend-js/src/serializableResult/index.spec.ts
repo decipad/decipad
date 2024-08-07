@@ -39,7 +39,7 @@ describe('serializeResult', () => {
 
     expect(one).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 1]),
     });
   });
 
@@ -51,7 +51,7 @@ describe('serializeResult', () => {
 
     expect(oneThird).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 3]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 3]),
     });
   });
 
@@ -62,7 +62,7 @@ describe('serializeResult', () => {
     });
     expect(zero).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 0, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 1]),
     });
   });
 
@@ -73,7 +73,7 @@ describe('serializeResult', () => {
     });
     expect(result).toEqual({
       type: new BigUint64Array([11n, 0n, 11n]),
-      data: new Uint8Array([0, 0, 0, 2, 232, 3, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([2, 0, 0, 0, 232, 3, 1, 0, 0, 0, 1]),
     });
   });
 
@@ -84,7 +84,7 @@ describe('serializeResult', () => {
     });
     expect(result).toEqual({
       type: new BigUint64Array([11n, 0n, 12n]),
-      data: new Uint8Array([0, 0, 0, 3, 48, 212, 0, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([3, 0, 0, 0, 48, 212, 0, 1, 0, 0, 0, 1]),
     });
   });
 
@@ -95,7 +95,7 @@ describe('serializeResult', () => {
     });
     expect(negativeOne).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
     const negativeDenominator = await serializeResult({
       type: { kind: 'number' },
@@ -103,7 +103,7 @@ describe('serializeResult', () => {
     });
     expect(negativeDenominator).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
     const negativeBoth = await serializeResult({
       type: { kind: 'number' },
@@ -111,7 +111,7 @@ describe('serializeResult', () => {
     });
     expect(negativeBoth).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 1]),
     });
     const negativeSign = await serializeResult({
       type: { kind: 'number' },
@@ -119,7 +119,7 @@ describe('serializeResult', () => {
     });
     expect(negativeSign).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
   });
 
@@ -130,7 +130,7 @@ describe('serializeResult', () => {
     });
     expect(positiveInfinity).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 0]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 0]),
     });
     const negativeInfinity = await serializeResult({
       type: { kind: 'number' },
@@ -138,7 +138,7 @@ describe('serializeResult', () => {
     });
     expect(negativeInfinity).toEqual({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 0]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 0]),
     });
   });
 
@@ -533,7 +533,7 @@ describe('serializeResult', () => {
     expect(range).toEqual({
       type: new BigUint64Array([7n, 0n, 20n]),
       data: new Uint8Array([
-        0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 4, 0, 0, 0, 1, 1,
+        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 4, 1, 0, 0, 0, 1,
       ]),
     });
   });
@@ -550,7 +550,7 @@ describe('serializeResult', () => {
     expect(range).toEqual({
       type: new BigUint64Array([7n, 0n, 20n]),
       data: new Uint8Array([
-        0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 4, 0, 0, 0, 1, 1,
+        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 4, 1, 0, 0, 0, 1,
       ]),
     });
   });
@@ -569,7 +569,7 @@ describe('serializeResult', () => {
     const cell1NameData = new TextEncoder().encode('String');
     const cell1Data = new TextEncoder().encode('Hello there');
     const cell2NameData = new TextEncoder().encode('Number');
-    const cell2Data = new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 3]);
+    const cell2Data = new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 3]);
     expect(chunk(row.type, 3)).toEqual([
       [8n, 1n, 2n], // row
       [3n, 0n, 12n], // rowIndexName
@@ -656,7 +656,7 @@ describe('deserializeResult', () => {
   it('should deserialize positive integers', async () => {
     const one = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 1]),
     });
 
     expect(one).toEqual({
@@ -668,7 +668,7 @@ describe('deserializeResult', () => {
   it('should deserialize positive fractions', async () => {
     const oneThird = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 3]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 3]),
     });
 
     expect(oneThird).toEqual({
@@ -680,7 +680,7 @@ describe('deserializeResult', () => {
   it('should deserialize zero', async () => {
     const zero = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 0, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 1]),
     });
     expect(zero).toEqual({
       type: { kind: 'number' },
@@ -691,7 +691,7 @@ describe('deserializeResult', () => {
   it('should deserialize 1000', async () => {
     const result = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 11n]),
-      data: new Uint8Array([0, 0, 0, 2, 232, 3, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([2, 0, 0, 0, 232, 3, 1, 0, 0, 0, 1]),
     });
     expect(result).toEqual({
       type: { kind: 'number' },
@@ -702,7 +702,7 @@ describe('deserializeResult', () => {
   it('should deserialize 54,320', async () => {
     const result = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 12n]),
-      data: new Uint8Array([0, 0, 0, 3, 48, 212, 0, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([3, 0, 0, 0, 48, 212, 0, 1, 0, 0, 0, 1]),
     });
     expect(result).toEqual({
       type: { kind: 'number' },
@@ -713,7 +713,7 @@ describe('deserializeResult', () => {
   it('should deserialize negative numbers', async () => {
     const negativeOne = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
     expect(negativeOne).toEqual({
       type: { kind: 'number' },
@@ -722,7 +722,7 @@ describe('deserializeResult', () => {
 
     const negativeDenominator = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
     expect(negativeDenominator).toEqual({
       type: { kind: 'number' },
@@ -731,7 +731,7 @@ describe('deserializeResult', () => {
 
     const negativeBoth = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 1]),
     });
     expect(negativeBoth).toEqual({
       type: { kind: 'number' },
@@ -740,7 +740,7 @@ describe('deserializeResult', () => {
 
     const negativeSign = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 1]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 1]),
     });
     expect(negativeSign).toEqual({
       type: { kind: 'number' },
@@ -751,7 +751,7 @@ describe('deserializeResult', () => {
   it('should deserialize infinity', async () => {
     const positiveInfinity = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 1, 0, 0, 0, 1, 0]),
+      data: new Uint8Array([1, 0, 0, 0, 1, 1, 0, 0, 0, 0]),
     });
     expect(positiveInfinity).toEqual({
       type: { kind: 'number' },
@@ -760,7 +760,7 @@ describe('deserializeResult', () => {
 
     const negativeInfinity = await deserializeResult({
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 0]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 0]),
     });
     expect(negativeInfinity).toEqual({
       type: { kind: 'number' },
@@ -812,7 +812,7 @@ describe('deserializeResult', () => {
   it('should deserialize positive fractions', () => {
     const serializedOneThird = {
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 2, 0, 0, 0, 1, 6]),
+      data: new Uint8Array([1, 0, 0, 0, 2, 1, 0, 0, 0, 6]),
     };
 
     const result = deserializeResult(serializedOneThird);
@@ -834,7 +834,7 @@ describe('deserializeResult', () => {
   it('should deserialize negative fractions', () => {
     const serializedNegativeOneHalf = {
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 255, 0, 0, 0, 1, 2]),
+      data: new Uint8Array([1, 0, 0, 0, 255, 1, 0, 0, 0, 2]),
     };
 
     const result = deserializeResult(serializedNegativeOneHalf);
@@ -856,7 +856,7 @@ describe('deserializeResult', () => {
   it('should deserialize infinity', () => {
     const serializedInfinity = {
       type: new BigUint64Array([11n, 0n, 10n]),
-      data: new Uint8Array([0, 0, 0, 1, 2, 0, 0, 0, 1, 0]),
+      data: new Uint8Array([1, 0, 0, 0, 2, 1, 0, 0, 0, 0]),
     };
 
     const result = deserializeResult(serializedInfinity);
@@ -1213,7 +1213,7 @@ describe('deserializeResult', () => {
     const serializedRange: SerializedResult = {
       type: new BigUint64Array([7n, 0n, 20n]),
       data: new Uint8Array([
-        0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 4, 0, 0, 0, 1, 1,
+        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 4, 1, 0, 0, 0, 1,
       ]),
     };
 
