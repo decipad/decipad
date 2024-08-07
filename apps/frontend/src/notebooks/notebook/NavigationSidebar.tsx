@@ -30,7 +30,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaceInfo,
   docsync,
 }) => {
-  const editor = useActiveEditor(docsync);
+  const editor = useActiveEditor();
 
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
