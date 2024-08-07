@@ -20,7 +20,7 @@ export class WriteSerializedColumn<T extends Result.OneResult>
     this.source = source;
   }
   get meta() {
-    return this.source.meta.bind(source);
+    return this.source.meta.bind(this.source);
   }
   values(start?: number, end?: number) {
     return this.source.values(start, end);

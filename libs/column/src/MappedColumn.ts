@@ -10,10 +10,6 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
   readonly source: TColumn;
 
   constructor(col: TColumn, map: number[]) {
-    console.log('new mapped column', col);
-    if (col == null) {
-      throw new Error('source column is required');
-    }
     this.source = col;
     this.map = map;
   }

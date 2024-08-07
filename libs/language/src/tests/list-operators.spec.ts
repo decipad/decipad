@@ -416,9 +416,12 @@ describe('list operators', () => {
     `);
   });
 
-  it.only('uniques list', async () => {
+  it('uniques list', async () => {
     expect(await runCode('unique([1, 3, 2, 1, 3, 4])')).toMatchInlineSnapshot(`
       Object {
+        "meta": Object {
+          "labels": undefined,
+        },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,

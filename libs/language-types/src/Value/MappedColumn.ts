@@ -14,9 +14,6 @@ export class MappedColumn
   implements Value.ColumnLikeValue
 {
   meta() {
-    if (!(this instanceof MappedColumn)) {
-      throw new Error('MappedColumn.meta called on non-MappedColumn');
-    }
     const { labels } = this.source.meta();
     return {
       labels: labels?.then((labels) => this.map.map((index) => labels[index])),
@@ -47,7 +44,7 @@ export class MappedColumn
     return new MappedColumn(
       Column.fromGenerator(
         columnValueToValueGeneratorFunction(column),
-        column.meta.bind(this),
+        column.meta.bind(column),
         `MappedColumn`
       ),
       map
