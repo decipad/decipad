@@ -126,9 +126,9 @@ describe('getIndexLabels', () => {
                 'month'
               ),
             ],
-            {
+            () => ({
               labels: undefined,
-            }
+            })
           ),
         ],
         ['Dates']

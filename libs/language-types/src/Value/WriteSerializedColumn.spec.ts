@@ -9,9 +9,10 @@ import { WriteSerializedColumn } from './WriteSerializedColumn';
 import { GrowableDataView } from './GrowableDataView';
 
 describe('WriteSerializedColumn', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
+
   const encoder: WriteSerializedColumnEncoder<DeciNumber> = (
     buffer,
     _offset,

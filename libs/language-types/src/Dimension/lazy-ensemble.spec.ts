@@ -24,9 +24,9 @@ const testLazyOp = async (...args: Parameters<typeof createLazyOperation>) =>
 
 const toAdd = jsCol([0, 1, 2]);
 
-const emptyMeta = {
+const emptyMeta = () => ({
   labels: undefined,
-};
+});
 
 describe.each(
   Object.entries({

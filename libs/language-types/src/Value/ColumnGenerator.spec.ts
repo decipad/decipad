@@ -7,9 +7,9 @@ import { all, from } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
 describe('ColumnGenerator', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   it('can generate columns', async () => {
     const columns = Array.from({ length: 4 }, (_, i) =>

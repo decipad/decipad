@@ -149,7 +149,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
             const grown = initial.mul(growth);
             return Value.Scalar.fromValue(grown);
           }),
-        { labels: undefined },
+        () => ({ labels: undefined }),
         `grow fnValues`
       );
     },

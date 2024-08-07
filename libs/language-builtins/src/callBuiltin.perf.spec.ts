@@ -209,7 +209,7 @@ describe('callBuiltin performance', () => {
   };
 
   describe('column to scalar', () => {
-    const emptyMeta = { labels: undefined };
+    const emptyMeta = () => ({ labels: undefined });
     describe('unitless', () => {
       describe('addition', () => {
         test.each([
@@ -392,7 +392,7 @@ describe('callBuiltin performance', () => {
   });
 
   describe('column to column', () => {
-    const emptyMeta = { labels: undefined };
+    const emptyMeta = () => ({ labels: undefined });
     describe('unitless', () => {
       describe('addition', () => {
         test.each([

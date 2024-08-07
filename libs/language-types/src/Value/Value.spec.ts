@@ -15,16 +15,16 @@ import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { parseUTCDate } from '../Time/parseUTCDate';
 
 describe('Value', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   it('can get from JS for testing', () => {
     expect(fromJS(1)).toEqual(Scalar.fromValue(1));
     expect(fromJS([1, 2, 3])).toEqual(
       Column.fromValues(
         [Scalar.fromValue(1), Scalar.fromValue(2), Scalar.fromValue(3)],
-        { labels: [] }
+        () => ({ labels: [] })
       )
     );
   });

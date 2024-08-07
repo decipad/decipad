@@ -36,7 +36,7 @@ export class ReadSerializedColumn<T extends Result.OneResult>
   private _allData: T[] | undefined;
   private initialOffset;
 
-  public meta: Result.ResultMetadataColumn;
+  public meta: () => Result.ResultMetadataColumn;
 
   constructor(
     type: SerializedType,
@@ -44,7 +44,7 @@ export class ReadSerializedColumn<T extends Result.OneResult>
     buffer: DataView,
     dimensions: Dimension[],
     initialOffset: number,
-    meta: Result.ResultMetadataColumn
+    meta: () => Result.ResultMetadataColumn
   ) {
     this.typedResultToValue = typedResultToValue(deserializeType(type));
     this.decode = decode;

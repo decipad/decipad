@@ -257,9 +257,9 @@ describe('automapTypes', () => {
   });
 });
 
-const emptyMeta = {
+const emptyMeta = () => ({
   labels: undefined,
-};
+});
 
 describe('automapValues', () => {
   it('can bump dimensions recursively', async () => {

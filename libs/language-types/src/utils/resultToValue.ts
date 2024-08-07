@@ -82,7 +82,7 @@ export const resultToValue = (result: Result.Result): Value.Value => {
         const defaultV = defaultValue(type);
         return Column.fromValues(
           [fromJS(0, defaultV)],
-          result.meta as Result.ResultMetadataColumn,
+          () => result.meta as Result.ResultMetadataColumn,
           defaultV
         );
       }
@@ -103,7 +103,7 @@ export const resultToValue = (result: Result.Result): Value.Value => {
       return LeanColumn.fromGeneratorAndType(
         columnGen,
         columnType.cellType,
-        result.meta as Result.ResultMetadataColumn,
+        () => result.meta as Result.ResultMetadataColumn,
         `resultToValue<column<${columnType.cellType}>>`
       );
     }

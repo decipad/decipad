@@ -15,9 +15,9 @@ type WithLazyOperationArgs = {
   args: HypercubeArg[];
 };
 
-const emptyMeta = {
+const emptyMeta = () => ({
   labels: undefined,
-};
+});
 
 const getArgs = async (
   val: Value.Value | Promise<Value.Value>

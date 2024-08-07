@@ -37,7 +37,7 @@ export const streamingColumn = (
       [],
       0,
       // TODO: get this data from the buffer
-      { labels: undefined }
+      () => ({ labels: undefined })
     );
     yield* getResultGenerator(await column.getData())();
   };

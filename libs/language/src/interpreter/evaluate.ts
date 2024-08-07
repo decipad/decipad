@@ -30,6 +30,8 @@ import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
 import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
 
+const emptyMeta = () => ({ labels: undefined });
+
 // Gets a single value from an expanded AST.
 
 // exhaustive switch
@@ -217,7 +219,7 @@ async function internalEvaluate(
 
       return Value.Column.fromValues(
         values,
-        { labels: undefined },
+        emptyMeta,
         Value.defaultValue(getDefined(node.inferredType))
       );
     }

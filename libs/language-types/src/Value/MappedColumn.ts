@@ -19,8 +19,8 @@ export class MappedColumn
     super(source, map);
     this.sourceColumn = source;
   }
-  get meta(): Result.ResultMetadataColumn {
-    const { labels } = this.sourceColumn.meta;
+  meta(): Result.ResultMetadataColumn {
+    const { labels } = this.sourceColumn.meta();
     return {
       labels: labels && this.map.map((i) => labels[i]),
     };

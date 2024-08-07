@@ -5,9 +5,9 @@ import { buildType, serializeType } from '../Type';
 import { all } from '@decipad/generator-utils';
 
 describe('Lean Column Spec', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   it('Generates simple static values', async () => {
     async function* basicGenerator(

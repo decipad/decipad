@@ -22,13 +22,13 @@ export class GeneratorTable implements TableValue {
   generateRows: TableRowGenerator;
   columnNames: string[];
   columnTypes: Type[];
-  meta: Result.ResultMetadataColumn;
+  meta: () => Result.ResultMetadataColumn;
 
   constructor(
     generateRows: TableRowGenerator,
     columnNames: string[],
     columnTypes: Type[],
-    meta: Result.ResultMetadataColumn
+    meta: () => Result.ResultMetadataColumn
   ) {
     this.generateRows = generateRows;
     this.columnNames = columnNames;
@@ -38,7 +38,7 @@ export class GeneratorTable implements TableValue {
 
   static fromNamedColumns(
     gen: TableRowGenerator,
-    meta: Result.ResultMetadataColumn,
+    meta: () => Result.ResultMetadataColumn,
     columnNames: string[] = [],
     columnTypes: Type[] = []
   ) {

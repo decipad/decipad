@@ -7,9 +7,9 @@ import { ReadSerializedColumn } from './ReadSerializedColumn';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
 describe('SerializedColumn', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   const decoder: ReadSerializedColumnDecoder<bigint> = (buffer, offset) => [
     buffer.getBigInt64(offset),

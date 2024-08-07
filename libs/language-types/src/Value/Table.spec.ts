@@ -5,9 +5,9 @@ import { Column } from './Column';
 import { Scalar } from './Scalar';
 
 describe('Table', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   it('can materialize columns', async () => {
     const table = Table.fromNamedColumns(

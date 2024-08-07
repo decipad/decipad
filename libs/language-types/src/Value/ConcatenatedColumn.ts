@@ -13,7 +13,7 @@ const ConcatenatedColumn = implementColumnLike(
     readonly column1: Value.ColumnLikeValue;
     readonly column2: Value.ColumnLikeValue;
 
-    meta: Result.ResultMetadataColumn;
+    meta: () => Result.ResultMetadataColumn;
 
     /** Construct a column that concatenates the values of 2 columns. */
     constructor(
@@ -24,11 +24,11 @@ const ConcatenatedColumn = implementColumnLike(
       this._dimensions = dimensions;
       this.column1 = column1;
       this.column2 = column2;
-      this.meta = {
-        labels: this.column1.meta.labels?.concat(
-          this.column2.meta.labels ?? []
-        ),
-      };
+      this.meta = () => ({
+        labels: this.column1
+          .meta()
+          .labels?.concat(this.column2.meta().labels ?? []),
+      });
     }
 
     async dimensions() {

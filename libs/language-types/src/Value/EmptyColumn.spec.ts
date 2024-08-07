@@ -8,9 +8,9 @@ import { createLazyOperation } from '../Dimension/LazyOperation';
 import { getDimensionLength } from '../utils/getDimensionLength';
 
 describe('EmptyColumn', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   it('forbids access into it', async () => {
     await expect(async () =>

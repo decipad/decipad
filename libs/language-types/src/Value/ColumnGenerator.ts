@@ -18,13 +18,13 @@ export class ColumnGenerator implements Value.ColumnLikeValue {
   private gen: () => AsyncGenerator<Value.ColumnLikeValue>;
   private _dimensions: Dimension[];
 
-  public meta: Result.ResultMetadataColumn;
+  public meta: () => Result.ResultMetadataColumn;
 
   constructor(
     type: Type,
     gen: () => AsyncGenerator<Value.ColumnLikeValue>,
     dimensions: Dimension[],
-    meta: Result.ResultMetadataColumn
+    meta: () => Result.ResultMetadataColumn
   ) {
     this._typedResultToValue = typedResultToValue(type);
     this.gen = gen;

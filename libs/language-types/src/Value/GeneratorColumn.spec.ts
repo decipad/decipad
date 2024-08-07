@@ -4,9 +4,10 @@ import { materializeOneResult } from '../utils';
 import { Scalar } from './Scalar';
 
 describe('GeneratorColumn', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
+
   it('can be empty', async () => {
     const column = GeneratorColumn.fromGenerator(
       // eslint-disable-next-line no-empty-function

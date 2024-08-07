@@ -37,7 +37,9 @@ export const decodeColumn: RecursiveDecoder = async (
     [],
     offset,
     // TODO: get this data from the buffer
-    { labels: undefined }
+    () => ({
+      labels: undefined,
+    })
   );
 
   const resultGen = getResultGenerator(await column.getData());

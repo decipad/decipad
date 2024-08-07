@@ -15,7 +15,7 @@ import type { FullBuiltinSpec } from '../types';
 setupDeciNumberSnapshotSerializer();
 
 describe('table operators', () => {
-  const emptyMeta = { labels: undefined };
+  const emptyMeta = () => ({ labels: undefined });
   it('concatenates tables', async () => {
     expect(
       await materializeOneResult(

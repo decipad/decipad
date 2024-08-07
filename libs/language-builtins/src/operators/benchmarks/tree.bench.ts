@@ -20,7 +20,7 @@ const generator = <T>(col: Array<T>) => {
 };
 
 describe('tree', () => {
-  const emptyMeta = { labels: undefined };
+  const emptyMeta = () => ({ labels: undefined });
   let context: BuiltinContextUtils;
 
   const rowCount = 500;

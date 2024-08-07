@@ -43,9 +43,9 @@ export const makeRecursiveTreeValue = async (
     slicesMap.map(async ([start, end]) => {
       const slicedFirstColumn = Value.Column.fromGenerator(
         () => firstColumn.values(start, end + 1),
-        {
-          labels: firstColumn.meta.labels?.slice(start, end + 1),
-        },
+        () => ({
+          labels: firstColumn.meta().labels?.slice(start, end + 1),
+        }),
         'makeRecursiveTreeValue'
       );
       return {
@@ -62,9 +62,9 @@ export const makeRecursiveTreeValue = async (
         childColumns: restSortedColumns.map((column) =>
           Value.Column.fromGenerator(
             () => column.values(start, end + 1),
-            {
-              labels: firstColumn.meta.labels?.slice(start, end + 1),
-            },
+            () => ({
+              labels: firstColumn.meta().labels?.slice(start, end + 1),
+            }),
             'makeRecursiveTreeValue'
           )
         ),

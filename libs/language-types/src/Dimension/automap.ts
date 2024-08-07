@@ -1,5 +1,5 @@
 import { map } from '@decipad/generator-utils';
-import { getDefined, type PromiseOrType } from '@decipad/utils';
+import { getDefined, once, type PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
 import { isPendingType, serializeType, buildType as t } from '../Type';
@@ -19,6 +19,7 @@ import { buildResult } from '../utils/buildResult';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { resultToValue } from '../utils/resultToValue';
 import type { Result, Value } from '@decipad/language-interfaces';
+import { zip } from 'lodash';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
@@ -117,15 +118,37 @@ export const automapTypes = async (
   }
 };
 
-const getMeta = (argValues: Value.Value[]): Result.ResultMetadataColumn => {
+const getDeepMetaRecursive = (
+  argValues: Array<Value.ColumnLikeValue | Value.TableValue>
+): Result.ResultMetadataColumn => {
+  if (argValues.length === 0) {
+    return { labels: [] };
+  }
+  const [argValue, ...rest] = argValues;
+  if (rest.length === 0) {
+    return argValue.meta();
+  }
+
+  const { labels } = argValue.meta();
+  const restLabels = getDeepMetaRecursive(rest).labels;
   return {
-    labels: argValues
-      .filter((v) => isTableValue(v) || isColumnLike(v))
-      .map(
-        (v) =>
-          (v as Value.TableValue | Value.ColumnLikeValue).meta.labels?.[0] ?? ''
-      ),
+    labels: zip(labels, restLabels).map(([label, children]) => ({
+      label: (typeof label === 'string' ? label : label?.label) ?? '',
+      children,
+    })),
   };
+};
+
+const getDeepMeta = (
+  argValues: Value.Value[]
+): (() => Result.ResultMetadataColumn) => {
+  return once(() =>
+    getDeepMetaRecursive(
+      argValues.filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
+        Value.ColumnLikeValue | Value.TableValue
+      >
+    )
+  );
 };
 
 export const automapValues = async (
@@ -163,7 +186,7 @@ export const automapValues = async (
       mapFnAndTypes,
       argValues,
       argTypes,
-      getMeta(argValues)
+      getDeepMeta(argValues)
     );
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);

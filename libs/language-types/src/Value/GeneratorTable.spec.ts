@@ -7,9 +7,10 @@ import type { TableValue } from './TableValue';
 import { isColumnLike } from './ColumnLike';
 
 describe('GeneratorTable', () => {
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
+
   it('can be empty', async () => {
     const table = GeneratorTable.fromNamedColumns(
       // eslint-disable-next-line no-empty-function

@@ -18,7 +18,7 @@ export const encodeColumn = async (
     Value.LeanColumn.fromGeneratorAndType(
       getResultGenerator(value ?? Unknown),
       type,
-      meta as Result.ResultMetadataColumn
+      () => meta as Result.ResultMetadataColumn
     );
   const col = new Value.WriteSerializedColumn(
     valueEncoder(type.cellType),

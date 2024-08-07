@@ -41,9 +41,9 @@ export const makeContext = (
 describe('treeToTable', async () => {
   const context = makeContext();
   const rowCount = 3000;
-  const emptyMeta = {
+  const emptyMeta = () => ({
     labels: undefined,
-  };
+  });
 
   const sourceTableOfStrings = Value.Table.fromMapping({
     Column1: Value.LeanColumn.fromGeneratorAndType(

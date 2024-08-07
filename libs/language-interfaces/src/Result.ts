@@ -60,11 +60,14 @@ export type OneResult =
   | ResultUnknown
   | ResultFunction;
 
-export type ResultMetadataColumnLabels = Array<
-  string | ResultMetadataColumnLabels
->;
+export type ResultMetadataColumnLabel =
+  | string
+  | {
+      label: string;
+      children?: ResultMetadataColumnLabel;
+    };
 export interface ResultMetadataColumn {
-  labels?: ResultMetadataColumnLabels;
+  labels?: Array<ResultMetadataColumnLabel>;
 }
 
 export type ResultMetadata<T extends SerializedTypeKind = SerializedTypeKind> =

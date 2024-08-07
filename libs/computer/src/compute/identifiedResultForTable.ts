@@ -56,9 +56,12 @@ export const identifiedResultForTable = (
       undefined
     );
   }
+
+  // populate metadata
+
   return serializeResult(
     type,
     value && tableValueToTableResultValue(value),
-    value.meta
+    value.meta()
   );
 };

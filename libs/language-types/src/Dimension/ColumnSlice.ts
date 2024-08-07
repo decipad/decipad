@@ -29,9 +29,9 @@ const ColumnSlice = implementColumnLike(
       ];
     }
 
-    get meta() {
+    meta() {
       return {
-        labels: this.sourceColumn.meta.labels?.slice(this.begin, this.end),
+        labels: this.sourceColumn.meta().labels?.slice(this.begin, this.end),
       };
     }
 

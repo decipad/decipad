@@ -7,5 +7,5 @@ export interface MinimalTensor {
   dimensions(): Promise<Dimension[]>;
   indexToLabelIndex?: (index: number) => number | Promise<number>;
   setDimensions: (dimensions: Dimension[]) => void;
-  meta: ResultMetadataColumn;
+  meta: () => ResultMetadataColumn;
 }

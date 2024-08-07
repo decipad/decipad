@@ -17,7 +17,7 @@ export const recursiveEncodeColumn: RecursiveEncoder = (
   const colValue = Value.LeanColumn.fromGeneratorAndType(
     gen,
     type,
-    meta as Result.ResultMetadataColumn,
+    () => meta as Result.ResultMetadataColumn,
     'valueEncoder'
   );
   const { cellType } = type;

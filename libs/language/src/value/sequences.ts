@@ -44,9 +44,9 @@ export async function columnFromSequence(
 
   return Value.Column.fromValues(
     array,
-    {
+    () => ({
       labels: undefined,
-    },
+    }),
     Value.defaultValue('column')
   );
 }
@@ -99,7 +99,7 @@ export async function columnFromDateSequence(
     array.push(Value.DateValue.fromDateAndSpecificity(cur, spec));
   }
 
-  return Value.Column.fromValues(array, {
+  return Value.Column.fromValues(array, () => ({
     labels: undefined,
-  });
+  }));
 }

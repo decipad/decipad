@@ -120,6 +120,8 @@ const treeToColumnsValue = async (
   return [thisColumn, ...nextColumns];
 };
 
+const emptyMeta = () => ({ labels: undefined });
+
 const treeToTableValue = async (
   _realm: TRealm,
   sourceType: Type,
@@ -146,7 +148,7 @@ const treeToTableValue = async (
         col.map((cell) =>
           resultToValue({ type: columnType, value: cell, meta: undefined })
         ),
-        { labels: undefined }
+        emptyMeta
       );
     }),
     fixColumnNames(getDefined(sourceType.columnNames))

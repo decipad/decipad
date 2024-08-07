@@ -8,7 +8,7 @@ import { tree } from './tree';
 import { Unknown } from '@decipad/language-interfaces';
 
 describe('tree', () => {
-  const emptyMeta = { labels: undefined };
+  const emptyMeta = () => ({ labels: undefined });
 
   it('needs a table as first arg', async () => {
     await expect(

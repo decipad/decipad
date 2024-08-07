@@ -7,7 +7,7 @@ import { slice, sort, unique } from './valueTransforms';
 setupDeciNumberSnapshotSerializer();
 
 describe('column value', () => {
-  const emptyMeta = { labels: undefined };
+  const emptyMeta = () => ({ labels: undefined });
 
   it('can be constructed from values', async () => {
     const column = Value.Column.fromValues(
