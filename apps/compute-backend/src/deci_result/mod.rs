@@ -60,7 +60,8 @@ enum ResultType {
     ArbitraryFraction = 11,
 }
 
-pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: BigInt) -> usize {
+
+pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
     let bytes = value.to_signed_bytes_le();
 
@@ -150,8 +151,8 @@ fn serialize_result_iter(
             }
 
             DeciResult::ArbitraryFraction(n, d) => {
-                let numerator_offset = encode_big_int(data_array, *data_length, n.clone());
-                let denominator_offset = encode_big_int(data_array, numerator_offset, d.clone());
+                let numerator_offset = encode_big_int(data_array, *data_length, n);
+                let denominator_offset = encode_big_int(data_array, numerator_offset, d);
 
                 type_array.extend_from_slice(&[
                     ResultType::ArbitraryFraction as usize,
