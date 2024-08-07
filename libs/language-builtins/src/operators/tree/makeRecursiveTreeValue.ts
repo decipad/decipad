@@ -44,7 +44,9 @@ export const makeRecursiveTreeValue = async (
       const slicedFirstColumn = Value.Column.fromGenerator(
         () => firstColumn.values(start, end + 1),
         () => ({
-          labels: firstColumn.meta().labels?.slice(start, end + 1),
+          labels: firstColumn
+            .meta()
+            .labels?.then((labels) => labels?.slice(start, end + 1)),
         }),
         'makeRecursiveTreeValue'
       );
@@ -63,7 +65,9 @@ export const makeRecursiveTreeValue = async (
           Value.Column.fromGenerator(
             () => column.values(start, end + 1),
             () => ({
-              labels: firstColumn.meta().labels?.slice(start, end + 1),
+              labels: firstColumn
+                .meta()
+                .labels?.then((labels) => labels?.slice(start, end + 1)),
             }),
             'makeRecursiveTreeValue'
           )

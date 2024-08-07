@@ -364,7 +364,7 @@ describe('it works with un-materialized tables and columns', () => {
           },
         },
         value: resultGenerator,
-        meta: { labels: ['a', 'b', 'c'] },
+        meta: { labels: Promise.resolve(['a', 'b', 'c']) },
       },
       epoch: 1n,
     };
@@ -426,7 +426,7 @@ describe('it works with un-materialized tables and columns', () => {
         },
         value: [generateResultGenerator(1), generateResultGenerator(2)],
         meta: {
-          labels: ['1', '2', '3'],
+          labels: Promise.resolve(['1', '2', '3']),
         },
       },
       epoch: 1n,

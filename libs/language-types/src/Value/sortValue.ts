@@ -19,6 +19,16 @@ const sortTableByType = (table: TableValue, type: Type): TableValue => {
   );
 };
 
+const sortNamesAndTypes = (namesAndTypes: NamesAndTypes): NamesAndTypes =>
+  namesAndTypes.sort(
+    ([, type1], [, type2]) =>
+      (type1?.atParentIndex ?? 0) - (type2?.atParentIndex ?? 0)
+  );
+
+type NamesAndTypes = Array<
+  [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
+>;
+
 export const sortValue = <V extends Value.Value>(
   type: Type,
   value: V
@@ -38,21 +48,16 @@ export const sortValue = <V extends Value.Value>(
   const a = getTableValue(value);
   const tableValue = sortTableByType(a, type);
 
-  const namesAndTypes: Array<
-    [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
-  > = zip(columnNames, columnTypes).map(([name, type]) => {
-    const index = name != null ? tableValue.columnNames.indexOf(name) : -1;
-    return [name, type, tableValue.columns[index]];
-  });
-
-  const sorted: Array<
-    [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
-  > = namesAndTypes.sort(
-    ([, type1], [, type2]) =>
-      (type1?.atParentIndex ?? 0) - (type2?.atParentIndex ?? 0)
+  const namesAndTypes: NamesAndTypes = zip(columnNames, columnTypes).map(
+    ([name, type]) => {
+      const index = name != null ? tableValue.columnNames.indexOf(name) : -1;
+      return [name, type, tableValue.columns[index]];
+    }
   );
 
-  const [newColumnNames, newColumnTypes, columns] = unzip(sorted);
+  const [newColumnNames, newColumnTypes, columns] = unzip(
+    sortNamesAndTypes(namesAndTypes)
+  );
 
   const columnType = produce(type, (t) => {
     t.columnNames = newColumnNames as string[];

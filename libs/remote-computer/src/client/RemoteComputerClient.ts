@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-imports */
 /* eslint-disable no-console */
 /* eslint-disable no-underscore-dangle */
 import type { Observable, Subscription } from 'rxjs';

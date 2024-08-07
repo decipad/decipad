@@ -19,7 +19,9 @@ export class FilteredColumn
     super(column, map);
     this.sourceColumn2 = column;
     this.meta = () => ({
-      labels: column.meta().labels?.filter((_, i) => map[i]),
+      labels: column
+        .meta()
+        .labels?.then((labels) => labels?.filter((_, i) => map[i])),
     });
   }
 

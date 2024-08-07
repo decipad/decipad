@@ -24,7 +24,7 @@ describe('Value', () => {
     expect(fromJS([1, 2, 3])).toEqual(
       Column.fromValues(
         [Scalar.fromValue(1), Scalar.fromValue(2), Scalar.fromValue(3)],
-        () => ({ labels: [] })
+        () => ({ labels: Promise.resolve([]) })
       )
     );
   });

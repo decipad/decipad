@@ -122,7 +122,7 @@ const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
 ): Result.ResultMetadataColumn => {
   if (argValues.length === 0) {
-    return { labels: [] };
+    return { labels: Promise.resolve([]) };
   }
   const [argValue, ...rest] = argValues;
   if (rest.length === 0) {
@@ -132,10 +132,12 @@ const getDeepMetaRecursive = (
   const { labels } = argValue.meta();
   const restLabels = getDeepMetaRecursive(rest).labels;
   return {
-    labels: zip(labels, restLabels).map(([label, children]) => ({
-      label: (typeof label === 'string' ? label : label?.label) ?? '',
-      children,
-    })),
+    labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
+      zip(labels, restLabels).map(([label, children]) => ({
+        label: (typeof label === 'string' ? label : label?.label) ?? '',
+        children,
+      }))
+    ),
   };
 };
 

@@ -117,7 +117,7 @@ describe('hydrateResult result', () => {
           { n: 2, d: 1, s: 1 },
         ] as unknown as Result.OneResult,
         meta: {
-          labels: ['1', '2'],
+          labels: Promise.resolve(['1', '2']),
         },
       })
     );
@@ -222,7 +222,7 @@ describe('hydrateResult result', () => {
           ],
         ] as unknown as Result.OneResult,
         meta: {
-          labels: ['1', '2'],
+          labels: Promise.resolve(['1', '2']),
         },
       })
     );
@@ -313,7 +313,7 @@ describe('hydrateResult result', () => {
         },
         value: [[230293223n, 2392302123n]] as unknown as Result.OneResult,
         meta: {
-          labels: ['2020-01-01', '2020-01-02'],
+          labels: Promise.resolve(['2020-01-01', '2020-01-02']),
         },
       })
     );
@@ -383,7 +383,7 @@ describe('hydrateResult result', () => {
           ],
         ] as unknown as Result.OneResult,
         meta: {
-          labels: ['1', '2'],
+          labels: Promise.resolve(['1', '2']),
         },
       })
     );

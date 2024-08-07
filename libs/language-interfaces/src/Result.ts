@@ -66,8 +66,9 @@ export type ResultMetadataColumnLabel =
       label: string;
       children?: ResultMetadataColumnLabel;
     };
+
 export interface ResultMetadataColumn {
-  labels?: Array<ResultMetadataColumnLabel>;
+  labels?: Promise<Array<ResultMetadataColumnLabel>>;
 }
 
 export type ResultMetadata<T extends SerializedTypeKind = SerializedTypeKind> =

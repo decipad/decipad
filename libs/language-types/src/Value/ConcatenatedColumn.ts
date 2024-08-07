@@ -24,11 +24,17 @@ const ConcatenatedColumn = implementColumnLike(
       this._dimensions = dimensions;
       this.column1 = column1;
       this.column2 = column2;
-      this.meta = () => ({
-        labels: this.column1
-          .meta()
-          .labels?.concat(this.column2.meta().labels ?? []),
-      });
+      this.meta = () => {
+        const labels = Promise.all([
+          this.column1.meta().labels,
+          this.column2.meta().labels,
+        ]);
+        return {
+          labels: labels.then(
+            ([labels1, labels2]) => labels1?.concat(labels2 ?? []) ?? []
+          ),
+        };
+      };
     }
 
     async dimensions() {

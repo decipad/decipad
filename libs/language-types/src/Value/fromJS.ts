@@ -38,7 +38,7 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
 };
 
 const emptyMeta = () => ({
-  labels: [],
+  labels: Promise.resolve([]),
 });
 
 export const fromJS = (

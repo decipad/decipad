@@ -31,7 +31,9 @@ const ColumnSlice = implementColumnLike(
 
     meta() {
       return {
-        labels: this.sourceColumn.meta().labels?.slice(this.begin, this.end),
+        labels: this.sourceColumn
+          .meta()
+          .labels?.then((labels) => labels.slice(this.begin, this.end)),
       };
     }
 
