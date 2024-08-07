@@ -26,6 +26,7 @@ import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
 import { controllerProxy, findTopLevelEntry } from './controller-proxy';
 import { useWindowListener } from '@decipad/react-utils';
+import { useToast } from '@decipad/toast';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -145,6 +146,8 @@ export const useCreatingDataDrawer = (
   const { computer, controller } = useDataDrawerContext();
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
+  const toast = useToast();
+
   const [error, setError] =
     useState<UseCreatingDataDrawerReturn['error']>(undefined);
 
@@ -179,6 +182,7 @@ export const useCreatingDataDrawer = (
       } satisfies DataTabChildrenElement,
     });
 
+    toast.success('Variable created!');
     onEditVariable(newVariableId);
   }
 
