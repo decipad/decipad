@@ -9,7 +9,7 @@ export const enrichComputeResultWithMeta = <T extends TValue.Value>(
     const table = Value.Table.fromNamedColumns(value.columns);
     const meta = () => table.columns[0]?.meta();
     table.meta = meta;
-    for (const column of table.columns) {
+    for (const column of table.columns.slice(1)) {
       column.meta = meta;
     }
     return table as unknown as T;

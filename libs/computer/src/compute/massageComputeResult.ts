@@ -96,7 +96,7 @@ const massageColumnComputeResult = (
       )} (${typeof value})`
     );
   }
-  const previousMeta = value.meta;
+  const previousMeta = value.meta.bind(value);
   const newMeta = (): Result.ResultMetadataColumn => {
     const meta = previousMeta();
     if (meta.labels) {

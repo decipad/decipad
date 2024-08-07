@@ -214,7 +214,7 @@ export const automapValues = async (
                 mapFn
               )
             ).getData(),
-          argValue.meta,
+          argValue.meta.bind(argValue),
           `automapValues`
         );
       }
@@ -287,7 +287,7 @@ export const automapValuesForReducer = async (
           );
         });
       },
-      argCol.meta,
+      argCol.meta.bind(argCol),
       `automapValuesForReducer<${serializeType(argType).kind}>`
     );
   }

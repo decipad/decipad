@@ -66,7 +66,7 @@ class LazyAtIndex implements TLazyAtIndex {
     if ((await this.dimensions()).length === 1) {
       return this.lowLevelGet(i);
     } else {
-      return createLazyAtIndex(this, i, this.meta);
+      return createLazyAtIndex(this, i, this.meta.bind(this));
     }
   }
 

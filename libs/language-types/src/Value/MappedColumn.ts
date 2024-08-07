@@ -1,7 +1,7 @@
 import { first } from '@decipad/generator-utils';
 import { MappedColumn as MappedColumnBase } from '@decipad/column';
 import { once } from '@decipad/utils';
-import type { Result, Value } from '@decipad/language-interfaces';
+import type { Value } from '@decipad/language-interfaces';
 import { isColumnLike } from './ColumnLike';
 import { Column } from './Column';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
@@ -10,23 +10,20 @@ import { columnValueToValueGeneratorFunction } from './columnValueToValueGenerat
 import { lowLevelGet } from './lowLevelGet';
 
 export class MappedColumn
-  extends MappedColumnBase<Value.Value>
+  extends MappedColumnBase<Value.Value, Value.ColumnLikeValue>
   implements Value.ColumnLikeValue
 {
-  private sourceColumn: Value.ColumnLikeValue;
-
-  constructor(source: Value.ColumnLikeValue, map: number[]) {
-    super(source, map);
-    this.sourceColumn = source;
-  }
-  meta(): Result.ResultMetadataColumn {
-    const { labels } = this.sourceColumn.meta();
+  meta() {
+    if (!(this instanceof MappedColumn)) {
+      throw new Error('MappedColumn.meta called on non-MappedColumn');
+    }
+    const { labels } = this.source.meta();
     return {
       labels: labels?.then((labels) => this.map.map((index) => labels[index])),
     };
   }
 
-  async getData(): Promise<Result.OneResult> {
+  async getData() {
     return columnValueToResultValue(this);
   }
 
@@ -50,7 +47,7 @@ export class MappedColumn
     return new MappedColumn(
       Column.fromGenerator(
         columnValueToValueGeneratorFunction(column),
-        column.meta,
+        column.meta.bind(this),
         `MappedColumn`
       ),
       map
@@ -58,6 +55,6 @@ export class MappedColumn
   }
 
   async indexToLabelIndex(mappedIndex: number) {
-    return getLabelIndex(this.sourceColumn, this.map[mappedIndex]);
+    return getLabelIndex(this.source, this.map[mappedIndex]);
   }
 }

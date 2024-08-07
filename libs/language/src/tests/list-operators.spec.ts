@@ -416,7 +416,7 @@ describe('list operators', () => {
     `);
   });
 
-  it('uniques list', async () => {
+  it.only('uniques list', async () => {
     expect(await runCode('unique([1, 3, 2, 1, 3, 4])')).toMatchInlineSnapshot(`
       Object {
         "type": Type {

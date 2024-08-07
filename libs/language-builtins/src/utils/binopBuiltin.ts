@@ -82,7 +82,7 @@ const balancedEval =
       zipped,
       serializedResultType,
       async ([aValue, bValue]) => primitiveEval(aValue, bValue, types),
-      colA.meta ?? colB.meta,
+      colA.meta.bind(colA) ?? colB.meta.bind(colB),
       `balancedEval<${fName}(${argTypes
         .map(serializeType)
         .map((t) => t.kind)
@@ -102,7 +102,7 @@ const unbalancedEval =
       getResultGenerator(await colA.getData()),
       serializedResultType,
       async (value) => primitiveEval(value, bValue, types),
-      colA.meta,
+      colA.meta.bind(colA),
       `unbalancedEval<${fName}(${[aType, bType]
         .map(serializeType)
         .map((t) => t.kind)

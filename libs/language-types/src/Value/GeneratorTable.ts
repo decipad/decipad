@@ -65,7 +65,7 @@ export class GeneratorTable implements TableValue {
     );
     return GeneratorColumn.fromGenerator(
       fromGeneratorFunctionPromiseToGeneratorFunction(colGenPromise),
-      this.meta,
+      this.meta.bind(this),
       `GeneratorTable<${this.columnNames.join(',')}>`
     );
   }
@@ -85,7 +85,7 @@ export class GeneratorTable implements TableValue {
     return this.columnTypes.map((_, index) =>
       GeneratorColumn.fromGenerator(
         generators[index],
-        this.meta,
+        this.meta.bind(this),
         `GeneratorTable<${this.columnNames.join(',')}>`
       )
     );
