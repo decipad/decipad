@@ -1,7 +1,5 @@
 import type { Result, Value } from '@decipad/language-interfaces';
-import { PromiseOrType, getInstanceof } from '@decipad/utils';
-import { GeneratorTable } from './GeneratorTable';
-import { Table } from './Table';
+import { PromiseOrType } from '@decipad/utils';
 
 export interface TableValue extends Value.Value {
   columns: Value.ColumnLikeValue[];
@@ -16,15 +14,3 @@ export interface TableValue extends Value.Value {
     ) => PromiseOrType<Value.ColumnLikeValue>
   ): Promise<TableValue>;
 }
-
-export const isTableValue = (
-  v: Value.Value | undefined | null
-): v is Value.TableValue =>
-  (v instanceof Table || v instanceof GeneratorTable) &&
-  v.columnNames != null &&
-  v.columns != null;
-
-export const getTableValue = (v: unknown): Value.TableValue =>
-  v instanceof Table
-    ? getInstanceof(v, Table)
-    : getInstanceof(v, GeneratorTable);

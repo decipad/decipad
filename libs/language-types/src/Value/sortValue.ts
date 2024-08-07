@@ -1,9 +1,9 @@
 import type { Type } from '../Type';
-import { Table } from './Table';
+import { getTableValue, isTableValue, Table } from './Table';
 import zip from 'lodash.zip';
 import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
-import { getTableValue, isTableValue, type TableValue } from './TableValue';
+import { type TableValue } from './TableValue';
 import type { Value } from '@decipad/language-interfaces';
 
 const sortTableByType = (table: TableValue, type: Type): TableValue => {

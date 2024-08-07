@@ -5,8 +5,7 @@ import { getDimensionLength } from '../utils/getDimensionLength';
 import { implementColumnLike } from '../utils/implementColumnLike';
 import type { MinimalTensor } from './MinimalTensor';
 import { lowLevelGet } from './lowLevelGet';
-import type { Dimension, Value } from '@decipad/language-interfaces';
-import { ResultMetadataColumn } from 'libs/language-interfaces/src/Result';
+import type { Dimension, Value, Result } from '@decipad/language-interfaces';
 
 const ConcatenatedColumn = implementColumnLike(
   class ConcatenatedColumn implements MinimalTensor {
@@ -14,7 +13,7 @@ const ConcatenatedColumn = implementColumnLike(
     readonly column1: Value.ColumnLikeValue;
     readonly column2: Value.ColumnLikeValue;
 
-    meta: ResultMetadataColumn;
+    meta: Result.ResultMetadataColumn;
 
     /** Construct a column that concatenates the values of 2 columns. */
     constructor(

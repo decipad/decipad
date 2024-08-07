@@ -287,9 +287,10 @@ export const createRemoteComputerClientFromWorker = (
         for (const p of this.#latestProgram.values()) {
           if (
             p.definesTableColumn &&
-            p.definesTableColumn.join('.') === varName
+            p.definesTableColumn.join('.') === varName &&
+            p
           ) {
-            return p.id;
+            return p;
           }
         }
       }

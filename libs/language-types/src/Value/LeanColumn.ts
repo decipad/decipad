@@ -23,7 +23,6 @@ import { buildResult } from '../utils/buildResult';
 import { lowLowLevelGet } from './lowLowLevelGet';
 import { ColumnBase } from './ColumnBase';
 import { resultToValue } from '../utils/resultToValue';
-import { ResultMetadataColumn } from 'libs/language-interfaces/src/Result';
 
 type TLeanColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
@@ -38,7 +37,7 @@ const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 export class LeanColumn extends ColumnBase implements TLeanColumn {
   private gen: PromiseOrType<Result.ResultGenerator>;
   private type: SerializedType;
-  public meta: ResultMetadataColumn;
+  public meta: Result.ResultMetadataColumn;
   private memo: undefined | Array<Value.Value>;
   private partialMemo: undefined | boolean;
   private desc: string;
@@ -46,7 +45,7 @@ export class LeanColumn extends ColumnBase implements TLeanColumn {
   constructor(
     gen: PromiseOrType<Result.ResultGenerator>,
     type: SerializedType,
-    meta: ResultMetadataColumn,
+    meta: Result.ResultMetadataColumn,
     desc: string
   ) {
     super();
@@ -130,7 +129,7 @@ export class LeanColumn extends ColumnBase implements TLeanColumn {
   static fromGeneratorAndType(
     gen: (start?: number, end?: number) => AsyncGenerator<Result.OneResult>,
     type: SerializedType,
-    meta: ResultMetadataColumn,
+    meta: Result.ResultMetadataColumn,
     desc = `LeanColumn.fromGeneratorAndType(${gen.name}, ${type.kind})`
   ) {
     return new LeanColumn(gen, type, meta, desc);
