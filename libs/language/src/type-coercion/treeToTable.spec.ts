@@ -68,9 +68,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],
@@ -174,9 +172,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],
@@ -259,9 +255,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
           Column {
@@ -273,9 +267,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],
@@ -452,9 +444,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
           Column {
@@ -472,9 +462,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],
@@ -538,9 +526,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
           Column {
@@ -557,9 +543,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],

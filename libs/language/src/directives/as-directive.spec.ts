@@ -415,15 +415,11 @@ describe('getValue', () => {
                 },
               ],
               "dataCache": undefined,
-              "meta": Object {
-                "labels": Array [],
-              },
+              "meta": [Function],
               "rowCountCache": undefined,
             },
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": undefined,
           },
         ],
@@ -474,15 +470,11 @@ describe('getValue', () => {
                 },
               ],
               "dataCache": undefined,
-              "meta": Object {
-                "labels": Array [],
-              },
+              "meta": [Function],
               "rowCountCache": undefined,
             },
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": 3,
           },
           Column {
@@ -520,15 +512,11 @@ describe('getValue', () => {
                 },
               ],
               "dataCache": undefined,
-              "meta": Object {
-                "labels": Array [],
-              },
+              "meta": [Function],
               "rowCountCache": undefined,
             },
             "dimensionsCache": undefined,
-            "meta": Object {
-              "labels": undefined,
-            },
+            "meta": [Function],
             "rowCountCache": 3,
           },
         ],

@@ -13,6 +13,7 @@ import { materializeOneResult } from '../utils/materializeOneResult';
 import { jsCol } from '../Dimension/testUtils';
 import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { parseUTCDate } from '../Time/parseUTCDate';
+import { omit } from 'ramda';
 
 describe('Value', () => {
   const emptyMeta = () => ({
@@ -21,10 +22,13 @@ describe('Value', () => {
 
   it('can get from JS for testing', () => {
     expect(fromJS(1)).toEqual(Scalar.fromValue(1));
-    expect(fromJS([1, 2, 3])).toEqual(
-      Column.fromValues(
-        [Scalar.fromValue(1), Scalar.fromValue(2), Scalar.fromValue(3)],
-        () => ({ labels: Promise.resolve([]) })
+    expect(omit(['meta'], fromJS([1, 2, 3]))).toEqual(
+      omit(
+        ['meta'],
+        Column.fromValues(
+          [Scalar.fromValue(1), Scalar.fromValue(2), Scalar.fromValue(3)],
+          emptyMeta
+        )
       )
     );
   });

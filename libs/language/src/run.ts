@@ -124,7 +124,10 @@ export const runASTAndGetContext = async (
 export const runAST = async (
   block: AST.Block,
   options?: RunAstOptions
-): Promise<RunAstResult> => runASTAndGetContext(block, options);
+): Promise<RunAstResult> => {
+  const { type, value, meta } = await runASTAndGetContext(block, options);
+  return { type, value, meta };
+};
 
 export const runCode = async (source: string, opts: RunAstOptions = {}) => {
   const block = parseBlockOrThrow(source);

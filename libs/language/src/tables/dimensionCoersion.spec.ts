@@ -5,6 +5,9 @@ it('single items (non-col) are expanded to fit the currently known table size', 
     await testGrowTable({ startingColumns: ['A = [1, 2]'], newColumn: '1' })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -144,6 +147,9 @@ it('accepts multi-d non-indexed columns as having the tables dimension on top', 
     await testGrowTable({ startingColumns: ['A = [[1], [2]]'], newColumn: '1' })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -321,6 +327,9 @@ it('juggles dimensions so the tables dimension is on top', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -530,6 +539,9 @@ it('juggles dimensions so the tables dimension is on top (2)', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -739,6 +751,9 @@ it('juggles dimensions so the tables dimension is on top (3)', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -967,6 +982,9 @@ it('usage of previous() does not affect length rules', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -1095,6 +1113,9 @@ it('usage of previous() does not affect length rules', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
@@ -1235,6 +1256,9 @@ it('usage of previous() does not affect length rules', async () => {
     })
   ).toMatchInlineSnapshot(`
     Object {
+      "meta": Object {
+        "labels": undefined,
+      },
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
