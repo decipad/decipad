@@ -1405,7 +1405,7 @@ describe('remote computer client', () => {
     const { type, value } = await runCode(
       'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
     );
-    const result = serializeResult(type, value);
+    const result = serializeResult(type, value, undefined);
 
     pushResultToComputer(computer, 'block-id', 'varName', result);
 

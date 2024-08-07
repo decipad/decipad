@@ -700,7 +700,7 @@ export class Computer implements ComputerInterface {
           realm: this.computationRealm.interpreterRealm,
         });
       }),
-      map((result) => serializeResult(result.type, result.value)),
+      map((result) => serializeResult(result.type, result.value, result.meta)),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }

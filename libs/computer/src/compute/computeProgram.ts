@@ -87,7 +87,8 @@ const internalComputeStatement = async (
           epoch: realm.epoch,
           result: serializeResult(
             t.impossible((err as Error).message),
-            Unknown
+            Unknown,
+            undefined
           ),
           visibleVariables: getVisibleVariables(
             program,
@@ -127,7 +128,7 @@ const internalComputeStatement = async (
       if (!valueType.errorCause && statement.type === 'table' && variableName) {
         return identifiedResultForTable(realm, variableName, statement);
       }
-      return serializeResult(valueType, data);
+      return serializeResult(valueType, data, Value.getValueMeta(value));
     },
     get visibleVariables() {
       return getVisibleVariables(
@@ -178,7 +179,7 @@ export const resultFromError = (
     type: 'computer-result',
     id: blockId,
     epoch: realm.epoch,
-    result: serializeResult(t.impossible(message), null),
+    result: serializeResult(t.impossible(message), null, undefined),
     usedNames: [],
   };
 };

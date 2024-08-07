@@ -20,7 +20,8 @@ export const identifiedResultForTable = (
   if (type.columnNames?.length !== type.columnTypes?.length) {
     return serializeResult(
       t.impossible("column names and column types don't match length", table),
-      null
+      null,
+      undefined
     );
   }
 
@@ -51,8 +52,13 @@ export const identifiedResultForTable = (
         "column names and result column count don't match length",
         table
       ),
-      null
+      null,
+      undefined
     );
   }
-  return serializeResult(type, value && tableValueToTableResultValue(value));
+  return serializeResult(
+    type,
+    value && tableValueToTableResultValue(value),
+    value.meta
+  );
 };

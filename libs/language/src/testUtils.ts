@@ -47,11 +47,16 @@ export const runAST = async (
   const erroredType = isErrorType(inferResult) ? inferResult : null;
   expect(erroredType).toEqual(null);
 
-  const [value] = await run([block], [0], new ScopedRealm(undefined, ctx));
+  const [[value, meta]] = await run(
+    [block],
+    [0],
+    new ScopedRealm(undefined, ctx)
+  );
 
   return {
     value: await materializeOneResult(value),
     type: inferResult,
+    meta,
   };
 };
 
@@ -84,7 +89,9 @@ export const runCodeForVariables = async (
     );
   }
 
-  const variables = await run(program, wantedVariables, realm);
+  const variables = (await run(program, wantedVariables, realm)).map(
+    (v) => v[0] // discard meta
+  );
 
   return {
     types,
@@ -103,11 +110,12 @@ const userValue = (type: Type, value: Result.OneResult): Result.OneResult => {
 interface TypeAndValuePair {
   type: Type | SerializedType;
   value: Result.OneResult;
+  meta: Result.ResultMetadata;
 }
 
 const typeAndValuePairs = (
   types: Record<string, Type>,
-  values: Record<string, Result.OneResult>,
+  values: Record<string, [Result.OneResult, Result.ResultMetadata]>,
   valueAsUser = true,
   typeAsUser = false
 ): Record<string, TypeAndValuePair> => {
@@ -118,12 +126,13 @@ const typeAndValuePairs = (
   const pairs: [string, TypeAndValuePair][] = [];
   for (const key of keys) {
     const type = types[key];
-    const value = values[key];
+    const [value, meta] = values[key];
     pairs.push([
       key,
       {
         type: typeAsUser ? serializeType(type) : type,
         value: valueAsUser ? userValue(type, value) : value,
+        meta,
       },
     ]);
   }

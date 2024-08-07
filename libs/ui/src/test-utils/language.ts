@@ -7,5 +7,9 @@ export async function runCode<T extends SerializedTypeKind>(
   options: RunAstOptions = {}
 ): Promise<Result.Result<T>> {
   const result = await run(code, options);
-  return serializeResult<T>(result.type, result.value);
+  return serializeResult<T>(
+    result.type,
+    result.value,
+    result.meta as Result.ResultMetadata<T>
+  );
 }
