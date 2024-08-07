@@ -16,7 +16,6 @@ import {
   useShadowCodeLine,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
-import { useToast } from '@decipad/toast';
 import {
   Button,
   CodeError,
@@ -33,6 +32,7 @@ import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { BlockErrorBoundary } from '../../BlockErrorBoundary';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 const UnprotectedMagicNumber: PlateComponent = ({
   attributes,
@@ -44,11 +44,14 @@ const UnprotectedMagicNumber: PlateComponent = ({
   const readOnly = useIsEditorReadOnly();
   const text = getDefined(_text);
   const exp = getNodeString(text);
-  const toast = useToast();
 
   const blockId = useMagicNumberId(text);
 
   const shadow = useShadowCodeLine(blockId);
+
+  const setEditingVariable = useNotebookWithIdState(
+    (s) => s.setEditingVariable
+  );
 
   const result = computer.getBlockIdResult$.use(blockId)?.result;
 
@@ -57,7 +60,7 @@ const UnprotectedMagicNumber: PlateComponent = ({
   const [inlineExpEditorVisible, setInlineExpEditorVisible] = useState(false);
   const [magicNumberInput, setMagicNumberInput] = useState(exp);
 
-  const { editSource, isEditing } = shadow;
+  const { isEditing } = shadow;
 
   const isLoading = !result || result?.type.kind === 'pending';
   const hasError = result?.type.kind === 'type-error';
@@ -86,7 +89,7 @@ const UnprotectedMagicNumber: PlateComponent = ({
     const path = ReactEditor.findPath(editor as ReactEditor, _text);
     if (!path) return;
 
-    const newBlockId = await insertStructuredCodeLineBelow({
+    const newBlockId = insertStructuredCodeLineBelow({
       editor,
       path,
       select: true,
@@ -107,18 +110,8 @@ const UnprotectedMagicNumber: PlateComponent = ({
       return;
     }
 
-    const isCodeline = editSource(sourceId, text);
-    if (!isCodeline) {
-      const el =
-        'getElementById' in document && document.getElementById(sourceId);
-      if (el) {
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el?.focus();
-      } else {
-        toast('This number is not editable in this tab', 'warning');
-      }
-    }
-  }, [sourceId, isTableReference, editSource, text, toast]);
+    setEditingVariable(sourceId);
+  }, [sourceId, isTableReference, setEditingVariable]);
 
   return (
     <span {...attributes}>
