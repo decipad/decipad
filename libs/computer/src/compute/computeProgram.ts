@@ -184,14 +184,15 @@ export const resultFromError = (
   };
 };
 
-/**
- * Seperate function because of debugging reasons
- */
 function resultsToCacheMap(result: CacheContents): CacheContents {
   return {
     result: { ...result.result },
     value: result.value,
   };
+}
+
+function cacheContentsToResult(cacheContents: CacheContents): IdentifiedResult {
+  return cacheContents.result;
 }
 
 export const computeProgram = async (
@@ -228,7 +229,7 @@ export const computeProgram = async (
     realm.addToCache(block.id, result);
   }
   // same here:
-  return resultsToCache.map((resultToCache) => resultToCache.result);
+  return resultsToCache.map(cacheContentsToResult);
 };
 
 const inferWhileRetrievingNames = async (
