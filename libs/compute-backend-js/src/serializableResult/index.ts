@@ -9,6 +9,10 @@ import {
   OneResult,
 } from 'libs/language-interfaces/src/Result';
 import { Specificity } from 'libs/language-interfaces/src/Time';
+
+const FULL_BYTE = 0xff;
+const FULL_NIBBLE = 0x80;
+
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
   Boolean = 0,
@@ -53,14 +57,14 @@ const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
   if (isNegative) {
     let carry = 1;
     for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = (~bytes[i] & 0xff) + carry;
+      bytes[i] = (~bytes[i] & FULL_BYTE) + carry;
       carry = bytes[i] >> 8;
-      bytes[i] &= 0xff;
+      bytes[i] &= FULL_BYTE;
     }
-    if (carry || (bytes[bytes.length - 1] & 0x80) === 0) {
-      bytes.push(0xff);
+    if (carry || (bytes[bytes.length - 1] & FULL_NIBBLE) === 0) {
+      bytes.push(FULL_BYTE);
     }
-  } else if ((bytes[bytes.length - 1] & 0x80) !== 0) {
+  } else if ((bytes[bytes.length - 1] & FULL_NIBBLE) !== 0) {
     bytes.push(0);
   }
 
@@ -69,10 +73,10 @@ const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
 
   // Write length (4 bytes, big-endian)
   const len = bytes.length;
-  buffer[0] = (len >> 24) & 0xff;
-  buffer[1] = (len >> 16) & 0xff;
-  buffer[2] = (len >> 8) & 0xff;
-  buffer[3] = len & 0xff;
+  buffer[0] = (len >> 24) & FULL_BYTE;
+  buffer[1] = (len >> 16) & FULL_BYTE;
+  buffer[2] = (len >> 8) & FULL_BYTE;
+  buffer[3] = len & FULL_BYTE;
 
   // Write BigInt bytes
   buffer.set(bytes, 4);
@@ -101,7 +105,7 @@ const deserializeUint8ArrayToBigInt = (
   const bytes = buffer.slice(offset, offset + length);
 
   // Determine if the number is negative (check the most significant bit)
-  const isNegative = (bytes[bytes.length - 1] & 0x80) !== 0;
+  const isNegative = (bytes[bytes.length - 1] & FULL_NIBBLE) !== 0;
 
   // Convert bytes to BigInt
   let value = 0n;
