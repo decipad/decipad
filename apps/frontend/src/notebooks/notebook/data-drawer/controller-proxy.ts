@@ -24,17 +24,21 @@ export const controllerProxy = (
   controller: EditorController,
   blockId: string
 ): ((op: TOperation) => void) => {
-  const entry = findTopLevelEntry(controller, blockId);
-  if (entry == null) {
-    return () => {}
-  }
-
-  const [child, path] = entry;
-
   return (op: TOperation) => {
     if (op.type === 'set_selection') {
       return;
     }
+
+    //
+    // We must find it each time, because it could happen that the editor blocks,
+    // have shifted around, and therefore wouldn't catch this
+    //
+    const entry = findTopLevelEntry(controller, blockId);
+    if (entry == null) {
+      return;
+    }
+
+    const [, path] = entry;
 
     controller.apply({
       ...op,

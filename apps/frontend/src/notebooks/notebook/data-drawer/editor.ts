@@ -4,7 +4,7 @@ import {
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import {
-    CodeLineV2Element,
+  CodeLineV2Element,
   DataTabChildrenElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -17,6 +17,7 @@ import {
   PlatePlugin,
   createPlateEditor,
   getNodeString,
+  isElement,
   nanoid,
 } from '@udecode/plate-common';
 import { DataDrawerEditingComponent } from './editor-components';
@@ -88,35 +89,45 @@ export const useEditingDataDrawer = (
     };
 
     if (block != null) {
-
       const [node] = block;
       const [varName, code] = node.children;
 
-
       if (codeEditor.children.length > 0) {
-        apply({ type: 'remove_node', path: [0], node: codeEditor.children[0]});
+        apply({ type: 'remove_node', path: [0], node: codeEditor.children[0] });
+      }
+
+      if (!isElement(varName) || !isElement(code)) {
+        throw new Error('has to be an element');
       }
 
       const editedVarName: CodeLineV2Element['children'][0] = {
         type: ELEMENT_STRUCTURED_VARNAME,
-        children: varName.children,
+        children:
+          varName.children as CodeLineV2Element['children'][0]['children'],
       };
 
       const editedCode: CodeLineV2Element['children'][1] = {
         type: ELEMENT_CODE_LINE_V2_CODE,
-        children: code.children,
+        children: code.children as CodeLineV2Element['children'][1]['children'],
       };
 
-      apply({ type: 'insert_node', path: [0], node: { type: ELEMENT_CODE_LINE_V2, children: [editedVarName, editedCode]}})
+      apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_CODE_LINE_V2,
+          children: [editedVarName, editedCode],
+        },
+      });
     }
 
     return () => {
       codeEditor.apply = apply;
     };
-  }, [codeEditor, controller, block]);
+  }, [codeEditor, controller, block, editingId]);
 
   return {
-    block: block == null ? undefined : block[0],
+    block: block == null ? undefined : (block[0] as DataTabChildrenElement),
     codeEditor,
   };
 };
