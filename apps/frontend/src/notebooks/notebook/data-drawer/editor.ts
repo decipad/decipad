@@ -25,6 +25,7 @@ import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
 import { controllerProxy, findTopLevelEntry } from './controller-proxy';
+import { useWindowListener } from '@decipad/react-utils';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -133,7 +134,6 @@ export const useEditingDataDrawer = (
 };
 
 type UseCreatingDataDrawerReturn = {
-  onSubmit: () => void;
   codeEditor: PlateEditor<DataDrawerEditorValue>;
   error: 'var-exists' | undefined;
   setError: (error: UseCreatingDataDrawerReturn['error']) => void;
@@ -177,8 +177,15 @@ export const useCreatingDataDrawer = (
     onEditVariable(newVariableId);
   }
 
+  useWindowListener('keypress', (e) => {
+    if (e.key !== 'Enter') {
+      return;
+    }
+
+    onSubmit();
+  });
+
   return {
-    onSubmit,
     error,
     setError,
     codeEditor,

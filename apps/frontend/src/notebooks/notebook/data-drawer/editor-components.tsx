@@ -12,7 +12,7 @@ import {
   FormulaUnitDrawer,
 } from './styles';
 import { CodeResult, StructuredInputUnits, cssVar } from '@decipad/ui';
-import { Formula } from 'libs/ui/src/icons';
+import { Enter, Formula } from 'libs/ui/src/icons';
 import { getNodeString } from '@udecode/plate-common';
 
 export const DataDrawerEditingComponent: PlateComponent = ({
@@ -21,7 +21,7 @@ export const DataDrawerEditingComponent: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
-  const { computer } = useDataDrawerContext();
+  const { computer, isEditing } = useDataDrawerContext();
   const [varName, code] = Children.toArray(children);
 
   const codeLineSource = getCodeLineSource(element.children[1]);
@@ -56,20 +56,6 @@ export const DataDrawerEditingComponent: PlateComponent = ({
   return (
     <DataDrawerEditor spellCheck={false}>
       <DataDrawerNameWrapper>
-        <div
-          css={{
-            '::before': {
-              content:
-                getNodeString(element.children[0]).length === 0
-                  ? '"Enter name..."'
-                  : '""',
-              position: 'absolute',
-              color: cssVar('textDisabled'),
-            },
-          }}
-        >
-          {varName}
-        </div>
         <div contentEditable={false}>
           {isSimpleValue ? (
             <StructuredInputUnits
@@ -84,12 +70,27 @@ export const DataDrawerEditingComponent: PlateComponent = ({
             </FormulaUnitDrawer>
           )}
         </div>
+        <div
+          css={{
+            '::before': {
+              content:
+                getNodeString(element.children[0]).length === 0
+                  ? '"Enter name..."'
+                  : '""',
+              position: 'absolute',
+              color: cssVar('textDisabled'),
+            },
+          }}
+        >
+          {varName}
+        </div>
       </DataDrawerNameWrapper>
       <DataDrawerCodeWrapper>
         <div>{code}</div>
         {result && !isEmpty && (
           <aside contentEditable={false}>
             <CodeResult {...result} />
+            {!isEditing && <Enter />}
           </aside>
         )}
       </DataDrawerCodeWrapper>

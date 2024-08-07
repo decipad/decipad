@@ -8,9 +8,11 @@ export type DataDrawerEditorValue = [CodeLineV2Element];
 export const DataDrawerContext = createContext<{
   computer: Computer;
   controller: EditorController;
+  isEditing: boolean;
 }>({
   computer: {} as any,
   controller: {} as any,
+  isEditing: false,
 });
 
 export const useDataDrawerContext = () => useContext(DataDrawerContext);

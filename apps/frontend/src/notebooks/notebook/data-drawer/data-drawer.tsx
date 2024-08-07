@@ -9,10 +9,9 @@ import {
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
 import { DataDrawerCloseButton, DataDrawerWrapper } from './styles';
 import { Close } from 'libs/ui/src/icons';
-import { Button, p13Bold, p14Bold } from '@decipad/ui';
-import { Plate, PlateContent, nanoid } from '@udecode/plate-common';
+import { p13Bold, p14Bold } from '@decipad/ui';
+import { Plate, PlateContent } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
 
 export const DataDrawerComponent: FC<{
   computer: Computer;
@@ -20,9 +19,10 @@ export const DataDrawerComponent: FC<{
   children: ReactNode;
   onClose: () => void;
   title: string;
-}> = ({ computer, controller, children, onClose, title }) => {
+  isEditing: boolean;
+}> = ({ computer, controller, children, onClose, title, isEditing }) => {
   return (
-    <DataDrawerContext.Provider value={{ computer, controller }}>
+    <DataDrawerContext.Provider value={{ computer, controller, isEditing }}>
       <DataDrawerWrapper>
         <div>
           <p css={p14Bold}>{title}</p>
@@ -50,9 +50,7 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   }
 
   return (
-    <Plate<DataDrawerEditorValue>
-      editor={codeEditor}
-    >
+    <Plate<DataDrawerEditorValue> editor={codeEditor}>
       <PlateContent />
     </Plate>
   );
@@ -63,11 +61,12 @@ export const CreateVariableDataDrawer: FC = () => {
     (state) => state.setEditingVariable
   );
 
-  const { codeEditor, setError, error, onSubmit } =
+  const { codeEditor, setError, error } =
     useCreatingDataDrawer(setEditingVariable);
 
   return (
     <>
+      <input type="submit" css={{ display: 'hidden' }} />
       <Plate<DataDrawerEditorValue>
         editor={codeEditor}
         onSelectionChange={() => {
@@ -83,11 +82,6 @@ export const CreateVariableDataDrawer: FC = () => {
       </Plate>
       <footer>
         {error && <p css={p13Bold}>This variable already exists.</p>}
-        <div>
-          <Button type="primary" onClick={onSubmit}>
-            Create Variable
-          </Button>
-        </div>
       </footer>
     </>
   );

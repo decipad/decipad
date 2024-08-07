@@ -52,6 +52,7 @@ export const DataDrawerCodeWrapper = styled.div({
   border: `1px solid ${cssVar('borderDefault')}`,
   padding: '8px 12px',
   display: 'flex',
+  height: '100%',
 
   '::before': {
     content: '"="',
@@ -60,6 +61,13 @@ export const DataDrawerCodeWrapper = styled.div({
 
   '> aside': {
     marginLeft: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+
+    svg: {
+      width: '32px',
+      height: '32px',
+    },
   },
 });
 
