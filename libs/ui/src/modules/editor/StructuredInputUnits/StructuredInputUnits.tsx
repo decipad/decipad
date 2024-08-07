@@ -13,7 +13,7 @@ import {
   Scale,
   Timer,
 } from '../../../icons';
-import { cssVar, p13Medium } from '../../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../../primitives';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
@@ -100,6 +100,7 @@ const categoryAndCaretStyles = css([
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingLeft: '8px',
+    gap: '4px',
   },
 ]);
 
@@ -172,7 +173,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
             <span css={categoryAndCaretStyles}>
               <span
                 css={[
-                  p13Medium,
+                  p14Medium,
                   {
                     display: 'inline-flex',
                   },
@@ -194,7 +195,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 >
                   {(variant === 'colourful' &&
                     CategoriesToIcon[stringUnit]) ?? <></>}
-                  {stringUnit || 'Units'}
+                  <span css={{ lineHeight: 0 }}>{stringUnit ?? 'Units'}</span>
                 </span>
               </span>
               <span

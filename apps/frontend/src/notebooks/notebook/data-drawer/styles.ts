@@ -9,23 +9,16 @@ export const DataDrawerEditor = styled.div({
   height: '32px',
 
   color: cssVar('textTitle'),
-
-  '> div': {
-    width: '100%',
-  },
 });
 
 export const DataDrawerNameWrapper = styled.div({
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
 
-  flexBasis: '300px',
-
   display: 'flex',
 
   '> div:first-of-type': {
     border: `1px solid ${cssVar('borderDefault')}`,
-    width: '100%',
     borderRadius: '8px',
 
     padding: '0px 8px',
@@ -33,17 +26,16 @@ export const DataDrawerNameWrapper = styled.div({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-
-    whiteSpace: 'pre',
   },
 
   '> div:last-of-type': {
-    width: '100%',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
 
     padding: '0px 8px',
+
+    whiteSpace: 'pre',
   },
 });
 
@@ -52,7 +44,9 @@ export const DataDrawerCodeWrapper = styled.div({
   border: `1px solid ${cssVar('borderDefault')}`,
   padding: '8px 12px',
   display: 'flex',
+
   height: '100%',
+  width: '100%',
 
   '::before': {
     content: '"="',

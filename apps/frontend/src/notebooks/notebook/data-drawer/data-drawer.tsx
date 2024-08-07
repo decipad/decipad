@@ -56,6 +56,19 @@ export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   );
 };
 
+const CreateVariableError: FC<{
+  error: ReturnType<typeof useCreatingDataDrawer>['error'];
+}> = ({ error }) => {
+  switch (error) {
+    case 'var-exists':
+      return <p css={p13Bold}>This variable already exists.</p>;
+    case 'empty-name':
+      return <p css={p13Bold}>The variable must have a name.</p>;
+    default:
+      return null;
+  }
+};
+
 export const CreateVariableDataDrawer: FC = () => {
   const setEditingVariable = useNotebookWithIdState(
     (state) => state.setEditingVariable
@@ -66,7 +79,6 @@ export const CreateVariableDataDrawer: FC = () => {
 
   return (
     <>
-      <input type="submit" css={{ display: 'hidden' }} />
       <Plate<DataDrawerEditorValue>
         editor={codeEditor}
         onSelectionChange={() => {
@@ -81,7 +93,7 @@ export const CreateVariableDataDrawer: FC = () => {
         <PlateContent />
       </Plate>
       <footer>
-        {error && <p css={p13Bold}>This variable already exists.</p>}
+        <CreateVariableError error={error} />
       </footer>
     </>
   );

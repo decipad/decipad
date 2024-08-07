@@ -135,7 +135,7 @@ export const useEditingDataDrawer = (
 
 type UseCreatingDataDrawerReturn = {
   codeEditor: PlateEditor<DataDrawerEditorValue>;
-  error: 'var-exists' | undefined;
+  error: 'var-exists' | 'empty-name' | undefined;
   setError: (error: UseCreatingDataDrawerReturn['error']) => void;
 };
 
@@ -159,6 +159,11 @@ export const useCreatingDataDrawer = (
     );
     if (exists) {
       setError('var-exists');
+      return;
+    }
+
+    if (getNodeString(codeEditor.children[0]).trim().length === 0) {
+      setError('empty-name');
       return;
     }
 

@@ -53,6 +53,8 @@ export const DataDrawerEditingComponent: PlateComponent = ({
     }, [computer, expression])
   );
 
+  const isNameEmpty = getNodeString(element.children[0]).length === 0;
+
   return (
     <DataDrawerEditor spellCheck={false}>
       <DataDrawerNameWrapper>
@@ -73,13 +75,11 @@ export const DataDrawerEditingComponent: PlateComponent = ({
         <div
           css={{
             '::before': {
-              content:
-                getNodeString(element.children[0]).length === 0
-                  ? '"Enter name..."'
-                  : '""',
+              content: isNameEmpty ? '"Enter name..."' : '""',
               position: 'absolute',
               color: cssVar('textDisabled'),
             },
+            width: isNameEmpty ? '120px' : undefined,
           }}
         >
           {varName}
