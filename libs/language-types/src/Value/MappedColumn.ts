@@ -1,7 +1,7 @@
 import { first } from '@decipad/generator-utils';
 import { MappedColumn as MappedColumnBase } from '@decipad/column';
 import { once } from '@decipad/utils';
-import type { Value } from '@decipad/language-interfaces';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { isColumnLike } from './ColumnLike';
 import { Column } from './Column';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
@@ -20,7 +20,7 @@ export class MappedColumn
     };
   }
 
-  async getData() {
+  async getData(): Promise<Result.OneResult> {
     return columnValueToResultValue(this);
   }
 

@@ -89,13 +89,13 @@ export const runCodeForVariables = async (
     );
   }
 
-  const variables = (await run(program, wantedVariables, realm)).map(
+  const results = (await run(program, wantedVariables, realm)).map(
     (v) => v[0] // discard meta
   );
 
   return {
     types,
-    variables: Object.fromEntries(zip(wantedVariables, variables)),
+    variables: Object.fromEntries(zip(wantedVariables, results)),
   };
 };
 
@@ -113,16 +113,26 @@ interface TypeAndValuePair {
   meta: Result.ResultMetadata;
 }
 
+const intersection = <T>(a: Set<T>, b: Set<T>): Set<T> => {
+  const result = new Set<T>();
+  for (const item of a) {
+    if (b.has(item)) {
+      result.add(item);
+    }
+  }
+  return result;
+};
+
 const typeAndValuePairs = (
   types: Record<string, Type>,
   values: Record<string, [Result.OneResult, Result.ResultMetadata]>,
   valueAsUser = true,
   typeAsUser = false
 ): Record<string, TypeAndValuePair> => {
-  const keys = new Set(Object.keys(types));
-  for (const key of Object.keys(values)) {
-    keys.add(key);
-  }
+  const keys = intersection(
+    new Set(Object.keys(types)),
+    new Set(Object.keys(values))
+  );
   const pairs: [string, TypeAndValuePair][] = [];
   for (const key of keys) {
     const type = types[key];
@@ -173,14 +183,10 @@ export const evaluateForVariables = async (
     );
   }
 
-  const variables = await run(program, wantedVariables, realm);
+  const results = await run(program, wantedVariables, realm);
+  const values = Object.fromEntries(zip(wantedVariables, results));
 
-  return typeAndValuePairs(
-    types,
-    Object.fromEntries(zip(wantedVariables, variables)),
-    valuesAsUser,
-    typesAsUser
-  );
+  return typeAndValuePairs(types, values, valuesAsUser, typesAsUser);
 };
 
 export const objectToTableType = (
