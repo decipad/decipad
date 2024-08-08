@@ -472,7 +472,7 @@ export class Computer implements ComputerInterface {
         return undefined;
       }
 
-      const labels = (await result.meta?.labels) ?? [];
+      const labels = (await result.meta?.().labels) ?? [];
 
       return zip(dimensions, deepLengths, labels).map(
         ([type, dimensionLength, thisDimLabels]) => {
@@ -676,7 +676,9 @@ export class Computer implements ComputerInterface {
           realm: this.computationRealm.interpreterRealm,
         });
       }),
-      map((result) => serializeResult(result.type, result.value, result.meta)),
+      map((result) =>
+        serializeResult(result.type, result.value, () => result.meta)
+      ),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }

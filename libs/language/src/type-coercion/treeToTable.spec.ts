@@ -4,9 +4,7 @@ import { ScopedRealm, Value, buildType, makeInferContext } from '..';
 import { treeToTable } from './treeToTable';
 
 describe('treeToTable value', () => {
-  const emptyMeta = {
-    labels: undefined,
-  };
+  const emptyMeta = undefined;
 
   it('works on empty tree value', async () => {
     const tableValue = await treeToTable.value(

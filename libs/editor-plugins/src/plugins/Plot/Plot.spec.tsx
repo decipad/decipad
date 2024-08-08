@@ -203,9 +203,7 @@ describe.sequential('Plot', () => {
         injectResult={{
           type: tableType,
           value: tableData,
-          meta: {
-            labels: undefined,
-          },
+          meta: undefined,
         }}
         resultVarName="varName"
       />

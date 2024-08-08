@@ -66,7 +66,7 @@ describe('Export computer results', () => {
         [i.toString()]: {
           type: 'computer-result' as const,
           id: i.toString(),
-          result: serializeResult(s.type, s.value, s.meta),
+          result: serializeResult(s.type, s.value, () => s.meta),
           epoch: 1n,
         },
       }),
@@ -359,7 +359,7 @@ describe('it works with un-materialized tables and columns', () => {
           },
         },
         value: resultGenerator,
-        meta: { labels: Promise.resolve([['a', 'b', 'c']]) },
+        meta: () => ({ labels: Promise.resolve([['a', 'b', 'c']]) }),
       },
       epoch: 1n,
     };
@@ -417,9 +417,9 @@ describe('it works with un-materialized tables and columns', () => {
           columnNames: ['1', '2'],
         },
         value: [generateResultGenerator(1), generateResultGenerator(2)],
-        meta: {
+        meta: () => ({
           labels: Promise.resolve([['1', '2', '3']]),
-        },
+        }),
       },
       epoch: 1n,
     };

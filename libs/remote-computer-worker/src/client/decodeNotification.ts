@@ -12,6 +12,7 @@ export const decodeNotification = async <TMeta extends object = object>(
 ): Promise<TBaseNotificationParams<TMeta>> => {
   const notification = _notification as TSerializedNotificationParams<TMeta>;
   const { result } = notification;
+  const { meta } = result ?? {};
   return {
     ...notification,
     result:
@@ -27,12 +28,14 @@ export const decodeNotification = async <TMeta extends object = object>(
                 result.type
               )
             )[0],
-            meta: {
-              ...result.meta,
-              labels: result.meta.labels
-                ? Promise.resolve(result.meta.labels)
-                : undefined,
-            },
+            meta: meta
+              ? () => ({
+                  ...meta,
+                  labels: meta.labels
+                    ? Promise.resolve(meta.labels)
+                    : undefined,
+                })
+              : undefined,
           },
   };
 };

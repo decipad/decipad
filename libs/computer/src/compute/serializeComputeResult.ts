@@ -13,11 +13,11 @@ export const serializeComputeResult = (
     return serializeResult(
       type,
       value && tableValueToTableResultValue(value),
-      value.meta()
+      value.meta
     );
   }
   if (Value.isColumnLike(value)) {
-    return serializeResult(type, data, value.meta());
+    return serializeResult(type, data, value.meta);
   }
   return serializeResult(type, data, undefined);
 };

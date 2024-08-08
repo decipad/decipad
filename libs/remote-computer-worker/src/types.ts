@@ -16,7 +16,7 @@ export interface SerializedResultMetadata {
 export type SerializedResult = {
   type: SerializedType;
   value: ArrayBuffer;
-  meta: SerializedResultMetadata;
+  meta: undefined | SerializedResultMetadata;
 };
 
 export type TSerializedNotificationParams<TMeta extends object> = Omit<

@@ -545,7 +545,7 @@ export const createRemoteComputerClientFromWorker = (
           return undefined;
         }
 
-        const labels = (await result.meta?.labels) ?? [];
+        const labels = (await result.meta?.()?.labels) ?? [];
 
         console.log('labels:', labels);
 

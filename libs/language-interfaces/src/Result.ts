@@ -102,7 +102,7 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultUnknown
     : never;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
-  meta: ResultMetadata<T>;
+  meta: undefined | (() => ResultMetadata<T>);
 };
 
 export type AnyResult = Result<SerializedTypeKind>;

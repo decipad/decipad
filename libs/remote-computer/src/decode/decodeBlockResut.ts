@@ -38,7 +38,7 @@ export const decodeBlockResult = async (
       result: {
         type: decodedType,
         value: resultValue,
-        meta: ((): Result.ResultMetadata => {
+        meta: (): Result.ResultMetadata => {
           if (inlinedMeta != null) {
             return {
               labels: Promise.resolve(decodeMetaLabels(inlinedMeta)),
@@ -64,7 +64,7 @@ export const decodeBlockResult = async (
                 return [];
               }),
           };
-        })(),
+        },
       },
     };
   }

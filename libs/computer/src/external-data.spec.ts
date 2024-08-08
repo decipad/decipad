@@ -61,9 +61,7 @@ function getProgram(
   externalDatas.set(externalColumnId, {
     type: serializeType(buildType.column(deserializeType({ kind: 'number' }))),
     value: [N(5)],
-    meta: {
-      labels: undefined,
-    },
+    meta: undefined,
   });
 
   return [programBlocks, externalDatas];

@@ -192,7 +192,7 @@ describe('meta labels', () => {
       )
     );
     const labels = await Promise.all(
-      matResults.map(async (r) => r.meta?.labels)
+      matResults.map(async (r) => r.meta?.()?.labels)
     );
     expect(labels).toMatchInlineSnapshot(`
       Array [
@@ -308,7 +308,7 @@ describe('meta labels', () => {
       )
     );
     const labels = await Promise.all(
-      matResults.map(async (r) => r.meta?.labels)
+      matResults.map(async (r) => r.meta?.()?.labels)
     );
     expect(labels).toMatchInlineSnapshot(`
       Array [

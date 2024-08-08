@@ -95,7 +95,7 @@ export const createWorkerWorker = <
       // debug('getMeta', valueId, { start, end });
       await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
-      const labels = ((await value.meta?.labels) ?? []).slice(start, end);
+      const labels = ((await value.meta?.()?.labels) ?? []).slice(start, end);
       return encodeMetaLabels(labels);
     }
   );

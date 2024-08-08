@@ -40,8 +40,8 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
       case 'materialized-column':
       case 'column': {
         const valueId = nanoid();
-        meta?.labels
-          ?.then((labels) => {
+        meta?.()
+          ?.labels?.then((labels) => {
             console.log('storing meta labels', labels);
           })
           .catch((err) => {

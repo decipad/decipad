@@ -2507,9 +2507,7 @@ describe('Dates', () => {
 });
 
 describe('Injected external data', () => {
-  const meta = {
-    labels: undefined,
-  };
+  const meta = undefined;
   it('can be injected into the language', async () => {
     expect(
       await runAST(block(n('externalref', 'random-id')), {

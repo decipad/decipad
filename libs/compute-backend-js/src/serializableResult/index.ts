@@ -59,9 +59,9 @@ const nullColumn: Result<'materialized-column'> = {
     indexedBy: null,
   },
   value: [],
-  meta: {
+  meta: () => ({
     labels: undefined,
-  },
+  }),
 };
 
 // eslint-disable-next-line complexity
