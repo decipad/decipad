@@ -4,19 +4,20 @@ import { normalizers } from './plugins';
 import { ELEMENT_H1 } from '@udecode/plate-heading';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import type { TEditor } from '@udecode/plate-common';
-import { vi, it, expect } from 'vitest';
+import { vi, it, expect, describe, beforeEach } from 'vitest';
 import {
   ELEMENT_DATA_TAB,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  MARK_MAGICNUMBER,
+  ParagraphElement,
 } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
+import { getExprRef } from '@decipad/computer';
 
 vi.mock('nanoid', () => ({
   nanoid: () => 'mocked-id',
 }));
-
-const editor = createEditor() as TEditor;
-editor.normalize = normalizeCurried(editor, normalizers(editor as TEditor));
 
 const EXPECTED_NOTEBOOK = [
   {
@@ -46,164 +47,168 @@ const EXPECTED_NOTEBOOK = [
   },
 ];
 
-it('normalizes empty notebook', () => {
-  editor.children = [];
-  editor.normalize();
+describe('Normalize editor plugins', () => {
+  const editor = createEditor() as TEditor;
+  editor.normalize = normalizeCurried(editor, normalizers(editor as TEditor));
 
-  // Title + DataTab + Tab
-  expect(editor.children).toHaveLength(3);
-  expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
-});
+  it('normalizes empty notebook', () => {
+    editor.children = [];
+    editor.normalize();
 
-it('shifts title to the correct place', () => {
-  editor.children = [
-    {
-      type: ELEMENT_DATA_TAB,
-      children: [],
-    },
-    {
-      children: [
-        {
-          children: [
-            {
-              text: '',
-            },
-          ],
-          type: 'p',
-        },
-      ],
-      type: 'tab',
-    },
-    {
-      children: [
-        {
-          text: 'Welcome to Decipad!',
-        },
-      ],
-      type: 'title',
-    },
-  ] as any;
-  editor.normalize();
+    // Title + DataTab + Tab
+    expect(editor.children).toHaveLength(3);
+    expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
+  });
 
-  expect(editor.children).toHaveLength(3);
-  expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
-});
+  it('shifts title to the correct place', () => {
+    editor.children = [
+      {
+        type: ELEMENT_DATA_TAB,
+        children: [],
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        type: 'tab',
+      },
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        type: 'title',
+      },
+    ] as any;
+    editor.normalize();
 
-it('migrates old notebooks', () => {
-  editor.children = [
-    {
-      type: ELEMENT_H1,
-      children: [{ text: 'Old title' }],
-    },
-    {
-      type: ELEMENT_PARAGRAPH,
-      children: [{ text: 'Old paragraph' }],
-    },
-  ] as any;
+    expect(editor.children).toHaveLength(3);
+    expect(editor.children).toMatchObject(EXPECTED_NOTEBOOK);
+  });
 
-  editor.normalize();
+  it('migrates old notebooks', () => {
+    editor.children = [
+      {
+        type: ELEMENT_H1,
+        children: [{ text: 'Old title' }],
+      },
+      {
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'Old paragraph' }],
+      },
+    ] as any;
 
-  expect(editor.children).toHaveLength(3);
-  expect(editor.children).toMatchObject([
-    {
-      children: [
-        {
-          text: 'Old title',
-        },
-      ],
-      id: 'mocked-id',
-      type: 'title',
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      children: [],
-    },
-    {
-      children: [
-        {
-          children: [
-            {
-              text: 'Old paragraph',
-            },
-          ],
-          type: 'p',
-        },
-      ],
-      name: 'First tab',
-      id: 'mocked-id',
-      type: 'tab',
-    },
-  ]);
-});
+    editor.normalize();
 
-it('fixes different order notebooks', () => {
-  editor.children = [
-    {
-      type: 'tab',
-      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
-    },
-    {
-      type: 'title',
-      children: [{ text: 'my title' }],
-    },
-  ] as any;
+    expect(editor.children).toHaveLength(3);
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Old title',
+          },
+        ],
+        id: 'mocked-id',
+        type: 'title',
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        children: [],
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Old paragraph',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        name: 'First tab',
+        id: 'mocked-id',
+        type: 'tab',
+      },
+    ]);
+  });
 
-  editor.normalize();
+  it('fixes different order notebooks', () => {
+    editor.children = [
+      {
+        type: 'tab',
+        children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+      },
+      {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+    ] as any;
 
-  expect(editor.children).toMatchObject([
-    {
-      children: [
-        {
-          text: 'my title',
-        },
-      ],
-      type: 'title',
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      children: [],
-    },
-    {
-      children: [
-        {
-          children: [
-            {
-              text: 'tab paragraph',
-            },
-          ],
-          type: 'p',
-        },
-      ],
-      type: 'tab',
-    },
-  ]);
-});
+    editor.normalize();
 
-it('only allows one data tab per notebook', () => {
-  editor.children = [
-    {
-      type: 'tab',
-      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'first-one',
-      children: [],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'second-one',
-      children: [],
-    },
-    {
-      type: 'title',
-      children: [{ text: 'my title' }],
-    },
-  ] as any;
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'my title',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        children: [],
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'tab paragraph',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        type: 'tab',
+      },
+    ]);
+  });
 
-  editor.normalize();
+  it('only allows one data tab per notebook', () => {
+    editor.children = [
+      {
+        type: 'tab',
+        children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'first-one',
+        children: [],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'second-one',
+        children: [],
+      },
+      {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+    ] as any;
 
-  expect(editor.children).toMatchInlineSnapshot(`
+    editor.normalize();
+
+    expect(editor.children).toMatchInlineSnapshot(`
     [
       {
         "children": [
@@ -233,37 +238,37 @@ it('only allows one data tab per notebook', () => {
       },
     ]
   `);
-});
+  });
 
-it('prefer to keep the data tab with most children', () => {
-  editor.children = [
-    {
-      type: 'tab',
-      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'first-one',
-      children: [],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'second-one',
-      children: [
-        {
-          text: 'some claculation',
-        },
-      ],
-    },
-    {
-      type: 'title',
-      children: [{ text: 'my title' }],
-    },
-  ] as any;
+  it('prefer to keep the data tab with most children', () => {
+    editor.children = [
+      {
+        type: 'tab',
+        children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'first-one',
+        children: [],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'second-one',
+        children: [
+          {
+            text: 'some claculation',
+          },
+        ],
+      },
+      {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+    ] as any;
 
-  editor.normalize();
+    editor.normalize();
 
-  expect(editor.children).toMatchInlineSnapshot(`
+    expect(editor.children).toMatchInlineSnapshot(`
     [
       {
         "children": [
@@ -297,208 +302,442 @@ it('prefer to keep the data tab with most children', () => {
       },
     ]
   `);
+  });
+
+  it('keeps the children from a data tab that is removed', () => {
+    editor.children = [
+      {
+        type: 'tab',
+        children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'first-one',
+        children: [
+          {
+            id: '1',
+            text: 'more calculations',
+          },
+          {
+            id: '2',
+            text: 'even more calculations',
+          },
+        ],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'second-one',
+        children: [
+          {
+            id: '3',
+            text: 'some claculation',
+          },
+        ],
+      },
+      {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+    ] as any;
+
+    editor.normalize();
+
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'my title',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            id: '3',
+            text: 'some claculation',
+          },
+          {
+            id: '1',
+            text: 'more calculations',
+          },
+          {
+            id: '2',
+            text: 'even more calculations',
+          },
+        ],
+        id: 'first-one',
+        type: 'data-tab',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'tab paragraph',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        type: 'tab',
+      },
+    ]);
+  });
+
+  it('Merges all children from all data tabs regarless of position.', () => {
+    editor.children = [
+      {
+        type: 'tab',
+        children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'first-one',
+        children: [
+          {
+            id: '1',
+            text: 'more calculations',
+          },
+          {
+            id: '2',
+            text: 'even more calculations',
+          },
+        ],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'second-one',
+        children: [
+          {
+            id: '3',
+            text: 'some claculation',
+          },
+        ],
+      },
+      {
+        type: 'title',
+        children: [{ text: 'my title' }],
+      },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'third-one',
+        children: [
+          {
+            id: '4',
+            text: '4',
+          },
+          {
+            id: '5',
+            text: '5',
+          },
+          {
+            id: '6',
+            text: '6',
+          },
+          {
+            id: '7',
+            text: '7',
+          },
+        ],
+      },
+    ] as any;
+
+    editor.normalize();
+
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'my title',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            id: '3',
+            text: 'some claculation',
+          },
+          {
+            id: '3',
+            text: 'some claculation',
+          },
+          {
+            id: '2',
+            text: 'even more calculations',
+          },
+          {
+            id: '1',
+            text: 'more calculations',
+          },
+          {
+            id: '4',
+            text: '4',
+          },
+          {
+            id: '5',
+            text: '5',
+          },
+          {
+            id: '6',
+            text: '6',
+          },
+          {
+            id: '7',
+            text: '7',
+          },
+        ],
+        id: 'third-one',
+        type: 'data-tab',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'tab paragraph',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        type: 'tab',
+      },
+    ]);
+  });
 });
 
-it('keeps the children from a data tab that is removed', () => {
-  editor.children = [
-    {
-      type: 'tab',
-      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'first-one',
-      children: [
-        {
-          id: '1',
-          text: 'more calculations',
-        },
-        {
-          id: '2',
-          text: 'even more calculations',
-        },
-      ],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'second-one',
-      children: [
-        {
-          id: '3',
-          text: 'some claculation',
-        },
-      ],
-    },
-    {
-      type: 'title',
-      children: [{ text: 'my title' }],
-    },
-  ] as any;
+describe('Migrate inline number expressions', () => {
+  let counter = 0;
+  const idGenerator = () => {
+    return (counter++).toString();
+  };
 
+  const editor = createEditor() as TEditor;
+  editor.normalize = normalizeCurried(
+    editor,
+    normalizers(editor as TEditor, idGenerator)
+  );
   editor.normalize();
 
-  expect(editor.children).toMatchObject([
-    {
-      children: [
-        {
-          text: 'my title',
-        },
-      ],
-      type: 'title',
-    },
-    {
-      children: [
-        {
-          id: '3',
-          text: 'some claculation',
-        },
-        {
-          id: '1',
-          text: 'more calculations',
-        },
-        {
-          id: '2',
-          text: 'even more calculations',
-        },
-      ],
-      id: 'first-one',
-      type: 'data-tab',
-    },
-    {
-      children: [
-        {
+  beforeEach(() => {
+    editor.children = [];
+    editor.normalize();
+  });
+
+  it('migrates single inline number expressions to data tab', () => {
+    editor.apply({
+      type: 'insert_node',
+      path: [2, 0],
+      node: {
+        id: nanoid(),
+        type: ELEMENT_PARAGRAPH,
+        children: [
+          { text: 'Here is an inline number: ' },
+          { text: '5 + 1', [MARK_MAGICNUMBER]: true },
+        ],
+      } satisfies ParagraphElement,
+    });
+
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        id: 'mocked-id',
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'my-random-name',
+                  },
+                ],
+                id: '1',
+                type: 'structured_varname',
+              },
+              {
+                children: [
+                  {
+                    text: '5 + 1',
+                  },
+                ],
+                id: '2',
+                type: 'code_line_v2_code',
+              },
+            ],
+            id: '0',
+            type: 'data-tab-children',
+          },
+        ],
+        id: 'mocked-id',
+        type: 'data-tab',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Here is an inline number: ',
+              },
+              {
+                magicnumberz: true,
+                text: 'exprRef_0',
+              },
+            ],
+            id: 'mocked-id',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        id: 'mocked-id',
+        name: 'First tab',
+        type: 'tab',
+      },
+    ]);
+  });
+
+  it('migrates multiple inline numbers only if they arent exprRefs', () => {
+    editor.withoutNormalizing(() => {
+      editor.apply({
+        type: 'insert_node',
+        path: [2, 0],
+        node: {
+          id: nanoid(),
+          type: ELEMENT_PARAGRAPH,
           children: [
-            {
-              text: 'tab paragraph',
-            },
+            { text: 'Here is an inline number: ' },
+            { text: '5 + 1', [MARK_MAGICNUMBER]: true },
+            { text: 'and here is another one ' },
+            { text: '100 - 200 + 2', [MARK_MAGICNUMBER]: true },
+            { text: 'but the next one shouldnt normalize away' },
+            { text: getExprRef('something'), [MARK_MAGICNUMBER]: true },
           ],
-          type: 'p',
-        },
-      ],
-      type: 'tab',
-    },
-  ]);
-});
+        } satisfies ParagraphElement,
+      });
+    });
 
-it('Merges all children from all data tabs regarless of position.', () => {
-  editor.children = [
-    {
-      type: 'tab',
-      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'first-one',
-      children: [
-        {
-          id: '1',
-          text: 'more calculations',
-        },
-        {
-          id: '2',
-          text: 'even more calculations',
-        },
-      ],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'second-one',
-      children: [
-        {
-          id: '3',
-          text: 'some claculation',
-        },
-      ],
-    },
-    {
-      type: 'title',
-      children: [{ text: 'my title' }],
-    },
-    {
-      type: ELEMENT_DATA_TAB,
-      id: 'third-one',
-      children: [
-        {
-          id: '4',
-          text: '4',
-        },
-        {
-          id: '5',
-          text: '5',
-        },
-        {
-          id: '6',
-          text: '6',
-        },
-        {
-          id: '7',
-          text: '7',
-        },
-      ],
-    },
-  ] as any;
-
-  editor.normalize();
-
-  expect(editor.children).toMatchObject([
-    {
-      children: [
-        {
-          text: 'my title',
-        },
-      ],
-      type: 'title',
-    },
-    {
-      children: [
-        {
-          id: '3',
-          text: 'some claculation',
-        },
-        {
-          id: '3',
-          text: 'some claculation',
-        },
-        {
-          id: '2',
-          text: 'even more calculations',
-        },
-        {
-          id: '1',
-          text: 'more calculations',
-        },
-        {
-          id: '4',
-          text: '4',
-        },
-        {
-          id: '5',
-          text: '5',
-        },
-        {
-          id: '6',
-          text: '6',
-        },
-        {
-          id: '7',
-          text: '7',
-        },
-      ],
-      id: 'third-one',
-      type: 'data-tab',
-    },
-    {
-      children: [
-        {
-          children: [
-            {
-              text: 'tab paragraph',
-            },
-          ],
-          type: 'p',
-        },
-      ],
-      type: 'tab',
-    },
-  ]);
+    expect(editor.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        id: 'mocked-id',
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'my-random-name',
+                  },
+                ],
+                id: '7',
+                type: 'structured_varname',
+              },
+              {
+                children: [
+                  {
+                    text: '100 - 200 + 2',
+                  },
+                ],
+                id: '8',
+                type: 'code_line_v2_code',
+              },
+            ],
+            id: '6',
+            type: 'data-tab-children',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'my-random-name',
+                  },
+                ],
+                id: '4',
+                type: 'structured_varname',
+              },
+              {
+                children: [
+                  {
+                    text: '5 + 1',
+                  },
+                ],
+                id: '5',
+                type: 'code_line_v2_code',
+              },
+            ],
+            id: '3',
+            type: 'data-tab-children',
+          },
+        ],
+        id: 'mocked-id',
+        type: 'data-tab',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Here is an inline number: ',
+              },
+              {
+                magicnumberz: true,
+                text: 'exprRef_3',
+              },
+              {
+                text: 'and here is another one ',
+              },
+              {
+                magicnumberz: true,
+                text: 'exprRef_6',
+              },
+              {
+                text: 'but the next one shouldnt normalize away',
+              },
+              {
+                magicnumberz: true,
+                text: 'exprRef_something',
+              },
+            ],
+            id: 'mocked-id',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        id: 'mocked-id',
+        name: 'First tab',
+        type: 'tab',
+      },
+    ]);
+  });
 });
