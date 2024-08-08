@@ -64,7 +64,7 @@ export type ResultMetadataColumnLabel =
   | string
   | {
       label: string;
-      children?: ResultMetadataColumnLabel;
+      children?: ResultMetadataColumnLabel[];
     };
 
 export interface ResultMetadataColumn {

@@ -19,7 +19,6 @@ import { buildResult } from '../utils/buildResult';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { resultToValue } from '../utils/resultToValue';
 import type { Result, Value } from '@decipad/language-interfaces';
-import { zip } from 'lodash';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
@@ -118,11 +117,13 @@ export const automapTypes = async (
   }
 };
 
+const emptyLabelsMeta = { labels: Promise.resolve([]) };
+
 const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
 ): Result.ResultMetadataColumn => {
   if (argValues.length === 0) {
-    return { labels: Promise.resolve([]) };
+    return emptyLabelsMeta;
   }
   const [argValue, ...rest] = argValues;
   if (rest.length === 0) {
@@ -130,12 +131,15 @@ const getDeepMetaRecursive = (
   }
 
   const { labels } = argValue.meta();
+  if (labels == null) {
+    return emptyLabelsMeta;
+  }
   const restLabels = getDeepMetaRecursive(rest).labels;
   return {
     labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
-      zip(labels, restLabels).map(([label, children]) => ({
+      labels.map((label) => ({
         label: (typeof label === 'string' ? label : label?.label) ?? '',
-        children,
+        restLabels,
       }))
     ),
   };
