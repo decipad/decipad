@@ -25,7 +25,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
           cellType: { kind: 'number' },
           indexedBy: null,
         },
-        value: async function* () {
+        async *value() {
           for await (const v of column.values()) {
             yield coherceToFraction(await v.getData());
           }
