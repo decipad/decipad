@@ -34,6 +34,7 @@ import {
 import { isFirstOfOldNodes } from './utils';
 import { DATA_TAB_INDEX, FIRST_TAB_INDEX } from '../constants';
 import { getExprRef, isExprRef } from '@decipad/computer';
+import { generatedNames } from '@decipad/utils';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: TEditor) => NormalizePlugin;
@@ -452,7 +453,7 @@ const migrateInlineNumbers: CurriedNormalizerPluginWithIdGenerator =
             {
               id: idGenerator(),
               type: ELEMENT_STRUCTURED_VARNAME,
-              children: [{ text: 'my-random-name' }],
+              children: [{ text: generatedNames() }],
             },
             {
               id: idGenerator(),

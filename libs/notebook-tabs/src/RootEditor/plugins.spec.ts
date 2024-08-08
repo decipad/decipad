@@ -558,7 +558,7 @@ describe('Migrate inline number expressions', () => {
               {
                 children: [
                   {
-                    text: 'my-random-name',
+                    text: expect.any(String),
                   },
                 ],
                 id: '1',
@@ -649,7 +649,7 @@ describe('Migrate inline number expressions', () => {
               {
                 children: [
                   {
-                    text: 'my-random-name',
+                    text: expect.any(String),
                   },
                 ],
                 id: '7',
@@ -673,7 +673,7 @@ describe('Migrate inline number expressions', () => {
               {
                 children: [
                   {
-                    text: 'my-random-name',
+                    text: expect.any(String),
                   },
                 ],
                 id: '4',
