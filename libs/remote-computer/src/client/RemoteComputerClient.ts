@@ -547,6 +547,8 @@ export const createRemoteComputerClientFromWorker = (
 
         const labels = (await result.meta?.labels) ?? [];
 
+        console.log('labels:', labels);
+
         return zip(dimensions, deepLengths, labels).map(
           ([type, dimensionLength, thisDimLabels]) => {
             const { indexedBy: tableAbstractName } = type ?? {};

@@ -13,7 +13,8 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
     offset: number,
     result: Result.Result
   ): Promise<number> => {
-    let { type, value, meta } = result;
+    let { type, value } = result;
+    const { meta } = result;
     if (value == null) {
       value = Unknown;
       type = { kind: 'anything' };

@@ -11,6 +11,7 @@ import { encodeTable } from '../encode/encodeTable';
 import { createNotificationEncoder } from '../encode/createNotificationEncoder';
 import type { CreateWorkerWorkerOptions, TUnsubscribe } from './types';
 import { debug } from './debug';
+import { encodeMetaLabels } from '../encode/encodeMetaLabels';
 
 const unknownRemoteValue: Result.Result = {
   type: { kind: 'anything' },
@@ -76,6 +77,26 @@ export const createWorkerWorker = <
 
       // serialize table
       return encodeTable(remoteValueStore, value);
+    }
+  );
+
+  rpc.expose(
+    'getMeta',
+    async ({
+      valueId,
+      start = 0,
+      end = Infinity,
+    }: {
+      valueId: string;
+      start?: number;
+      end?: number;
+    }): Promise<ArrayBuffer> => {
+      console.log('getMeta', valueId, { start, end });
+      // debug('getMeta', valueId, { start, end });
+      await rpc.isReady;
+      const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
+      const labels = ((await value.meta?.labels) ?? []).slice(start, end);
+      return encodeMetaLabels(labels);
     }
   );
 
