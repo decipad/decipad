@@ -439,8 +439,6 @@ const migrateInlineNumbers: CurriedNormalizerPluginWithIdGenerator =
       return false;
     }
 
-    debugger;
-
     for (const [childPath, content] of childrenToMigrate) {
       const dataTabDefinitionId = idGenerator();
 
@@ -468,17 +466,17 @@ const migrateInlineNumbers: CurriedNormalizerPluginWithIdGenerator =
       const inlineNumberPath = [...path, ...childPath];
 
       editor.apply({
-        type: 'remove_text',
-        path: inlineNumberPath,
-        offset: 0,
-        text: content.text,
-      });
-
-      editor.apply({
         type: 'insert_text',
         path: inlineNumberPath,
         offset: 0,
         text: getExprRef(dataTabDefinitionId),
+      });
+
+      editor.apply({
+        type: 'remove_text',
+        path: inlineNumberPath,
+        offset: getExprRef(dataTabDefinitionId).length,
+        text: content.text,
       });
     }
 
