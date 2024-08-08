@@ -1,7 +1,8 @@
 import { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { isResultGenerator } from '@decipad/language';
 import { count, first } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
+import { isResultGenerator } from '@decipad/language-types';
 
 export const getDeepLengths = async (
   value: Result.OneResult

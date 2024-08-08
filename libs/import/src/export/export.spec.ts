@@ -14,7 +14,6 @@ describe('Export computer results', () => {
       await exportProgram(
         {
           blockResults: {},
-          indexLabels: new Map(),
         },
         mockedVarName
       )
@@ -35,7 +34,6 @@ describe('Export computer results', () => {
           blockResults: {
             '1': res,
           },
-          indexLabels: new Map(),
         },
         mockedVarName
       )
@@ -78,7 +76,6 @@ describe('Export computer results', () => {
     const res = await exportProgram(
       {
         blockResults: results,
-        indexLabels: new Map(),
       },
       mockedVarName
     );
@@ -195,7 +192,6 @@ describe('Export computer results', () => {
     const res = await exportProgram(
       {
         blockResults: results,
-        indexLabels: new Map(),
       },
       mockedVarName
     );
@@ -251,7 +247,6 @@ describe('Export computer results', () => {
     const res = await exportProgram(
       {
         blockResults: results,
-        indexLabels: new Map(),
       },
       mockedVarName
     );
@@ -370,10 +365,7 @@ describe('it works with un-materialized tables and columns', () => {
     };
 
     await expect(
-      exportProgram(
-        { blockResults: { '1': column }, indexLabels: new Map() },
-        mockedVarName
-      )
+      exportProgram({ blockResults: { '1': column } }, mockedVarName)
     ).resolves.toMatchInlineSnapshot(`
       [
         {
@@ -433,10 +425,7 @@ describe('it works with un-materialized tables and columns', () => {
     };
 
     await expect(
-      exportProgram(
-        { blockResults: { '1': column }, indexLabels: new Map() },
-        mockedVarName
-      )
+      exportProgram({ blockResults: { '1': column } }, mockedVarName)
     ).resolves.toMatchInlineSnapshot(`
       [
         {

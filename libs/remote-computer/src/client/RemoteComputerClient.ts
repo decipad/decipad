@@ -64,8 +64,8 @@ import { decodeRemoteNotebookResults } from './decodeRemoteNotebookResults';
 import { PROTOCOL_VERSION } from '../constants';
 import { deserializeType } from '@decipad/language';
 import { linearizeType } from 'libs/language-types/src/Dimension';
-import { getDeepLengths } from './getDeepLengths';
 import zip from 'lodash.zip';
+import { getDeepLengths } from '@decipad/computer-utils';
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -77,7 +77,6 @@ const RemoteComputerClientSymbol = Symbol('RemoteComputerClient');
 
 const initialNotebookResults: NotebookResults = {
   blockResults: {},
-  indexLabels: new Map(),
 };
 
 const areNotebookResultsEmpty = (results: NotebookResults) =>

@@ -294,13 +294,6 @@ describe('remote computer client', () => {
                       },
                     },
                   },
-                  "indexLabels": Map {
-                    "T" => [
-                      "1",
-                      "2",
-                      "3",
-                    ],
-                  },
                 }
               `);
               subscription?.unsubscribe();
@@ -516,13 +509,6 @@ describe('remote computer client', () => {
                       },
                     },
                   },
-                },
-                "indexLabels": Map {
-                  "T" => [
-                    "1",
-                    "2",
-                    "3",
-                  ],
                 },
               }
             `);
@@ -1537,12 +1523,7 @@ describe('remote computer client', () => {
                     },
                   },
                 },
-              },
-              "indexLabels": Map {
-                "varName" => [
-                  "1",
-                ],
-              },
+              }
             }
           `);
           resolve();
