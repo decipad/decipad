@@ -61,7 +61,7 @@ export type OneResult =
   | ResultFunction;
 
 export interface ResultMetadataColumn {
-  labels?: Promise<Array<Array<string>>>;
+  labels?: Promise<Array<Array<string>>> | undefined;
 }
 
 export type ResultMetadata<T extends SerializedTypeKind = SerializedTypeKind> =
