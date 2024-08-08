@@ -30,10 +30,10 @@ const ConcatenatedColumn = implementColumnLike(
           this.column2.meta().labels,
         ]);
         return {
-          labels: labels.then(
-            ([labels1, labels2]) => labels1?.concat(labels2 ?? []) ?? []
+          labels: labels.then(([labels1 = [], labels2 = []]) =>
+            labels1.map((label, i) => label.concat(labels2[i] ?? []))
           ),
-        };
+        } satisfies Result.ResultMetadataColumn;
       };
     }
 

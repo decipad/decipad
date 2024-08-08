@@ -16,7 +16,10 @@ export class MappedColumn
   meta() {
     const { labels } = this.source.meta();
     return {
-      labels: labels?.then((labels) => this.map.map((index) => labels[index])),
+      labels: labels?.then((labels) => {
+        const [thisLabel, ...restLabels] = labels ?? [];
+        return [this.map.map((index) => thisLabel[index]), ...restLabels];
+      }),
     };
   }
 
