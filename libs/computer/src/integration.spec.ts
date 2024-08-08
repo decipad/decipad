@@ -178,7 +178,10 @@ describe('meta labels', () => {
       `Table = {
         Id = [1 .. 10]
         Total = if first then Initial else previous(0) + Initial
-      }`
+      }`,
+      `JustOneColumn = Table.Total`,
+      `JustAnotherColumn = Table.Total`,
+      'YetAnotherColumn = Table.Total * 10'
     );
     const results = getDefined(
       await computer.computeDeltaRequest({ program: { upsert: program } })
@@ -194,6 +197,42 @@ describe('meta labels', () => {
     expect(labels).toMatchInlineSnapshot(`
       Array [
         undefined,
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
         Array [
           "1",
           "2",
