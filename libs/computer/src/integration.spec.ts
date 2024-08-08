@@ -169,3 +169,68 @@ describe('first works', () => {
     ]);
   });
 });
+
+describe('meta labels', () => {
+  it('works', async () => {
+    const computer = new Computer();
+    const program = getIdentifiedBlocks(
+      'Initial = 7',
+      `Table = {
+        Id = [1 .. 10]
+        Total = if first then Initial else previous(0) + Initial
+      }`
+    );
+    const results = getDefined(
+      await computer.computeDeltaRequest({ program: { upsert: program } })
+    );
+    const matResults = await Promise.all(
+      Array.from(Object.values(results.blockResults)).map(async (result) =>
+        materializeResult(getDefined(result.result))
+      )
+    );
+    const labels = await Promise.all(
+      matResults.map(async (r) => r.meta?.labels)
+    );
+    expect(labels).toMatchInlineSnapshot(`
+      Array [
+        undefined,
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
+        Array [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ],
+      ]
+    `);
+  });
+});

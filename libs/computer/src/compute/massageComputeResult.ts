@@ -154,13 +154,7 @@ const massageColumnComputeResult = (
       return columnMeta;
     }
     {
-      if (indexerType?.cellType == null) {
-        return meta;
-      }
-      if (
-        indexerType.cellType.type === 'string' ||
-        indexerType.cellType.type === 'number'
-      ) {
+      if (indexerType.type === 'string' || indexerType.type === 'number') {
         // this is causing big performance problems.
         return {
           labels: indexerValue

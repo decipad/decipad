@@ -714,7 +714,7 @@ it('can list tables and columns', async () => {
         "readableTableName": "table",
         "result": Object {
           "meta": Object {
-            "labels": undefined,
+            "labels": Promise {},
           },
           "type": Object {
             "cellType": Object {
@@ -748,7 +748,7 @@ it('can list tables and columns', async () => {
         "readableTableName": "table",
         "result": Object {
           "meta": Object {
-            "labels": undefined,
+            "labels": Promise {},
           },
           "type": Object {
             "cellType": Object {
@@ -777,7 +777,7 @@ it('can list tables and columns', async () => {
         "readableTableName": "table",
         "result": Object {
           "meta": Object {
-            "labels": undefined,
+            "labels": Promise {},
           },
           "type": Object {
             "cellType": Object {

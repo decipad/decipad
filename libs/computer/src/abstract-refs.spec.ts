@@ -159,7 +159,7 @@ describe('abstract refs', () => {
       .toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Object {
           "cellType": Object {
@@ -209,7 +209,7 @@ describe('abstract refs', () => {
       .toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Object {
           "cellType": Object {
@@ -258,7 +258,7 @@ describe('abstract refs', () => {
       .toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Object {
           "cellType": Object {
@@ -366,7 +366,7 @@ describe('abstract refs', () => {
       .toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Object {
           "columnNames": Array [

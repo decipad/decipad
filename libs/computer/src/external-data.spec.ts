@@ -95,7 +95,7 @@ it('pushes two external datas and removes the last one', async () => {
   ).toMatchInlineSnapshot(`
     Object {
       "meta": Object {
-        "labels": undefined,
+        "labels": Promise {},
       },
       "type": Object {
         "columnNames": Array [
@@ -147,7 +147,7 @@ it('pushes two external datas and removes the last one', async () => {
   ).toMatchInlineSnapshot(`
     Object {
       "meta": Object {
-        "labels": undefined,
+        "labels": Promise {},
       },
       "type": Object {
         "columnNames": Array [
@@ -191,7 +191,7 @@ it('pushes two external datas and removes the last one', async () => {
   ).toMatchInlineSnapshot(`
     Object {
       "meta": Object {
-        "labels": undefined,
+        "labels": Promise {},
       },
       "type": Object {
         "columnNames": Array [
