@@ -4,6 +4,10 @@ import { Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
+import {
+  computeBackendSingleton,
+  serializeResult,
+} from '@decipad/compute-backend-js';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -12,17 +16,26 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: async ([nums]) => {
-      let acc = 0;
-      for await (const v of Value.getColumnLike(nums).values()) {
-        const f = coherceToFraction(await v.getData());
-        if (f.infinite) {
-          return Value.Scalar.fromValue(f);
-        }
-        const ff = f.valueOf();
-        acc += ff;
-      }
+      const column = Value.getColumnLike(nums);
+      column.values();
 
-      return Value.Scalar.fromValue(acc);
+      const col = await serializeResult({
+        type: {
+          kind: 'column',
+          cellType: { kind: 'number' },
+          indexedBy: null,
+        },
+        value: async function* () {
+          for await (const v of column.values()) {
+            yield coherceToFraction(await v.getData());
+          }
+        },
+      });
+
+      const sum =
+        computeBackendSingleton.computeBackend.sum_result_fraction_column(col);
+
+      return Value.Scalar.fromValue(sum);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
