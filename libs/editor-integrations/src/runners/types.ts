@@ -322,28 +322,3 @@ export class CodeRunner
     this.worker.kill();
   }
 }
-
-export class TemporalRunner
-  extends GenericContainerRunner
-  implements GenericRunner
-{
-  private worker: TemporalWorker;
-
-  constructor(notebookId: string, connectionSource: string, types?: TypeArray) {
-    super(types);
-
-    console.log('NotebookId: ', notebookId);
-
-    this.worker = new TemporalWorker(connectionSource);
-  }
-
-  private async getWorker(): Promise<TemporalWorker> {
-    return this.worker;
-  }
-
-  public async import(): Promise<any> {
-    const worker = this.getWorker();
-
-    console.log('Worker: ', worker);
-  }
-}
