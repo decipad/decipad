@@ -1,4 +1,7 @@
-import { focusTrailingParagraph } from '../utils/page/Block';
+import {
+  createWithSlashCommand,
+  focusTrailingParagraph,
+} from '../utils/page/Block';
 import { Locator, Page, expect, test } from './manager/decipad-tests';
 
 const getParagraphByText = (page: Page, text: string) =>
@@ -295,5 +298,105 @@ test('Drag and drop blocks', async ({ testUser }) => {
     );
 
     expect(await getParagraphTexts(page, layout)).toEqual(['three', 'one', '']);
+  });
+
+  await test.step('create new layout', async () => {
+    await createWithSlashCommand(page, '/layout');
+
+    await page.keyboard.type('New layout');
+
+    expect(await getParagraphTexts(page)).toEqual([
+      // BEGIN LAYOUT
+      'three',
+      'one',
+      '',
+      // END LAYOUT
+      'two',
+      'four',
+      'five',
+      // BEGIN LAYOUT
+      'New layout',
+      '',
+      // END LAYOUT
+      '',
+    ]);
+  });
+
+  await test.step('move block from one layout onto empty column of another', async () => {
+    const firstLayout = page.locator('[data-type="layout"]').nth(0);
+    const secondLayout = page.locator('[data-type="layout"]').nth(1);
+
+    await dragTo(
+      page,
+      getParagraphByText(page, 'one'),
+      secondLayout.locator('[data-type="paragraph"]').nth(1),
+      'center'
+    );
+
+    expect(await getParagraphTexts(page, firstLayout)).toEqual([
+      'three',
+      '',
+      '',
+    ]);
+    expect(await getParagraphTexts(page, secondLayout)).toEqual([
+      'New layout',
+      'one',
+    ]);
+
+    expect(await getParagraphTexts(page)).toEqual([
+      // BEGIN LAYOUT
+      'three',
+      '',
+      '',
+      // END LAYOUT
+      'two',
+      'four',
+      'five',
+      // BEGIN LAYOUT
+      'New layout',
+      'one',
+      // END LAYOUT
+      '',
+    ]);
+  });
+
+  await test.step('move block from one layout next to column of another', async () => {
+    const firstLayout = page.locator('[data-type="layout"]').nth(0);
+    const secondLayout = page.locator('[data-type="layout"]').nth(1);
+
+    await dragTo(
+      page,
+      getParagraphByText(page, 'one'),
+      getParagraphByText(page, 'three'),
+      'left'
+    );
+
+    expect(await getParagraphTexts(page, firstLayout)).toEqual([
+      'one',
+      'three',
+      '',
+      '',
+    ]);
+    expect(await getParagraphTexts(page, secondLayout)).toEqual([
+      'New layout',
+      '',
+    ]);
+
+    expect(await getParagraphTexts(page)).toEqual([
+      // BEGIN LAYOUT
+      'one',
+      'three',
+      '',
+      '',
+      // END LAYOUT
+      'two',
+      'four',
+      'five',
+      // BEGIN LAYOUT
+      'New layout',
+      '',
+      // END LAYOUT
+      '',
+    ]);
   });
 });
