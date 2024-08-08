@@ -7,7 +7,7 @@ import {
   Result,
   Unknown,
 } from '@decipad/language-interfaces';
-import { getDefined } from '@decipad/utils';
+import { getDefined, once } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
 import {
   getResultGenerator,
@@ -97,7 +97,7 @@ const massageColumnComputeResult = (
     );
   }
   const previousMeta = value.meta.bind(value);
-  const newMeta = (): Result.ResultMetadataColumn => {
+  const newMeta = once((): Result.ResultMetadataColumn => {
     const meta = previousMeta();
     if (meta.labels) {
       return meta;
@@ -110,11 +110,18 @@ const massageColumnComputeResult = (
       if (!indexerType) {
         break;
       }
-      if (indexerType.delegatesIndexTo) {
+      const previousIndexedBy = indexedBy;
+      if (
+        indexerType.delegatesIndexTo &&
+        previousIndexedBy !== indexerType.delegatesIndexTo
+      ) {
         indexedBy = indexerType.delegatesIndexTo;
         continue;
       }
-      if (indexerType.indexedBy) {
+      if (
+        indexerType.indexedBy &&
+        previousIndexedBy !== indexerType.indexedBy
+      ) {
         indexedBy = indexerType.indexedBy;
         continue;
       }
@@ -143,7 +150,7 @@ const massageColumnComputeResult = (
       return meta;
     }
     const columnMeta = indexerValue.meta();
-    if (columnMeta.labels) {
+    if (columnMeta?.labels) {
       return columnMeta;
     }
     {
@@ -181,7 +188,7 @@ const massageColumnComputeResult = (
       }
     }
     return meta;
-  };
+  });
   value.meta = newMeta;
 
   return [type, value, data];
