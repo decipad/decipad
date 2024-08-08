@@ -8,7 +8,6 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
-import { TemporalWorker } from '@decipad/temporal';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import { LiveConnectionWorker } from 'libs/live-connect/src/types';
 import {
