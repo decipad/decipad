@@ -492,7 +492,7 @@ describe('remote computer worker integration tests', () => {
               // eslint-disable-next-line @typescript-eslint/ban-ts-comment
               // @ts-ignore
               const { result } = notificationParams;
-              const { type, value } = result;
+              const { type, value, meta } = result;
               expect(type).toEqual({
                 kind: 'table',
                 columnTypes: [
@@ -521,6 +521,16 @@ describe('remote computer worker integration tests', () => {
               expect(col12ResultValue).toMatchObject([N(110), N(120)]);
               const col2ResultValue = await all(col2(1, 3));
               expect(col2ResultValue).toMatchObject([N(17), N(18)]);
+              await expect(meta.labels).resolves.toMatchInlineSnapshot(`
+                [
+                  "a",
+                  "b",
+                  "c",
+                  "d",
+                  "e",
+                  "f",
+                ]
+              `);
               resolve();
             } catch (error) {
               reject(error);
