@@ -213,14 +213,13 @@ test('Drag and drop blocks', async ({ testUser }) => {
 
     await dragTo(page, getParagraphByText(page, 'one'), layout, 'top');
 
-    expect(await getParagraphTexts(page, layout)).toEqual(['three', 'two', '']);
+    expect(await getParagraphTexts(page, layout)).toEqual(['three', 'two']);
 
     expect(await getParagraphTexts(page)).toEqual([
       'one',
       // BEGIN LAYOUT
       'three',
       'two',
-      '',
       // END LAYOUT
       'four',
       'five',
@@ -228,18 +227,23 @@ test('Drag and drop blocks', async ({ testUser }) => {
     ]);
   });
 
+  await test.step('add new column', async () => {
+    const layout = page.locator('[data-type="layout"]');
+    await layout.getByTestId('block-action-add-column').click();
+    expect(await getParagraphTexts(page, layout)).toEqual(['three', 'two', '']);
+  });
+
   await test.step('move block out of and below layout', async () => {
     const layout = page.locator('[data-type="layout"]');
 
     await dragTo(page, getParagraphByText(page, 'two'), layout, 'bottom');
 
-    expect(await getParagraphTexts(page, layout)).toEqual(['three', '', '']);
+    expect(await getParagraphTexts(page, layout)).toEqual(['three', '']);
 
     expect(await getParagraphTexts(page)).toEqual([
       'one',
       // BEGIN LAYOUT
       'three',
-      '',
       '',
       // END LAYOUT
       'two',
@@ -247,6 +251,12 @@ test('Drag and drop blocks', async ({ testUser }) => {
       'five',
       '',
     ]);
+  });
+
+  await test.step('add new column', async () => {
+    const layout = page.locator('[data-type="layout"]');
+    await layout.getByTestId('block-action-add-column').click();
+    expect(await getParagraphTexts(page, layout)).toEqual(['three', '', '']);
   });
 
   await test.step('move block from outside layout onto empty column', async () => {
@@ -333,11 +343,8 @@ test('Drag and drop blocks', async ({ testUser }) => {
       'center'
     );
 
-    expect(await getParagraphTexts(page, firstLayout)).toEqual([
-      'three',
-      '',
-      '',
-    ]);
+    expect(await getParagraphTexts(page, firstLayout)).toEqual(['three', '']);
+
     expect(await getParagraphTexts(page, secondLayout)).toEqual([
       'New layout',
       'one',
@@ -346,7 +353,6 @@ test('Drag and drop blocks', async ({ testUser }) => {
     expect(await getParagraphTexts(page)).toEqual([
       // BEGIN LAYOUT
       'three',
-      '',
       '',
       // END LAYOUT
       'two',
@@ -361,9 +367,9 @@ test('Drag and drop blocks', async ({ testUser }) => {
   });
 
   await test.step('move block from one layout next to column of another', async () => {
-    const firstLayout = page.locator('[data-type="layout"]').nth(0);
-    const secondLayout = page.locator('[data-type="layout"]').nth(1);
+    const layout = page.locator('[data-type="layout"]');
 
+    // Second layout is automatically unwraped since it has only one column
     await dragTo(
       page,
       getParagraphByText(page, 'one'),
@@ -371,31 +377,20 @@ test('Drag and drop blocks', async ({ testUser }) => {
       'left'
     );
 
-    expect(await getParagraphTexts(page, firstLayout)).toEqual([
-      'one',
-      'three',
-      '',
-      '',
-    ]);
-    expect(await getParagraphTexts(page, secondLayout)).toEqual([
-      'New layout',
-      '',
-    ]);
+    expect(await layout.count()).toBe(1);
+
+    expect(await getParagraphTexts(page, layout)).toEqual(['one', 'three', '']);
 
     expect(await getParagraphTexts(page)).toEqual([
       // BEGIN LAYOUT
       'one',
       'three',
       '',
-      '',
       // END LAYOUT
       'two',
       'four',
       'five',
-      // BEGIN LAYOUT
       'New layout',
-      '',
-      // END LAYOUT
       '',
     ]);
   });
