@@ -1,8 +1,8 @@
 use wasm_bindgen::prelude::*;
 use num_bigint::BigInt;
 use chrono::NaiveDateTime;
-use std::collections::HashMap;
-
+use std::{collections::HashMap, io::ErrorKind};
+use num_bigint::BigInt;
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 #[wasm_bindgen]
@@ -47,7 +47,7 @@ pub enum DeciResult {
     Boolean(bool),
     String(String),
     Fraction(i64, i64),
-    ArbFraction(BigInt, BigInt),
+    ArbitraryFraction(BigInt, BigInt),
     Float(f64),
     Column(Vec<DeciResult>),
     Date(Option<NaiveDateTime>, DateSpecificity),
