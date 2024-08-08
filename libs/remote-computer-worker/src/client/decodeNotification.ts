@@ -11,22 +11,28 @@ export const decodeNotification = async <TMeta extends object = object>(
   _notification: object
 ): Promise<TBaseNotificationParams<TMeta>> => {
   const notification = _notification as TSerializedNotificationParams<TMeta>;
+  const { result } = notification;
   return {
     ...notification,
     result:
-      notification.result == null
+      result == null
         ? undefined
         : {
-            type: notification.result.type,
+            type: result.type,
             value: (
               await decodeRemoteValue(
                 ctx,
-                new DataView(notification.result.value),
+                new DataView(result.value),
                 0,
-                notification.result.type
+                result.type
               )
             )[0],
-            meta: notification.result.meta,
+            meta: {
+              ...result.meta,
+              labels: result.meta.labels
+                ? Promise.resolve(result.meta.labels)
+                : undefined,
+            },
           },
   };
 };

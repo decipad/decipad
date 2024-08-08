@@ -9,10 +9,14 @@ export interface TBaseNotificationParams<TMeta extends object> {
   [key: string]: unknown;
 }
 
+export interface SerializedResultMetadata {
+  labels?: Awaited<Result.ResultMetadataColumn['labels']>;
+}
+
 export type SerializedResult = {
   type: SerializedType;
   value: ArrayBuffer;
-  meta: Result.ResultMetadata;
+  meta: SerializedResultMetadata;
 };
 
 export type TSerializedNotificationParams<TMeta extends object> = Omit<
