@@ -159,7 +159,9 @@ const massageColumnComputeResult = (
         return {
           labels: indexerValue
             .getData()
-            .then(async (data) => all(map(getResultGenerator(data)(), String))),
+            .then(async (data) =>
+              Promise.all([all(map(getResultGenerator(data)(), String))])
+            ),
         };
       }
 
@@ -169,14 +171,16 @@ const massageColumnComputeResult = (
           labels: indexerValue
             .getData()
             .then(async (data) =>
-              all(
-                map(getResultGenerator(data)(), (d) =>
-                  Time.stringifyDate(
-                    d as bigint | number | symbol | undefined,
-                    date
+              Promise.all([
+                all(
+                  map(getResultGenerator(data)(), (d) =>
+                    Time.stringifyDate(
+                      d as bigint | number | symbol | undefined,
+                      date
+                    )
                   )
-                )
-              )
+                ),
+              ])
             ),
         };
       }

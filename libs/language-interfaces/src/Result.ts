@@ -60,15 +60,8 @@ export type OneResult =
   | ResultUnknown
   | ResultFunction;
 
-export type ResultMetadataColumnLabel =
-  | string
-  | {
-      label: string;
-      children?: ResultMetadataColumnLabel[];
-    };
-
 export interface ResultMetadataColumn {
-  labels?: Promise<Array<ResultMetadataColumnLabel>>;
+  labels?: Promise<Array<Array<string>>>;
 }
 
 export type ResultMetadata<T extends SerializedTypeKind = SerializedTypeKind> =

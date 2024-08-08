@@ -26,7 +26,7 @@ import {
   AST,
 } from '@decipad/language-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
-import { identity, PromiseOrType, zip } from '@decipad/utils';
+import { identity, type PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { getExprRef } from '@decipad/computer';
 import {
@@ -62,9 +62,10 @@ import { remotePlainSubject } from './remotePlainSubject';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import { decodeRemoteNotebookResults } from './decodeRemoteNotebookResults';
 import { PROTOCOL_VERSION } from '../constants';
-import { deserializeType, isResultGenerator } from '@decipad/language';
+import { deserializeType } from '@decipad/language';
 import { linearizeType } from 'libs/language-types/src/Dimension';
-import { count, first } from '@decipad/generator-utils';
+import { getDeepLengths } from './getDeepLengths';
+import zip from 'lodash.zip';
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -533,27 +534,9 @@ export const createRemoteComputerClientFromWorker = (
     explainDimensions$ = listenerHelper(
       this.results,
       async (
-        results,
+        _,
         result: Result.Result<'materialized-column'> | Result.Result<'column'>
       ): Promise<DimensionExplanation[] | undefined> => {
-        const getDeepLengths = async (
-          value: Result.OneResult
-        ): Promise<number[]> => {
-          if (isResultGenerator(value)) {
-            const firstCount = await count(value());
-            if (firstCount === 0) {
-              return [0];
-            }
-            return [
-              firstCount,
-              ...(await getDeepLengths(await first(value()))),
-            ];
-          }
-          return Array.isArray(value)
-            ? [value.length, ...(await getDeepLengths(value[0]))]
-            : [];
-        };
-
         const deserialisedType = deserializeType(result.type);
         const dimensions = linearizeType(deserialisedType);
         dimensions.pop(); // remove tip
@@ -563,22 +546,24 @@ export const createRemoteComputerClientFromWorker = (
           return undefined;
         }
 
-        return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
-          const { indexedBy: tableAbstractName } = type;
-          const tableUserBlock =
-            (tableAbstractName && this.getVarBlock(tableAbstractName)) ||
-            undefined;
-          const indexedBy =
-            tableUserBlock?.definesVariable ?? tableAbstractName ?? undefined;
-          const indexLabels = indexedBy
-            ? results.indexLabels.get(indexedBy)
-            : undefined;
-          return {
-            indexedBy,
-            labels: indexLabels,
-            dimensionLength,
-          };
-        });
+        const labels = (await result.meta?.labels) ?? [];
+
+        return zip(dimensions, deepLengths, labels).map(
+          ([type, dimensionLength, thisDimLabels]) => {
+            const { indexedBy: tableAbstractName } = type ?? {};
+            const tableUserBlock =
+              (tableAbstractName && this.getVarBlock(tableAbstractName)) ||
+              undefined;
+            const indexedBy =
+              tableUserBlock?.definesVariable ?? tableAbstractName ?? undefined;
+
+            return {
+              indexedBy,
+              labels: thisDimLabels,
+              dimensionLength: dimensionLength ?? 0,
+            } satisfies DimensionExplanation;
+          }
+        );
       }
     );
 
