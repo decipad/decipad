@@ -965,19 +965,21 @@ test('basic private publishing analytics test @publishing-v2', async ({
     await unregisteredUser.page.goto(clipboardText);
     await unregisteredUser.notebook.waitForEditorToLoad;
     await expect(
-      unregisteredUser.page.getByText('testing publishing analytics')
+      unregisteredUser.page.getByText('testing publishing analytics'),
+      'private link didnt load'
     ).toBeVisible();
   });
 
   await test.step('check alias link tracking', async () => {
     await testUser.page.reload();
     await testUser.page.getByText('Public Link').click();
+    await expect(
+      unregisteredUser.page.getByText('testing publishing analytics'),
+      'private link didnt load'
+    ).toBeVisible();
+    await expect(
+      testUser.page.getByRole('button', { name: 'LineChart' }).getByText('1'),
+      "Private link tracking didn't work"
+    ).toBeVisible();
   });
-
-  await expect(
-    unregisteredUser.page.getByText('testing publishing analytics')
-  ).toBeVisible();
-  await expect(
-    testUser.page.getByRole('button', { name: 'LineChart' }).getByText('1')
-  ).toBeVisible();
 });
