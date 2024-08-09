@@ -76,11 +76,11 @@ export const CreateVariableDataDrawer: FC = () => {
     (state) => state.setEditingVariable
   );
 
-  const { codeEditor, setError, error } =
+  const { codeEditor, setError, error, ref } =
     useCreatingDataDrawer(setEditingVariable);
 
   return (
-    <>
+    <div ref={ref}>
       <Plate<DataDrawerEditorValue>
         editor={codeEditor}
         onSelectionChange={() => {
@@ -97,6 +97,6 @@ export const CreateVariableDataDrawer: FC = () => {
       <footer>
         <CreateVariableError error={error} />
       </footer>
-    </>
+    </div>
   );
 };
