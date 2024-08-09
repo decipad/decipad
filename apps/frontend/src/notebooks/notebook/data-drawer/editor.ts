@@ -23,13 +23,13 @@ import {
 import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
-import { useEffect, useState } from 'react';
+import { RefObject, useEffect, useState } from 'react';
 import {
   controllerProxy,
   controllerReverseProxy,
   findTopLevelEntry,
 } from './controller-proxy';
-import { useWindowListener } from '@decipad/react-utils';
+import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
@@ -74,6 +74,7 @@ export const createDataDrawerEditor = (
 type UseEditorDataDrawerReturn = {
   block: DataTabChildrenElement | undefined;
   codeEditor: PlateEditor<DataDrawerEditorValue>;
+  ref: RefObject<HTMLDivElement>
 };
 
 export const useEditingDataDrawer = (
@@ -156,9 +157,14 @@ export const useEditingDataDrawer = (
     };
   }, [codeEditor, controller, block, editingId]);
 
+  const ref = useActiveElement(() => {
+    codeEditor.deselect();
+  });
+
   return {
     block: block == null ? undefined : (block[0] as DataTabChildrenElement),
     codeEditor,
+    ref
   };
 };
 

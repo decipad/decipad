@@ -43,16 +43,18 @@ type EditVariableDataDrawerProps = {
 export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   editingId,
 }) => {
-  const { block, codeEditor } = useEditingDataDrawer(editingId);
+  const { block, codeEditor, ref } = useEditingDataDrawer(editingId);
 
   if (block == null) {
     return <div>Loading...</div>;
   }
 
   return (
-    <Plate<DataDrawerEditorValue> editor={codeEditor}>
-      <PlateContent />
-    </Plate>
+    <div ref={ref}>
+      <Plate<DataDrawerEditorValue> editor={codeEditor}>
+        <PlateContent />
+      </Plate>
+    </div>
   );
 };
 
