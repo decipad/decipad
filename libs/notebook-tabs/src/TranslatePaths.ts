@@ -24,7 +24,7 @@ export function translateOpUp(tabIndex: number, _op: TOperation): TOperation {
 
     op.newProperties?.focus?.path.unshift(tabIndex);
 
-    if (op.newProperties?.focus?.path !== op.newProperties?.focus?.path) {
+    if (op.newProperties?.focus?.path !== op.newProperties?.anchor?.path) {
       op.newProperties?.anchor?.path.unshift(tabIndex);
     }
 
@@ -77,7 +77,7 @@ export const translateOpDown: OpDownTranslator = <T extends TOperation>(
 
     op.newProperties?.focus?.path.shift();
 
-    if (op.newProperties?.focus?.path !== op.newProperties?.focus?.path) {
+    if (op.newProperties?.focus?.path !== op.newProperties?.anchor?.path) {
       op.newProperties?.anchor?.path.shift();
     }
 
