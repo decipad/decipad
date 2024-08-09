@@ -101,8 +101,6 @@ export const useEditingDataDrawer = (
         return;
       }
 
-      debugger;
-
       //
       // Similar logic to EditorController and subeditors.
       // We apply to the proxy first, then we apply logally.

@@ -82,9 +82,11 @@ export const controllerReverseProxy = <T extends TEditor>(
       return;
     }
 
+    const adjustedPath = [0, ...e.op.path.slice(2)];
+
     editor.apply({
       ...e.op,
-      path: e.op.path.slice(1),
+      path: adjustedPath,
       FROM_PROXY: true,
     });
   });

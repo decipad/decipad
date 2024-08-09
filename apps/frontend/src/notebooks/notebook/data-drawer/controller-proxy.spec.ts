@@ -157,7 +157,7 @@ describe('Proxy from data-drawer -> controller', () => {
   });
 });
 
-describe.only('Proxy between controller -> data-drawer', () => {
+describe('Proxy between controller -> data-drawer', () => {
   let controller = new EditorController('id', []);
 
   beforeEach(() => {
@@ -311,4 +311,54 @@ describe.only('Proxy between controller -> data-drawer', () => {
       },
     ]);
   });
+
+  it('proxies from elements that arent 0 path', () => {
+    const PROXY_NODE = {
+      id: '2',
+      children: [{ text:'proxied'}]
+    };
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+      id: '1',
+      children: [{ text: '' }],
+    } as any,
+      path: [2, 0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: PROXY_NODE as any,
+      path: [2, 1]
+    });
+
+    const dataDrawerEditor = createPlateEditor({
+      disableCorePlugins: { react: true },
+    });
+
+    dataDrawerEditor.children = [PROXY_NODE] as any;
+
+    controllerReverseProxy(controller, dataDrawerEditor, '2');
+
+    controller.apply({
+      type: 'insert_text',
+      path: [2, 1, 0],
+      offset: 0,
+      text: 'op-'
+    });
+
+    expect(dataDrawerEditor.children).toMatchInlineSnapshot(`
+      [
+        {
+          "children": [
+            {
+              "text": "op-proxied",
+            },
+          ],
+          "id": "2",
+        },
+      ]
+    `);
+  })
 });
