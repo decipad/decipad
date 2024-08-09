@@ -66,27 +66,43 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
       if (!Value.isColumnLike(bools)) {
         throw new Error('Expected second argument to be a column of booleans');
       }
+      const column = Value.getColumnLike(numbers);
+      const boolcol = Value.getColumnLike(bools);
+      const col = await serializeResult({
+        type: {
+          kind: 'column',
+          cellType: { kind: 'number' },
+          indexedBy: null,
+        },
+        value: await column.getData(),
+      });
+      const bcol = await serializeResult({
+        type: {
+          kind: 'column',
+          cellType: { kind: 'boolean' },
+          indexedBy: null,
+        },
+        value: await boolcol.getData(),
+      });
 
-      let acc = 0;
-      const boolsIt = bools.values();
-      for await (const n of numbers.values()) {
-        const b = await boolsIt.next();
-        if (b.done) {
-          throw new Error(
-            'sumif requires both arguments to have the same length'
-          );
-        }
-        if (await b.value.getData()) {
-          const f = coherceToFraction(await n.getData());
-          if (f.infinite) {
-            return Value.Scalar.fromValue(f);
-          }
-          const ff = f.valueOf();
-          acc += ff;
-        }
-      }
+      const resultCodec = z.object({
+        type: z.instanceof(BigUint64Array),
+        data: z.instanceof(Uint8Array),
+      });
+      const serializedResult = resultCodec.parse(
+        computeBackendSingleton.computeBackend.sumif_result_fraction_column(
+          col,
+          bcol
+        )
+      );
+      const deciNumberResultCodec = z.object({
+        value: z.instanceof(DeciNumber),
+      });
+      const sum = deciNumberResultCodec.parse(
+        deserializeResult(serializedResult)
+      );
 
-      return Value.Scalar.fromValue(acc);
+      return Value.Scalar.fromValue(sum.value);
     },
     functionSignature: 'column<number:R>, column<boolean> -> R',
     explanation: 'Adds all the elements of a column that match condition.',
