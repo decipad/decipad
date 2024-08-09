@@ -9,7 +9,6 @@ export const encodeBigInt = (
 ): number => {
   const isNegative = value < 0n;
   let absValue = isNegative ? -value : value;
-  let bytes: number[] = [];
 
   let offset = originalOffset + 4;
   do {
@@ -18,19 +17,18 @@ export const encodeBigInt = (
     offset += 1;
   } while (absValue > 0n);
 
-  // Handle two's complement for negative numbers
   if (isNegative) {
     let carry = 1;
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = (~bytes[i] & FULL_BYTE) + carry;
-      carry = bytes[i] >> 8;
-      bytes[i] &= FULL_BYTE;
+    for (let i = originalOffset; i < offset; i++) {
+      buffer.setUint8(i, (~buffer.getUint8(i) & FULL_BYTE) + carry);
+      carry = buffer.getUint8(i) >> 8;
+      buffer.setUint8(i, buffer.getUint8(i) & FULL_BYTE);
     }
-    if (carry || (bytes[bytes.length - 1] & FULL_NIBBLE) === 0) {
-      bytes.push(FULL_BYTE);
+    if (carry || (buffer.getUint8(offset - 1) & FULL_NIBBLE) !== 0) {
+      buffer.setUint8(offset, FULL_BYTE);
     }
-  } else if ((bytes[bytes.length - 1] & FULL_NIBBLE) !== 0) {
-    bytes.push(0);
+  } else if ((buffer.getUint8(offset - 1) & FULL_NIBBLE) !== 0) {
+    buffer.setUint8(offset, 0);
   }
 
   const bigIntLength = offset - originalOffset - 4;

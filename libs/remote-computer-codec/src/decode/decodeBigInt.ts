@@ -1,35 +1,35 @@
 /* eslint-disable no-bitwise */
-const SIGNIFICANT_BITS = 7n;
-const CONTINUE = 1n << SIGNIFICANT_BITS;
-const REST_MASK = CONTINUE - 1n;
+const FULL_NIBBLE = 0x80;
 
 export const decodeBigInt = (
   buffer: DataView,
   _offset: number
 ): [bigint, number] => {
-  let offset = _offset;
-  const length = buffer.getUint32(offset);
-  offset += 4;
-
-  let value = -1n;
-  for (
-    let thisOffset = offset + length - 1;
-    thisOffset >= offset;
-    --thisOffset
-  ) {
-    value += 1n;
-    value <<= SIGNIFICANT_BITS;
-    value |= BigInt(buffer.getUint8(thisOffset)) & REST_MASK;
-  }
-  offset += length;
-
-  if ((value & 1n) === 1n) {
-    value >>= 1n;
-    value += 1n;
-    value = -value;
-  } else {
-    value >>= 1n;
+  if (buffer.byteLength < _offset) {
+    throw new Error(
+      'Buffer is too short to contain a valid serialized BigInt at the given offset'
+    );
   }
 
-  return [value, offset];
+  // Read the length (4 bytes, little-endian)
+  if (buffer.byteLength < _offset + 4) {
+    throw new Error('Buffer length does not match the encoded length');
+  }
+
+  const byteLength = buffer.getUint32(_offset, true);
+
+  const isNegative =
+    (buffer.getUint8(_offset + 4 + byteLength - 1) & FULL_NIBBLE) !== 0;
+
+  let value = 0n;
+  for (let i = _offset + 4 + byteLength - 1; i >= _offset; i--) {
+    value = (value << 8n) | BigInt(buffer.getUint8(i));
+  }
+
+  if (isNegative) {
+    const mask = (1n << BigInt(8 * byteLength)) - 1n;
+    value = -((~value & mask) + 1n);
+  }
+
+  return [value, byteLength + 4];
 };
