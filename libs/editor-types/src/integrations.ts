@@ -23,6 +23,11 @@ export interface NotionBlockIntegration {
   notionUrl: string;
 }
 
+export interface HubSpotIntegration {
+  type: 'hubspot';
+  hubspotUrl: string;
+}
+
 export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
@@ -39,6 +44,7 @@ type IntegrationTypes =
   | SQLBlockIntegration
   | NotionBlockIntegration
   | GoogleSheetIntegration
+  | HubSpotIntegration
   | CSVIntegration;
 
 export interface IntegrationBlock<

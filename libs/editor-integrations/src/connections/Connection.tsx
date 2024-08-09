@@ -5,6 +5,7 @@ import { CSVConnection } from './CSVConnection';
 import { SQLConnection } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
+import { HubspotConnection } from './hubspot/HubspotConnection';
 
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
@@ -19,6 +20,8 @@ export const Connection: FC<ConnectionProps> = (props) => {
       return <GoogleSheetConnection {...props} />;
     case 'csv':
       return <CSVConnection {...props} />;
+    case 'hubspot':
+      return <HubspotConnection {...props} />;
     default:
       return null;
   }

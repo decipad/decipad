@@ -22,6 +22,7 @@ const sourceToName: Record<ImportElementSource, string> = {
   mssql: 'a SQL Server database',
   codeconnection: 'A code connection',
   notion: 'a Notion connection',
+  hubspot: 'a HubSpot connection',
 };
 
 const databases = [

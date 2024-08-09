@@ -90,6 +90,17 @@ export function getNewIntegration(
       return defaultBlock;
     }
 
+    case 'hubspot': {
+      assertInstanceOf(runner, URLRunner);
+
+      defaultBlock.integrationType = {
+        type: 'hubspot',
+        hubspotUrl: runner.getUrl() + 'hubspot.com', // marta: change this
+      };
+
+      return defaultBlock;
+    }
+
     case 'gsheets': {
       assertInstanceOf(runner, URLRunner);
 

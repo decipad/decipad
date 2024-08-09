@@ -26,6 +26,14 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
         options.notebookId
       );
       return csvRunner;
+    case 'hubspot':
+      return new URLRunner(
+        options.worker,
+        options.integration.hubspotUrl,
+        options.types,
+        'hubspot',
+        options.notebookId
+      );
     case 'notion':
       return new URLRunner(
         options.worker,

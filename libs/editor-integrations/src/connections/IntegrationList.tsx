@@ -66,10 +66,10 @@ export const IntegrationList: ComponentProps<
   {
     icon: <ThumbnailGoogleSheet />,
     title: 'HubSpot',
-    description: 'Integrate HubSpot with Temporal',
+    description: 'Integrate HubSpot with AWS Step Functions',
     onClick: () => {
       store.Set({ connectionType: 'hubspot', stage: 'connect' });
     },
-    enabled: isFlagEnabled('TEMPORAL_INTEGRATION'),
+    enabled: isFlagEnabled('HUBSPOT_INTEGRATION'),
   },
 ];

@@ -74,6 +74,16 @@ function publishExternalData(doc: RootDocument): Array<string> {
         externalDataIds.push(url);
         break;
       }
+      case 'hubpsot': {
+        const url = getExternalDataIdFromUrl(
+          integration.integrationType.hubspotUrl
+        );
+        if (url == null) {
+          continue;
+        }
+        externalDataIds.push(url);
+        break;
+      }
       case 'gsheets': {
         const url = getExternalDataIdFromUrl(
           integration.integrationType.spreadsheetUrl
