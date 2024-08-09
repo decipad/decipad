@@ -42,7 +42,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
         const valueId = nanoid();
         meta?.()
           ?.labels?.then((labels) => {
-            console.log('storing meta labels', labels);
+            console.log('storing meta labels', valueId, labels);
           })
           .catch((err) => {
             console.error('error storing meta labels', err);
