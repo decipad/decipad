@@ -133,12 +133,12 @@ export const useEditingDataDrawer = (
       const editedVarName: CodeLineV2Element['children'][0] = {
         type: ELEMENT_STRUCTURED_VARNAME,
         children:
-          varName.children as CodeLineV2Element['children'][0]['children'],
+          structuredClone(varName.children) as CodeLineV2Element['children'][0]['children'],
       };
 
       const editedCode: CodeLineV2Element['children'][1] = {
         type: ELEMENT_CODE_LINE_V2_CODE,
-        children: code.children as CodeLineV2Element['children'][1]['children'],
+        children: structuredClone(code.children) as CodeLineV2Element['children'][1]['children'],
       };
 
       apply({
