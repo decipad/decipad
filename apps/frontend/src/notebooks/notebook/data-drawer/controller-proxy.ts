@@ -1,6 +1,7 @@
 import { DataTabChildrenElement, TopLevelValue } from '@decipad/editor-types';
 import { EditorController } from '@decipad/notebook-tabs';
-import { isElement, TOperation } from '@udecode/plate-common';
+import { isElement, TEditor, TOperation } from '@udecode/plate-common';
+import { Subscription } from 'rxjs';
 import { Path } from 'slate';
 
 export const findTopLevelEntry = (
@@ -45,4 +46,45 @@ export const controllerProxy = (
       path: [...path, ...op.path.slice(1)],
     });
   };
+};
+
+export const controllerReverseProxy = <T extends TEditor>(
+  controller: EditorController,
+  editor: T,
+  blockId: string
+): Subscription => {
+  return controller.events.subscribe((e) => {
+    if (
+      e.type !== 'root-any-change' ||
+      e.op == null ||
+      e.op.type === 'set_selection' ||
+      e.op.type === 'move_node' ||
+      e.op.type === 'merge_node' ||
+      e.op.type === 'split_node'
+    ) {
+      return;
+    }
+
+    const entry = findTopLevelEntry(controller, blockId);
+    if (entry == null) {
+      return;
+    }
+
+    const [, path] = entry;
+    if (path.length < 2 || e.op.path.length < 2) {
+      return;
+    }
+
+    const [tabIndex, blockIndex] = path;
+    const [opTabIndex, opBlockIndex] = e.op.path;
+
+    if (tabIndex !== opTabIndex || blockIndex !== opBlockIndex) {
+      return;
+    }
+
+    editor.apply({
+      ...e.op,
+      path: e.op.path.slice(1),
+    });
+  });
 };

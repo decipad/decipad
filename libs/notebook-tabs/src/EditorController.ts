@@ -637,6 +637,8 @@ export class EditorController implements RootEditorController {
       return;
     }
 
+    this.events.next({ type: 'root-any-change', op });
+
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
