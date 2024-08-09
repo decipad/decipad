@@ -89,21 +89,35 @@ export const useEditingDataDrawer = (
 
     const proxy = controllerProxy(controller, editingId);
 
-    codeEditor.apply = function proxyToController(op) {
-      // eslint-disable-next-line no-param-reassign
-      op.FROM_DATA_DRAWER = true;
-      apply(op);
-
-      if (!op.FROM_PROXY) {
-        proxy(op);
-      }
-    };
-
     const reverseProxySub = controllerReverseProxy(
       controller,
       codeEditor,
       editingId
     );
+
+    codeEditor.apply = function proxyToController(op) {
+      if (op.type === 'set_selection') {
+        apply(op);
+        return;
+      }
+
+      debugger;
+
+      //
+      // Similar logic to EditorController and subeditors.
+      // We apply to the proxy first, then we apply logally.
+      // So the operations go:
+      // Local editor ---> Controller --> Apply to local editor.
+      //
+
+      if (op.FROM_PROXY) {
+        apply(op);
+        return;
+      }
+
+      proxy(op);
+    };
+
 
     if (block != null) {
       const [node] = block;
