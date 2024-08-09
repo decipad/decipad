@@ -952,6 +952,9 @@ test('basic private publishing analytics test @publishing-v2', async ({
     await testUser.page.getByText('Make link public').click();
     await testUser.page.getByText('Publish Link').click();
     await testUser.page.getByText('Copy Link').click();
+    await testUser.page
+      .getByRole('button', { name: 'test link Duplicate' })
+      .click();
 
     clipboardText = (
       (await testUser.page.evaluate('navigator.clipboard.readText()')) as string
@@ -972,7 +975,7 @@ test('basic private publishing analytics test @publishing-v2', async ({
   });
 
   await expect(
-    testUser.page.getByText('testing publishing analytics')
+    unregisteredUser.page.getByText('testing publishing analytics')
   ).toBeVisible();
   await expect(
     testUser.page.getByRole('button', { name: 'LineChart' }).getByText('1')
