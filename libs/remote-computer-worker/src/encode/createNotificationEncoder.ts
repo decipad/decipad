@@ -13,7 +13,7 @@ export const createNotificationEncoder = (
     subscriptionId: string,
     notification: TBaseNotificationParams<TMeta>
   ): Promise<TSerializedNotificationParams<TMeta>> => {
-    const { result } = notification;
+    const { result, blockId } = notification;
     const { meta } = result ?? {};
     const metaValue = meta?.();
     const serializedMeta = metaValue && {
@@ -28,7 +28,7 @@ export const createNotificationEncoder = (
           ? result
           : {
               type: result.type,
-              value: await encodeResult(result),
+              value: await encodeResult(blockId, result),
               meta: serializedMeta,
             },
     };

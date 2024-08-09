@@ -31,7 +31,7 @@ export const encodeBlockResult = async (
       ...result,
       result: {
         type: typeBuffer.seal(typeSize),
-        value: await encodeResult(result.result),
+        value: await encodeResult(result.id, result.result),
       },
     };
   }

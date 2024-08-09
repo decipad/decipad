@@ -6,12 +6,13 @@ import { Unknown } from '@decipad/language-interfaces';
 import { encodeColumn } from '@decipad/remote-computer-codec';
 import { RPC } from '@decipad/postmessage-rpc';
 // eslint-disable-next-line no-restricted-imports
-import type { TBaseNotificationParams } from '../types';
+import type { RemoteValueStore, TBaseNotificationParams } from '../types';
 import { encodeTable } from '../encode/encodeTable';
 import { createNotificationEncoder } from '../encode/createNotificationEncoder';
 import type { CreateWorkerWorkerOptions, TUnsubscribe } from './types';
 import { debug } from './debug';
 import { encodeMetaLabels } from '../encode/encodeMetaLabels';
+import { createRemoteValueStore } from './createRemoteValueStore';
 
 const unknownRemoteValue: Result.Result = {
   type: { kind: 'anything' },
@@ -34,7 +35,7 @@ export const createWorkerWorker = <
   TNotification,
   TSerializedNotification
 >) => {
-  const remoteValueStore: Map<string, Result.Result> = new Map();
+  const remoteValueStore: RemoteValueStore = createRemoteValueStore();
   const serializeNotification = (
     serializeNotificationFromStore ?? createNotificationEncoder
   )(remoteValueStore);

@@ -10,6 +10,7 @@ import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
 
 export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
+    blockId: string | undefined,
     buffer: DataView,
     offset: number,
     result: Result.Result
@@ -48,14 +49,17 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
             console.error('error storing meta labels', err);
           });
 
-        remoteValueStore.set(valueId, { type, value, meta });
+        remoteValueStore.set(blockId, valueId, { type, value, meta });
         // just send the id of the value so that it can be streamed later
         return encodeString(buffer, offset, valueId);
       }
     }
   };
 
-  return async (result: Result.Result): Promise<ArrayBuffer> => {
+  return async (
+    blockId: string | undefined,
+    result: Result.Result
+  ): Promise<ArrayBuffer> => {
     const targetBuffer = new Value.GrowableDataView(
       new ArrayBuffer(initialBufferSize, {
         maxByteLength: maxBufferSize,
@@ -63,6 +67,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
       { pageSize }
     );
     const finalOffset = await recursiveSerializeRemoteValue(
+      blockId,
       targetBuffer,
       0,
       result

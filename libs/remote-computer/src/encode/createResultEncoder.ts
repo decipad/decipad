@@ -24,7 +24,7 @@ export const createResultEncoder = (store: RemoteValueStore) => {
     const typeLength = encodeType(typeBuffer, 0, result.type);
     return {
       type: typeBuffer.seal(typeLength),
-      value: await encodeValue(result),
+      value: await encodeValue(undefined, result),
     };
   };
 };

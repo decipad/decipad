@@ -40,7 +40,11 @@ export const encodeTable = async (
       indexedBy: type.indexName,
     };
     const valueId = nanoid();
-    remoteValueStore.set(valueId, { type: encoderSType, value: col, meta });
+    remoteValueStore.set(undefined, valueId, {
+      type: encoderSType,
+      value: col,
+      meta,
+    });
     // just send the id of the value so that it can be streamed later
     offset = encodeString(targetBuffer, offset, valueId);
   }
