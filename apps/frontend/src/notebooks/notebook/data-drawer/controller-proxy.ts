@@ -60,7 +60,8 @@ export const controllerReverseProxy = <T extends TEditor>(
       e.op.type === 'set_selection' ||
       e.op.type === 'move_node' ||
       e.op.type === 'merge_node' ||
-      e.op.type === 'split_node'
+      e.op.type === 'split_node' ||
+      e.op.FROM_DATA_DRAWER
     ) {
       return;
     }
@@ -85,6 +86,7 @@ export const controllerReverseProxy = <T extends TEditor>(
     editor.apply({
       ...e.op,
       path: e.op.path.slice(1),
+      FROM_PROXY: true,
     });
   });
 };

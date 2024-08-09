@@ -24,7 +24,11 @@ import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { useEffect, useState } from 'react';
-import { controllerProxy, findTopLevelEntry } from './controller-proxy';
+import {
+  controllerProxy,
+  controllerReverseProxy,
+  findTopLevelEntry,
+} from './controller-proxy';
 import { useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 
@@ -86,9 +90,20 @@ export const useEditingDataDrawer = (
     const proxy = controllerProxy(controller, editingId);
 
     codeEditor.apply = function proxyToController(op) {
+      // eslint-disable-next-line no-param-reassign
+      op.FROM_DATA_DRAWER = true;
       apply(op);
-      proxy(op);
+
+      if (!op.FROM_PROXY) {
+        proxy(op);
+      }
     };
+
+    const reverseProxySub = controllerReverseProxy(
+      controller,
+      codeEditor,
+      editingId
+    );
 
     if (block != null) {
       const [node] = block;
@@ -125,6 +140,7 @@ export const useEditingDataDrawer = (
 
     return () => {
       codeEditor.apply = apply;
+      reverseProxySub.unsubscribe();
     };
   }, [codeEditor, controller, block, editingId]);
 
@@ -142,7 +158,7 @@ type UseCreatingDataDrawerReturn = {
 
 export const useCreatingDataDrawer = (
   onEditVariable: (editingId: string) => void
-) => {
+): UseCreatingDataDrawerReturn => {
   const { computer, controller } = useDataDrawerContext();
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
