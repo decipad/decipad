@@ -8,7 +8,6 @@ import { DragHandle } from '../../../icons';
 import { cssVar, p14Medium } from '../../../primitives';
 import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
-import { noop } from '@decipad/utils';
 
 interface NumberProps {
   name: string;
@@ -25,7 +24,6 @@ export const NumberCatalogItem = ({
   onDragStart,
   onDragEnd,
   onClick,
-  isDataTab = false,
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);

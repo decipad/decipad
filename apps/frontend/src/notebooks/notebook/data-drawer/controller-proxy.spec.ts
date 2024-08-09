@@ -315,22 +315,22 @@ describe('Proxy between controller -> data-drawer', () => {
   it('proxies from elements that arent 0 path', () => {
     const PROXY_NODE = {
       id: '2',
-      children: [{ text:'proxied'}]
+      children: [{ text: 'proxied' }],
     };
 
     controller.apply({
       type: 'insert_node',
       node: {
-      id: '1',
-      children: [{ text: '' }],
-    } as any,
+        id: '1',
+        children: [{ text: '' }],
+      } as any,
       path: [2, 0],
     });
 
     controller.apply({
       type: 'insert_node',
       node: PROXY_NODE as any,
-      path: [2, 1]
+      path: [2, 1],
     });
 
     const dataDrawerEditor = createPlateEditor({
@@ -345,7 +345,7 @@ describe('Proxy between controller -> data-drawer', () => {
       type: 'insert_text',
       path: [2, 1, 0],
       offset: 0,
-      text: 'op-'
+      text: 'op-',
     });
 
     expect(dataDrawerEditor.children).toMatchInlineSnapshot(`
@@ -360,5 +360,5 @@ describe('Proxy between controller -> data-drawer', () => {
         },
       ]
     `);
-  })
+  });
 });

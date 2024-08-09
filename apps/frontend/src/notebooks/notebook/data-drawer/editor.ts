@@ -74,7 +74,7 @@ export const createDataDrawerEditor = (
 type UseEditorDataDrawerReturn = {
   block: DataTabChildrenElement | undefined;
   codeEditor: PlateEditor<DataDrawerEditorValue>;
-  ref: RefObject<HTMLDivElement>
+  ref: RefObject<HTMLDivElement>;
 };
 
 export const useEditingDataDrawer = (
@@ -117,7 +117,6 @@ export const useEditingDataDrawer = (
       proxy(op);
     };
 
-
     if (block != null) {
       const [node] = block;
       const [varName, code] = node.children;
@@ -132,13 +131,16 @@ export const useEditingDataDrawer = (
 
       const editedVarName: CodeLineV2Element['children'][0] = {
         type: ELEMENT_STRUCTURED_VARNAME,
-        children:
-          structuredClone(varName.children) as CodeLineV2Element['children'][0]['children'],
+        children: structuredClone(
+          varName.children
+        ) as CodeLineV2Element['children'][0]['children'],
       };
 
       const editedCode: CodeLineV2Element['children'][1] = {
         type: ELEMENT_CODE_LINE_V2_CODE,
-        children: structuredClone(code.children) as CodeLineV2Element['children'][1]['children'],
+        children: structuredClone(
+          code.children
+        ) as CodeLineV2Element['children'][1]['children'],
       };
 
       apply({
@@ -164,7 +166,7 @@ export const useEditingDataDrawer = (
   return {
     block: block == null ? undefined : (block[0] as DataTabChildrenElement),
     codeEditor,
-    ref
+    ref,
   };
 };
 
@@ -237,7 +239,7 @@ export const useCreatingDataDrawer = (
     error,
     setError,
     codeEditor,
-    ref
+    ref,
   };
 };
 
