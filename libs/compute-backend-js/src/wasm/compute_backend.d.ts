@@ -126,6 +126,11 @@ export class ComputeBackend {
   mean_result_fraction_column(result: object): object;
 /**
 * @param {object} result
+* @returns {object}
+*/
+  median_result_fraction_column(result: object): object;
+/**
+* @param {object} result
 * @returns {boolean}
 */
   test_deserialization(result: object): boolean;

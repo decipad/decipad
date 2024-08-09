@@ -19,6 +19,7 @@ export function computebackend_sumif_result_fraction_column(a: number, b: number
 export function computebackend_min_result_fraction_column(a: number, b: number): number;
 export function computebackend_max_result_fraction_column(a: number, b: number): number;
 export function computebackend_mean_result_fraction_column(a: number, b: number): number;
+export function computebackend_median_result_fraction_column(a: number, b: number): number;
 export function computebackend_test_deserialization(a: number, b: number): number;
 export function computebackend_gt_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_ge_mask(a: number, b: number, c: number, d: number, e: number): number;

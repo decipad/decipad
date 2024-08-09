@@ -11,6 +11,7 @@ import {
   Type,
   Value,
   compare,
+  serializeType,
   buildType as t,
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
@@ -163,29 +164,25 @@ const median = async (
   [value]: ValueTypes.Value[],
   [type]: Type[] = []
 ): Promise<ValueTypes.Value> => {
-  if (!Value.isColumnLike(value)) {
-    return Promise.resolve(value);
-  }
+  const column = Value.getColumnLike(value);
 
-  const sortedValues = await sort(value, compare);
-  const length = await sortedValues.rowCount();
-  const rightCenterPos = Math.floor(length / 2);
-  const rightCenter = await getDefined(
-    await sortedValues.atIndex(rightCenterPos)
-  ).getData();
-  if (length % 2 === 1) {
-    return Value.fromJS(
-      rightCenter as Value.FromJSArg,
-      Value.defaultValue(type)
-    );
-  }
-  const leftCenter = coherceToFraction(
-    await getDefined(await sortedValues.atIndex(rightCenterPos - 1)).getData()
+  const col = await serializeResult({
+    type: serializeType(type),
+    value: await column.getData(),
+  });
+
+  const resultCodec = z.object({
+    type: z.instanceof(BigUint64Array),
+    data: z.instanceof(Uint8Array),
+  });
+  const serializedResult = resultCodec.parse(
+    computeBackendSingleton.computeBackend.median_result_fraction_column(col)
   );
-  return Value.fromJS(
-    leftCenter.add(coherceToFraction(rightCenter)).div(TWO),
-    Value.defaultValue(type)
-  );
+  const deciNumberResultCodec = z.object({
+    value: z.instanceof(DeciNumber),
+  });
+  const med = deciNumberResultCodec.parse(deserializeResult(serializedResult));
+  return Value.Scalar.fromValue(med.value);
 };
 
 const stddev = async ([
