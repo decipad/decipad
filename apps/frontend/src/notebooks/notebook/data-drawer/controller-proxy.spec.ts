@@ -3,6 +3,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { controllerProxy, controllerReverseProxy } from './controller-proxy';
 import { createPlateEditor } from '@udecode/plate-common';
+import { CREATING_VARIABLE_INITIAL_VALUE } from './editor';
 
 describe('Proxy from data-drawer -> controller', () => {
   let controller = new EditorController('id', []);
@@ -176,9 +177,9 @@ describe.only('Proxy between controller -> data-drawer', () => {
       path: [2, 0],
     });
 
-    const dataDrawerEditor = createPlateEditor();
-    dataDrawerEditor.children = [];
-    dataDrawerEditor.normalize();
+    const dataDrawerEditor = createPlateEditor({
+      disableCorePlugins: { react: true },
+    });
 
     dataDrawerEditor.apply({
       type: 'insert_node',
@@ -207,5 +208,107 @@ describe.only('Proxy between controller -> data-drawer', () => {
         },
       ]
     `);
+  });
+
+  it('proxies more complex elements', () => {
+    controller.apply({
+      type: 'insert_node',
+      node: CREATING_VARIABLE_INITIAL_VALUE[0] as any,
+      path: [2, 0],
+    });
+
+    const dataDrawerEditor = createPlateEditor({
+      disableCorePlugins: { react: true },
+    });
+
+    dataDrawerEditor.children = CREATING_VARIABLE_INITIAL_VALUE;
+
+    controllerReverseProxy(
+      controller,
+      dataDrawerEditor,
+      CREATING_VARIABLE_INITIAL_VALUE[0].id!
+    );
+
+    controller.apply({
+      type: 'insert_text',
+      offset: 0,
+      text: 'adding to var_name',
+      path: [2, 0, 0, 0],
+    });
+
+    controller.apply({
+      type: 'insert_text',
+      offset: 0,
+      text: 'adding to code',
+      path: [2, 0, 1, 0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        something: true,
+        text: 'extra_leaf_node',
+      },
+      path: [2, 0, 1, 1],
+    });
+
+    expect(dataDrawerEditor.children).toMatchObject([
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'adding to var_name',
+              },
+            ],
+            type: 'structured_varname',
+          },
+          {
+            children: [
+              {
+                text: 'adding to code',
+              },
+              {
+                something: true,
+                text: 'extra_leaf_node',
+              },
+            ],
+            type: 'code_line_v2_code',
+          },
+        ],
+        type: 'code_line_v2',
+      },
+    ]);
+
+    controller.apply({
+      type: 'remove_node',
+      node: (dataDrawerEditor.children[0].children[1].children as any)[0],
+      path: [2, 0, 1, 0],
+    });
+
+    expect(dataDrawerEditor.children).toMatchObject([
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'adding to var_name',
+              },
+            ],
+            type: 'structured_varname',
+          },
+          {
+            children: [
+              {
+                something: true,
+                text: 'extra_leaf_node',
+              },
+            ],
+            type: 'code_line_v2_code',
+          },
+        ],
+        type: 'code_line_v2',
+      },
+    ]);
   });
 });
