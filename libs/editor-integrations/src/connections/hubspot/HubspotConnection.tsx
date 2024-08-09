@@ -28,7 +28,7 @@ export const HubspotConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
 
   return (
     <Wrapper>
-      <p>Placeholder for hubspot designs</p>
+      <p>Placeholder for HubSpot designs</p>
       <div>
         <input
           ref={inputUrlRef}

@@ -1,5 +1,5 @@
 import { importFromUnknown } from './importFromUnknown';
-import { decipad, gsheets, notion, mysql, csv } from './providers';
+import { decipad, gsheets, notion, mysql, csv, hubspot } from './providers';
 import type { ImportOptions, ImportParams, ImportResult } from './types';
 
 const internalTryImport = (
@@ -7,6 +7,8 @@ const internalTryImport = (
   options: ImportOptions = {}
 ): Promise<ImportResult[]> => {
   if (params.provider) {
+    console.log('paras: ', params);
+
     switch (params.provider) {
       case 'gsheets':
         return gsheets.import(params, options);
@@ -18,6 +20,8 @@ const internalTryImport = (
         return mysql.import(params, options);
       case 'csv':
         return csv.import(params, options);
+      case 'hubspot':
+        return hubspot.import(params, options);
     }
   }
   return importFromUnknown(params.computer, params.proxy ?? params.url, {
