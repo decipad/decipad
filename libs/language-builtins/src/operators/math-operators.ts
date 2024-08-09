@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+import { z } from 'zod';
 import type { DeciNumberBase } from '@decipad/number';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, produce, getInstanceof } from '@decipad/utils';
@@ -77,11 +78,19 @@ const max = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
     },
   });
 
-  const max = deserializeResult(
+  const resultCodec = z.object({
+    type: z.instanceof(BigUint64Array),
+    data: z.instanceof(Uint8Array),
+  });
+  const serializedResult = resultCodec.parse(
     computeBackendSingleton.computeBackend.max_result_fraction_column(col)
   );
+  const deciNumberResultCodec = z.object({
+    value: z.instanceof(DeciNumber),
+  });
+  const max = deciNumberResultCodec.parse(deserializeResult(serializedResult));
 
-  return Value.Scalar.fromValue(max);
+  return Value.Scalar.fromValue(max.value);
 };
 
 const min = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
@@ -126,7 +135,7 @@ const average = async ([
     },
   });
 
-  const meain =
+  const mean =
     computeBackendSingleton.computeBackend.mean_result_fraction_column(col);
 
   return Value.Scalar.fromValue(mean);
