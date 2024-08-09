@@ -1,6 +1,6 @@
 /* eslint-disable no-bitwise */
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
+import { Value, serializeType } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
@@ -15,21 +15,12 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [[2]],
     isReducer: true,
-    fnValues: async ([nums]) => {
+    fnValues: async ([nums], [numsType]) => {
       const column = Value.getColumnLike(nums);
-      column.values();
 
       const col = await serializeResult({
-        type: {
-          kind: 'column',
-          cellType: { kind: 'number' },
-          indexedBy: null,
-        },
-        async *value() {
-          for await (const v of column.values()) {
-            yield coherceToFraction(await v.getData());
-          }
-        },
+        type: serializeType(numsType),
+        value: await column.getData(),
       });
 
       const sum =
