@@ -7,6 +7,7 @@ import { coherceToFraction } from '../utils/coherceToFraction';
 import {
   computeBackendSingleton,
   serializeResult,
+  deserializeResult,
 } from '@decipad/compute-backend-js';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
@@ -23,8 +24,9 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         value: await column.getData(),
       });
 
-      const sum =
-        computeBackendSingleton.computeBackend.sum_result_fraction_column(col);
+      const sum = deserializeResult(
+        computeBackendSingleton.computeBackend.sum_result_fraction_column(col)
+      );
 
       return Value.Scalar.fromValue(sum);
     },

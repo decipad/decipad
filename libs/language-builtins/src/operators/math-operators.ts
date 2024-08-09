@@ -23,6 +23,7 @@ import { div } from './div';
 import {
   computeBackendSingleton,
   serializeResult,
+  deserializeResult,
 } from '@decipad/compute-backend-js';
 
 const removeUnit = produce((t: Type) => {
@@ -76,8 +77,9 @@ const max = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
     },
   });
 
-  const max =
-    computeBackendSingleton.computeBackend.max_result_fraction_column(col);
+  const max = deserializeResult(
+    computeBackendSingleton.computeBackend.max_result_fraction_column(col)
+  );
 
   return Value.Scalar.fromValue(max);
 };
@@ -124,7 +126,7 @@ const average = async ([
     },
   });
 
-  const mean =
+  const meain =
     computeBackendSingleton.computeBackend.mean_result_fraction_column(col);
 
   return Value.Scalar.fromValue(mean);
