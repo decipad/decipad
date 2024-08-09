@@ -567,3 +567,43 @@ test('check live collaboration same notebook', async ({
     );
   });
 });
+
+test('basic notebook comments @comments', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  await test.step('create 4 new tabs tabs called Tab #', async () => {
+    await testUser.goToWorkspace();
+    await testUser.workspace.newWorkspace('@n1n.co team');
+    await testUser.createNewNotebook();
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('This is a pragraph');
+    await testUser.notebook.inviteUser(anotherTestUser.email, 'editor');
+
+    const notebookURL = testUser.page.url();
+
+    await anotherTestUser.page.goto(notebookURL);
+    await anotherTestUser.notebook.waitForEditorToLoad();
+    await anotherTestUser.page.getByText('This is a pragraph').hover();
+
+    await anotherTestUser.page
+      .getByRole('button', { name: 'Chat' })
+      .first()
+      .click();
+
+    await anotherTestUser.page
+      .getByPlaceholder('Add a comment')
+      .fill('this is a comment');
+
+    await anotherTestUser.page.keyboard.press('Enter');
+
+    await testUser.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .getByRole('img', { name: 'Chat' })
+      .click();
+
+    await testUser.page.getByText(/1 comment/).click();
+    await expect(testUser.page.getByText('this is a comment')).toBeVisible();
+  });
+});
