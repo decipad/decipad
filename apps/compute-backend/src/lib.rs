@@ -12,9 +12,9 @@ use js_sys::Float64Array;
 use js_sys::{BigInt64Array, Object};
 use num::integer::lcm;
 use parse::csv_to_parsed;
-use value::sorted_column::SortedColumn;
 use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
+use value::sorted_column::SortedColumn;
 use wasm_bindgen::prelude::*;
 pub mod deci_result;
 
@@ -261,11 +261,10 @@ impl ComputeBackend {
     }
 
     pub fn median_result_fraction_column(&self, result: js_sys::Object) -> Object {
-      let res = deserialize_result(result).unwrap();
-      let mut s = SortedColumn::new(res);
-      s.sort_and_save();
-      log(&s.get_sorted().get_string());
-      serialize_result(s.median())
+        let res = deserialize_result(result).unwrap();
+        let mut s = SortedColumn::new(res);
+        s.sort_and_save();
+        serialize_result(s.median())
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
