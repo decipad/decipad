@@ -110,10 +110,19 @@ const min = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
     },
   });
 
-  const min =
-    computeBackendSingleton.computeBackend.min_result_fraction_column(col);
+  const resultCodec = z.object({
+    type: z.instanceof(BigUint64Array),
+    data: z.instanceof(Uint8Array),
+  });
+  const serializedResult = resultCodec.parse(
+    computeBackendSingleton.computeBackend.min_result_fraction_column(col)
+  );
+  const deciNumberResultCodec = z.object({
+    value: z.instanceof(DeciNumber),
+  });
+  const min = deciNumberResultCodec.parse(deserializeResult(serializedResult));
 
-  return Value.Scalar.fromValue(min);
+  return Value.Scalar.fromValue(min.value);
 };
 
 const average = async ([
@@ -135,10 +144,19 @@ const average = async ([
     },
   });
 
-  const mean =
-    computeBackendSingleton.computeBackend.mean_result_fraction_column(col);
+  const resultCodec = z.object({
+    type: z.instanceof(BigUint64Array),
+    data: z.instanceof(Uint8Array),
+  });
+  const serializedResult = resultCodec.parse(
+    computeBackendSingleton.computeBackend.mean_result_fraction_column(col)
+  );
+  const deciNumberResultCodec = z.object({
+    value: z.instanceof(DeciNumber),
+  });
+  const mean = deciNumberResultCodec.parse(deserializeResult(serializedResult));
 
-  return Value.Scalar.fromValue(mean);
+  return Value.Scalar.fromValue(mean.value);
 };
 
 const median = async (

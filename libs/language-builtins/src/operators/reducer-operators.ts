@@ -1,7 +1,9 @@
 /* eslint-disable no-bitwise */
 // eslint-disable-next-line no-restricted-imports
+import { z } from 'zod';
 import { Value, serializeType } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
+import DeciNumber from '@decipad/number';
 import type { BuiltinSpec } from '../types';
 import { coherceToFraction } from '../utils/coherceToFraction';
 import {
@@ -24,11 +26,21 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         value: await column.getData(),
       });
 
-      const sum = deserializeResult(
+      const resultCodec = z.object({
+        type: z.instanceof(BigUint64Array),
+        data: z.instanceof(Uint8Array),
+      });
+      const serializedResult = resultCodec.parse(
         computeBackendSingleton.computeBackend.sum_result_fraction_column(col)
       );
+      const deciNumberResultCodec = z.object({
+        value: z.instanceof(DeciNumber),
+      });
+      const sum = deciNumberResultCodec.parse(
+        deserializeResult(serializedResult)
+      );
 
-      return Value.Scalar.fromValue(sum);
+      return Value.Scalar.fromValue(sum.value);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
