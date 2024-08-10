@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-
+import isArrayBuffer from 'lodash/isArrayBuffer';
 import type {
   BlockResult,
   IdentifiedError,
@@ -14,7 +14,7 @@ import {
 import type { SerializedBlockResult } from '../types/serializedTypes';
 import { decodeMooToken } from './decodeMooToken';
 import { decodeBracketError } from './decodeBracketError';
-import isArrayBuffer from 'lodash/isArrayBuffer';
+import { debug } from '../debug';
 
 export const decodeBlockResult = async (
   context: ClientWorkerContext,
@@ -47,6 +47,8 @@ export const decodeBlockResult = async (
           if (!valueId) {
             return undefined;
           }
+
+          debug('going to call RPC for getting meta for value', valueId);
           return {
             labels: context.rpc
               .call('getMeta', { valueId })

@@ -12,6 +12,8 @@ export const encodeTable = async (
 ): Promise<ArrayBuffer> => {
   const { type, value, meta } = result;
   if (type.kind !== 'table' && type.kind !== 'materialized-table') {
+    // eslint-disable-next-line no-console
+    console.warn('Unexpected type', type);
     throw new TypeError(`Expected table-like type and got ${type.kind}`);
   }
   let offset = 0;

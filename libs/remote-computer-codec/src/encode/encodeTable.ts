@@ -9,6 +9,8 @@ export const encodeTable = async (
 ): Promise<number> => {
   const { type, value, meta } = result;
   if (type.kind !== 'table' && type.kind !== 'materialized-table') {
+    // eslint-disable-next-line no-console
+    console.warn('Unexpected type', type);
     throw new TypeError('Table: Expected table type');
   }
   let offset = _offset;

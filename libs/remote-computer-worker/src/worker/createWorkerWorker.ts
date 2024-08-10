@@ -92,12 +92,10 @@ export const createWorkerWorker = <
       start?: number;
       end?: number;
     }): Promise<ArrayBuffer> => {
-      console.log('getMeta', valueId, { start, end });
-      // debug('getMeta', valueId, { start, end });
+      debug('getMeta', valueId, { start, end });
       await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
       const labels = ((await value.meta?.()?.labels) ?? []).slice(start, end);
-      console.log('got labels', labels);
       return encodeMetaLabels(labels);
     }
   );
@@ -105,6 +103,7 @@ export const createWorkerWorker = <
   // This is called by the client to garbage-collect a value
   rpc.expose('releaseValue', ({ valueId }: { valueId: string }) => {
     debug('releaseValue', valueId);
+    console.log('releaseValue', valueId);
     remoteValueStore.delete(valueId);
   });
 

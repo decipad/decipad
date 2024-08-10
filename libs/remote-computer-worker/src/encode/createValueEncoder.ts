@@ -41,14 +41,6 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
       case 'materialized-column':
       case 'column': {
         const valueId = nanoid();
-        meta?.()
-          ?.labels?.then((labels) => {
-            console.log('storing meta labels', valueId, labels);
-          })
-          .catch((err) => {
-            console.error('error storing meta labels', err);
-          });
-
         remoteValueStore.set(blockId, valueId, { type, value, meta });
         // just send the id of the value so that it can be streamed later
         return encodeString(buffer, offset, valueId);

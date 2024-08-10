@@ -536,7 +536,6 @@ export const createRemoteComputerClientFromWorker = (
         _,
         result: Result.Result<'materialized-column'> | Result.Result<'column'>
       ): Promise<DimensionExplanation[] | undefined> => {
-        console.log('explainDimensions$', result);
         const deserialisedType = deserializeType(result.type);
         const dimensions = linearizeType(deserialisedType);
         dimensions.pop(); // remove tip
@@ -548,15 +547,12 @@ export const createRemoteComputerClientFromWorker = (
 
         const labels = (await result.meta?.()?.labels) ?? [];
 
-        console.log('labels:', labels);
-
         return zip(dimensions, deepLengths, labels).map(
           ([type, dimensionLength, thisDimLabels]) => {
             const { indexedBy: tableAbstractName } = type ?? {};
             const tableUserBlock =
               (tableAbstractName && this.getVarBlock(tableAbstractName)) ||
               undefined;
-            console.log('table user block is:', tableUserBlock);
             const indexedBy =
               tableUserBlock?.definesVariable ?? tableAbstractName ?? undefined;
 
