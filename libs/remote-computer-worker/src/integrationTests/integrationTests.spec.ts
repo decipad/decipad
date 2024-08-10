@@ -521,14 +521,16 @@ describe('remote computer worker integration tests', () => {
               expect(col12ResultValue).toMatchObject([N(110), N(120)]);
               const col2ResultValue = await all(col2(1, 3));
               expect(col2ResultValue).toMatchObject([N(17), N(18)]);
-              await expect(meta.labels).resolves.toMatchInlineSnapshot(`
+              await expect(meta().labels).resolves.toMatchInlineSnapshot(`
                 [
-                  "a",
-                  "b",
-                  "c",
-                  "d",
-                  "e",
-                  "f",
+                  [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f",
+                  ],
                 ]
               `);
               resolve();

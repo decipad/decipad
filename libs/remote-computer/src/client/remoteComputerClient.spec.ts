@@ -103,7 +103,7 @@ describe('remote computer client', () => {
                       "epoch": 1n,
                       "id": "block-0",
                       "result": {
-                        "meta": undefined,
+                        "meta": [Function],
                         "type": {
                           "kind": "number",
                           "unit": null,
@@ -138,7 +138,7 @@ describe('remote computer client', () => {
                       "epoch": 1n,
                       "id": "block-1",
                       "result": {
-                        "meta": undefined,
+                        "meta": [Function],
                         "type": {
                           "kind": "number",
                           "unit": null,
@@ -173,7 +173,7 @@ describe('remote computer client', () => {
                       "epoch": 1n,
                       "id": "block-2",
                       "result": {
-                        "meta": undefined,
+                        "meta": [Function],
                         "type": {
                           "kind": "number",
                           "unit": null,
@@ -217,7 +217,7 @@ describe('remote computer client', () => {
                       "epoch": 1n,
                       "id": "block-3",
                       "result": {
-                        "meta": undefined,
+                        "meta": [Function],
                         "type": {
                           "columnNames": [
                             "C1",
@@ -261,7 +261,7 @@ describe('remote computer client', () => {
                       "epoch": 1n,
                       "id": "block-4",
                       "result": {
-                        "meta": undefined,
+                        "meta": [Function],
                         "type": {
                           "cellType": {
                             "kind": "number",
@@ -319,7 +319,7 @@ describe('remote computer client', () => {
                     "epoch": 1n,
                     "id": "block-0",
                     "result": {
-                      "meta": undefined,
+                      "meta": [Function],
                       "type": {
                         "kind": "number",
                         "unit": null,
@@ -354,7 +354,7 @@ describe('remote computer client', () => {
                     "epoch": 1n,
                     "id": "block-1",
                     "result": {
-                      "meta": undefined,
+                      "meta": [Function],
                       "type": {
                         "kind": "number",
                         "unit": null,
@@ -389,7 +389,7 @@ describe('remote computer client', () => {
                     "epoch": 1n,
                     "id": "block-2",
                     "result": {
-                      "meta": undefined,
+                      "meta": [Function],
                       "type": {
                         "kind": "number",
                         "unit": null,
@@ -433,7 +433,7 @@ describe('remote computer client', () => {
                     "epoch": 1n,
                     "id": "block-3",
                     "result": {
-                      "meta": undefined,
+                      "meta": [Function],
                       "type": {
                         "columnNames": [
                           "C1",
@@ -477,7 +477,7 @@ describe('remote computer client', () => {
                     "epoch": 1n,
                     "id": "block-4",
                     "result": {
-                      "meta": undefined,
+                      "meta": [Function],
                       "type": {
                         "cellType": {
                           "kind": "number",
@@ -528,7 +528,7 @@ describe('remote computer client', () => {
         "epoch": 1n,
         "id": "block-0",
         "result": {
-          "meta": undefined,
+          "meta": [Function],
           "type": {
             "kind": "number",
             "unit": null,
@@ -789,7 +789,7 @@ describe('remote computer client', () => {
               "epoch": 1n,
               "id": "block-2",
               "result": {
-                "meta": undefined,
+                "meta": [Function],
                 "type": {
                   "kind": "number",
                   "unit": null,
@@ -946,7 +946,7 @@ describe('remote computer client', () => {
               "epoch": 1n,
               "id": "block-2",
               "result": {
-                "meta": undefined,
+                "meta": [Function],
                 "type": {
                   "kind": "number",
                   "unit": null,
@@ -1350,7 +1350,7 @@ describe('remote computer client', () => {
           expect(await materializeResult(getDefined(result.result)))
             .toMatchInlineSnapshot(`
               {
-                "meta": undefined,
+                "meta": [Function],
                 "type": {
                   "cellType": {
                     "kind": "number",
@@ -1411,7 +1411,7 @@ describe('remote computer client', () => {
                   "epoch": 1n,
                   "id": "block-id",
                   "result": {
-                    "meta": undefined,
+                    "meta": [Function],
                     "type": {
                       "columnNames": [
                         "Column1",
@@ -1459,7 +1459,7 @@ describe('remote computer client', () => {
                   "epoch": 1n,
                   "id": "block-id--0",
                   "result": {
-                    "meta": undefined,
+                    "meta": [Function],
                     "type": {
                       "cellType": {
                         "kind": "number",
@@ -1493,7 +1493,7 @@ describe('remote computer client', () => {
                   "epoch": 1n,
                   "id": "block-id--1",
                   "result": {
-                    "meta": undefined,
+                    "meta": [Function],
                     "type": {
                       "cellType": {
                         "kind": "number",
@@ -1523,7 +1523,7 @@ describe('remote computer client', () => {
                     },
                   },
                 },
-              }
+              },
             }
           `);
           resolve();
