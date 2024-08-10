@@ -42,13 +42,13 @@ describe('interpreter', () => {
       n('block', n('assign', n('def', 'A'), l(42))),
     ];
 
-    expect(await run(basicProgram, ['A'])).toEqual([N(42)]);
+    expect(await run(basicProgram, ['A'])).toEqual([[N(42), undefined]]);
   });
 
   it('Gets specific statement', async () => {
     const basicProgram = [n('block', c('+', l(1), l(1)))];
 
-    expect(await run(basicProgram, [[0, 0]])).toEqual([N(2)]);
+    expect(await run(basicProgram, [[0, 0]])).toEqual([[N(2), undefined]]);
   });
 
   it('can return multiple results', async () => {
@@ -59,8 +59,8 @@ describe('interpreter', () => {
     );
 
     expect(await run([multipleResults], ['Variable', [0, 1]])).toEqual([
-      N(1),
-      N(3),
+      [N(1), undefined],
+      [N(3), undefined],
     ]);
   });
 
