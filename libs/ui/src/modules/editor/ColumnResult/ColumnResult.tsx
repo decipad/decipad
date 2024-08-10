@@ -1,5 +1,5 @@
-import { FC, useEffect, useState } from 'react';
-import { concatMap, distinctUntilChanged } from 'rxjs';
+import { FC, useCallback, useEffect, useState } from 'react';
+import { concatMap } from 'rxjs';
 import { CodeResultProps } from '../../../types';
 import { LabeledColumnResult } from './LabeledColumnResult';
 import { SimpleColumnResult } from './SimpleColumnResult';
@@ -15,20 +15,22 @@ export const ColumnResult: FC<
     undefined
   );
 
+  const setLabelsSafe = useCallback(
+    (newLabels: DimensionExplanation[] | undefined) => {
+      if (newLabels && !dequal(newLabels, labels)) {
+        setLabels(newLabels);
+      }
+    },
+    [labels]
+  );
+
   useEffect(() => {
     const sub = computer.explainDimensions$
       .observe(result)
-      .pipe(
-        concatMap(async (explanation) => explanation),
-        distinctUntilChanged((a, b) => dequal(a, b))
-      )
-      .subscribe((explanation) => {
-        if (explanation && !dequal(explanation, labels)) {
-          setLabels(explanation);
-        }
-      });
+      .pipe(concatMap(async (explanation) => explanation))
+      .subscribe(setLabelsSafe);
     return () => sub.unsubscribe();
-  }, [computer.explainDimensions$, labels, result]);
+  }, [computer.explainDimensions$, result, setLabelsSafe]);
 
   return labels ? (
     <LabeledColumnResult labels={labels} element={element} {...result} />

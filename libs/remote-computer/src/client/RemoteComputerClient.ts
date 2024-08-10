@@ -542,6 +542,11 @@ export const createRemoteComputerClientFromWorker = (
 
         const deepLengths = await getDeepLengths(result.value);
         if (dimensions.length !== deepLengths.length) {
+          console.warn(
+            'Mismatched dimensions and deep lengths',
+            dimensions.length,
+            deepLengths.length
+          );
           return undefined;
         }
 
