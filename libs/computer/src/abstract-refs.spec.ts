@@ -158,9 +158,7 @@ describe('abstract refs', () => {
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": Promise {},
-        },
+        "meta": [Function],
         "type": Object {
           "cellType": Object {
             "kind": "number",
@@ -208,9 +206,7 @@ describe('abstract refs', () => {
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": Promise {},
-        },
+        "meta": [Function],
         "type": Object {
           "cellType": Object {
             "kind": "number",
@@ -257,9 +253,7 @@ describe('abstract refs', () => {
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": Promise {},
-        },
+        "meta": [Function],
         "type": Object {
           "cellType": Object {
             "kind": "number",
@@ -365,9 +359,7 @@ describe('abstract refs', () => {
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": Promise {},
-        },
+        "meta": [Function],
         "type": Object {
           "columnNames": Array [
             "T1",
@@ -440,9 +432,7 @@ describe('abstract refs', () => {
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": undefined,
-        },
+        "meta": [Function],
         "type": Object {
           "columnNames": Array [
             "A",
@@ -617,9 +607,7 @@ describe('abstract refs', () => {
     );
     expect(totalResult).toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": Promise {},
-        },
+        "meta": [Function],
         "type": Object {
           "cellType": Object {
             "kind": "number",

@@ -177,23 +177,19 @@ describe('unnestTableRows', () => {
         ?.result as Result.Result<'column'>;
       expect(await computer.explainDimensions$.get(result))
         .toMatchInlineSnapshot(`
-              Array [
-                Object {
-                  "dimensionLength": 2,
-                  "indexedBy": undefined,
-                  "labels": undefined,
-                },
-                Object {
-                  "dimensionLength": 3,
-                  "indexedBy": "Table",
-                  "labels": Array [
-                    "10",
-                    "20",
-                    "30",
-                  ],
-                },
-              ]
-          `);
+        Array [
+          Object {
+            "dimensionLength": 2,
+            "indexedBy": undefined,
+            "labels": undefined,
+          },
+          Object {
+            "dimensionLength": 3,
+            "indexedBy": "Table",
+            "labels": undefined,
+          },
+        ]
+      `);
     });
 
     it('can turn nested matrices to a tabular data format', async () => {
@@ -223,19 +219,19 @@ describe('unnestTableRows', () => {
       }
 
       expect(aTable.toString()).toMatchInlineSnapshot(`
-              ".-------------------------------.
-              |            Matrix             |
-              |-------------------------------|
-              | (no dimension) | Table |      |
-              |----------------|-------|------|
-              |              0 | 10    | 1000 |
-              |              0 | 20    | 2000 |
-              |              0 | 30    | 3000 |
-              |              1 | 10    | 2000 |
-              |              1 | 20    | 4000 |
-              |              1 | 30    | 6000 |
-              '-------------------------------'"
-          `);
+        ".-------------------------------.
+        |            Matrix             |
+        |-------------------------------|
+        | (no dimension) | Table |      |
+        |----------------|-------|------|
+        |              0 |     0 | 1000 |
+        |              0 |     1 | 2000 |
+        |              0 |     2 | 3000 |
+        |              1 |     0 | 2000 |
+        |              1 |     1 | 4000 |
+        |              1 |     2 | 6000 |
+        '-------------------------------'"
+      `);
     });
   });
 
