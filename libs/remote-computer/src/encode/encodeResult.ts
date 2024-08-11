@@ -7,6 +7,7 @@ import { Value } from '@decipad/language-types';
 import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { SerializedResult } from '../types/serializedTypes';
 import { WithEncoded } from '../types/WithEncoded';
+import { encodeResultMeta } from './encodeResultMeta';
 
 export const encodeResult = async (
   result: WithEncoded<Result.Result, SerializedResult>
@@ -29,6 +30,6 @@ export const encodeResult = async (
   return {
     type: typeBuffer.seal(typeLength),
     value: valueBuffer.seal(valueLength),
-    meta: meta ? new TextEncoder().encode(JSON.stringify(meta)) : undefined,
+    meta: await encodeResultMeta(meta),
   };
 };

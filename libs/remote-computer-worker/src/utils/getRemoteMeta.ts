@@ -27,5 +27,5 @@ export const getRemoteMeta = async (
   end = Infinity
 ): Promise<NonNullable<Awaited<Result.ResultMetadataColumn['labels']>>> => {
   const buffer = await getRemoteMetaEncoded(ctx, valueId, start, end);
-  return decodeMetaLabels(buffer);
+  return buffer && decodeMetaLabels(buffer);
 };

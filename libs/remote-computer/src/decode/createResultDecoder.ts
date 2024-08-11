@@ -7,6 +7,7 @@ import { decodeType } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
 import type { SerializedResult } from '../types/serializedTypes';
 import { WithEncoded } from '../types/WithEncoded';
+import { decodeResultMeta } from './decodeResultMeta';
 
 export const createResultDecoder = (context: ClientWorkerContext) => {
   return async (
@@ -23,9 +24,7 @@ export const createResultDecoder = (context: ClientWorkerContext) => {
       __encoded: result,
       type,
       value,
-      meta: metaBuffer
-        ? JSON.parse(new TextDecoder().decode(metaBuffer))
-        : undefined,
+      meta: metaBuffer ? decodeResultMeta(metaBuffer) : undefined,
     };
   };
 };

@@ -53,6 +53,9 @@ export const decodeBlockResult = async (
             labels: context.rpc
               .call('getMeta', { valueId })
               .then((meta) => {
+                if (!meta) {
+                  return [];
+                }
                 if (!isArrayBuffer(meta)) {
                   throw new TypeError(
                     'Expected ArrayBuffer as remote `getValue()` return type'
