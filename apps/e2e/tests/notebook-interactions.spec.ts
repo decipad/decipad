@@ -134,7 +134,7 @@ test('text formatter options', async ({ testUser }) => {
     const unclickedButtonStroke = await page
       .locator('button:has-text("Underline") div svg path')
       .evaluate((e) =>
-        window.getComputedStyle(e).getPropertyValue('stroke-width')
+        window.getComputedStyle(e).getPropertyValue('strokeWidth')
       );
 
     // check if the bold and italic button are highlighted.
@@ -151,7 +151,7 @@ test('text formatter options', async ({ testUser }) => {
 
       // eslint-disable-next-line
       const strokeWidth = await el.evaluate((element) =>
-        window.getComputedStyle(element).getPropertyValue('stroke-width')
+        window.getComputedStyle(element).getPropertyValue('strokeWidth')
       );
       expect(strokeWidth).not.toBe(unclickedButtonStroke);
     }
