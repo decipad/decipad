@@ -14,9 +14,7 @@ import { implementColumnLike } from '../utils/implementColumnLike';
 export const EmptyColumn = implementColumnLike(
   class EmptyColumn implements Value.LowLevelMinimalTensor {
     _dimensions: Dimension[];
-    meta: () => Result.ResultMetadataColumn = () => ({
-      labels: Promise.resolve([]),
-    });
+    meta = undefined;
 
     constructor(dimensions: Dimension[]) {
       this._dimensions = [{ dimensionLength: 0 }, ...dimensions];

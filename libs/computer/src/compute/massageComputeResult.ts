@@ -97,98 +97,115 @@ const massageColumnComputeResult = (
     );
   }
   const previousMeta = value.meta?.bind(value);
-  const newMeta =
-    previousMeta &&
-    once((): Result.ResultMetadataColumn => {
-      const meta = previousMeta();
-      if (meta?.labels) {
-        return meta;
-      }
+  const newMeta = once((): Result.ResultMetadataColumn => {
+    const meta = previousMeta?.();
+    if (meta?.labels) {
+      meta.labels.then((labels) => {
+        console.log('returning previous meta 1', labels);
+      });
+      return meta;
+    }
 
-      let indexerValue: TValue.Value | null | undefined;
-      let indexerType: Type | null | undefined;
-      while (!indexerValue && indexedBy) {
-        indexerType = typeStack.get(indexedBy);
-        if (!indexerType) {
-          break;
-        }
-        const previousIndexedBy = indexedBy;
-        if (
-          indexerType.delegatesIndexTo &&
-          previousIndexedBy !== indexerType.delegatesIndexTo
-        ) {
-          indexedBy = indexerType.delegatesIndexTo;
-          continue;
-        }
-        if (
-          indexerType.indexedBy &&
-          previousIndexedBy !== indexerType.indexedBy
-        ) {
-          indexedBy = indexerType.indexedBy;
-          continue;
-        }
-        indexerValue = valueStack.get(indexedBy);
-        if (!indexerValue) {
-          break;
-        }
+    let indexerValue: TValue.Value | null | undefined;
+    let indexerType: Type | null | undefined;
+    while (!indexerValue && indexedBy) {
+      indexerType = typeStack.get(indexedBy);
+      if (!indexerType) {
+        break;
       }
-      if (!indexerType || !indexerValue) {
-        return meta;
+      const previousIndexedBy = indexedBy;
+      if (
+        indexerType.delegatesIndexTo &&
+        previousIndexedBy !== indexerType.delegatesIndexTo
+      ) {
+        indexedBy = indexerType.delegatesIndexTo;
+        continue;
       }
       if (
-        !Value.isTableValue(indexerValue) &&
-        !Value.isColumnLike(indexerValue)
+        indexerType.indexedBy &&
+        previousIndexedBy !== indexerType.indexedBy
       ) {
-        return meta;
+        indexedBy = indexerType.indexedBy;
+        continue;
       }
-      if (Value.isTableValue(indexerValue)) {
-        indexerType = indexerType?.columnTypes?.[0];
-        if (!indexerType) {
-          return meta;
-        }
-        [indexerValue] = indexerValue.columns;
+      indexerValue = valueStack.get(indexedBy);
+      if (!indexerValue) {
+        break;
       }
-      if (!Value.isColumnLike(indexerValue)) {
-        return meta;
-      }
-      const columnMeta = indexerValue.meta?.();
-      if (columnMeta?.labels) {
-        return columnMeta;
-      }
-      {
-        if (indexerType.type === 'string' || indexerType.type === 'number') {
-          // this is causing big performance problems.
-          return {
-            labels: indexerValue
-              .getData()
-              .then(async (data) =>
-                Promise.all([all(map(getResultGenerator(data)(), String))])
-              ),
-          };
-        }
-
-        const { date } = getDefined(type.cellType);
-        if (date) {
-          return {
-            labels: indexerValue
-              .getData()
-              .then(async (data) =>
-                Promise.all([
-                  all(
-                    map(getResultGenerator(data)(), (d) =>
-                      Time.stringifyDate(
-                        d as bigint | number | symbol | undefined,
-                        date
-                      )
-                    )
-                  ),
-                ])
-              ),
-          };
-        }
-      }
+    }
+    if (!indexerType || !indexerValue) {
+      meta.labels.then((labels) => {
+        console.log('returning previous meta 2', labels);
+      });
       return meta;
-    });
+    }
+    if (
+      !Value.isTableValue(indexerValue) &&
+      !Value.isColumnLike(indexerValue)
+    ) {
+      meta.labels.then((labels) => {
+        console.log('returning previous meta 3', labels);
+      });
+      return meta;
+    }
+    if (Value.isTableValue(indexerValue)) {
+      indexerType = indexerType?.columnTypes?.[0];
+      if (!indexerType) {
+        meta.labels.then((labels) => {
+          console.log('returning previous meta 4', labels);
+        });
+        return meta;
+      }
+      [indexerValue] = indexerValue.columns;
+    }
+    if (!Value.isColumnLike(indexerValue)) {
+      meta.labels.then((labels) => {
+        console.log('returning previous meta 5', labels);
+      });
+      return meta;
+    }
+    const columnMeta = indexerValue.meta?.();
+    if (columnMeta?.labels) {
+      columnMeta.labels.then((labels) => {
+        console.log('returning previous meta 6', labels);
+      });
+      return columnMeta;
+    }
+    {
+      if (indexerType.type === 'string' || indexerType.type === 'number') {
+        // this is causing big performance problems.
+        return {
+          labels: indexerValue
+            .getData()
+            .then(async (data) =>
+              Promise.all([all(map(getResultGenerator(data)(), String))])
+            ),
+        };
+      }
+
+      const { date } = getDefined(type.cellType);
+      if (date) {
+        return {
+          labels: indexerValue
+            .getData()
+            .then(async (data) =>
+              Promise.all([
+                all(
+                  map(getResultGenerator(data)(), (d) =>
+                    Time.stringifyDate(
+                      d as bigint | number | symbol | undefined,
+                      date
+                    )
+                  )
+                ),
+              ])
+            ),
+        };
+      }
+    }
+    console.log('returning previous meta 7', meta?.labels);
+    return meta;
+  });
   value.meta = newMeta;
 
   return [type, value, data];

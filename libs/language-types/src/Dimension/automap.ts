@@ -117,7 +117,7 @@ export const automapTypes = async (
   }
 };
 
-const emptyLabelsMeta = { labels: Promise.resolve([]) };
+const emptyLabelsMeta = { labels: undefined };
 
 const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
@@ -143,7 +143,7 @@ const getDeepMetaRecursive = (
   }
   const restLabels = getDeepMetaRecursive(rest)?.labels;
 
-  console.log('labels', labels, restLabels);
+  console.log('automap labels', labels, restLabels);
   return {
     labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
       labels.concat(restLabels ?? [])

@@ -9,6 +9,7 @@ import {
   OneResult,
 } from 'libs/language-interfaces/src/Result';
 import { Specificity } from 'libs/language-interfaces/src/Time';
+import { columnToMeta } from './columnToMeta';
 
 const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
@@ -284,7 +285,7 @@ export const serializeResultIter = async <T extends Result>(
               cellType,
               indexedBy: 'number',
             },
-            meta: tableResult.meta,
+            meta: tableResult.meta?.bind(tableResult),
           });
           childCount += 1;
         }
@@ -302,7 +303,10 @@ export const serializeResultIter = async <T extends Result>(
           nextResults.push({
             value,
             type: columnResult.type.cellType,
-            meta: columnResult.meta?.bind(columnResult),
+            meta:
+              i === 0 || true
+                ? columnToMeta(value as Result.Result<'column'>)
+                : undefined,
           });
         }
         typeArray.push(columnResult.value.length);
@@ -357,7 +361,7 @@ export const serializeResultIter = async <T extends Result>(
               cellType,
               indexedBy: 'number',
             },
-            meta: tableResult.meta,
+            meta: columnToMeta(value),
           });
         }
         break;
@@ -718,7 +722,7 @@ const deserializeResultIter = (
           indexedBy: 'number',
         },
         value: generator,
-        meta: undefined,
+        meta: columnToMeta(generator),
       };
     }
 
@@ -817,7 +821,7 @@ const deserializeResultIter = (
           indexName,
         },
         value: columns.map((col) => col.value),
-        meta: undefined,
+        meta: columnToMeta(columns[0].value),
       };
     }
 
