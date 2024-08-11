@@ -13,8 +13,14 @@ export class MappedColumn
   extends MappedColumnBase<Value.Value, Value.ColumnLikeValue>
   implements Value.ColumnLikeValue
 {
-  meta() {
-    const { labels } = this.source.meta();
+  meta(): Result.ResultMetadataColumn {
+    const meta = this.source.meta?.bind(this.source);
+    if (!meta) {
+      return {
+        labels: undefined,
+      };
+    }
+    const { labels } = meta();
     return {
       labels: labels?.then((labels) => {
         const [thisLabel, ...restLabels] = labels ?? [];
@@ -47,7 +53,7 @@ export class MappedColumn
     return new MappedColumn(
       Column.fromGenerator(
         columnValueToValueGeneratorFunction(column),
-        column.meta.bind(column),
+        column.meta?.bind(column),
         `MappedColumn`
       ),
       map

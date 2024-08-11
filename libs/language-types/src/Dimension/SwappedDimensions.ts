@@ -40,7 +40,7 @@ const SwappedDimensions = implementColumnLike(
     }
 
     get meta() {
-      return this.unswappedHC.meta.bind(this.unswappedHC);
+      return this.unswappedHC.meta?.bind(this.unswappedHC);
     }
 
     async dimensions() {

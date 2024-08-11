@@ -137,7 +137,7 @@ export const joinedTable = async (
       });
       return slice(fromGeneratorPromise(genP), start, end);
     },
-    sourceTables[0]?.meta.bind(sourceTables[0]),
+    sourceTables[0]?.meta?.bind(sourceTables[0]),
     getDefined(targetColumnType.columnNames),
     getDefined(targetColumnType.columnTypes)
   );

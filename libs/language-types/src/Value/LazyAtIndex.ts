@@ -20,12 +20,12 @@ type TLazyAtIndex = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 class LazyAtIndex implements TLazyAtIndex {
   index: number;
   innerHC: Value.ColumnLikeValue;
-  meta: () => Result.ResultMetadataColumn;
+  meta: undefined | (() => Result.ResultMetadataColumn);
 
   constructor(
     innerHC: Value.ColumnLikeValue,
     index: number,
-    meta: () => Result.ResultMetadataColumn
+    meta: undefined | (() => Result.ResultMetadataColumn)
   ) {
     this.innerHC = innerHC;
     this.index = index;
@@ -66,7 +66,7 @@ class LazyAtIndex implements TLazyAtIndex {
     if ((await this.dimensions()).length === 1) {
       return this.lowLevelGet(i);
     } else {
-      return createLazyAtIndex(this, i, this.meta.bind(this));
+      return createLazyAtIndex(this, i, this.meta?.bind(this));
     }
   }
 
@@ -78,7 +78,7 @@ class LazyAtIndex implements TLazyAtIndex {
 export const createLazyAtIndex = async (
   innerHC: Value.ColumnLikeValue,
   index: number,
-  meta: () => Result.ResultMetadataColumn
+  meta: undefined | (() => Result.ResultMetadataColumn)
 ): Promise<Value.ColumnLikeValue> => {
   const { dimensionLength } = (await innerHC.dimensions())[0];
   if (index < 0 || index >= (await getDimensionLength(dimensionLength))) {

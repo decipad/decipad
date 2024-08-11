@@ -24,12 +24,12 @@ const LazyOperation = implementColumnLike(
     readonly args: HypercubeArg[];
     private _uniqDimensions: DimensionId[] | undefined;
 
-    public meta: () => Result.ResultMetadataColumn;
+    public meta: undefined | (() => Result.ResultMetadataColumn);
 
     constructor(
       op: OperationFunction,
       args: HypercubeArg[],
-      meta: () => Result.ResultMetadataColumn
+      meta: undefined | (() => Result.ResultMetadataColumn)
     ) {
       this.op = op;
       this.args = args;
@@ -112,7 +112,7 @@ const LazyOperation = implementColumnLike(
 export const createLazyOperationBase = async (
   op: OperationFunction,
   args: HypercubeArg[],
-  meta: () => Result.ResultMetadataColumn
+  meta: undefined | (() => Result.ResultMetadataColumn)
 ): Promise<Value.Value> => {
   const lazyOperation = new LazyOperation(op, args, meta);
   const dimensionCount = (await lazyOperation.dimensions()).length;
@@ -128,7 +128,7 @@ export const createLazyOperation = async (
   op: OperationFunction,
   argValues: Value.Value[],
   argTypes: Type[],
-  meta: () => Result.ResultMetadataColumn
+  meta: undefined | (() => Result.ResultMetadataColumn)
 ) => {
   const args = zip(argValues, argTypes).map(getHypercubeArg(utils));
   return createLazyOperationBase(op, args, meta);
