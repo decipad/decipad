@@ -473,6 +473,7 @@ export class Computer implements ComputerInterface {
       }
 
       const labels = (await result.meta?.().labels) ?? [];
+      console.log('labels', labels);
 
       return zip(dimensions, deepLengths, labels).map(
         ([type, dimensionLength, thisDimLabels]) => {

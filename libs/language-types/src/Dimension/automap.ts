@@ -142,6 +142,8 @@ const getDeepMetaRecursive = (
     return emptyLabelsMeta;
   }
   const restLabels = getDeepMetaRecursive(rest)?.labels;
+
+  console.log('labels', labels, restLabels);
   return {
     labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
       labels.concat(restLabels ?? [])
