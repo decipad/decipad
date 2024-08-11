@@ -1,5 +1,7 @@
 import type { Result } from '@decipad/language-interfaces';
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { encodeString } from '@decipad/remote-computer-codec';
 
