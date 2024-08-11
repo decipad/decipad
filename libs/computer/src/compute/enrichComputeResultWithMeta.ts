@@ -7,14 +7,14 @@ export const enrichComputeResultWithMeta = <T extends TValue.Value>(
 ): T => {
   if (Value.isTableValue(value)) {
     const table = Value.Table.fromNamedColumns(value.columns);
-    const tableMeta = table.meta();
-    if (tableMeta.labels) {
+    const tableMeta = table.meta?.();
+    if (tableMeta?.labels) {
       return value;
     }
-    const meta = () => table.columns[0]?.meta();
-    table.meta = meta;
+    const columnZeroMeta = table.columns[0]?.meta?.bind(table.columns[0]);
+    table.meta = columnZeroMeta;
     for (const column of table.columns.slice(1)) {
-      column.meta = meta;
+      column.meta = tableMeta && (() => tableMeta);
     }
     return table as unknown as T;
   }

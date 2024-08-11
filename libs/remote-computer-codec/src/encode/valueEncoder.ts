@@ -165,6 +165,10 @@ const encoders: Record<
 
 export const valueEncoder = (type: SerializedType) => {
   const encoder = encoders[type.kind];
-  return (buffer: DataView, offset: number, value: Result.OneResult) =>
-    encoder({ type, value, meta: undefined }, buffer, offset);
+  return (
+    buffer: DataView,
+    offset: number,
+    value: Result.OneResult,
+    meta: undefined | (() => Result.ResultMetadata)
+  ) => encoder({ type, value, meta }, buffer, offset);
 };

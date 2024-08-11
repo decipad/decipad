@@ -29,11 +29,11 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   private partialMemo: undefined | boolean;
   private desc: string;
 
-  public meta: () => ResultMetadataColumn;
+  public meta: undefined | (() => ResultMetadataColumn);
 
   constructor(
     gen: PromiseOrType<ValueGeneratorFunction>,
-    meta: () => ResultMetadataColumn,
+    meta: undefined | (() => ResultMetadataColumn),
     desc: string
   ) {
     super();
@@ -109,7 +109,7 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
 
   static fromGenerator(
     gen: (start?: number, end?: number) => AsyncGenerator<Value.Value>,
-    meta: () => ResultMetadataColumn,
+    meta: undefined | (() => ResultMetadataColumn),
     desc: string
   ) {
     return new GeneratorColumn(gen, meta, desc);

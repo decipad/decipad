@@ -96,10 +96,10 @@ const massageColumnComputeResult = (
       )} (${typeof value})`
     );
   }
-  const previousMeta = value.meta.bind(value);
-  const newMeta = once((): Result.ResultMetadataColumn => {
-    const meta = previousMeta();
-    if (meta.labels) {
+  const previousMeta = value.meta?.bind(value);
+  const newMeta = once((): undefined | Result.ResultMetadataColumn => {
+    const meta = previousMeta?.();
+    if (meta?.labels) {
       return meta;
     }
 
@@ -149,7 +149,7 @@ const massageColumnComputeResult = (
     if (!Value.isColumnLike(indexerValue)) {
       return meta;
     }
-    const columnMeta = indexerValue.meta();
+    const columnMeta = indexerValue.meta?.();
     if (columnMeta?.labels) {
       return columnMeta;
     }

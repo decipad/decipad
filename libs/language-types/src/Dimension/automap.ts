@@ -121,20 +121,20 @@ const emptyLabelsMeta = { labels: Promise.resolve([]) };
 
 const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
-): Result.ResultMetadataColumn => {
+): undefined | Result.ResultMetadataColumn => {
   if (argValues.length === 0) {
     return emptyLabelsMeta;
   }
   const [argValue, ...rest] = argValues;
   if (rest.length === 0) {
-    return argValue.meta();
+    return argValue.meta?.();
   }
 
-  const { labels } = argValue.meta();
+  const { labels } = argValue.meta?.() ?? {};
   if (labels == null) {
     return emptyLabelsMeta;
   }
-  const restLabels = getDeepMetaRecursive(rest).labels;
+  const restLabels = getDeepMetaRecursive(rest)?.labels;
   return {
     labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
       labels.concat(restLabels ?? [])
@@ -144,7 +144,7 @@ const getDeepMetaRecursive = (
 
 const getDeepMeta = (
   argValues: Value.Value[]
-): (() => Result.ResultMetadataColumn) => {
+): undefined | (() => Result.ResultMetadataColumn) => {
   return once(() =>
     getDeepMetaRecursive(
       argValues.filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
@@ -215,7 +215,7 @@ export const automapValues = async (
                 mapFn
               )
             ).getData(),
-          argValue.meta.bind(argValue),
+          argValue.meta?.bind(argValue),
           `automapValues`
         );
       }
@@ -288,7 +288,7 @@ export const automapValuesForReducer = async (
           );
         });
       },
-      argCol.meta.bind(argCol),
+      argCol.meta?.bind(argCol),
       `automapValuesForReducer<${serializeType(argType).kind}>`
     );
   }

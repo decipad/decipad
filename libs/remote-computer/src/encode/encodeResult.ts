@@ -24,7 +24,7 @@ export const encodeResult = async (
     createResizableArrayBuffer(1024)
   );
   const encodeValue = valueEncoder(type);
-  const valueLength = await encodeValue(valueBuffer, 0, value ?? Unknown);
+  const valueLength = await encodeValue(valueBuffer, 0, value ?? Unknown, meta);
 
   return {
     type: typeBuffer.seal(typeLength),

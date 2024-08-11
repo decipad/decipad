@@ -150,9 +150,6 @@ const nullColumn: Result<'materialized-column'> = {
     indexedBy: null,
   },
   value: [],
-  meta: () => ({
-    labels: undefined,
-  }),
 };
 
 // eslint-disable-next-line complexity
@@ -235,7 +232,6 @@ export const serializeResultIter = async <T extends Result>(
           nextResults.push({
             value,
             type: columnResult.type.cellType,
-            meta: undefined,
           });
         }
         typeArray.push(childCount);
@@ -254,7 +250,7 @@ export const serializeResultIter = async <T extends Result>(
             : {
                 type: { kind: 'string' },
                 value: tableResult.type.indexName,
-                meta: undefined,
+                meta: tableResult.meta,
               }
         );
         nextResults.push(
@@ -306,7 +302,7 @@ export const serializeResultIter = async <T extends Result>(
           nextResults.push({
             value,
             type: columnResult.type.cellType,
-            meta: undefined,
+            meta: columnResult.meta,
           });
         }
         typeArray.push(columnResult.value.length);

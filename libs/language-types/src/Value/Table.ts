@@ -16,18 +16,20 @@ export class Table implements TableValue {
   columns: Value.ColumnLikeValue[];
   columnNames: string[];
 
-  #meta: () => Result.ResultMetadataColumn = () => ({ labels: undefined });
+  #meta: undefined | (() => Result.ResultMetadataColumn) = () => ({
+    labels: undefined,
+  });
 
   constructor(columns: Value.ColumnLikeValue[], columnNames: string[]) {
     this.columns = columns;
     this.columnNames = columnNames;
   }
 
-  get meta(): () => Result.ResultMetadataColumn {
+  get meta(): undefined | (() => Result.ResultMetadataColumn) {
     return this.#meta;
   }
 
-  set meta(meta: () => Result.ResultMetadataColumn) {
+  set meta(meta: undefined | (() => Result.ResultMetadataColumn)) {
     this.#meta = meta;
   }
 

@@ -33,7 +33,7 @@ describe('encode and decode tree', () => {
       []
     );
     const buffer = new DataView(createResizableArrayBuffer(1024));
-    await treeEncoder(buffer, 0, tree);
+    await treeEncoder(buffer, 0, tree, undefined);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
   });
@@ -131,7 +131,7 @@ describe('encode and decode tree', () => {
       ]
     );
     const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
-    await treeEncoder(buffer, 0, tree);
+    await treeEncoder(buffer, 0, tree, undefined);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
   });
@@ -417,7 +417,7 @@ describe('encode and decode tree', () => {
       ]
     );
     const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
-    await treeEncoder(buffer, 0, tree);
+    await treeEncoder(buffer, 0, tree, undefined);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchObject(tree);
   });

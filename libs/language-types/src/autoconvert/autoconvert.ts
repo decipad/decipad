@@ -34,7 +34,7 @@ async function autoconvertArgument(
             getResultGenerator(await value.getData()),
             serializeType(await type.reduced()),
             async (value) => expander(getInstanceof(value, DeciNumber)),
-            value.meta.bind(value),
+            value.meta?.bind(value),
             `autoconvertArgument<${stringify(serializeType(type))}>`
           );
         } else if (value instanceof NumberValue) {
@@ -137,7 +137,7 @@ export async function autoconvertResult(
             getResultGenerator(await value.getData()),
             serializeType(await type.reduced()),
             async (value) => contractor(getInstanceof(value, DeciNumber)),
-            value.meta.bind(value),
+            value.meta?.bind(value),
             `autoconvertResult<${fName}(type: ${stringify(
               serializeType(type)
             )}, value: ${stringify(value)})>`

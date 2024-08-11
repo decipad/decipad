@@ -37,7 +37,6 @@ export const streamingColumn = (
       new DataView(value),
       [],
       0,
-      // TODO: get this data from the buffer
       () => ({ labels: getRemoteMeta(ctx, valueId, start, end) })
     );
     yield* getResultGenerator(await column.getData())();
