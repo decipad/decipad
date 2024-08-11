@@ -13,19 +13,17 @@ const getColumnMetaSlice = (
   start: number,
   end: number
 ): undefined | (() => Result.ResultMetadataColumn) => {
-  return column.meta
-    ? (): Result.ResultMetadataColumn => {
-        const meta: ResultMetadata | undefined = column.meta?.();
-        if (!meta?.labels) {
-          return {
-            labels: undefined,
-          } satisfies Result.ResultMetadataColumn;
-        }
-        return {
-          labels: meta?.labels.then((labels) => labels.slice(start, end + 1)),
-        };
-      }
-    : undefined;
+  return (): Result.ResultMetadataColumn => {
+    const meta: ResultMetadata | undefined = column.meta?.();
+    if (!meta?.labels) {
+      return {
+        labels: undefined,
+      } satisfies Result.ResultMetadataColumn;
+    }
+    return {
+      labels: meta?.labels.then((labels) => labels.slice(start, end + 1)),
+    };
+  };
 };
 
 export const makeRecursiveTreeValue = async (

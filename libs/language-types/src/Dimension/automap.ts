@@ -121,29 +121,20 @@ const emptyLabelsMeta = { labels: undefined };
 
 const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
-): Result.ResultMetadataColumn => {
+): undefined | Result.ResultMetadataColumn => {
   if (argValues.length === 0) {
     return emptyLabelsMeta;
   }
   const [argValue, ...rest] = argValues;
   if (rest.length === 0) {
-    return emptyLabelsMeta;
+    return argValue.meta?.();
   }
 
-  if (!argValue.meta) {
-    return emptyLabelsMeta;
-  }
-  const meta = argValue.meta();
-  if (!meta) {
-    return meta;
-  }
-  const { labels } = meta;
+  const { labels } = argValue.meta?.() ?? {};
   if (labels == null) {
     return emptyLabelsMeta;
   }
   const restLabels = getDeepMetaRecursive(rest)?.labels;
-
-  console.log('automap labels', labels, restLabels);
   return {
     labels: Promise.all([labels, restLabels]).then(([labels, restLabels]) =>
       labels.concat(restLabels ?? [])

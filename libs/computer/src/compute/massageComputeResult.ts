@@ -78,6 +78,10 @@ const massageTableComputeResult = (
   return [type, value, tableValueToTableResultValue(getTableValue(value))];
 };
 
+const emptyMeta = {
+  labels: undefined,
+};
+
 const massageColumnComputeResult = (
   valueStack: TStackFrame<TValue.Value>,
   typeStack: TStackFrame<Type>,
@@ -97,12 +101,10 @@ const massageColumnComputeResult = (
     );
   }
   const previousMeta = value.meta?.bind(value);
+  // eslint-disable-next-line complexity
   const newMeta = once((): Result.ResultMetadataColumn => {
     const meta = previousMeta?.();
     if (meta?.labels) {
-      meta.labels.then((labels) => {
-        console.log('returning previous meta 1', labels);
-      });
       return meta;
     }
 
@@ -134,41 +136,26 @@ const massageColumnComputeResult = (
       }
     }
     if (!indexerType || !indexerValue) {
-      meta.labels.then((labels) => {
-        console.log('returning previous meta 2', labels);
-      });
-      return meta;
+      return meta ?? emptyMeta;
     }
     if (
       !Value.isTableValue(indexerValue) &&
       !Value.isColumnLike(indexerValue)
     ) {
-      meta.labels.then((labels) => {
-        console.log('returning previous meta 3', labels);
-      });
-      return meta;
+      return meta ?? emptyMeta;
     }
     if (Value.isTableValue(indexerValue)) {
       indexerType = indexerType?.columnTypes?.[0];
       if (!indexerType) {
-        meta.labels.then((labels) => {
-          console.log('returning previous meta 4', labels);
-        });
-        return meta;
+        return meta ?? emptyMeta;
       }
       [indexerValue] = indexerValue.columns;
     }
     if (!Value.isColumnLike(indexerValue)) {
-      meta.labels.then((labels) => {
-        console.log('returning previous meta 5', labels);
-      });
-      return meta;
+      return meta ?? emptyMeta;
     }
     const columnMeta = indexerValue.meta?.();
     if (columnMeta?.labels) {
-      columnMeta.labels.then((labels) => {
-        console.log('returning previous meta 6', labels);
-      });
       return columnMeta;
     }
     {

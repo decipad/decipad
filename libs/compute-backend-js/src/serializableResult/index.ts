@@ -251,7 +251,7 @@ export const serializeResultIter = async <T extends Result>(
             : {
                 type: { kind: 'string' },
                 value: tableResult.type.indexName,
-                meta: undefined,
+                meta: tableResult.meta,
               }
         );
         nextResults.push(
@@ -303,10 +303,7 @@ export const serializeResultIter = async <T extends Result>(
           nextResults.push({
             value,
             type: columnResult.type.cellType,
-            meta:
-              i === 0 || true
-                ? columnToMeta(value as Result.Result<'column'>)
-                : undefined,
+            meta: columnResult.meta,
           });
         }
         typeArray.push(columnResult.value.length);

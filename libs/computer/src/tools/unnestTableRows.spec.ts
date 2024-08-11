@@ -235,7 +235,7 @@ describe('unnestTableRows', () => {
     });
   });
 
-  it.only('can provide dimension information for rendering product of 2 tables', async () => {
+  it('can provide dimension information for rendering product of 2 tables', async () => {
     const computer = new Computer({
       initialProgram: getIdentifiedBlocks(
         `Table1 = {
