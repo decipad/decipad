@@ -117,7 +117,6 @@ if (typeof importScripts === 'function') {
             `Circular dependency detected for ${subscriptionRequest.params.url}`
           );
         }
-        console.log('observe: ', parentSubscriptionId);
         const subscriptionId = nanoid();
         await subscribeInternal(subscriptionId, {
           id: subscriptionId,
@@ -203,8 +202,6 @@ if (typeof importScripts === 'function') {
     params: SubscribeParams,
     notify: (result: ImportResult) => void | Promise<void>
   ) => {
-    console.log('params: ', params);
-
     const subscriptionId = nanoid();
     const computer = getComputer();
     const doDoImport = _internalTryImport(computer);

@@ -125,13 +125,8 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   const onRun = useCallback(async () => {
     if (queries.hasReachedLimit) return;
-
-    console.log('onRun');
     queries.incrementUsageWithBackend(workspaceId);
-
-    console.log('runner: ', runner);
     onExecute([]);
-    console.log('info: ', info);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
     const res = await runner.import();

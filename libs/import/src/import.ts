@@ -7,8 +7,6 @@ const internalTryImport = (
   options: ImportOptions = {}
 ): Promise<ImportResult[]> => {
   if (params.provider) {
-    console.log('paras: ', params);
-
     switch (params.provider) {
       case 'gsheets':
         return gsheets.import(params, options);
@@ -39,5 +37,6 @@ export const tryImport = async (
   if (result.length === 1 && identifyIslands) {
     result = await internalTryImport(params, restOptions);
   }
+
   return result;
 };
