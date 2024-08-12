@@ -1619,7 +1619,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": Promise {},
+          "labels": undefined,
         },
         "type": Type {
           "anythingness": false,
@@ -1718,7 +1718,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": Promise {},
+          "labels": undefined,
         },
         "type": Type {
           "anythingness": false,
@@ -1817,7 +1817,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": Promise {},
+          "labels": undefined,
         },
         "type": Type {
           "anythingness": false,

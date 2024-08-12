@@ -1452,7 +1452,7 @@ describe('Tables', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": Promise {},
+          "labels": undefined,
         },
         "type": Type {
           "anythingness": false,
