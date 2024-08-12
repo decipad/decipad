@@ -31,8 +31,6 @@ import { getOfType } from '../parser/getOfType';
 import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
 import { singleColumnMeta } from '../utils/singleColumnMeta';
 
-const emptyMeta = () => ({ labels: undefined });
-
 // Gets a single value from an expanded AST.
 
 // exhaustive switch

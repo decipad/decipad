@@ -26,8 +26,8 @@ const ConcatenatedColumn = implementColumnLike(
       this.column2 = column2;
       this.meta = () => {
         const labels = Promise.all([
-          this.column1.meta?.().labels,
-          this.column2.meta?.().labels,
+          this.column1.meta?.()?.labels,
+          this.column2.meta?.()?.labels,
         ]);
         return {
           labels: labels.then(([labels1 = [], labels2 = []]) =>

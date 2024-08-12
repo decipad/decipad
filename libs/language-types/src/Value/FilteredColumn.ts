@@ -21,7 +21,7 @@ export class FilteredColumn
     this.meta =
       column.meta &&
       (() => ({
-        labels: column.meta?.().labels?.then((labels) => {
+        labels: column.meta?.()?.labels?.then((labels) => {
           const [thisLabel, ...restLabels] = labels ?? [];
           return [thisLabel?.filter((_, i) => map[i]), ...restLabels];
         }),

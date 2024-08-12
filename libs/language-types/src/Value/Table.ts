@@ -16,7 +16,7 @@ export class Table implements TableValue {
   columns: Value.ColumnLikeValue[];
   columnNames: string[];
 
-  #meta: undefined | (() => Result.ResultMetadataColumn) = () => ({
+  #meta: undefined | (() => Result.ResultMetadataColumn | undefined) = () => ({
     labels: undefined,
   });
 
@@ -25,11 +25,14 @@ export class Table implements TableValue {
     this.columnNames = columnNames;
   }
 
-  get meta(): undefined | (() => Result.ResultMetadataColumn) {
+  get meta():
+    | undefined
+    | (() => Result.ResultMetadataColumn | undefined)
+    | undefined {
     return this.#meta;
   }
 
-  set meta(meta: undefined | (() => Result.ResultMetadataColumn)) {
+  set meta(meta: undefined | (() => Result.ResultMetadataColumn | undefined)) {
     this.#meta = meta;
   }
 

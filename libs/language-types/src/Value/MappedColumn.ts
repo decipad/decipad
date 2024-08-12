@@ -20,7 +20,7 @@ export class MappedColumn
         labels: undefined,
       };
     }
-    const { labels } = meta();
+    const { labels } = meta() ?? {};
     return {
       labels: labels?.then((labels) => {
         const [thisLabel, ...restLabels] = labels ?? [];

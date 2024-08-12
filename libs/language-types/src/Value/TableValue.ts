@@ -6,7 +6,7 @@ export interface TableValue extends Value.Value {
   columnNames: string[];
   tableRowCount(): Promise<number | undefined>;
   getColumn(name: string): Value.ColumnLikeValue;
-  meta: undefined | (() => Result.ResultMetadataColumn);
+  meta: undefined | (() => Result.ResultMetadataColumn | undefined);
   mapColumns(
     mapFn: (
       col: Value.ColumnLikeValue,

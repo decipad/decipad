@@ -63,7 +63,7 @@ export class Column extends ColumnBase {
 
   static fromGenerator(
     gen: ValueGeneratorFunction,
-    meta: undefined | (() => ResultMetadataColumn),
+    meta: undefined | (() => ResultMetadataColumn | undefined),
     desc = `Column.fromGenerator(${gen.name})`
   ): Value.ColumnLikeValue {
     return GeneratorColumn.fromGenerator(gen, meta, desc);

@@ -9,7 +9,7 @@ export const columnToMeta =
   () => {
     const colGen = getResultGenerator(column);
     return {
-      labels: all(map(colGen(), valueToMeta)),
+      labels: Promise.all([all(map(colGen(), valueToMeta))]),
     };
   };
 

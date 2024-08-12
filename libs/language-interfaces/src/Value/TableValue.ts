@@ -14,5 +14,5 @@ export interface TableValue extends Value {
       index: number
     ) => PromiseOrType<ColumnLikeValue>
   ): Promise<TableValue>;
-  meta: undefined | (() => ResultMetadataColumn);
+  meta: undefined | (() => undefined | ResultMetadataColumn);
 }

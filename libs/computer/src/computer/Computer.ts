@@ -463,8 +463,7 @@ export class Computer implements ComputerInterface {
       _,
       result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
-      const deserialisedType = deserializeType(result.type);
-      const dimensions = linearizeType(deserialisedType);
+      const dimensions = linearizeType(deserializeType(result.type));
       dimensions.pop(); // remove tip
 
       const deepLengths = await getDeepLengths(result.value);
