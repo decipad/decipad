@@ -18,14 +18,12 @@ export class FilteredColumn
   constructor(column: Value.ColumnLikeValue, map: boolean[]) {
     super(column, map);
     this.sourceColumn2 = column;
-    this.meta =
-      column.meta &&
-      (() => ({
-        labels: column.meta?.()?.labels?.then((labels) => {
-          const [thisLabel, ...restLabels] = labels ?? [];
-          return [thisLabel?.filter((_, i) => map[i]), ...restLabels];
-        }),
-      }));
+    this.meta = () => ({
+      labels: column.meta?.()?.labels?.then((labels) => {
+        const [thisLabel, ...restLabels] = labels ?? [];
+        return [thisLabel?.filter((_, i) => map[i]), ...restLabels];
+      }),
+    });
   }
 
   async getData(): Promise<Result.OneResult> {
