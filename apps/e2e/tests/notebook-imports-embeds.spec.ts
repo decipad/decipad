@@ -169,7 +169,7 @@ test('embed pitch on deipad @embeds', async ({ testUser }) => {
   }, `Pitch Embed didn't load properly`).toPass();
 });
 
-test.only('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
+test('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
   testUser,
   unregisteredUser,
 }) => {
