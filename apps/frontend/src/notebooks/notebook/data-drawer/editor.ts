@@ -15,6 +15,7 @@ import { decorateCode } from '@decipad/editor-utils';
 import {
   PlateEditor,
   PlatePlugin,
+  TOperation,
   createPlateEditor,
   getNodeString,
   isElement,
@@ -23,7 +24,7 @@ import {
 import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
-import { RefObject, useEffect, useState } from 'react';
+import { RefObject, useEffect, useState, useCallback } from 'react';
 import {
   controllerProxy,
   controllerReverseProxy,
@@ -31,6 +32,22 @@ import {
 } from './controller-proxy';
 import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+
+const isLeafChildren = (children: unknown): children is [{ text: string }] => {
+  if (!Array.isArray(children) || children.length !== 1) {
+    return false;
+  }
+
+  const [node] = children;
+
+  return (
+    typeof node === 'object' &&
+    node != null &&
+    'text' in node &&
+    typeof node.text === 'string'
+  );
+};
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
   key: 'cell-editor-input',
@@ -71,6 +88,55 @@ export const createDataDrawerEditor = (
   return editor;
 };
 
+const insertEditingBlock = (
+  codeEditor: PlateEditor<DataDrawerEditorValue>,
+  block: ReturnType<typeof findTopLevelEntry>,
+  apply: (op: TOperation) => void
+): Error | undefined => {
+  if (block == null) {
+    return new Error('Could not find the block');
+  }
+
+  const [node] = block;
+  const [varName, code] = node.children;
+
+  if (codeEditor.children.length > 0) {
+    apply({ type: 'remove_node', path: [0], node: codeEditor.children[0] });
+  }
+
+  if (!isElement(varName) || !isElement(code)) {
+    return new Error('Non-editable block');
+  }
+
+  const varNameChildren = varName.children;
+  const codeChildren = code.children;
+
+  if (!isLeafChildren(varNameChildren) || !isLeafChildren(codeChildren)) {
+    return new Error('Non-editable block');
+  }
+
+  const editedVarName: CodeLineV2Element['children'][0] = {
+    type: ELEMENT_STRUCTURED_VARNAME,
+    children: structuredClone(varNameChildren),
+  };
+
+  const editedCode: CodeLineV2Element['children'][1] = {
+    type: ELEMENT_CODE_LINE_V2_CODE,
+    children: structuredClone(codeChildren),
+  };
+
+  apply({
+    type: 'insert_node',
+    path: [0],
+    node: {
+      type: ELEMENT_CODE_LINE_V2,
+      children: [editedVarName, editedCode],
+    },
+  });
+
+  return undefined;
+};
+
 type UseEditorDataDrawerReturn = {
   block: DataTabChildrenElement | undefined;
   codeEditor: PlateEditor<DataDrawerEditorValue>;
@@ -84,6 +150,14 @@ export const useEditingDataDrawer = (
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
   const block = findTopLevelEntry(controller, editingId);
+  const toast = useToast();
+
+  const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+
+  const onError = useCallback(() => {
+    toast.info('Sorry, but this block cannot be edited in the data drawer.');
+    onCloseDataDrawer();
+  }, [onCloseDataDrawer, toast]);
 
   useEffect(() => {
     const { apply } = codeEditor;
@@ -117,47 +191,13 @@ export const useEditingDataDrawer = (
       proxy(op);
     };
 
-    if (block != null) {
-      const [node] = block;
-      const [varName, code] = node.children;
-
-      if (codeEditor.children.length > 0) {
-        apply({ type: 'remove_node', path: [0], node: codeEditor.children[0] });
-      }
-
-      if (!isElement(varName) || !isElement(code)) {
-        throw new Error('has to be an element');
-      }
-
-      const editedVarName: CodeLineV2Element['children'][0] = {
-        type: ELEMENT_STRUCTURED_VARNAME,
-        children: structuredClone(
-          varName.children
-        ) as CodeLineV2Element['children'][0]['children'],
-      };
-
-      const editedCode: CodeLineV2Element['children'][1] = {
-        type: ELEMENT_CODE_LINE_V2_CODE,
-        children: structuredClone(
-          code.children
-        ) as CodeLineV2Element['children'][1]['children'],
-      };
-
-      apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_CODE_LINE_V2,
-          children: [editedVarName, editedCode],
-        },
-      });
-    }
+    insertEditingBlock(codeEditor, block, apply);
 
     return () => {
       codeEditor.apply = apply;
       reverseProxySub.unsubscribe();
     };
-  }, [codeEditor, controller, block, editingId]);
+  }, [codeEditor, controller, block, editingId, onError]);
 
   const ref = useActiveElement(() => {
     codeEditor.deselect();
