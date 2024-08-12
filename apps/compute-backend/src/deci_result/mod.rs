@@ -280,9 +280,6 @@ fn serialize_result_iter(
                     0,
                 ]);
             }
-            DeciResult::ArbFraction(_, _) => {
-              return Err(ErrorKind::Unsupported);
-            }
         }
     }
 
