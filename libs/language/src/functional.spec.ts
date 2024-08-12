@@ -2062,7 +2062,7 @@ describe('multi-dim ops', () => {
     expect(result).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": Promise {},
+          "labels": undefined,
         },
         "type": Type {
           "anythingness": false,

@@ -327,7 +327,7 @@ describe('list operators', () => {
     expect(await runCode('sort([2, -1, 11])')).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -420,7 +420,7 @@ describe('list operators', () => {
     expect(await runCode('unique([1, 3, 2, 1, 3, 4])')).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -519,7 +519,7 @@ describe('list operators', () => {
     expect(await runCode('reverse([3, 2, 1])')).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,

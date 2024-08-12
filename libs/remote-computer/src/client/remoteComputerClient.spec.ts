@@ -564,11 +564,11 @@ describe('remote computer client', () => {
     expect(await computer.expressionResult(r('A'))).toMatchInlineSnapshot(`
       {
         "__encoded": {
-          "meta": undefined,
+          "meta": ArrayBuffer [],
           "type": ArrayBuffer [],
           "value": ArrayBuffer [],
         },
-        "meta": undefined,
+        "meta": [Function],
         "type": {
           "kind": "number",
           "unit": null,
@@ -845,10 +845,11 @@ describe('remote computer client', () => {
           expect(result).toMatchInlineSnapshot(`
             {
               "__encoded": {
+                "meta": ArrayBuffer [],
                 "type": ArrayBuffer [],
                 "value": ArrayBuffer [],
               },
-              "meta": undefined,
+              "meta": [Function],
               "type": {
                 "kind": "number",
                 "unit": null,
@@ -876,10 +877,11 @@ describe('remote computer client', () => {
           expect(result).toMatchInlineSnapshot(`
             {
               "__encoded": {
+                "meta": ArrayBuffer [],
                 "type": ArrayBuffer [],
                 "value": ArrayBuffer [],
               },
-              "meta": undefined,
+              "meta": [Function],
               "type": {
                 "kind": "number",
                 "unit": [
@@ -1174,10 +1176,11 @@ describe('remote computer client', () => {
                 "readableTableName": "T",
                 "result": {
                   "__encoded": {
+                    "meta": ArrayBuffer [],
                     "type": ArrayBuffer [],
                     "value": ArrayBuffer [],
                   },
-                  "meta": undefined,
+                  "meta": [Function],
                   "type": {
                     "cellType": {
                       "kind": "number",
@@ -1197,10 +1200,11 @@ describe('remote computer client', () => {
             .toMatchInlineSnapshot(`
               {
                 "__encoded": {
+                  "meta": ArrayBuffer [],
                   "type": ArrayBuffer [],
                   "value": ArrayBuffer [],
                 },
-                "meta": undefined,
+                "meta": [Function],
                 "type": {
                   "cellType": {
                     "kind": "number",
