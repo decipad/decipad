@@ -16,11 +16,11 @@ export class Column extends ColumnBase {
   readonly _values: ReadonlyArray<Value.Value>;
   private defaultValue?: Value.Value;
 
-  public meta: undefined | (() => ResultMetadataColumn);
+  public meta: undefined | (() => undefined | ResultMetadataColumn);
 
   constructor(
     values: ReadonlyArray<Value.Value>,
-    meta: undefined | (() => ResultMetadataColumn),
+    meta: undefined | (() => ResultMetadataColumn | undefined),
     defaultValue?: Value.Value
   ) {
     super();
@@ -47,7 +47,7 @@ export class Column extends ColumnBase {
    */
   static fromValues(
     values: ReadonlyArray<Value.Value>,
-    meta: undefined | (() => ResultMetadataColumn),
+    meta: undefined | (() => undefined | ResultMetadataColumn),
     defaultValue?: Value.Value,
     innerDimensions?: Dimension[]
   ): Value.ColumnLikeValue {

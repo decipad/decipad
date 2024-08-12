@@ -144,14 +144,14 @@ const getDeepMetaRecursive = (
 
 const getDeepMeta = (
   argValues: Value.Value[]
-): undefined | (() => Result.ResultMetadataColumn) => {
-  return once(() =>
-    getDeepMetaRecursive(
+): undefined | (() => undefined | Result.ResultMetadataColumn) => {
+  return once(() => {
+    return getDeepMetaRecursive(
       argValues.filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
         Value.ColumnLikeValue | Value.TableValue
       >
-    )
-  );
+    );
+  });
 };
 
 export const automapValues = async (

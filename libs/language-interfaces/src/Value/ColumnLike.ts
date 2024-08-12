@@ -11,5 +11,5 @@ export interface ColumnLikeValue extends Value, ColumnLike<Value> {
    * By default the identity function is used and no index changes are assumed to exist */
   indexToLabelIndex?: (index: number) => number | Promise<number>;
   dimensions(): Promise<Dimension[]>;
-  meta: undefined | (() => ResultMetadataColumn);
+  meta: undefined | (() => undefined | ResultMetadataColumn);
 }

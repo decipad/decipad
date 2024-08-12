@@ -90,6 +90,7 @@ const massageColumnComputeResult = (
   data: Result.OneResult
 ): MassageResults => {
   let { indexedBy } = type;
+
   if (!indexedBy) {
     return [type, value, data];
   }
@@ -102,7 +103,7 @@ const massageColumnComputeResult = (
   }
   const previousMeta = value.meta?.bind(value);
   // eslint-disable-next-line complexity
-  const newMeta = once((): Result.ResultMetadataColumn => {
+  const newMeta = once((): Result.ResultMetadataColumn | undefined => {
     const meta = previousMeta?.();
     if (meta?.labels) {
       return meta;
@@ -190,7 +191,6 @@ const massageColumnComputeResult = (
         };
       }
     }
-    console.log('returning previous meta 7', meta?.labels);
     return meta;
   });
   value.meta = newMeta;

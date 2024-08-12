@@ -181,12 +181,19 @@ describe('unnestTableRows', () => {
           Object {
             "dimensionLength": 2,
             "indexedBy": undefined,
-            "labels": undefined,
+            "labels": Array [
+              "100",
+              "200",
+            ],
           },
           Object {
             "dimensionLength": 3,
             "indexedBy": "Table",
-            "labels": undefined,
+            "labels": Array [
+              "10",
+              "20",
+              "30",
+            ],
           },
         ]
       `);
@@ -224,12 +231,12 @@ describe('unnestTableRows', () => {
         |-------------------------------|
         | (no dimension) | Table |      |
         |----------------|-------|------|
-        |              0 |     0 | 1000 |
-        |              0 |     1 | 2000 |
-        |              0 |     2 | 3000 |
-        |              1 |     0 | 2000 |
-        |              1 |     1 | 4000 |
-        |              1 |     2 | 6000 |
+        | 100            | 10    | 1000 |
+        | 100            | 20    | 2000 |
+        | 100            | 30    | 3000 |
+        | 200            | 10    | 2000 |
+        | 200            | 20    | 4000 |
+        | 200            | 30    | 6000 |
         '-------------------------------'"
       `);
     });

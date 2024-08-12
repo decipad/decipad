@@ -29,6 +29,7 @@ import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
 import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
+import { singleColumnMeta } from '../utils/singleColumnMeta';
 
 const emptyMeta = () => ({ labels: undefined });
 
@@ -219,7 +220,7 @@ async function internalEvaluate(
 
       return Value.Column.fromValues(
         values,
-        emptyMeta,
+        singleColumnMeta(values),
         Value.defaultValue(getDefined(node.inferredType))
       );
     }
