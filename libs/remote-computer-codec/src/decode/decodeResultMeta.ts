@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import { decodeString } from '@decipad/remote-computer-codec';
+import { decodeString } from './decodeString';
 
 export const decodeResultMeta = async (
   view: DataView,
