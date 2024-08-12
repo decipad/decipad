@@ -571,79 +571,91 @@ export const useTableActions = (
   );
 
   const onDownload = useCallback(async () => {
-    if (element) {
-      const tableName = getNodeString(element.children[0].children[0]);
-      const result = computer.getBlockIdResult(element.id ?? '');
-      if (
-        !result ||
-        result.error ||
-        !result.result ||
-        (result.result.type.kind !== 'materialized-table' &&
-          result.result.type.kind !== 'table')
-      ) {
-        toast.error(
-          `Cannot download table data${
-            result?.error ? `: ${result.error}` : ''
-          }`
-        );
-        return;
-      }
-      const rResult = await materializeResult(result.result);
-      if (!rResult) {
-        toast.error('Cannot download table data: no result');
-        return;
-      }
-      const csv = exportCsv(rResult as Result.Result<'materialized-table'>);
-      forceDownload(`${tableName}.csv`, new Blob([csv]));
-      clientEvent({
-        segmentEvent: {
-          type: 'action',
-          action: 'Table CSV Downloaded',
-          props: {
-            analytics_source: 'frontend',
+    try {
+      if (element) {
+        const tableName = getNodeString(element.children[0].children[0]);
+        const result = computer.getBlockIdResult(element.id ?? '');
+        if (
+          !result ||
+          result.error ||
+          !result.result ||
+          (result.result.type.kind !== 'materialized-table' &&
+            result.result.type.kind !== 'table')
+        ) {
+          toast.error(
+            `Cannot download table data${
+              result?.error ? `: ${result.error}` : ''
+            }`
+          );
+          return;
+        }
+        const rResult = await materializeResult(result.result);
+        if (!rResult) {
+          toast.error('Cannot download table data: no result');
+          return;
+        }
+        const csv = exportCsv(rResult as Result.Result<'materialized-table'>);
+        forceDownload(`${tableName}.csv`, new Blob([csv]));
+        clientEvent({
+          segmentEvent: {
+            type: 'action',
+            action: 'Table CSV Downloaded',
+            props: {
+              analytics_source: 'frontend',
+            },
           },
-        },
-      });
+        });
+      }
+    } catch (err) {
+      Sentry.captureException(err);
+      toast.error('Error downloading table data');
     }
   }, [clientEvent, computer, element, toast]);
 
   const onExportToExcel = useCallback(async () => {
-    const { workbookManager } = await import('@microsoft/connected-workbooks');
-    if (element) {
-      const tableName = getNodeString(element.children[0].children[0]);
-      const result = computer.getBlockIdResult(element.id ?? '');
-      if (
-        !result ||
-        result.error ||
-        !result.result ||
-        (result.result.type.kind !== 'materialized-table' &&
-          result.result.type.kind !== 'table')
-      ) {
-        toast.error(
-          `Cannot download table data${
-            result?.error ? `: ${result.error}` : ''
-          }`
-        );
-        return;
-      }
-      const rResult = await materializeResult(result.result);
-      if (!rResult) {
-        toast.error('Cannot download table data: no result');
-        return;
-      }
+    try {
+      const { workbookManager } = await import(
+        '@microsoft/connected-workbooks'
+      );
+      if (element) {
+        const tableName = getNodeString(element.children[0].children[0]);
+        const result = computer.getBlockIdResult(element.id ?? '');
+        if (
+          !result ||
+          result.error ||
+          !result.result ||
+          (result.result.type.kind !== 'materialized-table' &&
+            result.result.type.kind !== 'table')
+        ) {
+          toast.error(
+            `Cannot download table data${
+              result?.error ? `: ${result.error}` : ''
+            }`
+          );
+          return;
+        }
+        const rResult = await materializeResult(result.result);
+        if (!rResult) {
+          toast.error('Cannot download table data: no result');
+          return;
+        }
 
-      const data = exportToSimpleMatrix(
-        rResult as Result.Result<'materialized-table'>
-      );
-      const blob = await workbookManager.generateTableWorkbookFromGrid({
-        data,
-        config: { promoteHeaders: true, adjustColumnNames: true },
-      });
-      workbookManager.openInExcelWeb(
-        blob,
-        `${tableName}.xlsx`,
-        true /* allowTyping */
-      );
+        const data = exportToSimpleMatrix(
+          rResult as Result.Result<'materialized-table'>
+        );
+        const blob = await workbookManager.generateTableWorkbookFromGrid({
+          data,
+          config: { promoteHeaders: true, adjustColumnNames: true },
+        });
+        workbookManager.openInExcelWeb(
+          blob,
+          `${tableName}.xlsx`,
+          true /* allowTyping */
+        );
+      }
+    } catch (err) {
+      Sentry.captureException(err);
+      toast.error('Error exporting table data to Excel');
     }
   }, [computer, element, toast]);
 

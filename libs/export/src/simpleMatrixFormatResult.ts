@@ -1,4 +1,3 @@
-import { formatResult } from '@decipad/format';
 import type DeciNumber from '@decipad/number';
 import type {
   Result,
@@ -9,7 +8,7 @@ import type {
 import { Unit, serializeType } from '@decipad/language-types';
 
 export const simpleMatrixFormatResult = (
-  locale: string,
+  _locale: string,
   result: Result.OneResult | undefined | null,
   _type: Type | SerializedType
 ): string | number | boolean => {
@@ -29,12 +28,6 @@ export const simpleMatrixFormatResult = (
         .valueOf();
     }
     default:
-      return formatResult(
-        locale,
-        result,
-        type,
-        undefined,
-        simpleMatrixFormatResult
-      );
+      return '<Does not support exporting nested types>';
   }
 };
