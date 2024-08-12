@@ -4,7 +4,7 @@ import zip from 'lodash.zip';
 import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
 import { type TableValue } from './TableValue';
-import type { Value } from '@decipad/language-interfaces';
+import type { Result, Value } from '@decipad/language-interfaces';
 import { all, map } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
@@ -48,7 +48,8 @@ const columnWithMeta = (
     return column;
   }
   const replacingMeta = () => {
-    const originalMeta = column.meta?.();
+    const originalMeta: Result.ResultMetadata | undefined =
+      column.meta !== replacingMeta ? column.meta?.() : undefined;
     if (originalMeta?.labels) {
       return originalMeta;
     }

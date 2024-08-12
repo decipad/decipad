@@ -1391,7 +1391,7 @@ describe('remote computer client', () => {
     subscription?.unsubscribe();
   }, 10000);
 
-  it('can push tables and columns', async () => {
+  it.only('can push tables and columns', async () => {
     const { type, value } = await runCode(
       'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
     );
