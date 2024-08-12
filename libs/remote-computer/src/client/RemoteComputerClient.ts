@@ -26,7 +26,7 @@ import {
   AST,
 } from '@decipad/language-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
-import { identity, type PromiseOrType } from '@decipad/utils';
+import { identity, PromiseOrType, getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { getExprRef } from '@decipad/computer';
 import {
@@ -435,6 +435,11 @@ export const createRemoteComputerClientFromWorker = (
       (results, blockId: string) => results.blockResults[blockId]
     );
 
+    getVarResult(varName: string) {
+      const blockId = this.getVarBlockId(varName);
+      return blockId ? this.getBlockIdResult(blockId) : undefined;
+    }
+
     getVarResult$ = listenerHelper(this.results, (results, varName: string) => {
       const blockId = this.getVarBlockId(varName);
       return blockId ? results.blockResults[blockId] : undefined;
@@ -550,7 +555,20 @@ export const createRemoteComputerClientFromWorker = (
           return undefined;
         }
 
-        const labels = (await result.meta?.()?.labels) ?? [];
+        const labels: string[][] = getDefined(
+          (
+            await Promise.all(
+              dimensions
+                .map((d) => d.indexedBy)
+                .filter(Boolean)
+                .map(
+                  async (indexName) =>
+                    this.getVarResult(getDefined(indexName))?.result?.meta?.()
+                      ?.labels
+                )
+            )
+          ).reduce((acc, l) => acc?.concat(l ?? []), [])
+        );
 
         return zip(dimensions, deepLengths, labels).map(
           ([type, dimensionLength, thisDimLabels]) => {

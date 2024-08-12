@@ -280,6 +280,11 @@ export class Computer implements ComputerInterface {
     this.getVarBlockId(varName)
   );
 
+  getVarResult(varName: string): BlockResult | undefined {
+    const blockId = this.getVarBlockId(varName);
+    return blockId ? this.getBlockIdResult(blockId) : undefined;
+  }
+
   getVarResult$ = listenerHelper(
     (varName: string) => {
       const blockId = this.getVarBlockId(varName);
@@ -472,7 +477,20 @@ export class Computer implements ComputerInterface {
         return undefined;
       }
 
-      const labels = (await result.meta?.().labels) ?? [];
+      const labels: string[][] = getDefined(
+        (
+          await Promise.all(
+            dimensions
+              .map((d) => d.indexedBy)
+              .filter(Boolean)
+              .map(
+                async (indexName) =>
+                  this.getVarResult(getDefined(indexName))?.result?.meta?.()
+                    ?.labels
+              )
+          )
+        ).reduce((acc, l) => acc?.concat(l ?? []), [])
+      );
 
       return zip(dimensions, deepLengths, labels).map(
         ([type, dimensionLength, thisDimLabels]) => {

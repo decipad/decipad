@@ -182,18 +182,15 @@ describe('unnestTableRows', () => {
             "dimensionLength": 2,
             "indexedBy": undefined,
             "labels": Array [
-              "100",
-              "200",
+              "10",
+              "20",
+              "30",
             ],
           },
           Object {
             "dimensionLength": 3,
             "indexedBy": "Table",
-            "labels": Array [
-              "10",
-              "20",
-              "30",
-            ],
+            "labels": undefined,
           },
         ]
       `);
@@ -231,12 +228,12 @@ describe('unnestTableRows', () => {
         |-------------------------------|
         | (no dimension) | Table |      |
         |----------------|-------|------|
-        | 100            | 10    | 1000 |
-        | 100            | 20    | 2000 |
-        | 100            | 30    | 3000 |
-        | 200            | 10    | 2000 |
-        | 200            | 20    | 4000 |
-        | 200            | 30    | 6000 |
+        | 10             |     0 | 1000 |
+        | 10             |     1 | 2000 |
+        | 10             |     2 | 3000 |
+        | 20             |     0 | 2000 |
+        | 20             |     1 | 4000 |
+        | 20             |     2 | 6000 |
         '-------------------------------'"
       `);
     });
@@ -285,5 +282,51 @@ describe('unnestTableRows', () => {
             },
           ]
       `);
+  });
+
+  it('can provide dimension information for rendering product of 2 columns inside a table', async () => {
+    const computer = new Computer({
+      initialProgram: getIdentifiedBlocks(
+        `Table1 = {
+            Label1 = ["a", "b", "c"]
+            Xs = [10, 20, 30]
+          }`,
+        `Table2 = {
+            Label2 = ["d", "e", "f"]
+            Ys = [40, 50, 60]
+            Matrix = Table1.Xs * Ys
+          }`,
+        `Table2.Matrix`
+      ),
+    });
+    await timeout(100);
+
+    const explanation = await computer.explainDimensions$.get(
+      getDefined(computer.getBlockIdResult$.get('block-2'))
+        .result as Result.Result<'materialized-column'>
+    );
+
+    expect(explanation).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "dimensionLength": 3,
+          "indexedBy": "Table2",
+          "labels": Array [
+            "d",
+            "e",
+            "f",
+          ],
+        },
+        Object {
+          "dimensionLength": 3,
+          "indexedBy": "Table1",
+          "labels": Array [
+            "a",
+            "b",
+            "c",
+          ],
+        },
+      ]
+    `);
   });
 });

@@ -10,7 +10,6 @@ import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
 import type { TRealm } from '../scopedRealm';
-import { singleColumnMeta } from '../utils/singleColumnMeta';
 
 export const inferColumnAssign = async (
   realm: TRealm,
@@ -81,10 +80,17 @@ export async function evaluateColumnAssign(
     realm.statementId
   );
 
-  const column = getDefined(realm.stack.getNamespaced([tableName, columnName]));
-  if (Value.isColumnLike(column)) {
-    column.meta = singleColumnMeta(column);
-  }
+  const tableType = getDefined(realm.inferContext.stack.get(tableName));
+  const [, newTable] = Value.sortValue(
+    tableType,
+    getDefined(realm.stack.get(tableName))
+  );
 
-  return column;
+  if (!newTable || !Value.isTableValue(newTable)) {
+    throw new Error('table does not have table value');
+  }
+  const thisColumnIndex = newTable.columnNames.indexOf(columnName);
+  const thisColumn = getDefined(newTable.columns[thisColumnIndex]);
+
+  return thisColumn;
 }

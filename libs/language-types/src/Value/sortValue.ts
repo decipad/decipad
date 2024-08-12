@@ -7,6 +7,7 @@ import { type TableValue } from './TableValue';
 import type { Result, Value } from '@decipad/language-interfaces';
 import { all, map } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
+import { stringifyDate } from '../Time/stringifyDate';
 
 const sortTableByType = (table: TableValue, type: Type): TableValue => {
   const sorted = zip(table.columnNames, table.columns).sort(
@@ -35,6 +36,7 @@ type NamesAndTypes = Array<
 >;
 
 const columnWithMeta = (
+  columnType: Type,
   column: Value.ColumnLikeValue,
   columnIndex: number
 ): Value.ColumnLikeValue => {
@@ -56,11 +58,21 @@ const columnWithMeta = (
 
     return {
       labels: Promise.all([
-        column
-          .getData()
-          .then(async (data) =>
-            all(map(getResultGenerator(data)(), (v) => v?.toString() ?? ''))
-          ),
+        column.getData().then(async (data) =>
+          all(
+            map(getResultGenerator(data)(), (v) => {
+              if (columnType.date) {
+                return v
+                  ? stringifyDate(
+                      v as bigint | number | symbol | undefined,
+                      columnType.date
+                    )
+                  : '';
+              }
+              return v?.toString() ?? '';
+            })
+          )
+        ),
       ]),
     };
   };
@@ -98,10 +110,13 @@ export const sortValue = <V extends Value.Value>(
     sortNamesAndTypes(namesAndTypes)
   ) as [Array<string>, Array<Type>, Array<Value.ColumnLikeValue>];
 
-  const columnsWithMeta = columns.map(columnWithMeta);
+  const columnsWithMeta = columns.map((column, columnIndex) =>
+    columnWithMeta(newColumnTypes[columnIndex], column, columnIndex)
+  );
+
   const [firstColumn] = columnsWithMeta;
   for (const column of columnsWithMeta.slice(1)) {
-    if (column && firstColumn?.meta) {
+    if (column && firstColumn?.meta && !column.meta) {
       column.meta = firstColumn.meta.bind(firstColumn);
     }
   }
