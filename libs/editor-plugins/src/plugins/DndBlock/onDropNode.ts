@@ -1,18 +1,27 @@
-import type { MyEditor } from '@decipad/editor-types';
+import {
+  ELEMENT_LAYOUT,
+  LayoutElement,
+  type MyEditor,
+} from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { DragItemNode } from '@decipad/editor-components';
-import { hasLayoutAncestor, wrapIntoColumns } from '@decipad/editor-utils';
-import { getDropLineForMonitor } from './getDropLineForMonitor';
+import {
+  hasLayoutAncestor,
+  wrapIntoLayout,
+  smartMoveNode,
+  smartMoveNodes,
+  findPathById,
+} from '@decipad/editor-utils';
+import { getDropLocationForMonitor } from './getDropLocationForMonitor';
 import {
   createPathRef,
-  findNode,
   getNodeEntries,
   isElement,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { getAnalytics } from '@decipad/client-events';
 import { getDraggingIds } from './getDraggingIds';
-import { smartMoveNode, smartMoveNodes } from './smartMoveNodes';
 import type { DropLine } from './types';
 
 export const onDropNode = (
@@ -20,17 +29,19 @@ export const onDropNode = (
   item: DragItemNode,
   monitor: DropTargetMonitor
 ) => {
-  const dropLine = getDropLineForMonitor(editor, monitor);
-  if (!dropLine) return;
+  const dropLocation = getDropLocationForMonitor(editor, monitor);
+  if (!dropLocation) return;
 
-  if (dropLine.type === 'vertical') {
-    onDropNodeVertical(editor, item, dropLine);
-  } else {
-    onDropNodeHorizontal(editor, item, dropLine);
+  if (dropLocation.type === 'verticalDropLine') {
+    onDropNodeVertical(editor, item, dropLocation);
+  } else if (dropLocation.type === 'horizontalDropLine') {
+    onDropNodeHorizontal(editor, item, dropLocation);
+  } else if (dropLocation.type === 'dropArea') {
+    onDropNodeArea(editor, item);
   }
 };
 
-export const onDropNodeHorizontal = (
+const onDropNodeHorizontal = (
   editor: MyEditor,
   item: DragItemNode,
   dropLine: DropLine
@@ -50,32 +61,41 @@ export const onDropNodeHorizontal = (
   getAnalytics().then((analytics) => analytics?.track('move block'));
 };
 
-export const onDropNodeVertical = (
+const onDropNodeVertical = (
   editor: MyEditor,
   item: DragItemNode,
   dropLine: DropLine
 ) => {
-  const dragEntry = findNode(editor, {
-    at: [],
-    match: { id: item.id },
-  });
-  if (!dragEntry) return;
-  const [, dragPath] = dragEntry;
+  const dragPath = findPathById(editor, item.id);
+  if (!dragPath) return;
 
   const originalDropPath = dropLine.path;
 
   /**
    * Using a path ref means that the path will be updated even if the node is
-   * wrapped in a new column.
+   * wrapped in a new layout.
    */
   const dropPathRef = createPathRef(editor, originalDropPath);
 
   withoutNormalizing(editor, () => {
-    // Wrap the node in a column if it isn't already in one
+    // Wrap the node in a layout if it isn't already in one
     if (!hasLayoutAncestor(editor, originalDropPath)) {
-      wrapIntoColumns(editor, originalDropPath);
+      wrapIntoLayout(editor, originalDropPath);
     }
 
     smartMoveNode(editor, dragPath, dropPathRef.unref()!, dropLine.direction);
   });
+};
+
+const onDropNodeArea = (editor: MyEditor, item: DragItemNode) => {
+  const dragPath = findPathById(editor, item.id);
+  if (!dragPath) return;
+
+  if (item.type === ELEMENT_LAYOUT) {
+    setNodes(editor, { width: 'full' } satisfies Partial<LayoutElement>, {
+      at: dragPath,
+    });
+  } else {
+    wrapIntoLayout(editor, dragPath, 'full');
+  }
 };

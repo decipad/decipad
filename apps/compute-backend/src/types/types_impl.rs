@@ -132,6 +132,7 @@ impl DeciResult {
             DeciResult::Float(f) => f.to_string(),
             DeciResult::ArbFraction(n, d) => format!("{}/{}", *n, *d),
             DeciResult::Fraction(n, d) => format!("{}/{}", *n, *d),
+            DeciResult::ArbitraryFraction(n, d) => format!("{}/{}", n, d),
             DeciResult::Boolean(b) => b.to_string(),
             DeciResult::Column(items) => format!(
                 "[{}]",
