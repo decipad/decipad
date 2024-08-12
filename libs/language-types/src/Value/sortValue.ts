@@ -6,7 +6,7 @@ import { produce } from '@decipad/utils';
 import { type TableValue } from './TableValue';
 import type { Value } from '@decipad/language-interfaces';
 import { all, map } from '@decipad/generator-utils';
-import { getResultGenerator } from '@decipad/language-types';
+import { getResultGenerator } from '../utils/getResultGenerator';
 
 const sortTableByType = (table: TableValue, type: Type): TableValue => {
   const sorted = zip(table.columnNames, table.columns).sort(
