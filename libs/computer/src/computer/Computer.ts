@@ -468,6 +468,7 @@ export class Computer implements ComputerInterface {
 
       const deepLengths = await getDeepLengths(result.value);
       if (dimensions.length !== deepLengths.length) {
+        console.log('MISMATCH', dimensions, deepLengths, result.type);
         return undefined;
       }
 

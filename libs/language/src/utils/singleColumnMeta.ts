@@ -14,7 +14,6 @@ export const singleColumnMeta = (
       console.log('metaValue', metaValue);
       return metaValue;
     }
-    console.log('NOPE');
     return {
       labels: Promise.all([
         column

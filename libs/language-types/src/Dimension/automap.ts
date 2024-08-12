@@ -1,4 +1,4 @@
-import { map } from '@decipad/generator-utils';
+import { all, map } from '@decipad/generator-utils';
 import { getDefined, once, type PromiseOrType } from '@decipad/utils';
 import type { ContextUtils } from '../ContextUtils';
 import type { Type } from '../Type';
@@ -119,6 +119,27 @@ export const automapTypes = async (
 
 const emptyLabelsMeta = { labels: undefined };
 
+const getMeta = (
+  value: Value.ColumnLikeValue | Value.TableValue
+): undefined | Result.ResultMetadataColumn => {
+  const existingMeta = value.meta?.();
+  if (existingMeta?.labels) {
+    return existingMeta;
+  }
+  if (isColumnLike(value)) {
+    return {
+      labels: Promise.all([
+        value
+          .getData()
+          .then(async (data) =>
+            all(map(getResultGenerator(data)(), (d) => d?.toString() ?? ''))
+          ),
+      ]),
+    };
+  }
+  return existingMeta;
+};
+
 const getDeepMetaRecursive = (
   argValues: Array<Value.ColumnLikeValue | Value.TableValue>
 ): undefined | Result.ResultMetadataColumn => {
@@ -130,9 +151,9 @@ const getDeepMetaRecursive = (
     return argValue.meta?.();
   }
 
-  const { labels } = argValue.meta?.() ?? {};
+  let { labels } = getMeta(argValue) ?? {};
   if (labels == null) {
-    return emptyLabelsMeta;
+    labels = Promise.resolve([[]]);
   }
   const restLabels = getDeepMetaRecursive(rest)?.labels;
   return {

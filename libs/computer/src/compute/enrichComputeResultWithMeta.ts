@@ -7,7 +7,6 @@ export const enrichComputeResultWithMeta = <T extends TValue.Value>(
   value: T
 ): T => {
   if (Value.isTableValue(value)) {
-    console.log('is table value', value);
     const table = Value.Table.fromNamedColumns(
       value.columns,
       value.columnNames,
@@ -15,7 +14,6 @@ export const enrichComputeResultWithMeta = <T extends TValue.Value>(
     );
     const tableMeta = table.meta?.();
     if (tableMeta?.labels) {
-      console.log('HAZ labels');
       return value;
     }
     const columnZeroMeta = table.columns[0]?.meta?.bind(table.columns[0]);
@@ -28,7 +26,6 @@ export const enrichComputeResultWithMeta = <T extends TValue.Value>(
       }
 
       const [firstColumn] = table.columns;
-      console.log('first column', firstColumn);
       if (!firstColumn) {
         return previousMeta;
       }

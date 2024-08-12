@@ -38,10 +38,13 @@ const columnWithMeta = (
   column: Value.ColumnLikeValue,
   columnIndex: number
 ): Value.ColumnLikeValue => {
+  if (!column) {
+    return column;
+  }
   if (columnIndex > 0) {
     return column;
   }
-  if (column.meta) {
+  if (column?.meta) {
     return column;
   }
   const replacingMeta = () => {
@@ -68,7 +71,6 @@ export const sortValue = <V extends Value.Value>(
   type: Type,
   value: V
 ): [Type, V] => {
-  console.log('sortValue', type, value);
   // Checking that declaration is a table
   const { columnNames, columnTypes } = type;
   if (
@@ -98,14 +100,14 @@ export const sortValue = <V extends Value.Value>(
   const columnsWithMeta = columns.map(columnWithMeta);
   const [firstColumn] = columnsWithMeta;
   for (const column of columnsWithMeta.slice(1)) {
-    column.meta = firstColumn.meta?.bind(firstColumn);
+    if (column && firstColumn?.meta) {
+      column.meta = firstColumn.meta.bind(firstColumn);
+    }
   }
   const columnType = produce(type, (t) => {
     t.columnNames = newColumnNames;
     t.columnTypes = newColumnTypes;
   });
-
-  console.log('firstColumn', firstColumn);
 
   return [
     columnType,
