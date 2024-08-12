@@ -6,7 +6,6 @@ import {
   createCrossBlockSelection,
   createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
-  createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
   createBlockSelectionPlugin,
   createCalloutPlugin,
@@ -182,7 +181,6 @@ export const plugins = ({
       createMyAutoformatPlugin({
         options: { rules: autoformatRules(computer) },
       }),
-      createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin()(),
       createLiveDataSetPlugin()(),
