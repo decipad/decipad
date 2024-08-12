@@ -15,12 +15,7 @@ export class MappedColumn
 {
   meta(): Result.ResultMetadataColumn {
     const meta = this.source.meta?.bind(this.source);
-    if (!meta) {
-      return {
-        labels: undefined,
-      };
-    }
-    const { labels } = meta() ?? {};
+    const { labels } = meta?.() ?? {};
     return {
       labels: labels?.then((labels) => {
         const [thisLabel, ...restLabels] = labels ?? [];
