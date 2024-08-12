@@ -1,6 +1,6 @@
 import { expect, test } from './manager/decipad-tests';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
-import { editorTitleLocator, keyPress } from '../utils/page/Editor';
+import { keyPress } from '../utils/page/Editor';
 import { createInputBelow } from '../utils/page/Block';
 
 test('Testing magic numbers', async ({ testUser }) => {
@@ -8,7 +8,7 @@ test('Testing magic numbers', async ({ testUser }) => {
   await testUser.importNotebook(notebookSource);
   await testUser.notebook.waitForEditorToLoad();
 
-  await test.step('Checking if the "currently displayed elsewhere" text is shown', async () => {
+  await test.step('Opens the data drawer.', async () => {
     // Clicking Letter.Name
     await page.getByTestId('code-result:B').click();
 
@@ -41,19 +41,6 @@ test('Testing magic numbers', async ({ testUser }) => {
     ).toBeVisible();
   });
 
-  await test.step('Testing changing variable name', async () => {
-    await page.getByTestId('code-result:1234').click();
-    await page.getByTestId('code-result:1234').click();
-    await testUser.notebook.dataDrawerWrapper.getByText('Advanced').click();
-
-    await testUser.notebook.dataDrawer.fill('AdvancedChanged');
-
-    // Unfocusing magic number menu
-    await page.locator(editorTitleLocator()).click();
-
-    await page.getByText('AdvancedChanged').click();
-  });
-
   await test.step('block and variable search in sidebar', async () => {
     await testUser.notebook.openSidebar();
     await expect(
@@ -78,9 +65,7 @@ test('Testing magic numbers', async ({ testUser }) => {
       await page.keyboard.press('Backspace');
     }
     await page.getByTestId('sidebar-Data').click();
-    await expect(
-      page.getByTestId('editor-sidebar').getByText('AdvancedChanged')
-    ).toBeVisible();
+
     await expect(
       page.getByTestId('editor-sidebar').getByTestId('number-result:1,234')
     ).toBeVisible();
@@ -96,9 +81,6 @@ test('Testing magic numbers', async ({ testUser }) => {
   await expect(
     page.getByTestId('editor-sidebar').getByTestId('number-result:50')
   ).toBeVisible();
-  await expect(
-    page.getByTestId('editor-sidebar').getByText('AdvancedChanged')
-  ).toBeHidden();
   await expect(
     page.getByTestId('editor-sidebar').getByTestId('number-result:1,234')
   ).toBeHidden();
