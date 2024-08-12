@@ -11,7 +11,6 @@ export const singleColumnMeta = (
   return () => {
     const metaValue = meta?.();
     if (metaValue?.labels) {
-      console.log('metaValue', metaValue);
       return metaValue;
     }
     return {

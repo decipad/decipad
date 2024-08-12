@@ -19,6 +19,7 @@ describe('treeToTable value', () => {
       Table {
         "columnNames": Array [],
         "columns": Array [],
+        "meta": undefined,
       }
     `);
   });
@@ -66,10 +67,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -170,10 +172,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -253,7 +256,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
           Column {
@@ -265,10 +268,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -442,7 +446,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
           Column {
@@ -460,10 +464,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -524,7 +529,7 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
           Column {
@@ -541,10 +546,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });

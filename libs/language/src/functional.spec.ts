@@ -1230,7 +1230,7 @@ ${'' /* Get capital needed */}
       expect(await p).toMatchInlineSnapshot(`
         Object {
           "meta": Object {
-            "labels": undefined,
+            "labels": Promise {},
           },
           "type": Type {
             "anythingness": false,
@@ -1387,7 +1387,7 @@ describe('column assignment integration', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -1619,7 +1619,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -1718,7 +1718,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -1817,7 +1817,7 @@ describe('previous', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -2062,7 +2062,7 @@ describe('multi-dim ops', () => {
     expect(result).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,

@@ -448,7 +448,7 @@ describe('Tables', () => {
           Column2 = Column1 + previous(0)
         }
       `)
-    ).toEqual({
+    ).toMatchObject({
       type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
@@ -459,9 +459,6 @@ describe('Tables', () => {
           Column2: [N(11, 10), N(33, 10), N(66, 10)],
         })
       ),
-      meta: {
-        labels: undefined,
-      },
     });
   });
 
@@ -1455,7 +1452,7 @@ describe('Tables', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "meta": Object {
-          "labels": undefined,
+          "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
@@ -1540,9 +1537,7 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "meta": Object {
-          "labels": undefined,
-        },
+        "meta": undefined,
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,

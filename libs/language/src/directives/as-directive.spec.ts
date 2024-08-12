@@ -419,10 +419,11 @@ describe('getValue', () => {
               "rowCountCache": undefined,
             },
             "dimensionsCache": undefined,
-            "meta": [Function],
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -520,6 +521,7 @@ describe('getValue', () => {
             "rowCountCache": 3,
           },
         ],
+        "meta": [Function],
       }
     `);
   });
