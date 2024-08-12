@@ -166,8 +166,8 @@ jobs:
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
           include-details: false
 
-  performance-tests:
-    name: 🔬 Run Staging Performance Tests
+  staging-tests:
+    name: 🔬 Run Staging Tests
     runs-on: buildjet-4vcpu-ubuntu-2204
     needs: deploy
     timeout-minutes: 35
@@ -243,10 +243,10 @@ jobs:
           path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
           retention-days: 3
 
-  notify-performance:
+  notify-staging:
     name: Discord Notification for Performance Tests
     runs-on: ubuntu-latest
-    needs: performance-tests
+    needs: staging-tests
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
 
     steps:
