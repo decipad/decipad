@@ -37,10 +37,6 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   return true;
 };
 
-const emptyMeta = () => ({
-  labels: undefined,
-});
-
 export const fromJS = (
   thing: FromJSArg,
   defaultValue?: Value.Value
@@ -55,7 +51,7 @@ export const fromJS = (
   if (typeof thing === 'function') {
     return Column.fromGenerator(
       thing as ValueGeneratorFunction,
-      emptyMeta,
+      undefined,
       `fromJS(${thing.toString()})`
     );
   }
@@ -66,11 +62,11 @@ export const fromJS = (
     return Scalar.fromValue(thing);
   }
   if (thing.length === 0) {
-    return Column.fromValues([], emptyMeta, defaultValue, []);
+    return Column.fromValues([], undefined, defaultValue, []);
   }
   return Column.fromValues(
     thing.map((t) => fromJS(t, defaultValue)),
-    emptyMeta,
+    undefined,
     defaultValue
   );
 };
