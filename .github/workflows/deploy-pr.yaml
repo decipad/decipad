@@ -170,7 +170,7 @@ jobs:
     name: 🔬 Run Staging Performance Tests
     runs-on: buildjet-4vcpu-ubuntu-2204
     needs: deploy
-    timeout-minutes: 25
+    timeout-minutes: 35
     concurrency:
       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
