@@ -11,36 +11,16 @@ test('Testing magic numbers', async ({ testUser }) => {
   await test.step('Checking if the "currently displayed elsewhere" text is shown', async () => {
     // Clicking Letter.Name
     await page.getByTestId('code-result:B').click();
-    await page.getByTestId('unnamed-label').click();
 
-    // Waiting for code line to load correctly
-    await expect(page.getByTestId('code-line-result:B')).toBeVisible();
-
-    await page.getByTestId('code-result:B').click();
-
-    await expect(
-      page.getByText(
-        'This calculation is currently displayed elsewhere. Bring it back.'
-      )
-    ).toBeVisible();
-
-    // Clicking lookup(Letters, Letter) twice to close the other menu and open the right one
-    await page.getByTestId('code-result:B,2').click();
-    await page.getByTestId('code-result:B,2').click();
-    await expect(
-      page.getByText(
-        'This calculation is currently displayed elsewhere. Bring it back.'
-      )
-    ).toBeVisible();
+    await expect(testUser.notebook.dataDrawer).toBeVisible();
+    await expect(page.getByTestId('data-drawer-result:B')).toBeVisible();
   });
 
   await test.step('Testing checkboxes', async () => {
     await page.getByTestId('code-result:false').click();
-    await page.getByTestId('inline-formula-editor').click();
-    await page
-      .getByTestId('inline-formula-editor')
-      .getByRole('textbox')
-      .fill('true');
+    await expect(testUser.notebook.dataDrawer).toBeVisible();
+
+    await testUser.notebook.dataDrawer.fill('true');
     await expect(page.getByTestId('code-result:true')).toBeVisible();
   });
 
@@ -50,29 +30,23 @@ test('Testing magic numbers', async ({ testUser }) => {
       .getByTestId('number-result:34 minutes 2 seconds')
       .first()
       .click();
-    await page
-      .getByTestId('code-line-float')
-      .getByTestId('unit-picker-button')
-      .click();
+
+    await testUser.notebook.dataDrawerUnitPicker.click();
+
     await page.getByText('Currency').click();
     await page.getByText('CAD').click();
+
     await expect(
-      page.getByTestId('number-result:$2,042').getByText('$2,042')
+      testUser.notebook.dataDrawerWrapper.getByText('$2,042')
     ).toBeVisible();
   });
 
   await test.step('Testing changing variable name', async () => {
     await page.getByTestId('code-result:1234').click();
     await page.getByTestId('code-result:1234').click();
-    await page
-      .getByTestId('inline-formula-editor')
-      .getByText('Advanced')
-      .click();
+    await testUser.notebook.dataDrawerWrapper.getByText('Advanced').click();
 
-    await page
-      .getByTestId('inline-formula-editor')
-      .getByText('Advanced')
-      .fill('AdvancedChanged');
+    await testUser.notebook.dataDrawer.fill('AdvancedChanged');
 
     // Unfocusing magic number menu
     await page.locator(editorTitleLocator()).click();

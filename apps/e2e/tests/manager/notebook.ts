@@ -36,6 +36,9 @@ export class Notebook {
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
   readonly publishingSidebar: Locator;
+  readonly dataDrawer: Locator;
+  readonly dataDrawerWrapper: Locator;
+  readonly dataDrawerUnitPicker: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -69,6 +72,10 @@ export class Notebook {
     this.changeStatusMenu = page.getByRole('menuitem', {
       name: 'Change Status',
     });
+
+    this.dataDrawer = page.getByTestId('data-drawer');
+    this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
+    this.dataDrawerUnitPicker = page.getByTestId('data-drawer-unit-picker');
   }
 
   /**

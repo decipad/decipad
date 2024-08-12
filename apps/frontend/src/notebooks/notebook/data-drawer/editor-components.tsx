@@ -56,9 +56,9 @@ export const DataDrawerEditingComponent: PlateComponent = ({
   const isNameEmpty = getNodeString(element.children[0]).length === 0;
 
   return (
-    <DataDrawerEditor spellCheck={false}>
+    <DataDrawerEditor spellCheck={false} data-testid="data-drawer-wrapper">
       <DataDrawerNameWrapper>
-        <div contentEditable={false}>
+        <div contentEditable={false} data-testid="data-drawer-unit-picker">
           {isSimpleValue ? (
             <StructuredInputUnits
               unit={simpleValue?.unit ?? expression}
@@ -86,10 +86,13 @@ export const DataDrawerEditingComponent: PlateComponent = ({
         </div>
       </DataDrawerNameWrapper>
       <DataDrawerCodeWrapper>
-        <div>{code}</div>
+        <div data-testid="data-drawer">{code}</div>
         {result && !isEmpty && (
-          <aside contentEditable={false}>
-            <CodeResult {...result} />
+          <aside
+            contentEditable={false}
+            data-testid={`data-drawer-result:${String(result.value)}`}
+          >
+            <CodeResult {...result} variant="inline" />
             {!isEditing && <Enter />}
           </aside>
         )}
