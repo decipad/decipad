@@ -7,7 +7,7 @@ const defaultLocale = 'en-US';
 export const exportToSimpleMatrix = (
   table: Result.Result<'materialized-table'>
 ): Array<Array<string | number | boolean>> => {
-  let output = [];
+  const output = [];
 
   // columns
   const columnsNames = table.type.columnNames.map((name, index) => {
