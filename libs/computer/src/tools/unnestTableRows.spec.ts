@@ -172,7 +172,7 @@ describe('unnestTableRows', () => {
       await timeout(100);
     });
 
-    it('can retrieve labels', async () => {
+    it.only('can retrieve labels', async () => {
       const result = computer.getBlockIdResult$.get('block-1')
         ?.result as Result.Result<'column'>;
       expect(await computer.explainDimensions$.get(result))

@@ -10,6 +10,7 @@ import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
 import type { TRealm } from '../scopedRealm';
+import { singleColumnMeta } from '../utils/singleColumnMeta';
 
 export const inferColumnAssign = async (
   realm: TRealm,
@@ -80,5 +81,10 @@ export async function evaluateColumnAssign(
     realm.statementId
   );
 
-  return getDefined(realm.stack.getNamespaced([tableName, columnName]));
+  const column = getDefined(realm.stack.getNamespaced([tableName, columnName]));
+  if (Value.isColumnLike(column)) {
+    column.meta = singleColumnMeta(column);
+  }
+
+  return column;
 }

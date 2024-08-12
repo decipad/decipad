@@ -5,6 +5,8 @@ import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
 import { type TableValue } from './TableValue';
 import type { Value } from '@decipad/language-interfaces';
+import { all, map } from '@decipad/generator-utils';
+import { getResultGenerator } from '@decipad/language-types';
 
 const sortTableByType = (table: TableValue, type: Type): TableValue => {
   const sorted = zip(table.columnNames, table.columns).sort(
@@ -15,7 +17,10 @@ const sortTableByType = (table: TableValue, type: Type): TableValue => {
   const [columnNames, columnValues] = unzip(sorted);
   return Table.fromNamedColumns(
     columnValues as Value.ColumnLikeValue[],
-    columnNames as string[]
+    columnNames as string[],
+    (columnValues[0] as undefined | Value.ColumnLikeValue)?.meta?.bind(
+      columnValues[0]
+    )
   );
 };
 
@@ -29,10 +34,41 @@ type NamesAndTypes = Array<
   [string | undefined, Type | undefined, Value.ColumnLikeValue | undefined]
 >;
 
+const columnWithMeta = (
+  column: Value.ColumnLikeValue,
+  columnIndex: number
+): Value.ColumnLikeValue => {
+  if (columnIndex > 0) {
+    return column;
+  }
+  if (column.meta) {
+    return column;
+  }
+  const replacingMeta = () => {
+    const originalMeta = column.meta?.();
+    if (originalMeta?.labels) {
+      return originalMeta;
+    }
+
+    return {
+      labels: Promise.all([
+        column
+          .getData()
+          .then(async (data) =>
+            all(map(getResultGenerator(data)(), (v) => v?.toString() ?? ''))
+          ),
+      ]),
+    };
+  };
+  column.meta = replacingMeta;
+  return column;
+};
+
 export const sortValue = <V extends Value.Value>(
   type: Type,
   value: V
 ): [Type, V] => {
+  console.log('sortValue', type, value);
   // Checking that declaration is a table
   const { columnNames, columnTypes } = type;
   if (
@@ -57,18 +93,26 @@ export const sortValue = <V extends Value.Value>(
 
   const [newColumnNames, newColumnTypes, columns] = unzip(
     sortNamesAndTypes(namesAndTypes)
-  );
+  ) as [Array<string>, Array<Type>, Array<Value.ColumnLikeValue>];
 
+  const columnsWithMeta = columns.map(columnWithMeta);
+  const [firstColumn] = columnsWithMeta;
+  for (const column of columnsWithMeta.slice(1)) {
+    column.meta = firstColumn.meta?.bind(firstColumn);
+  }
   const columnType = produce(type, (t) => {
-    t.columnNames = newColumnNames as string[];
-    t.columnTypes = newColumnTypes as Type[];
+    t.columnNames = newColumnNames;
+    t.columnTypes = newColumnTypes;
   });
+
+  console.log('firstColumn', firstColumn);
 
   return [
     columnType,
     Table.fromNamedColumns(
-      columns as Value.ColumnLikeValue[],
-      newColumnNames as string[]
+      columnsWithMeta,
+      newColumnNames,
+      firstColumn?.meta?.bind(firstColumn)
     ) as unknown as V,
   ];
 };

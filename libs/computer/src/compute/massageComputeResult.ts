@@ -73,6 +73,7 @@ const massageTableComputeResult = (
     ];
   }
 
+  console.log('going to enrichComputeResultWithMeta', value.meta);
   value = enrichComputeResultWithMeta(value);
 
   return [type, value, tableValueToTableResultValue(getTableValue(value))];

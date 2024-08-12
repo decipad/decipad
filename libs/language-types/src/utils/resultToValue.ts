@@ -51,7 +51,11 @@ export const resultToValue = (result: Result.Result): Value.Value => {
           meta: result.meta,
         });
       });
-      return Table.fromNamedColumns(columns, tableType.columnNames);
+      return Table.fromNamedColumns(
+        columns,
+        tableType.columnNames,
+        result.meta
+      );
     }
 
     case 'table': {
@@ -69,7 +73,11 @@ export const resultToValue = (result: Result.Result): Value.Value => {
           meta: result.meta,
         });
       });
-      return Table.fromNamedColumns(columns, tableType.columnNames);
+      return Table.fromNamedColumns(
+        columns,
+        tableType.columnNames,
+        result.meta
+      );
     }
 
     case 'column':

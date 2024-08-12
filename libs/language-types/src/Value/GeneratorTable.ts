@@ -142,6 +142,10 @@ export class GeneratorTable implements TableValue {
       index: number
     ) => PromiseOrType<Value.ColumnLikeValue>
   ) {
-    return Table.fromNamedColumns(await Promise.all(this.columns.map(mapFn)));
+    return Table.fromNamedColumns(
+      await Promise.all(this.columns.map(mapFn)),
+      this.columnNames,
+      this.meta
+    );
   }
 }

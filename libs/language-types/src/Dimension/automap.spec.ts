@@ -714,8 +714,12 @@ describe('automapValues', () => {
       columnNames: ['Col'],
       columnTypes: [t.number()],
     });
-    const tableVal = Table.fromNamedColumns([fromJS([1])], ['Col']);
-    const otherTable = Table.fromNamedColumns([fromJS([2])], ['Col']);
+    const tableVal = Table.fromNamedColumns([fromJS([1])], ['Col'], undefined);
+    const otherTable = Table.fromNamedColumns(
+      [fromJS([2])],
+      ['Col'],
+      undefined
+    );
     const callee = jest.fn(() => otherTable);
 
     const ctx = makeContext();

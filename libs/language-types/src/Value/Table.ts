@@ -16,33 +16,27 @@ export class Table implements TableValue {
   columns: Value.ColumnLikeValue[];
   columnNames: string[];
 
-  #meta: undefined | (() => Result.ResultMetadataColumn | undefined) = () => ({
-    labels: undefined,
-  });
+  meta;
 
-  constructor(columns: Value.ColumnLikeValue[], columnNames: string[]) {
+  constructor(
+    columns: Value.ColumnLikeValue[],
+    columnNames: string[],
+    meta?: undefined | (() => Result.ResultMetadataColumn | undefined)
+  ) {
     this.columns = columns;
     this.columnNames = columnNames;
-  }
-
-  get meta():
-    | undefined
-    | (() => Result.ResultMetadataColumn | undefined)
-    | undefined {
-    return this.#meta;
-  }
-
-  set meta(meta: undefined | (() => Result.ResultMetadataColumn | undefined)) {
-    this.#meta = meta;
+    this.meta = meta;
   }
 
   static fromNamedColumns(
-    columns: Value.Value[] = [],
-    columnNames: string[] = []
+    columns: Value.Value[],
+    columnNames: string[],
+    meta: undefined | (() => Result.ResultMetadataColumn | undefined)
   ) {
     return new Table(
       columns.map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
-      columnNames
+      columnNames ?? [],
+      meta
     );
   }
 
@@ -75,7 +69,8 @@ export class Table implements TableValue {
   ): Promise<Table> {
     return Table.fromNamedColumns(
       await Promise.all(this.columns.map(mapFn)),
-      this.columnNames
+      this.columnNames,
+      this.meta
     );
   }
 
@@ -84,7 +79,7 @@ export class Table implements TableValue {
   ): Table {
     const [names, columns] = filterUnzipped(this.columnNames, this.columns, fn);
 
-    return Table.fromNamedColumns(columns, names);
+    return Table.fromNamedColumns(columns, names, this.meta);
   }
 }
 

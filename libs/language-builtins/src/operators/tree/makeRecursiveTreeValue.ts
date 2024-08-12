@@ -101,7 +101,11 @@ export const makeRecursiveTreeValue = async (
           await root.getData(),
           rootAggregation,
           originalCardinality,
-          Value.Table.fromNamedColumns(childColumns, childrenColumnNames),
+          Value.Table.fromNamedColumns(
+            childColumns,
+            childrenColumnNames,
+            table.meta
+          ),
           // create a new table type for the children so that we can recurse into them
           buildType.table({
             indexName: tableType.indexName,

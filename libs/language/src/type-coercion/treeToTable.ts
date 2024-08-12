@@ -120,7 +120,7 @@ const treeToColumnsValue = async (
   return [thisColumn, ...nextColumns];
 };
 
-const emptyMeta = () => ({ labels: undefined });
+const emptyMeta = undefined;
 
 const treeToTableValue = async (
   _realm: TRealm,
@@ -151,7 +151,8 @@ const treeToTableValue = async (
         emptyMeta
       );
     }),
-    fixColumnNames(getDefined(sourceType.columnNames))
+    fixColumnNames(getDefined(sourceType.columnNames)),
+    emptyMeta
   );
 };
 

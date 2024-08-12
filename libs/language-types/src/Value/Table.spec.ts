@@ -15,7 +15,8 @@ describe('Table', () => {
         Column.fromValues([N(1), N(2)].map(Scalar.fromValue), emptyMeta),
         Column.fromValues(['a', 'b'].map(Scalar.fromValue), emptyMeta),
       ],
-      ['Col1', 'Col2']
+      ['Col1', 'Col2'],
+      undefined
     );
 
     const colGens = await table.getData();
@@ -49,7 +50,8 @@ describe('Table', () => {
         Column.fromValues([N(1), N(2)].map(Scalar.fromValue), emptyMeta),
         Column.fromValues(['a', 'b'].map(Scalar.fromValue), emptyMeta),
       ],
-      ['Col1', 'Col2']
+      ['Col1', 'Col2'],
+      undefined
     );
     const { columns } = table;
     expect(

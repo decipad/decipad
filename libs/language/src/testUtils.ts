@@ -209,7 +209,11 @@ export const objectToTableValue = async (
 ) => {
   const values = Object.values(obj).map((v) => Value.fromJS(v));
 
-  return Value.Table.fromNamedColumns(values, Object.keys(obj)).getData();
+  return Value.Table.fromNamedColumns(
+    values,
+    Object.keys(obj),
+    undefined
+  ).getData();
 };
 
 type ObjectOf<V> = {

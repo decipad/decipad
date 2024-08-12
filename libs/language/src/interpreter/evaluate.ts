@@ -29,7 +29,6 @@ import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getOfType } from '../parser/getOfType';
 import { scopedToDepthAndWithPush } from '../scopedRealm/ScopedRealm';
-import { singleColumnMeta } from '../utils/singleColumnMeta';
 
 // Gets a single value from an expanded AST.
 
@@ -218,7 +217,7 @@ async function internalEvaluate(
 
       return Value.Column.fromValues(
         values,
-        singleColumnMeta(values),
+        undefined,
         Value.defaultValue(getDefined(node.inferredType))
       );
     }
