@@ -59,15 +59,6 @@ const renderEditorParagraph = (text: string) => {
   };
 };
 
-const renderEditorCodeLine = () => {
-  editor.children = makeCodeLine() as never;
-  const end = { path: [0, 1], offset: 0 };
-  editor.selection = {
-    anchor: end,
-    focus: end,
-  };
-};
-
 const pressKey = (
   key: '=' | 'Backspace' | 'w',
   modifierKeys: Partial<Pick<KeyboardEvent, 'shiftKey' | 'altKey'>> = {}
@@ -123,18 +114,5 @@ describe('Auto format code line plugin', () => {
     renderEditorParagraph('');
     pressKey('=', { altKey: true });
     expect(editor.children).toEqual(makeParagraph());
-  });
-
-  it.skip('goes back to a paragraph when pressing equal and backspace', () => {
-    renderEditorParagraph('');
-    pressKey('=');
-    pressKey('Backspace');
-    expect(editor.children).toMatchObject(makeParagraph('='));
-  });
-
-  it.skip('when removing a codeline it inserts a paragraph', () => {
-    renderEditorCodeLine();
-    pressKey('Backspace');
-    expect(editor.children).toMatchObject(makeParagraph(''));
   });
 });

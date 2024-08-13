@@ -62,6 +62,7 @@ import {
   createCodeLineRootPlugin,
   createCodeLineVarnamePlugin,
   createCodeLineCodeTextPlugin,
+  createAutoFormatCodeLinePlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -194,6 +195,7 @@ export const plugins = ({
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+      createAutoFormatCodeLinePlugin(computer)(),
 
       // language
       createCodeLinePlugin(computer),
