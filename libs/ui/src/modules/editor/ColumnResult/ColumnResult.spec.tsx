@@ -111,15 +111,15 @@ describe.sequential('ColumnResult', () => {
       // Every 3 rows there's a label from `list`
       // Every row there's a label from `table`
       expect(cells.join('\n')).toMatchInlineSnapshot(`
-        "  A,  1, 11
-          -,  2, 21
-          -,  3, 31
-          B,  1, 12
-          -,  2, 22
-          -,  3, 32
-          C,  1, 13
-          -,  2, 23
-          -,  3, 33"
+        "  1,  A, 11
+          -,  B, 21
+          -,  C, 31
+          2,  A, 12
+          -,  B, 22
+          -,  C, 32
+          3,  A, 13
+          -,  B, 23
+          -,  C, 33"
       `);
     });
   });
