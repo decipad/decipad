@@ -1,4 +1,7 @@
-import { useSimpleValueInfo } from '@decipad/editor-components';
+import {
+  useAutoConvertToSmartRef,
+  useSimpleValueInfo,
+} from '@decipad/editor-components';
 import { ELEMENT_CODE_LINE_V2, PlateComponent } from '@decipad/editor-types';
 import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
 import { Children, useMemo } from 'react';
@@ -26,6 +29,8 @@ export const DataDrawerEditingComponent: PlateComponent = ({
 
   const codeLineSource = getCodeLineSource(element.children[1]);
   const isEmpty = codeLineSource.trim().length === 0;
+
+  useAutoConvertToSmartRef(element.children[1]);
 
   const { simpleValue, onChangeUnit } = useSimpleValueInfo(
     computer,
