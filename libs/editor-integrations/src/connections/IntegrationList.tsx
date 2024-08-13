@@ -6,6 +6,7 @@ import {
   ThumbnailGoogleSheet,
   ThumbnailNotion,
   ThumbnailSql,
+  ThumbnailHubspot,
 } from '@decipad/ui/src/icons/thumbnail-icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
@@ -64,9 +65,9 @@ export const IntegrationList: ComponentProps<
     enabled: true,
   },
   {
-    icon: <ThumbnailGoogleSheet />,
+    icon: <ThumbnailHubspot />,
     title: 'HubSpot',
-    description: 'Integrate HubSpot with AWS Step Functions',
+    description: 'Import, collaborate, and analyze HubSpot data.',
     onClick: () => {
       store.Set({ connectionType: 'hubspot', stage: 'connect' });
     },
