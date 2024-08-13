@@ -15,6 +15,7 @@ export function getConnectionDisplayLabel(
   integrationType: ImportElementSource | undefined
 ): string {
   switch (integrationType) {
+    case 'hubspot':
     case 'notion':
       return 'Connection';
     default:

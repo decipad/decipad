@@ -19,6 +19,7 @@ import {
 import { useClientEvents } from '@decipad/client-events';
 import {
   ThumbnailGoogleSheet,
+  ThumbnailHubspot,
   ThumbnailNotion,
 } from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
@@ -115,6 +116,26 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           OnConnectIntegration('notion');
         }}
       />
+      {isFlagEnabled('HUBSPOT_INTEGRATION') && (
+        <IntegrationItem
+          icon={<ThumbnailHubspot />}
+          title="Notion"
+          description="Work with hubSpot at the speed of thought!"
+          onClick={() => {
+            track({
+              segmentEvent: {
+                type: 'action',
+                action: 'Integration Set Up',
+                props: {
+                  integration_type: 'hubspot',
+                  analytics_source: 'frontend',
+                },
+              },
+            });
+            OnConnectIntegration('hubspot');
+          }}
+        />
+      )}
       {isFlagEnabled('GOOGLE_SHEET_INTEGRATION') && (
         <IntegrationItem
           icon={<ThumbnailGoogleSheet />}

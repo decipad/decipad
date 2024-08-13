@@ -6,6 +6,7 @@ export type TrackedIntegrations =
   | 'codeconnection'
   | 'mysql'
   | 'gsheets'
+  | 'hubspot'
   | 'csv';
 
 type Action =

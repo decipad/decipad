@@ -1,4 +1,4 @@
-import { useClientEvents } from '@decipad/client-events';
+import { TrackedIntegrations, useClientEvents } from '@decipad/client-events';
 import { ImportElementSource } from '@decipad/editor-types';
 import { useConnectionStore } from '@decipad/react-contexts';
 import { useCallback, useEffect } from 'react';
@@ -14,10 +14,10 @@ export function useAnalytics() {
 
   useEffect(() => {
     if (
-      connectionType !== 'notion' &&
-      connectionType !== 'codeconnection' &&
-      connectionType !== 'mysql' &&
-      connectionType !== 'gsheets'
+      connectionType &&
+      !['notion', 'codeconnection', 'mysql', 'gsheets', 'notion'].includes(
+        connectionType
+      )
     ) {
       return;
     }
@@ -28,7 +28,7 @@ export function useAnalytics() {
           type: 'action',
           action: 'Notebook Integrations Modal Viewed',
           props: {
-            integration_type: connectionType,
+            integration_type: connectionType as TrackedIntegrations,
             analytics_source: 'backend',
           },
         },
@@ -41,7 +41,7 @@ export function useAnalytics() {
           type: 'action',
           action: 'Notebook Integration Created',
           props: {
-            integration_type: connectionType,
+            integration_type: connectionType as TrackedIntegrations,
             analytics_source: 'backend',
           },
         },
@@ -56,10 +56,9 @@ export function useTrackIntegrationRun(): (_: ImportElementSource) => void {
   const onRun = useCallback(
     (integrationType: ImportElementSource) => {
       if (
-        integrationType !== 'codeconnection' &&
-        integrationType !== 'gsheets' &&
-        integrationType !== 'mysql' &&
-        integrationType !== 'notion'
+        !['codeconnection', 'gsheets', 'mysql', 'notion', 'hubspot'].includes(
+          integrationType
+        )
       ) {
         return;
       }
@@ -69,7 +68,7 @@ export function useTrackIntegrationRun(): (_: ImportElementSource) => void {
           type: 'action',
           action: 'Notebook Integration Query Submitted',
           props: {
-            integration_type: integrationType,
+            integration_type: integrationType as TrackedIntegrations,
             analytics_source: 'frontend',
           },
         },

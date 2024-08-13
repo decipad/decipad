@@ -234,6 +234,7 @@ export type ExternalDataSourceProvider =
   | 'decipad'
   | 'gsheets'
   | 'notion'
+  | 'hubspot'
   | 'csv'
   | 'json'
   | 'postgresql'

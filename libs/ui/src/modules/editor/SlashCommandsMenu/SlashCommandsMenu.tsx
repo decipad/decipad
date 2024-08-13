@@ -54,6 +54,7 @@ const integrationCmd = {
     'integrations',
     'js',
     'notion',
+    'hubspot',
     'javascript',
     'code',
   ],
