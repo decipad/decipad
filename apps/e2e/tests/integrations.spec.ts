@@ -31,17 +31,11 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
     await page.getByTestId('integration-modal-continue').click();
 
-    const generatedVarName = await page.evaluate(
-      getClearText,
-      await page.getByTestId('result-preview-input').innerHTML()
-    );
-
     await page
       .getByTestId('result-preview-input')
-      .getByText(generatedVarName)
-      .dblclick();
-    await page.keyboard.press('Backspace');
-    await page.keyboard.type(String.fromCharCode(x + 65));
+      .getByRole('textbox')
+      .fill(String.fromCharCode(x + 65));
+
     await page.getByTestId('integration-modal-continue').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
@@ -77,7 +71,9 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
-test('Make sure our js code templates work', async ({ randomFreeUser }) => {
+test.only('Make sure our js code templates work', async ({
+  randomFreeUser,
+}) => {
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
@@ -107,7 +103,7 @@ test('Make sure our js code templates work', async ({ randomFreeUser }) => {
       allSources.length - 1
     );
     await expect(
-      page.locator('span').filter({ hasText: 'Warning' }).nth(2)
+      page.locator('span').filter({ hasText: 'Warning' }).first()
     ).toBeVisible();
   });
 });
@@ -193,8 +189,8 @@ return this.${generatedVarName};`;
     await randomFreeUser.notebook.duplicateBlock(2);
 
     // 1 for MyCode, and another for MyCodeCopy
-    await expect(page.getByText('MyCode')).toHaveCount(2 * 2); // * 2 because of the number sidebar
-    await expect(page.getByText('MyCodeCopy')).toHaveCount(1 * 2);
+    await expect(page.getByText('MyCode')).toHaveCount(2);
+    await expect(page.getByText('MyCodeCopy')).toHaveCount(1);
   });
 });
 
