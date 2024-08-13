@@ -117,9 +117,11 @@ pub struct ComputeBackend {
 #[wasm_bindgen_test]
 pub fn test_csv_in() {
   let mut a = ComputeBackend::new();
-  let csv = "year,make,model,description
-        1948,Porsche,356,Luxury sports car
-        1967,Ford,Mustang fastback 1967,American car";
+  let csv = "c1, c2, c3, c4
+        7, 2, 5, 3
+        6, 6, 7, 1
+        1, 7, 3, 4
+        2, 1, 2, 2";
   let serialized_keys = a.read_csv_in(csv.to_string(), true);
   let deserialized_keys = deserialize_result(serialized_keys).unwrap();
   log(deserialized_keys.get_string().as_str());
@@ -128,6 +130,7 @@ pub fn test_csv_in() {
   }
   let keystr = &deserialized_keys.as_column()[0].as_column()[1].get_string();
   log(format!("{}", a.sum(keystr.clone())).as_str());
+  assert_eq!(a.sum(keystr.clone()), 16.0);
 }
 
 #[wasm_bindgen]
