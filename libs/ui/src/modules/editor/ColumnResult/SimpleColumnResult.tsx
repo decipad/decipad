@@ -3,7 +3,7 @@ import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
 import { getResultGenerator, Result } from '@decipad/remote-computer';
 import { useResolved, useSimplePagination } from '@decipad/react-utils';
-import { from, all as allEntries, count } from '@decipad/generator-utils';
+import { all as allEntries, count } from '@decipad/generator-utils';
 import { cssVar } from '../../../primitives';
 import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../../styles/table';
