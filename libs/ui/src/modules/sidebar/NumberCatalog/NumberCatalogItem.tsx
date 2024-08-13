@@ -86,6 +86,7 @@ export const NumberCatalogItem = ({
         }
         onDragEnd={onDragEnd}
         css={numberCatalogListItemStyles}
+        data-testid={`number-catalogue-${name}`}
       >
         <span data-drag-handle css={dragHandleStyles}>
           <DragHandle />

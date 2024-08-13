@@ -1895,4 +1895,29 @@ export class Notebook {
       });
     });
   }
+
+  async dragMagicNumber(name: string) {
+    const getSelection = async (): Promise<
+      { x: number; y: number } | undefined
+    > => {
+      return this.page.evaluate(() => {
+        const selection = window.getSelection();
+        if (selection == null) {
+          return;
+        }
+
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+
+        return { x: rect.left, y: rect.top };
+      });
+    };
+
+    const selection = await getSelection();
+    expect(selection).toBeDefined();
+
+    await this.page
+      .getByTestId(`number-catalogue-${name}`)
+      .dragTo(this.page.locator('body'), { targetPosition: selection });
+  }
 }

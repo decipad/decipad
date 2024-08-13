@@ -1,6 +1,5 @@
 import { expect, test } from './manager/decipad-tests';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
-import { keyPress } from '../utils/page/Editor';
 import { createInputBelow } from '../utils/page/Block';
 
 test('Testing magic numbers', async ({ testUser }) => {
@@ -31,6 +30,7 @@ test('Testing magic numbers', async ({ testUser }) => {
       .first()
       .click();
 
+    await testUser.notebook.dataDrawer.fill('2042');
     await testUser.notebook.dataDrawerUnitPicker.click();
 
     await page.getByText('Currency').click();
@@ -86,55 +86,6 @@ test('Testing magic numbers', async ({ testUser }) => {
   ).toBeHidden();
 });
 
-test('Navigating with magic numbers', async ({ testUser }) => {
-  const { page, notebook } = testUser;
-  const notebookTitle = 'Should you buy a house?';
-
-  await test.step('Set editor title', async () => {
-    await notebook.updateNotebookTitle(notebookTitle);
-    await notebook.checkNotebookTitle(notebookTitle);
-  });
-
-  await test.step('creates some text', async () => {
-    await notebook.focusOnBody();
-    await page.keyboard.type('Price is %Price');
-    await page.keyboard.press('%');
-    await notebook.selectLastParagraph();
-    await notebook.addAdvancedFormula('Fees = 5£');
-  });
-
-  await test.step('goes all the way down to australia', async () => {
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, 'Enter');
-    await keyPress(page, '=');
-
-    await notebook.addFormula('Price', 'Fees + 30£');
-    await page.getByText('is £35').waitFor();
-    const magic = page.locator('span[title="35"]');
-    await magic.scrollIntoViewIfNeeded();
-    await magic.click();
-    // eslint-disable-next-line playwright/no-wait-for-selector
-    await page.waitForSelector('span[title="35"] >> visible=false');
-  });
-});
-
 test('Inputs and magic numbers', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('can create an input', async () => {
@@ -147,20 +98,13 @@ test('Inputs and magic numbers', async ({ testUser }) => {
   await test.step('can retrieve the value of an interactive input', async () => {
     await page.keyboard.press('Enter');
     await page.keyboard.press('ArrowDown');
-    await page.keyboard.type('That foo is %Foo% .');
-    await page.keyboard.press('Enter');
+
+    await page.keyboard.type('That foo is ');
+    await testUser.notebook.dragMagicNumber('Foo');
+
     await expect(
       page.getByTestId('magic-number').getByText('1,337')
     ).toBeVisible();
-  });
-
-  await test.step('it can render columns inline', async () => {
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.type('What %[1,2,3,4,5]% .');
-    await page.keyboard.press('Enter');
-    await page.getByTestId('number-column-separator').last().waitFor();
-    await page.getByTestId('number-column-ellipsis').last().waitFor();
   });
 
   await test.step('move widget to another tab and check inline number still works', async () => {
