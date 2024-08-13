@@ -1918,6 +1918,7 @@ export class Notebook {
 
     await this.page
       .getByTestId(`number-catalogue-${name}`)
+      .last()
       .dragTo(this.page.locator('body'), { targetPosition: selection });
   }
 }

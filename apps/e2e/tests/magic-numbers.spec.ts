@@ -89,6 +89,9 @@ test('Testing magic numbers', async ({ testUser }) => {
 test('Inputs and magic numbers', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('can create an input', async () => {
+    await testUser.notebook.openSidebar();
+    await page.getByTestId('sidebar-Data').click();
+
     await notebook.focusOnBody();
     await createInputBelow(page, 'Foo', 1337);
     await page.keyboard.press('ArrowRight');
