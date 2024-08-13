@@ -15,7 +15,7 @@ import {
 } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-import { getDefined, getInstanceof, getTrue } from '@decipad/utils';
+import { getDefined, getTrue } from '@decipad/utils';
 
 const validateRenderJoinedTableParams = (
   sourceTables: ValueTypes.Value[],
@@ -54,7 +54,7 @@ async function* renderUnknownColumnValues(
 }
 
 const renderJoinedColumns = async (
-  sourceTables: Value.Table[],
+  sourceTables: Value.TableValue[],
   sourceTableTypes: Type[],
   conditions: Result.OneResult,
   indent = 0
@@ -118,24 +118,26 @@ const renderJoinedColumns = async (
   })();
 };
 export const joinedTable = async (
-  sourceTables: ValueTypes.Value[],
+  _sourceTables: ValueTypes.Value[],
   sourceTableTypes: Type[],
   targetColumnType: Type,
   condition: ValueTypes.ColumnLikeValue
 ): Promise<Value.TableValue> => {
+  const sourceTables = _sourceTables.map((table) => Value.getTableValue(table));
   validateRenderJoinedTableParams(sourceTables, sourceTableTypes);
 
   return Value.GeneratorTable.fromNamedColumns(
     (start = 0, end = Infinity) => {
       const genP = condition.getData().then(async (conditionData) => {
         return renderJoinedColumns(
-          sourceTables.map((table) => getInstanceof(table, Value.Table)),
+          sourceTables,
           sourceTableTypes,
           conditionData
         );
       });
       return slice(fromGeneratorPromise(genP), start, end);
     },
+    sourceTables[0]?.meta?.bind(sourceTables[0]),
     getDefined(targetColumnType.columnNames),
     getDefined(targetColumnType.columnTypes)
   );
