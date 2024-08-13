@@ -115,6 +115,7 @@
     "@graphql-codegen/cli": "^5.0.2",
     "@graphql-tools/schema": "10.0.4",
     "@hapi/boom": "10.0.0",
+    "@hubspot/api-client": "^11.1.0",
     "@lezer/javascript": "^1.4.9",
     "@microsoft/connected-workbooks": "^3.1.2-beta.2",
     "@nasa-gcn/architect-functions-search": "^1.0.0",
