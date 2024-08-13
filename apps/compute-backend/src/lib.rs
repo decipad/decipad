@@ -1,6 +1,5 @@
 mod infer;
 mod parse;
-pub mod tests;
 mod types;
 mod value;
 
@@ -10,7 +9,6 @@ use deci_result::{deserialize_result, serialize_result};
 use js_sys;
 use js_sys::Float64Array;
 use js_sys::{BigInt64Array, Object};
-use num::integer::lcm;
 use parse::csv_to_parsed;
 use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
