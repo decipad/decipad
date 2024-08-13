@@ -71,9 +71,7 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
-test.only('Make sure our js code templates work', async ({
-  randomFreeUser,
-}) => {
+test('Make sure our js code templates work', async ({ randomFreeUser }) => {
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
