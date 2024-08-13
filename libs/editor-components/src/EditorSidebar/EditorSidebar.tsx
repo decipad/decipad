@@ -1,6 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
-import type { MyEditor, SlashCommand } from '@decipad/editor-types';
+import { type MyEditor, type SlashCommand } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { type AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
@@ -21,6 +21,7 @@ import { selectCatalogNames } from '../utils/selectCatalogNames';
 import { execute } from '../utils/slashCommands';
 import { toVar } from '../utils/toVar';
 import { useOnDragEnd } from '../utils/useDnd';
+import { ContextualSidebar } from './TODO-move-me/ContextualSidebar';
 
 interface EditorSidebarProps {
   notebookId: string;
@@ -128,6 +129,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           onExecute={myOnExec}
           search={search}
         />
+        <ContextualSidebar />
       </UIEditorSidebar>
     </ErrorBoundary>
   );

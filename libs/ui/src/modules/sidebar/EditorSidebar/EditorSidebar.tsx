@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
-import { Children, FC, useState } from 'react';
+import { FC, useState } from 'react';
 import { Formula, MagnifyingGlass, Sheet, ShowMore } from '../../../icons';
 import {
   SidebarIcon,
@@ -19,7 +19,7 @@ import { EditorSidebarProps, SelectedTab } from './types';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
-const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable'];
+const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable', 'format'];
 
 const getTriggerMetaForTab = (tab: SelectedTab) => {
   switch (tab) {
@@ -35,6 +35,12 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
         label: 'Insert',
         children: <SidebarIcon description={'Insert'} icon={<ShowMore />} />,
       };
+    case 'format':
+      return {
+        tooltip: 'Format selected blocks',
+        label: 'Format',
+        children: <SidebarIcon description={'Format'} icon={'Needs icon'} />,
+      };
     default:
       return {
         tooltip: tab,
@@ -49,7 +55,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   search,
   setSearch,
 }) => {
-  const [variable, block] = Children.toArray(children);
+  const [variable, block, format] = children;
   const [activeTab, setActiveTab] = useState<SelectedTab>('block');
 
   return (
@@ -89,18 +95,20 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             })}
           </TabsList>
 
-          <SearchFieldWithDropdown
-            searchTerm={search}
-            onSearchChange={(newValue) => {
-              setSearch(newValue.toLocaleLowerCase());
-            }}
-            placeholder={
-              activeTab === 'variable'
-                ? 'Search for variables...'
-                : 'Search for blocks...'
-            }
-            icon={<MagnifyingGlass />}
-          />
+          {activeTab !== 'format' && (
+            <SearchFieldWithDropdown
+              searchTerm={search}
+              onSearchChange={(newValue) => {
+                setSearch(newValue.toLocaleLowerCase());
+              }}
+              placeholder={
+                activeTab === 'variable'
+                  ? 'Search for variables...'
+                  : 'Search for blocks...'
+              }
+              icon={<MagnifyingGlass />}
+            />
+          )}
 
           <div
             css={css([
@@ -120,6 +128,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           >
             <TabsContent name="variable">{variable}</TabsContent>
             <TabsContent name="block">{block}</TabsContent>
+            <TabsContent name="format">{format}</TabsContent>
           </div>
         </div>
       </TabsRoot>

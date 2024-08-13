@@ -4,10 +4,10 @@ import { NotebookMetaDataType } from '@decipad/react-contexts';
 
 export type EditorSidebarProps = Readonly<{
   items?: NumberCatalogItemType[];
-  children: ReactNode;
+  children: [ReactNode, ReactNode, ReactNode];
   search: string;
   setSearch: any;
 }> &
   NotebookMetaDataType;
 
-export type SelectedTab = 'variable' | 'block';
+export type SelectedTab = 'variable' | 'block' | 'format';
