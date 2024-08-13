@@ -101,6 +101,7 @@ import {
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
+import { MatrixElement } from './matrix';
 
 export type SeriesType = 'date' | 'number';
 
@@ -787,7 +788,9 @@ export type BlockElement =
   // Draw Elements
   | DrawElementDescendant
   // Submit form elements
-  | SubmitForm;
+  | SubmitForm
+  // Matrix elements
+  | MatrixElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 

@@ -99,3 +99,11 @@ export const ELEMENT_TAB = 'tab';
 export const ELEMENT_DATA_TAB = 'data-tab';
 export const ELEMENT_DATA_TAB_CHILDREN = 'data-tab-children';
 export const ELEMENT_TITLE = 'title';
+
+// Matrices
+export const ELEMENT_MATRIX = 'matrix';
+export const ELEMENT_MATRIX_DEFS = 'matrix-defs';
+export const ELEMENT_MATRIX_HEADERS = 'matrix-headers';
+export const ELEMENT_MATRIX_HEADER = 'matrix-header';
+export const ELEMENT_MATRIX_ROW = 'matrix-row';
+export const ELEMENT_MATRIX_CELL = 'matrix-cell';
