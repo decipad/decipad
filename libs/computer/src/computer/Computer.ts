@@ -477,7 +477,12 @@ export class Computer implements ComputerInterface {
         return undefined;
       }
 
-      const labels: string[][] = getDefined(
+      let labels: string[][] | undefined = await result.meta?.()?.labels;
+      if (!labels?.length || labels.length !== dimensions.length) {
+        labels = undefined;
+      }
+
+      labels ??= getDefined(
         (
           await Promise.all(
             dimensions
