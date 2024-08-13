@@ -244,7 +244,7 @@ jobs:
           retention-days: 3
 
   notify-staging:
-    name: Discord Notification for Performance Tests
+    name: Discord Notification for Staging Tests
     runs-on: ubuntu-latest
     needs: staging-tests
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
