@@ -193,8 +193,8 @@ return this.${generatedVarName};`;
     await randomFreeUser.notebook.duplicateBlock(2);
 
     // 1 for MyCode, and another for MyCodeCopy
-    await expect(page.getByText('MyCode')).toHaveCount(2);
-    await expect(page.getByText('MyCodeCopy')).toHaveCount(1);
+    await expect(page.getByText('MyCode')).toHaveCount(2 * 2); // * 2 because of the number sidebar
+    await expect(page.getByText('MyCodeCopy')).toHaveCount(1 * 2);
   });
 });
 
