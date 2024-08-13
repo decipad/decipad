@@ -167,6 +167,7 @@
     "@swc/core": "^1.4.0",
     "@swc/jest": "^0.2.29",
     "@swc/plugin-emotion": "^3.0.0",
+    "@tanstack/react-table": "^8.20.1",
     "@testing-library/react-hooks": "^8.0.1",
     "@types/debug": "^4.1.8",
     "@types/html-escaper": "^3.0.2",
