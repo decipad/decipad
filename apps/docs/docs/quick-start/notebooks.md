@@ -82,6 +82,11 @@ Organize your notebook blocks into separate tabs.
 3. **Hide Tabs from Notebooks Readers**
    Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
 
+## Notebook Layouts
+
+To add custom layouts, type "/layout" in an empty paragraph and select "Layout" from the menu. This lets you stack blocks side by side.
+To make a block full width, hover over it and click the two-arrow icon next to the comment button.
+
 ## Add Notebook Images
 
 ---
