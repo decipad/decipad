@@ -72,6 +72,11 @@ const envVarNames = [
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
+
+  'HUBSPOT_APP_ID',
+  'HUBSPOT_AUTH_SCOPE',
+  'HUBSPOT_CLIENT_ID',
+  'HUBSPOT_CLIENT_SECRET',
 ];
 
 function getEnvVar(name) {
