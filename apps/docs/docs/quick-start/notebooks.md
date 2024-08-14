@@ -84,14 +84,14 @@ Organize your notebook blocks into separate tabs.
 
 ## Notebook Layouts
 
-To add custom layouts, type "/layout" in an empty paragraph and select "Layout" from the menu. This lets you stack blocks side by side.
+To add custom layouts, type `/layout` in an empty paragraph and select `Layout` from the menu. This lets you stack blocks side by side.
 To make a block full width, hover over it and click the two-arrow icon next to the comment button.
 
 ## Add Notebook Images
 
 ---
 
-1. To add images to your notebook, simply type "/image" in an empty paragraph and select "Image" from the menu that appears. This will open the image uploader.
+1. To add images to your notebook, simply type `/image` in an empty paragraph and select `Image` from the menu that appears. This will open the image uploader.
 
 2. From there, you have several options:
    - Upload an image directly from your computer.
