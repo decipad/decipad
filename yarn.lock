@@ -6618,18 +6618,6 @@
   dependencies:
     "@types/mdx" "^2.0.0"
 
-"@microsoft/connected-workbooks@^3.1.2-beta.2":
-  version "3.1.2-beta.2"
-  resolved "https://registry.yarnpkg.com/@microsoft/connected-workbooks/-/connected-workbooks-3.1.2-beta.2.tgz#0eb6aeb586337fbb2ba686f978f0b172cdc88953"
-  integrity sha512-DaP8+39J1k2H5sLcwZWFM2E3jtDvu9G+l91uZdpQHa8K9Ml92IG0Una4ZpudFDE74xRSDRfPdbKQd9JqF0QGZw==
-  dependencies:
-    "@xmldom/xmldom" "~0.8.4"
-    base64-js "^1.5.1"
-    buffer "^6.0.3"
-    jszip "^3.5.0"
-    uuid "^9.0.0"
-    xmldom-qsa "^1.1.3"
-
 "@nasa-gcn/architect-functions-search@^1.0.0":
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@nasa-gcn/architect-functions-search/-/architect-functions-search-1.0.0.tgz#35ce0be6949bacaafd8f4c137014e29882165c42"
@@ -13472,11 +13460,6 @@
   dependencies:
     tslib "^2.3.0"
 
-"@xmldom/xmldom@~0.8.4":
-  version "0.8.10"
-  resolved "https://registry.yarnpkg.com/@xmldom/xmldom/-/xmldom-0.8.10.tgz#a1337ca426aa61cef9fe15b5b28e340a72f6fa99"
-  integrity sha512-2WALfTl4xo2SkGCYRt6rDTFfk9R1czmBvUQy12gK2KuRKIpWEhcbbzy8EZXtz/jkRqHX8bFEc6FC1HjX4TUWYw==
-
 "@xtuc/ieee754@^1.2.0":
   version "1.2.0"
   resolved "https://registry.yarnpkg.com/@xtuc/ieee754/-/ieee754-1.2.0.tgz#eef014a3145ae477a1cbc00cd1e552336dceb790"
@@ -14312,10 +14295,10 @@ axe-core@^4.2.0, axe-core@^4.6.2:
   resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-4.7.2.tgz#040a7342b20765cb18bb50b628394c21bccc17a0"
   integrity sha512-zIURGIS1E1Q4pcrMjp+nnEh+16G56eG/MUllJH8yEvw7asDo7Ac9uhC9KIH5jzpITueEZolfYglnCGIuSBz39g==
 
-axios@1.1.3, axios@1.7.2, axios@^1.0.0, axios@^1.6.1, axios@^1.6.8, axios@^1.7.2:
-  version "1.7.2"
-  resolved "https://registry.yarnpkg.com/axios/-/axios-1.7.2.tgz#b625db8a7051fbea61c35a3cbb3a1daa7b9c7621"
-  integrity sha512-2A8QhOMrbomlDuiLeK9XibIBzuHeRcqqNOHp0Cyp5EoJ1IFDh+XZH3A6BkXtv0K4gFGCI0Y4BM7B1wOEi0Rmgw==
+axios@1.1.3, axios@1.7.4, axios@^1.0.0, axios@^1.6.1, axios@^1.6.8, axios@^1.7.4:
+  version "1.7.4"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.7.4.tgz#4c8ded1b43683c8dd362973c393f3ede24052aa2"
+  integrity sha512-DukmaFRnY6AzAALSH4J2M3k6PkaC+MfaAGdEERRWcC9q3/TWQwLpHR8ZRLKTdQ3aBDL64EdluRDjJqKw+BPZEw==
   dependencies:
     follow-redirects "^1.15.6"
     form-data "^4.0.0"
@@ -22246,7 +22229,7 @@ jsurl@^0.1.5:
     array-includes "^3.1.5"
     object.assign "^4.1.3"
 
-jszip@^3.2.2, jszip@^3.5.0:
+jszip@^3.2.2:
   version "3.10.1"
   resolved "https://registry.yarnpkg.com/jszip/-/jszip-3.10.1.tgz#34aee70eb18ea1faec2f589208a157d1feb091c2"
   integrity sha512-xXDvecyTpGLrqFrvkrUSoxxfJI5AH7U8zxxtVclpsUtMCq4JQ290LY8AW5c7Ggnr/Y/oK+bQMbqK2qmtk3pN4g==
@@ -32154,11 +32137,6 @@ xmlchars@^2.2.0:
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/xmlchars/-/xmlchars-2.2.0.tgz#060fe1bcb7f9c76fe2a17db86a9bc3ab894210cb"
   integrity sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==
-
-xmldom-qsa@^1.1.3:
-  version "1.1.3"
-  resolved "https://registry.yarnpkg.com/xmldom-qsa/-/xmldom-qsa-1.1.3.tgz#ee4b16d5deb62325236c0f82e6accbbba050948c"
-  integrity sha512-IJBOczBpAYrIBJFFsmCBwfBhwe4zdMR3Xz0ZBX0OFtgO49rLy/BWbhkegOwsthdBWb1gUtFK6ZZnGdT8ZqPRBA==
 
 xmlhttprequest-ssl@~2.0.0:
   version "2.0.0"
