@@ -9,7 +9,9 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_VARNAME,
+  SmartRefElement,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import {
@@ -34,19 +36,43 @@ import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 
-const isLeafChildren = (children: unknown): children is [{ text: string }] => {
+const isSingleLeafChild = (
+  children: unknown
+): children is [{ text: string }] => {
   if (!Array.isArray(children) || children.length !== 1) {
     return false;
   }
 
   const [node] = children;
-
   return (
     typeof node === 'object' &&
     node != null &&
     'text' in node &&
     typeof node.text === 'string'
   );
+};
+
+const isLeafOrSmartRefChildren = (
+  children: unknown
+): children is Array<{ text: string } | SmartRefElement> => {
+  if (!Array.isArray(children)) {
+    return false;
+  }
+
+  for (const node of children) {
+    if (typeof node !== 'object' || node == null) {
+      return false;
+    }
+
+    if (
+      !('text' in node && typeof node.text === 'string') &&
+      node.type !== ELEMENT_SMART_REF
+    ) {
+      return false;
+    }
+  }
+
+  return true;
 };
 
 const createDataDrawerInputPlugin = (computer: Computer): PlatePlugin => ({
@@ -111,7 +137,10 @@ const insertEditingBlock = (
   const varNameChildren = varName.children;
   const codeChildren = code.children;
 
-  if (!isLeafChildren(varNameChildren) || !isLeafChildren(codeChildren)) {
+  if (
+    !isSingleLeafChild(varNameChildren) ||
+    !isLeafOrSmartRefChildren(codeChildren)
+  ) {
     return new Error('Non-editable block');
   }
 
@@ -210,6 +239,7 @@ export const useEditingDataDrawer = (
       proxy(op);
     };
 
+    debugger;
     insertEditingBlock(codeEditor, block, apply);
 
     return () => {

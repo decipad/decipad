@@ -29,7 +29,6 @@ export const NumberCatalogItem = ({
 
   isSelected = false,
 }: NumberProps) => {
-  console.log(isSelected);
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
 
