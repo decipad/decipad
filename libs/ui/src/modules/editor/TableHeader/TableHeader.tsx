@@ -330,6 +330,7 @@ const childrenWrapperStyles = css({
 
 const dragHandleStyles = css({
   display: 'block',
+  pointerEvents: 'all',
   height: 16,
   width: 16,
 
