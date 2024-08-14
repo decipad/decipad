@@ -100,7 +100,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         >
           <S.EditorAndTabWrapper>
             <S.NotebookSpacingWrapper
-              isInEditorSidebar={isInEditorSidebar}
               ref={overflowingDiv}
               id="overflowing-editor"
             >

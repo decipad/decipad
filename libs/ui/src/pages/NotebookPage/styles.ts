@@ -166,18 +166,14 @@ export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
   })
 );
 
-export const NotebookSpacingWrapper = styled.div<{
-  isInEditorSidebar: boolean;
-}>((props) => [
+export const NotebookSpacingWrapper = styled.div([
   deciOverflowYStyles,
   {
     height: '100%',
     overflowX: 'hidden',
     overflowY: 'scroll',
 
-    width: props.isInEditorSidebar
-      ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
-      : '100%',
+    width: '100%',
 
     [tabletScreenQuery]: {
       width: '100%',
@@ -210,12 +206,12 @@ export const InEditorSidebar = styled.div({
   flexGrow: 0,
   minHeight: '100%',
   position: 'relative',
-  backgroundColor: 'rgba(0, 0, 255, 0.25)',
-  width: '1px',
   zIndex: 100,
+
   [tabletScreenQuery]: {
     position: 'absolute',
     right: 0,
+    width: '1px',
   },
 });
 

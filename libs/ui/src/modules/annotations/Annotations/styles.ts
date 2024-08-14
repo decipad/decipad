@@ -9,8 +9,6 @@ import {
 
 export const AnnotationContainer = styled.div({
   width: ANNOTATIONS_WIDTH,
-  backgroundColor: 'rgba(255, 0, 0, 0.25)',
-
   height: '100%',
   position: 'relative',
 
