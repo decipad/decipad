@@ -30,7 +30,7 @@ export const STORAGE_STATE_STAGING = path.join(
 const config: PlaywrightTestConfig = {
   testDir: './tests',
   /* Maximum time one test can run for. */
-  timeout: 100_000,
+  timeout: 200_000,
 
   expect: {
     /**

@@ -1,5 +1,5 @@
 import { expect, test } from './manager/decipad-tests';
-import { Timeouts } from '../utils/src';
+import { hoverAndClick, Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/008-simple-inline-number-notebook.json';
 
 test('Check references break', async ({ testUser }) => {
@@ -12,10 +12,12 @@ test('Check references break', async ({ testUser }) => {
   });
 
   await test.step('deletes calculation to break inline results', async () => {
-    await page.locator('article').getByTestId('drag-handle').nth(3).click();
+    await hoverAndClick(
+      page.locator('article').getByTestId('drag-handle').nth(3)
+    );
 
     await page.getByText('Delete').waitFor();
-    await page.getByText('Delete').click();
+    await hoverAndClick(page.getByText('Delete'));
   });
 
   await test.step('checks for errors', async () => {

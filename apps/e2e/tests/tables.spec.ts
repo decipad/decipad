@@ -273,6 +273,8 @@ test('Basic Table', async ({ testUser }) => {
 
   await test.step('updates table name', async () => {
     await testUser.page.getByTestId('table-name-input').dblclick();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(1000);
     await testUser.page.keyboard.type('NewTableName');
     await expect(testUser.page.getByText('NewTableName')).toBeVisible();
   });
@@ -890,6 +892,6 @@ test('table column formulas autoresolve themselves', async ({ testUser }) => {
   await writeInTable(testUser.page, '150', 2, 1);
   await writeInTable(testUser.page, '160', 3, 1);
 
-  await expect(testUser.page.getByText('€610 per hour')).toBeVisible();
+  await expect(testUser.page.getByText('€610 per hour').first()).toBeVisible();
   await expect(testUser.page.getByTestId('loading-results')).toBeHidden();
 });

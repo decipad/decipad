@@ -5,7 +5,7 @@ import {
   createWithSlashCommand,
 } from '../utils/page/Block';
 import { keyPress } from '../utils/page/Editor';
-import { Timeouts } from '../utils/src';
+import { hoverAndClick, Timeouts } from '../utils/src';
 
 test('Turn Into', async ({ testUser }) => {
   const { page } = testUser;
@@ -40,11 +40,11 @@ test('Turn Into', async ({ testUser }) => {
       page.getByText('false', { exact: true }).first()
     ).toBeVisible();
 
-    await page.getByTestId('drag-handle').nth(1).click();
+    await hoverAndClick(page.getByTestId('drag-handle').nth(1));
     await expect(page.getByText('turn into')).toBeVisible();
     await expect(page.getByText('Download chart')).toBeHidden();
     await page.getByRole('menuitem').getByText('turn into').hover();
-    await page.getByRole('menuitem').getByText('calculation').click();
+    await hoverAndClick(page.getByRole('menuitem').getByText('calculation'));
 
     await expect(page.getByTestId('codeline-varname').nth(-1)).toContainText(
       'Input2'
