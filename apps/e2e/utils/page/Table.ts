@@ -1,6 +1,6 @@
 /* eslint-disable playwright/no-force-option */
 import type { JSHandle, Locator, Page } from '@playwright/test';
-import { hoverAndClick, Timeouts } from '../src';
+import { Timeouts } from '../src';
 import { keyPress } from './Editor';
 import { createWithSlashCommand } from './Block';
 
@@ -50,7 +50,6 @@ export async function getCellPosition(cellElement: Locator) {
 export function getTableOrPage(page: Page, tableName?: string) {
   return tableName
     ? page
-        .locator('#overflowing-editor')
         .getByRole('textbox')
         .locator('div')
         .filter({ hasText: tableName })
@@ -252,9 +251,7 @@ export function hideTable(page: Page, tableName?: string) {
 }
 
 export async function deleteTable(page: Page) {
-  await hoverAndClick(
-    page.locator('#overflowing-editor').getByTestId('drag-handle').first()
-  );
+  await page.getByTestId('drag-handle').first().click();
   return page.getByText('Delete').last().click();
 }
 
@@ -276,23 +273,14 @@ export function showFormulasTable(page: Page, tableName?: string) {
     .click();
 }
 
-const changeColumnDateType = async (
-  page: Page,
-  col: number,
-  tableName: string | undefined,
-  dateType: string
-) => {
-  await openColTypeMenu(page, col, tableName);
-  await hoverAndClick(page.getByLabel('CaretDown').getByText(/Date/)); // do not mistake "Date" with "update"
-  await hoverAndClick(page.getByText(dateType));
-};
-
 export async function changeColumnYear(
   page: Page,
   col: number,
   tableName?: string
 ) {
-  await changeColumnDateType(page, col, tableName, 'Year');
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText(/Date/).click(); // do not mistake "Date" with "update"
+  await page.getByText('Year').click();
 }
 
 export async function changeColumnMonth(
@@ -300,7 +288,9 @@ export async function changeColumnMonth(
   col: number,
   tableName?: string
 ) {
-  await changeColumnDateType(page, col, tableName, 'Month');
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText(/Date/).click(); // do not mistake "Date" with "update"
+  await page.getByText('Month').click();
 }
 
 export async function changeColumnDay(
@@ -308,7 +298,9 @@ export async function changeColumnDay(
   col: number,
   tableName?: string
 ) {
-  await changeColumnDateType(page, col, tableName, 'Day');
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText(/Date/).click(); // do not mistake "Date" with "update"
+  await page.getByText('Day').click();
 }
 
 export async function removeColumn(
@@ -352,28 +344,16 @@ export async function updateDataType(
   subSubOption: string | undefined = undefined
 ) {
   await openColTypeMenu(page, col, tableName);
-  await hoverAndClick(page.getByRole('menuitem', { name: dataType }), {
-    hover: false,
-  });
+  await page.getByRole('menuitem', { name: dataType }).click();
   if (subOption) {
-    await hoverAndClick(
-      page
-        .getByRole('menuitem', {
-          name: `${subOption} ${subOption}`,
-          exact: true,
-        })
-        .last(),
-      {
-        hover: false,
-      }
-    );
+    await page
+      .locator(`div [data-side="right"] >> text='${subOption}'`)
+      .last()
+      .click();
 
     if (subSubOption) {
       await page
-        .getByRole('menuitem', {
-          name: `${subSubOption} ${subSubOption}`,
-          exact: true,
-        })
+        .locator(`div [data-side="right"] >> text='${subSubOption}'`)
         .last()
         .click();
     }
@@ -539,9 +519,7 @@ export async function pastePlainTextIntoCell(
 }
 
 export async function downloadTableCSV(page: Page, tableName?: string) {
-  await hoverAndClick(
-    getTableOrPage(page, tableName).getByTestId('drag-handle')
-  );
+  await getTableOrPage(page, tableName).getByTestId('drag-handle').click();
   const [, download] = await Promise.all([
     page.getByText('Download as CSV').first().click(),
     page.waitForEvent('download'),

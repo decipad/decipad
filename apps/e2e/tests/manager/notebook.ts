@@ -1,6 +1,6 @@
 /* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { cleanText, hoverAndClick, Timeouts } from '../../utils/src';
+import { cleanText, Timeouts } from '../../utils/src';
 import path from 'path';
 import os from 'os';
 import Zip from 'adm-zip';
@@ -424,10 +424,8 @@ export class Notebook {
    * ```
    */
   async moveToTab(blockIndex: number, tabName: string) {
-    await hoverAndClick(this.page.getByTestId('drag-handle').nth(blockIndex));
-    await hoverAndClick(
-      this.page.getByRole('menuitem', { name: 'Move to tab' })
-    );
+    await this.page.getByTestId('drag-handle').nth(blockIndex).click();
+    await this.page.getByRole('menuitem', { name: 'Move to tab' }).click();
     await this.page
       .getByTestId(/move-to-tab/)
       .filter({ hasText: tabName })
@@ -1790,17 +1788,17 @@ export class Notebook {
   }
 
   async deleteBlock(index: number) {
-    await hoverAndClick(this.page.getByTestId('drag-handle').nth(index));
-    await hoverAndClick(this.page.getByRole('menuitem', { name: 'Delete' }));
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click();
   }
 
   async duplicateBlock(index: number) {
-    await hoverAndClick(this.page.getByTestId('drag-handle').nth(index));
-    await hoverAndClick(this.page.getByRole('menuitem', { name: 'Duplicate' }));
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page.getByRole('menuitem', { name: 'Duplicate' }).click();
   }
 
   async copyBlockReference(index: number) {
-    await hoverAndClick(this.page.getByTestId('drag-handle').nth(index));
+    await this.page.getByTestId('drag-handle').nth(index).click();
     await this.page
       .getByRole('menuitem', { name: 'copy reference link' })
       .click();

@@ -2,7 +2,7 @@ import type { Page } from '../manager/decipad-tests';
 import { expect, test } from '../manager/decipad-tests';
 import { Notebook } from '../manager/notebook';
 import { Workspace } from '../manager/workspace';
-import { hoverAndClick, Timeouts } from '../../utils/src';
+import { Timeouts } from '../../utils/src';
 
 export async function deleteAllWorkspaceNotebooks(
   page: Page,
@@ -95,8 +95,8 @@ test.describe('production regression checks', () => {
     });
 
     await test.step('delete image imported', async () => {
-      await hoverAndClick(page.getByTestId('drag-handle').nth(0));
-      await hoverAndClick(page.getByRole('menuitem', { name: 'Trash Delete' }));
+      await page.getByTestId('drag-handle').nth(0).click();
+      await page.getByRole('menuitem', { name: 'Trash Delete' }).click();
       await expect(
         page.getByTestId('notebook-image-block').locator('img')
       ).toBeHidden();

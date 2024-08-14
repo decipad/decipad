@@ -1,6 +1,6 @@
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
-import { hoverAndClick, snapshot } from '../utils/src';
+import { snapshot } from '../utils/src';
 import notebookSource from '../__fixtures__/013-new-welcome.json';
 import { doubleClickCell } from '../utils/page/Table';
 
@@ -110,8 +110,8 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
 
   await test.step('delete csvs', async () => {
     await expect(async () => {
-      await hoverAndClick(page.locator(`[data-testid="drag-handle"] >> nth=1`));
-      await hoverAndClick(page.getByRole('menuitem', { name: /Delete/ }));
+      await page.locator(`[data-testid="drag-handle"] >> nth=1`).click();
+      await page.getByRole('menuitem', { name: /Delete/ }).click();
       await expect(page.getByTestId('integration-block')).toBeHidden();
     }, "Wasn't able to delete all CSV tables").toPass();
     await page.reload();
