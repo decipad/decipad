@@ -9,6 +9,7 @@ import {
   updateDataType,
   writeInTable,
 } from 'apps/e2e/utils/page/Table';
+import { Timeouts } from '../utils/src';
 
 const sanitise = (text: string | null) =>
   !!text && text.replaceAll(/[^a-zA-Z0-9£,.]/g, '');
@@ -71,6 +72,9 @@ test('Creating a basic model', async ({ testUser }) => {
     await focusOnTableColumnFormula(page, 'TotalProfit');
     await page.keyboard.type('TotalMoney - TotalInvested');
     await page.keyboard.press('Enter');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
 
     // check second row values are correct
     const [index, year, totalInvested, totalMoney, totalProfit] =
