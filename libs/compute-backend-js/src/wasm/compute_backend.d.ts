@@ -41,6 +41,13 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
 */
+export enum ComputeErrors {
+  IncorrectType = 0,
+  UnknownId = 1,
+  InferError = 2,
+}
+/**
+*/
 export enum DeciType {
   Number = 0,
   String = 1,
@@ -50,15 +57,14 @@ export enum DeciType {
 }
 /**
 */
-export enum ComputeErrors {
-  IncorrectType = 0,
-  UnknownId = 1,
-  InferError = 2,
-}
-/**
-*/
 export class ComputeBackend {
   free(): void;
+/**
+* @param {string} csv
+* @param {boolean} is_first_header_row
+* @returns {object}
+*/
+  read_csv_in(csv: string, is_first_header_row: boolean): object;
 /**
 * @param {string} id
 * @param {Float64Array} value
