@@ -238,12 +238,11 @@ export async function addColumn(page: Page, tableName?: string) {
 }
 
 export function openColTypeMenu(page: Page, col: number, tableName?: string) {
-  return hoverAndClick(
-    getTableOrPage(page, tableName)
-      .locator(`${tableRowLocator(0)}`)
-      .getByTestId('table-column-menu-button')
-      .nth(col)
-  );
+  return getTableOrPage(page, tableName)
+    .locator(`${tableRowLocator(0)}`)
+    .getByTestId('table-column-menu-button')
+    .nth(col)
+    .click();
 }
 
 export function hideTable(page: Page, tableName?: string) {
