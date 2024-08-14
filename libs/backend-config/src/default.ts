@@ -1,7 +1,7 @@
 // these are the values that are good for the development sandbox
 // there are no important secrets here, so you can relax.
 // we need this to be JS because of our build script, which injects default
-// values into the builkd targets.
+// values into the build targets.
 const defaultEnvValues = {
   APP_ROOT_PATH: '/',
   AWS_REGION: 'eu-west-2',

@@ -47,6 +47,7 @@ const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
  *
  * So far:
  * - Notion
+ * - Hubspot
  */
 export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, createDataSource] = useCreateExternalDataSourceMutation();
@@ -59,8 +60,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [, removeExternalData] = useDeleteExternalDataMutation();
 
   const filteredDataSources =
-    data?.getExternalDataSourcesWorkspace.filter(
-      (e) => e.provider === 'notion' || e.provider === 'gsheets'
+    data?.getExternalDataSourcesWorkspace.filter((e) =>
+      ['gsheets', 'notion', 'hubspot'].includes(e.provider)
     ) ?? [];
 
   const { connected } = useRouteParams(
@@ -120,8 +121,8 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
       {isFlagEnabled('HUBSPOT_INTEGRATION') && (
         <IntegrationItem
           icon={<ThumbnailHubspot />}
-          title="Notion"
-          description="Work with hubSpot at the speed of thought!"
+          title="HubSpot"
+          description="Work with HubSpot at the speed of thought!"
           onClick={() => {
             track({
               segmentEvent: {
