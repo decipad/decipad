@@ -1,7 +1,7 @@
 import type { ExternalDataSourceProvider } from '@decipad/backendtypes';
 import { gsheets } from './gsheets';
 import { notion } from './notion';
-import { hubspot } from 'hubspot';
+import { hubspot } from './hubspot';
 import type { GoogleSheetProvider, NotionProvider } from './types';
 
 export type Provider = NotionProvider | GoogleSheetProvider;

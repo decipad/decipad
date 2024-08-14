@@ -1,7 +1,7 @@
 import { app, thirdParty } from '@decipad/backend-config';
 import { HubspotProvider } from './types';
 
-export const notion = (): HubspotProvider => {
+export const hubspot = (): HubspotProvider => {
   const config = thirdParty();
   return {
     id: 'hubspot',
