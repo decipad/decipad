@@ -111,6 +111,7 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.SENTRY_DSN);
     case 'INTERCOM_SECRET_ID':
       return valueOrDefault(name, process.env.INTERCOM_SECRET_ID);
+    // Stripe
     case 'STRIPE_API_KEY':
       return valueOrDefault(name, process.env.STRIPE_API_KEY);
     case 'STRIPE_WEBHOOK_SECRET':
@@ -123,10 +124,21 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
     case 'VITE_STRIPE_CUSTOMER_PORTAL_LINK':
       return valueOrDefault(name, process.env.VITE_STRIPE_CUSTOMER_PORTAL_LINK);
+    // Notion
     case 'NOTION_CLIENT_ID':
       return valueOrDefault(name, process.env.NOTION_CLIENT_ID);
     case 'NOTION_CLIENT_SECRET':
       return valueOrDefault(name, process.env.NOTION_CLIENT_SECRET);
+    // Hubspot
+    case 'HUBSPOT_APP_ID':
+      return valueOrDefault(name, process.env.HUBSPOT_APP_ID);
+    case 'HUBSPOT_CLIENT_ID':
+      return valueOrDefault(name, process.env.HUBSPOT_CLIENT_ID);
+    case 'HUBSPOT_CLIENT_SECRET':
+      return valueOrDefault(name, process.env.HUBSPOT_CLIENT_SECRET);
+    case 'HUBSPOT_AUTH_SCOPE':
+      return valueOrDefault(name, process.env.HUBSPOT_AUTH_SCOPE);
+    // Discord
     case 'DISCORD_FEEDBACK_CHANNEL_TOKEN':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
@@ -387,6 +399,12 @@ export function thirdParty() {
     notion: {
       clientId: env('NOTION_CLIENT_ID'),
       clientSecret: env('NOTION_CLIENT_SECRET'),
+    },
+    hubspot: {
+      appId: env('HUBSPOT_APP_ID'),
+      clientId: env('HUBSPOT_CLIENT_ID'),
+      clientSecret: env('HUBSPOT_CLIENT_SECRET'),
+      authScope: env('HUBSPOT_AUTH_SCOPE'),
     },
     discord: {
       channelToken: env('DISCORD_FEEDBACK_CHANNEL_TOKEN'),

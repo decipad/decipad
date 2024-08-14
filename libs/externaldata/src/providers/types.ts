@@ -42,6 +42,10 @@ export type NotionProvider = BaseProvider & {
   ) => Promise<Array<object>>;
 };
 
+export type HubspotProvider = BaseProvider & {
+  type: 'hubspot';
+};
+
 export type GoogleSheetProvider = BaseProvider &
   WithRefreshAccessToken & {
     type: 'gsheets';

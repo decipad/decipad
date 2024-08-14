@@ -31,6 +31,7 @@ interface ServicesProps {
 }
 
 function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
+  console.log('externalData: ', externalData);
   window.location.replace(
     `${window.location.origin}/api/externaldatasources/${externalData.id}/auth`
   );

@@ -61,6 +61,7 @@ const defaultEnvValues = {
 
   INTERCOM_SECRET_ID: '',
 
+  // Stripe
   STRIPE_WEBHOOK_SECRET: 'whsec_5OFckdB3UAvB6IzPG3FRZ9693S46b5SE',
   STRIPE_API_KEY:
     'pk_test_51J3IJaB0kCiHMJmLLVOuP3EvQydQUapNq7cUlEJs7WxIuv6AOFix7iz7urY9vJu8mQR0q6D9KIRb5zbf9184ykzJ00w67LiHvu',
@@ -71,8 +72,16 @@ const defaultEnvValues = {
   VITE_STRIPE_CUSTOMER_PORTAL_LINK:
     'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000',
 
+  // Notion
   NOTION_CLIENT_ID: 'use .env',
   NOTION_CLIENT_SECRET: 'use .env',
+
+  // HubSpot
+  HUBSPOT_APP_ID: 'ask the dev team',
+  HUBSPOT_CLIENT_ID: 'ask the dev team',
+  HUBSPOT_CLIENT_SECRET: 'ask the dev team',
+  HUBSPOT_AUTH_SCOPE: 'check hubspot settings',
+
   // Internal AI feedback
   DISCORD_FEEDBACK_CHANNEL_TOKEN:
     'yXCJ-bynx_eDGO4LJL6JkL21NdGvkyyp_dA8o12ctGFiMd4o0r35YOpFAUlBafgnUinV',
