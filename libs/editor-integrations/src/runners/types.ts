@@ -194,8 +194,6 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   public async import(): Promise<Result.Result | undefined> {
     const worker = await this.getWorker();
 
-    console.log(' worker: ', worker);
-
     let resolveProm: (_: Result.Result | undefined) => void = () => {};
 
     const resultPromise = new Promise<Result.Result | undefined>((resolve) => {
