@@ -57,7 +57,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     (id: string) => {
       setEditingVariable(id);
       blockSelectionStore.set.selectedIds(
-        new Set([...selectedIds.values(), id])
+        new Set([id])
       );
     },
     [selectedIds, setEditingVariable]
