@@ -159,6 +159,25 @@ export const useEditingDataDrawer = (
     onCloseDataDrawer();
   }, [onCloseDataDrawer, toast]);
 
+  useWindowListener('keypress', (e) => {
+    if (e.key !== 'Delete') {
+      return;
+    }
+
+    if (block == null) {
+      return;
+    }
+
+    const [node, path] = block;
+    controller.apply({
+      type: 'remove_node',
+      path,
+      node,
+    });
+
+    onCloseDataDrawer();
+  });
+
   useEffect(() => {
     const { apply } = codeEditor;
 

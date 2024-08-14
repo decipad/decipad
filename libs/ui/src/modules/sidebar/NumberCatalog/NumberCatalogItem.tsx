@@ -16,6 +16,8 @@ interface NumberProps {
   onDragEnd?: (e: React.DragEvent) => void;
   onClick?: () => void;
   isDataTab?: boolean;
+
+  isSelected?: boolean;
 }
 
 export const NumberCatalogItem = ({
@@ -24,7 +26,10 @@ export const NumberCatalogItem = ({
   onDragStart,
   onDragEnd,
   onClick,
+
+  isSelected = false,
 }: NumberProps) => {
+  console.log(isSelected);
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
 
@@ -84,6 +89,7 @@ export const NumberCatalogItem = ({
             result: result.result,
           })
         }
+        aria-selected={isSelected}
         onDragEnd={onDragEnd}
         css={numberCatalogListItemStyles}
         data-testid={`number-catalogue-${name}`}
@@ -123,7 +129,8 @@ export const numberCatalogListItemStyles = css(p14Medium, {
   cursor: 'grab',
   minWidth: 0,
   minHeight: 0,
-  '&:hover': {
+
+  '&:hover, &[aria-selected="true"]': {
     backgroundColor: cssVar('backgroundDefault'),
     'span:first-of-type': {
       opacity: 1,
