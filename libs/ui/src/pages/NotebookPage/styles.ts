@@ -111,7 +111,6 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
 
   [tabletScreenQuery]: {
     width: '100%',
@@ -151,9 +150,6 @@ export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
     zIndex: 50, // Above `dropzoneDetector`
 
     width: props.isInEditorSidebar ? 'calc(100% - 320px - 32px)' : '100%',
-    background: cssVar('backgroundMain'),
-    borderRadius: '16px',
-    padding: '16px',
 
     [tabletScreenQuery]: {
       width: '100%',

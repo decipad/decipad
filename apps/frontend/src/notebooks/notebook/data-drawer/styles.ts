@@ -74,11 +74,49 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
   span: { display: 'inline-flex', alignItems: 'center' },
 });
 
+export const DataDrawerDragWrapper = styled.div({
+  height: '240px',
+
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+});
+
+export const DragPill = styled.div({
+  width: '100%',
+  height: '32px',
+
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+
+  '> div': {
+    width: '76px',
+    height: '4px',
+    borderRadius: '4px',
+    backgroundColor: cssVar('iconBackground'),
+    cursor: 'n-resize',
+
+    transition: 'all 0.2s',
+
+    '&:hover': {
+      transform: 'scale(1.5)',
+    },
+  },
+});
+
 export const DataDrawerWrapper = styled.div({
+  background: cssVar('backgroundMain'),
+  borderRadius: '16px',
+  padding: '16px',
+
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
-  height: '200px',
+  height: '100%',
+  width: '100%',
 
   '> div:first-of-type': {
     width: '100%',

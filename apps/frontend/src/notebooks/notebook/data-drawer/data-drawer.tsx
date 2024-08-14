@@ -1,17 +1,32 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode } from 'react';
-import {
-  CREATING_VARIABLE_INITIAL_VALUE,
-  useCreatingDataDrawer,
-  useEditingDataDrawer,
-} from './editor';
+import { FC, ReactNode, useRef, useState } from 'react';
+import { useCreatingDataDrawer, useEditingDataDrawer } from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
-import { DataDrawerCloseButton, DataDrawerWrapper } from './styles';
+import {
+  DataDrawerCloseButton,
+  DataDrawerDragWrapper,
+  DataDrawerWrapper,
+  DragPill,
+} from './styles';
 import { Close } from 'libs/ui/src/icons';
 import { p13Bold, p14Bold } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
+
+const DataDrawerResizer: FC = () => {
+  const [initialHeight, setInitialHeight] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onDragStart = () => {};
+
+  return (
+    <DragPill ref={ref} onDragStart={onDragStart}>
+      <div />
+    </DragPill>
+  );
+};
 
 export const DataDrawerComponent: FC<{
   computer: Computer;
@@ -23,15 +38,18 @@ export const DataDrawerComponent: FC<{
 }> = ({ computer, controller, children, onClose, title, isEditing }) => {
   return (
     <DataDrawerContext.Provider value={{ computer, controller, isEditing }}>
-      <DataDrawerWrapper>
-        <div>
-          <p css={p14Bold}>{title}</p>
-          <DataDrawerCloseButton onClick={onClose}>
-            <Close />
-          </DataDrawerCloseButton>
-        </div>
-        {children}
-      </DataDrawerWrapper>
+      <DataDrawerDragWrapper>
+        <DataDrawerResizer />
+        <DataDrawerWrapper>
+          <div>
+            <p css={p14Bold}>{title}</p>
+            <DataDrawerCloseButton onClick={onClose}>
+              <Close />
+            </DataDrawerCloseButton>
+          </div>
+          {children}
+        </DataDrawerWrapper>
+      </DataDrawerDragWrapper>
     </DataDrawerContext.Provider>
   );
 };
@@ -72,26 +90,11 @@ const CreateVariableError: FC<{
 };
 
 export const CreateVariableDataDrawer: FC = () => {
-  const setEditingVariable = useNotebookWithIdState(
-    (state) => state.setEditingVariable
-  );
-
-  const { codeEditor, setError, error, ref } =
-    useCreatingDataDrawer(setEditingVariable);
+  const { codeEditor, error, ref } = useCreatingDataDrawer();
 
   return (
     <div ref={ref}>
-      <Plate<DataDrawerEditorValue>
-        editor={codeEditor}
-        onSelectionChange={() => {
-          if (error == null) {
-            return;
-          }
-
-          setError(undefined);
-        }}
-        initialValue={CREATING_VARIABLE_INITIAL_VALUE}
-      >
+      <Plate<DataDrawerEditorValue> editor={codeEditor}>
         <PlateContent />
       </Plate>
       <footer>

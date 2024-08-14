@@ -239,7 +239,6 @@ export const useEditingDataDrawer = (
       proxy(op);
     };
 
-    debugger;
     insertEditingBlock(codeEditor, block, apply);
 
     return () => {
@@ -262,20 +261,34 @@ export const useEditingDataDrawer = (
 type UseCreatingDataDrawerReturn = {
   codeEditor: PlateEditor<DataDrawerEditorValue>;
   error: 'var-exists' | 'empty-name' | undefined;
-  setError: (error: UseCreatingDataDrawerReturn['error']) => void;
   ref: RefObject<HTMLDivElement>;
 };
 
-export const useCreatingDataDrawer = (
-  onEditVariable: (editingId: string) => void
-): UseCreatingDataDrawerReturn => {
-  const { computer, controller } = useDataDrawerContext();
-  const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
+  const onEditVariable = useNotebookWithIdState(
+    (state) => state.setEditingVariable
+  );
 
+  const { computer, controller } = useDataDrawerContext();
   const toast = useToast();
 
   const [error, setError] =
     useState<UseCreatingDataDrawerReturn['error']>(undefined);
+
+  const [codeEditor] = useState(() => {
+    const editor = createDataDrawerEditor(computer);
+
+    const { apply } = editor;
+    editor.apply = (op) => {
+      if (op.type === 'set_selection') {
+        setError(undefined);
+      }
+
+      apply(op);
+    };
+
+    return editor;
+  });
 
   //
   // Depends on codeEditor children.
@@ -326,7 +339,6 @@ export const useCreatingDataDrawer = (
 
   return {
     error,
-    setError,
     codeEditor,
     ref,
   };
