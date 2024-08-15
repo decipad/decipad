@@ -1,5 +1,13 @@
 /* eslint-disable camelcase */
+import { Publish_State } from '@decipad/graphql-client';
+import {
+  NotebookMetaActionsReturn,
+  PublishedVersionState,
+} from '@decipad/interfaces';
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
+import { format } from 'date-fns';
+import { FC } from 'react';
 import {
   componentCssVars,
   cssVar,
@@ -11,15 +19,6 @@ import {
   p14Regular,
   p8Medium,
 } from '../../../primitives';
-import { Link } from '../../../shared';
-import { FC } from 'react';
-import { Publish_State } from '@decipad/graphql-client';
-import {
-  NotebookMetaActionsReturn,
-  PublishedVersionState,
-} from '@decipad/interfaces';
-import { format } from 'date-fns';
-import styled from '@emotion/styled';
 
 export const innerPopUpStyles = css({
   display: 'flex',
@@ -287,14 +286,7 @@ export const PublishingWriting: FC = () => (
         <div css={titleStyles}>
           <p css={publishWritingP}>Share Externally</p>
           <p css={publishWritingP2}>
-            Generate a sharable link and adjust settings for privacy and SEO.{' '}
-            {/* TODO: Update the docs information */}
-            <Link
-              color="plain"
-              href="https://app.decipad.com/docs/share/publish"
-            >
-              Check out docs
-            </Link>
+            Generate a sharable link and adjust settings for privacy and SEO
           </p>
         </div>
       </div>
@@ -329,8 +321,8 @@ export const PublishedDate: FC<{
 };
 
 export const Text = styled.span({
-  ...p13Medium,
-  color: cssVar('textDefault'),
+  ...p14Regular,
+  color: cssVar('textHeavy'),
 });
 
 export const PublishingControlsWrapper = styled.div({

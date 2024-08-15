@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { pluralize } from '@decipad/language-units';
+import { useMemo } from 'react';
 
 import { Avatar } from 'libs/ui/src/shared';
 
@@ -44,8 +44,8 @@ export const CollapsedAnnotation = ({
         <>
           <Styled.AvatarStack>
             {users
-              .map((user) => (
-                <Styled.Avatar>
+              .map((user, i) => (
+                <Styled.Avatar key={i}>
                   <Avatar
                     size={20}
                     name={user?.username || ''}
