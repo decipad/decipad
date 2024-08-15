@@ -127,6 +127,8 @@ test('redirect to workspace if authenticated and can logout @forms', async ({
   });
 
   await test.step('use submit form', async () => {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
     await page.getByRole('button', { name: 'Send Submit' }).click();
     await expect(
       page.getByText('Email is required').first(),
