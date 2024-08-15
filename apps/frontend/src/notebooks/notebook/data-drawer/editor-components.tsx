@@ -13,6 +13,7 @@ import {
   DataDrawerEditor,
   DataDrawerNameWrapper,
   FormulaUnitDrawer,
+  PaddingDiv,
 } from './styles';
 import { CodeResult, StructuredInputUnits, cssVar } from '@decipad/ui';
 import { Enter, Formula } from 'libs/ui/src/icons';
@@ -100,7 +101,7 @@ export const DataDrawerEditingComponent: PlateComponent = ({
             data-testid={`data-drawer-result:${String(result.value)}`}
           >
             <CodeResult {...result} variant="inline" />
-            {!isEditing && <Enter onClick={onSubmitCreate} />}
+            {!isEditing ? <Enter onClick={onSubmitCreate} /> : <PaddingDiv />}
           </aside>
         )}
       </DataDrawerCodeWrapper>

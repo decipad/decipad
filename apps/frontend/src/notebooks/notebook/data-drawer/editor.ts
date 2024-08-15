@@ -188,23 +188,28 @@ export const useEditingDataDrawer = (
     onCloseDataDrawer();
   }, [onCloseDataDrawer, toast]);
 
-  useWindowListener('keypress', (e) => {
-    if (e.key !== 'Delete') {
-      return;
+  useWindowListener('keyup', (e) => {
+    switch (e.key) {
+      case 'Delete': {
+        if (block == null) {
+          return;
+        }
+
+        const [node, path] = block;
+        controller.apply({
+          type: 'remove_node',
+          path,
+          node,
+        });
+
+        onCloseDataDrawer();
+        break;
+      }
+      case 'Escape': {
+        onCloseDataDrawer();
+        break;
+      }
     }
-
-    if (block == null) {
-      return;
-    }
-
-    const [node, path] = block;
-    controller.apply({
-      type: 'remove_node',
-      path,
-      node,
-    });
-
-    onCloseDataDrawer();
   });
 
   useEffect(() => {
@@ -267,8 +272,8 @@ type UseCreatingDataDrawerReturn = {
 };
 
 export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
-  const onEditVariable = useNotebookWithIdState(
-    (state) => state.setEditingVariable
+  const [onEditVariable, onCloseDataDrawer] = useNotebookWithIdState(
+    (state) => [state.setEditingVariable, state.closeDataDrawer] as const
   );
 
   const { computer, controller } = useDataDrawerContext();
@@ -298,16 +303,15 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
   // making it more of a burden.
   //
   function onSubmit() {
-    const exists = computer.variableExists(
-      getNodeString(codeEditor.children[0].children[0]).trim()
-    );
-    if (exists) {
-      setError('var-exists');
+    const varName = getNodeString(codeEditor.children[0].children[0]).trim();
+    if (varName.length === 0) {
+      setError('empty-name');
       return;
     }
 
-    if (getNodeString(codeEditor.children[0]).trim().length === 0) {
-      setError('empty-name');
+    const exists = computer.variableExists(varName);
+    if (exists) {
+      setError('var-exists');
       return;
     }
 
@@ -327,12 +331,16 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
     onEditVariable(newVariableId);
   }
 
-  useWindowListener('keypress', (e) => {
-    if (e.key !== 'Enter') {
-      return;
+  useWindowListener('keyup', (e) => {
+    switch (e.key) {
+      case 'Enter':
+        onSubmit();
+        break;
+      case 'Escape': {
+        onCloseDataDrawer();
+        break;
+      }
     }
-
-    onSubmit();
   });
 
   const ref = useActiveElement(() => {

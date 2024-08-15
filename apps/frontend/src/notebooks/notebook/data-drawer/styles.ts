@@ -165,3 +165,5 @@ export const DataDrawerCloseButton = styled.div({
     height: '100%',
   },
 });
+
+export const PaddingDiv = styled.div({ width: '8px', visibility: 'hidden' });
