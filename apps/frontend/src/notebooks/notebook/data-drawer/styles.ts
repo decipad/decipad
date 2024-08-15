@@ -1,4 +1,4 @@
-import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
+import { cssVar, p13Bold, p13Medium, p14Medium, red400 } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const DataDrawerEditor = styled.div({
@@ -167,3 +167,13 @@ export const DataDrawerCloseButton = styled.div({
 });
 
 export const PaddingDiv = styled.div({ width: '8px', visibility: 'hidden' });
+
+export const CreateVariableWrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+});
+
+export const ErrorParagraph = styled.p(p13Bold, {
+  color: red400.rgb,
+});

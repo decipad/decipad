@@ -12,13 +12,15 @@ import {
   DataDrawerEditorValue,
 } from './types';
 import {
+  CreateVariableWrapper,
   DataDrawerCloseButton,
   DataDrawerDragWrapper,
   DataDrawerWrapper,
   DragPill,
+  ErrorParagraph,
 } from './styles';
 import { Close } from 'libs/ui/src/icons';
-import { p13Bold, p14Medium } from '@decipad/ui';
+import { p14Medium } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 
@@ -118,9 +120,9 @@ const CreateVariableError: FC<{
 }> = ({ error }) => {
   switch (error) {
     case 'var-exists':
-      return <p css={p13Bold}>This variable already exists.</p>;
+      return <ErrorParagraph>This variable already exists.</ErrorParagraph>;
     case 'empty-name':
-      return <p css={p13Bold}>The variable must have a name.</p>;
+      return <ErrorParagraph>The variable must have a name.</ErrorParagraph>;
     default:
       return null;
   }
@@ -131,7 +133,7 @@ export const UnmemoCreateVariableDataDrawer: FC = () => {
 
   return (
     <DataDrawerCreatingCallback.Provider value={onSubmit}>
-      <div ref={ref}>
+      <CreateVariableWrapper ref={ref}>
         <Plate<DataDrawerEditorValue>
           editor={codeEditor}
           initialValue={CREATING_VARIABLE_INITIAL_VALUE}
@@ -141,7 +143,7 @@ export const UnmemoCreateVariableDataDrawer: FC = () => {
         <footer>
           <CreateVariableError error={error} />
         </footer>
-      </div>
+      </CreateVariableWrapper>
     </DataDrawerCreatingCallback.Provider>
   );
 };
