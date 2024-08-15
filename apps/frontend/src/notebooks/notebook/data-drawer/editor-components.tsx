@@ -66,6 +66,18 @@ export const DataDrawerEditingComponent: PlateComponent = ({
   return (
     <DataDrawerEditor spellCheck={false} data-testid="data-drawer-wrapper">
       <DataDrawerNameWrapper>
+        <div
+          css={{
+            '::before': {
+              content: isNameEmpty ? '"Enter name..."' : '""',
+              position: 'absolute',
+              color: cssVar('textDisabled'),
+            },
+            width: isNameEmpty ? '120px' : undefined,
+          }}
+        >
+          {varName}
+        </div>
         <div contentEditable={false} data-testid="data-drawer-unit-picker">
           {isSimpleValue ? (
             <StructuredInputUnits
@@ -79,18 +91,6 @@ export const DataDrawerEditingComponent: PlateComponent = ({
               <Formula /> <span>Formula</span>
             </FormulaUnitDrawer>
           )}
-        </div>
-        <div
-          css={{
-            '::before': {
-              content: isNameEmpty ? '"Enter name..."' : '""',
-              position: 'absolute',
-              color: cssVar('textDisabled'),
-            },
-            width: isNameEmpty ? '120px' : undefined,
-          }}
-        >
-          {varName}
         </div>
       </DataDrawerNameWrapper>
       <DataDrawerCodeWrapper>

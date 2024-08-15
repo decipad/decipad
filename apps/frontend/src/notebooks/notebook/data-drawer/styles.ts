@@ -27,6 +27,7 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     alignItems: 'center',
 
     paddingRight: '4px',
+    paddingLeft: '4px',
   },
 
   '> div:last-of-type': {
@@ -44,11 +45,12 @@ export const DataDrawerCodeWrapper = styled.div(p14Regular, {
   color: cssVar('textTitle'),
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
-  padding: '8px 0px 8px 12px;',
-  display: 'flex',
 
   height: '100%',
   width: '100%',
+
+  display: 'flex',
+  alignItems: 'center',
 
   '::before': {
     content: '"="',
