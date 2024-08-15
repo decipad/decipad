@@ -313,7 +313,7 @@ test('csv integrations work when duplicating a notebook', async ({
   });
 });
 
-test.only('csv calculations propagate @csv', async ({
+test('csv calculations propagate @csv', async ({
   testUser,
   randomFreeUser,
 }) => {
