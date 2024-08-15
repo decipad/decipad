@@ -6,11 +6,14 @@ import {
 import {
   CodeLineV2Element,
   DataTabChildrenElement,
+  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_DATA_VIEW,
   ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TABLE,
   SmartRefElement,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
@@ -213,6 +216,25 @@ export const useEditingDataDrawer = (
   });
 
   useEffect(() => {
+    if (block == null) {
+      toast.warning(
+        'Sorry, something went wrong. If it persists please contact support.'
+      );
+      onCloseDataDrawer();
+      return;
+    }
+
+    const [node] = block;
+
+    if (
+      node.type === ELEMENT_CODE_LINE ||
+      node.type === ELEMENT_TABLE ||
+      node.type === ELEMENT_DATA_VIEW
+    ) {
+      onCloseDataDrawer();
+      return;
+    }
+
     const { apply } = codeEditor;
 
     const proxy = controllerProxy(controller, editingId);
@@ -250,7 +272,15 @@ export const useEditingDataDrawer = (
       codeEditor.apply = apply;
       reverseProxySub.unsubscribe();
     };
-  }, [codeEditor, controller, block, editingId, onError]);
+  }, [
+    codeEditor,
+    controller,
+    block,
+    editingId,
+    onError,
+    toast,
+    onCloseDataDrawer,
+  ]);
 
   const ref = useActiveElement(() => {
     codeEditor.deselect();
