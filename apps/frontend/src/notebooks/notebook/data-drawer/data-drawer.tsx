@@ -1,7 +1,11 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
 import { FC, ReactNode, useState } from 'react';
-import { useCreatingDataDrawer, useEditingDataDrawer } from './editor';
+import {
+  CREATING_VARIABLE_INITIAL_VALUE,
+  useCreatingDataDrawer,
+  useEditingDataDrawer,
+} from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
 import {
   DATA_DRAWER_HEIGHT,
@@ -116,7 +120,10 @@ export const CreateVariableDataDrawer: FC = () => {
 
   return (
     <div ref={ref}>
-      <Plate<DataDrawerEditorValue> editor={codeEditor}>
+      <Plate<DataDrawerEditorValue>
+        editor={codeEditor}
+        initialValue={CREATING_VARIABLE_INITIAL_VALUE}
+      >
         <PlateContent />
       </Plate>
       <footer>
