@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo } from 'react';
+import { FC, ReactNode, memo, useMemo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -65,7 +65,12 @@ export const DataDrawerComponent: FC<{
   );
 
   return (
-    <DataDrawerContext.Provider value={{ computer, controller, isEditing }}>
+    <DataDrawerContext.Provider
+      value={useMemo(
+        () => ({ computer, controller, isEditing }),
+        [computer, controller, isEditing]
+      )}
+    >
       <DataDrawerDragWrapper height={height}>
         <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
         <DataDrawerWrapper>
