@@ -14,7 +14,7 @@ import {
   DragPill,
 } from './styles';
 import { Close } from 'libs/ui/src/icons';
-import { p13Bold, p14Bold } from '@decipad/ui';
+import { p13Bold, p14Medium } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 
@@ -75,7 +75,7 @@ export const DataDrawerComponent: FC<{
         <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
         <DataDrawerWrapper>
           <div>
-            <p css={p14Bold}>{title}</p>
+            <p css={p14Medium}>{title}</p>
             <DataDrawerCloseButton onClick={onClose}>
               <Close />
             </DataDrawerCloseButton>

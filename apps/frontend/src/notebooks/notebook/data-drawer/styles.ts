@@ -1,4 +1,4 @@
-import { cssVar, p13Medium } from '@decipad/ui';
+import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const DataDrawerEditor = styled.div({
@@ -11,21 +11,21 @@ export const DataDrawerEditor = styled.div({
   color: cssVar('textTitle'),
 });
 
-export const DataDrawerNameWrapper = styled.div({
+export const DataDrawerNameWrapper = styled.div(p14Medium, {
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
 
   display: 'flex',
 
   '> div:first-of-type': {
-    border: `1px solid ${cssVar('borderDefault')}`,
+    borderRight: `1px solid ${cssVar('borderDefault')}`,
     borderRadius: '8px',
-
-    padding: '0px 8px',
 
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+
+    paddingRight: '4px',
   },
 
   '> div:last-of-type': {
@@ -33,7 +33,7 @@ export const DataDrawerNameWrapper = styled.div({
     justifyContent: 'center',
     alignItems: 'center',
 
-    padding: '0px 8px',
+    padding: '0px 12px',
 
     whiteSpace: 'pre',
   },
@@ -59,6 +59,8 @@ export const DataDrawerCodeWrapper = styled.div({
     alignItems: 'center',
 
     svg: {
+      marginLeft: '8px',
+
       width: '32px',
       height: '32px',
     },
@@ -143,9 +145,6 @@ export const DataDrawerCloseButton = styled.div({
   borderRadius: '8px',
   padding: '4px',
   marginLeft: 'auto',
-
-  border: `1px solid ${cssVar('borderDefault')}`,
-  backgroundColor: cssVar('backgroundAccent'),
 
   svg: {
     cursor: 'pointer',
