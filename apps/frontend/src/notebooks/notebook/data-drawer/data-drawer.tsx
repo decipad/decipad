@@ -1,9 +1,10 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, useRef, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { useCreatingDataDrawer, useEditingDataDrawer } from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
 import {
+  DATA_DRAWER_HEIGHT,
   DataDrawerCloseButton,
   DataDrawerDragWrapper,
   DataDrawerWrapper,
@@ -13,16 +14,35 @@ import { Close } from 'libs/ui/src/icons';
 import { p13Bold, p14Bold } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
 
-const DataDrawerResizer: FC = () => {
-  const [initialHeight, setInitialHeight] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+type DataDrawerResizerProps = {
+  height: number;
+  onCommitNewHeigfht: (_height: number) => void;
+};
 
-  const ref = useRef<HTMLDivElement>(null);
-
-  const onDragStart = () => {};
-
+const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
+  height,
+  onCommitNewHeigfht,
+}) => {
   return (
-    <DragPill ref={ref} onDragStart={onDragStart}>
+    <DragPill
+      onMouseDown={(e) => {
+        const startY = e.clientY;
+        const startHeight = height;
+
+        const onMouseMove = (moveEvent: MouseEvent) => {
+          const newHeight = startHeight - (moveEvent.clientY - startY);
+          onCommitNewHeigfht(newHeight);
+        };
+
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+        };
+
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+      }}
+    >
       <div />
     </DragPill>
   );
@@ -36,10 +56,12 @@ export const DataDrawerComponent: FC<{
   title: string;
   isEditing: boolean;
 }> = ({ computer, controller, children, onClose, title, isEditing }) => {
+  const [height, setHeight] = useState(DATA_DRAWER_HEIGHT);
+
   return (
     <DataDrawerContext.Provider value={{ computer, controller, isEditing }}>
-      <DataDrawerDragWrapper>
-        <DataDrawerResizer />
+      <DataDrawerDragWrapper height={height}>
+        <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
         <DataDrawerWrapper>
           <div>
             <p css={p14Bold}>{title}</p>

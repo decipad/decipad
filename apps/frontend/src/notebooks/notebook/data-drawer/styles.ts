@@ -74,18 +74,24 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
   span: { display: 'inline-flex', alignItems: 'center' },
 });
 
-export const DataDrawerDragWrapper = styled.div({
-  height: '240px',
+export const DATA_DRAWER_HEIGHT = 240;
 
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-  alignItems: 'center',
-});
+export const DataDrawerDragWrapper = styled.div<{ height: number }>(
+  (props) => ({
+    height: props.height,
+
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+  })
+);
+
+export const DRAG_PILL_HEIGHT = 32 - 4;
 
 export const DragPill = styled.div({
   width: '100%',
-  height: '32px',
+  height: DRAG_PILL_HEIGHT,
 
   display: 'flex',
   flexDirection: 'column',
