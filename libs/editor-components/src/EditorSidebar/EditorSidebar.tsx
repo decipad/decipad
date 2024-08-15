@@ -56,11 +56,9 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   const onSetEditingVariable = useCallback(
     (id: string) => {
       setEditingVariable(id);
-      blockSelectionStore.set.selectedIds(
-        new Set([id])
-      );
+      blockSelectionStore.set.selectedIds(new Set([id]));
     },
-    [selectedIds, setEditingVariable]
+    [setEditingVariable]
   );
 
   const catalog = useMemo(
