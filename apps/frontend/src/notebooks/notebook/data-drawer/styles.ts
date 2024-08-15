@@ -16,6 +16,7 @@ export const DataDrawerNameWrapper = styled.div(p14Medium, {
   border: `1px solid ${cssVar('borderDefault')}`,
 
   display: 'flex',
+  color: cssVar('textTitle'),
 
   '> div:first-of-type': {
     borderRight: `1px solid ${cssVar('borderDefault')}`,
@@ -33,16 +34,17 @@ export const DataDrawerNameWrapper = styled.div(p14Medium, {
     justifyContent: 'center',
     alignItems: 'center',
 
-    padding: '0px 12px',
+    padding: '0px 8px',
 
     whiteSpace: 'pre',
   },
 });
 
-export const DataDrawerCodeWrapper = styled.div({
+export const DataDrawerCodeWrapper = styled.div(p14Medium, {
+  color: cssVar('textTitle'),
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
-  padding: '8px 12px',
+  padding: '8px 0px 8px 12px;',
   display: 'flex',
 
   height: '100%',
@@ -63,6 +65,17 @@ export const DataDrawerCodeWrapper = styled.div({
 
       width: '32px',
       height: '32px',
+      transition: 'all 0.2s',
+
+      borderRadius: '8px',
+      borderLeft: '1px solid transparent',
+
+      cursor: 'pointer',
+
+      ':hover': {
+        borderLeft: `1px solid ${cssVar('borderDefault')}`,
+        backgroundColor: cssVar('iconBackground'),
+      },
     },
   },
 });

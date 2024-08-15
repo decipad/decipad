@@ -262,6 +262,8 @@ type UseCreatingDataDrawerReturn = {
   codeEditor: PlateEditor<DataDrawerEditorValue>;
   error: 'var-exists' | 'empty-name' | undefined;
   ref: RefObject<HTMLDivElement>;
+
+  onSubmit: () => void;
 };
 
 export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
@@ -341,6 +343,7 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
     error,
     codeEditor,
     ref,
+    onSubmit,
   };
 };
 

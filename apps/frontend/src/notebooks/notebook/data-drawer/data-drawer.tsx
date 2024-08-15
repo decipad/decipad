@@ -6,7 +6,11 @@ import {
   useCreatingDataDrawer,
   useEditingDataDrawer,
 } from './editor';
-import { DataDrawerContext, DataDrawerEditorValue } from './types';
+import {
+  DataDrawerContext,
+  DataDrawerCreatingCallback,
+  DataDrawerEditorValue,
+} from './types';
 import {
   DataDrawerCloseButton,
   DataDrawerDragWrapper,
@@ -123,20 +127,22 @@ const CreateVariableError: FC<{
 };
 
 export const UnmemoCreateVariableDataDrawer: FC = () => {
-  const { codeEditor, error, ref } = useCreatingDataDrawer();
+  const { codeEditor, error, ref, onSubmit } = useCreatingDataDrawer();
 
   return (
-    <div ref={ref}>
-      <Plate<DataDrawerEditorValue>
-        editor={codeEditor}
-        initialValue={CREATING_VARIABLE_INITIAL_VALUE}
-      >
-        <PlateContent />
-      </Plate>
-      <footer>
-        <CreateVariableError error={error} />
-      </footer>
-    </div>
+    <DataDrawerCreatingCallback.Provider value={onSubmit}>
+      <div ref={ref}>
+        <Plate<DataDrawerEditorValue>
+          editor={codeEditor}
+          initialValue={CREATING_VARIABLE_INITIAL_VALUE}
+        >
+          <PlateContent />
+        </Plate>
+        <footer>
+          <CreateVariableError error={error} />
+        </footer>
+      </div>
+    </DataDrawerCreatingCallback.Provider>
   );
 };
 
