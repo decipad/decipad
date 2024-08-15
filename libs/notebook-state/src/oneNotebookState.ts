@@ -17,6 +17,7 @@ import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
+import { cssVarName } from '@decipad/ui';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -348,8 +349,28 @@ export const createNotebookStore = (
     },
 
     // initial data drawer height
-    height: 240,
-    setHeight(height) {
+    height: INITIAL_DATA_DRAWER_HEIGHT,
+    setHeight(h) {
+      if (h < 80) {
+        // window animation for sigmoid height.
+        set(() => ({ height: 0 }));
+        setTimeout(() => {
+          get().closeDataDrawer();
+        }, 250);
+        return;
+      }
+
+      let height = h;
+      if (height < MIN_DATA_DRAWER_HEIGHT) {
+        height = MIN_DATA_DRAWER_HEIGHT;
+      }
+
+      const root = document.documentElement;
+      root.style.setProperty(cssVarName('dataDrawerHeight'), `${height}px`);
+
       set(() => ({ height }));
     },
   }));
+
+const INITIAL_DATA_DRAWER_HEIGHT = 132;
+const MIN_DATA_DRAWER_HEIGHT = 132;

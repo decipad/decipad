@@ -1,4 +1,8 @@
-import { DataTabChildrenElement, TopLevelValue } from '@decipad/editor-types';
+import {
+  DataTabChildrenElement,
+  ELEMENT_LAYOUT,
+  TopLevelValue,
+} from '@decipad/editor-types';
 import { EditorController } from '@decipad/notebook-tabs';
 import { isElement, TEditor, TOperation } from '@udecode/plate-common';
 import { Subscription } from 'rxjs';
@@ -11,6 +15,14 @@ export const findTopLevelEntry = (
   for (const [index, topLevel] of controller.children.entries()) {
     for (const [childIndex, child] of topLevel.children.entries()) {
       if (!isElement(child)) continue;
+
+      if (child.type === ELEMENT_LAYOUT) {
+        for (const [colIndex, layoutChild] of child.children.entries()) {
+          if (layoutChild.id === blockId) {
+            return [layoutChild, [index, childIndex, colIndex]];
+          }
+        }
+      }
 
       if (child.id === blockId) {
         return [child, [index, childIndex]];

@@ -26,8 +26,10 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     justifyContent: 'center',
     alignItems: 'center',
 
-    paddingRight: '4px',
-    paddingLeft: '4px',
+    paddingRight: '8px',
+    paddingLeft: '8px',
+
+    whiteSpace: 'pre',
   },
 
   '> div:last-of-type': {
@@ -35,9 +37,10 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     justifyContent: 'center',
     alignItems: 'center',
 
-    padding: '0px 8px',
+    paddingRight: '4px',
+    paddingLeft: '6px',
 
-    whiteSpace: 'pre',
+    color: cssVar('iconColorHeavy'),
   },
 });
 
@@ -51,6 +54,8 @@ export const DataDrawerCodeWrapper = styled.div(p14Regular, {
 
   display: 'flex',
   alignItems: 'center',
+
+  paddingLeft: '8px',
 
   '::before': {
     content: '"="',
@@ -87,6 +92,7 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
   alignItems: 'center',
   gap: '2px',
   color: cssVar('themeTextSubdued'),
+  paddingRight: '4px',
   svg: { width: '16px', height: '16px' },
   span: { display: 'inline-flex', alignItems: 'center' },
 });

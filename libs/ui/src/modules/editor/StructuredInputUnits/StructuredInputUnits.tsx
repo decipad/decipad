@@ -5,6 +5,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
+  All,
   CaretDown,
   Dollar,
   Number,
@@ -99,8 +100,6 @@ const categoryAndCaretStyles = css([
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: '8px',
-    gap: '4px',
   },
 ]);
 
@@ -194,8 +193,10 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                   }}
                 >
                   {(variant === 'colourful' &&
-                    CategoriesToIcon[stringUnit]) ?? <></>}
-                  <span css={{ lineHeight: 0 }}>{stringUnit ?? 'Units'}</span>
+                    CategoriesToIcon[stringUnit]) ?? <All />}
+                  <span css={{ lineHeight: 0, marginTop: '1px' }}>
+                    {stringUnit ?? 'Units'}
+                  </span>
                 </span>
               </span>
               <span

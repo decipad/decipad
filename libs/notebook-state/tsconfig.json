@@ -14,6 +14,7 @@
     { "path": "../notebook-tabs" },
     { "path": "../computer" },
     { "path": "../live-connect" },
-    { "path": "../routing" }
+    { "path": "../routing" },
+    { "path": "../ui" }
   ]
 }

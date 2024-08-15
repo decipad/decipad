@@ -69,11 +69,12 @@ export const DataDrawerEditingComponent: PlateComponent = ({
         <div
           css={{
             '::before': {
+              cursor: 'text',
               content: isNameEmpty ? '"Enter name..."' : '""',
               position: 'absolute',
               color: cssVar('textDisabled'),
             },
-            width: isNameEmpty ? '120px' : undefined,
+            width: isNameEmpty ? '100px' : undefined,
           }}
         >
           {varName}

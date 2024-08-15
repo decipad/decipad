@@ -200,11 +200,12 @@ export const InEditorSidebar = styled.div({
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
   readonly position?: 'left' | 'right';
+  readonly isDataDrawerOpen: boolean;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>(
   hideOnPrint,
-  ({ position = 'right', sidebarComponent }) => ({
+  ({ position = 'right', sidebarComponent, isDataDrawerOpen }) => ({
     position: 'relative',
     display: 'flex',
     justifyContent: 'flex-end',
@@ -219,6 +220,15 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
       width: ComponentWidths[sidebarComponent].default,
       height:
         sidebarComponent === 'publishing' ? undefined : 'calc(100vh - 80px)',
+
+      [tabletScreenQuery]: {
+        height:
+          sidebarComponent === 'publishing'
+            ? undefined
+            : isDataDrawerOpen
+            ? `calc(100vh - 80px - ${cssVar('dataDrawerHeight')})`
+            : 'calc(100vh - 80px)',
+      },
     },
 
     [smallScreenQuery]: {
