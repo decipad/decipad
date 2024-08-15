@@ -39,6 +39,8 @@ const initialState = (): Omit<
   | 'permission'
   | 'expandedBlockId'
   | 'annotations'
+  | 'height'
+  | 'setHeight'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -343,5 +345,11 @@ export const createNotebookStore = (
 
     setAnnotations(annotations) {
       set(() => ({ annotations }));
+    },
+
+    // initial data drawer height
+    height: 240,
+    setHeight(height) {
+      set(() => ({ height }));
     },
   }));

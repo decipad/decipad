@@ -74,8 +74,6 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
   span: { display: 'inline-flex', alignItems: 'center' },
 });
 
-export const DATA_DRAWER_HEIGHT = 240;
-
 export const DataDrawerDragWrapper = styled.div<{ height: number }>(
   (props) => ({
     height: props.height,

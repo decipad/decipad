@@ -28,6 +28,10 @@ export type DataDrawerState = {
   setAddVariable: () => void;
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;
+
+  // cosmetics
+  height: number;
+  setHeight: (h: number) => void;
 };
 
 export type AnnotationsState = {

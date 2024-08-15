@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, memo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -8,7 +8,6 @@ import {
 } from './editor';
 import { DataDrawerContext, DataDrawerEditorValue } from './types';
 import {
-  DATA_DRAWER_HEIGHT,
   DataDrawerCloseButton,
   DataDrawerDragWrapper,
   DataDrawerWrapper,
@@ -17,6 +16,7 @@ import {
 import { Close } from 'libs/ui/src/icons';
 import { p13Bold, p14Bold } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -60,7 +60,9 @@ export const DataDrawerComponent: FC<{
   title: string;
   isEditing: boolean;
 }> = ({ computer, controller, children, onClose, title, isEditing }) => {
-  const [height, setHeight] = useState(DATA_DRAWER_HEIGHT);
+  const [height, setHeight] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight] as const
+  );
 
   return (
     <DataDrawerContext.Provider value={{ computer, controller, isEditing }}>
@@ -84,7 +86,7 @@ type EditVariableDataDrawerProps = {
   editingId: string;
 };
 
-export const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
+export const UnmemoEditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   editingId,
 }) => {
   const { block, codeEditor, ref } = useEditingDataDrawer(editingId);
@@ -115,7 +117,7 @@ const CreateVariableError: FC<{
   }
 };
 
-export const CreateVariableDataDrawer: FC = () => {
+export const UnmemoCreateVariableDataDrawer: FC = () => {
   const { codeEditor, error, ref } = useCreatingDataDrawer();
 
   return (
@@ -132,3 +134,6 @@ export const CreateVariableDataDrawer: FC = () => {
     </div>
   );
 };
+
+export const EditVariableDataDrawer = memo(UnmemoEditVariableDataDrawer);
+export const CreateVariableDataDrawer = memo(UnmemoCreateVariableDataDrawer);
