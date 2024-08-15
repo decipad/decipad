@@ -1,4 +1,4 @@
-import { cssVar, p13Bold, p13Medium, p14Medium, red400 } from '@decipad/ui';
+import { cssVar, p13Bold, p13Medium, p14Regular, red400 } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const DataDrawerEditor = styled.div({
@@ -11,7 +11,7 @@ export const DataDrawerEditor = styled.div({
   color: cssVar('textTitle'),
 });
 
-export const DataDrawerNameWrapper = styled.div(p14Medium, {
+export const DataDrawerNameWrapper = styled.div(p14Regular, {
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
 
@@ -40,7 +40,7 @@ export const DataDrawerNameWrapper = styled.div(p14Medium, {
   },
 });
 
-export const DataDrawerCodeWrapper = styled.div(p14Medium, {
+export const DataDrawerCodeWrapper = styled.div(p14Regular, {
   color: cssVar('textTitle'),
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
