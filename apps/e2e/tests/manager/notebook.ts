@@ -398,10 +398,7 @@ export class Notebook {
     option: 'To the left' | 'To the right' | 'To the start' | 'To the end'
   ) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByRole('menuitem', { name: /Move tab/ })
-      .hover();
+    await this.page.getByRole('menuitem', { name: /Move tab/ }).hover();
     await this.page
       .getByRole('menuitem', { name: new RegExp(`${option}$`) })
       .first()
