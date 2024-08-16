@@ -8,7 +8,7 @@ sidebar_class_name: new
 
 ## Share Your Notebook
 
-1. Open your notebook and click the `Share` button on the top bar and select `Collaborate`.
+1. Open your notebook and click the `Share` button on the top bar and select `Invite`.
 2. Enter the email address and role of the person you want to invite.
 3. Click `Send invite` to send an email with an invite link.
 
@@ -21,7 +21,7 @@ Note: Notebook guests can't publish new changes. Only workspace admins are able 
 
 ## Manage Access to Your Notebook
 
-1. Click the `Share` button located on the top bar and choose `Collaborate`.
+1. Click the `Share` button located on the top bar and choose `Invite`.
 2. Utilize the role dropdown next to each person's name to adjust permissions.
 3. To remove access, press the role dropdown next to the respective person's name and select `Remove`.
 

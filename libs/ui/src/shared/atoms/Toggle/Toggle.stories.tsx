@@ -3,6 +3,8 @@ import { Toggle } from './Toggle';
 
 const args = {
   active: false,
+  disabled: false,
+  locked: false,
 };
 
 export default {

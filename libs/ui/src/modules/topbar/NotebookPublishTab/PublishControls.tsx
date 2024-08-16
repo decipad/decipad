@@ -1,8 +1,8 @@
-import { FC } from 'react';
-import * as S from './styles';
-import { Toggle } from '../../../shared';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { FC } from 'react';
+import { Toggle } from '../../../shared';
+import * as S from './styles';
 
 interface PublishControlsProps {
   readonly notebookId: string;
@@ -34,6 +34,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
           onChange={(newActive) =>
             onChangeAllowDuplicate(notebookId, newActive)
           }
+          locked={true}
         />
       </S.PublishingControlsItem>
     </S.PublishingControlsWrapper>

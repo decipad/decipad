@@ -1,10 +1,8 @@
-/* eslint-disable jsx-a11y/role-supports-aria-props */
-/* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Check } from '../../../icons';
+import { Check, FolderLocked } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -14,7 +12,11 @@ import {
 const CheckSVGString = encodeURIComponent(
   renderToStaticMarkup(<Check color={cssVar('iconColorMain')} />)
 );
+const LockSVGString = encodeURIComponent(
+  renderToStaticMarkup(<FolderLocked color={cssVar('iconColorMain')} />)
+);
 
+const LockSVGStringDataURI = `url("data:image/svg+xml,${LockSVGString}")`;
 const CheckSVGStringDataURI = `url("data:image/svg+xml,${CheckSVGString}")`;
 
 const makeCheckbox = css({
@@ -45,6 +47,9 @@ const makeCheckbox = css({
     '&[aria-checked="true"]': {
       background: CheckSVGStringDataURI,
     },
+    '&[data-locked="true"]': {
+      background: LockSVGStringDataURI,
+    },
   },
 });
 
@@ -62,6 +67,9 @@ const makeToggle = css({
   '&[aria-disabled="true"]': {
     backgroundColor: cssVar('backgroundMain'),
   },
+  '&[data-locked="true"]': {
+    backgroundColor: cssVar('iconColorDefault'),
+  },
   span: {
     borderRadius: '100vmax',
     position: 'absolute',
@@ -71,6 +79,18 @@ const makeToggle = css({
     '&[aria-checked="true"]': {
       backgroundColor: cssVar('backgroundMain'),
       left: `calc(100% - 20px)`,
+    },
+    '&[data-locked="true"]': {
+      background: LockSVGStringDataURI,
+      backgroundSize: 'cover',
+      backgroundColor: cssVar('backgroundMain'),
+      color: cssVar('iconColorDefault'),
+    },
+    '&[aria-checked="true"][data-locked="true"]': {
+      left: `calc(100% - 16px)`,
+    },
+    '&[aria-checked="false"][data-locked="true"]': {
+      left: '2px',
     },
   },
 });
@@ -84,6 +104,9 @@ const makeNormalToggle = css(makeToggle, {
     '&[aria-checked="true"]': {
       left: `calc(100% - 20px)`,
     },
+    '&[data-locked="true"]': {
+      left: 'calc(50% - 9px)', // Center the lock icon
+    },
   },
 });
 
@@ -96,6 +119,9 @@ const makeSmallToggle = css(makeToggle, {
     '&[aria-checked="true"]': {
       left: `calc(100% - 16px)`,
     },
+    '&[data-locked="true"]': {
+      left: 'calc(50% - 7px)', // Center the lock icon
+    },
   },
 });
 
@@ -105,6 +131,7 @@ export interface ToggleProps {
   ariaRoleDescription?: string;
   disabled?: boolean;
   variant?: 'checkbox' | 'toggle' | 'small-toggle';
+  locked?: boolean;
   testId?: string;
 }
 
@@ -113,19 +140,21 @@ const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
   active,
   onChange = noop,
   disabled = false,
+  locked = false,
 }) => {
   return (
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeCheckbox}
       onClick={() => {
-        onChange(!active);
+        if (!locked) onChange(!active);
       }}
-      disabled={disabled}
+      disabled={disabled || locked}
       aria-checked={active}
+      data-locked={locked}
       data-testid="toggle-cell-editor"
     >
-      <span role="checkbox" aria-checked={active} />
+      <span role="checkbox" aria-checked={active} data-locked={locked} />
     </button>
   );
 };
@@ -135,19 +164,21 @@ const NormalToggle: FC<ToggleProps> = ({
   active,
   onChange = noop,
   disabled = false,
+  locked = false,
 }) => {
   return (
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeNormalToggle}
       onClick={() => {
-        onChange(!active);
+        if (!locked) onChange(!active);
       }}
-      disabled={disabled}
+      disabled={disabled || locked}
       aria-checked={active}
+      data-locked={locked}
       data-testid="toggle-cell-editor"
     >
-      <span role="checkbox" aria-checked={active} />
+      <span role="checkbox" aria-checked={active} data-locked={locked} />
     </button>
   );
 };
@@ -157,19 +188,21 @@ const SmallToggle: FC<ToggleProps> = ({
   active,
   onChange = noop,
   disabled = false,
+  locked = false,
 }) => {
   return (
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeSmallToggle}
       onClick={() => {
-        onChange(!active);
+        if (!locked) onChange(!active);
       }}
-      disabled={disabled}
+      disabled={disabled || locked}
       aria-checked={active}
+      data-locked={locked}
       data-testid="toggle-cell-editor"
     >
-      <span role="checkbox" aria-checked={active} />
+      <span role="checkbox" aria-checked={active} data-locked={locked} />
     </button>
   );
 };

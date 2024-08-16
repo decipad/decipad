@@ -173,7 +173,7 @@ export const NotebookPublishingPopUp = ({
                 testId="collaborate-tab"
                 name="collaborators"
                 trigger={{
-                  label: 'Collaborate',
+                  label: 'Invite',
                   disabled: false,
                 }}
               />
