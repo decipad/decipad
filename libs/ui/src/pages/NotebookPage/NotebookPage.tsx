@@ -6,6 +6,7 @@ import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { PermissionType } from '../../types';
 import * as S from './styles';
+import { useSetDataDrawerVar } from './hooks';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -70,6 +71,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     onDragEnd,
     onDragOver,
   } = useDraggingScroll<HTMLDivElement>();
+
+  useSetDataDrawerVar();
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
   const isInEditorSidebar = sidebarComponent === 'annotations';
