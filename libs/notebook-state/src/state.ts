@@ -32,6 +32,7 @@ export type DataDrawerState = {
   // cosmetics
   height: number;
   setHeight: (h: number) => void;
+  isClosing: boolean;
 };
 
 export type AnnotationsState = {

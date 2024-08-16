@@ -18,6 +18,7 @@ import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
 import { subscribeWithSelector } from 'zustand/middleware';
+import { closeDataDrawerAnimation } from './dataDrawer';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -42,6 +43,7 @@ const initialState = (): Omit<
   | 'annotations'
   | 'height'
   | 'setHeight'
+  | 'isClosing'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -349,15 +351,32 @@ export const createNotebookStore = (
         set(() => ({ annotations }));
       },
 
-      // initial data drawer height
+      isClosing: false,
       height: INITIAL_DATA_DRAWER_HEIGHT,
       setHeight(h) {
+        const { isClosing, closeDataDrawer, height: dataDrawerHeight } = get();
+
+        if (isClosing) {
+          return;
+        }
+
         if (h < 80) {
-          // window animation for sigmoid height.
-          set(() => ({ height: 0 }));
-          setTimeout(() => {
-            get().closeDataDrawer();
-          }, 250);
+          set(() => ({ isClosing: true }));
+          closeDataDrawerAnimation(
+            dataDrawerHeight,
+            (newHeight) => set(() => ({ height: newHeight })),
+            () => {
+              closeDataDrawer();
+              setTimeout(
+                () =>
+                  set(() => ({
+                    height: INITIAL_DATA_DRAWER_HEIGHT,
+                    isClosing: false,
+                  })),
+                100
+              );
+            }
+          );
           return;
         }
 

@@ -100,6 +100,7 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
 export const DataDrawerDragWrapper = styled.div<{ height: number }>(
   (props) => ({
     height: props.height,
+    overflow: 'hidden',
 
     display: 'flex',
     flexDirection: 'column',
