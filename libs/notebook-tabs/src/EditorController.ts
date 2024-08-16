@@ -277,7 +277,11 @@ export class EditorController implements RootEditorController {
   // TEditor methods
   public get children(): NotebookValue {
     return [
-      this.titleEditor.children[0] as TitleElement,
+      (this.titleEditor.children[0] as TitleElement) ?? {
+        type: 'title',
+        id: nanoid(),
+        children: [{ text: '' }],
+      },
       {
         id: this.dataTabEditor.id,
         type: ELEMENT_DATA_TAB,

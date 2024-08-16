@@ -108,16 +108,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     init();
   }
 
-  useEffect(() => {
-    return () => {
-      const { pathname } = window.location;
-      const match = pathname.match(/^\/n\/.*%3A(.*)/);
-      if (!match || match[1] !== notebookId) {
-        destroy(); // destroy the editor on unmount
-      }
-    };
-  }, [destroy, notebookId]);
-
   useNotebookWarning({ notebookId });
   useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
 
