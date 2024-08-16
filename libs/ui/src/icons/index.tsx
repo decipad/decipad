@@ -96,6 +96,7 @@ export { List } from './List';
 export { ListBulleted } from './ListBulleted';
 export { ListNumbered } from './ListNumbered';
 export { Lock } from './Lock';
+export { Locked } from './Locked';
 export { LogIn } from './LogIn';
 export { LogOut } from './LogOut';
 export { MagnifyingGlass } from './MagnifyingGlass';

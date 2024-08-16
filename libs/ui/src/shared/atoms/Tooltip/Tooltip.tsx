@@ -14,9 +14,9 @@ import { FC, MouseEventHandler, useCallback } from 'react';
 import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
 import { useIsDragging } from './useIsDragging';
 
-const contentWrapperStyles = css({
+const contentWrapperStyles = css(p12Medium, {
   borderRadius: '12px',
-
+  textAlign: 'center',
   maxWidth: '300px',
   padding: '12px 16px',
   wordBreak: 'break-word',

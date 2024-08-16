@@ -1,8 +1,9 @@
+/* eslint-disable jsx-a11y/role-supports-aria-props */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Check, FolderLocked } from '../../../icons';
+import { Check, Locked } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -13,7 +14,7 @@ const CheckSVGString = encodeURIComponent(
   renderToStaticMarkup(<Check color={cssVar('iconColorMain')} />)
 );
 const LockSVGString = encodeURIComponent(
-  renderToStaticMarkup(<FolderLocked color={cssVar('iconColorMain')} />)
+  renderToStaticMarkup(<Locked color={cssVar('iconColorMain')} />)
 );
 
 const LockSVGStringDataURI = `url("data:image/svg+xml,${LockSVGString}")`;
@@ -82,8 +83,10 @@ const makeToggle = css({
     },
     '&[data-locked="true"]': {
       background: LockSVGStringDataURI,
-      backgroundSize: 'cover',
       backgroundColor: cssVar('backgroundMain'),
+      backgroundSize: '12px 12px',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
       color: cssVar('iconColorDefault'),
     },
     '&[aria-checked="true"][data-locked="true"]': {

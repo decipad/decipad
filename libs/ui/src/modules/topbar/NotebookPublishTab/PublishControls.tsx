@@ -1,7 +1,8 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Toggle } from '../../../shared';
+import { Toggle, Tooltip } from '../../../shared';
 import * as S from './styles';
 
 interface PublishControlsProps {
@@ -24,18 +25,35 @@ export const PublishControls: FC<PublishControlsProps> = ({
     return null;
   }
 
+  const isFreeAccount = true;
+
   return (
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
-        <S.Text>Allow readers to duplicate</S.Text>
-        <Toggle
-          active={allowDuplicate}
-          variant="small-toggle"
-          onChange={(newActive) =>
-            onChangeAllowDuplicate(notebookId, newActive)
+        <S.Text>
+          Allow readers to duplicate {isFreeAccount && <S.Badge>Plus</S.Badge>}
+        </S.Text>
+
+        <Tooltip
+          hoverOnly
+          side="top"
+          variant="small"
+          wrapperStyles={css({ width: 140 })}
+          trigger={
+            <div>
+              <Toggle
+                active={allowDuplicate}
+                variant="small-toggle"
+                onChange={(newActive) =>
+                  onChangeAllowDuplicate(notebookId, newActive)
+                }
+                locked={isFreeAccount}
+              />
+            </div>
           }
-          locked={true}
-        />
+        >
+          Duplication is always allowed for public links
+        </Tooltip>
       </S.PublishingControlsItem>
     </S.PublishingControlsWrapper>
   );

@@ -341,6 +341,7 @@ export const PublishingControlsItem = styled.div({
 });
 
 export const Badge = styled.div(p10Bold, {
+  userSelect: 'none',
   display: 'inline-block',
   padding: '2px 4px',
   borderRadius: 4,
