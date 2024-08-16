@@ -26,13 +26,12 @@ export const PublishControls: FC<PublishControlsProps> = ({
   }
 
   const isFreeAccount = true;
+  const analyticsAreActive = false;
 
   return (
     <S.PublishingControlsWrapper>
       <S.PublishingControlsItem>
-        <S.Text>
-          Allow readers to duplicate {isFreeAccount && <S.Badge>Plus</S.Badge>}
-        </S.Text>
+        <S.Text>Allow readers to duplicate</S.Text>
 
         <Tooltip
           hoverOnly
@@ -53,6 +52,30 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         >
           Duplication is always allowed for public links
+        </Tooltip>
+      </S.PublishingControlsItem>
+      <S.PublishingControlsItem>
+        <S.Text>
+          Enable analytics tracking {isFreeAccount && <S.Badge>Plus</S.Badge>}
+        </S.Text>
+
+        <Tooltip
+          hoverOnly
+          side="top"
+          variant="small"
+          wrapperStyles={css({ width: 140 })}
+          trigger={
+            <div>
+              <Toggle
+                active={analyticsAreActive}
+                variant="small-toggle"
+                onChange={(newActive) => null}
+                locked={isFreeAccount}
+              />
+            </div>
+          }
+        >
+          Track your users when they interact with this document
         </Tooltip>
       </S.PublishingControlsItem>
     </S.PublishingControlsWrapper>
