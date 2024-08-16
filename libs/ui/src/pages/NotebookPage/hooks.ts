@@ -19,13 +19,14 @@ export const useSetDataDrawerVar = () => {
   useEffect(() => {
     const store = getNotebookStore(notebookId);
 
-    const unsubscribe = store.subscribe(
-      (s) => s.height,
-      (h) => {
-        const root = document.documentElement;
-        root.style.setProperty(cssVarName('dataDrawerHeight'), `${h}px`);
-      }
-    );
+    const updateVar = (height: number) => {
+      const root = document.documentElement;
+      root.style.setProperty(cssVarName('dataDrawerHeight'), `${height}px`);
+    };
+
+    const unsubscribe = store.subscribe((s) => s.height, updateVar);
+
+    updateVar(store.getState().height);
 
     return () => {
       unsubscribe();
