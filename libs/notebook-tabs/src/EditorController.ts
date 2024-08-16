@@ -641,9 +641,7 @@ export class EditorController implements RootEditorController {
       return;
     }
 
-    if (op.type !== 'set_selection') {
-      this.events.next({ type: 'root-any-change', op });
-    }
+    this.events.next({ type: 'root-any-change', op });
 
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {

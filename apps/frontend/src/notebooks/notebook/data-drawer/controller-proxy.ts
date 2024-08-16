@@ -4,6 +4,7 @@ import {
   TopLevelValue,
 } from '@decipad/editor-types';
 import { EditorController } from '@decipad/notebook-tabs';
+import { noop } from '@decipad/utils';
 import { isElement, TEditor, TOperation } from '@udecode/plate-common';
 import { Subscription } from 'rxjs';
 import { Path } from 'slate';
@@ -63,13 +64,13 @@ export const controllerProxy = (
 export const controllerReverseProxy = <T extends TEditor>(
   controller: EditorController,
   editor: T,
-  blockId: string
+  blockId: string,
+  onClickAway: () => void = noop
 ): Subscription => {
   return controller.events.subscribe((e) => {
     if (
       e.type !== 'root-any-change' ||
       e.op == null ||
-      e.op.type === 'set_selection' ||
       e.op.type === 'move_node' ||
       e.op.type === 'merge_node' ||
       e.op.type === 'split_node'
@@ -83,6 +84,24 @@ export const controllerReverseProxy = <T extends TEditor>(
     }
 
     const [, path] = entry;
+
+    if (e.op.type === 'set_selection') {
+      const selectionPath = e.op.newProperties?.focus?.path;
+      if (selectionPath == null) {
+        return;
+      }
+
+      if (selectionPath == null || Path.isAncestor(path, selectionPath)) {
+        return;
+      }
+
+      // if we reach here, the block path is not the parent of the selection
+      // this means the user clicked on the editor.
+
+      onClickAway();
+      return;
+    }
+
     if (path.length < 2 || e.op.path.length < 2) {
       return;
     }

@@ -245,7 +245,8 @@ export const useEditingDataDrawer = (
     const reverseProxySub = controllerReverseProxy(
       controller,
       codeEditor,
-      editingId
+      editingId,
+      onCloseDataDrawer
     );
 
     codeEditor.apply = function proxyToController(op) {
