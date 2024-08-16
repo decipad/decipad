@@ -625,7 +625,29 @@ test('basic notebook comments @comments', async ({
     ).toBeVisible();
   });
 
-  await snapshot(testUser.page, 'Notebook: Comments', {
-    midSize: true,
+  await test.step('create a second comment block', async () => {
+    await testUser.page.reload();
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('This is a second pragraph');
+    await testUser.notebook.closeCommentsSidebar();
+    await testUser.notebook.addCommentToBlock(
+      1,
+      'this is a comment on a second block'
+    );
+    await testUser.notebook.addCommentToOpenThread(
+      'this is a second comment on a second block'
+    );
+
+    await expect(
+      testUser.page.getByText('this is a comment on a second block'),
+      "author can't comment on a second block"
+    ).toBeVisible();
+
+    await expect(
+      testUser.page.getByText('this is a second comment on a second block'),
+      "author can't comment the second block thread"
+    ).toBeVisible();
   });
+
+  await snapshot(testUser.page, 'Notebook: Comments');
 });
