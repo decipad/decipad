@@ -195,7 +195,7 @@ export const plugins = ({
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
-      createAutoFormatCodeLinePlugin(computer)(),
+      createAutoFormatCodeLinePlugin(computer, interactions)(),
 
       // language
       createCodeLinePlugin(computer),

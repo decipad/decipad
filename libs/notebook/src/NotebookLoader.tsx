@@ -66,9 +66,9 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
-      initEditor(
+      initEditor({
         notebookId,
-        {
+        options: {
           plugins,
           docsync: {
             readOnly,
@@ -79,13 +79,15 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
           },
           onChangeTitle: onNotebookTitleChange,
         },
-        () => session ?? undefined
-      );
+        getSession: () => session ?? undefined,
+        interactions,
+      });
     }
   }, [
     connectionParams,
     initEditor,
     initialState,
+    interactions,
     notebookId,
     notebookMetaLoaded,
     onNotebookTitleChange,

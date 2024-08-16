@@ -1,24 +1,30 @@
 /* eslint-disable no-labels */
 import { createStore } from 'zustand';
+import { nanoid } from 'nanoid';
 import { UAParser } from 'ua-parser-js';
 import { Subject, take } from 'rxjs';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
 import { createRemoteComputerClient } from '@decipad/remote-computer';
-import { getComputer } from '@decipad/computer';
+import { getComputer, getExprRef } from '@decipad/computer';
 import { isServerSideRendering } from '@decipad/support';
 import { type Computer } from '@decipad/computer-interfaces';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import debounce from 'lodash/debounce';
 import * as idb from 'lib0/indexeddb';
-import { once } from '@decipad/utils';
+import { generatedNames, once } from '@decipad/utils';
 import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { cursorAwareness } from './cursors';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { closeDataDrawerAnimation } from './dataDrawer';
+import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
+import {
+  DataTabChildrenElement,
+  MARK_MAGICNUMBER,
+} from '@decipad/editor-types';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -73,6 +79,7 @@ const initialState = (): Omit<
     },
     liveConnectionWorker: once(() => createLiveConnectWorker()),
     editorChanges: new Subject(),
+    interactionsSubscription: undefined,
   };
 };
 
@@ -109,11 +116,13 @@ export const createNotebookStore = (
     subscribeWithSelector<NotebookState>((set, get) => ({
       ...initialState(),
       computer: createComputer(notebookId),
-      initEditor: (
-        _notebookId,
-        { docsync, plugins, onChangeTitle },
-        getSession
-      ) => {
+      initEditor: ({
+        notebookId: _notebookId,
+        options,
+        getSession,
+        interactions,
+      }) => {
+        const { docsync, plugins, onChangeTitle } = options;
         // verify that if we have a matching connected docsync instance
         const { editor: oldEditor, syncClientState, computer } = get();
         if (oldEditor) {
@@ -144,6 +153,51 @@ export const createNotebookStore = (
           computer,
           COMPUTER_DEBOUNCE
         );
+
+        const interactionsSubscription = interactions.subscribe((i) => {
+          if (i.type !== 'inline-equal') {
+            return;
+          }
+
+          const dataTabVarId = nanoid();
+
+          controller.apply({
+            type: 'insert_node',
+            path: [1, controller.children[DATA_TAB_INDEX].children.length],
+            node: {
+              type: 'data-tab-children',
+              id: dataTabVarId,
+              children: [
+                {
+                  type: 'structured_varname',
+                  id: nanoid(),
+                  children: [{ text: generatedNames() }],
+                },
+                {
+                  type: 'code_line_v2_code',
+                  id: nanoid(),
+                  children: [{ text: '' }],
+                },
+              ],
+            } satisfies DataTabChildrenElement,
+          });
+
+          controller.apply({
+            type: 'remove_text',
+            path: i.path,
+            offset: i.offset,
+            text: '=',
+          });
+
+          controller.apply({
+            type: 'insert_node',
+            path: i.path,
+            node: {
+              text: getExprRef(dataTabVarId),
+              [MARK_MAGICNUMBER]: true,
+            },
+          });
+        });
 
         const changeTitleNoDebounce = (title: string) => {
           const { destroyed } = get();
@@ -290,6 +344,7 @@ export const createNotebookStore = (
           destroyed: false,
           isNewNotebook: newNotebook,
           blockProcessor,
+          interactionsSubscription,
         });
       },
       setInitialFocusDone: () => {
@@ -297,13 +352,19 @@ export const createNotebookStore = (
       },
 
       destroy: () => {
-        const { syncClientState, editor, liveConnectionWorker } = get();
+        const {
+          syncClientState,
+          editor,
+          liveConnectionWorker,
+          interactionsSubscription,
+        } = get();
         if (syncClientState === 'created') {
           liveConnectionWorker().terminate();
           editor?.disconnect();
           editor?.destroy();
           set({ ...initialState(), destroyed: true });
           onDestroy();
+          interactionsSubscription?.unsubscribe();
         }
       },
 
