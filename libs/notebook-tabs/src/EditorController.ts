@@ -92,6 +92,8 @@ export class EditorController implements RootEditorController {
   public events: RootEditorController['events'];
   public isMoving: boolean;
 
+  public activeEditorIndex: number;
+
   private titleEditor: BaseEditor;
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
@@ -112,6 +114,8 @@ export class EditorController implements RootEditorController {
     this.titleEditor = this.createTitleEditor();
     this.mirrorEditor = this.createMirrorEditor();
     this.dataTabEditor = this.createDataTabEditor();
+
+    this.activeEditorIndex = -1;
   }
 
   private debugPrintMirrorState() {
@@ -658,6 +662,8 @@ export class EditorController implements RootEditorController {
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);
         translatedOp.FROM_ROOT = true;
+
+        this.activeEditorIndex = tabIndex;
 
         const tabEditorIndex = getOffsetIndex(tabIndex);
         const tabEditor = this.tabEditors[tabEditorIndex];

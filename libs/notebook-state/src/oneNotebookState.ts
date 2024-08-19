@@ -182,21 +182,20 @@ export const createNotebookStore = (
             } satisfies DataTabChildrenElement,
           });
 
-          controller.apply({
-            type: 'remove_text',
-            path: i.path,
-            offset: i.offset,
-            text: '=',
-          });
+          const childPath = [...i.path];
+          childPath[childPath.length - 1] += 1;
 
           controller.apply({
             type: 'insert_node',
-            path: i.path,
+            path: [controller.activeEditorIndex, ...childPath],
             node: {
               text: getExprRef(dataTabVarId),
               [MARK_MAGICNUMBER]: true,
             },
           });
+
+          const { setEditingVariable } = get();
+          setEditingVariable(dataTabVarId);
         });
 
         const changeTitleNoDebounce = (title: string) => {

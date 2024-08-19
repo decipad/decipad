@@ -1,11 +1,6 @@
 import { getAnalytics } from '@decipad/client-events';
 import type { Computer } from '@decipad/computer-interfaces';
-import type {
-  BlockElement,
-  MyGenericEditor,
-  ParagraphElement,
-  RichText,
-} from '@decipad/editor-types';
+import type { BlockElement, MyGenericEditor } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
@@ -57,22 +52,19 @@ export const createAutoFormatCodeLinePlugin = <
         return;
       }
 
-      // Because children.length is 1, we know know there is only a text child
-      const paragraph = node as ParagraphElement & { children: [RichText] };
+      event.preventDefault();
 
-      const nodeText = `${getNodeString(paragraph)}=`;
+      const nodeText = `${getNodeString(node)}=`;
 
       if (nodeText.trim() !== '=') {
         interactions?.next({
           type: 'inline-equal',
-          blockId: paragraph.id!,
-          path: paragraphPath,
-          offset: editor.selection!.anchor.offset,
+          blockId: node.id!,
+          path: selection.anchor.path,
+          offset: selection.anchor.offset,
         });
         return;
       }
-
-      event.preventDefault();
 
       getAnalytics().then((analytics) =>
         analytics?.track('convert paragraph to code line because =')
