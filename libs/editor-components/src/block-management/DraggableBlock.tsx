@@ -75,7 +75,7 @@ import { useBlockActions } from './hooks';
 import { useAnnotations } from '@decipad/notebook-state';
 import { Chat } from 'libs/ui/src/icons';
 
-const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
+const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>({
   '> div': {
     position: 'relative',
     borderRadius: 8,
@@ -93,7 +93,7 @@ const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
     //     }
     //   : {}),
   },
-}));
+});
 
 interface AIPanel {
   text: string;
