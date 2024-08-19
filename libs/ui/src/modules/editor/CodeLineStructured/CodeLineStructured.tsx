@@ -152,7 +152,7 @@ export const CodeLineStructured = ({
             data-testid="code-line-expression"
           >
             {codeChild}
-            <span css={{ marginLeft: '4px' }}>{unitPicker}</span>
+            {unitPicker}
           </div>
         </code>
       </div>
