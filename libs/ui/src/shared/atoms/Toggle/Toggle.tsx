@@ -108,7 +108,7 @@ const makeNormalToggle = css(makeToggle, {
       left: `calc(100% - 20px)`,
     },
     '&[data-locked="true"]': {
-      left: 'calc(50% - 9px)', // Center the lock icon
+      left: 'calc(50% - 9px)',
     },
   },
 });
@@ -123,7 +123,7 @@ const makeSmallToggle = css(makeToggle, {
       left: `calc(100% - 16px)`,
     },
     '&[data-locked="true"]': {
-      left: 'calc(50% - 7px)', // Center the lock icon
+      left: 'calc(50% - 7px)',
     },
   },
 });

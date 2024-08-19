@@ -1,5 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Toggle, Tooltip } from '../../../shared';
@@ -8,6 +9,7 @@ import * as S from './styles';
 interface PublishControlsProps {
   readonly notebookId: string;
   readonly allowDuplicate: boolean;
+  readonly isPremium: boolean;
   readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
   readonly publishedStatus: S.NotebookPublishTabProps['publishingState'];
 }
@@ -16,8 +18,11 @@ export const PublishControls: FC<PublishControlsProps> = ({
   notebookId,
   allowDuplicate,
   publishedStatus,
+  isPremium,
   onChangeAllowDuplicate,
 }) => {
+  const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
+
   if (
     publishedStatus !== 'PUBLIC' &&
     !isFlagEnabled('PRIVATE_LINK_ANALYTICS')
@@ -25,7 +30,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
     return null;
   }
 
-  const isFreeAccount = true;
+  const isFreeAccount = !isPremium;
   const analyticsAreActive = false;
 
   return (
@@ -55,6 +60,35 @@ export const PublishControls: FC<PublishControlsProps> = ({
         </Tooltip>
       </S.PublishingControlsItem>
       <S.PublishingControlsItem>
+        <S.Text>Disable anonymous commenting</S.Text>
+
+        <Tooltip
+          hoverOnly
+          side="top"
+          variant="small"
+          wrapperStyles={css({ width: 140 })}
+          trigger={
+            <div>
+              <Toggle
+                active={analyticsAreActive}
+                variant="small-toggle"
+                onChange={(newActive) => null}
+              />
+            </div>
+          }
+        >
+          Restrict un-authenticated users from commenting in this notebook
+        </Tooltip>
+      </S.PublishingControlsItem>
+      <S.PublishingControlsItem
+        // eslint-disable-next-line decipad/css-prop-named-variable
+        css={css({ userSelect: 'none', cursor: 'pointer' })}
+        onClick={() => {
+          if (isFreeAccount) {
+            setIsUpgradeWorkspaceModalOpen(true);
+          }
+        }}
+      >
         <S.Text>
           Enable analytics tracking {isFreeAccount && <S.Badge>Plus</S.Badge>}
         </S.Text>

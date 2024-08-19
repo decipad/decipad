@@ -1,6 +1,9 @@
 /* eslint-disable complexity */
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
+import { ClientEventsContext } from '@decipad/client-events';
+import { FC, ReactNode, useContext, useState } from 'react';
+import CopyToClipboard from 'react-copy-to-clipboard';
 import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
 import {
   Button,
@@ -12,18 +15,15 @@ import {
   TabsTrigger,
   Tooltip,
 } from '../../../shared';
-import CopyToClipboard from 'react-copy-to-clipboard';
-import { FC, ReactNode, useContext, useState } from 'react';
-import { ClientEventsContext } from '@decipad/client-events';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
-import * as S from './styles';
-import { PublishControls } from './PublishControls';
-import { aliasInputStyles } from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
+import { PublishControls } from './PublishControls';
+import * as S from './styles';
+import { aliasInputStyles } from './styles';
 
 const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
@@ -124,6 +124,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   </S.TabDescription>
                   <PublishControls
                     notebookId={notebookId}
+                    isPremium={isPremium}
                     allowDuplicate={allowDuplicate}
                     publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
@@ -205,6 +206,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   <PublishControls
                     notebookId={notebookId}
                     allowDuplicate={allowDuplicate}
+                    isPremium={isPremium}
                     publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
                   />
@@ -394,6 +396,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   notebookId={notebookId}
                   publishedStatus={publishingState}
                   allowDuplicate={allowDuplicate}
+                  isPremium={isPremium}
                   onChangeAllowDuplicate={onUpdateAllowDuplicate}
                 />
               </S.BasicGap>
