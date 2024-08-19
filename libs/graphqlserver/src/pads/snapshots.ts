@@ -74,7 +74,7 @@ function publishExternalData(doc: RootDocument): Array<string> {
         externalDataIds.push(url);
         break;
       }
-      case 'hubpsot': {
+      case 'hubspot': {
         const url = getExternalDataIdFromUrl(
           integration.integrationType.hubspotUrl
         );

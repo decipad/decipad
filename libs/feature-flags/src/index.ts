@@ -80,6 +80,7 @@ let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: false,
   ENABLE_COMMENTS: true,
   NOTION_CONNECTIONS: true,
+  HUBSPOT_INTEGRATION: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

@@ -7,9 +7,9 @@ export const hubspot = (): HubspotProvider => {
     id: 'hubspot',
     type: 'hubspot',
     authorizationUrl: 'https://app-eu1.hubspot.com/oauth/authorize',
-    accessTokenUrl: '',
-    clientId: config.notion.clientId,
-    clientSecret: config.notion.clientSecret,
+    accessTokenUrl: 'https://api.hubapi.com/oauth/v1/token',
+    clientId: config.hubspot.clientId,
+    clientSecret: config.hubspot.clientSecret,
     scope: config.hubspot.authScope,
     authorizationParams: {
       response_type: 'code',
@@ -18,35 +18,31 @@ export const hubspot = (): HubspotProvider => {
     async getAccessToken(code) {
       const a = app();
 
-      const base64Credentials = Buffer.from(
-        `${config.hubspot.clientId}:${config.hubspot.clientSecret}`
-      ).toString('base64');
+      const formData = new URLSearchParams({
+        grant_type: 'authorization_code',
+        redirect_uri: `${a.urlBase}${a.apiPathBase}/externaldatasources/callback`,
+        client_secret: config.hubspot.clientSecret,
+        client_id: config.hubspot.clientId,
+        code,
+      });
 
       const res = await fetch(this.accessTokenUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Basic ${base64Credentials}`,
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: JSON.stringify({
-          grant_type: 'authorization_code',
-          redirect_uri: `${a.urlBase}${a.apiPathBase}/externaldatasources/callback`,
-          code,
-        }),
+        body: formData.toString(),
       });
 
-      console.log('res: ', res);
-
-      //const validatedRes = res.json();
+      const { access_token, refresh_token, token_type, expires_in } =
+        await res.json();
 
       return {
-        accessToken: '', //validatedRes.access_token,
-        tokenType: 'Bearer',
-        resourceId: '', // validatedRes.workspace_id,
-        resourceName: '', //validatedRes.workspace_name,
-
-        refreshToken: undefined,
-        scope: undefined,
+        accessToken: access_token, //validatedRes.access_token,
+        refreshToken: refresh_token,
+        tokenType: token_type,
+        expiresIn: expires_in,
+        scope: config.hubspot.authScope,
       };
     },
   };

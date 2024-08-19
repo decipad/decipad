@@ -167,6 +167,7 @@ enum ExternalProvider {
   mariadb
   mssql
   notion
+  hubspot
 }
 
 enum HTTPMethods {

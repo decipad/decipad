@@ -80,7 +80,8 @@ const defaultEnvValues = {
   HUBSPOT_APP_ID: 'ask the dev team',
   HUBSPOT_CLIENT_ID: 'ask the dev team',
   HUBSPOT_CLIENT_SECRET: 'ask the dev team',
-  HUBSPOT_AUTH_SCOPE: 'check hubspot settings',
+  HUBSPOT_AUTH_SCOPE:
+    'crm.schemas.companies.write crm.schemas.quotes.read crm.schemas.contacts.write crm.objects.line_items.read crm.objects.carts.write crm.schemas.deals.read crm.objects.line_items.write crm.objects.carts.read crm.schemas.deals.write crm.schemas.line_items.read crm.pipelines.orders.write crm.dealsplits.read_write crm.pipelines.orders.read crm.objects.subscriptions.read crm.schemas.orders.write crm.import crm.schemas.subscriptions.read crm.schemas.orders.read crm.schemas.commercepayments.read crm.objects.orders.write oauth crm.objects.owners.read crm.objects.commercepayments.read crm.objects.orders.read crm.objects.invoices.read crm.schemas.invoices.read crm.objects.leads.read crm.objects.leads.write crm.export crm.objects.users.read crm.objects.partner-clients.read crm.objects.contacts.write crm.objects.users.write crm.objects.partner-clients.write crm.objects.marketing_events.read crm.objects.marketing_events.write crm.schemas.custom.read crm.objects.custom.read crm.objects.feedback_submissions.read crm.objects.custom.write crm.objects.companies.write crm.lists.write crm.objects.goals.read crm.objects.companies.read crm.lists.read crm.objects.deals.read crm.schemas.contacts.read crm.objects.deals.write crm.objects.quotes.write crm.schemas.carts.write crm.objects.contacts.read crm.schemas.companies.read crm.objects.quotes.read crm.schemas.carts.read',
 
   // Internal AI feedback
   DISCORD_FEEDBACK_CHANNEL_TOKEN:

@@ -66,7 +66,6 @@ const resolvers: Resolvers = {
       // But Graphql doesnt support input unions :(
       // @link https://github.com/graphql/graphql-spec/issues/488
       //
-
       if (dataSource.padId == null && dataSource.workspaceId == null) {
         throw Boom.badRequest('padId OR workspaceId must be defined');
       }

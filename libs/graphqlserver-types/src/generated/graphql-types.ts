@@ -156,6 +156,7 @@ export type ExternalProvider =
   | 'csv'
   | 'decipad'
   | 'gsheets'
+  | 'hubspot'
   | 'json'
   | 'mariadb'
   | 'mssql'

@@ -124,11 +124,15 @@ export const callback = async (
 ): Promise<HttpResponse> => {
   const { code, state: stringState } = getDefined(event.queryStringParameters);
 
+  console.log('---------------------------------- event: ', event);
+
   if (!stringState || !code) {
     return errorReturn;
   }
 
   const state = decodeState(stringState);
+
+  console.log('============================ state: ', state);
 
   const data = await tables();
   const externalDataSource = await data.externaldatasources.get({
