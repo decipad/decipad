@@ -5,12 +5,7 @@ import { Value, serializeType } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import DeciNumber from '@decipad/number';
 import type { BuiltinSpec } from '../types';
-import { coherceToFraction } from '../utils/coherceToFraction';
-import {
-  computeBackendSingleton,
-  serializeResult,
-  deserializeResult,
-} from '@decipad/compute-backend-js';
+import { coerceToFraction } from '../utils/coerceToFraction';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -18,8 +13,16 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [[2]],
     isReducer: true,
-    fnValues: async ([nums], [numsType]) => {
-      const column = Value.getColumnLike(nums);
+    fnValues: async ([nums]) => {
+      let acc = 0;
+      for await (const v of Value.getColumnLike(nums).values()) {
+        const f = coerceToFraction(await v.getData());
+        if (f.infinite) {
+          return Value.Scalar.fromValue(f);
+        }
+        const ff = f.valueOf();
+        acc += ff;
+      }
 
       const col = await serializeResult({
         type: serializeType(numsType),
@@ -85,22 +88,24 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         value: await boolcol.getData(),
       });
 
-      const resultCodec = z.object({
-        type: z.instanceof(BigUint64Array),
-        data: z.instanceof(Uint8Array),
-      });
-      const serializedResult = resultCodec.parse(
-        computeBackendSingleton.computeBackend.sumif_result_fraction_column(
-          col,
-          bcol
-        )
-      );
-      const deciNumberResultCodec = z.object({
-        value: z.instanceof(DeciNumber),
-      });
-      const sum = deciNumberResultCodec.parse(
-        deserializeResult(serializedResult)
-      );
+      let acc = 0;
+      const boolsIt = bools.values();
+      for await (const n of numbers.values()) {
+        const b = await boolsIt.next();
+        if (b.done) {
+          throw new Error(
+            'sumif requires both arguments to have the same length'
+          );
+        }
+        if (await b.value.getData()) {
+          const f = coerceToFraction(await n.getData());
+          if (f.infinite) {
+            return Value.Scalar.fromValue(f);
+          }
+          const ff = f.valueOf();
+          acc += ff;
+        }
+      }
 
       return Value.Scalar.fromValue(sum.value);
     },

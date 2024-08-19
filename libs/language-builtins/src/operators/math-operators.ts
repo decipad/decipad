@@ -16,7 +16,7 @@ import {
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { type BuiltinSpec, type Functor } from '../types';
-import { coherceToFraction } from '../utils/coherceToFraction';
+import { coerceToFraction } from '../utils/coerceToFraction';
 import { binopFunctor } from '../utils/binopFunctor';
 import { add } from './add';
 import { subtract } from './subtract';
@@ -38,7 +38,7 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
   let u: DeciNumberBase;
   if (a.unit && a.unit.length > 0) {
     try {
-      u = coherceToFraction(
+      u = coerceToFraction(
         await (await utils.simpleExpressionEvaluate(bValue)).getData()
       );
     } catch (err) {
@@ -129,35 +129,16 @@ const min = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
 const average = async ([
   value,
 ]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
-  const column = Value.getColumnLike(value);
-  column.values();
-
-  const col = await serializeResult({
-    type: {
-      kind: 'column',
-      cellType: { kind: 'number' },
-      indexedBy: null,
-    },
-    async *value() {
-      for await (const v of column.values()) {
-        yield coherceToFraction(await v.getData());
-      }
-    },
-  });
-
-  const resultCodec = z.object({
-    type: z.instanceof(BigUint64Array),
-    data: z.instanceof(Uint8Array),
-  });
-  const serializedResult = resultCodec.parse(
-    computeBackendSingleton.computeBackend.mean_result_fraction_column(col)
-  );
-  const deciNumberResultCodec = z.object({
-    value: z.instanceof(DeciNumber),
-  });
-  const mean = deciNumberResultCodec.parse(deserializeResult(serializedResult));
-
-  return Value.Scalar.fromValue(mean.value);
+  let acc = ZERO;
+  if (!Value.isColumnLike(value)) {
+    return Promise.resolve(value);
+  }
+  let count = 0n;
+  for await (const val of value.values()) {
+    count += 1n;
+    acc = acc.add(coerceToFraction(await val.getData()));
+  }
+  return Value.Scalar.fromValue(acc.div(N(count)));
 };
 
 const median = async (
@@ -166,17 +147,24 @@ const median = async (
 ): Promise<ValueTypes.Value> => {
   const column = Value.getColumnLike(value);
 
-  const col = await serializeResult({
-    type: serializeType(type),
-    value: await column.getData(),
-  });
-
-  const resultCodec = z.object({
-    type: z.instanceof(BigUint64Array),
-    data: z.instanceof(Uint8Array),
-  });
-  const serializedResult = resultCodec.parse(
-    computeBackendSingleton.computeBackend.median_result_fraction_column(col)
+  const sortedValues = await sort(value, compare);
+  const length = await sortedValues.rowCount();
+  const rightCenterPos = Math.floor(length / 2);
+  const rightCenter = await getDefined(
+    await sortedValues.atIndex(rightCenterPos)
+  ).getData();
+  if (length % 2 === 1) {
+    return Value.fromJS(
+      rightCenter as Value.FromJSArg,
+      Value.defaultValue(type)
+    );
+  }
+  const leftCenter = coerceToFraction(
+    await getDefined(await sortedValues.atIndex(rightCenterPos - 1)).getData()
+  );
+  return Value.fromJS(
+    leftCenter.add(coerceToFraction(rightCenter)).div(TWO),
+    Value.defaultValue(type)
   );
   const deciNumberResultCodec = z.object({
     value: z.instanceof(DeciNumber),
@@ -191,12 +179,12 @@ const stddev = async ([
   if (!Value.isColumnLike(value)) {
     return Promise.resolve(Value.NumberValue.fromValue(ZERO));
   }
-  const mean = coherceToFraction(await (await average([value])).getData());
+  const mean = coerceToFraction(await (await average([value])).getData());
   let acc = ZERO;
   let count = 0;
   for await (const val of value.values()) {
     count += 1;
-    const n = coherceToFraction(await val.getData());
+    const n = coerceToFraction(await val.getData());
     const diffSquared = n.sub(mean).pow(TWO);
     acc = acc.add(diffSquared);
   }
@@ -208,7 +196,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     noAutoconvert: true,
     fnValues: async ([n]) =>
-      Value.Scalar.fromValue(coherceToFraction(await n.getData()).abs()),
+      Value.Scalar.fromValue(coerceToFraction(await n.getData()).abs()),
     functionSignature: 'number:R -> R',
     explanation: 'Absolute value of a number.',
     formulaGroup: 'Numbers',
@@ -284,7 +272,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         }
         if (await b.value.getData()) {
           count += 1n;
-          acc = acc.add(coherceToFraction(await val.getData()));
+          acc = acc.add(coerceToFraction(await val.getData()));
         }
       }
       return Value.Scalar.fromValue(acc.div(N(count)));
@@ -335,7 +323,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([n]) => {
       let result: DeciNumberBase | undefined;
       try {
-        result = coherceToFraction(n).pow(N(1, 2));
+        result = coerceToFraction(n).pow(N(1, 2));
       } catch (err) {
         console.error(err);
       }
