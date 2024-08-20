@@ -247,11 +247,19 @@ export const useEditingDataDrawer = (
       node.type === ELEMENT_TABLE ||
       node.type === ELEMENT_DATA_VIEW
     ) {
-      toast.warning(
-        "Sorry, but you can't edit this element in the data drawer."
-      );
       onCloseDataDrawer();
-      return;
+
+      const htmlElement = document.querySelector(
+        `[data-element-id="${node!.id}"]`
+      );
+      if (htmlElement == null) {
+        toast.warning(
+          "Sorry, but you can't edit this element in the data drawer."
+        );
+        return;
+      }
+
+      htmlElement.scrollIntoView();
     }
 
     const { apply } = codeEditor;
