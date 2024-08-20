@@ -4,9 +4,16 @@ tags: [Fixed and Improved]
 hide_table_of_contents: true
 ---
 
-import {Stars, Hammer, FancyTitle} from '@site/src/components/FancyTitle';
+import { Stars, Hammer, FancyTitle } from '@site/src/components/FancyTitle';
+import { ReleasePost } from '@site/src/components/ReleasePost';
+import AutoplayLoopVideo from '@site/src/components/AutoplayLoopVideo/AutoplayLoopVideo';
 
-We're thrilled to bring you our latest update: improved layouts in Decipad. These enhancements are designed to make your notebook experience smoother, more organized, and visually appealing.
+<AutoplayLoopVideo
+  src="https://decipad-docs.s3.eu-west-2.amazonaws.com/videos/notion-integrations.mov"
+  playbackSpeed={1.8}
+/>
+
+We're thrilled to bring you our latest update: improved layouts in Decipad. These enhancements are designed to make your notebook experience smoother, more organized, and visually appealing:
 
 - **Optimized Margins**: Say goodbye to excessive scrolling! We've increased the margins in your notebook to reduce unnecessary whitespace, making large models more readable and easier to navigate.
 
@@ -14,7 +21,9 @@ We're thrilled to bring you our latest update: improved layouts in Decipad. Thes
 
 - **Faster Drag and Drop**: Moving blocks around has never been easier. With our improved drag and drop functionality, you can rearrange your content quickly and efficiently, streamlining your workflow.
 
-To start using custom layouts just type "/layout" in an empty paragraph and select "Layout" from the menu.
+**To start using custom layouts just type "/layout"** in an empty paragraph and select "Layout" from the menu. [Learn more about Notebook Layouts](/quick-start/notebooks#notebook-layouts)
+
+<ReleasePost>
 
 ### <FancyTitle icon={Hammer}>Fixes and Improvements</FancyTitle>
 
@@ -22,3 +31,5 @@ To start using custom layouts just type "/layout" in an empty paragraph and sele
 - Fixed an issue where new notebooks wouldn’t start with the block sidebar open.
 - Resolved an issue preventing updates to published notebooks.
 - Fixed the lookup formula issue when working with dates and data views.
+
+</ReleasePost>
