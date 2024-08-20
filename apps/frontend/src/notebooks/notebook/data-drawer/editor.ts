@@ -29,7 +29,14 @@ import {
 import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
-import { RefObject, useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  RefObject,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   controllerProxy,
   controllerReverseProxy,
@@ -189,6 +196,8 @@ export const useEditingDataDrawer = (
 
   const toast = useToast();
 
+  const isResetting = useRef(false);
+
   const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
 
   const onError = useCallback(() => {
@@ -215,10 +224,7 @@ export const useEditingDataDrawer = (
       }
       case 'Escape': {
         onCloseDataDrawer();
-
-        if (block != null) {
-          resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
-        }
+        isResetting.current = true;
 
         break;
       }
@@ -285,6 +291,16 @@ export const useEditingDataDrawer = (
     return () => {
       codeEditor.apply = apply;
       reverseProxySub.unsubscribe();
+
+      if (!isResetting.current) return;
+
+      //
+      // We do this on unmount because then the `resetProxySub` is tidied up,
+      // and we get no interference from there.
+      //
+
+      resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
+      isResetting.current = false;
     };
   }, [
     codeEditor,
