@@ -17,15 +17,14 @@
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx vitest --run",
         "cwd": "libs/remote-computer-codec"
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/remote-computer-codec"],
+      "executor": "nx:run-commands",
       "options": {
-        "jestConfig": "libs/remote-computer-codec/jest.config.js"
+        "command": "npx vitest --run",
+        "cwd": "libs/remote-computer-codec"
       }
     },
     "depcheck": {
