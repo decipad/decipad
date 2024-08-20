@@ -29,7 +29,6 @@ import {
   DragHandle,
   Duplicate,
   FullWidthLayout,
-  Export,
   Hide,
   Link,
   Move,
