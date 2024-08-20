@@ -1,4 +1,4 @@
-const FULL_NIBBLE = 0x80;
+const HALF_BYTE = 0x80;
 
 export const deserializeUint8ArrayToBigInt = (
   buffer: Uint8Array,
@@ -21,7 +21,7 @@ export const deserializeUint8ArrayToBigInt = (
   const bytes = buffer.slice(offset, offset + length);
 
   // Determine if the number is negative (check the most significant bit)
-  const isNegative = (bytes[bytes.length - 1] & FULL_NIBBLE) !== 0;
+  const isNegative = (bytes[bytes.length - 1] & HALF_BYTE) !== 0;
 
   // Convert bytes to BigInt
   let value = 0n;

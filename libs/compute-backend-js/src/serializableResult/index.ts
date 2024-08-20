@@ -10,9 +10,10 @@ import {
 } from 'libs/language-interfaces/src/Result';
 import { Specificity } from 'libs/language-interfaces/src/Time';
 import { columnToMeta } from './columnToMeta';
-
-const FULL_BYTE = 0xff;
-const FULL_NIBBLE = 0x80;
+import {
+  serializeBigIntToUint8Array,
+  deserializeUint8ArrayToBigInt,
+} from './bigint';
 
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
 enum ResultType {
@@ -41,85 +42,6 @@ const fixedLengths = {
 export type SerializedResult = {
   type: BigUint64Array;
   data: Uint8Array;
-};
-
-const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
-  // Convert BigInt to little-endian byte array
-  const isNegative = value < 0n;
-  let absValue = isNegative ? -value : value;
-  const bytes: number[] = [];
-
-  do {
-    bytes.push(Number(absValue & 255n));
-    absValue >>= 8n;
-  } while (absValue > 0n);
-
-  // Handle two's complement for negative numbers
-  if (isNegative) {
-    let carry = 1;
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = (~bytes[i] & FULL_BYTE) + carry;
-      carry = bytes[i] >> 8;
-      bytes[i] &= FULL_BYTE;
-    }
-    if (carry || (bytes[bytes.length - 1] & FULL_NIBBLE) === 0) {
-      bytes.push(FULL_BYTE);
-    }
-  } else if ((bytes[bytes.length - 1] & FULL_NIBBLE) !== 0) {
-    bytes.push(0);
-  }
-
-  // Create buffer with 4 bytes for length + bytes for the value
-  const buffer = new Uint8Array(4 + bytes.length);
-
-  // Write length
-  const len = bytes.length;
-  buffer[0] = len & FULL_BYTE;
-  buffer[1] = (len >> 8) & FULL_BYTE;
-  buffer[2] = (len >> 16) & FULL_BYTE;
-  buffer[3] = (len >> 24) & FULL_BYTE;
-  // Write BigInt bytes
-  buffer.set(bytes, 4);
-
-  return buffer;
-};
-
-const deserializeUint8ArrayToBigInt = (
-  buffer: Uint8Array,
-  offset: number,
-  length: number
-): bigint => {
-  if (buffer.length < offset) {
-    throw new Error(
-      'Buffer is too short to contain a valid serialized BigInt at the given offset'
-    );
-  }
-
-  // Read the length (4 bytes, big-endian)
-
-  if (buffer.length < offset + length) {
-    throw new Error('Buffer length does not match the encoded length');
-  }
-
-  // Extract the BigInt bytes
-  const bytes = buffer.slice(offset, offset + length);
-
-  // Determine if the number is negative (check the most significant bit)
-  const isNegative = (bytes[bytes.length - 1] & FULL_NIBBLE) !== 0;
-
-  // Convert bytes to BigInt
-  let value = 0n;
-  for (let i = bytes.length - 1; i >= 0; i--) {
-    value = (value << 8n) | BigInt(bytes[i]);
-  }
-
-  // Handle two's complement for negative numbers
-  if (isNegative) {
-    const mask = (1n << BigInt(8 * bytes.length)) - 1n;
-    value = -((~value & mask) + 1n);
-  }
-
-  return value;
 };
 
 const serializeDeciNumber = (

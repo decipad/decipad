@@ -1,5 +1,5 @@
 /* eslint-disable no-bitwise */
-const FULL_NIBBLE = 0x80;
+const HALF_BYTE = 0x80;
 
 export const decodeBigInt = (
   buffer: DataView,
@@ -19,7 +19,7 @@ export const decodeBigInt = (
   const byteLength = buffer.getUint32(_offset, true);
 
   const isNegative =
-    (buffer.getUint8(_offset + 4 + byteLength - 1) & FULL_NIBBLE) !== 0;
+    (buffer.getUint8(_offset + 4 + byteLength - 1) & HALF_BYTE) !== 0;
 
   let value = 0n;
   for (let i = _offset + 4 + byteLength - 1; i >= _offset + 4; i--) {
