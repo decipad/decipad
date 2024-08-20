@@ -22,14 +22,14 @@ export const decodeBigInt = (
     (buffer.getUint8(_offset + 4 + byteLength - 1) & FULL_NIBBLE) !== 0;
 
   let value = 0n;
-  for (let i = _offset + 4 + byteLength - 1; i >= _offset; i--) {
+  for (let i = _offset + 4 + byteLength - 1; i >= _offset + 4; i--) {
     value = (value << 8n) | BigInt(buffer.getUint8(i));
   }
 
   if (isNegative) {
     const mask = (1n << BigInt(8 * byteLength)) - 1n;
-    value = -((~value & mask) + 1n);
+    value = -(~value & mask);
   }
 
-  return [value, byteLength + 4];
+  return [value, _offset + byteLength + 4];
 };

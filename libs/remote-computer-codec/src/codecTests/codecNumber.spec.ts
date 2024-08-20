@@ -1,4 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
+import { describe, beforeEach, it, expect } from 'vitest';
 import { Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports

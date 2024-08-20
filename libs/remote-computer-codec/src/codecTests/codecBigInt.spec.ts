@@ -1,4 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
+import { describe, beforeEach, it, expect } from 'vitest';
 import { Value } from '@decipad/language-types';
 import { encodeBigInt } from '../encode/encodeBigInt';
 import { decodeBigInt } from '../decode/decodeBigInt';
@@ -10,7 +11,7 @@ describe('encodes and decodes bigints', () => {
   let view: Value.GrowableDataView<ArrayBuffer>;
 
   beforeEach(() => {
-    buffer = createResizableArrayBuffer(2);
+    buffer = createResizableArrayBuffer(5);
     view = new Value.GrowableDataView(buffer);
   });
 
@@ -23,6 +24,13 @@ describe('encodes and decodes bigints', () => {
 
   it('encodes and decodes a small bigint', () => {
     const bigInt = 11n;
+    encodeBigInt(view, 0, bigInt);
+    const [decoded] = decodeBigInt(view, 0);
+    expect(decoded).toEqual(bigInt);
+  });
+
+  it('encodes and decodes another small bigint', () => {
+    const bigInt = 128n;
     encodeBigInt(view, 0, bigInt);
     const [decoded] = decodeBigInt(view, 0);
     expect(decoded).toEqual(bigInt);

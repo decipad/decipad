@@ -71,7 +71,7 @@ const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
   // Create buffer with 4 bytes for length + bytes for the value
   const buffer = new Uint8Array(4 + bytes.length);
 
-  // Write length (4 bytes, big-endian)
+  // Write length
   const len = bytes.length;
   buffer[0] = len & FULL_BYTE;
   buffer[1] = (len >> 8) & FULL_BYTE;

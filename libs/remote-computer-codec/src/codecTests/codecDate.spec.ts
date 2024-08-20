@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import type { Result } from '@decipad/language-interfaces';
