@@ -123,9 +123,13 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   }),
 }));
 
+const MIN_DATA_DRAWER_HEIGHT = 132;
+
 export const EditorAndTabWrapper = styled.div({
   width: '100%',
   height: '100%',
+
+  minHeight: MIN_DATA_DRAWER_HEIGHT * 2,
 
   display: 'flex',
   flexDirection: 'column',
