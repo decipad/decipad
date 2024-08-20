@@ -155,9 +155,7 @@ export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
     width: props.isInEditorSidebar
       ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
       : '100%',
-    background: cssVar('backgroundMain'),
     borderRadius: '16px',
-    padding: '16px',
 
     [tabletScreenQuery]: {
       width: '100%',
