@@ -121,7 +121,7 @@ it('resets to old node for code', () => {
   `);
 });
 
-it.only('resets to old node with smart refs', () => {
+it('resets to old node with smart refs', () => {
   const newSmartRef: SmartRefElement = {
     id: 'smart-ref',
     type: 'smart-ref',

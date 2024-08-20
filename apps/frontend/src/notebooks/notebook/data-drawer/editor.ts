@@ -29,7 +29,7 @@ import {
 import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue, useDataDrawerContext } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
-import { RefObject, useEffect, useState, useCallback } from 'react';
+import { RefObject, useEffect, useState, useCallback, useMemo } from 'react';
 import {
   controllerProxy,
   controllerReverseProxy,
@@ -38,6 +38,7 @@ import {
 import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { resetChanges } from './reset-changes';
 
 const isSingleLeafChild = (
   children: unknown
@@ -181,7 +182,11 @@ export const useEditingDataDrawer = (
   const { computer, controller } = useDataDrawerContext();
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
-  const block = findTopLevelEntry(controller, editingId);
+  const block = useMemo(
+    () => findTopLevelEntry(controller, editingId),
+    [controller, editingId]
+  );
+
   const toast = useToast();
 
   const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
@@ -210,6 +215,11 @@ export const useEditingDataDrawer = (
       }
       case 'Escape': {
         onCloseDataDrawer();
+
+        if (block != null) {
+          resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
+        }
+
         break;
       }
     }

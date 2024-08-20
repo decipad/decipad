@@ -15,30 +15,30 @@ export function resetChanges(
 
   controller.withoutNormalizing(() => {
     controller.apply({
-      type: 'remove_node',
-      path: [...path, 0, 0],
-      node: newVarName.children[0],
-    });
-
-    controller.apply({
       type: 'insert_node',
       path: [...path, 0, 0],
       node: oldVarName.children[0],
     });
 
-    for (let i = 0; i < newCode.children.length; i++) {
-      controller.apply({
-        type: 'remove_node',
-        path: [...path, 1, 0],
-        node: newCode.children[i],
-      });
-    }
+    controller.apply({
+      type: 'remove_node',
+      path: [...path, 0, 1],
+      node: newVarName.children[0],
+    });
 
     for (let i = 0; i < oldCode.children.length; i++) {
       controller.apply({
         type: 'insert_node',
         path: [...path, 1, i],
         node: oldCode.children[i],
+      });
+    }
+
+    for (let i = 0; i < newCode.children.length; i++) {
+      controller.apply({
+        type: 'remove_node',
+        path: [...path, 1, oldCode.children.length],
+        node: newCode.children[i],
       });
     }
   });
