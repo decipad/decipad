@@ -39,6 +39,7 @@ function OnAuth(externalData: ExternalDataSourceFragmentFragment) {
 const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
   notion: <ThumbnailNotion />,
   gsheets: <ThumbnailGoogleSheet />,
+  hubspot: <ThumbnailHubspot />,
 };
 
 /**
@@ -150,21 +151,24 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
       {filteredDataSources.length > 0 && (
         <>
           <Styled.Title>Existing connections</Styled.Title>
-          {filteredDataSources.map((externalDataSource) => (
-            <IntegrationActionItem
-              icon={IconMap[externalDataSource.provider]}
-              title={externalDataSource.name}
-              description={''}
-              onClick={() => {}}
-              onEdit={() => OnAuth(externalDataSource)}
-              onDelete={() => {
-                removeExternalData({
-                  id: externalDataSource.id,
-                  workspaceId,
-                });
-              }}
-            />
-          ))}
+          {filteredDataSources.map((externalDataSource) => {
+            console.log('external data source: ', externalDataSource);
+            return (
+              <IntegrationActionItem
+                icon={IconMap[externalDataSource.provider]}
+                title={externalDataSource.name}
+                description={''}
+                onClick={() => {}}
+                onEdit={() => OnAuth(externalDataSource)}
+                onDelete={() => {
+                  removeExternalData({
+                    id: externalDataSource.id,
+                    workspaceId,
+                  });
+                }}
+              />
+            );
+          })}
         </>
       )}
     </Styled.Wrapper>

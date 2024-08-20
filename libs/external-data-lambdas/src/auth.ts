@@ -55,8 +55,6 @@ export const auth = async (
   const [completionUrl, externalDataSource] = await getRequestData(event);
   const provider = externalDataProvider(externalDataSource.provider);
 
-  console.log('>>>>>>>>>>>>>>>>>>>>>>>>> provider: ', provider);
-
   if (!provider) {
     throw Boom.expectationFailed(
       `no such provider: ${externalDataSource.provider}`
@@ -67,8 +65,6 @@ export const auth = async (
   const authorizationUrl = new URL(provider.authorizationUrl);
   const authorizePath = authorizationUrl.pathname;
   const accessTokenPath = new URL(provider.accessTokenUrl).pathname;
-
-  console.log('>>>>>>>>>>>>>>. authorizationUrl: ', authorizationUrl);
 
   const oauth2Client = new OAuth2(
     provider.clientId,
@@ -93,11 +89,6 @@ export const auth = async (
     cacheBuster: nanoid(),
     state,
   });
-
-  console.log(
-    '===================================== authorizeUrl: ',
-    authorizeUrl
-  );
 
   // redirect client to provider authorize url
   return {
