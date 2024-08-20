@@ -147,6 +147,7 @@ export const CodeLineV2: PlateComponent = ({
       unit={simpleValue.unit}
       onChangeUnit={onChangeUnit}
       readOnly={isReadOnly}
+      variant="normal"
     />
   );
 

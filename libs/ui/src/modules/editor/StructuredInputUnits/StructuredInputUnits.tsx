@@ -155,6 +155,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         display: 'inline-flex',
         cursor: readOnly ? 'default' : 'pointer',
         userSelect: 'none',
+        marginLeft: variant === 'normal' ? '4px' : 0,
       }}
       contentEditable={false}
     >
