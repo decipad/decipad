@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
+import { isFlagEnabled } from '@decipad/feature-flags';
 import type {
   NotebookMetaDataFragment,
   Publish_State,
@@ -21,7 +22,6 @@ import {
 } from '../../../hooks';
 import { usePublishedVersionState } from '../hooks';
 import type { SidebarComponentProps } from './types';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -71,7 +71,7 @@ function usePublishLocalActions(
     variables: { id: notebookId },
   });
 
-  const publishingState = getPublishingState(meta.data?.getPadById);
+  const currentPublishingState = getPublishingState(meta.data?.getPadById);
 
   const [localPublishState, setLocalPublishState] = useState<
     Publish_State | undefined
@@ -80,20 +80,20 @@ function usePublishLocalActions(
   const onUpdatePublish = useCallback<
     NotebookMetaActionsReturn['onUpdatePublishState']
   >(
-    async (id, state) => {
-      if (publishingState === 'PRIVATE' && state !== 'PRIVATE') {
+    async (id, desiredState) => {
+      if (currentPublishingState === 'PRIVATE' && desiredState !== 'PRIVATE') {
         // special logic.
         // We only want to update the backend AFTER the user clicks
         // "Publish" green button, so we need some frontend controls.
 
-        setLocalPublishState(state);
+        setLocalPublishState(desiredState);
         return;
       }
 
-      setLocalPublishState(state);
-      return onUpdatePublishState(id, state);
+      setLocalPublishState(desiredState);
+      return onUpdatePublishState(id, desiredState);
     },
-    [onUpdatePublishState, publishingState]
+    [onUpdatePublishState, currentPublishingState]
   );
 
   const onPublish = useCallback<NotebookMetaActionsReturn['onPublishNotebook']>(

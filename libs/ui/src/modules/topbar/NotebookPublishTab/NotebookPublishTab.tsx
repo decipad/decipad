@@ -136,9 +136,10 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           type="tertiaryAlt"
                           onClick={() => {
                             onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                            onPublish(notebookId);
                           }}
                         >
-                          Make link public
+                          Create public link
                         </Button>
                       )}
                       {isPublic && (
@@ -220,7 +221,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                             onUpdatePublish(notebookId, 'PUBLIC');
                           }}
                         >
-                          Make link private
+                          Create private link
                         </Button>
                       )}
                       {isPrivate && (
