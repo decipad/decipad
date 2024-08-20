@@ -59,27 +59,53 @@ export const PublishControls: FC<PublishControlsProps> = ({
           Duplication is always allowed for public links
         </Tooltip>
       </S.PublishingControlsItem>
-      <S.PublishingControlsItem>
-        <S.Text>Disable anonymous commenting</S.Text>
+      {isFlagEnabled('DECIPAD_FEATURED') && (
+        <S.PublishingControlsItem>
+          <S.Text>Feature on Decipad gallery</S.Text>
 
-        <Tooltip
-          hoverOnly
-          side="top"
-          variant="small"
-          wrapperStyles={css({ width: 140 })}
-          trigger={
-            <div>
-              <Toggle
-                active={analyticsAreActive}
-                variant="small-toggle"
-                onChange={(newActive) => null}
-              />
-            </div>
-          }
-        >
-          Restrict un-authenticated users from commenting in this notebook
-        </Tooltip>
-      </S.PublishingControlsItem>
+          <Tooltip
+            hoverOnly
+            side="top"
+            variant="small"
+            wrapperStyles={css({ width: 140 })}
+            trigger={
+              <div>
+                <Toggle
+                  active={true}
+                  variant="small-toggle"
+                  onChange={(newActive) => null}
+                  locked
+                />
+              </div>
+            }
+          >
+            Restrict un-authenticated users from commenting in this notebook
+          </Tooltip>
+        </S.PublishingControlsItem>
+      )}
+      {isFlagEnabled('ANONYMOUS_COMMENTING') && (
+        <S.PublishingControlsItem>
+          <S.Text>Disable anonymous commenting</S.Text>
+
+          <Tooltip
+            hoverOnly
+            side="top"
+            variant="small"
+            wrapperStyles={css({ width: 140 })}
+            trigger={
+              <div>
+                <Toggle
+                  active={false}
+                  variant="small-toggle"
+                  onChange={(newActive) => null}
+                />
+              </div>
+            }
+          >
+            Restrict un-authenticated users from commenting in this notebook
+          </Tooltip>
+        </S.PublishingControlsItem>
+      )}
       <S.PublishingControlsItem
         // eslint-disable-next-line decipad/css-prop-named-variable
         css={css({ userSelect: 'none', cursor: 'pointer' })}

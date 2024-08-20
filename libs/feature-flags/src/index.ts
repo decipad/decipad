@@ -30,6 +30,9 @@ export const availableFlags = [
   'DATA_DRAWER',
 
   'NAV_SIDEBAR',
+
+  'ANONYMOUS_COMMENTING',
+  'DECIPAD_FEATURED',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
