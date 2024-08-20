@@ -1,21 +1,19 @@
 /* eslint-disable no-underscore-dangle */
-import { z } from 'zod';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { DeciNumberBase } from '@decipad/number';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, produce, getInstanceof } from '@decipad/utils';
-import { sort } from '@decipad/column';
 // eslint-disable-next-line no-restricted-imports
 import {
   InferError,
   RuntimeError,
   Type,
   Value,
-  compare,
-  serializeType,
   buildType as t,
+  serializeType,
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
-import { type BuiltinSpec, type Functor } from '../types';
+import { FullBuiltinSpec, type BuiltinSpec, type Functor } from '../types';
 import { coerceToFraction } from '../utils/coerceToFraction';
 import { binopFunctor } from '../utils/binopFunctor';
 import { add } from './add';
@@ -62,71 +60,45 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
 
 const firstArgumentReducedFunctor = async ([t]: Type[]) => t.reduced();
 
-const max = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
+const max: FullBuiltinSpec['fnValues'] = async (
+  [value],
+  [valueType]
+): Promise<ValueTypes.Value> => {
   const column = Value.getColumnLike(value);
-  column.values();
 
   const col = await serializeResult({
-    type: {
-      kind: 'column',
-      cellType: { kind: 'number' },
-      indexedBy: null,
-    },
-    async *value() {
-      for await (const v of column.values()) {
-        yield coherceToFraction(await v.getData());
-      }
-    },
+    type: serializeType(valueType),
+    value: await column.getData(),
   });
 
-  const resultCodec = z.object({
-    type: z.instanceof(BigUint64Array),
-    data: z.instanceof(Uint8Array),
-  });
-  const serializedResult = resultCodec.parse(
-    computeBackendSingleton.computeBackend.max_result_fraction_column(col)
-  );
-  const deciNumberResultCodec = z.object({
-    value: z.instanceof(DeciNumber),
-  });
-  const max = deciNumberResultCodec.parse(deserializeResult(serializedResult));
+  const sum =
+    computeBackendSingleton.computeBackend.max_result_fraction_column(col);
 
-  return Value.Scalar.fromValue(max.value);
+  const deserializedResult = deserializeResult(sum as any);
+
+  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
 };
 
-const min = async ([value]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
+const min: FullBuiltinSpec['fnValues'] = async (
+  [value],
+  [valueType]
+): Promise<ValueTypes.Value> => {
   const column = Value.getColumnLike(value);
-  column.values();
 
   const col = await serializeResult({
-    type: {
-      kind: 'column',
-      cellType: { kind: 'number' },
-      indexedBy: null,
-    },
-    async *value() {
-      for await (const v of column.values()) {
-        yield coherceToFraction(await v.getData());
-      }
-    },
+    type: serializeType(valueType),
+    value: await column.getData(),
   });
 
-  const resultCodec = z.object({
-    type: z.instanceof(BigUint64Array),
-    data: z.instanceof(Uint8Array),
-  });
-  const serializedResult = resultCodec.parse(
-    computeBackendSingleton.computeBackend.min_result_fraction_column(col)
-  );
-  const deciNumberResultCodec = z.object({
-    value: z.instanceof(DeciNumber),
-  });
-  const min = deciNumberResultCodec.parse(deserializeResult(serializedResult));
+  const sum =
+    computeBackendSingleton.computeBackend.max_result_fraction_column(col);
 
-  return Value.Scalar.fromValue(min.value);
+  const deserializedResult = deserializeResult(sum as any);
+
+  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
 };
 
-const average = async ([
+const average: FullBuiltinSpec['fnValues'] = async ([
   value,
 ]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
   let acc = ZERO;
@@ -141,45 +113,37 @@ const average = async ([
   return Value.Scalar.fromValue(acc.div(N(count)));
 };
 
-const median = async (
-  [value]: ValueTypes.Value[],
-  [type]: Type[] = []
+const median: FullBuiltinSpec['fnValues'] = async (
+  [value],
+  [type]
 ): Promise<ValueTypes.Value> => {
   const column = Value.getColumnLike(value);
 
-  const sortedValues = await sort(value, compare);
-  const length = await sortedValues.rowCount();
-  const rightCenterPos = Math.floor(length / 2);
-  const rightCenter = await getDefined(
-    await sortedValues.atIndex(rightCenterPos)
-  ).getData();
-  if (length % 2 === 1) {
-    return Value.fromJS(
-      rightCenter as Value.FromJSArg,
-      Value.defaultValue(type)
-    );
-  }
-  const leftCenter = coerceToFraction(
-    await getDefined(await sortedValues.atIndex(rightCenterPos - 1)).getData()
-  );
-  return Value.fromJS(
-    leftCenter.add(coerceToFraction(rightCenter)).div(TWO),
-    Value.defaultValue(type)
-  );
-  const deciNumberResultCodec = z.object({
-    value: z.instanceof(DeciNumber),
+  const col = await serializeResult({
+    type: serializeType(type),
+    value: await column.getData(),
   });
-  const med = deciNumberResultCodec.parse(deserializeResult(serializedResult));
-  return Value.Scalar.fromValue(med.value);
+
+  const sum =
+    computeBackendSingleton.computeBackend.median_result_fraction_column(col);
+
+  const deserializedResult = deserializeResult(sum as any);
+
+  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
 };
 
-const stddev = async ([
-  value,
-]: ValueTypes.Value[]): Promise<ValueTypes.Value> => {
+const stddev: FullBuiltinSpec['fnValues'] = async (
+  [value],
+  [valueType],
+  utils,
+  ast
+): Promise<ValueTypes.Value> => {
   if (!Value.isColumnLike(value)) {
     return Promise.resolve(Value.NumberValue.fromValue(ZERO));
   }
-  const mean = coerceToFraction(await (await average([value])).getData());
+  const mean = coerceToFraction(
+    await (await average([value], [valueType], utils, ast)).getData()
+  );
   let acc = ZERO;
   let count = 0;
   for await (const val of value.values()) {
