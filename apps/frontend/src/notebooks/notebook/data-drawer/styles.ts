@@ -148,7 +148,7 @@ export const DataDrawerKeysWrapper = styled.div({
   borderRadius: '16px',
 
   '> footer': {
-    color: cssVar('textHeavy'),
+    color: cssVar('textDefault'),
 
     display: 'flex',
     justifyContent: 'end',
