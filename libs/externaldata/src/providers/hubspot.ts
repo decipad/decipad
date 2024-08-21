@@ -81,8 +81,7 @@ export const hubspot = (): HubspotProvider => {
           resourceName: userInfo.resourceName,
         };
       } catch (err) {
-        console.log(err);
-        throw new Error('Error while getting hubspot access token');
+        throw new Error('Error while getting hubspot access token: ', err);
       }
     },
   };

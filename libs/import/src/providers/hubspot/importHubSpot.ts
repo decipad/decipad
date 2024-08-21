@@ -1,8 +1,9 @@
 import { ImportOptions, ImportParams, ImportResult } from '../../types';
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
 export const importHubspot = (
-  params: ImportParams,
-  options: ImportOptions
+  _params: ImportParams,
+  _options: ImportOptions
 ): Promise<ImportResult[]> => {
   return Promise.resolve([
     {

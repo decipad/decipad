@@ -95,7 +95,7 @@ export function getNewIntegration(
 
       defaultBlock.integrationType = {
         type: 'hubspot',
-        hubspotUrl: runner.getUrl() + 'hubspot.com', // marta: change this
+        hubspotUrl: runner.getUrl(), // marta: change this
       };
 
       return defaultBlock;
