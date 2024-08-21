@@ -163,7 +163,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     },
     forwardedRef
   ) => {
-    const userEvents = useContext(ClientEventsContext);
     const [deleted, setDeleted] = useState(false);
 
     const editor = useMyEditorRef();
