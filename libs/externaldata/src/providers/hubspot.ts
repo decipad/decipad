@@ -1,6 +1,5 @@
 import { app, thirdParty } from '@decipad/backend-config';
 import { z } from 'zod';
-import { Client } from '@hubspot/api-client';
 import { HubspotProvider } from './types';
 
 const resultValidator = z.object({
@@ -9,6 +8,28 @@ const resultValidator = z.object({
   token_type: z.union([z.literal('bearer'), z.literal('Bearer')]),
   expires_in: z.number(),
 });
+
+const userInfoValidator = z.object({
+  resourceName: z.string(),
+  resourceId: z.string(),
+});
+
+async function getUserInfo(
+  accessToken: string
+): Promise<{ resourceName: string; resourceId: string }> {
+  const result = await fetch(
+    `https://api.hubapi.com/oauth/v1/access-tokens/${accessToken}`,
+    {
+      method: 'GET',
+    }
+  );
+  const userInfo = await result.json();
+
+  return {
+    resourceId: userInfo.hub_id,
+    resourceName: userInfo.user,
+  };
+}
 
 export const hubspot = (): HubspotProvider => {
   const {
@@ -37,8 +58,6 @@ export const hubspot = (): HubspotProvider => {
         code,
       });
 
-      console.log('====== code: ', code);
-
       try {
         const res = await fetch(this.accessTokenUrl, {
           method: 'POST',
@@ -49,32 +68,17 @@ export const hubspot = (): HubspotProvider => {
         });
 
         const validatedResult = resultValidator.parse(await res.json());
-
-        console.log('>>>>>>>>>>>>>>>>. access_token: ', validatedResult);
-
-        const hubspotClient = new Client({
-          accessToken: validatedResult.access_token,
-        });
-
-        console.log('--------------------- hubspot client: ');
-
-        // const currentUser = await hubspotClient.oauth.accessTokensApi.get(
-        //   this.accessTokenUrl
-        // );
-
-        // console.log(
-        //   '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> current HubspotUser: ',
-        //   currentUser
-        // );
+        const userInfo = userInfoValidator.parse(
+          await getUserInfo(validatedResult.access_token)
+        );
 
         return {
           accessToken: validatedResult.access_token,
           refreshToken: validatedResult.refresh_token,
           tokenType: validatedResult.token_type,
           expiresIn: validatedResult.expires_in.toString(),
-          scope: undefined,
-          resourceId: 'whatevs', //validatedRes.workspace_id,
-          resourceName: 'whatever', //validatedRes.workspace_name,
+          resourceId: userInfo.resourceId,
+          resourceName: userInfo.resourceName,
         };
       } catch (err) {
         console.log(err);
