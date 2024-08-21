@@ -23,11 +23,13 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     borderRadius: '8px',
 
     display: 'flex',
-    justifyContent: 'center',
+    justifyContent: 'left',
     alignItems: 'center',
 
     paddingRight: '8px',
     paddingLeft: '8px',
+
+    minWidth: '160px',
 
     whiteSpace: 'pre',
   },
@@ -135,9 +137,35 @@ export const DragPill = styled.div({
   },
 });
 
-export const DataDrawerWrapper = styled.div({
+export const DataDrawerKeysWrapper = styled.div({
+  width: '100%',
+  height: '100%',
+
+  display: 'flex',
+  flexDirection: 'column',
+
   background: cssVar('backgroundMain'),
   borderRadius: '16px',
+
+  '> footer': {
+    color: cssVar('textHeavy'),
+
+    display: 'flex',
+    justifyContent: 'end',
+    alignItems: 'center',
+
+    height: '48px',
+
+    backgroundColor: cssVar('backgroundHeavy'),
+
+    borderBottomLeftRadius: '16px',
+    borderBottomRightRadius: '16px',
+
+    padding: '0px 16px',
+  },
+});
+
+export const DataDrawerWrapper = styled.div({
   padding: '16px',
 
   display: 'flex',
@@ -159,6 +187,26 @@ export const DataDrawerWrapper = styled.div({
     gap: '4px',
     marginTop: 'auto',
   },
+});
+
+export const KeyWrapper = styled.div({
+  display: 'flex',
+  gap: '4px',
+});
+
+export const HotKey = styled.span({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+
+  boxSizing: 'border-box',
+  borderRadius: '6px',
+  padding: '4px 4px',
+  margin: '0px 2px',
+
+  border: `1px ${cssVar('borderSubdued')} solid`,
+  backgroundColor: cssVar('backgroundMain'),
+  color: cssVar('textSubdued'),
 });
 
 export const DataDrawerCloseButton = styled.div({

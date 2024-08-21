@@ -123,7 +123,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   }),
 }));
 
-const MIN_DATA_DRAWER_HEIGHT = 132;
+const MIN_DATA_DRAWER_HEIGHT = 160;
 
 export const EditorAndTabWrapper = styled.div({
   width: '100%',

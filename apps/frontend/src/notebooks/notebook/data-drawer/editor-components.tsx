@@ -63,6 +63,19 @@ export const DataDrawerEditingComponent: PlateComponent = ({
 
   const isNameEmpty = getNodeString(element.children[0]).length === 0;
 
+  const unit = isSimpleValue ? (
+    <StructuredInputUnits
+      unit={simpleValue?.unit ?? expression}
+      onChangeUnit={simpleValue ? onChangeUnit : () => {}}
+      readOnly={false}
+      variant="colourful"
+    />
+  ) : (
+    <FormulaUnitDrawer>
+      <Formula /> <span>Formula</span>
+    </FormulaUnitDrawer>
+  );
+
   return (
     <DataDrawerEditor spellCheck={false} data-testid="data-drawer-wrapper">
       <DataDrawerNameWrapper>
@@ -70,28 +83,16 @@ export const DataDrawerEditingComponent: PlateComponent = ({
           css={{
             '::before': {
               cursor: 'text',
-              content: isNameEmpty ? '"Enter name..."' : '""',
+              content: isNameEmpty ? '"Name your calculation"' : '""',
               position: 'absolute',
               color: cssVar('textDisabled'),
             },
-            width: isNameEmpty ? '100px' : undefined,
           }}
         >
           {varName}
         </div>
         <div contentEditable={false} data-testid="data-drawer-unit-picker">
-          {isSimpleValue ? (
-            <StructuredInputUnits
-              unit={simpleValue?.unit ?? expression}
-              onChangeUnit={simpleValue ? onChangeUnit : () => {}}
-              readOnly={false}
-              variant="colourful"
-            />
-          ) : (
-            <FormulaUnitDrawer>
-              <Formula /> <span>Formula</span>
-            </FormulaUnitDrawer>
-          )}
+          {unit}
         </div>
       </DataDrawerNameWrapper>
       <DataDrawerCodeWrapper>

@@ -15,9 +15,11 @@ import {
   CreateVariableWrapper,
   DataDrawerCloseButton,
   DataDrawerDragWrapper,
+  DataDrawerKeysWrapper,
   DataDrawerWrapper,
   DragPill,
   ErrorParagraph,
+  HotKey,
 } from './styles';
 import { Close } from 'libs/ui/src/icons';
 import { p14Medium } from '@decipad/ui';
@@ -58,6 +60,22 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
   );
 };
 
+const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
+  if (isEditing) {
+    return (
+      <footer>
+        Press <HotKey>Esc</HotKey> to dismiss <HotKey>Del</HotKey> to delete
+      </footer>
+    );
+  }
+
+  return (
+    <footer>
+      Press <HotKey>Enter</HotKey> to save <HotKey>Escape</HotKey> to dismiss
+    </footer>
+  );
+};
+
 export const DataDrawerComponent: FC<{
   computer: Computer;
   controller: EditorController;
@@ -79,15 +97,18 @@ export const DataDrawerComponent: FC<{
     >
       <DataDrawerDragWrapper height={height}>
         <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-        <DataDrawerWrapper>
-          <div>
-            <p css={p14Medium}>{title}</p>
-            <DataDrawerCloseButton onClick={onClose}>
-              <Close />
-            </DataDrawerCloseButton>
-          </div>
-          {children}
-        </DataDrawerWrapper>
+        <DataDrawerKeysWrapper>
+          <DataDrawerWrapper>
+            <div>
+              <p css={p14Medium}>{title}</p>
+              <DataDrawerCloseButton onClick={onClose}>
+                <Close />
+              </DataDrawerCloseButton>
+            </div>
+            {children}
+          </DataDrawerWrapper>
+          <HotKeys isEditing={isEditing} />
+        </DataDrawerKeysWrapper>
       </DataDrawerDragWrapper>
     </DataDrawerContext.Provider>
   );

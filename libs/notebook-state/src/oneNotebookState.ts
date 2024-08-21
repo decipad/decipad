@@ -13,7 +13,7 @@ import { type Computer } from '@decipad/computer-interfaces';
 import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import debounce from 'lodash/debounce';
 import * as idb from 'lib0/indexeddb';
-import { generatedNames, once } from '@decipad/utils';
+import { once } from '@decipad/utils';
 import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
 import type { EnhancedPromise, NotebookState } from './state';
 import { isNewNotebook } from './isNewNotebook';
@@ -171,7 +171,7 @@ export const createNotebookStore = (
                 {
                   type: 'structured_varname',
                   id: nanoid(),
-                  children: [{ text: generatedNames() }],
+                  children: [{ text: '' }],
                 },
                 {
                   type: 'code_line_v2_code',
@@ -450,5 +450,5 @@ export const createNotebookStore = (
     }))
   );
 
-const INITIAL_DATA_DRAWER_HEIGHT = 132;
-const MIN_DATA_DRAWER_HEIGHT = 132;
+const MIN_DATA_DRAWER_HEIGHT = 200;
+const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
