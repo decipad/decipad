@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { type NodeProxiesByType } from './sidebarNodeProxies';
+import { type NodeProxiesByKey } from './sidebarNodeProxies';
 import {
   ELEMENT_PARAGRAPH,
   ELEMENT_VARIABLE_DEF,
@@ -15,8 +15,8 @@ const defVariants: VariableDefinitionElement['variant'][] = [
   'slider',
 ];
 
-export const proxyFormsByType: {
-  [key in keyof NodeProxiesByType]: FC<{ proxy: NodeProxiesByType[key] }>;
+export const proxyFormsByKey: {
+  [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
   [ELEMENT_VARIABLE_DEF]: ({ proxy }) => {
     const editor = useMyEditorRef();

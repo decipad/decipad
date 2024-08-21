@@ -17,23 +17,31 @@ const createSetterAction =
     setNodes(editor, { [key]: value }, { at: path });
   };
 
-export const proxyFactoriesByType = {
-  [ELEMENT_VARIABLE_DEF]: createMultipleNodeProxyFactory({
-    mapProperties: (node: VariableDefinitionElement) => ({
-      variant: node.variant,
+export const proxyFactories = {
+  [ELEMENT_VARIABLE_DEF]: {
+    match: { type: ELEMENT_VARIABLE_DEF },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: VariableDefinitionElement) => ({
+        variant: node.variant,
+      }),
+      actions: {
+        setVariant: createSetterAction('variant'),
+      },
     }),
-    actions: {
-      setVariant: createSetterAction('variant'),
-    },
-  }),
-  [ELEMENT_PARAGRAPH]: createMultipleNodeProxyFactory({
-    mapProperties: (node: ParagraphElement) => ({ text: getNodeString(node) }),
-    actions: {},
-  }),
+  },
+  [ELEMENT_PARAGRAPH]: {
+    match: { type: ELEMENT_PARAGRAPH },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: ParagraphElement) => ({
+        text: getNodeString(node),
+      }),
+      actions: {},
+    }),
+  },
 };
 
-export type NodeProxiesByType = {
-  [key in keyof typeof proxyFactoriesByType]: ReturnType<
-    typeof proxyFactoriesByType[key]
+export type NodeProxiesByKey = {
+  [key in keyof typeof proxyFactories]: ReturnType<
+    typeof proxyFactories[key]['factory']
   >;
 };

@@ -2,11 +2,11 @@ import { useEditorChange } from '@decipad/editor-hooks';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { useCallback, useMemo } from 'react';
 import { useBlockSelectionSelectors } from '@udecode/plate-selection';
-import { mapValues } from 'lodash';
+import { groupBy, mapValues } from 'lodash';
 import { getSelectedNodesForSidebar } from './getSelectedNodesForSidebar';
-import { groupNodesByType } from './groupNodesByType';
-import { NodeProxiesByType, proxyFactoriesByType } from './sidebarNodeProxies';
-import { proxyFormsByType } from './sidebarProxyForms';
+import { NodeProxiesByKey, proxyFactories } from './sidebarNodeProxies';
+import { proxyFormsByKey } from './sidebarProxyForms';
+import { match } from '@udecode/plate-common';
 
 export const ContextualSidebar = () => {
   const editor = useMyEditorRef();
@@ -23,21 +23,29 @@ export const ContextualSidebar = () => {
   );
 
   const nodeProxies = useMemo(() => {
-    const groupedNodes = groupNodesByType(selectedNodes);
+    const groupedNodes = groupBy(
+      selectedNodes,
+      (node) =>
+        Object.entries(proxyFactories).find(([, { match: predicate }]) =>
+          match(node, null as any, predicate)
+        )?.[0]
+    );
 
-    return mapValues(groupedNodes, (nodes, type) =>
-      proxyFactoriesByType[type as keyof typeof proxyFactoriesByType]?.(
-        nodes as any
-      )
-    ) as Partial<NodeProxiesByType>;
+    delete groupedNodes.undefined;
+
+    return mapValues(groupedNodes, (nodes, key) => {
+      const proxyFactory = proxyFactories[key as keyof typeof proxyFactories];
+      if (!proxyFactory) return;
+      return proxyFactory.factory(nodes as any);
+    }) as NodeProxiesByKey;
   }, [selectedNodes]);
 
   return (
     <>
-      {Object.entries(nodeProxies).map(([type, proxy]) => {
+      {Object.entries(nodeProxies).map(([key, proxy]) => {
         if (!proxy) return;
-        const Form = proxyFormsByType[type as keyof typeof proxyFormsByType];
-        return <Form proxy={proxy as any} />;
+        const Form = proxyFormsByKey[key as keyof typeof proxyFormsByKey];
+        return <Form key={key} proxy={proxy as any} />;
       })}
     </>
   );
