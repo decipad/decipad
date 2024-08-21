@@ -73,13 +73,17 @@ On Decipad everything is a block, that you can combine to present and analyze yo
   playbackSpeed={1.8}
 />
 
-To create custom layouts, follow these steps:
+To create custom layouts:
 
 1. **Stacking Blocks Side by Side:**
-   To arrange blocks side by side, drag a widget or text block next to another until a vertical line appears. This feature lets you create multiple columns and organize your notebook more efficiently. Note that tables, embeds, and sketches cannot be stacked. Alternatively, you can type `layout` in an empty paragraph, select `Layout` from the menu, and choose a multi-column layout to start adding content.
+   Drag a widget or text block next to another until a vertical line appears. This lets you create columns and organize your notebook. Note that tables, embeds, and sketches cannot be stacked. Alternatively, type `layout` in an empty paragraph, select `Layout` from the menu, and choose a multi-column layout.
 
-2. **Adjusting Block Width:**
-   To make a block full-width, click the `⸬` button on the left side of the block when it’s selected. Then, choose `Full width` to expand the content margins. This is especially useful for large models, making them easier to read and navigate.
+2. **Adjusting Notebook Margins:**
+
+- **For paragraphs blocks:** Click the `⸬` button on the left of the block, then choose `Full width`.
+- **For layout blocks:** Hover over the layout stack and click the two-arrow icon next to the comment button.
+
+This expands the margins of the notebook for that section, making large models easier to read and navigate.
 
 ## Notebook Tabs
 
