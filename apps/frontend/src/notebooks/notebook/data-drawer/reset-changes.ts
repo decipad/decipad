@@ -24,6 +24,7 @@ export function resetChanges(
       type: 'remove_node',
       path: [...path, 0, 1],
       node: newVarName.children[0],
+      SKIP: true,
     });
 
     for (let i = 0; i < oldCode.children.length; i++) {
@@ -39,6 +40,7 @@ export function resetChanges(
         type: 'remove_node',
         path: [...path, 1, oldCode.children.length],
         node: newCode.children[i],
+        SKIP: true,
       });
     }
   });
