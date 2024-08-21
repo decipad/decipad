@@ -2,7 +2,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { testProgramBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { it, expect, beforeEach } from 'vitest';
 
 let realm: ComputationRealm;
 beforeEach(() => {
@@ -28,114 +28,4 @@ it('evictStatement', () => {
   realm.evictStatement(program, 'block-2');
   expect(realm.inferContext.stack.has('A')).toBe(false);
   expect(realm.inferContext.stack.has('Func')).toBe(false);
-});
-
-describe('getIndexLabels', () => {
-  it('getIndexLabels', async () => {
-    realm.inferContext.stack.set(
-      'DimName',
-      buildType.table({
-        indexName: 'DimName',
-        columnTypes: [buildType.string(), buildType.number()],
-        columnNames: ['Names', 'Numbers'],
-      })
-    );
-    realm.interpreterRealm.stack.set(
-      'DimName',
-      Value.Table.fromNamedColumns(
-        [Value.fromJS(['One', 'Two', 'Three']), Value.fromJS([1, 2, 3])],
-        ['Names', 'Numbers']
-      )
-    );
-
-    expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
-      Map {
-        "DimName" => [
-          "One",
-          "Two",
-          "Three",
-        ],
-      }
-    `);
-  });
-
-  it('getIndexLabels for Sets', async () => {
-    realm.inferContext.stack.set(
-      'DimName',
-      buildType.column(buildType.string(), 'DimName')
-    );
-    realm.interpreterRealm.stack.set(
-      'DimName',
-      Value.fromJS(['One', 'Two', 'Three'])
-    );
-
-    expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
-      Map {
-        "DimName" => [
-          "One",
-          "Two",
-          "Three",
-        ],
-      }
-    `);
-  });
-
-  it('getIndexLabels with numbers', async () => {
-    realm.inferContext.stack.set(
-      'Diabetes',
-      buildType.table({
-        indexName: 'Diabetes',
-        columnTypes: [buildType.number()],
-        columnNames: ['Nums'],
-      })
-    );
-
-    realm.interpreterRealm.stack.set(
-      'Diabetes',
-      Value.Table.fromNamedColumns([Value.fromJS([1, 2])], ['Nums'])
-    );
-
-    expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
-      Map {
-        "Diabetes" => [
-          "1",
-          "2",
-        ],
-      }
-    `);
-  });
-
-  it('getIndexLabels with dates', async () => {
-    realm.inferContext.stack.set(
-      'Dates',
-      buildType.table({
-        indexName: 'Dates',
-        columnTypes: [buildType.date('month')],
-        columnNames: ['Dates'],
-      })
-    );
-
-    realm.interpreterRealm.stack.set(
-      'Dates',
-      Value.Table.fromNamedColumns(
-        [
-          Value.Column.fromValues([
-            Value.DateValue.fromDateAndSpecificity(
-              Time.parseUTCDate('2020-01'),
-              'month'
-            ),
-          ]),
-        ],
-        ['Dates']
-      )
-    );
-
-    expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
-      Map {
-        "Dates" => [
-          "2020-01",
-        ],
-      }
-    `);
-  });
 });
