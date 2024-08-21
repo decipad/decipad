@@ -1,5 +1,5 @@
 import type { Provider } from '../types';
-import { importHubspot } from './importHubspot';
+import { importHubspot } from './importFromHubspot';
 
 export const hubspot: Provider = {
   name: 'hubspot',
