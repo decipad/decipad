@@ -47,6 +47,7 @@ const IconMap: Partial<Record<ExternalProvider, ReactNode>> = {
  *
  * So far:
  * - Notion
+ * - Google Sheets
  * - Hubspot
  */
 export const Services: FC<ServicesProps> = ({ workspaceId }) => {
