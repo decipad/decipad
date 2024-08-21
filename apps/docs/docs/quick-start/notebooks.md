@@ -64,6 +64,23 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 6. **Transform Blocks**:
    To transform a block, hover over the block and click the `⸬` button that appears. Select "Turn into" to change the type of your block.
 
+## Notebook Layouts
+
+---
+
+<AutoplayLoopVideo
+  src="https://decipad-docs.s3.eu-west-2.amazonaws.com/videos/layouts3.mov"
+  playbackSpeed={1.8}
+/>
+
+To create custom layouts, follow these steps:
+
+1. **Stacking Blocks Side by Side:**
+   To arrange blocks side by side, drag a widget or text block next to another until a vertical line appears. This feature lets you create multiple columns and organize your notebook more efficiently. Note that tables, embeds, and sketches cannot be stacked. Alternatively, you can type `layout` in an empty paragraph, select `Layout` from the menu, and choose a multi-column layout to start adding content.
+
+2. **Adjusting Block Width:**
+   To make a block full-width, click the `⸬` button on the left side of the block when it’s selected. Then, choose `Full width` to expand the content margins. This is especially useful for large models, making them easier to read and navigate.
+
 ## Notebook Tabs
 
 ---
@@ -82,23 +99,6 @@ Organize your notebook blocks into separate tabs.
 
 3. **Hide Tabs from Notebooks Readers**
    Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
-
-## Notebook Layouts
-
----
-
-<AutoplayLoopVideo
-  src="https://decipad-docs.s3.eu-west-2.amazonaws.com/videos/layouts3.mov"
-  playbackSpeed={1.8}
-/>
-
-To create custom layouts, follow these steps:
-
-1. **Stacking Blocks Side by Side:**
-   To arrange blocks side by side, drag a widget or text block next to another until a vertical line appears. This feature lets you create multiple columns and organize your notebook more efficiently. Note that tables, embeds, and sketches cannot be stacked. Alternatively, you can type `layout` in an empty paragraph, select `Layout` from the menu, and choose a multi-column layout to start adding content.
-
-2. **Adjusting Block Width:**
-   To make a block full-width, click the `⸬` button on the left side of the block when it’s selected. Then, choose `Full width` to expand the content margins. This is especially useful for large models, making them easier to read and navigate.
 
 ## Add Notebook Images
 
