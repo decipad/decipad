@@ -311,20 +311,20 @@ describe('unnestTableRows', () => {
     );
 
     expect(explanation).toMatchInlineSnapshot(`
-      Array [
-        Object {
+      [
+        {
           "dimensionLength": 3,
           "indexedBy": "Table2",
-          "labels": Array [
+          "labels": [
             "d",
             "e",
             "f",
           ],
         },
-        Object {
+        {
           "dimensionLength": 3,
           "indexedBy": "Table1",
-          "labels": Array [
+          "labels": [
             "a",
             "b",
             "c",

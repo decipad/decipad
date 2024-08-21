@@ -16,7 +16,7 @@
       "outputs": ["{workspaceRoot}/coverage/libs/computer"],
       "options": {
         "command": "npx vitest --run",
-        "cwd": "appls/backend-tests"
+        "cwd": "libs/computer"
       }
     },
     "typecheck": {

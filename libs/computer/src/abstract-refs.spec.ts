@@ -40,9 +40,9 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-1']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -83,9 +83,9 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -117,11 +117,11 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
-          "errorCause": Object {
-            "context": "in operation \\"+\\" (type-error, number)",
+        "type": {
+          "errorCause": {
+            "context": "in operation "+" (type-error, number)",
             "errType": "unknown-reference",
             "refName": "_A",
           },
@@ -158,10 +158,10 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-3']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "cellType": Object {
+        "type": {
+          "cellType": {
             "kind": "number",
             "unit": null,
           },
@@ -206,10 +206,10 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-3']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "cellType": Object {
+        "type": {
+          "cellType": {
             "kind": "number",
             "unit": null,
           },
@@ -253,10 +253,10 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-2']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "cellType": Object {
+        "type": {
+          "cellType": {
             "kind": "number",
             "unit": null,
           },
@@ -296,9 +296,9 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-1']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -331,9 +331,9 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-1']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -359,10 +359,10 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "columnNames": Array [
+        "type": {
+          "columnNames": [
             "T1",
             "T2",
           ],
@@ -432,10 +432,10 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-6']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "columnNames": Array [
+        "type": {
+          "columnNames": [
             "A",
             "Col1",
           ],
@@ -528,9 +528,9 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-1']?.result;
     expect(result).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": [
             {
@@ -607,10 +607,10 @@ describe('abstract refs', () => {
       getDefined(results.blockResults['block-6']?.result)
     );
     expect(totalResult).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "cellType": Object {
+        "type": {
+          "cellType": {
             "kind": "number",
             "unit": [
               {
@@ -675,9 +675,9 @@ describe('abstract refs', () => {
       getDefined(results.blockResults['block-2']?.result)
     );
     expect(result).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": [
             {

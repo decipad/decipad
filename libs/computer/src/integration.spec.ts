@@ -196,10 +196,10 @@ describe('meta labels', () => {
       matResults.map(async (r) => r.meta?.()?.labels)
     );
     expect(labels).toMatchInlineSnapshot(`
-      Array [
+      [
         undefined,
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -212,8 +212,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -226,8 +226,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -240,8 +240,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -254,8 +254,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -268,8 +268,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -312,10 +312,10 @@ describe('meta labels', () => {
       matResults.map(async (r) => r.meta?.()?.labels)
     );
     expect(labels).toMatchInlineSnapshot(`
-      Array [
+      [
         undefined,
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -328,8 +328,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -342,8 +342,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -356,8 +356,8 @@ describe('meta labels', () => {
             "10",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "100",
             "101",
             "102",
@@ -371,8 +371,8 @@ describe('meta labels', () => {
             "110",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "100",
             "101",
             "102",
@@ -386,8 +386,8 @@ describe('meta labels', () => {
             "110",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "100",
             "101",
             "102",
@@ -401,8 +401,8 @@ describe('meta labels', () => {
             "110",
           ],
         ],
-        Array [
-          Array [
+        [
+          [
             "1",
             "2",
             "3",
@@ -414,7 +414,7 @@ describe('meta labels', () => {
             "9",
             "10",
           ],
-          Array [
+          [
             "100",
             "101",
             "102",

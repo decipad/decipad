@@ -92,10 +92,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": [Function],
-      "type": Object {
-        "columnNames": Array [
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
         "columnTypes": [
@@ -142,10 +142,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": [Function],
-      "type": Object {
-        "columnNames": Array [
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
         "columnTypes": [
@@ -184,10 +184,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": [Function],
-      "type": Object {
-        "columnNames": Array [
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
         "columnTypes": [
