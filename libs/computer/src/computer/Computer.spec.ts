@@ -308,6 +308,7 @@ it('can pass on injected data', async () => {
     'external-reference-id': {
       type: serializeType(t.column(t.string())),
       value: ['Hello', 'World'],
+      meta: undefined,
     },
   };
   expect(
@@ -713,6 +714,7 @@ it('can list tables and columns', async () => {
         "columnName": "A",
         "readableTableName": "table",
         "result": {
+          "meta": [Function],
           "type": {
             "cellType": {
               "kind": "number",
@@ -744,6 +746,7 @@ it('can list tables and columns', async () => {
         "columnName": "B",
         "readableTableName": "table",
         "result": {
+          "meta": [Function],
           "type": {
             "cellType": {
               "kind": "string",
@@ -770,6 +773,7 @@ it('can list tables and columns', async () => {
         "columnName": "C",
         "readableTableName": "table",
         "result": {
+          "meta": [Function],
           "type": {
             "cellType": {
               "date": "day",

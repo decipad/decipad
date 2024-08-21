@@ -62,6 +62,7 @@ function getProgram(
   externalDatas.set(externalColumnId, {
     type: serializeType(buildType.column(deserializeType({ kind: 'number' }))),
     value: [N(5)],
+    meta: undefined,
   });
 
   return [programBlocks, externalDatas];
@@ -91,9 +92,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    {
-      "type": {
-        "columnNames": [
+    Object {
+      "meta": [Function],
+      "type": Object {
+        "columnNames": Array [
           "column-1-name",
         ],
         "columnTypes": [
@@ -140,9 +142,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    {
-      "type": {
-        "columnNames": [
+    Object {
+      "meta": [Function],
+      "type": Object {
+        "columnNames": Array [
           "column-1-name",
         ],
         "columnTypes": [
@@ -181,9 +184,10 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    {
-      "type": {
-        "columnNames": [
+    Object {
+      "meta": [Function],
+      "type": Object {
+        "columnNames": Array [
           "column-1-name",
         ],
         "columnTypes": [

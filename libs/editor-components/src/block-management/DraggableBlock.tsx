@@ -24,12 +24,17 @@ import {
   generateVarName,
   getCodeLineSource,
   insertNodes,
+  isColumnableKind,
+  isTopLevelBlock,
   showColumnBorder,
+  wrapIntoLayout,
 } from '@decipad/editor-utils';
+import { useAnnotations } from '@decipad/notebook-state';
 import {
   dndPreviewActions,
   useInsideLayoutContext,
   useIsEditorReadOnly,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { parseSimpleValue } from '@decipad/remote-computer';
 import {
@@ -54,6 +59,7 @@ import {
 } from '@udecode/plate-common';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import copyToClipboard from 'copy-to-clipboard';
+import { Chat } from 'libs/ui/src/icons';
 import { nanoid } from 'nanoid';
 import type { ComponentProps, ReactNode } from 'react';
 import {
@@ -61,6 +67,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -72,10 +79,8 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { useBlockActions } from './hooks';
-import { useAnnotations } from '@decipad/notebook-state';
-import { Chat } from 'libs/ui/src/icons';
 
-const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
+const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>({
   '> div': {
     position: 'relative',
     borderRadius: 8,
@@ -93,7 +98,7 @@ const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>(() => ({
     //     }
     //   : {}),
   },
-}));
+});
 
 interface AIPanel {
   text: string;
@@ -114,7 +119,6 @@ type DraggableBlockProps = {
   readonly hasPreviousSibling?: boolean; // used for code line blocks
   readonly fullWidth?: boolean;
   readonly onDownloadChart?: () => void;
-  readonly onExportToExcel?: () => void;
   readonly contextualActions?: BlockContextualActionsProps['contextualActions'];
   readonly isCommentable?: boolean;
 } & Pick<
@@ -154,7 +158,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       dependencyId,
       fullWidth = false,
       onDownloadChart,
-      onExportToExcel,
       contextualActions: contextualActionsProp = [],
       ...props
     },
@@ -171,6 +174,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const hasPadding = insideLayout && showColumnBorder(element.type as any);
 
     const notebookId = useNotebookId();
+    const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
     const event = useContext(ClientEventsContext);
 
@@ -248,8 +252,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         return;
       }
 
+      setSidebar('annotations');
       handleExpandedBlockId(element.id);
-    }, [element.id, handleExpandedBlockId]);
+    }, [element.id, handleExpandedBlockId, setSidebar]);
 
     const handleDuplicate = useCallback(() => {
       event({
@@ -275,6 +280,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       },
       [event, element, onMoveTab]
     );
+
+    const showMakeFullWidthButton = useMemo(
+      () =>
+        !insideLayout &&
+        path &&
+        isTopLevelBlock(element, path) &&
+        isColumnableKind(element.type),
+      [insideLayout, path, element]
+    );
+
+    const handleMakeFullWidth = useCallback(() => {
+      if (!path) return;
+      wrapIntoLayout(editor, path, 'full');
+    }, [editor, path]);
 
     const handleDownloadChart = useCallback(() => {
       if (!notebookId) {
@@ -430,6 +449,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           onDuplicate={handleDuplicate}
           onShowHide={handleShowHide}
           onMoveToTab={handleMoveTab}
+          onMakeFullWidth={
+            showMakeFullWidthButton ? handleMakeFullWidth : undefined
+          }
           tabs={tabs}
           onAdd={onAdd}
           onPlus={onPlus}
@@ -439,7 +461,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           handleDownloadChart={
             onDownloadChart ? handleDownloadChart : undefined
           }
-          onExportToExcel={onExportToExcel}
           hasPreviousSibling={hasPreviousSibling}
           path={path}
           insideLayout={insideLayout}
