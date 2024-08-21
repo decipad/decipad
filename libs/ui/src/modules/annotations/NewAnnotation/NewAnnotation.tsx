@@ -1,6 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useCreateAnnotationMutation } from '@decipad/graphql-client';
-import { useAnnotations } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Send } from 'libs/ui/src/icons';
 import {
@@ -12,17 +11,21 @@ import {
   useState,
 } from 'react';
 import * as Styled from './styles';
+import { useAnnotations } from '@decipad/notebook-state';
 
 type NewAnnotationProps = {
   blockId: string;
   notebookId: string;
 
-  scenarioId: string | null;
+  scenarioId: string | undefined;
+  aliasId: string | undefined;
+
   isReply: boolean;
 };
 
 export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   blockId,
+  aliasId,
   notebookId,
   isReply,
 }) => {
@@ -64,6 +67,8 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     const res = await createAnnotation({
       content: annotation,
       blockId,
+      type: 'comment',
+      aliasId,
       padId: notebookId,
     });
     if (res.error) {
@@ -92,6 +97,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     userEvents,
     permission,
     toast,
+    aliasId,
   ]);
 
   const handleForm = useCallback(

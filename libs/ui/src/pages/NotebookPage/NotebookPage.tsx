@@ -1,20 +1,21 @@
-import { ReactNode } from 'react';
-import {
-  useArticleContentRect,
-  useDraggingScroll,
-  useScrollToHash,
-} from '../../hooks';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import * as S from './styles';
+import { shouldRenderComponent } from '@decipad/react-utils';
+import React, { FC, ReactNode } from 'react';
+import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
+import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { PermissionType } from '../../types';
+import * as S from './styles';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
+  readonly leftSidebar?: ReactNode;
   readonly tabs: ReactNode;
+  readonly dataDrawer: ReactNode;
+
   readonly isEmbed: boolean;
-  // Undefined means we haven't loaded yet
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
   readonly articleRef: React.RefObject<HTMLElement>;
@@ -52,9 +53,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     topbar,
     notebook,
     sidebar,
+    leftSidebar,
     tabs,
     isEmbed = false,
     articleRef,
+    dataDrawer,
   } = props;
 
   const sidebarComponent = useNotebookMetaData(
@@ -69,45 +72,84 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   } = useDraggingScroll<HTMLDivElement>();
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
-  const articleContentRect = useArticleContentRect();
+  const isInEditorSidebar = sidebarComponent === 'annotations';
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
-
-      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
+      <S.MainWrapper
+        isEmbed={isEmbed}
+        hasTabs={!!tabs}
+        ref={scrollToRef}
+        isInEditorSidebar={isInEditorSidebar}
+      >
+        {leftSidebar && (
+          <SidebarExtra
+            showSidebar={!!leftSidebar}
+            sidebarComponent={'navigation-sidebar'}
+            position="left"
+          >
+            {leftSidebar}
+          </SidebarExtra>
+        )}
         <S.ArticleWrapper
           isEmbed={isEmbed}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
-          <S.NotebookSpacingWrapper
-            ref={overflowingDiv}
-            id="overflowing-editor"
-          >
-            <S.BorderRadiusWrapper
-              position="left"
-              offset={articleContentRect?.left}
-            />
-            <S.BorderRadiusWrapper
-              position="right"
-              offset={
-                articleContentRect
-                  ? articleContentRect.width + articleContentRect.left - 16
-                  : undefined
-              }
-            />
-            {notebook}
-          </S.NotebookSpacingWrapper>
-          {tabs}
+          <S.EditorAndTabWrapper>
+            <S.NotebookSpacingWrapper
+              ref={overflowingDiv}
+              id="overflowing-editor"
+            >
+              <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
+                <S.PaddingEditor>{notebook}</S.PaddingEditor>
+                <S.InEditorSidebar
+                  id={IN_EDITOR_SIDEBAR_ID}
+                ></S.InEditorSidebar>
+              </S.OverflowingEditor>
+            </S.NotebookSpacingWrapper>
+            {tabs != null && (
+              <S.TabWrapper isInEditorSidebar={isInEditorSidebar}>
+                {tabs}
+              </S.TabWrapper>
+            )}
+          </S.EditorAndTabWrapper>
+          {shouldRenderComponent(dataDrawer) && (
+            <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
+              {dataDrawer}
+            </S.DataDrawer>
+          )}
         </S.ArticleWrapper>
-        {showSidebar && (
-          <S.AsideWrapper sidebarComponent={sidebarComponent}>
-            {sidebar}
-          </S.AsideWrapper>
-        )}
+        <SidebarExtra
+          showSidebar={showSidebar}
+          sidebarComponent={sidebarComponent}
+        >
+          {sidebar}
+        </SidebarExtra>
       </S.MainWrapper>
     </S.AppWrapper>
+  );
+};
+
+const SidebarExtra: FC<{
+  showSidebar: boolean;
+  sidebarComponent: SidebarComponent;
+  children: ReactNode;
+  position?: 'left' | 'right';
+}> = ({ showSidebar, sidebarComponent, children, position = 'right' }) => {
+  if (!showSidebar) {
+    return null;
+  }
+
+  if (sidebarComponent === 'annotations') {
+    return <>{children}</>;
+  }
+
+  return (
+    <S.AsideWrapper sidebarComponent={sidebarComponent} position={position}>
+      {children}
+    </S.AsideWrapper>
   );
 };

@@ -14,9 +14,7 @@ import {
   parseStatement,
   isExpression,
   parseExpressionOrThrow,
-  parseSimpleValue,
   Unit,
-  walkAstAsync,
 } from '@decipad/remote-computer';
 import { formatUnit, formatError } from '@decipad/format';
 import type { PromiseOrType } from '@decipad/utils';
@@ -79,6 +77,7 @@ const parsing = async (
     result = {
       type: { kind: 'string' },
       value: text,
+      meta: undefined,
     };
   }
 
@@ -97,6 +96,21 @@ const fixCellUnit = (unit: TUnit[]): TUnit[] => {
       exp: N(u.exp),
     };
   });
+};
+
+const insertNumberUnit = (
+  number: AST.Literal,
+  unit: TUnit[] | undefined | null
+): AST.Expression => {
+  const unitAST = unitToAST(unit);
+  if (unitAST == null) {
+    return number;
+  }
+  return astNode(
+    'function-call',
+    astNode('funcref', 'implicit*'),
+    astNode('argument-list', number, unitAST)
+  );
 };
 
 export function assertCellType<Kind extends CellValueType['kind']>(
@@ -127,36 +141,11 @@ export const parseCell = async (
     cellType = { kind: 'number', unit: null };
   }
 
-  if (containsExprRef(text) && !parseSimpleValue(text)) {
-    const exp = parseExpressionOrThrow(text);
-    let allRefsExist = true;
-
-    await walkAstAsync(exp, async (node) => {
-      if (node.type !== 'ref') {
-        return;
-      }
-
-      if (allRefsExist) {
-        // returning false;
-        allRefsExist = await computer.variableExists(node.args[0]);
-      }
-    });
-
-    if (allRefsExist) {
-      return exp;
-    }
-  }
-
-  //
   // If you have `exprRef` in your cell, it means you are referencing a variable.
   // Let's parse the expression normally.
-  //
-  // if (containsExprRef(text)) {
-  //   const inferred = await inferType(computer, text, {
-  //     type: cellType as SerializedType,
-  //   });
-  //   return parseExpressionOrThrow(inferred.coerced!);
-  // }
+  if (containsExprRef(text)) {
+    return parseExpressionOrThrow(text);
+  }
 
   try {
     const parsedValue = await parsing(
@@ -191,7 +180,6 @@ export const parseCell = async (
                 cellUnit
               );
             }
-
             if (type.numberFormat) {
               return astNode(
                 'literal',
@@ -206,17 +194,7 @@ export const parseCell = async (
               'number' as const,
               N(result.value as DeciNumber)
             );
-            const unit = unitToAST(cellUnit);
-
-            if (unit == null) {
-              return literal;
-            }
-
-            return astNode(
-              'function-call',
-              astNode('funcref', 'implicit*'),
-              astNode('argument-list', literal, unit)
-            ) as AST.Expression;
+            return insertNumberUnit(literal, cellUnit);
           }
           case 'date':
             return dateToAST(cellType, result.value as bigint);
@@ -265,7 +243,10 @@ export const getNullReplacementValue = (
     return dateToAST(cellType, undefined);
   }
   if (cellType.kind === 'number') {
-    return astNode('literal', 'number', ZERO);
+    return insertNumberUnit(
+      astNode('literal', 'number', ZERO),
+      cellType.unit && fixCellUnit(cellType.unit)
+    );
   }
   if (cellType.kind === 'boolean') {
     return astNode('literal', 'boolean', false);

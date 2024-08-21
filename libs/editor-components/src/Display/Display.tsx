@@ -1,5 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { DraggableBlock, useUnnamedResults } from '@decipad/editor-components';
+import { DraggableBlock } from '../block-management/DraggableBlock';
+import { useUnnamedResults } from '../hooks/useUnnamedResults';
 import {
   useNodePath,
   usePathMutatorCallback,
@@ -14,6 +15,7 @@ import { ELEMENT_DISPLAY, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
   useEditorStylesContext,
+  useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
@@ -36,6 +38,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
+  const insideLayout = useInsideLayoutContext();
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
@@ -187,6 +190,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           color={color as AvailableSwatchColor}
           lineResult={res}
           formatting={element.formatting as ResultFormatting}
+          insideLayout={insideLayout}
         >
           <DisplayWidget
             openMenu={openMenu}

@@ -1,4 +1,5 @@
 /* eslint-disable jest/no-disabled-tests */
+import { describe, it, expect, beforeEach } from 'vitest';
 import type React from 'react';
 import type { MyEditor, MyElement, MyPlatePlugin } from '@decipad/editor-types';
 import {
@@ -9,9 +10,10 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
-import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 import { getComputer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
+import { createNormalizeCodeLinePlugin } from '@decipad/editor-plugin-factories';
+import { createTrailingParagraphPlugin } from '../TrailingParagraph';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
@@ -19,7 +21,11 @@ beforeEach(() => {
   const computer = getComputer();
   plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
-    plugins: [plugin, createNormalizeCodeLinePlugin(computer)],
+    plugins: [
+      plugin,
+      createTrailingParagraphPlugin(),
+      createNormalizeCodeLinePlugin(computer),
+    ],
   });
 });
 

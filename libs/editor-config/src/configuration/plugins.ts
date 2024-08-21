@@ -11,7 +11,6 @@ import {
   createBlockSelectionPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
-  createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
   createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
@@ -27,7 +26,7 @@ import {
   createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
-  createLayoutColumnsPlugin,
+  createLayoutPlugin,
   createLinkPlugin,
   createLiveConnectionPlugin,
   createLiveDataSetPlugin,
@@ -37,10 +36,8 @@ import {
   createMigrateStructuredInputs,
   createMigrateTableDropdownToId,
   createNavigationPlugin,
-  createNormalizeCodeLinePlugin,
-  createNormalizeColumnsPlugin,
+  createNormalizeLayoutPlugin,
   createNormalizeEditorPlugin,
-  createNormalizeElementIdPlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
@@ -50,7 +47,6 @@ import {
   createOperationsBlackboxPlugin,
   createPersistSelectionPlugin,
   createPlotPlugin,
-  createPotentialFormulaHighlightPlugin,
   createPreventInvalidSelectionPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
@@ -63,7 +59,16 @@ import {
   createTabSelectionPlugin,
   createMathPlugin,
   createTransformH1,
+  createStructuredKeyboard,
+  createCodeLineRootPlugin,
+  createCodeLineVarnamePlugin,
+  createCodeLineCodeTextPlugin,
 } from '@decipad/editor-plugins';
+import {
+  createCodeLineV2Plugin,
+  createNormalizeCodeLinePlugin,
+  createNormalizeElementIdPlugin,
+} from '@decipad/editor-plugin-factories';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createMyAutoformatPlugin,
@@ -96,14 +101,12 @@ import { createCaptionPlugin } from '@udecode/plate-caption';
 interface PluginOptions {
   computer: Computer;
   events?: ClientEventContextType;
-  readOnly: boolean;
   interactions?: Subject<UserInteraction>;
 }
 
 export const plugins = ({
   computer,
   events = noopPromise,
-  readOnly,
   interactions,
 }: PluginOptions) =>
   createMyPlugins(
@@ -124,7 +127,7 @@ export const plugins = ({
       createSubmitFormPlugin(),
 
       // Layout blocks
-      createLayoutColumnsPlugin(),
+      createLayoutPlugin(),
 
       // structure enforcement
       createNormalizeEditorPlugin(),
@@ -138,7 +141,7 @@ export const plugins = ({
       createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
-      createNormalizeColumnsPlugin(),
+      createNormalizeLayoutPlugin(),
 
       // Drag and drop entities
       createDndSmartRefPlugin(computer),
@@ -196,9 +199,14 @@ export const plugins = ({
 
       // language
       createCodeLinePlugin(computer),
-      createCodeLineV2Plugin(computer),
+      createCodeLineV2Plugin(
+        computer,
+        createStructuredKeyboard(computer),
+        createCodeLineRootPlugin(computer),
+        createCodeLineVarnamePlugin(computer),
+        createCodeLineCodeTextPlugin(computer)
+      ),
       createVariableDefPlugin(computer),
-      createPotentialFormulaHighlightPlugin(readOnly),
 
       // tables
       createTablePlugin(computer),

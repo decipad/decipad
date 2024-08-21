@@ -24,10 +24,10 @@
         "command": "yarn tsc -b libs/language"
       }
     },
-    "depcheck": {
+    "bench": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
+        "command": "npx vitest bench",
         "cwd": "libs/language"
       }
     }

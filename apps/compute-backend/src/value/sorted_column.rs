@@ -1,76 +1,90 @@
-use crate::types::types::{DeciValue, NCol};
+use crate::types::types::DeciResult;
+
+struct IndexedDeciResult<'a>(usize, &'a DeciResult);
+
+impl<'a> PartialEq for IndexedDeciResult<'a> {
+    fn eq(&self, other: &Self) -> bool {
+        let IndexedDeciResult(_, self_result) = self;
+        let IndexedDeciResult(_, other_result) = other;
+
+        return self_result == other_result;
+    }
+}
 
 pub struct SortedColumn {
-    column: DeciValue,
-    sorted_column: Option<DeciValue>,
+    column: DeciResult,
+    sort_map: Option<Vec<usize>>,
+    sorted_column: Option<DeciResult>,
 }
 
 impl SortedColumn {
     fn sort_and_save(&mut self) {
-        let mut cloned_column = self.column.clone();
+        let binding = self.column.clone();
 
-        match &mut cloned_column {
-            DeciValue::BooleanColumn(col) => col.sort(),
-            DeciValue::NumberColumn(col) => match col {
-                NCol::FracCol(ncol) => ncol.sort(),
-                NCol::FloatCol(ncol) => ncol.sort(),
-            },
-            DeciValue::StringColumn(col) => col.sort(),
-        };
+        let mut cloned_column: Vec<(usize, &DeciResult)> =
+            binding.as_column().iter().enumerate().collect();
 
-        self.sorted_column = Some(cloned_column);
+        cloned_column.sort_by_key(|(_, result)| *result);
+
+        self.sort_map = Some(cloned_column.iter().map(|(index, _)| *index).collect());
+
+        let result_column: Vec<DeciResult> = cloned_column
+            .iter()
+            .map(|(_, result)| (*result).clone())
+            .collect();
+
+        self.sorted_column = Some(DeciResult::Column(result_column));
     }
 
-    pub fn get_sorted(mut self) -> DeciValue {
-        if let Some(existing_sorted_column) = self.sorted_column {
-            existing_sorted_column
+    pub fn get_sorted(&mut self) -> DeciResult {
+        if let Some(existing_sorted_column) = &self.sorted_column {
+            existing_sorted_column.clone()
         } else {
             self.sort_and_save();
             self.sorted_column
-                .expect("Should not be None after `sort_and_save` call.")
+                .clone()
+                .expect("Should not be None, since sort_and_save was called.")
         }
     }
 
-    pub fn new(column: DeciValue) -> SortedColumn {
+    pub fn get_sort_map(mut self) -> Vec<usize> {
+        if let Some(sort_map) = self.sort_map {
+            sort_map
+        } else {
+            self.sort_and_save();
+            self.sort_map
+                .expect("Should not be None, since sort_and_save was called")
+        }
+    }
+
+    pub fn new(column: DeciResult) -> SortedColumn {
         SortedColumn {
             column,
             sorted_column: None,
+            sort_map: None,
         }
     }
 }
 
 #[test]
-fn sorted_simple() {
-    let float_val = DeciValue::from_floats(vec![5.0, 4.0, 3.5, 4.5, 5.1, 4.9, 5.0]);
-    let sorted_column = SortedColumn::new(float_val);
-
-    let sorted_float_col = sorted_column.get_sorted();
-
-    if let DeciValue::NumberColumn(NCol::FloatCol(floats)) = sorted_float_col {
-        for i in 0..floats.len() - 1 {
-            if floats[i] > floats[i + 1] {
-                panic!("Column is not sorted");
+fn test_sort_col() {
+    let my_col = DeciResult::Column((1..20).map(|x| DeciResult::Fraction(1, x)).collect());
+    let sorted = SortedColumn::new(my_col).get_sorted();
+    match sorted {
+        DeciResult::Column(items) => {
+            for i in 1..items.len() {
+                assert!(items[i - 1] <= items[i])
             }
         }
-    } else {
-        panic!("sorted_float_col is not of the correct type");
+        _ => panic!("Should be a column"),
     }
 }
 
 #[test]
-fn sorted_fractions() {
-    let float_val = DeciValue::from_fracs(vec![1, 5, 3], vec![2, 4, 5]);
-    let sorted_column = SortedColumn::new(float_val);
+fn test_sort_map() {
+    let my_col = DeciResult::from_float(vec![1.0, 5.0, 3.0, 4.0]);
 
-    let sorted_float_col = sorted_column.get_sorted();
+    let sorted_column = SortedColumn::new(my_col);
 
-    if let DeciValue::NumberColumn(NCol::FracCol(fracs)) = sorted_float_col {
-        for i in 0..fracs.len() - 1 {
-            if fracs[i] > fracs[i + 1] {
-                panic!("Column is not sorted");
-            }
-        }
-    } else {
-        panic!("sorted_float_col is not of the correct type");
-    }
+    assert_eq!(sorted_column.get_sort_map(), vec![0, 2, 3, 1]);
 }

@@ -1,10 +1,10 @@
+import { it, describe, beforeEach, expect } from 'vitest';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { AnnotationsProvider } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import type {
@@ -65,21 +65,9 @@ describe('Variable def expression element', () => {
     });
 
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
     );
   });
 
@@ -144,21 +132,9 @@ describe('Variable def slider element', () => {
     });
 
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
     );
   });
 

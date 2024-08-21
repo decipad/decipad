@@ -1,6 +1,6 @@
 import type { Program } from '@decipad/computer-interfaces';
 import type {
-  ColumnsElement,
+  LayoutElement,
   ParagraphElement,
   TableElement,
   TableCaptionElement,
@@ -24,6 +24,7 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_TITLE,
   ELEMENT_TAB,
+  ELEMENT_DATA_TAB,
 } from '@decipad/editor-types';
 import { prettyPrintAST, getComputer } from '@decipad/computer';
 import { getOnly } from '@decipad/utils';
@@ -35,6 +36,11 @@ describe('editorToProgram', () => {
     const editor = createTestEditorController('id');
     editor.children = [
       { type: ELEMENT_TITLE, id: '1', children: [{ text: '' }] },
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'data-tab',
+        children: [],
+      },
       {
         type: ELEMENT_TAB,
         id: 'tab1',
@@ -69,7 +75,7 @@ describe('editorToProgram', () => {
               mkVariableDef('columns/1', 'a', '12.34'),
               mkVariableDef('columns/2', 'b', '45.67'),
             ],
-          } as ColumnsElement,
+          } as LayoutElement,
           {
             type: ELEMENT_PARAGRAPH,
             id: 'paragraph',
@@ -160,7 +166,7 @@ describe('editorToProgram', () => {
     expect(table).toMatchInlineSnapshot(`"(table TableName)"`);
 
     expect(tableCol).toMatchInlineSnapshot(
-      `"(table-column-assign (tablepartialdef TableName) (coldef ColName) (column "CellData") 0)"`
+      `"(table-column-assign (tablepartialdef TableName) (coldef ColName) (column "CellData") 0 1)"`
     );
   });
 });

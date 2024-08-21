@@ -1,7 +1,7 @@
 /* eslint-disable no-labels */
 import { createStore } from 'zustand';
 import { UAParser } from 'ua-parser-js';
-import { take } from 'rxjs';
+import { Subject, take } from 'rxjs';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
@@ -24,7 +24,21 @@ const COMPUTER_DEBOUNCE = 100;
 
 const initialState = (): Omit<
   NotebookState,
-  'initEditor' | 'destroy' | 'setInitialFocusDone' | 'computer'
+  | 'initEditor'
+  | 'destroy'
+  | 'setInitialFocusDone'
+  | 'computer'
+  | 'isAddingOrEditingVariable'
+  | 'editingVariableId'
+  | 'setAddVariable'
+  | 'setEditingVariable'
+  | 'closeDataDrawer'
+  | 'handleExpandedBlockId'
+  | 'setPermission'
+  | 'setAnnotations'
+  | 'permission'
+  | 'expandedBlockId'
+  | 'annotations'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -38,6 +52,7 @@ const initialState = (): Omit<
     }) as unknown as EnhancedPromise<DocSyncEditor>;
   return {
     blockProcessor: undefined,
+    controller: undefined,
     syncClientState: 'idle',
     editor: undefined,
     loadedFromLocal: false,
@@ -52,6 +67,7 @@ const initialState = (): Omit<
       return resolveNotebookLoadedPromise;
     },
     liveConnectionWorker: once(() => createLiveConnectWorker()),
+    editorChanges: new Subject(),
   };
 };
 
@@ -258,6 +274,7 @@ export const createNotebookStore = (
 
       set({
         editor: docSyncEditor,
+        controller,
         notebookHref: isServerSideRendering() ? '' : window.location.pathname,
         syncClientState: 'created',
         loadedFromLocal: false,
@@ -272,6 +289,7 @@ export const createNotebookStore = (
     setInitialFocusDone: () => {
       set({ initialFocusDone: true });
     },
+
     destroy: () => {
       const { syncClientState, editor, liveConnectionWorker } = get();
       if (syncClientState === 'created') {
@@ -281,5 +299,49 @@ export const createNotebookStore = (
         set({ ...initialState(), destroyed: true });
         onDestroy();
       }
+    },
+
+    // Data Drawer
+
+    isAddingOrEditingVariable: undefined,
+    editingVariableId: undefined,
+
+    setAddVariable() {
+      set(() => ({
+        isAddingOrEditingVariable: 'create',
+        editingVariableId: undefined,
+      }));
+    },
+
+    setEditingVariable(id) {
+      set(() => ({
+        isAddingOrEditingVariable: 'edit',
+        editingVariableId: id,
+      }));
+    },
+
+    closeDataDrawer() {
+      set(() => ({
+        isAddingOrEditingVariable: undefined,
+        editingVariableId: undefined,
+      }));
+    },
+
+    // Annotations
+
+    annotations: [],
+    expandedBlockId: undefined,
+    permission: undefined,
+
+    handleExpandedBlockId(id) {
+      set(() => ({ expandedBlockId: id }));
+    },
+
+    setPermission(permission) {
+      set(() => ({ permission }));
+    },
+
+    setAnnotations(annotations) {
+      set(() => ({ annotations }));
     },
   }));

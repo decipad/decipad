@@ -25,6 +25,11 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   'ENABLE_COMMENTS',
   'GOOGLE_SHEET_INTEGRATION',
+  'PRIVATE_LINK_ANALYTICS',
+
+  'DATA_DRAWER',
+
+  'NAV_SIDEBAR',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
