@@ -4,6 +4,7 @@ import { N } from '@decipad/number';
 import { materializeResult } from '@decipad/language';
 import { Computer } from './computer';
 import { getIdentifiedBlocks } from './testUtils';
+import { describe, it, expect } from 'vitest';
 
 describe('cache', () => {
   it('epoch starts in 1', async () => {
@@ -18,7 +19,7 @@ describe('cache', () => {
         (r) => r.type === 'computer-result' && r.epoch
       )
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         1n,
         1n,
         1n,
@@ -37,7 +38,7 @@ describe('cache', () => {
         (r) => r.type === 'computer-result' && r.epoch
       )
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         1n,
         1n,
         1n,
@@ -52,7 +53,7 @@ describe('cache', () => {
         (r) => r.type === 'computer-result' && r.epoch
       )
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         1n,
         1n,
         2n,
@@ -68,7 +69,7 @@ describe('cache', () => {
         (r) => r.type === 'computer-result' && r.epoch
       )
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         3n,
         1n,
         3n,
@@ -91,7 +92,7 @@ describe('first works', () => {
       await computer.computeDeltaRequest({ program: { upsert: program } })
     );
     expect(Object.keys(results.blockResults)).toMatchInlineSnapshot(`
-      Array [
+      [
         "block-0",
         "block-1",
         "block-1_0",

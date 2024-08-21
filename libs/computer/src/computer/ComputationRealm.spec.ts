@@ -3,6 +3,7 @@
 import { Value, Time, buildType } from '@decipad/language';
 import { testProgramBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 let realm: ComputationRealm;
 beforeEach(() => {
@@ -50,7 +51,7 @@ describe('getIndexLabels', () => {
 
     expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
       Map {
-        "DimName" => Array [
+        "DimName" => [
           "One",
           "Two",
           "Three",
@@ -71,7 +72,7 @@ describe('getIndexLabels', () => {
 
     expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
       Map {
-        "DimName" => Array [
+        "DimName" => [
           "One",
           "Two",
           "Three",
@@ -97,7 +98,7 @@ describe('getIndexLabels', () => {
 
     expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
       Map {
-        "Diabetes" => Array [
+        "Diabetes" => [
           "1",
           "2",
         ],
@@ -132,7 +133,7 @@ describe('getIndexLabels', () => {
 
     expect(await realm.getIndexLabels()).toMatchInlineSnapshot(`
       Map {
-        "Dates" => Array [
+        "Dates" => [
           "2020-01",
         ],
       }

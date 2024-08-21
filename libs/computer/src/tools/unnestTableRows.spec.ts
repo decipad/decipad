@@ -10,6 +10,7 @@ import { all, from } from '@decipad/generator-utils';
 import { Computer } from '../computer/Computer';
 import { getIdentifiedBlocks } from '../testUtils';
 import { unnestTableRows } from './unnestTableRows';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 describe('unnestTableRows', () => {
   it('unnests materialized table rows', async () => {
@@ -33,10 +34,10 @@ describe('unnestTableRows', () => {
 
     expect([...(await all(unnestTableRows(explanation, result)))])
       .toMatchInlineSnapshot(`
-          Array [
-            Object {
-              "labelInfo": Array [
-                Object {
+          [
+            {
+              "labelInfo": [
+                {
                   "indexAtThisDimension": 0,
                   "indexName": "Table",
                   "indexesOfRemainingLengthsAreZero": true,
@@ -45,8 +46,8 @@ describe('unnestTableRows', () => {
                   "productOfRemainingLengths": 1,
                 },
               ],
-              "result": Object {
-                "type": Object {
+              "result": {
+                "type": {
                   "kind": "number",
                   "unit": null,
                 },
@@ -58,9 +59,9 @@ describe('unnestTableRows', () => {
                 },
               },
             },
-            Object {
-              "labelInfo": Array [
-                Object {
+            {
+              "labelInfo": [
+                {
                   "indexAtThisDimension": 1,
                   "indexName": "Table",
                   "indexesOfRemainingLengthsAreZero": true,
@@ -69,8 +70,8 @@ describe('unnestTableRows', () => {
                   "productOfRemainingLengths": 1,
                 },
               ],
-              "result": Object {
-                "type": Object {
+              "result": {
+                "type": {
                   "kind": "number",
                   "unit": null,
                 },
@@ -107,10 +108,10 @@ describe('unnestTableRows', () => {
 
     expect([...(await all(unnestTableRows(explanation, result)))])
       .toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "labelInfo": Array [
-            Object {
+      [
+        {
+          "labelInfo": [
+            {
               "indexAtThisDimension": 0,
               "indexName": "Table",
               "indexesOfRemainingLengthsAreZero": true,
@@ -119,8 +120,8 @@ describe('unnestTableRows', () => {
               "productOfRemainingLengths": 1,
             },
           ],
-          "result": Object {
-            "type": Object {
+          "result": {
+            "type": {
               "kind": "number",
               "unit": null,
             },
@@ -132,9 +133,9 @@ describe('unnestTableRows', () => {
             },
           },
         },
-        Object {
-          "labelInfo": Array [
-            Object {
+        {
+          "labelInfo": [
+            {
               "indexAtThisDimension": 1,
               "indexName": "Table",
               "indexesOfRemainingLengthsAreZero": true,
@@ -143,8 +144,8 @@ describe('unnestTableRows', () => {
               "productOfRemainingLengths": 1,
             },
           ],
-          "result": Object {
-            "type": Object {
+          "result": {
+            "type": {
               "kind": "number",
               "unit": null,
             },
@@ -177,16 +178,16 @@ describe('unnestTableRows', () => {
         ?.result as Result.Result<'column'>;
       expect(await computer.explainDimensions$.get(result))
         .toMatchInlineSnapshot(`
-              Array [
-                Object {
+              [
+                {
                   "dimensionLength": 2,
                   "indexedBy": undefined,
                   "labels": undefined,
                 },
-                Object {
+                {
                   "dimensionLength": 3,
                   "indexedBy": "Table",
-                  "labels": Array [
+                  "labels": [
                     "10",
                     "20",
                     "30",
@@ -261,20 +262,20 @@ describe('unnestTableRows', () => {
     );
 
     expect(explanation).toMatchInlineSnapshot(`
-          Array [
-            Object {
+          [
+            {
               "dimensionLength": 3,
               "indexedBy": "Table1",
-              "labels": Array [
+              "labels": [
                 "a",
                 "b",
                 "c",
               ],
             },
-            Object {
+            {
               "dimensionLength": 3,
               "indexedBy": "Table2",
-              "labels": Array [
+              "labels": [
                 "d",
                 "e",
                 "f",

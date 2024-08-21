@@ -1,11 +1,12 @@
 import { getUsedIdentifiers } from './getUsedIdentifiers';
+import { it, expect } from 'vitest';
 
 it('does nothing when there are no identifiers (I)', () => {
-  expect(getUsedIdentifiers('1+1')).toMatchInlineSnapshot(`Array []`);
+  expect(getUsedIdentifiers('1+1')).toMatchInlineSnapshot(`[]`);
 });
 
 it('does nothing when there are no identifiers (II)', () => {
-  expect(getUsedIdentifiers('1+1')).toMatchInlineSnapshot(`Array []`);
+  expect(getUsedIdentifiers('1+1')).toMatchInlineSnapshot(`[]`);
 });
 
 it('finds variable refs', () => {

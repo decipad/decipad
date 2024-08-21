@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { parseStatementOrThrow } from '@decipad/language';
 import { findSymbolsUsed, getDefinedSymbol, setIntersection } from './many';
+import { it, expect } from 'vitest';
 
 it('figures out what symbol a statement creates, if any', () => {
   expect(getDefinedSymbol(parseStatementOrThrow('A=1'))).toEqual('A');

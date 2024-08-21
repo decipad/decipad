@@ -12,6 +12,7 @@ import {
 } from './getStatementsToEvict';
 import { testBlocks, testProgramBlocks } from '../testUtils';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
+import { describe, it, expect } from 'vitest';
 
 describe('findSymbolErrors', () => {
   it('finds variables which are reassigned', () => {

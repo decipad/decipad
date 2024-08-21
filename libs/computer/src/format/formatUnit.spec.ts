@@ -3,6 +3,7 @@ import { N } from '@decipad/number';
 import { Unit } from '@decipad/language';
 import { formatUnit, simpleFormatUnit } from './formatUnit';
 import { U, u } from '../testUtils';
+import { describe, it, expect } from 'vitest';
 
 const meter = u('meters');
 const second = u('seconds');

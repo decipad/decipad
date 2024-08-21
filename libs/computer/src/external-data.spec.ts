@@ -10,6 +10,7 @@ import {
 import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { getDefined, timeout } from '@decipad/utils';
+import { it, expect } from 'vitest';
 
 function getProgram(
   tableId: string,
@@ -90,13 +91,13 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -105,8 +106,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -139,13 +140,13 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -154,8 +155,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -180,13 +181,13 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -195,8 +196,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,

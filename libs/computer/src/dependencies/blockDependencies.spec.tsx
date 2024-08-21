@@ -1,4 +1,5 @@
 import { computerWithBlocks } from '../testUtils';
+import { it, expect } from 'vitest';
 
 it('tracks variable on empty computer', async () => {
   const computer = await computerWithBlocks();

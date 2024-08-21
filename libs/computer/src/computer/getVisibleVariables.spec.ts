@@ -4,6 +4,7 @@ import { getDefined } from '@decipad/utils';
 import { getVisibleVariables } from './getVisibleVariables';
 import { testProgram } from '../testUtils';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
+import { it, expect } from 'vitest';
 
 it('finds variables that are in the context', async () => {
   const program = programToComputerProgram(
@@ -15,7 +16,7 @@ it('finds variables that are in the context', async () => {
 
   expect(getVisibleVariables(program, 'block-2', inferContext))
     .toMatchInlineSnapshot(`
-      Object {
+      {
         "global": Set {
           "exprRef_block_0",
           "exprRef_block_1",
@@ -41,7 +42,7 @@ it('finds variables visible in a table column assign', async () => {
 
   expect(getVisibleVariables(program, 'block-1', inferContext))
     .toMatchInlineSnapshot(`
-      Object {
+      {
         "global": Set {
           "exprRef_block_0",
           "Table",

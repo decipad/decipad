@@ -12,10 +12,11 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/computer"],
       "options": {
-        "jestConfig": "libs/computer/jest.config.js"
+        "command": "npx vitest --run",
+        "cwd": "appls/backend-tests"
       }
     },
     "typecheck": {
