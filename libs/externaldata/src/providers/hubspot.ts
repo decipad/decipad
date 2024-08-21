@@ -2,7 +2,7 @@ import { app, thirdParty } from '@decipad/backend-config';
 import { z } from 'zod';
 import { HubspotProvider } from './types';
 
-const resultValidator = z.object({
+const accessTokenValidator = z.object({
   access_token: z.string(),
   refresh_token: z.string(),
   token_type: z.union([z.literal('bearer'), z.literal('Bearer')]),
@@ -67,7 +67,7 @@ export const hubspot = (): HubspotProvider => {
           body: formData,
         });
 
-        const validatedResult = resultValidator.parse(await res.json());
+        const validatedResult = accessTokenValidator.parse(await res.json());
         const userInfo = userInfoValidator.parse(
           await getUserInfo(validatedResult.access_token)
         );
@@ -81,8 +81,38 @@ export const hubspot = (): HubspotProvider => {
           resourceName: userInfo.resourceName,
         };
       } catch (err) {
-        throw new Error('Error while getting hubspot access token: ', err);
+        throw new Error(
+          `Error while getting hubspot access token: ${JSON.stringify(err)}`
+        );
       }
+    },
+    async refreshAccessToken(refreshToken: string) {
+      const formData = new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_secret: clientSecret,
+        client_id: clientId,
+        refresh_token: refreshToken,
+      });
+
+      const res = await fetch(this.accessTokenUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData,
+      });
+      const newToken = await res.json();
+
+      const refreshAccessTokenRes = accessTokenValidator.parse({
+        token_type: 'bearer',
+        ...newToken,
+      });
+
+      return {
+        accessToken: refreshAccessTokenRes.access_token,
+        refreshToken: refreshAccessTokenRes.refresh_token,
+        expiresIn: refreshAccessTokenRes.expires_in.toString(),
+      };
     },
   };
 };

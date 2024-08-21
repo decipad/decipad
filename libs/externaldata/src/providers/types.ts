@@ -44,6 +44,11 @@ export type NotionProvider = BaseProvider & {
 
 export type HubspotProvider = BaseProvider & {
   type: 'hubspot';
+  refreshAccessToken: (refreshToken: string) => Promise<{
+    accessToken: string;
+    expiresIn: string;
+    refreshToken: string;
+  }>;
 };
 
 export type GoogleSheetProvider = BaseProvider &
