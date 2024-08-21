@@ -1,4 +1,11 @@
-import { cssVar, p13Bold, p13Medium, p14Regular, red400 } from '@decipad/ui';
+import {
+  cssVar,
+  p12Regular,
+  p13Bold,
+  p13Medium,
+  p14Regular,
+  red400,
+} from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const DataDrawerEditor = styled.div({
@@ -148,6 +155,7 @@ export const DataDrawerKeysWrapper = styled.div({
   borderRadius: '16px',
 
   '> footer': {
+    ...p12Regular,
     color: cssVar('textDefault'),
 
     display: 'flex',
