@@ -180,9 +180,11 @@ const resolvers: Resolvers = {
         .filter((w): w is Workspace => w != null)
         .map((w) => {
           // small hack to handle existing workspaces
-          if (!w.plan) {
-            w.plan = w.isPremium ? 'pro' : 'free';
-          }
+          w.isPremium = true;
+          w.plan = 'personal';
+          // if (!w.plan) {
+          //   w.plan = w.isPremium ? 'pro' : 'free';
+          // }
           return w;
         });
 
