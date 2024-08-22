@@ -183,6 +183,11 @@ export const NotebookSpacingWrapper = styled.div([
     '&::-webkit-scrollbar-track': {
       backgroundColor: cssVar('backgroundMain'),
     },
+
+    '@media print': {
+      overflowX: 'visible',
+      overflowY: 'visible',
+    },
   },
 ]);
 
