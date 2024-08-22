@@ -5,12 +5,13 @@ import {
 import { useNotebookRoute } from '@decipad/routing';
 import * as Popover from '@radix-ui/react-popover';
 import { Button, Toggle } from '../../../shared';
-import * as Styled from './styles';
+import * as Styled from '../styles';
 
 export const Permissions = () => {
   const [, unsafePermissions] = useUnsafePermissionsMutation();
   const { notebookId } = useNotebookRoute();
   const [data] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+
   const permissionType = data.data?.getPadById?.myPermissionType;
   return (
     <Popover.Root>

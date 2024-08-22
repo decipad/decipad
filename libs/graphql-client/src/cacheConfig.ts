@@ -25,6 +25,7 @@ import type {
   UserQuery,
   Workspace,
   WorkspaceNotebookFragment,
+  WorkspaceSubscription,
 } from './generated';
 import {
   GetExternalDataSourcesWorkspaceDocument,
@@ -571,7 +572,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           return data;
         });
       },
-      unsafeDevOnlyPermissionOverrideHackersBeware: (_, args, cache) => {
+      unsafeDevOnlyPermissionOverride: (_, args, cache) => {
         cache.writeFragment(
           gql`
             fragment _ on Pad {
@@ -580,6 +581,36 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
             }
           `,
           { id: args.id, myPermissionType: args.permissionType ?? null }
+        );
+      },
+      unsafeDevOnlyPlanOverride: (_, args, cache) => {
+        const isPremium = !!(args.plan ?? null);
+        const newSubscription: WorkspaceSubscription | null = isPremium
+          ? {
+              credits: 10_000,
+              id: '123',
+              paymentStatus: 'paid',
+              queries: 100_000,
+              storage: 100_000,
+              readers: 20,
+              editors: 20,
+            }
+          : null;
+        cache.writeFragment(
+          gql`
+            fragment _ on Workspace {
+              id
+              plan
+              isPremium
+              workspaceSubscription
+            }
+          `,
+          {
+            id: args.workspaceId,
+            plan: args.plan ?? null,
+            isPremium,
+            workspaceSubscription: newSubscription,
+          }
         );
       },
       updateSelf: (_result, args, cache) => {

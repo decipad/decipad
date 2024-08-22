@@ -18,6 +18,7 @@ export default {
     },
   },
   Mutation: {
-    unsafeDevOnlyPermissionOverrideHackersBeware: () => true,
+    unsafeDevOnlyPermissionOverride: () => true,
+    unsafeDevOnlyPlanOverride: () => true,
   },
 };

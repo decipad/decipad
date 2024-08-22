@@ -258,7 +258,8 @@ export type Mutation = {
   shareWorkspaceWithEmail: Workspace;
   syncWorkspaceSeats: WorkspaceSubscription;
   undeleteAttachment?: Maybe<Scalars['Boolean']['output']>;
-  unsafeDevOnlyPermissionOverrideHackersBeware: Scalars['Boolean']['output'];
+  unsafeDevOnlyPermissionOverride: Scalars['Boolean']['output'];
+  unsafeDevOnlyPlanOverride: Scalars['Boolean']['output'];
   unshareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithUser: ExternalDataSource;
   unshareNotebookWithSecret?: Maybe<Scalars['Boolean']['output']>;
@@ -601,10 +602,16 @@ export type MutationUndeleteAttachmentArgs = {
 };
 
 
-export type MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs = {
+export type MutationUnsafeDevOnlyPermissionOverrideArgs = {
   id: Scalars['String']['input'];
   permissionType?: InputMaybe<PermissionType>;
   resourceType: ExternalDataSourceOwnership;
+};
+
+
+export type MutationUnsafeDevOnlyPlanOverrideArgs = {
+  plan?: InputMaybe<SubscriptionPlansNames>;
+  workspaceId: Scalars['String']['input'];
 };
 
 
@@ -1627,7 +1634,15 @@ export type UnsafePermissionsMutationVariables = Exact<{
 }>;
 
 
-export type UnsafePermissionsMutation = { __typename?: 'Mutation', unsafeDevOnlyPermissionOverrideHackersBeware: boolean };
+export type UnsafePermissionsMutation = { __typename?: 'Mutation', unsafeDevOnlyPermissionOverride: boolean };
+
+export type UnsafePlanMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  plan?: InputMaybe<SubscriptionPlansNames>;
+}>;
+
+
+export type UnsafePlanMutation = { __typename?: 'Mutation', unsafeDevOnlyPlanOverride: boolean };
 
 export type UnshareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -2726,7 +2741,7 @@ export function useUnarchiveNotebookMutation() {
 };
 export const UnsafePermissionsDocument = gql`
     mutation UnsafePermissions($id: String!, $permissionType: PermissionType, $resourceType: ExternalDataSourceOwnership!) {
-  unsafeDevOnlyPermissionOverrideHackersBeware(
+  unsafeDevOnlyPermissionOverride(
     id: $id
     permissionType: $permissionType
     resourceType: $resourceType
@@ -2736,6 +2751,15 @@ export const UnsafePermissionsDocument = gql`
 
 export function useUnsafePermissionsMutation() {
   return Urql.useMutation<UnsafePermissionsMutation, UnsafePermissionsMutationVariables>(UnsafePermissionsDocument);
+};
+export const UnsafePlanDocument = gql`
+    mutation UnsafePlan($workspaceId: String!, $plan: SubscriptionPlansNames) {
+  unsafeDevOnlyPlanOverride(workspaceId: $workspaceId, plan: $plan)
+}
+    `;
+
+export function useUnsafePlanMutation() {
+  return Urql.useMutation<UnsafePlanMutation, UnsafePlanMutationVariables>(UnsafePlanDocument);
 };
 export const UnshareNotebookWithSecretDocument = gql`
     mutation UnshareNotebookWithSecret($id: ID!, $secret: String!) {
@@ -3718,7 +3742,8 @@ export type GraphCacheOptimisticUpdaters = {
   shareWorkspaceWithEmail?: GraphCacheOptimisticMutationResolver<MutationShareWorkspaceWithEmailArgs, WithTypename<Workspace>>,
   syncWorkspaceSeats?: GraphCacheOptimisticMutationResolver<MutationSyncWorkspaceSeatsArgs, WithTypename<WorkspaceSubscription>>,
   undeleteAttachment?: GraphCacheOptimisticMutationResolver<MutationUndeleteAttachmentArgs, Maybe<Scalars['Boolean']>>,
-  unsafeDevOnlyPermissionOverrideHackersBeware?: GraphCacheOptimisticMutationResolver<MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs, Scalars['Boolean']>,
+  unsafeDevOnlyPermissionOverride?: GraphCacheOptimisticMutationResolver<MutationUnsafeDevOnlyPermissionOverrideArgs, Scalars['Boolean']>,
+  unsafeDevOnlyPlanOverride?: GraphCacheOptimisticMutationResolver<MutationUnsafeDevOnlyPlanOverrideArgs, Scalars['Boolean']>,
   unshareExternalDataSourceWithRole?: GraphCacheOptimisticMutationResolver<MutationUnshareExternalDataSourceWithRoleArgs, Maybe<Scalars['Boolean']>>,
   unshareExternalDataSourceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareExternalDataSourceWithUserArgs, WithTypename<ExternalDataSource>>,
   unshareNotebookWithSecret?: GraphCacheOptimisticMutationResolver<MutationUnshareNotebookWithSecretArgs, Maybe<Scalars['Boolean']>>,
@@ -3817,7 +3842,8 @@ export type GraphCacheUpdaters = {
     shareWorkspaceWithEmail?: GraphCacheUpdateResolver<{ shareWorkspaceWithEmail: WithTypename<Workspace> }, MutationShareWorkspaceWithEmailArgs>,
     syncWorkspaceSeats?: GraphCacheUpdateResolver<{ syncWorkspaceSeats: WithTypename<WorkspaceSubscription> }, MutationSyncWorkspaceSeatsArgs>,
     undeleteAttachment?: GraphCacheUpdateResolver<{ undeleteAttachment: Maybe<Scalars['Boolean']> }, MutationUndeleteAttachmentArgs>,
-    unsafeDevOnlyPermissionOverrideHackersBeware?: GraphCacheUpdateResolver<{ unsafeDevOnlyPermissionOverrideHackersBeware: Scalars['Boolean'] }, MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs>,
+    unsafeDevOnlyPermissionOverride?: GraphCacheUpdateResolver<{ unsafeDevOnlyPermissionOverride: Scalars['Boolean'] }, MutationUnsafeDevOnlyPermissionOverrideArgs>,
+    unsafeDevOnlyPlanOverride?: GraphCacheUpdateResolver<{ unsafeDevOnlyPlanOverride: Scalars['Boolean'] }, MutationUnsafeDevOnlyPlanOverrideArgs>,
     unshareExternalDataSourceWithRole?: GraphCacheUpdateResolver<{ unshareExternalDataSourceWithRole: Maybe<Scalars['Boolean']> }, MutationUnshareExternalDataSourceWithRoleArgs>,
     unshareExternalDataSourceWithUser?: GraphCacheUpdateResolver<{ unshareExternalDataSourceWithUser: WithTypename<ExternalDataSource> }, MutationUnshareExternalDataSourceWithUserArgs>,
     unshareNotebookWithSecret?: GraphCacheUpdateResolver<{ unshareNotebookWithSecret: Maybe<Scalars['Boolean']> }, MutationUnshareNotebookWithSecretArgs>,

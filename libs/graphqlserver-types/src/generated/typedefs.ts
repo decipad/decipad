@@ -307,10 +307,14 @@ extend type Subscription {
 }
 
 extend type Mutation {
-  unsafeDevOnlyPermissionOverrideHackersBeware(
+  unsafeDevOnlyPermissionOverride(
     id: String!
     permissionType: PermissionType
     resourceType: ExternalDataSourceOwnership!
+  ): Boolean!
+  unsafeDevOnlyPlanOverride(
+    workspaceId: String!
+    plan: SubscriptionPlansNames
   ): Boolean!
 }
 input LogEntry {

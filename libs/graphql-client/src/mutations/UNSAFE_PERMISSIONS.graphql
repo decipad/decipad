@@ -3,7 +3,7 @@ mutation UnsafePermissions(
   $permissionType: PermissionType
   $resourceType: ExternalDataSourceOwnership!
 ) {
-  unsafeDevOnlyPermissionOverrideHackersBeware(
+  unsafeDevOnlyPermissionOverride(
     id: $id
     permissionType: $permissionType
     resourceType: $resourceType

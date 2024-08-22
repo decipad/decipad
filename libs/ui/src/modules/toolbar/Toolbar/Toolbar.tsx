@@ -5,23 +5,43 @@ import { Deci } from '../../../icons';
 import { CSSDebugToggle } from '../CSSDebugToggle/CSSDebugToggle';
 import { FeatureFlagsSwitcher } from '../FeatureFlagsSwitcher/FeatureFlagsSwitcher';
 import { FramerateIndicator } from '../FramerateIndicator/FramerateIndicator';
-import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 import { Permissions } from '../Permissions/Permissions';
+import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 
+import { Plans } from '../Plans/Plans';
 import * as Styled from './styles';
+
+const inputSequence: string[] = [];
 
 export const Toolbar = () => {
   const [hidden, setHidden] = useState<boolean>(true);
   useWindowListener(
     'keydown',
     (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.shiftKey &&
-        event.key?.toLowerCase() === 'f'
-      ) {
-        setHidden((prev) => !prev);
-      }
+      const konamiCode = [
+        'ArrowUp',
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowLeft',
+        'ArrowRight',
+        'b',
+        'a',
+      ];
+
+      const handleKeyPress = (key: string) => {
+        inputSequence.push(key);
+        if (inputSequence.length > konamiCode.length) {
+          inputSequence.shift();
+        }
+        if (inputSequence.join('') === konamiCode.join('')) {
+          setHidden((prev) => !prev);
+        }
+      };
+
+      handleKeyPress(event.key);
     },
     true
   );
@@ -45,6 +65,7 @@ export const Toolbar = () => {
               <FramerateIndicator />
               <FeatureFlagsSwitcher />
               <Permissions />
+              <Plans />
               <ThemeToggle />
               <CSSDebugToggle />
             </Styled.Tools>
