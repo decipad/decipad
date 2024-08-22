@@ -308,7 +308,8 @@ extend type Subscription {
 
 extend type Mutation {
   unsafeDevOnlyPermissionOverrideHackersBeware(
-    permissionType: PermissionType!
+    id: String!
+    permissionType: PermissionType
     resourceType: ExternalDataSourceOwnership!
   ): Boolean!
 }

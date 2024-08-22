@@ -602,7 +602,8 @@ export type MutationUndeleteAttachmentArgs = {
 
 
 export type MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs = {
-  permissionType: PermissionType;
+  id: Scalars['String']['input'];
+  permissionType?: InputMaybe<PermissionType>;
   resourceType: ExternalDataSourceOwnership;
 };
 
@@ -1618,6 +1619,15 @@ export type UnarchiveNotebookMutationVariables = Exact<{
 
 
 export type UnarchiveNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, canPublicDuplicate?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, plan?: SubscriptionPlansNames | null, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', id: string, credits: number, queries: number, storage: number, seats?: number | null } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, attachments: Array<{ __typename?: 'Attachment', id: string, fileName: string, fileType: string, fileSize: number, url: string }> } };
+
+export type UnsafePermissionsMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  permissionType?: InputMaybe<PermissionType>;
+  resourceType: ExternalDataSourceOwnership;
+}>;
+
+
+export type UnsafePermissionsMutation = { __typename?: 'Mutation', unsafeDevOnlyPermissionOverrideHackersBeware: boolean };
 
 export type UnshareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -2713,6 +2723,19 @@ export const UnarchiveNotebookDocument = gql`
 
 export function useUnarchiveNotebookMutation() {
   return Urql.useMutation<UnarchiveNotebookMutation, UnarchiveNotebookMutationVariables>(UnarchiveNotebookDocument);
+};
+export const UnsafePermissionsDocument = gql`
+    mutation UnsafePermissions($id: String!, $permissionType: PermissionType, $resourceType: ExternalDataSourceOwnership!) {
+  unsafeDevOnlyPermissionOverrideHackersBeware(
+    id: $id
+    permissionType: $permissionType
+    resourceType: $resourceType
+  )
+}
+    `;
+
+export function useUnsafePermissionsMutation() {
+  return Urql.useMutation<UnsafePermissionsMutation, UnsafePermissionsMutationVariables>(UnsafePermissionsDocument);
 };
 export const UnshareNotebookWithSecretDocument = gql`
     mutation UnshareNotebookWithSecret($id: ID!, $secret: String!) {

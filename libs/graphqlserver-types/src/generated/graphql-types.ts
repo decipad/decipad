@@ -601,7 +601,8 @@ export type MutationUndeleteAttachmentArgs = {
 
 
 export type MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs = {
-  permissionType: PermissionType;
+  id: Scalars['String']['input'];
+  permissionType?: InputMaybe<PermissionType>;
   resourceType: ExternalDataSourceOwnership;
 };
 
@@ -1714,7 +1715,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   shareWorkspaceWithEmail?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationShareWorkspaceWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
   syncWorkspaceSeats?: Resolver<ResolversTypes['WorkspaceSubscription'], ParentType, ContextType, RequireFields<MutationSyncWorkspaceSeatsArgs, 'id'>>;
   undeleteAttachment?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUndeleteAttachmentArgs, 'attachmentId'>>;
-  unsafeDevOnlyPermissionOverrideHackersBeware?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs, 'permissionType' | 'resourceType'>>;
+  unsafeDevOnlyPermissionOverrideHackersBeware?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs, 'id' | 'resourceType'>>;
   unshareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithRoleArgs, 'id' | 'roleId'>>;
   unshareExternalDataSourceWithUser?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithUserArgs, 'id' | 'userId'>>;
   unshareNotebookWithSecret?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareNotebookWithSecretArgs, 'id' | 'secret'>>;
