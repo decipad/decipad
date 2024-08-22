@@ -572,6 +572,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         });
       },
       unsafeDevOnlyPermissionOverrideHackersBeware: (_, args, cache) => {
+        console.log({ args, cache });
         cache.writeFragment(
           gql`
             fragment _ on Pad {
@@ -579,7 +580,7 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               myPermissionType
             }
           `,
-          { id: args.id, myPermissionType: args.permissionType }
+          { id: args.id, myPermissionType: args.permissionType ?? null }
         );
       },
       updateSelf: (_result, args, cache) => {

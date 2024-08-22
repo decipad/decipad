@@ -55,7 +55,7 @@ export const Permissions = () => {
                     case 'Incognito':
                       unsafePermissions({
                         id: notebookId,
-                        permissionType: undefined,
+                        permissionType: null,
                         resourceType: 'PAD',
                       });
                       break;
