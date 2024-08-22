@@ -303,7 +303,7 @@
     "lodash.zip": "^4.2.0",
     "lru-cache": "^10.4.3",
     "lucide-react": "0.429.0",
-    "luxon": "3.4.0",
+    "luxon": "3.5.0",
     "mailersend": "^2.2.0",
     "md5": "^2.3.0",
     "mdast": "^3.0.0",
