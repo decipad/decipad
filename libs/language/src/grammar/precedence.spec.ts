@@ -1,4 +1,5 @@
 import { parseBlockOrThrow, prettyPrintAST, runCode } from '..';
+import { it, expect, describe } from 'vitest';
 
 /* eslint-disable no-await-in-loop */
 /* eslint-disable jest/expect-expect */

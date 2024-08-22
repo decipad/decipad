@@ -5,6 +5,7 @@ import {
   sortTimeUnits,
 } from './index';
 import { parseUTCDate } from './testUtils';
+import { it, expect } from 'vitest';
 
 const d = parseUTCDate;
 

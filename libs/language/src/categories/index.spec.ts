@@ -5,6 +5,7 @@ import { col, categories } from '@decipad/language-utils';
 import { inferCategories } from '.';
 import type { ScopedInferContext, TRealm } from '../scopedRealm';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
+import { it, expect, beforeEach } from 'vitest';
 
 let testRealm: TRealm;
 let testContext: ScopedInferContext;

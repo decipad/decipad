@@ -12,6 +12,7 @@ import {
   fromDate,
 } from './testUtils';
 import { runCode } from './run';
+import { describe, it, expect, test } from 'vitest';
 
 test('function declaration', async () => {
   expect(

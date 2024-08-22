@@ -2,6 +2,7 @@ import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { num } from '@decipad/language-utils';
 import { parseSimpleValue } from './parseSimpleValue';
+import { it, expect } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

@@ -1,4 +1,5 @@
 import { runCode } from '../run';
+import { it, expect, describe } from 'vitest';
 
 describe('list operators', () => {
   it('concatenates lists', async () => {

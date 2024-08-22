@@ -32,6 +32,7 @@ import { getErrSpec } from './type/getErrorSpec';
 import type { FromJSArg } from '../../language-types/src/Value';
 import { fromJS, getColumnLike } from '../../language-types/src/Value';
 import { functionCallValue, run } from './interpreter';
+import { expect } from 'vitest';
 
 export const runAST = async (
   block: AST.Block,

@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 import type { AST, Result } from '@decipad/language-interfaces';
 import { runAST, serializeType, validateResult } from '.';
 import { anyMappingToMap } from '@decipad/utils';
+import { it, expect, describe } from 'vitest';
 
 const TEST_COLUMN_LENGTH = 10_000;
 const OPS = ['+', '-', '/', '*', 'mod', '^'] as const;

@@ -4,6 +4,7 @@ import { PersistentSymbolStream } from './PersistentSymbolStream';
 import { UnknownSymbolStream } from './UnknownSymbolStream';
 import { Value, buildType } from '..';
 import { N } from '@decipad/number';
+import { it, expect, describe } from 'vitest';
 
 const testSymbolStream = (): SymbolStream => ({
   typeStream: new BehaviorSubject(buildType.number()),

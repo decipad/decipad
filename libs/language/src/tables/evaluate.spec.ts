@@ -16,6 +16,7 @@ import {
 import { runAST } from '..';
 
 import { usesRecursion } from './evaluate';
+import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

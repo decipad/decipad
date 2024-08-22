@@ -7,6 +7,7 @@ import {
   simpleValueToString,
   simpleValueUnitToString,
 } from './simpleValueToString';
+import { it, expect } from 'vitest';
 
 it('turns a simplistic value AST into a string', () => {
   expect(

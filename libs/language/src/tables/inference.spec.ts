@@ -7,6 +7,7 @@ import { inferStatement } from '../infer';
 import { objectToMap } from '../testUtils';
 import { inferTable, inferTableColumnPerCell } from './inference';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
+import { it, expect, describe } from 'vitest';
 
 const nilCtx = makeInferContext({
   initialGlobalScope: new Map([['SomeCol', t.column(t.number())]]),

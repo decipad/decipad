@@ -5,6 +5,7 @@ import { buildType as T } from '@decipad/language-types';
 import { c, n, r, tiered, tieredDef, U } from '@decipad/language-utils';
 import { inferTiered } from './inferTiered';
 import { makeInferContext, ScopedRealm } from '../scopedRealm';
+import { it, expect, describe } from 'vitest';
 
 describe('inferTiered', () => {
   it('infers to error if empty', async () => {

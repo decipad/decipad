@@ -13,6 +13,7 @@ import {
 } from '@decipad/language-utils';
 import { parseBlock } from '../index';
 import { date } from '../../date';
+import { it, expect } from 'vitest';
 
 const testParse = (source: string, ...expected: AST.Statement[]) => {
   expect(parseBlock(source)?.solution).toMatchObject(n('block', ...expected));

@@ -3,6 +3,7 @@ import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { l, genericIdent, ne, U, u } from '@decipad/language-utils';
 import { getType, getValue } from './of-directive';
 import { testGetType, testGetValue } from './testUtils';
+import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

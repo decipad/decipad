@@ -2,6 +2,7 @@ import DeciNumber from '@decipad/number';
 import { serializeType } from '.';
 import { runCodeForVariables } from './testUtils';
 import type { Result } from '@decipad/language-interfaces';
+import { it, expect, describe } from 'vitest';
 
 describe('tree builtin', () => {
   it('works with aggregations', async () => {

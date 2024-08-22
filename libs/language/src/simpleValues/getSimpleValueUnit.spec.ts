@@ -1,6 +1,7 @@
 import { decilang, prettyPrintAST } from '..';
 import type { SimpleValueAST } from './common';
 import { getSimpleValueUnit } from './getSimpleValueUnit';
+import { it, expect } from 'vitest';
 
 const snapshot = (exp?: SimpleValueAST | '%') =>
   exp === '%' ? '%' : exp ? prettyPrintAST(exp) : undefined;

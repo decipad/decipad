@@ -2,6 +2,7 @@ import stringify from 'json-stringify-safe';
 import type { TStackFrame } from './index';
 import { createStack } from './index';
 import type { StackFrame } from './Stack';
+import { it, expect, describe, beforeEach } from 'vitest';
 
 let stack: StackFrame<string>;
 beforeEach(() => {

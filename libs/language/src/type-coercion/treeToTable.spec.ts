@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 import { Unknown } from '@decipad/language-interfaces';
 import { ScopedRealm, Value, buildType, makeInferContext } from '..';
 import { treeToTable } from './treeToTable';
+import { it, expect, describe } from 'vitest';
 
 describe('treeToTable value', () => {
   const emptyMeta = undefined;

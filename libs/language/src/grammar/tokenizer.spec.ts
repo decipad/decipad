@@ -1,5 +1,6 @@
 import stringify from 'json-stringify-safe';
 import { tokenizer, tokenize } from './tokenizer';
+import { it, expect, describe } from 'vitest';
 
 const testTokenizer = (input: string) =>
   Array.from(tokenizer.reset(input))

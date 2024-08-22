@@ -1,4 +1,5 @@
 import { isValue } from './isValue';
+import { it, expect } from 'vitest';
 
 it('returns true on empty expression', () => {
   expect(isValue('')).toBeTruthy();

@@ -1,4 +1,5 @@
 import { tokenize, BracketCounter } from './tokenizer'; // avoid import cycle
+import { it, expect, describe } from 'vitest';
 
 const runBracketCounter = (source: string) => {
   const counter = new BracketCounter();

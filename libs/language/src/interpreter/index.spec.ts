@@ -19,6 +19,7 @@ import { run, runOne } from './index';
 import { date } from '../date';
 import { AST } from '@decipad/language-interfaces';
 import { TRealm } from '../scopedRealm';
+import { it, expect, describe } from 'vitest';
 
 describe('interpreter', () => {
   const interpret = async (

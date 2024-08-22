@@ -1,4 +1,5 @@
 import { runCode } from '..';
+import { it, expect, describe } from 'vitest';
 
 describe('dimension coersion', () => {
   it('single items (non-col) are expanded to fit the currently known table size', async () => {

@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { n, block, match, matchDef } from '@decipad/language-utils';
 import { runAST } from '..';
+import { it, expect, describe } from 'vitest';
 
 describe('evaluateMatch', () => {
   it('errors if no match matches', async () => {

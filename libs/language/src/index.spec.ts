@@ -21,6 +21,7 @@ import {
   runAST,
   runCodeForVariables,
 } from './testUtils';
+import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

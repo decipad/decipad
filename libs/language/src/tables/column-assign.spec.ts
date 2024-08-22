@@ -10,6 +10,7 @@ import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import type { ScopedInferContext, TRealm } from '..';
 import { ScopedRealm, makeInferContext, parseExpressionOrThrow } from '..';
 import { jsCol } from '../testUtils';
+import { it, expect, describe, beforeEach } from 'vitest';
 
 let ctx: ScopedInferContext;
 let realm: TRealm;

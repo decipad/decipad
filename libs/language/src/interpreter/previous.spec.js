@@ -1,5 +1,6 @@
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
 import { CURRENT_COLUMN_SYMBOL, mapWithPrevious } from './previous';
+import { expect, describe, beforeAll } from 'vitest';
 
 describe('mapWithPrevious', () => {
   const rows = [1, 2, 4];

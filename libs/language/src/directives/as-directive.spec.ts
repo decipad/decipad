@@ -18,6 +18,7 @@ import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 import { ScopedRealm, makeInferContext, runASTAndGetContext } from '..';
+import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

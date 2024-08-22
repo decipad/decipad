@@ -7,6 +7,7 @@ import {
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { dimSwapTypes, dimSwapValues } from './dimSwap';
+import { it, expect } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

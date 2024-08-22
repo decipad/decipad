@@ -5,6 +5,7 @@ import { buildType as t } from '@decipad/language-types';
 import { match, matchDef, n } from '@decipad/language-utils';
 import { inferMatch } from './inferMatch';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
+import { it, expect, describe } from 'vitest';
 
 describe('inferMatch', () => {
   it('infers to nothing if empty', async () => {

@@ -1,4 +1,5 @@
 import { parseSimpleValueUnit } from './parseSimpleValueUnit';
+import { it, expect } from 'vitest';
 
 it('doesnt read numbers', () => {
   expect(parseSimpleValueUnit('10 km')).toMatchInlineSnapshot(`undefined`);

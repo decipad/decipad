@@ -1,4 +1,5 @@
 import { parseStatementOrThrow, prettyPrintAST } from '../..';
+import { it, expect } from 'vitest';
 
 it('parses simple of directive', () => {
   expect(

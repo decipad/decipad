@@ -6,6 +6,7 @@ import { ScopedRealm, inferBlock, makeInferContext } from '..';
 import { getErrSpec } from '../type';
 import { inferFunction } from './functions';
 import { inferProgram } from '.';
+import { it, expect, describe } from 'vitest';
 
 describe('function inference', () => {
   it('Accepts arguments types and returns a return type', async () => {
