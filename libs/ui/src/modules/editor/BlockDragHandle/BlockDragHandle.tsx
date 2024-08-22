@@ -123,6 +123,7 @@ const plusStyle = css(handleButtonStyle, {
 });
 
 interface BlockDragHandleProps {
+  readonly blockId: string;
   readonly children?: ReactNode;
   readonly menuOpen?: boolean;
   readonly dependenciesForBlock?: BlockDependents[];
@@ -138,7 +139,7 @@ interface BlockDragHandleProps {
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
-  readonly onMoveToTab?: (tabId: string) => void;
+  readonly onMoveToTab: (blockId: string, tabId: string) => void;
   readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
@@ -156,6 +157,7 @@ interface BlockDragHandleProps {
 // eslint-disable-next-line complexity
 export const BlockDragHandle = ({
   children,
+  blockId,
   menuOpen = false,
   isHidden = false,
   isMultipleSelection = false,
@@ -303,7 +305,7 @@ export const BlockDragHandle = ({
                   <MenuItem
                     key={t.id}
                     icon={<TabIcon />}
-                    onSelect={() => onMoveToTab(t.id)}
+                    onSelect={() => onMoveToTab(blockId, t.id)}
                     testid={`move-to-tab-${i}`}
                   >
                     <div css={{ minWidth: '132px' }}>{t.name}</div>

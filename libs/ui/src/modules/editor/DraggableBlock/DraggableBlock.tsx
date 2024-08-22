@@ -33,6 +33,9 @@ const hiddenFocusedStyle = css({
 });
 
 interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
+  readonly onMoveToTab: (blockId: string, tabId: string) => void;
+  readonly blockId: string;
+
   readonly isSelected?: boolean;
   readonly isHidden?: boolean;
   readonly isBeingDragged?: boolean;
@@ -52,7 +55,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onAdd?: () => void;
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
-  readonly onMoveToTab?: (tabId: string) => void;
+
   readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly showLine?: boolean;
@@ -127,6 +130,7 @@ export const DraggableBlock = ({
   isCentered = false,
   hasPreviousSibling,
 
+  blockId,
   aiPanel,
 
   isDownloadable,
@@ -220,6 +224,7 @@ export const DraggableBlock = ({
         >
           <BlockDragHandle
             menuOpen={menuOpen}
+            blockId={blockId}
             isHidden={isHidden}
             isMultipleSelection={isMultipleSelection}
             dependenciesForBlock={dependenciesForBlock}

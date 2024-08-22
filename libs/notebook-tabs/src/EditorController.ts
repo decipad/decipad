@@ -470,13 +470,17 @@ export class EditorController implements RootEditorController {
       // moving a node from one tab to another
       const [tabIndex, translatedOp] = translateOpDown(op);
 
-      const sourceNode = getDefined(
-        getNode(this.mirrorEditor, op.newPath)
-      ) as TDescendant;
+      const sourceNode = getNode(this.mirrorEditor, op.newPath) as
+        | TDescendant
+        | undefined;
 
       const offsetTabIndex = getOffsetIndex(tabIndex);
 
-      if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
+      if (
+        IsTab(sourceBlock) &&
+        translatedOp.path.length > 0 &&
+        sourceNode != null
+      ) {
         this.tabEditors[offsetTabIndex].apply({
           type: 'remove_node',
           path: translatedOp.path,
@@ -484,6 +488,9 @@ export class EditorController implements RootEditorController {
           FROM_ROOT: true,
         });
       }
+
+      // todo:  fix this shit
+
       if (IsTab(targetBlock)) {
         this.tabEditors[offsetTabIndex].apply({
           type: 'insert_node',

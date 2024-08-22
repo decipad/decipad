@@ -1,17 +1,10 @@
 import {
   useComputer,
-  useMoveToTab,
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import type {
-  MyEditor,
-  MyElement,
-  TopLevelValue,
-  MyNode,
-} from '@decipad/editor-types';
+import type { MyEditor, MyElement, MyNode } from '@decipad/editor-types';
 import { requirePathBelowBlock, setSelection } from '@decipad/editor-utils';
-import type { TNodeEntry } from '@udecode/plate-common';
 import {
   findNode,
   findNodePath,
@@ -20,15 +13,13 @@ import {
   insertElements,
   removeNodes,
   setNodes,
-  withoutNormalizing,
 } from '@udecode/plate-common';
-import {
-  blockSelectionSelectors,
-  blockSelectionStore,
-} from '@udecode/plate-selection';
+import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useCallback } from 'react';
 import utils from './utils';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { controllerActionsFactory } from '@decipad/notebook-tabs';
+import { assert } from '@decipad/utils';
 
 type OnDelete = (() => void) | 'none' | undefined;
 
@@ -41,6 +32,13 @@ function getSelection(): [boolean, Set<string>] {
   const selected = blockSelectionSelectors.selectedIds() as Set<string>;
   return [selected.size > 1, selected];
 }
+
+export const useFancyBlockActions = () => {
+  const controller = useNotebookWithIdState((s) => s.controller);
+  assert(controller != null);
+
+  return controllerActionsFactory(controller);
+};
 
 export const useBlockActions = ({ editor, element }: BlockActionParams) => {
   const nodePath = useNodePath(element);
@@ -90,54 +88,6 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
       }
     },
     [editor, element]
-  );
-
-  const moveTab = useMoveToTab();
-  const controller = useNotebookWithIdState((s) => s.controller);
-
-  const onMoveTab = useCallback(
-    (tabId: string) =>
-      withoutNormalizing(editor, () => {
-        if (!nodePath) return;
-        if (!controller) {
-          throw new Error('cannot find editor controller');
-        }
-
-        const [isMultipleSelection, blockSelectedIds] = getSelection();
-
-        if (!isMultipleSelection) {
-          controller.whileMoving(() => {
-            onDelete();
-            moveTab(tabId, element as TopLevelValue);
-          });
-          return;
-        }
-
-        const entries: TNodeEntry<TopLevelValue>[] = [];
-
-        for (const id of blockSelectedIds.values()) {
-          const entry = findNode<TopLevelValue>(editor, { match: { id } });
-          if (!entry) continue;
-
-          entries.push(entry);
-        }
-
-        entries.sort(([, aPath], [, bPath]) => aPath[0] - bPath[0]);
-
-        for (let i = 0; i < entries.length; i += 1) {
-          // entry = [node, path]
-          // so we are selecting the first number, of the path, of the first entry.
-
-          controller.whileMoving(() => {
-            removeNodes(editor, { at: [entries[0][1][0]] });
-            moveTab(tabId, entries[i][0]);
-          });
-        }
-
-        // Reset the selection
-        blockSelectionStore.set.selectedIds(new Set());
-      }),
-    [editor, nodePath, controller, onDelete, moveTab, element]
   );
 
   const onDuplicate = useCallback(async () => {
@@ -193,5 +143,5 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
     [editor, setIsHidden]
   );
 
-  return { onDelete, onMoveTab, onDuplicate, onShowHide };
+  return { onDelete, onDuplicate, onShowHide };
 };
