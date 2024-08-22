@@ -4,7 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { useNotebookRoute } from '@decipad/routing';
 import * as Popover from '@radix-ui/react-popover';
-import { Button, Toggle } from '../../../shared';
+import { Toggle } from '../../../shared';
 import * as Styled from '../styles';
 
 const subscriptionPlansNames = [
@@ -59,15 +59,6 @@ export const Plans = () => {
               {plan}
             </Styled.ToggleLabel>
           ))}
-
-          <Button
-            type="tertiaryAlt"
-            onClick={() => {
-              window.location.reload();
-            }}
-          >
-            Save & Reload
-          </Button>
         </Styled.Wrapper>
       </Popover.Content>
     </Popover.Root>
