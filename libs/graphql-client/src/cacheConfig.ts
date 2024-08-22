@@ -572,7 +572,6 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         });
       },
       unsafeDevOnlyPermissionOverrideHackersBeware: (_, args, cache) => {
-        console.log({ args, cache });
         cache.writeFragment(
           gql`
             fragment _ on Pad {
