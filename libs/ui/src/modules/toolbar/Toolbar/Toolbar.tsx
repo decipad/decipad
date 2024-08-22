@@ -14,7 +14,11 @@ import * as Styled from './styles';
 const inputSequence: string[] = [];
 
 export const Toolbar = () => {
-  const [hidden, setHidden] = useState<boolean>(true);
+  const [hidden, setHidden] = useState<boolean>(() => {
+    const storedHidden = localStorage.getItem('deciMateHidden');
+    return storedHidden === null ? true : JSON.parse(storedHidden);
+  });
+
   useWindowListener(
     'keydown',
     (event: KeyboardEvent) => {
@@ -37,7 +41,11 @@ export const Toolbar = () => {
           inputSequence.shift();
         }
         if (inputSequence.join('') === konamiCode.join('')) {
-          setHidden((prev) => !prev);
+          setHidden((prev) => {
+            const newState = !prev;
+            localStorage.setItem('deciMateHidden', JSON.stringify(newState));
+            return newState;
+          });
         }
       };
 
