@@ -76,7 +76,9 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
     useState(false);
 
   const [open, setOpen] = useState(false);
+  const [updating, isUpdating] = useState(false);
 
+  console.log({ isAdmin, isPublic, link, publishingState });
   return (
     <div css={S.innerPopUpStyles}>
       {isAdmin && (
@@ -134,14 +136,20 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       {!isPublic && (
                         <Button
                           type="tertiaryAlt"
-                          onClick={() => {
-                            onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
-                            onPublish(notebookId);
+                          onClick={async () => {
+                            isUpdating(true);
+                            await onUpdatePublish(
+                              notebookId,
+                              'PUBLICLY_HIGHLIGHTED'
+                            );
+                            await onPublish(notebookId);
+                            isUpdating(false);
                           }}
                         >
                           Create public link
                         </Button>
                       )}
+                      {updating && <p>LOL</p>}
                       {isPublic && (
                         <>
                           <Button
@@ -160,14 +168,11 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                 onPublish(notebookId);
                               }}
                             >
-                              {publishedVersionState === 'first-time-publish' &&
-                                'Publish link'}
-
                               {publishedVersionState ===
                                 'unpublished-changes' && 'Publish changes'}
                             </Button>
                           )}
-                          {publishedVersionState !== 'first-time-publish' && (
+                          {
                             <CopyToClipboard
                               text={link}
                               options={{ format: 'text/plain' }}
@@ -191,7 +196,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                 Copy link
                               </Button>
                             </CopyToClipboard>
-                          )}
+                          }
                         </>
                       )}
                     </>
@@ -242,14 +247,11 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                 onPublish(notebookId);
                               }}
                             >
-                              {publishedVersionState === 'first-time-publish' &&
-                                'Publish link'}
-
                               {publishedVersionState ===
                                 'unpublished-changes' && 'Publish changes'}
                             </Button>
                           )}
-                          {publishedVersionState !== 'first-time-publish' && (
+                          {
                             <CopyToClipboard
                               text={link}
                               options={{ format: 'text/plain' }}
@@ -273,7 +275,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                 Copy link
                               </Button>
                             </CopyToClipboard>
-                          )}
+                          }
 
                           <input
                             type="text"
@@ -413,11 +415,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       <div css={S.horizontalGroupStyles}>
                         <Button
                           size="extraSlim"
-                          type={
-                            publishedVersionState === 'first-time-publish'
-                              ? 'primaryBrand'
-                              : 'tertiaryAlt'
-                          }
+                          type={'tertiaryAlt'}
                           onClick={() => onPublish(notebookId)}
                           testId="publish-changes"
                         >
@@ -426,15 +424,13 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               !open && (
                                 <Dot noBorder size={8} position="relative" />
                               )}
-                            {publishedVersionState === 'first-time-publish'
-                              ? 'Publish'
-                              : 'Publish with new changes'}
+                            {'Updated shared document'}
                           </span>
                         </Button>
                       </div>
                     </div>
                   )}
-                  {publishedVersionState !== 'first-time-publish' && (
+                  {
                     <div css={S.groupStyles}>
                       <div css={S.clipboardWrapperStyles}>
                         <div css={S.copyButtonStyles}>
@@ -485,7 +481,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                         </p>
                       </div>
                     </div>
-                  )}
+                  }
                 </S.BasicGap>
               )}
             </>

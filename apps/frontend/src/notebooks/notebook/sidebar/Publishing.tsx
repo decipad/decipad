@@ -6,16 +6,12 @@ import type {
   Publish_State,
 } from '@decipad/graphql-client';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
-import type {
-  NotebookMetaActionsReturn,
-  PublishedVersionState,
-} from '@decipad/interfaces';
+import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { NotebookAliases, NotebookPublishingPopUp } from '@decipad/ui';
 import type { FC } from 'react';
-import { useCallback, useState } from 'react';
 import {
   useNotebookAccessActions,
   useNotebookMetaActions,
@@ -54,87 +50,17 @@ interface PublishLocalActionsReturn {
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
 
-//
-// Locally we need to hold on before sending backend requests.
-// - When the user uses the dropdown to select "public",
-// they must hit the "Publish" button before we actually set anything on the backend.
-//
-// - So we need a little local state.
-//
-// @note uses 'useGetNotebookMetaQuery'.
-//
-function usePublishLocalActions(
-  notebookId: string,
-  { onPublishNotebook, onUpdatePublishState }: PublicLocalActionsProps
-): PublishLocalActionsReturn {
-  const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
-  });
-
-  const currentPublishingState = getPublishingState(meta.data?.getPadById);
-
-  const [localPublishState, setLocalPublishState] = useState<
-    Publish_State | undefined
-  >(undefined);
-
-  const onUpdatePublish = useCallback<
-    NotebookMetaActionsReturn['onUpdatePublishState']
-  >(
-    async (id, desiredState) => {
-      if (currentPublishingState === 'PRIVATE' && desiredState !== 'PRIVATE') {
-        // special logic.
-        // We only want to update the backend AFTER the user clicks
-        // "Publish" green button, so we need some frontend controls.
-
-        setLocalPublishState(desiredState);
-        return;
-      }
-
-      setLocalPublishState(desiredState);
-      return onUpdatePublishState(id, desiredState);
-    },
-    [onUpdatePublishState, currentPublishingState]
-  );
-
-  const onPublish = useCallback<NotebookMetaActionsReturn['onPublishNotebook']>(
-    async (id) => {
-      if (localPublishState != null) {
-        await onUpdatePublishState(id, localPublishState);
-        setLocalPublishState(undefined);
-      }
-
-      return onPublishNotebook(id);
-    },
-    [localPublishState, onPublishNotebook, onUpdatePublishState]
-  );
-
-  return {
-    localPublishState,
-    setLocalPublishState,
-    onUpdatePublish,
-    onPublish,
-  };
-}
-
 const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
 
   const actions = useNotebookMetaActions();
-  const localPublish = usePublishLocalActions(notebookId, {
-    onUpdatePublishState: actions.onUpdatePublishState,
-    onPublishNotebook: actions.onPublishNotebook,
-  });
-  const _publishedVersionState = usePublishedVersionState({
+
+  const publishedVersionState = usePublishedVersionState({
     notebookId,
     docsync,
   });
-
-  const publishedVersionState: PublishedVersionState =
-    localPublish.localPublishState != null
-      ? 'first-time-publish'
-      : _publishedVersionState;
 
   const accessActions = useNotebookAccessActions();
   const [selectedTab, onChangeSelectedTab] = useNotebookMetaData((s) => [
@@ -166,8 +92,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
 
   const allowInviting = canInviteEditors || canInviteReaders;
 
-  const publishingState =
-    localPublish.localPublishState ?? getPublishingState(data);
+  const publishingState = getPublishingState(data);
 
   return (
     <div
@@ -192,8 +117,8 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         notebookId={notebookId}
         publishingState={publishingState}
         publishedVersionState={publishedVersionState}
-        onUpdatePublish={localPublish.onUpdatePublish}
-        onPublish={localPublish.onPublish}
+        onUpdatePublish={actions.onUpdatePublishState}
+        onPublish={actions.onPublishNotebook}
         onAddAlias={actions.onAddAlias}
         onRemoveAlias={actions.onRemoveAlias}
         onInvite={accessActions.onInviteByEmail}

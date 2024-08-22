@@ -3,12 +3,12 @@ import { getLocalNotebookUpdates } from '@decipad/docsync';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import type { PublishedVersionState } from '@decipad/interfaces';
 import { PublishedVersionName } from '@decipad/interfaces';
+import { toSlateDoc } from '@decipad/slate-yjs';
 import { canonicalize } from 'json-canonicalize';
 import md5 from 'md5';
 import { useEffect, useMemo, useState } from 'react';
 import { concat, debounce, interval, take } from 'rxjs';
 import { Doc, applyUpdate } from 'yjs';
-import { toSlateDoc } from '@decipad/slate-yjs';
 
 export interface Props {
   readonly notebookId: string;
@@ -85,13 +85,6 @@ export function usePublishedVersionState({
     const s = anyChangeDelayedSub.subscribe(() => {
       if (publishedStateHash == null) {
         setHasUnpublishedChanges('up-to-date');
-        return;
-      }
-
-      // We are published, but dont yet have a snapshot.
-      // This means its the first time the user is publishing.
-      if (publishedSnapshot == null) {
-        setHasUnpublishedChanges('first-time-publish');
         return;
       }
 

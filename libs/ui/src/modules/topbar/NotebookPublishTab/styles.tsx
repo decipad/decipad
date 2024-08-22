@@ -302,8 +302,7 @@ export const PublishedDate: FC<{
     currentSnapshot == null ||
     currentSnapshot.createdAt == null ||
     currentSnapshot.updatedAt == null ||
-    publishedVersionState == null ||
-    publishedVersionState === 'first-time-publish'
+    publishedVersionState == null
   ) {
     return null;
   }
