@@ -24,9 +24,8 @@ async function getUserInfo(
     }
   );
   const userInfo = await result.json();
-
   return {
-    resourceId: userInfo.hub_id,
+    resourceId: userInfo.hub_id.toString(),
     resourceName: userInfo.user,
   };
 }
