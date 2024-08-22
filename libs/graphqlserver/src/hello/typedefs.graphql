@@ -1,3 +1,10 @@
 extend type Subscription {
   hello: String
 }
+
+extend type Mutation {
+  unsafeDevOnlyPermissionOverrideHackersBeware(
+    permissionType: PermissionType!
+    resourceType: ExternalDataSourceOwnership!
+  ): Boolean!
+}

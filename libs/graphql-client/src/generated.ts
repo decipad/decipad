@@ -258,6 +258,7 @@ export type Mutation = {
   shareWorkspaceWithEmail: Workspace;
   syncWorkspaceSeats: WorkspaceSubscription;
   undeleteAttachment?: Maybe<Scalars['Boolean']['output']>;
+  unsafeDevOnlyPermissionOverrideHackersBeware: Scalars['Boolean']['output'];
   unshareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithUser: ExternalDataSource;
   unshareNotebookWithSecret?: Maybe<Scalars['Boolean']['output']>;
@@ -597,6 +598,12 @@ export type MutationSyncWorkspaceSeatsArgs = {
 
 export type MutationUndeleteAttachmentArgs = {
   attachmentId: Scalars['ID']['input'];
+};
+
+
+export type MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs = {
+  permissionType: PermissionType;
+  resourceType: ExternalDataSourceOwnership;
 };
 
 
@@ -3688,6 +3695,7 @@ export type GraphCacheOptimisticUpdaters = {
   shareWorkspaceWithEmail?: GraphCacheOptimisticMutationResolver<MutationShareWorkspaceWithEmailArgs, WithTypename<Workspace>>,
   syncWorkspaceSeats?: GraphCacheOptimisticMutationResolver<MutationSyncWorkspaceSeatsArgs, WithTypename<WorkspaceSubscription>>,
   undeleteAttachment?: GraphCacheOptimisticMutationResolver<MutationUndeleteAttachmentArgs, Maybe<Scalars['Boolean']>>,
+  unsafeDevOnlyPermissionOverrideHackersBeware?: GraphCacheOptimisticMutationResolver<MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs, Scalars['Boolean']>,
   unshareExternalDataSourceWithRole?: GraphCacheOptimisticMutationResolver<MutationUnshareExternalDataSourceWithRoleArgs, Maybe<Scalars['Boolean']>>,
   unshareExternalDataSourceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareExternalDataSourceWithUserArgs, WithTypename<ExternalDataSource>>,
   unshareNotebookWithSecret?: GraphCacheOptimisticMutationResolver<MutationUnshareNotebookWithSecretArgs, Maybe<Scalars['Boolean']>>,
@@ -3786,6 +3794,7 @@ export type GraphCacheUpdaters = {
     shareWorkspaceWithEmail?: GraphCacheUpdateResolver<{ shareWorkspaceWithEmail: WithTypename<Workspace> }, MutationShareWorkspaceWithEmailArgs>,
     syncWorkspaceSeats?: GraphCacheUpdateResolver<{ syncWorkspaceSeats: WithTypename<WorkspaceSubscription> }, MutationSyncWorkspaceSeatsArgs>,
     undeleteAttachment?: GraphCacheUpdateResolver<{ undeleteAttachment: Maybe<Scalars['Boolean']> }, MutationUndeleteAttachmentArgs>,
+    unsafeDevOnlyPermissionOverrideHackersBeware?: GraphCacheUpdateResolver<{ unsafeDevOnlyPermissionOverrideHackersBeware: Scalars['Boolean'] }, MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs>,
     unshareExternalDataSourceWithRole?: GraphCacheUpdateResolver<{ unshareExternalDataSourceWithRole: Maybe<Scalars['Boolean']> }, MutationUnshareExternalDataSourceWithRoleArgs>,
     unshareExternalDataSourceWithUser?: GraphCacheUpdateResolver<{ unshareExternalDataSourceWithUser: WithTypename<ExternalDataSource> }, MutationUnshareExternalDataSourceWithUserArgs>,
     unshareNotebookWithSecret?: GraphCacheUpdateResolver<{ unshareNotebookWithSecret: Maybe<Scalars['Boolean']> }, MutationUnshareNotebookWithSecretArgs>,

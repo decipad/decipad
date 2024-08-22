@@ -257,6 +257,7 @@ export type Mutation = {
   shareWorkspaceWithEmail: Workspace;
   syncWorkspaceSeats: WorkspaceSubscription;
   undeleteAttachment?: Maybe<Scalars['Boolean']['output']>;
+  unsafeDevOnlyPermissionOverrideHackersBeware: Scalars['Boolean']['output'];
   unshareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithUser: ExternalDataSource;
   unshareNotebookWithSecret?: Maybe<Scalars['Boolean']['output']>;
@@ -596,6 +597,12 @@ export type MutationSyncWorkspaceSeatsArgs = {
 
 export type MutationUndeleteAttachmentArgs = {
   attachmentId: Scalars['ID']['input'];
+};
+
+
+export type MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs = {
+  permissionType: PermissionType;
+  resourceType: ExternalDataSourceOwnership;
 };
 
 
@@ -1707,6 +1714,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   shareWorkspaceWithEmail?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationShareWorkspaceWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
   syncWorkspaceSeats?: Resolver<ResolversTypes['WorkspaceSubscription'], ParentType, ContextType, RequireFields<MutationSyncWorkspaceSeatsArgs, 'id'>>;
   undeleteAttachment?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUndeleteAttachmentArgs, 'attachmentId'>>;
+  unsafeDevOnlyPermissionOverrideHackersBeware?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnsafeDevOnlyPermissionOverrideHackersBewareArgs, 'permissionType' | 'resourceType'>>;
   unshareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithRoleArgs, 'id' | 'roleId'>>;
   unshareExternalDataSourceWithUser?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithUserArgs, 'id' | 'userId'>>;
   unshareNotebookWithSecret?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareNotebookWithSecretArgs, 'id' | 'secret'>>;

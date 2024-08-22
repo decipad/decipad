@@ -6,6 +6,8 @@ import { CSSDebugToggle } from '../CSSDebugToggle/CSSDebugToggle';
 import { FeatureFlagsSwitcher } from '../FeatureFlagsSwitcher/FeatureFlagsSwitcher';
 import { FramerateIndicator } from '../FramerateIndicator/FramerateIndicator';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
+import { Permissions } from '../Permissions/Permissions';
+
 import * as Styled from './styles';
 
 export const Toolbar = () => {
@@ -42,6 +44,7 @@ export const Toolbar = () => {
             <Styled.Tools>
               <FramerateIndicator />
               <FeatureFlagsSwitcher />
+              <Permissions />
               <ThemeToggle />
               <CSSDebugToggle />
             </Styled.Tools>
