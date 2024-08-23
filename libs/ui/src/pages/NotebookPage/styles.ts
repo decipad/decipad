@@ -53,6 +53,8 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
   },
 
   '@media print': {
+    '& > header': hideOnPrint,
+
     height: 'unset',
   },
 }));
