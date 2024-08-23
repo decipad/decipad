@@ -205,9 +205,19 @@ export const publishNewChangesStyles = css({
   display: 'flex',
   alignItems: 'baseline',
   gap: '14px',
+  height: 60,
   backgroundColor: cssVar('backgroundAccent'),
   borderRadius: 6,
   padding: 14,
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    left: '50%',
+    transform: 'translateX(475%) translateY(45px)',
+    borderWidth: '8px',
+    borderStyle: 'solid',
+    borderColor: '#f00 transparent transparent transparent',
+  },
 });
 
 const publishWritingP = css(p14Medium, { color: cssVar('textHeavy') });
