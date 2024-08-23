@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable jest/no-standalone-expect */
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { searchTemplates } from './searchTemplates';

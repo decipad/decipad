@@ -1,4 +1,5 @@
-import { Array as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
+import { expect, describe, it } from 'vitest';
+import { as YArray, Doc as YDoc, Map as YMap, Text as YText } from 'yjs';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import { toSlateNode, toSyncElement } from './convert';
 import type { SyncElement } from '../model';
@@ -116,8 +117,7 @@ describe('converts from tab element to yjs', () => {
     expect(syncElement.get('children')).toBeInstanceOf(YArray);
     expect(syncElement.get('children').get(0)).toBeInstanceOf(YMap);
     expect(syncElement.get('children').get(0).get('children')).toBeInstanceOf(
-      YArray
-    );
+      Y    );
     expect(
       syncElement.get('children').get(0).get('children').get(0).get('text')
     ).toBeInstanceOf(YText);

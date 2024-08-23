@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { groupIdentifiers } from './groupIdentifiers';
 
 it('groups identifiers', () => {

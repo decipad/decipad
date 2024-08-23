@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react-hooks';
 import { useLocalStorage } from './useLocalStorage';

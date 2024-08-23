@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import type { TEditor, TElement } from '@udecode/plate-common';
 import { createPlateEditor, normalizeEditor } from '@udecode/plate-common';

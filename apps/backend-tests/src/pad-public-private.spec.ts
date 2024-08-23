@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable camelcase */
 import { describe } from 'vitest';
 import type { Workspace, Pad } from '@decipad/backendtypes';

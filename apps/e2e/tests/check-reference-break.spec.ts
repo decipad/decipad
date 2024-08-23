@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import { Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/008-simple-inline-number-notebook.json';

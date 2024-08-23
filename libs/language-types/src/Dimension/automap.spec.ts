@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type DeciNumber from '@decipad/number';
 import { N, ZERO, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { Type, buildType as t } from '../Type';
@@ -291,9 +292,9 @@ describe('automapValues', () => {
     );
 
     expect(await materializeOneResult(result.getData())).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          Array [
+      [
+        [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -307,7 +308,7 @@ describe('automapValues', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -321,7 +322,7 @@ describe('automapValues', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -343,8 +344,8 @@ describe('automapValues', () => {
         await Promise.all(calledOnValues.map(async (v) => v.getData()))
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -358,7 +359,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -372,7 +373,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -386,7 +387,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -400,7 +401,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -414,7 +415,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -551,13 +552,13 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A1",
               "A2",
               "A3",
             ],
-            Array [
+            [
               "B1",
               "B2",
               "B3",
@@ -584,13 +585,13 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A-1",
               "A-2",
               "A-3",
             ],
-            Array [
+            [
               "B-1",
               "B-2",
               "B-3",
@@ -617,14 +618,14 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
-              Array [
+          [
+            [
+              [
                 "A1a",
                 "A1b",
                 "A1c",
               ],
-              Array [
+              [
                 "A2a",
                 "A2b",
                 "A2c",
@@ -652,12 +653,12 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A,1",
               "A;1",
             ],
-            Array [
+            [
               "B,2",
               "B;2",
             ],
@@ -693,13 +694,13 @@ describe('automapValues', () => {
           ).getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
-          Array [
+        [
+          [
             "a1 A1",
             "b1 B1",
             "c1 C1",
           ],
-          Array [
+          [
             "a2 A2",
             "b2 B2",
             "c2 C2",
@@ -863,7 +864,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -896,7 +897,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,

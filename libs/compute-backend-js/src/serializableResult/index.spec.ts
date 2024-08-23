@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable func-names */
 /* eslint-disable no-bitwise */
 import { describe, expect, it } from 'vitest';

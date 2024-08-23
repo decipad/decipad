@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi, beforeEach, it, expect } from 'vitest';
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable import/no-extraneous-dependencies */

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { insertTableBelow } from '@decipad/editor-components';
 import type { MyEditor, MyValue, TableElement } from '@decipad/editor-types';
 import { getNodeEntrySafe } from '@decipad/editor-utils';

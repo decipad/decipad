@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import {
   createInputBelow,

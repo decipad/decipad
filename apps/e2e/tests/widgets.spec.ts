@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
 import { expect, test } from './manager/decipad-tests';
@@ -286,7 +287,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
   await test.step('Get CSV for table', async () => {
     const csvData = await downloadTableCSV(page, 'Table');
     expect(csvData).toBe(
-      'Column1,Column2,Column3\n"One","","500%"\n"Two","",""\n"Three","",""'
+      'Column1,Column2,Column3n"One","","500%"n"Two","",""n"Three","",""'
     );
   });
 

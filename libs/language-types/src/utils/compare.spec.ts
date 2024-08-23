@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 import { compare } from './compare';
 import { fromJS } from '../Value/fromJS';

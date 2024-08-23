@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { col, table } from '@decipad/language-utils';
 import { n } from '..';
@@ -153,7 +154,7 @@ runTests({
   },
 
   'table with three implicit coldefs newline separated': {
-    source: ' Table = { abc \n  def    \n   ghi \n } ',
+    source: ' Table = { abc n  def    n   ghi n } ',
     sourceMap: false,
     ast: [
       table('Table', {
@@ -227,7 +228,7 @@ runTests({
   */
 
   'table with mixed defs in each line': {
-    source: ' Table = { \n abc \n def = [ 1 , 2 ] \n  }',
+    source: ' Table = { n abc n def = [ 1 , 2 ] n  }',
     sourceMap: false,
     ast: [
       {

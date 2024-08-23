@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { assertInstanceOf } from './assertInstanceOf';
 
 class TestClass {}

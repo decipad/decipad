@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable no-script-url */
 import DOMPurify from 'dompurify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +108,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should return empty string for URLs with invalid characters', () => {
-    const inputs = ['http://example.com/\\x00', 'http://example.com/\\x1F'];
+    const inputs = ['http://example.com/x00', 'http://example.com/x1F'];
 
     inputs.forEach((input) => {
       vi.mocked(isValidURL).mockReturnValue(false);
@@ -120,7 +121,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize script injections using <img> tag', () => {
-    const input = '<img src="javascript:alert(\'XSS\')">';
+    const input = '<img src="javascript:alert('XSS')">';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 
@@ -136,7 +137,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize input with event handlers', () => {
-    const input = '<div onmouseover="alert(\'XSS\')">Hover me</div>';
+    const input = '<div onmouseover="alert('XSS')">Hover me</div>';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 
@@ -144,7 +145,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize input with src="javascript:..."', () => {
-    const input = '<img src="javascript:alert(\'XSS\')">';
+    const input = '<img src="javascript:alert('XSS')">';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 
@@ -152,7 +153,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize input with "STYLE=" expression()', () => {
-    const input = '<div style="width: expression(alert(\'XSS\'));">Test</div>';
+    const input = '<div style="width: expression(alert('XSS'));">Test</div>';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 
@@ -160,7 +161,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize input with "vbscript:"', () => {
-    const input = '<a href="vbscript:msgbox(\'XSS\')">Click me</a>';
+    const input = '<a href="vbscript:msgbox('XSS')">Click me</a>';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 
@@ -176,7 +177,7 @@ describe('sanitizeInput', () => {
   });
 
   it('should sanitize input with null characters', () => {
-    const input = '<img src="xss\x00.jpg">';
+    const input = '<img src="xssx00.jpg">';
     const result = sanitizeInput({ input, isURL: false });
     const sanitizedOutput = DOMPurify.sanitize(input);
 

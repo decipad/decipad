@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { schema } from './schema';
 
 describe('schema generator', () => {
@@ -160,11 +161,11 @@ describe('schema generator', () => {
           children: [PlainText];
         }
 
-      // table column formula. Needs to exist for every th with cell type kind of \`table-formula\`.
+      // table column formula. Needs to exist for every th with cell type kind of `table-formula`.
         interface TableColumnFormulaElement {
           id: string;
           type: 'table-column-formula';
-          columnId: string; // the id of the \`th\` element this formula belongs to
+          columnId: string; // the id of the `th` element this formula belongs to
           children: (PlainText | SmartRefElement)[]; // the formula mathematical expression for that column
         }
 

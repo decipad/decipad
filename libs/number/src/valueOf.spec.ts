@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { N } from './DeciNumber';
 
 it('calculates valueOf', () => {

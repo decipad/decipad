@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getDependents } from './dependents';
 import { deeperProgram, testBlocks } from '../testUtils';
 import { describe, it, expect } from 'vitest';

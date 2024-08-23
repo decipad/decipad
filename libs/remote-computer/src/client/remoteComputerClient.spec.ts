@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable @typescript-eslint/no-floating-promises */
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import {
@@ -1393,7 +1394,7 @@ describe('remote computer client', () => {
 
   it('can push tables and columns', async () => {
     const { type, value } = await runCode(
-      'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
+      'Table1 = { Column1 = [1], Column2 = [2] }nTable1'
     );
     const result = serializeResult(type, value, undefined);
 

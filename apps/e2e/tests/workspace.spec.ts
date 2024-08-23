@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/no-conditional-expect */
 /* eslint-disable playwright/no-skipped-test */
@@ -201,7 +202,7 @@ test('workspace operations @workspace', async ({
     expect(pads.length).toBeGreaterThan(0);
     const pad = pads[0];
     await pad.anchor.click();
-    expect(page.url()).toMatch(/\/n\/[^/]+/);
+    expect(page.url()).toMatch(//n/[^/]+/);
     await page.goBack();
   });
 });

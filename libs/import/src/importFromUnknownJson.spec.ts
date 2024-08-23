@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer, materializeResult } from '@decipad/computer';
 import { importFromUnknownJson } from './importFromUnknownJson';

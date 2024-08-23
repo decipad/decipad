@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { MyEditor } from '@decipad/editor-types';
 import { createMyPlateEditor, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
@@ -40,7 +41,7 @@ describe('withCodeLine', () => {
         },
       };
 
-      editor.insertText('\n');
+      editor.insertText('n');
 
       expect(editor.children).toEqual([
         {
@@ -48,7 +49,7 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'a = {\n  \n}',
+              text: 'a = {n  n}',
             },
           ],
         },
@@ -71,7 +72,7 @@ describe('withCodeLine', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
-          children: [{ text: '   \ncode\n  ' }],
+          children: [{ text: '   ncoden  ' }],
         },
         {
           type: 'paragraph',
@@ -148,7 +149,7 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'A =lookup(B,\nBudget_Month.Amount == "3")',
+              text: 'A =lookup(B,nBudget_Month.Amount == "3")',
             },
             {
               text: 'invalid but test == here',
@@ -176,7 +177,7 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'A = lookup(B,\nBudget_Month.Amount == "3")',
+              text: 'A = lookup(B,nBudget_Month.Amount == "3")',
             },
             {
               text: 'invalid but test == here',

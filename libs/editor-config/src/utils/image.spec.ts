@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getTrailingImage } from './image';
 
 describe('getTrailingImage', () => {
@@ -8,7 +9,7 @@ describe('getTrailingImage', () => {
     }
   );
 
-  it.each(['![a](b)c', '![a][b]\n'])(
+  it.each(['![a](b)c', '![a][b]n'])(
     'returns null for the non-trailing image "%s"',
     async (text) => {
       expect(getTrailingImage(text)).toBe(null);
@@ -16,9 +17,9 @@ describe('getTrailingImage', () => {
   );
 
   it('finds the start offset of the image', () => {
-    expect(getTrailingImage('ab\ncd![hey](http)')).toHaveProperty(
+    expect(getTrailingImage('abncd![hey](http)')).toHaveProperty(
       'startOffset',
-      'ab\ncd'.length
+      'abncd'.length
     );
   });
 

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 import type { AST, Result } from '@decipad/language-interfaces';
 import { runAST, serializeType, validateResult } from '.';

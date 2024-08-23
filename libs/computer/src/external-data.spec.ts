@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { ProgramBlock } from '@decipad/computer-interfaces';
 import {
   Computer,

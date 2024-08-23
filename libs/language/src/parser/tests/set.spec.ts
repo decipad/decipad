@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { col, r, categories } from '@decipad/language-utils';
 import { runTests } from '../run-tests';

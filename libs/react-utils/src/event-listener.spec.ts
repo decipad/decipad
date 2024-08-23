@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useWindowListener } from './event-listener';

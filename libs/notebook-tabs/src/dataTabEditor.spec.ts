@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { it, expect } from 'vitest';
 import { createDataTabEditor } from './dataTabEditor';
 import { ELEMENT_DATA_TAB_CHILDREN } from '@decipad/editor-types';

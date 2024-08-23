@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // ============================================================
 //  TYPE INFERRING SPECIFICATION
 //

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { createColumnSlice } from './ColumnSlice';
 import { getLabelIndex } from './getLabelIndex';
 import { jsCol } from './testUtils';

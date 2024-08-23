@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { parseUnit, CurrencyUnits } from '@decipad/language';
 import { N } from '@decipad/number';
@@ -1612,16 +1613,16 @@ describe('formatNumber', () => {
       it('[fr] 100,000 eur = 100 k €', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000), 'eur');
         const { asString } = formatNumber('fr-FR', unit, nr);
-        expect((asString || '').replace(/\s/g, ' ')).toEqual(
-          '100 k €'.replace(/\s/g, ' ')
+        expect((asString || '').replace(/s/g, ' ')).toEqual(
+          '100 k €'.replace(/s/g, ' ')
         );
       });
 
       it('[de] 100,000 eur = 100.000 €', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000), 'eur');
         const { asString } = formatNumber('de-DE', unit, nr);
-        expect((asString || '').replace(/\s/g, ' ')).toEqual(
-          '100.000 €'.replace(/\s/g, ' ')
+        expect((asString || '').replace(/s/g, ' ')).toEqual(
+          '100.000 €'.replace(/s/g, ' ')
         );
       });
 

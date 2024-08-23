@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 import ptime from 'p-time';
 // eslint-disable-next-line no-restricted-imports
@@ -70,8 +71,8 @@ describe('use of funds document', () => {
     );
 
     expect(result.value).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           1609459200000n,
           1612137600000n,
           1614556800000n,
@@ -85,7 +86,7 @@ describe('use of funds document', () => {
           1635724800000n,
           1638316800000n,
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -159,7 +160,7 @@ describe('use of funds document', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -233,7 +234,7 @@ describe('use of funds document', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -307,7 +308,7 @@ describe('use of funds document', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -658,7 +659,7 @@ ${'' /* Get capital needed */}
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
-  // Three-dimensional ¯\_(ツ)_/¯
+  // Three-dimensional ¯_(ツ)_/¯
   // eslint-disable-next-line jest/no-disabled-tests
   test.skip('Crypto portfolio tracker', async () => {
     expect(
@@ -1229,19 +1230,19 @@ ${'' /* Get capital needed */}
       )();
 
       expect(await p).toMatchInlineSnapshot(`
-        Object {
-          "meta": Object {
+        {
+          "meta": {
             "labels": Promise {},
           },
           "type": Type {
             "anythingness": false,
             "atParentIndex": null,
             "cellType": null,
-            "columnNames": Array [
+            "columnNames": [
               "Year",
               "Revenue",
             ],
-            "columnTypes": Array [
+            "columnTypes": [
               Type {
                 "anythingness": false,
                 "atParentIndex": null,
@@ -1333,14 +1334,14 @@ ${'' /* Get capital needed */}
             "unit": null,
             Symbol(immer-draftable): true,
           },
-          "value": Array [
-            Array [
+          "value": [
+            [
               1420070400000n,
               1451606400000n,
               1483228800000n,
               1514764800000n,
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 610351562500000000000n,
                 "infinite": false,
@@ -1386,19 +1387,19 @@ describe('column assignment integration', () => {
       T3.Col1 = [1, 2, 3]
       T3`)
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "A",
             "Col1",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
@@ -1490,8 +1491,8 @@ describe('column assignment integration', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1529,7 +1530,7 @@ describe('column assignment integration', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1564,7 +1565,7 @@ describe('column assignment integration', () => {
       myfun("b")
       `)
     ).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
         "type": Type {
           "anythingness": false,
@@ -1618,8 +1619,8 @@ describe('previous', () => {
       T1.B = previous(1) * 10
       `)
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": undefined,
         },
         "type": Type {
@@ -1685,7 +1686,7 @@ describe('previous', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -1717,8 +1718,8 @@ describe('previous', () => {
       T1.B = previous(1, A) * 10
       `)
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": undefined,
         },
         "type": Type {
@@ -1784,7 +1785,7 @@ describe('previous', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -1816,8 +1817,8 @@ describe('previous', () => {
       T1.B = previous(1, A * 10)
       `)
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": undefined,
         },
         "type": Type {
@@ -1883,7 +1884,7 @@ describe('previous', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -1919,8 +1920,8 @@ describe('multi-dim ops', () => {
       Table.A / Table.B`);
 
     expect(result).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
@@ -1955,8 +1956,8 @@ describe('multi-dim ops', () => {
             "symbol": null,
             "tree": undefined,
             "type": "number",
-            "unit": Array [
-              Object {
+            "unit": [
+              {
                 "exp": DeciNumber {
                   "d": 1n,
                   "infinite": false,
@@ -1972,7 +1973,7 @@ describe('multi-dim ops', () => {
                 },
                 "unit": "bananas",
               },
-              Object {
+              {
                 "exp": DeciNumber {
                   "d": 1n,
                   "infinite": false,
@@ -2019,7 +2020,7 @@ describe('multi-dim ops', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 4n,
             "infinite": false,
@@ -2061,8 +2062,8 @@ describe('multi-dim ops', () => {
       `);
 
     expect(result).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
@@ -2100,8 +2101,8 @@ describe('multi-dim ops', () => {
               "symbol": null,
               "tree": undefined,
               "type": "number",
-              "unit": Array [
-                Object {
+              "unit": [
+                {
                   "baseQuantity": "USD",
                   "baseSuperQuantity": "currency",
                   "exp": DeciNumber {
@@ -2178,8 +2179,8 @@ describe('multi-dim ops', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,
@@ -2199,7 +2200,7 @@ describe('multi-dim ops', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,
@@ -2219,7 +2220,7 @@ describe('multi-dim ops', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,
@@ -2239,7 +2240,7 @@ describe('multi-dim ops', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,
@@ -2259,7 +2260,7 @@ describe('multi-dim ops', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,
@@ -2279,7 +2280,7 @@ describe('multi-dim ops', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 23n,
               "infinite": false,

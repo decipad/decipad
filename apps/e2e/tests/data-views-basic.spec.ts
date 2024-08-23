@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { test, expect } from './manager/decipad-tests';
 import {
   addColumn,

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import { createMyPlateEditor } from '@decipad/editor-types';
 import * as plate from '@udecode/plate-common';

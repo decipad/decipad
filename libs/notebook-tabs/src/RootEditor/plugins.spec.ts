@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { createEditor } from 'slate';
 import { normalizeCurried } from './normalizeNode';
 import { normalizers } from './plugins';

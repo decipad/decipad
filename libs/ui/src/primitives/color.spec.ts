@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { color, transparency, transparencyHex } from './color';
 
 describe('color', () => {

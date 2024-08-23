@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { SyntaxError } from '..';
 import { parse } from '../parser';
 import { it, expect } from 'vitest';

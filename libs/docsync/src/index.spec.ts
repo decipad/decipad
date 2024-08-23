@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable no-console */
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */

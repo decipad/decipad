@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
 /* eslint-disable playwright/no-skipped-test */
@@ -435,7 +436,7 @@ test('duplicate in workspace with multiple workspaces', async ({
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
     await page.getByTestId('segment-button-trigger-back-to-home').click();
-    expect(page.url()).toMatch(/\/w\/[^/]+/);
+    expect(page.url()).toMatch(//w/[^/]+/);
   });
 
   await test.step('check new notebook date', async () => {

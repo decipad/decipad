@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { device } from '../primitives';
 import { viewportCalc, viewportClampCalc } from './viewport';
 

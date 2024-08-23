@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getComputer } from '@decipad/computer';
 import {
   ELEMENT_TABLE,

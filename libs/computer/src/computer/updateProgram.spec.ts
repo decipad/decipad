@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { ComputerProgram, Program } from '@decipad/computer-interfaces';
 import { updateProgram } from './updateProgram';
 import { astNode } from '..';

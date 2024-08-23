@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable jest/expect-expect */
 import { getDefined } from '@decipad/utils';
 import type { AST } from '@decipad/language-interfaces';
@@ -54,7 +55,7 @@ it('can parse functions with multiline conditions', () => {
       'costtobusiness(salary working bonus) = if working',
       'then salary + (salary * 0.2) + (if bonus then salary * 0.2 else 0)',
       'else 0',
-    ].join('\n'),
+    ].join('n'),
     funcDef(
       'costtobusiness',
       ['salary', 'working', 'bonus'],

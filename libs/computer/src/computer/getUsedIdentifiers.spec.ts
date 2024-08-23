@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getUsedIdentifiers } from './getUsedIdentifiers';
 import { it, expect } from 'vitest';
 

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi, beforeEach, it, expect } from 'vitest';
 import type { CodeLineElement } from '@decipad/editor-types';
 import {
@@ -257,7 +258,7 @@ describe('in a code line', () => {
   });
 
   describe('when code line has {b', () => {
-    it('should insert "\n  " after {', () => {
+    it('should insert "n  " after {', () => {
       editor.children = [codeLine('a', '{b')];
 
       normalizeEditor(editor, { force: true });
@@ -291,7 +292,7 @@ describe('in a code line', () => {
   });
 
   describe('when code line has {}', () => {
-    it('should not insert "\n  " after {', () => {
+    it('should not insert "n  " after {', () => {
       editor.children = [codeLine('a', '{}')];
 
       normalizeEditor(editor, { force: true });
@@ -324,8 +325,8 @@ describe('in a code line', () => {
   });
 
   describe('when code line has a}', () => {
-    it('should insert "\n" before }', () => {
-      editor.children = [codeLine('a', '{\nb}')];
+    it('should insert "n" before }', () => {
+      editor.children = [codeLine('a', '{nb}')];
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
@@ -360,7 +361,7 @@ describe('in a code line', () => {
 
   describe('when code line has tab', () => {
     it('should replace it by double space', () => {
-      editor.children = [codeLine('a', '{\n\tb')];
+      editor.children = [codeLine('a', '{ntb')];
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`

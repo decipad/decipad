@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { describe, expect, afterAll, test } from 'vitest';
 /* eslint-disable jest/expect-expect */
 import stringify from 'json-stringify-safe';
@@ -77,13 +78,13 @@ describe('callBuiltin performance', () => {
         `Error return type from builtin: ${stringify(
           returnType.errorCause.spec,
           null,
-          '\t'
+          't'
         )}`
       );
     }
     console.log(
       'Return type:',
-      stringify(serializeType(returnType), null, '\t')
+      stringify(serializeType(returnType), null, 't')
     );
 
     // test speed ot calling the builtin

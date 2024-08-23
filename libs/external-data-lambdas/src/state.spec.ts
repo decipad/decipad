@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { OAuthState } from './state';
 import { decodeState, encodeState } from './state';
 

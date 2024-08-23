@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { Subject } from 'rxjs';
 import { dropWhileComputing } from './dropWhileComputing';
 import { timeout } from '@decipad/utils';

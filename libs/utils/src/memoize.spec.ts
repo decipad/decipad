@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { memoize } from './memoize';
 
 const memoized = jest.fn((obj: { ret: number }) => obj.ret);

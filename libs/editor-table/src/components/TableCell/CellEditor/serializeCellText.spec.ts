@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { SmartRefElement } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH, ELEMENT_SMART_REF } from '@decipad/editor-types';
 import type { Computer } from '@decipad/computer-interfaces';
@@ -24,14 +25,14 @@ it('should parse a cell text containing multiple refs', () => {
 });
 
 it('should parse a cell text containing multiple lines, refs, and numbers', () => {
-  const text = '1\n+\nexprRef_aA_0\n+\n2\n+\nexprRef_bB_1\n+\n3';
+  const text = '1n+nexprRef_aA_0n+n2n+nexprRef_bB_1n+n3';
   const result = parseCellText(computerStub, text);
   expect(result).toEqual([
-    { text: '1\n+\n' },
+    { text: '1n+n' },
     { blockId: 'aA-0' },
-    { text: '\n+\n2\n+\n' },
+    { text: 'n+n2n+n' },
     { blockId: 'bB-1' },
-    { text: '\n+\n3' },
+    { text: 'n+n3' },
   ]);
 });
 
@@ -84,7 +85,7 @@ describe('serializeCellText', () => {
         type: 'p',
         children: [
           {
-            text: '1\n+',
+            text: '1n+',
           },
           {
             id: 'TUBqV1zDzTymcEAfGtnMj',
@@ -99,7 +100,7 @@ describe('serializeCellText', () => {
             lastSeenVariableName: 'Variable',
           },
           {
-            text: '\n*20',
+            text: 'n*20',
           },
         ],
       },
@@ -107,6 +108,6 @@ describe('serializeCellText', () => {
 
     const cellText = serializeCellText(cellValue);
 
-    expect(cellText).toEqual('1\n+exprRef_myBlockId \n*20');
+    expect(cellText).toEqual('1n+exprRef_myBlockId n*20');
   });
 });

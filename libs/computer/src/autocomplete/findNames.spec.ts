@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { timeout } from '@decipad/utils';
 import { computerWithBlocks } from '../testUtils';
 import { findNames } from './findNames';

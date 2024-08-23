@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import {
   createMyPlateEditor,

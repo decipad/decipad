@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { expect, it, beforeEach } from 'vitest';
 import type { TEditor, TText } from '@udecode/plate-common';
 import { createTEditor } from '@udecode/plate-common';

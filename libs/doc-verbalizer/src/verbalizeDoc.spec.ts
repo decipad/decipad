@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable no-irregular-whitespace */
 // eslint-disable-next-line no-restricted-imports
 import { getComputer } from '@decipad/computer';
@@ -33,13 +34,13 @@ describe('verbalizeDoc', () => {
         "# 🕯Starting a Candle Business",
         "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
         "It looks like I could make a profit and some side income based on my assumptions below. Feedback welcome!",
-        "\`\`\`deci
+        "```deci
       VarName1 = 3 / 4
-      \`\`\`",
+      ```",
         "It looks like I could make a profit and some side income based on my assumptions below. Feedback welcome!",
-        "\`\`\`deci
+        "```deci
       VarName2 = cos(PI)
-      \`\`\`",
+      ```",
         "## 💸 How much will I pay for the act of candle-making and inflation?",
       ]
     `);
@@ -91,17 +92,17 @@ describe('verbalizeDoc', () => {
       [
         "# 🕯Starting a Candle Business",
         "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
-        "Slider with variable named \`Slider\`, value of "5", minimum = 0, maximum = 10, step = 1.",
+        "Slider with variable named `Slider`, value of "5", minimum = 0, maximum = 10, step = 1.",
         "It looks like I could make a profit and some side income based on my assumptions below. Feedback welcome!",
-        "\`\`\`deci
+        "```deci
       UnitCostGrowth = -2%
-      \`\`\`",
+      ```",
         "## 🤔 So, what's the verdict? Should I start?",
-        "\`\`\`deci
+        "```deci
       StartDate = date(2020-10-15)
-      \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
-        "\`\`\`deci
+      ```",
+        "Dropdown list that exposes a variable named `Dropdown1`, with selected value of "A", and options of: `["A", "B", "C"]`.",
+        "```deci
       Historicals = {
         Year = ["2018", "2019", "2020", "2021", "2022"]
         Revenue = ["$265.59  B", "$260.17 B", "$274.51  B", "$365.81 B", "$394.32 B"]
@@ -113,7 +114,7 @@ describe('verbalizeDoc', () => {
         FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax 
         CashTaxRate =  CashTax / EBITDA in %
       }
-      \`\`\`",
+      ```",
       ]
     `);
     expect(verbalized.map((v) => v.tags)).toMatchInlineSnapshot(`
@@ -199,14 +200,14 @@ describe('verbalizeDoc', () => {
         "units = 1km/s",
         "food = 1 🍊/🍎",
         " food units isTrue isFalse err ",
-        "\`\`\`deci
+        "```deci
       Table3 = {
         Column1 = [1, 2, 3]
         Column2 = Column1 + 5
         Column3 = [true, false, true]
       }
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       🔥 = {
         Column1 = ["1999", "2000", "20001"]
         Column2 = ["1999-01", "2000-01", "2001-01"]
@@ -222,8 +223,8 @@ describe('verbalizeDoc', () => {
         Column12 = ["", "", ""]
         Column13 = ["", "", ""]
       }
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       Table2 = {
         Column1 = ["1", "2", "3", "4", "5", "6", "-0.3", "0.8", "9.4", "1045345345454534545"]
         Column2 = [true, false, false, false, true, true, false, true, true, true]
@@ -232,7 +233,7 @@ describe('verbalizeDoc', () => {
         Column5 = [1, 2, 3, 4, 5, 6, -0.3, 0.8, 9.4, 45453453453453453534534]
         Property6 =  Column5 * 10
       }
-      \`\`\`",
+      ```",
         "<data-view expandedGroups=["25e37b5ac63a7ecbac6e0f2d53756972b353986e333493ef08b295a2563d64c0"] varName="xXsaBPgqRXdE1DCd6r5qE">",
         "Table2",
         "🔥",
@@ -240,98 +241,98 @@ describe('verbalizeDoc', () => {
         "<plot title="Chart" sourceVarName="Table3" xColumnName="Column1" yColumnName="Column2" markType="circle" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "<plot title="Chart" sourceVarName="Table3" xColumnName="Column1" yColumnName="Column1" markType="line" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "<plot title="Chart" sourceVarName="Table2" xColumnName="Column1" yColumnName="Column1" markType="bar" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
-        "\`\`\`deci
+        "```deci
        = 
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
        = 
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
        = 
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       Variable = 10 km
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       VariableColor = 1+1
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       VariableColor2 = "Yes"
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       VariableDate = date(2020-02-03)
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       VariableNumber = 1
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       👗 = 10%
-      \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown\`, with selected value of "10%", and options of: \`["10%", "20%", "30%"]\`.",
-        "Dropdown list that exposes a variable named \`Positions\`, with selected value of "\\"Software Dev\\"", and options of: \`["\\"Software Dev\\"", "\\"Designer\\""]\`.",
-        "\`\`\`deci
+      ```",
+        "Dropdown list that exposes a variable named `Dropdown`, with selected value of "10%", and options of: `["10%", "20%", "30%"]`.",
+        "Dropdown list that exposes a variable named `Positions`, with selected value of ""Software Dev"", and options of: `[""Software Dev"", ""Designer""]`.",
+        "```deci
       Input1 = 100$ &
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       Input2 = 100$ + "a"
-      \`\`\`",
-        "Slider with variable named \`Slider1\`, value of "4 + \\"a\\"", minimum = 0, maximum = 10, step = 1.",
-        "Slider with variable named \`Slider2\`, value of "5 &", minimum = 0, maximum = 10, step = 1.",
+      ```",
+        "Slider with variable named `Slider1`, value of "4 + "a"", minimum = 0, maximum = 10, step = 1.",
+        "Slider with variable named `Slider2`, value of "5 &", minimum = 0, maximum = 10, step = 1.",
         "",
         "",
         "",
-        "\`\`\`deci
+        "```deci
       Input = date(2022-11-03)
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       InputCopyCopy = date(2022-11)
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       InputCopy = date(2022-11-03)
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       StructuredDollars = $100
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       StructuredDollarsCopy1 = 100%
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       StructuredDollarsCopy1Copy1 = 100 kilometer
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       StructuredDollarsCopy1Copy1Copy1 = 100 second
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       StructuredDollarsCopy1Copy1Copy1Copy1 = 100 $ per hour
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       OneMoreStructuredDollarForTheRoad = StructuredDollars + 1
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       BigRef = OneMoreStructuredDollarForTheRoad 
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       BigRefCopy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       BigRefCopy1Copy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad+ 
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       BigBunber = 3e200
-      \`\`\`",
+      ```",
         " exprRef_uqKFbC_Q62uYo03FMSdpiexprRef_sTyUI7bAdmn0_OyxJz_Oj ",
-        "\`\`\`deci
+        "```deci
       LoanRate = (pmt( LoanInterest , 5, FundsLoan )/12) per month
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       LoanRepay = LoanRate * 5 years
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       LoanInterest = 100$
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       FundsLoan = 100$
-      \`\`\`",
+      ```",
         "LongVariableNameLiveConnections",
         "## Heading #1",
         "### Heading #2",
@@ -349,7 +350,7 @@ describe('verbalizeDoc', () => {
 
 
       ",
-        "\`\`\`deci
+        "```deci
       Table1 = {
         Column1 = ["", "", ""]
         Column2 = ["", "", ""]
@@ -357,17 +358,17 @@ describe('verbalizeDoc', () => {
         Column4 = ["", "", ""]
         Column5 = ["", "", ""]
       }
-      \`\`\`",
-        "\`\`\`deci
+      ```",
+        "```deci
       tableislongtitlesdjasiodjasidsdsdsdsdasdsdadasdasdasddfsdfdfsdfdfdsfsdfsdfdfsdfsdfsddfsdfsdfdfasndasnd = {
         tablewithlongjsdsjdhasjhdsjkdsjdhasjhd = ["", "", ""]
         Column2 = 1
         Column3 = 2
         Column4 = [AqD22IuRny6JIpMe9o7Zm, RF8aRVCm2fJJZ4zfi6H59, ]
       }
-      \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
-        "Dropdown list that exposes a variable named \`Dropdown2\`, with selected value of "Select", and options of: \`[]\`.",
+      ```",
+        "Dropdown list that exposes a variable named `Dropdown1`, with selected value of "A", and options of: `["A", "B", "C"]`.",
+        "Dropdown list that exposes a variable named `Dropdown2`, with selected value of "Select", and options of: `[]`.",
         "Long quote underline bold italics crossed highlight💀  code",
         "Long quote underline bold italics crossed highlightcode
 
@@ -443,12 +444,12 @@ it('can filter for code lines', () => {
 
   expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
     [
-      "\`\`\`deci
+      "```deci
     VarName1 = 3 / 4
-    \`\`\`",
-      "\`\`\`deci
+    ```",
+      "```deci
     VarName2 = cos(PI)
-    \`\`\`",
+    ```",
     ]
   `);
 });

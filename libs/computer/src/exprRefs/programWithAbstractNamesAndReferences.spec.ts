@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getIdentifiedBlocks, prettyPrintProgram } from '../testUtils';
 import { programWithAbstractNamesAndReferences } from './programWithAbstractNamesAndReferences';
 import { describe, it, expect } from 'vitest';

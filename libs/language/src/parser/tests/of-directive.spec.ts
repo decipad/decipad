@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { parseStatementOrThrow, prettyPrintAST } from '../..';
 import { it, expect } from 'vitest';
 

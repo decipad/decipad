@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import * as plate from '@udecode/plate-common';
 import { TElement } from '@udecode/plate-common';

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-env jest */
 
 // existing sequential tests very granular

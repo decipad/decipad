@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
 import { openColTypeMenu } from '../utils/page/Table';
 import { snapshot } from '../utils/src';
@@ -80,7 +81,7 @@ test('notebook help button @support', async ({ testUser }) => {
       page.context().waitForEvent('page'),
       await page.getByTestId('releases-link').click(),
     ]);
-    expect(newPage.url()).toMatch(/.*\/docs\/releases/);
+    expect(newPage.url()).toMatch(/.*/docs/releases/);
   });
 
   await test.step('checks docs', async () => {
@@ -89,7 +90,7 @@ test('notebook help button @support', async ({ testUser }) => {
       page.context().waitForEvent('page'),
       await page.getByTestId('docs-link').click(),
     ]);
-    expect(newPage.url()).toMatch(/.*\/docs/);
+    expect(newPage.url()).toMatch(/.*/docs/);
   });
 
   await test.step('join discord link works', async () => {
@@ -196,16 +197,16 @@ test('basic tabs funcionality @tabs', async ({ testUser }) => {
     await page.keyboard.type(`Block 4`);
     await page.keyboard.press('Enter');
 
-    await expect(await page.getByText(/Block \d+/).count()).toBe(4);
+    await expect(await page.getByText(/Block d+/).count()).toBe(4);
   });
 
   await test.step('check Tab 2 is empty', async () => {
     await notebook.selectTab('Tab 2');
     await notebook.focusOnBody();
     await expect(notebook.notebookParagraph).toHaveText('');
-    await expect(await page.getByText(/Block \d+/).count()).toBe(0);
+    await expect(await page.getByText(/Block d+/).count()).toBe(0);
     await notebook.selectTab('Tab 1');
-    await expect(await page.getByText(/Block \d+/).count()).toBe(4);
+    await expect(await page.getByText(/Block d+/).count()).toBe(4);
   });
 
   await test.step('move single paragraph from Tab 1 to Tab 2', async () => {
@@ -419,16 +420,16 @@ test('check live collaboration same notebook', async ({
     await userAPage.keyboard.type(`Block 4`);
     await userAPage.keyboard.press('Enter');
 
-    await expect(await userAPage.getByText(/Block \d+/).count()).toBe(4);
+    await expect(await userAPage.getByText(/Block d+/).count()).toBe(4);
   });
 
   await test.step('check Tab 2 is empty', async () => {
     await userANotebook.selectTab('Tab 2');
     await userANotebook.focusOnBody();
     await expect(userANotebook.notebookParagraph).toHaveText('');
-    await expect(await userAPage.getByText(/Block \d+/).count()).toBe(0);
+    await expect(await userAPage.getByText(/Block d+/).count()).toBe(0);
     await userANotebook.selectTab('Tab 1');
-    await expect(await userAPage.getByText(/Block \d+/).count()).toBe(4);
+    await expect(await userAPage.getByText(/Block d+/).count()).toBe(4);
   });
 
   await test.step('move single paragraph from Tab 1 to Tab 2', async () => {

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable import/first */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { N } from '@decipad/number';

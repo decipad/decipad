@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable camelcase */
 /* eslint-env jest */
 import { describe } from 'vitest';

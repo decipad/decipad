@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { it, expect } from 'vitest';
 import { getVariableRanges } from './getVariableRanges';
 
@@ -10,7 +11,7 @@ const testFindVariables = (code: string) => {
 };
 
 it('finds bubbles', () => {
-  expect(testFindVariables('Ayy = B\nC = D')).toMatchInlineSnapshot(`
+  expect(testFindVariables('Ayy = BnC = D')).toMatchInlineSnapshot(`
     [
       "Ayy",
       "B",

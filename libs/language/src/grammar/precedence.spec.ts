@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { parseBlockOrThrow, prettyPrintAST, runCode } from '..';
 import { it, expect, describe } from 'vitest';
 
@@ -305,8 +306,8 @@ describe('operator/implicit mul precedence', () => {
 
 async function check(sourceCode: string) {
   const codeMsg = () =>
-    [`\`${sourceCode}\``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(
-      '\n\n'
+    [``${sourceCode}``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(
+      'nn'
     );
 
   let langResult = -1;
@@ -315,14 +316,14 @@ async function check(sourceCode: string) {
     langResult = Number(await evaluateInLanguage(sourceCode));
     jsResult = Number(evaluateInJs(sourceCode));
   } catch (e) {
-    throw new Error(`${codeMsg()}\ncrashed with:\n${String(e)}`);
+    throw new Error(`${codeMsg()}ncrashed with:n${String(e)}`);
   }
   langResult = Math.round(langResult * 10) / 10;
   jsResult = Math.round(jsResult * 10) / 10;
 
   if (langResult !== jsResult) {
     throw new Error(
-      `bad comparison\n${codeMsg()}\nexpected ${jsResult}, got ${langResult}`
+      `bad comparisonn${codeMsg()}nexpected ${jsResult}, got ${langResult}`
     );
   }
 }

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import permutations from 'just-permutations';
 import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
 import { simplifyComputeResponse, getIdentifiedBlocks } from '../testUtils';

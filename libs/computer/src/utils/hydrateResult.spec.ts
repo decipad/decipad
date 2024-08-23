@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { Result, Unit } from '@decipad/language-interfaces';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { hydrateResult } from './hydrateResult';

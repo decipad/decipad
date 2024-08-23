@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { describe, it, expect } from 'vitest';
 import type { Parser } from '@decipad/language-interfaces';
 import { DECORATE_SYNTAX_ERROR } from '@decipad/editor-types';

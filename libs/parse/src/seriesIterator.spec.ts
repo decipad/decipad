@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { seriesIterator } from './seriesIterator';
 
 const iterate = (it: Iterable<string>, max = 10): Array<string> => {

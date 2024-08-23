@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import os from 'node:os';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
@@ -445,7 +446,7 @@ test('Testing tables created from formulas', async ({ testUser }) => {
     await testUser.page
       .getByTestId('code-line')
       .fill(
-        'Table = {Name = ["A", "B", "C", "D"] \n Values = [Unnamed1, Unnamed2, Unnamed3, Unnamed4]}'
+        'Table = {Name = ["A", "B", "C", "D"] n Values = [Unnamed1, Unnamed2, Unnamed3, Unnamed4]}'
       );
 
     const expectResults = [
@@ -656,7 +657,7 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
   await test.step("download csv and check it's correct", async () => {
     const csvData = await downloadTableCSV(page, 'Table');
     expect(csvData).toBe(
-      'Index,Driver,Age,Year,Checkbox\n1,"Sebastian Vettel","23 years, 134 days",2010,false\n2,"Lewis Hamilton","23 years, 300 days",2008,true\n3,"Fernando Alonso","24 years, 59 days",2005,false'
+      'Index,Driver,Age,Year,Checkboxn1,"Sebastian Vettel","23 years, 134 days",2010,falsen2,"Lewis Hamilton","23 years, 300 days",2008,truen3,"Fernando Alonso","24 years, 59 days",2005,false'
     );
   });
 });
@@ -789,7 +790,7 @@ test('multiline table cells', async ({ testUser }) => {
   await page.keyboard.press('End');
   await page.keyboard.press('ControlOrMeta+Enter');
   await page.keyboard.insertText('B');
-  expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('A\nBA﻿B');
+  expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('AnBA﻿B');
 });
 
 test('table categories', async ({ testUser }) => {

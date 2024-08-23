@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable jest/no-disabled-tests */
 import { describe, it, expect, beforeEach } from 'vitest';
 import type React from 'react';

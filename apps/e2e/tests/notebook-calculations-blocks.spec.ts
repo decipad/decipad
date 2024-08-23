@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/no-wait-for-selector */
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
@@ -68,7 +69,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       await page.keyboard.press('Enter');
 
       const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
-      const brokenLine = `${left}\n${right}`;
+      const brokenLine = `${left}n${right}`;
 
       const lineAfter = await notebook.getAdvancedFormulaContents(-1);
       expect(lineAfter).toContain(brokenLine);

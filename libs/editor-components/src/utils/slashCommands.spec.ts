@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { expect, test } from 'vitest';
 import type { ElementKind, SlashCommand } from '@decipad/editor-types';
 import {

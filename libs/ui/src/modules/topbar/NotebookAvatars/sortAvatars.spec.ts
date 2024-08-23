@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 import { sortAvatars } from './sortAvatars';
 

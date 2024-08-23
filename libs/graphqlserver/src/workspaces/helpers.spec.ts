@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { maybeThrowForbidden } from './helpers';
 
 it('doesnt throw if is internal email', () => {

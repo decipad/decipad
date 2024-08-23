@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable no-new */
 import { describe, it, vi, expect } from 'vitest';
 import { EditorController } from './EditorController';

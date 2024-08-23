@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getIdentifiedBlocks } from '../testUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from '../computer/transformTables';

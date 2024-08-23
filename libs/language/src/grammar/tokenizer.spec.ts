@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import stringify from 'json-stringify-safe';
 import { tokenizer, tokenize } from './tokenizer';
 import { it, expect, describe } from 'vitest';
@@ -8,7 +9,7 @@ const testTokenizer = (input: string) =>
       if (t.type === 'statementSep') return '/stmt/';
       const text = typeof t.value === 'string' ? t.value : t.text;
       if (t.type?.includes('keyword')) return `<${text}>`;
-      return `${t.type}(${text.replace(/\n/g, '<newline>')})`;
+      return `${t.type}(${text.replace(/n/g, '<newline>')})`;
     })
     .join(' ');
 
@@ -51,7 +52,7 @@ it('accepts some currencies', () => {
 });
 
 it('parses strings using JSON.parse', () => {
-  const stringWithBS = '\n\f\b\\/ hello';
+  const stringWithBS = 'nfb/ hello';
   const [stringToken] = tokenize(stringify(stringWithBS));
   expect(stringToken.value).toEqual(stringWithBS);
 });
@@ -71,30 +72,30 @@ it('finds identifiers and keywords', () => {
 });
 
 it('does not crash when it sees an invalid token', () => {
-  expect(testTokenizer('"hi')).toMatchInlineSnapshot(`"error(\\"hi)"`);
+  expect(testTokenizer('"hi')).toMatchInlineSnapshot(`"error("hi)"`);
 });
 
 it('does not crash when it sees an invalid token in date mode', () => {
   expect(testTokenizer('date(")')).toMatchInlineSnapshot(
-    `"beginDate(date() error(\\"))"`
+    `"beginDate(date() error("))"`
   );
 });
 
 it('regression: does not crash with multiple line strings', () => {
-  expect(testTokenizer('"hello\nworld"')).toMatchInlineSnapshot(
-    `"error(\\"hello<newline>world\\")"`
+  expect(testTokenizer('"hellonworld"')).toMatchInlineSnapshot(
+    `"error("hello<newline>world")"`
   );
 });
 
 describe('extended tokenizer', () => {
   it('finds statement-ending lines', () => {
-    expect(testTokenizer('1\n+\n1')).toMatchInlineSnapshot(
+    expect(testTokenizer('1n+n1')).toMatchInlineSnapshot(
       `"number(1) /stmt/ plus(+) /stmt/ number(1)"`
     );
-    expect(testTokenizer('(1\n+\n1)')).toMatchInlineSnapshot(
+    expect(testTokenizer('(1n+n1)')).toMatchInlineSnapshot(
       `"leftParen(() number(1) ws(<newline>) plus(+) ws(<newline>) number(1) rightParen())"`
     );
-    expect(testTokenizer(`X=date(2020-01-01)\nY=10`)).toMatchInlineSnapshot(
+    expect(testTokenizer(`X=date(2020-01-01)nY=10`)).toMatchInlineSnapshot(
       `"identifier(X) equalSign(=) beginDate(date() digits(2020) punc(-) digits(01) punc(-) digits(01) endDate()) /stmt/ identifier(Y) equalSign(=) number(10)"`
     );
   });
@@ -125,25 +126,25 @@ describe('extended tokenizer', () => {
 
   it('does not separate statement before an else keyword, or after a function arrow', () => {
     expect(
-      testTokenizer('if this\nthen that\nelse that')
+      testTokenizer('if thisnthen thatnelse that')
     ).toMatchInlineSnapshot(
       `"<if> ws( ) identifier(this) ws(<newline>) <then> ws( ) identifier(that) ws(<newline>) <else> ws( ) identifier(that)"`
     );
 
-    expect(testTokenizer('=>\n1')).toMatchInlineSnapshot(
+    expect(testTokenizer('=>n1')).toMatchInlineSnapshot(
       `"arrow(=>) ws(<newline>) number(1)"`
     );
   });
 
   it('can tell an if statement is still "opened"', () => {
-    expect(testTokenizer('if\n1')).toMatchInlineSnapshot(
+    expect(testTokenizer('ifn1')).toMatchInlineSnapshot(
       `"<if> ws(<newline>) number(1)"`
     );
-    expect(testTokenizer('if 1 then 2\n')).toMatchInlineSnapshot(
+    expect(testTokenizer('if 1 then 2n')).toMatchInlineSnapshot(
       `"<if> ws( ) number(1) ws( ) <then> ws( ) number(2) ws(<newline>)"`
     );
     // But after an "else" all bets are off
-    expect(testTokenizer('if 1 then 2 else\n')).toMatchInlineSnapshot(
+    expect(testTokenizer('if 1 then 2 elsen')).toMatchInlineSnapshot(
       `"<if> ws( ) number(1) ws( ) <then> ws( ) number(2) ws( ) <else> /stmt/"`
     );
   });
@@ -151,13 +152,13 @@ describe('extended tokenizer', () => {
 
 describe("extended tokenizer's mismatch tracker", () => {
   it('will separate a statement if we are in an invalid state', () => {
-    expect(testTokenizer('(]\n')).toMatchInlineSnapshot(
+    expect(testTokenizer('(]n')).toMatchInlineSnapshot(
       `"leftParen(() rightSquareBracket(]) /stmt/"`
     );
   });
 
   it('parses newlines correctly', () => {
-    expect(testTokenizer('a = 1\nt = {\n}\nb = 2')).toMatchInlineSnapshot(
+    expect(testTokenizer('a = 1nt = {n}nb = 2')).toMatchInlineSnapshot(
       `"identifier(a) ws( ) equalSign(=) ws( ) number(1) /stmt/ identifier(t) ws( ) equalSign(=) ws( ) leftCurlyBracket({) ws(<newline>) rightCurlyBracket(}) /stmt/ identifier(b) ws( ) equalSign(=) ws( ) number(2)"`
     );
   });

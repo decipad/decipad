@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { type SerializedType } from '@decipad/language-interfaces';
 import { isTabularType } from './results';
 

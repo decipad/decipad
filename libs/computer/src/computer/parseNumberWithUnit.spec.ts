@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { parseNumberWithUnit } from './parseNumberWithUnit';
 import { it, expect } from 'vitest';
 

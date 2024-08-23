@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
   CodeLineElement,

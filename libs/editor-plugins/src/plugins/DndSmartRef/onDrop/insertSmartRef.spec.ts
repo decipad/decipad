@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_CODE_LINE,

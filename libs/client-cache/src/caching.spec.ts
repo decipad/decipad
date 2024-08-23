@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { describe, expect, afterAll, beforeAll, it, afterEach } from 'vitest';
 import { caching } from './caching';
 import { timeout } from '@decipad/utils';

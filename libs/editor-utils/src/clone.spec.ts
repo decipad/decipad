@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { it, expect, beforeEach, vi } from 'vitest';
 import { getComputer } from '@decipad/computer';
 import {

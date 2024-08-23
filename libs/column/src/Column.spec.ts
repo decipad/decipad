@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { Column } from './Column';
 import { materialize } from './materialize';
 

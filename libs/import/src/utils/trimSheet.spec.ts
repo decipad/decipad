@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { trimSheet } from './trimSheet';
 
 test('trimSheet', () => {

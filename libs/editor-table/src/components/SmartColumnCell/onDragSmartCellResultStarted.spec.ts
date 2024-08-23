@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import type React from 'react';
 import { DeciNumber } from '@decipad/number';

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 /* eslint @typescript-eslint/no-explicit-any: 0 */
 
 import { isEmptyDelta } from './isEmptyDelta';

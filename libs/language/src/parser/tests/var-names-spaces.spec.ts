@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { parseBlock } from '..';
 import { prettyPrintAST } from '../utils';
 import { it, expect } from 'vitest';

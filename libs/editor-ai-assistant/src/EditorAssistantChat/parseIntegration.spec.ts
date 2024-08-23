@@ -1,17 +1,18 @@
+import { expect, describe, it } from 'vitest';
 import { parseIntegration, parseIntegrationJs } from './parseIntegration';
 
 const functionBody = `
-  const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+  const endpoint = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`;
   const response = await fetch(endpoint, {
     method: 'GET',
     headers: {
-      'Authorization': \`Bearer $\{process.env.AIRTABLE_API_KEY}\`,
+      'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
       'Content-Type': 'application/json'
     }
   });
 
   if (!response.ok) {
-    throw new Error(\`HTTP error! status: \${response.status}\`);
+    throw new Error(`HTTP error! status: ${response.status}`);
   }
 
   const data = await response.json();
@@ -40,10 +41,10 @@ const docString = `/**
 `;
 
 const mdString = `Certainly! To fetch data from an Airtable table, you'll need the Base ID of the Airtable Base, the Table Name, and an API key which should be stored securely in your environment variables. Here's a function that does just that:
-\`\`\`JavaScript
+```JavaScript
 ${docString}
 const fetchAirtableData = async (baseId, tableName) => {${functionBody}};
-\`\`\`
+```
 `;
 
 describe('parseIntegration', () => {
@@ -51,24 +52,24 @@ describe('parseIntegration', () => {
     const parsed = await parseIntegration(mdString);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
+      {
         "content": "Certainly! To fetch data from an Airtable table, you'll need the Base ID of the Airtable Base, the Table Name, and an API key which should be stored securely in your environment variables. Here's a function that does just that:
       ",
-        "envVars": Array [
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -86,17 +87,17 @@ describe('parseIntegration', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {
-          "baseId": Object {
+        "jsDocParams": {
+          "baseId": {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName": Object {
+          "tableName": {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
         },
-        "params": Array [
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -106,33 +107,33 @@ describe('parseIntegration', () => {
 });
 
 const arrowfunction = `const fetchAirtableData = async (baseId, tableName) => {${functionBody}};`;
-const commentedArrowfunction = `${docString}\nconst fetchAirtableData = async (baseId, tableName) => {${functionBody}};`;
+const commentedArrowfunction = `${docString}nconst fetchAirtableData = async (baseId, tableName) => {${functionBody}};`;
 const anonymousFunction = `const fetchAirtableData = async function(baseId, tableName) {${functionBody}};`;
-const commentedAnonymousFunction = `${docString}\nconst fetchAirtableData = async function(baseId, tableName) {${functionBody}};`;
+const commentedAnonymousFunction = `${docString}nconst fetchAirtableData = async function(baseId, tableName) {${functionBody}};`;
 const namedFunction = `async function fetchAirtableData(baseId, tableName) {${functionBody}};`;
-const commentedNamedFunction = `${docString}\nasync function fetchAirtableData(baseId, tableName) {${functionBody}};`;
+const commentedNamedFunction = `${docString}nasync function fetchAirtableData(baseId, tableName) {${functionBody}};`;
 
 describe('parseIntegrationJs', () => {
   it('should parse an arrow function', async () => {
     const parsed = parseIntegrationJs(arrowfunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -150,8 +151,8 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {},
-        "params": Array [
+        "jsDocParams": {},
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -162,22 +163,22 @@ describe('parseIntegrationJs', () => {
     const parsed = parseIntegrationJs(commentedArrowfunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -195,17 +196,17 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {
-          "baseId": Object {
+        "jsDocParams": {
+          "baseId": {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName": Object {
+          "tableName": {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
         },
-        "params": Array [
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -217,22 +218,22 @@ describe('parseIntegrationJs', () => {
     const parsed = parseIntegrationJs(anonymousFunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -250,8 +251,8 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {},
-        "params": Array [
+        "jsDocParams": {},
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -263,22 +264,22 @@ describe('parseIntegrationJs', () => {
     const parsed = parseIntegrationJs(commentedAnonymousFunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -296,17 +297,17 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {
-          "baseId": Object {
+        "jsDocParams": {
+          "baseId": {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName": Object {
+          "tableName": {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
         },
-        "params": Array [
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -318,22 +319,22 @@ describe('parseIntegrationJs', () => {
     const parsed = parseIntegrationJs(namedFunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -351,8 +352,8 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {},
-        "params": Array [
+        "jsDocParams": {},
+        "params": [
           "baseId",
           "tableName",
         ],
@@ -364,22 +365,22 @@ describe('parseIntegrationJs', () => {
     const parsed = parseIntegrationJs(commentedNamedFunction);
 
     expect(parsed).toMatchInlineSnapshot(`
-      Object {
-        "envVars": Array [
+      {
+        "envVars": [
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
+        "functionBody": "const endpoint = `https://api.airtable.com/v0/${this.baseId}/${encodeURIComponent(this.tableName)}`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
+            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -397,17 +398,17 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Object {
-          "baseId": Object {
+        "jsDocParams": {
+          "baseId": {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName": Object {
+          "tableName": {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
         },
-        "params": Array [
+        "params": [
           "baseId",
           "tableName",
         ],
