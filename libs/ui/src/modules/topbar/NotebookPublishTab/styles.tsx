@@ -204,7 +204,10 @@ export const requiresUpgradeStyles = css(p8Medium, {
 export const publishNewChangesStyles = css({
   display: 'flex',
   alignItems: 'baseline',
-  gap: '6px',
+  gap: '14px',
+  backgroundColor: cssVar('backgroundAccent'),
+  borderRadius: 6,
+  padding: 14,
 });
 
 const publishWritingP = css(p14Medium, { color: cssVar('textHeavy') });
@@ -319,7 +322,7 @@ export const PublishedDate: FC<{
 
   return (
     <p css={p13Regular} data-testid="version-date">
-      Last shared on {date}
+      Notebook has unpublished changes. Last shared on {date}
     </p>
   );
 };

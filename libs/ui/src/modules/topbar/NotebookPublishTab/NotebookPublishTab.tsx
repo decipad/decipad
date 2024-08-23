@@ -94,7 +94,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
       trigger={
         <div>
           <Button
-            type="primaryBrand"
             onClick={() => {
               toast('Published version has been updated', 'info');
               onPublish(notebookId);
@@ -117,7 +116,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
       trigger={
         <div>
           <Button
-            type="tertiaryAlt"
             styles={S.iconButtonStyles}
             onClick={() => {
               onUpdatePublish(notebookId, 'PRIVATE');
@@ -150,11 +148,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
         });
       }}
     >
-      <Button
-        testId="copy-published-link"
-        type="tertiaryAlt"
-        disabled={updating}
-      >
+      <Button testId="copy-published-link" disabled={updating}>
         <Link />
         <span>Copy link</span>
       </Button>
@@ -279,7 +273,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
               <div css={S.horizontalGroupStyles}>
                 <Button
                   size="extraSlim"
-                  type={'tertiaryAlt'}
                   onClick={() => onPublish(notebookId)}
                   testId="publish-changes"
                   disabled={updating}
@@ -403,6 +396,14 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   />
                   {isAdmin && (
                     <>
+                      {publishedVersionState === 'unpublished-changes' && (
+                        <span css={S.publishNewChangesStyles}>
+                          {!open && (
+                            <Dot noBorder size={8} position="relative" />
+                          )}
+                          {lastSharedDate}
+                        </span>
+                      )}
                       <S.ButtonFlexContainer>
                         {!isPublic && (
                           <Button
@@ -430,7 +431,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           </>
                         )}
                       </S.ButtonFlexContainer>
-                      {lastSharedDate}
                     </>
                   )}
                 </S.TabContents>
@@ -453,7 +453,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       <S.ButtonFlexContainer>
                         {!isPrivatelyShared && (
                           <Button
-                            type="tertiaryAlt"
                             onClick={() => {
                               onUpdatePublish(notebookId, 'PUBLIC');
                             }}
@@ -476,7 +475,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               disabled={updating}
                             />
                             <Button
-                              type="tertiaryAlt"
                               onClick={() => onAddAlias(notebookId, aliasName)}
                               disabled={
                                 !aliasName || aliasName.length < 3 || updating

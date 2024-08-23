@@ -15,6 +15,7 @@ import {
   NotebookOptions,
   NotebookStatusDropdown,
   NotebookTopbar,
+  Tooltip,
   TopbarPlaceholder,
   UndoButtons,
   p13Medium,
@@ -179,13 +180,20 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           testId="publish-button"
         >
           {needsUpdate && data?.myPermissionType === 'ADMIN' ? (
-            <span
-              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              data-testId="publish-notification"
+            <Tooltip
+              hoverOnly
+              trigger={
+                <span
+                  css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                  data-testId="publish-notification"
+                >
+                  <Dot size={8} noBorder position="relative" />
+                  Share
+                </span>
+              }
             >
-              <Dot size={8} noBorder position="relative" />
-              Share
-            </span>
+              You have unpublished changes
+            </Tooltip>
           ) : (
             'Share'
           )}
