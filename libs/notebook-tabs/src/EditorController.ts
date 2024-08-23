@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable complexity */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-loop-func */
@@ -42,7 +43,7 @@ import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
 } from '@decipad/editor-types';
-import { assertEqual, getDefined } from '@decipad/utils';
+import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
   childIndexForOp,
   translateOpDown,
@@ -64,6 +65,7 @@ import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
 import {
   DATA_TAB_INDEX,
+  FIRST_TAB_INDEX,
   INITIAL_TAB_NAME,
   SUB_EDITOR_OFFSET,
   TITLE_INDEX,
@@ -412,6 +414,52 @@ export class EditorController implements RootEditorController {
     }
   }
 
+  private moveNode(op: TMoveNodeOperation): boolean {
+    // we must be moving a tab.
+    if (op.path.length === 1 && op.newPath.length === 1) {
+      this.MoveTab(op);
+      return true;
+    }
+
+    assert(op.path.length > 1 && op.newPath.length > 1);
+
+    const [fromIndex] = op.path;
+    const [toIndex] = op.newPath;
+
+    // moving a node from one tab to another
+    const [tabIndex, translatedOp] = translateOpDown(op);
+
+    const sourceNode = getNode(this.mirrorEditor, op.newPath) as
+      | TDescendant
+      | undefined;
+
+    const offsetTabIndex = getOffsetIndex(tabIndex);
+
+    if (
+      IsTab(sourceBlock) &&
+      translatedOp.path.length > 0 &&
+      sourceNode != null
+    ) {
+      this.tabEditors[offsetTabIndex].apply({
+        type: 'remove_node',
+        path: translatedOp.path,
+        node: sourceNode,
+        FROM_ROOT: true,
+      });
+    }
+
+    // todo:  fix this shit
+
+    if (IsTab(targetBlock)) {
+      this.tabEditors[offsetTabIndex].apply({
+        type: 'insert_node',
+        path: translatedOp.newPath,
+        node: sourceNode,
+        FROM_ROOT: true,
+      });
+    }
+  }
+
   /**
    * Helps declutter the `apply` function.
    * Various error throwing, and its crutial this part works perfectly.
@@ -555,6 +603,17 @@ export class EditorController implements RootEditorController {
   }
 
   private MoveTab(op: TMoveNodeOperation): void {
+    assert(op.path.length === 1);
+    assert(op.newPath.length === 1);
+
+    const [fromTabIndex] = op.path;
+    const [toTabIndex] = op.newPath;
+
+    const children = this.children;
+    assert(children.length > FIRST_TAB_INDEX);
+
+    assert(IsTab(children));
+
     if (op.path[0] === 0 || op.newPath[0] === 0) {
       return;
     }

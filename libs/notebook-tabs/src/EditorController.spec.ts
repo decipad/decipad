@@ -1,10 +1,11 @@
-import { vi, it, describe, expect } from 'vitest';
+import { vi, it, describe, expect, beforeEach } from 'vitest';
 import {
   DataTabChildrenElement,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_H1,
+  ELEMENT_H2,
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TAB,
@@ -1463,5 +1464,55 @@ describe.sequential('EditorController', () => {
         } satisfies DataTabChildrenElement,
       });
     });
+  });
+});
+
+describe.only('Actions', () => {
+  let controller = new EditorController('id', []);
+
+  beforeEach(() => {
+    controller = new EditorController('id', []);
+    controller.forceNormalize();
+  });
+
+  it('can move blocks across tabs', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'h2',
+        type: ELEMENT_H2,
+        children: [{ text: 'h2 text' }],
+      },
+    });
+
+    controller.insertTab();
+
+    debugger;
+
+    controller.apply({
+      type: 'move_node',
+      path: [FIRST_TAB_INDEX, 0],
+      newPath: [FIRST_TAB_INDEX + 1, 0],
+    });
+
+    expect(controller.children[FIRST_TAB_INDEX + 1]).toMatchInlineSnapshot(`
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "5",
+            "type": "p",
+          },
+        ],
+        "id": "4",
+        "name": "New tab",
+        "type": "tab",
+      }
+    `);
   });
 });
