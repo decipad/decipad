@@ -46,7 +46,6 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
     padding: '0px 24px',
     display: 'flex',
     alignItems: 'center',
-    ...hideOnPrint,
 
     [smallScreenQuery]: {
       padding: '4px 8px 0px',
