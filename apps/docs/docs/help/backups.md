@@ -15,7 +15,7 @@ To export a notebook and create a backup file, follow these steps:
 3. Select `Export` from the menu.
 4. Choose to either:
    - Download the notebook as a JSON file for future import into Decipad.
-   - Print the notebook as a PDF.
+   - Print the notebook as a PDF. Note: You must export each tab individually to PDF, so ensure you print all tabs.
 
 You can save these files to a secure location for backup purposes.
 
