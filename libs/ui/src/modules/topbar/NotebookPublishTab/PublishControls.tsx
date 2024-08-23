@@ -32,6 +32,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
 
   const isFreeAccount = !isPremium;
   const analyticsAreActive = false;
+  const autoPublish = true;
 
   return (
     <S.PublishingControlsWrapper>
@@ -136,6 +137,30 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         >
           Track your users when they interact with this document
+        </Tooltip>
+      </S.PublishingControlsItem>
+      <S.PublishingControlsItem
+        // eslint-disable-next-line decipad/css-prop-named-variable
+        css={css({ userSelect: 'none', cursor: 'pointer' })}
+      >
+        <S.Text>Auto-publishing</S.Text>
+
+        <Tooltip
+          hoverOnly
+          side="top"
+          variant="small"
+          wrapperStyles={css({ width: 140 })}
+          trigger={
+            <div>
+              <Toggle
+                active={autoPublish}
+                variant="small-toggle"
+                onChange={(newActive) => null}
+              />
+            </div>
+          }
+        >
+          When disabled only the published version will be visible to others
         </Tooltip>
       </S.PublishingControlsItem>
     </S.PublishingControlsWrapper>

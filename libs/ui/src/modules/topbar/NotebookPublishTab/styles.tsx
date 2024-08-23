@@ -228,6 +228,11 @@ export const BasicGap = styled.div({
   gap: '8px',
 });
 
+export const iconButtonStyles = css({
+  flexGrow: 'initial',
+  padding: 8,
+});
+
 /**
  * The reason I need this, is because the `Toggle` in publish controls.
  * Needs to have `position: relative`, to make the sliding circle on the inside work.
@@ -314,7 +319,7 @@ export const PublishedDate: FC<{
 
   return (
     <p css={p13Regular} data-testid="version-date">
-      Current published version from {date}
+      Last shared on {date}
     </p>
   );
 };
@@ -349,4 +354,14 @@ export const Badge = styled.div(p10Bold, {
   textTransform: 'uppercase',
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
   color: componentCssVars('ButtonPrimaryDefaultText'),
+});
+
+export const ButtonFlexContainer = styled.div({
+  display: 'flex',
+  flexDirection: 'row-reverse',
+  gap: 8,
+  svg: {
+    height: 18,
+    width: 18,
+  },
 });

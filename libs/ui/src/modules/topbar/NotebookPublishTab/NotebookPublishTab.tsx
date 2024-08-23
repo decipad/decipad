@@ -4,7 +4,16 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { FC, ReactNode, useContext, useState } from 'react';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
+import {
+  CaretDown,
+  Check,
+  Globe,
+  Link,
+  Lock,
+  Refresh,
+  Trash,
+  World,
+} from '../../../icons';
 import {
   Button,
   Dot,
@@ -58,8 +67,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   currentSnapshot,
 }) => {
   const isPublic = publishingState === 'PUBLICLY_HIGHLIGHTED';
-  // hmmm this is counter-intuitive
-  const isPrivate = publishingState === 'PUBLIC';
+  const isPrivatelyShared = publishingState === 'PUBLIC';
   const toast = useToast();
 
   const [linkTypeTab, setLinkTypeTab] = useState<'public' | 'private'>(
@@ -78,7 +86,268 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
     useState(false);
 
   const [open, setOpen] = useState(false);
-  const [updating, isUpdating] = useState(false);
+  const [updating, setUpdating] = useState(false);
+
+  const refreshButton = (
+    <Tooltip
+      hoverOnly
+      trigger={
+        <div>
+          <Button
+            type="primaryBrand"
+            onClick={() => {
+              toast('Published version has been updated', 'info');
+              onPublish(notebookId);
+            }}
+            styles={S.iconButtonStyles}
+            disabled={updating}
+          >
+            <Refresh />
+          </Button>
+        </div>
+      }
+    >
+      <p>Update published</p>
+    </Tooltip>
+  );
+
+  const deleteButton = (
+    <Tooltip
+      hoverOnly
+      trigger={
+        <div>
+          <Button
+            type="tertiaryAlt"
+            styles={S.iconButtonStyles}
+            onClick={() => {
+              onUpdatePublish(notebookId, 'PRIVATE');
+            }}
+            disabled={updating}
+          >
+            <Trash />
+          </Button>
+        </div>
+      }
+    >
+      <p>Make document private</p>
+    </Tooltip>
+  );
+
+  const copyToClipboardButton = (
+    <CopyToClipboard
+      text={link}
+      options={{ format: 'text/plain' }}
+      onCopy={() => {
+        toast('Link copied to clipboard', 'info');
+        clientEvent({
+          segmentEvent: {
+            type: 'action',
+            action: 'Notebook Share Link Copied',
+            props: {
+              analytics_source: 'frontend',
+            },
+          },
+        });
+      }}
+    >
+      <Button
+        testId="copy-published-link"
+        type="tertiaryAlt"
+        disabled={updating}
+      >
+        <Link />
+        <span>Copy link</span>
+      </Button>
+    </CopyToClipboard>
+  );
+
+  const lastSharedDate = (
+    <S.PublishedDate
+      currentSnapshot={currentSnapshot}
+      publishedVersionState={publishedVersionState}
+    ></S.PublishedDate>
+  );
+
+  const oldShareDelete = (
+    <>
+      <S.BasicGap css={S.HackyButNeededZIndexStyles}>
+        <Popover.Root open={open} onOpenChange={setOpen}>
+          <Popover.Trigger>
+            <div css={S.triggerStyles} data-testid="publish-dropdown">
+              <div css={S.triggerTitleIconStyles}>
+                {PublishingIconMap[publishingState]}
+                {PublishingTextMap[publishingState]}
+              </div>
+              {isAdmin && <CaretDown />}
+            </div>
+          </Popover.Trigger>
+          <Popover.Content>
+            <div css={S.publishModeWrapper}>
+              <div
+                css={S.publishMode}
+                aria-selected={publishingState === 'PRIVATE'}
+                onClick={() => {
+                  setOpen(false);
+                  onUpdatePublish(notebookId, 'PRIVATE');
+                }}
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PRIVATE}
+                    {PublishingTextMap.PRIVATE}
+                  </p>
+                  <span>
+                    This notebook is only accessible to collaborators and
+                    workspace members.
+                  </span>
+                </div>
+                {publishingState === 'PRIVATE' && <Check />}
+              </div>
+
+              <div
+                css={S.publishMode}
+                aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+                onClick={() => {
+                  setOpen(false);
+                  onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                }}
+                data-testid="publish-public"
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
+                    {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                  </p>
+                  <span>
+                    Anyone can view this notebook. It will show up in search
+                    engines, on your profile and in the notebook gallery on our
+                    website.
+                  </span>
+                </div>
+                {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
+              </div>
+
+              <div
+                css={S.publishMode}
+                aria-selected={publishingState === 'PUBLIC'}
+                data-testid="publish-private-url"
+                onClick={() => {
+                  if (isPremium) {
+                    setOpen(false);
+                    onUpdatePublish(notebookId, 'PUBLIC');
+                  } else {
+                    setIsUpgradeWorkspaceModalOpen(true);
+                  }
+                }}
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PUBLIC}
+                    {PublishingTextMap.PUBLIC}
+                    {!isPremium && (
+                      <S.Badge data-testid="upgrade-badge">Upgrade</S.Badge>
+                    )}
+                  </p>
+                  <span>
+                    Only people you share the link with can view this document.
+                    It will not show up in search engines or on your profile, or
+                    in the notebook gallery on our website.{' '}
+                  </span>
+                </div>
+                {publishingState === 'PUBLIC' && <Check />}
+              </div>
+            </div>
+          </Popover.Content>
+        </Popover.Root>
+        <PublishControls
+          notebookId={notebookId}
+          publishedStatus={publishingState}
+          allowDuplicate={allowDuplicate}
+          isPremium={isPremium}
+          onChangeAllowDuplicate={onUpdateAllowDuplicate}
+        />
+      </S.BasicGap>
+
+      {isPublished && (
+        <S.BasicGap>
+          <S.PublishedDate
+            currentSnapshot={currentSnapshot}
+            publishedVersionState={publishedVersionState}
+          />
+          {isAdmin && publishedVersionState !== 'up-to-date' && (
+            <div css={S.groupStyles}>
+              <div css={S.horizontalGroupStyles}>
+                <Button
+                  size="extraSlim"
+                  type={'tertiaryAlt'}
+                  onClick={() => onPublish(notebookId)}
+                  testId="publish-changes"
+                  disabled={updating}
+                >
+                  <span css={S.publishNewChangesStyles}>
+                    {publishedVersionState === 'unpublished-changes' &&
+                      !open && <Dot noBorder size={8} position="relative" />}
+                    {'Updated shared document'}
+                  </span>
+                </Button>
+              </div>
+            </div>
+          )}
+          {
+            <div css={S.groupStyles}>
+              <div css={S.clipboardWrapperStyles}>
+                <div css={S.copyButtonStyles}>
+                  <Tooltip
+                    variant="small"
+                    open={copiedPublicStatusVisible}
+                    usePortal={false}
+                    trigger={
+                      <div>
+                        <CopyToClipboard
+                          text={link}
+                          options={{ format: 'text/plain' }}
+                          onCopy={() => {
+                            setCopiedPublicStatusVisible(true);
+                            setTimeout(() => {
+                              setCopiedPublicStatusVisible(false);
+                            }, 1000);
+                            clientEvent({
+                              segmentEvent: {
+                                type: 'action',
+                                action: 'Notebook Share Link Copied',
+                                props: {
+                                  analytics_source: 'frontend',
+                                },
+                              },
+                            });
+                          }}
+                        >
+                          <button
+                            aria-roledescription="copy url to clipboard"
+                            data-testid="copy-published-link"
+                            css={S.copyInnerButtonStyles}
+                            disabled={updating}
+                          >
+                            <Link />
+                            <span>Copy</span>
+                          </button>
+                        </CopyToClipboard>
+                      </div>
+                    }
+                  >
+                    <p>Copied!</p>
+                  </Tooltip>
+                </div>
+                <p css={S.padLinkTextStyles}>
+                  {link.replace(/https?:\/\//, '')}
+                </p>
+              </div>
+            </div>
+          }
+        </S.BasicGap>
+      )}
+    </>
+  );
 
   return (
     <div css={S.innerPopUpStyles}>
@@ -134,73 +403,34 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   />
                   {isAdmin && (
                     <>
-                      {!isPublic && (
-                        <Button
-                          type="tertiaryAlt"
-                          onClick={async () => {
-                            isUpdating(true);
-                            await onUpdatePublish(
-                              notebookId,
-                              'PUBLICLY_HIGHLIGHTED'
-                            );
-                            await onPublish(notebookId);
-                            isUpdating(false);
-                          }}
-                        >
-                          Create public link
-                        </Button>
-                      )}
-                      {updating && <p>LOL</p>}
-                      {isPublic && (
-                        <>
+                      <S.ButtonFlexContainer>
+                        {!isPublic && (
                           <Button
-                            type="danger"
-                            onClick={() => {
-                              onUpdatePublish(notebookId, 'PRIVATE');
+                            type="tertiaryAlt"
+                            onClick={async () => {
+                              setUpdating(true);
+                              await onUpdatePublish(
+                                notebookId,
+                                'PUBLICLY_HIGHLIGHTED'
+                              );
+                              await onPublish(notebookId);
+                              setUpdating(false);
                             }}
+                            disabled={updating}
                           >
-                            Delete public link
+                            Create public link
                           </Button>
-
-                          {publishedVersionState !== 'up-to-date' && (
-                            <Button
-                              type="primaryBrand"
-                              onClick={() => {
-                                onPublish(notebookId);
-                              }}
-                            >
-                              {publishedVersionState ===
-                                'unpublished-changes' && 'Publish changes'}
-                            </Button>
-                          )}
-                          {
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                toast('Link copied to clipboard', 'info');
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
-                                  },
-                                });
-                              }}
-                            >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          }
-                        </>
-                      )}
+                        )}
+                        {isPublic && (
+                          <>
+                            {deleteButton}
+                            {publishedVersionState !== 'up-to-date' &&
+                              refreshButton}
+                            {copyToClipboardButton}
+                          </>
+                        )}
+                      </S.ButtonFlexContainer>
+                      {lastSharedDate}
                     </>
                   )}
                 </S.TabContents>
@@ -218,275 +448,53 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
                   />
-
                   {isAdmin && (
                     <>
-                      {!isPrivate && (
-                        <Button
-                          type="tertiaryAlt"
-                          onClick={() => {
-                            onUpdatePublish(notebookId, 'PUBLIC');
-                          }}
-                        >
-                          Create private link
-                        </Button>
-                      )}
-                      {isPrivate && (
-                        <>
-                          <Button
-                            type="danger"
-                            onClick={() => {
-                              onUpdatePublish(notebookId, 'PRIVATE');
-                            }}
-                          >
-                            Delete private link
-                          </Button>
-
-                          {publishedVersionState !== 'up-to-date' && (
-                            <Button
-                              type="primaryBrand"
-                              onClick={() => {
-                                onPublish(notebookId);
-                              }}
-                            >
-                              {publishedVersionState ===
-                                'unpublished-changes' && 'Publish changes'}
-                            </Button>
-                          )}
-                          {
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
-                                  },
-                                });
-                              }}
-                            >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          }
-
-                          <input
-                            type="text"
-                            css={aliasInputStyles}
-                            value={aliasName}
-                            onChange={(e) => setAliasName(e.target.value)}
-                          />
+                      <S.ButtonFlexContainer>
+                        {!isPrivatelyShared && (
                           <Button
                             type="tertiaryAlt"
-                            onClick={() => onAddAlias(notebookId, aliasName)}
-                            disabled={!aliasName || aliasName.length < 3}
+                            onClick={() => {
+                              onUpdatePublish(notebookId, 'PUBLIC');
+                            }}
+                            disabled={updating}
                           >
-                            Add alias
+                            Create private link
                           </Button>
-                        </>
-                      )}
+                        )}
+                        {isPrivatelyShared && (
+                          <>
+                            {deleteButton}
+                            {publishedVersionState !== 'up-to-date' &&
+                              refreshButton}
+                            {copyToClipboardButton}
+                            <input
+                              type="text"
+                              css={aliasInputStyles}
+                              value={aliasName}
+                              onChange={(e) => setAliasName(e.target.value)}
+                              disabled={updating}
+                            />
+                            <Button
+                              type="tertiaryAlt"
+                              onClick={() => onAddAlias(notebookId, aliasName)}
+                              disabled={
+                                !aliasName || aliasName.length < 3 || updating
+                              }
+                            >
+                              Add alias
+                            </Button>
+                          </>
+                        )}
+                      </S.ButtonFlexContainer>
+                      {lastSharedDate}
                     </>
                   )}
                 </S.TabContents>
               </TabsContent>
             </TabsRoot>
           ) : (
-            <>
-              <S.BasicGap css={S.HackyButNeededZIndexStyles}>
-                <Popover.Root open={open} onOpenChange={setOpen}>
-                  <Popover.Trigger>
-                    <div css={S.triggerStyles} data-testid="publish-dropdown">
-                      <div css={S.triggerTitleIconStyles}>
-                        {PublishingIconMap[publishingState]}
-                        {PublishingTextMap[publishingState]}
-                      </div>
-                      {isAdmin && <CaretDown />}
-                    </div>
-                  </Popover.Trigger>
-                  <Popover.Content>
-                    <div css={S.publishModeWrapper}>
-                      <div
-                        css={S.publishMode}
-                        aria-selected={publishingState === 'PRIVATE'}
-                        onClick={() => {
-                          setOpen(false);
-                          onUpdatePublish(notebookId, 'PRIVATE');
-                        }}
-                      >
-                        <div>
-                          <p>
-                            {PublishingIconMap.PRIVATE}
-                            {PublishingTextMap.PRIVATE}
-                          </p>
-                          <span>
-                            This notebook is only accessible to collaborators
-                            and workspace members.
-                          </span>
-                        </div>
-                        {publishingState === 'PRIVATE' && <Check />}
-                      </div>
-
-                      <div
-                        css={S.publishMode}
-                        aria-selected={
-                          publishingState === 'PUBLICLY_HIGHLIGHTED'
-                        }
-                        onClick={() => {
-                          setOpen(false);
-                          onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
-                        }}
-                        data-testid="publish-public"
-                      >
-                        <div>
-                          <p>
-                            {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
-                            {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
-                          </p>
-                          <span>
-                            Anyone can view this notebook. It will show up in
-                            search engines, on your profile and in the notebook
-                            gallery on our website.
-                          </span>
-                        </div>
-                        {publishingState === 'PUBLICLY_HIGHLIGHTED' && (
-                          <Check />
-                        )}
-                      </div>
-
-                      <div
-                        css={S.publishMode}
-                        aria-selected={publishingState === 'PUBLIC'}
-                        data-testid="publish-private-url"
-                        onClick={() => {
-                          if (isPremium) {
-                            setOpen(false);
-                            onUpdatePublish(notebookId, 'PUBLIC');
-                          } else {
-                            setIsUpgradeWorkspaceModalOpen(true);
-                          }
-                        }}
-                      >
-                        <div>
-                          <p>
-                            {PublishingIconMap.PUBLIC}
-                            {PublishingTextMap.PUBLIC}
-                            {!isPremium && (
-                              <S.Badge data-testid="upgrade-badge">
-                                Upgrade
-                              </S.Badge>
-                            )}
-                          </p>
-                          <span>
-                            Only people you share the link with can view this
-                            document. It will not show up in search engines or
-                            on your profile, or in the notebook gallery on our
-                            website.{' '}
-                          </span>
-                        </div>
-                        {publishingState === 'PUBLIC' && <Check />}
-                      </div>
-                    </div>
-                  </Popover.Content>
-                </Popover.Root>
-                <PublishControls
-                  notebookId={notebookId}
-                  publishedStatus={publishingState}
-                  allowDuplicate={allowDuplicate}
-                  isPremium={isPremium}
-                  onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                />
-              </S.BasicGap>
-
-              {isPublished && (
-                <S.BasicGap>
-                  <S.PublishedDate
-                    currentSnapshot={currentSnapshot}
-                    publishedVersionState={publishedVersionState}
-                  />
-                  {isAdmin && publishedVersionState !== 'up-to-date' && (
-                    <div css={S.groupStyles}>
-                      <div css={S.horizontalGroupStyles}>
-                        <Button
-                          size="extraSlim"
-                          type={'tertiaryAlt'}
-                          onClick={() => onPublish(notebookId)}
-                          testId="publish-changes"
-                        >
-                          <span css={S.publishNewChangesStyles}>
-                            {publishedVersionState === 'unpublished-changes' &&
-                              !open && (
-                                <Dot noBorder size={8} position="relative" />
-                              )}
-                            {'Updated shared document'}
-                          </span>
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                  {
-                    <div css={S.groupStyles}>
-                      <div css={S.clipboardWrapperStyles}>
-                        <div css={S.copyButtonStyles}>
-                          <Tooltip
-                            variant="small"
-                            open={copiedPublicStatusVisible}
-                            usePortal={false}
-                            trigger={
-                              <div>
-                                <CopyToClipboard
-                                  text={link}
-                                  options={{ format: 'text/plain' }}
-                                  onCopy={() => {
-                                    setCopiedPublicStatusVisible(true);
-                                    setTimeout(() => {
-                                      setCopiedPublicStatusVisible(false);
-                                    }, 1000);
-                                    // Analytics
-                                    clientEvent({
-                                      segmentEvent: {
-                                        type: 'action',
-                                        action: 'Notebook Share Link Copied',
-                                        props: {
-                                          analytics_source: 'frontend',
-                                        },
-                                      },
-                                    });
-                                  }}
-                                >
-                                  <button
-                                    aria-roledescription="copy url to clipboard"
-                                    data-testid="copy-published-link"
-                                    css={S.copyInnerButtonStyles}
-                                  >
-                                    <Link />
-                                    <span>Copy</span>
-                                  </button>
-                                </CopyToClipboard>
-                              </div>
-                            }
-                          >
-                            <p>Copied!</p>
-                          </Tooltip>
-                        </div>
-
-                        <p css={S.padLinkTextStyles}>
-                          {link.replace(/https?:\/\//, '')}
-                        </p>
-                      </div>
-                    </div>
-                  }
-                </S.BasicGap>
-              )}
-            </>
+            oldShareDelete
           )}
         </>
       )}
