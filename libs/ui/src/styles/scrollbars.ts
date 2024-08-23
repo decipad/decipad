@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { cssVar } from '../primitives';
-import { hideOnPrint, slimBlockWidth } from './editor-layout';
+import { slimBlockWidth } from './editor-layout';
 
 export const defaultScrollbarWidth = 8;
 
@@ -123,8 +123,7 @@ export const deciInsideNotebookOverflowXStyles = css(
     overflowX: 'auto',
     msOverflowStyle: 'none',
   },
-  insideNotebookScrollbarStyles,
-  hideOnPrint
+  insideNotebookScrollbarStyles
 );
 
 export const deciTabsOverflowXStyles = css(
@@ -133,8 +132,7 @@ export const deciTabsOverflowXStyles = css(
     scrollbarWidth: 'none',
     msOverflowStyle: 'none',
   },
-  deciTabsScrollbarStyles,
-  hideOnPrint
+  deciTabsScrollbarStyles
 );
 
 export const deciOverflowYStyles = css(
@@ -142,8 +140,7 @@ export const deciOverflowYStyles = css(
     overflowY: 'auto',
     msOverflowStyle: 'none',
   },
-  noTrackScrollbarStyles,
-  hideOnPrint
+  noTrackScrollbarStyles
 );
 
 export const deciOverflowXStyles = css(
@@ -151,8 +148,7 @@ export const deciOverflowXStyles = css(
     overflowX: 'auto',
     msOverflowStyle: 'none',
   },
-  noTrackScrollbarStyles,
-  hideOnPrint
+  noTrackScrollbarStyles
 );
 
 export const deciOverflowStyles = css(
@@ -160,6 +156,5 @@ export const deciOverflowStyles = css(
     overflow: 'auto',
     msOverflowStyle: 'none',
   },
-  noTrackScrollbarStyles,
-  hideOnPrint
+  noTrackScrollbarStyles
 );
