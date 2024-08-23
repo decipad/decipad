@@ -46,10 +46,15 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
     padding: '0px 24px',
     display: 'flex',
     alignItems: 'center',
+    ...hideOnPrint,
 
     [smallScreenQuery]: {
       padding: '4px 8px 0px',
     },
+  },
+
+  '@media print': {
+    height: 'unset',
   },
 }));
 
@@ -83,6 +88,9 @@ export const MainWrapper = styled.main<{
     ...(props.hasTabs && {
       paddingBottom: '0px',
     }),
+  },
+  '@media print': {
+    padding: 0,
   },
 }));
 
@@ -136,6 +144,9 @@ export const EditorAndTabWrapper = styled.div({
 
   borderRadius: '16px',
   overflow: 'hidden',
+  '@media print': {
+    overflow: 'visible',
+  },
 });
 
 export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
