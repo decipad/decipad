@@ -20,6 +20,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Publish_State } from '@decipad/graphql-client';
+import { useToast } from '@decipad/toast';
 import * as Popover from '@radix-ui/react-popover';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
@@ -59,6 +60,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   const isPublic = publishingState === 'PUBLICLY_HIGHLIGHTED';
   // hmmm this is counter-intuitive
   const isPrivate = publishingState === 'PUBLIC';
+  const toast = useToast();
 
   const [linkTypeTab, setLinkTypeTab] = useState<'public' | 'private'>(
     isPremium ? 'private' : 'public'
@@ -78,7 +80,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   const [open, setOpen] = useState(false);
   const [updating, isUpdating] = useState(false);
 
-  console.log({ isAdmin, isPublic, link, publishingState });
   return (
     <div css={S.innerPopUpStyles}>
       {isAdmin && (
@@ -177,6 +178,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               text={link}
                               options={{ format: 'text/plain' }}
                               onCopy={() => {
+                                toast('Link copied to clipboard', 'info');
                                 // Analytics
                                 clientEvent({
                                   segmentEvent: {
