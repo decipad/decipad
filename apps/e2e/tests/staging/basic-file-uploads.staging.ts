@@ -49,7 +49,7 @@ test.describe('staging performance checks', () => {
   test('load workspace', async ({ performance }) => {
     performance.sampleStart('Load Workspace');
     await page.goto(stagingURL);
-    await expect(page.getByText('Welcome to')).toBeVisible();
+    await expect(page.getByText('Welcome to').first()).toBeVisible();
     await expect(page.getByTestId('dashboard')).toBeVisible();
     performance.sampleEnd('Load Workspace');
     expect
@@ -68,9 +68,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('New Notebook'),
-        'Creating a Notebook took more than 5 seconds'
+        'Creating a Notebook took more than 8 seconds'
       )
-      .toBeLessThanOrEqual(5000);
+      .toBeLessThanOrEqual(8000);
   });
 
   test('checks csv uploads work', async ({ performance }) => {

@@ -440,7 +440,7 @@ export class Workspace {
       ) {
         await this.archivePad(0);
         await expect(
-          this.page.getByText('Successfully archived notebook.')
+          this.page.getByText('Successfully archived notebook.').first()
         ).toBeVisible();
       }
 
@@ -460,7 +460,9 @@ export class Workspace {
         ).toBeVisible();
       }
 
-      await expect(this.page.getByText('No documents to list')).toBeVisible();
+      await expect(
+        this.page.getByText('No documents to list').first()
+      ).toBeVisible();
     }).toPass();
   }
 }
