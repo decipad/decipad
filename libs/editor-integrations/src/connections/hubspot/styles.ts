@@ -1,4 +1,4 @@
-import { cssVar, p14Medium } from '@decipad/ui';
+import { cssVar, p14Medium, p14Regular } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const Styles = {
@@ -32,5 +32,13 @@ export const Styles = {
   Category: styled.p(p14Medium, {
     padding: '6px',
     color: cssVar('textDisabled'),
+  }),
+  SearchBox: styled.input(p14Regular, {
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    borderRadius: '8px',
+    padding: '8px',
+  }),
+  SearchBoxWrapper: styled.div({
+    display: 'inline-block',
   }),
 };

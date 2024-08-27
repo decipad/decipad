@@ -1,10 +1,10 @@
 import { MenuItem, MenuList } from '@decipad/ui';
-import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { CaretDown, CaretUp, MagnifyingGlass } from 'libs/ui/src/icons';
 import React from 'react';
 import { FC, useEffect, useState } from 'react';
 import { ConnectionProps } from '../types';
 import { Styles } from './styles';
-import { hubspotObjectList } from './types';
+import { HubspotCategory, hubspotObjectList, HubspotObject } from './types';
 
 export const HubspotImportObjectList: FC<ConnectionProps> = ({
   externalData: _externalData,
@@ -16,7 +16,7 @@ export const HubspotImportObjectList: FC<ConnectionProps> = ({
   // }
   //const externalData = _externalData as ExternalDataSourceFragmentFragment;
 
-  const [open, setOpen] = useState(false);
+  //const [open, setOpen] = useState(false);
   //const [isFetching, setIsFetching] = useState(false);
 
   // useEffect(() => {
@@ -61,6 +61,24 @@ export const HubspotImportObjectList: FC<ConnectionProps> = ({
   //   return databaseName.name;
   // };
 
+  // const filteredValues = flatten(values(hubspotObjectList));
+
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const filteredHubspotObjectList = Object.keys(hubspotObjectList).reduce<
+    Partial<Record<HubspotCategory, HubspotObject[]>>
+  >((acc, category) => {
+    const categoryKey = category as HubspotCategory;
+    const filteredItems = hubspotObjectList[categoryKey].filter((obj) =>
+      obj.name.toLowerCase().includes(search.toLowerCase())
+    );
+    if (filteredItems.length > 0) {
+      acc[categoryKey] = filteredItems;
+    }
+    return acc;
+  }, {});
+
   return (
     <MenuList
       root
@@ -78,8 +96,28 @@ export const HubspotImportObjectList: FC<ConnectionProps> = ({
         </Styles.Trigger>
       }
     >
-      {Object.keys(hubspotObjectList).map((category) => {
-        const categoryKey = category as keyof typeof hubspotObjectList;
+      {/* <MenuItem
+          css={{
+            padding: '8px',
+            pointerEvents: 'none',
+            border: '1px solid gray',
+          }}
+        > */}
+      <Styles.SearchBoxWrapper>
+        <MagnifyingGlass />
+        <Styles.SearchBox
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search"
+          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) =>
+            e.stopPropagation()
+          }
+        />
+      </Styles.SearchBoxWrapper>
+
+      {Object.keys(filteredHubspotObjectList).map((category) => {
+        const categoryKey = category as HubspotCategory;
 
         return (
           <React.Fragment key={categoryKey}>
@@ -87,25 +125,27 @@ export const HubspotImportObjectList: FC<ConnectionProps> = ({
               {categoryKey !== 'default' &&
                 categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1)}
             </Styles.Category>
-            {hubspotObjectList[categoryKey].map((obj) => (
-              <MenuItem
-                key={Object.keys(obj)[0]}
-                css={{ minWidth: '240px' }}
-                onSelect={() => {
-                  // runner.setSubId(db);
-                  // runner.setUrl(
-                  //   getExternalDataUrl(externalData.id, {
-                  //     url: encodeURI(getNotionQueryDbLink(db.id)),
-                  //     method: 'POST',
-                  //   })
-                  // );
-                  // onRun();
-                }}
-              >
-                {Object.values(obj)[0]}
-                {/* {objectList.default.length > 0 ? db.name : 'Unnamed Database'} */}
-              </MenuItem>
-            ))}
+            {filteredHubspotObjectList[categoryKey]?.map(
+              (obj: HubspotObject) => (
+                <MenuItem
+                  key={obj.id}
+                  css={{ minWidth: '240px' }}
+                  onSelect={() => {
+                    // runner.setSubId(db);
+                    // runner.setUrl(
+                    //   getExternalDataUrl(externalData.id, {
+                    //     url: encodeURI(getNotionQueryDbLink(db.id)),
+                    //     method: 'POST',
+                    //   })
+                    // );
+                    // onRun();
+                  }}
+                >
+                  {obj.name}
+                  {/* {objectList.default.length > 0 ? db.name : 'Unnamed Database'} */}
+                </MenuItem>
+              )
+            )}
           </React.Fragment>
         );
       })}

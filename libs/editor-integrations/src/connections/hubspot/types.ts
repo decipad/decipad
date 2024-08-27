@@ -1,20 +1,41 @@
+export type HubspotCategory =
+  | 'default'
+  | 'lists'
+  | 'analytics'
+  | 'commerce'
+  | 'engagements';
+
+export interface HubspotObject {
+  id: string;
+  name: string;
+}
+
 export const hubspotObjectList = {
   default: [
     {
-      companies: 'Companies',
+      id: 'companies',
+      name: 'Companies',
     },
-    { contacts: 'Contacts' },
     {
-      deals: 'Deals',
+      id: 'contacts',
+      name: 'Contacts',
     },
-    { goals: 'Goals' },
     {
-      owners: 'Owners',
+      id: 'deals',
+      name: 'Deals',
     },
-    { tickets: 'Tickets' },
+    { id: 'goals', name: 'Goals' },
+    {
+      id: 'owners',
+      name: 'Owners',
+    },
+    { id: 'tickets', name: 'Tickets' },
   ],
-  lists: [{ companyList: 'Company List' }, { contactList: 'Contact List' }],
-  // analytics: [],
-  // commerce: [],
-  // engagements: [],
+  lists: [
+    { id: 'companyList', name: 'Company List' },
+    { id: 'contactList', name: 'Contact List' },
+  ],
+  analytics: [],
+  commerce: [],
+  engagements: [],
 };
