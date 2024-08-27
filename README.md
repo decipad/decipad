@@ -212,7 +212,7 @@ You will see a message like this:
 1. Just run the following command to delete the stack:
 
    ```bash
-   scripts/aws-delete-stack.sh <PR PR>
+   scripts/aws-delete-stack.sh <PR number>
    ```
 
 2. Then re-run the deployment github action.
