@@ -36,7 +36,9 @@ export class Notebook {
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
   readonly publishingSidebar: Locator;
-  readonly commentsSidebar: Locator;
+  readonly dataDrawer: Locator;
+  readonly dataDrawerWrapper: Locator;
+  readonly dataDrawerUnitPicker: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -67,10 +69,13 @@ export class Notebook {
     this.resultWidget = page.getByTestId('result-widget');
     this.republishNotification = page.getByTestId('publish-notification');
     this.publishingSidebar = page.getByTestId('publishing-sidebar');
-    this.commentsSidebar = page.getByTestId('comment-sidebar');
     this.changeStatusMenu = page.getByRole('menuitem', {
       name: 'Change Status',
     });
+
+    this.dataDrawer = page.getByTestId('data-drawer');
+    this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
+    this.dataDrawerUnitPicker = page.getByTestId('data-drawer-unit-picker');
   }
 
   /**
@@ -1891,63 +1896,29 @@ export class Notebook {
     });
   }
 
-  /**
-   * Add Comment to open comments thread
-   *
-   * **Usage**
-   *
-   * ```js
-   * await notebook.addCommentToOpenThread('this is my comment');
-   * ```
-   */
-  async addCommentToOpenThread(comment: string) {
-    await this.page.getByPlaceholder('Add a comment').fill(comment);
-    await this.page.keyboard.press('Enter');
-  }
+  async dragMagicNumber(name: string) {
+    const getSelection = async (): Promise<
+      { x: number; y: number } | undefined
+    > => {
+      return this.page.evaluate(() => {
+        const selection = window.getSelection();
+        if (selection == null) {
+          return;
+        }
 
-  /**
-   * Opens the comments sidebar
-   *
-   * Or it doesn't do anything if the comments sidebar is already opened.
-   *
-   */
-  public async openCommentsSidebar(): Promise<void> {
-    if (await this.isCommentSidebarOpen()) {
-      return;
-    }
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+
+        return { x: rect.left, y: rect.top };
+      });
+    };
+
+    const selection = await getSelection();
+    expect(selection).toBeDefined();
+
     await this.page
-      .getByTestId('segment-button-trigger-top-bar-annotations')
-      .click();
-  }
-
-  /**
-   * Add Comment to notebook block
-   *
-   * **Usage**
-   *
-   * ```js
-   * await notebook.addCommentToBlock(0,'this is my comment');
-   * ```
-   */
-  public async addCommentToBlock(
-    block: number,
-    comment: string
-  ): Promise<void> {
-    await this.page.getByTestId('drag-handle').nth(block).hover();
-    await this.page.getByRole('button', { name: 'Chat' }).nth(block).click();
-    await this.addCommentToOpenThread(comment);
-  }
-
-  public async closeCommentsSidebar(): Promise<void> {
-    if (!(await this.isCommentSidebarOpen())) {
-      return;
-    }
-    await this.page
-      .getByTestId('segment-button-trigger-top-bar-annotations')
-      .click();
-  }
-
-  public async isCommentSidebarOpen(): Promise<boolean> {
-    return this.commentsSidebar.isVisible();
+      .getByTestId(`number-catalogue-${name}`)
+      .last()
+      .dragTo(this.page.locator('body'), { targetPosition: selection });
   }
 }

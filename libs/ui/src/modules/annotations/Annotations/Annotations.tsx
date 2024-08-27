@@ -20,11 +20,7 @@ export const Annotations: FC = () => {
   );
 
   return (
-    <Styled.AnnotationContainer
-      id="annotations-container"
-      ref={containerRef}
-      data-testid={'comment-sidebar'}
-    >
+    <Styled.AnnotationContainer id="annotations-container" ref={containerRef}>
       {showPlaceholder && (
         <Styled.Placeholder>
           <Styled.PlaceholderIcon>

@@ -51,6 +51,12 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
       padding: '4px 8px 0px',
     },
   },
+
+  '@media print': {
+    '& > header': hideOnPrint,
+
+    height: 'unset',
+  },
 }));
 
 /**
@@ -84,6 +90,9 @@ export const MainWrapper = styled.main<{
       paddingBottom: '0px',
     }),
   },
+  '@media print': {
+    padding: 0,
+  },
 }));
 
 type ArticleWrapperProps = {
@@ -112,7 +121,6 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
 
   [tabletScreenQuery]: {
     width: '100%',
@@ -124,15 +132,22 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   }),
 }));
 
+const MIN_DATA_DRAWER_HEIGHT = 160;
+
 export const EditorAndTabWrapper = styled.div({
   width: '100%',
   height: '100%',
+
+  minHeight: MIN_DATA_DRAWER_HEIGHT * 2,
 
   display: 'flex',
   flexDirection: 'column',
 
   borderRadius: '16px',
   overflow: 'hidden',
+  '@media print': {
+    overflow: 'visible',
+  },
 });
 
 export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
@@ -156,9 +171,7 @@ export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
     width: props.isInEditorSidebar
       ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
       : '100%',
-    background: cssVar('backgroundMain'),
     borderRadius: '16px',
-    padding: '16px',
 
     [tabletScreenQuery]: {
       width: '100%',
@@ -181,6 +194,11 @@ export const NotebookSpacingWrapper = styled.div([
 
     '&::-webkit-scrollbar-track': {
       backgroundColor: cssVar('backgroundMain'),
+    },
+
+    '@media print': {
+      overflowX: 'visible',
+      overflowY: 'visible',
     },
   },
 ]);
@@ -218,11 +236,12 @@ export const InEditorSidebar = styled.div({
 interface AsideWrapperProps {
   readonly sidebarComponent: SidebarComponent;
   readonly position?: 'left' | 'right';
+  readonly isDataDrawerOpen: boolean;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>(
   hideOnPrint,
-  ({ position = 'right', sidebarComponent }) => ({
+  ({ position = 'right', sidebarComponent, isDataDrawerOpen }) => ({
     position: 'relative',
     display: 'flex',
     justifyContent: 'flex-end',
@@ -237,6 +256,15 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
       width: ComponentWidths[sidebarComponent].default,
       height:
         sidebarComponent === 'publishing' ? undefined : 'calc(100vh - 80px)',
+
+      [tabletScreenQuery]: {
+        height:
+          sidebarComponent === 'publishing'
+            ? undefined
+            : isDataDrawerOpen
+            ? `calc(100vh - 80px - ${cssVar('dataDrawerHeight')})`
+            : 'calc(100vh - 80px)',
+      },
     },
 
     [smallScreenQuery]: {
