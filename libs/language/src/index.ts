@@ -88,6 +88,7 @@ export {
   type BuiltinSpec,
   type FullBuiltinSpec,
 } from '@decipad/language-builtins';
+export type { FormulaGroup } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 export * from '@decipad/language-types';
 

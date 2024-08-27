@@ -107,6 +107,7 @@ export type {
   SimpleValue,
   SimpleValueAST,
   Token,
+  FormulaGroup,
 } from '@decipad/computer';
 
 export * from './client';
