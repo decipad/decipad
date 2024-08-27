@@ -54,6 +54,11 @@ export const ELEMENT_TD = 'td';
 export const ELEMENT_TABLE_COLUMN_FORMULA = 'table-column-formula';
 export const ELEMENT_TABLE_VARIABLE_NAME = 'table-var-name';
 
+// matrix inputs
+export const ELEMENT_MATRIX_INPUT = 'matrix-input';
+export const ELEMENT_MATRIX_INPUT_DEFS = 'matrix-input-defs';
+export const ELEMENT_MATRIX_INPUT_DIMENSION = 'matrix-input-dimension';
+
 // data-views
 export const ELEMENT_DATA_VIEW = 'data-view';
 export const ELEMENT_DATA_VIEW_CAPTION = 'data-view-caption';

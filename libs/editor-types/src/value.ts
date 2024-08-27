@@ -87,6 +87,9 @@ import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
+  ELEMENT_MATRIX_INPUT,
+  ELEMENT_MATRIX_INPUT_DEFS,
+  ELEMENT_MATRIX_INPUT_DIMENSION,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -201,6 +204,40 @@ export interface TableElement extends BaseElement {
   // track the format of the table, IE what does a smartref mean
   version?: number;
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
+  color?: string;
+  icon?: string;
+  isCollapsed?: boolean;
+  hideFormulas?: boolean;
+  hideCellFormulas?: boolean;
+}
+
+// Matrix input
+
+export interface MatrixRowElement extends BaseElement {
+  type: typeof ELEMENT_TR;
+  children: TableCellElement[];
+}
+
+export interface MatrixInputDimension extends BaseElement {
+  type: typeof ELEMENT_MATRIX_INPUT_DIMENSION;
+  children: [PlainText];
+  axis: 'row' | 'column';
+  order: number;
+  latestValue?: string;
+}
+
+export interface MatrixInputDefsElement extends BaseElement {
+  type: typeof ELEMENT_MATRIX_INPUT_DEFS;
+  children: [...MatrixInputDimension[]];
+}
+
+export interface MatrixInputElement extends BaseElement {
+  type: typeof ELEMENT_MATRIX_INPUT;
+  children: [
+    TableCaptionElement,
+    MatrixInputDefsElement,
+    ...MatrixRowElement[]
+  ];
   color?: string;
   icon?: string;
   isCollapsed?: boolean;
@@ -511,6 +548,7 @@ export type VariableDefinitionElement =
 export type InteractiveElement =
   | DeprecatedTableInputElement
   | TableElement
+  | MatrixInputElement
   | FetchElement
   | ImportElement
   | LiveConnectionElement
@@ -880,7 +918,9 @@ export type AnyElement =
   | CodeLineV2ElementCode
   | StructuredVarnameElement
   | DataViewCaptionElement
-  | DataViewNameElement;
+  | DataViewNameElement
+  | MatrixInputDefsElement
+  | MatrixInputDimension;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -915,4 +955,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,
   ELEMENT_MATH,
+  ELEMENT_MATRIX_INPUT,
 ];
