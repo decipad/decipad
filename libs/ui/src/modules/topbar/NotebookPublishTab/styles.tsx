@@ -213,10 +213,12 @@ export const publishNewChangesStyles = css({
     content: '""',
     position: 'absolute',
     left: '50%',
-    transform: 'translateX(475%) translateY(45px)',
+    transform: 'translateX(475%) translateY(285%)',
     borderWidth: '8px',
     borderStyle: 'solid',
-    borderColor: '#f00 transparent transparent transparent',
+    borderColor: `${cssVar(
+      'backgroundAccent'
+    )} transparent transparent transparent`,
   },
 });
 

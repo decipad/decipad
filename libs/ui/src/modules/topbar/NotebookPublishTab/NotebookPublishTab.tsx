@@ -30,7 +30,9 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Publish_State } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
+import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
+import { orange500 } from 'libs/ui/src/primitives';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
 import { aliasInputStyles } from './styles';
@@ -101,7 +103,15 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
             styles={S.iconButtonStyles}
             disabled={updating}
           >
-            <Refresh />
+            <Refresh
+              css={css`
+                transition: transform 0.6s linear;
+                &:hover {
+                  color: ${orange500.hex};
+                  transform: rotate(360deg);
+                }
+              `}
+            />
           </Button>
         </div>
       }

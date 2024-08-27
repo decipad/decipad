@@ -33,6 +33,7 @@ export const availableFlags = [
 
   'ANONYMOUS_COMMENTING',
   'DECIPAD_FEATURED',
+  'AUTO_PUBLISHING',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
