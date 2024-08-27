@@ -42,7 +42,7 @@ const toggleFormulaStyles = (
 });
 
 type EditableTableCaptionProps = PropsWithChildren<{
-  onAddDataViewButtonPress: () => void;
+  onAddDataViewButtonPress?: () => void;
   onAddChartViewButtonPress?: (_type: typeof markTypes[number]) => void;
   isForWideTable?: boolean;
   empty?: boolean;
@@ -83,7 +83,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const onPivotViewButtonPress = useCallback(
-    () => onAddDataViewButtonPress(),
+    () => onAddDataViewButtonPress?.(),
     [onAddDataViewButtonPress]
   );
 

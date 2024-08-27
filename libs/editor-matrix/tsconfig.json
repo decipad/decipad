@@ -27,6 +27,9 @@
     },
     {
       "path": "../react-contexts"
+    },
+    {
+      "path": "../ui"
     }
   ]
 }
