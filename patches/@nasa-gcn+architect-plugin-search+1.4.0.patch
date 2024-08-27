@@ -1,18 +1,8 @@
 diff --git a/node_modules/@nasa-gcn/architect-plugin-search/index.js b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-index 7fbcf4f..a835f04 100644
+index 025a552..48f80b0 100644
 --- a/node_modules/@nasa-gcn/architect-plugin-search/index.js
 +++ b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-@@ -536,6 +536,9 @@ async function executeSearchRequests(cwd) {
- var deploy = {
-   // @ts-expect-error: The Architect plugins API has no type definitions.
-   start({ cloudformation, inventory, arc, stage }) {
-+    if (process.env.DEPLOY_NAME !== 'alpha' && process.env.DEPLOY_NAME !== 'dev') {
-+      return cloudformation;
-+    }
-     let resources;
-     const config = getConfig(arc);
-     if (config.availabilityZoneCount) {
-@@ -550,8 +553,13 @@ var deploy = {
+@@ -592,8 +592,12 @@ var deploy = {
    },
    // @ts-expect-error: The Architect plugins API has no type definitions.
    services({ stage, arc }) {
@@ -21,35 +11,28 @@ index 7fbcf4f..a835f04 100644
 +    if (process.env.DEPLOY_NAME !== 'alpha' && process.env.DEPLOY_NAME !== 'dev') {
 +      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
 +      return { node: "http://localhost:" + port };
-+    }
-+    if (stage !== "production" && stage !== "staging") {
++    } else if (stage !== "production" && stage !== "staging") {
 +      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
 +      return { node: "http://localhost:" + port };
      } else if (arc.search) {
        return services2;
      } else {
-@@ -563,13 +571,13 @@ var deploy = {
-     executeSearchRequests(inventory.inv._project.cwd);
+@@ -606,10 +610,10 @@ var deploy = {
    }
  };
--var local;
+ var local;
 -function getEngine(name2) {
--  if (name2?.toLowerCase() === "opensearch")
--    return "opensearch";
--  else
--    return "elasticsearch";
+-  if (name2?.toLowerCase() === "opensearch") return "opensearch";
+-  else return "elasticsearch";
 -}
-+// var local;
 +// function getEngine(name2) {
-+//   if (name2?.toLowerCase() === "opensearch")
-+//     return "opensearch";
-+//   else
-+//     return "elasticsearch";
++//   if (name2?.toLowerCase() === "opensearch") return "opensearch";
++//   else return "elasticsearch";
 +// }
  var sandbox = {
    async start({
      // @ts-expect-error: The Architect plugins API has no type definitions.
-@@ -581,13 +589,13 @@ var sandbox = {
+@@ -621,13 +625,13 @@ var sandbox = {
        }
      }
    }) {
