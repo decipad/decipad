@@ -15,12 +15,14 @@ export type FormulaGroup =
   | 'Trigonometric'
   | 'Units';
 
-export interface AutocompleteName {
+export interface AutocompleteName<
+  Kind extends SerializedType['kind'] = SerializedType['kind']
+> {
   autocompleteGroup: 'function' | 'variable' | 'column';
   syntax?: string;
   example?: string;
   formulaGroup?: FormulaGroup;
-  kind: SerializedType['kind'];
+  kind: Kind;
   name: string;
   inTable?: string;
   explanation?: string;
@@ -29,6 +31,8 @@ export interface AutocompleteName {
   isLocal?: boolean;
 }
 
-export interface AutocompleteNameWithSerializedType extends AutocompleteName {
-  serializedType: SerializedType;
+export interface AutocompleteNameWithSerializedType<
+  Kind extends SerializedType['kind'] = SerializedType['kind']
+> extends AutocompleteName<Kind> {
+  serializedType: Extract<SerializedType, { kind: Kind }>;
 }
