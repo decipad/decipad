@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { getIdentifiedBlocks } from '../testUtils';
 import { topologicalSort } from './topologicalSort';

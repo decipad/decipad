@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { parseStatementOrThrow } from '@decipad/language';

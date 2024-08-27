@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { mockLocation } from '@decipad/dom-test-utils';
 import type { Flag } from '.';

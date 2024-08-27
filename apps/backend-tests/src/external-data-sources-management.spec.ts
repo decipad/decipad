@@ -1,3 +1,4 @@
+import { beforeAll } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { describe } from 'vitest';
 import type { ExternalDataSource, Pad } from '@decipad/backendtypes';

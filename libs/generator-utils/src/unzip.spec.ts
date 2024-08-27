@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { all } from './all';
 import { first } from './first';

@@ -1,3 +1,6 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
+import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 /* eslint-disable jest/no-disabled-tests */
 import { describe, it, expect, beforeEach } from 'vitest';

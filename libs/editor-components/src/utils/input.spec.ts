@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { MyEditor, SliderElement } from '@decipad/editor-types';

@@ -1,3 +1,4 @@
+import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 import { useState } from 'react';
 import { act, renderHook } from '@testing-library/react';

@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { describe, expect, test } from 'vitest';
 import { FlipTableResult, transposeTable } from './transposeTable';

@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { all } from '@decipad/generator-utils';
 import { buildType } from '../Type';

@@ -1,3 +1,4 @@
+import { beforeAll } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { DeciNumber as TDeciNumber } from './types';
 import { DeciNumber, N } from './DeciNumber';

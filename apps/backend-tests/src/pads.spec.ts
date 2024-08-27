@@ -1,3 +1,4 @@
+import { beforeAll } from 'vitest';
 import { expect, describe, it } from 'vitest';
 /* eslint-env jest */
 

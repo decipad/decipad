@@ -1,3 +1,5 @@
+import { beforeAll } from 'vitest';
+import { readFileSync } from 'fs';
 import { expect, describe, it } from 'vitest';
 /* eslint-disable import/no-extraneous-dependencies */
 // to run this test you need to

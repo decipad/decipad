@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { describe, expect, afterAll, test } from 'vitest';
 /* eslint-disable jest/expect-expect */

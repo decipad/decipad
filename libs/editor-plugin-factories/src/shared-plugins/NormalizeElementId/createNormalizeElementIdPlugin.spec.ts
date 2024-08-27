@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { createMyPlateEditor, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import type { TEditor } from '@udecode/plate-common';

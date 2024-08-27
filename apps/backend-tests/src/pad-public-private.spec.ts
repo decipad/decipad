@@ -1,3 +1,4 @@
+import { beforeAll } from 'vitest';
 import { expect, describe, it } from 'vitest';
 /* eslint-disable camelcase */
 import { describe } from 'vitest';

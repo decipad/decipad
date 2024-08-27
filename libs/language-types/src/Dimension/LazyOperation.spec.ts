@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { DeciNumberBase } from '@decipad/number';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';

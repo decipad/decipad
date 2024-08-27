@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { buildType as t } from '..';
 import { chooseFirst, undoChooseFirst } from './chooseFirst';

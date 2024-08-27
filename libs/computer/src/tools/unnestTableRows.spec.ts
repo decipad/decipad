@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports

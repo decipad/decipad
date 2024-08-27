@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { MyEditor } from '@decipad/editor-types';
 import {

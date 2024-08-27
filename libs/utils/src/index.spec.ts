@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { anyMappingToMap } from './any-mapping-to-map';
 import { getDefined } from './get-defined';

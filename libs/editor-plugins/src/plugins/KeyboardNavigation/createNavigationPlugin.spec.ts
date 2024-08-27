@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { CodeLineElement, TableElement } from '@decipad/editor-types';
 import {

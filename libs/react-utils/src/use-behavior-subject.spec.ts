@@ -1,3 +1,5 @@
+import { toEqual } from 'vitest';
+import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { BehaviorSubject, map } from 'rxjs';

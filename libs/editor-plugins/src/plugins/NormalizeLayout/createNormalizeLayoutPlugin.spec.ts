@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { TEditor } from '@udecode/plate-common';
 import { normalizeEditor } from '@udecode/plate-common';

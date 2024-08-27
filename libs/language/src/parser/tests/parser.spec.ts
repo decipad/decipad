@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { SyntaxError } from '..';
 import { parse } from '../parser';

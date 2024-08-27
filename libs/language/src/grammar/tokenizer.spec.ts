@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import stringify from 'json-stringify-safe';
 import { tokenizer, tokenize } from './tokenizer';

@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 import { vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react-hooks';

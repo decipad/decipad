@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { makeContext } from '../Dimension/testUtils';
 import { materializeOneResult } from '../utils/materializeOneResult';

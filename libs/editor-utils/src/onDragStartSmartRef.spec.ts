@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 /* eslint-disable import/first */
 import { describe, it, expect, beforeEach, vi } from 'vitest';

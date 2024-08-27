@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { vi, beforeEach, it, expect } from 'vitest';
 /* eslint-disable @typescript-eslint/no-empty-function */

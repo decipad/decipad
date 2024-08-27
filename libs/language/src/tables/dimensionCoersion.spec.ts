@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { runCode } from '..';
 import { it, expect, describe } from 'vitest';

@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
 import { openColTypeMenu } from '../utils/page/Table';

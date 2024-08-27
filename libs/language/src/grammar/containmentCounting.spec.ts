@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { tokenize, BracketCounter } from './tokenizer'; // avoid import cycle
 import { it, expect, describe } from 'vitest';

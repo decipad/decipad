@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { formatAnyUnit } from './formatNumber';
 import { formatTime, fromTimeUnitToTimeBase } from './formatTime';

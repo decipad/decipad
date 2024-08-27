@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';

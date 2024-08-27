@@ -1,3 +1,5 @@
+import { beforeEach } from 'vitest';
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import stringify from 'json-stringify-safe';
 import type { TStackFrame } from './index';

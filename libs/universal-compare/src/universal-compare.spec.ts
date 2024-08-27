@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 import { compare } from './universal-compare';

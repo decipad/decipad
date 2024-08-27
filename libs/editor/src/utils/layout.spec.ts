@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { expect, beforeEach, describe, it } from 'vitest';
 import type { PlateEditor } from '@udecode/plate-common';

@@ -1,3 +1,4 @@
+import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports

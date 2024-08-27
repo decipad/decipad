@@ -1,3 +1,4 @@
+import { beforeEach } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { VariableDefinitionElement } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
