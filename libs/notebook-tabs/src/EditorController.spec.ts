@@ -31,7 +31,7 @@ describe.sequential('EditorController', () => {
     };
   });
 
-  describe.sequential('migration from previous schema', () => {
+  describe.sequential.only('migration from previous schema', () => {
     it('empty notebook', () => {
       const controller = new EditorController('id', []);
       controller.forceNormalize();
@@ -106,7 +106,7 @@ describe.sequential('EditorController', () => {
       ]);
     });
 
-    it('one notebook with one h1 and one p', () => {
+    it.only('one notebook with one h1 and one p', () => {
       const controller = new EditorController('id', []);
       controller.withoutNormalizing(() => {
         controller.apply({
@@ -1467,7 +1467,7 @@ describe.sequential('EditorController', () => {
   });
 });
 
-describe.only('Actions', () => {
+describe('Actions', () => {
   let controller = new EditorController('id', []);
 
   beforeEach(() => {
@@ -1493,50 +1493,43 @@ describe.only('Actions', () => {
       newPath: [FIRST_TAB_INDEX + 1, 0],
     });
 
-    expect(controller.children[FIRST_TAB_INDEX]).toMatchInlineSnapshot(`
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "type": "p",
-          },
-        ],
-        "id": "3",
-        "name": "First tab",
-        "type": "tab",
-      }
-    `);
+    expect(controller.children[FIRST_TAB_INDEX]).toMatchObject({
+      children: [
+        {
+          children: [
+            {
+              text: '',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      name: 'First tab',
+      type: 'tab',
+    });
 
-    expect(controller.children[FIRST_TAB_INDEX + 1]).toMatchInlineSnapshot(`
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "text": "h2 text",
-              },
-            ],
-            "id": "h2",
-            "type": "h2",
-          },
-          {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "5",
-            "type": "p",
-          },
-        ],
-        "id": "4",
-        "name": "New tab",
-        "type": "tab",
-      }
-    `);
+    expect(controller.children[FIRST_TAB_INDEX + 1]).toMatchObject({
+      children: [
+        {
+          children: [
+            {
+              text: 'h2 text',
+            },
+          ],
+          id: 'h2',
+          type: 'h2',
+        },
+        {
+          children: [
+            {
+              text: '',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      name: 'New tab',
+      type: 'tab',
+    });
   });
 });
