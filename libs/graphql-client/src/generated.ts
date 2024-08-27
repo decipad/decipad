@@ -271,6 +271,8 @@ export type Mutation = {
   shareWorkspaceWithEmail: Workspace;
   syncWorkspaceSeats: WorkspaceSubscription;
   undeleteAttachment?: Maybe<Scalars['Boolean']['output']>;
+  unsafeDevOnlyPermissionOverride: Scalars['Boolean']['output'];
+  unsafeDevOnlyPlanOverride: Scalars['Boolean']['output'];
   unshareExternalDataSourceWithRole?: Maybe<Scalars['Boolean']['output']>;
   unshareExternalDataSourceWithUser: ExternalDataSource;
   unshareNotebookWithSecret?: Maybe<Scalars['Boolean']['output']>;
@@ -556,6 +558,17 @@ export type MutationSyncWorkspaceSeatsArgs = {
 
 export type MutationUndeleteAttachmentArgs = {
   attachmentId: Scalars['ID']['input'];
+};
+
+export type MutationUnsafeDevOnlyPermissionOverrideArgs = {
+  id: Scalars['String']['input'];
+  permissionType?: InputMaybe<PermissionType>;
+  resourceType: ExternalDataSourceOwnership;
+};
+
+export type MutationUnsafeDevOnlyPlanOverrideArgs = {
+  plan?: InputMaybe<SubscriptionPlansNames>;
+  workspaceId: Scalars['String']['input'];
 };
 
 export type MutationUnshareExternalDataSourceWithRoleArgs = {
@@ -2077,6 +2090,27 @@ export type UnarchiveNotebookMutation = {
       url: string;
     }>;
   };
+};
+
+export type UnsafePermissionsMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  permissionType?: InputMaybe<PermissionType>;
+  resourceType: ExternalDataSourceOwnership;
+}>;
+
+export type UnsafePermissionsMutation = {
+  __typename?: 'Mutation';
+  unsafeDevOnlyPermissionOverride: boolean;
+};
+
+export type UnsafePlanMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  plan?: InputMaybe<SubscriptionPlansNames>;
+}>;
+
+export type UnsafePlanMutation = {
+  __typename?: 'Mutation';
+  unsafeDevOnlyPlanOverride: boolean;
 };
 
 export type UnshareNotebookWithSecretMutationVariables = Exact<{
@@ -3916,6 +3950,1096 @@ export const ClaimNotebookDocument = gql`
   mutation ClaimNotebook($notebookId: ID!) {
     claimNotebook(notebookId: $notebookId) {
       ...EditorNotebook
+      ...WorkspaceNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+  ${WorkspaceNotebookFragmentDoc}
+`;
+
+export function useClaimNotebookMutation() {
+  return Urql.useMutation<
+    ClaimNotebookMutation,
+    ClaimNotebookMutationVariables
+  >(ClaimNotebookDocument);
+}
+export const CreateAnnotationDocument = gql`
+  mutation CreateAnnotation(
+    $content: String!
+    $type: String!
+    $padId: String!
+    $blockId: String!
+    $aliasId: String
+    $meta: String
+  ) {
+    createAnnotation(
+      content: $content
+      type: $type
+      padId: $padId
+      blockId: $blockId
+      aliasId: $aliasId
+      meta: $meta
+    ) {
+      id
+      content
+      type
+      pad_id
+      alias_id
+      block_id
+      dateCreated
+      dateUpdated
+      user {
+        id
+        username
+        avatar
+      }
+    }
+  }
+`;
+
+export function useCreateAnnotationMutation() {
+  return Urql.useMutation<
+    CreateAnnotationMutation,
+    CreateAnnotationMutationVariables
+  >(CreateAnnotationDocument);
+}
+export const CreateExternalDataSourceDocument = gql`
+  mutation CreateExternalDataSource(
+    $dataSource: ExternalDataSourceCreateInput!
+  ) {
+    createExternalDataSource(dataSource: $dataSource) {
+      ...ExternalDataSourceFragment
+    }
+  }
+  ${ExternalDataSourceFragmentFragmentDoc}
+`;
+
+export function useCreateExternalDataSourceMutation() {
+  return Urql.useMutation<
+    CreateExternalDataSourceMutation,
+    CreateExternalDataSourceMutationVariables
+  >(CreateExternalDataSourceDocument);
+}
+export const CreateLogsDocument = gql`
+  mutation CreateLogs($resource: String!, $entries: [LogEntry!]!) {
+    createLogs(input: { resource: $resource, entries: $entries })
+  }
+`;
+
+export function useCreateLogsMutation() {
+  return Urql.useMutation<CreateLogsMutation, CreateLogsMutationVariables>(
+    CreateLogsDocument
+  );
+}
+export const CreateNotebookDocument = gql`
+  mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {
+    createPad(
+      workspaceId: $workspaceId
+      pad: { name: $name }
+      sectionId: $sectionId
+    ) {
+      ...EditorNotebook
+      ...WorkspaceNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+  ${WorkspaceNotebookFragmentDoc}
+`;
+
+export function useCreateNotebookMutation() {
+  return Urql.useMutation<
+    CreateNotebookMutation,
+    CreateNotebookMutationVariables
+  >(CreateNotebookDocument);
+}
+export const CreateSectionDocument = gql`
+  mutation CreateSection($workspaceId: ID!, $name: String!, $color: String!) {
+    addSectionToWorkspace(
+      workspaceId: $workspaceId
+      section: { name: $name, color: $color }
+    ) {
+      id
+      name
+      color
+      createdAt
+    }
+  }
+`;
+
+export function useCreateSectionMutation() {
+  return Urql.useMutation<
+    CreateSectionMutation,
+    CreateSectionMutationVariables
+  >(CreateSectionDocument);
+}
+export const CreateNotebookSnapshotDocument = gql`
+  mutation CreateNotebookSnapshot($notebookId: ID!) {
+    createSnapshot(notebookId: $notebookId)
+  }
+`;
+
+export function useCreateNotebookSnapshotMutation() {
+  return Urql.useMutation<
+    CreateNotebookSnapshotMutation,
+    CreateNotebookSnapshotMutationVariables
+  >(CreateNotebookSnapshotDocument);
+}
+export const CreateOrUpdateNotebookSnapshotDocument = gql`
+  mutation CreateOrUpdateNotebookSnapshot(
+    $params: CreateOrUpdateSnapshotInput!
+  ) {
+    createOrUpdateSnapshot(params: $params)
+  }
+`;
+
+export function useCreateOrUpdateNotebookSnapshotMutation() {
+  return Urql.useMutation<
+    CreateOrUpdateNotebookSnapshotMutation,
+    CreateOrUpdateNotebookSnapshotMutationVariables
+  >(CreateOrUpdateNotebookSnapshotDocument);
+}
+export const CreateWorkspaceDocument = gql`
+  mutation CreateWorkspace($name: String!) {
+    createWorkspace(workspace: { name: $name }) {
+      ...ShallowWorkspace
+    }
+  }
+  ${ShallowWorkspaceFragmentDoc}
+`;
+
+export function useCreateWorkspaceMutation() {
+  return Urql.useMutation<
+    CreateWorkspaceMutation,
+    CreateWorkspaceMutationVariables
+  >(CreateWorkspaceDocument);
+}
+export const CreateWorkspaceSecretDocument = gql`
+  mutation CreateWorkspaceSecret($workspaceId: ID!, $secret: SecretInput!) {
+    createSecret(workspaceId: $workspaceId, secret: $secret) {
+      id
+      name
+    }
+  }
+`;
+
+export function useCreateWorkspaceSecretMutation() {
+  return Urql.useMutation<
+    CreateWorkspaceSecretMutation,
+    CreateWorkspaceSecretMutationVariables
+  >(CreateWorkspaceSecretDocument);
+}
+export const DeleteAliasDocument = gql`
+  mutation DeleteAlias($aliasId: ID!) {
+    removeAlias(id: $aliasId)
+  }
+`;
+
+export function useDeleteAliasMutation() {
+  return Urql.useMutation<DeleteAliasMutation, DeleteAliasMutationVariables>(
+    DeleteAliasDocument
+  );
+}
+export const DeleteAnnotationDocument = gql`
+  mutation DeleteAnnotation($annotationId: String!) {
+    deleteAnnotation(id: $annotationId) {
+      id
+      type
+      content
+      alias_id
+      pad_id
+      block_id
+      dateCreated
+      dateUpdated
+    }
+  }
+`;
+
+export function useDeleteAnnotationMutation() {
+  return Urql.useMutation<
+    DeleteAnnotationMutation,
+    DeleteAnnotationMutationVariables
+  >(DeleteAnnotationDocument);
+}
+export const DeleteNotebookDocument = gql`
+  mutation DeleteNotebook($id: ID!) {
+    removePad(id: $id)
+  }
+`;
+
+export function useDeleteNotebookMutation() {
+  return Urql.useMutation<
+    DeleteNotebookMutation,
+    DeleteNotebookMutationVariables
+  >(DeleteNotebookDocument);
+}
+export const DeleteSectionDocument = gql`
+  mutation DeleteSection($workspaceId: ID!, $sectionId: ID!) {
+    removeSectionFromWorkspace(workspaceId: $workspaceId, sectionId: $sectionId)
+  }
+`;
+
+export function useDeleteSectionMutation() {
+  return Urql.useMutation<
+    DeleteSectionMutation,
+    DeleteSectionMutationVariables
+  >(DeleteSectionDocument);
+}
+export const DeleteWorkspaceDocument = gql`
+  mutation DeleteWorkspace($id: ID!) {
+    removeWorkspace(id: $id)
+  }
+`;
+
+export function useDeleteWorkspaceMutation() {
+  return Urql.useMutation<
+    DeleteWorkspaceMutation,
+    DeleteWorkspaceMutationVariables
+  >(DeleteWorkspaceDocument);
+}
+export const DeleteExternalDataDocument = gql`
+  mutation DeleteExternalData($id: ID!, $workspaceId: ID) {
+    removeExternalDataSource(id: $id, workspaceId: $workspaceId)
+  }
+`;
+
+export function useDeleteExternalDataMutation() {
+  return Urql.useMutation<
+    DeleteExternalDataMutation,
+    DeleteExternalDataMutationVariables
+  >(DeleteExternalDataDocument);
+}
+export const DeleteWorkspaceSecretDocument = gql`
+  mutation DeleteWorkspaceSecret($secretId: ID!) {
+    removeSecret(secretId: $secretId)
+  }
+`;
+
+export function useDeleteWorkspaceSecretMutation() {
+  return Urql.useMutation<
+    DeleteWorkspaceSecretMutation,
+    DeleteWorkspaceSecretMutationVariables
+  >(DeleteWorkspaceSecretDocument);
+}
+export const DuplicateNotebookDocument = gql`
+  mutation DuplicateNotebook(
+    $id: ID!
+    $targetWorkspace: ID!
+    $document: String
+  ) {
+    duplicatePad(
+      id: $id
+      targetWorkspace: $targetWorkspace
+      document: $document
+    ) {
+      ...EditorNotebook
+      ...WorkspaceNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+  ${WorkspaceNotebookFragmentDoc}
+`;
+
+export function useDuplicateNotebookMutation() {
+  return Urql.useMutation<
+    DuplicateNotebookMutation,
+    DuplicateNotebookMutationVariables
+  >(DuplicateNotebookDocument);
+}
+export const GetCreateAttachmentFormDocument = gql`
+  mutation GetCreateAttachmentForm(
+    $notebookId: ID!
+    $fileName: String!
+    $fileType: String!
+  ) {
+    getCreateAttachmentForm(
+      padId: $notebookId
+      fileName: $fileName
+      fileType: $fileType
+    ) {
+      url
+      handle
+      fields {
+        key
+        value
+      }
+    }
+  }
+`;
+
+export function useGetCreateAttachmentFormMutation() {
+  return Urql.useMutation<
+    GetCreateAttachmentFormMutation,
+    GetCreateAttachmentFormMutationVariables
+  >(GetCreateAttachmentFormDocument);
+}
+export const ImportNotebookDocument = gql`
+  mutation ImportNotebook($workspaceId: ID!, $source: String!) {
+    importPad(workspaceId: $workspaceId, source: $source) {
+      ...EditorNotebook
+      ...WorkspaceNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+  ${WorkspaceNotebookFragmentDoc}
+`;
+
+export function useImportNotebookMutation() {
+  return Urql.useMutation<
+    ImportNotebookMutation,
+    ImportNotebookMutationVariables
+  >(ImportNotebookDocument);
+}
+export const MoveNotebookDocument = gql`
+  mutation MoveNotebook($id: ID!, $workspaceId: ID!, $fromWorkspaceId: ID) {
+    movePad(
+      id: $id
+      workspaceId: $workspaceId
+      fromWorkspaceId: $fromWorkspaceId
+    ) {
+      id
+      workspaceId
+    }
+  }
+`;
+
+export function useMoveNotebookMutation() {
+  return Urql.useMutation<MoveNotebookMutation, MoveNotebookMutationVariables>(
+    MoveNotebookDocument
+  );
+}
+export const RecordPadEventDocument = gql`
+  mutation RecordPadEvent(
+    $padId: ID!
+    $aliasId: ID!
+    $name: String!
+    $meta: String
+  ) {
+    recordPadEvent(padId: $padId, aliasId: $aliasId, name: $name, meta: $meta)
+  }
+`;
+
+export function useRecordPadEventMutation() {
+  return Urql.useMutation<
+    RecordPadEventMutation,
+    RecordPadEventMutationVariables
+  >(RecordPadEventDocument);
+}
+export const RefreshKeyDocument = gql`
+  mutation RefreshKey($id: ID!) {
+    refreshExternalDataToken(id: $id)
+  }
+`;
+
+export function useRefreshKeyMutation() {
+  return Urql.useMutation<RefreshKeyMutation, RefreshKeyMutationVariables>(
+    RefreshKeyDocument
+  );
+}
+export const RenameNotebookDocument = gql`
+  mutation RenameNotebook($id: ID!, $name: String!) {
+    updatePad(id: $id, pad: { name: $name }) {
+      id
+      name
+    }
+  }
+`;
+
+export function useRenameNotebookMutation() {
+  return Urql.useMutation<
+    RenameNotebookMutation,
+    RenameNotebookMutationVariables
+  >(RenameNotebookDocument);
+}
+export const RenameWorkspaceDocument = gql`
+  mutation RenameWorkspace($id: ID!, $name: String!) {
+    updateWorkspace(id: $id, workspace: { name: $name }) {
+      id
+      name
+    }
+  }
+`;
+
+export function useRenameWorkspaceMutation() {
+  return Urql.useMutation<
+    RenameWorkspaceMutation,
+    RenameWorkspaceMutationVariables
+  >(RenameWorkspaceDocument);
+}
+export const SetNotebookPublishStateDocument = gql`
+  mutation setNotebookPublishState($id: ID!, $publishState: PUBLISH_STATE!) {
+    setPadPublic(id: $id, publishState: $publishState)
+  }
+`;
+
+export function useSetNotebookPublishStateMutation() {
+  return Urql.useMutation<
+    SetNotebookPublishStateMutation,
+    SetNotebookPublishStateMutationVariables
+  >(SetNotebookPublishStateDocument);
+}
+export const SetUsernameDocument = gql`
+  mutation SetUsername($props: UsernameInput!) {
+    setUsername(props: $props)
+  }
+`;
+
+export function useSetUsernameMutation() {
+  return Urql.useMutation<SetUsernameMutation, SetUsernameMutationVariables>(
+    SetUsernameDocument
+  );
+}
+export const ShareNotebookWithSecretDocument = gql`
+  mutation ShareNotebookWithSecret(
+    $id: ID!
+    $permissionType: PermissionType!
+    $canComment: Boolean!
+  ) {
+    sharePadWithSecret(
+      id: $id
+      permissionType: $permissionType
+      canComment: $canComment
+    )
+  }
+`;
+
+export function useShareNotebookWithSecretMutation() {
+  return Urql.useMutation<
+    ShareNotebookWithSecretMutation,
+    ShareNotebookWithSecretMutationVariables
+  >(ShareNotebookWithSecretDocument);
+}
+export const SharePadWithEmailDocument = gql`
+  mutation sharePadWithEmail(
+    $padId: ID!
+    $email: String!
+    $permissionType: PermissionType!
+    $canComment: Boolean!
+  ) {
+    sharePadWithEmail(
+      id: $padId
+      email: $email
+      permissionType: $permissionType
+      canComment: $canComment
+    ) {
+      id
+      name
+      access {
+        id
+        users {
+          permission
+          canComment
+          user {
+            ...Collaborator
+          }
+        }
+      }
+    }
+  }
+  ${CollaboratorFragmentDoc}
+`;
+
+export function useSharePadWithEmailMutation() {
+  return Urql.useMutation<
+    SharePadWithEmailMutation,
+    SharePadWithEmailMutationVariables
+  >(SharePadWithEmailDocument);
+}
+export const ShareWorkspaceWithEmailDocument = gql`
+  mutation ShareWorkspaceWithEmail(
+    $workspaceId: ID!
+    $email: String!
+    $permissionType: PermissionType!
+    $canComment: Boolean!
+  ) {
+    shareWorkspaceWithEmail(
+      id: $workspaceId
+      email: $email
+      permissionType: $permissionType
+      canComment: $canComment
+    ) {
+      id
+      ...WorkspaceMembers
+    }
+  }
+  ${WorkspaceMembersFragmentDoc}
+`;
+
+export function useShareWorkspaceWithEmailMutation() {
+  return Urql.useMutation<
+    ShareWorkspaceWithEmailMutation,
+    ShareWorkspaceWithEmailMutationVariables
+  >(ShareWorkspaceWithEmailDocument);
+}
+export const UnarchiveNotebookDocument = gql`
+  mutation UnarchiveNotebook($id: ID!) {
+    updatePad(id: $id, pad: { archived: false }) {
+      ...EditorNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+`;
+
+export function useUnarchiveNotebookMutation() {
+  return Urql.useMutation<
+    UnarchiveNotebookMutation,
+    UnarchiveNotebookMutationVariables
+  >(UnarchiveNotebookDocument);
+}
+export const UnsafePermissionsDocument = gql`
+  mutation UnsafePermissions(
+    $id: String!
+    $permissionType: PermissionType
+    $resourceType: ExternalDataSourceOwnership!
+  ) {
+    unsafeDevOnlyPermissionOverride(
+      id: $id
+      permissionType: $permissionType
+      resourceType: $resourceType
+    )
+  }
+`;
+
+export function useUnsafePermissionsMutation() {
+  return Urql.useMutation<
+    UnsafePermissionsMutation,
+    UnsafePermissionsMutationVariables
+  >(UnsafePermissionsDocument);
+}
+export const UnsafePlanDocument = gql`
+  mutation UnsafePlan($workspaceId: String!, $plan: SubscriptionPlansNames) {
+    unsafeDevOnlyPlanOverride(workspaceId: $workspaceId, plan: $plan)
+  }
+`;
+
+export function useUnsafePlanMutation() {
+  return Urql.useMutation<UnsafePlanMutation, UnsafePlanMutationVariables>(
+    UnsafePlanDocument
+  );
+}
+export const UnshareNotebookWithSecretDocument = gql`
+  mutation UnshareNotebookWithSecret($id: ID!, $secret: String!) {
+    unshareNotebookWithSecret(id: $id, secret: $secret)
+  }
+`;
+
+export function useUnshareNotebookWithSecretMutation() {
+  return Urql.useMutation<
+    UnshareNotebookWithSecretMutation,
+    UnshareNotebookWithSecretMutationVariables
+  >(UnshareNotebookWithSecretDocument);
+}
+export const UnsharePadWithUserDocument = gql`
+  mutation unsharePadWithUser($padId: ID!, $userId: ID!) {
+    unsharePadWithUser(id: $padId, userId: $userId) {
+      id
+      name
+      access {
+        id
+        users {
+          permission
+          canComment
+          user {
+            ...Collaborator
+          }
+        }
+      }
+    }
+  }
+  ${CollaboratorFragmentDoc}
+`;
+
+export function useUnsharePadWithUserMutation() {
+  return Urql.useMutation<
+    UnsharePadWithUserMutation,
+    UnsharePadWithUserMutationVariables
+  >(UnsharePadWithUserDocument);
+}
+export const UnshareWorkspaceWithUserDocument = gql`
+  mutation UnshareWorkspaceWithUser($workspaceId: ID!, $userId: ID!) {
+    unshareWorkspaceWithUser(id: $workspaceId, userId: $userId) {
+      id
+      ...WorkspaceMembers
+    }
+  }
+  ${WorkspaceMembersFragmentDoc}
+`;
+
+export function useUnshareWorkspaceWithUserMutation() {
+  return Urql.useMutation<
+    UnshareWorkspaceWithUserMutation,
+    UnshareWorkspaceWithUserMutationVariables
+  >(UnshareWorkspaceWithUserDocument);
+}
+export const UpdateExternalDataDocument = gql`
+  mutation UpdateExternalData(
+    $id: ID!
+    $dataSource: ExternalDataSourceUpdateInput!
+  ) {
+    updateExternalDataSource(id: $id, dataSource: $dataSource) {
+      id
+    }
+  }
+`;
+
+export function useUpdateExternalDataMutation() {
+  return Urql.useMutation<
+    UpdateExternalDataMutation,
+    UpdateExternalDataMutationVariables
+  >(UpdateExternalDataDocument);
+}
+export const UpdateNotebookArchiveDocument = gql`
+  mutation UpdateNotebookArchive($id: ID!) {
+    updatePad(id: $id, pad: { archived: true }) {
+      ...EditorNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+`;
+
+export function useUpdateNotebookArchiveMutation() {
+  return Urql.useMutation<
+    UpdateNotebookArchiveMutation,
+    UpdateNotebookArchiveMutationVariables
+  >(UpdateNotebookArchiveDocument);
+}
+export const UpdateNotebookIconDocument = gql`
+  mutation UpdateNotebookIcon($id: ID!, $icon: String!) {
+    updatePad(id: $id, pad: { icon: $icon }) {
+      ...EditorNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+`;
+
+export function useUpdateNotebookIconMutation() {
+  return Urql.useMutation<
+    UpdateNotebookIconMutation,
+    UpdateNotebookIconMutationVariables
+  >(UpdateNotebookIconDocument);
+}
+export const UpdateNotebookStatusDocument = gql`
+  mutation UpdateNotebookStatus($id: ID!, $status: String!) {
+    updatePad(id: $id, pad: { status: $status }) {
+      ...EditorNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+`;
+
+export function useUpdateNotebookStatusMutation() {
+  return Urql.useMutation<
+    UpdateNotebookStatusMutation,
+    UpdateNotebookStatusMutationVariables
+  >(UpdateNotebookStatusDocument);
+}
+export const UpdateNotebookAllowDuplicateDocument = gql`
+  mutation UpdateNotebookAllowDuplicate($id: ID!, $allowDuplicate: Boolean!) {
+    updatePad(id: $id, pad: { canPublicDuplicate: $allowDuplicate }) {
+      id
+      canPublicDuplicate
+    }
+  }
+`;
+
+export function useUpdateNotebookAllowDuplicateMutation() {
+  return Urql.useMutation<
+    UpdateNotebookAllowDuplicateMutation,
+    UpdateNotebookAllowDuplicateMutationVariables
+  >(UpdateNotebookAllowDuplicateDocument);
+}
+export const UpdatePadPermissionDocument = gql`
+  mutation updatePadPermission(
+    $padId: ID!
+    $userId: ID!
+    $permissionType: PermissionType!
+    $canComment: Boolean!
+  ) {
+    unsharePadWithUser(id: $padId, userId: $userId) {
+      id
+      name
+      access {
+        id
+        users {
+          permission
+          canComment
+          user {
+            ...Collaborator
+          }
+        }
+      }
+    }
+    sharePadWithUser(
+      id: $padId
+      userId: $userId
+      permissionType: $permissionType
+      canComment: $canComment
+    ) {
+      id
+      name
+      access {
+        id
+        users {
+          permission
+          canComment
+          user {
+            ...Collaborator
+          }
+        }
+      }
+    }
+  }
+  ${CollaboratorFragmentDoc}
+`;
+
+export function useUpdatePadPermissionMutation() {
+  return Urql.useMutation<
+    UpdatePadPermissionMutation,
+    UpdatePadPermissionMutationVariables
+  >(UpdatePadPermissionDocument);
+}
+export const UpdateResourceQuotaLimitDocument = gql`
+  mutation UpdateResourceQuotaLimit(
+    $resourceType: String!
+    $resourceId: String!
+    $paymentMethodId: String!
+  ) {
+    updateExtraAiAllowance(
+      resourceType: $resourceType
+      resourceId: $resourceId
+      paymentMethodId: $paymentMethodId
+    ) {
+      newQuotaLimit
+    }
+  }
+`;
+
+export function useUpdateResourceQuotaLimitMutation() {
+  return Urql.useMutation<
+    UpdateResourceQuotaLimitMutation,
+    UpdateResourceQuotaLimitMutationVariables
+  >(UpdateResourceQuotaLimitDocument);
+}
+export const UpdateSectionDocument = gql`
+  mutation UpdateSection(
+    $workspaceId: ID!
+    $sectionId: ID!
+    $name: String!
+    $color: String!
+  ) {
+    updateSectionInWorkspace(
+      workspaceId: $workspaceId
+      sectionId: $sectionId
+      section: { name: $name, color: $color }
+    )
+  }
+`;
+
+export function useUpdateSectionMutation() {
+  return Urql.useMutation<
+    UpdateSectionMutation,
+    UpdateSectionMutationVariables
+  >(UpdateSectionDocument);
+}
+export const UpdateSectionAddNotebookDocument = gql`
+  mutation UpdateSectionAddNotebook($sectionId: ID!, $notebookId: ID!) {
+    addNotebookToSection(sectionId: $sectionId, notebookId: $notebookId)
+  }
+`;
+
+export function useUpdateSectionAddNotebookMutation() {
+  return Urql.useMutation<
+    UpdateSectionAddNotebookMutation,
+    UpdateSectionAddNotebookMutationVariables
+  >(UpdateSectionAddNotebookDocument);
+}
+export const UpdateUserDocument = gql`
+  mutation UpdateUser($props: UserInput!) {
+    updateSelf(props: $props) {
+      name
+      description
+      onboarded
+    }
+  }
+`;
+
+export function useUpdateUserMutation() {
+  return Urql.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(
+    UpdateUserDocument
+  );
+}
+export const IncrementResourceUsageDocument = gql`
+  mutation IncrementResourceUsage(
+    $resourceType: ResourceTypes!
+    $workspaceId: String!
+    $amount: Int!
+  ) {
+    incrementResourceUsage(
+      resourceType: $resourceType
+      workspaceId: $workspaceId
+      amount: $amount
+    ) {
+      id
+      resourceType
+      consumption
+    }
+  }
+`;
+
+export function useIncrementResourceUsageMutation() {
+  return Urql.useMutation<
+    IncrementResourceUsageMutation,
+    IncrementResourceUsageMutationVariables
+  >(IncrementResourceUsageDocument);
+}
+export const GetCreditsPlansDocument = gql`
+  query GetCreditsPlans {
+    getCreditsPlans {
+      id
+      title
+      description
+      plans {
+        id
+        title
+        description
+        price
+        credits
+        isDefault
+        promotionTag
+        currency
+      }
+    }
+  }
+`;
+
+export function useGetCreditsPlansQuery(
+  options?: Omit<Urql.UseQueryArgs<GetCreditsPlansQueryVariables>, 'query'>
+) {
+  return Urql.useQuery<GetCreditsPlansQuery, GetCreditsPlansQueryVariables>({
+    query: GetCreditsPlansDocument,
+    ...options,
+  });
+}
+export const GetExternalDataSourcesDocument = gql`
+  query GetExternalDataSources($notebookId: ID!) {
+    getExternalDataSources(notebookId: $notebookId) {
+      ...ExternalDataSourceFragment
+    }
+  }
+  ${ExternalDataSourceFragmentFragmentDoc}
+`;
+
+export function useGetExternalDataSourcesQuery(
+  options: Omit<
+    Urql.UseQueryArgs<GetExternalDataSourcesQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetExternalDataSourcesQuery,
+    GetExternalDataSourcesQueryVariables
+  >({ query: GetExternalDataSourcesDocument, ...options });
+}
+export const GetExternalDataSourcesWorkspaceDocument = gql`
+  query GetExternalDataSourcesWorkspace($workspaceId: ID!) {
+    getExternalDataSourcesWorkspace(workspaceId: $workspaceId) {
+      ...ExternalDataSourceFragment
+    }
+  }
+  ${ExternalDataSourceFragmentFragmentDoc}
+`;
+
+export function useGetExternalDataSourcesWorkspaceQuery(
+  options: Omit<
+    Urql.UseQueryArgs<GetExternalDataSourcesWorkspaceQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetExternalDataSourcesWorkspaceQuery,
+    GetExternalDataSourcesWorkspaceQueryVariables
+  >({ query: GetExternalDataSourcesWorkspaceDocument, ...options });
+}
+export const GetNotebookAliasesDocument = gql`
+  query GetNotebookAliases($notebookId: String!) {
+    getAliasesByPadId(padId: $notebookId) {
+      id
+      alias
+      pad_id
+    }
+  }
+`;
+
+export function useGetNotebookAliasesQuery(
+  options: Omit<Urql.UseQueryArgs<GetNotebookAliasesQueryVariables>, 'query'>
+) {
+  return Urql.useQuery<
+    GetNotebookAliasesQuery,
+    GetNotebookAliasesQueryVariables
+  >({ query: GetNotebookAliasesDocument, ...options });
+}
+export const GetNotebookAnnotationsDocument = gql`
+  query GetNotebookAnnotations($notebookId: String!) {
+    getAnnotationsByPadId(padId: $notebookId) {
+      id
+      content
+      type
+      alias_id
+      pad_id
+      meta
+      block_id
+      scenario_id
+      dateCreated
+      dateUpdated
+      user {
+        id
+        username
+        avatar
+      }
+      alias {
+        id
+        alias
+      }
+    }
+  }
+`;
+
+export function useGetNotebookAnnotationsQuery(
+  options: Omit<
+    Urql.UseQueryArgs<GetNotebookAnnotationsQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetNotebookAnnotationsQuery,
+    GetNotebookAnnotationsQueryVariables
+  >({ query: GetNotebookAnnotationsDocument, ...options });
+}
+export const GetNotebookByIdDocument = gql`
+  query GetNotebookById($id: ID!, $snapshotName: String) {
+    getPadById(id: $id, snapshotName: $snapshotName) {
+      ...EditorNotebook
+    }
+  }
+  ${EditorNotebookFragmentDoc}
+`;
+
+export function useGetNotebookByIdQuery(
+  options: Omit<Urql.UseQueryArgs<GetNotebookByIdQueryVariables>, 'query'>
+) {
+  return Urql.useQuery<GetNotebookByIdQuery, GetNotebookByIdQueryVariables>({
+    query: GetNotebookByIdDocument,
+    ...options,
+  });
+}
+export const GetNotebookMetaDocument = gql`
+  query GetNotebookMeta($id: ID!) {
+    getPadById(id: $id) {
+      ...NotebookMetaData
+    }
+    workspaces {
+      ...NotebookWorkspacesData
+    }
+  }
+  ${NotebookMetaDataFragmentDoc}
+  ${NotebookWorkspacesDataFragmentDoc}
+`;
+
+export function useGetNotebookMetaQuery(
+  options: Omit<Urql.UseQueryArgs<GetNotebookMetaQueryVariables>, 'query'>
+) {
+  return Urql.useQuery<GetNotebookMetaQuery, GetNotebookMetaQueryVariables>({
+    query: GetNotebookMetaDocument,
+    ...options,
+  });
+}
+export const GetStripeCheckoutSessionInfoDocument = gql`
+  query getStripeCheckoutSessionInfo($priceId: ID!, $workspaceId: ID!) {
+    getStripeCheckoutSessionInfo(priceId: $priceId, workspaceId: $workspaceId) {
+      id
+      clientSecret
+    }
+  }
+`;
+
+export function useGetStripeCheckoutSessionInfoQuery(
+  options: Omit<
+    Urql.UseQueryArgs<GetStripeCheckoutSessionInfoQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetStripeCheckoutSessionInfoQuery,
+    GetStripeCheckoutSessionInfoQueryVariables
+  >({ query: GetStripeCheckoutSessionInfoDocument, ...options });
+}
+export const GetSubscriptionsPlansDocument = gql`
+  query GetSubscriptionsPlans {
+    getSubscriptionsPlans {
+      ...SubPlans
+    }
+  }
+  ${SubPlansFragmentDoc}
+`;
+
+export function useGetSubscriptionsPlansQuery(
+  options?: Omit<
+    Urql.UseQueryArgs<GetSubscriptionsPlansQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetSubscriptionsPlansQuery,
+    GetSubscriptionsPlansQueryVariables
+  >({ query: GetSubscriptionsPlansDocument, ...options });
+}
+export const UserDocument = gql`
+  query User {
+    self {
+      id
+      name
+      username
+      description
+      onboarded
+      image
+    }
+  }
+`;
+
+export function useUserQuery(
+  options?: Omit<Urql.UseQueryArgs<UserQueryVariables>, 'query'>
+) {
+  return Urql.useQuery<UserQuery, UserQueryVariables>({
+    query: UserDocument,
+    ...options,
+  });
+}
+export const GetWorkspacesWithoutNotebooksDocument = gql`
+  query GetWorkspacesWithoutNotebooks {
+    workspaces {
+      ...ShallowWorkspace
+    }
+  }
+  ${ShallowWorkspaceFragmentDoc}
+`;
+
+export function useGetWorkspacesWithoutNotebooksQuery(
+  options?: Omit<
+    Urql.UseQueryArgs<GetWorkspacesWithoutNotebooksQueryVariables>,
+    'query'
+  >
+) {
+  return Urql.useQuery<
+    GetWorkspacesWithoutNotebooksQuery,
+    GetWorkspacesWithoutNotebooksQueryVariables
+  >({ query: GetWorkspacesWithoutNotebooksDocument, ...options });
+}
+export const GetWorkspacesWithSharedNotebooksDocument = gql`
+    query GetWorkspacesWithSharedNotebooks {
+  workspaces {
+    ...ShallowWorkspace
+  }
+  padsSharedWithMe(page: {maxItems: 10000}) {
+    items {
       ...WorkspaceNotebook
     }
   }
@@ -6991,6 +8115,14 @@ export type GraphCacheOptimisticUpdaters = {
     MutationUndeleteAttachmentArgs,
     Maybe<Scalars['Boolean']>
   >;
+  unsafeDevOnlyPermissionOverride?: GraphCacheOptimisticMutationResolver<
+    MutationUnsafeDevOnlyPermissionOverrideArgs,
+    Scalars['Boolean']
+  >;
+  unsafeDevOnlyPlanOverride?: GraphCacheOptimisticMutationResolver<
+    MutationUnsafeDevOnlyPlanOverrideArgs,
+    Scalars['Boolean']
+  >;
   unshareExternalDataSourceWithRole?: GraphCacheOptimisticMutationResolver<
     MutationUnshareExternalDataSourceWithRoleArgs,
     Maybe<Scalars['Boolean']>
@@ -7380,6 +8512,14 @@ export type GraphCacheUpdaters = {
     undeleteAttachment?: GraphCacheUpdateResolver<
       { undeleteAttachment: Maybe<Scalars['Boolean']> },
       MutationUndeleteAttachmentArgs
+    >;
+    unsafeDevOnlyPermissionOverride?: GraphCacheUpdateResolver<
+      { unsafeDevOnlyPermissionOverride: Scalars['Boolean'] },
+      MutationUnsafeDevOnlyPermissionOverrideArgs
+    >;
+    unsafeDevOnlyPlanOverride?: GraphCacheUpdateResolver<
+      { unsafeDevOnlyPlanOverride: Scalars['Boolean'] },
+      MutationUnsafeDevOnlyPlanOverrideArgs
     >;
     unshareExternalDataSourceWithRole?: GraphCacheUpdateResolver<
       { unshareExternalDataSourceWithRole: Maybe<Scalars['Boolean']> },

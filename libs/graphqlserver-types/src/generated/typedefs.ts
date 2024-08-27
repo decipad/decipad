@@ -306,6 +306,18 @@ extend type Query {
 extend type Subscription {
   hello: String
 }
+
+extend type Mutation {
+  unsafeDevOnlyPermissionOverride(
+    id: String!
+    permissionType: PermissionType
+    resourceType: ExternalDataSourceOwnership!
+  ): Boolean!
+  unsafeDevOnlyPlanOverride(
+    workspaceId: String!
+    plan: SubscriptionPlansNames
+  ): Boolean!
+}
 input LogEntry {
   source: String!
   createdAt: DateTime!
