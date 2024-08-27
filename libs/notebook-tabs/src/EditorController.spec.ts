@@ -1487,18 +1487,42 @@ describe.only('Actions', () => {
     });
 
     controller.insertTab();
-
-    debugger;
-
     controller.apply({
       type: 'move_node',
       path: [FIRST_TAB_INDEX, 0],
       newPath: [FIRST_TAB_INDEX + 1, 0],
     });
 
+    expect(controller.children[FIRST_TAB_INDEX]).toMatchInlineSnapshot(`
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "type": "p",
+          },
+        ],
+        "id": "3",
+        "name": "First tab",
+        "type": "tab",
+      }
+    `);
+
     expect(controller.children[FIRST_TAB_INDEX + 1]).toMatchInlineSnapshot(`
       {
         "children": [
+          {
+            "children": [
+              {
+                "text": "h2 text",
+              },
+            ],
+            "id": "h2",
+            "type": "h2",
+          },
           {
             "children": [
               {
