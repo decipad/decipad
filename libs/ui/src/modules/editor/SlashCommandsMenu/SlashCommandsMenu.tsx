@@ -86,6 +86,15 @@ const pivotCmd = {
   ],
 };
 
+const matrixInputCmd = {
+  command: 'matrix-input',
+  title: 'Matrix Input',
+  description: 'Grid data input',
+  icon: <CommandDataView />,
+  enabled: true,
+  extraSearchTerms: ['data', 'matrix', 'grid', 'input'],
+};
+
 const structuredCmd = {
   command: 'structured-input',
   title: 'Number Input',
@@ -177,6 +186,7 @@ const visualisationGroup = {
   title: 'Visualizations',
   items: [
     pivotCmd,
+    matrixInputCmd,
     {
       command: 'line-chart',
       title: 'Line Chart',

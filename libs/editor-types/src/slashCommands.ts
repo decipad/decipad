@@ -10,6 +10,7 @@ export type SlashCommand =
   | 'dropdown'
   | 'table'
   | 'data-view'
+  | 'matrix-input'
   | 'open-integration'
   | 'live-query'
   | 'pie-chart'

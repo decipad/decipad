@@ -56,6 +56,8 @@ export const ELEMENT_TABLE_VARIABLE_NAME = 'table-var-name';
 
 // matrix inputs
 export const ELEMENT_MATRIX_INPUT = 'matrix-input';
+export const ELEMENT_MATRIX_INPUT_CAPTION = 'matrix-input-caption';
+export const ELEMENT_MATRIX_INPUT_VAR_NAME = 'matrix-input-var-name';
 export const ELEMENT_MATRIX_INPUT_DEFS = 'matrix-input-defs';
 export const ELEMENT_MATRIX_INPUT_DIMENSION = 'matrix-input-dimension';
 

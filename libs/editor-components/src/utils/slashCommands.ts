@@ -35,6 +35,7 @@ import {
 import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
+import { insertMatrixInputBelow } from './matrix-input';
 
 export interface ExecuteProps {
   editor: MyEditor;
@@ -103,6 +104,9 @@ export const execute = async ({
         break;
       case 'data-view':
         await insertDataViewBelow(editor, path, computer);
+        break;
+      case 'matrix-input':
+        await insertMatrixInputBelow(editor, path, computer);
         break;
       case 'open-integration':
         setSidebar('integrations');

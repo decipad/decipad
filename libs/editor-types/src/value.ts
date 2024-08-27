@@ -90,6 +90,8 @@ import {
   ELEMENT_MATRIX_INPUT,
   ELEMENT_MATRIX_INPUT_DEFS,
   ELEMENT_MATRIX_INPUT_DIMENSION,
+  ELEMENT_MATRIX_INPUT_CAPTION,
+  ELEMENT_MATRIX_INPUT_VAR_NAME,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -231,13 +233,19 @@ export interface MatrixInputDefsElement extends BaseElement {
   children: [...MatrixInputDimension[]];
 }
 
+export interface MatrixInputVarNameElement extends BaseElement {
+  type: typeof ELEMENT_MATRIX_INPUT_VAR_NAME;
+  children: [Text];
+}
+
+export interface MatrixInputCaptionElement extends BaseElement {
+  type: typeof ELEMENT_MATRIX_INPUT_CAPTION;
+  children: [MatrixInputVarNameElement, MatrixInputDefsElement];
+}
+
 export interface MatrixInputElement extends BaseElement {
   type: typeof ELEMENT_MATRIX_INPUT;
-  children: [
-    TableCaptionElement,
-    MatrixInputDefsElement,
-    ...MatrixRowElement[]
-  ];
+  children: [MatrixInputCaptionElement, ...MatrixRowElement[]];
   color?: string;
   icon?: string;
   isCollapsed?: boolean;
@@ -920,7 +928,9 @@ export type AnyElement =
   | DataViewCaptionElement
   | DataViewNameElement
   | MatrixInputDefsElement
-  | MatrixInputDimension;
+  | MatrixInputDimension
+  | MatrixInputCaptionElement
+  | MatrixInputVarNameElement;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
