@@ -79,6 +79,7 @@ import {
 } from '@decipad/editor-types';
 import { noopPromise } from '@decipad/editor-utils';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
+import { createMatrixInputPlugin } from '@decipad/editor-matrix';
 import type { UserInteraction } from '@decipad/react-contexts';
 
 import { createDndPlugin } from '@udecode/plate-dnd';
@@ -208,9 +209,10 @@ export const plugins = ({
       ),
       createVariableDefPlugin(computer),
 
-      // tables
+      // tables, trees, matrices
       createTablePlugin(computer),
       createDataViewPlugin(),
+      createMatrixInputPlugin(),
 
       // plots
       createPlotPlugin(),
