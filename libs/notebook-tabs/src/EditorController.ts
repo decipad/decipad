@@ -426,38 +426,57 @@ export class EditorController implements RootEditorController {
     const [fromIndex] = op.path;
     const [toIndex] = op.newPath;
 
-    // moving a node from one tab to another
-    const [tabIndex, translatedOp] = translateOpDown(op);
-
-    const sourceNode = getNode(this.mirrorEditor, op.newPath) as
-      | TDescendant
-      | undefined;
-
-    const offsetTabIndex = getOffsetIndex(tabIndex);
-
-    if (
-      IsTab(sourceBlock) &&
-      translatedOp.path.length > 0 &&
-      sourceNode != null
-    ) {
-      this.tabEditors[offsetTabIndex].apply({
-        type: 'remove_node',
-        path: translatedOp.path,
-        node: sourceNode,
-        FROM_ROOT: true,
-      });
+    // We are moving an element within the same tab.
+    if (fromIndex === toIndex) {
+      return false;
     }
 
-    // todo:  fix this shit
+    const fromTab = getNode(this.mirrorEditor, [fromIndex]);
+    const toTab = getNode(this.mirrorEditor, [toIndex]);
 
-    if (IsTab(targetBlock)) {
-      this.tabEditors[offsetTabIndex].apply({
-        type: 'insert_node',
-        path: translatedOp.newPath,
-        node: sourceNode,
-        FROM_ROOT: true,
-      });
+    //
+    // We might be in a strange state, where the move is not between tabs.
+    // The normalizers will sort it out.
+    //
+    if (!IsTab(fromTab) || !IsTab(toTab)) {
+      return false;
     }
+
+    const fromTabIndex = getOffsetIndex(fromIndex);
+    const toTabIndex = getOffsetIndex(toIndex);
+
+    assert(
+      fromTabIndex < this.tabEditors.length &&
+        toTabIndex < this.tabEditors.length
+    );
+
+    const nodeToMove = getNode(this.mirrorEditor, op.path);
+
+    assert(nodeToMove != null);
+
+    const [, translateOp] = translateOpDown(op);
+
+    //
+    // We have to use `FROM_ROOT`, otherwise we get a double apply
+    // of both the 'move_node' top level operation and the individual
+    // inserts and deletes.
+    //
+
+    this.tabEditors[toTabIndex].apply({
+      type: 'insert_node',
+      path: translateOp.newPath,
+      node: nodeToMove as TDescendant,
+      FROM_ROOT: true,
+    });
+
+    this.tabEditors[fromTabIndex].apply({
+      type: 'remove_node',
+      path: translateOp.path,
+      node: nodeToMove as TDescendant,
+      FROM_ROOT: true,
+    });
+
+    return true;
   }
 
   /**
@@ -496,57 +515,7 @@ export class EditorController implements RootEditorController {
         this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
       }
     } else if (op.type === 'move_node') {
-      const sourceBlock = getNode(this.mirrorEditor, [op.path[0]]);
-      const targetBlock = getNode(this.mirrorEditor, [op.newPath[0]]);
-      if (
-        op.path.length === 1 &&
-        op.newPath.length === 1 &&
-        IsTab(sourceBlock) &&
-        IsTab(targetBlock)
-      ) {
-        this.MoveTab(op);
-        return true;
-      }
-      if (!IsTab(sourceBlock) && !IsTab(targetBlock)) {
-        return true;
-      }
-      if (sourceBlock === targetBlock) {
-        const [tabIndex, translatedOp] = translateOpDown(op);
-        this.tabEditors[tabIndex - 1].apply(translatedOp);
-        return true;
-      }
-      // moving a node from one tab to another
-      const [tabIndex, translatedOp] = translateOpDown(op);
-
-      const sourceNode = getNode(this.mirrorEditor, op.newPath) as
-        | TDescendant
-        | undefined;
-
-      const offsetTabIndex = getOffsetIndex(tabIndex);
-
-      if (
-        IsTab(sourceBlock) &&
-        translatedOp.path.length > 0 &&
-        sourceNode != null
-      ) {
-        this.tabEditors[offsetTabIndex].apply({
-          type: 'remove_node',
-          path: translatedOp.path,
-          node: sourceNode,
-          FROM_ROOT: true,
-        });
-      }
-
-      // todo:  fix this shit
-
-      if (IsTab(targetBlock)) {
-        this.tabEditors[offsetTabIndex].apply({
-          type: 'insert_node',
-          path: translatedOp.newPath,
-          node: sourceNode,
-          FROM_ROOT: true,
-        });
-      }
+      return this.moveNode(op);
     }
 
     return true;
@@ -610,8 +579,8 @@ export class EditorController implements RootEditorController {
     const [toTabIndex] = op.newPath;
 
     const children = this.children;
-    assert(children.length > FIRST_TAB_INDEX);
 
+    assert(children.length > FIRST_TAB_INDEX);
     assert(IsTab(children));
 
     if (op.path[0] === 0 || op.newPath[0] === 0) {
