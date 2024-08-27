@@ -459,7 +459,7 @@ export class Workspace {
       ) {
         await this.deleteNotepad(0);
         await expect(
-          this.page.getByText('Successfully deleted notebook.')
+          this.page.getByText('Successfully deleted notebook.').first()
         ).toBeVisible();
       }
 
