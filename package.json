@@ -593,6 +593,7 @@
     "@mdx-js/mdx": "3.0.1",
     "fast-xml-parser": "4.4.1",
     "socks": "2.8.3",
-    "unzip-stream": "0.3.4"
+    "unzip-stream": "0.3.4",
+    "micromatch": "4.0.8"
   }
 }
