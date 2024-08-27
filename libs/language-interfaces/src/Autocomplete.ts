@@ -16,15 +16,19 @@ export type FormulaGroup =
   | 'Units';
 
 export interface AutocompleteName {
-  kind: 'function' | 'variable' | 'column';
+  autocompleteGroup: 'function' | 'variable' | 'column';
   syntax?: string;
   example?: string;
   formulaGroup?: FormulaGroup;
-  type: SerializedType;
+  kind: SerializedType['kind'];
   name: string;
   inTable?: string;
   explanation?: string;
   blockId?: string;
   columnId?: string;
   isLocal?: boolean;
+}
+
+export interface AutocompleteNameWithSerializedType extends AutocompleteName {
+  serializedType: SerializedType;
 }

@@ -3,6 +3,7 @@ export * from './client';
 export type {
   AST,
   AutocompleteName,
+  AutocompleteNameWithSerializedType,
   Constant,
   Parser,
   SerializedTypes,
@@ -49,6 +50,7 @@ export {
   isResultGenerator,
   isSyntaxError,
   isTable,
+  isTableKind,
   isTableColumn,
   isTableResult,
   materializeColumnDesc,

@@ -67,8 +67,8 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         return [];
       }
       return {
-        kind: 'function',
-        type: serializeType(t.functionPlaceholder(name, undefined)),
+        autocompleteGroup: 'function',
+        kind: serializeType(t.functionPlaceholder(name, undefined)).kind,
         name,
         blockId: undefined,
         explanation: operator.explanation,

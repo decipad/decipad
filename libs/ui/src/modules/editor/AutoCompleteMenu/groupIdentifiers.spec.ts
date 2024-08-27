@@ -1,3 +1,4 @@
+import { expect, it } from 'vitest';
 import { groupIdentifiers } from './groupIdentifiers';
 
 it('groups identifiers', () => {
@@ -5,25 +6,25 @@ it('groups identifiers', () => {
     groupIdentifiers(
       [
         {
-          identifier: 'a',
-          kind: 'variable',
-          type: 'number',
+          name: 'a',
+          autocompleteGroup: 'variable',
+          kind: 'number',
         },
         {
-          identifier: 'Table1',
-          kind: 'variable',
-          type: 'table',
+          name: 'Table1',
+          autocompleteGroup: 'variable',
+          kind: 'table',
         },
         {
-          identifier: 'Column1',
-          kind: 'column',
-          type: 'number',
+          name: 'Column1',
+          autocompleteGroup: 'column',
+          kind: 'number',
           inTable: 'Table1',
         },
         {
-          identifier: 'Column2',
-          kind: 'column',
-          type: 'number',
+          name: 'Column2',
+          autocompleteGroup: 'column',
+          kind: 'number',
           inTable: 'Table1',
         },
       ],
@@ -38,7 +39,7 @@ it('groups identifiers', () => {
         "items": [
           {
             "focused": false,
-            "identifier": "a",
+            "name": "a",
             "kind": "variable",
             "type": "number",
           },
@@ -50,21 +51,21 @@ it('groups identifiers', () => {
         "items": [
           {
             "focused": false,
-            "identifier": "Table1",
+            "name": "Table1",
             "inTable": "Table1",
             "kind": "variable",
             "type": "table",
           },
           {
             "focused": false,
-            "identifier": "Column1",
+            "name": "Column1",
             "inTable": "Table1",
             "kind": "column",
             "type": "number",
           },
           {
             "focused": false,
-            "identifier": "Column2",
+            "name": "Column2",
             "inTable": "Table1",
             "kind": "column",
             "type": "number",
@@ -82,29 +83,29 @@ it('Places my table columns first', () => {
     groupIdentifiers(
       [
         {
-          identifier: 'a',
-          kind: 'variable',
-          type: 'number',
+          name: 'a',
+          autocompleteGroup: 'variable',
+          kind: 'number',
         },
         {
-          identifier: 'Table1',
-          kind: 'variable',
-          type: 'table',
+          name: 'Table1',
+          autocompleteGroup: 'variable',
+          kind: 'table',
         },
         {
-          identifier: 'Column1',
+          name: 'Column1',
           blockId: 'tableid',
           columnId: 'column1id',
-          kind: 'column',
-          type: 'number',
+          autocompleteGroup: 'column',
+          kind: 'number',
           inTable: 'Table1',
         },
         {
-          identifier: 'Column2',
+          name: 'Column2',
           blockId: 'tableid',
           columnId: 'column2id',
-          kind: 'column',
-          type: 'number',
+          autocompleteGroup: 'column',
+          kind: 'number',
           inTable: 'Table1',
         },
       ],
@@ -119,7 +120,7 @@ it('Places my table columns first', () => {
         "items": [
           {
             "focused": false,
-            "identifier": "Table1",
+            "name": "Table1",
             "inTable": "Table1",
             "kind": "variable",
             "type": "table",
@@ -130,7 +131,7 @@ it('Places my table columns first', () => {
             "decoration": "cell",
             "explanation": "The cell Column1",
             "focused": false,
-            "identifier": "Column1",
+            "name": "Column1",
             "inTable": "Table1",
             "isCell": true,
             "kind": "column",
@@ -141,7 +142,7 @@ it('Places my table columns first', () => {
             "columnId": "column1id",
             "explanation": "The column Column1 from table Table1 as a list.",
             "focused": false,
-            "identifier": "Table1.Column1",
+            "name": "Table1.Column1",
             "inTable": "Table1",
             "isCell": false,
             "kind": "column",
@@ -153,7 +154,7 @@ it('Places my table columns first', () => {
             "decoration": "cell",
             "explanation": "The cell Column2",
             "focused": false,
-            "identifier": "Column2",
+            "name": "Column2",
             "inTable": "Table1",
             "isCell": true,
             "kind": "column",
@@ -164,7 +165,7 @@ it('Places my table columns first', () => {
             "columnId": "column2id",
             "explanation": "The column Column2 from table Table1 as a list.",
             "focused": false,
-            "identifier": "Table1.Column2",
+            "name": "Table1.Column2",
             "inTable": "Table1",
             "isCell": false,
             "kind": "column",
@@ -178,7 +179,7 @@ it('Places my table columns first', () => {
         "items": [
           {
             "focused": false,
-            "identifier": "a",
+            "name": "a",
             "kind": "variable",
             "type": "number",
           },
