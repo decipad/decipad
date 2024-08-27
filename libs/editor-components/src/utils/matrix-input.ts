@@ -31,7 +31,7 @@ const getInitialMatrixInputElement = (
             children: [
               {
                 text: computer?.getAvailableIdentifier(
-                  varName ? `${varName}Data` : 'DataView'
+                  varName ? `${varName}Matrix` : 'Matrix'
                 ),
               },
             ],
