@@ -56,7 +56,7 @@ export const useIntegration = (
         setResult(res);
         setError(undefined);
       } catch (e) {
-        setError(e);
+        setError(e as Error);
       } finally {
         setLoading(false);
         importState.current = 'imported';
