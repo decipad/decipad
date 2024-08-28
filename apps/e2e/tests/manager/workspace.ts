@@ -442,38 +442,7 @@ export class Workspace {
         await this.page.getByTestId('list-notebook-options').first().isVisible()
       ) {
         await this.archivePad(0);
-        await expect(
-          this.page.getByText('Successfully archived notebook.').first()
-        ).toBeVisible();
-
-        // Locate the element
-        const element = this.page
-          .getByText('Successfully archived notebook.')
-          .first();
-
-        // Ensure the element is present and get its bounding box
-        const boundingBox = await element.boundingBox();
-
-        if (!boundingBox) {
-          throw new Error(
-            'Element is not visible or does not have a bounding box'
-          );
-        }
-
-        // Calculate the swipe destination
-        const startX = boundingBox.x + boundingBox.width / 2;
-        const startY = boundingBox.y + boundingBox.height / 2;
-        const endX = startX + 100; // Adjust the swipe distance as necessary
-
-        // Perform the swipe right action
-        await this.page.mouse.move(startX, startY);
-        await this.page.mouse.down();
-        await this.page.mouse.move(endX, startY, { steps: 10 }); // Adding steps makes the movement smoother
-        await this.page.mouse.up();
-
-        await expect(
-          this.page.getByText('Successfully archived notebook.').first()
-        ).toBeHidden();
+        await this.dismissToast('Successfully archived notebook.');
       }
 
       await expect(this.page.getByText('No documents to list')).toBeVisible();
@@ -487,43 +456,42 @@ export class Workspace {
         await this.page.getByTestId('list-notebook-options').first().isVisible()
       ) {
         await this.deleteNotepad(0);
-        await expect(
-          this.page.getByText('Successfully deleted notebook.').first()
-        ).toBeVisible();
-
-        // Locate the element
-        const element = this.page
-          .getByText('Successfully deleted notebook.')
-          .first();
-
-        // Ensure the element is present and get its bounding box
-        const boundingBox = await element.boundingBox();
-
-        if (!boundingBox) {
-          throw new Error(
-            'Element is not visible or does not have a bounding box'
-          );
-        }
-
-        // Calculate the swipe destination
-        const startX = boundingBox.x + boundingBox.width / 2;
-        const startY = boundingBox.y + boundingBox.height / 2;
-        const endX = startX + 100; // Adjust the swipe distance as necessary
-
-        // Perform the swipe right action
-        await this.page.mouse.move(startX, startY);
-        await this.page.mouse.down();
-        await this.page.mouse.move(endX, startY, { steps: 10 }); // Adding steps makes the movement smoother
-        await this.page.mouse.up();
-
-        await expect(
-          this.page.getByText('Successfully deleted notebook.').first()
-        ).toBeHidden();
+        await this.dismissToast('Successfully deleted notebook.');
       }
 
       await expect(
         this.page.getByText('No documents to list').first()
       ).toBeVisible();
     }).toPass();
+  }
+
+  /**
+   * dismiss toast
+   */
+  async dismissToast(text: string) {
+    await expect(this.page.getByText(text).first()).toBeVisible();
+
+    // Locate the toast
+    const toast = this.page.getByText(text).first();
+
+    // Ensure the toast is present and get its bounding box
+    const boundingBox = await toast.boundingBox();
+
+    if (!boundingBox) {
+      throw new Error(`${text} is not visible or does not have a bounding box`);
+    }
+
+    // Calculate the swipe destination
+    const startX = boundingBox.x + boundingBox.width / 2;
+    const startY = boundingBox.y + boundingBox.height / 2;
+    const endX = startX + 100; // Adjust the swipe distance as necessary
+
+    // Perform the swipe right action
+    await this.page.mouse.move(startX, startY);
+    await this.page.mouse.down();
+    await this.page.mouse.move(endX, startY, { steps: 10 }); // Adding steps makes the movement smoother
+    await this.page.mouse.up();
+
+    await expect(this.page.getByText(text).first()).toBeHidden();
   }
 }
