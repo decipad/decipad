@@ -1,5 +1,3 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import { describe, expect, afterAll, test } from 'vitest';
 /* eslint-disable jest/expect-expect */
 import stringify from 'json-stringify-safe';
@@ -130,16 +128,16 @@ describe('callBuiltin performance', () => {
   // TODO: we are also including in the tests the time it takes to generate the numbers, which slows down the results.
   const numberGen =
     (to: number) =>
-    (innerFrom = 0, innerTo = Infinity) =>
-      slice(
-        (async function* numberGenGen() {
-          for (let i = 0; i < to; i++) {
-            yield N(i, 3); // divide by 3 to make this harder
-          }
-        })(),
-        innerFrom,
-        innerTo
-      );
+      (innerFrom = 0, innerTo = Infinity) =>
+        slice(
+          (async function* numberGenGen() {
+            for (let i = 0; i < to; i++) {
+              yield N(i, 3); // divide by 3 to make this harder
+            }
+          })(),
+          innerFrom,
+          innerTo
+        );
 
   const count = 10_000;
   const pageSize = 20;

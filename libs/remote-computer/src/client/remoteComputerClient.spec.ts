@@ -1,6 +1,3 @@
-import { beforeAll } from 'vitest';
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
 /* eslint-disable @typescript-eslint/no-floating-promises */
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import {
@@ -32,10 +29,10 @@ describe('remote computer client', () => {
   let computer: RemoteComputerClient;
 
   beforeEach(async () => {
-    computer = (await createRemoteComputerClient(
+    computer = createRemoteComputerClient(
       'notebookId',
       onError
-    )) as RemoteComputerClient;
+    ) as RemoteComputerClient;
   });
 
   afterEach(() => computer.terminate());
@@ -526,7 +523,7 @@ describe('remote computer client', () => {
 
     await Promise.all([waitForResult$(), waitForResult()]);
 
-    expect(await computer.getBlockIdResult('block-0')).toMatchInlineSnapshot(`
+    expect(computer.getBlockIdResult('block-0')).toMatchInlineSnapshot(`
       {
         "epoch": 1n,
         "id": "block-0",
@@ -585,7 +582,7 @@ describe('remote computer client', () => {
       }
     `);
 
-    expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(
+    expect(computer.getStatement('block-0')).toMatchInlineSnapshot(
       `
       {
         "args": [
@@ -643,9 +640,9 @@ describe('remote computer client', () => {
     `
     );
 
-    expect(
-      await computer.getSymbolDefinedInBlock('block-0')
-    ).toMatchInlineSnapshot(`"A"`);
+    expect(computer.getSymbolDefinedInBlock('block-0')).toMatchInlineSnapshot(
+      `"A"`
+    );
 
     expect(computer.variableExists('A')).toBe(true);
     expect(computer.variableExists('DOES NOT EXIST')).toBe(false);

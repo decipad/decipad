@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { describe, it, expect } from 'vitest';
 import { getDefined } from '@decipad/utils';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';

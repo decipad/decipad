@@ -1,8 +1,8 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { tableFlip } from './tableFlip';
 
 it('flips array of objects to object with lists', () => {
-  const myArray= [
+  const myArray = [
     {
       aKey: 123,
       anotherKey: 'hello',
@@ -13,7 +13,7 @@ it('flips array of objects to object with lists', () => {
     },
   ];
 
-  expect(tableFlip(myArrayObject)).toMatchInlineSnapshot(`
+  expect(tableFlip(myArray)).toMatchInlineSnapshot(`
     {
       "aKey": [
         123,
@@ -28,7 +28,7 @@ it('flips array of objects to object with lists', () => {
 });
 
 it('flips array with items of dodgy types', () => {
-  const myArray= [
+  const myArray = [
     {
       aKey: () => {
         // eslint-disable-next-line
@@ -41,7 +41,7 @@ it('flips array with items of dodgy types', () => {
     },
   ];
 
-  expect(tableFlip(myArrayObject)).toMatchInlineSnapshot(`
+  expect(tableFlip(myArray)).toMatchInlineSnapshot(`
     {
       "aKey": [],
       "anotherKey": [

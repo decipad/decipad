@@ -1,5 +1,4 @@
 import { expect, describe, it } from 'vitest';
-import { describe, it, expect } from 'vitest';
 import { createSubscriptionCentral } from './SubscriptionCentral';
 import type { TSubscribeToRemote } from '../types/SubscriptionCentral';
 
@@ -33,13 +32,13 @@ describe('SubscriptionCentral', () => {
       waitForReleaseMs: 0,
     });
 
-    const unsub1 = await central
+    const unsub1 = central
       .subscribe('results$', { blockResults: {} }, [], () => '')
       .subscribe(() => {});
 
     expect(remoteSubscriptionCounts.get('results$')).toBe(1);
 
-    const unsub2 = await central
+    const unsub2 = central
       .subscribe('results$', { blockResults: {} }, [], () => '')
       .subscribe(() => {});
 

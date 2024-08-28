@@ -1,5 +1,3 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import { describe, it, expect } from 'vitest';
 import omit from 'lodash/omit';

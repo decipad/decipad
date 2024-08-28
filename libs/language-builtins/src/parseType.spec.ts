@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { it, expect } from 'vitest';
 import { parseFunctionSignature, parseType } from './parseType';
 
