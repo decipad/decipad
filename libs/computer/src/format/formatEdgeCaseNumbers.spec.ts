@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { N } from '@decipad/number';
 import {
   isEdgeCaseNumber,
@@ -6,7 +6,6 @@ import {
   large,
   small,
 } from './formatEdgeCaseNumbers';
-import { it, expect } from 'vitest';
 
 it('can detect super large and super smol numbers', () => {
   expect(isEdgeCaseNumber(large)).toMatchInlineSnapshot(`"large"`);

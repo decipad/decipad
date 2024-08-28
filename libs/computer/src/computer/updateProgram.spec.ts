@@ -1,9 +1,8 @@
-import { expect, describe, it } from 'vitest';
+import { it, expect } from 'vitest';
 import type { ComputerProgram, Program } from '@decipad/computer-interfaces';
 import { updateProgram } from './updateProgram';
 import { astNode } from '..';
 import { N } from '@decipad/number';
-import { it, expect } from 'vitest';
 
 it('prioritises adding instead of removing in same req', () => {
   //

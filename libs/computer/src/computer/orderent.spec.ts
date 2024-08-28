@@ -1,10 +1,8 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import permutations from 'just-permutations';
 import type { ComputeDeltaRequest } from '@decipad/computer-interfaces';
 import { simplifyComputeResponse, getIdentifiedBlocks } from '../testUtils';
 import { Computer } from './Computer';
-import { describe, it, expect, beforeEach } from 'vitest';
 
 let computer: Computer;
 beforeEach(() => {

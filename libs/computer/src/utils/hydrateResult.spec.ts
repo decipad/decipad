@@ -4,7 +4,6 @@ import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { hydrateResult } from './hydrateResult';
 import { materializeResult } from '..';
 import { getDefined } from '@decipad/utils';
-import { describe, it, expect } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

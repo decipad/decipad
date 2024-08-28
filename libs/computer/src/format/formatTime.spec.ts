@@ -1,10 +1,8 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { formatAnyUnit } from './formatNumber';
 import { formatTime, fromTimeUnitToTimeBase } from './formatTime';
 import { parseMilliseconds, parseMonths } from './parseMs';
 import { F, makeFractionUnitTuple } from './testUtils';
-import { describe, it, expect } from 'vitest';
 
 const partsOfWeek = [{ type: 'unit', base: 'second', value: 'weeks' }];
 const partsOfMonth = [{ type: 'unit', base: 'month', value: 'months' }];

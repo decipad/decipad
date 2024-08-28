@@ -1,7 +1,6 @@
 import { expect, describe, it } from 'vitest';
 import { getIdentifiedBlocks, prettyPrintProgram } from '../testUtils';
 import { programWithAbstractNamesAndReferences } from './programWithAbstractNamesAndReferences';
-import { describe, it, expect } from 'vitest';
 
 describe('programWithAbstractNamesAndReferences', () => {
   it('turns non-assignment into exprref assignment', () => {

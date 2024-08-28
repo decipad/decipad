@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { test, expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { parseUnit, CurrencyUnits } from '@decipad/language';
 import { N } from '@decipad/number';
@@ -20,7 +19,6 @@ import {
   usdPerMonthPerWorker,
 } from './testUtils';
 import assert from 'assert';
-import { describe, it, expect, test } from 'vitest';
 
 const locale = 'en-US';
 
@@ -1615,7 +1613,7 @@ describe('formatNumber', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000), 'eur');
         const { asString } = formatNumber('fr-FR', unit, nr);
         expect((asString || '').replace(/s/g, ' ')).toEqual(
-          '100 k €'.replace(/s/g, ' ')
+          '100 k €'.replace(/s/g, ' ')
         );
       });
 
@@ -1623,7 +1621,7 @@ describe('formatNumber', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000), 'eur');
         const { asString } = formatNumber('de-DE', unit, nr);
         expect((asString || '').replace(/s/g, ' ')).toEqual(
-          '100.000 €'.replace(/s/g, ' ')
+          '100.000 €'.replace(/s/g, ' ')
         );
       });
 

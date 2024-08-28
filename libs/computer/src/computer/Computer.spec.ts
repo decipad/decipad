@@ -1,10 +1,7 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
 import type { Result } from '@decipad/language-interfaces';
-import { describe, it, expect, beforeEach } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import {
   serializeType,

@@ -1,8 +1,7 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { parseBlockOrThrow, parseStatementOrThrow } from '@decipad/language';
 import { dependencies, findAllTables } from './dependencies';
-import { it, expect } from 'vitest';
 
 it('Finds variables depended upon by a statement', () => {
   expect(dependencies(parseStatementOrThrow('A = B / C')))

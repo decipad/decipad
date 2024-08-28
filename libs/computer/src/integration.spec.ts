@@ -5,7 +5,6 @@ import { N } from '@decipad/number';
 import { materializeResult } from '@decipad/language';
 import { Computer } from './computer';
 import { getIdentifiedBlocks } from './testUtils';
-import { describe, it, expect } from 'vitest';
 
 describe('cache', () => {
   it('epoch starts in 1', async () => {

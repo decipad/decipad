@@ -1,8 +1,7 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { parseStatementOrThrow } from '@decipad/language';
 import { astToParseable } from './astToParseable';
-import { it, expect } from 'vitest';
 
 it('can get parsable things', () => {
   expect(astToParseable(parseStatementOrThrow('true'))).toMatchInlineSnapshot(`

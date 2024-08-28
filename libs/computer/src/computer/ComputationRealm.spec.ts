@@ -1,11 +1,8 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { it, expect, beforeEach } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line no-restricted-imports
 import { testProgramBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
-import { it, expect, beforeEach } from 'vitest';
 
 let realm: ComputationRealm;
 beforeEach(() => {

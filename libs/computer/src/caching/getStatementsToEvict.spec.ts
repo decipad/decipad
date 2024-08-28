@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { astNode } from '@decipad/language';
@@ -14,7 +13,6 @@ import {
 } from './getStatementsToEvict';
 import { testBlocks, testProgramBlocks } from '../testUtils';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
-import { describe, it, expect } from 'vitest';
 
 describe('findSymbolErrors', () => {
   it('finds variables which are reassigned', () => {

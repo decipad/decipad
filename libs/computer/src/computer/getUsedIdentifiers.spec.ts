@@ -1,6 +1,5 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { getUsedIdentifiers } from './getUsedIdentifiers';
-import { it, expect } from 'vitest';
 
 it('does nothing when there are no identifiers (I)', () => {
   expect(getUsedIdentifiers('1+1')).toMatchInlineSnapshot(`[]`);

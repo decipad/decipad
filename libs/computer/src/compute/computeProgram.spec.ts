@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError } from '@decipad/language';
@@ -12,7 +12,6 @@ import {
 import { ComputationRealm } from '../computer/ComputationRealm';
 import { Computer } from '../computer';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
-import { it, expect } from 'vitest';
 
 it('creates a result from an error', () => {
   const realm = new ComputationRealm();

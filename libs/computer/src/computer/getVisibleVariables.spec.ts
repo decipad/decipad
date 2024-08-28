@@ -1,11 +1,10 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { inferProgram } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { getVisibleVariables } from './getVisibleVariables';
 import { testProgram } from '../testUtils';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
-import { it, expect } from 'vitest';
 
 it('finds variables that are in the context', async () => {
   const program = programToComputerProgram(

@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { render } from '@testing-library/vue';
-import { expect, describe, it } from 'vitest';
+import { expect, describe, it, beforeEach } from 'vitest';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { buildResult } from '@decipad/language';
@@ -13,7 +11,6 @@ import { all, from } from '@decipad/generator-utils';
 import { Computer } from '../computer/Computer';
 import { getIdentifiedBlocks } from '../testUtils';
 import { unnestTableRows } from './unnestTableRows';
-import { describe, it, expect, beforeEach } from 'vitest';
 
 describe('unnestTableRows', () => {
   it('unnests materialized table rows', async () => {

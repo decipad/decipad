@@ -1,11 +1,9 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { Unit } from '@decipad/language';
 import { formatUnit, simpleFormatUnit } from './formatUnit';
 import { U, u } from '../testUtils';
-import { describe, it, expect } from 'vitest';
 
 const meter = u('meters');
 const second = u('seconds');

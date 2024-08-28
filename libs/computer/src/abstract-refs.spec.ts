@@ -1,12 +1,10 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { materializeResult } from '@decipad/language';
 import { Computer } from './computer';
 import { getIdentifiedBlocks } from './testUtils';
 import { getExprRef } from './exprRefs';
-import { describe, it, expect } from 'vitest';
 
 describe('abstract refs', () => {
   it('no ref works', async () => {

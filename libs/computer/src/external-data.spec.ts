@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { ProgramBlock } from '@decipad/computer-interfaces';
 import {
   Computer,
@@ -11,7 +11,6 @@ import {
 import { Result } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 import { getDefined, timeout } from '@decipad/utils';
-import { it, expect } from 'vitest';
 
 function getProgram(
   tableId: string,

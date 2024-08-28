@@ -1,8 +1,7 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { timeout } from '@decipad/utils';
 import { computerWithBlocks } from '../testUtils';
 import { findNames } from './findNames';
-import { it, expect } from 'vitest';
 
 it('finds names', async () => {
   const computer = await computerWithBlocks(

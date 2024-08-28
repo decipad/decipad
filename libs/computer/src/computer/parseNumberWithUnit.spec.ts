@@ -1,7 +1,5 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
-import { parseNumberWithUnit } from './parseNumberWithUnit';
 import { it, expect } from 'vitest';
+import { parseNumberWithUnit } from './parseNumberWithUnit';
 
 it('can parse a number', () => {
   expect(parseNumberWithUnit('1')).toEqual([1, '', '']);

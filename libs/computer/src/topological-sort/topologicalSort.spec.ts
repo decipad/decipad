@@ -1,9 +1,7 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { getIdentifiedBlocks } from '../testUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from '../computer/transformTables';
-import { it, expect } from 'vitest';
 
 it('sorts two dependencies', () => {
   const program = getIdentifiedBlocks('A = B + 1', 'B = 42');

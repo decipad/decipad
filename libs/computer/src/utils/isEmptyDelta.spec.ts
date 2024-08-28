@@ -1,8 +1,5 @@
-import { expect, describe, it } from 'vitest';
-/* eslint @typescript-eslint/no-explicit-any: 0 */
-
+import { expect, it } from 'vitest';
 import { isEmptyDelta } from './isEmptyDelta';
-import { it, expect } from 'vitest';
 
 it('returns false when some program is present', () => {
   expect(

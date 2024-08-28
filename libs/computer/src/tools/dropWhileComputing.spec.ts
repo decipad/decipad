@@ -1,8 +1,7 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { Subject } from 'rxjs';
 import { dropWhileComputing } from './dropWhileComputing';
 import { timeout } from '@decipad/utils';
-import { it, expect, vi } from 'vitest';
 
 it('drops inputs while computing', async () => {
   const inputs = new Subject<string>();
