@@ -11064,7 +11064,7 @@
     "@swc/core-win32-ia32-msvc" "1.3.101"
     "@swc/core-win32-x64-msvc" "1.3.101"
 
-"@swc/core@^1.3.100", "@swc/core@^1.3.96", "@swc/core@^1.4.0", "@swc/core@^1.5.22":
+"@swc/core@^1.3.100", "@swc/core@^1.3.96", "@swc/core@^1.5.22":
   version "1.6.5"
   resolved "https://registry.yarnpkg.com/@swc/core/-/core-1.6.5.tgz#bc18beb0928e0f6a587788f52889bb41aed5b2ff"
   integrity sha512-tyVvUK/HDOUUsK6/GmWvnqUtD9oDpPUA4f7f7JCOV8hXxtfjMtAZeBKf93yrB1XZet69TDR7EN0hFC6i4MF0Ig==
@@ -28979,11 +28979,6 @@ swap-case@^2.0.2:
   integrity sha512-kc6S2YS/2yXbtkSMunBtKdah4VFETZ8Oh6ONSmSd9bRxhqTrtARUCBUiWXH3xVPpvR7tz2CSnkuXVE42EcGnMw==
   dependencies:
     tslib "^2.0.3"
-
-swc-plugin-import-meta-env@^1.5.0:
-  version "1.5.0"
-  resolved "https://registry.yarnpkg.com/swc-plugin-import-meta-env/-/swc-plugin-import-meta-env-1.5.0.tgz#eea76f7a93262905c8c8246fc4185c7cc74acdcb"
-  integrity sha512-+wTerBMYcXH9wku1UO+5STtgm8cFuXYC1GGi0c/fiaOQhcHZGU3tAHyWmkJ2mZdjBlo0I05IYuICbfC5VzG+DA==
 
 swr@^2.2.0:
   version "2.2.4"
