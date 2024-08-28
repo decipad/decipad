@@ -587,14 +587,16 @@ ${'' /* we get the time m in months when we'll reach profitability */}
 
         TimeToProfitability = ln(MonthlyExpenses / InitialMonthlyRevenue) / ln(1 + MonthlyRevenueGrowthRate)
 
-${'' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
-        }
+${
+  '' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
+}
 ${'' /* to get to get cumulative Monthly Revenue */}
 
         CumulativeMonthlyRevenue = InitialMonthlyRevenue * (((1 + MonthlyRevenueGrowthRate) ** TimeToProfitability) / ln(MonthlyRevenueGrowthRate))
 
-${'' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
-        }
+${
+  '' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
+}
 
         CumulativeMonthlyExpenses = MonthlyExpenses * TimeToProfitability
 

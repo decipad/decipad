@@ -112,8 +112,7 @@ describe('automapTypes', () => {
     });
   });
 
-  /* eslint-disable-next-line jest/no-disabled-tests */
-  it.skip('can automap types', async () => {
+  it('can automap types', async () => {
     const total = async ([a]: Type[]) => a.reduced();
 
     expect(
