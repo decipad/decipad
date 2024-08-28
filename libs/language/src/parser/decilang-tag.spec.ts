@@ -1,8 +1,7 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { AST } from '@decipad/language-interfaces';
 import { prettyPrintAST } from './utils';
 import { decilang } from './decilang-tag';
-import { it, expect } from 'vitest';
 
 it('creates ASTs with interpolations', () => {
   const myOne: AST.Node = decilang`1`;

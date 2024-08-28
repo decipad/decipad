@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { AST } from '@decipad/language-interfaces';
@@ -16,9 +15,7 @@ import {
 } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
 import { runAST } from '..';
-
 import { usesRecursion } from './evaluate';
-import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

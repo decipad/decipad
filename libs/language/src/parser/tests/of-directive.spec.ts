@@ -1,6 +1,5 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { parseStatementOrThrow, prettyPrintAST } from '../..';
-import { it, expect } from 'vitest';
 
 it('parses simple of directive', () => {
   expect(

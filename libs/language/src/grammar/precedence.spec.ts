@@ -1,6 +1,5 @@
 import { expect, describe, it } from 'vitest';
 import { parseBlockOrThrow, prettyPrintAST, runCode } from '..';
-import { it, expect, describe } from 'vitest';
 
 /* eslint-disable no-await-in-loop */
 /* eslint-disable jest/expect-expect */
@@ -306,9 +305,7 @@ describe('operator/implicit mul precedence', () => {
 
 async function check(sourceCode: string) {
   const codeMsg = () =>
-    [``${sourceCode}``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(
-      'nn'
-    );
+    [`${sourceCode}`, prettyPrintAST(parseBlockOrThrow(sourceCode))].join('nn');
 
   let langResult = -1;
   let jsResult = -1;

@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t } from '@decipad/language-types';
@@ -8,7 +7,6 @@ import { ScopedRealm, inferBlock, makeInferContext } from '..';
 import { getErrSpec } from '../type';
 import { inferFunction } from './functions';
 import { inferProgram } from '.';
-import { it, expect, describe } from 'vitest';
 
 describe('function inference', () => {
   it('Accepts arguments types and returns a return type', async () => {

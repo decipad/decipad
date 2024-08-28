@@ -1,8 +1,6 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { SyntaxError } from '..';
 import { parse } from '../parser';
-import { it, expect } from 'vitest';
 
 it('includes the last token in "no solutions" errors', () => {
   const error = (() => {

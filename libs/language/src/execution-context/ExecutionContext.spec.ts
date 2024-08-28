@@ -3,7 +3,6 @@ import { N } from '@decipad/number';
 import { Value, buildType } from '..';
 import { ExecutionContext } from './ExecutionContext';
 import { createSymbolStream } from './SymbolStream';
-import { it, expect, describe } from 'vitest';
 
 describe('ExecutionContext', () => {
   it('can start blank', () => {

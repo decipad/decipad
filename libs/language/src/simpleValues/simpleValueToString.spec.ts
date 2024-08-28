@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { num } from '@decipad/language-utils';
@@ -9,7 +8,6 @@ import {
   simpleValueToString,
   simpleValueUnitToString,
 } from './simpleValueToString';
-import { it, expect } from 'vitest';
 
 it('turns a simplistic value AST into a string', () => {
   expect(

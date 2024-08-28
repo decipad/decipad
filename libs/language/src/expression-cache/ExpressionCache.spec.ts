@@ -1,6 +1,5 @@
 import { expect, describe, it } from 'vitest';
 import { ExpressionCache } from './ExpressionCache';
-import { it, expect, describe } from 'vitest';
 
 describe('expression cache', () => {
   it('caches with no dependents', () => {

@@ -1,6 +1,5 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { runCode } from '../run';
-import { it, expect } from 'vitest';
 
 it('can un-unit stuff', async () => {
   expect(await runCode('stripunit(10 kilometers)')).toMatchInlineSnapshot(`

@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -9,7 +8,6 @@ import {
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { dimSwapTypes, dimSwapValues } from './dimSwap';
-import { it, expect } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

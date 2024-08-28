@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 // E2e tests
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -23,7 +22,6 @@ import {
   runAST,
   runCodeForVariables,
 } from './testUtils';
-import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -310,7 +308,7 @@ describe('Multidimensional operations', () => {
         X.Col / 2
       `);
 
-    await expect(result).toMatchObject({
+    expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: t.number(),
@@ -328,7 +326,7 @@ describe('Multidimensional operations', () => {
         X.Col + Y.Col
       `);
 
-    await expect(result).toMatchObject({
+    expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: makeColumn({
@@ -356,7 +354,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `);
 
-    await expect(result).toMatchObject({
+    expect(result).toMatchObject({
       type: makeColumn({
         tableName: 'X',
         cellType: makeColumn({
@@ -410,7 +408,7 @@ describe('Multidimensional operations', () => {
     await expect(
       runCode(`total(1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"Type error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":[{"node":null,"errorCause":null,"type":null,"unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":{"node":null,"errorCause":null,"type":null,"unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":true,"symbol":null},"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null},{"node":null,"errorCause":null,"type":"number","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}"`
+      `[TypeError: Type error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":[{"node":null,"errorCause":null,"type":null,"unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":{"node":null,"errorCause":null,"type":null,"unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":true,"symbol":null},"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null},{"node":null,"errorCause":null,"type":"number","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}]`
     );
   });
 
@@ -418,7 +416,7 @@ describe('Multidimensional operations', () => {
     await expect(
       runCode(`cat(1, 1)`, { throwOnError: true })
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"Type error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":["table",{"node":null,"errorCause":null,"type":"number","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}"`
+      `[TypeError: Type error: Inference Error: expected-but-got : {"errType":"expected-but-got","expectedButGot":["table",{"node":null,"errorCause":null,"type":"number","unit":null,"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowIndexName":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"pending":false,"nothingness":false,"anythingness":false,"symbol":null}]}]`
     );
   });
 });
@@ -430,7 +428,7 @@ describe('Tables', () => {
         `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
       )
     ).toMatchObject({
-      type: await objectToTableType('Table', {
+      type: objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
@@ -3190,7 +3188,7 @@ describe('number units work together', () => {
 
   it("nonscalar unit conversions don't get in the way", async () => {
     expect(await runCode(`44 zettabytes/year`)).toMatchObject({
-      value: N(44000000000000000000000),
+      value: N(44000000000000000000000n),
       type: t.number(
         U([u('bytes', { multiplier: N(1e21) }), u('years', { exp: N(-1) })])
       ),

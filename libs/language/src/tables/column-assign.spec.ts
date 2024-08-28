@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type { Value } from '@decipad/language-types';
@@ -13,7 +11,6 @@ import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import type { ScopedInferContext, TRealm } from '..';
 import { ScopedRealm, makeInferContext, parseExpressionOrThrow } from '..';
 import { jsCol } from '../testUtils';
-import { it, expect, describe, beforeEach } from 'vitest';
 
 let ctx: ScopedInferContext;
 let realm: TRealm;

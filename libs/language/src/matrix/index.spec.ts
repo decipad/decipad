@@ -1,5 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -18,7 +17,6 @@ import {
 } from '.';
 import type { ScopedInferContext } from '../scopedRealm';
 import { makeInferContext, ScopedRealm } from '../scopedRealm';
-import { it, expect, describe, beforeEach } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

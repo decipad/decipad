@@ -4,7 +4,6 @@ import { inferStatement } from './infer';
 import { evaluateStatement } from './interpreter';
 import { N } from '@decipad/number';
 import { ScopedRealm, makeInferContext } from './scopedRealm';
-import { it, expect, describe } from 'vitest';
 
 describe('lambdas', () => {
   const anonymousFunction: AST.FunctionDefinition = {

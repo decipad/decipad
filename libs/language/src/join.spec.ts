@@ -1,6 +1,5 @@
 import { expect, describe, it } from 'vitest';
 import { evaluateForVariables } from './testUtils';
-import { it, expect, describe } from 'vitest';
 
 const evalOptions = {
   typesAsUser: true,

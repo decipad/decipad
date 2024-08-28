@@ -1,11 +1,8 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 import stringify from 'json-stringify-safe';
 import type { TStackFrame } from './index';
 import { createStack } from './index';
 import type { StackFrame } from './Stack';
-import { it, expect, describe, beforeEach } from 'vitest';
 
 let stack: StackFrame<string>;
 beforeEach(() => {
@@ -179,9 +176,7 @@ describe('can set with an ID', () => {
     stack.setNamespaced(['Table', 'B'], 'BVal', 'BId');
 
     expect(stack.get('A')).toEqual('AVal');
-    expect(stack.get('Table')).toMatchInlineSnapshot(
-      `"[["B","BVal"]]"`
-    );
+    expect(stack.get('Table')).toMatchInlineSnapshot(`"[["B","BVal"]]"`);
     expect(stack.getNamespaced(['Table', 'B'])).toEqual('BVal');
     expect(stack.get('AId')).toEqual('AVal');
     expect(stack.get('BId')).toEqual('BVal');

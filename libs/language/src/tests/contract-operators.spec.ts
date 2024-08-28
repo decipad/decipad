@@ -1,6 +1,5 @@
 import { expect, describe, it } from 'vitest';
 import { runCode } from '../run';
-import { it, expect, describe } from 'vitest';
 
 describe('contract operators', () => {
   it('assert to exist', async () => {

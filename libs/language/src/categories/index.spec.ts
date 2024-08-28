@@ -1,5 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, it, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { Value, buildType as t } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -7,7 +6,6 @@ import { col, categories } from '@decipad/language-utils';
 import { inferCategories } from '.';
 import type { ScopedInferContext, TRealm } from '../scopedRealm';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
-import { it, expect, beforeEach } from 'vitest';
 
 let testRealm: TRealm;
 let testContext: ScopedInferContext;

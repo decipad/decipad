@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { afterEach, expect, describe, it } from 'vitest';
 import omit from 'lodash/omit';
 import { produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
@@ -31,7 +30,6 @@ import { objectToMap, objectToTableType } from '../testUtils';
 
 import { inferExpression, inferProgram, inferStatement } from './index';
 import { date } from '../date';
-import { it, expect, describe, afterEach } from 'vitest';
 
 let nilCtx = makeInferContext();
 let nilRealm = new ScopedRealm(undefined, nilCtx);

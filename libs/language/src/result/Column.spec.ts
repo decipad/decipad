@@ -5,7 +5,6 @@ import { all } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
 import { compare } from '@decipad/language-types';
 import { Column } from './Column';
-import { it, expect, describe } from 'vitest';
 
 setupDeciNumberSnapshotSerializer();
 

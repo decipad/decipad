@@ -1,7 +1,6 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { parseBlock } from '..';
 import { prettyPrintAST } from '../utils';
-import { it, expect } from 'vitest';
 
 function prettyParse(source: string) {
   const block = parseBlock(source);

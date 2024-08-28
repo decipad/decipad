@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { it, expect } from 'vitest';
 import {
   Time,
   getDateFromAstForm,
@@ -7,7 +6,6 @@ import {
   sortTimeUnits,
 } from './index';
 import { parseUTCDate } from './testUtils';
-import { it, expect } from 'vitest';
 
 const d = parseUTCDate;
 

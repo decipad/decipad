@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { buildType as t } from '@decipad/language-types';
@@ -9,7 +8,6 @@ import { inferExpression } from '.';
 import { inferSequence } from './sequence';
 import { ScopedRealm, makeInferContext } from '../scopedRealm';
 import { date } from '../date';
-import { it, expect, describe } from 'vitest';
 
 const nilCtx = makeInferContext();
 const nilRealm = new ScopedRealm(undefined, nilCtx);
