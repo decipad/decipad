@@ -36,6 +36,9 @@ export class Notebook {
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
   readonly publishingSidebar: Locator;
+  readonly dataDrawer: Locator;
+  readonly dataDrawerWrapper: Locator;
+  readonly dataDrawerUnitPicker: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -69,6 +72,10 @@ export class Notebook {
     this.changeStatusMenu = page.getByRole('menuitem', {
       name: 'Change Status',
     });
+
+    this.dataDrawer = page.getByTestId('data-drawer');
+    this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
+    this.dataDrawerUnitPicker = page.getByTestId('data-drawer-unit-picker');
   }
 
   /**
@@ -288,7 +295,7 @@ export class Notebook {
    */
   async deleteTab(selector: string | number) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page.getByTestId('tab-options-menu').getByText('Delete').click();
+    await this.page.getByText('Delete Tab').click();
   }
 
   /**
@@ -330,10 +337,7 @@ export class Notebook {
   async hideTab(selector: string | number) {
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Hide from reader')
-      .click();
+    await this.page.getByText('Hide from reader').click();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
   }
@@ -353,10 +357,7 @@ export class Notebook {
     await expect(
       this.page.getByRole('menuitem', { name: /Change icon/ })
     ).toBeDisabled();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Show to reader')
-      .click();
+    await this.page.getByText('Show to reader').click();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
   }
@@ -404,10 +405,7 @@ export class Notebook {
     option: 'To the left' | 'To the right' | 'To the start' | 'To the end'
   ) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByRole('menuitem', { name: /Move tab/ })
-      .hover();
+    await this.page.getByRole('menuitem', { name: /Move tab/ }).hover();
     await this.page
       .getByRole('menuitem', { name: new RegExp(`${option}$`) })
       .first()
@@ -1879,7 +1877,7 @@ export class Notebook {
 
         // check if integrations get stuck loading, the code base uses loading-results & loading-animation
         await expect(
-          this.page.getByTestId('loading-animation'),
+          this.page.getByTestId('loading-animation').first(),
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
@@ -1887,5 +1885,31 @@ export class Notebook {
         timeout: 20_000,
       });
     });
+  }
+
+  async dragMagicNumber(name: string) {
+    const getSelection = async (): Promise<
+      { x: number; y: number } | undefined
+    > => {
+      return this.page.evaluate(() => {
+        const selection = window.getSelection();
+        if (selection == null) {
+          return;
+        }
+
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+
+        return { x: rect.left, y: rect.top };
+      });
+    };
+
+    const selection = await getSelection();
+    expect(selection).toBeDefined();
+
+    await this.page
+      .getByTestId(`number-catalogue-${name}`)
+      .last()
+      .dragTo(this.page.locator('body'), { targetPosition: selection });
   }
 }
