@@ -129,7 +129,7 @@ it('can turn text into smartrefs (columns edition)', async () => {
       if (n.autocompleteGroup === 'variable' && n.blockId) {
         return [[[n.name], [n.blockId]]];
       }
-      if (n.kind === 'column' && n.blockId && n.columnId) {
+      if (n.autocompleteGroup === 'column' && n.blockId && n.columnId) {
         return [
           [n.name.split('.') as [string, string], [n.blockId, n.columnId]],
         ];
