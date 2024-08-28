@@ -69,7 +69,7 @@ const fuseFilterStrategy: FilterStrategy = (items, search) => {
   if (!search) return items;
 
   const fuse = new Fuse(items, {
-    keys: ['identifier', { name: 'explanation', weight: 0.5 }],
+    keys: ['name', { name: 'explanation', weight: 0.5 }],
     isCaseSensitive: false,
     shouldSort: true,
     threshold: 0.3,
