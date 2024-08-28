@@ -1,5 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, test, afterEach, it } from 'vitest';
 import { mockLocation } from '@decipad/dom-test-utils';
 import type { Flag } from '.';
 import {
@@ -100,7 +99,6 @@ describe('in test', () => {
     const oneQsOverrideFlag = Object.keys(qsOverrides).at(0);
     if (oneQsOverrideFlag) {
       // Only run this test when there is at least one QS flag
-      // eslint-disable-next-line jest/no-conditional-expect
       expect(isFlagEnabled(oneQsOverrideFlag as Flag)).toBe(false);
     }
   });

@@ -119,7 +119,6 @@ describe.skip('language performance', () => {
       expect(serializedResult.type.kind).toBe('table');
       if (serializedResult.type.kind === 'table') {
         for (const columnType of serializedResult.type.columnTypes) {
-          // eslint-disable-next-line jest/no-conditional-expect
           expect(columnType.kind).toBe('number');
         }
       } else {
