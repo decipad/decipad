@@ -335,7 +335,7 @@ export const PublishedDate: FC<{
 
   return (
     <p css={p13Regular} data-testid="version-date">
-      Notebook has unpublished changes. Last shared on {date}
+      Notebook has unpublished changes. Last on {date}. Click to update
     </p>
   );
 };

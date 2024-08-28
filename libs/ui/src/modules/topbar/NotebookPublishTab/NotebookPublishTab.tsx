@@ -18,6 +18,7 @@ import {
   Button,
   Dot,
   SidebarIcon,
+  Spinner,
   TabsContent,
   TabsList,
   TabsRoot,
@@ -30,9 +31,8 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Publish_State } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
-import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { cssVar, orange500 } from 'libs/ui/src/primitives';
+import { cssVar } from 'libs/ui/src/primitives';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
 import { aliasInputStyles } from './styles';
@@ -96,27 +96,21 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
       trigger={
         <div>
           <Button
-            onClick={() => {
+            onClick={async () => {
+              setUpdating(true);
+              await onPublish(notebookId);
               toast('Published version has been updated', 'info');
-              onPublish(notebookId);
+              setUpdating(false);
             }}
             styles={S.iconButtonStyles}
             disabled={updating}
           >
-            <Refresh
-              css={css`
-                transition: transform 0.6s linear;
-                &:hover {
-                  color: ${orange500.hex};
-                  transform: rotate(360deg);
-                }
-              `}
-            />
+            {updating ? <Spinner /> : <Refresh />}
           </Button>
         </div>
       }
     >
-      <p>Update published</p>
+      <p>Update published version</p>
     </Tooltip>
   );
 

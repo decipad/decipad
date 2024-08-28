@@ -62,7 +62,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
       </S.PublishingControlsItem>
       {isFlagEnabled('DECIPAD_FEATURED') && (
         <S.PublishingControlsItem>
-          <S.Text>Feature on Decipad gallery</S.Text>
+          <S.Text>Feature on decipad gallery</S.Text>
 
           <Tooltip
             hoverOnly
@@ -80,13 +80,14 @@ export const PublishControls: FC<PublishControlsProps> = ({
               </div>
             }
           >
-            Restrict un-authenticated users from commenting in this notebook
+            Your notebook might be featured in the Decipad gallery with a public
+            link
           </Tooltip>
         </S.PublishingControlsItem>
       )}
       {isFlagEnabled('ANONYMOUS_COMMENTING') && (
         <S.PublishingControlsItem>
-          <S.Text>Disable anonymous commenting</S.Text>
+          <S.Text>Allow readers to comment</S.Text>
 
           <Tooltip
             hoverOnly
@@ -161,7 +162,9 @@ export const PublishControls: FC<PublishControlsProps> = ({
               </div>
             }
           >
-            When disabled only the published version will be visible to others
+            {autoPublish
+              ? 'Viewers will see live version'
+              : 'Viewers will see latest manual publish'}
           </Tooltip>
         </S.PublishingControlsItem>
       )}
