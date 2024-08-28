@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import type { TimeUnit } from './Time';
 import { arrayToDate } from './arrayToDate';
 import { cleanDate } from './cleanDate';

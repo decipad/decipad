@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import type { DeciNumberBase } from '@decipad/number';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -30,14 +29,14 @@ const getArgs = async (
 describe('nesting', () => {
   const op =
     (simpleCallback: (...args: DeciNumberBase[]) => DeciNumberBase) =>
-    async (args: Value.Value[]) =>
-      fromJS(
-        simpleCallback(
-          ...(await Promise.all(
-            args.map(async (a) => getInstanceof(a, NumberValue).getData())
-          ))
-        )
-      );
+      async (args: Value.Value[]) =>
+        fromJS(
+          simpleCallback(
+            ...(await Promise.all(
+              args.map(async (a) => getInstanceof(a, NumberValue).getData())
+            ))
+          )
+        );
 
   const multiDimX = createLazyOperationBase(
     op((a) => a),

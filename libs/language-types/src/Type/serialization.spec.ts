@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import type { Unit, SerializedType } from '@decipad/language-interfaces';
 import { deserializeType, serializeType } from './serialization';

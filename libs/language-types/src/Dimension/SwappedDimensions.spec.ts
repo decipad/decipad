@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { createSwappedDimensions } from './SwappedDimensions';
 import { projectHypercube } from '../utils/projectHypercube';

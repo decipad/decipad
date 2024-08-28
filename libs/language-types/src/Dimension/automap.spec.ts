@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { vi, expect, describe, it } from 'vitest';
 import type DeciNumber from '@decipad/number';
 import { N, ZERO, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { Type, buildType as t } from '../Type';
@@ -246,7 +245,7 @@ describe('automapTypes', () => {
 
   it('can take tables as arguments', async () => {
     const table = t.table({ columnNames: [], columnTypes: [] });
-    const callee = jest.fn(([x]: Type[]) => x);
+    const callee = vi.fn(([x]: Type[]) => x);
 
     expect(await automapTypes(makeContext(), [table], callee)).toEqual(table);
     expect(callee).toHaveBeenCalledWith([table]);
@@ -722,7 +721,7 @@ describe('automapValues', () => {
       ['Col'],
       undefined
     );
-    const callee = jest.fn(() => otherTable);
+    const callee = vi.fn(() => otherTable);
 
     const ctx = makeContext();
     expect(await automapValues(ctx, [table], [tableVal], callee)).toEqual(
@@ -748,7 +747,7 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function', async () => {
-    const mapFn = jest.fn(() => fromJS(1n));
+    const mapFn = vi.fn(() => fromJS(1n));
 
     const type = t.number();
     const value = fromJS(1n);
@@ -760,7 +759,7 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function (when reducing)', async () => {
-    const mapFn = jest.fn(() => fromJS(1n));
+    const mapFn = vi.fn(() => fromJS(1n));
 
     const reducedType = t.number();
     const type = t.column(reducedType);
@@ -910,7 +909,7 @@ describe('automap for reducers', () => {
     });
 
     it('can pass the correct types to the function', async () => {
-      const mapFn = jest.fn(() => fromJS(1));
+      const mapFn = vi.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = fromJS([1n, 2n]);
@@ -927,7 +926,7 @@ describe('automap for reducers', () => {
     });
 
     it('can pass the correct types to the function (with higher-dimensional args)', async () => {
-      const mapFn = jest.fn(() => fromJS(1));
+      const mapFn = vi.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const twoDeeType = t.column(oneDeeType, 'Y');

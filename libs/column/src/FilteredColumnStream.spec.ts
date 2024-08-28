@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, describe, test } from 'vitest';
 import { Column } from './Column';
 import { FilteredColumnStream } from './FilteredColumnStream';
 import { materialize } from './materialize';

@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 import { getReductionPlan } from './getReductionPlan';
 import type { Type } from '../Type';
