@@ -1,4 +1,3 @@
-import { toEqual } from 'vitest';
 import { expect, describe, it } from 'vitest';
 /* eslint-disable no-underscore-dangle */
 import { all } from './all';

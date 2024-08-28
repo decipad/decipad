@@ -276,6 +276,7 @@
     "is-promise": "^4.0.0",
     "is-stream": "^4.0.1",
     "isomorphic-fetch": "3.0.0",
+    "jest-diff": "^29.7.0",
     "jimp": "^0.22.12",
     "jq.node": "3.0.0",
     "json-canonicalize": "^1.0.4",

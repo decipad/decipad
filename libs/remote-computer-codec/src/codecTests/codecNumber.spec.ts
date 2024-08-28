@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
