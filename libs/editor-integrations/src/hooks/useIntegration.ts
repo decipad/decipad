@@ -48,9 +48,11 @@ export const useIntegration = (
         if (controller?.signal.aborted) {
           return;
         }
-        if (res == null || res instanceof Error) {
-          // TODO: Error handling
+        if (res == null) {
           return;
+        }
+        if (res instanceof Error) {
+          throw res;
         }
 
         setResult(res);
