@@ -22,6 +22,7 @@ import { Editor } from 'slate';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { vi, expect, beforeEach, it } from 'vitest';
 import { getComputer } from '@decipad/computer';
+import { inspect } from "node:util";
 
 type VarAndCol = [string, string?];
 
@@ -118,6 +119,8 @@ it('can turn text into smartrefs (columns edition)', async () => {
     createCodeLine({ id: '2', code: 'Table1.Column1' }),
   ];
 
+  console.log({ children: editor.children })
+
   await computer.pushComputeDelta({
     program: {
       upsert: await editorToProgram(editor, editor.children, computer),
@@ -137,7 +140,12 @@ it('can turn text into smartrefs (columns edition)', async () => {
       return [];
     }
   );
+
+  console.log({ names: inspect(names) });
+  debugger;
   convertCodeSmartRefs(editor, [2], names);
+
+  console.log(inspect(editor.children, false, 100));
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
     {
