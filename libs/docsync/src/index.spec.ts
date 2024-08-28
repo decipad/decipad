@@ -1,8 +1,3 @@
-import { beforeAll } from 'vitest';
-import { expect, describe, it } from 'vitest';
-/* eslint-disable no-console */
-/* eslint-disable jest/no-done-callback */
-/* eslint-disable jest/expect-expect */
 import { it, expect, vi, beforeAll, afterAll, describe } from 'vitest';
 import type { Pad } from '@decipad/backendtypes';
 // eslint-disable-next-line import/no-extraneous-dependencies
