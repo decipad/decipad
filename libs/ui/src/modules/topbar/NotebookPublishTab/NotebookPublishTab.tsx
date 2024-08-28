@@ -408,7 +408,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
                   />
-                  {isAdmin && (
+                  {
                     <>
                       {publishedVersionState === 'unpublished-changes' && (
                         <span css={S.publishNewChangesStyles}>
@@ -446,7 +446,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                         )}
                       </S.ButtonFlexContainer>
                     </>
-                  )}
+                  }
                 </S.TabContents>
               </TabsContent>
               <TabsContent name="private">
@@ -461,20 +461,31 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     isPremium={isPremium}
                     publishedStatus={publishingState}
                     onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                    linkType="private"
                   />
-                  {isAdmin && (
+                  {
                     <>
                       <S.ButtonFlexContainer>
-                        {!isPrivatelyShared && (
-                          <Button
-                            onClick={() => {
-                              onUpdatePublish(notebookId, 'PUBLIC');
-                            }}
-                            disabled={updating}
-                          >
-                            Create private link
-                          </Button>
-                        )}
+                        {!isPrivatelyShared &&
+                          (isPremium ? (
+                            <Button
+                              onClick={() => {
+                                onUpdatePublish(notebookId, 'PUBLIC');
+                              }}
+                              disabled={updating}
+                            >
+                              Create private link
+                            </Button>
+                          ) : (
+                            <Button
+                              onClick={() =>
+                                setIsUpgradeWorkspaceModalOpen(true)
+                              }
+                              type="primaryBrand"
+                            >
+                              Upgrade to share private link
+                            </Button>
+                          ))}
                         {isPrivatelyShared && (
                           <>
                             {deleteButton}
@@ -501,7 +512,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       </S.ButtonFlexContainer>
                       {lastSharedDate}
                     </>
-                  )}
+                  }
                 </S.TabContents>
               </TabsContent>
             </TabsRoot>

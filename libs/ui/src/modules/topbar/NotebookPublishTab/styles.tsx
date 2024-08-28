@@ -307,7 +307,7 @@ export const PublishingWriting: FC = () => (
         <div css={titleStyles}>
           <p css={publishWritingP}>Share Externally</p>
           <p css={publishWritingP2}>
-            Generate a sharable link and adjust settings for privacy and SEO
+            Generate a sharable link and adjust settings
           </p>
         </div>
       </div>

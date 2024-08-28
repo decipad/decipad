@@ -12,6 +12,7 @@ interface PublishControlsProps {
   readonly isPremium: boolean;
   readonly onChangeAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
   readonly publishedStatus: S.NotebookPublishTabProps['publishingState'];
+  readonly linkType?: 'private' | 'public';
 }
 
 export const PublishControls: FC<PublishControlsProps> = ({
@@ -20,6 +21,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
   publishedStatus,
   isPremium,
   onChangeAllowDuplicate,
+  linkType = 'public',
 }) => {
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
