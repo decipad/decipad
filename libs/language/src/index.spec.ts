@@ -2407,8 +2407,7 @@ describe('Dates', () => {
     });
   });
 
-  it.only('can get the max of a list of dates', async () => {
-    debugger;
+  it('can get the max of a list of dates', async () => {
     const result = await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`);
 
     expect(result).toMatchObject({
