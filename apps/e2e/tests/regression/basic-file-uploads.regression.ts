@@ -33,12 +33,30 @@ test.describe('production regression checks', () => {
 
       await expect(page.getByText('Regression Testing').first()).toBeVisible();
 
+      // if there are notebooks there from previous fails remove eveything
+      await workspace.deleteAllWorkspaceNotebooks();
+
+      // go back to production (in case it went to the archive to reset the workspace)
+      await page.goto('https://app.decipad.com');
+
       await workspace.clickNewPadButton();
       await notebook.closeSidebar();
       await notebook.waitForEditorToLoad();
       await notebook.selectLastParagraph();
       await notebook.updateNotebookTitle(notebookTitle);
     });
+  });
+
+  test.afterEach(async () => {
+    await test.step('remove notebook from the test', async () => {
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.redirectDelay);
+      await page.getByTestId('segment-button-trigger-back-to-home').click();
+
+      // restored an empty workspace for the next test
+      await workspace.deleteAllWorkspaceNotebooks();
+    });
+    await page.close();
   });
 
   test('checks image uploads work', async () => {
