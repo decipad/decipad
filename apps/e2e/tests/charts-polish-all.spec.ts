@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import charts from '../__fixtures__/012-charts.json';
 import { Timeouts, snapshot } from '../utils/src';
 import type { Page } from './manager/decipad-tests';

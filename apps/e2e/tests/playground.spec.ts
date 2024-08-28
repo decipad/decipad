@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { snapshot } from '../utils/src';

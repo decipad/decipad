@@ -1,5 +1,3 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
 import { expect, test } from './manager/decipad-tests';

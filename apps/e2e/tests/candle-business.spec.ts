@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import startingACandleBusiness from '../__fixtures__/starting-a-candle-business.json';
 import { waitForEditorToLoad } from '../utils/page/Editor';

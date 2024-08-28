@@ -1,5 +1,3 @@
-import { readFileSync } from 'fs';
-import { expect, describe, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { test } from './manager/decipad-tests';

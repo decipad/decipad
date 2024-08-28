@@ -1,5 +1,3 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
 import { openColTypeMenu } from '../utils/page/Table';
 import { snapshot } from '../utils/src';
@@ -82,7 +80,7 @@ test('notebook help button @support', async ({ testUser }) => {
       page.context().waitForEvent('page'),
       await page.getByTestId('releases-link').click(),
     ]);
-    expect(newPage.url()).toMatch(/.*/docs/releases/);
+    expect(newPage.url()).toMatch(/.*/docs / releases /);
   });
 
   await test.step('checks docs', async () => {
@@ -91,7 +89,7 @@ test('notebook help button @support', async ({ testUser }) => {
       page.context().waitForEvent('page'),
       await page.getByTestId('docs-link').click(),
     ]);
-    expect(newPage.url()).toMatch(/.*/docs/);
+    expect(newPage.url()).toMatch(/.*/docs /);
   });
 
   await test.step('join discord link works', async () => {

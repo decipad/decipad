@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import polish from '../__fixtures__/007-polish.json';
 import { Timeouts, snapshot } from '../utils/src';
 import type { Page } from './manager/decipad-tests';

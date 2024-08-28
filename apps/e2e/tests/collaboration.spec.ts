@@ -1,6 +1,3 @@
-import { beforeAll } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 

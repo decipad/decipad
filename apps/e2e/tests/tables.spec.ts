@@ -1,7 +1,3 @@
-import { toEqual } from 'vitest';
-import { render } from '@testing-library/vue';
-import { readFileSync } from 'fs';
-import { expect, describe, it } from 'vitest';
 import os from 'node:os';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';

@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { createTable, getFromTable, writeInTable } from '../utils/page/Table';
 import { Timeouts, snapshot } from '../utils/src';
 import type { Page } from './manager/decipad-tests';

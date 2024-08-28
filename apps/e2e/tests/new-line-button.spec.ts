@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import { createTable, getFromTable, writeInTable } from '../utils/page/Table';
 

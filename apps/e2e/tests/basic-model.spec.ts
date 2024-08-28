@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import { createSliderBelow } from 'apps/e2e/utils/page/Block';
 import {

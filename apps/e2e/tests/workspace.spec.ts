@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/no-conditional-expect */
 /* eslint-disable playwright/no-skipped-test */
@@ -80,26 +79,26 @@ test('should display the initial notebooks @workspace', async ({
   ).toMatchObject(
     (process.env.CI || process.env.DECI_E2E
       ? [
-          'Welcome to Decipad!',
-          'Starting a Business - Example Notebook',
-          'Weekend Trip - Example Notebook',
-        ]
+        'Welcome to Decipad!',
+        'Starting a Business - Example Notebook',
+        'Weekend Trip - Example Notebook',
+      ]
       : [
-          '[Template] Capitalisation table for seed founders',
-          '[Template] Decipad Investor Update: Mar 2023',
-          '[Template] How much is Apple worth? Breaking down a DCF model.',
-          '[Template] Offer Letter',
-          '[Template] Performance summary letter',
-          '[Template] Sales Report: Monthly Pipeline Update',
-          '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
-          '[Template] Sprint Capacity Calculation for Scrum Teams',
-          '[Template] Understanding stock options at an early stage startup',
-          'Everything, everywhere, all at once',
-          'Very weird loading when editing',
-          'Welcome to Decipad!',
-          'Starting a Business - Example Notebook',
-          'Weekend Trip - Example Notebook',
-        ]
+        '[Template] Capitalisation table for seed founders',
+        '[Template] Decipad Investor Update: Mar 2023',
+        '[Template] How much is Apple worth? Breaking down a DCF model.',
+        '[Template] Offer Letter',
+        '[Template] Performance summary letter',
+        '[Template] Sales Report: Monthly Pipeline Update',
+        '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
+        '[Template] Sprint Capacity Calculation for Scrum Teams',
+        '[Template] Understanding stock options at an early stage startup',
+        'Everything, everywhere, all at once',
+        'Very weird loading when editing',
+        'Welcome to Decipad!',
+        'Starting a Business - Example Notebook',
+        'Weekend Trip - Example Notebook',
+      ]
     ).sort()
   );
 
@@ -203,7 +202,7 @@ test('workspace operations @workspace', async ({
     const pad = pads[0];
     await pad.anchor.click();
     expect(page.url()).toMatch(//n/[^/]+/);
-    await page.goBack();
+      await page.goBack();
   });
 });
 

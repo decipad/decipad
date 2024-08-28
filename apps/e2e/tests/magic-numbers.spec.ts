@@ -1,5 +1,3 @@
-import { render } from '@testing-library/vue';
-import { expect, describe, it } from 'vitest';
 import { expect, test } from './manager/decipad-tests';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
 import { createInputBelow } from '../utils/page/Block';

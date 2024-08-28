@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/no-wait-for-selector */
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';

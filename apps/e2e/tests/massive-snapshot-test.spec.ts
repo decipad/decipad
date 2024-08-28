@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 /* eslint-disable playwright/no-wait-for-selector */
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/no-conditional-expect */

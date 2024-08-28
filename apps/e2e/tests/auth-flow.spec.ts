@@ -1,5 +1,3 @@
-import { render } from '@testing-library/vue';
-import { expect, describe, it } from 'vitest';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import { snapshot, Timeouts } from '../utils/src';
