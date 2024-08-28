@@ -101,6 +101,25 @@ test.describe('staging performance checks', () => {
       .toBeLessThanOrEqual(50_000);
   });
 
+  test('checks reducers from imports', async ({ performance }) => {
+    performance.sampleStart('Resolvers count');
+    await notebook.addFormula('countCustomers', 'count(Customers.CustomerId');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:10000')
+    ).toBeVisible();
+
+    performance.sampleEnd('Resolvers count');
+    expect
+      .soft(
+        performance.getSampleTime('Resolvers count'),
+        'Resolvers count took more than 5 second'
+      )
+      .toBeLessThanOrEqual(5_000);
+  });
+
   test('text formatter with mouse', async ({}) => {
     await notebook.focusOnBody();
     await notebook.selectLastParagraph();
