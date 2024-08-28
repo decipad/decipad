@@ -1,5 +1,3 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createPlateEditor } from '@udecode/plate-common';
 import { smartMoveNode, smartMoveNodes } from './smartMoveNodes';

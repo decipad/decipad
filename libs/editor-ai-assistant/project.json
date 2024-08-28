@@ -4,6 +4,14 @@
   "sourceRoot": "libs/editor-ai-assistant/src",
   "projectType": "library",
   "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/libs/editor"],
+      "options": {
+        "command": "npx vitest --run",
+        "cwd": "libs/editor"
+      }
+    },
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {

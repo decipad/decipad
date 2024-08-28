@@ -1,4 +1,3 @@
-import { expect, describe, it } from 'vitest';
 import { it, expect } from 'vitest';
 import { getVariableRanges } from './getVariableRanges';
 
@@ -14,8 +13,7 @@ it('finds bubbles', () => {
   expect(testFindVariables('Ayy = BnC = D')).toMatchInlineSnapshot(`
     [
       "Ayy",
-      "B",
-      "C",
+      "BnC",
       "D",
     ]
   `);

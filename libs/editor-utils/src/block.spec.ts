@@ -1,5 +1,3 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { MyEditor } from '@decipad/editor-types';
 import { ELEMENT_CODE_LINE, ELEMENT_PARAGRAPH } from '@decipad/editor-types';

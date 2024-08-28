@@ -1,5 +1,3 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { MyEditor } from '@decipad/editor-types';
 import { ELEMENT_PLOT } from '@decipad/editor-types';

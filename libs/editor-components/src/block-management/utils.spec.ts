@@ -1,5 +1,3 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
 import { it, expect, beforeEach, describe, vi } from 'vitest';
 import type { TableElement } from '@decipad/editor-types';
 import { getComputer } from '@decipad/computer';

@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
-import { vi, beforeEach, it, expect } from 'vitest';
+import { vi, beforeEach, expect, describe, it } from 'vitest';
 import type { CodeLineElement } from '@decipad/editor-types';
 import {
   createMyPlateEditor,
