@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { test, expect } from 'vitest';
 import { trimSheet } from './trimSheet';
 
 test('trimSheet', () => {

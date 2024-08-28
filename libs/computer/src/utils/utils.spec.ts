@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-imports */
 import { expect, it } from 'vitest';
 import { parseStatementOrThrow } from '@decipad/language';
 import { findSymbolsUsed, getDefinedSymbol, setIntersection } from './many';

@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import { descriptiveIdParser } from './descriptive-id';
 

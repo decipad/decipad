@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { test, expect } from 'vitest';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
 
 test('getSheetRequestDataFromUrl.spec', () => {

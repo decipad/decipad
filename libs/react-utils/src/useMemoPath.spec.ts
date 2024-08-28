@@ -1,5 +1,3 @@
-import { toEqual } from 'vitest';
-import { render } from '@testing-library/vue';
 import { expect, describe, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useMemoPath } from './useMemoPath';

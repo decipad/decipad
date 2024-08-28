@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { columnNameFromIndex } from './columnNameFromIndex';
 
 it('starts on A', () => {
