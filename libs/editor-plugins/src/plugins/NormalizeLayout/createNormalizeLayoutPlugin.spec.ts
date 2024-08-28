@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import type { TEditor } from '@udecode/plate-common';
 import { normalizeEditor } from '@udecode/plate-common';
 import type { LayoutElement } from '@decipad/editor-types';

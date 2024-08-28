@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 import type { MyElement } from '@decipad/editor-types';
 import {
   createMyPlateEditor,

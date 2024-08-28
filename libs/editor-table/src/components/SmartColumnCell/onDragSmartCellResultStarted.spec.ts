@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
-import { vi } from 'vitest';
+import { beforeEach, expect, describe, it, vi } from 'vitest';
 import type React from 'react';
 import { DeciNumber } from '@decipad/number';
 import { dndPreviewActions } from '@decipad/react-contexts';

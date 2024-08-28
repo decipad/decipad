@@ -1,9 +1,7 @@
-import { beforeAll } from 'vitest';
-import { readFileSync } from 'fs';
-import { expect, describe, it } from 'vitest';
 /* eslint-disable import/no-extraneous-dependencies */
 // to run this test you need to
 // yarn build:backend:ssr
+import { it, beforeAll, expect } from 'vitest';
 import type { AuthReturnValue } from '@decipad/backend-test-sandbox';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import type { Pad } from '@decipad/backendtypes';
@@ -86,8 +84,8 @@ test('ssr many', (ctx) => {
   it('works for the user', async () => {
     const fetch = ctx.http.withAuth(userAuth.token);
     const doc = (await (await fetch(`/n/Title%3A${pad.id}`)).text())
-      .replace(/<script>window.__SESSION__.*</script>/g, '')
-      .replaceAll(/http://localhost:[d]+/g, 'http://localhost:xxxx');
+      .replace(/<script>window\.__SESSION__.*<\/script>/g, '')
+      .replaceAll(/http:\/\/localhost:[\d]+/g, 'http://localhost:xxxx');
 
     const expected = readFileSync(
       join(__dirname, '__fixtures__', 'ssr-lambda.spec.snap.html'),
@@ -101,7 +99,7 @@ test('ssr many', (ctx) => {
         `The distance from the snapshot in __fixtures__/ssr-lambda.spec.snap.html is too big: ${distanceRatio}. Please update the fixture or change this thresold.`
       );
       // eslint-disable-next-line no-console
-      console.log('current doc is:n', doc);
+      console.log('current doc is:\n', doc);
     }
     expect(distanceRatio).toBeLessThanOrEqual(maxDifferenceRatio);
   });

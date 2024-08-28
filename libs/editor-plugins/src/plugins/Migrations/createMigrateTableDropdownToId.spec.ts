@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import {
   createMyPlateEditor,
   ELEMENT_TABLE,
