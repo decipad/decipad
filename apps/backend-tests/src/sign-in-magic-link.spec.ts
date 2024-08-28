@@ -1,7 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
-/* eslint-env jest */
-import { describe } from 'vitest';
+import { expect, describe } from 'vitest';
 import waitForExpect from 'wait-for-expect';
 import arc from '@architect/functions';
 import {

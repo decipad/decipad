@@ -1,5 +1,4 @@
 import { expect, describe, it } from 'vitest';
-import { describe } from 'vitest';
 import { Buffer } from 'buffer';
 import { nanoid } from 'nanoid';
 import nacl from 'tweetnacl';
