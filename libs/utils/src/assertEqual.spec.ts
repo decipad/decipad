@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { assertEqual } from './assertEqual';
 
 it('doesnt through if objects are equal', () => {

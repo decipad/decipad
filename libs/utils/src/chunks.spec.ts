@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { expect, test } from 'vitest';
 import { chunks } from './chunks';
 
 test('chunks', () => {

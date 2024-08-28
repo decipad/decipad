@@ -1,8 +1,8 @@
-import { expect, describe, it } from 'vitest';
+import { test, expect, describe } from 'vitest';
 import type { ItemBlockId } from './match-item-blocks';
 import { matchItemBlocks } from './match-item-blocks';
 
-interface Test{
+interface Test {
   readonly secondItem: ItemBlockId;
   readonly menuIndexToMatch?: number;
 }
@@ -14,7 +14,7 @@ const menu: ItemBlockId[] = [
   { identifier: 'revenue', blockId: '400' },
 ];
 
-const searches: TestObject[] = [
+const searches: Test[] = [
   { secondItem: { identifier: 'revenue' }, menuIndexToMatch: 2 },
   {
     secondItem: { identifier: 'revenue', blockId: '400', columnId: '600' },
@@ -78,8 +78,7 @@ describe('ItemBlockId', () => {
   describe('Non-matching items', () => {
     nonMatchingSearches.forEach((testObject) => {
       const { secondItem, menuIndexToMatch } = testObject;
-      test(`${JSON.stringify(
-        test      )} does not matches in the menu`, () => {
+      test(`${JSON.stringify(test)} does not matches in the menu`, () => {
         const match = menu.some((firstItem) => {
           return matchItemBlocks(firstItem, secondItem);
         });

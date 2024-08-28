@@ -1,19 +1,19 @@
-import { expect, describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { addEnvVars } from './addEnvVars';
 
 describe('addEnvVars', () => {
   const functionBody = `
-  const endpoint = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`;
+  const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
   const response = await fetch(endpoint, {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
+      'Authorization': \`Bearer $\{process.env.AIRTABLE_API_KEY}\`,
       'Content-Type': 'application/json'
     }
   });
 
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    throw new Error(\`HTTP error! status: \${response.status}\`);
   }
 
   const data = await response.json();
@@ -49,17 +49,17 @@ describe('addEnvVars', () => {
       };
 
 
-        const endpoint = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`;
+        const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
-            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
+            'Authorization': \`Bearer \${process.env.AIRTABLE_API_KEY}\`,
             'Content-Type': 'application/json'
           }
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          throw new Error(\`HTTP error! status: \${response.status}\`);
         }
 
         const data = await response.json();
