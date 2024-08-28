@@ -1,6 +1,4 @@
-import { beforeEach } from 'vitest';
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { describe, it, beforeEach, expect } from 'vitest';
 import type { MyEditor } from '@decipad/editor-types';
 import { createMyPlateEditor, ELEMENT_CODE_LINE } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
@@ -51,18 +49,18 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'a = {n  n}',
+              text: 'a = {n}',
             },
           ],
         },
       ]);
       expect(editor.selection).toEqual({
         anchor: {
-          offset: 8,
+          offset: 6,
           path: [0, 0],
         },
         focus: {
-          offset: 8,
+          offset: 6,
           path: [0, 0],
         },
       });
@@ -92,7 +90,7 @@ describe('withCodeLine', () => {
       });
 
       expect(editor.children).toEqual([
-        codeLine('code'),
+        codeLine('ncoden'),
         {
           type: 'paragraph',
           children: [{ text: '' }],

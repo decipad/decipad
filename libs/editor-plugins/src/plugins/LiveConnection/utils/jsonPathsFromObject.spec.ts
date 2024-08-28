@@ -1,5 +1,5 @@
-import { expect, describe, it } from 'vitest';
-import { jsonPathsFrom} from './jsonPathsFromObject';
+import { test, expect } from 'vitest';
+import { jsonPathsFromObject } from './jsonPathsFromObject';
 
 test('jsonPathsFromObject', () => {
   expect(jsonPathsFromObject({})).toMatchInlineSnapshot(`[]`);
