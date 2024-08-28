@@ -458,9 +458,9 @@ describe('use of funds document', () => {
         Overheads: [
           [50, 100, 150, 150],
           [2000, 2000, 2000, 0],
-          [2000, 2100, 2205, expect.toRoundEqual(2315)],
+          [2000, 2100, 2205, 2315],
         ],
-        TotalOverheads: [4050, 4200, 4355, expect.toRoundEqual(2465.25)],
+        TotalOverheads: [4050, 4200, 4355, 2465.25],
       },
     });
   });
@@ -587,16 +587,14 @@ ${'' /* we get the time m in months when we'll reach profitability */}
 
         TimeToProfitability = ln(MonthlyExpenses / InitialMonthlyRevenue) / ln(1 + MonthlyRevenueGrowthRate)
 
-${
-  '' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
-}
+${'' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
+        }
 ${'' /* to get to get cumulative Monthly Revenue */}
 
         CumulativeMonthlyRevenue = InitialMonthlyRevenue * (((1 + MonthlyRevenueGrowthRate) ** TimeToProfitability) / ln(MonthlyRevenueGrowthRate))
 
-${
-  '' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
-}
+${'' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
+        }
 
         CumulativeMonthlyExpenses = MonthlyExpenses * TimeToProfitability
 
@@ -623,12 +621,12 @@ ${'' /* Get capital needed */}
     expect(result).toMatchObject({
       variables: {
         MonthlyRevenueGrowthRate: N(1, 20),
-        TimeToProfitability: expect.toRoundEqual(81),
-        CumulativeMonthlyRevenue: expect.toRoundEqual(-43395),
-        CumulativeMonthlyExpenses: expect.toRoundEqual(10527976),
-        CapitalNeeded: expect.toRoundEqual(-10571371),
+        TimeToProfitability: 61,
+        CumulativeMonthlyRevenue: -43395,
+        CumulativeMonthlyExpenses: 10527976,
+        CapitalNeeded: -10571371,
         IPOTargetMonthlyRevenue: N(10000000),
-        TimeToIPO: expect.toRoundEqual(170),
+        TimeToIPO: 170,
       },
       types: {
         MonthlyRevenueGrowthRate: { type: 'number', unit: null },
@@ -893,18 +891,18 @@ ${'' /* Get capital needed */}
       variables: {
         Period: period,
         RevenuePerUser: [3, 80],
-        Users: expect.toRoundEqual([
+        Users: [
           [100_000, 110_000, 121_000, 133_100, 146_410],
           [2_500, 2_750, 3_025, 3_328, 3_660],
-        ]),
-        Revenue: expect.toRoundEqual([
+        ],
+        Revenue: [
           [300_000, 330_000, 363_000, 399_300, 439_230],
           [200_000, 220_000, 242_000, 266_200, 292_820],
-        ]),
-        Profit: expect.toRoundEqual([
+        ],
+        Profit: [
           [135_000, 148_500, 163_350, 179_685, 197_653.5],
           [90_000, 99_000, 108_900, 119_790, 131_769],
-        ]),
+        ],
       },
       types: {
         Period: {

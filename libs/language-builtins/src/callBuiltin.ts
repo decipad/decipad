@@ -41,29 +41,29 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
 
 const createLowerDimFn =
   (builtin: FullBuiltinSpec, argNodes: AST.Expression[]) =>
-  async (
-    argsLowerDims: ValueTypes.Value[],
-    typesLowerDims: Type[],
-    context: ContextUtils
-  ): Promise<ValueTypes.Value> => {
-    if (
-      !builtin.likesUnknowns &&
-      argsLowerDims.some((d) => d === Value.UnknownValue)
-    ) {
-      return Value.UnknownValue;
-    }
-    if (builtin.fn != null) {
-      const argData = await Promise.all(
-        argsLowerDims.map(async (a) => a.getData())
-      );
-      return Value.fromJS(builtin.fn(argData, typesLowerDims));
-    } else if (builtin.fnValues != null) {
-      return builtin.fnValues(argsLowerDims, typesLowerDims, context, argNodes);
-    } else {
-      /* istanbul ignore next */
-      throw new Error('unreachable');
-    }
-  };
+    async (
+      argsLowerDims: ValueTypes.Value[],
+      typesLowerDims: Type[],
+      context: ContextUtils
+    ): Promise<ValueTypes.Value> => {
+      if (
+        !builtin.likesUnknowns &&
+        argsLowerDims.some((d) => d === Value.UnknownValue)
+      ) {
+        return Value.UnknownValue;
+      }
+      if (builtin.fn != null) {
+        const argData = await Promise.all(
+          argsLowerDims.map(async (a) => a.getData())
+        );
+        return Value.fromJS(builtin.fn(argData, typesLowerDims));
+      } else if (builtin.fnValues != null) {
+        return builtin.fnValues(argsLowerDims, typesLowerDims, context, argNodes);
+      } else {
+        /* istanbul ignore next */
+        throw new Error('unreachable');
+      }
+    };
 
 async function callBuiltinAfterAutoconvert(
   context: BuiltinContextUtils,
@@ -169,11 +169,7 @@ export const callBuiltin: CallBuiltin = async (
       ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType, funcName)
       : resultBeforeConvertingBack;
   } catch (err) {
-    if (
-      process.env.NODE_ENV !== 'test' &&
-      typeof jest === 'undefined' &&
-      !(err instanceof RuntimeError)
-    ) {
+    if (process.env.NODE_ENV !== 'test' && !(err instanceof RuntimeError)) {
       console.error(
         `callBuiltin "${funcName}": Error at stage ${stage} (${stages[stage]})`
       );
