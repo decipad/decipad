@@ -2,7 +2,6 @@ import { expect, describe, it } from 'vitest';
 import { parseBlockOrThrow, prettyPrintAST, runCode } from '..';
 
 /* eslint-disable no-await-in-loop */
-/* eslint-disable jest/expect-expect */
 
 const binops = ['+', '-', '*', '/', '**'];
 const comparison = ['>', '<', '>=', '<='];

@@ -36,7 +36,6 @@ describe.sequential('registration via magic link', () => {
     });
 
     // TODO: enable this and enable user key validation emails
-    // eslint-disable-next-line jest/no-disabled-tests
     it.skip('a user key validation request was created', async () => {
       await waitForExpect(async () => {
         const data = await arc.tables();

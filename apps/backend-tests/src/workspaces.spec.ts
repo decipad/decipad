@@ -1,5 +1,3 @@
-/* eslint-disable jest/no-disabled-tests */
-/* eslint-disable jest/expect-expect */
 import { expect, describe } from 'vitest';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import type {

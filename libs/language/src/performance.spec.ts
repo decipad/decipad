@@ -79,7 +79,6 @@ const createProgram = (op: string): AST.Block => ({
     },
   ],
 });
-// eslint-disable-next-line jest/no-disabled-tests
 describe.skip('language performance', () => {
   const emptyMeta = undefined;
 

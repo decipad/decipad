@@ -3467,7 +3467,6 @@ describe('type coercion', () => {
     `);
   });
 
-  // eslint-disable-next-line jest/no-disabled-tests
   it.skip('can coerce the arguments of an autoconverted function', async () => {
     expect(await runCode(`1 centigram + 2`)).toMatchObject({
       value: N(3, 100),

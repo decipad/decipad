@@ -1,6 +1,4 @@
 import { expect, describe, it } from 'vitest';
-// existing sequential tests very granular
-/* eslint-disable jest/expect-expect */
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import * as DataSnapshots from '../../../libs/services/src/external-data/external-data-snapshots';
 

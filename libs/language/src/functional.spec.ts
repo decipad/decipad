@@ -386,7 +386,6 @@ describe('use of funds document', () => {
     expect(time).toBeLessThanOrEqual(20000 * (process.env.CI ? 2 : 1));
   });
 
-  /* eslint-disable-next-line jest/no-disabled-tests */
   it.skip('Use of funds multidimensional', async () => {
     expect(
       await runCodeForVariables(
@@ -588,14 +587,16 @@ ${'' /* we get the time m in months when we'll reach profitability */}
 
         TimeToProfitability = ln(MonthlyExpenses / InitialMonthlyRevenue) / ln(1 + MonthlyRevenueGrowthRate)
 
-${'' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
-        }
+${
+  '' /* Integrate Monthly Revenue from month 0 to breakeven month (Time to Profitability) */
+}
 ${'' /* to get to get cumulative Monthly Revenue */}
 
         CumulativeMonthlyRevenue = InitialMonthlyRevenue * (((1 + MonthlyRevenueGrowthRate) ** TimeToProfitability) / ln(MonthlyRevenueGrowthRate))
 
-${'' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
-        }
+${
+  '' /* Calculate cumulative Monthly Expenses from month 0 to breakeven month */
+}
 
         CumulativeMonthlyExpenses = MonthlyExpenses * TimeToProfitability
 
@@ -657,7 +658,6 @@ ${'' /* Get capital needed */}
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
   // Three-dimensional ¯_(ツ)_/¯
-  // eslint-disable-next-line jest/no-disabled-tests
   test.skip('Crypto portfolio tracker', async () => {
     expect(
       await runCodeForVariables(
@@ -866,7 +866,6 @@ ${'' /* Get capital needed */}
   });
 
   // https://www.notion.so/decipad/New-Business-Line-556720d7ca974cd9a88456b44302cc1a
-  /* eslint-disable-next-line jest/no-disabled-tests */
   test.skip('New business line', async () => {
     const period = Array.from({ length: 5 }, (_, idx) =>
       Date.UTC(2022, idx, 1)

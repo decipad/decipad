@@ -467,7 +467,6 @@ describe('automapValues', () => {
       expect(await materializeOneResult(result.getData())).toEqual(N(7));
     });
 
-    /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing the last of many dimensions', async () => {
       const deepValues = fromJS([
         [1n, 2n, 4n],
@@ -485,7 +484,6 @@ describe('automapValues', () => {
       expect(await materializeOneResult(result.getData())).toEqual([7, 56]);
     });
 
-    /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing one of multiple args', async () => {
       const args = [fromJS([1, 2]), fromJS([1, 2, 3])];
 

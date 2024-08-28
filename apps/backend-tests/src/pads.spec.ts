@@ -1,6 +1,4 @@
 import { expect, describe } from 'vitest';
-// existing sequential tests very granular
-/* eslint-disable jest/expect-expect */
 import arc from '@architect/functions';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { timeout } from './utils/timeout';

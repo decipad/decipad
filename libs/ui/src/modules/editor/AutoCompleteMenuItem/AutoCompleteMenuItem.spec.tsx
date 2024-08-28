@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi, afterEach, it, expect, describe } from 'vitest';
 import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
 import { render, screen } from '@testing-library/react';
@@ -16,7 +16,6 @@ mockConsoleWarn();
 let cleanup: undefined | (() => void);
 afterEach(() => cleanup?.());
 
-// eslint-disable-next-line jest/no-disabled-tests
 it.skip('shows a pseudo-focused state', async () => {
   const { rerender } = render(
     <AutoCompleteMenuItem {...props} focused={false} />
