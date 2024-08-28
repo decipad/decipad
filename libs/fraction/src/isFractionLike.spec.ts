@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, test } from 'vitest';
 import { F, isFractionLike } from '.';
 
 test('isFractionLike', () => {

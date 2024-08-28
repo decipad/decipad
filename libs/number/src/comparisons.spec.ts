@@ -1,5 +1,4 @@
-import { toEqual } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { expect, test } from 'vitest';
 import {
   lessThan,
   lessThanOrEqualTo,

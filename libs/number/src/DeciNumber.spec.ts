@@ -1,4 +1,4 @@
-import { expect, describe, it } from 'vitest';
+import { test, expect, describe, it } from 'vitest';
 import { N, fromNumber, setupDeciNumberSnapshotSerializer } from '.';
 
 setupDeciNumberSnapshotSerializer();
@@ -1187,7 +1187,7 @@ describe('Deci number', () => {
 
   test('toLatex', () => {
     expect(fromNumber(-10, 15).toLatex()).toMatchInlineSnapshot(
-      `"-frac{2}{3}"`
+      `"-\\frac{2}{3}"`
     );
     expect(fromNumber(undefined).toLatex()).toMatchInlineSnapshot(`"—"`);
     expect(fromNumber(Infinity).toLatex()).toMatchInlineSnapshot(`"∞"`);
@@ -1209,9 +1209,7 @@ describe('Deci number', () => {
           2n,
         ]
       `);
-    expect(fromNumber(undefined).toContinued()).toMatchInlineSnapshot(
-      `[]`
-    );
+    expect(fromNumber(undefined).toContinued()).toMatchInlineSnapshot(`[]`);
     expect(fromNumber(Infinity).toContinued()).toMatchInlineSnapshot(`
         [
           Infinity,
