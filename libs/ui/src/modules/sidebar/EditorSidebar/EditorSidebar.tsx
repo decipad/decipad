@@ -39,7 +39,7 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: 'Format selected blocks',
         label: 'Format',
-        children: <SidebarIcon description={'Format'} icon={'Needs icon'} />,
+        children: <SidebarIcon description={'Format'} icon={<Sheet />} />,
       };
     default:
       return {

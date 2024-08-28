@@ -1,41 +1,68 @@
 import {
-  ELEMENT_PARAGRAPH,
   ELEMENT_VARIABLE_DEF,
+  MyEditor,
+  MyElement,
   MyNode,
-  ParagraphElement,
-  VariableDefinitionElement,
-  type MyEditor,
+  VariableSliderElement,
 } from '@decipad/editor-types';
-import { findNodePath, getNodeString, setNodes } from '@udecode/plate-common';
 import { createMultipleNodeProxyFactory } from './createMultipleNodeProxyFactory';
+import { pick as lodashPick } from 'lodash';
+import {
+  findNodePath,
+  replaceNodeChildren,
+  setNodes,
+} from '@udecode/plate-common';
 
-const createSetterAction =
-  <N extends MyNode, K extends keyof N>(key: K) =>
-  (node: N, editor: MyEditor, value: N[K]) => {
-    const path = findNodePath(editor, node);
-    if (!path) return;
-    setNodes(editor, { [key]: value }, { at: path });
-  };
+// Lodash's pick function returns a Partial<T> by default, which isn't useful
+const pick = lodashPick as <T, U extends (keyof T)[]>(
+  obj: T,
+  props: U
+) => Pick<T, U[number]>;
+
+const setNodeProperty = <N extends MyNode, K extends keyof N>(
+  editor: MyEditor,
+  node: N,
+  key: K,
+  value: unknown extends N[K] ? never : N[K]
+) => {
+  const path = findNodePath(editor, node);
+  if (!path) return;
+  setNodes(editor, { [key]: value }, { at: path });
+};
+
+const setNodeText = (editor: MyEditor, node: MyElement, text: string) => {
+  const path = findNodePath(editor, node);
+  if (!path) return;
+  replaceNodeChildren(editor, {
+    at: path,
+    nodes: [{ text }],
+  });
+};
 
 export const proxyFactories = {
-  [ELEMENT_VARIABLE_DEF]: {
-    match: { type: ELEMENT_VARIABLE_DEF },
+  slider: {
+    match: { type: ELEMENT_VARIABLE_DEF, variant: 'slider' },
     factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableDefinitionElement) => ({
-        variant: node.variant,
-      }),
-      actions: {
-        setVariant: createSetterAction('variant'),
+      mapProperties: (node: VariableSliderElement) => {
+        const [caption, , slider] = node.children;
+        return {
+          name: caption.children[0].text,
+          defaultValue: slider.value,
+          ...pick(slider, ['max', 'min', 'step']),
+        };
       },
-    }),
-  },
-  [ELEMENT_PARAGRAPH]: {
-    match: { type: ELEMENT_PARAGRAPH },
-    factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: ParagraphElement) => ({
-        text: getNodeString(node),
-      }),
-      actions: {},
+      actions: {
+        setName: (node, editor: MyEditor, name: string) =>
+          setNodeText(editor, node.children[0], name),
+        setMax: (node, editor: MyEditor, max: string) =>
+          setNodeProperty(editor, node.children[2], 'max', max),
+        setMin: (node, editor: MyEditor, min: string) =>
+          setNodeProperty(editor, node.children[2], 'min', min),
+        setStep: (node, editor: MyEditor, step: string) =>
+          setNodeProperty(editor, node.children[2], 'step', step),
+        setDefaultValue: (node, editor: MyEditor, defaultValue: string) =>
+          setNodeProperty(editor, node.children[2], 'value', defaultValue),
+      },
     }),
   },
 };

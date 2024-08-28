@@ -1,49 +1,98 @@
-import { type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { type NodeProxiesByKey } from './sidebarNodeProxies';
-import {
-  ELEMENT_PARAGRAPH,
-  ELEMENT_VARIABLE_DEF,
-  VariableDefinitionElement,
-  useMyEditorRef,
-} from '@decipad/editor-types';
-import { capitalize } from 'lodash';
+import { validateSliders } from './validateSliders';
+import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
+import { ProxyStringField } from './ProxyStringField';
 
-const defVariants: VariableDefinitionElement['variant'][] = [
-  'toggle',
-  'date',
-  'dropdown',
-  'slider',
-];
+const normalizeNumber = (value: string, allowNegative: boolean) => {
+  let normalizedValue = value;
+
+  // Remove all characters except digits and '.'
+  normalizedValue = normalizedValue.replaceAll(/[^0-9.]/g, '');
+
+  // Reinsert '-' at start of number
+  if (allowNegative && value.startsWith('-')) {
+    normalizedValue = `-${normalizedValue}`;
+  }
+
+  return normalizedValue;
+};
+
+const normalizeRationalNumber = (value: string) => normalizeNumber(value, true);
+const normalizeNonNegativeNumber = (value: string) =>
+  normalizeNumber(value, false);
+
+interface ProxyFormProps<K extends keyof NodeProxiesByKey> {
+  proxy: NodeProxiesByKey[K];
+}
+
+const SliderForm: FC<ProxyFormProps<'slider'>> = ({
+  proxy: { properties, actions, nodes },
+}) => {
+  const validationErrors = useMemo(
+    () =>
+      validateSliders(
+        nodes.map((variableSlider) => {
+          const slider = variableSlider.children[2];
+          return {
+            min: Number(slider.min),
+            max: Number(slider.max),
+            step: Number(slider.step),
+          };
+        })
+      ),
+    [nodes]
+  );
+
+  return (
+    <div css={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <ProxyStringField
+        label="Variable name"
+        property={properties.name}
+        onChange={actions.setName}
+        disabled={nodes.length > 1}
+      />
+
+      <ProxyStringField
+        label="Default value"
+        property={properties.defaultValue}
+        onChange={actions.setDefaultValue}
+      />
+
+      <InputFieldHorizontalGroup>
+        <ProxyStringField
+          as={InputFieldHorizontal}
+          label="Minimum value"
+          property={properties.min}
+          onChange={actions.setMin}
+          normalizeValue={normalizeRationalNumber}
+          error={validationErrors.min}
+        />
+
+        <ProxyStringField
+          as={InputFieldHorizontal}
+          label="Maximum value"
+          property={properties.max}
+          onChange={actions.setMax}
+          normalizeValue={normalizeRationalNumber}
+          error={validationErrors.max}
+        />
+
+        <ProxyStringField
+          as={InputFieldHorizontal}
+          label="Step size"
+          property={properties.step}
+          onChange={actions.setStep}
+          normalizeValue={normalizeNonNegativeNumber}
+          error={validationErrors.step}
+        />
+      </InputFieldHorizontalGroup>
+    </div>
+  );
+};
 
 export const proxyFormsByKey: {
   [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
-  [ELEMENT_VARIABLE_DEF]: ({ proxy }) => {
-    const editor = useMyEditorRef();
-
-    const { variant } = proxy.properties;
-    const { setVariant } = proxy.actions;
-
-    return (
-      <label>
-        Variable type:{' '}
-        <select
-          value={variant === 'varies' ? 'varies' : variant.value}
-          onChange={(event) => {
-            const { value } = event.target;
-            if (value !== 'varies') {
-              setVariant(editor, value as any);
-            }
-          }}
-        >
-          {variant === 'varies' && <option value="varies" />}
-
-          {defVariants.map((option) => (
-            <option value={option}>{capitalize(option)}</option>
-          ))}
-        </select>
-      </label>
-    );
-  },
-  [ELEMENT_PARAGRAPH]: () => null,
+  slider: SliderForm,
 };

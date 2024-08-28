@@ -1,4 +1,9 @@
-import { ElementKind, MyElement, MyText } from '@decipad/editor-types';
+import {
+  ElementKind,
+  MyEditor,
+  MyElement,
+  MyText,
+} from '@decipad/editor-types';
 
 export type GroupedNodes = {
   [kind in ElementKind]?: (MyElement & { type: kind })[];
@@ -17,3 +22,9 @@ export type MultipleNodeProxyProperty<T> = 'varies' | { value: T };
 export type MultipleNodeProxyProperties<P extends object> = {
   [K in keyof P]: MultipleNodeProxyProperty<P[K]>;
 };
+
+export interface ProxyFieldProps<T> {
+  label: string;
+  property: MultipleNodeProxyProperty<T>;
+  onChange: (editor: MyEditor, value: T) => void;
+}
