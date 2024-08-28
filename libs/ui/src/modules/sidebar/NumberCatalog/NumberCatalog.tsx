@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 import { ReactNode } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
@@ -81,9 +82,9 @@ export const NumberCatalog = ({
         </div>
 
         {isFlagEnabled('DATA_DRAWER') && (
-          <button css={newVariableButton} onClick={toggleAddNewVariable}>
+          <NewVariableButton onClick={toggleAddNewVariable}>
             + New Variable
-          </button>
+          </NewVariableButton>
         )}
       </div>
     </div>
@@ -125,7 +126,17 @@ const groupHeadingStyles = css(p14Medium, {
   padding: '4px 8px',
 });
 
-const newVariableButton = css(p13Medium, {
-  paddingLeft: '16px',
-  color: cssVar('textDisabled'),
-});
+const NewVariableButton = styled.button<{ isBackgroundGrey?: boolean }>(
+  p13Medium,
+  (props) => ({
+    padding: '8px 6px 8px 28px', // as per design
+    color: cssVar('textDisabled'),
+    backgroundColor: props.isBackgroundGrey
+      ? cssVar('backgroundAccent')
+      : cssVar('backgroundMain'),
+    position: 'fixed',
+    bottom: '24px',
+    width: '280px', // we need to hardcode this because we want the button to cover all width but we still need to handle the position: fixed
+    textAlign: 'left',
+  })
+);
