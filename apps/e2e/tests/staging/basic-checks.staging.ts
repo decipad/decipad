@@ -102,8 +102,9 @@ test.describe('staging performance checks', () => {
   });
 
   test('checks reducers from imports', async ({ performance }) => {
-    performance.sampleStart('Resolvers count');
+    performance.sampleStart('Reducers count');
     await notebook.addFormula('countCustomers', 'count(Customers.CustomerId');
+    performance.sampleStart('Reducers count');
     await expect(
       page
         .getByTestId('codeline-code')
@@ -111,13 +112,13 @@ test.describe('staging performance checks', () => {
         .getByTestId('code-line-result:10000')
     ).toBeVisible();
 
-    performance.sampleEnd('Resolvers count');
+    performance.sampleEnd('Reducers count');
     expect
       .soft(
-        performance.getSampleTime('Resolvers count'),
-        'Resolvers count took more than 5 second'
+        performance.getSampleTime('Reducers count'),
+        'Reducers count took more than 2 second'
       )
-      .toBeLessThanOrEqual(5_000);
+      .toBeLessThanOrEqual(2_000);
   });
 
   test('text formatter with mouse', async ({}) => {
