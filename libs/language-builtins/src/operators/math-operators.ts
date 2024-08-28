@@ -91,7 +91,7 @@ const min: FullBuiltinSpec['fnValues'] = async (
   });
 
   const sum =
-    computeBackendSingleton.computeBackend.max_result_fraction_column(col);
+    computeBackendSingleton.computeBackend.min_result_fraction_column(col);
 
   const deserializedResult = deserializeResult(sum as any);
 

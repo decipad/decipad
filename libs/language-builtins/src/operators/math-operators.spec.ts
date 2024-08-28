@@ -13,7 +13,7 @@ describe('math operators', () => {
     expect(
       await (operators.max as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([2, 4, 3])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
@@ -24,7 +24,7 @@ describe('math operators', () => {
     expect(
       await (operators.min as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([2, 4, 3])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
@@ -35,7 +35,7 @@ describe('math operators', () => {
     expect(
       await (operators.average as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([2, 4, 3])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
@@ -54,7 +54,7 @@ describe('math operators', () => {
     expect(
       await (operators.averageif as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([1, 2, 3]), Value.fromJS([true, false, true])],
-        [],
+        [t.column(t.number()), t.column(t.boolean())],
         makeContext(),
         []
       )
@@ -74,15 +74,16 @@ describe('math operators', () => {
     expect(
       await (operators.median as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([3, 4, 2])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
     ).toEqual(Value.fromJS(3));
+
     expect(
       await (operators.median as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([3, 4, 2, 5])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
