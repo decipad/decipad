@@ -246,6 +246,7 @@ export const BasicGap = styled.div({
 export const iconButtonStyles = css({
   flexGrow: 'initial',
   padding: 8,
+  color: cssVar('textDefault'),
 });
 
 /**
@@ -376,7 +377,7 @@ export const ButtonFlexContainer = styled.div({
   flexDirection: 'row-reverse',
   gap: 8,
   svg: {
-    height: 18,
-    width: 18,
+    height: 16,
+    width: 16,
   },
 });

@@ -32,7 +32,7 @@ import { Publish_State } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { orange500 } from 'libs/ui/src/primitives';
+import { cssVar, orange500 } from 'libs/ui/src/primitives';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
 import { aliasInputStyles } from './styles';
@@ -158,8 +158,18 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
         });
       }}
     >
-      <Button testId="copy-published-link" disabled={updating}>
-        <Link />
+      <Button
+        styles={{
+          color: cssVar('textDefault'),
+          display: 'inline-flex',
+          gap: 8,
+        }}
+        testId="copy-published-link"
+        disabled={updating}
+      >
+        <span>
+          <Link />
+        </span>
         <span>Copy link</span>
       </Button>
     </CopyToClipboard>

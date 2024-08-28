@@ -136,7 +136,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
             </div>
           }
         >
-          Track your users when they interact with this document
+          Track user interactions on this document
         </Tooltip>
       </S.PublishingControlsItem>
       {isFlagEnabled('AUTO_PUBLISHING') && (
