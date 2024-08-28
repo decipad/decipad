@@ -141,7 +141,6 @@ export const callBuiltin: CallBuiltin = async (
   _op: FullBuiltinSpec | undefined = getOperatorByName(funcName) ?? undefined
 ) => {
   const op = getDefined(_op, `panic: builtin not found: ${funcName}`);
-  debugger;
 
   let stage = 0;
   try {
