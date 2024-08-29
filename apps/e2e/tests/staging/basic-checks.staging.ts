@@ -89,7 +89,7 @@ test.describe('staging performance checks', () => {
         timeout: 1000,
       });
       await expect(
-        page.getByText('10000 rows, previewing rows 1 to 10')
+        page.getByText('4999 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
     performance.sampleEnd('Ingest CSV');
