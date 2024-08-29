@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/role-supports-aria-props */
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Check, Locked } from '../../../icons';
 import {
@@ -138,10 +137,16 @@ export interface ToggleProps {
   testId?: string;
 }
 
-const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
+interface ChangingProps {
+  readonly handleClick: () => Promise<void>;
+}
+
+type TogglePropsWithChanging = Omit<ToggleProps, 'onChange'> & ChangingProps;
+
+const CheckboxToggle: FC<Omit<TogglePropsWithChanging, 'variant'>> = ({
   ariaRoleDescription,
   active,
-  onChange = noop,
+  handleClick,
   disabled = false,
   locked = false,
 }) => {
@@ -149,9 +154,7 @@ const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeCheckbox}
-      onClick={() => {
-        if (!locked) onChange(!active);
-      }}
+      onClick={handleClick}
       disabled={disabled || locked}
       aria-checked={active}
       data-locked={locked}
@@ -162,10 +165,10 @@ const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
   );
 };
 
-const NormalToggle: FC<ToggleProps> = ({
+const NormalToggle: FC<TogglePropsWithChanging> = ({
   ariaRoleDescription,
   active,
-  onChange = noop,
+  handleClick,
   disabled = false,
   locked = false,
 }) => {
@@ -173,9 +176,7 @@ const NormalToggle: FC<ToggleProps> = ({
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeNormalToggle}
-      onClick={() => {
-        if (!locked) onChange(!active);
-      }}
+      onClick={handleClick}
       disabled={disabled || locked}
       aria-checked={active}
       data-locked={locked}
@@ -186,10 +187,10 @@ const NormalToggle: FC<ToggleProps> = ({
   );
 };
 
-const SmallToggle: FC<ToggleProps> = ({
+const SmallToggle: FC<TogglePropsWithChanging> = ({
   ariaRoleDescription,
   active,
-  onChange = noop,
+  handleClick,
   disabled = false,
   locked = false,
 }) => {
@@ -197,9 +198,7 @@ const SmallToggle: FC<ToggleProps> = ({
     <button
       aria-roledescription={ariaRoleDescription}
       css={makeSmallToggle}
-      onClick={() => {
-        if (!locked) onChange(!active);
-      }}
+      onClick={handleClick}
       disabled={disabled || locked}
       aria-checked={active}
       data-locked={locked}
@@ -221,16 +220,24 @@ export const Toggle = (props: ToggleProps): ReturnType<FC> => {
   const variant: NonNullable<ToggleProps['variant']> =
     props.variant ?? 'toggle';
 
+  const { locked, active, onChange } = props;
+
+  const handleClick = useCallback(async () => {
+    if (!locked && typeof onChange === 'function') {
+      await onChange(!active);
+    }
+  }, [locked, active, onChange]);
+
   if (variant === 'toggle') {
-    return <NormalToggle {...props} />;
+    return <NormalToggle {...props} handleClick={handleClick} />;
   }
 
   if (variant === 'small-toggle') {
-    return <SmallToggle {...props} />;
+    return <SmallToggle {...props} handleClick={handleClick} />;
   }
 
   if (variant === 'checkbox') {
-    return <CheckboxToggle {...props} />;
+    return <CheckboxToggle {...props} handleClick={handleClick} />;
   }
 
   throw new Error('Impossible branch');

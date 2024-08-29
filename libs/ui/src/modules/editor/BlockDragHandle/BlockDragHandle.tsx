@@ -9,7 +9,6 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { getNode } from '@udecode/plate-common';
@@ -329,11 +328,9 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <MenuItem icon={<Chat />} onSelect={onAnnotation}>
-              Comment
-            </MenuItem>
-          )}
+          <MenuItem icon={<Chat />} onSelect={onAnnotation}>
+            Comment
+          </MenuItem>
           {onMakeFullWidth && (
             <MenuItem icon={<FullWidthLayout />} onSelect={onMakeFullWidth}>
               Full width

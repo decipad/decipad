@@ -51,15 +51,17 @@ export const PublishControls: FC<PublishControlsProps> = ({
               <Toggle
                 active={allowDuplicate}
                 variant="small-toggle"
-                onChange={(newActive) =>
-                  onChangeAllowDuplicate(notebookId, newActive)
-                }
+                onChange={async (newActive) => {
+                  await onChangeAllowDuplicate(notebookId, newActive);
+                }}
                 locked={isFreeAccount}
               />
             </div>
           }
         >
-          Duplication is always allowed for public links
+          {linkType === 'public'
+            ? 'Duplication is always allowed for public links'
+            : 'Allows users to make their own copy of this document'}
         </Tooltip>
       </S.PublishingControlsItem>
       {isFlagEnabled('DECIPAD_FEATURED') && (

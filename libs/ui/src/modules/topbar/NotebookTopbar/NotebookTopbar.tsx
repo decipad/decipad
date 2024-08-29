@@ -9,7 +9,6 @@ import {
   Tooltip,
 } from '../../../shared';
 
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
@@ -312,9 +311,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
         <Styled.RightContainer>
           <ReadOnlyWriting />
           <NotebookAuthors {...authors} />
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <AnnotationsToggle {...actions} />
-          )}
+          <AnnotationsToggle {...actions} />
           <Help />
         </Styled.RightContainer>
       </Styled.InnerStyles>
@@ -378,14 +375,11 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           </Styled.EllipsisButtonContainer>
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <AnnotationsToggle {...actions} />
-          )}
+          <NotebookAuthors {...authors} />
+          <AnnotationsToggle {...actions} />
           <TemplatesLink {...actions} />
           <Help />
           <SidebarToggle {...actions} />
-          <NotebookAuthors {...authors} />
-
           <Styled.HideSmallScreen>{NotebookPublishing}</Styled.HideSmallScreen>
         </Styled.RightContainer>
       </Styled.InnerStyles>

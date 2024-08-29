@@ -510,7 +510,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           </>
                         )}
                       </S.ButtonFlexContainer>
-                      {lastSharedDate}
                     </>
                   }
                 </S.TabContents>
