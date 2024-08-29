@@ -29,10 +29,10 @@ describe('remote computer client', () => {
   let computer: RemoteComputerClient;
 
   beforeEach(async () => {
-    computer = createRemoteComputerClient(
+    computer = (await createRemoteComputerClient(
       'notebookId',
       onError
-    ) as RemoteComputerClient;
+    )) as RemoteComputerClient;
   });
 
   afterEach(() => computer.terminate());
@@ -523,7 +523,7 @@ describe('remote computer client', () => {
 
     await Promise.all([waitForResult$(), waitForResult()]);
 
-    expect(computer.getBlockIdResult('block-0')).toMatchInlineSnapshot(`
+    expect(await computer.getBlockIdResult('block-0')).toMatchInlineSnapshot(`
       {
         "epoch": 1n,
         "id": "block-0",
@@ -582,7 +582,7 @@ describe('remote computer client', () => {
       }
     `);
 
-    expect(computer.getStatement('block-0')).toMatchInlineSnapshot(
+    expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(
       `
       {
         "args": [
@@ -640,9 +640,9 @@ describe('remote computer client', () => {
     `
     );
 
-    expect(computer.getSymbolDefinedInBlock('block-0')).toMatchInlineSnapshot(
-      `"A"`
-    );
+    expect(
+      await computer.getSymbolDefinedInBlock('block-0')
+    ).toMatchInlineSnapshot(`"A"`);
 
     expect(computer.variableExists('A')).toBe(true);
     expect(computer.variableExists('DOES NOT EXIST')).toBe(false);
@@ -1402,7 +1402,7 @@ describe('remote computer client', () => {
 
   it('can push tables and columns', async () => {
     const { type, value } = await runCode(
-      'Table1 = { Column1 = [1], Column2 = [2] }nTable1'
+      'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
     );
     const result = serializeResult(type, value, undefined);
 
