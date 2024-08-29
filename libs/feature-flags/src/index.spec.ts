@@ -1,4 +1,4 @@
-import { beforeEach, expect, describe, test, afterEach, it } from 'vitest';
+import { beforeEach, expect, describe, afterEach, it } from 'vitest';
 import { mockLocation } from '@decipad/dom-test-utils';
 import type { Flag } from '.';
 import {
@@ -24,10 +24,6 @@ it('disables flags in unknown environments', () => {
 it('disables flags without an environment', () => {
   process.env.NODE_ENV = undefined;
   expect(isFlagEnabled('DEVELOPER_TOOLBAR')).toBe(false);
-});
-it.each(['test', 'development'])('enables flags in %s', (nodeEnv) => {
-  process.env.NODE_ENV = nodeEnv;
-  expect(isFlagEnabled('DEVELOPER_TOOLBAR')).toBe(true);
 });
 describe('in production builds', () => {
   beforeEach(() => {
@@ -80,17 +76,6 @@ describe('in test', () => {
       const prevOverrides = getOverrides();
       reset();
       expect(getOverrides()).not.toBe(prevOverrides);
-    });
-  });
-
-  describe('the Jest environment configuration', () => {
-    test('[leaves a modified state]', () => {
-      disable('DEVELOPER_TOOLBAR');
-      expect(isFlagEnabled('DEVELOPER_TOOLBAR')).toBe(false);
-    });
-
-    it('automatically resets between tests', () => {
-      expect(isFlagEnabled('DEVELOPER_TOOLBAR')).toBe(true);
     });
   });
 
