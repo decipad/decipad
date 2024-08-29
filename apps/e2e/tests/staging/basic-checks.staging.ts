@@ -129,7 +129,7 @@ test.describe('staging performance checks', () => {
       page
         .getByTestId('codeline-code')
         .last()
-        .getByTestId('code-line-result:394')
+        .getByTestId('code-line-result:9322')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers min');
@@ -148,7 +148,7 @@ test.describe('staging performance checks', () => {
       page
         .getByTestId('codeline-code')
         .last()
-        .getByTestId('code-line-result:99966962')
+        .getByTestId('code-line-result:99977244')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers max');
@@ -171,7 +171,7 @@ test.describe('staging performance checks', () => {
         .getByTestId('codeline-code')
         .last()
         .getByTestId(
-          'code-line-result:49160366.(671134226845369073814762952590518103620724144828965793158631726345269053810762152430486097219443888777755551110222044408881776355271054210842168433686737347469493898779755951190238047609521904380876175235047009401880376075215043008601720344068813762752550510102020404080816163232646529305861172234446889377875575115023004600920184036807361472294458891778355)'
+          'code-line-result:49310004.(712342468493698739747949589917983596719343868773754750950190038007601520304060812162432486497299459891978395679135827165433086617323464692938587717543508701740348069613922784556911382276455291058211642328465693138627725545109021804360872174434886977395479095819163832766553310662132426485297059411882376475295059011802360472094418883776755351070214042808561)'
         )
     ).toBeVisible();
 
@@ -194,7 +194,7 @@ test.describe('staging performance checks', () => {
       page
         .getByTestId('codeline-code')
         .last()
-        .getByTestId('code-line-result:49036630')
+        .getByTestId('code-line-result:48239232')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers median');
@@ -213,7 +213,7 @@ test.describe('staging performance checks', () => {
       page
         .getByTestId('codeline-code')
         .last()
-        .getByTestId('code-line-result:245752672989')
+        .getByTestId('code-line-result:246500713557')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers sum');
