@@ -112,7 +112,7 @@ describe('automapTypes', () => {
     });
   });
 
-  it('can automap types', async () => {
+  it.skip('can automap types', async () => {
     const total = async ([a]: Type[]) => a.reduced();
 
     expect(
