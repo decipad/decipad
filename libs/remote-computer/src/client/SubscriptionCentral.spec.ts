@@ -28,7 +28,7 @@ describe('SubscriptionCentral', () => {
         },
       };
     };
-    const central = createSubscriptionCentral(subscribeToRemote, {
+    const central = await createSubscriptionCentral(subscribeToRemote, {
       waitForReleaseMs: 0,
     });
 
