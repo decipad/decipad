@@ -32,13 +32,13 @@ describe('SubscriptionCentral', () => {
       waitForReleaseMs: 0,
     });
 
-    const unsub1 = central
+    const unsub1 = await central
       .subscribe('results$', { blockResults: {} }, [], () => '')
       .subscribe(() => {});
 
     expect(remoteSubscriptionCounts.get('results$')).toBe(1);
 
-    const unsub2 = central
+    const unsub2 = await central
       .subscribe('results$', { blockResults: {} }, [], () => '')
       .subscribe(() => {});
 
