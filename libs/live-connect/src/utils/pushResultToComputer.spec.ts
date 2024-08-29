@@ -20,7 +20,7 @@ it('can push a new table into the computer', async () => {
   });
 
   const { type, value } = await runCode(
-    'Table1 = { Column1 = [1], Column2 = [2] }nTable1'
+    'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
   );
 
   await pushResultToComputer(
