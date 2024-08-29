@@ -2410,12 +2410,49 @@ describe('Dates', () => {
   it('can get the max of a list of dates', async () => {
     const result = await runCode(`max([date(2050-Jan-01), date(2025-Jun-01)])`);
 
-    expect(result).toMatchObject({
-      type: {
-        date: 'day',
-      },
-      value: 2524608000000n,
-    });
+    expect(result).toMatchInlineSnapshot(`
+      {
+        "meta": undefined,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": "day",
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2524608000000n,
+          "s": 1n,
+        },
+      }
+    `);
   });
 
   it('can operate between dates', async () => {
