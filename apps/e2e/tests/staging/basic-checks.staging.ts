@@ -102,6 +102,7 @@ test.describe('staging performance checks', () => {
   });
 
   test('checks reducers from imports', async ({ performance }) => {
+    // count
     performance.sampleStart('Reducers count');
     await notebook.addFormula('countCustomers', 'count(Customers.CustomerId');
     performance.sampleStart('Reducers count');
@@ -117,6 +118,128 @@ test.describe('staging performance checks', () => {
       .soft(
         performance.getSampleTime('Reducers count'),
         'Reducers count took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // min
+    performance.sampleStart('Reducers min');
+    await notebook.addFormula('minCustomers', 'min(Customers.RandomNumber');
+    performance.sampleStart('Reducers min');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:394')
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers min');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers min'),
+        'Reducers min took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // max
+    performance.sampleStart('Reducers max');
+    await notebook.addFormula('maxCustomers', 'max(Customers.RandomNumber');
+    performance.sampleStart('Reducers max');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:99966962')
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers max');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers max'),
+        'Reducers max took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // average
+    performance.sampleStart('Reducers average');
+    await notebook.addFormula(
+      'averageCustomers',
+      'average(Customers.RandomNumber'
+    );
+    performance.sampleStart('Reducers average');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId(
+          'code-line-result:49160366.(671134226845369073814762952590518103620724144828965793158631726345269053810762152430486097219443888777755551110222044408881776355271054210842168433686737347469493898779755951190238047609521904380876175235047009401880376075215043008601720344068813762752550510102020404080816163232646529305861172234446889377875575115023004600920184036807361472294458891778355)'
+        )
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers average');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers average'),
+        'Reducers average took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // meadian
+    performance.sampleStart('Reducers median');
+    await notebook.addFormula(
+      'medianCustomers',
+      'median(Customers.RandomNumber'
+    );
+    performance.sampleStart('Reducers median');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:49036630')
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers median');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers median'),
+        'Reducers median took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // sum
+    performance.sampleStart('Reducers sum');
+    await notebook.addFormula('sumCustomers', 'sum(Customers.RandomNumber');
+    performance.sampleStart('Reducers sum');
+    await expect(
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:245752672989')
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers sum');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers sum'),
+        'Reducers sum took more than 2 second'
+      )
+      .toBeLessThanOrEqual(2_000);
+
+    // sumif
+    performance.sampleStart('Reducers sumif');
+    await notebook.addFormula(
+      'sumifCustomers',
+      'sumif(Customers.RandomNumber, Customers.RandomNumber < 5'
+    );
+    performance.sampleStart('Reducers sumif');
+    await expect(
+      page.getByTestId('codeline-code').last().getByTestId('code-line-result:0')
+    ).toBeVisible();
+
+    performance.sampleEnd('Reducers sum');
+    expect
+      .soft(
+        performance.getSampleTime('Reducers sum'),
+        'Reducers sum took more than 2 second'
       )
       .toBeLessThanOrEqual(2_000);
   });
