@@ -1,6 +1,7 @@
+/* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable jsx-a11y/role-supports-aria-props */
 import { css } from '@emotion/react';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Check, Locked } from '../../../icons';
 import {
@@ -53,79 +54,86 @@ const makeCheckbox = css({
   },
 });
 
-const makeToggle = css({
-  backgroundColor: componentCssVars('ToggleOffBackgroundColor'),
-  borderRadius: '100vmax',
-  display: 'flex',
-  alignItems: 'center',
-  padding: '2px',
-  transition: `background-color ${shortAnimationDuration} ease-in-out`,
-  position: 'relative',
-  '&[aria-checked="true"]': {
-    backgroundColor: componentCssVars('ToggleOnBackgroundColor'),
-  },
-  '&[aria-disabled="true"]': {
-    backgroundColor: cssVar('backgroundMain'),
-  },
-  '&[data-locked="true"]': {
-    backgroundColor: cssVar('iconColorDefault'),
-  },
-  span: {
+const makeToggle = (pending: boolean) =>
+  css({
+    backgroundColor: pending
+      ? 'grey'
+      : componentCssVars('ToggleOffBackgroundColor'),
     borderRadius: '100vmax',
-    position: 'absolute',
-    left: '2px',
-    transition: `left ${shortAnimationDuration} ease-out`,
-    backgroundColor: cssVar('backgroundMain'),
+    display: 'flex',
+    alignItems: 'center',
+    padding: '2px',
+    transition: `background-color ${shortAnimationDuration} ease-in-out`,
+    position: 'relative',
     '&[aria-checked="true"]': {
+      backgroundColor: pending
+        ? 'grey'
+        : componentCssVars('ToggleOnBackgroundColor'),
+    },
+    '&[aria-disabled="true"]': {
       backgroundColor: cssVar('backgroundMain'),
-      left: `calc(100% - 20px)`,
     },
     '&[data-locked="true"]': {
-      background: LockSVGStringDataURI,
-      backgroundColor: cssVar('backgroundMain'),
-      backgroundSize: '12px 12px',
-      backgroundPosition: 'center',
-      backgroundRepeat: 'no-repeat',
-      color: cssVar('iconColorDefault'),
+      backgroundColor: cssVar('iconColorDefault'),
     },
-    '&[aria-checked="true"][data-locked="true"]': {
-      left: `calc(100% - 16px)`,
-    },
-    '&[aria-checked="false"][data-locked="true"]': {
+    span: {
+      borderRadius: '100vmax',
+      position: 'absolute',
       left: '2px',
+      transition: `left ${shortAnimationDuration} ease-out`,
+      backgroundColor: cssVar('backgroundMain'),
+      '&[aria-checked="true"]': {
+        backgroundColor: cssVar('backgroundMain'),
+        left: `calc(100% - 20px)`,
+      },
+      '&[data-locked="true"]': {
+        background: LockSVGStringDataURI,
+        backgroundColor: cssVar('backgroundMain'),
+        backgroundSize: '12px 12px',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        color: cssVar('iconColorDefault'),
+      },
+      '&[aria-checked="true"][data-locked="true"]': {
+        left: `calc(100% - 16px)`,
+      },
+      '&[aria-checked="false"][data-locked="true"]': {
+        left: '2px',
+      },
     },
-  },
-});
+  });
 
-const makeNormalToggle = css(makeToggle, {
-  width: '46px',
-  height: '24px',
-  span: {
-    width: '18px',
+const makeNormalToggle = (pending: boolean) =>
+  css(makeToggle(pending), {
+    width: '46px',
+    height: '24px',
+    span: {
+      width: '18px',
+      height: '18px',
+      '&[aria-checked="true"]': {
+        left: `calc(100% - 20px)`,
+      },
+      '&[data-locked="true"]': {
+        left: 'calc(50% - 9px)',
+      },
+    },
+  });
+
+const makeSmallToggle = (pending: boolean) =>
+  css(makeToggle(pending), {
+    width: '34px',
     height: '18px',
-    '&[aria-checked="true"]': {
-      left: `calc(100% - 20px)`,
+    span: {
+      width: '14px',
+      height: '14px',
+      '&[aria-checked="true"]': {
+        left: `calc(100% - 16px)`,
+      },
+      '&[data-locked="true"]': {
+        left: 'calc(50% - 7px)',
+      },
     },
-    '&[data-locked="true"]': {
-      left: 'calc(50% - 9px)',
-    },
-  },
-});
-
-const makeSmallToggle = css(makeToggle, {
-  width: '34px',
-  height: '18px',
-  span: {
-    width: '14px',
-    height: '14px',
-    '&[aria-checked="true"]': {
-      left: `calc(100% - 16px)`,
-    },
-    '&[data-locked="true"]': {
-      left: 'calc(50% - 7px)',
-    },
-  },
-});
+  });
 
 export interface ToggleProps {
   active?: boolean;
@@ -141,7 +149,8 @@ interface ChangingProps {
   readonly handleClick: () => Promise<void>;
 }
 
-type TogglePropsWithChanging = Omit<ToggleProps, 'onChange'> & ChangingProps;
+type TogglePropsWithChanging = Omit<ToggleProps, 'onChange'> &
+  ChangingProps & { pending: boolean };
 
 const CheckboxToggle: FC<Omit<TogglePropsWithChanging, 'variant'>> = ({
   ariaRoleDescription,
@@ -171,11 +180,12 @@ const NormalToggle: FC<TogglePropsWithChanging> = ({
   handleClick,
   disabled = false,
   locked = false,
+  pending,
 }) => {
   return (
     <button
       aria-roledescription={ariaRoleDescription}
-      css={makeNormalToggle}
+      css={makeNormalToggle(pending)}
       onClick={handleClick}
       disabled={disabled || locked}
       aria-checked={active}
@@ -193,11 +203,12 @@ const SmallToggle: FC<TogglePropsWithChanging> = ({
   handleClick,
   disabled = false,
   locked = false,
+  pending,
 }) => {
   return (
     <button
       aria-roledescription={ariaRoleDescription}
-      css={makeSmallToggle}
+      css={makeSmallToggle(pending)}
       onClick={handleClick}
       disabled={disabled || locked}
       aria-checked={active}
@@ -216,28 +227,42 @@ const SmallToggle: FC<TogglePropsWithChanging> = ({
  * of checkbox with differing styles.
  *
  */
-export const Toggle = (props: ToggleProps): ReturnType<FC> => {
+export const Toggle: FC<ToggleProps> = (props: ToggleProps) => {
   const variant: NonNullable<ToggleProps['variant']> =
     props.variant ?? 'toggle';
 
   const { locked, active, onChange } = props;
 
+  const [pending, setPending] = useState(false);
+
   const handleClick = useCallback(async () => {
     if (!locked && typeof onChange === 'function') {
-      await onChange(!active);
+      const nextActive = !active;
+      setPending(true);
+      try {
+        await onChange(nextActive);
+      } finally {
+        setPending(false);
+      }
     }
   }, [locked, active, onChange]);
 
   if (variant === 'toggle') {
-    return <NormalToggle {...props} handleClick={handleClick} />;
+    return (
+      <NormalToggle {...props} pending={pending} handleClick={handleClick} />
+    );
   }
 
   if (variant === 'small-toggle') {
-    return <SmallToggle {...props} handleClick={handleClick} />;
+    return (
+      <SmallToggle {...props} pending={pending} handleClick={handleClick} />
+    );
   }
 
   if (variant === 'checkbox') {
-    return <CheckboxToggle {...props} handleClick={handleClick} />;
+    return (
+      <CheckboxToggle {...props} pending={pending} handleClick={handleClick} />
+    );
   }
 
   throw new Error('Impossible branch');
