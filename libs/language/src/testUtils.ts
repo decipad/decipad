@@ -9,6 +9,7 @@ import {
   anyMappingToMap,
   identity,
 } from '@decipad/utils';
+import { parseBlockOrThrow } from './run';
 // eslint-disable-next-line no-restricted-imports
 import {
   Type,
@@ -26,7 +27,7 @@ import type {
   Unit as TUnit,
 } from '@decipad/language-interfaces';
 import type { TScopedRealm } from '.';
-import { ScopedRealm, makeInferContext, parseBlockOrThrow } from '.';
+import { ScopedRealm, makeInferContext } from '.';
 import { inferBlock, inferProgram } from './infer';
 import { getErrSpec } from './type/getErrorSpec';
 import type { FromJSArg } from '../../language-types/src/Value';
@@ -178,8 +179,7 @@ export const evaluateForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `evaluateForVariables found an error ${
-        erroredType.errorCause?.spec.errType
+      `evaluateForVariables found an error ${erroredType.errorCause?.spec.errType
       } \n${stringify(erroredType.errorCause, null, '\t')}`
     );
   }

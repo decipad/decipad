@@ -192,6 +192,7 @@ describe('basic code', () => {
   });
 
   it('Can use + for strings too', async () => {
+    debugger;
     const results = await runCodeForVariables(
       `
         Two = 1 + 1
