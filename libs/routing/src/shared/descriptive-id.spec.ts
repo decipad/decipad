@@ -19,11 +19,9 @@ it('parses the id back to the one that was serialized', () => {
 
 it('replaces whitespace in the name with dashes', () => {
   expect(
-    descriptiveIdParser
-      .serialize({
-        id: '42',
-        name: 'My first pad tHello World',
-      })
-      .includes('My-first-pad-Hello-World')
-  ).toBeTruthy();
+    descriptiveIdParser.serialize({
+      id: '42',
+      name: 'My first pad Hello World',
+    })
+  ).toContain('My-first-pad-Hello-World');
 });
