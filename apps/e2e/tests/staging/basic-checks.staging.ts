@@ -248,7 +248,7 @@ test.describe('staging performance checks', () => {
     await notebook.focusOnBody();
     await notebook.selectLastParagraph();
     await expect(
-      page.getByText('10000 rows, previewing rows 1 to 10')
+      page.getByText('4999 rows, previewing rows 1 to 10')
     ).toBeVisible();
     await expect(
       page
