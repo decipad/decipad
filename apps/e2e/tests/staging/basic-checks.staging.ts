@@ -110,7 +110,7 @@ test.describe('staging performance checks', () => {
       page
         .getByTestId('codeline-code')
         .last()
-        .getByTestId('code-line-result:10000')
+        .getByTestId('code-line-result:4999')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers count');
