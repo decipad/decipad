@@ -344,7 +344,7 @@ describe('in a code line', () => {
                 "children": [
                   {
                     "text": "{
-        b
+          nb
         }",
                   },
                 ],
@@ -379,7 +379,7 @@ describe('in a code line', () => {
                 "children": [
                   {
                     "text": "{
-          b",
+          ntb",
                   },
                 ],
                 "type": "code_line_v2_code",

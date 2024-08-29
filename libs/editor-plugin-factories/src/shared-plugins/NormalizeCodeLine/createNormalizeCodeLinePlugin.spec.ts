@@ -62,7 +62,7 @@ describe('in a code line', () => {
   });
 
   describe('when code line has {b', () => {
-    it('should insert "n  " after {', () => {
+    it('should insert "\n  " after {', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
@@ -71,12 +71,12 @@ describe('in a code line', () => {
       ];
 
       normalizeEditor(editor, { force: true });
-      expect(editor.children).toEqual([codeLine('a = {n  b')]);
+      expect(editor.children).toEqual([codeLine('a = {\n  b')]);
     });
   });
 
   describe('when code line has {}', () => {
-    it('should not insert "n  " after {', () => {
+    it('should not insert "\n  " after {', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
@@ -90,16 +90,16 @@ describe('in a code line', () => {
   });
 
   describe('when code line has a}', () => {
-    it('should insert "n" before }', () => {
+    it('should insert "\n" before }', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
-          children: [{ text: 'a = {n  b}' }],
+          children: [{ text: 'a = {\n  b}' }],
         },
       ];
 
       normalizeEditor(editor, { force: true });
-      expect(editor.children).toEqual([codeLine('a = {n  bn}')]);
+      expect(editor.children).toEqual([codeLine('a = {\n  b\n}')]);
     });
   });
 
@@ -108,12 +108,12 @@ describe('in a code line', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
-          children: [{ text: 'a = {ntb' }],
+          children: [{ text: 'a = {\n\tb' }],
         },
       ];
 
       normalizeEditor(editor, { force: true });
-      expect(editor.children).toEqual([codeLine('a = {n  b')]);
+      expect(editor.children).toEqual([codeLine('a = {\n  b')]);
     });
   });
 });
