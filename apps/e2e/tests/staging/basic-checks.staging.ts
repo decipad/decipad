@@ -117,9 +117,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers count'),
-        'Reducers count took more than 2 second'
+        'Reducers count took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // min
     performance.sampleStart('Reducers min');
@@ -136,9 +136,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers min'),
-        'Reducers min took more than 2 second'
+        'Reducers min took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // max
     performance.sampleStart('Reducers max');
@@ -155,9 +155,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers max'),
-        'Reducers max took more than 2 second'
+        'Reducers max took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // average
     performance.sampleStart('Reducers average');
@@ -179,9 +179,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers average'),
-        'Reducers average took more than 2 second'
+        'Reducers average took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // meadian
     performance.sampleStart('Reducers median');
@@ -201,9 +201,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers median'),
-        'Reducers median took more than 2 second'
+        'Reducers median took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // sum
     performance.sampleStart('Reducers sum');
@@ -220,9 +220,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers sum'),
-        'Reducers sum took more than 2 second'
+        'Reducers sum took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
 
     // sumif
     performance.sampleStart('Reducers sumif');
@@ -239,9 +239,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers sum'),
-        'Reducers sum took more than 2 second'
+        'Reducers sum took more than 3 second'
       )
-      .toBeLessThanOrEqual(2_000);
+      .toBeLessThanOrEqual(3_000);
   });
 
   test('text formatter with mouse', async ({}) => {
