@@ -25,6 +25,7 @@ export type SidebarComponentsWithoutClosed =
   | { type: 'annotations' }
   | { type: 'integrations' }
   | { type: 'edit-integration' }
+  | { type: 'formula-helper' }
   | FormulaHelperType;
 
 export type SidebarPublishingTab = 'collaborators' | 'publishing' | 'embed';
