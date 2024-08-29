@@ -5,7 +5,6 @@ import { getNodeString } from '@udecode/plate-common';
 import type { BasePoint } from 'slate';
 import { setSelection } from '@decipad/editor-utils';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
-import { beforeEach, expect, it } from 'vitest';
 
 let editor: MyEditor;
 beforeEach(() => {

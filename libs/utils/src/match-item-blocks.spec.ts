@@ -14,7 +14,7 @@ const menu: ItemBlockId[] = [
   { name: 'revenue', blockId: '400' },
 ];
 
-const searches: TestObject[] = [
+const searches: Test[] = [
   { secondItem: { name: 'revenue' }, menuIndexToMatch: 2 },
   {
     secondItem: { name: 'revenue', blockId: '400', columnId: '600' },

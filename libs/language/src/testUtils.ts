@@ -179,7 +179,8 @@ export const evaluateForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `evaluateForVariables found an error ${erroredType.errorCause?.spec.errType
+      `evaluateForVariables found an error ${
+        erroredType.errorCause?.spec.errType
       } \n${stringify(erroredType.errorCause, null, '\t')}`
     );
   }
