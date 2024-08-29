@@ -306,7 +306,7 @@ test.describe('staging performance checks', () => {
   });
 
   // eslint-disable-next-line playwright/no-skipped-test
-  test.skip('creates a data view', async ({ performance }) => {
+  test('creates a data view', async ({ performance }) => {
     performance.sampleStart('Adding Data View');
     await page.getByText('Pivot view').click();
 
