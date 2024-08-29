@@ -75,7 +75,7 @@ test.describe('staging performance checks', () => {
 
       await notebook.addCSV({
         method: 'link',
-        link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQmIzE6QNJNDoKEaJebXmLNhXZEDxjUyod2FSx_mwgHk1tfjMuPhQmUCd2qNRv8ceWOZMOBJUlzeOLP/pub?output=csv',
+        link: 'https://docs.google.com/spreadsheets/d/1rEnsyZJuGdBLeq2O8lOAJShK6rI8L1CM-g6NjNul1dg/pub?gid=885366347&single=true&output=csv',
         varName: 'Customers',
       });
 
