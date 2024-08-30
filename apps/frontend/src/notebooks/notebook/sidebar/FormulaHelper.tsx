@@ -14,8 +14,16 @@ import {
   MagnifyingGlass,
 } from 'libs/ui/src/icons';
 import styled from '@emotion/styled';
-import { Button, cssVar, InputField, p13Regular, p14Medium } from '@decipad/ui';
+import {
+  Button,
+  cssVar,
+  InputField,
+  p13Regular,
+  p14Medium,
+  scrollbars,
+} from '@decipad/ui';
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
 
 const builtInIdentifiers = groupBy(
   getBuiltinsForAutocomplete(),
@@ -97,21 +105,24 @@ const IdentifierWrapper = styled.div(p14Medium, {
   borderRadius: '16px',
   overflow: 'hidden',
 
-  '& > ul': {
-    marginRight: '0px',
-    overflowY: 'auto',
-    '& > li': {
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      // alignItems: 'center',
+  '& > ul': css(
+    {
+      marginRight: '-8px',
+      overflowY: 'auto',
+      '& > li': {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        // alignItems: 'center',
 
-      svg: {
-        height: '16px',
-        width: '16px',
+        svg: {
+          height: '16px',
+          width: '16px',
+        },
       },
     },
-  },
+    scrollbars.noTrackScrollbarStyles
+  ),
 });
 
 const FormulaHelper: FC<SidebarComponentProps> = (props) => {
