@@ -22,8 +22,11 @@ import {
   PlatePlugin,
   TOperation,
   createPlateEditor,
+  getNode,
   getNodeString,
+  insertText,
   isElement,
+  isText,
   nanoid,
 } from '@udecode/plate-common';
 import { DataDrawerEditingComponent } from './editor-components';
@@ -156,7 +159,7 @@ export const createDataDrawerEditor = (
         throw new Error('Node before a SmartRef is not text!');
       insertText(editor, `${func}(`, {
         at: {
-          path, // TODO: assert smartref isnt at the start
+          path,
           offset: prevNode.text.length,
         },
       });
@@ -195,7 +198,7 @@ export const createDataDrawerEditor = (
   };
 
   editor.apply = (operation) => {
-    apply(operation);
+    apply.bind(editor, operation)();
     if (operation.type === 'set_selection') {
       const anchor =
         operation.newProperties?.anchor ??
@@ -280,7 +283,20 @@ export const useEditingDataDrawer = (
   editingId: string
 ): UseEditorDataDrawerReturn => {
   const { computer, controller } = useDataDrawerContext();
+
+  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.setSidebar,
+  ]);
+
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
+
+  useEffect(() => {
+    if (sidebar.type !== 'formula-helper' || sidebar.editor === codeEditor)
+      return;
+
+    setSidebar({ ...sidebar, editor: codeEditor });
+  }, [setSidebar, sidebar, codeEditor]);
 
   const block = useMemo(
     () => findTopLevelEntry(controller, editingId),
@@ -437,6 +453,11 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
     (state) => [state.setEditingVariable, state.closeDataDrawer] as const
   );
 
+  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.setSidebar,
+  ]);
+
   const { computer, controller } = useDataDrawerContext();
   const toast = useToast();
 
@@ -457,6 +478,13 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
 
     return editor;
   });
+
+  useEffect(() => {
+    if (sidebar.type !== 'formula-helper' || sidebar.editor === codeEditor)
+      return;
+
+    setSidebar({ ...sidebar, editor: codeEditor });
+  }, [setSidebar, sidebar, codeEditor]);
 
   //
   // Depends on codeEditor children.
