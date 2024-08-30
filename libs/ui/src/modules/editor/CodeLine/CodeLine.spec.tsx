@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, vi, describe, it, expect } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import createFetch from 'vitest-fetch-mock';
 import { SessionProvider } from 'next-auth/react';
 import { ComponentProps } from 'react';
@@ -63,7 +63,7 @@ describe('CodeLine', () => {
         </SessionProvider>
       );
       // wait for the table to render
-      await act(() => timeout(1000));
+      await timeout(1000);
 
       const queryInlineResultElement = async () =>
         (await findAllByRole('status')).find(

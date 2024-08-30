@@ -6,7 +6,7 @@ import { N } from '@decipad/number';
 import { type SerializedType } from '@decipad/remote-computer';
 import { ToastDisplay } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { createRef, useEffect } from 'react';
@@ -209,7 +209,7 @@ describe.sequential('Plot', () => {
       />
     );
 
-    await act(() => timeout(2000));
+    await timeout(3000);
 
     expect(queryByText(/No data/i)).not.toBeInTheDocument();
 

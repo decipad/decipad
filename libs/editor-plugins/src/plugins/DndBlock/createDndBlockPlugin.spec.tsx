@@ -2,7 +2,7 @@ import { vi, beforeEach, it, expect } from 'vitest';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
-import { act, fireEvent, render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import type {
   PlateEditor,
   PlatePlugin,
@@ -103,17 +103,13 @@ it('can move the block', async () => {
   expect(dragHandles).toHaveLength(2);
   const [firstDragHandle] = dragHandles;
 
-  await act(async () => {
-    fireEvent.dragStart(firstDragHandle);
-    fireEvent.dragEnter(document.body);
-    fireEvent.dragOver(document.body);
-  });
+  fireEvent.dragStart(firstDragHandle);
+  fireEvent.dragEnter(document.body);
+  fireEvent.dragOver(document.body);
 
   expect(editor.children).toMatchObject([first, second]);
 
-  await act(async () => {
-    fireEvent.drop(document.body);
-  });
+  fireEvent.drop(document.body);
 
   expect(editor.children).toMatchObject([second, first]);
 });

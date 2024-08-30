@@ -125,15 +125,11 @@ it('should work', async () => {
     `"1 meters per TODO"`
   );
 
-  await act(async () => {
-    result.current.onChangeUnit('%');
-    await timeout(0); // Slate
-  });
+  result.current.onChangeUnit('%');
+  await timeout(0); // Slate
   expect(getNodeString(result.current.editor)).toMatchInlineSnapshot(`"1%"`);
 
-  await act(async () => {
-    result.current.onChangeUnit(undefined);
-    await timeout(0); // Slate
-  });
+  result.current.onChangeUnit(undefined);
+  await timeout(0); // Slate
   expect(getNodeString(result.current.editor)).toMatchInlineSnapshot(`"1"`);
 });

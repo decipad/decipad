@@ -11,7 +11,7 @@ import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import type { PlatePlugin } from '@udecode/plate-common';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { defaultComputerResults, parseBlock } from '@decipad/remote-computer';
@@ -106,7 +106,7 @@ describe.sequential('variable highlights', () => {
       }
     );
 
-    await act(() => timeout(1000));
+    await timeout(1000);
 
     cleanup = await applyCssVars();
 
@@ -147,7 +147,7 @@ describe.sequential('variable highlights', () => {
       }),
     });
 
-    await act(() => timeout(100));
+    timeout(100);
 
     const [xDecl, xUsage] = getAllByText(/x/);
 
@@ -196,7 +196,7 @@ describe.sequential('variable highlights', () => {
       }
     );
 
-    await act(() => timeout(100));
+    timeout(100);
 
     cleanup = await applyCssVars();
     const [tableDecl, tableUsage, notTableUsage] = getAllByText(/MyTable/).map(
@@ -237,7 +237,7 @@ describe.sequential('variable highlights', () => {
       }),
     });
 
-    await act(() => timeout(1000));
+    await timeout(1000);
 
     // first element resolves to <Add /> icon
     const [_, colDecl, colUsage1, colUsage2] = getAllByText(/A/);
@@ -272,7 +272,7 @@ describe.sequential('variable highlights', () => {
       }),
     });
 
-    await act(() => timeout(100));
+    timeout(100);
 
     const [colDecl, colUsage] = getAllByText(/A/);
     const [tableDecl, tableUsage] = getAllByText(/x/);
@@ -319,7 +319,7 @@ describe.sequential('variable highlights', () => {
       }),
     });
 
-    await act(() => timeout(100));
+    timeout(100);
 
     const [bVar, bColumn] = getAllByText(/B/);
     cleanup = await applyCssVars();
@@ -354,7 +354,7 @@ describe.sequential('variable highlights', () => {
       }),
     });
 
-    await act(() => timeout(100));
+    timeout(100);
 
     const [xDecl, xUsage] = getAllByText(/X/);
     cleanup = await applyCssVars();

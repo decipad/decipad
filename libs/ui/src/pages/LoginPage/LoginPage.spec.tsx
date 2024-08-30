@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { LoginPage } from './LoginPage';
@@ -11,7 +11,8 @@ describe('Login page', () => {
         <LoginPage onSubmit={vi.fn()} />
       </MemoryRouter>
     );
-    await act(async () => (await findByText('Continue')).click());
+
+    (await findByText('Continue')).click();
 
     const input = getByRole('textbox');
     const submitButton = getByRole('button');
@@ -31,7 +32,7 @@ describe('Login page', () => {
         <LoginPage onSubmit={vi.fn()} />
       </MemoryRouter>
     );
-    await act(async () => (await findByText('Continue')).click());
+    (await findByText('Continue')).click();
 
     const input = getByRole('textbox');
     expect(input).toHaveAttribute('type', 'email');

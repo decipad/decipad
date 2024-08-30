@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { EditWorkspaceModal } from './EditWorkspaceModal';
@@ -108,9 +108,7 @@ describe('with allowDelete', () => {
 
     expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
     expect(getByText(/delete/i, { selector: 'button' })).toBeDisabled();
-    await act(() => {
-      resolveDeletion();
-    });
+    resolveDeletion();
     await waitFor(() => {
       expect(getByText(/delete/i, { selector: 'button' })).not.toBeDisabled();
     });
