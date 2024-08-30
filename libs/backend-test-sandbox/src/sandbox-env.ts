@@ -53,7 +53,6 @@ export async function createSandboxEnv(
   // read the testing env config file
   const envConfigFilePath =
     process.env.DECI_ENV_CONFIG_FILE_PATH || '.testing.env';
-  console.log(__dirname, envConfigFilePath);
   const baseConfig = parseDotEnv(readFileSync(envConfigFilePath));
 
   const credentials = await getAwsCredentials();
