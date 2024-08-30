@@ -72,19 +72,30 @@ export const useIntegration = (
       return;
     }
 
-    if (
-      latestVarNameInjectedToComputerRef.current != null &&
-      latestVarNameInjectedToComputerRef.current !== varName
-    ) {
-      pushResultToComputer(
-        computer,
-        element.id ?? '',
-        latestVarNameInjectedToComputerRef.current,
-        undefined
-      );
-    }
-    latestVarNameInjectedToComputerRef.current = varName;
-    pushResultToComputer(computer, element.id ?? '', varName, result);
+    let canceled = false;
+
+    (async () => {
+      if (
+        latestVarNameInjectedToComputerRef.current != null &&
+        latestVarNameInjectedToComputerRef.current !== varName
+      ) {
+        await pushResultToComputer(
+          computer,
+          element.id ?? '',
+          latestVarNameInjectedToComputerRef.current,
+          undefined
+        );
+      }
+      if (canceled) {
+        return;
+      }
+      latestVarNameInjectedToComputerRef.current = varName;
+      await pushResultToComputer(computer, element.id ?? '', varName, result);
+    })();
+
+    return () => {
+      canceled = true;
+    };
   }, [computer, element.id, result, varName]);
 
   useEffect(() => {
