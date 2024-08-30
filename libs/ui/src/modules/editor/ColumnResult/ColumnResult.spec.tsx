@@ -21,7 +21,7 @@ describe.sequential('ColumnResult', () => {
     );
 
     // time to stream columns
-    timeout(3000);
+    await timeout(3000);
 
     const rows = getAllByRole('row');
     const cells = getAllByRole('cell');
@@ -88,7 +88,7 @@ describe.sequential('ColumnResult', () => {
       const { container } = render(<Wrapper />);
 
       // time to stream columns
-      timeout(3000);
+      await timeout(3000);
 
       const rows = [...container.querySelectorAll('tbody > tr')];
 
