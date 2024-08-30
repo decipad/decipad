@@ -1,4 +1,4 @@
-import { expect, describe } from 'vitest';
+import { beforeAll, expect, describe } from 'vitest';
 /* eslint-disable camelcase */
 import type { Workspace, Pad } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';

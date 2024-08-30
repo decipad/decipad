@@ -1,5 +1,4 @@
-import { beforeEach } from 'vitest';
-import { expect, describe, it } from 'vitest';
+import { beforeEach, expect, describe, it } from 'vitest';
 import { Image } from '@decipad/editor-components';
 import {
   createMyAutoformatPlugin,
