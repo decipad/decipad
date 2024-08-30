@@ -2445,12 +2445,7 @@ describe('Dates', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2524608000000n,
-          "s": 1n,
-        },
+        "value": 2524608000000n,
       }
     `);
   });
