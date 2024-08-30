@@ -1,21 +1,8 @@
-import { expect } from 'vitest';
+import { cleanup } from '@testing-library/react';
+import { afterEach, expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 
-expect.extend({
-  toHaveType(received, expectedType) {
-    const pass = received.type === expectedType;
-    if (pass) {
-      return {
-        message: () => `expected ${received} to have type ${expectedType}`,
-        pass: true,
-      };
-    }
-    return {
-      message: () => `expected ${received} to have type ${expectedType}`,
-      pass: false,
-    };
-  },
-});
+afterEach(cleanup);
 
 expect.extend({
   toHaveChildrenText(received, expectedTexts) {

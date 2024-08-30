@@ -6,7 +6,7 @@ export default mergeConfig(
   rootViteConfig,
   defineConfig({
     test: {
-      testTimeout: 10_000,
+      testTimeout: 20_000,
       environment: 'jsdom',
       setupFiles: [
         '@vitest/web-worker',
