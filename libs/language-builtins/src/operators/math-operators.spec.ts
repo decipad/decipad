@@ -32,7 +32,6 @@ describe('math operators', () => {
   });
 
   it('max of a list of dates', async () => {
-    debugger;
     const dates = Value.fromJS([new Date(1000), new Date(2000)]);
 
     expect(
