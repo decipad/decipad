@@ -51,7 +51,7 @@ describe('Selection helper enriched editor', () => {
       { text: 'TEXTC' },
     ]);
   });
-  it('Correctly inserts function inline', () => {
+  it('Correctly inserts function into a text node', () => {
     editor.children = makeChildren([{ text: '1+1' }]);
     editor.select({
       anchor: { path: [0, 1, 0], offset: 0 },
