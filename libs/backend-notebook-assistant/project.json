@@ -24,7 +24,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/backend-notebook-assistant"],
       "options": {
-        "command": "npx vitest --run",
+        "command": "npx vitest --run --config ../../vitest.base.config.ts",
         "cwd": "libs/backend-notebook-assistant"
       }
     },

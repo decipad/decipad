@@ -8,8 +8,8 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/editor"],
       "options": {
-        "command": "npx vitest --run",
-        "cwd": "libs/editor"
+        "command": "npx vitest --run --config ../../vitest.base.config.ts",
+        "cwd": "libs/feature-flags"
       }
     },
     "lint": {

@@ -7,8 +7,13 @@ export default mergeConfig(
   rootViteConfig,
   defineConfig({
     test: {
-      root: __dirname,
-      globals: true,
+      testTimeout: 10_000,
+      setupFiles: ['@vitest/web-worker'],
+      server: {
+        deps: {
+          inline: [/react-tweet\/.*/],
+        },
+      },
     },
   })
 );

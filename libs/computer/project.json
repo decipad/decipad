@@ -15,7 +15,7 @@
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/computer"],
       "options": {
-        "command": "npx vitest ./src/**/*.spec.ts --run --config ../../vitest.base.config.ts",
+        "command": "npx vitest --run --config ../../vitest.base.config.ts",
         "cwd": "libs/computer"
       }
     },
