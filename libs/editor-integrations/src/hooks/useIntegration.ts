@@ -83,20 +83,6 @@ export const useIntegration = (
       if (canceled) {
         return;
       }
-      if (
-        latestVarNameInjectedToComputerRef.current != null &&
-        latestVarNameInjectedToComputerRef.current !== varName
-      ) {
-        await pushResultToComputer(
-          computer,
-          element.id ?? '',
-          latestVarNameInjectedToComputerRef.current,
-          undefined
-        );
-      }
-      if (canceled) {
-        return;
-      }
       latestVarNameInjectedToComputerRef.current = varName;
       await pushResultToComputer(computer, element.id ?? '', varName, result);
     })();
