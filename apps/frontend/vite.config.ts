@@ -166,6 +166,7 @@ const viteConfig: UserConfig = {
   preview: serverOptions,
   worker: {
     plugins: () => [tsconfigPaths(), wasm(), topLevelAwait()],
+    format: 'es',
   },
 };
 
