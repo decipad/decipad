@@ -89,7 +89,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           TZ: America/Los_Angeles
-        run: npx nx affected --parallel=3 --skip-nx-cache --target test
+        run: npx nx affected --parallel=3 --skip-nx-cache --nxBail --target test
 
   notify:
     name: Discord Notification
