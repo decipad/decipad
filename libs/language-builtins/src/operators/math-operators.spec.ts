@@ -31,6 +31,25 @@ describe('math operators', () => {
     ).toEqual(Value.fromJS(2));
   });
 
+  it.only('max of a list of dates', async () => {
+    debugger;
+    const dates = Value.fromJS([new Date(1000), new Date(2000)]);
+
+    expect(
+      await (operators.max as FullBuiltinSpec).fnValues?.(
+        [dates],
+        [t.column(t.date('millisecond'))],
+        makeContext(),
+        []
+      )
+    ).toMatchInlineSnapshot(`
+      DateValue {
+        "moment": 2000n,
+        "specificity": "millisecond",
+      }
+    `);
+  });
+
   it('average of a list of numbers', async () => {
     expect(
       await (operators.average as FullBuiltinSpec).fnValues?.(

@@ -11,6 +11,7 @@ import {
   Value,
   buildType as t,
   serializeType,
+  resultToValue,
 } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { FullBuiltinSpec, type BuiltinSpec, type Functor } from '../types';
@@ -71,12 +72,10 @@ const max: FullBuiltinSpec['fnValues'] = async (
     value: await column.getData(),
   });
 
-  const sum =
+  const max =
     computeBackendSingleton.computeBackend.max_result_fraction_column(col);
 
-  const deserializedResult = deserializeResult(sum as any);
-
-  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+  return resultToValue(deserializeResult(max as any));
 };
 
 const min: FullBuiltinSpec['fnValues'] = async (
@@ -90,12 +89,10 @@ const min: FullBuiltinSpec['fnValues'] = async (
     value: await column.getData(),
   });
 
-  const sum =
+  const min =
     computeBackendSingleton.computeBackend.min_result_fraction_column(col);
 
-  const deserializedResult = deserializeResult(sum as any);
-
-  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+  return resultToValue(deserializeResult(min as any));
 };
 
 const average: FullBuiltinSpec['fnValues'] = async ([
@@ -124,12 +121,10 @@ const median: FullBuiltinSpec['fnValues'] = async (
     value: await column.getData(),
   });
 
-  const sum =
+  const median =
     computeBackendSingleton.computeBackend.median_result_fraction_column(col);
 
-  const deserializedResult = deserializeResult(sum as any);
-
-  return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+  return resultToValue(deserializeResult(median as any));
 };
 
 const stddev: FullBuiltinSpec['fnValues'] = async (
