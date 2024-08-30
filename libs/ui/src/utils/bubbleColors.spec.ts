@@ -71,8 +71,10 @@ const expectedResults = {
 };
 
 describe('bubbleColors', () => {
-  Object.keys(expectedResults).forEach((colorName) => {
-    const { highlighted, normal } = expectedResults[colorName];
+  Object.keys(expectedResults).forEach((_colorName) => {
+    const colorName = _colorName as keyof typeof expectedResults;
+    const { highlighted, normal } =
+      expectedResults[colorName as keyof typeof expectedResults];
     it(`should match the expected result for ${colorName} (normal) (dark theme)`, () => {
       const { backgroundColor, textColor } = bubbleColors({
         color: colorName,

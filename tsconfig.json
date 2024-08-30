@@ -5,7 +5,6 @@
     "baseUrl": ".",
     "outDir": "dist",
     "typeRoots": ["node_modules/@types", "@types"],
-    "types": ["@testing-library/jest-dom"],
     "composite": true,
     "incremental": true,
     "sourceMap": true,
