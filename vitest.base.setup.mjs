@@ -1,6 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { join } from 'path';
-// const WebSocket = require('ws');
+import WebSocket from 'ws';
 
 process.env.DECI_ENV_CONFIG_FILE_PATH = join(
   __dirname,
@@ -16,4 +16,4 @@ process.env.DECI_SANDBOX_LOCK_FILE_PATH = join(
   'app.arc'
 );
 
-// global.WebSocket = WebSocket;
+global.WebSocket = WebSocket;
