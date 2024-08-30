@@ -1,5 +1,3 @@
-export { AnimatedIcon } from './AnimatedIcon/AnimatedIcon';
-
 export { Avatar } from './Avatar/Avatar';
 export { Badge } from './Badge/Badge';
 export { Button } from './Button/Button';
@@ -35,6 +33,8 @@ export { MenuSeparator } from './MenuSeparator/MenuSeparator';
 
 export { NotebookIconButton } from './NotebookIconButton/NotebookIconButton';
 
+export { ExperimentalTooltip } from './ExperimentalTooltip/ExperimentalTooltip';
+export { Loading } from './Loading/Loading';
 export { Placeholder } from './Placeholder/Placeholder';
 export { RemoteAvatarOverlay } from './RemoteAvatarOverlay/RemoteAvatarOverlay';
 export { SegmentButtons } from './SegmentButtons/SegmentButtons';
@@ -45,8 +45,8 @@ export { Strikethrough } from './Strikethrough/Strikethrough';
 export { TabButton } from './TabButton/TabButton';
 export { Tag } from './Tag/Tag';
 export { TextAndIconButton } from './TextAndIconButton/TextAndIconButton';
-export { TextButton } from './TextButton/TextButton';
 export { TextareaField } from './TextareaField/TextareaField';
+export { TextButton } from './TextButton/TextButton';
 export { ToastItem } from './Toast/Toast';
 export { Toggle } from './Toggle/Toggle';
 export { Tooltip } from './Tooltip/Tooltip';
@@ -54,5 +54,3 @@ export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 export { UpdatePrompt } from './UpdatePrompt/UpdatePrompt';
 export { UpgradePlanWarning } from './UpgradePlanWarning/UpgradePlanWarning';
 export { UpgradePlanWarningTooltip } from './UpgradePlanWarning/UpgradePlanWarningTooltip';
-export { Loading } from './Loading/Loading';
-export { ExperimentalTooltip } from './ExperimentalTooltip/ExperimentalTooltip';

@@ -6,7 +6,6 @@ import type {
   Publish_State,
 } from '@decipad/graphql-client';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
-import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
@@ -35,19 +34,6 @@ function getPublishingState(
   }
 
   return 'PRIVATE';
-}
-
-interface PublicLocalActionsProps {
-  readonly onUpdatePublishState: NotebookMetaActionsReturn['onUpdatePublishState'];
-  readonly onPublishNotebook: NotebookMetaActionsReturn['onPublishNotebook'];
-}
-
-interface PublishLocalActionsReturn {
-  readonly localPublishState: Publish_State | undefined;
-  readonly setLocalPublishState: (state: Publish_State | undefined) => void;
-
-  readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
-  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
 
 const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {

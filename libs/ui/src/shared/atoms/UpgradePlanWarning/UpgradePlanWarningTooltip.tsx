@@ -5,7 +5,6 @@ import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningTooltipProps {
   readonly quotaLimit?: number;
-  readonly workspaceId?: string;
   readonly maxQueryExecution?: boolean;
   readonly showQueryQuotaLimit?: boolean;
   readonly featureCustomText?: string;
@@ -14,7 +13,6 @@ interface UpgradePlanWarningTooltipProps {
 }
 export const UpgradePlanWarningTooltip = ({
   quotaLimit,
-  workspaceId,
   maxQueryExecution = false,
   showQueryQuotaLimit = false,
   featureCustomText = '',
@@ -47,14 +45,12 @@ export const UpgradePlanWarningTooltip = ({
             type="primaryBrand"
             size="extraExtraSlim"
             onClick={() => {
-              if (workspaceId) {
-                setIsUpgradeWorkspaceModalOpen(true);
-              }
+              setIsUpgradeWorkspaceModalOpen(true);
             }}
             sameTab={true} // change this to false if you want to work on payments locally
             testId="integration_upgrade_pro"
           >
-            Upgrade workspace
+            Upgrade
           </Button>
         </div>
       )}

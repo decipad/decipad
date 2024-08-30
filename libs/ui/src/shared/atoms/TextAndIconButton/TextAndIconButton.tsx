@@ -1,15 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  FC,
-  MouseEvent,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
-import { Refresh } from '../../../icons';
+import { FC, MouseEvent, ReactNode, useCallback, useState } from 'react';
 import {
   black,
   componentCssVars,
@@ -20,7 +12,7 @@ import {
 } from '../../../primitives';
 import { Anchor, TextChildren, sanitizeInput } from '../../../utils';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { AnimatedIcon } from '../AnimatedIcon/AnimatedIcon';
+import { Spinner } from '../Spinner/Spinner';
 
 type Color =
   | 'default'
@@ -61,10 +53,6 @@ export const TextAndIconButton = ({
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
   const [animated, setAnimated] = useState(false);
-  const [currentColor, setCurrentColor] = useState(color);
-  const [currentIcon, setCurrentIcon] = useState(children);
-
-  useEffect(() => setCurrentIcon(children), [children]);
 
   const textElement = (
     <span
@@ -75,54 +63,39 @@ export const TextAndIconButton = ({
     </span>
   );
 
-  const iconElement = currentIcon && (
-    <AnimatedIcon icon={currentIcon} animated={animated} size={size} />
-  );
+  const iconElement = animated ? <Spinner /> : children;
+
   const buttonStyles = css([
     styles(size, variantHover),
     { cursor: 'pointer' },
-    animateIcon
-      ? [
-          currentColor === 'blue' && blueBackgroundStyles(disabled),
-          currentColor === 'red' && redBackgroundStyles(disabled),
-          currentColor === 'black' && blackBackgroundStyles(disabled),
-          currentColor === 'transparent' &&
-            transparentBackgroundStyles(disabled),
-          currentColor === 'transparent-green' &&
-            transparentGreenBackgroundStyles(disabled),
-          currentColor === 'grey' && greyBackgroundStyles(disabled),
-          currentColor === 'brand' && brandBackgroundStyles(disabled),
-        ]
-      : [
-          color === 'blue' && blueBackgroundStyles(disabled),
-          color === 'red' && redBackgroundStyles(disabled),
-          color === 'black' && blackBackgroundStyles(disabled),
-          color === 'transparent' && transparentBackgroundStyles(disabled),
-          currentColor === 'transparent-green' &&
-            transparentGreenBackgroundStyles(disabled),
-          color === 'grey' && greyBackgroundStyles(disabled),
-          color === 'brand' && brandBackgroundStyles(disabled),
-        ],
+    [
+      color === 'blue' && blueBackgroundStyles(disabled),
+      color === 'red' && redBackgroundStyles(disabled),
+      color === 'black' && blackBackgroundStyles(disabled),
+      color === 'transparent' && transparentBackgroundStyles(disabled),
+      color === 'transparent-green' &&
+        transparentGreenBackgroundStyles(disabled),
+      color === 'grey' && greyBackgroundStyles(disabled),
+      color === 'brand' && brandBackgroundStyles(disabled),
+    ].filter(Boolean),
   ]);
 
   const onInternalButtonClick = useCallback(
     (ev: MouseEvent) => {
       if (animateIcon) {
         setAnimated(true);
-        setCurrentColor('default');
-        setCurrentIcon(<Refresh />);
         setTimeout(() => {
           setAnimated(false);
-          setCurrentColor(color);
-          setCurrentIcon(children);
         }, 5000);
       }
       onButtonClick(ev);
     },
-    [animateIcon, children, color, onButtonClick]
+    [animateIcon, onButtonClick]
   );
 
-  const safeUrl = href && sanitizeInput({ input: href || '', isURL: true });
+  const safeUrl =
+    href &&
+    sanitizeInput({ input: href || '', isURL: true, allowRelativeURLs: true });
 
   return (
     <div css={wrapperStyles} contentEditable={false}>
@@ -141,7 +114,7 @@ export const TextAndIconButton = ({
           )}
         </button>
       ) : (
-        <Anchor href={disabled ? '' : safeUrl} css={buttonStyles}>
+        <Anchor href={disabled ? undefined : safeUrl} css={buttonStyles}>
           {iconPosition === 'left' ? iconElement : null}
           {textElement}
           {iconPosition === 'right' ? iconElement : null}

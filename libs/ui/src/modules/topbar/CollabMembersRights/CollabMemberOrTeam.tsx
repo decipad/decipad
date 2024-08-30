@@ -1,13 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { Anchor } from 'libs/ui/src/utils';
 import md5 from 'md5';
 import { FC } from 'react';
-import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
-import { Avatar, TextAndIconButton } from '../../../shared/atoms';
 import { ellipsis, p12Medium, p14Medium } from '../../../primitives';
+import { Avatar } from '../../../shared/atoms';
 import { PermissionType } from '../../../types';
-import { UserAccessMetaFragment } from '@decipad/graphql-client';
+import {
+  CollabAccessDropdown,
+  HumanReadablePermission,
+} from '../CollabAccessDropdown/CollabAccessDropdown';
 
 type CollabMemberUserProps = {
   readonly info: UserAccessMetaFragment;
@@ -24,7 +28,7 @@ type CollabMemberUserProps = {
 };
 
 type CollabMemberTeamProps = {
-  readonly teamName: string;
+  readonly teamName?: string;
   readonly manageTeamURL?: string;
   readonly teamMembers: number;
   readonly disabled: boolean;
@@ -102,34 +106,34 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
       </div>
     );
   }
-  const { teamName, manageTeamURL, teamMembers, disabled } = props;
+
+  const { teamName, manageTeamURL, teamMembers } = props;
+
+  const maybeTeamName = teamName || 'Workspace';
   // just in case someone use's an email as workspace name
-  const teamNameHash = md5(teamName, { encoding: 'binary' });
+  const teamNameHash = md5(maybeTeamName, { encoding: 'binary' });
 
   return (
     <div css={collaboratorStyles}>
       <div css={avatarStyles}>
         <Avatar
-          name={teamName}
+          name={maybeTeamName}
           imageHash={teamNameHash}
           useSecondLetter={false}
         />
       </div>
-
       <div css={userDetailsStyles}>
         <div css={css(p14Medium, ellipsis)}>{teamName}</div>
         <div css={css(p12Medium, ellipsis)}>
-          {teamMembers} member{teamMembers > 1 && 's'}
+          <Anchor
+            href={manageTeamURL}
+            css={css({ ':hover': { textDecoration: 'underline' } })}
+          >
+            {teamMembers} workspace member{teamMembers > 1 && 's'}
+          </Anchor>
         </div>
       </div>
-
-      {!disabled && (
-        <TextAndIconButton
-          text={'team'}
-          href={manageTeamURL}
-          color={'default'}
-        />
-      )}
+      <div css={css(p12Medium)}>{HumanReadablePermission.WRITE}</div>
     </div>
   );
 };

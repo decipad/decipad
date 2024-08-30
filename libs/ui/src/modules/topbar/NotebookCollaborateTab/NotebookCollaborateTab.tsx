@@ -1,18 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
+import { NotebookAccessActionsReturn } from '@decipad/interfaces';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useEffect, useState } from 'react';
-import { Button, InputField, Loading } from '../../../shared';
+import { useNavigate } from 'react-router-dom';
 import { Check } from '../../../icons';
+import { cssVar, p10Medium, p14Medium, p14Regular } from '../../../primitives';
+import { Button, InputField, Loading } from '../../../shared';
+import { PermissionType } from '../../../types';
 import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../CollabMembersRights/CollabMembersRights';
-import { cssVar, p10Medium, p14Medium, p14Regular } from '../../../primitives';
-import { PermissionType } from '../../../types';
-import { NotebookAccessActionsReturn } from '@decipad/interfaces';
-import { UserAccessMetaFragment } from '@decipad/graphql-client';
-import { workspaces } from '@decipad/routing';
-import { useNavigate } from 'react-router-dom';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.

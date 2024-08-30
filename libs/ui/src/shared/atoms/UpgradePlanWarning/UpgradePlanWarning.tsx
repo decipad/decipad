@@ -1,7 +1,7 @@
-import { css } from '@emotion/react';
-import { Button } from '../Button/Button';
-import { cssVar, p13Medium, p13Regular, p14Medium } from '../../../primitives';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
+import { cssVar, p13Medium, p13Regular, p14Medium } from '../../../primitives';
+import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningProps {
   readonly quotaLimit: number;
@@ -27,7 +27,7 @@ export const UpgradePlanWarning = ({
             <p css={p14Medium}>
               You have used all of your {quotaLimit} {noun}.
             </p>
-            <p css={p13Regular}>Upgrade workspace to bypass this limitation.</p>
+            <p css={p13Regular}>Upgrade workspace to get more credits</p>
           </>
         )}
         {showQueryQuotaLimit && (
@@ -35,7 +35,7 @@ export const UpgradePlanWarning = ({
             <p css={p14Medium}>
               You are about to reach the limit of {quotaLimit} {noun}.{<br />}
             </p>
-            <p css={p13Regular}>Upgrade workspace to bypass this limitation.</p>
+            <p css={p13Regular}>Upgrade workspace to get more credits</p>
           </>
         )}
       </div>
@@ -51,7 +51,7 @@ export const UpgradePlanWarning = ({
           sameTab={true} // change this to false if you want to work on payments locally
           testId="integration_upgrade_pro"
         >
-          Upgrade workspace
+          Upgrade
         </Button>
       </div>
     </div>

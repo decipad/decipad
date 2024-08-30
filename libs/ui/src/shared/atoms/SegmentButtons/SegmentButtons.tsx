@@ -61,6 +61,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             selected={selected}
             padding={padding}
             iconSize={iconSize}
+            disabled={disabled} // dont remove it will break
           >
             <div
               data-testid={`segment-button-trigger${
@@ -73,7 +74,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
         );
 
         return visible ? (
-          hasTooltip && !disabled ? (
+          hasTooltip ? (
             experimentalTooltip ? (
               <ExperimentalTooltip
                 key={`figure-experimental-tooltip-${i}`}
@@ -129,7 +130,7 @@ const WrapperDiv = styled.div<{
       gap: '4px',
     }),
 
-    figure: {
+    button: {
       ...(!props.hideDivider
         ? {
             ':not(:last-child)': {
@@ -144,7 +145,7 @@ const WrapperDiv = styled.div<{
   hideOnPrint
 );
 
-const FigureButton = styled.figure<{
+const FigureButton = styled.button<{
   variant: SegmentButtonsProps['variant'];
   padding: SegmentButtonsProps['padding'];
   iconSize: SegmentButtonsProps['iconSize'];
@@ -182,7 +183,7 @@ const FigureButton = styled.figure<{
   },
 
   ...(props.iconSize && {
-    div: {
+    svg: {
       width:
         props.iconSize === 'table'
           ? '13px'

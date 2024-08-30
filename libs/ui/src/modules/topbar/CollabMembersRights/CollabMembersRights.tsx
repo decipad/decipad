@@ -1,11 +1,11 @@
 /* eslint-disable no-param-reassign */
 /* eslint decipad/css-prop-named-variable: 0 */
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { PermissionType } from '../../../types';
 import { CollabMemberOrTeam } from './CollabMemberOrTeam';
-import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 type CollabMembersRightsProps = {
   readonly usersWithAccess?: UserAccessMetaFragment[] | null;
@@ -56,6 +56,15 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
     (teamName && nrOfTeamMembers > 1) ? (
     <>
       <div css={[groupStyles]}>
+        <CollabMemberOrTeam
+          teamName={teamName}
+          disabled={disabled}
+          teamMembers={nrOfTeamMembers}
+          manageTeamURL={manageTeamURL}
+          canInviteReaders={canInviteReaders}
+          canInviteEditors={canInviteEditors}
+          hasPaywall={hasPaywall}
+        />
         {sortedUsersWithAccess.map((info) =>
           info.user ? (
             <CollabMemberOrTeam
@@ -70,19 +79,6 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
             />
           ) : null
         )}
-
-        {teamName &&
-          nrOfTeamMembers > 1 && ( // dont show unless theres at least two people
-            <CollabMemberOrTeam
-              teamName={teamName}
-              disabled={disabled}
-              teamMembers={nrOfTeamMembers}
-              manageTeamURL={manageTeamURL}
-              canInviteReaders={canInviteReaders}
-              canInviteEditors={canInviteEditors}
-              hasPaywall={hasPaywall}
-            />
-          )}
       </div>
     </>
   ) : null;

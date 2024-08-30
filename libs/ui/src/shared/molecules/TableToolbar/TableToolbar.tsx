@@ -34,7 +34,7 @@ const tableControlStyles = css(p12Medium, hideOnPrint, {
   gap: '6px',
   color: cssVar('textDefault'),
   height: Height.Bubble,
-  figure: {
+  button: {
     height: Height.ActionButtons,
   },
 });

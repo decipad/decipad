@@ -1,18 +1,19 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
-import { FC } from 'react';
 import { noop } from '@decipad/utils';
-import { TextAndIconButton, MenuItem } from '../../../shared/atoms';
+import { css } from '@emotion/react';
+import { CaretDown } from 'libs/ui/src/icons';
+import { FC } from 'react';
 import {
+  cssVar,
   p12Medium,
+  p13Medium,
   p14Medium,
   red500,
-  cssVar,
-  p13Medium,
 } from '../../../primitives';
+import { MenuItem, TextAndIconButton } from '../../../shared/atoms';
 import { MenuList } from '../../../shared/molecules';
 import { PermissionType } from '../../../types';
-import { CaretDown } from 'libs/ui/src/icons';
+import { HumanReadablePermission } from '../CollabAccessDropdown/CollabAccessDropdown';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
@@ -35,12 +36,6 @@ const labelStyle = css(p13Medium, {
   backgroundColor: cssVar('backgroundSubdued'),
   padding: '4px 8px',
 });
-
-const HumanReadablePermission: Record<PermissionType, string> = {
-  READ: 'reader',
-  WRITE: 'editor',
-  ADMIN: 'admin',
-};
 
 export const CollabMembershipDropdown: FC<CollabAccessDropdownProps> = ({
   isInvitationPicker,

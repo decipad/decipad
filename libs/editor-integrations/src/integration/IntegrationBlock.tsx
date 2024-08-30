@@ -1,6 +1,3 @@
-import { getNodeString, getPreviousNode } from '@udecode/plate-common';
-import type { ComponentProps } from 'react';
-import { useCallback, useState, useEffect } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -28,12 +25,15 @@ import {
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
+import { useToast } from '@decipad/toast';
 import {
-  AnimatedIcon,
+  Spinner,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
-import { useToast } from '@decipad/toast';
+import { getNodeString, getPreviousNode } from '@udecode/plate-common';
+import type { ComponentProps } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useIntegration } from '../hooks/useIntegration';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
@@ -173,16 +173,14 @@ export const IntegrationBlock: PlateComponent = ({
         actionButtons={actionButtons}
         buttons={[
           {
-            children: (
-              <AnimatedIcon icon={<icons.Refresh />} animated={loading} />
-            ),
+            children: loading ? <Spinner /> : <icons.Refresh />,
             onClick: handleClick,
             tooltip: (
               <UpgradeWarningBlock
                 type="queries"
                 variant="tooltip"
                 fallback="Refresh Data"
-                featureText="Unlock Refresh Data"
+                featureText="Upgrade for more queries"
               />
             ),
             visible: !readOnly,

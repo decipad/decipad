@@ -78,7 +78,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
                 <Toggle
                   active={true}
                   variant="small-toggle"
-                  onChange={(newActive) => null}
+                  onChange={(_newActive) => null}
                   locked
                 />
               </div>
@@ -103,7 +103,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
                 <Toggle
                   active={false}
                   variant="small-toggle"
-                  onChange={(newActive) => null}
+                  onChange={(_newActive) => null}
                 />
               </div>
             }
@@ -135,7 +135,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
               <Toggle
                 active={analyticsAreActive}
                 variant="small-toggle"
-                onChange={(newActive) => null}
+                onChange={(_newActive) => null}
                 locked={isFreeAccount}
               />
             </div>
@@ -161,7 +161,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
                 <Toggle
                   active={autoPublish}
                   variant="small-toggle"
-                  onChange={(newActive) => null}
+                  onChange={(_newActive) => null}
                 />
               </div>
             }

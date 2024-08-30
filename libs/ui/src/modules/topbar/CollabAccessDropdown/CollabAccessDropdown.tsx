@@ -1,10 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { CaretDown } from 'libs/ui/src/icons';
 import { FC, useCallback } from 'react';
-import { MenuList } from '../../../shared/molecules';
-import { MenuItem, TextAndIconButton } from '../../../shared';
 import {
   cssVar,
   p12Medium,
@@ -13,8 +12,9 @@ import {
   p14Medium,
   red500,
 } from '../../../primitives';
+import { MenuItem, TextAndIconButton } from '../../../shared';
+import { MenuList } from '../../../shared/molecules';
 import { PermissionType } from '../../../types';
-import { CaretDown } from 'libs/ui/src/icons';
 import * as Styled from './styles';
 
 type CollabAccessDropdownProps = {
@@ -30,10 +30,10 @@ type CollabAccessDropdownProps = {
   hasPaywall?: boolean;
 };
 
-const HumanReadablePermission: Record<PermissionType, string> = {
-  READ: 'reader',
-  WRITE: 'editor',
-  ADMIN: 'author',
+export const HumanReadablePermission: Record<PermissionType, string> = {
+  READ: 'can read',
+  WRITE: 'can edit',
+  ADMIN: 'admin',
 };
 
 export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
