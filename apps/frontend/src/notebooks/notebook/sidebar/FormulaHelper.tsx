@@ -115,17 +115,15 @@ const IdentifierWrapper = styled.div(p14Medium, {
 });
 
 const FormulaHelper: FC<SidebarComponentProps> = (props) => {
-  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
-    s.sidebarComponent,
-    s.setSidebar,
-  ]);
-  // if (
-  //   typeof sidebar === 'string' ||
-  //   sidebar.type !== 'formula-helper' ||
-  //   !sidebar.editor
-  // ) {
-  //   return <>bad</>;
-  // }
+  const sidebar = useNotebookMetaData((s) => s.sidebarComponent);
+  if (
+    typeof sidebar === 'string' ||
+    sidebar.type !== 'formula-helper' ||
+    !sidebar.editor
+  ) {
+    return <></>;
+  }
+  const { editor } = sidebar;
   return (
     <IdentifierWrapper>
       <IdentifierSearch>
@@ -147,7 +145,39 @@ const FormulaHelper: FC<SidebarComponentProps> = (props) => {
                 {idents.map((ident) => {
                   return (
                     <IdentifierEntry key={`ident-${ident.name}`}>
-                      <Button type="minimal" size="extraExtraSlim">
+                      <Button
+                        type="minimal"
+                        size="extraExtraSlim"
+                        onClick={() => {
+                          const selection = editor.lastRealSelection;
+                          if (!selection) return;
+                          if (
+                            selection.anchor.path[0] !== 0 ||
+                            selection.focus.path[0] !== 0
+                          )
+                            // This really shouldn't be possible
+                            return;
+
+                          // since there should only be two nodes at this level, if we aren't on the 2nd node,
+                          // we must be too far back - so we clip to the earliest valid position
+                          if (selection.anchor.path[1] !== 1) {
+                            selection.anchor = {
+                              path: [0, 1, 0],
+                              offset: 0,
+                            };
+                          }
+                          if (selection.focus.path[1] !== 1) {
+                            selection.focus = {
+                              path: [0, 1, 0],
+                              offset: 0,
+                            };
+                          }
+
+                          editor.insertOrWrapFunction(ident.name, {
+                            at: selection,
+                          });
+                        }}
+                      >
                         {ident.formulaGroup && iconMap[ident.formulaGroup]}
                         {ident.name}()
                       </Button>
