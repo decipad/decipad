@@ -1,22 +1,23 @@
 /// <reference types="vitest" />
 import { mergeConfig, defineConfig } from 'vitest/config';
-// eslint-disable-next-line import/no-relative-packages
-import rootViteConfig from '../../vite.web.config';
+import rootViteConfig from './vite.config';
 
 export default mergeConfig(
   rootViteConfig,
   defineConfig({
     test: {
-      root: __dirname,
       environment: 'jsdom',
-      include: ['src/**/*.spec.ts'],
+      root: __dirname,
       setupFiles: [
         '@vitest/web-worker',
-        'fake-indexeddb/auto',
-        '../testutils/src/dom-extensions-setup-after-env',
+        'vitest-canvas-mock',
+        'vitest-fetch-mock',
+        './libs/testutils/src/dom-extensions-setup-after-env',
+        './libs/testutils/src/window-match-media-setup',
+        './vitest.web.setup.mjs',
       ],
-      globals: true,
       css: true,
+      globals: true,
       server: {
         deps: {
           inline: [/react-tweet\/.*/],

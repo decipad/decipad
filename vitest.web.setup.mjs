@@ -1,8 +1,5 @@
+import { expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
-import { afterEach, expect } from 'vitest';
-
-afterEach(cleanup);
 
 expect.extend({
   toHaveType(received, expectedType) {
@@ -39,10 +36,8 @@ expect.extend({
       ) {
         return {
           message: () =>
-            `expected element at index ${i} to have text '${
-              expectedTexts[i]
-            }', but got '${
-              element.children ? element.children[0].text : 'undefined'
+            `expected element at index ${i} to have text '${expectedTexts[i]
+            }', but got '${element.children ? element.children[0].text : 'undefined'
             }'`,
           pass: false,
         };
