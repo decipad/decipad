@@ -22,7 +22,7 @@ jobs:
   build:
     name: 🔬 Unit Tests
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
       group: test-${{ github.head_ref }}
       cancel-in-progress: true
