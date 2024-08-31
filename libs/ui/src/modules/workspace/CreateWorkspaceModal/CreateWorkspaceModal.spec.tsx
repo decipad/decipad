@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest';
 import { timeout } from '@decipad/utils';
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
@@ -23,7 +23,7 @@ it('emits a create event when typings a workspace name and submitting', async ()
 
   await userEvent.type(getByPlaceholderText(/workspace/i), 'My Workspace');
   await userEvent.click(getByTestId('btn-create-modal'));
-  timeout(500);
+  await act(() => timeout(500));
   await waitFor(() =>
     expect(handleCreate).toHaveBeenCalledWith('My Workspace')
   );
@@ -40,11 +40,14 @@ it('disables workspace creation while already submitting', async () => {
     <CreateWorkspaceModal {...props} onCreate={handleCreate} />
   );
 
-  await userEvent.type(getByPlaceholderText(/workspace/i), 'My Workspace');
-  await userEvent.click(getByTestId('btn-create-modal'));
-
+  await act(async () => {
+    await userEvent.type(getByPlaceholderText(/workspace/i), 'My Workspace');
+    await userEvent.click(getByTestId('btn-create-modal'));
+  });
   expect(getByTestId('btn-create-modal')).toBeDisabled();
-  resolveCreation();
+  await act(() => {
+    resolveCreation();
+  });
   await waitFor(() => {
     expect(getByTestId('btn-create-modal')).toBeEnabled();
   });

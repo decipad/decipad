@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { timeout } from '@decipad/utils';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { runCode } from '../../../test-utils';
 import { InlineColumnResult } from './InlineColumnResult';
 
@@ -10,7 +10,7 @@ describe('InlineColumnResult', () => {
       <InlineColumnResult {...await runCode('[10, 20, 30]')} />
     );
 
-    await timeout(1000);
+    await act(() => timeout(1000));
 
     expect(container.textContent).toBe('10, 20, 30');
   });
@@ -20,7 +20,7 @@ describe('InlineColumnResult', () => {
       <InlineColumnResult {...await runCode('[10, 20, 30, 40]')} />
     );
 
-    await timeout(1000);
+    await act(() => timeout(1000));
 
     expect(container.textContent).toBe('10, 20, 30, …');
   });

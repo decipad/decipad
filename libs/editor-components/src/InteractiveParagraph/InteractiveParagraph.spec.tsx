@@ -19,7 +19,7 @@ import { SessionProvider } from 'next-auth/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { ELEMENT_H3, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop, timeout } from '@decipad/utils';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { findDomNodePath } from '@decipad/editor-utils';
 import { getComputer } from '@decipad/computer';
 import userEvent from '@testing-library/user-event';
@@ -75,13 +75,15 @@ describe('InteractiveParagraph', () => {
       }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 's');
+      await timeout(500);
     });
-    insertText(editor, 's');
-    await timeout(500);
 
     expect(getByText(/sub-head/i)).toBeVisible();
   });
@@ -94,12 +96,14 @@ describe('InteractiveParagraph', () => {
       { wrapper }
     );
 
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 'a');
+      await timeout(500);
     });
-    insertText(editor, 'a');
-    await timeout(500);
 
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   });
@@ -112,15 +116,17 @@ describe('InteractiveParagraph', () => {
       { wrapper }
     );
 
-    focusEditor(editor);
-    insertText(editor, 'h', {
-      at: {
-        path: findDomNodePath(editor, getByText('/'))!,
-        offset: '/'.length,
-      },
+    await act(async () => {
+      focusEditor(editor);
+      insertText(editor, 'h', {
+        at: {
+          path: findDomNodePath(editor, getByText('/'))!,
+          offset: '/'.length,
+        },
+      });
+      deselect(editor);
+      await timeout(500);
     });
-    deselect(editor);
-    await timeout(500);
 
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   });
@@ -133,12 +139,14 @@ describe('InteractiveParagraph', () => {
       { wrapper }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      await timeout(500);
     });
-    await timeout(500);
 
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   });
@@ -153,20 +161,22 @@ describe('InteractiveParagraph', () => {
         { wrapper }
       );
 
-      focusEditor(editor);
-      const textPath = findDomNodePath(editor, getByText('/'))!;
-      select(editor, {
-        anchor: {
-          path: textPath,
-          offset: 0,
-        },
-        focus: {
-          path: textPath,
-          offset: '/'.length,
-        },
+      await act(async () => {
+        focusEditor(editor);
+        const textPath = findDomNodePath(editor, getByText('/'))!;
+        select(editor, {
+          anchor: {
+            path: textPath,
+            offset: 0,
+          },
+          focus: {
+            path: textPath,
+            offset: '/'.length,
+          },
+        });
+        insertText(editor, text);
+        await timeout(500);
       });
-      insertText(editor, text);
-      await timeout(500);
 
       expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
     }
@@ -184,13 +194,15 @@ describe('the menu', () => {
       }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 'h');
+      await timeout(500);
     });
-    insertText(editor, 'h');
-    await timeout(500);
 
     expect(
       findParentWithStyle(getByText(/sub-head/i), 'zIndex')!.element
@@ -208,13 +220,15 @@ describe('the menu', () => {
       }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 'h');
+      await timeout(500);
     });
-    insertText(editor, 'h');
-    await timeout(500);
     await findByText('/h');
 
     const menuElement = findParentWithStyle(
@@ -222,10 +236,12 @@ describe('the menu', () => {
       'zIndex'
     )!.element;
 
-    menuElement.scrollIntoView = vi.fn();
+    await act(async () => {
+      menuElement.scrollIntoView = vi.fn();
 
-    insertText(editor, 'b');
-    await timeout(500);
+      insertText(editor, 'b');
+      await timeout(500);
+    });
 
     expect(menuElement.scrollIntoView).toHaveBeenCalled();
   });
@@ -240,15 +256,17 @@ describe('the escape key', () => {
       { wrapper }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 'h');
+      await timeout(500);
     });
-    insertText(editor, 'h');
-    await timeout(500);
 
-    await userEvent.keyboard('{Escape}');
+    await act(() => userEvent.keyboard('{Escape}'));
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 
     insertText(editor, 'e');
@@ -265,15 +283,17 @@ describe('the escape key', () => {
       }
     );
 
-    focusEditor(editor);
-    select(editor, {
-      path: findDomNodePath(editor, getByText('/'))!,
-      offset: '/'.length,
+    await act(async () => {
+      focusEditor(editor);
+      select(editor, {
+        path: findDomNodePath(editor, getByText('/'))!,
+        offset: '/'.length,
+      });
+      insertText(editor, 'h');
+      await timeout(500);
     });
-    insertText(editor, 'h');
-    await timeout(500);
 
-    await userEvent.keyboard('{Shift>}{Escape}');
+    await act(() => userEvent.keyboard('{Shift>}{Escape}'));
     expect(getByText(/sub-head/i)).toBeVisible();
   });
 });
@@ -288,15 +308,17 @@ it('executes a command on click', async () => {
     }
   );
 
-  focusEditor(editor);
-  select(editor, {
-    path: findDomNodePath(editor, getByText('/'))!,
-    offset: '/'.length,
+  await act(async () => {
+    focusEditor(editor);
+    select(editor, {
+      path: findDomNodePath(editor, getByText('/'))!,
+      offset: '/'.length,
+    });
+    insertText(editor, 'h');
+    await timeout(500);
   });
-  insertText(editor, 'h');
-  await timeout(500);
 
-  await userEvent.click(getByText(/sub-head/i));
+  userEvent.click(getByText(/sub-head/i));
   await waitFor(() => {
     expect(editor.children).toMatchObject([
       { type: ELEMENT_H3, children: [{ text: '' }] },
@@ -312,13 +334,15 @@ it('uses the text after the slash to search for commands', async () => {
     { wrapper }
   );
 
-  focusEditor(editor);
-  select(editor, {
-    path: findDomNodePath(editor, getByText('/'))!,
-    offset: '/'.length,
+  await act(async () => {
+    focusEditor(editor);
+    select(editor, {
+      path: findDomNodePath(editor, getByText('/'))!,
+      offset: '/'.length,
+    });
+    insertText(editor, 'sub');
+    await timeout(500);
   });
-  insertText(editor, 'sub');
-  await timeout(500);
 
   expect(getByText(/secondary.+heading/i)).toBeVisible();
   expect(queryByText(/calculation/i)).not.toBeInTheDocument();

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import {
+  act,
   getAllByRole as getAllDescendantsByRole,
   render,
 } from '@testing-library/react';
@@ -27,7 +28,7 @@ it('renders a table', async () => {
       {...await runCode<'table'>(code, { doNotMaterialiseResults: true })}
     />
   );
-  await timeout(2000);
+  await act(() => timeout(2000));
 
   const headers = getAllByRole('columnheader');
   const cells = getAllByRole('cell');
@@ -49,7 +50,7 @@ it('render side padding on cells with non-tabular content', async () => {
     />
   );
 
-  await timeout(2000);
+  await act(() => timeout(2000));
 
   const cellPaddings = ['1', '2', 'A', 'B']
     .map((text) => getByText(text))
@@ -79,7 +80,7 @@ describe('dimensions', () => {
       />
     );
 
-    await timeout(2000);
+    await act(() => timeout(2000));
 
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,

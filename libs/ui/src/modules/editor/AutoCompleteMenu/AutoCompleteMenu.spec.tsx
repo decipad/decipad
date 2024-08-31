@@ -1,5 +1,5 @@
 import { describe, vi, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AutoCompleteMenu } from './AutoCompleteMenu';
 import { AutocompleteName } from '@decipad/language-interfaces';
@@ -53,7 +53,7 @@ describe('AutoCompleteMenu', () => {
       />
     );
 
-    await userEvent.click(getByText(/Revenue/i));
+    await act(() => userEvent.click(getByText(/Revenue/i)));
     expect(handleExecute).toHaveBeenLastCalledWith(
       expect.objectContaining({
         autocompleteGroup: 'variable',
@@ -61,7 +61,7 @@ describe('AutoCompleteMenu', () => {
       })
     );
 
-    await userEvent.click(getByText(/Losses/));
+    await act(() => userEvent.click(getByText(/Losses/)));
     expect(handleExecute).toHaveBeenLastCalledWith(
       expect.objectContaining({
         autocompleteGroup: 'variable',
@@ -79,10 +79,10 @@ describe('AutoCompleteMenu', () => {
       />
     );
 
-    await userEvent.keyboard('{arrowdown}{enter}');
+    await act(() => userEvent.keyboard('{arrowdown}{enter}'));
     expect(handleExecute).toHaveBeenCalledTimes(1);
 
-    await userEvent.keyboard('{arrowup}{enter}');
+    await act(() => userEvent.keyboard('{arrowup}{enter}'));
 
     const [[firstCommand], [secondCommand]] = handleExecute.mock.calls;
     expect(secondCommand).not.toEqual(firstCommand);
@@ -97,7 +97,7 @@ describe('AutoCompleteMenu', () => {
       />
     );
 
-    await userEvent.keyboard('{Shift>}{arrowdown}{enter}');
+    await act(() => userEvent.keyboard('{Shift>}{arrowdown}{enter}'));
     expect(handleExecute).not.toHaveBeenCalled();
   });
 
@@ -152,12 +152,12 @@ describe('AutoCompleteMenu', () => {
 
       expect(getAllByRole('menuitem')).toHaveLength(1);
 
-      await userEvent.keyboard('{arrowdown}{enter}');
+      await act(() => userEvent.keyboard('{arrowdown}{enter}'));
       expect(handleExecute).toHaveBeenCalledTimes(1);
       const [[firstCommand]] = handleExecute.mock.calls;
       handleExecute.mockClear();
 
-      await userEvent.keyboard('{arrowdown}{enter}');
+      await act(() => userEvent.keyboard('{arrowdown}{enter}'));
       expect(handleExecute).toHaveBeenCalledTimes(1);
       const [[secondCommand]] = handleExecute.mock.calls;
 

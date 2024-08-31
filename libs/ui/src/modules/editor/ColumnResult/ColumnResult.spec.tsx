@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 
 import { runCode } from '../../../test-utils';
@@ -21,7 +21,7 @@ describe.sequential('ColumnResult', () => {
     );
 
     // time to stream columns
-    await timeout(3000);
+    await act(() => timeout(3000));
 
     const rows = getAllByRole('row');
     const cells = getAllByRole('cell');
@@ -37,7 +37,7 @@ describe.sequential('ColumnResult', () => {
     );
 
     // time to stream columns
-    await timeout(1000);
+    await act(() => timeout(1000));
 
     const cellPaddings = ['10', '20', '30']
       .map((text) => getByText(text))
@@ -88,7 +88,7 @@ describe.sequential('ColumnResult', () => {
       const { container } = render(<Wrapper />);
 
       // time to stream columns
-      await timeout(3000);
+      await act(() => timeout(3000));
 
       const rows = [...container.querySelectorAll('tbody > tr')];
 

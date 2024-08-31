@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   render,
   getAllByRole as getAllDescendantsByRole,
+  act,
 } from '@testing-library/react';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { runCode } from '../../../test-utils';
@@ -58,7 +59,7 @@ describe('dimensions', () => {
     );
 
     // wait for the table to render
-    await timeout(1000);
+    await act(() => timeout(1000));
 
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
@@ -74,7 +75,7 @@ describe('dimensions', () => {
     );
 
     // wait for the table to render
-    await timeout(1000);
+    await act(() => timeout(1000));
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
       'table'

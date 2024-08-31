@@ -1,6 +1,6 @@
 import { it, expect, beforeEach } from 'vitest';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { createParagraphPlugin } from '@udecode/plate-paragraph';
 import type { PlateEditor, PlateProps } from '@udecode/plate-common';
 import {
@@ -72,15 +72,17 @@ it.skip('shows a placeholder when empty and selected', async () => {
   const textElement = getByText('text');
   const paragraphElement = getAllByTestId('paragraph-wrapper')[0];
 
-  deleteText(editor, {
-    at: findDomNodePath(editor, textElement),
-    unit: 'word',
+  await act(async () => {
+    deleteText(editor, {
+      at: findDomNodePath(editor, textElement),
+      unit: 'word',
+    });
+    select(editor, {
+      path: findDomNodePath(editor, textElement)!,
+      offset: 0,
+    });
+    await timeout(500);
   });
-  select(editor, {
-    path: findDomNodePath(editor, textElement)!,
-    offset: 0,
-  });
-  await timeout(500);
 
   await waitFor(() => expect(paragraphElement).toHaveTextContent('Type'));
 });
@@ -97,14 +99,16 @@ it('does not show a placeholder when not empty', async () => {
   const textElement = getByText('text');
   const paragraphElement = getAllByTestId('paragraph-wrapper')[0];
 
-  insertText(editor, 'text2', {
-    at: findDomNodePath(editor, textElement),
+  await act(async () => {
+    insertText(editor, 'text2', {
+      at: findDomNodePath(editor, textElement),
+    });
+    select(editor, {
+      path: findDomNodePath(editor, textElement)!,
+      offset: 0,
+    });
+    await timeout(500);
   });
-  select(editor, {
-    path: findDomNodePath(editor, textElement)!,
-    offset: 0,
-  });
-  await timeout(500);
 
   await waitFor(() => expect(paragraphElement).toHaveTextContent('text2'));
   expect(paragraphElement).not.toHaveAttribute('aria-placeholder');
@@ -130,16 +134,17 @@ it('does not show a placeholder when not selected', async () => {
   const paragraphElement = getAllByTestId('paragraph-wrapper')[0];
   const otherTextElement = getByText('other');
 
-  deleteText(editor, {
-    at: findDomNodePath(editor, textElement),
-    unit: 'word',
+  await act(async () => {
+    deleteText(editor, {
+      at: findDomNodePath(editor, textElement),
+      unit: 'word',
+    });
+    select(editor, {
+      path: findDomNodePath(editor, otherTextElement)!,
+      offset: 0,
+    });
+    await timeout(500);
   });
-  select(editor, {
-    path: findDomNodePath(editor, otherTextElement)!,
-    offset: 0,
-  });
-  await timeout(500);
-
   await waitFor(() => expect(paragraphElement).toHaveTextContent(/^$/));
   expect(paragraphElement).not.toHaveAttribute('aria-placeholder');
 });
@@ -164,21 +169,23 @@ it('does not show a placeholder when selecting more than the paragraph', async (
   const paragraphElement = getAllByTestId('paragraph-wrapper')[0];
   const otherTextElement = getByText('other');
 
-  deleteText(editor, {
-    at: findDomNodePath(editor, textElement),
-    unit: 'word',
+  await act(async () => {
+    deleteText(editor, {
+      at: findDomNodePath(editor, textElement),
+      unit: 'word',
+    });
+    select(editor, {
+      anchor: {
+        path: findDomNodePath(editor, textElement)!,
+        offset: 0,
+      },
+      focus: {
+        path: findDomNodePath(editor, otherTextElement)!,
+        offset: 0,
+      },
+    });
+    await timeout(500);
   });
-  select(editor, {
-    anchor: {
-      path: findDomNodePath(editor, textElement)!,
-      offset: 0,
-    },
-    focus: {
-      path: findDomNodePath(editor, otherTextElement)!,
-      offset: 0,
-    },
-  });
-  await timeout(500);
   await waitFor(() => expect(paragraphElement).toHaveTextContent(/^$/));
   expect(paragraphElement).not.toHaveAttribute('aria-placeholder');
 });
@@ -198,11 +205,13 @@ it('does not show a placeholder when in readOnly mode', async () => {
   const textElement = getByText('text');
   const paragraphElement = getByTestId('paragraph-wrapper');
 
-  select(editor, {
-    path: findDomNodePath(editor, textElement)!,
-    offset: 0,
+  await act(async () => {
+    select(editor, {
+      path: findDomNodePath(editor, textElement)!,
+      offset: 0,
+    });
+    await timeout(500);
   });
-  await timeout(500);
   await waitFor(() => expect(paragraphElement).toHaveTextContent('text'));
   expect(paragraphElement).not.toHaveAttribute('aria-placeholder');
 });
