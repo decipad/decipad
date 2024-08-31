@@ -15,6 +15,7 @@ import glob from 'glob';
 import fs from 'fs';
 import maxBy from 'lodash/maxBy';
 import { formatError, formatResult } from '@decipad/format';
+// eslint-disable-next-line no-restricted-imports
 import {
   RuntimeError,
   createProgramFromMultipleStatements,
@@ -34,10 +35,10 @@ type CodeAndSnapshot = {
 const getCodeNodes = (doc: any): Array<CodeAndSnapshot> => {
   return doc.children
     .filter(
-      ({ type, lang, meta }) =>
+      ({ type, lang, meta }: any) =>
         type === 'code' && lang === 'deci' && meta === 'live'
     )
-    .map((node) => {
+    .map((node: any) => {
       const [code, snapshot = '(no snapshot)'] =
         node.value.split(snapshotSeparator);
 
@@ -108,7 +109,7 @@ async function resultFromComputerResult(
   );
 }
 
-async function getDocTestString(codeExample: string): Promise<EvaluatedDoc> {
+async function getDocTestString(codeExample: string): Promise<any> {
   try {
     const program = createProgramFromMultipleStatements(codeExample);
     const computer = getComputer();
@@ -142,5 +143,7 @@ it.each(
     statements.map((s) => getDocTestString(s.code))
   );
 
-  expect(evaluated).toMatchObject(statements.map((s) => s.snapshot));
+  expect(evaluated, `error in ${fileName}`).toMatchObject(
+    statements.map((s) => s.snapshot)
+  );
 });
