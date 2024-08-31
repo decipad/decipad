@@ -46,7 +46,7 @@ const getParagraphTexts = async (
     paragraphs.map((paragraph) =>
       paragraph.textContent().then(
         // Strip out Slate's zero width space
-        (text) => text?.replace('uFEFF', '')
+        (text) => text?.replace('\uFEFF', '')
       )
     )
   );
