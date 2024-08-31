@@ -8,7 +8,11 @@ export default mergeConfig(
   defineConfig({
     test: {
       testTimeout: 20_000,
-      setupFiles: ['@vitest/web-worker', '../../vitest.base.setup.mjs'],
+      setupFiles: [
+        '@vitest/web-worker',
+        '../../vitest.base.setup.mjs',
+        'fake-indexeddb/auto',
+      ],
       server: {
         deps: {
           inline: [/react-tweet\/.*/],

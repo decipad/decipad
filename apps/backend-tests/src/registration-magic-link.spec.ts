@@ -1,10 +1,7 @@
-import { expect, describe } from 'vitest';
-import waitForExpect from 'wait-for-expect';
+import { vi, expect, describe } from 'vitest';
 import arc from '@architect/functions';
 import type { User } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-
-waitForExpect.defaults.interval = 250;
 
 type UserKeyValidation = {
   id: string;
@@ -37,7 +34,7 @@ describe.sequential('registration via magic link', () => {
 
     // TODO: enable this and enable user key validation emails
     it.skip('a user key validation request was created', async () => {
-      await waitForExpect(async () => {
+      await vi.waitFor(async () => {
         const data = await arc.tables();
         const userKeys = (
           await data.userkeys.query({
