@@ -89,7 +89,7 @@ test('notebook help button @support', async ({ testUser }) => {
       page.context().waitForEvent('page'),
       await page.getByTestId('docs-link').click(),
     ]);
-    expect(newPage.url()).toMatch(/.*\/docs /);
+    expect(newPage.url()).toMatch(/.*\/docs/);
   });
 
   await test.step('join discord link works', async () => {
