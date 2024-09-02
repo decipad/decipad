@@ -112,7 +112,7 @@ test('slider Widget', async ({ testUser }) => {
 //
 // but, it's blocking rn... :(
 // eslint-disable-next-line playwright/no-skipped-test
-test.skip('dropdown widget', async ({ randomFreeUser }) => {
+test('dropdown widget', async ({ randomFreeUser }) => {
   const { page, notebook, workspace } = randomFreeUser;
   await test.step('creates an empty dropdown widget', async () => {
     await workspace.newWorkspaceWithPlan('plus');
@@ -293,7 +293,7 @@ test.skip('dropdown widget', async ({ randomFreeUser }) => {
   await test.step('Get CSV for table', async () => {
     const csvData = await downloadTableCSV(page, 'Table');
     expect(csvData).toBe(
-      'Column1,Column2,Column3n"One","","500%"n"Two","",""n"Three","",""'
+      'Column1,Column2,Column3\n"One","","500%"\n"Two","",""\n"Three","",""'
     );
   });
 
