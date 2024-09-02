@@ -6,8 +6,9 @@ import { ReactNode } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
-import { cssVar, p13Medium, p14Medium } from '../../../primitives';
+import { cssVar, p13Medium, p14Medium, p16Regular } from '../../../primitives';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { Add } from 'libs/ui/src/icons';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -70,6 +71,14 @@ export const NumberCatalog = ({
   return (
     <div css={wrapperStyles}>
       <div css={numberCatalogMenuStyles}>
+        {isFlagEnabled('DATA_DRAWER') && (
+          <NewVariableButton onClick={toggleAddNewVariable}>
+            <NewVariableIcon>
+              <Add />
+            </NewVariableIcon>{' '}
+            New Variable
+          </NewVariableButton>
+        )}
         <div css={menuBodyStyles}>
           {Object.keys(items).map((tab) => (
             <div key={tab} css={groupStyles}>
@@ -80,12 +89,6 @@ export const NumberCatalog = ({
             </div>
           ))}
         </div>
-
-        {isFlagEnabled('DATA_DRAWER') && (
-          <NewVariableButton onClick={toggleAddNewVariable}>
-            + New Variable
-          </NewVariableButton>
-        )}
       </div>
     </div>
   );
@@ -126,17 +129,22 @@ const groupHeadingStyles = css(p14Medium, {
   padding: '4px 8px',
 });
 
+const NewVariableIcon = styled.div({
+  marginRight: '8px',
+  width: '16px',
+  height: '16px',
+});
+
 const NewVariableButton = styled.button<{ isBackgroundGrey?: boolean }>(
   p13Medium,
   (props) => ({
-    padding: '8px 6px 8px 28px', // as per design
+    padding: '8px 6px',
     color: cssVar('textDisabled'),
     backgroundColor: props.isBackgroundGrey
       ? cssVar('backgroundAccent')
       : cssVar('backgroundMain'),
-    position: 'fixed',
     bottom: '24px',
-    width: '280px', // we need to hardcode this because we want the button to cover all width but we still need to handle the position: fixed
     textAlign: 'left',
+    display: 'flex',
   })
 );
