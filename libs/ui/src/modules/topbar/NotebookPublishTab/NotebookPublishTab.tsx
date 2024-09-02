@@ -131,7 +131,9 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
         </div>
       }
     >
-      <p>Make document private</p>
+      <p>
+        {isPrivatelyShared ? 'Delete private link' : 'Make document private'}
+      </p>
     </Tooltip>
   );
 

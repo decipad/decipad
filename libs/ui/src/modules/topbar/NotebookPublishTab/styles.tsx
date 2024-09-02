@@ -375,6 +375,7 @@ export const Badge = styled.div(p10Bold, {
 export const ButtonFlexContainer = styled.div({
   display: 'flex',
   flexDirection: 'row-reverse',
+  flexWrap: 'wrap',
   gap: 8,
   svg: {
     height: 16,
