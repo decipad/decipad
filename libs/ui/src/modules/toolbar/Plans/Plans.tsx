@@ -11,7 +11,7 @@ const subscriptionPlansNames = [
   'Enterprise',
   'Free',
   'Personal',
-  'Pro',
+  'Plus',
   'Team',
   'None',
 ];
