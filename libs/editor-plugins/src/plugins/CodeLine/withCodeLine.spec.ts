@@ -41,26 +41,30 @@ describe('withCodeLine', () => {
         },
       };
 
-      editor.insertText('n');
+      editor.insertText('\n');
 
-      expect(editor.children).toEqual([
-        {
-          id: '1',
-          type: ELEMENT_CODE_LINE,
-          children: [
-            {
-              text: 'a = {n}',
-            },
-          ],
-        },
-      ]);
+      expect(editor.children).toMatchInlineSnapshot(`
+        [
+          {
+            "children": [
+              {
+                "text": "a = {
+          
+        }",
+              },
+            ],
+            "id": "1",
+            "type": "code_line",
+          },
+        ]
+      `);
       expect(editor.selection).toEqual({
         anchor: {
-          offset: 6,
+          offset: 8,
           path: [0, 0],
         },
         focus: {
-          offset: 6,
+          offset: 8,
           path: [0, 0],
         },
       });
@@ -72,7 +76,7 @@ describe('withCodeLine', () => {
       editor.children = [
         {
           type: ELEMENT_CODE_LINE,
-          children: [{ text: '   ncoden  ' }],
+          children: [{ text: '   \ncode\n  ' }],
         },
         {
           type: 'paragraph',
@@ -90,7 +94,7 @@ describe('withCodeLine', () => {
       });
 
       expect(editor.children).toEqual([
-        codeLine('ncoden'),
+        codeLine('code'),
         {
           type: 'paragraph',
           children: [{ text: '' }],
@@ -149,7 +153,7 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'A =lookup(B,nBudget_Month.Amount == "3")',
+              text: 'A =lookup(B,\nBudget_Month.Amount == "3")',
             },
             {
               text: 'invalid but test == here',
@@ -177,7 +181,7 @@ describe('withCodeLine', () => {
           type: ELEMENT_CODE_LINE,
           children: [
             {
-              text: 'A = lookup(B,nBudget_Month.Amount == "3")',
+              text: 'A = lookup(B,\nBudget_Month.Amount == "3")',
             },
             {
               text: 'invalid but test == here',

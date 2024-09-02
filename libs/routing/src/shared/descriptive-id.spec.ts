@@ -21,7 +21,7 @@ it('replaces whitespace in the name with dashes', () => {
   expect(
     descriptiveIdParser.serialize({
       id: '42',
-      name: 'My first pad Hello World',
+      name: 'My first pad \tHello World',
     })
   ).toContain('My-first-pad-Hello-World');
 });

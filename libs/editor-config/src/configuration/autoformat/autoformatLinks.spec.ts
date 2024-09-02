@@ -100,14 +100,14 @@ it('splits off a link at the start', () => {
   ]);
 });
 it('can handle line breaks', () => {
-  editor.insertText('anb[cnd](e');
+  editor.insertText('a\nb[c\nd](e');
   editor.insertText(')');
   expect(editor.children).toEqual([
     {
       type: ELEMENT_PARAGRAPH,
       children: [
-        { text: 'anb' },
-        { type: ELEMENT_LINK, url: 'e', children: [{ text: 'cnd' }] },
+        { text: 'a\nb' },
+        { type: ELEMENT_LINK, url: 'e', children: [{ text: 'c\nd' }] },
         { text: '' },
       ],
     },

@@ -16,9 +16,9 @@ describe('getTrailingLink', () => {
   );
 
   it('finds the start offset of the link', () => {
-    expect(getTrailingLink('abncd[ef](gh)')).toHaveProperty(
+    expect(getTrailingLink('ab\ncd[ef](gh)')).toHaveProperty(
       'startOffset',
-      'abncd'.length
+      'ab\ncd'.length
     );
   });
 

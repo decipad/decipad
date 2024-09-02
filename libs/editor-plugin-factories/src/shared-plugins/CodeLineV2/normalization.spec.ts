@@ -257,7 +257,7 @@ describe('in a code line', () => {
   });
 
   describe('when code line has {b', () => {
-    it('should insert "n  " after {', () => {
+    it('should insert "\n  " after {', () => {
       editor.children = [codeLine('a', '{b')];
 
       normalizeEditor(editor, { force: true });
@@ -324,8 +324,8 @@ describe('in a code line', () => {
   });
 
   describe('when code line has a}', () => {
-    it('should insert "n" before }', () => {
-      editor.children = [codeLine('a', '{nb}')];
+    it('should insert "\n" before }', () => {
+      editor.children = [codeLine('a', '{\nb}')];
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
@@ -344,7 +344,7 @@ describe('in a code line', () => {
                 "children": [
                   {
                     "text": "{
-          nb
+        b
         }",
                   },
                 ],
@@ -360,7 +360,7 @@ describe('in a code line', () => {
 
   describe('when code line has tab', () => {
     it('should replace it by double space', () => {
-      editor.children = [codeLine('a', '{ntb')];
+      editor.children = [codeLine('a', '{\n\tb')];
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toMatchInlineSnapshot(`
@@ -379,7 +379,7 @@ describe('in a code line', () => {
                 "children": [
                   {
                     "text": "{
-          ntb",
+          b",
                   },
                 ],
                 "type": "code_line_v2_code",
