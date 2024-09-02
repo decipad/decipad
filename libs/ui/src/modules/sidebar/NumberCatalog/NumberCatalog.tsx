@@ -1,8 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { ClientEventsContext } from '@decipad/client-events';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { ReactNode } from 'react';
+import { ReactNode, useContext } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
@@ -64,9 +65,25 @@ export const NumberCatalog = ({
     }
   }
 
+  const event = useContext(ClientEventsContext);
+
   if (!Object.keys(items).length) {
     return isFlagEnabled('DATA_DRAWER') ? (
-      <NewVariableButton onClick={toggleAddNewVariable}>
+      <NewVariableButton
+        onClick={() => {
+          toggleAddNewVariable();
+          event({
+            segmentEvent: {
+              type: 'action',
+              action: 'Data Drawer Opened',
+              props: {
+                analytics_source: 'frontend',
+                drawer_trigger: 'sidebar',
+              },
+            },
+          });
+        }}
+      >
         <NewVariableIcon>
           <Add />
         </NewVariableIcon>{' '}
@@ -80,7 +97,19 @@ export const NumberCatalog = ({
       <div css={numberCatalogMenuStyles}>
         {isFlagEnabled('DATA_DRAWER') && (
           <NewVariableButton
-            onClick={toggleAddNewVariable}
+            onClick={() => {
+              toggleAddNewVariable();
+              event({
+                segmentEvent: {
+                  type: 'action',
+                  action: 'Data Drawer Opened',
+                  props: {
+                    analytics_source: 'frontend',
+                    drawer_trigger: 'sidebar',
+                  },
+                },
+              });
+            }}
             isBackgroundGrey={isBackgroundGrey}
           >
             <NewVariableIcon>
