@@ -10,7 +10,7 @@ const testFindVariables = (code: string) => {
 };
 
 it('finds bubbles', () => {
-  expect(testFindVariables('Ayy = BC = D')).toMatchInlineSnapshot(`
+  expect(testFindVariables('Ayy = B\nC = D')).toMatchInlineSnapshot(`
     [
       "Ayy",
       "B",
