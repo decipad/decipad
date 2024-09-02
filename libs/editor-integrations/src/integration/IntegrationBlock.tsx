@@ -27,6 +27,7 @@ import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
 import { useToast } from '@decipad/toast';
 import {
+  CodeError,
   Spinner,
   IntegrationBlock as UIIntegrationBlock,
   icons,
@@ -200,6 +201,7 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
+      {error ? <CodeError message={error.message} /> : null}
     </DraggableBlock>
   );
 };
