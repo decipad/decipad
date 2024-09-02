@@ -6,7 +6,7 @@ import { ReactNode } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
-import { cssVar, p13Medium, p14Medium, p16Regular } from '../../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../../primitives';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Add } from 'libs/ui/src/icons';
 
@@ -25,6 +25,7 @@ interface NumberCatalogProps {
   onDragEnd?: (e: React.DragEvent) => void;
   items: Record<string, NumberCatalogItemType[]>;
   alignment?: 'right' | 'left';
+  isBackgroundGrey?: boolean;
 
   toggleAddNewVariable: () => void;
   editVariable: (id: string) => void;
@@ -36,6 +37,7 @@ export const NumberCatalog = ({
   items = {},
   toggleAddNewVariable,
   editVariable,
+  isBackgroundGrey,
 }: NumberCatalogProps) => {
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -64,7 +66,12 @@ export const NumberCatalog = ({
 
   if (!Object.keys(items).length) {
     return isFlagEnabled('DATA_DRAWER') ? (
-      <button onClick={toggleAddNewVariable}>+ New Variable</button>
+      <NewVariableButton onClick={toggleAddNewVariable}>
+        <NewVariableIcon>
+          <Add />
+        </NewVariableIcon>{' '}
+        New Variable
+      </NewVariableButton>
     ) : null;
   }
 
@@ -72,7 +79,10 @@ export const NumberCatalog = ({
     <div css={wrapperStyles}>
       <div css={numberCatalogMenuStyles}>
         {isFlagEnabled('DATA_DRAWER') && (
-          <NewVariableButton onClick={toggleAddNewVariable}>
+          <NewVariableButton
+            onClick={toggleAddNewVariable}
+            isBackgroundGrey={isBackgroundGrey}
+          >
             <NewVariableIcon>
               <Add />
             </NewVariableIcon>{' '}
@@ -146,5 +156,9 @@ const NewVariableButton = styled.button<{ isBackgroundGrey?: boolean }>(
     bottom: '24px',
     textAlign: 'left',
     display: 'flex',
+    width: '100%',
+    position: 'sticky',
+    top: 0,
+    zIndex: '10',
   })
 );
