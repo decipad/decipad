@@ -1,0 +1,39 @@
+import { describe } from 'vitest';
+import { GrowableDataView } from './GrowableDataView';
+import { SuperArrayBuffer } from './SuperArrayBuffer';
+
+describe('GrowableDataView', () => {
+  it('handles a byte', () => {
+    const dv = new GrowableDataView();
+    dv.setUint8(0, 42);
+    expect(dv.getUint8(0)).toBe(42);
+  });
+
+  it('handles two buffers with a byte each', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 1 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint8(0, 42);
+    dv.setUint8(1, 43);
+    expect(buf.subBufferCount).toBe(2);
+    expect(dv.getUint8(0)).toBe(42);
+    expect(dv.getUint8(1)).toBe(43);
+  });
+
+  it('handles two buffers with a uint32 each', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 4 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint32(0, 42);
+    dv.setUint32(4, 43);
+    expect(buf.subBufferCount).toBe(2);
+    expect(dv.getUint32(0)).toBe(42);
+    expect(dv.getUint32(4)).toBe(43);
+  });
+
+  it.only('a small page size', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 1 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint32(0, 42);
+    expect(buf.subBufferCount).toBe(5);
+    expect(dv.getUint32(0)).toBe(42);
+  });
+});

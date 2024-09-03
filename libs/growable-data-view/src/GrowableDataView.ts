@@ -1,32 +1,14 @@
-import type { DeepNonNullable } from 'utility-types';
 import { SuperArrayBuffer } from './SuperArrayBuffer';
-
-export interface WriteSerializedColumnOptions {
-  pageSize?: number;
-}
-
-export type AllWriteSerializedColumnOptions =
-  DeepNonNullable<WriteSerializedColumnOptions>;
-
-const defaults: AllWriteSerializedColumnOptions = {
-  pageSize: 1024 * 10,
-};
 
 export class GrowableDataView implements DataView {
   private buf: SuperArrayBuffer;
-  private dataViews: DataView[] = [];
-  private options: AllWriteSerializedColumnOptions;
 
   get byteOffset() {
     return 0;
   }
 
-  constructor(
-    buffer: SuperArrayBuffer,
-    options: WriteSerializedColumnOptions = defaults
-  ) {
+  constructor(buffer: SuperArrayBuffer = new SuperArrayBuffer()) {
     this.buf = buffer;
-    this.options = { ...defaults, ...options };
   }
 
   get buffer(): ArrayBuffer {
@@ -49,28 +31,28 @@ export class GrowableDataView implements DataView {
   }
 
   getFloat32(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 4).getFloat32(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 4).getFloat32(0, littleEndian);
   }
   getFloat64(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 8).getFloat64(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 8).getFloat64(0, littleEndian);
   }
   getInt8(byteOffset: number): number {
-    return this.getDataView(byteOffset, 1).getInt8(byteOffset);
+    return this.getDataView(byteOffset, 1).getInt8(0);
   }
   getInt16(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 2).getInt16(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 2).getInt16(0, littleEndian);
   }
   getInt32(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 4).getInt32(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 4).getInt32(0, littleEndian);
   }
   getUint8(byteOffset: number): number {
-    return this.getDataView(byteOffset, 1).getUint8(byteOffset);
+    return this.getDataView(byteOffset, 1).getUint8(0);
   }
   getUint16(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 2).getUint16(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 2).getUint16(0, littleEndian);
   }
   getUint32(byteOffset: number, littleEndian?: boolean): number {
-    return this.getDataView(byteOffset, 4).getUint32(byteOffset, littleEndian);
+    return this.getDataView(byteOffset, 4).getUint32(0, littleEndian);
   }
   getBigInt64(byteOffset: number, littleEndian?: boolean | undefined): bigint {
     return this.getDataView(byteOffset, 8).getBigInt64(
@@ -79,10 +61,7 @@ export class GrowableDataView implements DataView {
     );
   }
   getBigUint64(byteOffset: number, littleEndian?: boolean | undefined): bigint {
-    return this.getDataView(byteOffset, 8).getBigUint64(
-      byteOffset,
-      littleEndian
-    );
+    return this.getDataView(byteOffset, 8).getBigUint64(0, littleEndian);
   }
 
   setFloat32(
@@ -90,69 +69,61 @@ export class GrowableDataView implements DataView {
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 4).setFloat32(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 4).setFloat32(0, value, littleEndian);
   }
   setFloat64(
     byteOffset: number,
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 8).setFloat64(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 8).setFloat64(0, value, littleEndian);
   }
   setInt8(byteOffset: number, value: number): void {
-    this.getDataView(byteOffset, 1).setInt8(byteOffset, value);
+    this.getDataView(byteOffset, 1).setInt8(0, value);
   }
   setInt16(
     byteOffset: number,
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 2).setInt16(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 2).setInt16(0, value, littleEndian);
   }
   setInt32(
     byteOffset: number,
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 4).setInt32(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 4).setInt32(0, value, littleEndian);
   }
   setUint8(byteOffset: number, value: number): void {
-    this.getDataView(byteOffset, 1).setUint8(byteOffset, value);
+    this.getDataView(byteOffset, 1).setUint8(0, value);
   }
   setUint16(
     byteOffset: number,
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 2).setUint16(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 2).setUint16(0, value, littleEndian);
   }
   setUint32(
     byteOffset: number,
     value: number,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 4).setUint32(byteOffset, value, littleEndian);
+    this.getDataView(byteOffset, 4).setUint32(0, value, littleEndian);
   }
   setBigInt64(
     byteOffset: number,
     value: bigint,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 8).setBigInt64(
-      byteOffset,
-      value,
-      littleEndian
-    );
+    this.getDataView(byteOffset, 8).setBigInt64(0, value, littleEndian);
   }
   setBigUint64(
     byteOffset: number,
     value: bigint,
     littleEndian?: boolean | undefined
   ): void {
-    this.getDataView(byteOffset, 8).setBigUint64(
-      byteOffset,
-      value,
-      littleEndian
-    );
+    this.getDataView(byteOffset, 8).setBigUint64(0, value, littleEndian);
   }
 }

@@ -1,12 +1,29 @@
 import { getDefined } from '@decipad/utils';
+import { DeepNonNullable } from 'utility-types';
 
 const MAX_ARRAY_BUFFER_LENGTH = 20_000_000;
 
+export interface SuperArrayBufferOptions {
+  pageSize?: number;
+}
+
+const defaults: SuperArrayBufferOptions = {
+  pageSize: MAX_ARRAY_BUFFER_LENGTH,
+};
+
 export class SuperArrayBuffer implements ArrayBuffer {
   #subBuffers: Array<ArrayBuffer>;
+  #options: DeepNonNullable<SuperArrayBufferOptions>;
 
-  constructor(initialMinions: Array<ArrayBuffer> = []) {
+  constructor(
+    initialMinions: Array<ArrayBuffer> = [],
+    options: SuperArrayBufferOptions = defaults
+  ) {
     this.#subBuffers = initialMinions;
+    this.#options = {
+      ...options,
+      pageSize: options.pageSize ?? MAX_ARRAY_BUFFER_LENGTH,
+    };
   }
 
   get byteLength(): number {
@@ -16,11 +33,15 @@ export class SuperArrayBuffer implements ArrayBuffer {
     );
   }
 
+  get subBufferCount(): number {
+    return this.#subBuffers.length;
+  }
+
   resize(newSize: number) {
     while (this.byteLength < newSize) {
       const missing = newSize - this.byteLength;
       this.#subBuffers.push(
-        new ArrayBuffer(Math.min(missing, MAX_ARRAY_BUFFER_LENGTH))
+        new ArrayBuffer(Math.min(missing, this.#options.pageSize))
       );
     }
   }
@@ -55,10 +76,11 @@ export class SuperArrayBuffer implements ArrayBuffer {
     let bufferIndex = -1;
     for (const buf of this.#subBuffers) {
       bufferIndex += 1;
-      if (buf.byteLength + offset <= byteOffset) {
+      const maxOffset = buf.byteLength + offset;
+      if (maxOffset > byteOffset) {
         return [buf, offset, bufferIndex];
       }
-      offset += buf.byteLength;
+      offset = maxOffset;
     }
     return [undefined, offset, bufferIndex];
   }
@@ -87,19 +109,27 @@ export class SuperArrayBuffer implements ArrayBuffer {
     // and stick then on the new contiguous buffer
     {
       const sourceFirstBuffer = new Uint8Array(buffer);
+      const sourceMaxEndOffset = Math.min(
+        relativeEndOffset,
+        buffer.byteLength - 1
+      );
       let readIndex = relativeStartOffset;
-      while (readIndex <= relativeEndOffset) {
+      while (readIndex <= sourceMaxEndOffset) {
         writeIndex += 1;
         newIntermediaryBuffer[writeIndex] = sourceFirstBuffer[readIndex];
         readIndex += 1;
+        writeIndex += 1;
       }
     }
 
     // if we still have pending bytes from the next sub-buffers,
     // we need to yank these and insert them on the new contiguous buffer
-    const currentBufferIndex = bufferIndex + 1;
+    let currentBufferIndex = bufferIndex + 1;
     while (writeIndex < byteLength) {
-      const currentBuffer = getDefined(this.#subBuffers[currentBufferIndex]);
+      const currentBuffer = getDefined(
+        this.#subBuffers[currentBufferIndex],
+        `could not find buffer in pos ${currentBufferIndex}`
+      );
       let readIndex = -1;
       const copyByteCount = Math.min(currentBuffer.byteLength, byteLength);
       let pendingCopyByteCount = copyByteCount;
@@ -111,11 +141,13 @@ export class SuperArrayBuffer implements ArrayBuffer {
         writeIndex += 1;
       }
       this.#subBuffers[currentBufferIndex] = currentBuffer.slice(copyByteCount);
+      currentBufferIndex += 1;
     }
 
-    this.#subBuffers[bufferIndex + 1] = replacingBuffer;
+    const resultBuffer = newIntermediaryBuffer.buffer;
+    this.#subBuffers.splice(bufferIndex + 1, 0, resultBuffer);
 
-    return [replacingBuffer, 0];
+    return [resultBuffer, 0];
   }
 
   getDataView(byteOffset: number, byteLength: number): DataView {
