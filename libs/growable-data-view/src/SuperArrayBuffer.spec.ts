@@ -29,7 +29,7 @@ describe('GrowableDataView', () => {
     expect(dv.getUint32(4)).toBe(43);
   });
 
-  it.only('a small page size', () => {
+  it('a small page size', () => {
     const buf = new SuperArrayBuffer(undefined, { pageSize: 1 });
     const dv = new GrowableDataView(buf);
     dv.setUint32(0, 42);
