@@ -1362,7 +1362,7 @@ describe('deserializeResult', () => {
     });
   });
 
-  it.only('should deserialize a tree with no children', async () => {
+  it('should deserialize a tree with no children', async () => {
     const result = deserializeResult(
       createSerializedResult(
         [
@@ -1376,16 +1376,18 @@ describe('deserializeResult', () => {
           ...[11n, 35n, 10n], // child count
           ...[12n, 10n, 5n], // tree 1
           ...[12n, 15n, 5n], // tree 2
-          ...[11n, 45n, 10n],
-          ...[13n, 0n, 0n],
-          ...[11n, 55n, 10n],
-          ...[11n, 65n, 10n],
-          ...[11n, 75n, 10n],
-          ...[11n, 85n, 10n],
-          ...[13n, 0n, 0n],
-          ...[11n, 95n, 10n],
-          ...[11n, 105n, 10n],
-          ...[11n, 115n, 10n],
+          // tree 1
+          ...[11n, 45n, 10n], // tree 1 root
+          ...[13n, 0n, 0n], // tree 1 root aggregation
+          ...[11n, 55n, 10n], // tree 1 originalCardinality
+          ...[11n, 65n, 10n], // tree 1 column length
+          ...[11n, 75n, 10n], // tree 1 child count
+          // tree 2
+          ...[11n, 85n, 10n], // tree 2 root
+          ...[13n, 0n, 0n], // tree 2 root aggregation
+          ...[11n, 95n, 10n], // tree 2 originalCardinality
+          ...[11n, 105n, 10n], // tree 2 column length
+          ...[11n, 115n, 10n], // tree 2 child count
         ],
         [
           1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67,

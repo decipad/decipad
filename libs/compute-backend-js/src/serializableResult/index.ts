@@ -962,32 +962,24 @@ const deserializeResultIter = (
       // columnLength
       // ...([name, aggregation | undefined][])
       // children[]
-      const length = Number(typeDescription[typeDescriptionPointer + 2]);
-      console.log('typeDescriptionPointer', typeDescriptionPointer);
-      typeDescriptionPointer += 1;
-      const root = deserializeResultIter(
-        data,
-        typeDescription,
-        typeDescriptionPointer
-      );
+      let tdp = Number(typeDescription[typeDescriptionPointer * 3 + 1]);
+      // const length = Number(typeDescription[typeDescriptionPointer + 2]);
+      console.log('tdp', tdp);
+      const root = deserializeResultIter(data, typeDescription, tdp);
       if (root === undefined) {
         throw new Error('Root is undefined');
       }
       if (root.value === null) {
         throw new Error('Root is null');
       }
-      typeDescriptionPointer += 1;
-      const rootAggregation = deserializeResultIter(
-        data,
-        typeDescription,
-        typeDescriptionPointer
-      );
+      tdp += 1;
+      const rootAggregation = deserializeResultIter(data, typeDescription, tdp);
 
-      typeDescriptionPointer += 1;
+      tdp += 1;
       const originalCardinalityDeciNum = deserializeResultIter(
         data,
         typeDescription,
-        typeDescriptionPointer
+        tdp
       ) as Result<'number'>;
       if (originalCardinalityDeciNum.type.kind !== 'number') {
         throw new Error(
@@ -996,11 +988,11 @@ const deserializeResultIter = (
       }
       const originalCardinality = Number(originalCardinalityDeciNum.value.n);
 
-      typeDescriptionPointer += 1;
+      tdp += 1;
       const columnLength = deserializeResultIter(
         data,
         typeDescription,
-        typeDescriptionPointer
+        tdp
       ) as Result<'number'>;
 
       if (
@@ -1014,32 +1006,28 @@ const deserializeResultIter = (
       let columns: TreeColumn[] = [];
       const l = Number(columnLength.value.n);
       while (i < l) {
-        typeDescriptionPointer += 1;
+        tdp += 1;
         const columnName = deserializeResultIter(
           data,
           typeDescription,
-          typeDescriptionPointer
+          tdp
         ) as Result<'string'>;
 
         if (columnName.type.kind !== 'string') {
           throw new Error('Expected string');
         }
 
-        typeDescriptionPointer += 1;
-        let aggregation = deserializeResultIter(
-          data,
-          typeDescription,
-          typeDescriptionPointer
-        );
+        tdp += 1;
+        let aggregation = deserializeResultIter(data, typeDescription, tdp);
         columns.push({ name: columnName.value, aggregation: aggregation });
         i += 1;
       }
 
-      typeDescriptionPointer += 1;
+      tdp += 1;
       let childCountDeciNum = deserializeResultIter(
         data,
         typeDescription,
-        typeDescriptionPointer
+        tdp
       ) as Result<'number'>;
 
       const childCount = Number(childCountDeciNum.value.n);
@@ -1047,15 +1035,11 @@ const deserializeResultIter = (
       let j = 0;
       const children: Tree[] = [];
       while (j < childCount) {
-        typeDescriptionPointer += 1;
-        console.log(
-          'tdp',
-          Number(typeDescription[typeDescriptionPointer * 3 + 1])
-        );
+        tdp += 1;
         const child = deserializeResultIter(
           data,
           typeDescription,
-          Number(typeDescription[typeDescriptionPointer * 3 + 1])
+          tdp
         ) as Result<'tree'>;
         children.push(child.value);
         j += 1;
