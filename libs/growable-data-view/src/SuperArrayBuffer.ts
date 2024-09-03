@@ -3,14 +3,14 @@ import { getDefined } from '@decipad/utils';
 const MAX_ARRAY_BUFFER_LENGTH = 20_000_000;
 
 export class SuperArrayBuffer implements ArrayBuffer {
-  #minions: Array<ArrayBuffer>;
+  #subBuffers: Array<ArrayBuffer>;
 
   constructor(initialMinions: Array<ArrayBuffer> = []) {
-    this.#minions = initialMinions;
+    this.#subBuffers = initialMinions;
   }
 
   get byteLength(): number {
-    return this.#minions.reduce(
+    return this.#subBuffers.reduce(
       (carry, minion) => carry + minion.byteLength,
       0
     );
@@ -19,7 +19,7 @@ export class SuperArrayBuffer implements ArrayBuffer {
   resize(newSize: number) {
     while (this.byteLength < newSize) {
       const missing = newSize - this.byteLength;
-      this.#minions.push(
+      this.#subBuffers.push(
         new ArrayBuffer(Math.min(missing, MAX_ARRAY_BUFFER_LENGTH))
       );
     }
@@ -27,7 +27,7 @@ export class SuperArrayBuffer implements ArrayBuffer {
 
   slice(begin: number, end = Infinity): ArrayBuffer {
     const sliceMinions: Array<ArrayBuffer> = [];
-    const minionCopy = [...this.#minions];
+    const minionCopy = [...this.#subBuffers];
     let offset = 0;
     while (offset < end && minionCopy.length > 0) {
       const nextMinion = getDefined(minionCopy.shift());
@@ -53,7 +53,7 @@ export class SuperArrayBuffer implements ArrayBuffer {
   ): [ArrayBuffer | undefined, number, number] {
     let offset = 0;
     let bufferIndex = -1;
-    for (const buf of this.#minions) {
+    for (const buf of this.#subBuffers) {
       bufferIndex += 1;
       if (buf.byteLength + offset <= byteOffset) {
         return [buf, offset, bufferIndex];
@@ -72,6 +72,50 @@ export class SuperArrayBuffer implements ArrayBuffer {
       // required part os contiguous
       return [buffer, relativeStartOffset];
     }
+
+    // the bytes we're looking for reside in more than one buffer,
+    // which means that we need to yank the relevant bytes from the
+    // the relevant buffers, put them on a new buffer and insert that
+    // buffer into the sub-buffer collection
+    const replacingBuffer = buffer.slice(0, relativeStartOffset - 1);
+    this.#subBuffers[bufferIndex] = replacingBuffer;
+
+    const newIntermediaryBuffer = new Uint8Array(byteLength);
+    let writeIndex = -1;
+
+    // yank remaining bytes from current sub-buffer
+    // and stick then on the new contiguous buffer
+    {
+      const sourceFirstBuffer = new Uint8Array(buffer);
+      let readIndex = relativeStartOffset;
+      while (readIndex <= relativeEndOffset) {
+        writeIndex += 1;
+        newIntermediaryBuffer[writeIndex] = sourceFirstBuffer[readIndex];
+        readIndex += 1;
+      }
+    }
+
+    // if we still have pending bytes from the next sub-buffers,
+    // we need to yank these and insert them on the new contiguous buffer
+    const currentBufferIndex = bufferIndex + 1;
+    while (writeIndex < byteLength) {
+      const currentBuffer = getDefined(this.#subBuffers[currentBufferIndex]);
+      let readIndex = -1;
+      const copyByteCount = Math.min(currentBuffer.byteLength, byteLength);
+      let pendingCopyByteCount = copyByteCount;
+      const currentBufferSource = new Uint8Array(currentBuffer);
+      while (pendingCopyByteCount > 0) {
+        readIndex += 1;
+        newIntermediaryBuffer[writeIndex] = currentBufferSource[readIndex];
+        pendingCopyByteCount -= 1;
+        writeIndex += 1;
+      }
+      this.#subBuffers[currentBufferIndex] = currentBuffer.slice(copyByteCount);
+    }
+
+    this.#subBuffers[bufferIndex + 1] = replacingBuffer;
+
+    return [replacingBuffer, 0];
   }
 
   getDataView(byteOffset: number, byteLength: number): DataView {
@@ -84,6 +128,6 @@ export class SuperArrayBuffer implements ArrayBuffer {
   }
 
   get [Symbol.toStringTag](): string {
-    return Object.prototype.toString.call(this.#minions[0]);
+    return Object.prototype.toString.call(this.#subBuffers[0]);
   }
 }
