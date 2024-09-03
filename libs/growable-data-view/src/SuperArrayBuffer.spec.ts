@@ -36,4 +36,14 @@ describe('GrowableDataView', () => {
     expect(buf.subBufferCount).toBe(5);
     expect(dv.getUint32(0)).toBe(42);
   });
+
+  it('a small page size and 2 sets', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 1 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint32(0, 42);
+    dv.setUint32(4, 43);
+    expect(buf.subBufferCount).toBe(10);
+    expect(dv.getUint32(0)).toBe(42);
+    expect(dv.getUint32(4)).toBe(43);
+  });
 });
