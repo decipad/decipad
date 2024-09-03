@@ -46,7 +46,7 @@ export class SuperArrayBuffer implements ArrayBuffer {
     }
   }
 
-  slice(begin: number, end = Infinity): ArrayBuffer {
+  slice(begin: number, end = Infinity): SuperArrayBuffer {
     const sliceMinions: Array<ArrayBuffer> = [];
     const minionCopy = [...this.#subBuffers];
     let offset = 0;

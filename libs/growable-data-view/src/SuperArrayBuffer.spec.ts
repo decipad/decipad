@@ -46,4 +46,24 @@ describe('GrowableDataView', () => {
     expect(dv.getUint32(0)).toBe(42);
     expect(dv.getUint32(4)).toBe(43);
   });
+
+  it('slices from one big buffer', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 1024 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint32(0, 42);
+    const slicedBuffer = buf.slice(0, 4);
+    expect(slicedBuffer.byteLength).toBe(4);
+    const dv2 = new GrowableDataView(slicedBuffer);
+    expect(dv2.getUint32(0)).toBe(42);
+  });
+
+  it('slices from many buffers', () => {
+    const buf = new SuperArrayBuffer(undefined, { pageSize: 1 });
+    const dv = new GrowableDataView(buf);
+    dv.setUint32(0, 42);
+    const slicedBuffer = buf.slice(0, 4);
+    expect(slicedBuffer.byteLength).toBe(4);
+    const dv2 = new GrowableDataView(slicedBuffer);
+    expect(dv2.getUint32(0)).toBe(42);
+  });
 });
