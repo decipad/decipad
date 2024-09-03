@@ -1254,7 +1254,7 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper826(arg0, arg1, arg2) {
+export function __wbindgen_closure_wrapper823(arg0, arg1, arg2) {
     const ret = makeMutClosure(arg0, arg1, 186, __wbg_adapter_28);
     return addHeapObject(ret);
 };

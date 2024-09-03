@@ -1,0 +1,30 @@
+{
+  "name": "super-array-buffer",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/languagparse/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "options": {
+        "lintFilePatterns": ["libs/parse/**/*.ts"],
+        "maxWarnings": 0
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/libs/parse"],
+      "options": {
+        "command": "npx vitest --run",
+        "cwd": "libs/super-array-buffer"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "yarn tsc -b libs/super-array-buffer"
+      }
+    }
+  },
+  "tags": []
+}
