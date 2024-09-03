@@ -3,6 +3,7 @@ import {
   MyEditor,
   MyElement,
   MyNode,
+  VariableDateElement,
   VariableExpressionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
@@ -73,6 +74,27 @@ export const proxyFactories = {
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'expression' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableExpressionElement) => {
+        const [caption, expression] = node.children;
+        return {
+          name: caption.children[0].text,
+          value: expression.children[0].text,
+          color: caption.color,
+        };
+      },
+      actions: {
+        setName: (node, editor: MyEditor, name: string) =>
+          setNodeText(editor, node.children[0], name),
+        setValue: (node, editor: MyEditor, value: string) =>
+          setNodeText(editor, node.children[1], value),
+        setColor: (node, editor: MyEditor, color: string | undefined) =>
+          setNodeProperty(editor, node.children[0], 'color', color),
+      },
+    }),
+  },
+  dateVariable: {
+    match: { type: ELEMENT_VARIABLE_DEF, variant: 'date' },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: VariableDateElement) => {
         const [caption, expression] = node.children;
         return {
           name: caption.children[0].text,

@@ -5,6 +5,7 @@ import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from './ProxyStringField';
 import { ProxyColorDropdownField } from './ProxyColorDropdownField';
 import { css } from '@emotion/react';
+import { ProxyDateField } from './ProxyDateField';
 
 const containerStyles = css({
   display: 'flex',
@@ -130,9 +131,35 @@ const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
   </div>
 );
 
+const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({
+  proxy: { properties, actions, nodes },
+}) => (
+  <div css={containerStyles}>
+    <ProxyStringField
+      label="Variable name"
+      property={properties.name}
+      onChange={actions.setName}
+      disabled={nodes.length > 1}
+    />
+
+    <ProxyDateField
+      label="Value"
+      property={properties.value}
+      onChange={actions.setValue}
+    />
+
+    <ProxyColorDropdownField
+      label="Variable color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </div>
+);
+
 export const proxyFormsByKey: {
   [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
   sliderVariable: SliderVariableForm,
   expressionVariable: ExpressionVariableForm,
+  dateVariable: DateVariableForm,
 };
