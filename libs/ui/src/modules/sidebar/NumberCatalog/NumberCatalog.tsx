@@ -26,7 +26,11 @@ interface NumberCatalogProps {
   onDragEnd?: (e: React.DragEvent) => void;
   items: Record<string, NumberCatalogItemType[]>;
   alignment?: 'right' | 'left';
-  isBackgroundGrey?: boolean;
+  /* This is needed because we're using the same component twice
+   * and in a specific case, the background is grey and to make the button
+   * sticky, we need to setup a background colour
+   */
+  overrideNewVarButtonBgColour?: boolean;
 
   toggleAddNewVariable: () => void;
   editVariable: (id: string) => void;
@@ -38,7 +42,7 @@ export const NumberCatalog = ({
   items = {},
   toggleAddNewVariable,
   editVariable,
-  isBackgroundGrey,
+  overrideNewVarButtonBgColour,
 }: NumberCatalogProps) => {
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -110,7 +114,7 @@ export const NumberCatalog = ({
                 },
               });
             }}
-            isBackgroundGrey={isBackgroundGrey}
+            isBackgroundGrey={overrideNewVarButtonBgColour}
           >
             <NewVariableIcon>
               <Add />

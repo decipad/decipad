@@ -97,7 +97,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
           onDragEnd={onDragEnd}
           toggleAddNewVariable={setAddVariable}
           editVariable={setEditingVariable}
-          isBackgroundGrey={true}
+          overrideNewVarButtonBgColour={true}
         />
       </NavigationComponentSidebar>
     </ErrorBoundary>
