@@ -39,6 +39,13 @@
         "lintFilePatterns": ["apps/docs/**/*.{js,ts}"],
         "maxWarnings": 0
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx vitest --run --config ../../vitest.base.config.ts",
+        "cwd": "apps/docs"
+      }
     }
   },
   "scripts": {
