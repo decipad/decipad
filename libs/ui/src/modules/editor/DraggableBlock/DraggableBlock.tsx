@@ -5,6 +5,7 @@ import { ComponentProps, FC, HTMLProps, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 
 import { TabElement } from '@decipad/editor-types';
+import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { Path } from 'slate';
 import { Rotate } from '../../../icons';
 import {
@@ -18,7 +19,6 @@ import { blockAlignment, editorLayout } from '../../../styles';
 import { BlockDragHandle } from '../BlockDragHandle/BlockDragHandle';
 import { EditorBlock } from '../EditorBlock/EditorBlock';
 import { NewElementLine } from '../NewElementLine/NewElementLine';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -53,6 +53,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly showLine?: boolean;
 
@@ -80,15 +81,18 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   // Downloadable
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
-  readonly onExportToExcel?: () => void;
   readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
+
+  readonly elementId?: string;
 }
 // eslint-disable-next-line complexity
 export const DraggableBlock = ({
   isSelected = false,
   isHidden = false,
   isBeingDragged = false,
+
+  elementId,
 
   dragSource,
   blockRef,
@@ -97,6 +101,7 @@ export const DraggableBlock = ({
   tabs = [],
 
   onMoveToTab,
+  onMakeFullWidth,
   onMouseDown,
   onAnnotation,
   onDelete,
@@ -126,7 +131,6 @@ export const DraggableBlock = ({
 
   isDownloadable,
   onDownload,
-  onExportToExcel,
   handleDownloadChart,
   needsUpgrade = false,
   path,
@@ -157,6 +161,7 @@ export const DraggableBlock = ({
       {...props}
     >
       <div
+        data-element-id={elementId}
         css={[
           {
             display: 'grid',
@@ -226,6 +231,7 @@ export const DraggableBlock = ({
             onDuplicate={onDuplicate}
             onShowHide={onShowHide}
             onMoveToTab={onMoveToTab}
+            onMakeFullWidth={onMakeFullWidth}
             tabs={tabs}
             showEyeLabel={showEyeLabel}
             showAddBlock={!isHidden && !insideLayout}
@@ -233,7 +239,6 @@ export const DraggableBlock = ({
             aiPanel={aiPanel}
             isDownloadable={isDownloadable}
             onDownload={onDownload}
-            onExportToExcel={onExportToExcel}
             handleDownloadChart={handleDownloadChart}
             needsUpgrade={needsUpgrade}
             path={path}
@@ -263,6 +268,7 @@ export const DraggableBlock = ({
         <div
           css={[
             isHidden ? hiddenEditorBlockStyle : {},
+            isHidden ? hideOnPrint : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
             // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
             !insideLayout &&

@@ -28,7 +28,7 @@ import {
   Download,
   DragHandle,
   Duplicate,
-  Export,
+  FullWidthLayout,
   Hide,
   Link,
   Move,
@@ -139,6 +139,7 @@ interface BlockDragHandleProps {
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
     text: string;
@@ -147,7 +148,6 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
-  readonly onExportToExcel?: () => void;
   readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
   readonly path?: Path;
@@ -171,11 +171,11 @@ export const BlockDragHandle = ({
   onDuplicate = noop,
   onMoveToTab,
   onCopyHref,
+  onMakeFullWidth,
   dependenciesForBlock,
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
-  onExportToExcel = noop,
   handleDownloadChart,
   path,
 }: BlockDragHandleProps): ReturnType<FC> => {
@@ -323,20 +323,20 @@ export const BlockDragHandle = ({
             </MenuItem>
           )}
           {isDownloadable && (
-            <>
-              <MenuItem icon={<Download />} onSelect={onDownload}>
-                <p>Download as CSV</p>
-              </MenuItem>
-              <MenuItem icon={<Export />} onSelect={onExportToExcel}>
-                <p>Open in Excel</p>
-              </MenuItem>
-            </>
+            <MenuItem icon={<Download />} onSelect={onDownload}>
+              <p>Download as CSV</p>
+            </MenuItem>
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
           {isFlagEnabled('ENABLE_COMMENTS') && (
             <MenuItem icon={<Chat />} onSelect={onAnnotation}>
               Comment
+            </MenuItem>
+          )}
+          {onMakeFullWidth && (
+            <MenuItem icon={<FullWidthLayout />} onSelect={onMakeFullWidth}>
+              Full width
             </MenuItem>
           )}
           <MenuItem disabled>

@@ -6,6 +6,7 @@ import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { PermissionType } from '../../types';
 import * as S from './styles';
+import { useSetDataDrawerVar } from './hooks';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -71,6 +72,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     onDragOver,
   } = useDraggingScroll<HTMLDivElement>();
 
+  useSetDataDrawerVar();
+
   const showSidebar = getShowSidebar(props, sidebarComponent);
   const isInEditorSidebar = sidebarComponent === 'annotations';
 
@@ -83,13 +86,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         ref={scrollToRef}
         isInEditorSidebar={isInEditorSidebar}
       >
-        <SidebarExtra
-          showSidebar={!!leftSidebar}
-          sidebarComponent={'navigation-sidebar'}
-          position="left"
-        >
-          {leftSidebar}
-        </SidebarExtra>
+        {leftSidebar && (
+          <SidebarExtra
+            isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
+            showSidebar={!!leftSidebar}
+            sidebarComponent={'navigation-sidebar'}
+            position="left"
+          >
+            {leftSidebar}
+          </SidebarExtra>
+        )}
         <S.ArticleWrapper
           isEmbed={isEmbed}
           ref={articleRef}
@@ -101,12 +107,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               ref={overflowingDiv}
               id="overflowing-editor"
             >
-              {!isInEditorSidebar && <SketchyTopRightEditorCorner />}
               <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
-                <S.PaddingEditor>
-                  {isInEditorSidebar && <SketchyTopRightEditorCorner />}
-                  {notebook}
-                </S.PaddingEditor>
+                <S.PaddingEditor>{notebook}</S.PaddingEditor>
                 <S.InEditorSidebar
                   id={IN_EDITOR_SIDEBAR_ID}
                 ></S.InEditorSidebar>
@@ -127,6 +129,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         <SidebarExtra
           showSidebar={showSidebar}
           sidebarComponent={sidebarComponent}
+          isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
         >
           {sidebar}
         </SidebarExtra>
@@ -138,9 +141,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
 const SidebarExtra: FC<{
   showSidebar: boolean;
   sidebarComponent: SidebarComponent;
+  isDataDrawerOpen: boolean;
   children: ReactNode;
   position?: 'left' | 'right';
-}> = ({ showSidebar, sidebarComponent, children, position = 'right' }) => {
+}> = ({
+  showSidebar,
+  sidebarComponent,
+  children,
+  position = 'right',
+  isDataDrawerOpen,
+}) => {
   if (!showSidebar) {
     return null;
   }
@@ -150,16 +160,12 @@ const SidebarExtra: FC<{
   }
 
   return (
-    <S.AsideWrapper sidebarComponent={sidebarComponent} position={position}>
+    <S.AsideWrapper
+      sidebarComponent={sidebarComponent}
+      position={position}
+      isDataDrawerOpen={isDataDrawerOpen}
+    >
       {children}
     </S.AsideWrapper>
   );
 };
-
-const SketchyTopRightEditorCorner: FC = () => (
-  <S.TopRightWrapper>
-    <div>
-      <div />
-    </div>
-  </S.TopRightWrapper>
-);

@@ -110,22 +110,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             />
           )}
 
-          <div
-            css={css([
-              deciOverflowYStyles,
-              {
-                width: '100%',
-                overflowY: 'auto',
-                overflowX: 'hidden',
-              },
-              {
-                '& > div > div[role="menu"]': {
-                  margin: '-16px -8px',
-                  gridTemplateColumns: '1fr',
-                },
-              },
-            ])}
-          >
+          <div css={tabWrapperStyles}>
             <TabsContent name="variable">{variable}</TabsContent>
             <TabsContent name="block">{block}</TabsContent>
             <TabsContent name="format">{format}</TabsContent>
@@ -135,3 +120,14 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     </div>
   );
 };
+
+const tabWrapperStyles = css(deciOverflowYStyles, {
+  width: '100%',
+  overflowY: 'auto',
+  overflowX: 'hidden',
+
+  '& > div > div[role="menu"]': {
+    margin: '-16px -8px',
+    gridTemplateColumns: '1fr',
+  },
+});

@@ -1,6 +1,6 @@
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
+import { snapshot, Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/013-new-welcome.json';
 import { doubleClickCell } from '../utils/page/Table';
 
@@ -187,7 +187,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       method: 'link',
       link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
       firstRowHeader: false,
-      varName: 'Variable',
+      varName: 'TableImported',
     });
 
     await expect(
@@ -196,14 +196,17 @@ test('check calculations from CSVs imported with link work across tabs @imports 
   });
 
   await test.step('add formula that uses the integration table', async () => {
+    await notebook.selectLastParagraph();
     await notebook.addFormula(
       'CalculationIntegrationTable',
-      'count(Variable.A)'
+      'count(TableImported.A)'
     );
-    await expect(page.getByTestId('number-result:20')).toBeVisible();
+    await expect(
+      page.getByTestId('code-line-result:20').getByTestId('number-result:20')
+    ).toBeVisible();
   });
 
-  await test.step('seperate calculation and source table into different tabs', async () => {
+  await test.step('separate calculation and source table into different tabs', async () => {
     await notebook.createTab('Another Tab');
     await notebook.selectTab('New Tab');
     await notebook.moveToTab(1, 'Another Tab');
@@ -216,7 +219,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await notebook.selectTab('New Tab');
 
     await expect(
-      page.getByTestId('integration-block').filter({ hasText: /Variable/ })
+      page.getByTestId('integration-block').filter({ hasText: /TableImported/ })
     ).toBeHidden();
   });
 
@@ -239,6 +242,10 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await unregisteredUserNotebook.waitForEditorToLoad();
     await unregisteredUserPage.getByText('Try Decipad').waitFor();
     await unregisteredUserNotebook.selectTab('New Tab');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
     await expect(
       unregisteredUserPage.getByTestId('number-result:20'),
       'Formula that uses integration from another tab has a calculation error or never loads'
@@ -321,11 +328,17 @@ test('csv calculations propagate @csv', async ({
     varName: 'Funnel',
   });
 
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await testUser.page.waitForTimeout(Timeouts.computerDelay);
+
   // to be removed once smart refs autoresolve works on column refs
   await notebook.addFormula(
     'ClosedLookup',
     `lookup(Funnel, Funnel.Stage == "Closed").London`
   );
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await testUser.page.waitForTimeout(Timeouts.computerDelay);
 
   // to be removed when autosesolve smart refs work on charts
   await testUser.page.getByTestId('chart-settings-button').first().click();

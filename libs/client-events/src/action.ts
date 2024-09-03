@@ -76,6 +76,13 @@ type Action =
       };
     }
   | {
+      action: 'Toggle Width Button Clicked';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+        button_location: 'block menu' | 'shortcut button';
+      };
+    }
+  | {
       action: 'Notebook Share Link Copied';
       props: {
         notebook_id?: string;
@@ -179,6 +186,14 @@ type Action =
       props: {
         notebook_id?: string;
         analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Data Drawer Opened';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+        drawer_trigger: 'sidebar' | 'inline number';
       };
     }
 

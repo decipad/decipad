@@ -1,6 +1,9 @@
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
-import type { Result } from '@decipad/language-interfaces';
+import type {
+  AutocompleteNameWithSerializedType,
+  Result,
+} from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
   serializeType,
@@ -307,6 +310,7 @@ it('can pass on injected data', async () => {
     'external-reference-id': {
       type: serializeType(t.column(t.string())),
       value: ['Hello', 'World'],
+      meta: undefined,
     },
   };
   expect(
@@ -468,21 +472,31 @@ describe('tooling data', () => {
     const names = await computer.getNamesDefined();
     expect(names).toMatchObject([
       {
-        kind: 'variable',
+        autocompleteGroup: 'variable',
         name: 'A',
-        type: { kind: 'number' },
-      },
+        kind: 'number',
+        serializedType: {
+          kind: 'number',
+        },
+      } satisfies AutocompleteNameWithSerializedType<'number'>,
       {
-        kind: 'function',
+        autocompleteGroup: 'function',
         name: 'f',
-        type: { kind: 'function' },
-      },
+        kind: 'function',
+        serializedType: {
+          kind: 'function',
+          name: 'exprRef_block_1',
+        },
+      } satisfies AutocompleteNameWithSerializedType<'function'>,
       {
-        kind: 'variable',
+        autocompleteGroup: 'variable',
         name: 'C',
-        type: { kind: 'number' },
-      },
-    ]);
+        kind: 'number',
+        serializedType: {
+          kind: 'number',
+        },
+      } satisfies AutocompleteNameWithSerializedType<'number'>,
+    ] satisfies AutocompleteNameWithSerializedType[]);
   });
 
   it('can get a statement', async () => {
@@ -712,6 +726,7 @@ it('can list tables and columns', async () => {
         "columnName": "A",
         "readableTableName": "table",
         "result": Object {
+          "meta": [Function],
           "type": Object {
             "cellType": Object {
               "kind": "number",
@@ -743,6 +758,7 @@ it('can list tables and columns', async () => {
         "columnName": "B",
         "readableTableName": "table",
         "result": Object {
+          "meta": [Function],
           "type": Object {
             "cellType": Object {
               "kind": "string",
@@ -769,6 +785,7 @@ it('can list tables and columns', async () => {
         "columnName": "C",
         "readableTableName": "table",
         "result": Object {
+          "meta": [Function],
           "type": Object {
             "cellType": Object {
               "date": "day",
