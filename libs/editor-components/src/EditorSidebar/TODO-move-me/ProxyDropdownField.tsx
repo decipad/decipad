@@ -33,6 +33,8 @@ export const ProxyDropdownField = <T extends string>({
         <MenuItem
           key={option}
           icon={iconForValue(option)}
+          // Palette icons used by ProxyColorDropdownField are not square
+          squareIcon={false}
           css={{ columnGap: '6px' }}
           onSelect={() => onChange(editor, option)}
           selected={varies ? false : option === property.value}
