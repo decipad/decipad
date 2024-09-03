@@ -3,6 +3,7 @@ import { type NodeProxiesByKey } from './sidebarNodeProxies';
 import { validateSliders } from './validateSliders';
 import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from './ProxyStringField';
+import { ProxyColorDropdownField } from './ProxyColorDropdownField';
 
 const normalizeNumber = (value: string, allowNegative: boolean) => {
   let normalizedValue = value;
@@ -87,6 +88,12 @@ const SliderForm: FC<ProxyFormProps<'slider'>> = ({
           error={validationErrors.step}
         />
       </InputFieldHorizontalGroup>
+
+      <ProxyColorDropdownField
+        label="Variable color"
+        property={properties.color}
+        onChange={actions.setColor}
+      />
     </div>
   );
 };

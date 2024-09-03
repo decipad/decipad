@@ -106,6 +106,7 @@ export { Number } from './Number';
 export { OpenAi } from './OpenAi';
 export { OptionOff } from './OptionOff';
 export { OptionOn } from './OptionOn';
+export { Palette } from './Palette';
 export { Paperclip } from './Paperclip';
 export { Pdf } from './Pdf';
 export { Percentage } from './Percentage';

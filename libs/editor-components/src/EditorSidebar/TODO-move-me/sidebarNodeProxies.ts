@@ -48,6 +48,7 @@ export const proxyFactories = {
         return {
           name: caption.children[0].text,
           defaultValue: slider.value,
+          color: caption.color,
           ...pick(slider, ['max', 'min', 'step']),
         };
       },
@@ -62,6 +63,8 @@ export const proxyFactories = {
           setNodeProperty(editor, node.children[2], 'step', step),
         setDefaultValue: (node, editor: MyEditor, defaultValue: string) =>
           setNodeProperty(editor, node.children[2], 'value', defaultValue),
+        setColor: (node, editor: MyEditor, color: string | undefined) =>
+          setNodeProperty(editor, node.children[0], 'color', color),
       },
     }),
   },

@@ -11,7 +11,6 @@ const iconWrapperStyles = css({
   display: 'grid',
   alignItems: 'center',
   height: '16px',
-  width: '16px',
 });
 
 const childrenWrapperStyles = css({
