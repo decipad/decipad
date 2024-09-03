@@ -3,6 +3,7 @@ import {
   MyEditor,
   MyElement,
   MyNode,
+  VariableExpressionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import { createMultipleNodeProxyFactory } from './createMultipleNodeProxyFactory';
@@ -40,7 +41,7 @@ const setNodeText = (editor: MyEditor, node: MyElement, text: string) => {
 };
 
 export const proxyFactories = {
-  slider: {
+  sliderVariable: {
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'slider' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableSliderElement) => {
@@ -63,6 +64,27 @@ export const proxyFactories = {
           setNodeProperty(editor, node.children[2], 'step', step),
         setDefaultValue: (node, editor: MyEditor, defaultValue: string) =>
           setNodeProperty(editor, node.children[2], 'value', defaultValue),
+        setColor: (node, editor: MyEditor, color: string | undefined) =>
+          setNodeProperty(editor, node.children[0], 'color', color),
+      },
+    }),
+  },
+  expressionVariable: {
+    match: { type: ELEMENT_VARIABLE_DEF, variant: 'expression' },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: VariableExpressionElement) => {
+        const [caption, expression] = node.children;
+        return {
+          name: caption.children[0].text,
+          value: expression.children[0].text,
+          color: caption.color,
+        };
+      },
+      actions: {
+        setName: (node, editor: MyEditor, name: string) =>
+          setNodeText(editor, node.children[0], name),
+        setValue: (node, editor: MyEditor, value: string) =>
+          setNodeText(editor, node.children[1], value),
         setColor: (node, editor: MyEditor, color: string | undefined) =>
           setNodeProperty(editor, node.children[0], 'color', color),
       },

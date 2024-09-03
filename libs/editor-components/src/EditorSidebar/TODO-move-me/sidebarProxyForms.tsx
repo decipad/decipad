@@ -4,6 +4,13 @@ import { validateSliders } from './validateSliders';
 import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from './ProxyStringField';
 import { ProxyColorDropdownField } from './ProxyColorDropdownField';
+import { css } from '@emotion/react';
+
+const containerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+});
 
 const normalizeNumber = (value: string, allowNegative: boolean) => {
   let normalizedValue = value;
@@ -27,7 +34,7 @@ interface ProxyFormProps<K extends keyof NodeProxiesByKey> {
   proxy: NodeProxiesByKey[K];
 }
 
-const SliderForm: FC<ProxyFormProps<'slider'>> = ({
+const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
   proxy: { properties, actions, nodes },
 }) => {
   const validationErrors = useMemo(
@@ -46,7 +53,7 @@ const SliderForm: FC<ProxyFormProps<'slider'>> = ({
   );
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div css={containerStyles}>
       <ProxyStringField
         label="Variable name"
         property={properties.name}
@@ -98,8 +105,34 @@ const SliderForm: FC<ProxyFormProps<'slider'>> = ({
   );
 };
 
+const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
+  proxy: { properties, actions, nodes },
+}) => (
+  <div css={containerStyles}>
+    <ProxyStringField
+      label="Variable name"
+      property={properties.name}
+      onChange={actions.setName}
+      disabled={nodes.length > 1}
+    />
+
+    <ProxyStringField
+      label="Value"
+      property={properties.value}
+      onChange={actions.setValue}
+    />
+
+    <ProxyColorDropdownField
+      label="Variable color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </div>
+);
+
 export const proxyFormsByKey: {
   [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
-  slider: SliderForm,
+  sliderVariable: SliderVariableForm,
+  expressionVariable: ExpressionVariableForm,
 };
