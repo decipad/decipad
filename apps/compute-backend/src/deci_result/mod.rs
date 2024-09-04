@@ -280,13 +280,13 @@ fn serialize_result_iter(
                 // Serialize original cardinality
                 next_results.push(Some(DeciResult::ArbitraryFraction(
                     tree.original_cardinality.to_bigint().unwrap(),
-                    1.to_bigint().unwrap(),
+                    BigInt::from(1),
                 )));
 
                 // Serialize column length
                 next_results.push(Some(DeciResult::ArbitraryFraction(
                     tree.columns.len().to_bigint().unwrap(),
-                    1.to_bigint().unwrap(),
+                    BigInt::from(1),
                 )));
 
                 // Serialize columns
@@ -300,7 +300,7 @@ fn serialize_result_iter(
                 // Serialize child count
                 next_results.push(Some(DeciResult::ArbitraryFraction(
                     tree.children.len().to_bigint().unwrap(),
-                    1.to_bigint().unwrap(),
+                    BigInt::from(1),
                 )));
 
                 // Serialize children
@@ -1207,8 +1207,8 @@ mod serialize_result_tests {
             columns: vec![TreeColumn {
                 name: "Col1".to_string(),
                 aggregation: Some(DeciResult::ArbitraryFraction(
-                    1.to_bigint().unwrap(),
-                    1.to_bigint().unwrap(),
+                    BigInt::from(1),
+                    BigInt::from(1),
                 )),
             }],
             original_cardinality: 1,
