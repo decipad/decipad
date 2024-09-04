@@ -39,6 +39,7 @@ export class Notebook {
   readonly dataDrawer: Locator;
   readonly dataDrawerWrapper: Locator;
   readonly dataDrawerUnitPicker: Locator;
+  readonly commentsSidebar: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -76,6 +77,7 @@ export class Notebook {
     this.dataDrawer = page.getByTestId('data-drawer');
     this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
     this.dataDrawerUnitPicker = page.getByTestId('data-drawer-unit-picker');
+    this.commentsSidebar = page.getByTestId('comment-sidebar');
   }
 
   /**
@@ -295,7 +297,7 @@ export class Notebook {
    */
   async deleteTab(selector: string | number) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page.getByTestId('tab-options-menu').getByText('Delete').click();
+    await this.page.getByText('Delete Tab').click();
   }
 
   /**
@@ -337,10 +339,7 @@ export class Notebook {
   async hideTab(selector: string | number) {
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Hide from reader')
-      .click();
+    await this.page.getByText('Hide from reader').click();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
   }
@@ -360,10 +359,7 @@ export class Notebook {
     await expect(
       this.page.getByRole('menuitem', { name: /Change icon/ })
     ).toBeDisabled();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Show to reader')
-      .click();
+    await this.page.getByText('Show to reader').click();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
   }
@@ -411,10 +407,7 @@ export class Notebook {
     option: 'To the left' | 'To the right' | 'To the start' | 'To the end'
   ) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByRole('menuitem', { name: /Move tab/ })
-      .hover();
+    await this.page.getByRole('menuitem', { name: /Move tab/ }).hover();
     await this.page
       .getByRole('menuitem', { name: new RegExp(`${option}$`) })
       .first()
@@ -1886,7 +1879,7 @@ export class Notebook {
 
         // check if integrations get stuck loading, the code base uses loading-results & loading-animation
         await expect(
-          this.page.getByTestId('loading-animation'),
+          this.page.getByTestId('loading-animation').first(),
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
@@ -1920,5 +1913,65 @@ export class Notebook {
       .getByTestId(`number-catalogue-${name}`)
       .last()
       .dragTo(this.page.locator('body'), { targetPosition: selection });
+  }
+
+  /**
+   * Add Comment to open comments thread
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addCommentToOpenThread('this is my comment');
+   * ```
+   */
+  async addCommentToOpenThread(comment: string) {
+    await this.page.getByPlaceholder('Add a comment').fill(comment);
+    await this.page.keyboard.press('Enter');
+  }
+
+  /**
+   * Opens the comments sidebar
+   *
+   * Or it doesn't do anything if the comments sidebar is already opened.
+   *
+   */
+  public async openCommentsSidebar(): Promise<void> {
+    if (await this.isCommentSidebarOpen()) {
+      return;
+    }
+    await this.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .click();
+  }
+
+  /**
+   * Add Comment to notebook block
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addCommentToBlock(0,'this is my comment');
+   * ```
+   */
+  public async addCommentToBlock(
+    block: number,
+    comment: string
+  ): Promise<void> {
+    await this.page.getByTestId('drag-handle').nth(block).hover();
+    await this.page.getByRole('button', { name: 'Chat' }).nth(block).click();
+    await this.addCommentToOpenThread(comment);
+  }
+
+  public async closeCommentsSidebar(): Promise<void> {
+    if (!(await this.isCommentSidebarOpen())) {
+      return;
+    }
+    await this.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .click();
+  }
+
+  public async isCommentSidebarOpen(): Promise<boolean> {
+    return this.commentsSidebar.isVisible();
   }
 }
