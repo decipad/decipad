@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { SerializedTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { N } from '@decipad/number';

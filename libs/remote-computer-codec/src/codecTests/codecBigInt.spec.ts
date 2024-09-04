@@ -1,3 +1,4 @@
+import { beforeEach, expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { encodeBigInt } from '../encode/encodeBigInt';
 import { decodeBigInt } from '../decode/decodeBigInt';
