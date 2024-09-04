@@ -1,13 +1,16 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
-use crate::types::types::{DateSpecificity, Row, Table};
+use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
+use conv::TryInto;
+use csv::Error;
 use js_sys::{BigUint64Array, Object, Uint8Array};
 use num_bigint::{BigInt, Sign};
-use std::str::FromStr;
 use num_traits::{One, Signed, ToPrimitive, Zero};
 use std::mem::size_of;
+use std::result;
+use std::str::FromStr;
 use std::{collections::HashMap, io::ErrorKind};
 use wasm_bindgen::prelude::*;
 
@@ -58,8 +61,9 @@ enum ResultType {
     TypeError = 9,
     Pending = 10,
     ArbitraryFraction = 11,
+    Tree = 12,
+    Undefined = 13,
 }
-
 
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
@@ -90,7 +94,6 @@ pub fn decode_big_int(buffer: &Uint8Array, mut offset: usize) -> (BigInt, usize)
     (value, offset)
 }
 
-
 pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult, JsValue> {
     // Check if the value is an object
     if !value.is_object() {
@@ -116,18 +119,23 @@ pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult,
 }
 
 fn serialize_result_iter(
-    results: &[DeciResult],
+    results: &[Option<DeciResult>],
     type_array: &mut Vec<usize>,
     data_array: &mut Vec<u8>,
     data_length: &mut usize,
 ) -> Result<(), ErrorKind> {
-    let mut next_results: Vec<DeciResult> = Vec::new();
+    let mut next_results: Vec<Option<DeciResult>> = Vec::new();
 
     let initial_type_array_length = type_array.len();
-    for result in results {
+    for result_option in results {
+        if result_option.is_none() {
+            type_array.extend_from_slice(&[ResultType::Undefined as usize, 0, 0]);
+            continue;
+        }
+        let result = result_option.clone().unwrap();
         match result {
             DeciResult::Boolean(value) => {
-                data_array.push(if *value { 1 } else { 0 });
+                data_array.push(if value { 1 } else { 0 });
                 type_array.extend_from_slice(&[
                     ResultType::Boolean as usize,
                     *data_length as usize,
@@ -147,8 +155,8 @@ fn serialize_result_iter(
             }
 
             DeciResult::ArbitraryFraction(n, d) => {
-                let numerator_offset = encode_big_int(data_array, *data_length, n);
-                let denominator_offset = encode_big_int(data_array, numerator_offset, d);
+                let numerator_offset = encode_big_int(data_array, *data_length, &n);
+                let denominator_offset = encode_big_int(data_array, numerator_offset, &d);
 
                 type_array.extend_from_slice(&[
                     ResultType::ArbitraryFraction as usize,
@@ -169,7 +177,7 @@ fn serialize_result_iter(
                 *data_length += bytes.len();
             }
             DeciResult::Date(date, specificity) => {
-                data_array.extend_from_slice(&[*specificity as u8]);
+                data_array.extend_from_slice(&[specificity as u8]);
 
                 let mut length = 1;
                 if let Some(date) = date {
@@ -194,7 +202,7 @@ fn serialize_result_iter(
                 ]);
 
                 for value in values {
-                    next_results.push(value.clone());
+                    next_results.push(Some(value.clone()));
                 }
             }
             DeciResult::Range(range_values) => {
@@ -230,22 +238,66 @@ fn serialize_result_iter(
                 ]);
 
                 if let Some(index_name) = &table.index_name {
-                    next_results.push(DeciResult::String(index_name.clone()));
+                    next_results.push(Some(DeciResult::String(index_name.clone())));
                 } else {
-                    next_results.push(DeciResult::Column(Vec::new()));
+                    next_results.push(Some(DeciResult::Column(Vec::new())));
                 }
 
                 if let Some(delegates_index_to) = &table.delegates_index_to {
-                    next_results.push(DeciResult::String(delegates_index_to.clone()));
+                    next_results.push(Some(DeciResult::String(delegates_index_to.clone())));
                 } else {
-                    next_results.push(DeciResult::Column(Vec::new()));
+                    next_results.push(Some(DeciResult::Column(Vec::new())));
                 }
 
                 for name in &table.column_names {
-                    next_results.push(DeciResult::String(name.clone()));
+                    next_results.push(Some(DeciResult::String(name.clone())));
                 }
                 for column in &table.columns {
-                    next_results.push(DeciResult::Column(column.clone()));
+                    next_results.push(Some(DeciResult::Column(column.clone())));
+                }
+            }
+
+            DeciResult::Tree(tree) => {
+                type_array.extend_from_slice(&[
+                    ResultType::Tree as usize,
+                    0, // placeholder value
+                    5 + 2 * tree.columns.len() + tree.children.len(),
+                ]);
+
+                // Serialize root
+                next_results.push(Some(*tree.root.clone()));
+
+                // Serialize root aggregation
+                next_results.push(
+                    (tree
+                        .root_aggregation
+                        .as_ref()
+                        .map(|boxed| (**boxed).clone())),
+                );
+
+                // Serialize original cardinality
+                next_results.push(Some(DeciResult::Fraction(
+                    tree.original_cardinality as i64,
+                    1,
+                )));
+
+                // Serialize column length
+                next_results.push(Some(DeciResult::Fraction(tree.columns.len() as i64, 1)));
+
+                // Serialize columns
+                for column in &tree.columns {
+                    next_results.push(Some(DeciResult::String(column.name.clone())));
+                    next_results.push(Some(
+                        column.aggregation.clone().unwrap_or((DeciResult::Pending)),
+                    ));
+                }
+
+                // Serialize child count
+                next_results.push(Some(DeciResult::Fraction(tree.children.len() as i64, 1)));
+
+                // Serialize children
+                for child in &tree.children {
+                    next_results.push(Some(DeciResult::Tree(child.clone())));
                 }
             }
 
@@ -257,12 +309,12 @@ fn serialize_result_iter(
                 ]);
 
                 // Serialize row index name
-                next_results.push(DeciResult::String(row.row_index_name.clone()));
+                next_results.push(Some(DeciResult::String(row.row_index_name.clone())));
 
                 // Serialize each cell
                 for (name, value) in &row.cells {
-                    next_results.push(DeciResult::String(name.clone()));
-                    next_results.push(value.clone());
+                    next_results.push(Some(DeciResult::String(name.clone())));
+                    next_results.push(Some(value.clone()));
                 }
             }
 
@@ -281,7 +333,7 @@ fn serialize_result_iter(
                 ]);
             }
             DeciResult::ArbitraryFraction(_, _) => {
-              return Err(ErrorKind::Unsupported);
+                return Err(ErrorKind::Unsupported);
             }
         }
     }
@@ -292,6 +344,7 @@ fn serialize_result_iter(
         if type_array[i] != ResultType::Column as usize
             && type_array[i] != ResultType::Table as usize
             && type_array[i] != ResultType::Row as usize
+            && type_array[i] != ResultType::Tree as usize
         {
             continue;
         }
@@ -313,7 +366,7 @@ fn serialize_result_internal(result: DeciResult) -> Result<SerializedResult, Err
     let mut data_length = 0;
 
     serialize_result_iter(
-        &[result],
+        &[Some(result)],
         &mut type_array,
         &mut data_array,
         &mut data_length,
@@ -336,7 +389,7 @@ pub fn serialize_result(result: DeciResult) -> Object {
     let mut data_length = 0;
 
     serialize_result_iter(
-        &[result],
+        &[Some(result)],
         &mut type_array,
         &mut data_array,
         &mut data_length,
@@ -361,7 +414,7 @@ fn deserialize_result_internal(val: SerializedResult) -> Result<DeciResult, JsVa
     let type_description: Vec<u64> = val.type_array().to_vec();
     let data = val.data();
 
-    deserialize_data_iter(&data, &type_description, 0)
+    deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
 }
 
 pub fn deserialize_result(val: Object) -> Result<DeciResult, JsValue> {
@@ -369,14 +422,14 @@ pub fn deserialize_result(val: Object) -> Result<DeciResult, JsValue> {
     let type_description: Vec<u64> = serResult.type_array().to_vec();
     let data = serResult.data();
 
-    deserialize_data_iter(&data, &type_description, 0)
+    deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
 }
 
 fn deserialize_data_iter(
     data: &Uint8Array,
     type_description: &[u64],
     type_description_pointer: usize,
-) -> Result<DeciResult, JsValue> {
+) -> Result<Option<DeciResult>, JsValue> {
     let (is_compressed, result_type) =
         decode_number(type_description[3 * type_description_pointer]);
 
@@ -390,22 +443,26 @@ fn deserialize_data_iter(
     let length = type_description[3 * type_description_pointer + 2] as usize;
 
     match result_type {
-        ResultType::Boolean => Ok(DeciResult::Boolean(data.get_index(offset as u32) != 0)),
+        // TODO move this further down
+        ResultType::Undefined => Ok(None),
+        ResultType::Boolean => Ok(Some(DeciResult::Boolean(
+            data.get_index(offset as u32) != 0,
+        ))),
         ResultType::Fraction => {
             let numerator = read_i64_from_uint8array(data, offset);
             let denominator = read_i64_from_uint8array(data, offset + 8);
-            Ok(DeciResult::Fraction(numerator, denominator))
+            Ok(Some(DeciResult::Fraction(numerator, denominator)))
         }
         ResultType::ArbitraryFraction => {
             let (numerator, numerator_offset) = decode_big_int(data, offset);
             let (denominator, _denominator_offset) = decode_big_int(data, numerator_offset);
-            Ok(DeciResult::ArbitraryFraction(numerator, denominator))
+            Ok(Some(DeciResult::ArbitraryFraction(numerator, denominator)))
         }
         ResultType::String => {
             let buffer = data.slice(offset as u32, (offset + length) as u32);
             let value = String::from_utf8(buffer.to_vec())
                 .map_err(|e| JsValue::from_str(&format!("Invalid UTF-8 sequence: {}", e)))?;
-            Ok(DeciResult::String(value))
+            Ok(Some(DeciResult::String(value)))
         }
         ResultType::Float => Err(JsValue::from_str("Floats are not supported yet")),
         ResultType::Date => {
@@ -429,7 +486,7 @@ fn deserialize_data_iter(
             } else {
                 None
             };
-            Ok(DeciResult::Date(date, date_specificity))
+            Ok(Some(DeciResult::Date(date, date_specificity)))
         }
         ResultType::Column => {
             let (is_compressed, _) = decode_number(type_description[3]);
@@ -437,16 +494,16 @@ fn deserialize_data_iter(
             let data_type_length = length;
 
             if !is_compressed {
-                let mut column = Vec::new();
+                let mut column: Vec<DeciResult> = Vec::new();
                 for i in data_type_offset..data_type_offset + data_type_length {
-                    let item = deserialize_data_iter(data, type_description, i)?;
+                    let item = deserialize_data_iter(data, type_description, i)?.unwrap();
                     column.push(item);
                 }
-                Ok(DeciResult::Column(column))
+                Ok(Some(DeciResult::Column(column)))
             } else {
                 let item_count = type_description[4] as usize;
                 let item_length = type_description[5] as usize;
-                let mut column = Vec::with_capacity(item_count);
+                let mut column: Vec<DeciResult> = Vec::with_capacity(item_count);
 
                 for i in 0..item_count {
                     let new_offset = offset + i * item_length;
@@ -455,10 +512,10 @@ fn deserialize_data_iter(
                     type_description_slice[1] = new_offset as u64;
                     type_description_slice[2] = item_length as u64;
 
-                    let item = deserialize_data_iter(data, &type_description_slice, 0)?;
+                    let item = deserialize_data_iter(data, &type_description_slice, 0)?.unwrap();
                     column.push(item);
                 }
-                Ok(DeciResult::Column(column))
+                Ok(Some(DeciResult::Column(column)))
             }
         }
         ResultType::Range => {
@@ -474,7 +531,7 @@ fn deserialize_data_iter(
             let start = DeciResult::Fraction(start_numerator, start_denominator);
             let end = DeciResult::Fraction(end_numerator, end_denominator);
 
-            Ok(DeciResult::Range(vec![start, end]))
+            Ok(Some(DeciResult::Range(vec![start, end])))
         }
         ResultType::Table => {
             let child_count = length;
@@ -486,7 +543,7 @@ fn deserialize_data_iter(
             // Deserialize index_name
             let index_name_result =
                 deserialize_data_iter(data, type_description, type_description_pointer + 1)?;
-            if let DeciResult::String(name) = index_name_result {
+            if let Some(DeciResult::String(name)) = index_name_result {
                 if !name.is_empty() {
                     index_name = Some(name);
                 }
@@ -495,7 +552,7 @@ fn deserialize_data_iter(
             // Deserialize delegates_index_to
             let delegates_index_to_result =
                 deserialize_data_iter(data, type_description, type_description_pointer + 2)?;
-            if let DeciResult::String(name) = delegates_index_to_result {
+            if let Some(DeciResult::String(name)) = delegates_index_to_result {
                 if !name.is_empty() {
                     delegates_index_to = Some(name);
                 }
@@ -508,7 +565,7 @@ fn deserialize_data_iter(
                     type_description,
                     type_description_pointer + 3 + i,
                 )?;
-                if let DeciResult::String(name) = column_name_result {
+                if let Some(DeciResult::String(name)) = column_name_result {
                     column_names.push(name);
                 } else {
                     return Err(JsValue::from_str("Expected string for column name"));
@@ -522,30 +579,115 @@ fn deserialize_data_iter(
                     type_description,
                     type_description_pointer + 3 + child_count + i,
                 )?;
-                if let DeciResult::Column(column_data) = column_result {
+                if let Some(DeciResult::Column(column_data)) = column_result {
                     columns.push(column_data);
                 } else {
                     return Err(JsValue::from_str("Expected column in table"));
                 }
             }
 
-            Ok(DeciResult::Table(Table {
+            Ok(Some(DeciResult::Table(Table {
                 index_name,
                 delegates_index_to,
                 column_names,
                 columns,
-            }))
+            })))
+        }
+
+        ResultType::Tree => {
+            let mut tdp = offset;
+            let root = deserialize_data_iter(data, type_description, tdp)?;
+            // .and_then(|opt| opt.ok_or(JsValue::from_str("Expected root")))?;
+            tdp += 1;
+
+            let root_aggregation = deserialize_data_iter(data, type_description, tdp)?;
+            tdp += 1;
+
+            let original_cardinality = match deserialize_data_iter(data, type_description, tdp)? {
+                Some(DeciResult::Fraction(n, _)) => n as usize,
+                _ => {
+                    return Err(JsValue::from_str(
+                        "Expected number for original cardinality",
+                    ))
+                }
+            };
+            tdp += 1;
+
+            let column_length = match deserialize_data_iter(data, type_description, tdp)? {
+                Some(DeciResult::Fraction(n, _)) => n as usize,
+                _ => return Err(JsValue::from_str("Expected number for column length")),
+            };
+            tdp += 1;
+
+            let mut columns = Vec::with_capacity(column_length);
+            for _ in 0..column_length {
+                let column_name = match deserialize_data_iter(data, type_description, tdp)? {
+                    Some(DeciResult::String(name)) => name,
+                    _ => return Err(JsValue::from_str("Expected string for column name")),
+                };
+                tdp += 1;
+
+                let aggregation = match deserialize_data_iter(data, type_description, tdp)? {
+                    Some(DeciResult::Pending) => None,
+                    result => Some(result),
+                };
+                tdp += 1;
+
+                columns.push(TreeColumn {
+                    name: column_name,
+                    aggregation: aggregation.flatten(),
+                });
+            }
+
+            let child_count = match deserialize_data_iter(data, type_description, tdp)? {
+                Some(DeciResult::Fraction(n, _)) => n as usize,
+                _ => return Err(JsValue::from_str("Expected number for child count")),
+            };
+            tdp += 1;
+
+            let mut children = Vec::with_capacity(child_count);
+            for _ in 0..child_count {
+                if let Some(DeciResult::Tree(child)) =
+                    deserialize_data_iter(data, type_description, tdp)?
+                {
+                    children.push(child);
+                } else {
+                    return Err(JsValue::from_str("Expected Tree for child"));
+                }
+                tdp += 1;
+            }
+
+            let matched = match root {
+                Some((root)) => {
+                    (Ok(Some(DeciResult::Tree(Tree {
+                        root: Box::new(root),
+                        root_aggregation: root_aggregation.map(|ra| Box::new(ra)),
+                        original_cardinality: if original_cardinality <= i64::MAX as usize {
+                            original_cardinality as i64
+                        } else {
+                            return Err(JsValue::from_str(
+                                "original_cardinality too large for i64",
+                            ));
+                        },
+                        children,
+                        columns,
+                    }))))
+                }
+                _ => (Err(JsValue::from_str("Expected root"))),
+            };
+
+            return matched;
         }
 
         ResultType::Row => {
             let row_length = length;
-            let mut cells = HashMap::new();
+            let mut cells: HashMap<String, DeciResult> = HashMap::new();
             let mut row_index_name = String::new();
 
             // Deserialize row index name
             let row_index_name_result =
                 deserialize_data_iter(data, type_description, type_description_pointer + 1)?;
-            if let DeciResult::String(name) = row_index_name_result {
+            if let Some(DeciResult::String(name)) = row_index_name_result {
                 row_index_name = name;
             } else {
                 return Err(JsValue::from_str("Row index name is not a string"));
@@ -564,20 +706,22 @@ fn deserialize_data_iter(
                     type_description_pointer + 2 + 2 * i + 1,
                 )?;
 
-                if let DeciResult::String(cell_name) = cell_name_result {
-                    cells.insert(cell_name, cell_value_result);
+                if let (Some(DeciResult::String(cell_name)), Some(cell_value)) =
+                    (cell_name_result, cell_value_result)
+                {
+                    cells.insert(cell_name, cell_value);
                 } else {
                     return Err(JsValue::from_str("Cell name is not a string"));
                 }
             }
 
-            Ok(DeciResult::Row(Row {
+            Ok(Some(DeciResult::Row(Row {
                 row_index_name,
                 cells,
-            }))
+            })))
         }
-        ResultType::TypeError => Ok(DeciResult::TypeError),
-        ResultType::Pending => Ok(DeciResult::Pending),
+        ResultType::TypeError => Ok(Some(DeciResult::TypeError)),
+        ResultType::Pending => Ok(Some(DeciResult::Pending)),
     }
 }
 
@@ -1021,6 +1165,104 @@ mod serialize_result_tests {
             .to_vec();
         assert_eq!(data, expected_data);
     }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_tree_with_no_children() {
+        let tree = DeciResult::Tree(Tree {
+            root: Box::new(DeciResult::Boolean(true)),
+            root_aggregation: None,
+            children: vec![],
+            columns: vec![TreeColumn {
+                name: "Col1".to_string(),
+                aggregation: Some(DeciResult::Fraction(1, 1)),
+            }],
+            original_cardinality: 1,
+        });
+
+        let result = serialize_result_internal(tree).unwrap();
+
+        assert_eq!(
+            result.type_array().to_vec(),
+            vec![
+                12, 1, 7, // tree
+                0, 0, 1, // root
+                13, 0, 0, // root aggregation
+                11, 1, 10, // originalCardinality
+                11, 11, 10, // column length
+                3, 21, 4, // Col1 name
+                11, 25, 10, // Col1 aggregation
+                11, 35, 10, // child count
+            ]
+        );
+
+        assert_eq!(
+            result.data().to_vec(),
+            vec![
+                1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
+                0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+            ]
+        );
+    }
+
+    // #[wasm_bindgen_test]
+    // fn test_serialize_tree() {
+    //     let tree = DeciResult::Tree(Tree {
+    //         root: Box::new(DeciResult::Boolean(true)),
+    //         root_aggregation: None,
+    //         children: vec![
+    //             Tree {
+    //                 root: Box::new(DeciResult::Fraction(1, 1)),
+    //                 root_aggregation: None,
+    //                 children: vec![],
+    //                 columns: vec![],
+    //                 original_cardinality: 0,
+    //             },
+    //             Tree {
+    //                 root: Box::new(DeciResult::Fraction(1, 1)),
+    //                 root_aggregation: None,
+    //                 children: vec![],
+    //                 columns: vec![],
+    //                 original_cardinality: 0,
+    //             },
+    //         ],
+    //         columns: vec![TreeColumn {
+    //             name: "Col1".to_string(),
+    //             aggregation: Some(DeciResult::Fraction(1, 1)),
+    //         }],
+    //         original_cardinality: 1,
+    //     });
+
+    //     let result = serialize_result_internal(tree).unwrap();
+
+    //     assert_eq!(
+    //         result.type_array().to_vec(),
+    //         vec![
+    //             12, 1, 9, // tree
+    //             0, 0, 1, // root
+    //             13, 0, 0, // root aggregation
+    //             11, 1, 10, // originalCardinality
+    //             11, 11, 10, // column length
+    //             3, 21, 4, // Col1 name
+    //             11, 25, 10, // Col1 aggregation
+    //             11, 35, 10, // child count
+    //             12, 10, 5, // tree 1
+    //             12, 15, 5, // tree 2
+    //             11, 45, 10, 13, 0, 0, 11, 55, 10, 11, 65, 10, 11, 75, 10, 11, 85, 10, 13, 0, 0, 11,
+    //             95, 10, 11, 105, 10, 11, 115, 10,
+    //         ]
+    //     );
+
+    //     assert_eq!(
+    //         result.data().to_vec(),
+    //         vec![
+    //             1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
+    //             0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+    //             1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
+    //             0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0,
+    //             1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+    //         ]
+    //     );
+    // }
 
     #[wasm_bindgen_test]
     fn test_serialize_type_error() {

@@ -956,15 +956,7 @@ const deserializeResultIter = (
     }
 
     case ResultType.Tree: {
-      // root
-      // rootAggregation | undefined
-      // originalCardinality
-      // columnLength
-      // ...([name, aggregation | undefined][])
-      // children[]
       let tdp = Number(typeDescription[typeDescriptionPointer * 3 + 1]);
-      // const length = Number(typeDescription[typeDescriptionPointer + 2]);
-      console.log('tdp', tdp);
       const root = deserializeResultIter(data, typeDescription, tdp);
       if (root === undefined) {
         throw new Error('Root is undefined');
