@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, bench } from 'vitest';
 import { SuperArrayBuffer } from './SuperArrayBuffer';
 
