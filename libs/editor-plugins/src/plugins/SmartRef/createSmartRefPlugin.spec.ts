@@ -1,3 +1,4 @@
+import { it, vi, expect, beforeEach } from 'vitest';
 import type { Computer } from '@decipad/computer-interfaces';
 import type {
   CodeLineElement,
@@ -20,7 +21,6 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import type { BaseEditor } from 'slate';
 import { Editor } from 'slate';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
-import { vi, expect, beforeEach, it } from 'vitest';
 import { getComputer } from '@decipad/computer';
 
 type VarAndCol = [string, string?];
@@ -84,7 +84,7 @@ it('can turn text into smartrefs', async () => {
 
   const names = (await computer.getNamesDefined()).flatMap(
     (n): [VarAndCol, VarAndCol][] => {
-      if (n.kind === 'variable' && n.blockId) {
+      if (n.autocompleteGroup === 'variable' && n.blockId) {
         return [[[n.name], [n.blockId]]];
       }
       if (n.kind === 'column' && n.blockId && n.columnId) {
@@ -126,10 +126,10 @@ it('can turn text into smartrefs (columns edition)', async () => {
 
   const names = (await computer.getNamesDefined()).flatMap(
     (n): [VarAndCol, VarAndCol][] => {
-      if (n.kind === 'variable' && n.blockId) {
+      if (n.autocompleteGroup === 'variable' && n.blockId) {
         return [[[n.name], [n.blockId]]];
       }
-      if (n.kind === 'column' && n.blockId && n.columnId) {
+      if (n.autocompleteGroup === 'column' && n.blockId && n.columnId) {
         return [
           [n.name.split('.') as [string, string], [n.blockId, n.columnId]],
         ];
