@@ -3,10 +3,8 @@ extern crate wasm_bindgen_test;
 use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
-use conv::TryInto;
-use csv::Error;
 use js_sys::{BigUint64Array, Object, Uint8Array};
-use num_bigint::{BigInt, Sign};
+use num_bigint::{BigInt, Sign, ToBigInt, ToBigUint};
 use num_traits::{One, Signed, ToPrimitive, Zero};
 use std::mem::size_of;
 use std::result;
@@ -65,15 +63,18 @@ enum ResultType {
     Undefined = 13,
 }
 
-pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: &BigInt) -> usize {
+pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
     let bytes = value.to_signed_bytes_le();
     let len = bytes.len() as u32;
+
     buffer.push((len) as u8);
     buffer.push((len >> 8) as u8);
     buffer.push((len >> 16) as u8);
     buffer.push((len >> 24) as u8);
+
     bytes.iter().for_each(|byte| buffer.push(*byte));
+
     offset + len as usize
 }
 
@@ -157,13 +158,14 @@ fn serialize_result_iter(
             DeciResult::ArbitraryFraction(n, d) => {
                 let numerator_offset = encode_big_int(data_array, *data_length, &n);
                 let denominator_offset = encode_big_int(data_array, numerator_offset, &d);
+                let length = denominator_offset - *data_length;
 
                 type_array.extend_from_slice(&[
                     ResultType::ArbitraryFraction as usize,
                     *data_length as usize,
-                    denominator_offset,
+                    length,
                 ]);
-                *data_length += denominator_offset;
+                *data_length += length;
             }
 
             DeciResult::String(value) => {
@@ -276,13 +278,16 @@ fn serialize_result_iter(
                 );
 
                 // Serialize original cardinality
-                next_results.push(Some(DeciResult::Fraction(
-                    tree.original_cardinality as i64,
-                    1,
+                next_results.push(Some(DeciResult::ArbitraryFraction(
+                    tree.original_cardinality.to_bigint().unwrap(),
+                    1.to_bigint().unwrap(),
                 )));
 
                 // Serialize column length
-                next_results.push(Some(DeciResult::Fraction(tree.columns.len() as i64, 1)));
+                next_results.push(Some(DeciResult::ArbitraryFraction(
+                    tree.columns.len().to_bigint().unwrap(),
+                    1.to_bigint().unwrap(),
+                )));
 
                 // Serialize columns
                 for column in &tree.columns {
@@ -293,7 +298,10 @@ fn serialize_result_iter(
                 }
 
                 // Serialize child count
-                next_results.push(Some(DeciResult::Fraction(tree.children.len() as i64, 1)));
+                next_results.push(Some(DeciResult::ArbitraryFraction(
+                    tree.children.len().to_bigint().unwrap(),
+                    1.to_bigint().unwrap(),
+                )));
 
                 // Serialize children
                 for child in &tree.children {
@@ -597,14 +605,13 @@ fn deserialize_data_iter(
         ResultType::Tree => {
             let mut tdp = offset;
             let root = deserialize_data_iter(data, type_description, tdp)?;
-            // .and_then(|opt| opt.ok_or(JsValue::from_str("Expected root")))?;
             tdp += 1;
 
             let root_aggregation = deserialize_data_iter(data, type_description, tdp)?;
             tdp += 1;
 
             let original_cardinality = match deserialize_data_iter(data, type_description, tdp)? {
-                Some(DeciResult::Fraction(n, _)) => n as usize,
+                Some(DeciResult::ArbitraryFraction(n, _)) => n.to_usize().unwrap(),
                 _ => {
                     return Err(JsValue::from_str(
                         "Expected number for original cardinality",
@@ -614,7 +621,7 @@ fn deserialize_data_iter(
             tdp += 1;
 
             let column_length = match deserialize_data_iter(data, type_description, tdp)? {
-                Some(DeciResult::Fraction(n, _)) => n as usize,
+                Some(DeciResult::ArbitraryFraction(n, _)) => n.to_usize().unwrap(),
                 _ => return Err(JsValue::from_str("Expected number for column length")),
             };
             tdp += 1;
@@ -640,7 +647,7 @@ fn deserialize_data_iter(
             }
 
             let child_count = match deserialize_data_iter(data, type_description, tdp)? {
-                Some(DeciResult::Fraction(n, _)) => n as usize,
+                Some(DeciResult::ArbitraryFraction(n, _)) => n.to_usize().unwrap(),
                 _ => return Err(JsValue::from_str("Expected number for child count")),
             };
             tdp += 1;
@@ -742,6 +749,8 @@ fn decode_number(number: u64) -> (bool, ResultType) {
         9 => ResultType::TypeError,
         10 => ResultType::Pending,
         11 => ResultType::ArbitraryFraction,
+        12 => ResultType::Tree,
+        13 => ResultType::Undefined,
         _ => panic!("Invalid ResultType value: {}", original_number),
     };
 
@@ -839,6 +848,29 @@ mod serialize_result_tests {
     }
 
     #[wasm_bindgen_test]
+    fn test_serialize_column_of_arbitrary_fractions() {
+        let result = serialize_result_internal(DeciResult::Column(vec![
+            DeciResult::ArbitraryFraction(BigInt::from(1), BigInt::from(2)),
+            DeciResult::ArbitraryFraction(BigInt::from(3), BigInt::from(4)),
+            DeciResult::ArbitraryFraction(BigInt::from(5), BigInt::from(6)),
+            DeciResult::ArbitraryFraction(BigInt::from(7), BigInt::from(8)),
+        ]))
+        .unwrap();
+
+        assert_eq!(
+            result.type_array().to_vec(),
+            vec![4, 1, 4, 11, 0, 10, 11, 10, 10, 11, 20, 10, 11, 30, 10]
+        );
+        assert_eq!(
+            result.data().to_vec(),
+            vec![
+                1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 3, 1, 0, 0, 0, 4, 1, 0, 0, 0, 5, 1, 0, 0,
+                0, 6, 1, 0, 0, 0, 7, 1, 0, 0, 0, 8
+            ]
+        );
+    }
+
+    #[wasm_bindgen_test]
     fn test_serialize_neg_arbitrary_fraction() {
         let result = serialize_result_internal(DeciResult::ArbitraryFraction(
             BigInt::from(-1),
@@ -852,9 +884,9 @@ mod serialize_result_tests {
     #[wasm_bindgen_test]
     fn test_serialize_really_big_arbitrary_fraction() {
         let numerator =
-            BigInt::from_str("1189242266311298097986843979979816113623218530233116691614040514185247022195204198844876946793466766585567122298245572035602893621548531436948744330144832666119212097765405084496547968754459777242608939559827078370950263955706569157083419454002858062607403313379631011615034719463198885425053041533214276391294462878131935095911843534875187464576281961384589513841015342209735295593913297743190460395256449946622801655683395632954250335746706067480413944004242291424530217131889736651046664964054688638890098197338088365806846439851589037623048762666183525318766710116134286078596383357206224471031968005664344925563908503787189022850264597092446163614487870622937450201279974025663717864690129860114283018454698869499915778776199002005").unwrap();
+        BigInt::from_str("1189242266311298097986843979979816113623218530233116691614040514185247022195204198844876946793466766585567122298245572035602893621548531436948744330144832666119212097765405084496547968754459777242608939559827078370950263955706569157083419454002858062607403313379631011615034719463198885425053041533214276391294462878131935095911843534875187464576281961384589513841015342209735295593913297743190460395256449946622801655683395632954250335746706067480413944004242291424530217131889736651046664964054688638890098197338088365806846439851589037623048762666183525318766710116134286078596383357206224471031968005664344925563908503787189022850264597092446163614487870622937450201279974025663717864690129860114283018454698869499915778776199002005").unwrap();
         let denominator =
-            BigInt::from_str("5002009916778775199949688964548103824110689210964687173665204799721020547392260787844163616442907954620582209817873058093655294434665008691301744226027533836958706824316110176678135253816662678403267309851589346486085638808337918900988368864504694666401566379881317120354241922424004493140847606076475330524592365933865561082266499446525930640913477923193955925379022435101483159854831691826754647815784353481195905391318782644921936724123351403505245888913649174305161101369733133047062608582004549143807519656075593620590738707289559398062427779544578697456944805045677902129116662384410334478496341358451263982065302755428922217655856676643976496784488914025912207425814150404161966113320358123263116189799793486897908921136622429811").unwrap();
+        BigInt::from_str("5002009916778775199949688964548103824110689210964687173665204799721020547392260787844163616442907954620582209817873058093655294434665008691301744226027533836958706824316110176678135253816662678403267309851589346486085638808337918900988368864504694666401566379881317120354241922424004493140847606076475330524592365933865561082266499446525930640913477923193955925379022435101483159854831691826754647815784353481195905391318782644921936724123351403505245888913649174305161101369733133047062608582004549143807519656075593620590738707289559398062427779544578697456944805045677902129116662384410334478496341358451263982065302755428922217655856676643976496784488914025912207425814150404161966113320358123263116189799793486897908921136622429811").unwrap();
         let result =
             serialize_result_internal(DeciResult::ArbitraryFraction(numerator, denominator))
                 .unwrap();
@@ -1157,10 +1189,10 @@ mod serialize_result_tests {
         // Check data
         let data = result.data().to_vec();
         let expected_data = "exprRef_block_0_ind\
-                             exprRef_block_0_del\
-                             T1T2\
-                             ShortLonger string\
-                             Medium lengthVery long string here"
+                         exprRef_block_0_del\
+                         T1T2\
+                         ShortLonger string\
+                         Medium lengthVery long string here"
             .as_bytes()
             .to_vec();
         assert_eq!(data, expected_data);
@@ -1174,7 +1206,10 @@ mod serialize_result_tests {
             children: vec![],
             columns: vec![TreeColumn {
                 name: "Col1".to_string(),
-                aggregation: Some(DeciResult::Fraction(1, 1)),
+                aggregation: Some(DeciResult::ArbitraryFraction(
+                    1.to_bigint().unwrap(),
+                    1.to_bigint().unwrap(),
+                )),
             }],
             original_cardinality: 1,
         });
@@ -1204,65 +1239,74 @@ mod serialize_result_tests {
         );
     }
 
-    // #[wasm_bindgen_test]
-    // fn test_serialize_tree() {
-    //     let tree = DeciResult::Tree(Tree {
-    //         root: Box::new(DeciResult::Boolean(true)),
-    //         root_aggregation: None,
-    //         children: vec![
-    //             Tree {
-    //                 root: Box::new(DeciResult::Fraction(1, 1)),
-    //                 root_aggregation: None,
-    //                 children: vec![],
-    //                 columns: vec![],
-    //                 original_cardinality: 0,
-    //             },
-    //             Tree {
-    //                 root: Box::new(DeciResult::Fraction(1, 1)),
-    //                 root_aggregation: None,
-    //                 children: vec![],
-    //                 columns: vec![],
-    //                 original_cardinality: 0,
-    //             },
-    //         ],
-    //         columns: vec![TreeColumn {
-    //             name: "Col1".to_string(),
-    //             aggregation: Some(DeciResult::Fraction(1, 1)),
-    //         }],
-    //         original_cardinality: 1,
-    //     });
+    #[wasm_bindgen_test]
+    fn test_serialize_tree() {
+        let tree = DeciResult::Tree(Tree {
+            root: Box::new(DeciResult::Boolean(true)),
+            root_aggregation: None,
+            children: vec![
+                Tree {
+                    root: Box::new(DeciResult::ArbitraryFraction(
+                        BigInt::from(1),
+                        BigInt::from(1),
+                    )),
+                    root_aggregation: None,
+                    children: vec![],
+                    columns: vec![],
+                    original_cardinality: 0,
+                },
+                Tree {
+                    root: Box::new(DeciResult::ArbitraryFraction(
+                        BigInt::from(1),
+                        BigInt::from(1),
+                    )),
+                    root_aggregation: None,
+                    children: vec![],
+                    columns: vec![],
+                    original_cardinality: 0,
+                },
+            ],
+            columns: vec![TreeColumn {
+                name: "Col1".to_string(),
+                aggregation: Some(DeciResult::ArbitraryFraction(
+                    BigInt::from(1),
+                    BigInt::from(1),
+                )),
+            }],
+            original_cardinality: 1,
+        });
 
-    //     let result = serialize_result_internal(tree).unwrap();
+        let result = serialize_result_internal(tree).unwrap();
 
-    //     assert_eq!(
-    //         result.type_array().to_vec(),
-    //         vec![
-    //             12, 1, 9, // tree
-    //             0, 0, 1, // root
-    //             13, 0, 0, // root aggregation
-    //             11, 1, 10, // originalCardinality
-    //             11, 11, 10, // column length
-    //             3, 21, 4, // Col1 name
-    //             11, 25, 10, // Col1 aggregation
-    //             11, 35, 10, // child count
-    //             12, 10, 5, // tree 1
-    //             12, 15, 5, // tree 2
-    //             11, 45, 10, 13, 0, 0, 11, 55, 10, 11, 65, 10, 11, 75, 10, 11, 85, 10, 13, 0, 0, 11,
-    //             95, 10, 11, 105, 10, 11, 115, 10,
-    //         ]
-    //     );
+        assert_eq!(
+            result.type_array().to_vec(),
+            vec![
+                12, 1, 9, // tree
+                0, 0, 1, // root
+                13, 0, 0, // root aggregation
+                11, 1, 10, // originalCardinality
+                11, 11, 10, // column length
+                3, 21, 4, // Col1 name
+                11, 25, 10, // Col1 aggregation
+                11, 35, 10, // child count
+                12, 10, 5, // tree 1
+                12, 15, 5, // tree 2
+                11, 45, 10, 13, 0, 0, 11, 55, 10, 11, 65, 10, 11, 75, 10, 11, 85, 10, 13, 0, 0, 11,
+                95, 10, 11, 105, 10, 11, 115, 10,
+            ]
+        );
 
-    //     assert_eq!(
-    //         result.data().to_vec(),
-    //         vec![
-    //             1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
-    //             0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
-    //             1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
-    //             0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0,
-    //             1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
-    //         ]
-    //     );
-    // }
+        assert_eq!(
+            result.data().to_vec(),
+            vec![
+                1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
+                0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
+                0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0,
+                1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+            ]
+        );
+    }
 
     #[wasm_bindgen_test]
     fn test_serialize_type_error() {
@@ -1295,6 +1339,7 @@ mod deserialize_result_tests {
 
         SerializedResult::new(type_array_js, data_array_js)
     }
+
     #[wasm_bindgen_test]
     fn test_deserialize_boolean_true() {
         let serialized = create_serialized_result(vec![0, 0, 1], vec![1]);
@@ -1424,11 +1469,11 @@ mod deserialize_result_tests {
         let result = deserialize_result_internal(serialized).unwrap();
         if let DeciResult::ArbitraryFraction(numerator, denominator) = result {
             assert_eq!(numerator,
-                BigInt::from_str("1189242266311298097986843979979816113623218530233116691614040514185247022195204198844876946793466766585567122298245572035602893621548531436948744330144832666119212097765405084496547968754459777242608939559827078370950263955706569157083419454002858062607403313379631011615034719463198885425053041533214276391294462878131935095911843534875187464576281961384589513841015342209735295593913297743190460395256449946622801655683395632954250335746706067480413944004242291424530217131889736651046664964054688638890098197338088365806846439851589037623048762666183525318766710116134286078596383357206224471031968005664344925563908503787189022850264597092446163614487870622937450201279974025663717864690129860114283018454698869499915778776199002005").unwrap()
-            );
+                    BigInt::from_str("1189242266311298097986843979979816113623218530233116691614040514185247022195204198844876946793466766585567122298245572035602893621548531436948744330144832666119212097765405084496547968754459777242608939559827078370950263955706569157083419454002858062607403313379631011615034719463198885425053041533214276391294462878131935095911843534875187464576281961384589513841015342209735295593913297743190460395256449946622801655683395632954250335746706067480413944004242291424530217131889736651046664964054688638890098197338088365806846439851589037623048762666183525318766710116134286078596383357206224471031968005664344925563908503787189022850264597092446163614487870622937450201279974025663717864690129860114283018454698869499915778776199002005").unwrap()
+                );
             assert_eq!(denominator,
-                BigInt::from_str("5002009916778775199949688964548103824110689210964687173665204799721020547392260787844163616442907954620582209817873058093655294434665008691301744226027533836958706824316110176678135253816662678403267309851589346486085638808337918900988368864504694666401566379881317120354241922424004493140847606076475330524592365933865561082266499446525930640913477923193955925379022435101483159854831691826754647815784353481195905391318782644921936724123351403505245888913649174305161101369733133047062608582004549143807519656075593620590738707289559398062427779544578697456944805045677902129116662384410334478496341358451263982065302755428922217655856676643976496784488914025912207425814150404161966113320358123263116189799793486897908921136622429811").unwrap()
-            );
+                    BigInt::from_str("5002009916778775199949688964548103824110689210964687173665204799721020547392260787844163616442907954620582209817873058093655294434665008691301744226027533836958706824316110176678135253816662678403267309851589346486085638808337918900988368864504694666401566379881317120354241922424004493140847606076475330524592365933865561082266499446525930640913477923193955925379022435101483159854831691826754647815784353481195905391318782644921936724123351403505245888913649174305161101369733133047062608582004549143807519656075593620590738707289559398062427779544578697456944805045677902129116662384410334478496341358451263982065302755428922217655856676643976496784488914025912207425814150404161966113320358123263116189799793486897908921136622429811").unwrap()
+                );
         } else {
             panic!("Expected ArbitraryFraction result");
         }
@@ -1817,6 +1862,123 @@ mod deserialize_result_tests {
             );
         } else {
             panic!("Expected Table result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_tree_with_no_children() {
+        let serialized = create_serialized_result(
+            vec![
+                12, 1, 7, // tree
+                0, 0, 1, // root
+                13, 0, 0, // root aggregation
+                11, 1, 10, // originalCardinality
+                11, 11, 10, // column length
+                3, 21, 4, // Col1 name
+                11, 25, 10, // Col1 aggregation
+                11, 35, 10, // child count
+            ],
+            vec![
+                1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
+                0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+            ],
+        );
+
+        let result = deserialize_result_internal(serialized).unwrap();
+
+        if let DeciResult::Tree(tree) = result {
+            assert_eq!(*tree.root, DeciResult::Boolean(true));
+            assert!(tree.root_aggregation.is_none());
+            assert!(tree.children.is_empty());
+            assert_eq!(tree.columns.len(), 1);
+            assert_eq!(tree.columns[0].name, "Col1");
+            assert_eq!(
+                tree.columns[0].aggregation,
+                Some(DeciResult::ArbitraryFraction(
+                    BigInt::from(1),
+                    BigInt::from(1)
+                ))
+            );
+            assert_eq!(tree.original_cardinality, 1);
+        } else {
+            panic!("Expected Tree result");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_tree() {
+        let serialized = create_serialized_result(
+            vec![
+                12, 1, 9, // tree
+                0, 0, 1, // root
+                13, 0, 0, // root aggregation
+                11, 1, 10, // originalCardinality
+                11, 11, 10, // column length
+                3, 21, 4, // Col1 name
+                11, 25, 10, // Col1 aggregation
+                11, 35, 10, // child count
+                12, 10, 5, // tree 1
+                12, 15, 5, // tree 2
+                11, 45, 10, // tree 1 root
+                13, 0, 0, // tree 1 root aggregation
+                11, 55, 10, // tree 1 originalCardinality
+                11, 65, 10, // tree 1 column length
+                11, 75, 10, // tree 1 child count
+                11, 85, 10, // tree 2 root
+                13, 0, 0, // tree 2 root aggregation
+                11, 95, 10, // tree 2 originalCardinality
+                11, 105, 10, // tree 2 column length
+                11, 115, 10, // tree 2 child count
+            ],
+            vec![
+                1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 67, 111, 108, 49, 1,
+                0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
+                0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0,
+                1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
+            ],
+        );
+
+        let result = deserialize_result_internal(serialized).unwrap();
+
+        if let DeciResult::Tree(tree) = result {
+            assert_eq!(*tree.root, DeciResult::Boolean(true));
+            assert!(tree.root_aggregation.is_none());
+            assert_eq!(tree.children.len(), 2);
+            assert_eq!(tree.columns.len(), 1);
+            assert_eq!(tree.columns[0].name, "Col1");
+            assert_eq!(
+                tree.columns[0].aggregation,
+                Some(DeciResult::ArbitraryFraction(
+                    BigInt::from(1),
+                    BigInt::from(1)
+                ))
+            );
+            assert_eq!(tree.original_cardinality, 1);
+
+            // Check first child
+            let child1 = &tree.children[0];
+            assert_eq!(
+                *child1.root,
+                DeciResult::ArbitraryFraction(BigInt::from(1), BigInt::from(1))
+            );
+            assert!(child1.root_aggregation.is_none());
+            assert!(child1.children.is_empty());
+            assert!(child1.columns.is_empty());
+            assert_eq!(child1.original_cardinality, 0);
+
+            // Check second child
+            let child2 = &tree.children[1];
+            assert_eq!(
+                *child2.root,
+                DeciResult::ArbitraryFraction(BigInt::from(1), BigInt::from(1))
+            );
+            assert!(child2.root_aggregation.is_none());
+            assert!(child2.children.is_empty());
+            assert!(child2.columns.is_empty());
+            assert_eq!(child2.original_cardinality, 0);
+        } else {
+            panic!("Expected Tree result");
         }
     }
 

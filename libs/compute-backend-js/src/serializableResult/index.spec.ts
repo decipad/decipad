@@ -1362,7 +1362,7 @@ describe('deserializeResult', () => {
     });
   });
 
-  it('should deserialize a tree with no children', async () => {
+  it('should deserialize a tree', async () => {
     const result = deserializeResult(
       createSerializedResult(
         [
