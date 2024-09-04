@@ -7,7 +7,6 @@ export * from './EmptyColumn';
 export * from './FilteredColumn';
 export * from './FMappedColumn';
 export * from './GeneratorTable';
-export * from './GrowableDataView';
 export * from './LeanColumn';
 export * from './fromJS';
 export * from './MappedColumn';

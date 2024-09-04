@@ -1,36 +1,36 @@
 {
-  "name": "growable-data-view",
+  "name": "super-buffer",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/growable-data-view/src",
+  "sourceRoot": "libs/super-buffer/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/growable-data-view/**/*.ts"],
+        "lintFilePatterns": ["libs/super-buffer/**/*.ts"],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/coverage/libs/growable-data-view"],
+      "outputs": ["{workspaceRoot}/coverage/libs/super-buffer"],
       "options": {
         "command": "npx vitest --run",
-        "cwd": "libs/growable-data-view"
+        "cwd": "libs/super-buffer"
       }
     },
     "bench": {
       "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/coverage/libs/growable-data-view"],
+      "outputs": ["{workspaceRoot}/coverage/libs/super-buffer"],
       "options": {
         "command": "npx vitest bench",
-        "cwd": "libs/growable-data-view"
+        "cwd": "libs/super-buffer"
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn tsc -b libs/growable-data-view"
+        "command": "yarn tsc -b libs/super-buffer"
       }
     }
   },
