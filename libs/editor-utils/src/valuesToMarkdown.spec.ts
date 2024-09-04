@@ -598,7 +598,6 @@ Table1 = {
             max: '10',
             min: '0',
             step: '1',
-            value: '5',
             children: [
               {
                 text: '',
@@ -1015,9 +1014,9 @@ it('valuesToMarkdown', () => {
     ])
   ).toMatchInlineSnapshot(`
     " 1 | # My notebook title
-     2 | 
+     2 |
      3 | First paragraph
-     4 | 
+     4 |
      5 | \`\`\`decilang
      6 | Table1 = {
      7 |   col1 = [1,2]
@@ -1027,7 +1026,7 @@ it('valuesToMarkdown', () => {
     11 | y = 100
     12 | \`\`\`
     13 | Second paragraph
-    14 | 
+    14 |
     15 | \`\`\`decilang
     16 | 100
     17 | \`\`\`"

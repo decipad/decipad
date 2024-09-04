@@ -455,7 +455,6 @@ export interface SliderElement extends BaseElement {
   max: string;
   min: string;
   step: string;
-  value: string;
   children: [EmptyText];
 }
 

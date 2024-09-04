@@ -173,7 +173,7 @@ describe('schema generator', () => {
           type: 'table-caption';
           children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
         }
-        
+
 
       type Number =
         | {
@@ -225,7 +225,7 @@ describe('schema generator', () => {
           type: 'tr';
           children: TableHeaderElement[];
         }
-        
+
 
       interface TableCellElement {
           id: string;
@@ -305,7 +305,6 @@ describe('schema generator', () => {
           max: string;
           min: string;
           step: string;
-          value: string;
           children: [EmptyText]; // do not use or change
         }
 

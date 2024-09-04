@@ -62,12 +62,6 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
         disabled={nodes.length > 1}
       />
 
-      <ProxyStringField
-        label="Default value"
-        property={properties.defaultValue}
-        onChange={actions.setDefaultValue}
-      />
-
       <InputFieldHorizontalGroup>
         <ProxyStringField
           as={InputFieldHorizontal}
