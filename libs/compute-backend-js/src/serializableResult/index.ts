@@ -13,10 +13,7 @@ import { columnToMeta } from './columnToMeta';
 import { oneResultToResult } from './oneResultToResult';
 import { getResultGenerator } from '@decipad/language-types';
 import { all } from '@decipad/generator-utils';
-import {
-  SerializedType,
-  SerializedTypeKind,
-} from '@decipad/language-interfaces';
+import { SerializedType } from '@decipad/language-interfaces';
 import { TreeColumn } from 'libs/language-interfaces/src/Value';
 import { Tree } from 'libs/language-types/src/Value';
 
@@ -161,19 +158,6 @@ const nullColumn: Result<'materialized-column'> = {
     indexedBy: null,
   },
   value: [],
-};
-
-const optionalToResult = <T extends SerializedTypeKind>(
-  result: Result<T> | undefined
-): Result<'materialized-column'> => {
-  return {
-    type: {
-      kind: 'materialized-column',
-      cellType: result?.type ?? { kind: 'anything' },
-      indexedBy: null,
-    },
-    value: result === undefined ? [] : [result.value as OneResult],
-  };
 };
 
 // eslint-disable-next-line complexity
