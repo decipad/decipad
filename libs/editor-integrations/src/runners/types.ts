@@ -196,51 +196,18 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.query = query;
   }
 
-  // private async getWorker(): Promise<LiveConnectionWorker> {
-  //   return this.worker;
-  // }
-
   public async import(): Promise<string | undefined> {
     const computer = getNotebookStore(this.padId!).getState().computer!;
 
     const buf = await fetch(this.url).then((res) => res.arrayBuffer());
-    const blob = new Uint8Array(buf);
+    const data = new Uint8Array(buf);
 
-    return computer.importExternalData(this.name, this.id, blob);
-    // let resolveProm: (_: Result.Result | undefined) => void = () => {};
-    //
-    // const resultPromise = new Promise<Result.Result | undefined>((resolve) => {
-    //   resolveProm = resolve;
-    // });
-
-    // const unsubPromise = worker.subscribe(
-    //   {
-    //     useFirstRowAsHeader: this.getIsFirstRowHeader(),
-    //     query: this.query,
-    //
-    //     url: this.url,
-    //     columnTypeCoercions: this.getSubscribeTypes(),
-    //     proxy: this.proxy,
-    //     source: this.source,
-    //     maxCellCount: 10_000_000_000_000,
-    //     useCache: this.source === 'csv',
-    //     padId: this.padId,
-    //   },
-    //   async (_, __, res) => {
-    //     if (res.loading == null || res.loading) {
-    //       return;
-    //     }
-    //     const unsubValue = await unsubPromise;
-    //
-    //     const hydratedResult = hydrateResult(res.result);
-    //
-    //     this.setLatestResult(hydratedResult);
-    //     resolveProm(hydratedResult);
-    //     unsubValue();
-    //   }
-    // );
-    //
-    // return resultPromise;
+    return computer.importExternalData({
+      name: this.name,
+      id: this.id,
+      data,
+      useFirstRowAsHeader: this.getIsFirstRowHeader(),
+    });
   }
 }
 

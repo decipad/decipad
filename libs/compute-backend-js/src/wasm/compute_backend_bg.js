@@ -542,25 +542,13 @@ export class ComputeBackend {
     * @param {string} id
     * @param {bigint} start
     * @param {bigint} end
-    * @returns {(object)[] | undefined}
+    * @returns {object | undefined}
     */
     get_slice(id, start, end) {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
-            const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_get_slice(retptr, this.__wbg_ptr, ptr0, len0, start, end);
-            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-            let v2;
-            if (r0 !== 0) {
-                v2 = getArrayJsValueFromWasm0(r0, r1).slice();
-                wasm.__wbindgen_free(r0, r1 * 4, 4);
-            }
-            return v2;
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_get_slice(this.__wbg_ptr, ptr0, len0, start, end);
+        return takeObject(ret);
     }
     /**
     * @param {string} id
@@ -721,14 +709,15 @@ export class ComputeBackend {
     }
     /**
     * @param {Uint8Array} data
+    * @param {boolean} is_first_header_row
     * @returns {(ColumnRef)[]}
     */
-    import_external_data_from_u8_arr(data) {
+    import_external_data_from_u8_arr(data, is_first_header_row) {
         try {
             const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
             const len0 = WASM_VECTOR_LEN;
-            wasm.computebackend_import_external_data_from_u8_arr(retptr, this.__wbg_ptr, ptr0, len0);
+            wasm.computebackend_import_external_data_from_u8_arr(retptr, this.__wbg_ptr, ptr0, len0, is_first_header_row);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var v2 = getArrayJsValueFromWasm0(r0, r1).slice();
@@ -1328,8 +1317,8 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper850(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 155, __wbg_adapter_28);
+export function __wbindgen_closure_wrapper845(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 156, __wbg_adapter_28);
     return addHeapObject(ret);
 };
 

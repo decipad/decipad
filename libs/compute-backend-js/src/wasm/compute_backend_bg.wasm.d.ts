@@ -13,7 +13,7 @@ export function computebackend_read_csv_in(a: number, b: number, c: number, d: n
 export function computebackend_insert_number_column_float(a: number, b: number, c: number, d: number): void;
 export function computebackend_insert_number_column_frac(a: number, b: number, c: number, d: number, e: number): void;
 export function computebackend_new(): number;
-export function computebackend_get_slice(a: number, b: number, c: number, d: number, e: number, f: number): void;
+export function computebackend_get_slice(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_get_slice_string(a: number, b: number, c: number, d: number, e: number, f: number): void;
 export function computebackend_sum(a: number, b: number, c: number): number;
 export function computebackend_sum_result_fraction_column(a: number, b: number): number;
@@ -33,7 +33,7 @@ export function __wbg_get_columnref_id(a: number, b: number): void;
 export function __wbg_set_columnref_id(a: number, b: number, c: number): void;
 export function __wbg_get_columnref_name(a: number, b: number): void;
 export function __wbg_set_columnref_name(a: number, b: number, c: number): void;
-export function computebackend_import_external_data_from_u8_arr(a: number, b: number, c: number, d: number): void;
+export function computebackend_import_external_data_from_u8_arr(a: number, b: number, c: number, d: number, e: number): void;
 export function __wbg_wasmbindgentestcontext_free(a: number, b: number): void;
 export function wasmbindgentestcontext_new(): number;
 export function wasmbindgentestcontext_args(a: number, b: number, c: number): void;

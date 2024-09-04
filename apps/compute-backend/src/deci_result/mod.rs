@@ -4,9 +4,7 @@ use crate::types::types::{DateSpecificity, Row, Table};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
-use num_bigint::{BigInt, Sign};
-use std::str::FromStr;
-use num_traits::{One, Signed, ToPrimitive, Zero};
+use num_bigint::BigInt;
 use std::mem::size_of;
 use std::{collections::HashMap, io::ErrorKind};
 use wasm_bindgen::prelude::*;
@@ -15,10 +13,6 @@ use wasm_bindgen::prelude::*;
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
-}
-
-macro_rules! console_log {
-    ($($t:tt)*) => (log(&format!($($t)*)))
 }
 
 #[wasm_bindgen]
@@ -60,8 +54,7 @@ enum ResultType {
     ArbitraryFraction = 11,
 }
 
-
-pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, mut value: &BigInt) -> usize {
+pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
     let bytes = value.to_signed_bytes_le();
     let len = bytes.len() as u32;
@@ -89,7 +82,6 @@ pub fn decode_big_int(buffer: &Uint8Array, mut offset: usize) -> (BigInt, usize)
     let value = BigInt::from_signed_bytes_le(&vec);
     (value, offset)
 }
-
 
 pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult, JsValue> {
     // Check if the value is an object
@@ -281,7 +273,7 @@ fn serialize_result_iter(
                 ]);
             }
             DeciResult::ArbitraryFraction(_, _) => {
-              return Err(ErrorKind::Unsupported);
+                return Err(ErrorKind::Unsupported);
             }
         }
     }
@@ -335,7 +327,7 @@ pub fn serialize_result(result: DeciResult) -> Object {
     let mut data_array = Vec::new();
     let mut data_length = 0;
 
-    serialize_result_iter(
+    let _ = serialize_result_iter(
         &[result],
         &mut type_array,
         &mut data_array,
@@ -351,8 +343,11 @@ pub fn serialize_result(result: DeciResult) -> Object {
     data_array_js.copy_from(&data_array);
 
     let objout = js_sys::Object::new();
-    js_sys::Reflect::set(&objout, &"type".into(), &JsValue::from(type_array_js));
-    js_sys::Reflect::set(&objout, &"data".into(), &JsValue::from(data_array_js));
+    js_sys::Reflect::set(&objout, &"type".into(), &JsValue::from(type_array_js))
+        .expect("set type buffer");
+    js_sys::Reflect::set(&objout, &"data".into(), &JsValue::from(data_array_js))
+        .expect("set data buffer");
+
     objout
 }
 
@@ -1026,19 +1021,21 @@ mod serialize_result_tests {
     fn test_serialize_type_error() {
         let result = serialize_result_internal(DeciResult::TypeError).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![9, 0, 0]);
-        assert_eq!(result.data().to_vec(), vec![]);
+        assert!(result.data().to_vec().is_empty());
     }
 
     #[wasm_bindgen_test]
     fn test_serialize_pending() {
         let result = serialize_result_internal(DeciResult::Pending).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![10, 0, 0]);
-        assert_eq!(result.data().to_vec(), vec![]);
+        assert!(result.data().to_vec().is_empty());
     }
 }
 
 #[cfg(test)]
 mod deserialize_result_tests {
+    use std::str::FromStr as _;
+
     use super::*;
     use wasm_bindgen_test::*;
 

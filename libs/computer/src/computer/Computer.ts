@@ -52,6 +52,7 @@ import type {
   DimensionExplanation,
   TableDesc,
   ComputeDeltaRequest,
+  ComputerImportExternalDataOptions,
 } from '@decipad/computer-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
@@ -211,14 +212,16 @@ export class Computer implements ComputerInterface {
     });
   }
 
-  public async importExternalData(
-    name: string,
-    id: string,
-    data: Uint8Array
-  ): Promise<string> {
+  public async importExternalData({
+    data,
+    id,
+    name,
+    useFirstRowAsHeader,
+  }: ComputerImportExternalDataOptions): Promise<string> {
     const columns =
       computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
-        data
+        data,
+        useFirstRowAsHeader
       );
 
     const table: Result.Result = {
@@ -237,14 +240,19 @@ export class Computer implements ComputerInterface {
                 BigInt(start ?? 0),
                 BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
               ) ?? [];
-            for (const result of slice) {
-              yield deserializeResult(result as any).value ?? undefined;
+
+            const fullResult = deserializeResult(
+              slice as any
+            ) as Result.Result<'column'>;
+
+            if (fullResult.type.kind !== 'column') {
+              throw new Error('oops');
             }
+
+            yield* fullResult.value(start, end);
           }
       ),
     };
-
-    console.log(`Injecting ID: ${id} with name ${name}`);
 
     pushResultToComputer(this, id, name, table);
     return id;

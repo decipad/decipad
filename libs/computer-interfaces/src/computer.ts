@@ -23,6 +23,13 @@ import type {
 import { type ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
 
+export type ComputerImportExternalDataOptions = {
+  name: string;
+  id: string;
+  data: Uint8Array;
+  useFirstRowAsHeader: boolean;
+};
+
 export interface Computer {
   // --------------- results --------------//
   readonly results: NotebookResultStream;
@@ -59,9 +66,7 @@ export interface Computer {
 
   // ------------ external import ---------//
   importExternalData(
-    name: string,
-    id: string,
-    data: Uint8Array
+    options: ComputerImportExternalDataOptions
   ): Promise<string>;
 
   // --------------- streams --------------//

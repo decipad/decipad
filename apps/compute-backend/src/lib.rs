@@ -3,7 +3,7 @@ mod parse;
 mod types;
 mod value;
 
-use infer::{infer_column};
+use infer::infer_column;
 
 use deci_result::{deserialize_result, serialize_result};
 use js_sys;
@@ -57,12 +57,15 @@ pub fn internal_parse_csv(
     is_first_header_row: bool,
 ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
     let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
-    let inferred_columns = parsed_csv.iter().map(|col| infer_column(col).expect("valid column")).collect::<Vec<_>>();
+    let inferred_columns = parsed_csv
+        .iter()
+        .map(|col| infer_column(col).expect("valid column"))
+        .collect::<Vec<_>>();
 
     let mut injected_result_names: Vec<String> = Vec::new();
     let mut injested_result: Vec<DeciResult> = Vec::new();
 
-    for (index, mut col) in parsed_csv.into_iter().enumerate() {
+    for (index, col) in parsed_csv.into_iter().enumerate() {
         let inferred_column_type = &inferred_columns[index];
 
         let cohersed_column = match inferred_column_type {
@@ -76,9 +79,12 @@ pub fn internal_parse_csv(
                 col.value
                     .into_iter()
                     .map(|value| {
-                        DeciResult::Float(
-                            value.parse::<f64>().expect("could not parse inferred col"),
-                        )
+                        let float_value = value
+                            .parse::<f64>()
+                            .expect("could not parse inferred col")
+                            .round();
+
+                        DeciResult::Fraction(float_value as _, 1)
                     })
                     .collect(),
             ),
@@ -88,9 +94,7 @@ pub fn internal_parse_csv(
                     .map(|mut value| {
                         value.make_ascii_lowercase();
                         DeciResult::Boolean(
-                            value
-                                .parse::<bool>()
-                                .expect("could not parse inferred col"),
+                            value.parse::<bool>().expect("could not parse inferred col"),
                         )
                     })
                     .collect(),
@@ -199,8 +203,7 @@ impl ComputeBackend {
         }
     }
 
-
-    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<Object>> {
+    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Object> {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
@@ -216,13 +219,9 @@ impl ComputeBackend {
 
         assert!(start_usize < end_usize);
 
-        Some(
-            number_column[start_usize..end_usize]
-                .iter()
-                .cloned()
-                .map(|x| serialize_result(x))
-                .collect(),
-        )
+        Some(serialize_result(DeciResult::Column(
+            number_column[start_usize..end_usize].to_vec(),
+        )))
     }
 
     /*

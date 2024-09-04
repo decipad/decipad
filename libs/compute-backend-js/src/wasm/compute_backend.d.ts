@@ -98,9 +98,9 @@ export class ComputeBackend {
 * @param {string} id
 * @param {bigint} start
 * @param {bigint} end
-* @returns {(object)[] | undefined}
+* @returns {object | undefined}
 */
-  get_slice(id: string, start: bigint, end: bigint): (object)[] | undefined;
+  get_slice(id: string, start: bigint, end: bigint): object | undefined;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -192,9 +192,10 @@ export class ComputeBackend {
   eq_mask(id: string, n: bigint, d: bigint): object;
 /**
 * @param {Uint8Array} data
+* @param {boolean} is_first_header_row
 * @returns {(ColumnRef)[]}
 */
-  import_external_data_from_u8_arr(data: Uint8Array): (ColumnRef)[];
+  import_external_data_from_u8_arr(data: Uint8Array, is_first_header_row: boolean): (ColumnRef)[];
 }
 /**
 */
