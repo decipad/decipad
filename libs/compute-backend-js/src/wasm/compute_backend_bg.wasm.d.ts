@@ -8,7 +8,6 @@ export function serializedresult_data(a: number): number;
 export function greet(): void;
 export function parse_csv(a: number, b: number, c: number): number;
 export function __wbg_computebackend_free(a: number, b: number): void;
-export function __wbgt_test_csv_in_0(a: number): void;
 export function computebackend_read_csv_in(a: number, b: number, c: number, d: number): number;
 export function computebackend_insert_number_column_float(a: number, b: number, c: number, d: number): void;
 export function computebackend_insert_number_column_frac(a: number, b: number, c: number, d: number, e: number): void;
@@ -53,6 +52,5 @@ export function _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen
 export function __wbindgen_add_to_stack_pointer(a: number): number;
 export function __wbindgen_free(a: number, b: number, c: number): void;
 export function __wbindgen_exn_store(a: number): void;
-export function wasm_bindgen__convert__closures__invoke0_mut__ha017c0b1464d6f9b(a: number, b: number): void;
 export function wasm_bindgen__convert__closures__invoke3_mut__h17f8133985c5ef60(a: number, b: number, c: number, d: number, e: number): void;
 export function wasm_bindgen__convert__closures__invoke2_mut__h90cd0ca069499ca3(a: number, b: number, c: number, d: number): void;

@@ -45,15 +45,6 @@ export function __wbgtest_console_error(args: Array<any>): void;
 export function __wbgtest_cov_dump(): Uint8Array | undefined;
 /**
 */
-export enum DeciType {
-  Number = 0,
-  String = 1,
-  Boolean = 2,
-  Column = 3,
-  Table = 4,
-}
-/**
-*/
 export enum Kind {
   Number = 0,
   String = 1,
@@ -65,6 +56,15 @@ export enum ComputeErrors {
   IncorrectType = 0,
   UnknownId = 1,
   InferError = 2,
+}
+/**
+*/
+export enum DeciType {
+  Number = 0,
+  String = 1,
+  Boolean = 2,
+  Column = 3,
+  Table = 4,
 }
 /**
 */
@@ -126,9 +126,9 @@ export class ComputeBackend {
 *     * @throws Rust Result are exceptions in JS.
 *     
 * @param {string} id
-* @returns {number}
+* @returns {object}
 */
-  sum(id: string): number;
+  sum(id: string): object;
 /**
 * @param {object} result
 * @returns {object}

@@ -94,6 +94,7 @@ import {
   deserializeResult,
   Kind,
 } from '@decipad/compute-backend-js';
+import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -241,27 +242,31 @@ export class Computer implements ComputerInterface {
         columnNames: columns.map((col) => col.name),
         indexName: columns[0].name,
       },
-      value: columns.map(
-        (col) =>
-          async function* (start, end) {
-            const slice =
-              computeBackendSingleton.computeBackend.get_slice(
-                col.id,
-                BigInt(start ?? 0),
-                BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
-              ) ?? [];
+      value: columns.map((col) => {
+        const columnsGenerator: ResultGenerator = async function* (start, end) {
+          const slice =
+            computeBackendSingleton.computeBackend.get_slice(
+              col.id,
+              BigInt(start ?? 0),
+              BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+            ) ?? [];
 
-            const fullResult = deserializeResult(
-              slice as any
-            ) as Result.Result<'column'>;
+          const fullResult = deserializeResult(
+            slice as any
+          ) as Result.Result<'column'>;
 
-            if (fullResult.type.kind !== 'column') {
-              throw new Error('oops');
-            }
-
-            yield* fullResult.value(start, end);
+          if (fullResult.type.kind !== 'column') {
+            throw new Error('oops');
           }
-      ),
+
+          yield* fullResult.value(start, end);
+        };
+
+        columnsGenerator.WASM_ID = col.id;
+        columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+        return columnsGenerator;
+      }),
     };
 
     pushResultToComputer(this, id, name, table);
