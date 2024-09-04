@@ -439,7 +439,6 @@ test('duplicate in workspace with multiple workspaces', async ({
   });
 
   await test.step('check new notebook date', async () => {
-    randomFreeUser.workspace.ellipsisSelector(0);
     const currentDate = new Date();
     const day = currentDate.getDate();
     const month = currentDate.toLocaleString('default', { month: 'short' });

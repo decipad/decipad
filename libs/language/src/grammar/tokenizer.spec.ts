@@ -124,12 +124,14 @@ describe('extended tokenizer', () => {
   });
 
   it('does not separate statement before an else keyword, or after a function arrow', () => {
-    expect(testTokenizer('if thisnthen thatnelse that')).toMatchInlineSnapshot(
-      `"<if> ws( ) identifier(thisnthen) ws( ) identifier(thatnelse) ws( ) identifier(that)"`
+    expect(
+      testTokenizer('if this\nthen that\nelse that')
+    ).toMatchInlineSnapshot(
+      `"<if> ws( ) identifier(this) ws(<newline>) <then> ws( ) identifier(that) ws(<newline>) <else> ws( ) identifier(that)"`
     );
 
-    expect(testTokenizer('=>n1')).toMatchInlineSnapshot(
-      `"arrow(=>) identifier(n1)"`
+    expect(testTokenizer('=>\n1')).toMatchInlineSnapshot(
+      `"arrow(=>) ws(<newline>) number(1)"`
     );
   });
 

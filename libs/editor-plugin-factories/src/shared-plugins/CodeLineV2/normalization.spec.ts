@@ -291,7 +291,7 @@ describe('in a code line', () => {
   });
 
   describe('when code line has {}', () => {
-    it('should not insert "n  " after {', () => {
+    it('should not insert newline after {', () => {
       editor.children = [codeLine('a', '{}')];
 
       normalizeEditor(editor, { force: true });
