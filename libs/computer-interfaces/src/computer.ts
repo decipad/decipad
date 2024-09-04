@@ -58,7 +58,11 @@ export interface Computer {
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
   // ------------ external import ---------//
-  importExternalData(name: string, id: string, data: Uint8Array): Promise<string>;
+  importExternalData(
+    name: string,
+    id: string,
+    data: Uint8Array
+  ): Promise<string>;
 
   // --------------- streams --------------//
   // --- results

@@ -61,6 +61,17 @@ export enum ComputeErrors {
 }
 /**
 */
+export class ColumnRef {
+  free(): void;
+/**
+*/
+  id: string;
+/**
+*/
+  name: string;
+}
+/**
+*/
 export class ComputeBackend {
   free(): void;
 /**
@@ -87,9 +98,9 @@ export class ComputeBackend {
 * @param {string} id
 * @param {bigint} start
 * @param {bigint} end
-* @returns {Float64Array | undefined}
+* @returns {(object)[] | undefined}
 */
-  get_slice(id: string, start: bigint, end: bigint): Float64Array | undefined;
+  get_slice(id: string, start: bigint, end: bigint): (object)[] | undefined;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -179,6 +190,11 @@ export class ComputeBackend {
 * @returns {object}
 */
   eq_mask(id: string, n: bigint, d: bigint): object;
+/**
+* @param {Uint8Array} data
+* @returns {(ColumnRef)[]}
+*/
+  import_external_data_from_u8_arr(data: Uint8Array): (ColumnRef)[];
 }
 /**
 */

@@ -32,7 +32,13 @@ import {
   astNode,
   buildType,
 } from '@decipad/language';
-import { anyMappingToMap, dequal, getDefined, identity, zip as dzip } from '@decipad/utils';
+import {
+  anyMappingToMap,
+  dequal,
+  getDefined,
+  identity,
+  zip as dzip,
+} from '@decipad/utils';
 import type {
   BlockResult,
   Computer as ComputerInterface,
@@ -82,7 +88,10 @@ import { updateProgram } from './updateProgram';
 import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
 import { getDeepLengths, serializeResult } from '@decipad/computer-utils';
 import zip from 'lodash.zip';
-import { computeBackendSingleton, deserializeResult } from '@decipad/compute-backend-js';
+import {
+  computeBackendSingleton,
+  deserializeResult,
+} from '@decipad/compute-backend-js';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -202,7 +211,11 @@ export class Computer implements ComputerInterface {
     });
   }
 
-  public async importExternalData(name: string, id: string, data: Uint8Array): Promise<string> {
+  public async importExternalData(
+    name: string,
+    id: string,
+    data: Uint8Array
+  ): Promise<string> {
     const columns =
       computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
         data
@@ -211,17 +224,27 @@ export class Computer implements ComputerInterface {
     const table: Result.Result = {
       type: {
         kind: 'table',
-        columnTypes: columns.map(_ => ({kind: 'string'})),
-        columnNames: columns.map(col => col.name),
-        indexName: null
+        columnTypes: columns.map((_) => ({ kind: 'string' })),
+        columnNames: columns.map((col) => col.name),
+        indexName: null,
       },
-      value: columns.map(col => async function* (start, end) {
-        const slice = computeBackendSingleton.computeBackend.get_slice(col.id, BigInt(start ?? 0), BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)) ?? [];
-        for (const result of slice) {
-          yield deserializeResult(result as any).value ?? undefined;
-        }
-      }),
+      value: columns.map(
+        (col) =>
+          async function* (start, end) {
+            const slice =
+              computeBackendSingleton.computeBackend.get_slice(
+                col.id,
+                BigInt(start ?? 0),
+                BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+              ) ?? [];
+            for (const result of slice) {
+              yield deserializeResult(result as any).value ?? undefined;
+            }
+          }
+      ),
     };
+
+    console.log(`Injecting ID: ${id} with name ${name}`);
 
     pushResultToComputer(this, id, name, table);
     return id;
@@ -594,12 +617,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -634,12 +657,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {
@@ -1148,7 +1171,6 @@ async function pushResultToComputer(
     });
   }
 }
-
 
 export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);

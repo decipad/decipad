@@ -54,7 +54,7 @@ export const IntegrationBlock: PlateComponent = ({
   assertElementType(element, ELEMENT_INTEGRATION);
 
   const [showData, setShowData] = useState(true);
-  const { onRefresh, loading, blockId, error } = useIntegration(element);
+  const { onRefresh, loading, error } = useIntegration(element);
 
   // error handling
   const toast = useToast();
@@ -77,7 +77,9 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
-  const result = computer.getBlockIdResult$.use(blockId)?.result;
+  const result = computer.getBlockIdResult$.use(element.id!)?.result;
+  console.log(element.id, getNodeString(element.children[0]));
+  console.log(result);
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (

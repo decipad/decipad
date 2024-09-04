@@ -249,20 +249,6 @@ function addBorrowedObject(obj) {
     return stack_pointer;
 }
 
-let cachedFloat64ArrayMemory0 = null;
-
-function getFloat64ArrayMemory0() {
-    if (cachedFloat64ArrayMemory0 === null || cachedFloat64ArrayMemory0.byteLength === 0) {
-        cachedFloat64ArrayMemory0 = new Float64Array(wasm.memory.buffer);
-    }
-    return cachedFloat64ArrayMemory0;
-}
-
-function getArrayF64FromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    return getFloat64ArrayMemory0().subarray(ptr / 8, ptr / 8 + len);
-}
-
 function getArrayJsValueFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     const mem = getDataViewMemory0();
@@ -271,6 +257,13 @@ function getArrayJsValueFromWasm0(ptr, len) {
         result.push(takeObject(mem.getUint32(i, true)));
     }
     return result;
+}
+
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
 }
 
 function handleError(f, args) {
@@ -355,7 +348,7 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_83(arg0, arg1) {
+function __wbg_adapter_90(arg0, arg1) {
     wasm.wasm_bindgen__convert__closures__invoke0_mut__ha017c0b1464d6f9b(arg0, arg1);
 }
 
@@ -383,11 +376,11 @@ export function __wbgtest_cov_dump() {
     }
 }
 
-function __wbg_adapter_121(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_128(arg0, arg1, arg2, arg3, arg4) {
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h17f8133985c5ef60(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_136(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_143(arg0, arg1, arg2, arg3) {
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h90cd0ca069499ca3(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
@@ -397,6 +390,88 @@ export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"Stri
 /**
 */
 export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
+
+const ColumnRefFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_columnref_free(ptr >>> 0, 1));
+/**
+*/
+export class ColumnRef {
+
+    static __wrap(ptr) {
+        ptr = ptr >>> 0;
+        const obj = Object.create(ColumnRef.prototype);
+        obj.__wbg_ptr = ptr;
+        ColumnRefFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        ColumnRefFinalization.unregister(this);
+        return ptr;
+    }
+
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_columnref_free(ptr, 0);
+    }
+    /**
+    * @returns {string}
+    */
+    get id() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.__wbg_get_columnref_id(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            deferred1_0 = r0;
+            deferred1_1 = r1;
+            return getStringFromWasm0(r0, r1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+    * @param {string} arg0
+    */
+    set id(arg0) {
+        const ptr0 = passStringToWasm0(arg0, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.__wbg_set_columnref_id(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+    * @returns {string}
+    */
+    get name() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.__wbg_get_columnref_name(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            deferred1_0 = r0;
+            deferred1_1 = r1;
+            return getStringFromWasm0(r0, r1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+    * @param {string} arg0
+    */
+    set name(arg0) {
+        const ptr0 = passStringToWasm0(arg0, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.__wbg_set_columnref_name(this.__wbg_ptr, ptr0, len0);
+    }
+}
 
 const ComputeBackendFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
@@ -467,7 +542,7 @@ export class ComputeBackend {
     * @param {string} id
     * @param {bigint} start
     * @param {bigint} end
-    * @returns {Float64Array | undefined}
+    * @returns {(object)[] | undefined}
     */
     get_slice(id, start, end) {
         try {
@@ -479,8 +554,8 @@ export class ComputeBackend {
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             let v2;
             if (r0 !== 0) {
-                v2 = getArrayF64FromWasm0(r0, r1).slice();
-                wasm.__wbindgen_free(r0, r1 * 8, 8);
+                v2 = getArrayJsValueFromWasm0(r0, r1).slice();
+                wasm.__wbindgen_free(r0, r1 * 4, 4);
             }
             return v2;
         } finally {
@@ -644,6 +719,25 @@ export class ComputeBackend {
         const ret = wasm.computebackend_eq_mask(this.__wbg_ptr, ptr0, len0, n, d);
         return takeObject(ret);
     }
+    /**
+    * @param {Uint8Array} data
+    * @returns {(ColumnRef)[]}
+    */
+    import_external_data_from_u8_arr(data) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.computebackend_import_external_data_from_u8_arr(retptr, this.__wbg_ptr, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var v2 = getArrayJsValueFromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 4, 4);
+            return v2;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
 }
 
 const SerializedResultFinalization = (typeof FinalizationRegistry === 'undefined')
@@ -785,6 +879,11 @@ export function __wbindgen_number_new(arg0) {
     return addHeapObject(ret);
 };
 
+export function __wbg_columnref_new(arg0) {
+    const ret = ColumnRef.__wrap(arg0);
+    return addHeapObject(ret);
+};
+
 export function __wbg_crypto_1d1f22824a6a080c(arg0) {
     const ret = getObject(arg0).crypto;
     return addHeapObject(ret);
@@ -860,7 +959,7 @@ export function __wbg_wbgtestinvoke_a9c01fbf474f5d4b() { return handleError(func
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_83(a, state0.b, );
+                return __wbg_adapter_90(a, state0.b, );
             } finally {
                 state0.a = a;
             }
@@ -1035,7 +1134,7 @@ export function __wbg_forEach_1778105a4f7c1a63(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_121(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_128(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1068,7 +1167,7 @@ export function __wbg_new_b85e72ed1bfd57f9(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_136(a, state0.b, arg0, arg1);
+                return __wbg_adapter_143(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1229,8 +1328,8 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper820(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 152, __wbg_adapter_28);
+export function __wbindgen_closure_wrapper850(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 155, __wbg_adapter_28);
     return addHeapObject(ret);
 };
 

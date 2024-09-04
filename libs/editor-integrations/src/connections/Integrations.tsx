@@ -46,7 +46,6 @@ import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
-import { formatError } from '@decipad/format';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -90,12 +89,12 @@ const useRunner = (
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, notebookId, computer]);
+  }, [connectionType, name, id, notebookId, computer]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
-  const [stage, connectionType, setter, next, back, varName, blockId] = useConnectionStore(
-    (s) => [
+  const [stage, connectionType, setter, next, back, varName, blockId] =
+    useConnectionStore((s) => [
       s.stage,
       s.connectionType,
       s.Set,
@@ -103,8 +102,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
       s.back,
       s.varName,
       s.blockId,
-    ]
-  );
+    ]);
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
@@ -121,7 +119,13 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, varName, blockId, connectionType!);
+  const runner = useRunner(
+    notebookId,
+    computer,
+    varName,
+    blockId,
+    connectionType!
+  );
   const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {
@@ -132,23 +136,16 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const blockId = await runner.import();
+    const importId = await runner.import();
     setLoading(false);
 
-    if (blockId instanceof Error) {
+    if (importId instanceof Error) {
       onExecute((v) => [...v, { status: 'error', err: blockId }]);
       return;
     }
 
-    if (res?.type.kind === 'type-error') {
-      const error = formatError('en-US', res.type.errorCause);
-      onExecute((v) => [...v, { status: 'error', err: error }]);
-      return;
-    }
-
     onExecute((v) => [...v, { status: 'success', ok: true }]);
-    setter({ blockId });
-  }, [queries, runner, setter, workspaceId, varName]);
+  }, [queries, workspaceId, runner, blockId]);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
@@ -290,7 +287,6 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
     if (res == null || res instanceof Error) {
       // TODO: error handling
-      return;
     }
   }, [queries, runner, workspaceId]);
 

@@ -9,10 +9,7 @@ import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
-import {
-  hydrateType,
-  safeNumberForPrecision,
-} from '@decipad/remote-computer';
+import { hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -206,12 +203,10 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   public async import(): Promise<string | undefined> {
     const computer = getNotebookStore(this.padId!).getState().computer!;
 
-    const buf =
-      await fetch(this.url).then((res) => res.arrayBuffer());
+    const buf = await fetch(this.url).then((res) => res.arrayBuffer());
     const blob = new Uint8Array(buf);
 
-    console.log("we are importing external data now!");
-    return await computer.importExternalData(this.name, this.id, blob);
+    return computer.importExternalData(this.name, this.id, blob);
     // let resolveProm: (_: Result.Result | undefined) => void = () => {};
     //
     // const resultPromise = new Promise<Result.Result | undefined>((resolve) => {
@@ -329,7 +324,7 @@ export class CodeRunner
       );
       this.setLatestResult(result);
 
-      return ""; // FIXME: impl
+      return ''; // FIXME: impl
     } catch (err: unknown) {
       assertInstanceOf(err, Error);
 

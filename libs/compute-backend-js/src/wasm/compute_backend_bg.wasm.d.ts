@@ -28,6 +28,12 @@ export function computebackend_ge_mask(a: number, b: number, c: number, d: numbe
 export function computebackend_lt_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_le_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_eq_mask(a: number, b: number, c: number, d: number, e: number): number;
+export function __wbg_columnref_free(a: number, b: number): void;
+export function __wbg_get_columnref_id(a: number, b: number): void;
+export function __wbg_set_columnref_id(a: number, b: number, c: number): void;
+export function __wbg_get_columnref_name(a: number, b: number): void;
+export function __wbg_set_columnref_name(a: number, b: number, c: number): void;
+export function computebackend_import_external_data_from_u8_arr(a: number, b: number, c: number, d: number): void;
 export function __wbg_wasmbindgentestcontext_free(a: number, b: number): void;
 export function wasmbindgentestcontext_new(): number;
 export function wasmbindgentestcontext_args(a: number, b: number, c: number): void;
