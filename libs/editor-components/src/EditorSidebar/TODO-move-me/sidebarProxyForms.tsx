@@ -1,7 +1,12 @@
-import { useMemo, type FC } from 'react';
+import { ReactNode, useMemo, type FC } from 'react';
 import { type NodeProxiesByKey } from './sidebarNodeProxies';
 import { validateSliders } from './validateSliders';
-import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
+import {
+  InputFieldHorizontal,
+  InputFieldHorizontalGroup,
+  cssVar,
+  p14Medium,
+} from '@decipad/ui';
 import { ProxyStringField } from './ProxyStringField';
 import { ProxyColorDropdownField } from './ProxyColorDropdownField';
 import { css } from '@emotion/react';
@@ -10,12 +15,6 @@ import { ProxyDropdownField } from './ProxyDropdownField';
 import { withDefault } from './utils';
 import { ResultFormatting } from '@decipad/editor-types';
 import { capitalize } from 'lodash';
-
-const containerStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16px',
-});
 
 const normalizeNumber = (value: string, allowNegative: boolean) => {
   let normalizedValue = value;
@@ -34,6 +33,34 @@ const normalizeNumber = (value: string, allowNegative: boolean) => {
 const normalizeRationalNumber = (value: string) => normalizeNumber(value, true);
 const normalizeNonNegativeNumber = (value: string) =>
   normalizeNumber(value, false);
+
+const wrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+});
+
+interface ProxyFormWrapperProps {
+  label: string;
+  count: number;
+  children: ReactNode;
+}
+
+const ProxyFormWrapper = ({
+  label,
+  count,
+  children,
+}: ProxyFormWrapperProps) => {
+  return (
+    <div css={wrapperStyles}>
+      <div css={[p14Medium, { color: cssVar('textSubdued') }]}>
+        {label} {count > 1 && `(${count} selected)`}
+      </div>
+
+      {children}
+    </div>
+  );
+};
 
 interface ProxyFormProps<K extends keyof NodeProxiesByKey> {
   proxy: NodeProxiesByKey[K];
@@ -58,7 +85,7 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
   );
 
   return (
-    <div css={containerStyles}>
+    <ProxyFormWrapper label="Slider widget" count={nodes.length}>
       <ProxyStringField
         label="Variable name"
         property={properties.name}
@@ -100,14 +127,14 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
         property={properties.color}
         onChange={actions.setColor}
       />
-    </div>
+    </ProxyFormWrapper>
   );
 };
 
 const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
   proxy: { properties, actions, nodes },
 }) => (
-  <div css={containerStyles}>
+  <ProxyFormWrapper label="Input widget" count={nodes.length}>
     <ProxyStringField
       label="Variable name"
       property={properties.name}
@@ -126,13 +153,13 @@ const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
       property={properties.color}
       onChange={actions.setColor}
     />
-  </div>
+  </ProxyFormWrapper>
 );
 
 const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({
   proxy: { properties, actions, nodes },
 }) => (
-  <div css={containerStyles}>
+  <ProxyFormWrapper label="Date widget" count={nodes.length}>
     <ProxyStringField
       label="Variable name"
       property={properties.name}
@@ -151,13 +178,13 @@ const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({
       property={properties.color}
       onChange={actions.setColor}
     />
-  </div>
+  </ProxyFormWrapper>
 );
 
 const DropdownVariableForm: FC<ProxyFormProps<'dropdownVariable'>> = ({
   proxy: { properties, actions, nodes },
 }) => (
-  <div css={containerStyles}>
+  <ProxyFormWrapper label="Dropdown widget" count={nodes.length}>
     <ProxyStringField
       label="Variable name"
       property={properties.name}
@@ -170,13 +197,13 @@ const DropdownVariableForm: FC<ProxyFormProps<'dropdownVariable'>> = ({
       property={properties.color}
       onChange={actions.setColor}
     />
-  </div>
+  </ProxyFormWrapper>
 );
 
 const ToggleVariableForm: FC<ProxyFormProps<'toggleVariable'>> = ({
   proxy: { properties, actions, nodes },
 }) => (
-  <div css={containerStyles}>
+  <ProxyFormWrapper label="Toggle widget" count={nodes.length}>
     <ProxyStringField
       label="Variable name"
       property={properties.name}
@@ -189,13 +216,13 @@ const ToggleVariableForm: FC<ProxyFormProps<'toggleVariable'>> = ({
       property={properties.color}
       onChange={actions.setColor}
     />
-  </div>
+  </ProxyFormWrapper>
 );
 
 const ResultForm: FC<ProxyFormProps<'result'>> = ({
-  proxy: { properties, actions },
+  proxy: { properties, actions, nodes },
 }) => (
-  <div css={containerStyles}>
+  <ProxyFormWrapper label="Result widget" count={nodes.length}>
     <ProxyDropdownField<ResultFormatting>
       label="Number format"
       property={withDefault(properties.formatting, 'automatic')}
@@ -203,7 +230,7 @@ const ResultForm: FC<ProxyFormProps<'result'>> = ({
       options={['automatic', 'precise', 'financial', 'scientific']}
       labelForValue={capitalize}
     />
-  </div>
+  </ProxyFormWrapper>
 );
 
 export const proxyFormsByKey: {

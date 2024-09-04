@@ -41,12 +41,12 @@ export const ContextualSidebar = () => {
   }, [selectedNodes]);
 
   return (
-    <>
+    <div css={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       {Object.entries(nodeProxies).map(([key, proxy]) => {
         if (!proxy) return;
         const Form = proxyFormsByKey[key as keyof typeof proxyFormsByKey];
         return <Form key={key} proxy={proxy as any} />;
       })}
-    </>
+    </div>
   );
 };
