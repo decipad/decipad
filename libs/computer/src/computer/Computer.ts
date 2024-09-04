@@ -216,7 +216,7 @@ export class Computer implements ComputerInterface {
         indexName: null
       },
       value: columns.map(col => async function* (start, end) {
-        const slice = computeBackendSingleton.computeBackend.get_slice(col.id, BigInt(start ?? 0), BigInt(end ?? -1)) ?? [];
+        const slice = computeBackendSingleton.computeBackend.get_slice(col.id, BigInt(start ?? 0), BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)) ?? [];
         for (const result of slice) {
           yield deserializeResult(result as any).value ?? undefined;
         }
