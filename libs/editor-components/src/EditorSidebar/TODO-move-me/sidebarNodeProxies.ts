@@ -1,8 +1,11 @@
 import {
+  DisplayElement,
+  ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
   MyElement,
   MyNode,
+  ResultFormatting,
   VariableDateElement,
   VariableExpressionElement,
   VariableSliderElement,
@@ -142,6 +145,18 @@ export const proxyFactories = {
           setNodeText(editor, node.children[0], name),
         setColor: (node, editor: MyEditor, color: string | undefined) =>
           setNodeProperty(editor, node.children[0], 'color', color),
+      },
+    }),
+  },
+  result: {
+    match: { type: ELEMENT_DISPLAY },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: DisplayElement) => ({
+        formatting: node.formatting,
+      }),
+      actions: {
+        setFormatting: (node, editor: MyEditor, formatting: ResultFormatting) =>
+          setNodeProperty(editor, node, 'formatting', formatting),
       },
     }),
   },

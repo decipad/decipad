@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { CellValueType } from '@decipad/editor-types';
+import { CellValueType, ResultFormatting } from '@decipad/editor-types';
 import { SerializedType, tokenRules } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { ComponentProps, ReactNode, useCallback } from 'react';
@@ -26,7 +26,6 @@ import type {
   IdentifiedResult,
 } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
-import { ResultFormatting } from '../../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 type VariableEditorMenuProps = {

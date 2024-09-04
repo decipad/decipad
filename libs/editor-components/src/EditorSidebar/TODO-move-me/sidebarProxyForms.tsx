@@ -6,6 +6,10 @@ import { ProxyStringField } from './ProxyStringField';
 import { ProxyColorDropdownField } from './ProxyColorDropdownField';
 import { css } from '@emotion/react';
 import { ProxyDateField } from './ProxyDateField';
+import { ProxyDropdownField } from './ProxyDropdownField';
+import { withDefault } from './utils';
+import { ResultFormatting } from '@decipad/editor-types';
+import { capitalize } from 'lodash';
 
 const containerStyles = css({
   display: 'flex',
@@ -188,6 +192,20 @@ const ToggleVariableForm: FC<ProxyFormProps<'toggleVariable'>> = ({
   </div>
 );
 
+const ResultForm: FC<ProxyFormProps<'result'>> = ({
+  proxy: { properties, actions },
+}) => (
+  <div css={containerStyles}>
+    <ProxyDropdownField<ResultFormatting>
+      label="Number format"
+      property={withDefault(properties.formatting, 'automatic')}
+      onChange={actions.setFormatting}
+      options={['automatic', 'precise', 'financial', 'scientific']}
+      labelForValue={capitalize}
+    />
+  </div>
+);
+
 export const proxyFormsByKey: {
   [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
@@ -196,4 +214,5 @@ export const proxyFormsByKey: {
   dateVariable: DateVariableForm,
   dropdownVariable: DropdownVariableForm,
   toggleVariable: ToggleVariableForm,
+  result: ResultForm,
 };

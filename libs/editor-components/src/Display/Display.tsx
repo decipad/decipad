@@ -22,7 +22,6 @@ import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
-import type { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -189,7 +188,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           readOnly={readOnly}
           color={color as AvailableSwatchColor}
           lineResult={res}
-          formatting={element.formatting as ResultFormatting}
+          formatting={element.formatting}
           insideLayout={insideLayout}
         >
           <DisplayWidget
@@ -197,7 +196,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
             allResults={allResults}
-            formatting={element.formatting as ResultFormatting}
+            formatting={element.formatting}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
