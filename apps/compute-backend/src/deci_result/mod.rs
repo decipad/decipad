@@ -426,9 +426,9 @@ fn deserialize_result_internal(val: SerializedResult) -> Result<DeciResult, JsVa
 }
 
 pub fn deserialize_result(val: Object) -> Result<DeciResult, JsValue> {
-    let serResult = js_to_rust_serialized_result(&val)?;
-    let type_description: Vec<u64> = serResult.type_array().to_vec();
-    let data = serResult.data();
+    let ser_result = js_to_rust_serialized_result(&val)?;
+    let type_description: Vec<u64> = ser_result.type_array().to_vec();
+    let data = ser_result.data();
 
     deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
 }
