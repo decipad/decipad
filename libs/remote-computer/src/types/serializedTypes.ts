@@ -15,9 +15,9 @@ import type {
 } from '@decipad/language-interfaces';
 
 export type SerializedResult = {
-  type: ArrayBuffer;
-  value: ArrayBuffer;
-  meta?: undefined | ArrayBuffer;
+  type: ArrayBuffer[];
+  value: ArrayBuffer[];
+  meta?: undefined | ArrayBuffer[];
 };
 export type SerializedIdentifiedResult = Omit<IdentifiedResult, 'result'> & {
   result: SerializedResult;
@@ -44,7 +44,7 @@ export type SerializedComputeDeltaRequest = Omit<
   'external' | 'program' | 'extra'
 > & {
   external?: Omit<ComputeDeltaRequest['external'], 'upsert'> & {
-    upsert?: Map<string, ArrayBuffer>;
+    upsert?: Map<string, ArrayBuffer[]>;
   };
   program?: Omit<ComputeDeltaRequest['program'], 'upsert'> & {
     // eslint-disable-next-line no-use-before-define
@@ -59,12 +59,12 @@ export type SerializedNotebookResults = Omit<
   NotebookResults,
   'blockResults'
 > & {
-  blockResults: ArrayBuffer;
+  readonly blockResults: ArrayBuffer[];
 };
 
 export type SerializedColumnDesc = Omit<ColumnDesc, 'result' | 'blockType'> & {
   result: SerializedResult;
-  blockType: ArrayBuffer;
+  blockType: ArrayBuffer[];
 };
 
 export type SerializedColumnDescArray = SerializedColumnDesc[];
@@ -73,7 +73,7 @@ export type SerializedAutocompleteName = Omit<
   AutocompleteNameWithSerializedType,
   'serializedType'
 > & {
-  serializedType: ArrayBuffer;
+  serializedType: ArrayBuffer[];
 };
 
 export type SerializedAutocompleteNames = SerializedAutocompleteName[];

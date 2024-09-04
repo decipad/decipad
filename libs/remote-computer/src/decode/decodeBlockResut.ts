@@ -1,5 +1,4 @@
 // eslint-disable-next-line no-restricted-imports
-import isArrayBuffer from 'lodash/isArrayBuffer';
 import type {
   BlockResult,
   IdentifiedError,
@@ -15,6 +14,7 @@ import type { SerializedBlockResult } from '../types/serializedTypes';
 import { decodeMooToken } from './decodeMooToken';
 import { decodeBracketError } from './decodeBracketError';
 import { debug } from '../debug';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeBlockResult = async (
   context: ClientWorkerContext,
@@ -25,10 +25,10 @@ export const decodeBlockResult = async (
   }
   if (blockResult?.type === 'computer-result') {
     const { type, value, meta: inlinedMeta } = blockResult.result;
-    const [decodedType] = decodeType(new DataView(type), 0);
+    const [decodedType] = decodeType(new SuperArrayBuffer(type), 0);
     const [resultValue, , valueId] = await decodeRemoteValue(
       context,
-      new DataView(value),
+      new SuperArrayBuffer(value),
       0,
       decodedType
     );
@@ -41,7 +41,9 @@ export const decodeBlockResult = async (
         meta: (): Result.ResultMetadata => {
           if (inlinedMeta != null) {
             return {
-              labels: Promise.resolve(decodeMetaLabels(inlinedMeta)),
+              labels: Promise.resolve(
+                decodeMetaLabels(new SuperArrayBuffer(inlinedMeta))
+              ),
             };
           }
           if (!valueId) {
@@ -56,12 +58,10 @@ export const decodeBlockResult = async (
                 if (!meta) {
                   return [];
                 }
-                if (!isArrayBuffer(meta)) {
-                  throw new TypeError(
-                    'Expected ArrayBuffer as remote `getValue()` return type'
-                  );
-                }
-                return decodeMetaLabels(meta);
+
+                return decodeMetaLabels(
+                  new SuperArrayBuffer(meta as ArrayBuffer[])
+                );
               })
               .catch((error) => {
                 // eslint-disable-next-line no-console

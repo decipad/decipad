@@ -15,7 +15,7 @@ export const streamingTable = async (
   decoders: Record<SerializedType['kind'], RecursiveDecoder>,
   streamingValue: StreamingValue
 ): Promise<Result.ResultTable> => {
-  const buffer = new DataView(await getRemoteValue(ctx, valueId));
+  const buffer = await getRemoteValue(ctx, valueId);
   let offset = 0;
   const colCount = buffer.getUint32(offset);
   offset += 4;

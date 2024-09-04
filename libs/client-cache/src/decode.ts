@@ -5,6 +5,7 @@ import {
   VALUE_TYPE_JSON,
 } from './constants';
 import { debug } from './debug';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const pushKey = <TTarget extends object>(
   target: TTarget,
@@ -25,7 +26,7 @@ const pushKey = <TTarget extends object>(
 };
 
 export const decodeFromBuffer = async <T extends object>(
-  dataView: DataView,
+  dataView: SuperArrayBuffer,
   _offset = 0
 ): Promise<T> => {
   let offset = _offset;

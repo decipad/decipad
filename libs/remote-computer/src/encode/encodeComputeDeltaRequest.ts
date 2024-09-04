@@ -21,7 +21,7 @@ export const encodeComputeDeltaRequest = async (
             async ([key, value]) => {
               const buffer = new SuperArrayBuffer();
               const offset = await encodeResult(buffer, 0, value, encoders);
-              return [key, buffer.seal(offset)] as const;
+              return [key, buffer.seal(offset).constituents()] as const;
             }
           )
         )

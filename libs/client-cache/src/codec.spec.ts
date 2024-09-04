@@ -14,7 +14,7 @@ describe('cache value encode and decode', () => {
 
     const length = await encode({}, dataView, dataView);
     const finalBuffer = dataView.seal(length);
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({});
   });
 
@@ -26,7 +26,7 @@ describe('cache value encode and decode', () => {
 
     const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
     const finalBuffer = dataView.seal(length);
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({});
   });
 
@@ -38,7 +38,7 @@ describe('cache value encode and decode', () => {
 
     const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
     const finalBuffer = dataView.seal(length);
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({ key1: 'ABC' });
   });
 
@@ -63,7 +63,7 @@ describe('cache value encode and decode', () => {
       dataView
     );
     const finalBuffer = dataView.seal(length);
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({
       key1: {
         key2: {
@@ -92,7 +92,7 @@ describe('cache value encode and decode', () => {
       dataView
     );
     const finalBuffer = dataView.seal(length);
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({
       key1: {
         key2: {
@@ -136,7 +136,7 @@ describe('cache value encode and decode', () => {
     );
     const finalBuffer = dataView.seal(length);
 
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({
       key1: {
         key2: {
@@ -173,7 +173,7 @@ describe('cache value encode and decode', () => {
     );
     const finalBuffer = dataView.seal(length);
 
-    const result = await decode(new DataView(finalBuffer));
+    const result = await decode(finalBuffer);
     expect(result).toEqual({
       key1: [innerBuffer, innerBuffer, innerBuffer],
     });

@@ -34,6 +34,10 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     };
   }
 
+  constituents(): Array<ArrayBuffer> {
+    return this.#subBuffers;
+  }
+
   // Array Buffer part:
 
   private cachedByteLength: number | undefined;

@@ -11,6 +11,7 @@ import { encodeTable } from './encodeTable';
 import { encodeTree } from './encodeTree';
 import type { RecursiveEncoder } from './types';
 import { recursiveEncodeColumn } from './recursiveEncodeColumn';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const recNoop = (_: Result.Result, __: DataView, offset: number) => offset;
 
@@ -124,7 +125,7 @@ const encoders: Record<
   SerializedType['kind'],
   (
     result: Result.Result,
-    buffer: DataView,
+    buffer: SuperArrayBuffer,
     offset: number
   ) => PromiseOrType<number>
 > = {
@@ -166,7 +167,7 @@ const encoders: Record<
 export const valueEncoder = (type: SerializedType) => {
   const encoder = encoders[type.kind];
   return (
-    buffer: DataView,
+    buffer: SuperArrayBuffer,
     offset: number,
     value: Result.OneResult,
     meta: undefined | (() => Result.ResultMetadata)

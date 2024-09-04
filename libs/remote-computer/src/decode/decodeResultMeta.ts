@@ -1,11 +1,12 @@
 import type { Result } from '@decipad/language-interfaces';
 import { decodeString } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeResultMeta = (
-  buffer: ArrayBuffer
+  buffers: ArrayBuffer[]
 ): Result.Result['meta'] => {
   let offset = 0;
-  const view = new DataView(buffer);
+  const view = new SuperArrayBuffer(buffers);
   const labelGroupCount = view.getUint32(offset);
   offset += 4;
 

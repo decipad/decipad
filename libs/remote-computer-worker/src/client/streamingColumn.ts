@@ -10,13 +10,14 @@ import type { ClientWorkerContext } from './types';
 import type { ReadSerializedColumnDecoder } from 'libs/language-types/src/Value';
 import { getRemoteValue } from '../utils/getRemoteValue';
 import { getRemoteMeta } from '../utils/getRemoteMeta';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const recursiveDecoderToReadSerializedColumnDecoder =
   (
     decoder: RecursiveDecoder,
     type: SerializedType,
     decoders: Record<SerializedType['kind'], RecursiveDecoder>
-  ): ReadSerializedColumnDecoder =>
+  ): ReadSerializedColumnDecoder<Result.OneResult, SuperArrayBuffer> =>
   async (buffer, offset) =>
     decoder(type, buffer, offset, decoders);
 
@@ -34,7 +35,7 @@ export const streamingColumn = (
     const column = new Value.ReadSerializedColumn(
       cellType,
       recursiveDecoderToReadSerializedColumnDecoder(decode, cellType, decoders),
-      new DataView(value),
+      value,
       [],
       0,
       () => ({ labels: getRemoteMeta(ctx, valueId, start, end) })

@@ -2,6 +2,7 @@ import { Result } from '@decipad/language-interfaces';
 import { RecursiveEncoder } from './types';
 // eslint-disable-next-line no-restricted-imports
 import { getResultGenerator, Value } from '@decipad/language-types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const recursiveEncodeColumn: RecursiveEncoder = (
   result,
@@ -23,11 +24,10 @@ export const recursiveEncodeColumn: RecursiveEncoder = (
   const { cellType } = type;
   // eslint-disable-next-line no-use-before-define
   const encoder = encoders[cellType.kind];
-  const cellEncoder: Value.WriteSerializedColumnEncoder = (
-    subBuffer,
-    subOffset,
-    subValue
-  ) => {
+  const cellEncoder: Value.WriteSerializedColumnEncoder<
+    Result.OneResult,
+    SuperArrayBuffer
+  > = (subBuffer, subOffset, subValue) => {
     return encoder(
       { type: cellType, value: subValue, meta: undefined },
       subBuffer,

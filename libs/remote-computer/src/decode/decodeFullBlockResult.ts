@@ -6,9 +6,10 @@ import {
   decodeString,
   decoders,
 } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeFullBlockResult = async (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number
 ): Promise<[BlockResult, number]> => {
   let offset = _offset;

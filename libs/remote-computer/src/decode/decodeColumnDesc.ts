@@ -5,13 +5,14 @@ import { decodeType } from '@decipad/remote-computer-codec';
 import { decodeMaybe } from './decodeMaybe';
 import { createResultDecoder } from './createResultDecoder';
 import type { SerializedColumnDesc } from '../types/serializedTypes';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeColumnDesc = async (
   context: ClientWorkerContext,
   value: SerializedColumnDesc
 ): Promise<ColumnDesc> => {
   const blockType: SerializedType | undefined = await decodeMaybe(
-    new DataView(value.blockType),
+    new SuperArrayBuffer(value.blockType),
     0,
     (buffer, offset) => decodeType(buffer, offset)[0]
   );

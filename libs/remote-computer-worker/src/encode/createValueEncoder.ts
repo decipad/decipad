@@ -10,7 +10,7 @@ import { SuperArrayBuffer } from '@decipad/super-buffer';
 export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
     blockId: string | undefined,
-    buffer: DataView,
+    buffer: SuperArrayBuffer,
     offset: number,
     result: Result.Result
   ): Promise<number> => {
@@ -50,7 +50,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   return async (
     blockId: string | undefined,
     result: Result.Result
-  ): Promise<ArrayBuffer> => {
+  ): Promise<ArrayBuffer[]> => {
     const targetBuffer = new SuperArrayBuffer();
     const finalOffset = await recursiveSerializeRemoteValue(
       blockId,
@@ -59,6 +59,6 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
       result
     );
 
-    return targetBuffer.seal(finalOffset);
+    return targetBuffer.seal(finalOffset).constituents();
   };
 };

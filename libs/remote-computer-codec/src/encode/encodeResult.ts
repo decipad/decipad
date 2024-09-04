@@ -4,6 +4,7 @@ import { Unknown } from '@decipad/language-interfaces';
 import { encodeType } from './encodeType';
 import type { RecursiveEncoder } from './types';
 import { encodeResultMeta } from './encodeResultMeta';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const undefinedResult: Result.Result = {
   type: { kind: 'nothing' },
@@ -12,7 +13,7 @@ const undefinedResult: Result.Result = {
 };
 
 export const encodeResult = async (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   result: Result.Result,
   encoders: Record<SerializedType['kind'], RecursiveEncoder>

@@ -1,9 +1,10 @@
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import type { RecursiveEncoder } from './types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeTable = async (
   result: Result.Result,
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   encoders: Record<SerializedType['kind'], RecursiveEncoder>
 ): Promise<number> => {

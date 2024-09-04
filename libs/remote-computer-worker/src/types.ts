@@ -16,7 +16,7 @@ export interface SerializedResultMetadata {
 
 export type SerializedResult = {
   type: SerializedType;
-  value: ArrayBuffer;
+  value: ArrayBuffer[];
   meta: undefined | SerializedResultMetadata;
 };
 

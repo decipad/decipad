@@ -4,6 +4,7 @@ import type {
 } from '../types';
 import type { ClientWorkerContext } from './types';
 import { decodeRemoteValue } from './decodeRemoteValue';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeNotification = async <TMeta extends object = object>(
   ctx: ClientWorkerContext,
@@ -23,7 +24,7 @@ export const decodeNotification = async <TMeta extends object = object>(
             value: (
               await decodeRemoteValue(
                 ctx,
-                new DataView(result.value),
+                new SuperArrayBuffer(result.value),
                 0,
                 result.type
               )

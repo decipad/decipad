@@ -6,10 +6,11 @@ import {
 } from '@decipad/remote-computer-codec';
 import type { ClientWorkerContext } from './types';
 import { streamingValue } from './streamingValue';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeRemoteValue = async (
   ctx: ClientWorkerContext,
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   type: SerializedType
 ): Promise<[Result.OneResult, number, string?]> => {

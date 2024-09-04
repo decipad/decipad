@@ -10,7 +10,7 @@ const emptyLabelMeta = () => ({
 
 export const encodeResultMeta = async (
   meta: Result.Result['meta']
-): Promise<ArrayBuffer | undefined> => {
+): Promise<SuperArrayBuffer | undefined> => {
   if (!meta) {
     return encodeResultMeta(emptyLabelMeta);
   }

@@ -39,7 +39,7 @@ export const createCache = <TValue, TEncodedValue extends object>(
   const decode = async (cachedResponse: Response): Promise<TValue> => {
     const buffer = await cachedResponse.arrayBuffer();
     debug('decoding response body', buffer);
-    const dataView = new DataView(buffer);
+    const dataView = new SuperArrayBuffer([buffer]);
     let offset = 0;
     const protocolVersion = dataView.getUint8(offset);
     offset += 1;

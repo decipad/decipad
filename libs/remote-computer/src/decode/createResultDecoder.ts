@@ -8,16 +8,17 @@ import { decodeType } from '@decipad/remote-computer-codec';
 import type { SerializedResult } from '../types/serializedTypes';
 import { WithEncoded } from '../types/WithEncoded';
 import { decodeResultMeta } from './decodeResultMeta';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const createResultDecoder = (context: ClientWorkerContext) => {
   return async (
     result: SerializedResult
   ): Promise<WithEncoded<Result.Result, SerializedResult>> => {
     const { type: typeBuffer, value: valueBuffer, meta: metaBuffer } = result;
-    const typeView = new DataView(typeBuffer);
+    const typeView = new SuperArrayBuffer(typeBuffer);
     const [type] = decodeType(typeView, 0);
 
-    const valueView = new DataView(valueBuffer);
+    const valueView = new SuperArrayBuffer(valueBuffer);
     const [value] = await decodeRemoteValue(context, valueView, 0, type);
 
     return {

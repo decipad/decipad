@@ -3,22 +3,25 @@ import type { Result, Value } from '@decipad/language-interfaces';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
 export type WriteSerializedColumnEncoder<
-  T extends Result.OneResult = Result.OneResult
+  T extends Result.OneResult = Result.OneResult,
+  TDataView extends DataView = DataView
 > = (
-  buffer: DataView,
+  buffer: TDataView,
   offset: number,
   value: T,
   meta: undefined | (() => Result.ResultMetadata)
 ) => PromiseOrType<number>; // returns the number of bytes written
 
-export class WriteSerializedColumn<T extends Result.OneResult>
-  implements Value.ColumnLikeValue
+export class WriteSerializedColumn<
+  T extends Result.OneResult,
+  TDataView extends DataView
+> implements Value.ColumnLikeValue
 {
-  private encoder: WriteSerializedColumnEncoder<T>;
+  private encoder: WriteSerializedColumnEncoder<T, TDataView>;
   private source: Value.ColumnLikeValue;
 
   constructor(
-    encoder: WriteSerializedColumnEncoder<T>,
+    encoder: WriteSerializedColumnEncoder<T, TDataView>,
     source: Value.ColumnLikeValue
   ) {
     this.encoder = encoder;
@@ -46,7 +49,7 @@ export class WriteSerializedColumn<T extends Result.OneResult>
     return this.source.dimensions();
   }
   async serialize(
-    buffer: DataView,
+    buffer: TDataView,
     initialOffset = 0,
     start = 0,
     end = Infinity
