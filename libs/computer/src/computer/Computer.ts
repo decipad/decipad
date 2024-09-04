@@ -239,7 +239,7 @@ export class Computer implements ComputerInterface {
           }
         }),
         columnNames: columns.map((col) => col.name),
-        indexName: null,
+        indexName: columns[0].name,
       },
       value: columns.map(
         (col) =>
