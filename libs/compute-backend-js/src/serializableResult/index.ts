@@ -681,27 +681,6 @@ const numberToTimeSpecificity = (number: number): Specificity => {
   }
 };
 
-const retrieveOptional = (
-  data: Uint8Array,
-  typeDescription: bigint[],
-  typeDescriptionPointer: number
-) => {
-  let optional: Result | undefined;
-  const typeDescriptionIndex = 3 * (typeDescriptionPointer + 2);
-  const type = typeDescription[typeDescriptionIndex];
-  if (Number(type) !== ResultType.Column) {
-    throw new Error('Expected column type');
-  }
-  const columnLength = data[typeDescriptionIndex + 2];
-  if (columnLength === 0) {
-    optional = undefined;
-  } else {
-    const contentIndex = Number(typeDescription[typeDescriptionIndex + 1]);
-    optional = deserializeResultIter(data, typeDescription, contentIndex);
-  }
-  return optional;
-};
-
 // eslint-disable-next-line complexity
 const deserializeResultIter = (
   data: Uint8Array,
