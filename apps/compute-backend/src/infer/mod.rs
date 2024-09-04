@@ -28,18 +28,6 @@ pub fn infer_column(column: &ParsedColumn) -> Result<DeciType, String> {
     return Ok(inferred_type);
 }
 
-pub fn infer_columns(columns: &Vec<ParsedColumn>) -> Result<Vec<DeciType>, String> {
-    let mut column_types: Vec<DeciType> = Vec::new();
-
-    for col in columns {
-        let col_type = infer_column(col)?;
-
-        column_types.push(col_type);
-    }
-
-    return Ok(column_types);
-}
-
 #[test]
 fn boolean_infer() {
     let boolean_vec = vec!["True".to_string(), "True".to_string()];
