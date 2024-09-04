@@ -166,6 +166,11 @@ if (typeof importScripts === 'function') {
       createWorkerHandler(computer, remoteValueStore, 'flush')
     );
 
+    rpc.expose(
+      'importExternalData',
+      createWorkerHandler(computer, remoteValueStore, 'importExternalData')
+    );
+
     // Cache results when initializing
     let resultsCache: ComputerResultsCache | undefined;
     rpc.expose<{ notebookId: string }>(

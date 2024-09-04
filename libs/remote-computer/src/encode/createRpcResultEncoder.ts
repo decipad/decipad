@@ -20,6 +20,7 @@ export const resultEncoders: TRPCResultEncoders = {
   getUnitFromText: (unit) => unit?.map(encodeUnit) ?? null,
   flush: identity,
   terminate: identity,
+  importExternalData: identity,
 };
 
 export const createRpcResultEncoder = <

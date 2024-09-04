@@ -57,6 +57,9 @@ export interface Computer {
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
+  // ------------ external import ---------//
+  importExternalData(name: string, id: string, data: Uint8Array): Promise<string>;
+
   // --------------- streams --------------//
   // --- results
   results$: ListenerHelper<[], NotebookResults>;
