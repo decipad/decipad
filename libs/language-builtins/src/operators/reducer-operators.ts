@@ -1,8 +1,8 @@
 /* eslint-disable no-bitwise */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line no-restricted-imports
-import { Value, serializeType } from '@decipad/language-types';
-import type { BuiltinSpec } from '../types';
+import { serializeType, Value } from '@decipad/language-types';
+import type { BuiltinSpec, Evaluator } from '../types';
 import {
   computeBackendSingleton,
   deserializeResult,
@@ -17,21 +17,33 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [[2]],
     isReducer: true,
-    fnValues: async ([nums], [numsType]) => {
-      const column = Value.getColumnLike(nums);
+    fnValues: createWasmEvaluator(
+      (id) => {
+        debugger;
+        const x = computeBackendSingleton.computeBackend.sum(id);
+        return x;
+      },
+      (result) => {
+        return Value.Scalar.fromValue(result.value as DeciNumber);
+      },
+      async ([nums], [numsType]) => {
+        const column = Value.getColumnLike(nums);
 
-      const col = await serializeResult({
-        type: serializeType(numsType),
-        value: await column.getData(),
-      });
+        const col = await serializeResult({
+          type: serializeType(numsType),
+          value: await column.getData(),
+        });
 
-      const sum =
-        computeBackendSingleton.computeBackend.sum_result_fraction_column(col);
+        const sum =
+          computeBackendSingleton.computeBackend.sum_result_fraction_column(
+            col
+          );
 
-      const deserializedResult = deserializeResult(sum as any);
+        const deserializedResult = deserializeResult(sum as any);
 
-      return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
-    },
+        return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+      }
+    ),
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',
