@@ -3,8 +3,7 @@ import { CodeRunner, GenericContainerRunner, URLRunner } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { useMemo } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
-import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
-import type { LiveConnectionWorker } from '@decipad/live-connect';
+import { useComputer } from '@decipad/editor-hooks';
 
 type RunnerFactoryParams = {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
@@ -12,14 +11,16 @@ type RunnerFactoryParams = {
   notebookId: string;
   computer: Computer;
   isFirstRowHeader: boolean;
-  worker: LiveConnectionWorker;
+  name: string;
+  id: string;
 };
 
 function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
       const csvRunner = new URLRunner(
-        options.worker,
+        options.name,
+        options.id,
         options.integration.csvUrl,
         options.types,
         'csv',
@@ -28,7 +29,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       return csvRunner;
     case 'notion':
       return new URLRunner(
-        options.worker,
+        options.name,
+        options.id,
         options.integration.notionUrl,
         options.types,
         'notion',
@@ -36,7 +38,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       );
     case 'gsheets':
       const runner = new URLRunner(
-        options.worker,
+        options.name,
+        options.id,
         options.integration.spreadsheetUrl,
         options.types,
         'gsheets',
@@ -63,7 +66,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       return runner;
     case 'mysql':
       const sqlRunner = new URLRunner(
-        options.worker,
+        options.name,
+        options.id,
         options.integration.url,
         options.types,
         'mysql',
@@ -76,6 +80,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
       return new CodeRunner(
         options.notebookId,
         options.computer,
+        options.name,
+        options.id,
         options.integration.code,
         options.types
       );
@@ -95,25 +101,27 @@ export function runnerFactory(
 }
 
 export function useRunner(
+  name: string,
+  id: string,
   integration: IntegrationTypes.IntegrationBlock['integrationType'],
   types: IntegrationTypes.IntegrationBlock['typeMappings'],
   isFirstRowHeader: boolean
 ): GenericContainerRunner {
   const computer = useComputer();
-  const worker = useLiveConnectionWorker();
 
   const { notebookId } = useNotebookRoute();
 
   return useMemo(
     () =>
       runnerFactory({
-        worker,
+        name,
+        id,
         integration,
         types,
         notebookId,
         computer,
         isFirstRowHeader,
       }),
-    [computer, integration, isFirstRowHeader, notebookId, types, worker]
+    [computer, integration, isFirstRowHeader, notebookId, types, name]
   );
 }

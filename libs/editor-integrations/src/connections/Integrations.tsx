@@ -35,12 +35,11 @@ import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
+
 import {
   useComputer,
   useGlobalFindNode,
   useGlobalFindNodeEntry,
-  useLiveConnectionWorker,
 } from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
@@ -56,15 +55,17 @@ interface IntegrationProps {
 const useRunner = (
   notebookId: string,
   computer: Computer,
+  name: string,
+  id: string,
   connectionType: ImportElementSource
 ): GenericContainerRunner => {
-  const worker = useLiveConnectionWorker();
   return useMemo(() => {
     switch (connectionType) {
       case 'csv':
       case 'gsheets':
         const r = new URLRunner(
-          worker,
+          name,
+          id,
           undefined,
           undefined,
           connectionType,
@@ -76,29 +77,31 @@ const useRunner = (
       case 'notion':
       case 'mysql':
         return new URLRunner(
-          worker,
+          name,
+          id,
           undefined,
           undefined,
           connectionType,
           notebookId
         );
       case 'codeconnection':
-        return new CodeRunner(notebookId, computer, undefined);
+        return new CodeRunner(notebookId, computer, name, id, undefined);
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, worker, notebookId, computer]);
+  }, [connectionType, notebookId, computer]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
-  const [stage, connectionType, setter, next, back] = useConnectionStore(
+  const [stage, connectionType, setter, next, back, varName, blockId] = useConnectionStore(
     (s) => [
       s.stage,
       s.connectionType,
       s.Set,
       s.next,
       s.back,
-      s.existingIntegration,
+      s.varName,
+      s.blockId,
     ]
   );
 
@@ -117,7 +120,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType!);
+  const runner = useRunner(notebookId, computer, varName, blockId, connectionType!);
   const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {
@@ -128,17 +131,17 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const res = await runner.import();
+    const blockId = await runner.import();
     setLoading(false);
 
-    if (res instanceof Error) {
-      onExecute((v) => [...v, { status: 'error', err: res }]);
+    if (blockId instanceof Error) {
+      onExecute((v) => [...v, { status: 'error', err: blockId }]);
       return;
     }
 
     onExecute((v) => [...v, { status: 'success', ok: true }]);
-    setter({ rawResult: '', resultPreview: res });
-  }, [queries, runner, setter, workspaceId]);
+    setter({ blockId });
+  }, [queries, runner, setter, workspaceId, varName]);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
@@ -236,14 +239,17 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   const { queries } = useResourceUsage();
 
   const [loading, setLoading] = useState(true);
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
 
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
+    varName,
+    block.id!,
     block.integrationType,
     block.typeMappings,
     block.isFirstRowHeader
   );
+
+  const computer = useComputer();
 
   // Refactor this to allow for testing.
 
@@ -279,8 +285,6 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       // TODO: error handling
       return;
     }
-
-    setResult(res);
   }, [queries, runner, workspaceId]);
 
   const initialRun = useRef(false);
@@ -309,7 +313,8 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       onClose={() => setSidebar('closed')}
     >
       <ResultPreview
-        result={result}
+        computer={computer}
+        blockId={block.id!}
         name={varName}
         loading={loading}
         setName={() => {

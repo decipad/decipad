@@ -34,7 +34,6 @@ function getDefaultBlock(
     type: ELEMENT_INTEGRATION,
     children: [{ text: store.varName }],
     typeMappings: runner.getTypes(),
-    latestResult: store.rawResult!,
     timeOfLastRun: store.timeOfLastRun,
     columnsToHide: store.columnsToHide,
     isFirstRowHeader: runner.getIsFirstRowHeader(),
