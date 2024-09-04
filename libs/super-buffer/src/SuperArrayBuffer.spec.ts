@@ -29,7 +29,7 @@ describe('SuperArrayBuffer', () => {
   it('a small page size', () => {
     const dv = new SuperArrayBuffer(undefined, { pageSize: 1 });
     dv.setUint32(0, 42);
-    expect(dv.subBufferCount).toBe(5);
+    expect(dv.subBufferCount).toBe(1);
     expect(dv.getUint32(0)).toBe(42);
   });
 
@@ -37,7 +37,7 @@ describe('SuperArrayBuffer', () => {
     const dv = new SuperArrayBuffer(undefined, { pageSize: 1 });
     dv.setUint32(0, 42);
     dv.setUint32(4, 43);
-    expect(dv.subBufferCount).toBe(10);
+    expect(dv.subBufferCount).toBe(2);
     expect(dv.getUint32(0)).toBe(42);
     expect(dv.getUint32(4)).toBe(43);
   });

@@ -58,17 +58,28 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
 
   slice(begin: number, end = Infinity): SuperArrayBuffer {
+    if (end < begin) {
+      throw new RangeError('end < begin');
+    }
     const sliceMinions: Array<ArrayBuffer> = [];
     const minionCopy = [...this.#subBuffers];
     let offset = 0;
     while (offset < end && minionCopy.length > 0) {
-      const nextMinion = getDefined(minionCopy.shift());
+      const nextMinion = minionCopy.shift()!;
 
-      if (offset < begin) {
+      // check if the begin is inside this minion
+      if (offset + nextMinion.byteLength < begin) {
         offset += nextMinion.byteLength;
         continue;
       }
-      sliceMinions.push(nextMinion.slice(begin - offset, end - offset));
+
+      // copy the relevant part of the minion
+      const sliceBegin = Math.max(offset, begin);
+      const sliceEnd = Math.min(offset + nextMinion.byteLength, end);
+      const slice = nextMinion.slice(sliceBegin - offset, sliceEnd - offset);
+      if (slice.byteLength > 0) {
+        sliceMinions.push(slice);
+      }
       offset += nextMinion.byteLength;
     }
 
@@ -160,9 +171,10 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     const resultBuffer = newIntermediaryBuffer.buffer;
     const newBufferPos = bufferIndex + 1;
     this.#subBuffers.splice(newBufferPos, 0, resultBuffer);
+    this.#subBuffers = this.#subBuffers.filter((buf) => buf.byteLength > 0);
 
-    // invalidate data views indexed to the
-    this.#dataViews.splice(bufferIndex, this.#dataViews.length - bufferIndex);
+    // invalidate data views
+    this.#dataViews = [];
 
     return [resultBuffer, 0, newBufferPos];
   }
