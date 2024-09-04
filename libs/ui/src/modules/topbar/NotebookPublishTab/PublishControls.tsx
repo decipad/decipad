@@ -3,7 +3,7 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Toggle, Tooltip } from '../../../shared';
+import { Toggle } from '../../../shared';
 import * as S from './styles';
 
 interface PublishControlsProps {
@@ -36,82 +36,51 @@ export const PublishControls: FC<PublishControlsProps> = ({
   const analyticsAreActive = false;
   const autoPublish = true;
 
+  if (isFreeAccount && linkType === 'private') {
+    return null;
+  }
+
+  const [anonymousMsg, duplicateMsg, trackMsg, publishMsg] = [
+    'Restrict anonymous users from commenting in this notebook',
+    linkType === 'public'
+      ? 'Duplication is always allowed for public links'
+      : 'Allows users to make their own copy of this document',
+    'Track user interactions on this document',
+    autoPublish
+      ? 'Viewers will see the latest edit to the document'
+      : 'Viewers will see latest version you share',
+  ];
+
   return (
     <S.PublishingControlsWrapper>
-      <S.PublishingControlsItem>
-        <S.Text>Allow readers to duplicate</S.Text>
-
-        <Tooltip
-          hoverOnly
-          side="top"
-          variant="small"
-          wrapperStyles={css({ width: 140 })}
-          trigger={
-            <div>
-              <Toggle
-                active={allowDuplicate}
-                variant="small-toggle"
-                onChange={async (newActive) => {
-                  await onChangeAllowDuplicate(notebookId, newActive);
-                }}
-                locked={isFreeAccount}
-              />
-            </div>
-          }
-        >
-          {linkType === 'public'
-            ? 'Duplication is always allowed for public links'
-            : 'Allows users to make their own copy of this document'}
-        </Tooltip>
-      </S.PublishingControlsItem>
-      {isFlagEnabled('DECIPAD_FEATURED') && (
-        <S.PublishingControlsItem>
-          <S.Text>Feature on decipad gallery</S.Text>
-
-          <Tooltip
-            hoverOnly
-            side="top"
-            variant="small"
-            wrapperStyles={css({ width: 140 })}
-            trigger={
-              <div>
-                <Toggle
-                  active={true}
-                  variant="small-toggle"
-                  onChange={(_newActive) => null}
-                  locked
-                />
-              </div>
-            }
-          >
-            Your notebook might be featured in the Decipad gallery with a public
-            link
-          </Tooltip>
-        </S.PublishingControlsItem>
-      )}
       {isFlagEnabled('ANONYMOUS_COMMENTING') && (
         <S.PublishingControlsItem>
-          <S.Text>Allow readers to comment</S.Text>
-
-          <Tooltip
-            hoverOnly
-            side="top"
-            variant="small"
-            wrapperStyles={css({ width: 140 })}
-            trigger={
-              <div>
-                <Toggle
-                  active={false}
-                  variant="small-toggle"
-                  onChange={(_newActive) => null}
-                />
-              </div>
-            }
-          >
-            Restrict un-authenticated users from commenting in this notebook
-          </Tooltip>
+          <S.Text>
+            <span>Allow readers to comment</span>
+            <S.InfoButton message={anonymousMsg} />
+          </S.Text>
+          <Toggle
+            active={false}
+            variant="small-toggle"
+            onChange={(_newActive) => null}
+          />
         </S.PublishingControlsItem>
       )}
+      <S.PublishingControlsItem>
+        <S.Text disabled={isFreeAccount}>
+          <span>Allow readers to duplicate</span>
+          <S.InfoButton message={duplicateMsg} />
+        </S.Text>
+        <Toggle
+          active={allowDuplicate}
+          variant="small-toggle"
+          onChange={async (newActive) => {
+            await onChangeAllowDuplicate(notebookId, newActive);
+          }}
+          locked={isFreeAccount}
+        />
+      </S.PublishingControlsItem>
+
       <S.PublishingControlsItem
         // eslint-disable-next-line decipad/css-prop-named-variable
         css={css({ userSelect: 'none', cursor: 'pointer' })}
@@ -121,55 +90,32 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         }}
       >
-        <S.Text>
-          Enable analytics tracking {isFreeAccount && <S.Badge>Plus</S.Badge>}
+        <S.Text disabled={isFreeAccount}>
+          <span>Enable analytics tracking</span>
+          {isFreeAccount && <S.Badge>Plus</S.Badge>}
+          {!isFreeAccount && <S.InfoButton message={trackMsg} />}
         </S.Text>
-
-        <Tooltip
-          hoverOnly
-          side="top"
-          variant="small"
-          wrapperStyles={css({ width: 140 })}
-          trigger={
-            <div>
-              <Toggle
-                active={analyticsAreActive}
-                variant="small-toggle"
-                onChange={(_newActive) => null}
-                locked={isFreeAccount}
-              />
-            </div>
-          }
-        >
-          Track user interactions on this document
-        </Tooltip>
+        <Toggle
+          active={analyticsAreActive}
+          variant="small-toggle"
+          onChange={(_newActive) => null}
+          locked={isFreeAccount}
+        />
       </S.PublishingControlsItem>
-      {isFlagEnabled('AUTO_PUBLISHING') && (
+      {isFlagEnabled('AUTO_PUBLISHING') && linkType === 'public' && (
         <S.PublishingControlsItem
           // eslint-disable-next-line decipad/css-prop-named-variable
           css={css({ userSelect: 'none', cursor: 'pointer' })}
         >
-          <S.Text>Auto-publishing</S.Text>
-
-          <Tooltip
-            hoverOnly
-            side="top"
-            variant="small"
-            wrapperStyles={css({ width: 140 })}
-            trigger={
-              <div>
-                <Toggle
-                  active={autoPublish}
-                  variant="small-toggle"
-                  onChange={(_newActive) => null}
-                />
-              </div>
-            }
-          >
-            {autoPublish
-              ? 'Viewers will see live version'
-              : 'Viewers will see latest manual publish'}
-          </Tooltip>
+          <S.Text>
+            <span>Live-sharing</span>
+            <S.InfoButton message={publishMsg} />
+          </S.Text>
+          <Toggle
+            active={autoPublish}
+            variant="small-toggle"
+            onChange={(_newActive) => null}
+          />
         </S.PublishingControlsItem>
       )}
     </S.PublishingControlsWrapper>

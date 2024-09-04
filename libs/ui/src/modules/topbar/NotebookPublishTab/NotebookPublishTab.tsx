@@ -485,7 +485,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               }
                               type="primaryBrand"
                             >
-                              Upgrade to share private link
+                              Upgrade to share a private link
                             </Button>
                           ))}
                         {isPrivatelyShared && (

@@ -31,7 +31,6 @@ export const availableFlags = [
   'NAV_SIDEBAR',
 
   'ANONYMOUS_COMMENTING',
-  'DECIPAD_FEATURED',
   'AUTO_PUBLISHING',
 ] as const;
 

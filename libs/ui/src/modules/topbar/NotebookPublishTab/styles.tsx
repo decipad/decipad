@@ -1,4 +1,5 @@
 /* eslint-disable camelcase */
+/* eslint decipad/css-prop-named-variable: 0 */
 import { Publish_State } from '@decipad/graphql-client';
 import {
   NotebookMetaActionsReturn,
@@ -7,6 +8,8 @@ import {
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { format } from 'date-fns';
+import { Info } from 'libs/ui/src/icons';
+import { Tooltip } from 'libs/ui/src/shared';
 import { FC } from 'react';
 import {
   componentCssVars,
@@ -340,11 +343,13 @@ export const PublishedDate: FC<{
   );
 };
 
-export const Text = styled.span({
+export const Text = styled.div<TextProps>(({ disabled = false }) => ({
   ...p14Regular,
-  color: cssVar('textHeavy'),
-});
-
+  display: 'flex',
+  gap: 4,
+  alignItems: 'center',
+  color: disabled ? cssVar('textDisabled') : cssVar('textHeavy'),
+}));
 export const PublishingControlsWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
@@ -382,3 +387,31 @@ export const ButtonFlexContainer = styled.div({
     width: 16,
   },
 });
+
+export const InfoButton = ({ message }: { message: string }) => (
+  <div
+    css={{
+      display: 'inline-block',
+      cursor: 'help',
+      width: 16,
+    }}
+  >
+    <Tooltip
+      hoverOnly
+      side="top"
+      variant="small"
+      wrapperStyles={css({ width: 140 })}
+      trigger={
+        <div css={css({ svg: { color: cssVar('textDisabled') } })}>
+          <Info />
+        </div>
+      }
+    >
+      {message}
+    </Tooltip>
+  </div>
+);
+
+interface TextProps {
+  disabled?: boolean;
+}
