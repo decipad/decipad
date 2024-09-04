@@ -36,7 +36,16 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
 
   // Array Buffer part:
 
-  get byteLength(): number {
+  private cachedByteLength: number | undefined;
+  get byteLength() {
+    if (this.cachedByteLength == null) {
+      this.cachedByteLength = this.realByteLength;
+    }
+
+    return this.cachedByteLength;
+  }
+
+  private get realByteLength(): number {
     return this.#subBuffers.reduce(
       (carry, minion) => carry + minion.byteLength,
       0
@@ -53,6 +62,8 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       this.#subBuffers.push(
         new ArrayBuffer(Math.min(missing, this.#options.pageSize))
       );
+      // invalidate cached byte length
+      this.cachedByteLength = undefined;
     }
     return undefined;
   }
@@ -89,6 +100,12 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   getBufferContaining(
     byteOffset: number
   ): [ArrayBuffer | undefined, number, number] {
+    // fast path for first buffer
+    const [firstBuffer] = this.#subBuffers;
+    if (firstBuffer && byteOffset < firstBuffer.byteLength) {
+      return [firstBuffer, 0, 0];
+    }
+
     let offset = 0;
     let bufferIndex = -1;
     for (const buf of this.#subBuffers) {
@@ -106,13 +123,12 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     byteOffset: number,
     byteLength: number
   ): [ArrayBuffer, number, number] {
-    const [_buffer, offset, bufferIndex] = this.getBufferContaining(byteOffset);
-    const buffer = getDefined(_buffer);
+    const [buffer, offset, bufferIndex] = this.getBufferContaining(byteOffset);
     const relativeStartOffset = byteOffset - offset;
     const relativeEndOffset = relativeStartOffset + byteLength;
-    if (relativeEndOffset <= buffer.byteLength) {
+    if (relativeEndOffset <= buffer!.byteLength) {
       // required part is contiguous
-      return [buffer, relativeStartOffset, bufferIndex];
+      return [buffer!, relativeStartOffset, bufferIndex];
     }
 
     // the bytes we're looking for reside in more than one buffer,
@@ -123,7 +139,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     if (endOfReplacingBufferSlice < 0) {
       endOfReplacingBufferSlice = 0;
     }
-    const replacingBuffer = buffer.slice(0, endOfReplacingBufferSlice);
+    const replacingBuffer = buffer!.slice(0, endOfReplacingBufferSlice);
     this.#subBuffers[bufferIndex] = replacingBuffer;
 
     const newIntermediaryBuffer = new Uint8Array(byteLength);
@@ -132,10 +148,10 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     // yank remaining bytes from current sub-buffer
     // and stick then on the new contiguous buffer
     {
-      const sourceFirstBuffer = new Uint8Array(buffer);
+      const sourceFirstBuffer = new Uint8Array(buffer!);
       const sourceMaxEndOffset = Math.min(
         relativeEndOffset,
-        buffer.byteLength - 1
+        buffer!.byteLength - 1
       );
       let readIndex = relativeStartOffset;
       while (readIndex <= sourceMaxEndOffset) {
@@ -175,6 +191,8 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
 
     // invalidate data views
     this.#dataViews = [];
+    // invalidate cached byte length
+    this.cachedByteLength = undefined;
 
     return [resultBuffer, 0, newBufferPos];
   }
