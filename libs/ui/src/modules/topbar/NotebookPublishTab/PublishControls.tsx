@@ -40,11 +40,8 @@ export const PublishControls: FC<PublishControlsProps> = ({
     return null;
   }
 
-  const [anonymousMsg, duplicateMsg, trackMsg, publishMsg] = [
-    'Restrict anonymous users from commenting in this notebook',
-    linkType === 'public'
-      ? 'Duplication is always allowed for public links'
-      : 'Allows users to make their own copy of this document',
+  const [duplicateMsg, trackMsg, publishMsg] = [
+    'Duplication is always allowed for public links',
     'Track user interactions on this document',
     autoPublish
       ? 'Viewers will see the latest edit to the document'
@@ -53,23 +50,10 @@ export const PublishControls: FC<PublishControlsProps> = ({
 
   return (
     <S.PublishingControlsWrapper>
-      {isFlagEnabled('ANONYMOUS_COMMENTING') && (
-        <S.PublishingControlsItem>
-          <S.Text>
-            <span>Allow readers to comment</span>
-            <S.InfoButton message={anonymousMsg} />
-          </S.Text>
-          <Toggle
-            active={false}
-            variant="small-toggle"
-            onChange={(_newActive) => null}
-          />
-        </S.PublishingControlsItem>
-      )}
       <S.PublishingControlsItem>
-        <S.Text disabled={isFreeAccount}>
+        <S.Text>
           <span>Allow readers to duplicate</span>
-          <S.InfoButton message={duplicateMsg} />
+          {linkType === 'public' && <S.InfoButton message={duplicateMsg} />}
         </S.Text>
         <Toggle
           active={allowDuplicate}
@@ -77,10 +61,21 @@ export const PublishControls: FC<PublishControlsProps> = ({
           onChange={async (newActive) => {
             await onChangeAllowDuplicate(notebookId, newActive);
           }}
-          locked={isFreeAccount}
+          locked={isFreeAccount || linkType === 'public'}
         />
       </S.PublishingControlsItem>
-
+      {isFlagEnabled('ANONYMOUS_COMMENTING') && (
+        <S.PublishingControlsItem>
+          <S.Text>
+            <span>Allow readers to comment</span>
+          </S.Text>
+          <Toggle
+            active={true}
+            variant="small-toggle"
+            onChange={(_newActive) => null}
+          />
+        </S.PublishingControlsItem>
+      )}
       <S.PublishingControlsItem
         // eslint-disable-next-line decipad/css-prop-named-variable
         css={css({ userSelect: 'none', cursor: 'pointer' })}
@@ -90,7 +85,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
           }
         }}
       >
-        <S.Text disabled={isFreeAccount}>
+        <S.Text>
           <span>Enable analytics tracking</span>
           {isFreeAccount && <S.Badge>Plus</S.Badge>}
           {!isFreeAccount && <S.InfoButton message={trackMsg} />}

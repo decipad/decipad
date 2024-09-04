@@ -343,13 +343,13 @@ export const PublishedDate: FC<{
   );
 };
 
-export const Text = styled.div<TextProps>(({ disabled = false }) => ({
+export const Text = styled.div({
   ...p14Regular,
   display: 'flex',
   gap: 4,
   alignItems: 'center',
-  color: disabled ? cssVar('textDisabled') : cssVar('textHeavy'),
-}));
+  color: cssVar('textHeavy'),
+});
 export const PublishingControlsWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
@@ -411,7 +411,3 @@ export const InfoButton = ({ message }: { message: string }) => (
     </Tooltip>
   </div>
 );
-
-interface TextProps {
-  disabled?: boolean;
-}

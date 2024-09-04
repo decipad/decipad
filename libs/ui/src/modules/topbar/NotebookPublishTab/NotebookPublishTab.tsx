@@ -435,7 +435,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                             }}
                             disabled={updating}
                           >
-                            Create public link
+                            Create link
                           </Button>
                         )}
                         {isPublic && (
@@ -476,7 +476,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               }}
                               disabled={updating}
                             >
-                              Create private link
+                              Create link
                             </Button>
                           ) : (
                             <Button

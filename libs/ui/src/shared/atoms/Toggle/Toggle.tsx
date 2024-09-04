@@ -73,26 +73,25 @@ const makeToggle = (pending: boolean) =>
     '&[aria-disabled="true"]': {
       backgroundColor: cssVar('backgroundMain'),
     },
-    '&[data-locked="true"]': {
-      backgroundColor: cssVar('iconColorDefault'),
-    },
     span: {
       borderRadius: '100vmax',
       position: 'absolute',
       left: '2px',
       transition: `left ${shortAnimationDuration} ease-out`,
       backgroundColor: cssVar('backgroundMain'),
-      '&[aria-checked="true"]': {
-        backgroundColor: cssVar('backgroundMain'),
-        left: `calc(100% - 20px)`,
-      },
       '&[data-locked="true"]': {
         background: LockSVGStringDataURI,
-        backgroundColor: cssVar('backgroundMain'),
         backgroundSize: '12px 12px',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
         color: cssVar('iconColorDefault'),
+      },
+      '&[aria-checked="true"]': {
+        backgroundColor: cssVar('backgroundMain'),
+        left: `calc(100% - 20px)`,
+      },
+      '&[aria-checked="false"]': {
+        backgroundColor: cssVar('backgroundMain'),
       },
       '&[aria-checked="true"][data-locked="true"]': {
         left: `calc(100% - 16px)`,
