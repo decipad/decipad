@@ -457,6 +457,13 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     Only people with the link can view this document. You can
                     gather basic analytics on who views the document.
                   </S.TabDescription>
+                  <input
+                    type="text"
+                    css={aliasInputStyles}
+                    value={aliasName}
+                    onChange={(e) => setAliasName(e.target.value)}
+                    disabled={updating}
+                  />
                   <PublishControls
                     notebookId={notebookId}
                     allowDuplicate={allowDuplicate}
