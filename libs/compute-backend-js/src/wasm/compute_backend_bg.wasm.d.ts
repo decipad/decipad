@@ -33,6 +33,8 @@ export function __wbg_get_columnref_id(a: number, b: number): void;
 export function __wbg_set_columnref_id(a: number, b: number, c: number): void;
 export function __wbg_get_columnref_name(a: number, b: number): void;
 export function __wbg_set_columnref_name(a: number, b: number, c: number): void;
+export function __wbg_get_columnref_column_type(a: number): number;
+export function __wbg_set_columnref_column_type(a: number, b: number): void;
 export function computebackend_import_external_data_from_u8_arr(a: number, b: number, c: number, d: number, e: number): void;
 export function __wbg_wasmbindgentestcontext_free(a: number, b: number): void;
 export function wasmbindgentestcontext_new(): number;

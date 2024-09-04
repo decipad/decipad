@@ -122,6 +122,6 @@ export function useRunner(
         computer,
         isFirstRowHeader,
       }),
-    [computer, integration, isFirstRowHeader, notebookId, types, name]
+    [name, id, integration, types, notebookId, computer, isFirstRowHeader]
   );
 }

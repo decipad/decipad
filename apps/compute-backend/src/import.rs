@@ -1,10 +1,31 @@
-use crate::{internal_parse_csv, log, ComputeBackend};
+use crate::{internal_parse_csv, log, types::types::DeciResult, ComputeBackend};
 use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Kind {
+    Number,
+    String,
+    Boolean,
+}
+
+fn type_to_kind(res: &DeciResult) -> Kind {
+    match res {
+        DeciResult::Boolean(_) => Kind::Boolean,
+        DeciResult::String(_) => Kind::String,
+        DeciResult::Fraction(_, _) => Kind::Number,
+        DeciResult::ArbitraryFraction(_, _) => Kind::Number,
+        DeciResult::Float(_) => Kind::Number,
+        DeciResult::Column(item) => type_to_kind(&item[0]),
+        _ => unreachable!(),
+    }
+}
 
 #[wasm_bindgen(getter_with_clone)]
 pub struct ColumnRef {
     pub id: String,
     pub name: String,
+    pub column_type: Kind,
 }
 
 #[wasm_bindgen]
@@ -27,6 +48,7 @@ impl ComputeBackend {
             column_refs.push(ColumnRef {
                 id: current_key.clone(),
                 name,
+                column_type: type_to_kind(&col),
             });
             self.values.insert(current_key, col);
         }

@@ -54,6 +54,13 @@ export enum DeciType {
 }
 /**
 */
+export enum Kind {
+  Number = 0,
+  String = 1,
+  Boolean = 2,
+}
+/**
+*/
 export enum ComputeErrors {
   IncorrectType = 0,
   UnknownId = 1,
@@ -63,6 +70,9 @@ export enum ComputeErrors {
 */
 export class ColumnRef {
   free(): void;
+/**
+*/
+  column_type: Kind;
 /**
 */
   id: string;

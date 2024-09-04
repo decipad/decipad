@@ -92,6 +92,7 @@ import zip from 'lodash.zip';
 import {
   computeBackendSingleton,
   deserializeResult,
+  Kind,
 } from '@decipad/compute-backend-js';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
@@ -227,7 +228,16 @@ export class Computer implements ComputerInterface {
     const table: Result.Result = {
       type: {
         kind: 'table',
-        columnTypes: columns.map((_) => ({ kind: 'string' })),
+        columnTypes: columns.map((col): SerializedType => {
+          switch (col.column_type) {
+            case Kind.String:
+              return { kind: 'string' };
+            case Kind.Number:
+              return { kind: 'number' };
+            case Kind.Boolean:
+              return { kind: 'boolean' };
+          }
+        }),
         columnNames: columns.map((col) => col.name),
         indexName: null,
       },

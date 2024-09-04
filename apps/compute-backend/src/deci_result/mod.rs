@@ -39,7 +39,8 @@ impl SerializedResult {
     }
 }
 
-enum ResultType {
+#[derive(Clone)]
+pub enum ResultType {
     Boolean = 0,
     Fraction = 1,
     Float = 2,

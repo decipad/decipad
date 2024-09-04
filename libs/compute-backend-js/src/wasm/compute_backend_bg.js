@@ -348,7 +348,7 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_90(arg0, arg1) {
+function __wbg_adapter_92(arg0, arg1) {
     wasm.wasm_bindgen__convert__closures__invoke0_mut__ha017c0b1464d6f9b(arg0, arg1);
 }
 
@@ -376,17 +376,20 @@ export function __wbgtest_cov_dump() {
     }
 }
 
-function __wbg_adapter_128(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_130(arg0, arg1, arg2, arg3, arg4) {
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h17f8133985c5ef60(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_143(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_145(arg0, arg1, arg2, arg3) {
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h90cd0ca069499ca3(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 /**
 */
 export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
+/**
+*/
+export const Kind = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean", });
 /**
 */
 export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
@@ -470,6 +473,19 @@ export class ColumnRef {
         const ptr0 = passStringToWasm0(arg0, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         wasm.__wbg_set_columnref_name(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+    * @returns {Kind}
+    */
+    get column_type() {
+        const ret = wasm.__wbg_get_columnref_column_type(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+    * @param {Kind} arg0
+    */
+    set column_type(arg0) {
+        wasm.__wbg_set_columnref_column_type(this.__wbg_ptr, arg0);
     }
 }
 
@@ -863,13 +879,13 @@ export function __wbg_log_369e1e0d6b6cd9dc(arg0, arg1) {
     console.log(getStringFromWasm0(arg0, arg1));
 };
 
-export function __wbindgen_number_new(arg0) {
-    const ret = arg0;
+export function __wbg_columnref_new(arg0) {
+    const ret = ColumnRef.__wrap(arg0);
     return addHeapObject(ret);
 };
 
-export function __wbg_columnref_new(arg0) {
-    const ret = ColumnRef.__wrap(arg0);
+export function __wbindgen_number_new(arg0) {
+    const ret = arg0;
     return addHeapObject(ret);
 };
 
@@ -948,7 +964,7 @@ export function __wbg_wbgtestinvoke_a9c01fbf474f5d4b() { return handleError(func
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_90(a, state0.b, );
+                return __wbg_adapter_92(a, state0.b, );
             } finally {
                 state0.a = a;
             }
@@ -1123,7 +1139,7 @@ export function __wbg_forEach_1778105a4f7c1a63(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_128(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_130(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1156,7 +1172,7 @@ export function __wbg_new_b85e72ed1bfd57f9(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_143(a, state0.b, arg0, arg1);
+                return __wbg_adapter_145(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1317,7 +1333,7 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper845(arg0, arg1, arg2) {
+export function __wbindgen_closure_wrapper851(arg0, arg1, arg2) {
     const ret = makeMutClosure(arg0, arg1, 156, __wbg_adapter_28);
     return addHeapObject(ret);
 };
