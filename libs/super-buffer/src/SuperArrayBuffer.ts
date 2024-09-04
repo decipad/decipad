@@ -11,9 +11,15 @@ const defaults: SuperArrayBufferOptions = {
   pageSize: MAX_ARRAY_BUFFER_LENGTH,
 };
 
-export class SuperArrayBuffer implements ArrayBuffer {
+export type TSuperArrayBuffer = ArrayBuffer & DataView;
+
+export class SuperArrayBuffer implements TSuperArrayBuffer {
   #subBuffers: Array<ArrayBuffer>;
+  #dataViews: Array<DataView | undefined> = [];
   #options: DeepNonNullable<SuperArrayBufferOptions>;
+
+  buffer = this;
+  byteOffset = 0;
 
   constructor(
     initialMinions: Array<ArrayBuffer> = [],
@@ -25,6 +31,8 @@ export class SuperArrayBuffer implements ArrayBuffer {
       pageSize: options.pageSize ?? MAX_ARRAY_BUFFER_LENGTH,
     };
   }
+
+  // Array Buffer part:
 
   get byteLength(): number {
     return this.#subBuffers.reduce(
@@ -85,14 +93,17 @@ export class SuperArrayBuffer implements ArrayBuffer {
     return [undefined, offset, bufferIndex];
   }
 
-  getContiguous(byteOffset: number, byteLength: number): [ArrayBuffer, number] {
+  getContiguous(
+    byteOffset: number,
+    byteLength: number
+  ): [ArrayBuffer, number, number] {
     const [_buffer, offset, bufferIndex] = this.getBufferContaining(byteOffset);
     const buffer = getDefined(_buffer);
     const relativeStartOffset = byteOffset - offset;
     const relativeEndOffset = relativeStartOffset + byteLength;
     if (relativeEndOffset <= buffer.byteLength) {
       // required part os contiguous
-      return [buffer, relativeStartOffset];
+      return [buffer, relativeStartOffset, bufferIndex];
     }
 
     // the bytes we're looking for reside in more than one buffer,
@@ -145,21 +156,120 @@ export class SuperArrayBuffer implements ArrayBuffer {
     }
 
     const resultBuffer = newIntermediaryBuffer.buffer;
-    this.#subBuffers.splice(bufferIndex + 1, 0, resultBuffer);
+    const newBufferPos = bufferIndex + 1;
+    this.#subBuffers.splice(newBufferPos, 0, resultBuffer);
 
-    return [resultBuffer, 0];
+    // invalidate data views indexed to the
+    this.#dataViews.splice(bufferIndex, this.#dataViews.length - bufferIndex);
+
+    return [resultBuffer, 0, newBufferPos];
   }
 
-  getDataView(byteOffset: number, byteLength: number): DataView {
+  getDataView(byteOffset: number, byteLength: number): [DataView, number] {
     // ensure enough size (no-op if already big enough)
     this.resize(byteOffset + byteLength);
 
     // make sure the buffer is contiguous
-    const [buffer, offset] = this.getContiguous(byteOffset, byteLength);
-    return new DataView(buffer, offset);
+    const [buffer, offset, bufferIndex] = this.getContiguous(
+      byteOffset,
+      byteLength
+    );
+    let dv = this.#dataViews[bufferIndex];
+    if (dv?.buffer !== buffer) {
+      dv = new DataView(buffer);
+      this.#dataViews[bufferIndex] = dv;
+    }
+    return [dv, offset];
   }
 
   get [Symbol.toStringTag](): string {
     return Object.prototype.toString.call(this.#subBuffers[0]);
+  }
+
+  // Data View part:
+
+  getFloat32(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.getFloat32(offset, littleEndian);
+  }
+  getFloat64(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.getFloat64(offset, littleEndian);
+  }
+  getInt8(byteOffset: number): number {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    return dv.getInt8(offset);
+  }
+  getInt16(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    return dv.getInt16(offset, littleEndian);
+  }
+  getInt32(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.getInt32(offset, littleEndian);
+  }
+  getUint8(byteOffset: number): number {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    return dv.getUint8(offset);
+  }
+  getUint16(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    return dv.getUint16(offset, littleEndian);
+  }
+  getUint32(byteOffset: number, littleEndian?: boolean): number {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.getUint32(offset, littleEndian);
+  }
+  setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.setFloat32(offset, value, littleEndian);
+  }
+  setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.setFloat64(offset, value, littleEndian);
+  }
+  setInt8(byteOffset: number, value: number): void {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    return dv.setInt8(offset, value);
+  }
+  setInt16(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    return dv.setInt16(offset, value, littleEndian);
+  }
+  setInt32(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.setInt32(offset, value, littleEndian);
+  }
+  setUint8(byteOffset: number, value: number): void {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    return dv.setUint8(offset, value);
+  }
+  setUint16(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    return dv.setUint16(offset, value, littleEndian);
+  }
+  setUint32(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    return dv.setUint32(offset, value, littleEndian);
+  }
+  getBigInt64(byteOffset: number, littleEndian?: boolean): bigint {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.getBigInt64(offset, littleEndian);
+  }
+  getBigUint64(byteOffset: number, littleEndian?: boolean): bigint {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.getBigUint64(offset, littleEndian);
+  }
+  setBigInt64(byteOffset: number, value: bigint, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.setBigInt64(offset, value, littleEndian);
+  }
+  setBigUint64(
+    byteOffset: number,
+    value: bigint,
+    littleEndian?: boolean
+  ): void {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    return dv.setBigUint64(offset, value, littleEndian);
   }
 }

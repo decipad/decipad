@@ -1,21 +1,29 @@
 {
   "name": "growable-data-view",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/languagparse/src",
+  "sourceRoot": "libs/growable-data-view/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/parse/**/*.ts"],
+        "lintFilePatterns": ["libs/growable-data-view/**/*.ts"],
         "maxWarnings": 0
       }
     },
     "test": {
       "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/coverage/libs/parse"],
+      "outputs": ["{workspaceRoot}/coverage/libs/growable-data-view"],
       "options": {
         "command": "npx vitest --run",
+        "cwd": "libs/growable-data-view"
+      }
+    },
+    "bench": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/libs/growable-data-view"],
+      "options": {
+        "command": "npx vitest bench",
         "cwd": "libs/growable-data-view"
       }
     },
