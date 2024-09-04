@@ -57,4 +57,32 @@ describe('SuperArrayBuffer', () => {
     expect(dv2.byteLength).toBe(4);
     expect(dv2.getUint32(0)).toBe(42);
   });
+
+  it('can text encode and decode', () => {
+    const enc = new TextEncoder();
+    const value = 'Hello, world! and some emoji 🎉';
+    const buffer = new SuperArrayBuffer(undefined, { pageSize: 2 });
+    {
+      // encode
+      let offset = 0;
+      const encoded = enc.encode(value);
+      buffer.setUint32(offset, encoded.length);
+      offset += 4;
+      for (const byte of encoded) {
+        buffer.setUint8(offset, byte);
+        offset += 1;
+      }
+    }
+
+    {
+      // decode
+      let offset = 0;
+      const length = buffer.getUint32(offset);
+      offset += 4;
+      const decoder = new TextDecoder();
+      const justWhatWeNeed = buffer.slice(offset, offset + length);
+      const result = decoder.decode(justWhatWeNeed.toUint8Array());
+      expect(result).toBe(value);
+    }
+  });
 });

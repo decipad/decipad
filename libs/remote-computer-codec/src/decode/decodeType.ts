@@ -2,9 +2,10 @@
 import { hydrateType } from '@decipad/language-types';
 import type { SerializedType } from '@decipad/language-interfaces';
 import { decodeString } from './decodeString';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeType = (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number
 ): [SerializedType, number] => {
   let offset = _offset;

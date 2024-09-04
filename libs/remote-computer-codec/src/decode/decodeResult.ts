@@ -3,9 +3,10 @@ import type { Result, SerializedType } from '@decipad/language-interfaces';
 import type { RecursiveDecoder } from './types';
 import { decodeType } from './decodeType';
 import { decodeResultMeta } from './decodeResultMeta';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeResult = async (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   decoders: Record<SerializedType['kind'], RecursiveDecoder>
 ): Promise<[Result.Result, number]> => {

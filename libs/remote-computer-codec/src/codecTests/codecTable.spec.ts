@@ -3,7 +3,6 @@ import { type SerializedType } from '@decipad/language-interfaces';
 import { materializeOneResult } from '@decipad/language-types';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 import { SuperArrayBuffer } from '@decipad/super-buffer';
@@ -18,7 +17,7 @@ describe('encode and decode table', () => {
     };
     const tableEncoder = valueEncoder(emptyTableType);
     const tableDecoder = valueDecoder(emptyTableType);
-    const buffer = new DataView(createResizableArrayBuffer(1024));
+    const buffer = new SuperArrayBuffer();
     await tableEncoder(buffer, 0, [], undefined);
     const [decodedTable] = await tableDecoder(buffer, 0);
     expect(decodedTable).toMatchObject([]);

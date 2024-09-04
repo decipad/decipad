@@ -64,16 +64,11 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     while (offset < end && minionCopy.length > 0) {
       const nextMinion = getDefined(minionCopy.shift());
 
-      const offsetWithThisNewMinion = offset + nextMinion.byteLength;
-      if (offsetWithThisNewMinion < begin) {
+      if (offset < begin) {
+        offset += nextMinion.byteLength;
         continue;
       }
-      sliceMinions.push(
-        nextMinion.slice(
-          begin - offset,
-          Number.isFinite(end) ? end - offset : undefined
-        )
-      );
+      sliceMinions.push(nextMinion.slice(begin - offset, end - offset));
       offset += nextMinion.byteLength;
     }
 
@@ -105,7 +100,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     const relativeStartOffset = byteOffset - offset;
     const relativeEndOffset = relativeStartOffset + byteLength;
     if (relativeEndOffset <= buffer.byteLength) {
-      // required part os contiguous
+      // required part is contiguous
       return [buffer, relativeStartOffset, bufferIndex];
     }
 
@@ -113,7 +108,11 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     // which means that we need to yank the relevant bytes from the
     // the relevant buffers, put them on a new buffer and insert that
     // buffer into the sub-buffer collection
-    const replacingBuffer = buffer.slice(0, relativeStartOffset - 1);
+    let endOfReplacingBufferSlice = relativeStartOffset - 1;
+    if (endOfReplacingBufferSlice < 0) {
+      endOfReplacingBufferSlice = 0;
+    }
+    const replacingBuffer = buffer.slice(0, endOfReplacingBufferSlice);
     this.#subBuffers[bufferIndex] = replacingBuffer;
 
     const newIntermediaryBuffer = new Uint8Array(byteLength);
@@ -225,35 +224,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
   setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void {
     const [dv, offset] = this.getDataView(byteOffset, 4);
-    return dv.setFloat32(offset, value, littleEndian);
-  }
-  setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void {
-    const [dv, offset] = this.getDataView(byteOffset, 8);
-    return dv.setFloat64(offset, value, littleEndian);
-  }
-  setInt8(byteOffset: number, value: number): void {
-    const [dv, offset] = this.getDataView(byteOffset, 1);
-    return dv.setInt8(offset, value);
-  }
-  setInt16(byteOffset: number, value: number, littleEndian?: boolean): void {
-    const [dv, offset] = this.getDataView(byteOffset, 2);
-    return dv.setInt16(offset, value, littleEndian);
-  }
-  setInt32(byteOffset: number, value: number, littleEndian?: boolean): void {
-    const [dv, offset] = this.getDataView(byteOffset, 4);
-    return dv.setInt32(offset, value, littleEndian);
-  }
-  setUint8(byteOffset: number, value: number): void {
-    const [dv, offset] = this.getDataView(byteOffset, 1);
-    return dv.setUint8(offset, value);
-  }
-  setUint16(byteOffset: number, value: number, littleEndian?: boolean): void {
-    const [dv, offset] = this.getDataView(byteOffset, 2);
-    return dv.setUint16(offset, value, littleEndian);
-  }
-  setUint32(byteOffset: number, value: number, littleEndian?: boolean): void {
-    const [dv, offset] = this.getDataView(byteOffset, 4);
-    return dv.setUint32(offset, value, littleEndian);
+    dv.setFloat32(offset, value, littleEndian);
   }
   getBigInt64(byteOffset: number, littleEndian?: boolean): bigint {
     const [dv, offset] = this.getDataView(byteOffset, 8);
@@ -263,9 +234,38 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     const [dv, offset] = this.getDataView(byteOffset, 8);
     return dv.getBigUint64(offset, littleEndian);
   }
+
+  setFloat64(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 8);
+    dv.setFloat64(offset, value, littleEndian);
+  }
+  setInt8(byteOffset: number, value: number): void {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    dv.setInt8(offset, value);
+  }
+  setInt16(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    dv.setInt16(offset, value, littleEndian);
+  }
+  setInt32(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    dv.setInt32(offset, value, littleEndian);
+  }
+  setUint8(byteOffset: number, value: number): void {
+    const [dv, offset] = this.getDataView(byteOffset, 1);
+    dv.setUint8(offset, value);
+  }
+  setUint16(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 2);
+    dv.setUint16(offset, value, littleEndian);
+  }
+  setUint32(byteOffset: number, value: number, littleEndian?: boolean): void {
+    const [dv, offset] = this.getDataView(byteOffset, 4);
+    dv.setUint32(offset, value, littleEndian);
+  }
   setBigInt64(byteOffset: number, value: bigint, littleEndian?: boolean): void {
     const [dv, offset] = this.getDataView(byteOffset, 8);
-    return dv.setBigInt64(offset, value, littleEndian);
+    dv.setBigInt64(offset, value, littleEndian);
   }
   setBigUint64(
     byteOffset: number,
@@ -273,12 +273,23 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     littleEndian?: boolean
   ): void {
     const [dv, offset] = this.getDataView(byteOffset, 8);
-    return dv.setBigUint64(offset, value, littleEndian);
+    dv.setBigUint64(offset, value, littleEndian);
   }
 
   // special
 
   seal(offset: number): SuperArrayBuffer {
     return this.slice(0, offset);
+  }
+
+  toUint8Array(): Uint8Array {
+    const sources = this.#subBuffers.map((buf) => new Uint8Array(buf));
+    const target = new Uint8Array(this.byteLength);
+    let offset = 0;
+    for (const source of sources) {
+      target.set(source, offset);
+      offset += source.byteLength;
+    }
+    return target;
   }
 }

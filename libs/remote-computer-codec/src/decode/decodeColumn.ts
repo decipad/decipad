@@ -3,6 +3,7 @@ import { RecursiveDecoder } from './types';
 import { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, getResultGenerator } from '@decipad/language-types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeColumn: RecursiveDecoder = async (
   type,
@@ -16,8 +17,11 @@ export const decodeColumn: RecursiveDecoder = async (
   }
   const { cellType } = type;
   const decoder = decoders[cellType.kind];
-  const cellDecoder = async (
-    innerBuffer: DataView,
+  const cellDecoder: Value.ReadSerializedColumnDecoder<
+    Result.OneResult,
+    SuperArrayBuffer
+  > = async (
+    innerBuffer: SuperArrayBuffer,
     innerOffset: number
   ): Promise<[Result.OneResult, number]> => {
     const [value, newOffset] = await decoder(
@@ -30,7 +34,10 @@ export const decodeColumn: RecursiveDecoder = async (
     return [value, newOffset];
   };
 
-  const column = new Value.ReadSerializedColumn(
+  const column = new Value.ReadSerializedColumn<
+    Result.OneResult,
+    SuperArrayBuffer
+  >(
     type.cellType,
     cellDecoder,
     buffer,

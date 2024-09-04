@@ -7,7 +7,6 @@ import {
 import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 import { SuperArrayBuffer } from '@decipad/super-buffer';
@@ -34,7 +33,7 @@ describe('encode and decode tree', () => {
       [],
       []
     );
-    const buffer = new DataView(createResizableArrayBuffer(1024));
+    const buffer = new SuperArrayBuffer();
     await treeEncoder(buffer, 0, tree, undefined);
     const [decodedTree] = await treeDecoder(buffer, 0);
     expect(decodedTree).toMatchInlineSnapshot(`

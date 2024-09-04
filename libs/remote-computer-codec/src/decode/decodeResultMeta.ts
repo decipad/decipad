@@ -1,8 +1,9 @@
 import type { Result } from '@decipad/language-interfaces';
 import { decodeString } from './decodeString';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeResultMeta = async (
-  view: DataView,
+  view: SuperArrayBuffer,
   _offset: number
 ): Promise<[Result.Result['meta'], number]> => {
   let offset = _offset;

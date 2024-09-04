@@ -23,7 +23,7 @@ describe('encode and decode column', () => {
     const buffer = new SuperArrayBuffer();
     const length = await columnEncoder(buffer, 0, column, undefined);
     const result = buffer.seal(length);
-    const [decodedColumn] = await columnDecoder(new DataView(result), 0);
+    const [decodedColumn] = await columnDecoder(result, 0);
     expect(typeof decodedColumn).toBe('function');
     expect(await all((decodedColumn as ResultGenerator)())).toMatchObject(
       await all(column())
@@ -51,7 +51,7 @@ describe('encode and decode column', () => {
     const buffer = new SuperArrayBuffer();
     const length = await columnEncoder(buffer, 0, column, undefined);
     const result = buffer.seal(length);
-    const [decodedColumn] = await columnDecoder(new DataView(result), 0);
+    const [decodedColumn] = await columnDecoder(result, 0);
     expect(typeof decodedColumn).toBe('function');
     const allColumns = await all((decodedColumn as ResultGenerator)());
     const allColumnValues = await Promise.all(

@@ -21,17 +21,20 @@ import { lowLevelGet } from './lowLevelGet';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
 export type ReadSerializedColumnDecoder<
-  T extends Result.OneResult = Result.OneResult
-> = (buffer: DataView, offset: number) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
+  T extends Result.OneResult = Result.OneResult,
+  TDataView extends DataView = DataView
+> = (buffer: TDataView, offset: number) => PromiseOrType<[T, number]>; // returns the decoded value and the next offset
 
-export class ReadSerializedColumn<T extends Result.OneResult>
-  implements Value.ColumnLikeValue
+export class ReadSerializedColumn<
+  T extends Result.OneResult,
+  TDataView extends DataView
+> implements Value.ColumnLikeValue
 {
   private typedResultToValue: Promise<
     (result: Result.OneResult) => Value.Value
   >;
-  private decode: ReadSerializedColumnDecoder<T>;
-  private buffer: DataView;
+  private decode: ReadSerializedColumnDecoder<T, TDataView>;
+  private buffer: TDataView;
   private _dimensions: Dimension[];
   private _allData: T[] | undefined;
   private initialOffset;
@@ -40,8 +43,8 @@ export class ReadSerializedColumn<T extends Result.OneResult>
 
   constructor(
     type: SerializedType,
-    decode: ReadSerializedColumnDecoder<T>,
-    buffer: DataView,
+    decode: ReadSerializedColumnDecoder<T, TDataView>,
+    buffer: TDataView,
     dimensions: Dimension[],
     initialOffset: number,
     meta: undefined | (() => Result.ResultMetadataColumn | undefined)
