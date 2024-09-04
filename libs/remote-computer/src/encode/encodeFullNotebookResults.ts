@@ -8,7 +8,7 @@ import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const encodeBlockResults = async (
   blockResults: NotebookResults['blockResults']
-): Promise<ArrayBuffer> => {
+): Promise<ArrayBuffer[]> => {
   const dataView = new SuperArrayBuffer();
   const entries = Object.entries(blockResults);
   let offset = 0;
@@ -19,7 +19,7 @@ const encodeBlockResults = async (
     // eslint-disable-next-line no-await-in-loop
     offset = await encodeFullBlockResult(dataView, offset, value);
   }
-  return dataView.seal(offset);
+  return dataView.seal(offset).constituents();
 };
 
 export const encodeFullNotebookResults = async (

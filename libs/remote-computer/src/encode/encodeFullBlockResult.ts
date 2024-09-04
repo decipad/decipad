@@ -6,10 +6,11 @@ import {
   encodeString,
   recursiveEncoders,
 } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import stringify from 'json-stringify-safe';
 
 export const encodeFullBlockResult = async (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   blockResult: BlockResult
 ): Promise<number> => {

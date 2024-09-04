@@ -20,9 +20,9 @@ export const createResultEncoder = (store: RemoteValueStore) => {
     const typeBuffer = new SuperArrayBuffer();
     const typeLength = encodeType(typeBuffer, 0, result.type);
     return {
-      type: typeBuffer.seal(typeLength),
+      type: typeBuffer.seal(typeLength).constituents(),
       value: await encodeValue(undefined, result),
-      meta: await encodeResultMeta(result.meta),
+      meta: (await encodeResultMeta(result.meta))?.constituents(),
     };
   };
 };

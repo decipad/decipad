@@ -4,6 +4,7 @@ import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 import type { ComputeDeltaRequest } from '..';
 import type { SerializedComputeDeltaRequest } from '../types/serializedTypes';
 import { decodeProgramBlock } from './decodeProgramBlock';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeComputeDeltaRequest = async (
   delta: SerializedComputeDeltaRequest
@@ -14,7 +15,7 @@ export const decodeComputeDeltaRequest = async (
         async ([key, value]) =>
           [
             key,
-            (await decodeResult(new DataView(value), 0, decoders))[0],
+            (await decodeResult(new SuperArrayBuffer(value), 0, decoders))[0],
           ] as const
       )
     );

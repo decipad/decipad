@@ -7,11 +7,11 @@ import type {
 import type { SerializedNotebookResults } from '../types/serializedTypes';
 import { decodeString } from '@decipad/remote-computer-codec';
 import { decodeFullBlockResult } from './decodeFullBlockResult';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const decodeBlockResults = async (
-  buffer: ArrayBuffer
+  dataView: SuperArrayBuffer
 ): Promise<NotebookResults['blockResults']> => {
-  const dataView = new DataView(buffer);
   let offset = 0;
 
   const entryCount = dataView.getUint32(offset);
@@ -37,6 +37,8 @@ export const decodeFullNotebookResults = async (
 ): Promise<NotebookResults> => {
   return {
     ...results,
-    blockResults: await decodeBlockResults(results.blockResults),
+    blockResults: await decodeBlockResults(
+      new SuperArrayBuffer(results.blockResults)
+    ),
   };
 };

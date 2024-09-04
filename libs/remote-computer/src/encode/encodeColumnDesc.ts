@@ -23,7 +23,7 @@ export const encodeColumnDesc = async (
   const encodeResult = createResultEncoder(store);
   return {
     ...columnDesc,
-    blockType: blockTypeBuffer.seal(blockTypeBufferLength),
+    blockType: blockTypeBuffer.seal(blockTypeBufferLength).constituents(),
     result: await encodeResult(columnDesc.result as Result.AnyResult),
   };
 };

@@ -28,9 +28,9 @@ export const encodeBlockResult = async (
     return {
       ...result,
       result: {
-        type: typeBuffer.seal(typeSize),
+        type: typeBuffer.seal(typeSize).constituents(),
         value: await encodeResult(result.id, result.result),
-        meta: await encodeResultMeta(result.result.meta),
+        meta: (await encodeResultMeta(result.result.meta))?.constituents(),
       },
     };
   }

@@ -12,6 +12,6 @@ export const encodeAutocompleteName = (
   const typeLength = encodeType(buffer, 0, value.serializedType);
   return {
     ...value,
-    serializedType: buffer.seal(typeLength),
+    serializedType: buffer.seal(typeLength).constituents(),
   };
 };

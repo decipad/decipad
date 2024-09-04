@@ -1,23 +1,15 @@
 import { Result } from '@decipad/language-interfaces';
 import type { ClientWorkerContext } from '../client/types';
-import { isArrayBuffer } from './isArrayBuffer';
 import { decodeMetaLabels } from '../client/decodeMetaLabels';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const getRemoteMetaEncoded = async (
   ctx: ClientWorkerContext,
   valueId: string,
   start = 0,
   end = Infinity
-): Promise<ArrayBuffer> => {
-  const value = await ctx.rpc.call('getMeta', { valueId, start, end });
-  if (!isArrayBuffer(value)) {
-    // eslint-disable-next-line no-console
-    console.error('value was', value);
-    throw new TypeError(
-      'Expected ArrayBuffer as remote `getValue()` return type'
-    );
-  }
-  return value;
+): Promise<SuperArrayBuffer> => {
+  return ctx.rpc.call('getMeta', { valueId, start, end });
 };
 
 export const getRemoteMeta = async (
