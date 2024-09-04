@@ -109,6 +109,24 @@ export const proxyFactories = {
       },
     }),
   },
+  dropdownVariable: {
+    match: { type: ELEMENT_VARIABLE_DEF, variant: 'dropdown' },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: VariableDateElement) => {
+        const [caption] = node.children;
+        return {
+          name: caption.children[0].text,
+          color: caption.color,
+        };
+      },
+      actions: {
+        setName: (node, editor: MyEditor, name: string) =>
+          setNodeText(editor, node.children[0], name),
+        setColor: (node, editor: MyEditor, color: string | undefined) =>
+          setNodeProperty(editor, node.children[0], 'color', color),
+      },
+    }),
+  },
 };
 
 export type NodeProxiesByKey = {

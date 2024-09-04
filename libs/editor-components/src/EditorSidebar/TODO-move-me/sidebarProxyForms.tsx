@@ -150,10 +150,30 @@ const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({
   </div>
 );
 
+const DropdownVariableForm: FC<ProxyFormProps<'dropdownVariable'>> = ({
+  proxy: { properties, actions, nodes },
+}) => (
+  <div css={containerStyles}>
+    <ProxyStringField
+      label="Variable name"
+      property={properties.name}
+      onChange={actions.setName}
+      disabled={nodes.length > 1}
+    />
+
+    <ProxyColorDropdownField
+      label="Variable color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </div>
+);
+
 export const proxyFormsByKey: {
   [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
 } = {
   sliderVariable: SliderVariableForm,
   expressionVariable: ExpressionVariableForm,
   dateVariable: DateVariableForm,
+  dropdownVariable: DropdownVariableForm,
 };
