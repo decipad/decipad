@@ -2,7 +2,6 @@ import isArrayBuffer from 'lodash/isArrayBuffer';
 import stringify from 'json-stringify-safe';
 import { encodeString } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import {
   VALUE_TYPE_ARRAY,
   VALUE_TYPE_ARRAY_BUFFER,
@@ -10,13 +9,14 @@ import {
 } from './constants';
 import { EncodeToBufferOptions } from './types';
 import { debug } from './debug';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodingToBuffer = (options: EncodeToBufferOptions) => {
   const rootValueKeys = new Set(options.rootValueKeys);
   const innerEncodeToBuffer = async (
     value: object,
     buffer: ArrayBuffer,
-    dataView: Value.GrowableDataView,
+    dataView: SuperArrayBuffer,
     _offset = 0,
     _keyCount = 0,
     prefix = ''
@@ -35,7 +35,7 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
         offset += 1;
         dataView.setUint32(offset, keyValue.byteLength);
         offset += 4;
-        dataView.ensureCapacity(offset + keyValue.byteLength);
+        dataView.resize(offset + keyValue.byteLength);
         new Uint8Array(buffer).set(new Uint8Array(keyValue), offset);
         offset += keyValue.byteLength;
       } else if (rootValueKeys.has(composedKey)) {
@@ -52,7 +52,7 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
               offset += 1;
               dataView.setUint32(offset, item.byteLength);
               offset += 4;
-              dataView.ensureCapacity(offset + item.byteLength);
+              dataView.resize(offset + item.byteLength);
               new Uint8Array(buffer).set(new Uint8Array(item), offset);
               offset += item.byteLength;
             } else {
@@ -88,7 +88,7 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
   return async (
     value: object,
     buffer: ArrayBuffer,
-    dataView: Value.GrowableDataView,
+    dataView: SuperArrayBuffer,
     initialOffset = 0
   ) => {
     let offset = initialOffset;

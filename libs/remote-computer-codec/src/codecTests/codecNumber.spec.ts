@@ -1,18 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { encodeNumber } from '../encode/encodeNumber';
 import { decodeNumber } from '../decode/decodeNumber';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('encodes and decodes DeciNumber', () => {
-  let buffer: ArrayBuffer;
-  let view: Value.GrowableDataView<ArrayBuffer>;
+  let view = new SuperArrayBuffer(undefined, { pageSize: 2 });
 
   beforeEach(() => {
-    buffer = createResizableArrayBuffer(2);
-    view = new Value.GrowableDataView(buffer);
+    view = new SuperArrayBuffer(undefined, { pageSize: 2 });
   });
 
   it('encodes and decodes 0', () => {

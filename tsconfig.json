@@ -190,6 +190,7 @@
       "@decipad/services/utils": ["libs/services/src/utils"],
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
+      "@decipad/super-buffer": ["libs/super-buffer/src/index.ts"],
       "@decipad/support": ["libs/support/src/index.ts"],
       "@decipad/sync-connection-lambdas": [
         "libs/sync-connection-lambdas/src/index.ts"

@@ -2,8 +2,8 @@ import type { Result, Value as ValueTypes } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, getResultGenerator } from '@decipad/language-types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import { valueEncoder } from './valueEncoder';
-import { initialBufferSize, maxBufferSize, pageSize } from '../defaultConfig';
 
 export const encodeColumn = async (
   result: Result.Result,
@@ -24,12 +24,7 @@ export const encodeColumn = async (
     valueEncoder(type.cellType),
     colValue
   );
-  const targetBuffer = new Value.GrowableDataView(
-    new ArrayBuffer(initialBufferSize, {
-      maxByteLength: maxBufferSize,
-    }),
-    { pageSize }
-  );
+  const targetBuffer = new SuperArrayBuffer();
   const finalSize = await col.serialize(targetBuffer, 0, start, end);
   return targetBuffer.seal(finalSize);
 };

@@ -1,17 +1,15 @@
 import { NotebookResults } from '@decipad/computer-interfaces';
 import { SerializedNotebookResults } from '../types/serializedTypes';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { encodeString } from '@decipad/remote-computer-codec';
 import { encodeFullBlockResult } from './encodeFullBlockResult';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const encodeBlockResults = async (
   blockResults: NotebookResults['blockResults']
 ): Promise<ArrayBuffer> => {
-  const buffer = createResizableArrayBuffer(4096);
-  const dataView = new Value.GrowableDataView(buffer);
+  const dataView = new SuperArrayBuffer();
   const entries = Object.entries(blockResults);
   let offset = 0;
   dataView.setUint32(offset, entries.length);

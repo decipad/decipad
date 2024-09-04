@@ -1,13 +1,13 @@
 import { type SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value, getResultGenerator } from '@decipad/language-types';
+import { getResultGenerator } from '@decipad/language-types';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 import { all, from, slice } from '@decipad/generator-utils';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('encode and decode column', () => {
   it('can encode and decode a column with values', async () => {
@@ -20,7 +20,7 @@ describe('encode and decode column', () => {
     const columnDecoder = valueDecoder(columnType);
     const column = (start = 0, end = Infinity) =>
       slice(from([N(1), N(2), N(3)]), start, end);
-    const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
+    const buffer = new SuperArrayBuffer();
     const length = await columnEncoder(buffer, 0, column, undefined);
     const result = buffer.seal(length);
     const [decodedColumn] = await columnDecoder(new DataView(result), 0);
@@ -48,7 +48,7 @@ describe('encode and decode column', () => {
       slice(from([N(4), N(5), N(6)]), start, end);
     const column = (start = 0, end = Infinity) =>
       slice(from([col1, col2]), start, end);
-    const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
+    const buffer = new SuperArrayBuffer();
     const length = await columnEncoder(buffer, 0, column, undefined);
     const result = buffer.seal(length);
     const [decodedColumn] = await columnDecoder(new DataView(result), 0);

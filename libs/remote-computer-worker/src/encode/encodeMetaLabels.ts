@@ -1,14 +1,12 @@
 /* eslint-disable no-restricted-imports */
 import { Result } from '@decipad/language-interfaces';
-import { Value } from '@decipad/language-types';
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { encodeString } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeMetaLabels = (
   labels: Awaited<Result.ResultMetadataColumn['labels']>
 ): ArrayBuffer => {
-  const buffer = createResizableArrayBuffer();
-  const view = new Value.GrowableDataView(buffer);
+  const view = new SuperArrayBuffer();
   let offset = 0;
   const labelCount = labels?.length ?? 0;
   view.setUint32(offset, labelCount);

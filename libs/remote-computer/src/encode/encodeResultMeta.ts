@@ -1,9 +1,8 @@
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { encodeString } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 const emptyLabelMeta = () => ({
   labels: undefined,
@@ -16,7 +15,7 @@ export const encodeResultMeta = async (
     return encodeResultMeta(emptyLabelMeta);
   }
 
-  const view = new Value.GrowableDataView(createResizableArrayBuffer(1024));
+  const view = new SuperArrayBuffer();
   let offset = 0;
   const labels = (await meta?.()?.labels) ?? [];
   const labelCount = labels.length ?? 0;

@@ -18,8 +18,10 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   #dataViews: Array<DataView | undefined> = [];
   #options: DeepNonNullable<SuperArrayBufferOptions>;
 
-  buffer = this;
+  buffer: ArrayBuffer = this;
   byteOffset = 0;
+  resizable = true;
+  maxByteLength = Infinity;
 
   constructor(
     initialMinions: Array<ArrayBuffer> = [],
@@ -45,13 +47,14 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     return this.#subBuffers.length;
   }
 
-  resize(newSize: number) {
+  resize(newSize: number): undefined {
     while (this.byteLength < newSize) {
       const missing = newSize - this.byteLength;
       this.#subBuffers.push(
         new ArrayBuffer(Math.min(missing, this.#options.pageSize))
       );
     }
+    return undefined;
   }
 
   slice(begin: number, end = Infinity): SuperArrayBuffer {
@@ -271,5 +274,11 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   ): void {
     const [dv, offset] = this.getDataView(byteOffset, 8);
     return dv.setBigUint64(offset, value, littleEndian);
+  }
+
+  // special
+
+  seal(offset: number): SuperArrayBuffer {
+    return this.slice(0, offset);
   }
 }

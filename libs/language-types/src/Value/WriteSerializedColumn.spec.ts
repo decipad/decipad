@@ -1,12 +1,11 @@
 import type DeciNumber from '@decipad/number';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import { Column } from './Column';
 import { Scalar } from './Scalar';
 import type { WriteSerializedColumnEncoder } from './WriteSerializedColumn';
 import { WriteSerializedColumn } from './WriteSerializedColumn';
-import { GrowableDataView } from './GrowableDataView';
 
 describe('WriteSerializedColumn', () => {
   const emptyMeta = () => ({
@@ -32,11 +31,11 @@ describe('WriteSerializedColumn', () => {
       emptyMeta
     );
     const column = new WriteSerializedColumn(encoder, source);
-    const buffer = new GrowableDataView(createResizableArrayBuffer(2));
+    const buffer = new SuperArrayBuffer(undefined, { pageSize: 2 });
 
     const offset = await column.serialize(buffer);
     expect(offset).toBe(164); // 4 + 10 * 16
-    const result = new DataView(buffer.seal(offset));
+    const result = buffer.seal(offset);
     expect(result.byteLength).toBe(164);
 
     expect(result.getUint32(0)).toBe(10); // length (in number of elements)

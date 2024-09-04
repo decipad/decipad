@@ -25,6 +25,9 @@
     },
     {
       "path": "../language-units"
+    },
+    {
+      "path": "../super-buffer"
     }
   ]
 }

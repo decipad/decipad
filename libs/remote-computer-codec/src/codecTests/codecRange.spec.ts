@@ -1,10 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('encodes and decodes ranges', () => {
   it('encodes and decodes a date range', async () => {
@@ -17,8 +16,7 @@ describe('encodes and decodes ranges', () => {
       rangeOf: { kind: 'date', date: 'day' },
     });
 
-    const buffer = createResizableArrayBuffer(2);
-    const view = new Value.GrowableDataView(buffer);
+    const view = new SuperArrayBuffer(undefined, { pageSize: 2 });
     const now = BigInt(Date.now());
     const dateRange = [now, now + 1000n];
     await encodeDateRange(view, 0, dateRange, undefined);
@@ -35,8 +33,7 @@ describe('encodes and decodes ranges', () => {
       kind: 'range',
       rangeOf: { kind: 'number' },
     });
-    const buffer = createResizableArrayBuffer(2);
-    const view = new Value.GrowableDataView(buffer);
+    const view = new SuperArrayBuffer(undefined, { pageSize: 2 });
     const range = [N(32, 44), N(21, 3)];
     await encodeNumberRange(view, 0, range, undefined);
     const [decoded] = await decodeNumberRange(view, 0);

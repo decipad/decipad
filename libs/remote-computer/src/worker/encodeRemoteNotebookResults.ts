@@ -1,10 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { NotebookResults } from '@decipad/computer-interfaces';
 import { encodingToBuffer } from '@decipad/client-cache';
 import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeRemoteNotebookResults = async (
   results: NotebookResults
@@ -13,8 +12,7 @@ export const encodeRemoteNotebookResults = async (
   const encode = encodingToBuffer({
     rootValueKeys: ['blockResults'],
   });
-  const buffer = createResizableArrayBuffer(1024);
-  const dataView = new Value.GrowableDataView(buffer);
-  const offset = await encode(partiallyEncoded, buffer, dataView, 0);
+  const dataView = new SuperArrayBuffer();
+  const offset = await encode(partiallyEncoded, dataView, dataView, 0);
   return dataView.seal(offset);
 };

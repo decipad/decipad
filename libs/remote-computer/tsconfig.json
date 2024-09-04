@@ -14,7 +14,8 @@
     { "path": "../listener-helper" },
     { "path": "../client-cache" },
     { "path": "../remote-computer-cache" },
-    { "path": "../computer-utils" }
+    { "path": "../computer-utils" },
+    { "path": "../super-buffer" }
   ],
   "compilerOptions": {
     "lib": ["esnext", "webworker"]

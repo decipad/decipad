@@ -1,11 +1,10 @@
 import type { SerializedTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('encodes and decodes row', () => {
   it('encodes and decodes a row', async () => {
@@ -18,8 +17,7 @@ describe('encodes and decodes row', () => {
     const encodeRow = valueEncoder(type);
     const decodeRow = valueDecoder(type);
 
-    const buffer = createResizableArrayBuffer(2);
-    const view = new Value.GrowableDataView(buffer);
+    const view = new SuperArrayBuffer(undefined, { pageSize: 2 });
     const row = [BigInt(Date.now()), N(33, 2)];
     await encodeRow(view, 0, row, undefined);
     const [decoded] = await decodeRow(view, 0);

@@ -3,10 +3,9 @@ import { nanoid } from 'nanoid';
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import type { RemoteValueStore } from '../types';
-import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
@@ -52,12 +51,7 @@ export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
     blockId: string | undefined,
     result: Result.Result
   ): Promise<ArrayBuffer> => {
-    const targetBuffer = new Value.GrowableDataView(
-      new ArrayBuffer(initialBufferSize, {
-        maxByteLength: maxBufferSize,
-      }),
-      { pageSize }
-    );
+    const targetBuffer = new SuperArrayBuffer();
     const finalOffset = await recursiveSerializeRemoteValue(
       blockId,
       targetBuffer,

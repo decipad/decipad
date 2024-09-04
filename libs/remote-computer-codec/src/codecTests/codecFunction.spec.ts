@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
-// eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import { valueEncoder } from '../encode/valueEncoder';
 import { valueDecoder } from '../decode/valueDecoder';
 
@@ -16,8 +15,7 @@ describe('encodes and decodes functions', () => {
   });
 
   it('encodes and decodes a function', async () => {
-    const buffer = createResizableArrayBuffer(2);
-    const view = new Value.GrowableDataView(buffer);
+    const view = new SuperArrayBuffer(undefined, { pageSize: 2 });
     const fn = Value.FunctionValue.from(['arg1', 'arg2'], {
       type: 'block',
       id: 'block-id',

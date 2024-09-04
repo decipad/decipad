@@ -20,6 +20,7 @@
     { "path": "../notebook-tabs" },
     { "path": "../remote-computer-worker" },
     { "path": "../computer-utils" },
-    { "path": "../client-cache" }
+    { "path": "../client-cache" },
+    { "path": "../super-buffer" }
   ]
 }

@@ -1,20 +1,18 @@
 import { describe, it, expect } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { encodingToBuffer } from './encode';
 import { decodeFromBuffer } from './decode';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('cache value encode and decode', () => {
   it('can decode an empty cache value', async () => {
     const encode = encodingToBuffer({ rootValueKeys: [] });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
-    const length = await encode({}, buffer, dataView);
+    const length = await encode({}, dataView, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(new DataView(finalBuffer));
     expect(result).toEqual({});
@@ -24,10 +22,9 @@ describe('cache value encode and decode', () => {
     const encode = encodingToBuffer({ rootValueKeys: [] });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
-    const length = await encode({ key1: 'ABC', key2: 42 }, buffer, dataView);
+    const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(new DataView(finalBuffer));
     expect(result).toEqual({});
@@ -37,10 +34,9 @@ describe('cache value encode and decode', () => {
     const encode = encodingToBuffer({ rootValueKeys: ['key1'] });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
-    const length = await encode({ key1: 'ABC', key2: 42 }, buffer, dataView);
+    const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(new DataView(finalBuffer));
     expect(result).toEqual({ key1: 'ABC' });
@@ -50,8 +46,7 @@ describe('cache value encode and decode', () => {
     const encode = encodingToBuffer({ rootValueKeys: ['key1.key2.key3'] });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
     const length = await encode(
       {
@@ -64,7 +59,7 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      buffer,
+      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -82,8 +77,7 @@ describe('cache value encode and decode', () => {
     const encode = encodingToBuffer({ rootValueKeys: ['key1'] });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
     const length = await encode(
       {
@@ -94,7 +88,7 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      buffer,
+      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -114,8 +108,7 @@ describe('cache value encode and decode', () => {
     });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
     const innerBuffer = new ArrayBuffer(3);
     const view = new Uint8Array(innerBuffer);
@@ -138,7 +131,7 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      buffer,
+      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -163,8 +156,7 @@ describe('cache value encode and decode', () => {
     });
     const decode = decodeFromBuffer;
 
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
 
     const innerBuffer = new ArrayBuffer(3);
     const view = new Uint8Array(innerBuffer);
@@ -176,7 +168,7 @@ describe('cache value encode and decode', () => {
       {
         key1: [innerBuffer, innerBuffer, innerBuffer],
       },
-      buffer,
+      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);

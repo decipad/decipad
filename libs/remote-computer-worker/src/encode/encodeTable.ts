@@ -2,9 +2,8 @@ import { nanoid } from 'nanoid';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { encodeString } from '@decipad/remote-computer-codec';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import { initialBufferSize, maxBufferSize, pageSize } from './defaultConfig';
 import type { RemoteValueStore } from '../types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeTable = async (
   remoteValueStore: RemoteValueStore,
@@ -21,13 +20,7 @@ export const encodeTable = async (
     throw new TypeError('Table: Expected array');
   }
 
-  const targetBuffer = new Value.GrowableDataView(
-    new ArrayBuffer(initialBufferSize, {
-      maxByteLength: maxBufferSize,
-    }),
-    { pageSize }
-  );
-
+  const targetBuffer = new SuperArrayBuffer();
   targetBuffer.setUint32(offset, value.length);
   offset += 4;
 

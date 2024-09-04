@@ -1,17 +1,14 @@
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { encodeBigInt } from '../encode/encodeBigInt';
 import { decodeBigInt } from '../decode/decodeBigInt';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 describe('encodes and decodes bigints', () => {
-  let buffer: ArrayBuffer;
-  let view: Value.GrowableDataView<ArrayBuffer>;
+  let view: SuperArrayBuffer;
 
   beforeEach(() => {
-    buffer = createResizableArrayBuffer(2);
-    view = new Value.GrowableDataView(buffer);
+    view = new SuperArrayBuffer();
   });
 
   it('encodes and decodes 0', () => {

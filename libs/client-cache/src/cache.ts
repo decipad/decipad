@@ -1,12 +1,11 @@
 import { Cache, CacheConfig } from './types';
 import { debug } from './debug';
 // eslint-disable-next-line no-restricted-imports
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
 import { PROTOCOL_VERSION } from './constants';
 import { decodeFromBuffer } from './decode';
 import { encodingToBuffer } from './encode';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const createCache = <TValue, TEncodedValue extends object>(
   config: CacheConfig<TValue, TEncodedValue>
@@ -26,13 +25,12 @@ export const createCache = <TValue, TEncodedValue extends object>(
   });
 
   const encode = async (value: TValue): Promise<Response> => {
-    const buffer = createResizableArrayBuffer();
-    const dataView = new Value.GrowableDataView(buffer);
+    const dataView = new SuperArrayBuffer();
     let offset = 0;
     dataView.setUint8(offset, PROTOCOL_VERSION);
     offset += 1;
     const encoded = await config.encode(value);
-    const length = await encodeToBuffer(encoded, buffer, dataView, offset);
+    const length = await encodeToBuffer(encoded, dataView, dataView, offset);
     const responseBody = dataView.seal(length);
     debug('encoded response body', responseBody);
     return new Response(responseBody);
