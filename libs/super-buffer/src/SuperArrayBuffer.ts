@@ -34,8 +34,10 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     };
   }
 
-  constituents(): Array<ArrayBuffer> {
-    return this.#subBuffers;
+  slice(begin: number, end?: number): SuperArrayBuffer {
+    const sliced = new SuperArrayBuffer(this.#subBuffers);
+    sliced.selfSlice(begin, end);
+    return sliced;
   }
 
   // Array Buffer part:
@@ -70,35 +72,6 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       this.cachedByteLength = undefined;
     }
     return undefined;
-  }
-
-  slice(begin: number, end = Infinity): SuperArrayBuffer {
-    if (end < begin) {
-      throw new RangeError('end < begin');
-    }
-    const sliceMinions: Array<ArrayBuffer> = [];
-    const minionCopy = [...this.#subBuffers];
-    let offset = 0;
-    while (offset < end && minionCopy.length > 0) {
-      const nextMinion = minionCopy.shift()!;
-
-      // check if the begin is inside this minion
-      if (offset + nextMinion.byteLength < begin) {
-        offset += nextMinion.byteLength;
-        continue;
-      }
-
-      // copy the relevant part of the minion
-      const sliceBegin = Math.max(offset, begin);
-      const sliceEnd = Math.min(offset + nextMinion.byteLength, end);
-      const slice = nextMinion.slice(sliceBegin - offset, sliceEnd - offset);
-      if (slice.byteLength > 0) {
-        sliceMinions.push(slice);
-      }
-      offset += nextMinion.byteLength;
-    }
-
-    return new SuperArrayBuffer(sliceMinions);
   }
 
   getBufferContaining(
@@ -325,5 +298,46 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       offset += source.byteLength;
     }
     return target;
+  }
+
+  constituents(): Array<ArrayBuffer> {
+    return [...this.#subBuffers];
+  }
+
+  selfSlice(begin: number, end = Infinity): void {
+    console.log('selfSlice', begin, end);
+    if (end < begin) {
+      throw new RangeError('end < begin');
+    }
+    const sliceMinions: Array<ArrayBuffer> = [];
+    const minionCopy = [...this.#subBuffers];
+    let offset = 0;
+    while (offset < end && minionCopy.length > 0) {
+      const nextMinion = minionCopy.shift()!;
+
+      // check if the begin is inside this minion
+      if (offset + nextMinion.byteLength < begin) {
+        offset += nextMinion.byteLength;
+        continue;
+      }
+
+      // copy the relevant part of the minion
+      const sliceBegin = Math.max(offset, begin);
+      const sliceEnd = Math.min(offset + nextMinion.byteLength, end);
+      const slice = nextMinion.slice(sliceBegin - offset, sliceEnd - offset);
+      if (slice.byteLength > 0) {
+        sliceMinions.push(slice);
+      }
+      offset += nextMinion.byteLength;
+    }
+
+    this.#subBuffers = sliceMinions;
+    this.#dataViews = [];
+    this.cachedByteLength = undefined;
+  }
+
+  copyFrom(buffer: SuperArrayBuffer, targetOffset: number): void {
+    this.selfSlice(0, Math.max(targetOffset, 0));
+    this.#subBuffers.push(...buffer.constituents());
   }
 }

@@ -1,4 +1,4 @@
-import { describe } from 'vitest';
+import { it, describe, expect } from 'vitest';
 import { SuperArrayBuffer } from './SuperArrayBuffer';
 
 describe('SuperArrayBuffer', () => {
@@ -84,5 +84,17 @@ describe('SuperArrayBuffer', () => {
       const result = decoder.decode(justWhatWeNeed.toUint8Array());
       expect(result).toBe(value);
     }
+  });
+
+  it('can be copied', () => {
+    const source = new SuperArrayBuffer();
+    source.setUint32(0, 42);
+    const target = new SuperArrayBuffer();
+    target.setUint32(0, 43);
+
+    source.copyFrom(target.seal(4), 4);
+
+    expect(source.getUint32(0)).toBe(42);
+    expect(source.getUint32(4)).toBe(43);
   });
 });

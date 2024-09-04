@@ -33,7 +33,7 @@ export const createCache = <TValue, TEncodedValue extends object>(
     const length = await encodeToBuffer(encoded, dataView, dataView, offset);
     const responseBody = dataView.seal(length);
     debug('encoded response body', responseBody);
-    return new Response(responseBody);
+    return new Response(responseBody.toUint8Array());
   };
 
   const decode = async (cachedResponse: Response): Promise<TValue> => {

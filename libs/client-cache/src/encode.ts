@@ -15,8 +15,7 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
   const rootValueKeys = new Set(options.rootValueKeys);
   const innerEncodeToBuffer = async (
     value: object,
-    buffer: ArrayBuffer,
-    dataView: SuperArrayBuffer,
+    buffer: SuperArrayBuffer,
     _offset = 0,
     _keyCount = 0,
     prefix = ''
@@ -28,52 +27,51 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
       if (!options.rootValueKeys.some((k) => k.startsWith(composedKey))) {
         continue;
       }
-      if (isArrayBuffer(keyValue)) {
+      if (isArrayBuffer(keyValue) || keyValue instanceof SuperArrayBuffer) {
         keyCount += 1;
-        offset = encodeString(dataView, offset, composedKey);
-        dataView.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
+        offset = encodeString(buffer, offset, composedKey);
+        buffer.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
         offset += 1;
-        dataView.setUint32(offset, keyValue.byteLength);
+        buffer.setUint32(offset, keyValue.byteLength);
         offset += 4;
-        dataView.resize(offset + keyValue.byteLength);
-        new Uint8Array(buffer).set(new Uint8Array(keyValue), offset);
+        buffer.resize(offset + keyValue.byteLength);
+        buffer.copyFrom(new SuperArrayBuffer([keyValue]), offset);
         offset += keyValue.byteLength;
       } else if (rootValueKeys.has(composedKey)) {
         keyCount += 1;
-        offset = encodeString(dataView, offset, composedKey);
+        offset = encodeString(buffer, offset, composedKey);
         if (Array.isArray(keyValue)) {
-          dataView.setUint8(offset, VALUE_TYPE_ARRAY);
+          buffer.setUint8(offset, VALUE_TYPE_ARRAY);
           offset += 1;
-          dataView.setUint32(offset, keyValue.length);
+          buffer.setUint32(offset, keyValue.length);
           offset += 4;
           for (const item of keyValue) {
             if (isArrayBuffer(item)) {
-              dataView.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
+              buffer.setUint8(offset, VALUE_TYPE_ARRAY_BUFFER);
               offset += 1;
-              dataView.setUint32(offset, item.byteLength);
+              buffer.setUint32(offset, item.byteLength);
               offset += 4;
-              dataView.resize(offset + item.byteLength);
-              new Uint8Array(buffer).set(new Uint8Array(item), offset);
+              buffer.resize(offset + item.byteLength);
+              buffer.copyFrom(new SuperArrayBuffer([item]), offset);
               offset += item.byteLength;
             } else {
-              dataView.setUint8(offset, VALUE_TYPE_JSON);
+              buffer.setUint8(offset, VALUE_TYPE_JSON);
               offset += 1;
               const encodedValue = stringify(item);
-              offset = encodeString(dataView, offset, encodedValue);
+              offset = encodeString(buffer, offset, encodedValue);
             }
           }
         } else {
-          dataView.setUint8(offset, VALUE_TYPE_JSON);
+          buffer.setUint8(offset, VALUE_TYPE_JSON);
           offset += 1;
           const encodedValue = stringify(keyValue);
-          offset = encodeString(dataView, offset, encodedValue);
+          offset = encodeString(buffer, offset, encodedValue);
         }
       } else if (keyValue != null && typeof keyValue === 'object') {
         // eslint-disable-next-line no-await-in-loop
         const [newOffset, newKeyCount] = await innerEncodeToBuffer(
           keyValue,
           buffer,
-          dataView,
           offset,
           keyCount,
           composedKey
@@ -87,18 +85,13 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
 
   return async (
     value: object,
-    buffer: ArrayBuffer,
+    buffer: SuperArrayBuffer,
     dataView: SuperArrayBuffer,
     initialOffset = 0
   ) => {
     let offset = initialOffset;
     offset += 2; // Skip the length
-    const [length, keyCount] = await innerEncodeToBuffer(
-      value,
-      buffer,
-      dataView,
-      offset
-    );
+    const [length, keyCount] = await innerEncodeToBuffer(value, buffer, offset);
     debug('encode: key count', keyCount);
     dataView.setUint16(initialOffset, keyCount);
     return length;
