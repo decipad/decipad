@@ -15,7 +15,11 @@ impl TreeNode {
             root: Box::new(self.value),
             root_aggregation: None,
             original_cardinality: cardinality,
-            children: vec![],
+            children: self
+                .children
+                .into_iter()
+                .map(|child| child.to_deciresult(cardinality + 1))
+                .collect(),
             columns: vec![],
         }
     }

@@ -6,7 +6,7 @@ import { applyTableFilters } from './applyTableFilters';
 import { applyTableFunctions } from './applyTableFunctions';
 import { makeRecursiveTreeValue } from './makeRecursiveTreeValue';
 import {
-  computeBackendSingleton,
+  tree,
   deserializeResult,
   serializeResult,
 } from '@decipad/compute-backend-js';
@@ -46,16 +46,15 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     value: await table.getData(),
   });
 
-  const serializedTree =
-    computeBackendSingleton.computeBackend.tree(serializedResult);
+  const serializedTree = tree(serializedResult);
 
-  const tree = deserializeResult(
+  const treeRes = deserializeResult(
     serializedTree as any
   ) as Result.Result<'tree'>;
 
-  if (tree.type.kind !== 'tree') {
+  if (treeRes.type.kind !== 'tree') {
     throw new Error(':(');
   }
 
-  return tree.value;
+  return treeRes.value;
 };

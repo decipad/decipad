@@ -1,10 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
-export function __wbg_serializedresult_free(a: number, b: number): void;
-export function serializedresult_new(a: number, b: number): number;
-export function serializedresult_type_array(a: number): number;
-export function serializedresult_data(a: number): number;
+export function console_hook(): void;
 export function greet(): void;
 export function parse_csv(a: number, b: number, c: number): number;
 export function __wbg_computebackend_free(a: number, b: number): void;
@@ -28,7 +25,11 @@ export function computebackend_ge_mask(a: number, b: number, c: number, d: numbe
 export function computebackend_lt_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_le_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_eq_mask(a: number, b: number, c: number, d: number, e: number): number;
-export function computebackend_tree(a: number, b: number): number;
+export function tree(a: number): number;
+export function __wbg_serializedresult_free(a: number, b: number): void;
+export function serializedresult_new(a: number, b: number): number;
+export function serializedresult_type_array(a: number): number;
+export function serializedresult_data(a: number): number;
 export function __wbg_wasmbindgentestcontext_free(a: number, b: number): void;
 export function wasmbindgentestcontext_new(): number;
 export function wasmbindgentestcontext_args(a: number, b: number, c: number): void;
@@ -42,10 +43,10 @@ export function __wbgtest_cov_dump(a: number): void;
 export function __wbindgen_malloc(a: number, b: number): number;
 export function __wbindgen_realloc(a: number, b: number, c: number, d: number): number;
 export const __wbindgen_export_2: WebAssembly.Table;
-export function _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h99ba7dfc821c48f8(a: number, b: number, c: number): void;
+export function _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hd555d6359d07ffbc(a: number, b: number, c: number): void;
 export function __wbindgen_add_to_stack_pointer(a: number): number;
 export function __wbindgen_free(a: number, b: number, c: number): void;
 export function __wbindgen_exn_store(a: number): void;
-export function wasm_bindgen__convert__closures__invoke0_mut__ha017c0b1464d6f9b(a: number, b: number): void;
-export function wasm_bindgen__convert__closures__invoke3_mut__h17f8133985c5ef60(a: number, b: number, c: number, d: number, e: number): void;
-export function wasm_bindgen__convert__closures__invoke2_mut__h90cd0ca069499ca3(a: number, b: number, c: number, d: number): void;
+export function wasm_bindgen__convert__closures__invoke0_mut__hb26f87515826674b(a: number, b: number): void;
+export function wasm_bindgen__convert__closures__invoke3_mut__h9c632e12bc13498e(a: number, b: number, c: number, d: number, e: number): void;
+export function wasm_bindgen__convert__closures__invoke2_mut__h9b77db252507f785(a: number, b: number, c: number, d: number): void;

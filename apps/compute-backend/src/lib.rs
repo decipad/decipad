@@ -23,6 +23,12 @@ pub mod deci_result;
 wasm_bindgen_test_configure!(run_in_browser);
 
 #[wasm_bindgen]
+pub fn console_hook() {
+    #[cfg(feature = "console_error_panic_hook")]
+    console_error_panic_hook::set_once();
+}
+
+#[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
@@ -88,7 +94,7 @@ pub fn internal_parse_csv(
                     })
                     .collect(),
             ),
-            _ => unreachable!(),
+            _ => unreachable!("1"),
         };
 
         injected_result_names.push(col.name.clone());
@@ -201,7 +207,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
-            _ => unreachable!(),
+            _ => unreachable!("2"),
         };
 
         let end_usize = if end == -1 {
@@ -228,7 +234,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
-            _ => unreachable!(),
+            _ => unreachable!("3"),
         };
 
         let end_usize = if end == -1 {
@@ -368,12 +374,24 @@ impl ComputeBackend {
         serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
+}
 
-    pub fn tree(&mut self, deci_result: Object) -> Object {
-        let res = deserialize_result(deci_result).expect("To be defined");
-        serialize_result(Tree::new(res).to_deci_result_tree());
-        return Object::default();
-    }
+#[wasm_bindgen]
+pub fn tree(deci_result: Object) -> Object {
+    let res = deserialize_result(deci_result).expect("To be defined");
+    let DeciResult::Table(table) = res else {
+        panic!("has to be a table")
+    };
+
+    let funny_column = DeciResult::Column(
+        table
+            .columns
+            .into_iter()
+            .map(|c| DeciResult::Column(c))
+            .collect(),
+    );
+
+    serialize_result(Tree::new(funny_column).to_deci_result_tree())
 }
 
 #[test]
