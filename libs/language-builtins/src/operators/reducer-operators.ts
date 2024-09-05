@@ -2,8 +2,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line no-restricted-imports
 import { Value, serializeType } from '@decipad/language-types';
-import type { BuiltinSpec } from '../types';
-import { serializeType, Value } from '@decipad/language-types';
 import type { BuiltinSpec, Evaluator } from '../types';
 import {
   computeBackendSingleton,

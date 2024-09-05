@@ -48,11 +48,15 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 */
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
+* @returns {Uint8Array | undefined}
 */
-export enum ComputeErrors {
-  IncorrectType = 0,
-  UnknownId = 1,
-  InferError = 2,
+export function __wbgtest_cov_dump(): Uint8Array | undefined;
+/**
+*/
+export enum Kind {
+  Number = 0,
+  String = 1,
+  Boolean = 2,
 }
 /**
 */
@@ -62,6 +66,27 @@ export enum DeciType {
   Boolean = 2,
   Column = 3,
   Table = 4,
+}
+/**
+*/
+export enum ComputeErrors {
+  IncorrectType = 0,
+  UnknownId = 1,
+  InferError = 2,
+}
+/**
+*/
+export class ColumnRef {
+  free(): void;
+/**
+*/
+  column_type: Kind;
+/**
+*/
+  id: string;
+/**
+*/
+  name: string;
 }
 /**
 */
@@ -91,9 +116,9 @@ export class ComputeBackend {
 * @param {string} id
 * @param {bigint} start
 * @param {bigint} end
-* @returns {Float64Array | undefined}
+* @returns {object | undefined}
 */
-  get_slice(id: string, start: bigint, end: bigint): Float64Array | undefined;
+  get_slice(id: string, start: bigint, end: bigint): object | undefined;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -109,9 +134,9 @@ export class ComputeBackend {
 *     * @throws Rust Result are exceptions in JS.
 *     
 * @param {string} id
-* @returns {number}
+* @returns {object}
 */
-  sum(id: string): number;
+  sum(id: string): object;
 /**
 * @param {object} result
 * @returns {object}
@@ -183,6 +208,12 @@ export class ComputeBackend {
 * @returns {object}
 */
   eq_mask(id: string, n: bigint, d: bigint): object;
+/**
+* @param {Uint8Array} data
+* @param {boolean} is_first_header_row
+* @returns {TableRef}
+*/
+  import_external_data_from_u8_arr(data: Uint8Array, is_first_header_row: boolean): TableRef;
 }
 /**
 */
@@ -199,6 +230,17 @@ export class SerializedResult {
 /**
 */
   readonly type_array: BigUint64Array;
+}
+/**
+*/
+export class TableRef {
+  free(): void;
+/**
+*/
+  columns: (ColumnRef)[];
+/**
+*/
+  row_count: number;
 }
 /**
 * Runtime test harness support instantiated in JS.

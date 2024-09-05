@@ -4,12 +4,9 @@ use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
-use num_bigint::{BigInt, Sign, ToBigInt, ToBigUint};
-use num_traits::{One, Signed, ToPrimitive, Zero};
-use num_bigint::BigInt;
+use num_bigint::{BigInt, ToBigInt};
+use num_traits::ToPrimitive;
 use std::mem::size_of;
-use std::result;
-use std::str::FromStr;
 use std::{collections::HashMap, io::ErrorKind};
 use wasm_bindgen::prelude::*;
 
@@ -286,7 +283,7 @@ fn serialize_result_iter(
                 for column in &tree.columns {
                     next_results.push(Some(DeciResult::String(column.name.clone())));
                     next_results.push(Some(
-                        column.aggregation.clone().unwrap_or((DeciResult::Pending)),
+                        column.aggregation.clone().unwrap_or(DeciResult::Pending),
                     ));
                 }
 
@@ -332,9 +329,6 @@ fn serialize_result_iter(
                     *data_length as usize,
                     0,
                 ]);
-            }
-            DeciResult::ArbitraryFraction(_, _) => {
-                return Err(ErrorKind::Unsupported);
             }
         }
     }
@@ -389,7 +383,7 @@ pub fn serialize_result(result: DeciResult) -> Object {
     let mut data_array = Vec::new();
     let mut data_length = 0;
 
-    serialize_result_iter(
+    let _ = serialize_result_iter(
         &[Some(result)],
         &mut type_array,
         &mut data_array,
@@ -661,22 +655,18 @@ fn deserialize_data_iter(
             }
 
             let matched = match root {
-                Some((root)) => {
-                    (Ok(Some(DeciResult::Tree(Tree {
-                        root: Box::new(root),
-                        root_aggregation: root_aggregation.map(|ra| Box::new(ra)),
-                        original_cardinality: if original_cardinality <= i64::MAX as usize {
-                            original_cardinality as i64
-                        } else {
-                            return Err(JsValue::from_str(
-                                "original_cardinality too large for i64",
-                            ));
-                        },
-                        children,
-                        columns,
-                    }))))
-                }
-                _ => (Err(JsValue::from_str("Expected root"))),
+                Some(root) => Ok(Some(DeciResult::Tree(Tree {
+                    root: Box::new(root),
+                    root_aggregation: root_aggregation.map(|ra| Box::new(ra)),
+                    original_cardinality: if original_cardinality <= i64::MAX as usize {
+                        original_cardinality as i64
+                    } else {
+                        return Err(JsValue::from_str("original_cardinality too large for i64"));
+                    },
+                    children,
+                    columns,
+                }))),
+                _ => Err(JsValue::from_str("Expected root")),
             };
 
             return matched;

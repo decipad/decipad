@@ -17,7 +17,7 @@ use types::types::{DeciResult, DeciType};
 use value::sorted_column::SortedColumn;
 use value::tree::Tree;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
+use wasm_bindgen_test::wasm_bindgen_test_configure;
 pub mod deci_result;
 pub mod import;
 #[cfg(test)]
@@ -118,7 +118,7 @@ pub fn internal_parse_csv(
 
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
-    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row).unwrap();
+    let (_, csv_columns) = internal_parse_csv(&csv, is_first_header_row).unwrap();
 
     serialize_result(DeciResult::Column(csv_columns))
 }

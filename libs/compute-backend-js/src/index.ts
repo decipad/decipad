@@ -21,7 +21,6 @@ class ComputeBackendSingleton {
 
 const computeBackendSingleton = new ComputeBackendSingleton();
 
-export { computeBackendSingleton, serializeResult, deserializeResult };
+export { computeBackendSingleton, serializeResult, deserializeResult, tree };
 
 export { Kind } from './wasm/compute_backend';
-export { computeBackendSingleton, serializeResult, deserializeResult, tree };
