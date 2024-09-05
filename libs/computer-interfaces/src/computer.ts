@@ -23,6 +23,13 @@ import type {
 import { type ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
 
+export type ComputerImportExternalDataOptions = {
+  name: string;
+  id: string;
+  data: Uint8Array;
+  useFirstRowAsHeader: boolean;
+};
+
 export interface Computer {
   // --------------- results --------------//
   readonly results: NotebookResultStream;
@@ -56,6 +63,11 @@ export interface Computer {
   pushComputeDelta(req: ComputeDeltaRequest): Promise<void>;
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
+
+  // ------------ external import ---------//
+  importExternalData(
+    options: ComputerImportExternalDataOptions
+  ): Promise<string>;
 
   // --------------- streams --------------//
   // --- results

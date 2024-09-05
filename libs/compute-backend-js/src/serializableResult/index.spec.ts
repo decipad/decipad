@@ -1,7 +1,9 @@
+import { expect, describe, it } from 'vitest';
 /* eslint-disable func-names */
 /* eslint-disable no-bitwise */
 import { describe, expect, it } from 'vitest';
 import { N } from '@decipad/number';
+import DeciNumber from '@decipad/number';
 import { Result, SerializedType } from '@decipad/language-interfaces';
 import chunk from 'lodash/chunk';
 import { deserializeResult, SerializedResult, serializeResult } from '.';

@@ -4,7 +4,6 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { useConnectionStore } from '@decipad/react-contexts';
-import { nanoid } from 'nanoid';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 
@@ -30,11 +29,10 @@ function getDefaultBlock(
   const store = useConnectionStore.getState();
 
   return {
-    id: nanoid(),
+    id: store.blockId,
     type: ELEMENT_INTEGRATION,
     children: [{ text: store.varName }],
     typeMappings: runner.getTypes(),
-    latestResult: store.rawResult!,
     timeOfLastRun: store.timeOfLastRun,
     columnsToHide: store.columnsToHide,
     isFirstRowHeader: runner.getIsFirstRowHeader(),

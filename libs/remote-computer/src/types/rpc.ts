@@ -24,7 +24,8 @@ export type RPCMethodName =
   | 'computeDeltaRequest'
   | 'getUnitFromText'
   | 'flush'
-  | 'terminate';
+  | 'terminate'
+  | 'importExternalData';
 
 // Args
 

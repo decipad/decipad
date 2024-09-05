@@ -35,19 +35,17 @@ import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
+
 import {
   useComputer,
   useGlobalFindNode,
   useGlobalFindNodeEntry,
-  useLiveConnectionWorker,
 } from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
-import { formatError } from '@decipad/format';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -57,15 +55,17 @@ interface IntegrationProps {
 const useRunner = (
   notebookId: string,
   computer: Computer,
+  name: string,
+  id: string,
   connectionType: ImportElementSource
 ): GenericContainerRunner => {
-  const worker = useLiveConnectionWorker();
   return useMemo(() => {
     switch (connectionType) {
       case 'csv':
       case 'gsheets':
         const r = new URLRunner(
-          worker,
+          name,
+          id,
           undefined,
           undefined,
           connectionType,
@@ -77,31 +77,32 @@ const useRunner = (
       case 'notion':
       case 'mysql':
         return new URLRunner(
-          worker,
+          name,
+          id,
           undefined,
           undefined,
           connectionType,
           notebookId
         );
       case 'codeconnection':
-        return new CodeRunner(notebookId, computer, undefined);
+        return new CodeRunner(notebookId, computer, name, id, undefined);
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, worker, notebookId, computer]);
+  }, [connectionType, name, id, notebookId, computer]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
-  const [stage, connectionType, setter, next, back] = useConnectionStore(
-    (s) => [
+  const [stage, connectionType, setter, next, back, varName, blockId] =
+    useConnectionStore((s) => [
       s.stage,
       s.connectionType,
       s.Set,
       s.next,
       s.back,
-      s.existingIntegration,
-    ]
-  );
+      s.varName,
+      s.blockId,
+    ]);
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
@@ -118,7 +119,13 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType!);
+  const runner = useRunner(
+    notebookId,
+    computer,
+    varName,
+    blockId,
+    connectionType!
+  );
   const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {
@@ -129,23 +136,16 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const res = await runner.import();
+    const importId = await runner.import();
     setLoading(false);
 
-    if (res instanceof Error) {
-      onExecute((v) => [...v, { status: 'error', err: res }]);
-      return;
-    }
-
-    if (res?.type.kind === 'type-error') {
-      const error = formatError('en-US', res.type.errorCause);
-      onExecute((v) => [...v, { status: 'error', err: error }]);
+    if (importId instanceof Error) {
+      onExecute((v) => [...v, { status: 'error', err: blockId }]);
       return;
     }
 
     onExecute((v) => [...v, { status: 'success', ok: true }]);
-    setter({ rawResult: '', resultPreview: res });
-  }, [queries, runner, setter, workspaceId]);
+  }, [queries, workspaceId, runner, blockId]);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
@@ -243,14 +243,17 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   const { queries } = useResourceUsage();
 
   const [loading, setLoading] = useState(true);
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
 
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
+    varName,
+    block.id!,
     block.integrationType,
     block.typeMappings,
     block.isFirstRowHeader
   );
+
+  const computer = useComputer();
 
   // Refactor this to allow for testing.
 
@@ -284,10 +287,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
     if (res == null || res instanceof Error) {
       // TODO: error handling
-      return;
     }
-
-    setResult(res);
   }, [queries, runner, workspaceId]);
 
   const initialRun = useRef(false);
@@ -316,7 +316,8 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       onClose={() => setSidebar('closed')}
     >
       <ResultPreview
-        result={result}
+        computer={computer}
+        blockId={block.id!}
         name={varName}
         loading={loading}
         setName={() => {

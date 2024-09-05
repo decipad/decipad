@@ -1,3 +1,4 @@
+/* eslint-disable import/no-relative-packages */
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-relative-packages
 import { ComputeBackend } from './wasm/compute_backend';
@@ -17,3 +18,5 @@ class ComputeBackendSingleton {
 const computeBackendSingleton = new ComputeBackendSingleton();
 
 export { computeBackendSingleton, serializeResult, deserializeResult };
+
+export { Kind } from './wasm/compute_backend';

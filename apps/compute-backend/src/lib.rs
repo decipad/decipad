@@ -3,7 +3,7 @@ mod parse;
 mod types;
 mod value;
 
-use infer::infer_columns;
+use infer::infer_column;
 
 use deci_result::{deserialize_result, serialize_result};
 use js_sys;
@@ -12,12 +12,15 @@ use js_sys::{BigInt64Array, Object};
 use parse::csv_to_parsed;
 use rand::rngs::OsRng;
 use rand_unique::{RandomSequence, RandomSequenceBuilder};
-use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
 use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
 use value::sorted_column::SortedColumn;
 use wasm_bindgen::prelude::*;
+use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
 pub mod deci_result;
+pub mod import;
+#[cfg(test)]
+pub mod tests;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -25,6 +28,11 @@ wasm_bindgen_test_configure!(run_in_browser);
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
+}
+
+#[macro_export]
+macro_rules! log{
+    ($($t:tt)*) => (log(&format_args!($($t)*).to_string()))
 }
 
 #[wasm_bindgen]
@@ -49,40 +57,44 @@ pub fn internal_parse_csv(
     is_first_header_row: bool,
 ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
     let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
-    let inferred_columns = infer_columns(&parsed_csv).expect("could not parse");
+    let inferred_columns = parsed_csv
+        .iter()
+        .map(|col| infer_column(col).expect("valid column"))
+        .collect::<Vec<_>>();
 
     let mut injected_result_names: Vec<String> = Vec::new();
     let mut injested_result: Vec<DeciResult> = Vec::new();
 
-    for (index, col) in parsed_csv.iter().enumerate() {
+    for (index, col) in parsed_csv.into_iter().enumerate() {
         let inferred_column_type = &inferred_columns[index];
 
         let cohersed_column = match inferred_column_type {
             DeciType::String => DeciResult::Column(
                 col.value
-                    .iter()
-                    .map(|x| DeciResult::String(x.to_string()))
+                    .into_iter()
+                    .map(|x| DeciResult::String(x))
                     .collect(),
             ),
             DeciType::Number => DeciResult::Column(
                 col.value
-                    .iter()
+                    .into_iter()
                     .map(|value| {
-                        DeciResult::Float(
-                            value.parse::<f64>().expect("could not parse inferred col"),
-                        )
+                        let float_value = value
+                            .parse::<f64>()
+                            .expect("could not parse inferred col")
+                            .round();
+
+                        DeciResult::Fraction(float_value as _, 1)
                     })
                     .collect(),
             ),
             DeciType::Boolean => DeciResult::Column(
                 col.value
-                    .iter()
-                    .map(|value| {
+                    .into_iter()
+                    .map(|mut value| {
+                        value.make_ascii_lowercase();
                         DeciResult::Boolean(
-                            value
-                                .to_lowercase()
-                                .parse::<bool>()
-                                .expect("could not parse inferred col"),
+                            value.parse::<bool>().expect("could not parse inferred col"),
                         )
                     })
                     .collect(),
@@ -113,24 +125,23 @@ pub struct ComputeBackend {
 /// Utility functions to inject values into RustLand.
 ///
 ///
-#[wasm_bindgen_test]
-pub fn test_csv_in() {
-  let mut a = ComputeBackend::new();
-  let csv = "c1, c2, c3, c4
-        7, 2, 5, 3
-        6, 6, 7, 1
-        1, 7, 3, 4
-        2, 1, 2, 2";
-  let serialized_keys = a.read_csv_in(csv.to_string(), true);
-  let deserialized_keys = deserialize_result(serialized_keys).unwrap();
-  log(deserialized_keys.get_string().as_str());
-  for (key, value) in a.values.clone() {
-    log(format!("{}: {}", key, value.get_string()).as_str());
-  }
-  let keystr = &deserialized_keys.as_column()[0].as_column()[1].get_string();
-  log(format!("{}", a.sum(keystr.clone())).as_str());
-  assert_eq!(a.sum(keystr.clone()), 16.0);
-}
+// #[wasm_bindgen_test]
+// pub fn test_csv_in() {
+//     let mut a = ComputeBackend::new();
+//     let csv = "c1, c2, c3, c4
+//         7, 2, 5, 3
+//         6, 6, 7, 1
+//         1, 7, 3, 4
+//         2, 1, 2, 2";
+//     let serialized_keys = a.read_csv_in(csv.to_string(), true);
+//     let deserialized_keys = deserialize_result(serialized_keys).unwrap();
+//     log(deserialized_keys.get_string().as_str());
+//     for (key, value) in a.values.clone() {
+//         log(format!("{}: {}", key, value.get_string()).as_str());
+//     }
+//     let keystr = &deserialized_keys.as_column()[0].as_column()[1].get_string();
+//     assert_eq!(a.sum(keystr.clone()), 16.0);
+// }
 
 #[wasm_bindgen]
 impl ComputeBackend {
@@ -191,12 +202,7 @@ impl ComputeBackend {
         }
     }
 
-    /*
-     * Takes the raw string of CSV, coherses it and stores the type in WASM.
-     * It then returns the IDs of the columns or an error.
-     */
-
-    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Vec<f64>> {
+    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Object> {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
@@ -212,12 +218,9 @@ impl ComputeBackend {
 
         assert!(start_usize < end_usize);
 
-        Some(
-            number_column[start_usize..end_usize]
-                .iter()
-                .map(|x| x.get_float())
-                .collect(),
-        )
+        Some(serialize_result(DeciResult::Column(
+            number_column[start_usize..end_usize].to_vec(),
+        )))
     }
 
     /*
@@ -260,10 +263,10 @@ impl ComputeBackend {
      *
      * @throws Rust Result are exceptions in JS.
      */
-    pub fn sum(&mut self, id: String) -> f64 {
+    pub fn sum(&mut self, id: String) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
 
-        column.sum_float().get_float()
+        serialize_result(column.sum_frac())
     }
 
     // no floats here.

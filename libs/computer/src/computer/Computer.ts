@@ -29,8 +29,16 @@ import {
   deserializeType,
   serializeType,
   buildResult,
+  astNode,
+  buildType,
 } from '@decipad/language';
-import { anyMappingToMap, dequal, getDefined, identity } from '@decipad/utils';
+import {
+  anyMappingToMap,
+  dequal,
+  getDefined,
+  identity,
+  zip as dzip,
+} from '@decipad/utils';
 import type {
   BlockResult,
   Computer as ComputerInterface,
@@ -44,6 +52,7 @@ import type {
   DimensionExplanation,
   TableDesc,
   ComputeDeltaRequest,
+  ComputerImportExternalDataOptions,
 } from '@decipad/computer-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
@@ -80,6 +89,12 @@ import { updateProgram } from './updateProgram';
 import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
 import { getDeepLengths, serializeResult } from '@decipad/computer-utils';
 import zip from 'lodash.zip';
+import {
+  computeBackendSingleton,
+  deserializeResult,
+  Kind,
+} from '@decipad/compute-backend-js';
+import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -197,6 +212,71 @@ export class Computer implements ComputerInterface {
         error: reject,
       });
     });
+  }
+
+  public async importExternalData({
+    data,
+    id,
+    name,
+    useFirstRowAsHeader,
+  }: ComputerImportExternalDataOptions): Promise<string> {
+    const importedTable =
+      computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
+        data,
+        useFirstRowAsHeader
+      );
+
+    const table: Result.Result = {
+      type: {
+        kind: 'table',
+        tableRows: importedTable.row_count,
+        columnTypes: importedTable.columns.map((col): SerializedType => {
+          switch (col.column_type) {
+            case Kind.String:
+              return { kind: 'string' };
+            case Kind.Number:
+              return { kind: 'number' };
+            case Kind.Boolean:
+              return { kind: 'boolean' };
+          }
+        }),
+        columnNames: importedTable.columns.map((col) => col.name),
+        indexName: importedTable.columns[0].name,
+      },
+      value: importedTable.columns.map((col) => {
+        const columnsGenerator: ResultGenerator = async function* (start, end) {
+          // todo: this probably better.
+          // for (let i = start; i < end; i++) {
+          //   yield computeBackendSingleton.computeBackend.get_item_at(i);
+          // }
+
+          const slice =
+            computeBackendSingleton.computeBackend.get_slice(
+              col.id,
+              BigInt(start ?? 0),
+              BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+            ) ?? [];
+
+          const fullResult = deserializeResult(
+            slice as any
+          ) as Result.Result<'column'>;
+
+          if (fullResult.type.kind !== 'column') {
+            throw new Error('oops');
+          }
+
+          yield* fullResult.value(start, end);
+        };
+
+        columnsGenerator.WASM_ID = col.id;
+        columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+        return columnsGenerator;
+      }),
+    };
+
+    pushResultToComputer(this, id, name, table);
+    return id;
   }
 
   /**
@@ -566,12 +646,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -606,12 +686,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {
@@ -987,6 +1067,142 @@ export class Computer implements ComputerInterface {
 
   async terminate(): Promise<void> {
     // nothing to do here
+  }
+}
+
+/**
+ * Inject a table into the computer so the rest of the notebook can read isTableResult
+ * Pass `computerResult` as `undefined` if you want to erase the result.
+ */
+async function pushResultToComputer(
+  computer: Computer,
+  blockId: string,
+  variableName: string,
+  computerResult: Result.Result | undefined
+) {
+  if (
+    computerResult?.type &&
+    computerResult?.value != null &&
+    typeof computerResult.value !== 'symbol'
+  ) {
+    if (isTableResult(computerResult)) {
+      const { type, value, meta } = computerResult as Result.Result<
+        'table' | 'materialized-table'
+      >;
+
+      const externalDatas: Map<string, Result.Result> = new Map();
+      const programBlocks: Map<string, ProgramBlock[]> = new Map([
+        [
+          blockId,
+          // Table = {}
+          [
+            {
+              type: 'identified-block',
+              id: blockId,
+              block: {
+                id: blockId,
+                type: 'block',
+                args: [
+                  astNode(
+                    'table',
+                    astNode('tabledef', variableName, type.tableRows)
+                  ),
+                ],
+              },
+              definesVariable: variableName,
+              isArtificial: true,
+            },
+          ],
+        ],
+      ]);
+
+      for (const [index, [colName, colType]] of dzip(
+        type.columnNames,
+        type.columnTypes
+      ).entries()) {
+        const dataRef = `${blockId}--${index}`;
+
+        // Table.Column = {Data}
+        programBlocks.set(dataRef, [
+          {
+            type: 'identified-block',
+            id: dataRef,
+            block: {
+              id: dataRef,
+              type: 'block',
+              args: [
+                astNode(
+                  'table-column-assign',
+                  astNode('tablepartialdef', variableName),
+                  astNode('coldef', colName),
+                  astNode('externalref', dataRef)
+                ),
+              ],
+            },
+            definesTableColumn: [variableName, colName],
+            isArtificial: true,
+            artificiallyDerivedFrom: [blockId],
+          },
+        ]);
+
+        // the {Data} for the thing above
+        externalDatas.set(dataRef, {
+          type: serializeType(
+            buildType.column(deserializeType(colType), variableName, index)
+          ),
+          value: value[index],
+          meta,
+        });
+      }
+
+      await computer.pushComputeDelta({
+        external: { upsert: externalDatas },
+        extra: { upsert: programBlocks },
+      });
+    } else {
+      const externalRef = `${blockId}-external`;
+      await computer.pushComputeDelta({
+        external: {
+          upsert: {
+            [externalRef]: {
+              type: serializeType(computerResult.type),
+              value: computerResult.value,
+              meta: computerResult.meta,
+            },
+          },
+        },
+        extra: {
+          upsert: new Map([
+            [
+              blockId,
+              [
+                {
+                  type: 'identified-block',
+                  id: blockId,
+                  block: {
+                    id: blockId,
+                    type: 'block',
+                    args: [
+                      astNode(
+                        'assign',
+                        astNode('def', variableName),
+                        astNode('externalref', externalRef)
+                      ),
+                    ],
+                  },
+                  isArtificial: true,
+                },
+              ],
+            ],
+          ]),
+        },
+      });
+    }
+  } else {
+    await computer.pushComputeDelta({
+      external: { remove: [`${blockId}-external`] },
+      extra: { remove: [blockId] },
+    });
   }
 }
 

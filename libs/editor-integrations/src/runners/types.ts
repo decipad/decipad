@@ -9,19 +9,15 @@ import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
-import { LiveConnectionWorker } from 'libs/live-connect/src/types';
-import {
-  hydrateResult,
-  hydrateType,
-  safeNumberForPrecision,
-} from '@decipad/remote-computer';
+import { hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
+import { getNotebookStore } from '@decipad/notebook-state';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
 export interface GenericRunner {
-  import: () => Promise<Result.Result | Error | undefined>;
+  import: () => Promise<string | Error | undefined>;
 
   getRawResult: () => string;
   getLatestResult: () => Result.Result | undefined;
@@ -33,7 +29,12 @@ export abstract class GenericContainerRunner implements GenericRunner {
   private latestResult: Result.Result | undefined;
   private isFirstRowHeader: boolean;
 
-  constructor(types?: TypeArray) {
+  protected name: string;
+  protected id: string;
+
+  constructor(name: string, id: string, types?: TypeArray) {
+    this.name = name;
+    this.id = id;
     this.types = [];
     if (types != null) {
       this.setTypes(types);
@@ -41,6 +42,13 @@ export abstract class GenericContainerRunner implements GenericRunner {
 
     this.rawResult = '';
     this.isFirstRowHeader = false;
+  }
+
+  public getName(): string {
+    return this.name;
+  }
+  public getId(): string {
+    return this.id;
   }
 
   public getRawResult(): string {
@@ -99,7 +107,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     );
   }
 
-  public async import(): Promise<Result.Result | Error | undefined> {
+  public async import(): Promise<string | Error | undefined> {
     throw new Error('Cannot direclty use abstract methods import function');
   }
 }
@@ -109,9 +117,9 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   private url: string;
 
   // Generic to any runner
-  private worker: LiveConnectionWorker;
+  // private worker: LiveConnectionWorker;
 
-  private source: ImportElementSource;
+  // private source: ImportElementSource;
   private proxy: string | undefined;
 
   /**
@@ -132,17 +140,18 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
   // TODO, this sucks, change to object
   constructor(
-    worker: LiveConnectionWorker,
+    name: string,
+    id: string,
     url?: string,
     types?: TypeArray,
-    source?: ImportElementSource,
+    _source?: ImportElementSource,
     padId?: string
   ) {
-    super(types);
+    super(name, id, types);
 
-    this.worker = worker;
+    // this.worker = worker;
     this.url = url ?? '';
-    this.source = source ?? 'csv';
+    // this.source = source ?? 'csv';
     this.query = '';
     this.padId = padId;
   }
@@ -187,46 +196,17 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.query = query;
   }
 
-  private async getWorker(): Promise<LiveConnectionWorker> {
-    return this.worker;
-  }
+  public async import(): Promise<string | undefined> {
+    const computer = getNotebookStore(this.padId!).getState().computer!;
 
-  public async import(): Promise<Result.Result | undefined> {
-    const worker = await this.getWorker();
+    const buf = await fetch(this.url).then((res) => res.arrayBuffer());
+    const data = new Uint8Array(buf);
 
-    return new Promise<Result.Result | undefined>((resolve, reject) => {
-      const unsubPromise = worker.subscribe(
-        {
-          useFirstRowAsHeader: this.getIsFirstRowHeader(),
-          query: this.query,
-
-          url: this.url,
-          columnTypeCoercions: this.getSubscribeTypes(),
-          proxy: this.proxy,
-          source: this.source,
-          maxCellCount: 10_000_000_000_000,
-          useCache: this.source === 'csv',
-          padId: this.padId,
-        },
-        async (error, __, res) => {
-          if (error) {
-            (await unsubPromise)();
-            return reject(error);
-          }
-          if (res.loading == null || res.loading) {
-            return;
-          }
-
-          const hydratedResult = hydrateResult(res.result);
-          if (!hydratedResult) {
-            return;
-          }
-
-          this.setLatestResult(hydratedResult);
-          resolve(hydratedResult);
-          (await unsubPromise)();
-        }
-      );
+    return computer.importExternalData({
+      name: this.name,
+      id: this.id,
+      data,
+      useFirstRowAsHeader: this.getIsFirstRowHeader(),
     });
   }
 }
@@ -243,10 +223,12 @@ export class CodeRunner
   constructor(
     notebookId: string,
     computer: Computer,
+    name: string,
+    id: string,
     code?: string,
     types?: TypeArray
   ) {
-    super(types);
+    super(name, id, types);
 
     this.code = code ?? codePlaceholder();
     this.computer = computer;
@@ -291,7 +273,7 @@ export class CodeRunner
     return resultMap;
   }
 
-  public async import(): Promise<Result.Result | Error | undefined> {
+  public async import(): Promise<string | Error | undefined> {
     try {
       const value = await this.worker.execute(
         this.code,
@@ -309,7 +291,7 @@ export class CodeRunner
       );
       this.setLatestResult(result);
 
-      return result;
+      return ''; // FIXME: impl
     } catch (err: unknown) {
       assertInstanceOf(err, Error);
 
