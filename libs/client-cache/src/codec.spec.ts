@@ -12,7 +12,7 @@ describe('cache value encode and decode', () => {
 
     const dataView = new SuperArrayBuffer();
 
-    const length = await encode({}, dataView, dataView);
+    const length = await encode({}, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(finalBuffer);
     expect(result).toEqual({});
@@ -24,7 +24,7 @@ describe('cache value encode and decode', () => {
 
     const dataView = new SuperArrayBuffer();
 
-    const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
+    const length = await encode({ key1: 'ABC', key2: 42 }, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(finalBuffer);
     expect(result).toEqual({});
@@ -36,7 +36,7 @@ describe('cache value encode and decode', () => {
 
     const dataView = new SuperArrayBuffer();
 
-    const length = await encode({ key1: 'ABC', key2: 42 }, dataView, dataView);
+    const length = await encode({ key1: 'ABC', key2: 42 }, dataView);
     const finalBuffer = dataView.seal(length);
     const result = await decode(finalBuffer);
     expect(result).toEqual({ key1: 'ABC' });
@@ -59,7 +59,6 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -88,7 +87,6 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -131,7 +129,6 @@ describe('cache value encode and decode', () => {
         },
         willNotUseThisKey: 42,
       },
-      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
@@ -140,11 +137,15 @@ describe('cache value encode and decode', () => {
     expect(result).toEqual({
       key1: {
         key2: {
-          key3: innerBuffer,
+          key3: new SuperArrayBuffer([innerBuffer]),
           key4: {
             key5: 'ABC',
           },
-          key6: [innerBuffer, innerBuffer, { c: 3 }],
+          key6: [
+            new SuperArrayBuffer([innerBuffer]),
+            new SuperArrayBuffer([innerBuffer]),
+            { c: 3 },
+          ],
         },
       },
     });
@@ -168,14 +169,17 @@ describe('cache value encode and decode', () => {
       {
         key1: [innerBuffer, innerBuffer, innerBuffer],
       },
-      dataView,
       dataView
     );
     const finalBuffer = dataView.seal(length);
 
     const result = await decode(finalBuffer);
     expect(result).toEqual({
-      key1: [innerBuffer, innerBuffer, innerBuffer],
+      key1: [
+        new SuperArrayBuffer([innerBuffer]),
+        new SuperArrayBuffer([innerBuffer]),
+        new SuperArrayBuffer([innerBuffer]),
+      ],
     });
   });
 });

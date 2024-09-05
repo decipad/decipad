@@ -30,7 +30,7 @@ export const createCache = <TValue, TEncodedValue extends object>(
     dataView.setUint8(offset, PROTOCOL_VERSION);
     offset += 1;
     const encoded = await config.encode(value);
-    const length = await encodeToBuffer(encoded, dataView, dataView, offset);
+    const length = await encodeToBuffer(encoded, dataView, offset);
     const responseBody = dataView.seal(length);
     debug('encoded response body', responseBody);
     return new Response(responseBody.toUint8Array());

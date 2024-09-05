@@ -305,7 +305,6 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
 
   selfSlice(begin: number, end = Infinity): void {
-    console.log('selfSlice', begin, end);
     if (end < begin) {
       throw new RangeError('end < begin');
     }

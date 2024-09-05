@@ -83,17 +83,12 @@ export const encodingToBuffer = (options: EncodeToBufferOptions) => {
     return [offset, keyCount];
   };
 
-  return async (
-    value: object,
-    buffer: SuperArrayBuffer,
-    dataView: SuperArrayBuffer,
-    initialOffset = 0
-  ) => {
+  return async (value: object, buffer: SuperArrayBuffer, initialOffset = 0) => {
     let offset = initialOffset;
     offset += 2; // Skip the length
     const [length, keyCount] = await innerEncodeToBuffer(value, buffer, offset);
     debug('encode: key count', keyCount);
-    dataView.setUint16(initialOffset, keyCount);
+    buffer.setUint16(initialOffset, keyCount);
     return length;
   };
 };
