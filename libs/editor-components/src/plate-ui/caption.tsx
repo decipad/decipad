@@ -1,3 +1,7 @@
+import type { CaptionOptions, TCaptionElement } from '@udecode/plate-caption';
+import { captionGlobalStore, TextareaAutosize } from '@udecode/plate-caption';
+import type { VariantProps } from 'class-variance-authority';
+import { cva } from 'class-variance-authority';
 import type { ComponentProps, CSSProperties, RefObject } from 'react';
 import React, {
   useCallback,
@@ -6,10 +10,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import type { CaptionOptions, TCaptionElement } from '@udecode/plate-caption';
-import { captionGlobalStore, TextareaAutosize } from '@udecode/plate-caption';
-import type { VariantProps } from 'class-variance-authority';
-import { cva } from 'class-variance-authority';
 
 import { cn } from '@decipad/ui';
 import type { TElement } from '@udecode/plate-common';
@@ -22,9 +22,9 @@ import {
   useEditorRef,
   useElement,
 } from '@udecode/plate-common';
-import { useSelected } from 'slate-react';
-import { Path } from 'slate';
 import isHotkey from 'is-hotkey';
+import { Path } from 'slate';
+import { useSelected } from 'slate-react';
 
 const getResponsiveWidth = (style?: CSSProperties) => ({
   ...style,
@@ -195,7 +195,7 @@ const useCaptionTextarea = ({
   };
 
   return {
-    ref: textareaRef,
+    textareaRef,
     props: {
       value: captionValue,
       readOnly,
@@ -208,13 +208,13 @@ const useCaptionTextarea = ({
 const CaptionTextarea = React.forwardRef<
   React.ElementRef<typeof TextareaAutosize>,
   ComponentProps<typeof TextareaAutosize>
->(({ className, readOnly, ...rest }) => {
+>(({ className, readOnly, ...rest }, _) => {
   const state = useCaptionTextareaState({ readOnly });
-  const { ref, props } = useCaptionTextarea(state);
+  const { textareaRef, props } = useCaptionTextarea(state);
 
   return (
     <TextareaAutosize
-      ref={ref}
+      ref={textareaRef}
       className={cn(
         'mt-2 w-full resize-none border-none bg-inherit p-0 font-[inherit] text-inherit',
         'focus:outline-none focus:[&::placeholder]:opacity-0',
