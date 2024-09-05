@@ -372,9 +372,10 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    pub fn tree(deci_result: Object) -> Object {
+    pub fn tree(&mut self, deci_result: Object) -> Object {
         let res = deserialize_result(deci_result).expect("To be defined");
-        serialize_result(Tree::new(res).to_deci_result_tree())
+        serialize_result(Tree::new(res).to_deci_result_tree());
+        return Object::default();
     }
 }
 
