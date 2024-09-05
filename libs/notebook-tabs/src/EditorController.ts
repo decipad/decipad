@@ -121,15 +121,21 @@ export class EditorController implements RootEditorController {
 
   private debugPrintMirrorState() {
     // eslint-disable-next-line no-console
-    console.log(
+    console.debug(
       'mirror editor children:',
       stringify(this.mirrorEditor.children)
     );
     // eslint-disable-next-line no-console
-    console.log('title editor children:', stringify(this.titleEditor.children));
+    console.debug(
+      'title editor children:',
+      stringify(this.titleEditor.children)
+    );
     this.tabEditors.forEach((editor, index) => {
       // eslint-disable-next-line no-console
-      console.log(`tab editor ${index} children:`, stringify(editor.children));
+      console.debug(
+        `tab editor ${index} children:`,
+        stringify(editor.children)
+      );
     });
   }
 
