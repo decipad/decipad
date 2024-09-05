@@ -260,7 +260,7 @@ impl ComputeBackend {
      * @throws Rust Result are exceptions in JS.
      */
     pub fn sum(&mut self, id: String) -> Object {
-        let column: DeciResult = self.get_value(id).unwrap();
+        let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         serialize_result(column.sum_frac())
     }
