@@ -1,6 +1,5 @@
 use crate::types::types::DeciResult;
 use crate::types::types::Tree as DeciResultTree;
-use crate::types::types::TreeColumn;
 
 use super::{contiguous_slice::contiguous_slice, sorted_column::SortedColumn};
 
@@ -16,11 +15,7 @@ impl TreeNode {
             root: Box::new(self.value),
             root_aggregation: None,
             original_cardinality: cardinality,
-            children: self
-                .children
-                .into_iter()
-                .map(|child| child.to_deciresult(cardinality + 1))
-                .collect(),
+            children: vec![],
             columns: vec![],
         }
     }
@@ -114,17 +109,16 @@ impl Tree {
                     _ => panic!("Column of columns only allowed"),
                 }
             }
-
-            let mut tree = Tree {
-                top_level_nodes: vec![],
-            };
-
-            tree.construct_tree(&columns);
-
-            tree
         } else {
             panic!("Needs to be column of results");
         }
+        let mut tree = Tree {
+            top_level_nodes: vec![],
+        };
+
+        tree.construct_tree(&columns);
+
+        tree
     }
 }
 

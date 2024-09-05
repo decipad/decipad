@@ -1,12 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { type Type, Value } from '@decipad/language-types';
-import { getInstanceof } from '@decipad/utils';
+import { serializeType, type Type, Value } from '@decipad/language-types';
 import type { Result } from '@decipad/language-interfaces';
-import { Unknown } from '@decipad/language-interfaces';
 import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
 import { applyTableFilters } from './applyTableFilters';
 import { applyTableFunctions } from './applyTableFunctions';
 import { makeRecursiveTreeValue } from './makeRecursiveTreeValue';
+import {
+  computeBackendSingleton,
+  deserializeResult,
+  serializeResult,
+} from '@decipad/compute-backend-js';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
@@ -34,17 +37,25 @@ const makeTreeValue = async (
 
 export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   [table],
-  [tableType, filters, roundings, aggregations],
-  ctx
+  [tableType, _filters, _roundings, _aggregations],
+  _ctx
 ) => {
-  return makeTreeValue(
-    ctx,
-    Unknown,
-    undefined,
-    getInstanceof(table, Value.Table),
-    tableType,
-    filters,
-    roundings,
-    aggregations
-  );
+  debugger;
+  const serializedResult = await serializeResult({
+    type: serializeType(tableType),
+    value: await table.getData(),
+  });
+
+  const serializedTree =
+    computeBackendSingleton.computeBackend.tree(serializedResult);
+
+  const tree = deserializeResult(
+    serializedTree as any
+  ) as Result.Result<'tree'>;
+
+  if (tree.type.kind !== 'tree') {
+    throw new Error(':(');
+  }
+
+  return tree.value;
 };
