@@ -9,6 +9,7 @@ import {
   serializeResult,
 } from '@decipad/compute-backend-js';
 import DeciNumber from '@decipad/number';
+import { createWasmEvaluator } from './wasm-evaluator';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {

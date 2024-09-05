@@ -266,6 +266,32 @@ impl ComputeBackend {
         column.sum_float().get_float()
     }
 
+    pub fn min(&mut self, id: String) -> Object {
+        let column: DeciResult = self.get_value(id).expect("should have ID in values");
+
+        serialize_result(column.min_val())
+    }
+
+    pub fn max(&mut self, id: String) -> Object {
+        let column: DeciResult = self.get_value(id).expect("should have ID in values");
+
+        serialize_result(column.max_val())
+    }
+
+    pub fn average(&mut self, id: String) -> Object {
+        let column: DeciResult = self.get_value(id).expect("should have ID in values");
+
+        serialize_result(column.mean())
+    }
+
+    pub fn median(&mut self, id: String) -> Object {
+        let column: DeciResult = self.get_value(id).expect("should have ID in values");
+
+        let mut s = SortedColumn::new(column);
+        s.sort_and_save();
+        serialize_result(s.median())
+    }
+
     // no floats here.
     // +-Infinity = +-1/0
     // Undefined = 0/0
