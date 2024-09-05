@@ -201,7 +201,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       byteLength
     );
     let dv = this.dataViews[bufferIndex];
-    if (dv?.buffer !== buffer) {
+    if (!dv || dv.buffer !== buffer) {
       dv = new DataView(buffer);
       this.dataViews[bufferIndex] = dv;
     }
