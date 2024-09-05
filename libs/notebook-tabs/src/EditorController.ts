@@ -646,9 +646,7 @@ export class EditorController implements RootEditorController {
   }
 
   private unguardedApply(op: TOperation): void {
-    console.log(new Error().stack);
     console.debug('>>>>>>> EditorController unguardedApply', op);
-
     if (op.FROM_ROOT) {
       return;
     }
