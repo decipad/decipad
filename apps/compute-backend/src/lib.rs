@@ -15,6 +15,7 @@ use rand_unique::{RandomSequence, RandomSequenceBuilder};
 use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
 use value::sorted_column::SortedColumn;
+use value::tree::Tree;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_test::wasm_bindgen_test_configure;
 pub mod deci_result;
@@ -369,6 +370,11 @@ impl ComputeBackend {
         }
         serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
+    }
+
+    pub fn tree(deci_result: Object) -> Object {
+        let res = deserialize_result(deci_result).expect("To be defined");
+        serialize_result(Tree::new(res).to_deci_result_tree())
     }
 }
 
