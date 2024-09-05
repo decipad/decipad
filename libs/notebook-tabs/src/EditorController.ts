@@ -646,12 +646,15 @@ export class EditorController implements RootEditorController {
   }
 
   private unguardedApply(op: TOperation): void {
-    console.debug('>>>>>>> EditorController unguardedApply', op);
+    // console.debug('>>>>>>> EditorController unguardedApply', op);
+
     if (op.FROM_ROOT) {
       return;
     }
 
     this.events.next({ type: 'root-any-change', op });
+
+    let cleanUp = () => {};
 
     const isTopLevel = this.unsafePerformTopLevelOps(op);
     if (!isTopLevel) {
@@ -681,16 +684,32 @@ export class EditorController implements RootEditorController {
           throw new Error(`Could not find editor at index ${tabEditorIndex}`);
         }
 
+        /**
+         * Prevent the tabEditor from normalizing before we apply the operation
+         * to the mirror editor. This prevents operations from being applied in
+         * the wrong order and crashing the editor. See TABS.md for sequence
+         * diagram.
+         */
+        const tabEditorIsNormalizing = isNormalizing(tabEditor as any);
+        setNormalizing(tabEditor as any, false);
+
+        cleanUp = () => {
+          setNormalizing(tabEditor as any, tabEditorIsNormalizing);
+          tabEditor.normalize();
+        };
+
         tabEditor.apply(translatedOp);
       }
     }
 
     op.FROM_ROOT = true;
     if (!op.FROM_MIRROR) {
-      console.debug('going to apply to mirror', op);
+      // console.debug('going to apply to mirror', op);
       this.mirrorEditor.apply(op);
     }
-    console.debug('<<<<<<< EditorController unguardedApply', op);
+
+    cleanUp();
+    // console.log('<<<<<<< EditorController unguardedApply', op);
   }
 
   // ====== End Slate Editor Stubs ======
