@@ -421,8 +421,6 @@ export class EditorController implements RootEditorController {
   private unsafePerformTopLevelOps(op: TOperation): boolean {
     if (op.type === 'set_selection') return false;
     if (op.type !== 'move_node' && op.path.length !== 1) {
-      console.log('trigggered', op);
-
       return false;
     }
 
