@@ -16,7 +16,8 @@ const defaults: SuperArrayBufferOptions = {
 export type TSuperArrayBuffer = ArrayBuffer & DataView;
 
 export const isArrayBuffer = (value: unknown): value is ArrayBuffer => {
-  return lodashIsArrayBuffer(value) || value instanceof ArrayBuffer;
+  // eslint-disable-next-line no-use-before-define
+  return lodashIsArrayBuffer(value) || value instanceof SuperArrayBuffer;
 };
 
 export class SuperArrayBuffer implements TSuperArrayBuffer {
@@ -83,10 +84,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
 
   resize(newSize: number): undefined {
     while (this.byteLength < newSize) {
-      const missing = newSize - this.byteLength;
-      this.subBuffers.push(
-        new ArrayBuffer(Math.min(missing, this.options.pageSize))
-      );
+      this.subBuffers.push(new ArrayBuffer(this.options.pageSize));
       // invalidate cached byte length
       this.cachedByteLength = undefined;
     }

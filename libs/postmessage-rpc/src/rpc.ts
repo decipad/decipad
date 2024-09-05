@@ -248,7 +248,6 @@ export class RPC extends EventEmitter {
   }
 
   private post<T>(message: RPCMessage<T>) {
-    console.log('post', message);
     this.options.target.postMessage(message, this.options.origin || '*');
   }
 
