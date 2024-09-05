@@ -275,7 +275,7 @@ export class Computer implements ComputerInterface {
       }),
     };
 
-    pushResultToComputer(this, id, name, table);
+    await pushResultToComputer(this, id, name, table);
     return id;
   }
 

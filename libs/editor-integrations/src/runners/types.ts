@@ -197,6 +197,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   }
 
   public async import(): Promise<string | undefined> {
+    console.log('Importing using URLRunner');
     const computer = getNotebookStore(this.padId!).getState().computer!;
 
     const buf = await fetch(this.url).then((res) => res.arrayBuffer());
