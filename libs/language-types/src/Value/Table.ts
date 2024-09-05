@@ -17,26 +17,31 @@ export class Table implements TableValue {
   columnNames: string[];
 
   meta;
+  rowCount: number | undefined;
 
   constructor(
     columns: Value.ColumnLikeValue[],
     columnNames: string[],
-    meta?: undefined | (() => Result.ResultMetadataColumn | undefined)
+    meta?: undefined | (() => Result.ResultMetadataColumn | undefined),
+    rowCount?: number
   ) {
     this.columns = columns;
     this.columnNames = columnNames;
     this.meta = meta;
+    this.rowCount = rowCount;
   }
 
   static fromNamedColumns(
     columns: Value.Value[],
     columnNames: string[],
-    meta: undefined | (() => Result.ResultMetadataColumn | undefined)
+    meta: undefined | (() => Result.ResultMetadataColumn | undefined),
+    rowCount?: number
   ) {
     return new Table(
       (columns ?? []).map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
       columnNames ?? [],
-      meta
+      meta,
+      rowCount
     );
   }
 

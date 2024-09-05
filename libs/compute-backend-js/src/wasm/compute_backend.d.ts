@@ -45,6 +45,15 @@ export function __wbgtest_console_error(args: Array<any>): void;
 export function __wbgtest_cov_dump(): Uint8Array | undefined;
 /**
 */
+export enum DeciType {
+  Number = 0,
+  String = 1,
+  Boolean = 2,
+  Column = 3,
+  Table = 4,
+}
+/**
+*/
 export enum Kind {
   Number = 0,
   String = 1,
@@ -56,15 +65,6 @@ export enum ComputeErrors {
   IncorrectType = 0,
   UnknownId = 1,
   InferError = 2,
-}
-/**
-*/
-export enum DeciType {
-  Number = 0,
-  String = 1,
-  Boolean = 2,
-  Column = 3,
-  Table = 4,
 }
 /**
 */
@@ -203,9 +203,9 @@ export class ComputeBackend {
 /**
 * @param {Uint8Array} data
 * @param {boolean} is_first_header_row
-* @returns {(ColumnRef)[]}
+* @returns {TableRef}
 */
-  import_external_data_from_u8_arr(data: Uint8Array, is_first_header_row: boolean): (ColumnRef)[];
+  import_external_data_from_u8_arr(data: Uint8Array, is_first_header_row: boolean): TableRef;
 }
 /**
 */
@@ -222,6 +222,17 @@ export class SerializedResult {
 /**
 */
   readonly type_array: BigUint64Array;
+}
+/**
+*/
+export class TableRef {
+  free(): void;
+/**
+*/
+  columns: (ColumnRef)[];
+/**
+*/
+  row_count: number;
 }
 /**
 * Runtime test harness support instantiated in JS.
