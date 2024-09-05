@@ -8,11 +8,10 @@ export const getRemoteValue = async (
   end = Infinity
 ): Promise<SuperArrayBuffer> => {
   // TODO: hydrate the buffer
-  return new SuperArrayBuffer(
-    (await ctx.rpc.call('getValue', {
-      valueId,
-      start,
-      end,
-    })) as ArrayBuffer[]
-  );
+  const result = (await ctx.rpc.call('getValue', {
+    valueId,
+    start,
+    end,
+  })) as SuperArrayBuffer;
+  return new SuperArrayBuffer(result.subBuffers);
 };

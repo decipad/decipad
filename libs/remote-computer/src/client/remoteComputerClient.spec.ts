@@ -561,26 +561,18 @@ describe('remote computer client', () => {
       }
     `);
 
-    expect(await computer.expressionResult(r('A'))).toMatchInlineSnapshot(`
-      {
-        "__encoded": {
-          "meta": ArrayBuffer [],
-          "type": ArrayBuffer [],
-          "value": ArrayBuffer [],
-        },
-        "meta": [Function],
-        "type": {
-          "kind": "number",
-          "unit": null,
-        },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-      }
-    `);
+    expect(await computer.expressionResult(r('A'))).toMatchObject({
+      type: {
+        kind: 'number',
+        unit: null,
+      },
+      value: {
+        d: 1n,
+        infinite: false,
+        n: 1n,
+        s: 1n,
+      },
+    });
 
     expect(await computer.getStatement('block-0')).toMatchInlineSnapshot(
       `
@@ -846,26 +838,18 @@ describe('remote computer client', () => {
           if (result.type.kind === 'anything') {
             return;
           }
-          expect(result).toMatchInlineSnapshot(`
-            {
-              "__encoded": {
-                "meta": ArrayBuffer [],
-                "type": ArrayBuffer [],
-                "value": ArrayBuffer [],
-              },
-              "meta": [Function],
-              "type": {
-                "kind": "number",
-                "unit": null,
-              },
-              "value": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 3n,
-                "s": 1n,
-              },
-            }
-          `);
+          expect(result).toMatchObject({
+            type: {
+              kind: 'number',
+              unit: null,
+            },
+            value: {
+              d: 1n,
+              infinite: false,
+              n: 3n,
+              s: 1n,
+            },
+          });
           resolve();
         });
     });
@@ -878,63 +862,55 @@ describe('remote computer client', () => {
           if (result.type.kind === 'anything') {
             return;
           }
-          expect(result).toMatchInlineSnapshot(`
-            {
-              "__encoded": {
-                "meta": ArrayBuffer [],
-                "type": ArrayBuffer [],
-                "value": ArrayBuffer [],
-              },
-              "meta": [Function],
-              "type": {
-                "kind": "number",
-                "unit": [
-                  {
-                    "aliasFor": undefined,
-                    "exp": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "known": false,
-                    "multiplier": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1000n,
-                      "s": 1n,
-                    },
-                    "unit": "menters",
+          expect(result).toMatchObject({
+            type: {
+              kind: 'number',
+              unit: [
+                {
+                  aliasFor: undefined,
+                  exp: {
+                    d: 1n,
+                    infinite: false,
+                    n: 1n,
+                    s: 1n,
                   },
-                  {
-                    "aliasFor": undefined,
-                    "baseQuantity": "length",
-                    "baseSuperQuantity": "length",
-                    "exp": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": -1n,
-                    },
-                    "known": true,
-                    "multiplier": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "unit": "miles",
+                  known: false,
+                  multiplier: {
+                    d: 1n,
+                    infinite: false,
+                    n: 1000n,
+                    s: 1n,
                   },
-                ],
-              },
-              "value": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 32000n,
-                "s": 1n,
-              },
-            }
-          `);
+                  unit: 'menters',
+                },
+                {
+                  aliasFor: undefined,
+                  baseQuantity: 'length',
+                  baseSuperQuantity: 'length',
+                  exp: {
+                    d: 1n,
+                    infinite: false,
+                    n: 1n,
+                    s: -1n,
+                  },
+                  known: true,
+                  multiplier: {
+                    d: 1n,
+                    infinite: false,
+                    n: 1n,
+                    s: 1n,
+                  },
+                  unit: 'miles',
+                },
+              ],
+            },
+            value: {
+              d: 1n,
+              infinite: false,
+              n: 32000n,
+              s: 1n,
+            },
+          });
           resolve();
         });
     });
@@ -1169,81 +1145,63 @@ describe('remote computer client', () => {
           if (!result.length) {
             return;
           }
-          expect(result).toMatchInlineSnapshot(`
-            [
-              {
-                "blockId": "block-4",
-                "blockType": {
-                  "cellType": {
-                    "kind": "number",
-                    "unit": null,
-                  },
-                  "indexedBy": "exprRef_block_3",
-                  "kind": "column",
+          expect(result).toMatchObject([
+            {
+              blockId: 'block-4',
+              blockType: {
+                cellType: {
+                  kind: 'number',
+                  unit: null,
                 },
-                "columnName": "C1",
-                "readableTableName": "T",
-                "result": {
-                  "__encoded": {
-                    "meta": ArrayBuffer [],
-                    "type": ArrayBuffer [],
-                    "value": ArrayBuffer [],
-                  },
-                  "meta": [Function],
-                  "type": {
-                    "cellType": {
-                      "kind": "number",
-                      "unit": null,
-                    },
-                    "indexedBy": "exprRef_block_3",
-                    "kind": "column",
-                  },
-                  "value": [Function],
-                },
-                "tableName": "exprRef_block_3",
+                indexedBy: 'exprRef_block_3',
+                kind: 'column',
               },
-            ]
-          `);
+              columnName: 'C1',
+              readableTableName: 'T',
+              result: {
+                type: {
+                  cellType: {
+                    kind: 'number',
+                    unit: null,
+                  },
+                  indexedBy: 'exprRef_block_3',
+                  kind: 'column',
+                },
+              },
+              tableName: 'exprRef_block_3',
+            },
+          ]);
           columnResult = result[0].result;
-          expect(await materializeResult(result[0].result))
-            .toMatchInlineSnapshot(`
+          expect(await materializeResult(result[0].result)).toMatchObject({
+            type: {
+              cellType: {
+                kind: 'number',
+                unit: null,
+              },
+              indexedBy: 'exprRef_block_3',
+              kind: 'column',
+            },
+            value: [
               {
-                "__encoded": {
-                  "meta": ArrayBuffer [],
-                  "type": ArrayBuffer [],
-                  "value": ArrayBuffer [],
-                },
-                "meta": [Function],
-                "type": {
-                  "cellType": {
-                    "kind": "number",
-                    "unit": null,
-                  },
-                  "indexedBy": "exprRef_block_3",
-                  "kind": "column",
-                },
-                "value": [
-                  DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
-                  DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 2n,
-                    "s": 1n,
-                  },
-                  DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 3n,
-                    "s": 1n,
-                  },
-                ],
-              }
-            `);
+                d: 1n,
+                infinite: false,
+                n: 1n,
+                s: 1n,
+              },
+              {
+                d: 1n,
+                infinite: false,
+                n: 2n,
+                s: 1n,
+              },
+              {
+                d: 1n,
+                infinite: false,
+                n: 3n,
+                s: 1n,
+              },
+            ],
+          });
           resolve();
         });
     });

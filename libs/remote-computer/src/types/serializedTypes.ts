@@ -81,8 +81,8 @@ export type SerializedAutocompleteNames = SerializedAutocompleteName[];
 export type SerializedASTExpression = AST.Expression; // AST.Expression contains a dehydrated AST
 
 export type SerializedUnit = Omit<Unit, 'exp' | 'multiplier' | 'aliasFor'> & {
-  exp: ArrayBuffer;
-  multiplier: ArrayBuffer;
+  exp: ArrayBuffer[];
+  multiplier: ArrayBuffer[];
   aliasFor?: SerializedUnit[];
 };
 

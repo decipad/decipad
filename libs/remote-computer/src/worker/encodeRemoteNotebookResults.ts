@@ -13,6 +13,6 @@ export const encodeRemoteNotebookResults = async (
     rootValueKeys: ['blockResults'],
   });
   const dataView = new SuperArrayBuffer();
-  const offset = await encode(partiallyEncoded, dataView, dataView, 0);
+  const offset = await encode(partiallyEncoded, dataView, 0);
   return dataView.seal(offset);
 };

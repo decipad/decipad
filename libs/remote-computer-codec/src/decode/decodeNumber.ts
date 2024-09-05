@@ -1,8 +1,9 @@
 import DeciNumber, { N } from '@decipad/number';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import { decodeBigInt } from './decodeBigInt';
 
 export const decodeNumber = (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number
 ): [DeciNumber, number] => {
   let offset = _offset;

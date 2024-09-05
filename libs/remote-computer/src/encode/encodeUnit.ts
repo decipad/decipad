@@ -14,8 +14,8 @@ export const encodeUnit = (unit: Unit): SerializedUnit => {
 
   return {
     ...unit,
-    exp: exp.seal(numberLength),
-    multiplier: multiplier.seal(multiplierLength),
+    exp: exp.seal(numberLength).constituents(),
+    multiplier: multiplier.seal(multiplierLength).constituents(),
     aliasFor: unit.aliasFor?.map(encodeUnit),
   };
 };

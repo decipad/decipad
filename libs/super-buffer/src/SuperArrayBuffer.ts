@@ -14,9 +14,9 @@ const defaults: SuperArrayBufferOptions = {
 export type TSuperArrayBuffer = ArrayBuffer & DataView;
 
 export class SuperArrayBuffer implements TSuperArrayBuffer {
-  #subBuffers: Array<ArrayBuffer>;
-  #dataViews: Array<DataView | undefined> = [];
-  #options: DeepNonNullable<SuperArrayBufferOptions>;
+  subBuffers: Array<ArrayBuffer>;
+  private dataViews: Array<DataView | undefined> = [];
+  private options: DeepNonNullable<SuperArrayBufferOptions>;
 
   buffer: ArrayBuffer = this;
   byteOffset = 0;
@@ -24,18 +24,35 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   maxByteLength = Infinity;
 
   constructor(
-    initialMinions: Array<ArrayBuffer> = [],
+    initialMinions: Array<ArrayBuffer | SuperArrayBuffer> = [],
     options: SuperArrayBufferOptions = defaults
   ) {
-    this.#subBuffers = initialMinions;
-    this.#options = {
+    if (!Array.isArray(initialMinions)) {
+      console.error('initialMinions is not an array', initialMinions);
+      throw new Error('initialMinions is not an array');
+    }
+    if (
+      !initialMinions.every(
+        (minion) =>
+          minion instanceof ArrayBuffer || minion instanceof SuperArrayBuffer
+      )
+    ) {
+      console.error(
+        'initialMinions is not an array of ArrayBuffers',
+        initialMinions
+      );
+      throw new Error('initialMinions is not an array of ArrayBuffers');
+    }
+
+    this.subBuffers = initialMinions;
+    this.options = {
       ...options,
       pageSize: options.pageSize ?? MAX_ARRAY_BUFFER_LENGTH,
     };
   }
 
   slice(begin: number, end?: number): SuperArrayBuffer {
-    const sliced = new SuperArrayBuffer(this.#subBuffers);
+    const sliced = new SuperArrayBuffer(this.subBuffers);
     sliced.selfSlice(begin, end);
     return sliced;
   }
@@ -52,21 +69,21 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
 
   private get realByteLength(): number {
-    return this.#subBuffers.reduce(
+    return this.subBuffers.reduce(
       (carry, minion) => carry + minion.byteLength,
       0
     );
   }
 
   get subBufferCount(): number {
-    return this.#subBuffers.length;
+    return this.subBuffers.length;
   }
 
   resize(newSize: number): undefined {
     while (this.byteLength < newSize) {
       const missing = newSize - this.byteLength;
-      this.#subBuffers.push(
-        new ArrayBuffer(Math.min(missing, this.#options.pageSize))
+      this.subBuffers.push(
+        new ArrayBuffer(Math.min(missing, this.options.pageSize))
       );
       // invalidate cached byte length
       this.cachedByteLength = undefined;
@@ -78,14 +95,14 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     byteOffset: number
   ): [ArrayBuffer | undefined, number, number] {
     // fast path for first buffer
-    const [firstBuffer] = this.#subBuffers;
+    const [firstBuffer] = this.subBuffers;
     if (firstBuffer && byteOffset < firstBuffer.byteLength) {
       return [firstBuffer, 0, 0];
     }
 
     let offset = 0;
     let bufferIndex = -1;
-    for (const buf of this.#subBuffers) {
+    for (const buf of this.subBuffers) {
       bufferIndex += 1;
       const maxOffset = buf.byteLength + offset;
       if (maxOffset > byteOffset) {
@@ -117,7 +134,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       endOfReplacingBufferSlice = 0;
     }
     const replacingBuffer = buffer!.slice(0, endOfReplacingBufferSlice);
-    this.#subBuffers[bufferIndex] = replacingBuffer;
+    this.subBuffers[bufferIndex] = replacingBuffer;
 
     const newIntermediaryBuffer = new Uint8Array(byteLength);
     let writeIndex = -1;
@@ -144,7 +161,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     let currentBufferIndex = bufferIndex + 1;
     while (writeIndex < byteLength) {
       const currentBuffer = getDefined(
-        this.#subBuffers[currentBufferIndex],
+        this.subBuffers[currentBufferIndex],
         `could not find buffer in pos ${currentBufferIndex}`
       );
       let readIndex = -1;
@@ -157,17 +174,17 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
         pendingCopyByteCount -= 1;
         writeIndex += 1;
       }
-      this.#subBuffers[currentBufferIndex] = currentBuffer.slice(copyByteCount);
+      this.subBuffers[currentBufferIndex] = currentBuffer.slice(copyByteCount);
       currentBufferIndex += 1;
     }
 
     const resultBuffer = newIntermediaryBuffer.buffer;
     const newBufferPos = bufferIndex + 1;
-    this.#subBuffers.splice(newBufferPos, 0, resultBuffer);
-    this.#subBuffers = this.#subBuffers.filter((buf) => buf.byteLength > 0);
+    this.subBuffers.splice(newBufferPos, 0, resultBuffer);
+    this.subBuffers = this.subBuffers.filter((buf) => buf.byteLength > 0);
 
     // invalidate data views
-    this.#dataViews = [];
+    this.dataViews = [];
     // invalidate cached byte length
     this.cachedByteLength = undefined;
 
@@ -183,16 +200,16 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       byteOffset,
       byteLength
     );
-    let dv = this.#dataViews[bufferIndex];
+    let dv = this.dataViews[bufferIndex];
     if (dv?.buffer !== buffer) {
       dv = new DataView(buffer);
-      this.#dataViews[bufferIndex] = dv;
+      this.dataViews[bufferIndex] = dv;
     }
     return [dv, offset];
   }
 
   get [Symbol.toStringTag](): string {
-    return Object.prototype.toString.call(this.#subBuffers[0]);
+    return Object.prototype.toString.call(this.subBuffers[0]);
   }
 
   // Data View part:
@@ -290,7 +307,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
 
   toUint8Array(): Uint8Array {
-    const sources = this.#subBuffers.map((buf) => new Uint8Array(buf));
+    const sources = this.subBuffers.map((buf) => new Uint8Array(buf));
     const target = new Uint8Array(this.byteLength);
     let offset = 0;
     for (const source of sources) {
@@ -301,7 +318,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   }
 
   constituents(): Array<ArrayBuffer> {
-    return [...this.#subBuffers];
+    return [...this.subBuffers];
   }
 
   selfSlice(begin: number, end = Infinity): void {
@@ -309,7 +326,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       throw new RangeError('end < begin');
     }
     const sliceMinions: Array<ArrayBuffer> = [];
-    const minionCopy = [...this.#subBuffers];
+    const minionCopy = [...this.subBuffers];
     let offset = 0;
     while (offset < end && minionCopy.length > 0) {
       const nextMinion = minionCopy.shift()!;
@@ -330,13 +347,13 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       offset += nextMinion.byteLength;
     }
 
-    this.#subBuffers = sliceMinions;
-    this.#dataViews = [];
+    this.subBuffers = sliceMinions;
+    this.dataViews = [];
     this.cachedByteLength = undefined;
   }
 
   copyFrom(buffer: SuperArrayBuffer, targetOffset: number): void {
     this.selfSlice(0, Math.max(targetOffset, 0));
-    this.#subBuffers.push(...buffer.constituents());
+    this.subBuffers = this.subBuffers.concat(buffer.constituents());
   }
 }
