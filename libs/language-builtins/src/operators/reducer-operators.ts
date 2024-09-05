@@ -2,33 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line no-restricted-imports
 import { Value, serializeType } from '@decipad/language-types';
-import type { BuiltinSpec, Evaluator } from '../types';
+import type { BuiltinSpec } from '../types';
 import {
   computeBackendSingleton,
   deserializeResult,
   serializeResult,
 } from '@decipad/compute-backend-js';
 import DeciNumber from '@decipad/number';
-import { Result, Value as ResultValue } from '@decipad/language-interfaces';
-
-const createWasmEvaluator =
-  (
-    wasmFunction: (id: string) => void,
-    last: (result: Result.Result) => ResultValue.Value,
-    jsEvaluator: Evaluator
-  ): Evaluator =>
-    async (...args) => {
-      const value = args[0][0];
-      const wasmId = await Value.getWasmId(value);
-
-      if (wasmId != null) {
-        const wasmRes = wasmFunction(wasmId);
-        const deserializedResult = deserializeResult(wasmRes as any);
-        return last(deserializedResult);
-      }
-
-      return jsEvaluator(...args);
-    };
+import { createWasmEvaluator } from './wasm-evaluator';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {

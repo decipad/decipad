@@ -423,14 +423,14 @@ export function __wbgtest_cov_dump() {
     }
 }
 
-function __wbg_adapter_135(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_139(arg0, arg1, arg2, arg3, arg4) {
     _assertNum(arg0);
     _assertNum(arg1);
     _assertNum(arg3);
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h9c632e12bc13498e(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_150(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_154(arg0, arg1, arg2, arg3) {
     _assertNum(arg0);
     _assertNum(arg1);
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h9b77db252507f785(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
@@ -438,10 +438,10 @@ function __wbg_adapter_150(arg0, arg1, arg2, arg3) {
 
 /**
 */
-export const Kind = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean", });
+export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
 /**
 */
-export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
+export const Kind = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean", });
 /**
 */
 export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
@@ -697,6 +697,54 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_sum(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    min(id) {
+        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+        _assertNum(this.__wbg_ptr);
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_min(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    max(id) {
+        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+        _assertNum(this.__wbg_ptr);
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_max(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    average(id) {
+        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+        _assertNum(this.__wbg_ptr);
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_average(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    median(id) {
+        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+        _assertNum(this.__wbg_ptr);
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_median(this.__wbg_ptr, ptr0, len0);
         return takeObject(ret);
     }
     /**
@@ -1289,7 +1337,7 @@ export function __wbg_forEach_1778105a4f7c1a63() { return logError(function (arg
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_135(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_139(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1337,7 +1385,7 @@ export function __wbg_new_b85e72ed1bfd57f9() { return logError(function (arg0, a
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_150(a, state0.b, arg0, arg1);
+                return __wbg_adapter_154(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1541,7 +1589,7 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper4350() { return logError(function (arg0, arg1, arg2) {
+export function __wbindgen_closure_wrapper4363() { return logError(function (arg0, arg1, arg2) {
     const ret = makeMutClosure(arg0, arg1, 166, __wbg_adapter_28);
     return addHeapObject(ret);
 }, arguments) };

@@ -53,19 +53,19 @@ export function __wbgtest_console_error(args: Array<any>): void;
 export function __wbgtest_cov_dump(): Uint8Array | undefined;
 /**
 */
-export enum Kind {
-  Number = 0,
-  String = 1,
-  Boolean = 2,
-}
-/**
-*/
 export enum DeciType {
   Number = 0,
   String = 1,
   Boolean = 2,
   Column = 3,
   Table = 4,
+}
+/**
+*/
+export enum Kind {
+  Number = 0,
+  String = 1,
+  Boolean = 2,
 }
 /**
 */
@@ -137,6 +137,26 @@ export class ComputeBackend {
 * @returns {object}
 */
   sum(id: string): object;
+/**
+* @param {string} id
+* @returns {object}
+*/
+  min(id: string): object;
+/**
+* @param {string} id
+* @returns {object}
+*/
+  max(id: string): object;
+/**
+* @param {string} id
+* @returns {object}
+*/
+  average(id: string): object;
+/**
+* @param {string} id
+* @returns {object}
+*/
+  median(id: string): object;
 /**
 * @param {object} result
 * @returns {object}
