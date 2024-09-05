@@ -1,4 +1,6 @@
 use crate::types::types::DeciResult;
+use crate::types::types::Tree as DeciResultTree;
+use crate::types::types::TreeColumn;
 
 use super::{contiguous_slice::contiguous_slice, sorted_column::SortedColumn};
 
@@ -8,13 +10,29 @@ struct TreeNode {
     children: Vec<TreeNode>,
 }
 
+impl TreeNode {
+    fn to_deciresult(self, cardinality: i64) -> DeciResultTree {
+        DeciResultTree {
+            root: Box::new(self.value),
+            root_aggregation: None,
+            original_cardinality: cardinality,
+            children: self
+                .children
+                .into_iter()
+                .map(|child| child.to_deciresult(cardinality + 1))
+                .collect(),
+            columns: vec![],
+        }
+    }
+}
+
 pub struct Tree {
     top_level_nodes: Vec<TreeNode>,
 }
 
 impl Tree {
     fn construct_node(result: &[DeciResult], start: usize, end: usize) -> Vec<TreeNode> {
-        let column = &result[0].get_slice(start, end+1);
+        let column = &result[0].get_slice(start, end + 1);
         let mut sorted_column = SortedColumn::new(column.clone());
         let slices = contiguous_slice(sorted_column.get_sorted().as_column());
 
@@ -27,15 +45,29 @@ impl Tree {
             .collect();
 
         if result.len() == 1 {
-          return nodes;
+            return nodes;
         }
 
         for index in 0..nodes.len() {
-          let (s, e) = slices[index];
-          nodes[index].children = Tree::construct_node(&result[1..], s + start, e + start);
+            let (s, e) = slices[index];
+            nodes[index].children = Tree::construct_node(&result[1..], s + start, e + start);
         }
 
         return nodes;
+    }
+
+    pub fn to_deci_result_tree(self) -> DeciResult {
+        DeciResult::Tree(DeciResultTree {
+            root: Box::new(DeciResult::Column(vec![])),
+            children: self
+                .top_level_nodes
+                .into_iter()
+                .map(|node| node.to_deciresult(0))
+                .collect(),
+            columns: vec![],
+            original_cardinality: 0,
+            root_aggregation: None,
+        })
     }
 
     fn construct_tree(&mut self, result: &DeciResult) {

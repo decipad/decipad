@@ -28,6 +28,7 @@ export function computebackend_ge_mask(a: number, b: number, c: number, d: numbe
 export function computebackend_lt_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_le_mask(a: number, b: number, c: number, d: number, e: number): number;
 export function computebackend_eq_mask(a: number, b: number, c: number, d: number, e: number): number;
+export function computebackend_tree(a: number): number;
 export function __wbg_wasmbindgentestcontext_free(a: number): void;
 export function wasmbindgentestcontext_new(): number;
 export function wasmbindgentestcontext_args(a: number, b: number, c: number): void;

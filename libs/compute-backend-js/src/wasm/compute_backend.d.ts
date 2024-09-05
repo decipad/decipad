@@ -175,6 +175,11 @@ export class ComputeBackend {
 * @returns {object}
 */
   eq_mask(id: string, n: bigint, d: bigint): object;
+/**
+* @param {object} deci_result
+* @returns {object}
+*/
+  static tree(deci_result: object): object;
 }
 /**
 */
