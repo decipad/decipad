@@ -5,10 +5,10 @@ import {
   recursiveEncoders as encoders,
 } from '@decipad/remote-computer-codec';
 import { anyMappingToMap } from '@decipad/utils';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 // eslint-disable-next-line no-restricted-imports
 import type { SerializedComputeDeltaRequest } from '../types/serializedTypes';
 import { encodeProgramBlock } from './encodeProgramBlock';
-import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeComputeDeltaRequest = async (
   req: ComputeDeltaRequest

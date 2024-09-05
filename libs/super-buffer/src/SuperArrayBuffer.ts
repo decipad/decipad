@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+import lodashIsArrayBuffer from 'lodash/isArrayBuffer';
 import { getDefined } from '@decipad/utils';
 import { DeepNonNullable } from 'utility-types';
 
@@ -13,6 +15,10 @@ const defaults: SuperArrayBufferOptions = {
 
 export type TSuperArrayBuffer = ArrayBuffer & DataView;
 
+export const isArrayBuffer = (value: unknown): value is ArrayBuffer => {
+  return lodashIsArrayBuffer(value) || value instanceof ArrayBuffer;
+};
+
 export class SuperArrayBuffer implements TSuperArrayBuffer {
   subBuffers: Array<ArrayBuffer>;
   private dataViews: Array<DataView | undefined> = [];
@@ -24,27 +30,23 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   maxByteLength = Infinity;
 
   constructor(
-    initialMinions: Array<ArrayBuffer | SuperArrayBuffer> = [],
+    initialSubBuffers: Array<ArrayBuffer | SuperArrayBuffer> = [],
     options: SuperArrayBufferOptions = defaults
   ) {
-    if (!Array.isArray(initialMinions)) {
-      console.error('initialMinions is not an array', initialMinions);
-      throw new Error('initialMinions is not an array');
+    if (!Array.isArray(initialSubBuffers)) {
+      console.error('initialSubBuffers is not an array', initialSubBuffers);
+      throw new Error('initialSubBuffers is not an array');
     }
-    if (
-      !initialMinions.every(
-        (minion) =>
-          minion instanceof ArrayBuffer || minion instanceof SuperArrayBuffer
-      )
-    ) {
+    if (!initialSubBuffers.every(isArrayBuffer)) {
+      console.error('initialMinions is not an array of ArrayBuffers');
       console.error(
-        'initialMinions is not an array of ArrayBuffers',
-        initialMinions
+        'sample:',
+        initialSubBuffers.find((m) => !isArrayBuffer(m))
       );
-      throw new Error('initialMinions is not an array of ArrayBuffers');
+      throw new Error('initialSubBuffers is not an array of ArrayBuffers');
     }
 
-    this.subBuffers = initialMinions;
+    this.subBuffers = initialSubBuffers;
     this.options = {
       ...options,
       pageSize: options.pageSize ?? MAX_ARRAY_BUFFER_LENGTH,
