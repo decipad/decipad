@@ -85,7 +85,7 @@ impl PartialOrd for DeciResult {
             (DeciResult::Boolean(b1), DeciResult::Boolean(b2)) => !*b1 && *b2,
             (DeciResult::Date(d1, _), DeciResult::Date(d2, _)) => match (d1, d2) {
                 (Some(dd1), Some(dd2)) => dd1 < dd2,
-                _ => unreachable!(),
+                _ => unreachable!(":("),
             },
             _ => panic!("Can't compare these types"),
         }
