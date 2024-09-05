@@ -41,7 +41,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       console.error('initialMinions is not an array of ArrayBuffers');
       console.error(
         'sample:',
-        initialSubBuffers.find((m) => !isArrayBuffer(m))
+        (initialSubBuffers as Array<ArrayBuffer>).find((m) => !isArrayBuffer(m))
       );
       throw new Error('initialSubBuffers is not an array of ArrayBuffers');
     }

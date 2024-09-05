@@ -5,7 +5,7 @@ import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeMetaLabels = (
   labels: Awaited<Result.ResultMetadataColumn['labels']>
-): ArrayBuffer => {
+): ArrayBuffer[] => {
   const view = new SuperArrayBuffer();
   let offset = 0;
   const labelCount = labels?.length ?? 0;
@@ -22,5 +22,5 @@ export const encodeMetaLabels = (
     }
   }
 
-  return view.seal(offset);
+  return view.seal(offset).constituents();
 };

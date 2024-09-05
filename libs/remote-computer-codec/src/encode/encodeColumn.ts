@@ -9,7 +9,7 @@ export const encodeColumn = async (
   result: Result.Result,
   start: number,
   end: number
-): Promise<ArrayBuffer> => {
+): Promise<ArrayBuffer[]> => {
   const { type, value, meta } = result;
   if (type.kind !== 'column' && type.kind !== 'materialized-column') {
     throw new TypeError(`Expected column-like type and got ${type.kind}`);
@@ -26,5 +26,5 @@ export const encodeColumn = async (
   );
   const targetBuffer = new SuperArrayBuffer();
   const finalSize = await col.serialize(targetBuffer, 0, start, end);
-  return targetBuffer.seal(finalSize);
+  return targetBuffer.seal(finalSize).constituents();
 };

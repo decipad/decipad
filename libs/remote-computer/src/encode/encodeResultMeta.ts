@@ -10,7 +10,7 @@ const emptyLabelMeta = () => ({
 
 export const encodeResultMeta = async (
   meta: Result.Result['meta']
-): Promise<SuperArrayBuffer | undefined> => {
+): Promise<ArrayBuffer[] | undefined> => {
   if (!meta) {
     return encodeResultMeta(emptyLabelMeta);
   }
@@ -32,5 +32,5 @@ export const encodeResultMeta = async (
     }
   }
 
-  return view.seal(offset);
+  return view.seal(offset).constituents();
 };

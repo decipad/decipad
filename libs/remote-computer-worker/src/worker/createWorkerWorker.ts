@@ -64,7 +64,7 @@ export const createWorkerWorker = <
       valueId: string;
       start: number;
       end: number;
-    }): Promise<ArrayBuffer> => {
+    }): Promise<ArrayBuffer[]> => {
       debug('getValue', valueId, { start, end });
       await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;
@@ -91,7 +91,7 @@ export const createWorkerWorker = <
       valueId: string;
       start?: number;
       end?: number;
-    }): Promise<ArrayBuffer> => {
+    }): Promise<ArrayBuffer[]> => {
       debug('getMeta', valueId, { start, end });
       await rpc.isReady;
       const value = remoteValueStore.get(valueId) ?? unknownRemoteValue;

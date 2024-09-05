@@ -1,1 +1,1 @@
-export type SerializedImportResult = ArrayBuffer;
+export type SerializedImportResult = ArrayBuffer[];

@@ -8,7 +8,7 @@ import { SuperArrayBuffer } from '@decipad/super-buffer';
 export const encodeTable = async (
   remoteValueStore: RemoteValueStore,
   result: Result.Result
-): Promise<ArrayBuffer> => {
+): Promise<ArrayBuffer[]> => {
   const { type, value, meta } = result;
   if (type.kind !== 'table' && type.kind !== 'materialized-table') {
     // eslint-disable-next-line no-console
@@ -44,5 +44,5 @@ export const encodeTable = async (
     offset = encodeString(targetBuffer, offset, valueId);
   }
 
-  return targetBuffer.seal(offset);
+  return targetBuffer.seal(offset).constituents();
 };

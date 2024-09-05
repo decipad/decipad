@@ -25,6 +25,6 @@ export const encodeResult = async (
   return {
     type: typeBuffer.seal(typeLength).constituents(),
     value: valueBuffer.seal(valueLength).constituents(),
-    meta: (await encodeResultMeta(meta))?.constituents(),
+    meta: await encodeResultMeta(meta),
   };
 };

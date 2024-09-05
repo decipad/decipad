@@ -22,7 +22,7 @@ export const createResultEncoder = (store: RemoteValueStore) => {
     return {
       type: typeBuffer.seal(typeLength).constituents(),
       value: await encodeValue(undefined, result),
-      meta: (await encodeResultMeta(result.meta))?.constituents(),
+      meta: await encodeResultMeta(result.meta),
     };
   };
 };
