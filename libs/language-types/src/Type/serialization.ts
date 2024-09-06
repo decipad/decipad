@@ -32,6 +32,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         kind: 'column',
         indexedBy: type.indexedBy,
         cellType: serializeType(type.cellType),
+        cellCount: type.cellCount,
       };
     }
 
@@ -123,9 +124,9 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         errorCause: type.errorCause.spec,
         errorLocation: type.node
           ? {
-              start: type.node.start,
-              end: type.node.end,
-            }
+            start: type.node.start,
+            end: type.node.end,
+          }
           : undefined,
       };
     }

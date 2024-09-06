@@ -229,7 +229,7 @@ export class Computer implements ComputerInterface {
     const table: Result.Result = {
       type: {
         kind: 'table',
-        tableRows: importedTable.row_count,
+        rowCount: importedTable.row_count,
         columnTypes: importedTable.columns.map((col): SerializedType => {
           switch (col.column_type) {
             case Kind.String:
@@ -1102,12 +1102,7 @@ async function pushResultToComputer(
               block: {
                 id: blockId,
                 type: 'block',
-                args: [
-                  astNode(
-                    'table',
-                    astNode('tabledef', variableName, type.tableRows)
-                  ),
-                ],
+                args: [astNode('table', astNode('tabledef', variableName))],
               },
               definesVariable: variableName,
               isArtificial: true,
@@ -1135,7 +1130,9 @@ async function pushResultToComputer(
                   'table-column-assign',
                   astNode('tablepartialdef', variableName),
                   astNode('coldef', colName),
-                  astNode('externalref', dataRef)
+                  astNode('externalref', dataRef),
+                  undefined,
+                  type.rowCount
                 ),
               ],
             },

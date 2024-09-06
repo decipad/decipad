@@ -43,11 +43,11 @@ export class Type implements TypeInterface {
   // Column
   cellType: Type | null = null;
   atParentIndex: number | null = null;
+  cellCount?: number;
 
   // Table
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
-  rowCount?: number;
   delegatesIndexTo?: string | null;
 
   rowIndexName: string | null = null;
@@ -334,12 +334,14 @@ export const row = (
 export const column = (
   cellType: Type,
   indexedBy?: string | null,
-  atParentIndex?: number | null
+  atParentIndex?: number | null,
+  cellCount?: number
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
     t.atParentIndex = atParentIndex ?? null;
+    t.cellCount = cellCount;
   });
 
   if (cellType.errorCause != null) {
@@ -523,8 +525,7 @@ export const withMinimumColumnCount = checker(
       return me;
     } else {
       return me.withErrorCause(
-        `Expected table with at least ${minColumns} column${
-          minColumns === 1 ? '' : 's'
+        `Expected table with at least ${minColumns} column${minColumns === 1 ? '' : 's'
         }`
       );
     }
