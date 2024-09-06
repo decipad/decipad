@@ -230,7 +230,7 @@ export class Computer implements ComputerInterface {
     const table: Result.Result = {
       type: {
         kind: 'table',
-        tableRows: importedTable.row_count,
+        rowCount: importedTable.row_count,
         columnTypes: importedTable.columns.map((col): SerializedType => {
           switch (col.column_type) {
             case Kind.String:
@@ -249,11 +249,6 @@ export class Computer implements ComputerInterface {
           start,
           end
         ) {
-          // todo: this probably better.
-          // for (let i = start; i < end; i++) {
-          //   yield computeBackendSingleton.computeBackend.get_item_at(i);
-          // }
-
           const slice =
             computeBackendSingleton.computeBackend.get_slice(
               col.id,
@@ -274,6 +269,7 @@ export class Computer implements ComputerInterface {
 
         columnsGenerator.WASM_ID = col.id;
         columnsGenerator.WASM_REALM_ID = 'compute-backend';
+        columnsGenerator.cellCount = importedTable.row_count;
 
         return columnsGenerator;
       }),
@@ -1106,12 +1102,7 @@ async function pushResultToComputer(
               block: {
                 id: blockId,
                 type: 'block',
-                args: [
-                  astNode(
-                    'table',
-                    astNode('tabledef', variableName, type.tableRows)
-                  ),
-                ],
+                args: [astNode('table', astNode('tabledef', variableName))],
               },
               definesVariable: variableName,
               isArtificial: true,
@@ -1139,7 +1130,9 @@ async function pushResultToComputer(
                   'table-column-assign',
                   astNode('tablepartialdef', variableName),
                   astNode('coldef', colName),
-                  astNode('externalref', dataRef)
+                  astNode('externalref', dataRef),
+                  undefined,
+                  type.rowCount
                 ),
               ],
             },

@@ -50,9 +50,11 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
         getDefined(tableRealm.inferContext.stack.get(tableName))
       );
 
-      return produce(tableType, (type) => {
+      const x = produce(tableType, (type) => {
         [, type.rowCount] = tableDef.args;
       });
+
+      return x;
     },
     `table ${tableName}`
   );
@@ -135,10 +137,12 @@ export async function inferTableColumn(
     columnAst,
     tableName,
     columnName,
+    cellCount,
   }: {
     columnAst: AST.TableColumnAssign | AST.TableColumn;
     tableName: string;
     columnName: string;
+    cellCount?: number;
   }
 ): Promise<Type> {
   const { inferContext: ctx } = realm;
@@ -154,7 +158,9 @@ export async function inferTableColumn(
     async (columnRealm) => {
       columnRealm.inferContext.stack.set('first', buildType.boolean());
       columnRealm.stack.set('first', Value.Scalar.fromValue(false));
+
       const exp = fixColumnExp(_exp, tableName, otherColumns);
+
       if (refersToOtherColumnsByName(exp, otherColumns)) {
         return inferTableColumnPerCell(columnRealm, otherColumns, exp);
       } else {
@@ -170,8 +176,13 @@ export async function inferTableColumn(
   if (columnAst.type === 'table-column-assign') {
     type = produce(type, (t: Type) => {
       const sortOrder = columnAst.args[3];
+      const cellCount = columnAst.args[4];
       if (sortOrder != null) {
         t.atParentIndex = sortOrder;
+      }
+
+      if (cellCount != null) {
+        t.cellCount = cellCount;
       }
     });
   }

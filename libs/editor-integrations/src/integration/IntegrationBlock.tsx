@@ -36,7 +36,6 @@ import {
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useIntegration } from '../hooks/useIntegration';
-import { Table } from './Table';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -166,50 +165,46 @@ export const IntegrationBlock: PlateComponent = ({
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
-      {result?.type.kind !== 'table' ? (
-        <UIIntegrationBlock
-          meta={
-            element.timeOfLastRun
-              ? [{ label: 'Last run', value: element.timeOfLastRun }]
-              : []
-          }
-          error={undefined}
-          text={ImportElementSourcePretty[element.integrationType.type]}
-          actionButtons={actionButtons}
-          buttons={[
-            {
-              children: (
-                <AnimatedIcon icon={<icons.Refresh />} animated={loading} />
-              ),
-              onClick: handleClick,
-              tooltip: (
-                <UpgradeWarningBlock
-                  type="queries"
-                  variant="tooltip"
-                  fallback="Refresh Data"
-                  featureText="Unlock Refresh Data"
-                />
-              ),
-              visible: !readOnly,
-              disabled: queries.hasReachedLimit,
+      <UIIntegrationBlock
+        meta={
+          element.timeOfLastRun
+            ? [{ label: 'Last run', value: element.timeOfLastRun }]
+            : []
+        }
+        error={undefined}
+        text={ImportElementSourcePretty[element.integrationType.type]}
+        actionButtons={actionButtons}
+        buttons={[
+          {
+            children: (
+              <AnimatedIcon icon={<icons.Refresh />} animated={loading} />
+            ),
+            onClick: handleClick,
+            tooltip: (
+              <UpgradeWarningBlock
+                type="queries"
+                variant="tooltip"
+                fallback="Refresh Data"
+                featureText="Unlock Refresh Data"
+              />
+            ),
+            visible: !readOnly,
+            disabled: queries.hasReachedLimit,
+          },
+          {
+            children: showData ? <icons.Hide /> : <icons.Show />,
+            onClick: () => {
+              setShowData(!showData);
+              removeFocusFromAllBecauseSlate();
             },
-            {
-              children: showData ? <icons.Hide /> : <icons.Show />,
-              onClick: () => {
-                setShowData(!showData);
-                removeFocusFromAllBecauseSlate();
-              },
-              tooltip: `${showData ? 'Hide' : 'Show'} table`,
-            },
-          ]}
-          displayResults={showData}
-          result={result}
-        >
-          {children}
-        </UIIntegrationBlock>
-      ) : (
-        <Table table={result as Result.Result<'table'>} />
-      )}
+            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+          },
+        ]}
+        displayResults={showData}
+        result={result}
+      >
+        {children}
+      </UIIntegrationBlock>
       {error ? <CodeError message={error.message} /> : null}
     </DraggableBlock>
   );
