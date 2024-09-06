@@ -47,7 +47,6 @@ export class Type implements TypeInterface {
   // Table
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
-  rowCount?: number;
   delegatesIndexTo?: string | null;
 
   rowIndexName: string | null = null;
@@ -523,8 +522,7 @@ export const withMinimumColumnCount = checker(
       return me;
     } else {
       return me.withErrorCause(
-        `Expected table with at least ${minColumns} column${
-          minColumns === 1 ? '' : 's'
+        `Expected table with at least ${minColumns} column${minColumns === 1 ? '' : 's'
         }`
       );
     }

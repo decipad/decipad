@@ -71,7 +71,6 @@ const internalComputeStatement = async (
     realm.interpreterRealm,
     block
   );
-
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
       (names): readonly [string, string] =>
@@ -93,7 +92,7 @@ const internalComputeStatement = async (
           type: 'computer-result',
           id: blockId,
           epoch: realm.epoch,
-          result: await serializeComputeResult(
+          result: serializeComputeResult(
             t.impossible((err as Error).message),
             Value.UnknownValue,
             undefined
@@ -184,7 +183,6 @@ export const resultFromError = (
   blockId: string,
   realm: ComputationRealm
 ): IdentifiedResult => {
-  console.log('resultFromError', error);
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
     /^panic: (.+)$/,
@@ -274,6 +272,7 @@ const inferWhileRetrievingNames = async (
   const { inferContext: ctx } = realm;
   try {
     ctx.usedNames = [];
+
     const valueType = await inferBlock(block, realm);
     const { usedNames } = ctx;
     return [valueType, usedNames];

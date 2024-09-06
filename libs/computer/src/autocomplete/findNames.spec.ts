@@ -57,6 +57,7 @@ it('finds names', async () => {
         "kind": "column",
         "name": "Hello",
         "serializedType": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "string",
           },
@@ -73,6 +74,7 @@ it('finds names', async () => {
         "kind": "column",
         "name": "Column2",
         "serializedType": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "number",
             "unit": null,
@@ -442,6 +444,7 @@ it('places local vars first', async () => {
         "kind": "column",
         "name": "Column2",
         "serializedType": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "number",
             "unit": null,

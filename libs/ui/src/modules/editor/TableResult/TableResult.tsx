@@ -10,7 +10,7 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import { LoadingIndicator, PaginationControl} from '../../../shared';
+import { LoadingIndicator, PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
@@ -106,9 +106,9 @@ export const TableResult: FC<TableResultProps> = ({
       useMemo(
         () =>
           isExpectedValueType
-            ? type.tableRows ?? count(all[0]())
+            ? all[0].cellCount ?? count(all[0]())
             : Promise.resolve(0),
-        [isExpectedValueType, type.tableRows, all]
+        [isExpectedValueType, all]
       )
     ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
