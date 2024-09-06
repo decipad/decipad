@@ -21,7 +21,7 @@ export const isArrayBuffer = (value: unknown): value is ArrayBuffer => {
 };
 
 export class SuperArrayBuffer implements TSuperArrayBuffer {
-  subBuffers: Array<ArrayBuffer>;
+  subBuffers: Array<ArrayBufferLike>;
   private dataViews: Array<DataView | undefined> = [];
   private options: DeepNonNullable<SuperArrayBufferOptions>;
 
@@ -31,7 +31,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   maxByteLength = Infinity;
 
   constructor(
-    initialSubBuffers: Array<ArrayBuffer | SuperArrayBuffer> = [],
+    initialSubBuffers: Array<ArrayBufferLike | SuperArrayBuffer> = [],
     options: SuperArrayBufferOptions = defaults
   ) {
     if (!Array.isArray(initialSubBuffers)) {
@@ -82,13 +82,14 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     return this.subBuffers.length;
   }
 
-  resize(newSize: number): undefined {
-    while (this.byteLength < newSize) {
-      this.subBuffers.push(new ArrayBuffer(this.options.pageSize));
+  resize(newSize: number): void {
+    let missing;
+    while (((missing = newSize - this.byteLength), missing > 0)) {
+      const pushSize = Math.max(missing, this.options.pageSize);
+      this.subBuffers.push(new ArrayBuffer(pushSize));
       // invalidate cached byte length
       this.cachedByteLength = undefined;
     }
-    return undefined;
   }
 
   getBufferContaining(
@@ -129,11 +130,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     // which means that we need to yank the relevant bytes from the
     // the relevant buffers, put them on a new buffer and insert that
     // buffer into the sub-buffer collection
-    let endOfReplacingBufferSlice = relativeStartOffset - 1;
-    if (endOfReplacingBufferSlice < 0) {
-      endOfReplacingBufferSlice = 0;
-    }
-    const replacingBuffer = buffer!.slice(0, endOfReplacingBufferSlice);
+    const replacingBuffer = buffer!.slice(0, relativeStartOffset);
     this.subBuffers[bufferIndex] = replacingBuffer;
 
     const newIntermediaryBuffer = new Uint8Array(byteLength);
@@ -191,9 +188,15 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     return [resultBuffer, 0, newBufferPos];
   }
 
-  getDataView(byteOffset: number, byteLength: number): [DataView, number] {
+  getDataView(
+    byteOffset: number,
+    byteLength: number,
+    readOnly = false
+  ): [DataView, number] {
     // ensure enough size (no-op if already big enough)
-    this.resize(byteOffset + byteLength);
+    if (!readOnly) {
+      this.resize(byteOffset + byteLength);
+    }
 
     // make sure the buffer is contiguous
     const [buffer, offset, bufferIndex] = this.getContiguous(
@@ -215,35 +218,35 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
   // Data View part:
 
   getFloat32(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 4);
+    const [dv, offset] = this.getDataView(byteOffset, 4, true);
     return dv.getFloat32(offset, littleEndian);
   }
   getFloat64(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 8);
+    const [dv, offset] = this.getDataView(byteOffset, 8, true);
     return dv.getFloat64(offset, littleEndian);
   }
   getInt8(byteOffset: number): number {
-    const [dv, offset] = this.getDataView(byteOffset, 1);
+    const [dv, offset] = this.getDataView(byteOffset, 1, true);
     return dv.getInt8(offset);
   }
   getInt16(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 2);
+    const [dv, offset] = this.getDataView(byteOffset, 2, true);
     return dv.getInt16(offset, littleEndian);
   }
   getInt32(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 4);
+    const [dv, offset] = this.getDataView(byteOffset, 4, true);
     return dv.getInt32(offset, littleEndian);
   }
   getUint8(byteOffset: number): number {
-    const [dv, offset] = this.getDataView(byteOffset, 1);
+    const [dv, offset] = this.getDataView(byteOffset, 1, true);
     return dv.getUint8(offset);
   }
   getUint16(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 2);
+    const [dv, offset] = this.getDataView(byteOffset, 2, true);
     return dv.getUint16(offset, littleEndian);
   }
   getUint32(byteOffset: number, littleEndian?: boolean): number {
-    const [dv, offset] = this.getDataView(byteOffset, 4);
+    const [dv, offset] = this.getDataView(byteOffset, 4, true);
     return dv.getUint32(offset, littleEndian);
   }
   setFloat32(byteOffset: number, value: number, littleEndian?: boolean): void {

@@ -1,5 +1,7 @@
+import { SuperArrayBuffer } from '@decipad/super-buffer';
+
 export const encodeString = (
-  buffer: DataView,
+  buffer: SuperArrayBuffer,
   _offset: number,
   value: string
 ): number => {
@@ -8,9 +10,7 @@ export const encodeString = (
   const encoded = enc.encode(value);
   buffer.setUint32(offset, encoded.length);
   offset += 4;
-  for (const byte of encoded) {
-    buffer.setUint8(offset, byte);
-    offset += 1;
-  }
+  buffer.copyFrom(new SuperArrayBuffer([encoded.buffer]), offset);
+  offset += encoded.length;
   return offset;
 };
