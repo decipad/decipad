@@ -81,7 +81,6 @@ export const IntegrationActionItem: FC<IntegrationActionItemProps> = ({
   const [isEditInProgress, setIsEditInProgress] = useState(false);
 
   const onConfirmDelete = async () => {
-    console.log('wtf???');
     setIsDeleting(false);
     setIsDeleteInProgress(true);
     await onDelete();

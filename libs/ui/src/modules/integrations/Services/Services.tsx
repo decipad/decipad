@@ -9,7 +9,7 @@ import {
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { FC, ReactNode, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import {
