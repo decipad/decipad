@@ -252,9 +252,41 @@ function _assertNum(n) {
 function __wbg_adapter_28(arg0, arg1, arg2) {
     _assertNum(arg0);
     _assertNum(arg1);
-    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hd555d6359d07ffbc(arg0, arg1, addHeapObject(arg2));
+    wasm._dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h3fa2d535db38cca6(arg0, arg1, addHeapObject(arg2));
 }
 
+let cachedBigUint64ArrayMemory0 = null;
+
+function getBigUint64ArrayMemory0() {
+    if (cachedBigUint64ArrayMemory0 === null || cachedBigUint64ArrayMemory0.byteLength === 0) {
+        cachedBigUint64ArrayMemory0 = new BigUint64Array(wasm.memory.buffer);
+    }
+    return cachedBigUint64ArrayMemory0;
+}
+
+function passArray64ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 8, 8) >>> 0;
+    getBigUint64ArrayMemory0().set(arg, ptr / 8);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function passArray8ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 1, 1) >>> 0;
+    getUint8ArrayMemory0().set(arg, ptr / 1);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
+function getArrayU64FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getBigUint64ArrayMemory0().subarray(ptr / 8, ptr / 8 + len);
+}
+
+function getArrayU8FromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
+}
 /**
 */
 export function console_hook() {
@@ -270,14 +302,14 @@ export function greet() {
 /**
 * @param {string} csv
 * @param {boolean} is_first_header_row
-* @returns {object}
+* @returns {SerializedResult}
 */
 export function parse_csv(csv, is_first_header_row) {
     const ptr0 = passStringToWasm0(csv, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     _assertBoolean(is_first_header_row);
     const ret = wasm.parse_csv(ptr0, len0, is_first_header_row);
-    return takeObject(ret);
+    return SerializedResult.__wrap(ret);
 }
 
 let stack_pointer = 128;
@@ -303,11 +335,11 @@ function getArrayJsValueFromWasm0(ptr, len) {
 }
 /**
 * @param {object} deci_result
-* @returns {object}
+* @returns {SerializedResult}
 */
 export function tree(deci_result) {
     const ret = wasm.tree(addHeapObject(deci_result));
-    return takeObject(ret);
+    return SerializedResult.__wrap(ret);
 }
 
 function passArrayJsValueToWasm0(array, malloc) {
@@ -317,13 +349,6 @@ function passArrayJsValueToWasm0(array, malloc) {
         mem.setUint32(ptr + 4 * i, addHeapObject(array[i]), true);
     }
     WASM_VECTOR_LEN = array.length;
-    return ptr;
-}
-
-function passArray8ToWasm0(arg, malloc) {
-    const ptr = malloc(arg.length * 1, 1) >>> 0;
-    getUint8ArrayMemory0().set(arg, ptr / 1);
-    WASM_VECTOR_LEN = arg.length;
     return ptr;
 }
 
@@ -399,10 +424,6 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function getArrayU8FromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
-}
 /**
 * @returns {Uint8Array | undefined}
 */
@@ -427,24 +448,24 @@ function __wbg_adapter_139(arg0, arg1, arg2, arg3, arg4) {
     _assertNum(arg0);
     _assertNum(arg1);
     _assertNum(arg3);
-    wasm.wasm_bindgen__convert__closures__invoke3_mut__h9c632e12bc13498e(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
+    wasm.wasm_bindgen__convert__closures__invoke3_mut__h4b23330a247f8127(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_154(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_152(arg0, arg1, arg2, arg3) {
     _assertNum(arg0);
     _assertNum(arg1);
-    wasm.wasm_bindgen__convert__closures__invoke2_mut__h9b77db252507f785(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
+    wasm.wasm_bindgen__convert__closures__invoke2_mut__h57a40dbe11a3c21c(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 /**
 */
-export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
+export const Kind = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean", });
 /**
 */
 export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
 /**
 */
-export const Kind = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean", });
+export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
 
 const ColumnRefFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
@@ -586,7 +607,7 @@ export class ComputeBackend {
     /**
     * @param {string} csv
     * @param {boolean} is_first_header_row
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     read_csv_in(csv, is_first_header_row) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -595,7 +616,7 @@ export class ComputeBackend {
         const len0 = WASM_VECTOR_LEN;
         _assertBoolean(is_first_header_row);
         const ret = wasm.computebackend_read_csv_in(this.__wbg_ptr, ptr0, len0, is_first_header_row);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
@@ -641,7 +662,7 @@ export class ComputeBackend {
     * @param {string} id
     * @param {bigint} start
     * @param {bigint} end
-    * @returns {object | undefined}
+    * @returns {SerializedResult | undefined}
     */
     get_slice(id, start, end) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -651,7 +672,7 @@ export class ComputeBackend {
         _assertBigInt(start);
         _assertBigInt(end);
         const ret = wasm.computebackend_get_slice(this.__wbg_ptr, ptr0, len0, start, end);
-        return takeObject(ret);
+        return ret === 0 ? undefined : SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
@@ -682,14 +703,12 @@ export class ComputeBackend {
         }
     }
     /**
+    * Returns the sum of internal column values,
+    * and returns a regular JSNumber (f64).
     *
-    *     * Returns the sum of internal column values,
-    *     * and returns a regular JSNumber (f64).
-    *     *
-    *     * @throws Rust Result are exceptions in JS.
-    *
+    * @throws Rust Result are exceptions in JS.
     * @param {string} id
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     sum(id) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -697,11 +716,11 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_sum(this.__wbg_ptr, ptr0, len0);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     min(id) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -709,11 +728,11 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_min(this.__wbg_ptr, ptr0, len0);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     max(id) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -721,11 +740,11 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_max(this.__wbg_ptr, ptr0, len0);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     average(id) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -733,11 +752,11 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_average(this.__wbg_ptr, ptr0, len0);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     median(id) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -745,68 +764,68 @@ export class ComputeBackend {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_median(this.__wbg_ptr, ptr0, len0);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     sum_result_fraction_column(result) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_sum_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
     * @param {object} mask
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     sumif_result_fraction_column(result, mask) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_sumif_result_fraction_column(this.__wbg_ptr, addHeapObject(result), addHeapObject(mask));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     min_result_fraction_column(result) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_min_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     max_result_fraction_column(result) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_max_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     mean_result_fraction_column(result) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_mean_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     median_result_fraction_column(result) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
         _assertNum(this.__wbg_ptr);
         const ret = wasm.computebackend_median_result_fraction_column(this.__wbg_ptr, addHeapObject(result));
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {object} result
@@ -822,7 +841,7 @@ export class ComputeBackend {
     * @param {string} id
     * @param {bigint} n
     * @param {bigint} d
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     gt_mask(id, n, d) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -832,13 +851,13 @@ export class ComputeBackend {
         _assertBigInt(n);
         _assertBigInt(d);
         const ret = wasm.computebackend_gt_mask(this.__wbg_ptr, ptr0, len0, n, d);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
     * @param {bigint} n
     * @param {bigint} d
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     ge_mask(id, n, d) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -848,13 +867,13 @@ export class ComputeBackend {
         _assertBigInt(n);
         _assertBigInt(d);
         const ret = wasm.computebackend_ge_mask(this.__wbg_ptr, ptr0, len0, n, d);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
     * @param {bigint} n
     * @param {bigint} d
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     lt_mask(id, n, d) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -864,13 +883,13 @@ export class ComputeBackend {
         _assertBigInt(n);
         _assertBigInt(d);
         const ret = wasm.computebackend_lt_mask(this.__wbg_ptr, ptr0, len0, n, d);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
     * @param {bigint} n
     * @param {bigint} d
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     le_mask(id, n, d) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -880,13 +899,13 @@ export class ComputeBackend {
         _assertBigInt(n);
         _assertBigInt(d);
         const ret = wasm.computebackend_le_mask(this.__wbg_ptr, ptr0, len0, n, d);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {string} id
     * @param {bigint} n
     * @param {bigint} d
-    * @returns {object}
+    * @returns {SerializedResult}
     */
     eq_mask(id, n, d) {
         if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
@@ -896,7 +915,7 @@ export class ComputeBackend {
         _assertBigInt(n);
         _assertBigInt(d);
         const ret = wasm.computebackend_eq_mask(this.__wbg_ptr, ptr0, len0, n, d);
-        return takeObject(ret);
+        return SerializedResult.__wrap(ret);
     }
     /**
     * @param {Uint8Array} data
@@ -921,6 +940,14 @@ const SerializedResultFinalization = (typeof FinalizationRegistry === 'undefined
 */
 export class SerializedResult {
 
+    static __wrap(ptr) {
+        ptr = ptr >>> 0;
+        const obj = Object.create(SerializedResult.prototype);
+        obj.__wbg_ptr = ptr;
+        SerializedResultFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
@@ -937,7 +964,11 @@ export class SerializedResult {
     * @param {Uint8Array} data
     */
     constructor(type_array, data) {
-        const ret = wasm.serializedresult_new(addHeapObject(type_array), addHeapObject(data));
+        const ptr0 = passArray64ToWasm0(type_array, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.serializedresult_new(ptr0, len0, ptr1, len1);
         this.__wbg_ptr = ret >>> 0;
         SerializedResultFinalization.register(this, this.__wbg_ptr, this);
         return this;
@@ -945,20 +976,38 @@ export class SerializedResult {
     /**
     * @returns {BigUint64Array}
     */
-    get type_array() {
-        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
-        _assertNum(this.__wbg_ptr);
-        const ret = wasm.serializedresult_type_array(this.__wbg_ptr);
-        return takeObject(ret);
+    get type() {
+        try {
+            if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            _assertNum(this.__wbg_ptr);
+            wasm.serializedresult_type(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var v1 = getArrayU64FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 8, 8);
+            return v1;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
     }
     /**
     * @returns {Uint8Array}
     */
     get data() {
-        if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
-        _assertNum(this.__wbg_ptr);
-        const ret = wasm.serializedresult_data(this.__wbg_ptr);
-        return takeObject(ret);
+        try {
+            if (this.__wbg_ptr == 0) throw new Error('Attempt to use a moved value');
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            _assertNum(this.__wbg_ptr);
+            wasm.serializedresult_data(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var v1 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_free(r0, r1 * 1, 1);
+            return v1;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
     }
 }
 
@@ -1110,6 +1159,10 @@ export class WasmBindgenTestContext {
     }
 }
 
+export function __wbg_log_369e1e0d6b6cd9dc() { return logError(function (arg0, arg1) {
+    console.log(getStringFromWasm0(arg0, arg1));
+}, arguments) };
+
 export function __wbindgen_number_new(arg0) {
     const ret = arg0;
     return addHeapObject(ret);
@@ -1127,18 +1180,9 @@ export function __wbindgen_is_object(arg0) {
     return ret;
 };
 
-export function __wbindgen_object_clone_ref(arg0) {
-    const ret = getObject(arg0);
-    return addHeapObject(ret);
-};
-
 export function __wbg_columnref_new() { return logError(function (arg0) {
     const ret = ColumnRef.__wrap(arg0);
     return addHeapObject(ret);
-}, arguments) };
-
-export function __wbg_log_369e1e0d6b6cd9dc() { return logError(function (arg0, arg1) {
-    console.log(getStringFromWasm0(arg0, arg1));
 }, arguments) };
 
 export function __wbg_columnref_unwrap() { return logError(function (arg0) {
@@ -1191,29 +1235,6 @@ export function __wbg_node_104a2ff8d6ea03a2() { return logError(function (arg0) 
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_self_91e88697873c977b() { return logError(function (arg0) {
-    const ret = getObject(arg0).self;
-    return isLikeNone(ret) ? 0 : addHeapObject(ret);
-}, arguments) };
-
-export function __wbg_constructor_2aca75e2f55853d3() { return logError(function (arg0) {
-    const ret = getObject(arg0).constructor;
-    return addHeapObject(ret);
-}, arguments) };
-
-export function __wbg_Deno_5db6104106b466fc() { return logError(function (arg0) {
-    const ret = getObject(arg0).Deno;
-    return isLikeNone(ret) ? 0 : addHeapObject(ret);
-}, arguments) };
-
-export function __wbg_name_8e788143eb60943f() { return logError(function (arg0, arg1) {
-    const ret = getObject(arg1).name;
-    const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-    getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
-}, arguments) };
-
 export function __wbg_log_4c6146472facbfaa() { return logError(function (arg0, arg1) {
     console.log(getStringFromWasm0(arg0, arg1));
 }, arguments) };
@@ -1234,6 +1255,19 @@ export function __wbindgen_string_get(arg0, arg1) {
     getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
     getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
 };
+
+export function __wbindgen_object_clone_ref(arg0) {
+    const ret = getObject(arg0);
+    return addHeapObject(ret);
+};
+
+export function __wbg_stack_b73d0c34f7b4416b() { return logError(function (arg0, arg1) {
+    const ret = getObject(arg1).stack;
+    const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
+    getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+}, arguments) };
 
 export function __wbg_getElementById_8e651e19b1db8af4() { return logError(function (arg0, arg1, arg2) {
     const ret = getObject(arg0).getElementById(getStringFromWasm0(arg1, arg2));
@@ -1262,8 +1296,23 @@ export function __wbg_static_accessor_DOCUMENT_c9d3ded98505f352() { return logEr
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_stack_b73d0c34f7b4416b() { return logError(function (arg0, arg1) {
-    const ret = getObject(arg1).stack;
+export function __wbg_self_91e88697873c977b() { return logError(function (arg0) {
+    const ret = getObject(arg0).self;
+    return isLikeNone(ret) ? 0 : addHeapObject(ret);
+}, arguments) };
+
+export function __wbg_constructor_2aca75e2f55853d3() { return logError(function (arg0) {
+    const ret = getObject(arg0).constructor;
+    return addHeapObject(ret);
+}, arguments) };
+
+export function __wbg_Deno_5db6104106b466fc() { return logError(function (arg0) {
+    const ret = getObject(arg0).Deno;
+    return isLikeNone(ret) ? 0 : addHeapObject(ret);
+}, arguments) };
+
+export function __wbg_name_8e788143eb60943f() { return logError(function (arg0, arg1) {
+    const ret = getObject(arg1).name;
     const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len1 = WASM_VECTOR_LEN;
     getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
@@ -1373,11 +1422,6 @@ export function __wbg_call_89af060b4e1523f2() { return handleError(function (arg
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_new_525245e2b9901204() { return logError(function () {
-    const ret = new Object();
-    return addHeapObject(ret);
-}, arguments) };
-
 export function __wbg_new_b85e72ed1bfd57f9() { return logError(function (arg0, arg1) {
     try {
         var state0 = {a: arg0, b: arg1};
@@ -1385,7 +1429,7 @@ export function __wbg_new_b85e72ed1bfd57f9() { return logError(function (arg0, a
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_154(a, state0.b, arg0, arg1);
+                return __wbg_adapter_152(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1459,11 +1503,6 @@ export function __wbg_subarray_7c2e3576afe181d1() { return logError(function (ar
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_slice_b698b331b2ab7d72() { return logError(function (arg0, arg1, arg2) {
-    const ret = getObject(arg0).slice(arg1 >>> 0, arg2 >>> 0);
-    return addHeapObject(ret);
-}, arguments) };
-
 export function __wbg_length_8339fcf5d8ecd12e() { return logError(function (arg0) {
     const ret = getObject(arg0).length;
     _assertNum(ret);
@@ -1472,12 +1511,6 @@ export function __wbg_length_8339fcf5d8ecd12e() { return logError(function (arg0
 
 export function __wbg_set_d1e79e2388520f18() { return logError(function (arg0, arg1, arg2) {
     getObject(arg0).set(getObject(arg1), arg2 >>> 0);
-}, arguments) };
-
-export function __wbg_getindex_43ea930a1286d573() { return logError(function (arg0, arg1) {
-    const ret = getObject(arg0)[arg1 >>> 0];
-    _assertNum(ret);
-    return ret;
 }, arguments) };
 
 export function __wbg_new_68bc9f6910be0a61() { return logError(function (arg0) {
@@ -1527,11 +1560,6 @@ export function __wbg_new_d70084c8977af5f9() { return logError(function (arg0) {
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_newwithlength_19e7bc2b4a440ea9() { return logError(function (arg0) {
-    const ret = new BigUint64Array(arg0 >>> 0);
-    return addHeapObject(ret);
-}, arguments) };
-
 export function __wbg_length_86d50ad7b9a1f1cc() { return logError(function (arg0) {
     const ret = getObject(arg0).length;
     _assertNum(ret);
@@ -1542,30 +1570,20 @@ export function __wbg_set_ac344e52766cd904() { return logError(function (arg0, a
     getObject(arg0).set(getObject(arg1), arg2 >>> 0);
 }, arguments) };
 
-export function __wbg_setindex_267bf98ad33dc187() { return logError(function (arg0, arg1, arg2) {
-    getObject(arg0)[arg1 >>> 0] = BigInt.asUintN(64, arg2);
-}, arguments) };
-
-export function __wbg_buffer_b7b08af79b0b0974() { return logError(function (arg0) {
-    const ret = getObject(arg0).buffer;
-    return addHeapObject(ret);
-}, arguments) };
-
 export function __wbindgen_is_undefined(arg0) {
     const ret = getObject(arg0) === undefined;
     _assertBoolean(ret);
     return ret;
 };
 
-export function __wbg_get_224d16597dbbfd96() { return handleError(function (arg0, arg1) {
-    const ret = Reflect.get(getObject(arg0), getObject(arg1));
+export function __wbg_buffer_b7b08af79b0b0974() { return logError(function (arg0) {
+    const ret = getObject(arg0).buffer;
     return addHeapObject(ret);
 }, arguments) };
 
-export function __wbg_set_eacc7d73fefaafdf() { return handleError(function (arg0, arg1, arg2) {
-    const ret = Reflect.set(getObject(arg0), getObject(arg1), getObject(arg2));
-    _assertBoolean(ret);
-    return ret;
+export function __wbg_get_224d16597dbbfd96() { return handleError(function (arg0, arg1) {
+    const ret = Reflect.get(getObject(arg0), getObject(arg1));
+    return addHeapObject(ret);
 }, arguments) };
 
 export function __wbindgen_debug_string(arg0, arg1) {
@@ -1589,8 +1607,8 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper4363() { return logError(function (arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 166, __wbg_adapter_28);
+export function __wbindgen_closure_wrapper4220() { return logError(function (arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 164, __wbg_adapter_28);
     return addHeapObject(ret);
 }, arguments) };
 

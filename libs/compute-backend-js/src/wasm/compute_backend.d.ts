@@ -9,14 +9,14 @@ export function greet(): void;
 /**
 * @param {string} csv
 * @param {boolean} is_first_header_row
-* @returns {object}
+* @returns {SerializedResult}
 */
-export function parse_csv(csv: string, is_first_header_row: boolean): object;
+export function parse_csv(csv: string, is_first_header_row: boolean): SerializedResult;
 /**
 * @param {object} deci_result
-* @returns {object}
+* @returns {SerializedResult}
 */
-export function tree(deci_result: object): object;
+export function tree(deci_result: object): SerializedResult;
 /**
 * Handler for `console.log` invocations.
 *
@@ -53,12 +53,10 @@ export function __wbgtest_console_error(args: Array<any>): void;
 export function __wbgtest_cov_dump(): Uint8Array | undefined;
 /**
 */
-export enum DeciType {
+export enum Kind {
   Number = 0,
   String = 1,
   Boolean = 2,
-  Column = 3,
-  Table = 4,
 }
 /**
 */
@@ -69,10 +67,12 @@ export enum ComputeErrors {
 }
 /**
 */
-export enum Kind {
+export enum DeciType {
   Number = 0,
   String = 1,
   Boolean = 2,
+  Column = 3,
+  Table = 4,
 }
 /**
 */
@@ -95,9 +95,9 @@ export class ComputeBackend {
 /**
 * @param {string} csv
 * @param {boolean} is_first_header_row
-* @returns {object}
+* @returns {SerializedResult}
 */
-  read_csv_in(csv: string, is_first_header_row: boolean): object;
+  read_csv_in(csv: string, is_first_header_row: boolean): SerializedResult;
 /**
 * @param {string} id
 * @param {Float64Array} value
@@ -116,9 +116,9 @@ export class ComputeBackend {
 * @param {string} id
 * @param {bigint} start
 * @param {bigint} end
-* @returns {object | undefined}
+* @returns {SerializedResult | undefined}
 */
-  get_slice(id: string, start: bigint, end: bigint): object | undefined;
+  get_slice(id: string, start: bigint, end: bigint): SerializedResult | undefined;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -127,67 +127,65 @@ export class ComputeBackend {
 */
   get_slice_string(id: string, start: bigint, end: bigint): (string)[] | undefined;
 /**
+* Returns the sum of internal column values,
+* and returns a regular JSNumber (f64).
 *
-*     * Returns the sum of internal column values,
-*     * and returns a regular JSNumber (f64).
-*     *
-*     * @throws Rust Result are exceptions in JS.
-*     
+* @throws Rust Result are exceptions in JS.
 * @param {string} id
-* @returns {object}
+* @returns {SerializedResult}
 */
-  sum(id: string): object;
+  sum(id: string): SerializedResult;
 /**
 * @param {string} id
-* @returns {object}
+* @returns {SerializedResult}
 */
-  min(id: string): object;
+  min(id: string): SerializedResult;
 /**
 * @param {string} id
-* @returns {object}
+* @returns {SerializedResult}
 */
-  max(id: string): object;
+  max(id: string): SerializedResult;
 /**
 * @param {string} id
-* @returns {object}
+* @returns {SerializedResult}
 */
-  average(id: string): object;
+  average(id: string): SerializedResult;
 /**
 * @param {string} id
-* @returns {object}
+* @returns {SerializedResult}
 */
-  median(id: string): object;
+  median(id: string): SerializedResult;
 /**
 * @param {object} result
-* @returns {object}
+* @returns {SerializedResult}
 */
-  sum_result_fraction_column(result: object): object;
+  sum_result_fraction_column(result: object): SerializedResult;
 /**
 * @param {object} result
 * @param {object} mask
-* @returns {object}
+* @returns {SerializedResult}
 */
-  sumif_result_fraction_column(result: object, mask: object): object;
+  sumif_result_fraction_column(result: object, mask: object): SerializedResult;
 /**
 * @param {object} result
-* @returns {object}
+* @returns {SerializedResult}
 */
-  min_result_fraction_column(result: object): object;
+  min_result_fraction_column(result: object): SerializedResult;
 /**
 * @param {object} result
-* @returns {object}
+* @returns {SerializedResult}
 */
-  max_result_fraction_column(result: object): object;
+  max_result_fraction_column(result: object): SerializedResult;
 /**
 * @param {object} result
-* @returns {object}
+* @returns {SerializedResult}
 */
-  mean_result_fraction_column(result: object): object;
+  mean_result_fraction_column(result: object): SerializedResult;
 /**
 * @param {object} result
-* @returns {object}
+* @returns {SerializedResult}
 */
-  median_result_fraction_column(result: object): object;
+  median_result_fraction_column(result: object): SerializedResult;
 /**
 * @param {object} result
 * @returns {boolean}
@@ -197,37 +195,37 @@ export class ComputeBackend {
 * @param {string} id
 * @param {bigint} n
 * @param {bigint} d
-* @returns {object}
+* @returns {SerializedResult}
 */
-  gt_mask(id: string, n: bigint, d: bigint): object;
+  gt_mask(id: string, n: bigint, d: bigint): SerializedResult;
 /**
 * @param {string} id
 * @param {bigint} n
 * @param {bigint} d
-* @returns {object}
+* @returns {SerializedResult}
 */
-  ge_mask(id: string, n: bigint, d: bigint): object;
+  ge_mask(id: string, n: bigint, d: bigint): SerializedResult;
 /**
 * @param {string} id
 * @param {bigint} n
 * @param {bigint} d
-* @returns {object}
+* @returns {SerializedResult}
 */
-  lt_mask(id: string, n: bigint, d: bigint): object;
+  lt_mask(id: string, n: bigint, d: bigint): SerializedResult;
 /**
 * @param {string} id
 * @param {bigint} n
 * @param {bigint} d
-* @returns {object}
+* @returns {SerializedResult}
 */
-  le_mask(id: string, n: bigint, d: bigint): object;
+  le_mask(id: string, n: bigint, d: bigint): SerializedResult;
 /**
 * @param {string} id
 * @param {bigint} n
 * @param {bigint} d
-* @returns {object}
+* @returns {SerializedResult}
 */
-  eq_mask(id: string, n: bigint, d: bigint): object;
+  eq_mask(id: string, n: bigint, d: bigint): SerializedResult;
 /**
 * @param {Uint8Array} data
 * @param {boolean} is_first_header_row
@@ -249,7 +247,7 @@ export class SerializedResult {
   readonly data: Uint8Array;
 /**
 */
-  readonly type_array: BigUint64Array;
+  readonly type: BigUint64Array;
 }
 /**
 */

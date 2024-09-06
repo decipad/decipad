@@ -5,7 +5,7 @@ mod value;
 
 use infer::infer_column;
 
-use deci_result::{deserialize_result, serialize_result};
+use deci_result::{deserialize_result, serialize_result, SerializedResult};
 use js_sys;
 use js_sys::Float64Array;
 use js_sys::{BigInt64Array, Object};
@@ -117,7 +117,7 @@ pub fn internal_parse_csv(
 }
 
 #[wasm_bindgen]
-pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
+pub fn parse_csv(csv: String, is_first_header_row: bool) -> SerializedResult {
     let (_, csv_columns) = internal_parse_csv(&csv, is_first_header_row).unwrap();
 
     serialize_result(DeciResult::Column(csv_columns))
@@ -152,7 +152,7 @@ pub struct ComputeBackend {
 
 #[wasm_bindgen]
 impl ComputeBackend {
-    pub fn read_csv_in(&mut self, csv: String, is_first_header_row: bool) -> Object {
+    pub fn read_csv_in(&mut self, csv: String, is_first_header_row: bool) -> SerializedResult {
         let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row).unwrap();
         let mut colKeys = vec![];
         for (col, i) in csv_cols.into_iter().zip(0..col_names.len()) {
@@ -209,7 +209,7 @@ impl ComputeBackend {
         }
     }
 
-    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<Object> {
+    pub fn get_slice(&mut self, id: String, start: i64, end: i64) -> Option<SerializedResult> {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
@@ -264,37 +264,35 @@ impl ComputeBackend {
         }
     }
 
-    /**
-     * Returns the sum of internal column values,
-     * and returns a regular JSNumber (f64).
-     *
-     * @throws Rust Result are exceptions in JS.
-     */
-    pub fn sum(&mut self, id: String) -> Object {
+    /// Returns the sum of internal column values,
+    /// and returns a regular JSNumber (f64).
+    ///
+    /// @throws Rust Result are exceptions in JS.
+    pub fn sum(&mut self, id: String) -> SerializedResult {
         let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         serialize_result(column.sum_frac())
     }
 
-    pub fn min(&mut self, id: String) -> Object {
+    pub fn min(&mut self, id: String) -> SerializedResult {
         let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         serialize_result(column.min_val())
     }
 
-    pub fn max(&mut self, id: String) -> Object {
+    pub fn max(&mut self, id: String) -> SerializedResult {
         let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         serialize_result(column.max_val())
     }
 
-    pub fn average(&mut self, id: String) -> Object {
+    pub fn average(&mut self, id: String) -> SerializedResult {
         let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         serialize_result(column.mean())
     }
 
-    pub fn median(&mut self, id: String) -> Object {
+    pub fn median(&mut self, id: String) -> SerializedResult {
         let column: DeciResult = self.get_value(id).expect("should have ID in values");
 
         let mut s = SortedColumn::new(column);
@@ -306,7 +304,7 @@ impl ComputeBackend {
     // +-Infinity = +-1/0
     // Undefined = 0/0
 
-    pub fn sum_result_fraction_column(&self, result: js_sys::Object) -> Object {
+    pub fn sum_result_fraction_column(&self, result: js_sys::Object) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         serialize_result(res.sum_frac())
     }
@@ -315,28 +313,28 @@ impl ComputeBackend {
         &self,
         result: js_sys::Object,
         mask: js_sys::Object,
-    ) -> Object {
+    ) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         let boolmask = deserialize_result(mask).unwrap();
         serialize_result(res.mask_with(boolmask).sum_frac())
     }
 
-    pub fn min_result_fraction_column(&self, result: js_sys::Object) -> Object {
+    pub fn min_result_fraction_column(&self, result: js_sys::Object) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         serialize_result(res.min_val())
     }
 
-    pub fn max_result_fraction_column(&self, result: js_sys::Object) -> Object {
+    pub fn max_result_fraction_column(&self, result: js_sys::Object) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         serialize_result(res.max_val())
     }
 
-    pub fn mean_result_fraction_column(&self, result: js_sys::Object) -> Object {
+    pub fn mean_result_fraction_column(&self, result: js_sys::Object) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         serialize_result(res.mean())
     }
 
-    pub fn median_result_fraction_column(&self, result: js_sys::Object) -> Object {
+    pub fn median_result_fraction_column(&self, result: js_sys::Object) -> SerializedResult {
         let res = deserialize_result(result).unwrap();
         let mut s = SortedColumn::new(res);
         s.sort_and_save();
@@ -349,7 +347,7 @@ impl ComputeBackend {
         return true;
     }
 
-    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+    pub fn gt_mask(&mut self, id: String, n: i64, d: i64) -> SerializedResult {
         let column: DeciResult = self.get_value(id).unwrap();
         let out;
         match column.gt_num(DeciResult::Fraction(n, d)) {
@@ -360,7 +358,7 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+    pub fn ge_mask(&mut self, id: String, n: i64, d: i64) -> SerializedResult {
         let column: DeciResult = self.get_value(id).unwrap();
         let out;
         match column.ge_num(DeciResult::Fraction(n, d)) {
@@ -371,7 +369,7 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+    pub fn lt_mask(&mut self, id: String, n: i64, d: i64) -> SerializedResult {
         let column: DeciResult = self.get_value(id).unwrap();
         let out;
         match column.lt_num(DeciResult::Fraction(n, d)) {
@@ -382,7 +380,7 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+    pub fn le_mask(&mut self, id: String, n: i64, d: i64) -> SerializedResult {
         let column: DeciResult = self.get_value(id).unwrap();
         let out;
         match column.le_num(DeciResult::Fraction(n, d)) {
@@ -393,7 +391,7 @@ impl ComputeBackend {
         //out is the value that needs to be passed into the serializer and returned
     }
 
-    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> Object {
+    pub fn eq_mask(&mut self, id: String, n: i64, d: i64) -> SerializedResult {
         let column: DeciResult = self.get_value(id).unwrap();
         let out;
         match column.eq_num(DeciResult::Fraction(n, d)) {
@@ -406,7 +404,7 @@ impl ComputeBackend {
 }
 
 #[wasm_bindgen]
-pub fn tree(deci_result: Object) -> Object {
+pub fn tree(deci_result: Object) -> SerializedResult {
     let res = deserialize_result(deci_result).expect("To be defined");
     let DeciResult::Table(table) = res else {
         panic!("has to be a table")

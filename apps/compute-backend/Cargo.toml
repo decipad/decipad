@@ -2,7 +2,7 @@
 name = "compute-backend"
 version = "0.1.0"
 authors = ["John Costa <johncosta027@gmail.com>"]
-edition = "2018"
+edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

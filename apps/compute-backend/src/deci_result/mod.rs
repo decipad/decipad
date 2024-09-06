@@ -18,24 +18,39 @@ extern "C" {
 
 #[wasm_bindgen]
 pub struct SerializedResult {
+    type_array: Box<[u64]>,
+    data: Box<[u8]>,
+}
+
+/// JS object SerializedResult, to delay copy/cloning of data coming from JS until we need to.
+pub struct SerializedResultJS {
     type_array: BigUint64Array,
     data: Uint8Array,
+}
+
+impl Into<SerializedResult> for SerializedResultJS {
+    fn into(self) -> SerializedResult {
+        SerializedResult::new(
+            self.type_array.to_vec().into_boxed_slice(),
+            self.data.to_vec().into_boxed_slice(),
+        )
+    }
 }
 
 #[wasm_bindgen]
 impl SerializedResult {
     #[wasm_bindgen(constructor)]
-    pub fn new(type_array: BigUint64Array, data: Uint8Array) -> SerializedResult {
+    pub fn new(type_array: Box<[u64]>, data: Box<[u8]>) -> SerializedResult {
         SerializedResult { type_array, data }
     }
 
-    #[wasm_bindgen(getter)]
-    pub fn type_array(&self) -> BigUint64Array {
+    #[wasm_bindgen(getter, js_name = "type")]
+    pub fn type_array(&self) -> Box<[u64]> {
         self.type_array.clone()
     }
 
     #[wasm_bindgen(getter)]
-    pub fn data(&self) -> Uint8Array {
+    pub fn data(&self) -> Box<[u8]> {
         self.data.clone()
     }
 }
@@ -61,36 +76,22 @@ pub enum ResultType {
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
     let offset = original_offset + size_of::<u32>();
     let bytes = value.to_signed_bytes_le();
-    let len = bytes.len() as u32;
+    let len = bytes.len();
 
-    buffer.push((len) as u8);
-    buffer.push((len >> 8) as u8);
-    buffer.push((len >> 16) as u8);
-    buffer.push((len >> 24) as u8);
+    buffer.extend_from_slice(&len.to_le_bytes());
+    buffer.extend_from_slice(&bytes);
 
-    bytes.iter().for_each(|byte| buffer.push(*byte));
-
-    offset + len as usize
+    offset + len
 }
 
-pub fn decode_big_int(buffer: &Uint8Array, mut offset: usize) -> (BigInt, usize) {
-    let length = u32::from_le_bytes([
-        buffer.get_index(offset as u32) as u8,
-        buffer.get_index((offset + 1) as u32) as u8,
-        buffer.get_index((offset + 2) as u32) as u8,
-        buffer.get_index((offset + 3) as u32) as u8,
-    ]) as usize;
+pub fn decode_big_int(buffer: &[u8], mut offset: usize) -> (BigInt, usize) {
+    let length = u32::from_le_bytes(buffer[offset..offset + 3].try_into().unwrap()) as usize;
     offset += 4;
-    let mut vec = Vec::with_capacity(length);
-    for i in 0..length {
-        vec.push(buffer.get_index((offset + i) as u32) as u8);
-    }
-    offset += length;
-    let value = BigInt::from_signed_bytes_le(&vec);
-    (value, offset)
+    let value = BigInt::from_signed_bytes_le(&buffer[offset..offset + length]);
+    (value, offset + length)
 }
 
-pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult, JsValue> {
+pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResultJS, JsValue> {
     // Check if the value is an object
     if !value.is_object() {
         return Err(JsValue::from_str("Input is not an object"));
@@ -111,12 +112,12 @@ pub fn js_to_rust_serialized_result(value: &JsValue) -> Result<SerializedResult,
     let data = data.dyn_into::<Uint8Array>()?;
 
     // Create and return the SerializedResult
-    Ok(SerializedResult::new(type_array, data))
+    Ok(SerializedResultJS { type_array, data })
 }
 
 fn serialize_result_iter(
     results: &[Option<DeciResult>],
-    type_array: &mut Vec<usize>,
+    type_array: &mut Vec<u64>,
     data_array: &mut Vec<u8>,
     data_length: &mut usize,
 ) -> Result<(), ErrorKind> {
@@ -125,28 +126,20 @@ fn serialize_result_iter(
     let initial_type_array_length = type_array.len();
     for result_option in results {
         if result_option.is_none() {
-            type_array.extend_from_slice(&[ResultType::Undefined as usize, 0, 0]);
+            type_array.extend_from_slice(&[ResultType::Undefined as _, 0, 0]);
             continue;
         }
         let result = result_option.clone().unwrap();
         match result {
             DeciResult::Boolean(value) => {
                 data_array.push(if value { 1 } else { 0 });
-                type_array.extend_from_slice(&[
-                    ResultType::Boolean as usize,
-                    *data_length as usize,
-                    1,
-                ]);
+                type_array.extend_from_slice(&[ResultType::Boolean as _, *data_length as _, 1]);
                 *data_length += 1;
             }
             DeciResult::Fraction(n, d) => {
                 data_array.extend_from_slice(&n.to_le_bytes());
                 data_array.extend_from_slice(&d.to_le_bytes());
-                type_array.extend_from_slice(&[
-                    ResultType::Fraction as usize,
-                    *data_length as usize,
-                    16,
-                ]);
+                type_array.extend_from_slice(&[ResultType::Fraction as _, *data_length as _, 16]);
                 *data_length += 16;
             }
 
@@ -156,9 +149,9 @@ fn serialize_result_iter(
                 let length = denominator_offset - *data_length;
 
                 type_array.extend_from_slice(&[
-                    ResultType::ArbitraryFraction as usize,
-                    *data_length as usize,
-                    length,
+                    ResultType::ArbitraryFraction as _,
+                    *data_length as _,
+                    length as _,
                 ]);
                 *data_length += length;
             }
@@ -167,9 +160,9 @@ fn serialize_result_iter(
                 let bytes = value.as_bytes();
                 data_array.extend_from_slice(bytes);
                 type_array.extend_from_slice(&[
-                    ResultType::String as usize,
-                    *data_length as usize,
-                    bytes.len() as usize,
+                    ResultType::String as _,
+                    *data_length as _,
+                    bytes.len() as _,
                 ]);
                 *data_length += bytes.len();
             }
@@ -183,19 +176,15 @@ fn serialize_result_iter(
                     length += 8;
                 }
 
-                type_array.extend_from_slice(&[
-                    ResultType::Date as usize,
-                    *data_length as usize,
-                    length,
-                ]);
+                type_array.extend_from_slice(&[ResultType::Date as _, *data_length as _, length]);
 
-                *data_length += length;
+                *data_length += length as usize;
             }
             DeciResult::Column(values) => {
                 type_array.extend_from_slice(&[
-                    ResultType::Column as usize,
+                    ResultType::Column as _,
                     0, // Placeholder value
-                    values.len(),
+                    values.len() as _,
                 ]);
 
                 for value in values {
@@ -204,8 +193,8 @@ fn serialize_result_iter(
             }
             DeciResult::Range(range_values) => {
                 type_array.extend_from_slice(&[
-                    ResultType::Range as usize,
-                    *data_length as usize,
+                    ResultType::Range as _,
+                    *data_length as _,
                     32, // Fixed length for Range (2 * 16 bytes for two DeciNumbers)
                 ]);
                 *data_length += 32;
@@ -229,9 +218,9 @@ fn serialize_result_iter(
 
             DeciResult::Table(table) => {
                 type_array.extend_from_slice(&[
-                    ResultType::Table as usize,
+                    ResultType::Table as _,
                     0, // placeholder value
-                    table.columns.len() as usize,
+                    table.columns.len() as _,
                 ]);
 
                 if let Some(index_name) = &table.index_name {
@@ -256,9 +245,9 @@ fn serialize_result_iter(
 
             DeciResult::Tree(tree) => {
                 type_array.extend_from_slice(&[
-                    ResultType::Tree as usize,
+                    ResultType::Tree as _,
                     0, // placeholder value
-                    5 + 2 * tree.columns.len() + tree.children.len(),
+                    (5 + 2 * tree.columns.len() + tree.children.len()) as _,
                 ]);
 
                 // Serialize root
@@ -301,9 +290,9 @@ fn serialize_result_iter(
 
             DeciResult::Row(row) => {
                 type_array.extend_from_slice(&[
-                    ResultType::Row as usize,
-                    0,               // placeholder value
-                    row.cells.len(), // +1 for row_index_name
+                    ResultType::Row as _,
+                    0,                    // placeholder value
+                    row.cells.len() as _, // +1 for row_index_name
                 ]);
 
                 // Serialize row index name
@@ -317,18 +306,10 @@ fn serialize_result_iter(
             }
 
             DeciResult::TypeError => {
-                type_array.extend_from_slice(&[
-                    ResultType::TypeError as usize,
-                    *data_length as usize,
-                    0,
-                ]);
+                type_array.extend_from_slice(&[ResultType::TypeError as _, *data_length as _, 0]);
             }
             DeciResult::Pending => {
-                type_array.extend_from_slice(&[
-                    ResultType::Pending as usize,
-                    *data_length as usize,
-                    0,
-                ]);
+                type_array.extend_from_slice(&[ResultType::Pending as _, *data_length as _, 0]);
             }
         }
     }
@@ -336,15 +317,15 @@ fn serialize_result_iter(
     // Time to fix placeholder values
     let mut offset = type_array.len() / 3;
     for i in (initial_type_array_length..type_array.len()).step_by(3) {
-        if type_array[i] != ResultType::Column as usize
-            && type_array[i] != ResultType::Table as usize
-            && type_array[i] != ResultType::Row as usize
-            && type_array[i] != ResultType::Tree as usize
+        if type_array[i] != ResultType::Column as _
+            && type_array[i] != ResultType::Table as _
+            && type_array[i] != ResultType::Row as _
+            && type_array[i] != ResultType::Tree as _
         {
             continue;
         }
-        type_array[i + 1] = offset as usize;
-        offset += type_array[i + 2];
+        type_array[i + 1] = offset as _;
+        offset += type_array[i + 2] as usize;
     }
 
     if !next_results.is_empty() {
@@ -367,69 +348,44 @@ fn serialize_result_internal(result: DeciResult) -> Result<SerializedResult, Err
         &mut data_length,
     )?;
 
-    let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
-    for (i, &value) in type_array.iter().enumerate() {
-        type_array_js.set_index(i as u32, value as u64);
-    }
-
-    let data_array_js = Uint8Array::new_with_length(data_array.len() as u32);
-    data_array_js.copy_from(&data_array);
-
-    Ok(SerializedResult::new(type_array_js, data_array_js))
+    Ok(SerializedResult::new(
+        type_array.into_boxed_slice(),
+        data_array.into(),
+    ))
 }
 
-pub fn serialize_result(result: DeciResult) -> Object {
+pub fn serialize_result(result: DeciResult) -> SerializedResult {
     let mut type_array = Vec::new();
-    let mut data_array = Vec::new();
+    let mut data = Vec::new();
     let mut data_length = 0;
 
     let _ = serialize_result_iter(
         &[Some(result)],
         &mut type_array,
-        &mut data_array,
+        &mut data,
         &mut data_length,
     );
 
-    let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
-    for (i, &value) in type_array.iter().enumerate() {
-        type_array_js.set_index(i as u32, value as u64);
-    }
-
-    let data_array_js = Uint8Array::new_with_length(data_array.len() as u32);
-    data_array_js.copy_from(&data_array);
-
-    let objout = js_sys::Object::new();
-    js_sys::Reflect::set(&objout, &"type".into(), &JsValue::from(type_array_js))
-        .expect("set type buffer");
-    js_sys::Reflect::set(&objout, &"data".into(), &JsValue::from(data_array_js))
-        .expect("set data buffer");
-
-    objout
+    SerializedResult::new(type_array.into(), data.into())
 }
 
 // Just used for testing deserialize_data_iter
 fn deserialize_result_internal(val: SerializedResult) -> Result<DeciResult, JsValue> {
-    let type_description: Vec<u64> = val.type_array().to_vec();
-    let data = val.data();
-
-    deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
+    deserialize_data_iter(&val.data, &val.type_array, 0).map(|opt| opt.unwrap())
 }
 
 pub fn deserialize_result(val: Object) -> Result<DeciResult, JsValue> {
-    let ser_result = js_to_rust_serialized_result(&val)?;
-    let type_description: Vec<u64> = ser_result.type_array().to_vec();
-    let data = ser_result.data();
-
-    deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
+    let val = js_to_rust_serialized_result(&val)?;
+    deserialize_result_internal(val.into())
 }
 
 fn deserialize_data_iter(
-    data: &Uint8Array,
+    data: &[u8],
     type_description: &[u64],
-    type_description_pointer: usize,
+    type_description_pointer: u64,
 ) -> Result<Option<DeciResult>, JsValue> {
     let (is_compressed, result_type) =
-        decode_number(type_description[3 * type_description_pointer]);
+        decode_number(type_description[3 * type_description_pointer as usize]);
 
     if is_compressed {
         return Err(JsValue::from_str(
@@ -437,34 +393,35 @@ fn deserialize_data_iter(
         ));
     }
 
-    let offset = type_description[3 * type_description_pointer + 1] as usize;
-    let length = type_description[3 * type_description_pointer + 2] as usize;
+    let offset: u64 = type_description[3 * type_description_pointer as usize + 1];
+    let length = type_description[3 * type_description_pointer as usize + 2];
 
     match result_type {
         // TODO move this further down
         ResultType::Undefined => Ok(None),
-        ResultType::Boolean => Ok(Some(DeciResult::Boolean(
-            data.get_index(offset as u32) != 0,
-        ))),
+        ResultType::Boolean => Ok(Some(DeciResult::Boolean(data[offset as usize] != 0))),
         ResultType::Fraction => {
-            let numerator = read_i64_from_uint8array(data, offset);
-            let denominator = read_i64_from_uint8array(data, offset + 8);
+            let offset = offset as _;
+            let numerator = read_i64_from_uint8array(&data[offset..]);
+            let denominator = read_i64_from_uint8array(&data[offset + 8..]);
             Ok(Some(DeciResult::Fraction(numerator, denominator)))
         }
         ResultType::ArbitraryFraction => {
-            let (numerator, numerator_offset) = decode_big_int(data, offset);
-            let (denominator, _denominator_offset) = decode_big_int(data, numerator_offset);
+            let offset = offset as _;
+            let (numerator, numerator_offset) = decode_big_int(&data, offset);
+            let (denominator, _denominator_offset) = decode_big_int(&data, numerator_offset);
             Ok(Some(DeciResult::ArbitraryFraction(numerator, denominator)))
         }
         ResultType::String => {
-            let buffer = data.slice(offset as u32, (offset + length) as u32);
+            let buffer = &data[offset as _..(offset + length) as _];
             let value = String::from_utf8(buffer.to_vec())
                 .map_err(|e| JsValue::from_str(&format!("Invalid UTF-8 sequence: {}", e)))?;
             Ok(Some(DeciResult::String(value)))
         }
         ResultType::Float => Err(JsValue::from_str("Floats are not supported yet")),
         ResultType::Date => {
-            let date_specificity_number = data.get_index(offset as u32) as u8;
+            let offset = offset as usize;
+            let date_specificity_number = data[offset] as u8;
             let date_specificity = match date_specificity_number {
                 0 => DateSpecificity::None,
                 1 => DateSpecificity::Year,
@@ -479,7 +436,7 @@ fn deserialize_data_iter(
             };
 
             let date = if length > 1 {
-                let ms = read_i64_from_uint8array(data, offset + 1);
+                let ms = read_i64_from_uint8array(&data[offset + 1..]);
                 Some(NaiveDateTime::from_timestamp(ms / 1000, 0))
             } else {
                 None
@@ -494,14 +451,14 @@ fn deserialize_data_iter(
             if !is_compressed {
                 let mut column: Vec<DeciResult> = Vec::new();
                 for i in data_type_offset..data_type_offset + data_type_length {
-                    let item = deserialize_data_iter(data, type_description, i)?.unwrap();
+                    let item = deserialize_data_iter(&data, type_description, i)?.unwrap();
                     column.push(item);
                 }
                 Ok(Some(DeciResult::Column(column)))
             } else {
-                let item_count = type_description[4] as usize;
-                let item_length = type_description[5] as usize;
-                let mut column: Vec<DeciResult> = Vec::with_capacity(item_count);
+                let item_count = type_description[4];
+                let item_length = type_description[5];
+                let mut column: Vec<DeciResult> = Vec::with_capacity(item_count as _);
 
                 for i in 0..item_count {
                     let new_offset = offset + i * item_length;
@@ -520,11 +477,12 @@ fn deserialize_data_iter(
             if length != 32 {
                 return Err(JsValue::from_str("Invalid length for Range type"));
             }
+            let offset = offset as _;
 
-            let start_numerator = read_i64_from_uint8array(data, offset);
-            let start_denominator = read_i64_from_uint8array(data, offset + 8);
-            let end_numerator = read_i64_from_uint8array(data, offset + 16);
-            let end_denominator = read_i64_from_uint8array(data, offset + 24);
+            let start_numerator = read_i64_from_uint8array(&data[offset..]);
+            let start_denominator = read_i64_from_uint8array(&data[offset + 8..]);
+            let end_numerator = read_i64_from_uint8array(&data[offset + 16..]);
+            let end_denominator = read_i64_from_uint8array(&data[offset + 24..]);
 
             let start = DeciResult::Fraction(start_numerator, start_denominator);
             let end = DeciResult::Fraction(end_numerator, end_denominator);
@@ -658,7 +616,7 @@ fn deserialize_data_iter(
                 Some(root) => Ok(Some(DeciResult::Tree(Tree {
                     root: Box::new(root),
                     root_aggregation: root_aggregation.map(|ra| Box::new(ra)),
-                    original_cardinality: if original_cardinality <= i64::MAX as usize {
+                    original_cardinality: if original_cardinality <= i64::MAX as _ {
                         original_cardinality as i64
                     } else {
                         return Err(JsValue::from_str("original_cardinality too large for i64"));
@@ -743,12 +701,10 @@ fn decode_number(number: u64) -> (bool, ResultType) {
     (is_compressed, result_type)
 }
 
-fn read_i64_from_uint8array(array: &Uint8Array, offset: usize) -> i64 {
-    let mut buffer = [0u8; 8];
-    for i in 0..8 {
-        buffer[i] = array.get_index((offset + i) as u32) as u8;
-    }
-    i64::from_le_bytes(buffer)
+/// Tries to read the first 8 bytes of a given slice, as an i64 (LE).
+/// **NOTE:** will panic if the array len < 8
+fn read_i64_from_uint8array(array: &[u8]) -> i64 {
+    i64::from_le_bytes(array[..8].try_into().unwrap())
 }
 
 use wasm_bindgen_test::wasm_bindgen_test_configure;
@@ -1082,25 +1038,25 @@ mod serialize_result_tests {
         let result = serialize_result_internal(row).unwrap();
 
         // Check the type array length
-        assert_eq!(result.type_array().length(), 6 * 3);
+        assert_eq!(result.type_array().len(), 6 * 3);
 
         // Check the first entry (Row type)
-        assert_eq!(result.type_array().get_index(0), 8);
-        assert_eq!(result.type_array().get_index(1), 1);
-        assert_eq!(result.type_array().get_index(2), 2);
+        assert_eq!(*result.type_array().get(0).unwrap(), 8);
+        assert_eq!(*result.type_array().get(1).unwrap(), 1);
+        assert_eq!(*result.type_array().get(2).unwrap(), 2);
 
         // Check the second entry (rowIndexName)
-        assert_eq!(result.type_array().get_index(3), 3);
-        assert_eq!(result.type_array().get_index(4), 0);
-        assert_eq!(result.type_array().get_index(5), 12);
+        assert_eq!(*result.type_array().get(3).unwrap(), 3);
+        assert_eq!(*result.type_array().get(4).unwrap(), 0);
+        assert_eq!(*result.type_array().get(5).unwrap(), 12);
 
         // Check the remaining entries without assuming order
         let mut found_string = false;
         let mut found_number = false;
 
         for i in 2..6 {
-            let entry_type = result.type_array().get_index(i * 3);
-            let entry_length = result.type_array().get_index(i * 3 + 2);
+            let entry_type = *result.type_array().get(i * 3).unwrap();
+            let entry_length = *result.type_array().get(i * 3 + 2).unwrap();
 
             if entry_type == 3 && entry_length == 6 {
                 // String key
@@ -1317,15 +1273,7 @@ mod deserialize_result_tests {
     use wasm_bindgen_test::*;
 
     fn create_serialized_result(type_array: Vec<u64>, data: Vec<u8>) -> SerializedResult {
-        let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
-        for (i, &value) in type_array.iter().enumerate() {
-            type_array_js.set_index(i as u32, value);
-        }
-
-        let data_array_js = Uint8Array::new_with_length(data.len() as u32);
-        data_array_js.copy_from(&data);
-
-        SerializedResult::new(type_array_js, data_array_js)
+        SerializedResult::new(type_array.into_boxed_slice(), data.into_boxed_slice())
     }
 
     #[wasm_bindgen_test]
@@ -1710,18 +1658,16 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_range() {
-        // Prepare test data
-        let type_array = BigUint64Array::from(&[7, 0, 32][..]);
-        let data = Uint8Array::from(
-            &[
+        let serialized_range = SerializedResult::new(
+            [7, 0, 32].into(),
+            [
                 2, 0, 0, 0, 0, 0, 0, 0, // 2n
                 1, 0, 0, 0, 0, 0, 0, 0, // 1n
                 8, 0, 0, 0, 0, 0, 0, 0, // 8n
                 1, 0, 0, 0, 0, 0, 0, 0, // 1n
-            ][..],
+            ]
+            .into(),
         );
-
-        let serialized_range = SerializedResult::new(type_array, data);
 
         let result = deserialize_result_internal(serialized_range).unwrap();
 
@@ -1752,17 +1698,16 @@ mod deserialize_result_tests {
         data.extend_from_slice(cell2_data);
 
         let serialized_row = SerializedResult::new(
-            BigUint64Array::from(
-                &[
-                    8, 1, 2, // row
-                    3, 0, 12, // rowIndexName
-                    3, 12, 6, // String
-                    3, 18, 11, // Hello there
-                    3, 29, 6, // Number
-                    1, 35, 16, // 1/3
-                ][..],
-            ),
-            Uint8Array::from(&data[..]),
+            [
+                8, 1, 2, // row
+                3, 0, 12, // rowIndexName
+                3, 12, 6, // String
+                3, 18, 11, // Hello there
+                3, 29, 6, // Number
+                1, 35, 16, // 1/3
+            ]
+            .into(),
+            data.into(),
         );
 
         let result = deserialize_result_internal(serialized_row).unwrap();
@@ -1783,7 +1728,7 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_table() {
-        let data_string = [
+        let data = [
             "exprRef_block_0_ind",
             "exprRef_block_0_del",
             "T1",
@@ -1793,28 +1738,26 @@ mod deserialize_result_tests {
             "Medium length",
             "Very long string here",
         ]
-        .join("");
-
-        let data_array = Uint8Array::new_with_length(data_string.len() as u32);
-        data_array.copy_from(&data_string.as_bytes());
+        .into_iter()
+        .flat_map(|s| s.bytes())
+        .collect::<Vec<_>>();
 
         let serialized_table = SerializedResult::new(
-            BigUint64Array::from(
-                &[
-                    6, 1, 2, // table
-                    3, 0, 19, // indexName
-                    3, 19, 19, // delegatesIndexTo
-                    3, 38, 2, // T1
-                    3, 40, 2, // T2
-                    4, 7, 2, // column
-                    4, 9, 2, // column
-                    3, 42, 5, // T1
-                    3, 47, 13, // T1
-                    3, 60, 13, // T2
-                    3, 73, 21, // T2
-                ][..],
-            ),
-            data_array,
+            [
+                6, 1, 2, // table
+                3, 0, 19, // indexName
+                3, 19, 19, // delegatesIndexTo
+                3, 38, 2, // T1
+                3, 40, 2, // T2
+                4, 7, 2, // column
+                4, 9, 2, // column
+                3, 42, 5, // T1
+                3, 47, 13, // T1
+                3, 60, 13, // T2
+                3, 73, 21, // T2
+            ]
+            .into(),
+            data.into(),
         );
 
         // Deserialize the table
@@ -1972,10 +1915,7 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_type_error() {
-        let type_array = BigUint64Array::from(&[9, 0, 0][..]); // Pending
-        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
-
-        let serialized_type_error = SerializedResult::new(type_array, data_array);
+        let serialized_type_error = SerializedResult::new([9, 0, 0].into(), [].into());
 
         let result = deserialize_result_internal(serialized_type_error).unwrap();
 
@@ -1984,10 +1924,7 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_pending() {
-        let type_array = BigUint64Array::from(&[10, 0, 0][..]); // Pending
-        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
-
-        let serialized_pending = SerializedResult::new(type_array, data_array);
+        let serialized_pending = SerializedResult::new([10, 0, 0].into(), [].into());
 
         let result = deserialize_result_internal(serialized_pending).unwrap();
 

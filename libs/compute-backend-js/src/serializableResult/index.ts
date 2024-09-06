@@ -17,6 +17,8 @@ import { SerializedType } from '@decipad/language-interfaces';
 import { TreeColumn } from 'libs/language-interfaces/src/Value';
 import { Tree } from 'libs/language-types/src/Value';
 
+import type { SerializedResult as WASMSerializedResult } from '../wasm/compute_backend';
+
 const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
 
@@ -50,6 +52,17 @@ export type SerializedResult = {
   type: BigUint64Array;
   data: Uint8Array;
 };
+
+/**
+ * Hacky function to turn the SerializedResult class that comes straight from WASM,
+ * into a POD object.
+ */
+export const declassSerResult = (
+  result: WASMSerializedResult
+): SerializedResult => ({
+  type: result.type,
+  data: result.data,
+});
 
 const serializeBigIntToUint8Array = (value: bigint): Uint8Array => {
   // Convert BigInt to little-endian byte array
