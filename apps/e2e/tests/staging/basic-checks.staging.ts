@@ -13,7 +13,9 @@ test.describe('staging performance checks', () => {
 
   const deployName = process.env.DEPLOY_NAME;
   const stagingURL =
-    deployName === 'dev'
+    deployName == null
+      ? 'http://localhost:3000'
+      : deployName === 'dev'
       ? 'https://dev.decipad.com'
       : `https://${deployName}.decipadstaging.com`;
 

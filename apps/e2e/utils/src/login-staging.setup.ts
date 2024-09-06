@@ -3,8 +3,23 @@ import { expect, test } from '../../tests/manager/decipad-tests';
 import { STORAGE_STATE_STAGING } from '../../playwright.config';
 import axios from 'axios';
 import { Workspace } from '../../tests/manager/workspace';
+import { loginLocalhost } from './login-localhost';
 
-test('save storage state for reuse', async ({ browser }) => {
+test('save storage state for reuse', async ({
+  browser,
+  context: _context,
+  page: _page,
+}) => {
+  const deployName = process.env.DEPLOY_NAME;
+
+  if (!deployName) {
+    console.warn('No deploy name provided, using the localhost name');
+    // local host
+
+    await loginLocalhost(_context, _page, STORAGE_STATE_STAGING);
+    return;
+  }
+
   // Randomly generating the tag...
   const TAG = 'regression-testing'; // Date.now().toString(36).substr(2, 12);
   const email = `q71nx.${TAG}@inbox.testmail.app`;
@@ -12,7 +27,6 @@ test('save storage state for reuse', async ({ browser }) => {
   // get staging user agent string
   const userAgent = process.env.USER_AGENT_KEY;
 
-  const deployName = process.env.DEPLOY_NAME;
   const stagingURL =
     deployName === 'dev'
       ? 'https://dev.decipad.com'

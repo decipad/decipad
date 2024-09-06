@@ -8,7 +8,9 @@ test.describe('staging teardown', () => {
 
   const deployName = process.env.DEPLOY_NAME;
   const stagingURL =
-    deployName === 'dev'
+    deployName == null
+      ? 'http://localhost:3000'
+      : deployName === 'dev'
       ? 'https://dev.decipad.com'
       : `https://${deployName}.decipadstaging.com`;
 
