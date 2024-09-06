@@ -10,7 +10,7 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import { PaginationControl } from '../../../shared';
+import { LoadingIndicator, PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
@@ -100,6 +100,8 @@ export const TableResult: FC<TableResultProps> = ({
         : []) as Result.ResultTable,
     [_value, isExpectedValueType]
   );
+
+  console.log(type);
 
   const tableLength =
     useResolved(

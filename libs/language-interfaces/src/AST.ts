@@ -27,7 +27,7 @@ export interface Def extends BasicNode {
 
 export interface TableDef extends BasicNode {
   type: 'tabledef';
-  args: [varName: string, rowCount?: number];
+  args: [varName: string];
 }
 
 /** The table part of a table column definition */

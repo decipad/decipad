@@ -50,13 +50,17 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
         getDefined(tableRealm.inferContext.stack.get(tableName))
       );
 
-      return produce(tableType, (type) => {
+      const x = produce(tableType, (type) => {
         [, type.rowCount] = tableDef.args;
       });
+      console.log(x.rowCount);
+
+      return x;
     },
     `table ${tableName}`
   );
 
+  console.log('setting...', tableName, type.rowCount);
   realm.inferContext.stack.set(tableName, type);
 
   return type;
@@ -154,7 +158,9 @@ export async function inferTableColumn(
     async (columnRealm) => {
       columnRealm.inferContext.stack.set('first', buildType.boolean());
       columnRealm.stack.set('first', Value.Scalar.fromValue(false));
+
       const exp = fixColumnExp(_exp, tableName, otherColumns);
+
       if (refersToOtherColumnsByName(exp, otherColumns)) {
         return inferTableColumnPerCell(columnRealm, otherColumns, exp);
       } else {
