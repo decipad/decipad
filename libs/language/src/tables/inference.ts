@@ -137,7 +137,7 @@ export async function inferTableColumn(
     columnAst,
     tableName,
     columnName,
-    // eslint-disable-next-line no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _cellCount,
   }: {
     columnAst: AST.TableColumnAssign | AST.TableColumn;
