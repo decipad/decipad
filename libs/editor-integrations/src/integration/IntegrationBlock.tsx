@@ -205,7 +205,7 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
-      ){error ? <CodeError message={error.message} /> : null}
+      {error ? <CodeError message={error.message} /> : null}
     </DraggableBlock>
   );
 };
