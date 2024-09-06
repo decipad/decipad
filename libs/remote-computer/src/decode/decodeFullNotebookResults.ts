@@ -4,7 +4,7 @@ import type {
   BlockResult,
   NotebookResults,
 } from '@decipad/computer-interfaces';
-import type { SerializedNotebookResults } from '../types/serializedTypes';
+import type { FullSerializedNotebookResults } from '../types/serializedTypes';
 import { decodeString } from '@decipad/remote-computer-codec';
 import { decodeFullBlockResult } from './decodeFullBlockResult';
 import { SuperArrayBuffer } from '@decipad/super-buffer';
@@ -33,7 +33,7 @@ const decodeBlockResults = async (
 };
 
 export const decodeFullNotebookResults = async (
-  results: SerializedNotebookResults
+  results: FullSerializedNotebookResults
 ): Promise<NotebookResults> => {
   return {
     ...results,

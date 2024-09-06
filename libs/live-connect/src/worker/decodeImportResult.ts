@@ -7,13 +7,14 @@ import {
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
 import { SerializedImportResult } from './types';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeImportResult = async (
   importResult: SerializedImportResult
 ): Promise<ImportResult> => {
   const result: ImportResult = {};
   const buffer = importResult;
-  const dataView = new DataView(buffer);
+  const dataView = new SuperArrayBuffer(buffer);
   let offset = 0;
 
   // result.meta

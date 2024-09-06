@@ -1,15 +1,15 @@
-export type EncodeDefinitely<TValue> = (
-  buffer: DataView,
+export type EncodeDefinitely<TValue, TDataView extends DataView> = (
+  buffer: TDataView,
   offset: number,
   value: TValue
 ) => number;
 
-export const encodeMaybe = <TValue>(
-  buffer: DataView,
+export const encodeMaybe = <TValue, TDataView extends DataView>(
+  buffer: TDataView,
   offset: number,
   value: TValue | undefined,
-  encode: EncodeDefinitely<TValue>
-) => {
+  encode: EncodeDefinitely<TValue, TDataView>
+): number => {
   if (value === undefined) {
     buffer.setUint8(offset, offset);
     return offset + 1;

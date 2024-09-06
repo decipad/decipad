@@ -5,7 +5,7 @@ import { ComputerResultsCache } from './types';
 import { debounceTime, shareReplay } from 'rxjs';
 import { captureException } from '@sentry/browser';
 import { putRemoteResult } from '@decipad/remote-computer-cache/worker';
-import { SerializedNotebookResults } from '../types/serializedTypes';
+import { FullSerializedNotebookResults } from '../types/serializedTypes';
 import { encodeFullNotebookResults } from '../encode/encodeFullNotebookResults';
 import { decodeFullNotebookResults } from '../decode/decodeFullNotebookResults';
 import { encodeRemoteNotebookResults } from './encodeRemoteNotebookResults';
@@ -18,7 +18,7 @@ export const createComputerResultsCache = (
   computer: Computer,
   notebookId: string
 ): ComputerResultsCache => {
-  const cache = createCache<NotebookResults, SerializedNotebookResults>({
+  const cache = createCache<NotebookResults, FullSerializedNotebookResults>({
     rootValueKeys: ['blockResults'],
     encode: encodeFullNotebookResults,
     decode: decodeFullNotebookResults,

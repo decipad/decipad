@@ -12,7 +12,7 @@ export const getRemoteValue = async (
     valueId,
     start,
     end,
-  })) as ArrayBuffer[] | SuperArrayBuffer;
+  })) as ArrayBufferLike[] | SuperArrayBuffer;
   if ('subBuffers' in result) {
     result = (result as SuperArrayBuffer).subBuffers;
   }

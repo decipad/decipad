@@ -49,5 +49,5 @@ export const encodeImportResult = async (
     dataView.setUint8(offset, 0);
     offset += 1;
   }
-  return dataView.seal(offset);
+  return dataView.seal(offset).constituents();
 };

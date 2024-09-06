@@ -55,11 +55,20 @@ export type SerializedComputeDeltaRequest = Omit<
   };
 };
 
-export type SerializedNotebookResults = Omit<
+export type FullSerializedNotebookResults = Omit<
   NotebookResults,
   'blockResults'
 > & {
   readonly blockResults: ArrayBuffer[];
+};
+
+export type SerializedNotebookResults = Omit<
+  NotebookResults,
+  'blockResults'
+> & {
+  readonly blockResults: {
+    [key: string]: SerializedBlockResult;
+  };
 };
 
 export type SerializedColumnDesc = Omit<ColumnDesc, 'result' | 'blockType'> & {

@@ -1,8 +1,9 @@
 import type { Result } from '@decipad/language-interfaces';
 import { encodeString } from './encodeString';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeResultMeta = async (
-  view: DataView,
+  view: SuperArrayBuffer,
   _offset: number,
   meta: Result.Result['meta']
 ): Promise<number> => {
