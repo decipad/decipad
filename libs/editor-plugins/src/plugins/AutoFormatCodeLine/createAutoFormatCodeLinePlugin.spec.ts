@@ -1,4 +1,4 @@
-/* eslint-disable jest/no-disabled-tests */
+import { beforeEach, expect, describe, it } from 'vitest';
 import type React from 'react';
 import type { MyEditor, MyElement, MyPlatePlugin } from '@decipad/editor-types';
 import {
@@ -9,17 +9,22 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
-import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
 import { getComputer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
+import { createNormalizeCodeLinePlugin } from '@decipad/editor-plugin-factories';
+import { createTrailingParagraphPlugin } from '../TrailingParagraph';
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
   const computer = getComputer();
-  plugin = createAutoFormatCodeLinePlugin(computer)();
+  plugin = createAutoFormatCodeLinePlugin(computer, undefined)();
   editor = createMyPlateEditor({
-    plugins: [plugin, createNormalizeCodeLinePlugin(computer)],
+    plugins: [
+      plugin,
+      createTrailingParagraphPlugin(),
+      createNormalizeCodeLinePlugin(computer),
+    ],
   });
 });
 
@@ -50,15 +55,6 @@ const renderEditorParagraph = (text: string) => {
   editor.selection = {
     anchor: { path: [0, 0], offset: text.length },
     focus: { path: [0, 0], offset: text.length },
-  };
-};
-
-const renderEditorCodeLine = () => {
-  editor.children = makeCodeLine() as never;
-  const end = { path: [0, 1], offset: 0 };
-  editor.selection = {
-    anchor: end,
-    focus: end,
   };
 };
 
@@ -117,18 +113,5 @@ describe('Auto format code line plugin', () => {
     renderEditorParagraph('');
     pressKey('=', { altKey: true });
     expect(editor.children).toEqual(makeParagraph());
-  });
-
-  it.skip('goes back to a paragraph when pressing equal and backspace', () => {
-    renderEditorParagraph('');
-    pressKey('=');
-    pressKey('Backspace');
-    expect(editor.children).toMatchObject(makeParagraph('='));
-  });
-
-  it.skip('when removing a codeline it inserts a paragraph', () => {
-    renderEditorCodeLine();
-    pressKey('Backspace');
-    expect(editor.children).toMatchObject(makeParagraph(''));
   });
 });

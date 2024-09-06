@@ -5,21 +5,23 @@ import * as elementKindsModule from './element-kinds';
 import * as markKinds from './mark-kinds';
 import type { TableCellType } from './value';
 
-export * from './column-kinds';
+export * from './uncolumnable-kinds';
 export * from './components';
 export * from './data-view';
 export * from './decorator-kinds';
 export * from './element-kinds';
+export * from './icons';
 export * from './import-data';
 export * as IntegrationTypes from './integrations';
 export * from './mark-kinds';
 export * from './nodes';
 export * from './plate';
+export * from './plot-kinds';
+export * from './slashCommands';
+export * from './subscription-plans';
 export * from './utils';
 export * from './value';
-export * from './subscription-plans';
-export * from './icons';
-export * from './slashCommands';
+export type { BasePlotProps } from './value';
 export { markKinds };
 
 export type MarkKind = typeof markKinds[keyof typeof markKinds];
@@ -31,7 +33,7 @@ export type ElementKind =
 export const alwaysWritableElementTypes = [
   elementKindsModule.ELEMENT_TABLE,
   elementKindsModule.ELEMENT_VARIABLE_DEF,
-  elementKindsModule.ELEMENT_COLUMNS,
+  elementKindsModule.ELEMENT_LAYOUT,
 ];
 
 export const allElementKinds: readonly string[] = Object.freeze(

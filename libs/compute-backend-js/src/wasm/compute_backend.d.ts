@@ -10,6 +10,36 @@ export function greet(): void;
 */
 export function parse_csv(csv: string, is_first_header_row: boolean): object;
 /**
+* Handler for `console.log` invocations.
+*
+* If a test is currently running it takes the `args` array and stringifies
+* it and appends it to the current output of the test. Otherwise it passes
+* the arguments to the original `console.log` function, psased as
+* `original`.
+* @param {Array<any>} args
+*/
+export function __wbgtest_console_log(args: Array<any>): void;
+/**
+* Handler for `console.debug` invocations. See above.
+* @param {Array<any>} args
+*/
+export function __wbgtest_console_debug(args: Array<any>): void;
+/**
+* Handler for `console.info` invocations. See above.
+* @param {Array<any>} args
+*/
+export function __wbgtest_console_info(args: Array<any>): void;
+/**
+* Handler for `console.warn` invocations. See above.
+* @param {Array<any>} args
+*/
+export function __wbgtest_console_warn(args: Array<any>): void;
+/**
+* Handler for `console.error` invocations. See above.
+* @param {Array<any>} args
+*/
+export function __wbgtest_console_error(args: Array<any>): void;
+/**
 */
 export enum DeciType {
   Number = 0,
@@ -30,6 +60,12 @@ export enum ComputeErrors {
 export class ComputeBackend {
   free(): void;
 /**
+* @param {string} csv
+* @param {boolean} is_first_header_row
+* @returns {object}
+*/
+  read_csv_in(csv: string, is_first_header_row: boolean): object;
+/**
 * @param {string} id
 * @param {Float64Array} value
 */
@@ -43,11 +79,6 @@ export class ComputeBackend {
 /**
 */
   constructor();
-/**
-* @param {string} id
-* @param {Float64Array} value
-*/
-  insert_number_column(id: string, value: Float64Array): void;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -74,16 +105,41 @@ export class ComputeBackend {
 */
   sum(id: string): number;
 /**
-* @param {Float64Array} value
-* @returns {number}
+* @param {object} result
+* @returns {object}
 */
-  sum_from_js(value: Float64Array): number;
+  sum_result_fraction_column(result: object): object;
 /**
-* @param {BigInt64Array} numerators
-* @param {BigInt64Array} denominator
-* @returns {BigInt64Array}
+* @param {object} result
+* @param {object} mask
+* @returns {object}
 */
-  sum_from_js_frac(numerators: BigInt64Array, denominator: BigInt64Array): BigInt64Array;
+  sumif_result_fraction_column(result: object, mask: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  min_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  max_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  mean_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  median_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {boolean}
+*/
+  test_deserialization(result: object): boolean;
 /**
 * @param {string} id
 * @param {bigint} n
@@ -119,4 +175,57 @@ export class ComputeBackend {
 * @returns {object}
 */
   eq_mask(id: string, n: bigint, d: bigint): object;
+}
+/**
+*/
+export class SerializedResult {
+  free(): void;
+/**
+* @param {BigUint64Array} type_array
+* @param {Uint8Array} data
+*/
+  constructor(type_array: BigUint64Array, data: Uint8Array);
+/**
+*/
+  readonly data: Uint8Array;
+/**
+*/
+  readonly type_array: BigUint64Array;
+}
+/**
+* Runtime test harness support instantiated in JS.
+*
+* The node.js entry script instantiates a `Context` here which is used to
+* drive test execution.
+*/
+export class WasmBindgenTestContext {
+  free(): void;
+/**
+* Creates a new context ready to run tests.
+*
+* A `Context` is the main structure through which test execution is
+* coordinated, and this will collect output and results for all executed
+* tests.
+*/
+  constructor();
+/**
+* Inform this context about runtime arguments passed to the test
+* harness.
+* @param {any[]} args
+*/
+  args(args: any[]): void;
+/**
+* Executes a list of tests, returning a promise representing their
+* eventual completion.
+*
+* This is the main entry point for executing tests. All the tests passed
+* in are the JS `Function` object that was plucked off the
+* `WebAssembly.Instance` exports list.
+*
+* The promise returned resolves to either `true` if all tests passed or
+* `false` if at least one test failed.
+* @param {any[]} tests
+* @returns {Promise<any>}
+*/
+  run(tests: any[]): Promise<any>;
 }

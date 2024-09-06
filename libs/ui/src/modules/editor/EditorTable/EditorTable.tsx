@@ -61,7 +61,7 @@ export const tableCaptionWrapperStyles = css({
   },
 });
 
-const tableWrapperTransformStyles = css({
+export const tableWrapperTransformStyles = css({
   position: 'relative',
   transform: `translateX(calc((((${cssVar(
     'editorWidth'
@@ -108,6 +108,9 @@ export const tableOverflowStyles = css({
   minWidth: `calc(((${cssVar(
     'editorWidth'
   )} - ${slimBlockWidth}px) / 2) - ${tableControlWidth}px)`,
+  '@media print': {
+    minWidth: 'auto',
+  },
 });
 
 const tableAddColumnButtonWrapperStyles = css({
@@ -361,7 +364,7 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
-      <div className={'block-table'} css={wrapperStyles}>
+      <div id={id} className={'block-table'} css={wrapperStyles}>
         <div>
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 

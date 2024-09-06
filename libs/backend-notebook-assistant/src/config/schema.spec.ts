@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { schema } from './schema';
 
 describe('schema generator', () => {
@@ -173,7 +174,7 @@ describe('schema generator', () => {
           type: 'table-caption';
           children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
         }
-        
+
 
       type Number =
         | {
@@ -225,7 +226,7 @@ describe('schema generator', () => {
           type: 'tr';
           children: TableHeaderElement[];
         }
-        
+
 
       interface TableCellElement {
           id: string;
@@ -453,12 +454,24 @@ describe('schema generator', () => {
             | 'point'
             | 'arc';
           xColumnName: string;
-          yColumnName: string;
+          xAxisLabel: string;
+          yAxisLabel: string;
+          labelColumnName: string;
           sizeColumnName: string;
-          colorColumnName: string;
-          thetaColumnName: string;
           children: [EmptyText];
-          y2ColumnName: string;
+          yColumnNames: string[];
+          yColumnChartTypes: string[];
+          orientation: string;
+          startFromZero: boolean;
+          mirrorYAxis: boolean;
+          flipTable: boolean;
+          groupByX: boolean;
+          grid: boolean;
+          showDataLabel: boolean;
+          lineVariant: string;
+          arcVariant: string;
+          barVariant: string;
+          schema: 'jun-2024';
         }
 
       type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;

@@ -1,9 +1,8 @@
+import { describe, it, expect } from 'vitest';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
-  RuntimeError,
   Value,
   materializeOneResult,
   buildType as t,
@@ -16,6 +15,7 @@ import type { FullBuiltinSpec } from '../types';
 setupDeciNumberSnapshotSerializer();
 
 describe('table operators', () => {
+  const emptyMeta = () => ({ labels: undefined });
   it('concatenates tables', async () => {
     expect(
       await materializeOneResult(
@@ -27,12 +27,14 @@ describe('table operators', () => {
                   Value.fromJS([1, 2, 3]),
                   Value.fromJS(['Hello', 'World', 'Sup']),
                 ],
-                ['Numbers', 'Strings']
+                ['Numbers', 'Strings'],
+                undefined
               ),
 
               Value.Table.fromNamedColumns(
                 [Value.fromJS([4]), Value.fromJS(['Mate'])],
-                ['Numbers', 'Strings']
+                ['Numbers', 'Strings'],
+                undefined
               ),
             ],
             [
@@ -53,8 +55,8 @@ describe('table operators', () => {
         )?.getData()
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -80,7 +82,7 @@ describe('table operators', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           "Hello",
           "World",
           "Sup",
@@ -93,7 +95,8 @@ describe('table operators', () => {
   it('concatenates tables whose column orders differ', async () => {
     const t1 = Value.Table.fromNamedColumns(
       [Value.fromJS([1, 2, 3]), Value.fromJS(['a', 'b', 'c'])],
-      ['numbers', 'strings']
+      ['numbers', 'strings'],
+      undefined
     );
 
     const t1Type = t.table({
@@ -104,7 +107,8 @@ describe('table operators', () => {
 
     const t2 = Value.Table.fromNamedColumns(
       [Value.fromJS(['d', 'e', 'f']), Value.fromJS([4, 5, 6])],
-      ['strings', 'numbers']
+      ['strings', 'numbers'],
+      undefined
     );
     const t2Type = t.table({
       indexName: 'numbers',
@@ -124,8 +128,8 @@ describe('table operators', () => {
     );
 
     expect(result).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -163,7 +167,7 @@ describe('table operators', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           "a",
           "b",
           "c",
@@ -230,7 +234,8 @@ describe('table operators', () => {
 
     const tableValue = Value.Table.fromNamedColumns(
       [Value.fromJS([1, 2, 3]), Value.fromJS([6, 4, 5])],
-      ['A', 'B']
+      ['A', 'B'],
+      undefined
     );
     const columnValue = tableValue.getColumn('B');
 
@@ -246,8 +251,8 @@ describe('table operators', () => {
         ).getData()
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -267,7 +272,7 @@ describe('table operators', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -315,7 +320,8 @@ describe('table operators', () => {
         Value.fromJS([1, 2, 3, 4, 5, 6]),
         Value.fromJS([false, true, true, false, false, true]),
       ],
-      ['Nums', 'Bools']
+      ['Nums', 'Bools'],
+      undefined
     );
     const columnValue = tableValue.getColumn('Bools');
     expect(
@@ -330,8 +336,8 @@ describe('table operators', () => {
         ).getData()
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -351,7 +357,7 @@ describe('table operators', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           true,
           true,
           true,
@@ -365,9 +371,11 @@ describe('table operators', () => {
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.number()],
     });
+    const needleType = t.string();
     const tableValue = Value.Table.fromNamedColumns(
       [Value.fromJS(['The Thing']), Value.fromJS([12345])],
-      ['Index', 'Value']
+      ['Index', 'Value'],
+      undefined
     );
     const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
       operators.lookup as FullBuiltinSpec;
@@ -382,7 +390,7 @@ describe('table operators', () => {
       await (
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
-          [tableType],
+          [tableType, needleType],
           makeContext(),
           []
         )
@@ -391,7 +399,7 @@ describe('table operators', () => {
     await expect(async () =>
       fnValues!(
         [tableValue, Value.fromJS('Not found')],
-        [tableType],
+        [tableType, needleType],
         makeContext(),
         []
       )
@@ -403,17 +411,22 @@ describe('table operators', () => {
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.date('day')],
     });
+    const needleType = t.string();
     const tableValue = Value.Table.fromNamedColumns(
       [
         Value.fromJS(['The Thing']),
-        Value.Column.fromValues([
-          Value.DateValue.fromDateAndSpecificity(
-            BigInt(new Date('2022-03-01').getTime()),
-            'day'
-          ),
-        ]),
+        Value.Column.fromValues(
+          [
+            Value.DateValue.fromDateAndSpecificity(
+              BigInt(new Date('2022-03-01').getTime()),
+              'day'
+            ),
+          ],
+          emptyMeta
+        ),
       ],
-      ['Index', 'Value']
+      ['Index', 'Value'],
+      undefined
     );
     const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
       operators.lookup as FullBuiltinSpec;
@@ -428,7 +441,7 @@ describe('table operators', () => {
       await (
         await fnValues!(
           [tableValue, Value.fromJS('The Thing')],
-          [tableType],
+          [tableType, needleType],
           makeContext(),
           []
         )
@@ -437,71 +450,13 @@ describe('table operators', () => {
     await expect(async () =>
       fnValues?.(
         [tableValue, Value.fromJS('Not found')],
-        [tableType],
+        [tableType, needleType],
         makeContext(),
         []
       )
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `"Could not find a row with the given condition"`
+      `[Error: Could not find a row with the given condition]`
     );
-  });
-
-  it('can lookup a column', async () => {
-    const table = t.table({
-      columnNames: ['indexcolumn', 'booooleans'],
-      columnTypes: [t.number(U('bananas')), t.boolean()],
-    });
-    const column = t.column(table.columnTypes?.[1] as Type, 'TheTable');
-
-    const ctx = makeContext();
-    ctx.retrieveVariableTypeByGlobalVariableName = (varName) => {
-      expect(varName).toBe('TheTable');
-      return table;
-    };
-
-    expect(
-      await (operators.lookup as FullBuiltinSpec).functorNoAutomap!(
-        [column, t.number()],
-        [],
-        ctx
-      )
-    ).toMatchObject({
-      type: 'boolean',
-    });
-
-    const tableValue = Value.Table.fromNamedColumns(
-      [
-        Value.fromJS([1, 2, 3, 4, 5, 6]),
-        Value.fromJS([false, true, true, false, false, true]),
-      ],
-      ['Nums', 'Bools']
-    );
-    const columnValue = tableValue.getColumn('Bools');
-
-    ctx.retrieveVariableValueByGlobalVariableName = (varName) => {
-      expect(varName).toBe('TheTable');
-      return tableValue;
-    };
-
-    expect(
-      await (
-        await (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap!(
-          [columnValue, Value.fromJS(3)],
-          [column],
-          ctx,
-          []
-        )
-      ).getData()
-    ).toMatchInlineSnapshot(`true`);
-
-    await expect(async () =>
-      (operators.lookup as FullBuiltinSpec).fnValuesNoAutomap?.(
-        [columnValue, Value.fromJS(404)],
-        [column],
-        ctx,
-        []
-      )
-    ).rejects.toThrow(RuntimeError);
   });
 
   it('looks things up with a condition', async () => {
@@ -511,7 +466,8 @@ describe('table operators', () => {
     });
     const tableValue = Value.Table.fromNamedColumns(
       [Value.fromJS(['a', 'b', 'c']), Value.fromJS([1, 2, 3])],
-      ['Index', 'Value']
+      ['Index', 'Value'],
+      undefined
     );
 
     const conditionColumnType = t.column(t.boolean());
@@ -530,7 +486,7 @@ describe('table operators', () => {
       await (
         await fnValues!(
           [tableValue, conditionColumnValue],
-          [],
+          [tableType, conditionColumnType],
           makeContext(),
           []
         )

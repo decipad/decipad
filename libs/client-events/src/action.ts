@@ -26,6 +26,21 @@ type Action =
       };
     }
   | {
+      action: 'Chart Downloaded';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Notebook Downloaded';
+      props: {
+        notebook_id?: string;
+        format: 'json' | 'pdf';
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
       action: 'Tab Created';
       props: {
         notebook_id?: string;
@@ -58,6 +73,13 @@ type Action =
       props: {
         notebook_id?: string;
         analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Toggle Width Button Clicked';
+      props: {
+        analytics_source: 'frontend' | 'backend';
+        button_location: 'block menu' | 'shortcut button';
       };
     }
   | {
@@ -164,6 +186,14 @@ type Action =
       props: {
         notebook_id?: string;
         analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Data Drawer Opened';
+      props: {
+        notebook_id?: string;
+        analytics_source: 'frontend' | 'backend';
+        drawer_trigger: 'sidebar' | 'inline number';
       };
     }
 

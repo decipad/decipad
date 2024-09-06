@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi, beforeEach, it, expect } from 'vitest';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
@@ -18,7 +18,6 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { AnnotationsProvider } from '@decipad/react-contexts';
 import { DraggableBlock } from '@decipad/editor-components';
 import { BrowserRouter } from 'react-router-dom';
 import { createDndBlockPlugin } from './createDndBlockPlugin';
@@ -54,29 +53,17 @@ beforeEach(() => {
   editor = createPlateEditor({ plugins });
 
   wrapper = ({ children }) => (
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        handleExpandedBlockId: () => {},
-        permission: 'WRITE',
-      }}
-    >
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>{children}</BrowserRouter>
-      </DndProvider>
-    </AnnotationsProvider>
+    <DndProvider backend={HTML5Backend}>
+      <BrowserRouter>{children}</BrowserRouter>
+    </DndProvider>
   );
 });
 
 // Return a drop line below the second block
-vi.mock('./getDropLineForMonitor', () => ({
-  getDropLineForMonitor: () =>
+vi.mock('./getDropLocationForMonitor', () => ({
+  getDropLocationForMonitor: () =>
     ({
-      type: 'horizontal',
+      type: 'horizontalDropLine',
       id: '1',
       path: [1],
       direction: 'after',

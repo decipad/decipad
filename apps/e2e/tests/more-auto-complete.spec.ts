@@ -6,7 +6,6 @@ import {
   renameColumn,
   writeInTable,
 } from '../utils/page/Table';
-import { createCodeLineV2Below } from '../utils/page/Block';
 import { Timeouts } from '../utils/src';
 
 test('Make sure auto-complete works', async ({ testUser }) => {
@@ -28,11 +27,11 @@ test('Make sure auto-complete works', async ({ testUser }) => {
     await writeInTable(page, '3', 3, 1);
 
     // Creates formula and fills it
-    await createCodeLineV2Below(page, 'Revenue', '100');
+    await testUser.notebook.addFormula('Revenue', '100');
   });
 
   await test.step('Checks if the revenue variable is linked properly', async () => {
-    await createCodeLineV2Below(page, 'Another', '');
+    await testUser.notebook.addFormula('Another', '100');
     await page.getByTestId('codeline-code').last().fill('Revenue');
     await page
       .getByTestId('autocomplete-group:Variables')
@@ -58,7 +57,7 @@ test('Make sure auto-complete works', async ({ testUser }) => {
       .getByTestId('autocomplete-item:Revenue')
       .click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.tableDelay);
+    await page.waitForTimeout(Timeouts.computerDelay);
     await expect(
       page.getByTestId('editor-table').getByTestId('number-result:101')
     ).toBeVisible();
@@ -66,7 +65,7 @@ test('Make sure auto-complete works', async ({ testUser }) => {
 
   await test.step('New table with revenueNew', async () => {
     // Creates a new formula for RevenueNew
-    await createCodeLineV2Below(page, 'RevenueNew', '100');
+    await testUser.notebook.addFormula('RevenueNew', '100');
 
     // Creates a new table and fills it
     await createTable(page);
@@ -90,8 +89,10 @@ test('Make sure auto-complete works', async ({ testUser }) => {
     await page.keyboard.press('=');
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type('sum(Table2.RevenueNew)');
+
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.tableDelay);
+    await page.waitForTimeout(Timeouts.computerDelay);
+
     await expect(page.getByTitle('Error')).toBeHidden();
 
     // Checks previous()
@@ -100,18 +101,22 @@ test('Make sure auto-complete works', async ({ testUser }) => {
     await page.keyboard.press('=');
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type('(RevenueNew');
-    await page
-      .getByTestId('autocomplete-group:Variables')
-      .getByTestId('autocomplete-item:RevenueNew')
-      .click();
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
+    await page.getByRole('menuitem', { name: 'Number RevenueNew' }).click();
     await page.keyboard.type('/ previous(0, RevenueNew');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
     await page
-      .getByTestId('autocomplete-group:Table2')
-      .getByTestId('autocomplete-item:RevenueNew')
+      .getByRole('menuitem', { name: 'TableSmall Table2.Table2.' })
       .click({ timeout: Timeouts.maxSelectorWaitTime });
     await page.keyboard.type(')) - 1 in %');
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.tableDelay);
+    await page.waitForTimeout(Timeouts.computerDelay);
     // Any error in the formulas will fail this test
     await expect(page.getByTitle('Error')).toBeHidden();
   });

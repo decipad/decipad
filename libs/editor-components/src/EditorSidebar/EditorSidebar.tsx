@@ -1,6 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { type AutocompleteName } from '@decipad/language-interfaces';
+import { useComputer } from '@decipad/editor-hooks';
+import type { MyEditor, SlashCommand } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { type AutocompleteName } from '@decipad/language-interfaces';
+import { useNotebookState } from '@decipad/notebook-state';
+import { EditorController } from '@decipad/notebook-tabs';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
@@ -10,43 +14,63 @@ import {
 import { ErrorBoundary } from '@sentry/react';
 import type { FC } from 'react';
 import { useCallback, useContext, useMemo, useState } from 'react';
+import { catalogDebounceTimeMs } from '../utils';
+import { catalogItems } from '../utils/catalogItems';
+import { groupByTab } from '../utils/groupByTab';
+import { selectCatalogNames } from '../utils/selectCatalogNames';
 import { execute } from '../utils/slashCommands';
+import { toVar } from '../utils/toVar';
 import { useOnDragEnd } from '../utils/useDnd';
-import { catalogItems } from './catalogItems';
-import { selectCatalogNames } from './selectCatalogNames';
-import { toVar } from './toVar';
-import type { MyEditor, SlashCommand } from '@decipad/editor-types';
-import { groupByTab } from './groupByTab';
-import { useComputer } from '@decipad/editor-hooks';
-
-const catalogDebounceTimeMs = 1_000;
+import {
+  blockSelectionStore,
+  useBlockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 interface EditorSidebarProps {
+  notebookId: string;
   editor: MyEditor;
+  controller: EditorController;
 }
 
-export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
+export const EditorSidebar: FC<EditorSidebarProps> = ({
+  notebookId,
+  editor,
+  controller,
+}) => {
   const notebookMetaData = useNotebookMetaData();
 
-  const onDragStart = useMemo(
-    () => editor && onDragStartSmartRef(editor),
-    [editor]
-  );
+  const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
 
   const computer = useComputer();
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
+  const [setAddVariable, setEditingVariable] = useNotebookState(
+    notebookId,
+    (s) => [s.setAddVariable, s.setEditingVariable] as const
+  );
+
+  const selectedIds = useBlockSelectionSelectors().selectedIds() as Set<string>;
+
+  const onSetEditingVariable = useCallback(
+    (id: string) => {
+      setEditingVariable(id);
+      blockSelectionStore.set.selectedIds(new Set([id]));
+    },
+    [setEditingVariable]
+  );
+
+  const catalog = useMemo(
+    () => catalogItems(editor, controller),
+    [editor, controller]
+  );
+
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
     catalogDebounceTimeMs,
-    useCallback(
-      (_items: AutocompleteName[]) => {
-        return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
-      },
-      [catalog]
-    )
+    (_items: AutocompleteName[]) => {
+      return catalog(selectCatalogNames(_items).map(toVar));
+    }
   );
 
   const myOnExec = useCallback(
@@ -79,23 +103,30 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
 
   const [search, setSearch] = useState('');
 
-  const filteredItems = useMemo(
+  const filteredTransformedItems = useMemo(
     () =>
-      items.filter((item) =>
-        item.name.toLowerCase().includes(search.toLowerCase())
-      ),
-    [items, search]
+      items
+        .map((i) => {
+          if (selectedIds.has(i.blockId)) {
+            // eslint-disable-next-line no-param-reassign
+            i.isSelected = true;
+          }
+          return i;
+        })
+        .filter((item) =>
+          item.name.toLowerCase().includes(search.toLowerCase())
+        ),
+    [items, search, selectedIds]
   );
 
   const groupedItems = useMemo(
-    () => groupByTab(filteredItems),
-    [filteredItems]
+    () => groupByTab(filteredTransformedItems),
+    [filteredTransformedItems]
   );
-
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
-        items={filteredItems}
+        items={filteredTransformedItems}
         search={search}
         setSearch={setSearch}
         {...notebookMetaData}
@@ -104,6 +135,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
           items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
+          toggleAddNewVariable={setAddVariable}
+          editVariable={onSetEditingVariable}
         />
         <SlashCommandsMenu
           variant="inline"

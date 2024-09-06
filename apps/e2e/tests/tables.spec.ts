@@ -2,7 +2,6 @@ import os from 'node:os';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import {
-  ControlPlus,
   keyPress,
   navigateToNotebook,
   editorTitleLocator,
@@ -214,24 +213,48 @@ test('Basic Table Interactions + Collisions', async ({ testUser }) => {
   });
 
   await test.step('update 2 columns  data types from first table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName', 'Text', 'Text');
-    await updateDataType(testUser.page, 2, 'NewTableName', 'Text', 'Text');
+    await updateDataType(
+      testUser.page,
+      1,
+      'NewTableName',
+      'menulist-text',
+      'menuitem-text'
+    );
+    await updateDataType(
+      testUser.page,
+      2,
+      'NewTableName',
+      'menulist-text',
+      'menuitem-text'
+    );
   });
 
   await test.step('update 2 columns  data types from second table', async () => {
-    await updateDataType(testUser.page, 1, 'NewTableName2', 'Text', 'Text');
-    await updateDataType(testUser.page, 2, 'NewTableName2', 'Text', 'Text');
+    await updateDataType(
+      testUser.page,
+      1,
+      'NewTableName2',
+      'menulist-text',
+      'menuitem-text'
+    );
+    await updateDataType(
+      testUser.page,
+      2,
+      'NewTableName2',
+      'menulist-text',
+      'menuitem-text'
+    );
   });
 
   await test.step('copy and paste', async () => {
     await testUser.page.getByTestId('paragraph-wrapper').nth(-1).click();
     await testUser.page.keyboard.insertText('test copy and paste text');
-    await ControlPlus(testUser.page, 'A');
-    await ControlPlus(testUser.page, 'C');
+    await testUser.page.keyboard.press('ControlOrMeta+A');
+    await testUser.page.keyboard.press('ControlOrMeta+C');
     await writeInTable(testUser.page, '', 2, 0, 'NewTableName2');
-    await ControlPlus(testUser.page, 'V');
+    await testUser.page.keyboard.press('ControlOrMeta+V');
     await keyPress(testUser.page, 'ArrowRight');
-    await ControlPlus(testUser.page, 'V');
+    await testUser.page.keyboard.press('ControlOrMeta+V');
   });
 });
 
@@ -275,7 +298,7 @@ test('Basic Table', async ({ testUser }) => {
   await test.step('updates table name', async () => {
     await testUser.page.getByTestId('table-name-input').dblclick();
     await testUser.page.keyboard.type('NewTableName');
-    await expect(testUser.page.getByText('NewTableName')).toBeVisible();
+    await expect(testUser.page.getByText('NewTableName').last()).toBeVisible();
   });
 
   await test.step('can insert a new row below', async () => {
@@ -387,14 +410,20 @@ test('Number Parsing Checks', async ({ testUser }) => {
     });
 
     await testUser.notebook.focusOnBody();
-    await ControlPlus(testUser.page, 'V');
+    await testUser.page.keyboard.press('ControlOrMeta+V');
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
   });
 
   await test.step('update data type to number', async () => {
-    await updateDataType(testUser.page, 1, undefined, 'Number', 'Number');
+    await updateDataType(
+      testUser.page,
+      1,
+      undefined,
+      'menulist-numbers',
+      'menuitem-number'
+    );
     await testUser.notebook.focusOnBody();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
@@ -491,9 +520,9 @@ test('Make sure deleting decimals does not break parsing', async ({
       testUser.page,
       0,
       undefined,
-      'Number',
-      'Currency',
-      'GBP'
+      'menulist-numbers',
+      'menulist-currencies',
+      'menuitem-currency:GBP'
     );
   });
 
@@ -526,9 +555,9 @@ test('Make sure deleting decimals does not break parsing', async ({
       testUser.page,
       0,
       undefined,
-      'Number',
-      'Currency',
-      'GBP'
+      'menulist-numbers',
+      'menulist-currencies',
+      'menuitem-currency:GBP'
     );
     await checkForError(testUser.page, '13.22', 1, 1);
   });
@@ -595,9 +624,15 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
   await test.step('make changes in preparation for data view', async () => {
     await addColumn(page, 'Table');
     await renameColumn(page, 4, 'Checkbox', 'Table');
-    await updateDataType(page, 0, 'Table', 'Number', 'Number');
-    await updateDataType(page, 3, 'Table', 'Date', 'Year');
-    await updateDataType(page, 4, 'Table', 'Checkbox');
+    await updateDataType(
+      page,
+      0,
+      'Table',
+      'menulist-numbers',
+      'menuitem-number'
+    );
+    await updateDataType(page, 3, 'Table', 'menulist-dates', 'menuitem-year');
+    await updateDataType(page, 4, 'Table', 'menuitem-boolean');
     await page
       .getByRole('row', { name: 'DragHandle 2 Lewis Hamilton' })
       .getByRole('checkbox')
@@ -788,7 +823,7 @@ test('multiline table cells', async ({ testUser }) => {
   await writeInTable(testUser.page, 'A', 1, 0, 'Table');
   await doubleClickCell(page, 1, 0);
   await page.keyboard.press('End');
-  await ControlPlus(testUser.page, 'Enter');
+  await page.keyboard.press('ControlOrMeta+Enter');
   await page.keyboard.insertText('B');
   expect(await getFromTable(testUser.page, 1, 0, 'Table')).toBe('A\nBA﻿B');
 });
@@ -849,6 +884,9 @@ test('table categories', async ({ testUser }) => {
   await notebook.waitForEditorToLoad();
   await testUser.notebook.closeSidebar();
 
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
+
   // check both tables still have categories
   for (const option of dropdownOptions) {
     await expect(
@@ -858,4 +896,43 @@ test('table categories', async ({ testUser }) => {
       tableCopy.getByRole('button', { name: new RegExp(option) }).first()
     ).toBeVisible();
   }
+});
+
+test('table smart row', async ({ testUser }) => {
+  await testUser.notebook.focusOnBody();
+  await createTable(testUser.page);
+  await writeInTable(testUser.page, '200 € per hour', 1, 1);
+  await writeInTable(testUser.page, '150', 2, 1);
+  await writeInTable(testUser.page, '160', 3, 1);
+  await clickCalculateFirstColumn(testUser.page, 'Table');
+  await testUser.page.getByText('Sum').click();
+  await expect(testUser.page.getByText('€510 per hour')).toBeVisible();
+});
+
+test('table column formulas autoresolve themselves', async ({ testUser }) => {
+  await testUser.notebook.focusOnBody();
+  await createTable(testUser.page);
+  await writeInTable(testUser.page, '200 € per hour', 1, 1);
+  await writeInTable(testUser.page, '150', 2, 1);
+  await writeInTable(testUser.page, '160', 3, 1);
+
+  await testUser.notebook.addFormula('TableCalculation', `Sum(Table.Column2)`);
+
+  await expect(testUser.page.getByText('€510 per hour')).toBeVisible();
+
+  await testUser.notebook.deleteBlock(0);
+
+  await expect(testUser.page.getByTestId('code-line-warning')).toBeVisible();
+
+  await createTable(testUser.page);
+  await writeInTable(testUser.page, '300 € per hour', 1, 1);
+  await writeInTable(testUser.page, '150', 2, 1);
+  await writeInTable(testUser.page, '160', 3, 1);
+
+  await expect(
+    testUser.page
+      .getByTestId('code-line-result:610')
+      .getByTestId('number-result:€610 per hour')
+  ).toBeVisible();
+  await expect(testUser.page.getByTestId('loading-results')).toBeHidden();
 });

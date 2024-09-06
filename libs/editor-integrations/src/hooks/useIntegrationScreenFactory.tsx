@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useConnectionStore } from '@decipad/react-contexts';
-import { Connection, ResultPreview } from '../connections';
-import { notebooks, useRouteParams } from '@decipad/routing';
-import { GenericContainerRunner } from '../runners';
+import { useNotebookRoute } from '@decipad/routing';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
+import { Connection } from '../connections/Connection';
+import { ResultPreview } from '../connections/ResultPreview';
+import { type GenericContainerRunner } from '../runners/types';
 
 /**
  * Factory method to return different integrations based on state.
@@ -20,9 +21,7 @@ export const useIntegrationScreenFactory = (
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
 
-  const {
-    notebook: { id: notebookId },
-  } = useRouteParams(notebooks({}).notebook);
+  const { notebookId } = useNotebookRoute();
 
   const screen = useMemo(() => {
     switch (store.stage) {

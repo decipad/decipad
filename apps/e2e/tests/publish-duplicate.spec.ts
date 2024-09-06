@@ -3,7 +3,7 @@
 /* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 import { keyPress, editorLocator } from '../utils/page/Editor';
-import { Timeouts, getWorkspaces, timeout } from '../utils/src';
+import { Timeouts, getWorkspaces, timeout, snapshot } from '../utils/src';
 import oldNotebookJson from '../__fixtures__/011-old-notebook-json.json';
 
 import {
@@ -21,6 +21,45 @@ const unpublishedParagraph = 'This paragraph isnt published';
 
 // tests on this file can't be ran in paparell, make them flaky, might be related to the workspace reuse
 test.describe.configure({ mode: 'serial' });
+
+test('check private url publishing on free workspace', async ({ testUser }) => {
+  await test.step('create notebook', async () => {
+    await testUser.notebook.focusOnBody();
+  });
+
+  await test.step('share notebook', async () => {
+    await testUser.notebook.publishNotebook('Welcome-to-Decipad');
+    await testUser.page.getByTestId('publish-dropdown').click();
+    await expect(testUser.page.getByTestId('upgrade-badge')).toBeVisible();
+    await testUser.page.getByTestId('publish-private-url').click();
+    await expect(testUser.page.getByText('Choose a plan')).toBeVisible();
+    await snapshot(testUser.page, 'Notebook: Upgrade Plan');
+  });
+});
+
+test('check private url publishing on paid workspace', async ({ testUser }) => {
+  await test.step('create notebook on paid workspace', async () => {
+    await testUser.page.goto('/');
+    await testUser.workspace.newWorkspaceWithPlan('plus');
+    await testUser.workspace.clickNewPadButton();
+    await testUser.notebook.focusOnBody();
+  });
+
+  await test.step('share notebook', async () => {
+    await testUser.notebook.publishNotebook('Welcome-to-Decipad');
+    await testUser.page.getByTestId('publish-dropdown').click();
+    await expect(
+      testUser.page.getByTestId('publish-private-url')
+    ).toBeVisible();
+    await expect(testUser.page.getByTestId('upgrade-badge')).toBeHidden();
+    await testUser.page.getByTestId('publish-private-url').click();
+    await expect(testUser.page.getByTestId('publish-private-url')).toBeHidden();
+    await expect(testUser.page.getByText('Choose a plan')).toBeHidden();
+    await expect(
+      testUser.page.getByText('Allow readers to duplicate')
+    ).toBeVisible();
+  });
+});
 
 test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
@@ -264,7 +303,7 @@ test('duplicate in workspace with single workspace', async ({
     await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(4);
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
-    await page.getByTestId('go-to-workspace').click();
+    await page.getByTestId('segment-button-trigger-back-to-home').click();
   });
 
   await test.step('Notebook is listed', async () => {
@@ -316,6 +355,11 @@ test('duplicate in workspace with single workspace', async ({
           ],
           type: 'title',
           id: expect.any(String),
+        },
+        {
+          type: 'data-tab',
+          id: expect.any(String),
+          children: [],
         },
         {
           children: [
@@ -390,12 +434,11 @@ test('duplicate in workspace with multiple workspaces', async ({
     await notebook.waitForEditorToLoad();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
-    await page.getByTestId('go-to-workspace').click();
+    await page.getByTestId('segment-button-trigger-back-to-home').click();
     expect(page.url()).toMatch(/\/w\/[^/]+/);
   });
 
   await test.step('check new notebook date', async () => {
-    await randomFreeUser.workspace.ellipsisSelector(0);
     const currentDate = new Date();
     const day = currentDate.getDate();
     const month = currentDate.toLocaleString('default', { month: 'short' });
@@ -448,7 +491,9 @@ test('duplicate inside notebook with single workspace', async ({
   await randomFreeUserNotebook.duplicate();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await randomFreeUserPage.waitForTimeout(Timeouts.redirectDelay);
-  await randomFreeUserPage.getByTestId('go-to-workspace').click();
+  await randomFreeUserPage
+    .getByTestId('segment-button-trigger-back-to-home')
+    .click();
   await expect(
     randomFreeUserPage.getByText(`Copy of ${notebookTitle}`)
   ).toBeVisible();
@@ -470,7 +515,9 @@ test('duplicate inside notebook with multiple workspaces', async ({
     notebookUrl = randomFreeUserPage.url();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await randomFreeUserPage.waitForTimeout(Timeouts.redirectDelay);
-    await randomFreeUserPage.getByTestId('go-to-workspace').click();
+    await randomFreeUserPage
+      .getByTestId('segment-button-trigger-back-to-home')
+      .click();
     await randomFreeUserPage.getByTestId('workspace-selector-button').click();
     await randomFreeUserPage.getByTestId('create-workspace-button').click();
     await randomFreeUserPage.getByPlaceholder('Team workspace').click();
@@ -681,6 +728,11 @@ test("checks big notebooks don't have issues publishing", async ({
   await testUser.notebook.waitForEditorToLoad();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay * 3);
+
+  await page.reload();
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay * 3);
+
   await notebook.publishNotebook();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.computerDelay);
@@ -797,6 +849,141 @@ test('Premium Feature - Allow duplicate, prevent users from duplicating', async 
 
     await expect(
       anotherTestUser.notebook.page.getByRole('button', { name: 'Share ' })
+    ).toBeVisible();
+  });
+});
+
+test('basic publishing analytics test @publishing-v2', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  let notebookURL = '';
+  await test.step('Activate feature flag for testing', async () => {
+    const e2eFlags = {
+      PRIVATE_LINK_ANALYTICS: true,
+    };
+    const flags = JSON.stringify(e2eFlags);
+
+    await testUser.page.evaluate(
+      (f) => localStorage.setItem('deciFeatureFlags', f),
+      flags
+    );
+
+    await testUser.page.reload();
+  });
+
+  await test.step('create notebook', async () => {
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('testing publishing analytics');
+    notebookURL = await testUser.notebook.publishNotebookV2();
+  });
+
+  await unregisteredUser.page.goto(notebookURL);
+  await unregisteredUser.notebook.waitForEditorToLoad();
+  await expect(
+    testUser.page.getByText('testing publishing analytics')
+  ).toBeVisible();
+});
+
+test('basic private publishing analytics test @publishing-v2', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  let notebookURL = '';
+  await test.step('Activate feature flag for testing', async () => {
+    const e2eFlags = {
+      PRIVATE_LINK_ANALYTICS: true,
+      ALLOW_CREATE_NEW_WORKSPACE: true,
+    };
+    const flags = JSON.stringify(e2eFlags);
+
+    await testUser.page.evaluate(
+      (f) => localStorage.setItem('deciFeatureFlags', f),
+      flags
+    );
+
+    await testUser.page.reload();
+  });
+
+  await test.step('premium workspace since its a paid feature', async () => {
+    await testUser.goToWorkspace();
+    await testUser.workspace.newWorkspace('@n1n.co team');
+    await testUser.createNewNotebook();
+  });
+
+  await test.step('create notebook and publish a private link', async () => {
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.focusOnBody();
+    await testUser.notebook.addParagraph('testing publishing analytics');
+    notebookURL = await testUser.notebook.publishPrivateURLV2();
+  });
+
+  await test.step('check private link as a reader', async () => {
+    await unregisteredUser.page.goto(notebookURL);
+    await unregisteredUser.notebook.waitForEditorToLoad();
+    await expect(
+      testUser.page.getByText('testing publishing analytics')
+    ).toBeVisible();
+  });
+
+  await test.step('Create and check alias link work', async () => {
+    await expect(testUser.page.getByText('Add alias')).toBeDisabled();
+
+    await testUser.page
+      .getByTestId('publishing-sidebar')
+      .getByRole('textbox')
+      .fill('test link');
+
+    await testUser.page.getByText('Add alias').click();
+
+    await expect(
+      testUser.page.getByText(
+        'Manage your created links, keep an eye on the interactions and insights generated from them.'
+      )
+    ).toBeVisible();
+
+    await testUser.page
+      .getByRole('button', { name: 'test link Duplicate' })
+      .click();
+
+    let clipboardText = (
+      (await testUser.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+
+    /// this is a but we shouldn't need to publish again to be able to access the alias link
+    await testUser.page.getByTestId('publish-tab').click();
+    await testUser.page.getByText('Public Link').click();
+    await testUser.page.getByText('Make link public').click();
+    await testUser.page.getByText('Publish Link').click();
+    await testUser.page.getByText('Copy Link').click();
+    await testUser.page
+      .getByRole('button', { name: 'test link Duplicate' })
+      .click();
+
+    clipboardText = (
+      (await testUser.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+
+    expect(clipboardText).toContain('?alias');
+
+    await unregisteredUser.page.goto(clipboardText);
+    await unregisteredUser.notebook.waitForEditorToLoad();
+    await expect(
+      unregisteredUser.page.getByText('testing publishing analytics'),
+      'private link didnt load'
+    ).toBeVisible();
+  });
+
+  await test.step('check alias link tracking', async () => {
+    await testUser.page.reload();
+    await testUser.page.getByText('Public Link').click();
+    await expect(
+      unregisteredUser.page.getByText('testing publishing analytics'),
+      'private link didnt load'
+    ).toBeVisible();
+    await expect(
+      testUser.page.getByRole('button', { name: 'LineChart' }).getByText('1'),
+      "Private link tracking didn't work"
     ).toBeVisible();
   });
 });

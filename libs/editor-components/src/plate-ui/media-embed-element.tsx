@@ -1,10 +1,11 @@
-import { PlateElement, withHOC } from '@udecode/plate-common';
-import type { ComponentProps, FC, ReactNode } from 'react';
 import type {
   MediaEmbedElement as MediaEmbedElementType,
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
+import { cn, componentCssVars, p14Regular } from '@decipad/ui';
+import { SerializedStyles, css } from '@emotion/react';
+import { PlateElement, withHOC } from '@udecode/plate-common';
 import {
   ELEMENT_MEDIA_EMBED,
   parseTwitterUrl,
@@ -12,19 +13,19 @@ import {
   useMediaState,
 } from '@udecode/plate-media';
 import { ResizableProvider, useResizableStore } from '@udecode/plate-resizable';
-import {
-  mediaResizeHandleVariants,
-  Resizable,
-  ResizeHandle,
-} from './resizable';
-import { MediaPopover } from './media-popover';
+import type { ComponentProps, FC, ReactNode } from 'react';
 import LiteYouTubeEmbed from 'react-lite-youtube-embed';
 import { Tweet } from 'react-tweet';
-import { css } from '@emotion/react';
+import { DraggableBlock } from '../block-management/index';
 import { Caption, CaptionTextarea } from './caption';
-import { cn, componentCssVars, p14Regular } from '@decipad/ui';
-import type { DraggableBlock } from '../block-management/index';
 import { draggableStyles } from './image-element';
+import { useInsideLayoutContext } from '@decipad/react-contexts';
+import { MediaPopover } from './media-popover';
+import {
+  Resizable,
+  ResizeHandle,
+  mediaResizeHandleVariants,
+} from './resizable';
 
 const resizableSelectedStyles = css({
   background: componentCssVars('TableSelectionBackgroundColor'),
@@ -35,6 +36,7 @@ type Component = PlateComponent<{
     ComponentProps<typeof DraggableBlock> & {
       readonly element: MyElement;
       readonly children: ReactNode;
+      draggableCss?: SerializedStyles;
     }
   >;
   readOnly?: boolean;
@@ -44,6 +46,9 @@ export const MediaEmbedElement: Component = withHOC(
   ResizableProvider,
   ({ draggableBlock: Draggable, readOnly, className, ...props }) => {
     const { children, element } = props;
+
+    const insideLayout = useInsideLayoutContext();
+    const resizable = !insideLayout && !readOnly;
 
     const {
       align = 'center',
@@ -56,17 +61,15 @@ export const MediaEmbedElement: Component = withHOC(
     } = useMediaState({
       urlParsers: [parseTwitterUrl, parseVideoUrl],
     });
-    const width = useResizableStore().get.width();
+    const resizableWidth = useResizableStore().get.width();
+    const width = insideLayout ? '100%' : resizableWidth;
     const provider = embed?.provider;
 
     const isSelected = !readOnly && focused && selected;
 
     return (
       <MediaPopover pluginKey={ELEMENT_MEDIA_EMBED}>
-        <PlateElement
-          className={cn('relative py-2.5', className)}
-          {...(props as any)}
-        >
+        <PlateElement className={cn('relative', className)} {...(props as any)}>
           <Draggable
             blockKind="media"
             element={element as MediaEmbedElementType}
@@ -79,6 +82,8 @@ export const MediaEmbedElement: Component = withHOC(
               <Resizable
                 css={isSelected && resizableSelectedStyles}
                 align={align}
+                controlWidth={!insideLayout}
+                hasPadding={false}
                 options={{
                   align,
                   readOnly,
@@ -86,7 +91,7 @@ export const MediaEmbedElement: Component = withHOC(
                   minWidth: isTweet ? 300 : 100,
                 }}
               >
-                {!readOnly && (
+                {resizable && (
                   <ResizeHandle
                     options={{ direction: 'left' }}
                     className={mediaResizeHandleVariants({ direction: 'left' })}
@@ -142,7 +147,7 @@ export const MediaEmbedElement: Component = withHOC(
                   </div>
                 )}
 
-                {!readOnly && (
+                {resizable && (
                   <ResizeHandle
                     options={{ direction: 'right' }}
                     className={mediaResizeHandleVariants({

@@ -1,3 +1,4 @@
+import { expect, describe, it, beforeEach } from 'vitest';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { buildResult } from '@decipad/language';
@@ -33,10 +34,10 @@ describe('unnestTableRows', () => {
 
     expect([...(await all(unnestTableRows(explanation, result)))])
       .toMatchInlineSnapshot(`
-          Array [
-            Object {
-              "labelInfo": Array [
-                Object {
+          [
+            {
+              "labelInfo": [
+                {
                   "indexAtThisDimension": 0,
                   "indexName": "Table",
                   "indexesOfRemainingLengthsAreZero": true,
@@ -45,8 +46,8 @@ describe('unnestTableRows', () => {
                   "productOfRemainingLengths": 1,
                 },
               ],
-              "result": Object {
-                "type": Object {
+              "result": {
+                "type": {
                   "kind": "number",
                   "unit": null,
                 },
@@ -58,9 +59,9 @@ describe('unnestTableRows', () => {
                 },
               },
             },
-            Object {
-              "labelInfo": Array [
-                Object {
+            {
+              "labelInfo": [
+                {
                   "indexAtThisDimension": 1,
                   "indexName": "Table",
                   "indexesOfRemainingLengthsAreZero": true,
@@ -69,8 +70,8 @@ describe('unnestTableRows', () => {
                   "productOfRemainingLengths": 1,
                 },
               ],
-              "result": Object {
-                "type": Object {
+              "result": {
+                "type": {
                   "kind": "number",
                   "unit": null,
                 },
@@ -107,10 +108,10 @@ describe('unnestTableRows', () => {
 
     expect([...(await all(unnestTableRows(explanation, result)))])
       .toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "labelInfo": Array [
-            Object {
+      [
+        {
+          "labelInfo": [
+            {
               "indexAtThisDimension": 0,
               "indexName": "Table",
               "indexesOfRemainingLengthsAreZero": true,
@@ -119,8 +120,8 @@ describe('unnestTableRows', () => {
               "productOfRemainingLengths": 1,
             },
           ],
-          "result": Object {
-            "type": Object {
+          "result": {
+            "type": {
               "kind": "number",
               "unit": null,
             },
@@ -132,9 +133,9 @@ describe('unnestTableRows', () => {
             },
           },
         },
-        Object {
-          "labelInfo": Array [
-            Object {
+        {
+          "labelInfo": [
+            {
               "indexAtThisDimension": 1,
               "indexName": "Table",
               "indexesOfRemainingLengthsAreZero": true,
@@ -143,8 +144,8 @@ describe('unnestTableRows', () => {
               "productOfRemainingLengths": 1,
             },
           ],
-          "result": Object {
-            "type": Object {
+          "result": {
+            "type": {
               "kind": "number",
               "unit": null,
             },
@@ -177,23 +178,26 @@ describe('unnestTableRows', () => {
         ?.result as Result.Result<'column'>;
       expect(await computer.explainDimensions$.get(result))
         .toMatchInlineSnapshot(`
-              Array [
-                Object {
-                  "dimensionLength": 2,
-                  "indexedBy": undefined,
-                  "labels": undefined,
-                },
-                Object {
-                  "dimensionLength": 3,
-                  "indexedBy": "Table",
-                  "labels": Array [
-                    "10",
-                    "20",
-                    "30",
-                  ],
-                },
-              ]
-          `);
+        [
+          {
+            "dimensionLength": 2,
+            "indexedBy": undefined,
+            "labels": [
+              "100",
+              "200",
+            ],
+          },
+          {
+            "dimensionLength": 3,
+            "indexedBy": "Table",
+            "labels": [
+              "10",
+              "20",
+              "30",
+            ],
+          },
+        ]
+      `);
     });
 
     it('can turn nested matrices to a tabular data format', async () => {
@@ -223,19 +227,19 @@ describe('unnestTableRows', () => {
       }
 
       expect(aTable.toString()).toMatchInlineSnapshot(`
-              ".-------------------------------.
-              |            Matrix             |
-              |-------------------------------|
-              | (no dimension) | Table |      |
-              |----------------|-------|------|
-              |              0 | 10    | 1000 |
-              |              0 | 20    | 2000 |
-              |              0 | 30    | 3000 |
-              |              1 | 10    | 2000 |
-              |              1 | 20    | 4000 |
-              |              1 | 30    | 6000 |
-              '-------------------------------'"
-          `);
+        ".-------------------------------.
+        |            Matrix             |
+        |-------------------------------|
+        | (no dimension) | Table |      |
+        |----------------|-------|------|
+        | 100            | 10    | 1000 |
+        | 100            | 20    | 2000 |
+        | 100            | 30    | 3000 |
+        | 200            | 10    | 2000 |
+        | 200            | 20    | 4000 |
+        | 200            | 30    | 6000 |
+        '-------------------------------'"
+      `);
     });
   });
 
@@ -261,20 +265,20 @@ describe('unnestTableRows', () => {
     );
 
     expect(explanation).toMatchInlineSnapshot(`
-          Array [
-            Object {
+          [
+            {
               "dimensionLength": 3,
               "indexedBy": "Table1",
-              "labels": Array [
+              "labels": [
                 "a",
                 "b",
                 "c",
               ],
             },
-            Object {
+            {
               "dimensionLength": 3,
               "indexedBy": "Table2",
-              "labels": Array [
+              "labels": [
                 "d",
                 "e",
                 "f",
@@ -282,5 +286,51 @@ describe('unnestTableRows', () => {
             },
           ]
       `);
+  });
+
+  it('can provide dimension information for rendering product of 2 columns inside a table', async () => {
+    const computer = new Computer({
+      initialProgram: getIdentifiedBlocks(
+        `Table1 = {
+            Label1 = ["a", "b", "c"]
+            Xs = [10, 20, 30]
+          }`,
+        `Table2 = {
+            Label2 = ["d", "e", "f"]
+            Ys = [40, 50, 60]
+            Matrix = Table1.Xs * Ys
+          }`,
+        `Table2.Matrix`
+      ),
+    });
+    await timeout(100);
+
+    const explanation = await computer.explainDimensions$.get(
+      getDefined(computer.getBlockIdResult$.get('block-2'))
+        .result as Result.Result<'materialized-column'>
+    );
+
+    expect(explanation).toMatchInlineSnapshot(`
+      [
+        {
+          "dimensionLength": 3,
+          "indexedBy": "Table2",
+          "labels": [
+            "d",
+            "e",
+            "f",
+          ],
+        },
+        {
+          "dimensionLength": 3,
+          "indexedBy": "Table1",
+          "labels": [
+            "a",
+            "b",
+            "c",
+          ],
+        },
+      ]
+    `);
   });
 });

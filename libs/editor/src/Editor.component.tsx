@@ -1,8 +1,5 @@
 import { UploadFile } from '@decipad/editor-attachments';
-import {
-  BlockLengthSynchronizationProvider,
-  TeleportEditor,
-} from '@decipad/editor-components';
+import { BlockLengthSynchronizationProvider } from '@decipad/editor-components';
 import type { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   CategoriesContextProvider,
@@ -14,12 +11,11 @@ import { EditorLayout, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import type { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BaseEditor } from 'slate';
 import { Editor as SlateEditor, Scrubber } from 'slate';
 import type { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
-import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
@@ -27,6 +23,7 @@ import { editorOnCopy } from './utils/editorOnCopy';
 import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export interface EditorProps {
   notebookId: string;
@@ -100,7 +97,8 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   }, [editor]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const changeSubject = useContext(EditorChangeContext);
+  const changeSubject = useNotebookWithIdState((s) => s.editorChanges);
+
   const onChange = useDebouncedCallback(
     useCallback(() => {
       // Make sure all components have been updated with the new change.
@@ -145,36 +143,34 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
               {props.titleEditor}
               <div ref={containerRef} className="relative">
                 <BlockLengthSynchronizationProvider editor={editor}>
-                  <TeleportEditor editor={editor}>
-                    <Plate<MyValue>
-                      key={key}
-                      editor={editor}
-                      onChange={onChange}
-                      readOnly={
-                        // Only respect write locks here and not the readOnly prop.
-                        // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                        // The rest are controlled via EditorReadOnlyContext.
-                        isWritingLocked
-                      }
-                      disableCorePlugins={{
-                        history: true,
-                      }}
-                    >
-                      <PlateContent
-                        onCopy={(e) => editorOnCopy(e, editor)}
-                        onPaste={(e) => editorOnPaste(e, editor, computer)}
-                      />
-                      <InsidePlate
-                        {...props}
-                        containerRef={containerRef}
-                        children={children}
-                      />
-                      <UploadFile
-                        workspaceId={workspaceId || ''}
-                        notebookId={notebookId}
-                      />
-                    </Plate>
-                  </TeleportEditor>
+                  <Plate<MyValue>
+                    key={key}
+                    editor={editor}
+                    onChange={onChange}
+                    readOnly={
+                      // Only respect write locks here and not the readOnly prop.
+                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                      // The rest are controlled via EditorReadOnlyContext.
+                      isWritingLocked
+                    }
+                    disableCorePlugins={{
+                      history: true,
+                    }}
+                  >
+                    <PlateContent
+                      onCopy={(e) => editorOnCopy(e, editor)}
+                      onPaste={(e) => editorOnPaste(e, editor, computer)}
+                    />
+                    <InsidePlate
+                      {...props}
+                      containerRef={containerRef}
+                      children={children}
+                    />
+                    <UploadFile
+                      workspaceId={workspaceId || ''}
+                      notebookId={notebookId}
+                    />
+                  </Plate>
                 </BlockLengthSynchronizationProvider>
               </div>
             </EditorLayout>

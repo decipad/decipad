@@ -1,8 +1,11 @@
-import type {
-  IdentifiedError,
-  IdentifiedResult,
-  SimpleValue,
-} from '@decipad/remote-computer';
+import {
+  useComputer,
+  useEnsureValidVariableName,
+  useGeneratedName,
+  useNodePath,
+  useNodeText,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import type {
   CodeLineV2Element,
   MyElement,
@@ -20,26 +23,23 @@ import {
   isStructuredElement,
 } from '@decipad/editor-utils';
 import {
-  useComputer,
-  useEnsureValidVariableName,
-  useGeneratedName,
-  useNodePath,
-  useNodeText,
-  usePathMutatorCallback,
-} from '@decipad/editor-hooks';
-import {
-  useEditorTeleportContext,
+  useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  SimpleValue,
+} from '@decipad/remote-computer';
 import {
   CodeLineStructured,
   CodeVariableDefinition,
-  ParagraphFormulaEditor,
   StructuredInputUnits,
   Tooltip,
   focusMouseEventLocation,
   shouldResetContentEditable,
 } from '@decipad/ui';
+import { css } from '@emotion/react';
 import {
   findNodePath,
   getNodeString,
@@ -60,18 +60,16 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { css } from '@emotion/react';
-import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
-import { CodeLineTeleport } from './CodeLineTeleport';
+import { DraggableBlock } from '../block-management';
+import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
-import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
-import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -109,6 +107,7 @@ export const CodeLineV2: PlateComponent = ({
     );
 
   const isReadOnly = useIsEditorReadOnly();
+  const insideLayout = useInsideLayoutContext();
 
   const handleDragStartCell = useMemo(
     () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
@@ -126,24 +125,7 @@ export const CodeLineV2: PlateComponent = ({
     [editor, element, isReadOnly, lineResult]
   );
 
-  const {
-    closeEditor,
-    focusNumber,
-    focusCodeLine,
-    portal,
-    editing,
-    useWatchTeleported,
-  } = useEditorTeleportContext();
-
-  useWatchTeleported(lineId, element);
-
-  const teleport = editing?.codeLineId === element.id ? portal : undefined;
-
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
-
-  const onTeleportDismiss = useCallback(() => {
-    closeEditor(element.id, focusNumber);
-  }, [focusNumber, closeEditor, element.id]);
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
 
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
@@ -152,8 +134,6 @@ export const CodeLineV2: PlateComponent = ({
 
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-
-  const isPortalVisible = teleport != null && portal != null;
 
   const setShowResult = usePathMutatorCallback<CodeLineV2Element, 'showResult'>(
     editor,
@@ -167,6 +147,7 @@ export const CodeLineV2: PlateComponent = ({
       unit={simpleValue.unit}
       onChangeUnit={onChangeUnit}
       readOnly={isReadOnly}
+      variant="normal"
     />
   );
 
@@ -185,38 +166,23 @@ export const CodeLineV2: PlateComponent = ({
       {...turnIntoProps}
       {...attributes}
       dependencyId={lineId}
-      id={lineId}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
-      <CodeLineTeleport
-        codeLine={teleport}
-        onDismiss={onTeleportDismiss}
-        onBringBack={focusCodeLine}
-      >
-        {isPortalVisible ? (
-          <ParagraphFormulaEditor
-            type={simpleValue ? 'input' : 'formula'}
-            varName={varNameElem}
-            formula={childrenArray[1]}
-            units={unitPicker}
-          />
-        ) : (
-          <CodeLineStructured
-            highlight={selected}
-            result={lineResult?.result}
-            syntaxError={syntaxError}
-            onDragStartInlineResult={handleDragStartInlineResult}
-            onDragStartCell={handleDragStartCell}
-            variableNameChild={varNameElem}
-            codeChild={childrenArray[1]}
-            unitPicker={unitPicker}
-            readOnly={isReadOnly}
-            showResult={element.showResult}
-            setShowResult={setShowResult}
-          />
-        )}
-      </CodeLineTeleport>
+      <CodeLineStructured
+        highlight={selected}
+        result={lineResult?.result}
+        syntaxError={syntaxError}
+        onDragStartInlineResult={handleDragStartInlineResult}
+        onDragStartCell={handleDragStartCell}
+        variableNameChild={varNameElem}
+        codeChild={childrenArray[1]}
+        unitPicker={unitPicker}
+        readOnly={isReadOnly}
+        insideLayout={insideLayout}
+        showResult={element.showResult}
+        setShowResult={setShowResult}
+      />
     </DraggableBlock>
   );
 };
@@ -240,6 +206,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const simpleValue = useContext(SimpleValueContext);
   const isReadOnly = useIsEditorReadOnly();
   const path = useNodePath(props.element);
+  const insideLayout = useInsideLayoutContext();
 
   const setLabel = useCallback(
     (newOption: string) => {
@@ -284,7 +251,11 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const onEditorChange = useCallback(() => {
     const shouldReset =
       isElement(props.element) &&
-      shouldResetContentEditable(editor, props.element.id, contentEditable);
+      shouldResetContentEditable(
+        editor,
+        props.element.id ?? '',
+        contentEditable
+      );
     if (shouldReset !== null) {
       setContentEditable(shouldReset);
     }
@@ -317,7 +288,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   ? { kind: 'number', unit: null }
                   : varResult?.result.type
               }
-              isValue={simpleValue != null}
+              formulaIcon={simpleValue == null && !insideLayout}
               contentEditable={contentEditable}
               readOnly={isReadOnly}
               onClick={handleCodeVariableDefinitionClick}

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -37,7 +38,7 @@ describe('encodes and decodes functions', () => {
         },
       ],
     });
-    await encodeFunction(view, 0, fn);
+    await encodeFunction(view, 0, fn, undefined);
     const [decoded] = await decodeFunction(view, 0);
     expect(decoded).toMatchObject(fn);
   });

@@ -1,6 +1,8 @@
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
+import { snapshot, Timeouts } from '../utils/src';
+import notebookSource from '../__fixtures__/013-new-welcome.json';
+import { doubleClickCell } from '../utils/page/Table';
 
 test('import image via upload @imports @images', async ({ testUser }) => {
   const { page, notebook } = testUser;
@@ -90,7 +92,7 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
   await test.step('importing csv file through csv panel with file', async () => {
     await notebook.addCSV({
       method: 'upload',
-      file: './__fixtures__/csv/accounts.csv',
+      file: '__fixtures__/csv/accounts.csv',
       varName: 'Variable',
     });
     await expect(async () => {
@@ -102,7 +104,7 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
     });
 
     await expect(
-      page.getByText('7108 rows, previewing rows 1 to 10')
+      page.getByText('7109 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
@@ -141,7 +143,8 @@ test('embed google slided deipad @embeds', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await notebook.focusOnBody();
   await notebook.addEmbed(
-    'https://docs.google.com/presentation/d/e/2PACX-1vR4fKEEmGwjs7JUioJup8U4ERoV7xkVc2NEJdhNlAfIQRo-uShVPz2EERzEef8K5vAoqr4TBgTO8dMC/embed?start=false&loop=false&delayms=3000'
+    'https://docs.google.com/presentation/d/e/2PACX-1vR4fKEEmGwjs7JUioJup8U4ERoV7xkVc2NEJdhNlAfIQRo-uShVPz2EERzEef8K5vAoqr4TBgTO8dMC/embed?start=false&loop=false&delayms=3000',
+    { typeManually: true }
   );
   await expect(
     page
@@ -168,9 +171,13 @@ test('embed pitch on deipad @embeds', async ({ testUser }) => {
 
 test('check calculations from CSVs imported with link work across tabs @imports @csv @tabs', async ({
   testUser,
+  unregisteredUser,
 }) => {
   test.slow();
   const { page, notebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let notebookLink = '';
 
   await notebook.focusOnBody();
   await notebook.closeSidebar();
@@ -180,7 +187,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       method: 'link',
       link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
       firstRowHeader: false,
-      varName: 'Variable',
+      varName: 'TableImported',
     });
 
     await expect(
@@ -189,14 +196,17 @@ test('check calculations from CSVs imported with link work across tabs @imports 
   });
 
   await test.step('add formula that uses the integration table', async () => {
+    await notebook.selectLastParagraph();
     await notebook.addFormula(
       'CalculationIntegrationTable',
-      'count(Variable.A)'
+      'count(TableImported.A)'
     );
-    await expect(page.getByTestId('number-result:20')).toBeVisible();
+    await expect(
+      page.getByTestId('code-line-result:20').getByTestId('number-result:20')
+    ).toBeVisible();
   });
 
-  await test.step('seperate calculation and source table into different tabs', async () => {
+  await test.step('separate calculation and source table into different tabs', async () => {
     await notebook.createTab('Another Tab');
     await notebook.selectTab('New Tab');
     await notebook.moveToTab(1, 'Another Tab');
@@ -209,7 +219,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await notebook.selectTab('New Tab');
 
     await expect(
-      page.getByTestId('integration-block').filter({ hasText: /Variable/ })
+      page.getByTestId('integration-block').filter({ hasText: /TableImported/ })
     ).toBeHidden();
   });
 
@@ -223,5 +233,146 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       page.getByTestId('number-result:20'),
       'Formula that uses integration from another tab has a calculation error or never loads'
     ).toBeVisible();
+    notebookLink = testUser.page.url();
+    await testUser.notebook.publishNotebook();
   });
+
+  await test.step('[unregisteredUser] can navigate to notebook with csv calculations', async () => {
+    await unregisteredUserPage.goto(notebookLink);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    await unregisteredUserNotebook.selectTab('New Tab');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
+    await expect(
+      unregisteredUserPage.getByTestId('number-result:20'),
+      'Formula that uses integration from another tab has a calculation error or never loads'
+    ).toBeVisible();
+    await unregisteredUserNotebook.selectTab('Another Tab');
+    await expect(
+      unregisteredUserPage.getByText('20 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+});
+
+test('csv integrations work when duplicating a notebook', async ({
+  testUser,
+  anotherRandomFreeUser,
+}) => {
+  test.slow();
+  const { page, notebook } = testUser;
+
+  await notebook.focusOnBody();
+  await notebook.closeSidebar();
+
+  await test.step('importing csv link through csv panel with link', async () => {
+    await notebook.addCSV({
+      method: 'upload',
+      file: './__fixtures__/csv/accounts.csv',
+      varName: 'Variable',
+    });
+    await expect(async () => {
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation').first()
+      ).toBeHidden();
+    }, 'CSV from file upload took too much time to load').toPass({
+      timeout: 1000,
+    });
+
+    await expect(
+      page.getByText('7109 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+
+  // Wait for CSV to be placed in the document.
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await notebook.page.waitForTimeout(5_000);
+
+  await test.step('publish notebook', async () => {
+    await notebook.focusOnBody();
+    await notebook.publishNotebook();
+  });
+
+  await test.step('Unregistered user can see integration', async () => {
+    await anotherRandomFreeUser.page.goto(page.url());
+
+    await expect(
+      page.getByText('7109 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+
+  await test.step('Unregistered user can duplicate notebook with integrations', async () => {
+    await anotherRandomFreeUser.notebook.topRightDuplicateNotebook.click();
+    await expect(anotherRandomFreeUser.notebook.notebookActions).toBeVisible();
+
+    await expect(
+      page.getByText('7109 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+  });
+});
+
+test('csv calculations propagate @csv', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  test.slow();
+  const { notebook } = testUser;
+  await testUser.importNotebook(notebookSource);
+  await testUser.notebook.waitForEditorToLoad();
+
+  await notebook.addCSV({
+    method: 'upload',
+    file: '__fixtures__/csv/funnel.csv',
+    varName: 'Funnel',
+  });
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await testUser.page.waitForTimeout(Timeouts.computerDelay);
+
+  // to be removed once smart refs autoresolve works on column refs
+  await notebook.addFormula(
+    'ClosedLookup',
+    `lookup(Funnel, Funnel.Stage == "Closed").London`
+  );
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await testUser.page.waitForTimeout(Timeouts.computerDelay);
+
+  // to be removed when autosesolve smart refs work on charts
+  await testUser.page.getByTestId('chart-settings-button').first().click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
+  await testUser.page.getByTestId('chart-settings-button').nth(1).click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
+  await testUser.page.getByTestId('chart-settings-button').nth(2).click();
+  await testUser.page.getByText('Source Table').click();
+  await testUser.page
+    .getByRole('menuitem', { name: 'Funnel', exact: true })
+    .click();
+
+  // to be removed when autoresolve smart refs work for cell tables
+  await doubleClickCell(testUser.page, 1, 1, 'ClosedQ3');
+  await testUser.page.keyboard.press('ControlOrMeta+A');
+  await testUser.page.keyboard.press('Backspace');
+  await testUser.page.keyboard.insertText('Clo');
+  await expect(testUser.page.getByText('We currently only')).toBeVisible();
+  await testUser.page.keyboard.press('Enter');
+  await testUser.page.reload();
+  await testUser.notebook.waitForEditorToLoad();
+
+  const sharedPageLocation = await testUser.notebook.publishNotebook();
+
+  await randomFreeUser.page.goto(sharedPageLocation!);
+  await randomFreeUser.notebook.waitForEditorToLoad();
+  // await randomFreeUser.notebook.checkCalculationErrors();
+  await snapshot(randomFreeUser.page, 'Notebook: Welcome to decipad 2.0');
 });

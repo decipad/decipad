@@ -31,14 +31,13 @@ import {
   URLRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import {
   useComputer,
-  useEditorController,
   useGlobalFindNode,
   useGlobalFindNodeEntry,
   useLiveConnectionWorker,
@@ -47,6 +46,8 @@ import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
+import { useEditorController } from '@decipad/notebook-state';
+import { formatError } from '@decipad/format';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -63,13 +64,25 @@ const useRunner = (
     switch (connectionType) {
       case 'csv':
       case 'gsheets':
-        const r = new URLRunner(worker, undefined, undefined, connectionType);
+        const r = new URLRunner(
+          worker,
+          undefined,
+          undefined,
+          connectionType,
+          notebookId
+        );
         r.setIsFirstRowHeader(true);
 
         return r;
       case 'notion':
       case 'mysql':
-        return new URLRunner(worker, undefined, undefined, connectionType);
+        return new URLRunner(
+          worker,
+          undefined,
+          undefined,
+          connectionType,
+          notebookId
+        );
       case 'codeconnection':
         return new CodeRunner(notebookId, computer, undefined);
       default:
@@ -102,9 +115,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
 
   useAnalytics();
 
-  const {
-    notebook: { id: notebookId },
-  } = useRouteParams(notebooks({}).notebook);
+  const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
   const runner = useRunner(notebookId, computer, connectionType!);
@@ -126,6 +137,12 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
       return;
     }
 
+    if (res?.type.kind === 'type-error') {
+      const error = formatError('en-US', res.type.errorCause);
+      onExecute((v) => [...v, { status: 'error', err: error }]);
+      return;
+    }
+
     onExecute((v) => [...v, { status: 'success', ok: true }]);
     setter({ rawResult: '', resultPreview: res });
   }, [queries, runner, setter, workspaceId]);
@@ -139,7 +156,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     loading
   );
 
-  useCreateIntegration(editor, runner);
+  useCreateIntegration(editor, runner, notebookId);
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
@@ -216,6 +233,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
   const findNode = useGlobalFindNode();
   const findNodeEntry = useGlobalFindNodeEntry();
+
   const controller = useEditorController();
 
   if (findNode == null || findNodeEntry == null || controller == null) {

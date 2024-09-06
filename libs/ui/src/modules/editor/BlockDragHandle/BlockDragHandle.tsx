@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import type { BlockDependents } from '@decipad/computer-interfaces';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -8,9 +9,10 @@ import {
   TopLevelValue,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import type { BlockDependents } from '@decipad/computer-interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { getNode } from '@udecode/plate-common';
 import {
   FC,
   HTMLProps,
@@ -19,18 +21,20 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Path } from 'slate';
 import {
+  Add,
   Chat,
-  Trash,
   Download,
   DragHandle,
   Duplicate,
+  FullWidthLayout,
   Hide,
   Link,
-  Sparkles,
-  Add,
-  Show,
   Move,
+  Show,
+  Sparkles,
+  Trash,
 } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import {
@@ -49,9 +53,6 @@ import {
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { Path } from 'slate';
-import { getNode } from '@udecode/plate-common';
 
 const gridStyles = once(() =>
   css({
@@ -74,6 +75,7 @@ const gridStyles = once(() =>
 
 const handleButtonStyle = css({
   borderRadius: '6px',
+  background: cssVar('backgroundMain'),
 
   ':hover': {
     background: cssVar('backgroundDefault'),
@@ -137,6 +139,7 @@ interface BlockDragHandleProps {
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
     text: string;
@@ -145,6 +148,7 @@ interface BlockDragHandleProps {
   };
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
   readonly path?: Path;
 }
@@ -167,10 +171,12 @@ export const BlockDragHandle = ({
   onDuplicate = noop,
   onMoveToTab,
   onCopyHref,
+  onMakeFullWidth,
   dependenciesForBlock,
   aiPanel,
   isDownloadable = false,
   onDownload = noop,
+  handleDownloadChart,
   path,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
@@ -306,6 +312,16 @@ export const BlockDragHandle = ({
               })}
             </MenuList>
           )}
+          {handleDownloadChart && (
+            <MenuItem
+              icon={<Download />}
+              onSelect={() => {
+                handleDownloadChart();
+              }}
+            >
+              Download chart
+            </MenuItem>
+          )}
           {isDownloadable && (
             <MenuItem icon={<Download />} onSelect={onDownload}>
               <p>Download as CSV</p>
@@ -316,6 +332,11 @@ export const BlockDragHandle = ({
           {isFlagEnabled('ENABLE_COMMENTS') && (
             <MenuItem icon={<Chat />} onSelect={onAnnotation}>
               Comment
+            </MenuItem>
+          )}
+          {onMakeFullWidth && (
+            <MenuItem icon={<FullWidthLayout />} onSelect={onMakeFullWidth}>
+              Full width
             </MenuItem>
           )}
           <MenuItem disabled>

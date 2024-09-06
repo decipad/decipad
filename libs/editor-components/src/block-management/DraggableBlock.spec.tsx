@@ -16,10 +16,7 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import {
-  EditorReadOnlyContext,
-  AnnotationsProvider,
-} from '@decipad/react-contexts';
+import { EditorReadOnlyContext } from '@decipad/react-contexts';
 import { BrowserRouter } from 'react-router-dom';
 
 let editor: PlateEditor;
@@ -46,21 +43,9 @@ beforeEach(() => {
   editor = createPlateEditor({ plugins });
 
   wrapper = ({ children }) => (
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        handleExpandedBlockId: () => {},
-        permission: 'WRITE',
-      }}
-    >
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>{children}</BrowserRouter>
-      </DndProvider>
-    </AnnotationsProvider>
+    <DndProvider backend={HTML5Backend}>
+      <BrowserRouter>{children}</BrowserRouter>
+    </DndProvider>
   );
 });
 
@@ -134,7 +119,40 @@ it('can delete the block', async () => {
   const [, secondDragHandle] = dragHandles;
   await userEvent.click(secondDragHandle);
 
-  expect(editor.children).toHaveChildrenText(['first', 'second']);
+  expect(editor.children).toMatchInlineSnapshot(`
+    [
+      {
+        "children": [
+          {
+            "text": "first",
+          },
+        ],
+        "id": "0",
+        "type": "p",
+      },
+      {
+        "children": [
+          {
+            "text": "second",
+          },
+        ],
+        "id": "1",
+        "type": "p",
+      },
+    ]
+  `);
   await userEvent.click(getByTitle(/trash/i));
-  expect(editor.children).toHaveChildrenText(['first']);
+  expect(editor.children).toMatchInlineSnapshot(`
+    [
+      {
+        "children": [
+          {
+            "text": "first",
+          },
+        ],
+        "id": "0",
+        "type": "p",
+      },
+    ]
+  `);
 });

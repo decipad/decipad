@@ -1,3 +1,4 @@
+import { it, describe, beforeEach, expect } from 'vitest';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -12,16 +13,15 @@ import type {
   PlateProps,
 } from '@udecode/plate-common';
 import {
-  createPlateEditor,
-  createPlugins,
   Plate,
   PlateContent,
+  createPlateEditor,
+  createPlugins,
 } from '@udecode/plate-common';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { VariableDef } from './VariableDef';
 import { BrowserRouter } from 'react-router-dom';
-import { AnnotationsProvider } from '@decipad/react-contexts';
+import { VariableDef } from './VariableDef';
 
 describe('Variable def expression element', () => {
   let plateProps: Omit<PlateProps, 'children'>;
@@ -29,6 +29,7 @@ describe('Variable def expression element', () => {
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
   >;
+
   beforeEach(() => {
     const inputPlugin: PlatePlugin = {
       key: ELEMENT_VARIABLE_DEF,
@@ -64,21 +65,9 @@ describe('Variable def expression element', () => {
     });
 
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
     );
   });
 
@@ -103,6 +92,7 @@ describe('Variable def slider element', () => {
   let wrapper: React.FC<
     React.PropsWithChildren<React.PropsWithChildren<unknown>>
   >;
+
   beforeEach(() => {
     const inputPlugin: PlatePlugin = {
       key: ELEMENT_VARIABLE_DEF,
@@ -142,21 +132,9 @@ describe('Variable def slider element', () => {
     });
 
     wrapper = ({ children }) => (
-      <AnnotationsProvider
-        value={{
-          annotations: [],
-          setAnnotations: () => {},
-          articleRef: { current: null },
-          scenarioId: null,
-          expandedBlockId: null,
-          handleExpandedBlockId: () => {},
-          permission: 'WRITE',
-        }}
-      >
-        <DndProvider backend={HTML5Backend}>
-          <BrowserRouter>{children}</BrowserRouter>
-        </DndProvider>
-      </AnnotationsProvider>
+      <DndProvider backend={HTML5Backend}>
+        <BrowserRouter>{children}</BrowserRouter>
+      </DndProvider>
     );
   });
 

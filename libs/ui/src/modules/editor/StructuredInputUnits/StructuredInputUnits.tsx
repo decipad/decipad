@@ -2,9 +2,10 @@
 import { commonCurrencies } from '@decipad/language-units';
 import { AST, currencyUnits, UnitOfMeasure } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
-import { FC, useCallback, useState } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
+  All,
   CaretDown,
   Dollar,
   Number,
@@ -13,7 +14,7 @@ import {
   Scale,
   Timer,
 } from '../../../icons';
-import { p13Medium } from '../../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../../primitives';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
@@ -21,7 +22,9 @@ import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;
   readonly onChangeUnit: (unit?: AST.Expression | '%' | undefined) => void;
+
   readonly readOnly?: boolean;
+  readonly variant?: 'normal' | 'colourful';
 }
 
 const ExpandableColumnsArr = [
@@ -30,7 +33,20 @@ const ExpandableColumnsArr = [
   ['Time', Timer],
   ['Currency', Dollar],
 ] as const;
+
 type ExpandableColumns = typeof ExpandableColumnsArr[number][0] | null;
+
+const CategoriesToIcon: Record<
+  Exclude<ExpandableColumns, null> | 'Percentage' | 'Number',
+  ReactNode
+> = {
+  Number: <Number />,
+  Distance: <Ruler />,
+  Weight: <Scale />,
+  Time: <Timer />,
+  Currency: <Dollar />,
+  Percentage: <Percentage />,
+};
 
 const presentableCurrencyUnits = currencyUnits.filter((unit) => {
   return commonCurrencies.includes(unit.name);
@@ -75,6 +91,7 @@ const unitCategories: Record<
     {}
   ),
 };
+
 const categoryAndCaretStyles = css([
   hideOnPrint,
   {
@@ -83,7 +100,6 @@ const categoryAndCaretStyles = css([
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: '8px',
   },
 ]);
 
@@ -114,6 +130,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   unit,
   onChangeUnit,
   readOnly = false,
+  variant = 'normal',
 }) => {
   // No sub menu can be open at the same time
   const [open, setOpen] = useState(false);
@@ -138,6 +155,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         display: 'inline-flex',
         cursor: readOnly ? 'default' : 'pointer',
         userSelect: 'none',
+        marginLeft: variant === 'normal' ? '4px' : 0,
       }}
       contentEditable={false}
     >
@@ -153,11 +171,34 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           onChangeOpen={setOpen}
           trigger={
             <span css={categoryAndCaretStyles}>
-              <span css={p13Medium}>
+              <span
+                css={[
+                  p14Medium,
+                  {
+                    display: 'inline-flex',
+                  },
+                  variant === 'colourful' && {
+                    color: cssVar('themeTextSubdued'),
+                  },
+                ]}
+              >
                 {/* Without text the icon has no line height, and so floats
                 upwards, hence the non-breaking space */}
                 {'\uFEFF'}
-                {stringUnit || 'Units'}
+                <span
+                  css={{
+                    display: 'inline-flex',
+                    gap: '2px',
+                    alignItems: 'center',
+                    svg: { width: '16px', height: '16px' },
+                  }}
+                >
+                  {(variant === 'colourful' &&
+                    CategoriesToIcon[stringUnit]) ?? <All />}
+                  <span css={{ lineHeight: 0, marginTop: '1px' }}>
+                    {stringUnit ?? 'Units'}
+                  </span>
+                </span>
               </span>
               <span
                 css={{

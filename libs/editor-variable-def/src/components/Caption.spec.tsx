@@ -1,4 +1,6 @@
+import { it, beforeEach, expect } from 'vitest';
 import { ELEMENT_CAPTION } from '@decipad/editor-types';
+import { ToastDisplay } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import type {
@@ -7,13 +9,13 @@ import type {
   PlateProps,
 } from '@udecode/plate-common';
 import {
-  createPlateEditor,
-  createPlugins,
   Plate,
   PlateContent,
+  createPlateEditor,
+  createPlugins,
 } from '@udecode/plate-common';
 import { Caption } from './Caption';
-import { ToastDisplay } from '@decipad/ui';
+import { BrowserRouter } from 'react-router-dom';
 
 let plateProps: Omit<PlateProps, 'children'>;
 let editor: PlateEditor;
@@ -37,13 +39,21 @@ beforeEach(() => {
 });
 
 it('renders the element properties', () => {
-  const { getByText } = render(
+  const { container } = render(
     <ToastDisplay>
       <Plate {...plateProps} editor={editor}>
         <PlateContent scrollSelectionIntoView={noop} />
       </Plate>
-    </ToastDisplay>
+    </ToastDisplay>,
+    {
+      wrapper({ children }) {
+        return <BrowserRouter>{children}</BrowserRouter>;
+      },
+    }
   );
 
-  expect(getByText('var')).toBeVisible();
+  const { innerHTML } = container;
+
+  expect(innerHTML).toContain('data-testid="input-widget-name"');
+  expect(innerHTML).toContain('var');
 });

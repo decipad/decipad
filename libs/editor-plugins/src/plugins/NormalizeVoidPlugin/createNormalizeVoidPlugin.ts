@@ -7,10 +7,9 @@ import type {
 } from '@decipad/editor-types';
 import {
   DEPRECATED_ELEMENT_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_FETCH,
   ELEMENT_IMPORT,
-  ELEMENT_PLOT,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
 } from '@decipad/editor-types';
 import {
   deleteText,
@@ -20,11 +19,11 @@ import {
 } from '@udecode/plate-common';
 import type { Path } from 'slate';
 import type { NormalizerReturnValue } from '@decipad/editor-plugin-factories';
-import { createNormalizerPluginFactory } from '@decipad/editor-plugin-factories';
 import {
+  createNormalizerPluginFactory,
   normalizeExcessProperties,
   normalizeMissingProperties,
-} from '../../utils/normalize';
+} from '@decipad/editor-plugin-factories';
 
 const VOID_TYPE_PROPERTIES = {
   [DEPRECATED_ELEMENT_TABLE_INPUT]: ['tableData'],
@@ -37,18 +36,6 @@ const VOID_TYPE_PROPERTIES = {
     'data-href',
     'data-provider',
     'data-varname',
-  ],
-  [ELEMENT_PLOT]: [
-    'title',
-    'colorScheme',
-    'sourceVarName',
-    'markType',
-    'xColumnName',
-    'yColumnName',
-    'sizeColumnName',
-    'colorColumnName',
-    'thetaColumnName',
-    'y2ColumnName',
   ],
   [DEPRECATED_ELEMENT_INPUT]: ['value', 'variableName'],
   [ELEMENT_IMPORT]: ['url', 'source', 'createdByUserId'],
@@ -69,17 +56,6 @@ const MISSING_ATTRIBUTE_GENERATOR = {
     'data-href': emptyString,
     'data-provider': emptyString,
     'data-varname': emptyString,
-  },
-  [ELEMENT_PLOT]: {
-    colorScheme: emptyString,
-    sourceVarName: emptyString,
-    markType: emptyString,
-    xColumnName: emptyString,
-    yColumnName: emptyString,
-    sizeColumnName: emptyString,
-    colorColumnName: emptyString,
-    thetaColumnName: emptyString,
-    y2ColumnName: emptyString,
   },
   [DEPRECATED_ELEMENT_INPUT]: {
     value: emptyString,

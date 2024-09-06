@@ -1,7 +1,6 @@
 /* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
-import { ControlPlus } from '../../utils/page/Editor';
 import path from 'path';
 import os from 'os';
 import Zip from 'adm-zip';
@@ -37,6 +36,10 @@ export class Notebook {
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
   readonly publishingSidebar: Locator;
+  readonly dataDrawer: Locator;
+  readonly dataDrawerWrapper: Locator;
+  readonly dataDrawerUnitPicker: Locator;
+  readonly commentsSidebar: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -70,6 +73,11 @@ export class Notebook {
     this.changeStatusMenu = page.getByRole('menuitem', {
       name: 'Change Status',
     });
+
+    this.dataDrawer = page.getByTestId('data-drawer');
+    this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
+    this.dataDrawerUnitPicker = page.getByTestId('data-drawer-unit-picker');
+    this.commentsSidebar = page.getByTestId('comment-sidebar');
   }
 
   /**
@@ -289,7 +297,7 @@ export class Notebook {
    */
   async deleteTab(selector: string | number) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page.getByTestId('tab-options-menu').getByText('Delete').click();
+    await this.page.getByText('Delete Tab').click();
   }
 
   /**
@@ -331,10 +339,7 @@ export class Notebook {
   async hideTab(selector: string | number) {
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Hide from reader')
-      .click();
+    await this.page.getByText('Hide from reader').click();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
   }
@@ -354,10 +359,7 @@ export class Notebook {
     await expect(
       this.page.getByRole('menuitem', { name: /Change icon/ })
     ).toBeDisabled();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByText('Show to reader')
-      .click();
+    await this.page.getByText('Show to reader').click();
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeHidden();
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
   }
@@ -405,10 +407,7 @@ export class Notebook {
     option: 'To the left' | 'To the right' | 'To the start' | 'To the end'
   ) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
-    await this.page
-      .getByTestId('tab-options-menu')
-      .getByRole('menuitem', { name: /Move tab/ })
-      .hover();
+    await this.page.getByRole('menuitem', { name: /Move tab/ }).hover();
     await this.page
       .getByRole('menuitem', { name: new RegExp(`${option}$`) })
       .first()
@@ -532,13 +531,16 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
-    await expect(this.notebookTitle).toBeVisible();
-    // make sure notebook is editable in 3s
-    await this.notebookTitle.click({ timeout: 3000 });
-    await ControlPlus(this.page, 'A');
-    await this.page.keyboard.press('Delete');
+    await expect(async () => {
+      await expect(this.notebookTitle).toBeVisible();
+      await this.notebookTitle.selectText();
+      await this.page.keyboard.press('Backspace');
+      await this.checkNotebookTitle('');
+    }).toPass();
     await this.notebookTitle.fill(title);
     await expect(this.notebookTitle).toHaveText(title);
+
+    // check topbar title also updated
     await expect(async () => {
       expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
         2
@@ -571,9 +573,9 @@ export class Notebook {
     }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
-    // checks menu had openned
+    // checks menu had opened
     await expect(
-      this.page.getByRole('menu'),
+      this.page.locator('#overflowing_editor_id').getByRole('menu'),
       'Block menu is visible'
     ).toBeVisible();
     await this.page.getByTestId(`menu-item-${command}`).first().click();
@@ -1112,9 +1114,19 @@ export class Notebook {
   );
    * ```
    */
-  async addEmbed(link: string) {
+  async addEmbed(
+    link: string,
+    options: { typeManually?: boolean } = { typeManually: false }
+  ) {
     await this.openEmbedUploader();
-    await this.page.getByPlaceholder('Paste the embed link here').fill(link);
+    // eslint-disable-next-line no-unused-expressions
+    options.typeManually
+      ? await this.page
+          .getByPlaceholder('Paste the embed link here')
+          .pressSequentially(link)
+      : await this.page
+          .getByPlaceholder('Paste the embed link here')
+          .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1185,10 +1197,16 @@ export class Notebook {
     }
 
     if (option.varName != null) {
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(Timeouts.tableDelay);
       await this.page.getByTestId('result-preview-input').dblclick();
-      await this.page.keyboard.type(option.varName);
+      await this.page.keyboard.type(option.varName, { delay: 100 });
+      await expect(this.page.getByText(option.varName).first()).toBeVisible();
     }
 
+    // A request is made before creating the integration. Which has to be waited for
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(2_000);
     await this.page.getByText('Continue').click();
   }
 
@@ -1362,6 +1380,35 @@ export class Notebook {
     return clipboardText;
   }
 
+  /**
+   * Publish current notebook (Analytics version).
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.publishNotebookV2();
+   * ```
+   */
+  async publishNotebookV2(notebookTitle?: string) {
+    await this.openPublishingSidebar();
+
+    await this.page.getByTestId('publish-tab').click();
+
+    await this.page.getByText('Make link public').click();
+    await this.page.getByText('Publish Link').click();
+    await this.page.getByText('Copy Link').click();
+
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    if (notebookTitle) {
+      expect(clipboardText).toContain('Welcome-to-Decipad');
+    }
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+    return clipboardText;
+  }
+
   async publishPrivateURL(): Promise<void> {
     await this.openPublishingSidebar();
 
@@ -1373,6 +1420,32 @@ export class Notebook {
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
+  }
+
+  async publishPrivateURLV2(notebookTitle?: string) {
+    await this.openPublishingSidebar();
+
+    await this.page.getByTestId('publish-tab').click();
+    await this.page.getByTestId('private-link-tab').click();
+    await expect(
+      this.page.getByText('Only people with the link can view this ')
+    ).toBeVisible();
+
+    await this.page.getByText('Make link private').click();
+    await this.page.getByText('Publish Link').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.chartsDelay);
+    await this.page.getByText('Copy Link').click();
+
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    if (notebookTitle) {
+      expect(clipboardText).toContain('Welcome-to-Decipad');
+    }
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+    return clipboardText;
   }
 
   /**
@@ -1554,8 +1627,9 @@ export class Notebook {
    */
   async download() {
     await this.notebookActions.click();
+    await this.page.getByText('Export').click();
     const exportButton = (await this.page.waitForSelector(
-      'div[role="menuitem"] span:has-text("Download")'
+      '[role="menuitem"]:has-text("JSON")'
     ))!;
     const [fileContent] = await Promise.all([
       this.waitForDownload(),
@@ -1575,7 +1649,7 @@ export class Notebook {
    *
    */
   async returnToWorkspace() {
-    await this.page.getByTestId('go-to-workspace').click();
+    await this.page.getByTestId('segment-button-trigger-back-to-home').click();
     await expect(this.page.getByTestId('new-notebook')).toBeVisible();
   }
 
@@ -1805,7 +1879,7 @@ export class Notebook {
 
         // check if integrations get stuck loading, the code base uses loading-results & loading-animation
         await expect(
-          this.page.getByTestId('loading-animation'),
+          this.page.getByTestId('loading-animation').first(),
           `loading blocks visible`
         ).toBeHidden();
       }).toPass({
@@ -1813,5 +1887,91 @@ export class Notebook {
         timeout: 20_000,
       });
     });
+  }
+
+  async dragMagicNumber(name: string) {
+    const getSelection = async (): Promise<
+      { x: number; y: number } | undefined
+    > => {
+      return this.page.evaluate(() => {
+        const selection = window.getSelection();
+        if (selection == null) {
+          return;
+        }
+
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+
+        return { x: rect.left, y: rect.top };
+      });
+    };
+
+    const selection = await getSelection();
+    expect(selection).toBeDefined();
+
+    await this.page
+      .getByTestId(`number-catalogue-${name}`)
+      .last()
+      .dragTo(this.page.locator('body'), { targetPosition: selection });
+  }
+
+  /**
+   * Add Comment to open comments thread
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addCommentToOpenThread('this is my comment');
+   * ```
+   */
+  async addCommentToOpenThread(comment: string) {
+    await this.page.getByPlaceholder('Add a comment').fill(comment);
+    await this.page.keyboard.press('Enter');
+  }
+
+  /**
+   * Opens the comments sidebar
+   *
+   * Or it doesn't do anything if the comments sidebar is already opened.
+   *
+   */
+  public async openCommentsSidebar(): Promise<void> {
+    if (await this.isCommentSidebarOpen()) {
+      return;
+    }
+    await this.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .click();
+  }
+
+  /**
+   * Add Comment to notebook block
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addCommentToBlock(0,'this is my comment');
+   * ```
+   */
+  public async addCommentToBlock(
+    block: number,
+    comment: string
+  ): Promise<void> {
+    await this.page.getByTestId('drag-handle').nth(block).hover();
+    await this.page.getByRole('button', { name: 'Chat' }).nth(block).click();
+    await this.addCommentToOpenThread(comment);
+  }
+
+  public async closeCommentsSidebar(): Promise<void> {
+    if (!(await this.isCommentSidebarOpen())) {
+      return;
+    }
+    await this.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .click();
+  }
+
+  public async isCommentSidebarOpen(): Promise<boolean> {
+    return this.commentsSidebar.isVisible();
   }
 }

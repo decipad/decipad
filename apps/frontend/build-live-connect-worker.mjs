@@ -1,5 +1,4 @@
 import { build } from 'esbuild';
-import { wasmLoader } from 'esbuild-plugin-wasm';
 
 await build({
   entryPoints: ['../../libs/live-connect/src/notebook/index.ts'],
@@ -14,8 +13,9 @@ await build({
     global: 'globalThis',
     'process.env.NODE_ENV': '"production"',
   },
-
-  plugins: [wasmLoader()],
+  loader: {
+    '.wasm': 'empty',
+  },
 });
 
 // Important that this one comes second.
@@ -30,9 +30,13 @@ await build({
   logLevel: 'info',
   define: {
     global: 'globalThis',
+    'import.meta.env.VITE_GOOGLESHEETS_API_KEY':
+      `"${process.env.VITE_GOOGLESHEETS_API_KEY}"` ?? '""',
   },
 
-  plugins: [wasmLoader({ mode: 'embedded' })],
+  loader: {
+    '.wasm': 'empty',
+  },
 });
 
 // console.log(JSON.stringify(out.metafile));

@@ -17,7 +17,7 @@ export { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 
 // Layout
 export const ELEMENT_CALLOUT = 'callout';
-export const ELEMENT_COLUMNS = 'columns';
+export const ELEMENT_LAYOUT = 'columns';
 export const ELEMENT_HR = 'divider';
 
 // inputs
@@ -41,6 +41,7 @@ export const ELEMENT_DISPLAY = 'display';
 export const DEPRECATED_ELEMENT_INPUT = 'input';
 
 // Inlines
+// @deprecated this element is no longer used.
 export const ELEMENT_INLINE_NUMBER = 'inline-number';
 
 // tables
@@ -96,4 +97,6 @@ export const ELEMENT_SUBMIT_FORM = 'submit-form';
 
 // Tabs
 export const ELEMENT_TAB = 'tab';
+export const ELEMENT_DATA_TAB = 'data-tab';
+export const ELEMENT_DATA_TAB_CHILDREN = 'data-tab-children';
 export const ELEMENT_TITLE = 'title';

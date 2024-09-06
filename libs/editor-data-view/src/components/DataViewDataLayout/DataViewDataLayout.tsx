@@ -7,9 +7,9 @@ import type { AggregationKind, Column } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
-import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
 import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
+import { DataViewTableHeader } from '../DataViewTableHeader/DataViewTableHeader';
 
 export interface DataViewLayoutProps {
   element: DataViewElement;
@@ -47,7 +47,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
     tableName,
-    blockId: element.id,
+    blockId: element.id ?? '',
     columns,
     aggregationTypes,
     roundings,

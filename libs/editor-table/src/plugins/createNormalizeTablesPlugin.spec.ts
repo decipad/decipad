@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { beforeEach, expect, describe, it, vi } from 'vitest';
 import type { TEditor, TElement } from '@udecode/plate-common';
 import { createPlateEditor, normalizeEditor } from '@udecode/plate-common';
 import {
@@ -60,7 +60,7 @@ describe('normalizeTables plugin', () => {
                   "type": "table-var-name",
                 },
               ],
-              "id": undefined,
+              "id": "",
               "type": "table-caption",
             },
             {
@@ -225,7 +225,7 @@ describe('normalizeTables plugin', () => {
                   "type": "table-var-name",
                 },
               ],
-              "id": undefined,
+              "id": "",
               "type": "table-caption",
             },
             {

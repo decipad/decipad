@@ -1,9 +1,12 @@
+import { expect, describe, it } from 'vitest';
 import { N } from '@decipad/number';
 import { Unknown } from '@decipad/language-interfaces';
 import { ScopedRealm, Value, buildType, makeInferContext } from '..';
 import { treeToTable } from './treeToTable';
 
 describe('treeToTable value', () => {
+  const emptyMeta = undefined;
+
   it('works on empty tree value', async () => {
     const tableValue = await treeToTable.value(
       new ScopedRealm(undefined, makeInferContext()),
@@ -15,8 +18,9 @@ describe('treeToTable value', () => {
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
-        "columnNames": Array [],
-        "columns": Array [],
+        "columnNames": [],
+        "columns": [],
+        "meta": undefined,
       }
     `);
   });
@@ -35,19 +39,23 @@ describe('treeToTable value', () => {
         [
           {
             name: 'Col1',
-            aggregation: { type: { kind: 'number' }, value: N(1) },
+            aggregation: {
+              type: { kind: 'number' },
+              value: N(1),
+              meta: emptyMeta,
+            },
           },
         ]
       )
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
         ],
-        "columns": Array [
+        "columns": [
           Column {
-            "_values": Array [
+            "_values": [
               NumberValue {
                 "value": DeciNumber {
                   "d": 1n,
@@ -60,9 +68,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -85,7 +95,11 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -96,7 +110,11 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -107,7 +125,11 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -117,12 +139,12 @@ describe('treeToTable value', () => {
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
         ],
-        "columns": Array [
+        "columns": [
           Column {
-            "_values": Array [
+            "_values": [
               NumberValue {
                 "value": DeciNumber {
                   "d": 1n,
@@ -151,9 +173,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -180,7 +204,11 @@ describe('treeToTable value', () => {
                 [
                   {
                     name: 'Col2',
-                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                    aggregation: {
+                      type: { kind: 'number' },
+                      value: N(1),
+                      meta: emptyMeta,
+                    },
                   },
                 ]
               ),
@@ -188,11 +216,19 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
               {
                 name: 'Col2',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -202,13 +238,13 @@ describe('treeToTable value', () => {
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
         ],
-        "columns": Array [
+        "columns": [
           Column {
-            "_values": Array [
+            "_values": [
               NumberValue {
                 "value": DeciNumber {
                   "d": 1n,
@@ -221,25 +257,23 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
           Column {
-            "_values": Array [
-              NumberValue {
-                "value": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
+            "_values": [
+              StringValue {
+                "value": "1",
               },
             ],
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });
@@ -266,7 +300,11 @@ describe('treeToTable value', () => {
                 [
                   {
                     name: 'Col2',
-                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                    aggregation: {
+                      type: { kind: 'number' },
+                      value: N(1),
+                      meta: emptyMeta,
+                    },
                   },
                 ]
               ),
@@ -274,11 +312,19 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
               {
                 name: 'Col2',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -293,7 +339,11 @@ describe('treeToTable value', () => {
                 [
                   {
                     name: 'Col2',
-                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                    aggregation: {
+                      type: { kind: 'number' },
+                      value: N(1),
+                      meta: emptyMeta,
+                    },
                   },
                 ]
               ),
@@ -301,11 +351,19 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
               {
                 name: 'Col2',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -320,7 +378,11 @@ describe('treeToTable value', () => {
                 [
                   {
                     name: 'Col2',
-                    aggregation: { type: { kind: 'number' }, value: N(1) },
+                    aggregation: {
+                      type: { kind: 'number' },
+                      value: N(1),
+                      meta: emptyMeta,
+                    },
                   },
                 ]
               ),
@@ -328,11 +390,19 @@ describe('treeToTable value', () => {
             [
               {
                 name: 'Col1',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
               {
                 name: 'Col2',
-                aggregation: { type: { kind: 'number' }, value: N(1) },
+                aggregation: {
+                  type: { kind: 'number' },
+                  value: N(1),
+                  meta: emptyMeta,
+                },
               },
             ]
           ),
@@ -342,13 +412,13 @@ describe('treeToTable value', () => {
     );
     expect(tableValue).toMatchInlineSnapshot(`
       Table {
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
         ],
-        "columns": Array [
+        "columns": [
           Column {
-            "_values": Array [
+            "_values": [
               NumberValue {
                 "value": DeciNumber {
                   "d": 1n,
@@ -377,31 +447,99 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
           Column {
-            "_values": Array [
-              NumberValue {
-                "value": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
+            "_values": [
+              StringValue {
+                "value": "1",
               },
-              NumberValue {
-                "value": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
+              StringValue {
+                "value": "1",
               },
+              StringValue {
+                "value": "1",
+              },
+            ],
+            "dataCache": undefined,
+            "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "meta": undefined,
+            "rowCountCache": undefined,
+          },
+        ],
+        "meta": undefined,
+      }
+    `);
+  });
+
+  it('works on a two column 1 row tree value with dates', async () => {
+    const tableValue = await treeToTable.value(
+      new ScopedRealm(undefined, makeInferContext()),
+      buildType.tree({
+        columnNames: ['Col1', 'Col2'],
+        columnTypes: [buildType.date('month'), buildType.number()],
+      }),
+      Value.Tree.from(
+        Unknown,
+        undefined,
+        [
+          Value.Tree.from(
+            1234567891234n,
+            undefined,
+            [
+              Value.Tree.from(
+                N(10),
+                undefined,
+                [],
+                [
+                  {
+                    name: 'Col2',
+                  },
+                ]
+              ),
+            ],
+            [
+              {
+                name: 'Col1',
+              },
+              {
+                name: 'Col2',
+              },
+            ]
+          ),
+        ],
+        []
+      )
+    );
+    expect(tableValue).toMatchInlineSnapshot(`
+      Table {
+        "columnNames": [
+          "Col1",
+          "Col2",
+        ],
+        "columns": [
+          Column {
+            "_values": [
+              DateValue {
+                "moment": 1233446400000n,
+                "specificity": "month",
+              },
+            ],
+            "dataCache": undefined,
+            "defaultValue": undefined,
+            "dimensionsCache": undefined,
+            "meta": undefined,
+            "rowCountCache": undefined,
+          },
+          Column {
+            "_values": [
               NumberValue {
                 "value": DeciNumber {
                   "d": 1n,
                   "infinite": false,
-                  "n": 1n,
+                  "n": 10n,
                   "s": 1n,
                 },
               },
@@ -409,9 +547,11 @@ describe('treeToTable value', () => {
             "dataCache": undefined,
             "defaultValue": undefined,
             "dimensionsCache": undefined,
+            "meta": undefined,
             "rowCountCache": undefined,
           },
         ],
+        "meta": undefined,
       }
     `);
   });

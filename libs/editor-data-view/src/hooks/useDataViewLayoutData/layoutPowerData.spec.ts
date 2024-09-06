@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { nanoid } from 'nanoid';
 import { type Result, type AST, Unknown } from '@decipad/language-interfaces';
 import type { IdentifiedBlock, Program } from '@decipad/computer-interfaces';
@@ -65,6 +66,7 @@ describe('layoutPowerData', () => {
     ) as Result.Result<'tree'>;
     expect(tree).toMatchInlineSnapshot(`
       {
+        "meta": undefined,
         "type": {
           "columnNames": [
             "Column1",
@@ -158,6 +160,7 @@ describe('layoutPowerData', () => {
     ) as Result.Result<'tree'>;
     expect(tree).toMatchInlineSnapshot(`
       {
+        "meta": undefined,
         "type": {
           "columnNames": [
             "Column1",
@@ -182,6 +185,7 @@ describe('layoutPowerData', () => {
           "columns": [
             {
               "aggregation": {
+                "meta": undefined,
                 "type": {
                   "kind": "number",
                   "unit": null,

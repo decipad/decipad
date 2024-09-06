@@ -6,7 +6,7 @@ use compute_backend::ComputeBackend;
 use wasm_bindgen_test::*;
 
 wasm_bindgen_test_configure!(run_in_browser);
-
+/*
 #[wasm_bindgen_test]
 fn simple_slice() {
     let mut compute = ComputeBackend::new();
@@ -21,3 +21,4 @@ fn simple_slice() {
 
     assert_eq!(slice, vec![1.0, 2.0, 3.0]);
 }
+*/

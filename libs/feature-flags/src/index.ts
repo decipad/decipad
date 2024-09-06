@@ -25,6 +25,11 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   'ENABLE_COMMENTS',
   'GOOGLE_SHEET_INTEGRATION',
+  'PRIVATE_LINK_ANALYTICS',
+
+  'DATA_DRAWER',
+
+  'NAV_SIDEBAR',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -74,6 +79,7 @@ let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: false,
   ENABLE_COMMENTS: true,
   NOTION_CONNECTIONS: true,
+  DATA_DRAWER: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
@@ -89,7 +95,7 @@ const envDefaults: Record<string, boolean> = {
   development: true,
 };
 
-const inJest = typeof jest !== 'undefined' || process.env.NODE_ENV === 'test';
+const inJest = process.env.NODE_ENV === 'test';
 const inE2E = 'navigator' in globalThis && navigator.webdriver;
 
 export const isFlagEnabled = (flag: Flag): boolean =>

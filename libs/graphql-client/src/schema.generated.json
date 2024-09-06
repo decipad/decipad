@@ -14,7 +14,32 @@
         "kind": "OBJECT",
         "name": "Annotation",
         "description": null,
+        "isOneOf": null,
         "fields": [
+          {
+            "name": "alias",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "OBJECT",
+              "name": "PadAlias",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "alias_id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
           {
             "name": "block_id",
             "description": null,
@@ -92,6 +117,18 @@
             "deprecationReason": null
           },
           {
+            "name": "meta",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "pad_id",
             "description": null,
             "args": [],
@@ -120,6 +157,22 @@
             "deprecationReason": null
           },
           {
+            "name": "type",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "user",
             "description": null,
             "args": [],
@@ -136,13 +189,9 @@
             "description": null,
             "args": [],
             "type": {
-              "kind": "NON_NULL",
-              "name": null,
-              "ofType": {
-                "kind": "SCALAR",
-                "name": "String",
-                "ofType": null
-              }
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
             },
             "isDeprecated": false,
             "deprecationReason": null
@@ -157,6 +206,7 @@
         "kind": "OBJECT",
         "name": "AnnotationUser",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "avatar",
@@ -212,6 +262,7 @@
         "kind": "OBJECT",
         "name": "Attachment",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "createdAt",
@@ -395,6 +446,7 @@
         "kind": "ENUM",
         "name": "AttachmentOwnership",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -418,6 +470,7 @@
         "kind": "UNION",
         "name": "AttachmentResource",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -439,6 +492,7 @@
         "kind": "SCALAR",
         "name": "Boolean",
         "description": "The `Boolean` scalar type represents `true` or `false`.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -449,6 +503,7 @@
         "kind": "OBJECT",
         "name": "CheckoutSessionInfo",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "clientSecret",
@@ -484,6 +539,7 @@
         "kind": "OBJECT",
         "name": "CreateAttachmentForm",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "fields",
@@ -551,6 +607,7 @@
         "kind": "INPUT_OBJECT",
         "name": "CreateOrUpdateSnapshotInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -630,6 +687,7 @@
         "kind": "OBJECT",
         "name": "CreditPricePlan",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "credits",
@@ -753,6 +811,7 @@
         "kind": "OBJECT",
         "name": "CreditsPlan",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "description",
@@ -828,6 +887,7 @@
         "kind": "SCALAR",
         "name": "DateTime",
         "description": "A date-time string at UTC, such as 2007-12-03T10:15:30Z, compliant with the `date-time` format outlined in section 5.6 of the RFC 3339 profile of the ISO 8601 standard for representation of dates and times using the Gregorian calendar.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -838,6 +898,7 @@
         "kind": "OBJECT",
         "name": "ExternalDataSource",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "access",
@@ -1017,6 +1078,7 @@
         "kind": "INPUT_OBJECT",
         "name": "ExternalDataSourceCreateInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -1112,6 +1174,7 @@
         "kind": "ENUM",
         "name": "ExternalDataSourceOwnership",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1135,6 +1198,7 @@
         "kind": "INPUT_OBJECT",
         "name": "ExternalDataSourceUpdateInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -1182,6 +1246,7 @@
         "kind": "OBJECT",
         "name": "ExternalKey",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "access",
@@ -1273,6 +1338,7 @@
         "kind": "ENUM",
         "name": "ExternalProvider",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1356,6 +1422,7 @@
         "kind": "SCALAR",
         "name": "Float",
         "description": "The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](https://en.wikipedia.org/wiki/IEEE_floating_point).",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1366,6 +1433,7 @@
         "kind": "ENUM",
         "name": "Gist",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1383,6 +1451,7 @@
         "kind": "INPUT_OBJECT",
         "name": "GoalFulfilmentInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -1410,6 +1479,7 @@
         "kind": "ENUM",
         "name": "HTTPMethods",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1475,6 +1545,7 @@
         "kind": "SCALAR",
         "name": "ID",
         "description": "The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as `\"4\"`) or integer (such as `4`) input value will be accepted as an ID.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1485,6 +1556,7 @@
         "kind": "SCALAR",
         "name": "Int",
         "description": "The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -1495,6 +1567,7 @@
         "kind": "OBJECT",
         "name": "KeyValue",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "key",
@@ -1538,6 +1611,7 @@
         "kind": "INPUT_OBJECT",
         "name": "LogEntry",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -1597,6 +1671,7 @@
         "kind": "INPUT_OBJECT",
         "name": "LogInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -1648,7 +1723,102 @@
         "kind": "OBJECT",
         "name": "Mutation",
         "description": null,
+        "isOneOf": null,
         "fields": [
+          {
+            "name": "addAlias",
+            "description": null,
+            "args": [
+              {
+                "name": "alias",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "padId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "OBJECT",
+                "name": "PadAlias",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "addAttachmentToPad",
+            "description": null,
+            "args": [
+              {
+                "name": "attachmentId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "padId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "OBJECT",
+              "name": "Attachment",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
           {
             "name": "addNotebookToSection",
             "description": null,
@@ -1876,6 +2046,18 @@
             "description": null,
             "args": [
               {
+                "name": "aliasId",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
                 "name": "blockId",
                 "description": null,
                 "type": {
@@ -1908,6 +2090,18 @@
                 "deprecationReason": null
               },
               {
+                "name": "meta",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
                 "name": "padId",
                 "description": null,
                 "type": {
@@ -1930,6 +2124,22 @@
                   "kind": "SCALAR",
                   "name": "String",
                   "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "type",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
                 },
                 "defaultValue": null,
                 "isDeprecated": false,
@@ -2787,6 +2997,79 @@
             "deprecationReason": null
           },
           {
+            "name": "recordPadEvent",
+            "description": null,
+            "args": [
+              {
+                "name": "aliasId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "meta",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "name",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "padId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "refreshExternalDataToken",
             "description": null,
             "args": [
@@ -2815,6 +3098,35 @@
                 "name": "String",
                 "ofType": null
               }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "removeAlias",
+            "description": null,
+            "args": [
+              {
+                "name": "id",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "ID",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
             },
             "isDeprecated": false,
             "deprecationReason": null
@@ -3940,6 +4252,112 @@
             "deprecationReason": null
           },
           {
+            "name": "unsafeDevOnlyPermissionOverride",
+            "description": null,
+            "args": [
+              {
+                "name": "id",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "permissionType",
+                "description": null,
+                "type": {
+                  "kind": "ENUM",
+                  "name": "PermissionType",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "resourceType",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "ExternalDataSourceOwnership",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Boolean",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "unsafeDevOnlyPlanOverride",
+            "description": null,
+            "args": [
+              {
+                "name": "plan",
+                "description": null,
+                "type": {
+                  "kind": "ENUM",
+                  "name": "SubscriptionPlansNames",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "workspaceId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Boolean",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "unshareExternalDataSourceWithRole",
             "description": null,
             "args": [
@@ -4615,6 +5033,7 @@
         "kind": "OBJECT",
         "name": "NewResourceQuotaLimit",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "newQuotaLimit",
@@ -4642,6 +5061,7 @@
         "kind": "ENUM",
         "name": "PUBLISH_STATE",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -4671,6 +5091,7 @@
         "kind": "OBJECT",
         "name": "Pad",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "access",
@@ -4683,6 +5104,30 @@
                 "kind": "OBJECT",
                 "name": "ResourceAccess",
                 "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "aliases",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "OBJECT",
+                    "name": "PadAlias",
+                    "ofType": null
+                  }
+                }
               }
             },
             "isDeprecated": false,
@@ -5028,8 +5473,109 @@
       },
       {
         "kind": "OBJECT",
+        "name": "PadAlias",
+        "description": null,
+        "isOneOf": null,
+        "fields": [
+          {
+            "name": "alias",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "annotations",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Annotation",
+                  "ofType": null
+                }
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "events",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PadEvent",
+                  "ofType": null
+                }
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "pad_id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "OBJECT",
         "name": "PadChanges",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "added",
@@ -5113,6 +5659,7 @@
         "kind": "OBJECT",
         "name": "PadConnectionParams",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "token",
@@ -5153,9 +5700,98 @@
         "possibleTypes": null
       },
       {
+        "kind": "OBJECT",
+        "name": "PadEvent",
+        "description": null,
+        "isOneOf": null,
+        "fields": [
+          {
+            "name": "alias_id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "created_at",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Float",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "ID",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "meta",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "name",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
         "kind": "INPUT_OBJECT",
         "name": "PadInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -5271,6 +5907,7 @@
         "kind": "OBJECT",
         "name": "PadSnapshot",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "createdAt",
@@ -5346,6 +5983,7 @@
         "kind": "INPUT_OBJECT",
         "name": "PageInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -5385,6 +6023,7 @@
         "kind": "UNION",
         "name": "Pageable",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -5401,6 +6040,7 @@
         "kind": "OBJECT",
         "name": "PagedPadResult",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "count",
@@ -5480,6 +6120,7 @@
         "kind": "OBJECT",
         "name": "PagedResult",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "count",
@@ -5559,6 +6200,7 @@
         "kind": "OBJECT",
         "name": "PagedTemplateSearchResult",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "count",
@@ -5638,6 +6280,7 @@
         "kind": "OBJECT",
         "name": "Permission",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -5757,6 +6400,7 @@
         "kind": "ENUM",
         "name": "PermissionType",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -5786,6 +6430,7 @@
         "kind": "OBJECT",
         "name": "Query",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "featuredPad",
@@ -5795,6 +6440,43 @@
               "kind": "OBJECT",
               "name": "Pad",
               "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "getAliasesByPadId",
+            "description": null,
+            "args": [
+              {
+                "name": "padId",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "PadAlias",
+                  "ofType": null
+                }
+              }
             },
             "isDeprecated": false,
             "deprecationReason": null
@@ -6524,6 +7206,7 @@
         "kind": "OBJECT",
         "name": "ResourceAccess",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -6599,6 +7282,7 @@
         "kind": "ENUM",
         "name": "ResourceTypes",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -6628,6 +7312,7 @@
         "kind": "OBJECT",
         "name": "ResourceUsage",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "consumption",
@@ -6699,6 +7384,7 @@
         "kind": "OBJECT",
         "name": "Role",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "createdAt",
@@ -6810,6 +7496,7 @@
         "kind": "OBJECT",
         "name": "RoleAccess",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -6897,6 +7584,7 @@
         "kind": "INPUT_OBJECT",
         "name": "RoleInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -6940,6 +7628,7 @@
         "kind": "OBJECT",
         "name": "RoleInvitation",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "expires_at",
@@ -7011,6 +7700,7 @@
         "kind": "OBJECT",
         "name": "Secret",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -7066,6 +7756,7 @@
         "kind": "OBJECT",
         "name": "SecretAccess",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -7125,6 +7816,7 @@
         "kind": "INPUT_OBJECT",
         "name": "SecretInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -7168,6 +7860,7 @@
         "kind": "OBJECT",
         "name": "Section",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "color",
@@ -7279,6 +7972,7 @@
         "kind": "OBJECT",
         "name": "SectionChanges",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "added",
@@ -7362,6 +8056,7 @@
         "kind": "INPUT_OBJECT",
         "name": "SectionInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -7397,6 +8092,7 @@
         "kind": "OBJECT",
         "name": "ShareInvitation",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "email",
@@ -7420,6 +8116,7 @@
         "kind": "OBJECT",
         "name": "ShareWithEmailInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "email",
@@ -7479,6 +8176,7 @@
         "kind": "OBJECT",
         "name": "ShareWithRoleInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -7538,6 +8236,7 @@
         "kind": "OBJECT",
         "name": "ShareWithSecretInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -7581,6 +8280,7 @@
         "kind": "OBJECT",
         "name": "ShareWithUserInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -7640,6 +8340,7 @@
         "kind": "OBJECT",
         "name": "SharedResource",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -7695,6 +8396,7 @@
         "kind": "OBJECT",
         "name": "SharedWith",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "pendingInvitations",
@@ -7778,6 +8480,7 @@
         "kind": "OBJECT",
         "name": "SharedWithRole",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -7837,6 +8540,7 @@
         "kind": "OBJECT",
         "name": "SharedWithUser",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -7896,6 +8600,7 @@
         "kind": "SCALAR",
         "name": "String",
         "description": "The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -7906,6 +8611,7 @@
         "kind": "OBJECT",
         "name": "Subscription",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "hello",
@@ -8056,6 +8762,7 @@
         "kind": "ENUM",
         "name": "SubscriptionPaymentStatus",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -8085,6 +8792,7 @@
         "kind": "OBJECT",
         "name": "SubscriptionPlan",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "credits",
@@ -8272,6 +8980,7 @@
         "kind": "ENUM",
         "name": "SubscriptionPlansNames",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -8313,6 +9022,7 @@
         "kind": "ENUM",
         "name": "SubscriptionStatus",
         "description": null,
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -8372,6 +9082,7 @@
         "kind": "OBJECT",
         "name": "TagChanges",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "added",
@@ -8431,6 +9142,7 @@
         "kind": "OBJECT",
         "name": "TagRecord",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "tag",
@@ -8474,6 +9186,7 @@
         "kind": "OBJECT",
         "name": "TemplateSearchResult",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "notebook",
@@ -8513,6 +9226,7 @@
         "kind": "OBJECT",
         "name": "TemplateSearchResultNotebook",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "icon",
@@ -8568,6 +9282,7 @@
         "kind": "OBJECT",
         "name": "UnshareWithRoleInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -8611,6 +9326,7 @@
         "kind": "OBJECT",
         "name": "UnshareWithUserInput",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -8654,6 +9370,7 @@
         "kind": "OBJECT",
         "name": "User",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "createdAt",
@@ -8797,6 +9514,7 @@
         "kind": "OBJECT",
         "name": "UserAccess",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "canComment",
@@ -8876,6 +9594,7 @@
         "kind": "INPUT_OBJECT",
         "name": "UserInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -8935,6 +9654,7 @@
         "kind": "INPUT_OBJECT",
         "name": "UsernameInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -8962,6 +9682,7 @@
         "kind": "OBJECT",
         "name": "Workspace",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "access",
@@ -9254,6 +9975,7 @@
         "kind": "OBJECT",
         "name": "WorkspaceAccess",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -9321,6 +10043,7 @@
         "kind": "OBJECT",
         "name": "WorkspaceExecutedQuery",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "id",
@@ -9404,6 +10127,7 @@
         "kind": "INPUT_OBJECT",
         "name": "WorkspaceInput",
         "description": null,
+        "isOneOf": false,
         "fields": null,
         "inputFields": [
           {
@@ -9431,6 +10155,7 @@
         "kind": "OBJECT",
         "name": "WorkspaceSubscription",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "credits",
@@ -9582,6 +10307,7 @@
         "kind": "OBJECT",
         "name": "WorkspacesChanges",
         "description": null,
+        "isOneOf": null,
         "fields": [
           {
             "name": "added",
@@ -9665,6 +10391,7 @@
         "kind": "OBJECT",
         "name": "__Directive",
         "description": "A Directive provides a way to describe alternate runtime execution and type validation behavior in a GraphQL document.\n\nIn some cases, you need to provide options to alter GraphQL's execution behavior in ways field arguments will not suffice, such as conditionally including or skipping a field. Directives provide this by describing additional information to the executor.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "name",
@@ -9781,6 +10508,7 @@
         "kind": "ENUM",
         "name": "__DirectiveLocation",
         "description": "A Directive can be adjacent to many parts of the GraphQL language, a __DirectiveLocation describes one such possible adjacencies.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -9906,6 +10634,7 @@
         "kind": "OBJECT",
         "name": "__EnumValue",
         "description": "One possible value for a given Enum. Enum values are unique values, not a placeholder for a string or numeric value. However an Enum value is returned in a JSON response as a string.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "name",
@@ -9973,6 +10702,7 @@
         "kind": "OBJECT",
         "name": "__Field",
         "description": "Object and Interface types are described by a list of Fields, each of which has a name, potentially a list of arguments, and a return type.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "name",
@@ -10093,6 +10823,7 @@
         "kind": "OBJECT",
         "name": "__InputValue",
         "description": "Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "name",
@@ -10188,6 +10919,7 @@
         "kind": "OBJECT",
         "name": "__Schema",
         "description": "A GraphQL Schema defines the capabilities of a GraphQL server. It exposes all available types and directives on the server, as well as the entry points for query, mutation, and subscription operations.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "description",
@@ -10299,6 +11031,7 @@
         "kind": "OBJECT",
         "name": "__Type",
         "description": "The fundamental unit of any GraphQL Schema is the type. There are many kinds of types in GraphQL as represented by the `__TypeKind` enum.\n\nDepending on the kind of a type, certain fields describe information about that type. Scalar types provide no information beyond a name, description and optional `specifiedByURL`, while Enum types provide their values. Object and Interface types provide the fields they describe. Abstract types, Union and Interface, provide the Object types possible at runtime. List and NonNull types compose other types.",
+        "isOneOf": null,
         "fields": [
           {
             "name": "kind",
@@ -10502,6 +11235,18 @@
             },
             "isDeprecated": false,
             "deprecationReason": null
+          },
+          {
+            "name": "isOneOf",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
           }
         ],
         "inputFields": null,
@@ -10513,6 +11258,7 @@
         "kind": "ENUM",
         "name": "__TypeKind",
         "description": "An enum describing what kind of type a given `__Type` is.",
+        "isOneOf": null,
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -10622,6 +11368,15 @@
             "deprecationReason": null
           }
         ]
+      },
+      {
+        "name": "oneOf",
+        "description": "Indicates exactly one field must be supplied and this field must not be `null`.",
+        "isRepeatable": false,
+        "locations": [
+          "INPUT_OBJECT"
+        ],
+        "args": []
       },
       {
         "name": "skip",

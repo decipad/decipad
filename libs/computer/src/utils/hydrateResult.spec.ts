@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import type { Result, Unit } from '@decipad/language-interfaces';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { hydrateResult } from './hydrateResult';
@@ -31,15 +32,16 @@ describe('hydrateResult result', () => {
           ],
         },
         value: { n: 1, d: 1, s: 1 } as unknown as Result.OneResult,
+        meta: undefined,
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
+      {
+        "type": {
           "kind": "number",
-          "unit": Array [
-            Object {
-              "aliasFor": Array [
-                Object {
+          "unit": [
+            {
+              "aliasFor": [
+                {
                   "aliasFor": undefined,
                   "exp": DeciNumber {
                     "d": 1n,
@@ -115,17 +117,20 @@ describe('hydrateResult result', () => {
           { n: 1, d: 1, s: 1 },
           { n: 2, d: 1, s: 1 },
         ] as unknown as Result.OneResult,
+        meta: () => ({
+          labels: Promise.resolve([['1', '2']]),
+        }),
       })
     );
     expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "cellType": Object {
+      {
+        "type": {
+          "cellType": {
             "kind": "number",
-            "unit": Array [
-              Object {
-                "aliasFor": Array [
-                  Object {
+            "unit": [
+              {
+                "aliasFor": [
+                  {
                     "aliasFor": undefined,
                     "exp": DeciNumber {
                       "d": 1n,
@@ -163,7 +168,7 @@ describe('hydrateResult result', () => {
           "indexedBy": "",
           "kind": "column",
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -217,21 +222,24 @@ describe('hydrateResult result', () => {
             { n: 2, d: 1, s: 1 },
           ],
         ] as unknown as Result.OneResult,
+        meta: () => ({
+          labels: Promise.resolve([['1', '2']]),
+        }),
       })
     );
     expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "columnNames": Array [
+      {
+        "type": {
+          "columnNames": [
             "Column1",
           ],
-          "columnTypes": Array [
-            Object {
+          "columnTypes": [
+            {
               "kind": "number",
-              "unit": Array [
-                Object {
-                  "aliasFor": Array [
-                    Object {
+              "unit": [
+                {
+                  "aliasFor": [
+                    {
                       "aliasFor": undefined,
                       "exp": DeciNumber {
                         "d": 1n,
@@ -270,8 +278,8 @@ describe('hydrateResult result', () => {
           "indexName": "Column1",
           "kind": "table",
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -305,16 +313,19 @@ describe('hydrateResult result', () => {
           ],
         },
         value: [[230293223n, 2392302123n]] as unknown as Result.OneResult,
+        meta: () => ({
+          labels: Promise.resolve([['2020-01-01', '2020-01-02']]),
+        }),
       })
     );
     expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "columnNames": Array [
+      {
+        "type": {
+          "columnNames": [
             "Column1",
           ],
-          "columnTypes": Array [
-            Object {
+          "columnTypes": [
+            {
               "date": "day",
               "kind": "date",
             },
@@ -322,8 +333,8 @@ describe('hydrateResult result', () => {
           "indexName": "Column1",
           "kind": "table",
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             230293223n,
             2392302123n,
           ],
@@ -372,22 +383,25 @@ describe('hydrateResult result', () => {
             [N(3), N(4)],
           ],
         ] as unknown as Result.OneResult,
+        meta: () => ({
+          labels: Promise.resolve([['1', '2']]),
+        }),
       })
     );
     expect(await materializeResult(hydratedResult)).toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "columnNames": Array [
+      {
+        "type": {
+          "columnNames": [
             "Column1",
           ],
-          "columnTypes": Array [
-            Object {
-              "cellType": Object {
+          "columnTypes": [
+            {
+              "cellType": {
                 "kind": "number",
-                "unit": Array [
-                  Object {
-                    "aliasFor": Array [
-                      Object {
+                "unit": [
+                  {
+                    "aliasFor": [
+                      {
                         "aliasFor": undefined,
                         "exp": DeciNumber {
                           "d": 1n,
@@ -429,9 +443,9 @@ describe('hydrateResult result', () => {
           "indexName": "Column1",
           "kind": "table",
         },
-        "value": Array [
-          Array [
-            Array [
+        "value": [
+          [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -445,7 +459,7 @@ describe('hydrateResult result', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,

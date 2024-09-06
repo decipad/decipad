@@ -1,3 +1,4 @@
+import { beforeEach, expect, describe, it } from 'vitest';
 import { EditorController } from '@decipad/notebook-tabs';
 import { callAction } from '../callAction';
 import type { MyEditor } from '@decipad/editor-types';
@@ -22,7 +23,7 @@ describe('fillRow', () => {
 
   beforeEach(() => {
     computer = getComputer();
-    editor = new EditorController('id', plugins({ computer, readOnly: false }));
+    editor = new EditorController('id', plugins({ computer }));
     editor.forceNormalize();
     subEditor = editor.getTabEditorAt(0);
   });

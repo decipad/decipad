@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { Result } from '@decipad/language-interfaces';
 import { LeanColumn } from './LeanColumn';
 import { N } from '@decipad/number';
@@ -5,6 +6,10 @@ import { buildType, serializeType } from '../Type';
 import { all } from '@decipad/generator-utils';
 
 describe('Lean Column Spec', () => {
+  const emptyMeta = () => ({
+    labels: undefined,
+  });
+
   it('Generates simple static values', async () => {
     async function* basicGenerator(
       start = 0,
@@ -17,13 +22,14 @@ describe('Lean Column Spec', () => {
 
     const leanColumn = LeanColumn.fromGeneratorAndType(
       basicGenerator,
-      serializeType(buildType.column(buildType.number()))
+      serializeType(buildType.column(buildType.number())),
+      emptyMeta
     );
 
     const result = (await leanColumn.getData()) as Result.ResultColumn;
 
     await expect(all(result(0, 3))).resolves.toMatchInlineSnapshot(`
-      Array [
+      [
         DeciNumber {
           "d": 1n,
           "infinite": false,

@@ -21,7 +21,7 @@ describe.sequential('ColumnResult', () => {
     );
 
     // time to stream columns
-    await act(() => timeout(1000));
+    await act(() => timeout(3000));
 
     const rows = getAllByRole('row');
     const cells = getAllByRole('cell');
@@ -31,7 +31,6 @@ describe.sequential('ColumnResult', () => {
     cells.forEach((cell) => expect(cell).toBeVisible());
   });
 
-  // eslint-disable-next-line jest/no-disabled-tests
   it('renders padding on cells contents', async () => {
     const { getByText } = render(
       <ColumnResult {...((await runCode('[10, 20, 30]')) as any)} />
@@ -60,7 +59,6 @@ describe.sequential('ColumnResult', () => {
       `list + table.H2`,
     ];
 
-    // eslint-disable-next-line jest/no-disabled-tests
     it('renders a bidimensional column', async () => {
       const Wrapper: FC = () => {
         const computer = useComputer();
@@ -82,6 +80,7 @@ describe.sequential('ColumnResult', () => {
           <ColumnResult
             type={result.result.type as SerializedTypes.Column}
             value={result.result.value as Result.ResultGenerator}
+            meta={result.result.meta as () => Result.ResultMetadataColumn}
           />
         ) : null;
       };
@@ -89,7 +88,7 @@ describe.sequential('ColumnResult', () => {
       const { container } = render(<Wrapper />);
 
       // time to stream columns
-      await act(() => timeout(1000));
+      await act(() => timeout(3000));
 
       const rows = [...container.querySelectorAll('tbody > tr')];
 

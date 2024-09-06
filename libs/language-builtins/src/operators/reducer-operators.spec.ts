@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { getDefined } from '@decipad/utils';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
@@ -18,7 +19,7 @@ describe('reducer operators', () => {
     expect(
       await (operators.total as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([2, 1.3, 2.75, 0, 3.1, 5])],
-        [],
+        [t.column(t.number())],
         makeContext(),
         []
       )
@@ -42,7 +43,7 @@ describe('reducer operators', () => {
     expect(
       await (operators.sumif as FullBuiltinSpec).fnValues?.(
         [Value.fromJS([1, 2, 3]), Value.fromJS([true, false, true])],
-        [],
+        [t.column(t.number()), t.column(t.boolean())],
         makeContext(),
         []
       )

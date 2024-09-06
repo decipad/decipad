@@ -12,10 +12,11 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/libs/language"],
       "options": {
-        "jestConfig": "libs/language/jest.config.js"
+        "command": "npx vitest --run --config ../../vitest.base.config.ts",
+        "cwd": "libs/language"
       }
     },
     "typecheck": {
@@ -24,10 +25,10 @@
         "command": "yarn tsc -b libs/language"
       }
     },
-    "depcheck": {
+    "bench": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "../../node_modules/.bin/madge --circular src",
+        "command": "npx vitest bench",
         "cwd": "libs/language"
       }
     }

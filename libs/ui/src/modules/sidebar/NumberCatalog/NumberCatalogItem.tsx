@@ -14,6 +14,10 @@ interface NumberProps {
   blockId: string;
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
+  onClick?: () => void;
+  isDataTab?: boolean;
+
+  isSelected?: boolean;
 }
 
 export const NumberCatalogItem = ({
@@ -21,6 +25,9 @@ export const NumberCatalogItem = ({
   blockId,
   onDragStart,
   onDragEnd,
+  onClick,
+
+  isSelected = false,
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
@@ -70,7 +77,7 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <div>
+    <div onClick={onClick}>
       <div
         draggable
         onDragStart={
@@ -81,32 +88,17 @@ export const NumberCatalogItem = ({
             result: result.result,
           })
         }
+        aria-selected={isSelected}
         onDragEnd={onDragEnd}
         css={numberCatalogListItemStyles}
+        data-testid={`number-catalogue-${name}`}
       >
         <span data-drag-handle css={dragHandleStyles}>
           <DragHandle />
         </span>
-        <span
-          css={css(p14Medium, {
-            position: 'relative',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            overflow: 'hidden',
-            minWidth: 0,
-            display: 'inline-flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-          })}
-        >
-          {name}
-          <span
-            css={css(p14Medium, {
-              color: cssVar('textSubdued'),
-            })}
-          >
-            {displayResultType(result.result)}
-          </span>
+        <span css={contentWrapper}>
+          <span>{name}</span>
+          <span>{displayResultType(result.result)}</span>
         </span>
       </div>
     </div>
@@ -136,7 +128,8 @@ export const numberCatalogListItemStyles = css(p14Medium, {
   cursor: 'grab',
   minWidth: 0,
   minHeight: 0,
-  '&:hover': {
+
+  '&:hover, &[aria-selected="true"]': {
     backgroundColor: cssVar('backgroundDefault'),
     'span:first-of-type': {
       opacity: 1,
@@ -146,5 +139,27 @@ export const numberCatalogListItemStyles = css(p14Medium, {
       mixBlendMode: 'initial',
       color: cssVar('themeTextSubdued'),
     },
+  },
+});
+
+const contentWrapper = css(p14Medium, {
+  position: 'relative',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  minWidth: 0,
+  display: 'inline-flex',
+  alignItems: 'baseline',
+  justifyContent: 'space-between',
+
+  '> span:first-of-type': {
+    maxWidth: '200px',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    display: 'inline-block',
+  },
+
+  '> span:last-of-type': {
+    color: cssVar('textSubdued'),
   },
 });

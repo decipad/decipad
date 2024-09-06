@@ -4,8 +4,9 @@ import { css, SerializedStyles } from '@emotion/react';
 import { ComponentProps, FC, HTMLProps, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 
-import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
-import { NewElementLine } from '../NewElementLine/NewElementLine';
+import { TabElement } from '@decipad/editor-types';
+import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
+import { Path } from 'slate';
 import { Rotate } from '../../../icons';
 import {
   cssVar,
@@ -13,12 +14,11 @@ import {
   mouseMovingOverTransitionDelay,
   shortAnimationDuration,
 } from '../../../primitives';
+import { MenuItem, MenuList, TriggerMenuItem } from '../../../shared';
 import { blockAlignment, editorLayout } from '../../../styles';
-import { slimBlockWidth } from '../../../styles/editor-layout';
-import { TabElement } from '@decipad/editor-types';
-import { EditorBlock } from '../EditorBlock/EditorBlock';
 import { BlockDragHandle } from '../BlockDragHandle/BlockDragHandle';
-import { Path } from 'slate';
+import { EditorBlock } from '../EditorBlock/EditorBlock';
+import { NewElementLine } from '../NewElementLine/NewElementLine';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -53,6 +53,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onMakeFullWidth?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly showLine?: boolean;
 
@@ -67,7 +68,8 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly children: ReactNode;
 
-  readonly disableDrag?: boolean;
+  readonly insideLayout?: boolean;
+  readonly hasPadding?: boolean;
   readonly isMultipleSelection?: boolean;
 
   /** Should the icons on the left be centered?
@@ -79,13 +81,18 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   // Downloadable
   readonly isDownloadable?: boolean;
   readonly onDownload?: () => void;
+  readonly handleDownloadChart?: () => void;
   readonly needsUpgrade?: boolean;
+
+  readonly elementId?: string;
 }
 // eslint-disable-next-line complexity
 export const DraggableBlock = ({
   isSelected = false,
   isHidden = false,
   isBeingDragged = false,
+
+  elementId,
 
   dragSource,
   blockRef,
@@ -94,6 +101,7 @@ export const DraggableBlock = ({
   tabs = [],
 
   onMoveToTab,
+  onMakeFullWidth,
   onMouseDown,
   onAnnotation,
   onDelete,
@@ -113,7 +121,9 @@ export const DraggableBlock = ({
   children,
 
   isMultipleSelection = false,
-  disableDrag = false,
+  insideLayout = false,
+  hasPadding = false,
+  fullWidth = false,
   isCentered = false,
   hasPreviousSibling,
 
@@ -121,6 +131,7 @@ export const DraggableBlock = ({
 
   isDownloadable,
   onDownload,
+  handleDownloadChart,
   needsUpgrade = false,
   path,
   ...props
@@ -129,16 +140,28 @@ export const DraggableBlock = ({
 
   const { typography } = blockAlignment[blockKind];
 
+  const handleInset = typography
+    ? // Align with first line of text in addition to paddingTop
+      `calc((
+          ${typography.lineHeight}
+          -
+          ${editorLayout.gutterHandleHeight()}
+        ) / 2
+      )`
+    : 0;
+
   const showEyeLabel = isHidden && !menuOpen;
 
   return (
     <EditorBlock
       isHidden={isHidden}
       blockKind={blockKind}
+      fullWidth={fullWidth}
       ref={blockRef}
       {...props}
     >
       <div
+        data-element-id={elementId}
         css={[
           {
             display: 'grid',
@@ -179,82 +202,81 @@ export const DraggableBlock = ({
                   },
                 },
             {
+              zIndex: 1,
               transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
-
-              paddingTop: typography
-                ? // Align with first line of text in addition to paddingTop
-                  `calc((
-                  ${typography.lineHeight}
-                  -
-                  ${editorLayout.gutterHandleHeight()}
-                ) / 2
-              )`
-                : 0,
-
+              paddingTop: handleInset,
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
             },
             isCentered && {
               marginTop: 8,
-              marginLeft: '-32px',
             },
             draggableCss,
+            insideLayout && {
+              // TODO: Figure out where 36px comes from and deduplicate
+              transform: `translateX(36px) translateX(${handleInset})`,
+            },
           ]}
         >
-          {!disableDrag && (
-            <BlockDragHandle
-              menuOpen={menuOpen}
-              isHidden={isHidden}
-              isMultipleSelection={isMultipleSelection}
-              dependenciesForBlock={dependenciesForBlock}
-              onMouseDown={onMouseDown}
-              onChangeMenuOpen={setMenuOpen}
-              onPlus={onPlus}
-              onAnnotation={onAnnotation}
-              onDelete={onDelete}
-              onDuplicate={onDuplicate}
-              onShowHide={onShowHide}
-              onMoveToTab={onMoveToTab}
-              tabs={tabs}
-              showEyeLabel={showEyeLabel}
-              showAddBlock={!isHidden}
-              onCopyHref={onCopyHref}
-              aiPanel={aiPanel}
-              isDownloadable={isDownloadable}
-              onDownload={onDownload}
-              needsUpgrade={needsUpgrade}
-              path={path}
-            >
-              {!isMultipleSelection &&
-                turnInto != null &&
-                turnInto.length > 0 && (
-                  <MenuList
-                    itemTrigger={
-                      <TriggerMenuItem icon={<Rotate />}>
-                        Turn into
-                      </TriggerMenuItem>
-                    }
-                  >
-                    {turnInto.map((option) => (
-                      <MenuItem
-                        key={option.value}
-                        onSelect={() => onTurnInto?.(option.value)}
-                      >
-                        {option.title}
-                      </MenuItem>
-                    ))}
-                  </MenuList>
-                )}
-            </BlockDragHandle>
-          )}
+          <BlockDragHandle
+            menuOpen={menuOpen}
+            isHidden={isHidden}
+            isMultipleSelection={isMultipleSelection}
+            dependenciesForBlock={dependenciesForBlock}
+            onMouseDown={onMouseDown}
+            onChangeMenuOpen={setMenuOpen}
+            onPlus={onPlus}
+            onAnnotation={onAnnotation}
+            onDelete={onDelete}
+            onDuplicate={onDuplicate}
+            onShowHide={onShowHide}
+            onMoveToTab={onMoveToTab}
+            onMakeFullWidth={onMakeFullWidth}
+            tabs={tabs}
+            showEyeLabel={showEyeLabel}
+            showAddBlock={!isHidden && !insideLayout}
+            onCopyHref={onCopyHref}
+            aiPanel={aiPanel}
+            isDownloadable={isDownloadable}
+            onDownload={onDownload}
+            handleDownloadChart={handleDownloadChart}
+            needsUpgrade={needsUpgrade}
+            path={path}
+          >
+            {!isMultipleSelection &&
+              turnInto != null &&
+              turnInto.length > 0 && (
+                <MenuList
+                  itemTrigger={
+                    <TriggerMenuItem icon={<Rotate />}>
+                      Turn into
+                    </TriggerMenuItem>
+                  }
+                >
+                  {turnInto.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
+                      {option.title}
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              )}
+          </BlockDragHandle>
         </div>
         <div
           css={[
             isHidden ? hiddenEditorBlockStyle : {},
+            isHidden ? hideOnPrint : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
             // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
-            { maxWidth: slimBlockWidth, width: '100%' },
+            !insideLayout &&
+              !fullWidth && { maxWidth: slimBlockWidth, width: '100%' },
+            hasPadding && { padding: '0.75rem' },
           ]}
+          // See LayoutColumn in @decipad/editor-components
+          data-draggable-inside
         >
           <NewElementLine
             onAdd={onAdd}

@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
+import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import {
   componentCssVars,
   cssVar,
@@ -32,6 +32,7 @@ const genericTopbarStyles = css({
 });
 
 export const DefaultTopbarWrapper = styled.div(
+  hideOnPrint,
   deciOverflowXStyles,
   genericTopbarStyles,
   hideOnPrint,
@@ -64,6 +65,24 @@ export const IconWrap = styled.div({
 
     '&:hover': {
       color: cssVar('textDefault'),
+    },
+  },
+});
+
+export const EllipsisButtonContainer = styled.div({
+  display: 'flex',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  borderRadius: '6px',
+  color: cssVar('textDefault'),
+  height: '100%',
+  padding: '5px',
+  div: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    svg: {
+      width: '20px',
+      height: '20px',
     },
   },
 });
@@ -223,7 +242,7 @@ export const GPTNotification = styled.div(p13Medium, {
   transform: 'translateX(-50%)',
   bottom: '-32px',
   width: '100%',
-  maxWidth: '580px',
+  maxWidth: `${slimBlockWidth}px`,
   height: 32,
   display: 'flex',
   alignItems: 'center',

@@ -1,3 +1,4 @@
+import { useComputer, useNodeText } from '@decipad/editor-hooks';
 import type { Result } from '@decipad/language-interfaces';
 import type { DisplayElement, PlateComponent } from '@decipad/editor-types';
 import {
@@ -11,27 +12,23 @@ import {
   placeholderForCalculationLine,
 } from '@decipad/editor-utils';
 import {
-  useEditorTeleportContext,
+  useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { useComputer, useNodeText } from '@decipad/editor-hooks';
-import { CodeLine as UICodeLine, ParagraphFormulaEditor } from '@decipad/ui';
+import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate-common';
-import { Formula } from 'libs/ui/src/icons';
-import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { useOnDragEnd } from '../utils/useDnd';
-import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useTurnIntoProps } from './useTurnIntoProps';
-import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 const codeLineDebounceResultMs = 500;
 
@@ -46,6 +43,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useMyEditorRef();
   const computer = useComputer();
+  const insideLayout = useInsideLayoutContext();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
@@ -78,7 +76,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       const newDisplayElement: DisplayElement = {
         id: nanoid(),
         type: ELEMENT_DISPLAY,
-        blockId: element.id,
+        blockId: element.id ?? '',
         children: [{ text: '' }],
       };
 
@@ -109,28 +107,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const onDragEnd = useOnDragEnd();
 
-  const {
-    closeEditor,
-    focusNumber,
-    focusCodeLine,
-    portal,
-    editing,
-    useWatchTeleported,
-  } = useEditorTeleportContext();
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
 
-  useWatchTeleported(lineId, element);
-
-  const teleport = editing?.codeLineId === element.id ? portal : undefined;
-
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
-
-  const onTeleportDismiss = useCallback(() => {
-    closeEditor(element.id, focusNumber);
-  }, [focusNumber, closeEditor, element.id]);
-
-  const [aPlaceholder] = useState(placeholderForCalculationLine());
-
-  const isPortalVisible = teleport != null && portal != null;
+  const [aPlaceholder] = useState(placeholderForCalculationLine);
 
   return (
     <DraggableBlock
@@ -139,45 +118,25 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       {...turnIntoProps}
       {...attributes}
       dependencyId={lineId}
-      id={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
-      <CodeLineTeleport
-        codeLine={teleport}
-        onDismiss={onTeleportDismiss}
-        onBringBack={focusCodeLine}
+      <UICodeLine
+        highlight={selected}
+        result={lineResult}
+        placeholder={aPlaceholder}
+        syntaxError={syntaxError}
+        isEmpty={isEmpty}
+        onDragStartInlineResult={handleDragStartInlineResult}
+        onDragStartCell={handleDragStartCell}
+        onDragEnd={onDragEnd}
+        onClickedResult={isReadOnly ? undefined : onClickedResult}
+        hasNextSibling={!insideLayout && siblingCodeLines?.hasNext}
+        hasPreviousSibling={!insideLayout && siblingCodeLines?.hasPrevious}
+        insideLayout={insideLayout}
+        element={element}
       >
-        {isPortalVisible ? (
-          <ParagraphFormulaEditor
-            formula={children}
-            varName={
-              <div css={codeBlock.pAdvCalcStyles}>
-                <span css={codeBlock.pIconStyles}>
-                  <Formula />
-                </span>
-                <span>Formula</span>
-              </div>
-            }
-          />
-        ) : (
-          <UICodeLine
-            highlight={selected}
-            result={lineResult}
-            placeholder={aPlaceholder}
-            syntaxError={syntaxError}
-            isEmpty={isEmpty}
-            onDragStartInlineResult={handleDragStartInlineResult}
-            onDragStartCell={handleDragStartCell}
-            onDragEnd={onDragEnd}
-            onClickedResult={isReadOnly ? undefined : onClickedResult}
-            hasNextSibling={!teleport && siblingCodeLines?.hasNext}
-            hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
-            element={element}
-          >
-            {children}
-          </UICodeLine>
-        )}
-      </CodeLineTeleport>
+        {children}
+      </UICodeLine>
     </DraggableBlock>
   );
 };

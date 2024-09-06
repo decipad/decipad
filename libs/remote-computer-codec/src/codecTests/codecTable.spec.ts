@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { type SerializedType } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value, materializeOneResult } from '@decipad/language-types';
@@ -18,7 +19,7 @@ describe('encode and decode table', () => {
     const tableEncoder = valueEncoder(emptyTableType);
     const tableDecoder = valueDecoder(emptyTableType);
     const buffer = new DataView(createResizableArrayBuffer(1024));
-    await tableEncoder(buffer, 0, []);
+    await tableEncoder(buffer, 0, [], undefined);
     const [decodedTable] = await tableDecoder(buffer, 0);
     expect(decodedTable).toMatchObject([]);
   });
@@ -42,7 +43,7 @@ describe('encode and decode table', () => {
       [N(10), N(20), N(30)],
     ];
     const buffer = new Value.GrowableDataView(createResizableArrayBuffer(1024));
-    await tableEncoder(buffer, 0, table);
+    await tableEncoder(buffer, 0, table, undefined);
     const [decodedTable] = await tableDecoder(buffer, 0);
     expect(await materializeOneResult(decodedTable)).toMatchObject(table);
   });

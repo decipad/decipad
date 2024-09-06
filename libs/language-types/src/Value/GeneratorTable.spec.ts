@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { all } from '@decipad/generator-utils';
 import { buildType } from '../Type';
 import { GeneratorTable } from './GeneratorTable';
@@ -7,10 +8,15 @@ import type { TableValue } from './TableValue';
 import { isColumnLike } from './ColumnLike';
 
 describe('GeneratorTable', () => {
+  const emptyMeta = () => ({
+    labels: undefined,
+  });
+
   it('can be empty', async () => {
     const table = GeneratorTable.fromNamedColumns(
       // eslint-disable-next-line no-empty-function
-      async function* gen() {}
+      async function* gen() {},
+      emptyMeta
     );
     expect(await table.getData()).toHaveLength(0);
   });
@@ -19,6 +25,7 @@ describe('GeneratorTable', () => {
     const table = GeneratorTable.fromNamedColumns(
       // eslint-disable-next-line no-empty-function
       async function* gen() {},
+      emptyMeta,
       ['A', 'B'],
       [buildType.number(), buildType.string()]
     );
@@ -38,6 +45,7 @@ describe('GeneratorTable', () => {
         yield [N(1), 'a'];
         yield [N(2), 'b'];
       },
+      emptyMeta,
       ['A', 'B'],
       [buildType.number(), buildType.string()]
     );
@@ -54,13 +62,14 @@ describe('GeneratorTable', () => {
         yield [N(1), 'a'];
         yield [N(2), 'b'];
       },
+      emptyMeta,
       ['A', 'B'],
       [buildType.number(), buildType.string()]
     );
     const colGens = await table.getData();
     expect(await materializeOneResult(colGens)).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -74,7 +83,7 @@ describe('GeneratorTable', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           "a",
           "b",
         ],
@@ -89,13 +98,14 @@ describe('GeneratorTable', () => {
         yield [N(1), 'a'];
         yield [N(2), 'b'];
       },
+      emptyMeta,
       ['A', 'B'],
       [buildType.number(), buildType.string()]
     ) as TableValue;
     const column = table.getColumn('A');
     expect(isColumnLike(column)).toBe(true);
     expect(await materializeOneResult(column.getData())).toMatchInlineSnapshot(`
-      Array [
+      [
         DeciNumber {
           "d": 1n,
           "infinite": false,
@@ -119,6 +129,7 @@ describe('GeneratorTable', () => {
         yield [N(1), 'a'];
         yield [N(2), 'b'];
       },
+      emptyMeta,
       ['A', 'B'],
       [buildType.number(), buildType.string()]
     ) as TableValue;
@@ -132,8 +143,8 @@ describe('GeneratorTable', () => {
         columns.map(async (col) => materializeOneResult(await col.getData()))
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -147,7 +158,7 @@ describe('GeneratorTable', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           "a",
           "b",
         ],

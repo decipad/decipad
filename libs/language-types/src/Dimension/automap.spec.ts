@@ -1,3 +1,4 @@
+import { vi, expect, describe, it } from 'vitest';
 import type DeciNumber from '@decipad/number';
 import { N, ZERO, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { Type, buildType as t } from '../Type';
@@ -111,7 +112,6 @@ describe('automapTypes', () => {
     });
   });
 
-  /* eslint-disable-next-line jest/no-disabled-tests */
   it.skip('can automap types', async () => {
     const total = async ([a]: Type[]) => a.reduced();
 
@@ -244,7 +244,7 @@ describe('automapTypes', () => {
 
   it('can take tables as arguments', async () => {
     const table = t.table({ columnNames: [], columnTypes: [] });
-    const callee = jest.fn(([x]: Type[]) => x);
+    const callee = vi.fn(([x]: Type[]) => x);
 
     expect(await automapTypes(makeContext(), [table], callee)).toEqual(table);
     expect(callee).toHaveBeenCalledWith([table]);
@@ -257,11 +257,21 @@ describe('automapTypes', () => {
   });
 });
 
+const emptyMeta = () => ({
+  labels: undefined,
+});
+
 describe('automapValues', () => {
   it('can bump dimensions recursively', async () => {
-    const multiDim = Column.fromValues([
-      Column.fromValues([fromJS([2, 4]), fromJS([8, 16]), fromJS([32, 64])]),
-    ]);
+    const multiDim = Column.fromValues(
+      [
+        Column.fromValues(
+          [fromJS([2, 4]), fromJS([8, 16]), fromJS([32, 64])],
+          emptyMeta
+        ),
+      ],
+      emptyMeta
+    );
 
     const scalar = fromJS(2);
 
@@ -271,7 +281,7 @@ describe('automapValues', () => {
       [t.column(t.column(t.column(t.number()))), t.number()],
       [multiDim, scalar],
       async ([v1, v2]) => {
-        calledOnValues.push(Column.fromValues([v1, v2]));
+        calledOnValues.push(Column.fromValues([v1, v2], emptyMeta));
         return fromJS(
           ((await v1.getData()) as DeciNumber).mul(
             (await v2.getData()) as DeciNumber
@@ -281,9 +291,9 @@ describe('automapValues', () => {
     );
 
     expect(await materializeOneResult(result.getData())).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          Array [
+      [
+        [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -297,7 +307,7 @@ describe('automapValues', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -311,7 +321,7 @@ describe('automapValues', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -333,8 +343,8 @@ describe('automapValues', () => {
         await Promise.all(calledOnValues.map(async (v) => v.getData()))
       )
     ).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -348,7 +358,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -362,7 +372,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -376,7 +386,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -390,7 +400,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -404,7 +414,7 @@ describe('automapValues', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -456,7 +466,6 @@ describe('automapValues', () => {
       expect(await materializeOneResult(result.getData())).toEqual(N(7));
     });
 
-    /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing the last of many dimensions', async () => {
       const deepValues = fromJS([
         [1n, 2n, 4n],
@@ -474,7 +483,6 @@ describe('automapValues', () => {
       expect(await materializeOneResult(result.getData())).toEqual([7, 56]);
     });
 
-    /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing one of multiple args', async () => {
       const args = [fromJS([1, 2]), fromJS([1, 2, 3])];
 
@@ -541,13 +549,13 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A1",
               "A2",
               "A3",
             ],
-            Array [
+            [
               "B1",
               "B2",
               "B3",
@@ -574,13 +582,13 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A-1",
               "A-2",
               "A-3",
             ],
-            Array [
+            [
               "B-1",
               "B-2",
               "B-3",
@@ -607,14 +615,14 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
-              Array [
+          [
+            [
+              [
                 "A1a",
                 "A1b",
                 "A1c",
               ],
-              Array [
+              [
                 "A2a",
                 "A2b",
                 "A2c",
@@ -642,12 +650,12 @@ describe('automapValues', () => {
             ).getData()
           )
         ).toMatchInlineSnapshot(`
-          Array [
-            Array [
+          [
+            [
               "A,1",
               "A;1",
             ],
-            Array [
+            [
               "B,2",
               "B;2",
             ],
@@ -683,13 +691,13 @@ describe('automapValues', () => {
           ).getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
-          Array [
+        [
+          [
             "a1 A1",
             "b1 B1",
             "c1 C1",
           ],
-          Array [
+          [
             "a2 A2",
             "b2 B2",
             "c2 C2",
@@ -704,9 +712,13 @@ describe('automapValues', () => {
       columnNames: ['Col'],
       columnTypes: [t.number()],
     });
-    const tableVal = Table.fromNamedColumns([fromJS([1])], ['Col']);
-    const otherTable = Table.fromNamedColumns([fromJS([2])], ['Col']);
-    const callee = jest.fn(() => otherTable);
+    const tableVal = Table.fromNamedColumns([fromJS([1])], ['Col'], undefined);
+    const otherTable = Table.fromNamedColumns(
+      [fromJS([2])],
+      ['Col'],
+      undefined
+    );
+    const callee = vi.fn(() => otherTable);
 
     const ctx = makeContext();
     expect(await automapValues(ctx, [table], [tableVal], callee)).toEqual(
@@ -715,7 +727,7 @@ describe('automapValues', () => {
     expect(callee).toHaveBeenCalledWith([tableVal], [table], ctx);
     callee.mockClear();
 
-    const colVal = Column.fromValues([tableVal]);
+    const colVal = Column.fromValues([tableVal], emptyMeta);
     const col = t.column(table);
     const ctx2 = makeContext();
     expect(
@@ -724,7 +736,7 @@ describe('automapValues', () => {
       )
     ).toEqual(
       await materializeOneResult(
-        await Column.fromValues([otherTable]).getData()
+        await Column.fromValues([otherTable], emptyMeta).getData()
       )
     );
     expect(callee).toHaveBeenCalledWith([tableVal], [table], ctx2);
@@ -732,7 +744,7 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function', async () => {
-    const mapFn = jest.fn(() => fromJS(1n));
+    const mapFn = vi.fn(() => fromJS(1n));
 
     const type = t.number();
     const value = fromJS(1n);
@@ -744,12 +756,12 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function (when reducing)', async () => {
-    const mapFn = jest.fn(() => fromJS(1n));
+    const mapFn = vi.fn(() => fromJS(1n));
 
     const reducedType = t.number();
     const type = t.column(reducedType);
     const reducedValue = fromJS(1n);
-    const value = Column.fromValues([reducedValue]);
+    const value = Column.fromValues([reducedValue], emptyMeta);
 
     const ctx = makeContext();
     const hc = await automapValues(ctx, [type], [value], mapFn);
@@ -849,7 +861,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -882,7 +894,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -894,7 +906,7 @@ describe('automap for reducers', () => {
     });
 
     it('can pass the correct types to the function', async () => {
-      const mapFn = jest.fn(() => fromJS(1));
+      const mapFn = vi.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = fromJS([1n, 2n]);
@@ -911,12 +923,12 @@ describe('automap for reducers', () => {
     });
 
     it('can pass the correct types to the function (with higher-dimensional args)', async () => {
-      const mapFn = jest.fn(() => fromJS(1));
+      const mapFn = vi.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const twoDeeType = t.column(oneDeeType, 'Y');
       const oneDeeValue = fromJS([1n, 2n]);
-      const twoDeeValue = Column.fromValues([oneDeeValue]);
+      const twoDeeValue = Column.fromValues([oneDeeValue], emptyMeta);
 
       const ctx = makeContext();
       await materializeOneResult(

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getComputer } from '@decipad/computer';
 import type { TableElement } from '@decipad/editor-types';
 import {
@@ -321,6 +322,7 @@ describe('Table', () => {
                 "type": "column",
               },
               0,
+              3,
             ],
             "type": "table-column-assign",
           },
@@ -374,6 +376,7 @@ describe('Table', () => {
                 "type": "column",
               },
               1,
+              3,
             ],
             "type": "table-column-assign",
           },
@@ -439,6 +442,7 @@ describe('Table', () => {
                 "type": "column",
               },
               2,
+              3,
             ],
             "type": "table-column-assign",
           },
@@ -569,6 +573,7 @@ describe('Table', () => {
                 "type": "column",
               },
               0,
+              1,
             ],
             "type": "table-column-assign",
           },
@@ -680,6 +685,7 @@ describe('Table', () => {
                 },
                 "type": "function-call",
               },
+              1,
               1,
             ],
             "type": "table-column-assign",
@@ -817,6 +823,7 @@ describe('Table', () => {
                 "type": "column",
               },
               0,
+              2,
             ],
             "type": "table-column-assign",
           },
@@ -988,6 +995,7 @@ describe('Table', () => {
                 "type": "column",
               },
               0,
+              1,
             ],
             "type": "table-column-assign",
           },
@@ -1026,6 +1034,7 @@ describe('Table', () => {
                 ],
                 "type": "column",
               },
+              1,
               1,
             ],
             "type": "table-column-assign",

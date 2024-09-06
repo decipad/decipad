@@ -56,14 +56,19 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           <FigureButton
             onClick={disabled ? noop : onClick}
             key={`figure-segment-${i}`}
-            data-testid={`segment-button-trigger${testId ? `-${testId}` : ''}`}
             aria-disabled={disabled}
             variant={variant}
             selected={selected}
             padding={padding}
             iconSize={iconSize}
           >
-            <div>{children}</div>
+            <div
+              data-testid={`segment-button-trigger${
+                testId ? `-${testId}` : ''
+              }`}
+            >
+              {children}
+            </div>
           </FigureButton>
         );
 
@@ -71,7 +76,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           hasTooltip && !disabled ? (
             experimentalTooltip ? (
               <ExperimentalTooltip
-                key={`figure-segment-tooltip-labs-${i}`}
+                key={`figure-experimental-tooltip-${i}`}
                 title={typeof tooltip === 'string' ? tooltip : ''}
                 trigger={trigger}
                 side="top"

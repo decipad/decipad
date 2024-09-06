@@ -13,7 +13,7 @@ import type {
 } from './types';
 import type {
   AST,
-  AutocompleteName,
+  AutocompleteNameWithSerializedType,
   ExternalDataMap,
   Parser,
   Result,
@@ -25,7 +25,7 @@ import type { PromiseOrType } from '@decipad/utils';
 
 export interface Computer {
   // --------------- results --------------//
-  results: NotebookResultStream;
+  readonly results: NotebookResultStream;
   getBlockIdResult(
     blockId: string
   ): Readonly<IdentifiedError | IdentifiedResult> | undefined;
@@ -45,6 +45,7 @@ export interface Computer {
     Parser.Parseable | Parser.ParseableDate | null | undefined
   >;
   getVarBlockId(varName: string): string | undefined;
+  blocks: Iterable<ProgramBlock>;
 
   // --------------- types --------------//
   expressionType(expression: AST.Expression): Promise<SerializedType>;
@@ -73,10 +74,12 @@ export interface Computer {
 
   // --- symbols
   getSetOfNamesDefined$: ListenerHelper<[], Set<string>>;
-  getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]>;
+  getNamesDefined(
+    inBlockId?: string
+  ): Promise<AutocompleteNameWithSerializedType[]>;
   getNamesDefined$: ListenerHelper<
     [inBlockId?: string | undefined],
-    AutocompleteName[]
+    AutocompleteNameWithSerializedType[]
   >;
   blocksInUse$: ListenerHelper<string[], BlockDependents[]>;
   getSymbolDefinedInBlock$: ListenerHelper<

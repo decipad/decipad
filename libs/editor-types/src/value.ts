@@ -1,45 +1,18 @@
-import type { TElement } from '@udecode/plate-common';
-import type { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
-import type { TExcalidrawProps } from '@udecode/plate-excalidraw';
-import type { Mutable } from 'utility-types';
 import type {
-  Unit,
   Constant,
-  SerializedTypes,
   SerializedType,
+  SerializedTypes,
+  Unit,
 } from '@decipad/language-interfaces';
-import type {
-  ELEMENT_INLINE_NUMBER,
-  ELEMENT_LI,
-  ELEMENT_LIC,
-  ELEMENT_LINK,
-  ElementKind,
-  IntegrationTypes,
-  MarkKind,
-  UserIconKey,
-  DEPRECATED_ELEMENT_INPUT,
-} from '.';
+import type { TElement } from '@udecode/plate-common';
+import type { TExcalidrawProps } from '@udecode/plate-excalidraw';
 import {
-  DEPRECATED_ELEMENT_CODE_BLOCK,
-  DEPRECATED_ELEMENT_TABLE_INPUT,
-  ELEMENT_BLOCKQUOTE,
-  ELEMENT_CALLOUT,
-  ELEMENT_CODE_LINE,
-  ELEMENT_COLUMNS,
-  ELEMENT_FETCH,
-  ELEMENT_H1,
-  ELEMENT_H2,
-  ELEMENT_H3,
-  ELEMENT_HR,
-  ELEMENT_IMAGE,
-  ELEMENT_INTEGRATION,
   ELEMENT_MEDIA_EMBED,
-  ELEMENT_OL,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_PLOT,
-  ELEMENT_TABLE,
-  ELEMENT_UL,
-} from '.';
+  TImageElement,
+  TMediaEmbedElement,
+  ELEMENT_IMAGE,
+} from '@udecode/plate-media';
+import type { Mutable } from 'utility-types';
 import type {
   DataViewCaptionElement,
   DataViewElement,
@@ -47,38 +20,58 @@ import type {
   DataViewHeaderRowElement,
   DataViewNameElement,
 } from './data-view';
-import type {
+import {
+  DEPRECATED_ELEMENT_CODE_BLOCK,
+  DEPRECATED_ELEMENT_INPUT,
+  DEPRECATED_ELEMENT_TABLE_INPUT,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CALLOUT,
+  ELEMENT_CAPTION,
+  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_SMART_REF,
-  ELEMENT_STRUCTURED_IN_CHILD,
-  ELEMENT_STRUCTURED_VARNAME,
-  ELEMENT_TAB,
-  ELEMENT_TITLE,
-  ELEMENT_DRAW_IMAGE,
+  ELEMENT_DATA_TAB,
+  ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_DIAMOND,
+  ELEMENT_DRAW_IMAGE,
+  ELEMENT_DROPDOWN,
   ELEMENT_ELLIPSE,
+  ELEMENT_EXPRESSION,
+  ELEMENT_FETCH,
   ELEMENT_FREEDRAW,
+  ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_H3,
+  ELEMENT_HR,
+  ELEMENT_INLINE_NUMBER,
+  ELEMENT_LI,
+  ELEMENT_LIC,
   ELEMENT_LINE,
   ELEMENT_LINEAR,
-  ELEMENT_RECTANGLE,
-  ELEMENT_SELECTION,
-  ELEMENT_TEXT,
-  ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_COLUMN_FORMULA,
-  ELEMENT_TABLE_VARIABLE_NAME,
-  ELEMENT_TD,
-  ELEMENT_TH,
-  ELEMENT_TR,
-  ELEMENT_CAPTION,
-  ELEMENT_DROPDOWN,
-  ELEMENT_EXPRESSION,
+  ELEMENT_LINK,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+  ELEMENT_OL,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_PLOT,
+  ELEMENT_RECTANGLE,
+  ELEMENT_SELECTION,
   ELEMENT_SLIDER,
-} from './element-kinds';
-import {
+  ELEMENT_SMART_REF,
+  ELEMENT_STRUCTURED_IN_CHILD,
+  ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TAB,
+  ELEMENT_TABLE,
+  ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TD,
+  ELEMENT_TEXT,
+  ELEMENT_TH,
+  ELEMENT_TITLE,
+  ELEMENT_TR,
+  ELEMENT_UL,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_DATA_VIEW,
   ELEMENT_DISPLAY,
@@ -92,7 +85,22 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_SUBMIT_FORM,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_INTEGRATION,
+  ELEMENT_LAYOUT,
 } from './element-kinds';
+import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
+import {
+  AcceptableChartShapesForCombo,
+  ChartColorSchemeKeys,
+  MarkType,
+  PlotArcVariant,
+  PlotBarVariant,
+  PlotLineVariant,
+  PlotOrientation,
+} from './plot-kinds';
+import { UserIconKey } from './icons';
+import { IntegrationBlock } from './integrations';
+import { ElementKind, markKinds } from '.';
 
 export type SeriesType = 'date' | 'number';
 
@@ -327,7 +335,7 @@ export interface FetchElement extends BaseElement {
   'data-varname': string;
 }
 
-export interface PlotElement extends BaseElement {
+export interface OldPlotElement extends BaseElement {
   type: typeof ELEMENT_PLOT;
   title?: string;
   colorScheme?: string;
@@ -349,6 +357,37 @@ export interface PlotElement extends BaseElement {
   children: [EmptyText];
   y2ColumnName?: string;
 }
+
+export interface BasePlotProps {
+  readonly sourceVarName?: string;
+  readonly markType: MarkType;
+  readonly xColumnName?: string;
+  readonly xAxisLabel?: string;
+  readonly yAxisLabel?: string;
+  readonly yColumnNames: string[];
+  readonly yColumnChartTypes: AcceptableChartShapesForCombo[];
+  readonly labelColumnName?: string;
+  readonly sizeColumnName?: string;
+  readonly orientation: PlotOrientation;
+  readonly colorScheme?: ChartColorSchemeKeys;
+  readonly grid: boolean;
+  readonly startFromZero: boolean;
+  readonly mirrorYAxis: boolean;
+  readonly flipTable: boolean;
+  readonly groupByX: boolean;
+  readonly showDataLabel: boolean;
+  readonly barVariant: PlotBarVariant;
+  readonly lineVariant: PlotLineVariant;
+  readonly arcVariant: PlotArcVariant;
+  readonly schema: 'jun-2024';
+}
+
+export interface PlotElement extends BaseElement, BasePlotProps {
+  type: typeof ELEMENT_PLOT;
+  title?: string;
+  children: [EmptyText];
+}
+
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
   children: [EmptyText];
@@ -483,7 +522,7 @@ export type InteractiveElement =
   | ExpressionElement
   | VariableDefinitionElement
   | LiveQueryElement
-  | IntegrationTypes.IntegrationBlock;
+  | IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;
 
@@ -524,7 +563,7 @@ export interface DrawElement extends BaseElement {
 
 export interface BaseElement extends TElement {
   type: ElementKind;
-  id: string;
+  id?: string;
   isHidden?: boolean;
   endpointUrlSecretName?: string;
 }
@@ -669,14 +708,20 @@ export interface SmartRefElement extends BaseElement {
 }
 
 // Layout
-export interface ColumnsElement extends BaseElement {
-  type: typeof ELEMENT_COLUMNS;
-  children: [
-    VariableDefinitionElement,
-    VariableDefinitionElement,
-    ...Array<VariableDefinitionElement>
-  ];
+export type ColumnableElement = Exclude<
+  TopLevelValue,
+  { type: typeof UNCOLUMNABLE_KINDS[number] }
+> & {
+  columnWidth?: number;
+};
+
+export interface LayoutElement extends BaseElement {
+  type: typeof ELEMENT_LAYOUT;
+  width?: 'full' | 'default';
+  children: [ColumnableElement, ...Array<ColumnableElement>];
 }
+
+type MarkKind = typeof markKinds[keyof typeof markKinds];
 
 // Overall node types
 
@@ -711,7 +756,7 @@ export type BlockElement =
   | ListItemElement
   | ListItemContentElement
   // Layout
-  | ColumnsElement
+  | LayoutElement
   // Special elements
   | InteractiveElement
   | LiveConnectionVarNameElement
@@ -762,6 +807,18 @@ export interface TitleElement extends BaseElement {
   children: [{ text: string }];
 }
 
+export interface DataTabChildrenElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_CHILDREN;
+  id: string;
+  children: [StructuredVarnameElement, CodeLineV2ElementCode];
+}
+
+export interface DataTabElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB;
+  id: string;
+  children: Array<DataTabChildrenElement>;
+}
+
 export type TopLevelValue =
   | H1Element
   | H2Element
@@ -781,14 +838,20 @@ export type TopLevelValue =
   | DeprecatedCodeBlockElement
   | UnorderedListElement
   | OrderedListElement
-  | ColumnsElement
+  | LayoutElement
   | InteractiveElement
   | DataViewElement
   | IframeEmbedElement
   | SubmitForm
-  | IntegrationTypes.IntegrationBlock;
+  | IntegrationBlock;
 
-export type NotebookValue = [TitleElement, ...Array<TabElement>];
+export type NotebookValue = [
+  TitleElement,
+  DataTabElement,
+  ...Array<TabElement>
+];
+
+export type DataTabValue = Array<DataTabChildrenElement>;
 
 export type TitleValue = [TitleElement];
 
@@ -810,6 +873,8 @@ export type PlainTextChildren = [PlainText];
 export type AnyElement =
   | TitleElement
   | TabElement
+  | DataTabElement
+  | DataTabChildrenElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
@@ -837,7 +902,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DATA_VIEW,
   ELEMENT_FETCH,
   ELEMENT_PLOT,
-  ELEMENT_COLUMNS,
+  ELEMENT_LAYOUT,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,

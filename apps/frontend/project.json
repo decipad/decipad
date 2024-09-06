@@ -45,18 +45,11 @@
         "command": "yarn tsc -b apps/frontend"
       }
     },
-    "depcheck": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "apps/frontend"
-      }
-    },
     "test": {
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/coverage/apps/frontend"],
       "options": {
-        "command": "npx vitest --run",
+        "command": "npx vitest --run --config ../../vitest.web.config.ts",
         "cwd": "apps/frontend"
       }
     }

@@ -6,7 +6,11 @@
     "jsxImportSource": "@emotion/react",
     "types": ["@testing-library/jest-dom"]
   },
-  "include": ["src", "storybook"],
+  "include": [
+    "src",
+    "storybook",
+    "src/modules/editor/PlotResult/helpers/**/*.json"
+  ],
   "references": [
     {
       "path": "../dom-test-utils"

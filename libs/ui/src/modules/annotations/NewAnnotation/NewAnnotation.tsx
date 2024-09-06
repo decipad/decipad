@@ -1,6 +1,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useCreateAnnotationMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
+import { Send } from 'libs/ui/src/icons';
 import {
   useCallback,
   useContext,
@@ -10,21 +11,22 @@ import {
   useState,
 } from 'react';
 import * as Styled from './styles';
-import { Send } from 'libs/ui/src/icons';
-import { useAnnotations } from '@decipad/react-contexts';
+import { useAnnotations } from '@decipad/notebook-state';
 
 type NewAnnotationProps = {
   blockId: string;
   notebookId: string;
 
-  scenarioId: string | null;
+  scenarioId: string | undefined;
+  aliasId: string | undefined;
+
   isReply: boolean;
 };
 
 export const NewAnnotation: React.FC<NewAnnotationProps> = ({
   blockId,
+  aliasId,
   notebookId,
-
   isReply,
 }) => {
   const toast = useToast();
@@ -65,6 +67,8 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     const res = await createAnnotation({
       content: annotation,
       blockId,
+      type: 'comment',
+      aliasId,
       padId: notebookId,
     });
     if (res.error) {
@@ -93,6 +97,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
     userEvents,
     permission,
     toast,
+    aliasId,
   ]);
 
   const handleForm = useCallback(
@@ -128,7 +133,7 @@ export const NewAnnotation: React.FC<NewAnnotationProps> = ({
         value={annotation}
         autoFocus
         rows={1}
-        placeholder={isReply ? 'Add a reply' : 'Add a comment'}
+        placeholder={'Add a comment'}
         onKeyDown={handleKeyDown}
         onChange={(e) => setAnnotation(e.target.value)}
       />

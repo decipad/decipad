@@ -6,7 +6,6 @@ import {
   Timeouts,
   snapshot,
 } from '../utils/src';
-import { ControlPlus } from '../utils/page/Editor';
 import os from 'node:os';
 import type { User } from './manager/test-users';
 
@@ -32,17 +31,11 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
     await page.getByTestId('integration-modal-continue').click();
 
-    const generatedVarName = await page.evaluate(
-      getClearText,
-      await page.getByTestId('result-preview-input').innerHTML()
-    );
-
     await page
       .getByTestId('result-preview-input')
-      .getByText(generatedVarName)
-      .dblclick();
-    await page.keyboard.press('Backspace');
-    await page.keyboard.type(String.fromCharCode(x + 65));
+      .getByRole('textbox')
+      .fill(String.fromCharCode(x + 65));
+
     await page.getByTestId('integration-modal-continue').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
@@ -108,7 +101,7 @@ test('Make sure our js code templates work', async ({ randomFreeUser }) => {
       allSources.length - 1
     );
     await expect(
-      page.locator('span').filter({ hasText: 'Warning' }).nth(2)
+      page.locator('span').filter({ hasText: 'Warning' }).first()
     ).toBeVisible();
   });
 });
@@ -419,13 +412,13 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
   });
 
   await test.step('checks can add reference to formula in another notebook', async () => {
-    await page.getByTestId('go-to-workspace').click();
+    await page.getByTestId('segment-button-trigger-back-to-home').click();
     await workspace.createNewNotebook();
     await testUser.notebook.closeSidebar();
     await notebook.waitForEditorToLoad();
     IntegrationNotebookURL = page.url();
     await notebook.selectLastParagraph();
-    await ControlPlus(testUser.page, 'V');
+    await testUser.page.keyboard.press('ControlOrMeta+V');
     await page.getByText('Decipad notebook Integration').click();
     await expect(async () => {
       await expect(
@@ -510,5 +503,42 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
       page.getByText('Retry'),
       'Live connection setup with a retry error'
     ).toBeHidden();
+  });
+});
+
+test('Checks google sheet integrations with link works', async ({
+  testUser,
+}) => {
+  test.slow();
+
+  await test.step('create integration', async () => {
+    await testUser.notebook.addBlock('open-integration');
+    await testUser.page.getByTestId('select-integration:Google sheet').click();
+    // fill with wrong usl
+    await testUser.page
+      .getByPlaceholder('Google Sheet URL')
+      // eslint-disable-next-line no-script-url
+      .fill("javascript:alert('xss')");
+    await expect(
+      testUser.page.getByRole('button', { name: 'Import' })
+    ).toBeDisabled();
+    await testUser.page
+      .getByPlaceholder('Google Sheet URL')
+      .fill(
+        'https://docs.google.com/spreadsheets/d/15ZrP05Qqa84XdAOAh-iFwbe04KErLJeCTPu_OCITUT4/edit?gid=0#gid=0'
+      );
+    await testUser.page.getByRole('button', { name: 'Import' }).click();
+    await expect(
+      testUser.page.getByText('Integration loaded successfully!')
+    ).toBeVisible();
+    await testUser.page.getByRole('button', { name: 'Continue' }).click();
+
+    await expect(
+      testUser.page.getByText('11 rows, previewing rows 1 to 10')
+    ).toBeVisible();
+    await testUser.page.getByRole('button', { name: 'Continue' }).click();
+    await expect(
+      testUser.page.getByText('11 rows, previewing rows 1 to 10')
+    ).toBeVisible();
   });
 });

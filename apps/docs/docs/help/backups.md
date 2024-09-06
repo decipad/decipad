@@ -8,14 +8,16 @@ During the beta phase of Decipad, we are continuously improving the user experie
 
 ## Exporting Notebooks
 
-To export a notebook and create a physical backup file, follow these steps:
+To export a notebook and create a backup file, follow these steps:
 
-1. Go to your workspace.
-2. Hover over the notebook you want to export.
-3. Click the `•••` button.
-4. Select `Download` from the menu that appears.
+1. Open your workspace.
+2. Hover over the notebook you want to export and click the `•••` button.
+3. Select `Export` from the menu.
+4. Choose to either:
+   - Download the notebook as a JSON file for future import into Decipad.
+   - Print the notebook as a PDF. Note: You must export each tab individually to PDF, so ensure you print all tabs.
 
-You will receive a downloadable `.zip` file containing your notebook. You can save this file to a secure location for backup purposes.
+You can save these files to a secure location for backup purposes.
 
 ## Downloading Old Versions of your Notebook
 

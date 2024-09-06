@@ -76,7 +76,6 @@ import {
   yellow200,
   yellow300,
   yellow500,
-  yellow600,
   yellow700,
   yellow800,
   yellow900,
@@ -371,7 +370,7 @@ export const ThemeColors: ThemeColorsType = {
   Yellow: {
     Light: {
       Text: {
-        Subdued: yellow600.hex,
+        Subdued: yellow800.hex,
         Default: yellow800.hex,
       },
       Background: {
@@ -532,6 +531,10 @@ export interface ComponentCssVariables {
   RequiresPremiumBorder: string;
   RequiresPremiumText: string;
   // -------- End Premium Indicators ----------
+
+  // -------------- Data Drawer ---------------
+  DataDrawerUnitColour: string;
+  // ------------ End Data Drawer -------------
 }
 
 /**
@@ -652,6 +655,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       RequiresPremium: brand500.hex,
       RequiresPremiumBorder: brand600.hex,
       RequiresPremiumText: blackWhiteBlack.hex,
+
+      DataDrawerUnitColour: blue600.rgb,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -765,6 +770,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       RequiresPremium: purple300.hex,
       RequiresPremiumBorder: purple500.hex,
       RequiresPremiumText: blackWhiteBlack.hex,
+
+      DataDrawerUnitColour: blue600.rgb,
     },
   } as const;
 
@@ -780,10 +787,19 @@ export const GlobalComponentStyles: FC = () => {
     return componentVars;
   }, [mode]);
 
+  const lightCssVars = useMemo(() => {
+    const componentVars: Record<`--deci-${string}`, string> = {};
+    for (const [k, v] of Object.entries(ComponentColors.Light)) {
+      componentVars[`--deci-${k}`] = v;
+    }
+    return componentVars;
+  }, []);
+
   return (
     <Global
       styles={{
         ':root': CssVars,
+        '@media print': { ':root': lightCssVars },
       }}
     />
   );
@@ -832,6 +848,30 @@ export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
             'themeBackgroundHeavy',
             ThemeColors[ThemeColor][mode].Background.Heavy
           ),
+        },
+        '@media print': {
+          ':root': {
+            ...setCssVar(
+              'themeTextSubdued',
+              ThemeColors.Teal.Light.Text.Subdued
+            ),
+            ...setCssVar(
+              'themeTextDefault',
+              ThemeColors.Teal.Light.Text.Default
+            ),
+            ...setCssVar(
+              'themeBackgroundSubdued',
+              ThemeColors.Teal.Light.Background.Subdued
+            ),
+            ...setCssVar(
+              'themeBackgroundDefault',
+              ThemeColors.Teal.Light.Background.Default
+            ),
+            ...setCssVar(
+              'themeBackgroundHeavy',
+              ThemeColors.Teal.Light.Background.Heavy
+            ),
+          },
         },
       }}
     />

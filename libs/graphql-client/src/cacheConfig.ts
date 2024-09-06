@@ -1,41 +1,43 @@
 /* eslint-disable no-labels */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
+import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import type { Cache } from '@urql/exchange-graphcache';
+import { nanoid } from 'nanoid';
+import type { Session } from 'next-auth';
+import { gql } from 'urql';
 import type {
+  ExternalDataSourceFragmentFragment,
   GetExternalDataSourcesWorkspaceQuery,
   GetExternalDataSourcesWorkspaceQueryVariables,
   GetNotebookAnnotationsQuery,
   GetNotebookAnnotationsQueryVariables,
+  GetNotebookByIdQuery,
+  GetNotebookByIdQueryVariables,
   GetNotebookMetaQuery,
+  GetWorkspaceNotebooksQuery,
+  GetWorkspaceNotebooksQueryVariables,
   GetWorkspacesWithSharedNotebooksQuery,
   GraphCacheConfig,
   Pad,
+  PadAlias,
   Section,
   UserQuery,
   Workspace,
-  GetWorkspaceNotebooksQuery,
-  GetWorkspaceNotebooksQueryVariables,
   WorkspaceNotebookFragment,
-  GetNotebookByIdQuery,
-  GetNotebookByIdQueryVariables,
-  ExternalDataSourceFragmentFragment,
+  WorkspaceSubscription,
 } from './generated';
 import {
   GetExternalDataSourcesWorkspaceDocument,
   GetNotebookAnnotationsDocument,
+  GetNotebookByIdDocument,
   GetNotebookMetaDocument,
+  GetWorkspaceNotebooksDocument,
   GetWorkspacesWithSharedNotebooksDocument,
   UserDocument,
-  GetWorkspaceNotebooksDocument,
-  GetNotebookByIdDocument,
 } from './generated';
-import * as schema from './schema.generated.json';
-import { nanoid } from 'nanoid';
 import { PublishedVersionName } from './PublishedStates';
-import { gql } from 'urql';
-import type { Session } from 'next-auth';
-import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
+import * as schema from './schema.generated.json';
 
 const PUBLISHED_SNAPSHOT = PublishedVersionName.Published;
 
@@ -121,11 +123,14 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
       > = {
         __typename: 'Annotation',
         id: nanoid(),
+        type: args.type,
         dateCreated: new Date().getTime(),
         dateUpdated: new Date().getTime(),
         content: args.content,
+        alias_id: args.aliasId ?? null,
+        scenario_id: args.scenarioId ?? null,
         pad_id: args.padId,
-        scenario_id: null,
+        meta: args.meta ?? null,
         ...(session?.user
           ? {
               user: {
@@ -184,7 +189,12 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
 
             data.getAnnotationsByPadId.push({
               dateCreated: new Date().getTime(),
+              type: args.type,
               content: args.content,
+              alias_id: args.aliasId ?? null,
+              alias: null,
+              meta: args.meta ?? null,
+              scenario_id: args.scenarioId ?? null,
               pad_id: args.padId,
               block_id: args.blockId,
               id: nanoid(),
@@ -208,6 +218,27 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           id: args.id,
         });
       },
+      addAlias: (result, args, cache) => {
+        cache.updateQuery<GetNotebookMetaQuery>(
+          { query: GetNotebookMetaDocument, variables: { id: args.padId } },
+          (data) => {
+            if (!data?.getPadById) {
+              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+            }
+
+            data.getPadById?.aliases.push(result.addAlias as PadAlias);
+            return data;
+          }
+        );
+      },
+
+      removeAlias: (_result, args, cache) => {
+        cache.invalidate({
+          __typename: 'PadAlias',
+          id: args.id,
+        });
+      },
+
       removeWorkspace: (_result, args, cache) => {
         cache.invalidate({
           __typename: 'Workspace',
@@ -543,6 +574,47 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           }
           return data;
         });
+      },
+      unsafeDevOnlyPermissionOverride: (_, args, cache) => {
+        cache.writeFragment(
+          gql`
+            fragment _ on Pad {
+              id
+              myPermissionType
+            }
+          `,
+          { id: args.id, myPermissionType: args.permissionType ?? null }
+        );
+      },
+      unsafeDevOnlyPlanOverride: (_, args, cache) => {
+        const isPremium = !!(args.plan ?? null);
+        const newSubscription: WorkspaceSubscription | null = isPremium
+          ? {
+              credits: 10_000,
+              id: '123',
+              paymentStatus: 'paid',
+              queries: 100_000,
+              storage: 100_000,
+              readers: 20,
+              editors: 20,
+            }
+          : null;
+        cache.writeFragment(
+          gql`
+            fragment _ on Workspace {
+              id
+              plan
+              isPremium
+              workspaceSubscription
+            }
+          `,
+          {
+            id: args.workspaceId,
+            plan: args.plan ?? null,
+            isPremium,
+            workspaceSubscription: newSubscription,
+          }
+        );
       },
       updateSelf: (_result, args, cache) => {
         cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {

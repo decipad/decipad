@@ -33,6 +33,7 @@ interface CodeLineStructuredProps {
   readonly codeChild: ReactNode;
   readonly unitPicker: ReactNode;
   readonly readOnly?: boolean;
+  readonly insideLayout?: boolean;
 }
 
 export const CodeLineStructured = ({
@@ -46,6 +47,7 @@ export const CodeLineStructured = ({
   codeChild,
   unitPicker,
   readOnly = false,
+  insideLayout = false,
   showResult = false,
   setShowResult,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
@@ -60,6 +62,7 @@ export const CodeLineStructured = ({
     onDragStartCell,
     variant: 'inline',
   });
+
   const { inline, expanded } = useDelayedValue(
     freshResult,
     freshResult.errored === true
@@ -88,7 +91,7 @@ export const CodeLineStructured = ({
   };
 
   return (
-    <StructuredInputLines highlight={highlight}>
+    <StructuredInputLines highlight={highlight} fadeLines={!insideLayout}>
       <div
         css={[codeLineStyles, highlight && highlightedLineStyles]}
         spellCheck={false}
@@ -145,7 +148,7 @@ export const CodeLineStructured = ({
             {inline}
           </div>
           <div
-            css={{ padding: '7px 0 5px 0' }}
+            css={{ padding: '7px 8px 5px 0px' }}
             data-testid="code-line-expression"
           >
             {codeChild}

@@ -11,8 +11,7 @@ import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { TabEditorComponent } from '@decipad/editor';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
@@ -29,28 +28,37 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   secret,
   connectionParams,
   initialState,
-  onDocsync,
   onNotebookTitleChange,
 }) => {
   const { data: session } = useSession();
 
-  const {
+  const [
     notebookLoadedPromise,
     initEditor,
     editor,
     computer,
     loadedFromRemote,
     timedOutLoadingFromRemote,
-    destroy,
     hasNotSavedRemotelyInAWhile,
-  } = useNotebookState(notebookId);
+  ] = useNotebookState(
+    notebookId,
+    (s) =>
+      [
+        s.notebookLoadedPromise,
+        s.initEditor,
+        s.editor,
+        s.computer,
+        s.loadedFromRemote,
+        s.timedOutLoadingFromRemote,
+        s.hasNotSavedRemotelyInAWhile,
+      ] as const
+  );
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
   const interactions = useEditorUserInteractionsContext();
 
   const plugins = useEditorPlugins({
     computer,
-    readOnly,
     interactions,
   });
 
@@ -58,9 +66,9 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
-      initEditor(
+      initEditor({
         notebookId,
-        {
+        options: {
           plugins,
           docsync: {
             readOnly,
@@ -71,13 +79,15 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
           },
           onChangeTitle: onNotebookTitleChange,
         },
-        () => session ?? undefined
-      );
+        getSession: () => session ?? undefined,
+        interactions,
+      });
     }
   }, [
     connectionParams,
     initEditor,
     initialState,
+    interactions,
     notebookId,
     notebookMetaLoaded,
     onNotebookTitleChange,
@@ -98,26 +108,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     init();
   }
 
-  useEffect(() => {
-    return () => {
-      const { pathname } = window.location;
-      const match = pathname.match(/^\/n\/.*%3A(.*)/);
-      if (!match || match[1] !== notebookId) {
-        destroy(); // destroy the editor on unmount
-      }
-    };
-  }, [destroy, notebookId]);
-
-  // docSync
-
-  useEffect(() => {
-    if (editor) {
-      onDocsync(editor);
-    }
-  }, [editor, onDocsync]);
-
   useNotebookWarning({ notebookId });
-
   useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
 
   const readOrSuspendEditor = useMemo(
@@ -140,7 +131,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     throw lastValueFrom(computer.results);
   }
 
-  const { tab: tabId } = useRouteParams(notebooks({}).notebook);
+  const { tabId } = useNotebookRoute();
 
   if (editor) {
     return (

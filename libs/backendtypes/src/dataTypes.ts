@@ -565,6 +565,29 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   expires_at?: number;
 }
 
+export interface ExternalDataSourceSnapshotRecord extends TableRecordBase {
+  //
+  // We need both an external_data_id and external_data_url, because a single
+  // external_data can have multiple URL it points to, and hence we want to
+  // capture snapshots from various sources.
+  //
+  // For example, google sheets needs metadata before making a request, which
+  // is a different URL
+  //
+
+  external_data_id: string;
+  external_data_url: string;
+
+  //
+  // A data snapshot could be tagged with a published_snapshot_id,
+  // which means it's tied to a certain published version.
+  //
+  published_snapshot_id?: string;
+
+  // URI of the S3 bucket the actual data is stored in.
+  resource_uri: string;
+}
+
 export interface SecretRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
@@ -624,12 +647,33 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
 export interface AnnotationRecord extends TableRecordBase {
   content: string;
+  type: string;
   pad_id: string;
-  user_id: string;
+  alias_id?: string;
+  alias?: AliasRecord;
+  user_id?: string;
+  meta?: string;
   block_id: string;
   scenario_id?: string;
   dateCreated: number;
   dateUpdated?: number;
+}
+
+export interface AliasRecord extends TableRecordBase {
+  id: string;
+  alias: string;
+  pad_id: string;
+  annotations?: AnnotationRecord[];
+  events?: PadEventRecord[];
+}
+
+export interface PadEventRecord extends TableRecordBase {
+  id: string;
+  pad_id: string;
+  alias_id: string;
+  name: string;
+  meta: string;
+  created_at: number;
 }
 
 export interface ScenarioRecord extends TableRecordBase {
@@ -701,12 +745,15 @@ export interface EnhancedDataTables {
   fileattachments: EnhancedDataTable<FileAttachmentRecord>;
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
+  externaldatasnapshots: DataTable<ExternalDataSourceSnapshotRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
   annotations: EnhancedDataTable<AnnotationRecord>;
   scenarios: EnhancedDataTable<ScenarioRecord>;
   resourceusagehistory: EnhancedDataTable<ResourceUsageHistoryRecord>;
+  aliases: EnhancedDataTable<AliasRecord>;
+  padevents: EnhancedDataTable<PadEventRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

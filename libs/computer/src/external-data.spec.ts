@@ -1,3 +1,4 @@
+import { expect, it } from 'vitest';
 import { ProgramBlock } from '@decipad/computer-interfaces';
 import {
   Computer,
@@ -61,6 +62,7 @@ function getProgram(
   externalDatas.set(externalColumnId, {
     type: serializeType(buildType.column(deserializeType({ kind: 'number' }))),
     value: [N(5)],
+    meta: undefined,
   });
 
   return [programBlocks, externalDatas];
@@ -90,13 +92,14 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "meta": [Function],
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -105,8 +108,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -139,13 +142,14 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "meta": [Function],
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -154,8 +158,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -180,13 +184,14 @@ it('pushes two external datas and removes the last one', async () => {
       getDefined(await computer.getBlockIdResult('table-1-id')?.result)
     )
   ).toMatchInlineSnapshot(`
-    Object {
-      "type": Object {
-        "columnNames": Array [
+    {
+      "meta": [Function],
+      "type": {
+        "columnNames": [
           "column-1-name",
         ],
-        "columnTypes": Array [
-          Object {
+        "columnTypes": [
+          {
             "kind": "number",
             "unit": null,
           },
@@ -195,8 +200,8 @@ it('pushes two external datas and removes the last one', async () => {
         "indexName": "exprRef_table_1_id",
         "kind": "table",
       },
-      "value": Array [
-        Array [
+      "value": [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,

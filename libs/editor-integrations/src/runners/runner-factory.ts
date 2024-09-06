@@ -2,7 +2,7 @@ import type { IntegrationTypes } from '@decipad/editor-types';
 import { CodeRunner, GenericContainerRunner, URLRunner } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { useMemo } from 'react';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { useNotebookRoute } from '@decipad/routing';
 import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import type { LiveConnectionWorker } from '@decipad/live-connect';
 
@@ -22,7 +22,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
         options.worker,
         options.integration.csvUrl,
         options.types,
-        'csv'
+        'csv',
+        options.notebookId
       );
       return csvRunner;
     case 'notion':
@@ -30,14 +31,16 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
         options.worker,
         options.integration.notionUrl,
         options.types,
-        'notion'
+        'notion',
+        options.notebookId
       );
     case 'gsheets':
       const runner = new URLRunner(
         options.worker,
         options.integration.spreadsheetUrl,
         options.types,
-        'gsheets'
+        'gsheets',
+        options.notebookId
       );
 
       const url = new URL(options.integration.spreadsheetUrl);
@@ -50,8 +53,11 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
         return runner;
       }
 
+      const urlWithHash = new URL(url.searchParams.get('url')!);
+      urlWithHash.hash = url.hash;
+
       // data?url=googlehseeturl
-      runner.setUrl(url.searchParams.get('url')!);
+      runner.setUrl(urlWithHash.toString());
       runner.setProxy(url.origin + url.pathname);
 
       return runner;
@@ -60,7 +66,8 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
         options.worker,
         options.integration.url,
         options.types,
-        'mysql'
+        'mysql',
+        options.notebookId
       );
       sqlRunner.setQuery(options.integration.query);
 
@@ -95,9 +102,7 @@ export function useRunner(
   const computer = useComputer();
   const worker = useLiveConnectionWorker();
 
-  const {
-    notebook: { id: notebookId },
-  } = useRouteParams(notebooks({}).notebook);
+  const { notebookId } = useNotebookRoute();
 
   return useMemo(
     () =>

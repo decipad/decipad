@@ -19,7 +19,6 @@ import type { PropsWithChildren } from 'react';
 import { timeout } from '@decipad/utils';
 import { Paragraph } from './Paragraph';
 import { BrowserRouter } from 'react-router-dom';
-import { AnnotationsProvider } from '@decipad/react-contexts';
 
 let plateProps: Omit<PlateProps, 'children'>;
 let editor: PlateEditor;
@@ -37,21 +36,9 @@ beforeEach(() => {
   editor = createPlateEditor({ plugins });
 
   wrapper = ({ children }) => (
-    <AnnotationsProvider
-      value={{
-        annotations: [],
-        setAnnotations: () => {},
-        articleRef: { current: null },
-        scenarioId: null,
-        expandedBlockId: null,
-        handleExpandedBlockId: () => {},
-        permission: 'WRITE',
-      }}
-    >
-      <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>{children}</BrowserRouter>
-      </DndProvider>
-    </AnnotationsProvider>
+    <DndProvider backend={HTML5Backend}>
+      <BrowserRouter>{children}</BrowserRouter>
+    </DndProvider>
   );
 });
 
@@ -73,7 +60,6 @@ it('shows a placeholder when notebook empty and not selected', async () => {
   await waitFor(() => expect(paragraphElement).toHaveTextContent('Type'));
 });
 
-// eslint-disable-next-line jest/no-disabled-tests
 it.skip('shows a placeholder when empty and selected', async () => {
   const { getByText, getAllByTestId } = render(
     <Plate {...plateProps} editor={editor}>

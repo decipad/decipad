@@ -48,7 +48,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const contextValue: EditorTableContextValue = useMemo(
     () => ({
-      blockId,
+      blockId: blockId ?? '',
       cellTypes: columns.map((col) => col.cellType),
       columnBlockIds: columns.map((col) => col.blockId),
       tableFrozen,
@@ -78,8 +78,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
       {...attributes}
-      suppressContentEditableWarning
-      id={blockId}
       dependencyId={blockId}
       key={blockId}
       isDownloadable
@@ -92,7 +90,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         >
           <TableDndProvider editor={editor} table={element}>
             <EditorTable
-              id={element.id}
+              id={blockId}
               onChangeIcon={onSaveIcon}
               onChangeColor={onSaveColor}
               onSetCollapsed={onSetCollapsed}
