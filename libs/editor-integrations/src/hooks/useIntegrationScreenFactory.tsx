@@ -66,6 +66,7 @@ export const useIntegrationScreenFactory = (
     }
   }, [
     Set,
+    computer,
     externalData,
     loading,
     notebookId,

@@ -95,6 +95,7 @@ import {
   Kind,
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
+import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -244,7 +245,10 @@ export class Computer implements ComputerInterface {
         indexName: importedTable.columns[0].name,
       },
       value: importedTable.columns.map((col) => {
-        const columnsGenerator: ResultGenerator = async function* (start, end) {
+        const columnsGenerator: ResultGenerator = async function* colGen(
+          start,
+          end
+        ) {
           // todo: this probably better.
           // for (let i = start; i < end; i++) {
           //   yield computeBackendSingleton.computeBackend.get_item_at(i);
@@ -258,7 +262,7 @@ export class Computer implements ComputerInterface {
             ) ?? [];
 
           const fullResult = deserializeResult(
-            slice as any
+            slice as SerializedResult
           ) as Result.Result<'column'>;
 
           if (fullResult.type.kind !== 'column') {
@@ -646,12 +650,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -686,12 +690,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     return {

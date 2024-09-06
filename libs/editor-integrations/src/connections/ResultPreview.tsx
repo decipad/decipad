@@ -21,7 +21,7 @@ import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import { Computer } from '@decipad/computer-interfaces';
 
 interface ResultPreviewProps {
-  computer: Computer,
+  computer: Computer;
   blockId?: string;
   loading: boolean;
   name: string;

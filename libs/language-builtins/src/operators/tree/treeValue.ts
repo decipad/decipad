@@ -47,21 +47,20 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     aggregations
   );
 
-
-  //const serializedResult = await serializeResult({
-  //  type: serializeType(tableType),
-  //  value: await table.getData(),
-  //});
+  // const serializedResult = await serializeResult({
+  //   type: serializeType(tableType),
+  //   value: await table.getData(),
+  // });
   //
-  //const serializedTree = tree(serializedResult);
+  // const serializedTree = tree(serializedResult);
   //
-  //const treeRes = deserializeResult(
-  //  serializedTree as any
-  //) as Result.Result<'tree'>;
+  // const treeRes = deserializeResult(
+  //   serializedTree as any
+  // ) as Result.Result<'tree'>;
   //
-  //if (treeRes.type.kind !== 'tree') {
-  //  throw new Error(':(');
-  //}
+  // if (treeRes.type.kind !== 'tree') {
+  //   throw new Error(':(');
+  // }
   //
-  //return treeRes.value;
+  // return treeRes.value;
 };

@@ -19,7 +19,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     isReducer: true,
     fnValues: createWasmEvaluator(
       (id) => {
-        debugger;
         const x = computeBackendSingleton.computeBackend.sum(id);
         return x;
       },
