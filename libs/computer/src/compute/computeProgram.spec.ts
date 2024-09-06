@@ -83,7 +83,7 @@ it('returns type errors', async () => {
   `);
 });
 
-it.only('preserves row count of generator tables', async () => {
+it('preserves row count of generator tables', async () => {
   const blocks: Array<AST.Block> = [
     {
       id: 'table',
@@ -135,6 +135,7 @@ it.only('preserves row count of generator tables', async () => {
             "delegatesIndexTo": "my-table",
             "indexName": "my-table",
             "kind": "table",
+            "rowCount": 10000,
           },
           "value": [
             [Function],

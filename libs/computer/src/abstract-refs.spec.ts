@@ -362,59 +362,60 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      {
-        "meta": [Function],
-        "type": {
-          "columnNames": [
-            "T1",
-            "T2",
+        {
+          "meta": [Function],
+          "type": {
+            "columnNames": [
+              "T1",
+              "T2",
+            ],
+            "columnTypes": [
+              {
+                "kind": "number",
+                "unit": null,
+              },
+              {
+                "kind": "number",
+                "unit": null,
+              },
+            ],
+            "delegatesIndexTo": "exprRef_block_0",
+            "indexName": "exprRef_block_0",
+            "kind": "table",
+            "rowCount": undefined,
+          },
+          "value": [
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+            ],
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 11n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 12n,
+                "s": 1n,
+              },
+            ],
           ],
-          "columnTypes": [
-            {
-              "kind": "number",
-              "unit": null,
-            },
-            {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "exprRef_block_0",
-          "indexName": "exprRef_block_0",
-          "kind": "table",
-        },
-        "value": [
-          [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-          ],
-          [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 11n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 12n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
+        }
+      `);
   });
 
   it('column assignments with expr refs all over works', async () => {
@@ -435,89 +436,90 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-6']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      {
-        "meta": [Function],
-        "type": {
-          "columnNames": [
-            "A",
-            "Col1",
+        {
+          "meta": [Function],
+          "type": {
+            "columnNames": [
+              "A",
+              "Col1",
+            ],
+            "columnTypes": [
+              {
+                "kind": "number",
+                "unit": null,
+              },
+              {
+                "kind": "number",
+                "unit": null,
+              },
+            ],
+            "delegatesIndexTo": "exprRef_block_0",
+            "indexName": "exprRef_block_4",
+            "kind": "table",
+            "rowCount": undefined,
+          },
+          "value": [
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 3n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 5n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 6n,
+                "s": 1n,
+              },
+            ],
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 3n,
+                "s": 1n,
+              },
+            ],
           ],
-          "columnTypes": [
-            {
-              "kind": "number",
-              "unit": null,
-            },
-            {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "exprRef_block_0",
-          "indexName": "exprRef_block_4",
-          "kind": "table",
-        },
-        "value": [
-          [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 5n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 6n,
-              "s": 1n,
-            },
-          ],
-          [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
+        }
+      `);
   });
 
   it('user units work', async () => {

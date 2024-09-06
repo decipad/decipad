@@ -32,6 +32,11 @@ const typesToTable: StackNamespaceJoiner<Type> = (tableMapping, indexName) => {
       indexName,
       columnNames: [...tableMapping.keys()],
       columnTypes: [...tableMapping.values()],
+      rowCount: Math.max(
+        ...[...tableMapping.values()]
+          .map((t) => t.rowCount)
+          .filter((t) => t != null)
+      ),
     })
   );
   const indexColumnType = sortedTable.columnTypes?.[0];

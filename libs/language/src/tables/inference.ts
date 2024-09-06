@@ -53,14 +53,12 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
       const x = produce(tableType, (type) => {
         [, type.rowCount] = tableDef.args;
       });
-      console.log(x.rowCount);
 
       return x;
     },
     `table ${tableName}`
   );
 
-  console.log('setting...', tableName, type.rowCount);
   realm.inferContext.stack.set(tableName, type);
 
   return type;
@@ -139,10 +137,12 @@ export async function inferTableColumn(
     columnAst,
     tableName,
     columnName,
+    cellCount,
   }: {
     columnAst: AST.TableColumnAssign | AST.TableColumn;
     tableName: string;
     columnName: string;
+    cellCount?: number;
   }
 ): Promise<Type> {
   const { inferContext: ctx } = realm;
@@ -176,8 +176,13 @@ export async function inferTableColumn(
   if (columnAst.type === 'table-column-assign') {
     type = produce(type, (t: Type) => {
       const sortOrder = columnAst.args[3];
+      const cellCount = columnAst.args[4];
       if (sortOrder != null) {
         t.atParentIndex = sortOrder;
+      }
+
+      if (cellCount != null) {
+        t.cellCount = cellCount;
       }
     });
   }

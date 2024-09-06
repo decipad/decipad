@@ -13,7 +13,6 @@ import {
   Value,
   evaluateStatement,
   inferBlock,
-  validateResult,
   isErrorType,
   isFunctionType,
 } from '@decipad/language';
@@ -71,6 +70,7 @@ const internalComputeStatement = async (
     realm.interpreterRealm,
     block
   );
+
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
       (names): readonly [string, string] =>
@@ -114,14 +114,6 @@ const internalComputeStatement = async (
   }
 
   let data = await value?.getData();
-
-  // causes a lot of pain and is very slow.
-  if (data) {
-    const newData = validateResult(valueType, data);
-    if (newData != null) {
-      data = newData;
-    }
-  }
 
   const variableName =
     statement.type === 'assign' || statement.type === 'table'
