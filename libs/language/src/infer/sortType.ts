@@ -5,7 +5,6 @@ import { produce } from '@decipad/utils';
 import type { Type } from '@decipad/language-types';
 
 export const sortType = (type: Type): Type => {
-  console.log('Sort type: ', type.rowCount);
   // Checking that declaration is a table
   const { columnNames, columnTypes } = type;
   if (

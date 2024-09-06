@@ -43,7 +43,6 @@ export class Type implements TypeInterface {
   // Column
   cellType: Type | null = null;
   atParentIndex: number | null = null;
-  cellCount?: number;
 
   // Table
   columnTypes: Type[] | null = null;
@@ -334,14 +333,12 @@ export const row = (
 export const column = (
   cellType: Type,
   indexedBy?: string | null,
-  atParentIndex?: number | null,
-  cellCount?: number
+  atParentIndex?: number | null
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
     t.atParentIndex = atParentIndex ?? null;
-    t.cellCount = cellCount;
   });
 
   if (cellType.errorCause != null) {

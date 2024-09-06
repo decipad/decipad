@@ -32,7 +32,6 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         kind: 'column',
         indexedBy: type.indexedBy,
         cellType: serializeType(type.cellType),
-        cellCount: type.cellCount,
       };
     }
 

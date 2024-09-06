@@ -71,7 +71,6 @@ const internalComputeStatement = async (
     realm.interpreterRealm,
     block
   );
-  console.log('inferring cellCount: ', valueType.cellCount);
   const getUsedNames = (): (readonly [string, string])[] | undefined =>
     usedNames?.map(
       (names): readonly [string, string] =>

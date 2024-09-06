@@ -101,12 +101,13 @@ export const TableResult: FC<TableResultProps> = ({
     [_value, isExpectedValueType]
   );
 
-  console.log(type);
-
   const tableLength =
     useResolved(
       useMemo(
-        () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
+        () =>
+          isExpectedValueType
+            ? all[0].cellCount ?? count(all[0]())
+            : Promise.resolve(0),
         [isExpectedValueType, all]
       )
     ) ?? 0;
