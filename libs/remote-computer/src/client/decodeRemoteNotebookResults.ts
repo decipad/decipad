@@ -5,12 +5,12 @@ import { FullSerializedNotebookResults } from '../types/serializedTypes';
 import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const decodeRemoteNotebookResults = async (
-  buffer: DataView,
+  buffer: ArrayBuffer,
   offset: number
 ): Promise<NotebookResults> => {
   const partiallyDecoded =
     await decodeFromBuffer<FullSerializedNotebookResults>(
-      new SuperArrayBuffer([buffer.buffer]),
+      new SuperArrayBuffer([buffer]),
       offset
     );
   return decodeFullNotebookResults(partiallyDecoded);

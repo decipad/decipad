@@ -27,12 +27,12 @@ export const fetchRawRemoteResults = async (
 export const parseRawRemoteResults = async <T>(
   rawResults: ArrayBuffer,
   expectedProtocolVersion: number,
-  decode: (buffer: DataView, offset: number) => Promise<T>
+  decode: (buffer: ArrayBuffer, offset: number) => Promise<T>
 ): Promise<T | undefined> => {
   const dataView = new DataView(rawResults);
   const remoteProtocolVersion = dataView.getUint32(0); // codec version
   if (remoteProtocolVersion !== expectedProtocolVersion) {
     return undefined;
   }
-  return decode(dataView, 4);
+  return decode(rawResults, 4);
 };

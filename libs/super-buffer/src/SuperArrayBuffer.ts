@@ -20,6 +20,12 @@ export const isArrayBuffer = (value: unknown): value is ArrayBuffer => {
   return lodashIsArrayBuffer(value) || value instanceof SuperArrayBuffer;
 };
 
+const flattenBuffers = (buffers: Array<ArrayBufferLike>): ArrayBuffer[] =>
+  buffers.flatMap((buf) =>
+    // eslint-disable-next-line no-use-before-define
+    buf instanceof SuperArrayBuffer ? buf.constituents() : [buf]
+  );
+
 export class SuperArrayBuffer implements TSuperArrayBuffer {
   subBuffers: Array<ArrayBufferLike>;
   private dataViews: Array<DataView | undefined> = [];
@@ -47,7 +53,7 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
       throw new Error('initialSubBuffers is not an array of ArrayBuffers');
     }
 
-    this.subBuffers = initialSubBuffers;
+    this.subBuffers = flattenBuffers(initialSubBuffers);
     this.options = {
       ...options,
       pageSize: options.pageSize ?? MAX_ARRAY_BUFFER_LENGTH,
@@ -116,9 +122,14 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
 
   getContiguous(
     byteOffset: number,
-    byteLength: number
+    byteLength: number,
+    resize = false
   ): [ArrayBuffer, number, number] {
     const [buffer, offset, bufferIndex] = this.getBufferContaining(byteOffset);
+    if (!buffer && resize) {
+      this.resize(byteOffset + byteLength);
+      return this.getContiguous(byteOffset, byteLength);
+    }
     const relativeStartOffset = byteOffset - offset;
     const relativeEndOffset = relativeStartOffset + byteLength;
     if (relativeEndOffset <= buffer!.byteLength) {
@@ -201,7 +212,8 @@ export class SuperArrayBuffer implements TSuperArrayBuffer {
     // make sure the buffer is contiguous
     const [buffer, offset, bufferIndex] = this.getContiguous(
       byteOffset,
-      byteLength
+      byteLength,
+      !readOnly
     );
     let dv = this.dataViews[bufferIndex];
     if (!dv || dv.buffer !== buffer) {

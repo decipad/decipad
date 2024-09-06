@@ -7,7 +7,7 @@ import { SuperArrayBuffer } from '@decipad/super-buffer';
 
 export const encodeRemoteNotebookResults = async (
   results: NotebookResults
-): Promise<ArrayBuffer> => {
+): Promise<SuperArrayBuffer> => {
   const partiallyEncoded = await encodeFullNotebookResults(results);
   const encode = encodingToBuffer({
     rootValueKeys: ['blockResults'],

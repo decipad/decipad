@@ -1,10 +1,11 @@
 import { fetch } from '@decipad/fetch';
+import { SuperArrayBuffer } from '@decipad/super-buffer';
 import { CreateAttachmentFormResult } from '../types';
 
 export const putRemoteResult = async <T>(
   notebookId: string,
   result: T,
-  encode: (o: T) => Promise<ArrayBuffer>,
+  encode: (o: T) => Promise<SuperArrayBuffer>,
   protocolVersion: number
 ) => {
   const formFetchResult = await fetch(
@@ -45,7 +46,11 @@ export const putRemoteResult = async <T>(
   const encoded = await encode(result);
   const header = new DataView(new ArrayBuffer(4));
   header.setUint32(0, protocolVersion);
-  formData.append('file', new Blob([header, encoded]), form.key);
+  formData.append(
+    'file',
+    new Blob([header, ...encoded.constituents()]),
+    form.key
+  );
 
   const putResult = await fetch(form.url, {
     body: formData,
