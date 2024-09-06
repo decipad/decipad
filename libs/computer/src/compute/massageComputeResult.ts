@@ -33,7 +33,6 @@ const massageTableComputeResult = (
 ): MassageResults => {
   let type = getDefined(realm.inferContext.stack.get(variableName));
   let value = realm.interpreterRealm.stack.get(variableName);
-  console.log('massage table', variableName, type.rowCount);
   if (type.columnNames?.length !== type.columnTypes?.length) {
     return [
       t.impossible("column names and column types don't match length", table),
@@ -209,7 +208,6 @@ export const massageComputeResult = (
   value: TValue.Value,
   data: Result.OneResult
 ): MassageResults => {
-  console.log('massage: ', type.rowCount);
   if (type.errorCause) {
     return [type, Value.UnknownValue, Unknown];
   }

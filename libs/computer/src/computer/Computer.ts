@@ -245,11 +245,6 @@ export class Computer implements ComputerInterface {
       },
       value: importedTable.columns.map((col) => {
         const columnsGenerator: ResultGenerator = async function* (start, end) {
-          // todo: this probably better.
-          // for (let i = start; i < end; i++) {
-          //   yield computeBackendSingleton.computeBackend.get_item_at(i);
-          // }
-
           const slice =
             computeBackendSingleton.computeBackend.get_slice(
               col.id,
@@ -270,6 +265,7 @@ export class Computer implements ComputerInterface {
 
         columnsGenerator.WASM_ID = col.id;
         columnsGenerator.WASM_REALM_ID = 'compute-backend';
+        columnsGenerator.cellCount = importedTable.row_count;
 
         return columnsGenerator;
       }),
