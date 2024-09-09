@@ -3,7 +3,10 @@ import type {
   ExternalKeyRecord,
   Handler,
 } from '@decipad/backendtypes';
-import { provider as externalDataProvider } from '@decipad/externaldata';
+import {
+  provider as externalDataProvider,
+  renewKey,
+} from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
@@ -60,7 +63,8 @@ const proxy = async (
   dataSource: ExternalDataSourceRecord,
   key: ExternalKeyRecord,
   url?: string,
-  method?: string
+  method?: string,
+  previousTryCount = 0
 ): Promise<APIGatewayProxyResultV2> => {
   const provider = getDefined(
     externalDataProvider(dataSource.provider),
@@ -92,6 +96,13 @@ const proxy = async (
   }
 
   const body = Buffer.from(await resp.arrayBuffer());
+
+  if (resp.status === 401 && previousTryCount < 1 && key.refresh_token) {
+    const newKey = await renewKey(key, provider);
+    if (newKey) {
+      return proxy(dataSource, key, url, method, previousTryCount + 1);
+    }
+  }
 
   if (resp.status >= 300) {
     await markKeyAsErrored(key, body.toString('utf-8'));
