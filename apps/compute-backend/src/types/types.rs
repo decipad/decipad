@@ -50,6 +50,7 @@ pub enum DeciResult {
     Column(Vec<DeciResult>),
     Date(Option<NaiveDateTime>, DateSpecificity),
     Table(Table),
+    Tree(Tree),
     Range(Vec<DeciResult>),
     Row(Row),
     TypeError,
