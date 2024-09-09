@@ -21,8 +21,8 @@ const sortTableByType = (table: TableValue, type: Type): TableValue => {
     columnNames as string[],
     columnValues?.[0]
       ? (columnValues[0] as undefined | Value.ColumnLikeValue)?.meta?.bind(
-        columnValues[0]
-      )
+          columnValues[0]
+        )
       : undefined
   );
 };
@@ -66,9 +66,9 @@ const columnWithMeta = (
               if (columnType.date) {
                 return v
                   ? stringifyDate(
-                    v as bigint | number | symbol | undefined,
-                    columnType.date
-                  )
+                      v as bigint | number | symbol | undefined,
+                      columnType.date
+                    )
                   : '';
               }
               return v?.toString() ?? '';

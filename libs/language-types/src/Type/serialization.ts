@@ -125,9 +125,9 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         errorCause: type.errorCause.spec,
         errorLocation: type.node
           ? {
-            start: type.node.start,
-            end: type.node.end,
-          }
+              start: type.node.start,
+              end: type.node.end,
+            }
           : undefined,
       };
     }

@@ -113,7 +113,7 @@ const internalComputeStatement = async (
     value = Value.UnknownValue;
   }
 
-  let data = await value?.getData();
+  const data = await value?.getData();
 
   const variableName =
     statement.type === 'assign' || statement.type === 'table'

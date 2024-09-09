@@ -52,13 +52,13 @@ const linkingToAST =
   <T extends AST.Node>(
     fn: (realm: TRealm, node: T, coercingTo?: Type) => Promise<Type>
   ) =>
-    async (realm: TRealm, node: T, coercingTo?: Type): Promise<Type> => {
-      let type = await fn(realm, node);
-      if (coercingTo) {
-        type = await type.sameAs(coercingTo);
-      }
-      return linkToAST(node, type);
-    };
+  async (realm: TRealm, node: T, coercingTo?: Type): Promise<Type> => {
+    let type = await fn(realm, node);
+    if (coercingTo) {
+      type = await type.sameAs(coercingTo);
+    }
+    return linkToAST(node, type);
+  };
 
 /**
  Walk depth-first into an expanded AST.Expression, collecting the type of things beneath and checking it against the current iteration's constraints.

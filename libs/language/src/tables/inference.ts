@@ -133,7 +133,6 @@ export async function inferTableColumn(
   realm: TRealm,
   { columnAst, tableName, columnName }: InferTableColumnOptions
 ): Promise<Type> {
-  debugger;
   const { inferContext: ctx } = realm;
   ctx.stack.createNamespace(tableName);
   const otherColumns = getDefined(ctx.stack.getNamespace(tableName));
