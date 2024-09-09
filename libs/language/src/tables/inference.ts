@@ -46,15 +46,7 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
         }
       }
 
-      const tableType = sortType(
-        getDefined(tableRealm.inferContext.stack.get(tableName))
-      );
-
-      const x = produce(tableType, (type) => {
-        [, type.rowCount] = tableDef.args;
-      });
-
-      return x;
+      return sortType(getDefined(tableRealm.inferContext.stack.get(tableName)));
     },
     `table ${tableName}`
   );
@@ -131,20 +123,17 @@ const fixColumnExp = (
   return exp;
 };
 
+type InferTableColumnOptions = {
+  columnAst: AST.TableColumnAssign | AST.TableColumn;
+  tableName: string;
+  columnName: string;
+};
+
 export async function inferTableColumn(
   realm: TRealm,
-  {
-    columnAst,
-    tableName,
-    columnName,
-    cellCount,
-  }: {
-    columnAst: AST.TableColumnAssign | AST.TableColumn;
-    tableName: string;
-    columnName: string;
-    cellCount?: number;
-  }
+  { columnAst, tableName, columnName }: InferTableColumnOptions
 ): Promise<Type> {
+  debugger;
   const { inferContext: ctx } = realm;
   ctx.stack.createNamespace(tableName);
   const otherColumns = getDefined(ctx.stack.getNamespace(tableName));

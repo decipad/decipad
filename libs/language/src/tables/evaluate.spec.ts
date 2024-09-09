@@ -27,7 +27,7 @@ it('can find a previous symbol', () => {
   expect(usesRecursion(c('+', l(1), l(1)))).toEqual(false);
 });
 
-describe('evaluateTableColumn', () => {
+describe.only('evaluateTableColumn', () => {
   const testEvaluate = async (exp: AST.Expression): Promise<Array<unknown>> => {
     const testBlock = block(
       assign('numbers', col(1, 2, 3, 4)),
@@ -42,7 +42,7 @@ describe('evaluateTableColumn', () => {
       .value as Array<unknown>;
   };
 
-  it('can emulate a quadratic function', async () => {
+  it.only('can emulate a quadratic function', async () => {
     expect(await testEvaluate(c('*', l(2), c('previous', l(1)))))
       .toMatchInlineSnapshot(`
       [

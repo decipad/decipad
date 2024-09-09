@@ -204,7 +204,7 @@ export interface TableColumnAssign extends BasicNode {
     columnName: ColDef,
     value: Expression,
     sortOrder?: number,
-    rowCount?: number
+    cellCount?: number
   ];
 }
 
