@@ -220,7 +220,7 @@ export class Computer implements ComputerInterface {
     name,
     useFirstRowAsHeader,
   }: ComputerImportExternalDataOptions): Promise<string> {
-    const importedTable =
+    const columns =
       computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
         data,
         useFirstRowAsHeader
@@ -229,8 +229,7 @@ export class Computer implements ComputerInterface {
     const table: Result.Result = {
       type: {
         kind: 'table',
-        tableRows: importedTable.row_count,
-        columnTypes: importedTable.columns.map((col): SerializedType => {
+        columnTypes: columns.map((col): SerializedType => {
           switch (col.column_type) {
             case Kind.String:
               return { kind: 'string' };
@@ -240,16 +239,11 @@ export class Computer implements ComputerInterface {
               return { kind: 'boolean' };
           }
         }),
-        columnNames: importedTable.columns.map((col) => col.name),
-        indexName: importedTable.columns[0].name,
+        columnNames: columns.map((col) => col.name),
+        indexName: columns[0].name,
       },
-      value: importedTable.columns.map((col) => {
+      value: columns.map((col) => {
         const columnsGenerator: ResultGenerator = async function* (start, end) {
-          // todo: this probably better.
-          // for (let i = start; i < end; i++) {
-          //   yield computeBackendSingleton.computeBackend.get_item_at(i);
-          // }
-
           const slice =
             computeBackendSingleton.computeBackend.get_slice(
               col.id,
@@ -1102,12 +1096,7 @@ async function pushResultToComputer(
               block: {
                 id: blockId,
                 type: 'block',
-                args: [
-                  astNode(
-                    'table',
-                    astNode('tabledef', variableName, type.tableRows)
-                  ),
-                ],
+                args: [astNode('table', astNode('tabledef', variableName))],
               },
               definesVariable: variableName,
               isArtificial: true,

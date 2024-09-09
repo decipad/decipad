@@ -104,11 +104,8 @@ export const TableResult: FC<TableResultProps> = ({
   const tableLength =
     useResolved(
       useMemo(
-        () =>
-          isExpectedValueType
-            ? type.tableRows ?? count(all[0]())
-            : Promise.resolve(0),
-        [isExpectedValueType, type.tableRows, all]
+        () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
+        [isExpectedValueType, all]
       )
     ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);

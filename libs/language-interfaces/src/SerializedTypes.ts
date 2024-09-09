@@ -48,7 +48,6 @@ export type Table = {
   readonly delegatesIndexTo?: string | null;
   columnTypes: SerializedType[];
   readonly columnNames: string[];
-  readonly tableRows?: number;
 } & Common;
 export type Tree = {
   readonly kind: 'tree';
@@ -61,7 +60,6 @@ export type MaterializedTable = {
   readonly delegatesIndexTo?: string | null;
   columnTypes: SerializedType[];
   readonly columnNames: string[];
-  readonly tableRows?: number;
 } & Common;
 export type Row = {
   readonly kind: 'row';
