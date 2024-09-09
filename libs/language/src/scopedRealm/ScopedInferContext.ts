@@ -35,7 +35,7 @@ const typesToTable: StackNamespaceJoiner<Type> = (tableMapping, indexName) => {
       rowCount: Math.max(
         ...[...tableMapping.values()]
           .map((t) => t.rowCount)
-          .filter((t) => t != null)
+          .filter((t): t is number => t != null)
       ),
     })
   );

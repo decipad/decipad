@@ -16,13 +16,8 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [[2]],
     isReducer: true,
-    fnValues: createWasmEvaluator(
-      (id) => computeBackendSingleton.computeBackend.sum(id),
-      (result) => {
-        return Value.Scalar.fromValue(result.value as DeciNumber);
-      },
-      async ([nums], [numsType]) => {
-        const column = Value.getColumnLike(nums);
+    fnValues: async ([nums], [numsType]) => {
+      const column = Value.getColumnLike(nums);
 
       const col = await serializeResult({
         type: serializeType(numsType),
