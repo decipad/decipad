@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import type {
   ExternalDataSourceRecord,
   ExternalKeyRecord,
@@ -95,13 +96,18 @@ const proxy = async (
     throw Boom.internal();
   }
 
+  console.log('Response status:', resp.status, typeof resp.status);
+
   const body = Buffer.from(await resp.arrayBuffer());
 
   if (resp.status === 401 && previousTryCount < 1 && key.refresh_token) {
+    console.log('going to renew key', key);
     const newKey = await renewKey(key, provider);
     if (newKey) {
       return proxy(dataSource, key, url, method, previousTryCount + 1);
     }
+  } else {
+    console.log('will not renew key', key);
   }
 
   if (resp.status >= 300) {

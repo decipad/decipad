@@ -66,6 +66,8 @@ import { linearizeType } from 'libs/language-types/src/Dimension';
 import zip from 'lodash.zip';
 import { getDeepLengths, isColumn } from '@decipad/computer-utils';
 
+const testing = !!(process.env.VITEST_WORKER_ID ?? process.env.VITEST);
+
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
   value: Unknown,
@@ -647,10 +649,12 @@ export const createRemoteComputerClientFromWorker = (
         }
       });
       this.#fetchNotebookResultsFromRemoteCache().catch((err) => {
-        console.error(
-          'Error trying to fetch notebook results from the remote cache',
-          err
-        );
+        if (!testing) {
+          console.error(
+            'Error trying to fetch notebook results from the remote cache',
+            err
+          );
+        }
       });
     }
   }
