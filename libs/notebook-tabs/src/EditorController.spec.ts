@@ -1,4 +1,3 @@
-import { vi, it, describe, expect } from 'vitest';
 import {
   DataTabChildrenElement,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -13,11 +12,12 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
-import { IsTab } from './utils';
-import { createTrailingParagraphPlugin } from './testPlugins';
+import { describe, expect, it, vi } from 'vitest';
 import { DATA_TAB_INDEX, FIRST_TAB_INDEX, TITLE_INDEX } from './constants';
+import { EditorController } from './EditorController';
+import { createTrailingParagraphPlugin } from './testPlugins';
+import { IsTab } from './utils';
 
 describe.sequential('EditorController', () => {
   vi.mock('nanoid', () => {
@@ -1404,6 +1404,67 @@ describe.sequential('EditorController', () => {
           ],
           name: 'First tab',
           type: 'tab',
+        },
+      ]);
+    });
+
+    it('runs subeditor normalisers in the correct order', () => {
+      const controller = new EditorController('id', [
+        createTrailingParagraphPlugin(),
+      ]);
+      controller.forceNormalize();
+
+      const [tab1] = controller.getAllTabEditors();
+
+      tab1.apply({
+        type: 'insert_text',
+        path: [0, 0],
+        offset: 0,
+        text: 'a',
+      });
+
+      tab1.apply({
+        type: 'insert_text',
+        path: [0, 0],
+        offset: 1,
+        text: ' ',
+      });
+
+      tab1.apply({
+        type: 'insert_node',
+        path: [0, 1],
+        node: {
+          text: 'exprRef_FooBar',
+          magicnumberz: true,
+        },
+      });
+
+      // added by normaliser
+      tab1.apply({
+        type: 'insert_node',
+        path: [0, 2],
+        node: {
+          text: ' ',
+        },
+      });
+
+      expect(controller.children).toMatchObject([
+        { type: 'title', children: [{ text: 'Welcome to Decipad!' }] },
+        { type: 'data-tab', children: [] },
+        {
+          type: 'tab',
+          children: [
+            {
+              type: 'p',
+              children: [
+                { text: 'a ' },
+                { text: 'exprRef_FooBar', magicnumberz: true },
+                { text: ' ' },
+              ],
+            },
+            { type: 'p', children: [{ text: '' }] },
+          ],
+          name: 'First tab',
         },
       ]);
     });
