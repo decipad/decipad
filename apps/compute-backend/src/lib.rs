@@ -266,7 +266,7 @@ impl ComputeBackend {
     pub fn sum(&mut self, id: String) -> Object {
         let column: DeciResult = self.get_value(id).unwrap();
 
-        column.sum_float().get_float()
+        serialize_result(column.sum_float())
     }
 
     // no floats here.
