@@ -1,38 +1,39 @@
+import { test, expect, describe } from 'vitest';
 import type { ItemBlockId } from './match-item-blocks';
 import { matchItemBlocks } from './match-item-blocks';
 
-interface TestObject {
+interface Test {
   readonly secondItem: ItemBlockId;
   readonly menuIndexToMatch?: number;
 }
 
 const menu: ItemBlockId[] = [
-  { identifier: 'revenue', blockId: '400', columnId: '600' },
-  { identifier: 'revenue.revenue', blockId: '400', columnId: '600' },
-  { identifier: 'revenue', blockId: '500' },
-  { identifier: 'revenue', blockId: '400' },
+  { name: 'revenue', blockId: '400', columnId: '600' },
+  { name: 'revenue.revenue', blockId: '400', columnId: '600' },
+  { name: 'revenue', blockId: '500' },
+  { name: 'revenue', blockId: '400' },
 ];
 
-const searches: TestObject[] = [
-  { secondItem: { identifier: 'revenue' }, menuIndexToMatch: 2 },
+const searches: Test[] = [
+  { secondItem: { name: 'revenue' }, menuIndexToMatch: 2 },
   {
-    secondItem: { identifier: 'revenue', blockId: '400', columnId: '600' },
+    secondItem: { name: 'revenue', blockId: '400', columnId: '600' },
     menuIndexToMatch: 0,
   },
   {
     secondItem: {
-      identifier: 'revenue.revenue',
+      name: 'revenue.revenue',
       blockId: '400',
       columnId: '600',
     },
     menuIndexToMatch: 1,
   },
   {
-    secondItem: { identifier: 'revenue', blockId: '400' },
+    secondItem: { name: 'revenue', blockId: '400' },
     menuIndexToMatch: 3,
   },
   {
-    secondItem: { identifier: 'revenue', blockId: '400', columnId: '700' },
+    secondItem: { name: 'revenue', blockId: '400', columnId: '700' },
   },
 ];
 
@@ -54,7 +55,7 @@ describe('ItemBlockId', () => {
   describe('Matching items', () => {
     matchingSearches.forEach((testObject) => {
       const { secondItem, menuIndexToMatch } = testObject;
-      test(`Object ${JSON.stringify(testObject)} matches in the menu`, () => {
+      test(`${JSON.stringify(testObject)} matches in the menu`, () => {
         const match = menu.some((firstItem) =>
           matchItemBlocks(firstItem, secondItem)
         );
@@ -77,9 +78,7 @@ describe('ItemBlockId', () => {
   describe('Non-matching items', () => {
     nonMatchingSearches.forEach((testObject) => {
       const { secondItem, menuIndexToMatch } = testObject;
-      test(`Object ${JSON.stringify(
-        testObject
-      )} does not matches in the menu`, () => {
+      test(`${JSON.stringify(test)} does not matches in the menu`, () => {
         const match = menu.some((firstItem) => {
           return matchItemBlocks(firstItem, secondItem);
         });
