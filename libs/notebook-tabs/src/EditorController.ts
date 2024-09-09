@@ -4,24 +4,6 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
-import {
-  AnyElement,
-  createMyPlateEditor,
-  DataTabElement,
-  DataTabValue,
-  ELEMENT_DATA_TAB,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_TAB,
-  ELEMENT_TITLE,
-  MyEditor,
-  MyPlatePlugin,
-  MyTabEditor,
-  NotebookValue,
-  TabElement,
-  TitleElement,
-  UserIconKey,
-} from '@decipad/editor-types';
-import { assertEqual, getDefined } from '@decipad/utils';
 import type {
   EElement,
   ENode,
@@ -77,12 +59,6 @@ import {
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
 import {
-  childIndexForOp,
-  translateOpDown,
-  translateOpUp,
-  translatePathUp,
-} from './TranslatePaths';
-import {
   DATA_TAB_INDEX,
   FIRST_TAB_INDEX,
   INITIAL_TAB_NAME,
@@ -90,7 +66,6 @@ import {
   TITLE_INDEX,
 } from './constants';
 import type { RootEditorController } from './types';
-import { IsDataTab, IsTab, IsTitle } from './utils';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 
 const isTesting = !!(
