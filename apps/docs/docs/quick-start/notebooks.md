@@ -35,7 +35,7 @@ Card,
 
   <Card title="Inline Results" notebook="/docs/quick-start/inline-results" description="Explain results and conclusions." />
 
-  <Card title="Data Integrations" notebook="/docs/integrations/basics" description="Quickly import data to analyze and visualize." />
+  <Card title="Data Integrations" notebook="/docs/integrations/code" description="Quickly import data to analyze and visualize." />
 
   <Card title="Embed on Decipad" notebook="/docs/quick-start/embed-on-decipad" description="Embed from external websites into Decipad." />
 </GridContainer>
@@ -105,7 +105,34 @@ Organize your notebook blocks into separate tabs.
 3. **Hide Tabs from Notebooks Readers**
    Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
 
-## Add Notebook Images
+## Notebook Sidebar
+
+---
+
+Inspect your notebook data and add new blocks quickly using the notebook sidebar.
+
+1. **Insert New Blocks:**
+   In the sidebar's `Insert` tab, you can view and search for all available blocks. Simply click the `Sidebar` button in the topbar to open the sidebar, then choose a block to quickly add it to your notebook.
+
+2. **Inspect Variables:**
+   Use the sidebar's `Data` tab to view and search all notebook variables. Click the `Sidebar` button in the topbar to open the sidebar, then you can click them to inspect or edit or use the `+ New Variable` button to create new calculations that are stored only in the sidebar, keeping your notebook organized.
+
+## Notebook Data Drawer
+
+---
+
+Quickly edit notebook variables or create new ones.
+
+1. **Create Sidebar Variables:**
+   Open the sidebar and go to the `Data` tab. Click `+ New Variable` to open the data drawer, where you can name the variable and edit its formula. These variables are stored in the sidebar, keeping your notebook clutter-free.
+
+2. **Edit Notebook Variables:**
+   Open the sidebar and go to the `Data` tab. Search for the variable you want to modify and click on it. The data drawer will open, where you can update the variable’s name, adjust its formula, or delete it entirely from the notebook using `Delete` (Windows) or `Backspace` (Mac).
+
+3. **Edit Inline Results:**
+   To edit inline results embedded in your notebook, simply click on the result. The data drawer will open, allowing you to edit any variable that appears as an inline result in the notebook.
+
+## Notebook Images
 
 ---
 
