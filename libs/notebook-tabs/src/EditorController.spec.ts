@@ -1448,8 +1448,6 @@ describe.sequential('EditorController', () => {
         },
       });
 
-<<<<<<< Updated upstream
-=======
       tab1.apply({
         type: 'insert_text',
         path: [0, 2],
@@ -1457,7 +1455,6 @@ describe.sequential('EditorController', () => {
         text: 'a',
       });
 
->>>>>>> Stashed changes
       expect(controller.children).toMatchObject([
         { type: 'title', children: [{ text: 'Welcome to Decipad!' }] },
         { type: 'data-tab', children: [] },
@@ -1469,11 +1466,7 @@ describe.sequential('EditorController', () => {
               children: [
                 { text: 'a ' },
                 { text: 'exprRef_FooBar', magicnumberz: true },
-<<<<<<< Updated upstream
-                { text: ' ' },
-=======
                 { text: ' a' },
->>>>>>> Stashed changes
               ],
             },
             { type: 'p', children: [{ text: '' }] },
