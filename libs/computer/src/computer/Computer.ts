@@ -768,7 +768,7 @@ export class Computer implements ComputerInterface {
       );
 
       if (type.errorCause) {
-        return buildResult(serializeType(type), Unknown, false);
+        return buildResult(serializeType(type), Unknown);
       }
 
       try {
@@ -779,8 +779,7 @@ export class Computer implements ComputerInterface {
 
         return buildResult(
           serializeType(type),
-          (await value.getData()) as Result.OneResult,
-          false
+          (await value.getData()) as Result.OneResult
         );
       } catch (err) {
         return {
