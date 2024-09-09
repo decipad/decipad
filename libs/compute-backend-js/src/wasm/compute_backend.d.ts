@@ -40,6 +40,7 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 */
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
+<<<<<<< HEAD
 */
 export enum ComputeErrors {
   IncorrectType = 0,
@@ -47,6 +48,8 @@ export enum ComputeErrors {
   InferError = 2,
 }
 /**
+=======
+>>>>>>> main
 */
 export enum DeciType {
   Number = 0,

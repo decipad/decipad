@@ -40,6 +40,7 @@ export function __wbgtest_console_error(a: number): void;
 export function __wbindgen_malloc(a: number, b: number): number;
 export function __wbindgen_realloc(a: number, b: number, c: number, d: number): number;
 export const __wbindgen_export_2: WebAssembly.Table;
+<<<<<<< HEAD
 export function _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__hb30e7193b6ad7ed2(a: number, b: number, c: number): void;
 export function __wbindgen_add_to_stack_pointer(a: number): number;
 export function __wbindgen_free(a: number, b: number, c: number): void;
@@ -47,3 +48,12 @@ export function __wbindgen_exn_store(a: number): void;
 export function wasm_bindgen__convert__closures__invoke0_mut__hf9a8fb9d66219d0b(a: number, b: number): void;
 export function wasm_bindgen__convert__closures__invoke3_mut__h8996fa0a21739f86(a: number, b: number, c: number, d: number, e: number): void;
 export function wasm_bindgen__convert__closures__invoke2_mut__h4aa2f52d956981ec(a: number, b: number, c: number, d: number): void;
+=======
+export function _dyn_core__ops__function__FnMut__A____Output___R_as_wasm_bindgen__closure__WasmClosure___describe__invoke__h02f6796a04877a0e(a: number, b: number, c: number): void;
+export function __wbindgen_add_to_stack_pointer(a: number): number;
+export function __wbindgen_free(a: number, b: number, c: number): void;
+export function __wbindgen_exn_store(a: number): void;
+export function wasm_bindgen__convert__closures__invoke0_mut__hcdb4c8dde4c86c46(a: number, b: number): void;
+export function wasm_bindgen__convert__closures__invoke3_mut__h27fbc6d6755e1f58(a: number, b: number, c: number, d: number, e: number): void;
+export function wasm_bindgen__convert__closures__invoke2_mut__h7b422848723f859b(a: number, b: number, c: number, d: number): void;
+>>>>>>> main
