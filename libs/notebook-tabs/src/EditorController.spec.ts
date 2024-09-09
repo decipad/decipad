@@ -31,7 +31,7 @@ describe.sequential('EditorController', () => {
     };
   });
 
-  describe.sequential.only('migration from previous schema', () => {
+  describe.sequential('migration from previous schema', () => {
     it('empty notebook', () => {
       const controller = new EditorController('id', []);
       controller.forceNormalize();
@@ -106,7 +106,7 @@ describe.sequential('EditorController', () => {
       ]);
     });
 
-    it.only('one notebook with one h1 and one p', () => {
+    it('one notebook with one h1 and one p', () => {
       const controller = new EditorController('id', []);
       controller.withoutNormalizing(() => {
         controller.apply({
@@ -1258,36 +1258,10 @@ describe.sequential('EditorController', () => {
       it('adds a paragraph to a tab if it is empty', () => {
         const controller = new EditorController('id', []);
 
-        controller.apply({
-          type: 'insert_node',
-          node: {
-            id: 'titleid',
-            type: 'title',
-            children: [{ text: 'title' }],
-          } satisfies TitleElement,
-          path: [0],
-        });
-
-        controller.apply({
-          type: 'insert_node',
-          node: {
-            id: 'tabid',
-            type: 'tab',
-            name: 'tabname',
-            children: [
-              {
-                type: ELEMENT_PARAGRAPH,
-                id: nanoid(),
-                children: [{ text: '' }],
-              },
-            ],
-          } satisfies TabElement,
-          path: [1],
-        });
+        controller.forceNormalize();
 
         expect(controller.children[FIRST_TAB_INDEX]).toMatchObject({
           type: 'tab',
-          name: 'tabname',
           children: [
             {
               type: 'p',
