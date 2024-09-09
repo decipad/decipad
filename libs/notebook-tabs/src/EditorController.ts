@@ -60,7 +60,6 @@ import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
 import {
   DATA_TAB_INDEX,
-  FIRST_TAB_INDEX,
   INITIAL_TAB_NAME,
   SUB_EDITOR_OFFSET,
   TITLE_INDEX,
@@ -424,7 +423,7 @@ export class EditorController implements RootEditorController {
       return true;
     }
 
-    assert(op.path.length > 1 && op.newPath.length > 1);
+    assert(op.path.length !== 0 && op.newPath.length !== 0);
 
     const [fromIndex] = op.path;
     const [toIndex] = op.newPath;
@@ -434,51 +433,63 @@ export class EditorController implements RootEditorController {
       return false;
     }
 
-    const fromTab = getNode(this.mirrorEditor, [fromIndex]);
-    const toTab = getNode(this.mirrorEditor, [toIndex]);
+    const fromNode = getNode(this.mirrorEditor, [fromIndex]);
+    const toNode = getNode(this.mirrorEditor, [toIndex]);
 
-    //
-    // We might be in a strange state, where the move is not between tabs.
-    // The normalizers will sort it out.
-    //
-    if (!IsTab(fromTab) || !IsTab(toTab)) {
-      return false;
+    if (IsTab(fromNode) && IsTab(toNode)) {
+      const fromTabIndex = getOffsetIndex(fromIndex);
+      const toTabIndex = getOffsetIndex(toIndex);
+
+      assert(
+        fromTabIndex < this.tabEditors.length &&
+          toTabIndex < this.tabEditors.length
+      );
+
+      const nodeToMove = getNode(this.mirrorEditor, op.path);
+      assert(nodeToMove != null);
+
+      const [, translateOp] = translateOpDown(op);
+
+      //
+      // We have to use `FROM_ROOT`, otherwise we get a double apply
+      // of both the 'move_node' top level operation and the individual
+      // inserts and deletes.
+      //
+
+      this.tabEditors[toTabIndex].apply({
+        type: 'insert_node',
+        path: translateOp.newPath,
+        node: nodeToMove as TDescendant,
+        FROM_ROOT: true,
+      });
+
+      this.tabEditors[fromTabIndex].apply({
+        type: 'remove_node',
+        path: translateOp.path,
+        node: nodeToMove as TDescendant,
+        FROM_ROOT: true,
+      });
+
+      return true;
     }
 
-    const fromTabIndex = getOffsetIndex(fromIndex);
-    const toTabIndex = getOffsetIndex(toIndex);
+    assert(IsTab(toNode));
 
-    assert(
-      fromTabIndex < this.tabEditors.length &&
-        toTabIndex < this.tabEditors.length
-    );
-
-    const nodeToMove = getNode(this.mirrorEditor, op.path);
-
+    // We use the `newPath` beacuse at this point the mirror editor has already
+    // applied the move operation.
+    const nodeToMove = getNode(this.mirrorEditor, op.newPath);
     assert(nodeToMove != null);
 
     const [, translateOp] = translateOpDown(op);
 
-    //
-    // We have to use `FROM_ROOT`, otherwise we get a double apply
-    // of both the 'move_node' top level operation and the individual
-    // inserts and deletes.
-    //
-
-    this.tabEditors[toTabIndex].apply({
+    this.tabEditors[getOffsetIndex(toIndex)].apply({
       type: 'insert_node',
       path: translateOp.newPath,
       node: nodeToMove as TDescendant,
       FROM_ROOT: true,
     });
 
-    this.tabEditors[fromTabIndex].apply({
-      type: 'remove_node',
-      path: translateOp.path,
-      node: nodeToMove as TDescendant,
-      FROM_ROOT: true,
-    });
-
+    console.log(this.children);
     return true;
   }
 
@@ -583,17 +594,8 @@ export class EditorController implements RootEditorController {
     const [fromTabIndex] = op.path;
     const [toTabIndex] = op.newPath;
 
-    const children = this.children;
-
-    assert(children.length > FIRST_TAB_INDEX);
-    assert(IsTab(children));
-
-    if (op.path[0] === 0 || op.newPath[0] === 0) {
-      return;
-    }
-
-    const originalIndex = getOffsetIndex(op.path[0]);
-    const newIndex = getOffsetIndex(op.newPath[0]);
+    const originalIndex = getOffsetIndex(fromTabIndex);
+    const newIndex = getOffsetIndex(toTabIndex);
 
     [this.tabEditors[originalIndex], this.tabEditors[newIndex]] = [
       this.tabEditors[newIndex],
