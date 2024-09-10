@@ -167,7 +167,7 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
   },
 });
 
-const FormulaHelper: FC<SidebarComponentProps> = (props) => {
+const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
   const sidebar = useNotebookMetaData((s) => s.sidebarComponent);
 
   const [search, setSearch] = useState('');
@@ -234,8 +234,8 @@ const FormulaHelper: FC<SidebarComponentProps> = (props) => {
           type="search"
           placeholder="Search"
           size="small"
-          // value={search}
-          // onChange={setSearch}
+          value={search}
+          onChange={setSearch}
         />
       </IdentifierSearch>
       <ul>
