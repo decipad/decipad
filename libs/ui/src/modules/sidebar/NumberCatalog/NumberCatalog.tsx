@@ -87,6 +87,7 @@ export const NumberCatalog = ({
             },
           });
         }}
+        isBackgroundGrey={overrideNewVarButtonBgColour}
       >
         <NewVariableIcon>
           <Add />
