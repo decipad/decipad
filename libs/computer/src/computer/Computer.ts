@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import type { Observable } from 'rxjs';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
 import {
   concatMap,
   distinctUntilChanged,
@@ -280,6 +280,7 @@ export class Computer implements ComputerInterface {
       };
 
       await pushResultToComputer(this, id, name, table);
+      await firstValueFrom(this.getBlockIdResult$.observe(id));
       return id;
     });
   }
