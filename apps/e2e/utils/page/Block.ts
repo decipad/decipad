@@ -75,7 +75,7 @@ export async function createSliderBelow(
     .last()
     .dblclick();
 
-  await page.keyboard.press('Baclspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(identifier);
 
@@ -85,10 +85,10 @@ export async function createSliderBelow(
   await page.keyboard.press('ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await page.keyboard.press('End');
-  await page.keyboard.press('Baclspace');
-  await page.keyboard.press('Baclspace');
-  await page.keyboard.press('Baclspace');
-  await page.keyboard.press('Baclspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(value.toString(), { delay: Timeouts.typing });
 
@@ -127,7 +127,7 @@ export async function createDateBelow(page: Page, identifier: string) {
     .last()
     .dblclick();
 
-  await page.keyboard.press('Baclspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(identifier);
 }
