@@ -133,6 +133,12 @@ export class Computer implements ComputerInterface {
     },
   });
 
+  private importQueue = fnQueue({
+    onError: (err) => {
+      console.error('error on import queue:', err);
+    }
+  });
+
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
@@ -223,57 +229,59 @@ export class Computer implements ComputerInterface {
     name,
     useFirstRowAsHeader,
   }: ComputerImportExternalDataOptions): Promise<string> {
-    const columns =
-      computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
-        data,
-        useFirstRowAsHeader
-      );
+    return await this.importQueue.push(async () => {
+      const columns =
+        computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
+          data,
+          useFirstRowAsHeader
+        );
 
-    const table: Result.Result = {
-      type: {
-        kind: 'table',
-        columnTypes: columns.map((col): SerializedType => {
-          switch (col.column_type) {
-            case Kind.String:
-              return { kind: 'string' };
-            case Kind.Number:
-              return { kind: 'number' };
-            case Kind.Boolean:
-              return { kind: 'boolean' };
-          }
+      const table: Result.Result = {
+        type: {
+          kind: 'table',
+          columnTypes: columns.map((col): SerializedType => {
+            switch (col.column_type) {
+              case Kind.String:
+                return { kind: 'string' };
+              case Kind.Number:
+                return { kind: 'number' };
+              case Kind.Boolean:
+                return { kind: 'boolean' };
+            }
+          }),
+          columnNames: columns.map((col) => col.name),
+          indexName: columns[0].name,
+        },
+        value: columns.map((col) => {
+          const columnsGenerator: ResultGenerator = async function* (start, end) {
+            const slice =
+              computeBackendSingleton.computeBackend.get_slice(
+                col.id,
+                BigInt(start ?? 0),
+                BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+              ) ?? [];
+
+            const fullResult = deserializeResult(
+              slice as any
+            ) as Result.Result<'column'>;
+
+            if (fullResult.type.kind !== 'column') {
+              throw new Error('oops');
+            }
+
+            yield* fullResult.value(start, end);
+          };
+
+          columnsGenerator.WASM_ID = col.id;
+          columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+          return columnsGenerator;
         }),
-        columnNames: columns.map((col) => col.name),
-        indexName: columns[0].name,
-      },
-      value: columns.map((col) => {
-        const columnsGenerator: ResultGenerator = async function* (start, end) {
-          const slice =
-            computeBackendSingleton.computeBackend.get_slice(
-              col.id,
-              BigInt(start ?? 0),
-              BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
-            ) ?? [];
+      };
 
-          const fullResult = deserializeResult(
-            slice as any
-          ) as Result.Result<'column'>;
-
-          if (fullResult.type.kind !== 'column') {
-            throw new Error('oops');
-          }
-
-          yield* fullResult.value(start, end);
-        };
-
-        columnsGenerator.WASM_ID = col.id;
-        columnsGenerator.WASM_REALM_ID = 'compute-backend';
-
-        return columnsGenerator;
-      }),
-    };
-
-    pushResultToComputer(this, id, name, table);
-    return id;
+      await pushResultToComputer(this, id, name, table);
+      return id;
+    });
   }
 
   /**
@@ -643,12 +651,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -683,12 +691,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {
