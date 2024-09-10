@@ -264,14 +264,6 @@ export class EditorController implements RootEditorController {
     );
   }
 
-  public getAllEditors(): [
-    BaseEditor,
-    PlateEditor<DataTabValue>,
-    ...Array<MyEditor>
-  ] {
-    return [this.titleEditor, this.dataTabEditor, ...this.tabEditors];
-  }
-
   public getAllTabEditors(): Array<MyEditor> {
     return this.tabEditors;
   }
@@ -447,29 +439,31 @@ export class EditorController implements RootEditorController {
     // If the path for both is bigger than 0, but not zero (as asserted above).
     // We are moving between editors. (Tab or data tab)
     if (op.path.length > 1 && op.newPath.length > 1) {
-      const nodeToMove = getNode(this.mirrorEditor, op.path);
+      const nodeToMove = this.getNode(op.path);
       assert(nodeToMove != null);
-
-      const editors = this.getAllEditors();
-      const [, translateOp] = translateOpDown(op);
 
       //
       // We have to use `FROM_ROOT`, otherwise we get a double apply
       // of both the 'move_node' top level operation and the individual
       // inserts and deletes.
       //
-      editors[toIndex].apply({
+      // @note the title editor doesn't need to be translated down. Hence
+      // the ternary for this check.
+      //
+      this.apply({
         type: 'insert_node',
-        path: translateOp.newPath,
+        path: op.newPath,
         node: nodeToMove as TDescendant,
-        FROM_ROOT: true,
+        IS_LOCAL: true,
+        FROM_MIRROR: true,
       });
 
-      editors[fromIndex].apply({
+      this.apply({
         type: 'remove_node',
-        path: translateOp.path,
+        path: op.path,
         node: nodeToMove as TDescendant,
-        FROM_ROOT: true,
+        IS_LOCAL: true,
+        FROM_MIRROR: true,
       });
 
       return true;
