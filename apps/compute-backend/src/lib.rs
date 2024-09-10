@@ -25,6 +25,12 @@ pub mod tests;
 wasm_bindgen_test_configure!(run_in_browser);
 
 #[wasm_bindgen]
+pub fn console_hook() {
+    #[cfg(feature = "console_error_panic_hook")]
+    console_error_panic_hook::set_once();
+}
+
+#[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
     fn log(s: &str);
