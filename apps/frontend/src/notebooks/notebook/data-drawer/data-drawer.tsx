@@ -113,7 +113,7 @@ export const DataDrawerComponent: FC<{
                 Formula Helper
                 <Toggle
                   active={
-                    sidebarComponent === 'formula-helper'
+                    sidebarComponent.type === 'formula-helper'
                     // typeof sidebarComponent !== 'string' &&
                     // sidebarComponent.type === 'formula-helper'
                   }
@@ -123,7 +123,7 @@ export const DataDrawerComponent: FC<{
                       //   type: 'formula-helper',
                       //   editor: undefined,
                       // });
-                      pushSidebar('formula-helper');
+                      pushSidebar({ type: 'formula-helper' });
                     } else {
                       popSidebar();
                     }
@@ -142,7 +142,7 @@ export const DataDrawerComponent: FC<{
                         <QuestionMark />
                       </DataDrawerCloseButton>
                     ),
-                    onClick: () => { },
+                    onClick: () => {},
                   },
                   {
                     children: (
