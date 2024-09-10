@@ -66,6 +66,9 @@ import {
 } from './constants';
 import type { RootEditorController } from './types';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
+import { Subject } from 'rxjs';
+import stringify from 'json-stringify-safe';
+import { nanoid } from 'nanoid';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
@@ -261,6 +264,14 @@ export class EditorController implements RootEditorController {
     );
   }
 
+  public getAllEditors(): [
+    BaseEditor,
+    PlateEditor<DataTabValue>,
+    ...Array<MyEditor>
+  ] {
+    return [this.titleEditor, this.dataTabEditor, ...this.tabEditors];
+  }
+
   public getAllTabEditors(): Array<MyEditor> {
     return this.tabEditors;
   }
@@ -433,21 +444,13 @@ export class EditorController implements RootEditorController {
       return false;
     }
 
-    const fromNode = getNode(this.mirrorEditor, [fromIndex]);
-    const toNode = getNode(this.mirrorEditor, [toIndex]);
-
-    if (IsTab(fromNode) && IsTab(toNode)) {
-      const fromTabIndex = getOffsetIndex(fromIndex);
-      const toTabIndex = getOffsetIndex(toIndex);
-
-      assert(
-        fromTabIndex < this.tabEditors.length &&
-          toTabIndex < this.tabEditors.length
-      );
-
+    // If the path for both is bigger than 0, but not zero (as asserted above).
+    // We are moving between editors. (Tab or data tab)
+    if (op.path.length > 1 && op.newPath.length > 1) {
       const nodeToMove = getNode(this.mirrorEditor, op.path);
       assert(nodeToMove != null);
 
+      const editors = this.getAllEditors();
       const [, translateOp] = translateOpDown(op);
 
       //
@@ -455,15 +458,14 @@ export class EditorController implements RootEditorController {
       // of both the 'move_node' top level operation and the individual
       // inserts and deletes.
       //
-
-      this.tabEditors[toTabIndex].apply({
+      editors[toIndex].apply({
         type: 'insert_node',
         path: translateOp.newPath,
         node: nodeToMove as TDescendant,
         FROM_ROOT: true,
       });
 
-      this.tabEditors[fromTabIndex].apply({
+      editors[fromIndex].apply({
         type: 'remove_node',
         path: translateOp.path,
         node: nodeToMove as TDescendant,
@@ -472,8 +474,6 @@ export class EditorController implements RootEditorController {
 
       return true;
     }
-
-    assert(IsTab(toNode));
 
     // We use the `newPath` beacuse at this point the mirror editor has already
     // applied the move operation.
@@ -489,7 +489,6 @@ export class EditorController implements RootEditorController {
       FROM_ROOT: true,
     });
 
-    console.log(this.children);
     return true;
   }
 

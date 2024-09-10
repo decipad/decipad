@@ -1506,4 +1506,47 @@ describe('Actions', () => {
       type: 'tab',
     });
   });
+
+  //
+  // We don't want this to happen. But we must allow it to happen anyways,
+  // so that we can have normalizers fix it later on.
+  //
+  it('can move blocks into title and data title', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'h2',
+        type: ELEMENT_H2,
+        children: [{ text: 'h2 text' }],
+      },
+    });
+
+    expect(controller.children[DATA_TAB_INDEX].children).toHaveLength(0);
+    expect(controller.children[FIRST_TAB_INDEX].children).toHaveLength(2);
+
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'move_node',
+        newPath: [DATA_TAB_INDEX, 0],
+        path: [FIRST_TAB_INDEX, 0],
+      });
+
+      expect(controller.children[DATA_TAB_INDEX]).toMatchObject({
+        children: [
+          {
+            children: [
+              {
+                text: 'h2 text',
+              },
+            ],
+            type: 'h2',
+          },
+        ],
+        type: 'data-tab',
+      });
+    });
+
+    expect(controller.children[FIRST_TAB_INDEX].children).toHaveLength(1);
+  });
 });

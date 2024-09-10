@@ -1,5 +1,3 @@
-const AssertionError = new Error('Assertion failed');
-
 export function assert(
   condition: boolean,
   message?: string
@@ -12,5 +10,5 @@ export function assert(
     throw new Error(message);
   }
 
-  throw AssertionError;
+  throw new Error('Assertion failed');
 }
