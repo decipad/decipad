@@ -11,7 +11,7 @@ test.describe('staging performance checks', () => {
   let notebook: Notebook;
   let workspace: Workspace;
 
-  const deployName = process.env.DEPLOY_NAME;
+  const deployName = 'dev'; // process.env.DEPLOY_NAME;
   const stagingURL =
     deployName === 'dev'
       ? 'https://dev.decipad.com'
@@ -242,6 +242,96 @@ test.describe('staging performance checks', () => {
         'Reducers sum took more than 3 second'
       )
       .toBeLessThanOrEqual(3_000);
+
+    await test.step('Operations column + number unitless', async () => {
+      performance.sampleStart('Operations column + number unitless');
+      await notebook.addFormula(
+        'columnaddunitlessnumberCustomers',
+        'Customers.RandomNumber+1025'
+      );
+      performance.sampleStart('Operations column + number unitless');
+      await page.getByText('Show data').last().click();
+      await expect(
+        page.getByTestId('number-result:≈89.48 million')
+      ).toBeVisible();
+
+      performance.sampleEnd('Operations column + number unitless');
+      expect
+        .soft(
+          performance.getSampleTime('Operations column + number unitless'),
+          'Operations column + number unitless took more than 3 second'
+        )
+        .toBeLessThanOrEqual(3_000);
+      await page.getByText('Hide data').last().click();
+    });
+
+    await test.step('Operations column + another column unitless', async () => {
+      performance.sampleStart('Operations column + another column unitless');
+      await notebook.addFormula(
+        'columnaddunitlesscolumnCustomers',
+        'Customers.RandomNumber+Customers.RandomNumber'
+      );
+      performance.sampleStart('Operations column + another column unitless');
+      await page.getByText('Show data').last().click();
+      await expect(
+        page.getByTestId('number-result:≈178.97 million')
+      ).toBeVisible();
+
+      performance.sampleEnd('Operations column + another column unitless');
+      expect
+        .soft(
+          performance.getSampleTime(
+            'Operations column + another column unitless'
+          ),
+          'Operations column + another column unitless took more than 3 second'
+        )
+        .toBeLessThanOrEqual(3_000);
+      await page.getByText('Hide data').last().click();
+    });
+
+    await test.step('Operations column - number unitless', async () => {
+      performance.sampleStart('Operations column - number unitless');
+      await notebook.addFormula(
+        'columnaddunitlessnumberCustomers',
+        'Customers.RandomNumber-1025'
+      );
+      performance.sampleStart('Operations column - number unitless');
+      await page.getByText('Show data').last().click();
+      await expect(
+        page.getByTestId('number-result:≈89.48 million')
+      ).toBeVisible();
+
+      performance.sampleEnd('Operations column - number unitless');
+      expect
+        .soft(
+          performance.getSampleTime('Operations column - number unitless'),
+          'Operations column - number unitless took more than 3 second'
+        )
+        .toBeLessThanOrEqual(3_000);
+      await page.getByText('Hide data').last().click();
+    });
+
+    await test.step('Operations column - another column unitless', async () => {
+      performance.sampleStart('Operations column - another column unitless');
+      await notebook.addFormula(
+        'columnaddunitlesscolumnCustomers',
+        'Customers.RandomNumber-Customers.RandomNumber'
+      );
+      performance.sampleStart('Operations column - another column unitless');
+      await page.getByText('Show data').last().click();
+      await expect(page.getByTestId('number-result:0')).toBeVisible();
+
+      performance.sampleEnd('Operations column - another column unitless');
+      expect
+        .soft(
+          performance.getSampleTime(
+            'Operations column - another column unitless'
+          ),
+          'Operations column - another column unitless took more than 3 second'
+        )
+        .toBeLessThanOrEqual(3_000);
+      await page.getByText('Hide data').last().click();
+    });
   });
 
   test('text formatter with mouse', async ({}) => {
