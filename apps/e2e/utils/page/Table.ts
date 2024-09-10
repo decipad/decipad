@@ -374,6 +374,8 @@ export async function renameColumn(
   tableName?: string
 ) {
   await selectColumnName(page, col, tableName);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.press('Backspace');
   await page.keyboard.type(identifier);
 }
