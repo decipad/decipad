@@ -89,7 +89,7 @@ const useRunner = (
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, name, id, notebookId, computer]);
+  }, [connectionType, id, notebookId, computer]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
@@ -126,6 +126,9 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     blockId,
     connectionType!
   );
+  useEffect(() => {
+    runner.setName(varName);
+  }, [runner, varName]);
   const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {

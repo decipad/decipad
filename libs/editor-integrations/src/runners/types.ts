@@ -47,6 +47,9 @@ export abstract class GenericContainerRunner implements GenericRunner {
   public getName(): string {
     return this.name;
   }
+  public setName(name: string) {
+    this.name = name;
+  }
   public getId(): string {
     return this.id;
   }
@@ -213,8 +216,7 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
 export class CodeRunner
   extends GenericContainerRunner
-  implements GenericRunner
-{
+  implements GenericRunner {
   private worker: SafeJs;
   private computer: Computer;
 
@@ -234,8 +236,8 @@ export class CodeRunner
     this.computer = computer;
 
     this.worker = new SafeJs(
-      () => {},
-      () => {},
+      () => { },
+      () => { },
       { fetchProxyUrl: BackendUrl.fetchProxy(notebookId).toString() }
     );
   }

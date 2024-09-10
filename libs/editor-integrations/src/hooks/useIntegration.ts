@@ -27,6 +27,10 @@ export const useIntegration = (
     element.isFirstRowHeader
   );
 
+  useEffect(() => {
+    runner.setName(varName);
+  }, [runner, varName]);
+
   const importState = useRef<'idle' | 'importing' | 'imported'>('idle');
   const [loading, setLoading] = useState<boolean>(false);
 
