@@ -24,6 +24,7 @@ fn get_headers(reader: &mut Reader<&[u8]>, is_first_header_row: bool) -> StringR
 pub fn csv_to_parsed(csv_string: &str, is_first_header_row: bool) -> Vec<ParsedColumn> {
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(is_first_header_row)
+        .flexible(true)
         .from_reader(csv_string.as_bytes());
 
     let headers = &get_headers(&mut reader, is_first_header_row);
@@ -62,6 +63,22 @@ fn test_simple_csv() {
 
     assert_eq!(columns[0].value, vec!["1948", "1967"]);
     assert_eq!(columns[1].value, vec!["Porsche", "Ford"]);
+}
+
+#[test]
+fn test_non_rectangular_csv() {
+    let csv = "year,make,model,description
+        1948,Porsche,356
+        1967,Ford,Mustang fastback 1967, description";
+
+    let columns = csv_to_parsed(&csv, true);
+
+    assert_eq!(columns[0].name, "year");
+    assert_eq!(columns[1].name, "make");
+
+    assert_eq!(columns[0].value, vec!["1948", "1967"]);
+    assert_eq!(columns[1].value, vec!["Porsche", "Ford"]);
+    assert_eq!(true, false);
 }
 
 #[test]
