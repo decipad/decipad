@@ -181,7 +181,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
             (ident) =>
               ident.name
                 .toLocaleLowerCase()
-                .indexOf(search.toLocaleLowerCase()) != -1
+                .indexOf(search.toLocaleLowerCase()) !== -1
           ),
         ] satisfies [string, AutocompleteName[]]
     );
@@ -240,7 +240,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
       </IdentifierSearch>
       <ul>
         {filteredIdents.map(([group, idents]) => {
-          if (idents.length == 0) return <></>;
+          if (idents.length === 0) return <></>;
           return (
             <li key={`group-${group}`}>
               <IdentifierGroup>{group}</IdentifierGroup>
