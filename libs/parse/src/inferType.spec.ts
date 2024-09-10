@@ -1,3 +1,4 @@
+import { beforeEach, expect, describe, it } from 'vitest';
 // ============================================================
 //  TYPE INFERRING SPECIFICATION
 //
@@ -358,7 +359,6 @@ describe('Inferring numbers with units', () => {
   //
   // The reason we can't do this one, is because we cant pass the option.
   // `doNotTryExpressionNumbersParse`, which skips the attempt at parsing.
-  // eslint-disable-next-line jest/no-disabled-tests
   it.skip('fails to parse large number with unit in time', async () => {
     await expect(
       inferType(computer, '6022520000000000000000000000000000000000 atoms')
@@ -907,6 +907,7 @@ describe('Infers columns', () => {
       {
         "coerced": "[1, 2, 3]",
         "type": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "number",
             "unit": null,
@@ -921,6 +922,7 @@ describe('Infers columns', () => {
       {
         "coerced": "['hello', 'world', 'something']",
         "type": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "string",
           },
@@ -934,6 +936,7 @@ describe('Infers columns', () => {
       {
         "coerced": "[true, false, false]",
         "type": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "boolean",
           },
@@ -950,6 +953,7 @@ describe('Infers columns', () => {
       {
         "coerced": "[10$, 20$, 30$]",
         "type": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "number",
             "unit": [
@@ -986,6 +990,7 @@ describe('Infers columns', () => {
       {
         "coerced": "[10, 20, 30$]",
         "type": {
+          "cellCount": undefined,
           "cellType": {
             "kind": "number",
             "unit": null,

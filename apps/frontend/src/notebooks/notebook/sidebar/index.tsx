@@ -53,11 +53,11 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
     return null;
   }
 
-  if (component === 'formula-helper' && !isAddingOrEditingVariable) {
-    setSidebar('closed');
+  if (component.type === 'formula-helper' && !isAddingOrEditingVariable) {
+    setSidebar({ type: 'closed' });
   }
 
-  const SidebarComp = SidebarComponents[component];
+  const SidebarComp = SidebarComponents[component.type];
 
   return (
     <>

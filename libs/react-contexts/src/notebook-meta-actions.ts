@@ -76,7 +76,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
 
         toggleSidebar(sidebarComponent) {
           const { sidebarComponent: currentComponent } = get();
-          if (sidebarComponent === currentComponent) {
+          if (sidebarComponent.type === currentComponent.type) {
             set(() => ({ sidebarComponent: { type: 'closed' } }));
           } else {
             set(() => ({ sidebarComponent }));

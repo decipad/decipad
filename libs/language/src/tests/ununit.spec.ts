@@ -1,12 +1,14 @@
+import { expect, it } from 'vitest';
 import { runCode } from '../run';
 
 it('can un-unit stuff', async () => {
   expect(await runCode('stripunit(10 kilometers)')).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -46,54 +48,56 @@ it('can un-unit stuff', async () => {
   `);
   expect(await runCode('stripunit(32891 bananas per johns miles)'))
     .toMatchInlineSnapshot(`
-    Object {
-      "meta": undefined,
-      "type": Type {
-        "anythingness": false,
-        "atParentIndex": null,
-        "cellType": null,
-        "columnNames": null,
-        "columnTypes": null,
-        "date": null,
-        "delegatesIndexTo": undefined,
-        "errorCause": null,
-        "functionArgNames": undefined,
-        "functionBody": undefined,
-        "functionName": undefined,
-        "functionScopeDepth": undefined,
-        "functionness": false,
-        "indexName": null,
-        "indexedBy": null,
-        "node": null,
-        "nothingness": false,
-        "numberError": null,
-        "numberFormat": null,
-        "pending": false,
-        "rangeOf": null,
-        "rowCellNames": null,
-        "rowCellTypes": null,
-        "rowCount": undefined,
-        "rowIndexName": null,
-        "symbol": null,
-        "tree": undefined,
-        "type": "number",
-        "unit": null,
-        Symbol(immer-draftable): true,
-      },
-      "value": DeciNumber {
-        "d": 1n,
-        "infinite": false,
-        "n": 32891n,
-        "s": 1n,
-      },
-    }
-  `);
+      {
+        "meta": undefined,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 32891n,
+          "s": 1n,
+        },
+      }
+    `);
   expect(await runCode('stripunit(420 bruhs)')).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -137,11 +141,12 @@ it('can un-unit stuff', async () => {
       stripunit(x)
     `)
   ).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -183,11 +188,12 @@ it('can un-unit stuff', async () => {
 
 it('should throw error when un-uniting non numbers', async () => {
   expect(await runCode('stripunit("not a number")')).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -201,32 +207,32 @@ it('should throw error when un-uniting non numbers', async () => {
         "functionness": false,
         "indexName": null,
         "indexedBy": null,
-        "node": Object {
-          "args": Array [
-            Object {
-              "args": Array [
+        "node": {
+          "args": [
+            {
+              "args": [
                 "stripunit",
               ],
-              "end": Object {
+              "end": {
                 "char": 8,
                 "column": 9,
                 "line": 1,
               },
-              "start": Object {
+              "start": {
                 "char": 0,
                 "column": 1,
                 "line": 1,
               },
               "type": "funcref",
             },
-            Object {
-              "args": Array [
-                Object {
-                  "args": Array [
+            {
+              "args": [
+                {
+                  "args": [
                     "string",
                     "not a number",
                   ],
-                  "end": Object {
+                  "end": {
                     "char": 23,
                     "column": 24,
                     "line": 1,
@@ -234,6 +240,7 @@ it('should throw error when un-uniting non numbers', async () => {
                   "inferredType": Type {
                     "anythingness": false,
                     "atParentIndex": null,
+                    "cellCount": undefined,
                     "cellType": null,
                     "columnNames": null,
                     "columnTypes": null,
@@ -263,7 +270,7 @@ it('should throw error when un-uniting non numbers', async () => {
                     "unit": null,
                     Symbol(immer-draftable): true,
                   },
-                  "start": Object {
+                  "start": {
                     "char": 10,
                     "column": 11,
                     "line": 1,
@@ -271,12 +278,12 @@ it('should throw error when un-uniting non numbers', async () => {
                   "type": "literal",
                 },
               ],
-              "end": Object {
+              "end": {
                 "char": 24,
                 "column": 25,
                 "line": 1,
               },
-              "start": Object {
+              "start": {
                 "char": 9,
                 "column": 10,
                 "line": 1,
@@ -284,12 +291,12 @@ it('should throw error when un-uniting non numbers', async () => {
               "type": "argument-list",
             },
           ],
-          "end": Object {
+          "end": {
             "char": 24,
             "column": 25,
             "line": 1,
           },
-          "start": Object {
+          "start": {
             "char": 0,
             "column": 1,
             "line": 1,
@@ -318,11 +325,12 @@ it('should throw error when un-uniting non numbers', async () => {
 
 it('removes the value and shows only the units', async () => {
   expect(await runCode('getunit(10 kilometers)')).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -349,8 +357,8 @@ it('removes the value and shows only the units', async () => {
         "symbol": null,
         "tree": undefined,
         "type": "number",
-        "unit": Array [
-          Object {
+        "unit": [
+          {
             "exp": DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -379,105 +387,107 @@ it('removes the value and shows only the units', async () => {
   `);
   expect(await runCode('getunit(32891 bananas per johns miles)'))
     .toMatchInlineSnapshot(`
-    Object {
-      "meta": undefined,
-      "type": Type {
-        "anythingness": false,
-        "atParentIndex": null,
-        "cellType": null,
-        "columnNames": null,
-        "columnTypes": null,
-        "date": null,
-        "delegatesIndexTo": undefined,
-        "errorCause": null,
-        "functionArgNames": undefined,
-        "functionBody": undefined,
-        "functionName": undefined,
-        "functionScopeDepth": undefined,
-        "functionness": false,
-        "indexName": null,
-        "indexedBy": null,
-        "node": null,
-        "nothingness": false,
-        "numberError": null,
-        "numberFormat": null,
-        "pending": false,
-        "rangeOf": null,
-        "rowCellNames": null,
-        "rowCellTypes": null,
-        "rowCount": undefined,
-        "rowIndexName": null,
-        "symbol": null,
-        "tree": undefined,
-        "type": "number",
-        "unit": Array [
-          Object {
-            "exp": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
+      {
+        "meta": undefined,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": "number",
+          "unit": [
+            {
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": false,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "bananas",
             },
-            "known": false,
-            "multiplier": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
+            {
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": -1n,
+              },
+              "known": false,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "johns",
             },
-            "unit": "bananas",
-          },
-          Object {
-            "exp": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": -1n,
+            {
+              "baseQuantity": "length",
+              "baseSuperQuantity": "length",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": -1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "miles",
             },
-            "known": false,
-            "multiplier": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            "unit": "johns",
-          },
-          Object {
-            "baseQuantity": "length",
-            "baseSuperQuantity": "length",
-            "exp": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": -1n,
-            },
-            "known": true,
-            "multiplier": DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            "unit": "miles",
-          },
-        ],
-        Symbol(immer-draftable): true,
-      },
-      "value": DeciNumber {
-        "d": 1n,
-        "infinite": false,
-        "n": 1n,
-        "s": 1n,
-      },
-    }
-  `);
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+      }
+    `);
   expect(await runCode('getunit(420 bruhs)')).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -504,8 +514,8 @@ it('removes the value and shows only the units', async () => {
         "symbol": null,
         "tree": undefined,
         "type": "number",
-        "unit": Array [
-          Object {
+        "unit": [
+          {
             "exp": DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -538,11 +548,12 @@ it('removes the value and shows only the units', async () => {
       getunit(x)
     `)
   ).toMatchInlineSnapshot(`
-    Object {
+    {
       "meta": undefined,
       "type": Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": null,
         "columnTypes": null,
@@ -569,8 +580,8 @@ it('removes the value and shows only the units', async () => {
         "symbol": null,
         "tree": undefined,
         "type": "number",
-        "unit": Array [
-          Object {
+        "unit": [
+          {
             "baseQuantity": "second",
             "baseSuperQuantity": "second",
             "exp": DeciNumber {
