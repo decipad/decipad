@@ -4,7 +4,7 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { useConnectionStore } from '@decipad/react-contexts';
-import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import { CodeRunner, GenericContainerRunner, LegacyRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -65,7 +65,7 @@ export function getNewIntegration(
       return defaultBlock;
     }
     case 'mysql': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'mysql',
@@ -78,7 +78,7 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'notion',
@@ -89,7 +89,7 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'gsheets',
@@ -103,8 +103,8 @@ export function getNewIntegration(
     }
 
     case 'csv': {
-      if (!(runner instanceof URLRunner)) {
-        throw new Error('Need URLRunner');
+      if (!(runner instanceof LegacyRunner)) {
+        throw new Error('Need LegacyRuner');
       }
 
       defaultBlock.typeMappings = runner.getTypes();

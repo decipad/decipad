@@ -9,10 +9,12 @@ import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
-import { hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
+import { hydrateResult, hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
+import { LiveConnectionWorker } from '@decipad/live-connect';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
@@ -115,14 +117,77 @@ export abstract class GenericContainerRunner implements GenericRunner {
   }
 }
 
-export class URLRunner extends GenericContainerRunner implements GenericRunner {
+export class CSVRunner extends GenericContainerRunner implements GenericRunner {
+  private url: string;
+
+  // private source: ImportElementSource;
+  private proxy: string | undefined;
+
+  private resourceName: string | undefined;
+
+  private padId: string | undefined;
+
+  // TODO, this sucks, change to object
+  constructor(
+    name: string,
+    id: string,
+    url?: string,
+    types?: TypeArray,
+    padId?: string
+  ) {
+    super(name, id, types);
+
+    this.url = url ?? '';
+    this.padId = padId;
+  }
+
+  public setUrl(url: string): void {
+    this.url = url;
+  }
+
+  public getUrl(): string {
+    return this.url;
+  }
+
+  public getProxy(): string | undefined {
+    return this.proxy;
+  }
+
+  public setProxy(proxy: string | undefined): void {
+    this.proxy = proxy;
+  }
+
+  public getResourceName(): string | undefined {
+    return this.resourceName;
+  }
+
+  public setResourceName(resourceName: string | undefined): void {
+    this.resourceName = resourceName;
+  }
+
+  public async import(): Promise<string | undefined> {
+    const computer = getNotebookStore(this.padId!).getState().computer!;
+
+    const buf = await fetch(this.url).then((res) => res.arrayBuffer());
+    const data = new Uint8Array(buf);
+
+    return computer.importExternalData({
+      name: this.name,
+      id: this.id,
+      data,
+      useFirstRowAsHeader: this.getIsFirstRowHeader(),
+    });
+  }
+}
+
+export class LegacyRunner extends GenericContainerRunner implements GenericRunner {
   // Specific to CSV
   private url: string;
 
   // Generic to any runner
-  // private worker: LiveConnectionWorker;
+  private worker: LiveConnectionWorker;
 
-  // private source: ImportElementSource;
+  private source: ImportElementSource;
   private proxy: string | undefined;
 
   /**
@@ -145,16 +210,17 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
   constructor(
     name: string,
     id: string,
+    worker: LiveConnectionWorker,
     url?: string,
     types?: TypeArray,
-    _source?: ImportElementSource,
+    source?: ImportElementSource,
     padId?: string
   ) {
     super(name, id, types);
 
-    // this.worker = worker;
+    this.worker = worker;
     this.url = url ?? '';
-    // this.source = source ?? 'csv';
+    this.source = source ?? 'csv';
     this.query = '';
     this.padId = padId;
   }
@@ -199,17 +265,49 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     this.query = query;
   }
 
+  private async getWorker(): Promise<LiveConnectionWorker> {
+    return this.worker;
+  }
+
   public async import(): Promise<string | undefined> {
-    const computer = getNotebookStore(this.padId!).getState().computer!;
+    const worker = await this.getWorker();
 
-    const buf = await fetch(this.url).then((res) => res.arrayBuffer());
-    const data = new Uint8Array(buf);
+    return new Promise<string | undefined>((resolve, reject) => {
+      const unsubPromise = worker.subscribe(
+        {
+          useFirstRowAsHeader: this.getIsFirstRowHeader(),
+          query: this.query,
 
-    return computer.importExternalData({
-      name: this.name,
-      id: this.id,
-      data,
-      useFirstRowAsHeader: this.getIsFirstRowHeader(),
+          url: this.url,
+          columnTypeCoercions: this.getSubscribeTypes(),
+          proxy: this.proxy,
+          source: this.source,
+          maxCellCount: 10_000_000_000_000,
+          useCache: this.source === 'csv',
+          padId: this.padId,
+        },
+        async (error, __, res) => {
+          if (error) {
+            (await unsubPromise)();
+            return reject(error);
+          }
+          if (res.loading == null || res.loading) {
+            return;
+          }
+          const computer = getNotebookStore(this.padId!).getState().computer!;
+
+          const hydratedResult = hydrateResult(res.result);
+          if (!hydratedResult) {
+            return;
+          }
+
+          this.setLatestResult(hydratedResult);
+          await pushResultToComputer(computer, this.id, this.name, hydratedResult);
+
+          resolve(this.id);
+          (await unsubPromise)();
+        }
+      );
     });
   }
 }

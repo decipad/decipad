@@ -1,9 +1,10 @@
 import type { IntegrationTypes } from '@decipad/editor-types';
-import { CodeRunner, GenericContainerRunner, URLRunner } from './types';
+import { CodeRunner, CSVRunner, GenericContainerRunner, LegacyRunner } from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { useMemo } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
-import { useComputer } from '@decipad/editor-hooks';
+import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
+import { LiveConnectionWorker } from '@decipad/live-connect';
 
 type RunnerFactoryParams = {
   integration: IntegrationTypes.IntegrationBlock['integrationType'];
@@ -13,33 +14,35 @@ type RunnerFactoryParams = {
   isFirstRowHeader: boolean;
   name: string;
   id: string;
+  worker: LiveConnectionWorker;
 };
 
 function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
   switch (options.integration.type) {
     case 'csv':
-      const csvRunner = new URLRunner(
+      const csvRunner = new CSVRunner(
         options.name,
         options.id,
         options.integration.csvUrl,
         options.types,
-        'csv',
         options.notebookId
       );
       return csvRunner;
     case 'notion':
-      return new URLRunner(
+      return new LegacyRunner(
         options.name,
         options.id,
+        options.worker,
         options.integration.notionUrl,
         options.types,
         'notion',
         options.notebookId
       );
     case 'gsheets':
-      const runner = new URLRunner(
+      const runner = new LegacyRunner(
         options.name,
         options.id,
+        options.worker,
         options.integration.spreadsheetUrl,
         options.types,
         'gsheets',
@@ -65,9 +68,10 @@ function getRunner(options: RunnerFactoryParams): GenericContainerRunner {
 
       return runner;
     case 'mysql':
-      const sqlRunner = new URLRunner(
+      const sqlRunner = new LegacyRunner(
         options.name,
         options.id,
+        options.worker,
         options.integration.url,
         options.types,
         'mysql',
@@ -109,6 +113,8 @@ export function useRunner(
 ): GenericContainerRunner {
   const computer = useComputer();
 
+  const worker = useLiveConnectionWorker();
+
   const { notebookId } = useNotebookRoute();
 
   return useMemo(
@@ -121,6 +127,7 @@ export function useRunner(
         notebookId,
         computer,
         isFirstRowHeader,
+        worker,
       }),
     [name, id, integration, types, notebookId, computer, isFirstRowHeader]
   );

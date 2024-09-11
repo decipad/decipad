@@ -28,7 +28,7 @@ import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
   CodeRunner,
   GenericContainerRunner,
-  URLRunner,
+  LegacyRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
@@ -40,6 +40,7 @@ import {
   useComputer,
   useGlobalFindNode,
   useGlobalFindNodeEntry,
+  useLiveConnectionWorker,
 } from '@decipad/editor-hooks';
 import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
@@ -59,13 +60,15 @@ const useRunner = (
   id: string,
   connectionType: ImportElementSource
 ): GenericContainerRunner => {
+  const worker = useLiveConnectionWorker();
   return useMemo(() => {
     switch (connectionType) {
       case 'csv':
       case 'gsheets':
-        const r = new URLRunner(
+        const r = new LegacyRunner(
           name,
           id,
+          worker,
           undefined,
           undefined,
           connectionType,
@@ -76,9 +79,10 @@ const useRunner = (
         return r;
       case 'notion':
       case 'mysql':
-        return new URLRunner(
+        return new LegacyRunner(
           name,
           id,
+          worker,
           undefined,
           undefined,
           connectionType,
