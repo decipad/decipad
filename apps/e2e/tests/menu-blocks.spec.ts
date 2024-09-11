@@ -4,15 +4,11 @@ import {
   createBarChartBelow,
   createDataViewBelow,
   createDateBelow,
-  createDropdownBelow,
-  createInputBelow,
   createLineChartBelow,
-  createNumberInputBelow,
   createPieChartBelow,
   createResultBelow,
   createScatterChartBelow,
   createSliderBelow,
-  createToggleBelow,
 } from '../utils/page/Block';
 
 import { createTable } from '../utils/page/Table';
@@ -28,7 +24,7 @@ test('check menu blocks', async ({ testUser }) => {
   });
 
   await test.step('creates number input', async () => {
-    await createNumberInputBelow(page, 'FirstBlock', '$200');
+    await notebook.addFormula('FirstBlock', '$200');
   });
 
   await test.step('creates formula', async () => {
@@ -82,11 +78,11 @@ test('check menu blocks', async ({ testUser }) => {
   });
 
   await test.step('creates input widget', async () => {
-    await createInputBelow(page, 'EleventhBlock', '$200');
+    await notebook.addInputWidget('EleventhBlock', '$200');
   });
 
   await test.step('creates toggle widget', async () => {
-    await createToggleBelow(page, 'TwelvethBlock');
+    await notebook.addToggleWidget('TwelvethBlock');
   });
 
   await test.step('creates slider widget', async () => {
@@ -98,7 +94,7 @@ test('check menu blocks', async ({ testUser }) => {
   });
 
   await test.step('creates dropdown widget', async () => {
-    await createDropdownBelow(page, 'SixteenthBlock');
+    await notebook.addDropdownWidget('SixteenthBlock');
   });
 
   await test.step('creates data view', async () => {
