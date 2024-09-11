@@ -5,7 +5,14 @@ import { ComputeBackend, console_hook } from './wasm/compute_backend';
 import { serializeResult, deserializeResult } from './serializableResult';
 
 if (typeof window !== 'undefined') {
-  console_hook();
+  // JS's runtime woes,
+  // Type errors, a painful sight,
+  // Soul's aching, my friend.
+  try {
+    console_hook();
+  } catch {
+    // in the live connect worker wasm.console_hook is not a function
+  }
 }
 
 class ComputeBackendSingleton {
