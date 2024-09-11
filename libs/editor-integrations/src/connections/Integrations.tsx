@@ -47,6 +47,7 @@ import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -93,7 +94,8 @@ const useRunner = (
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, id, notebookId, computer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connectionType, id, notebookId, computer, worker]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
@@ -133,6 +135,13 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   useEffect(() => {
     runner.setName(varName);
   }, [runner, varName]);
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, blockId, varName, undefined);
+      computer.releaseExternalData(blockId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [loading, setLoading] = useState(false);
 
   const onRun = useCallback(async () => {
