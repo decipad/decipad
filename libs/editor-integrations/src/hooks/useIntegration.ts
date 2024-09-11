@@ -1,7 +1,10 @@
 import { IntegrationTypes } from '@decipad/editor-types';
+import { Result, Unknown } from '@decipad/language-interfaces';
 import { getNodeString } from '@udecode/plate-common';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRunner } from '../runners';
+import { useComputer } from '@decipad/editor-hooks';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
@@ -12,6 +15,16 @@ type UseIntegraionReturn = {
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
+  const [result, setResult] = useState<Result.Result | undefined>(undefined);
+  const computer = useComputer();
+  const computerResult = computer.getBlockIdResult$.use(element.id);
+
+  const importState = useRef<'idle' | 'importing' | 'imported'>('idle');
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const [error, setError] = useState<Error | undefined>();
+  const pushedCache = useRef(false);
+
   const varName = useMemo(
     () => getNodeString(element.children[0]),
     [element.children]
@@ -28,10 +41,6 @@ export const useIntegration = (
     runner.setName(varName);
   }, [runner, varName]);
 
-  const importState = useRef<'idle' | 'importing' | 'imported'>('idle');
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const [error, setError] = useState<Error | undefined>();
 
   const runIntegration = useCallback(
     async (controller?: AbortController, force = false) => {
@@ -66,9 +75,46 @@ export const useIntegration = (
   );
 
   useEffect(() => {
+    // push cache if no result has come in yet
+    (async () => {
+      if (
+        !error &&
+        (!result || result.type.kind === 'pending') &&
+        computerResult != null &&
+        computerResult.result?.type.kind !== 'pending' &&
+        !pushedCache.current
+      ) {
+        pushedCache.current = true;
+        await pushResultToComputer(
+          computer,
+          element.id ?? '',
+          varName,
+          computerResult.result
+        );
+      }
+    })();
+  }, [error, computer, computerResult, element.id, result, varName]);
+
+  useEffect(() => {
+    // push error result if there an error
+    if (error) {
+      const errorResult: Result.Result = {
+        type: {
+          kind: 'type-error',
+          errorCause: {
+            errType: 'free-form',
+            message: error.message,
+          },
+        },
+        value: Unknown,
+      };
+      pushResultToComputer(computer, element.id ?? '', varName, errorResult);
+    }
+  }, [computer, element.id, error, varName]);
+
+  useEffect(() => {
     const controller = new AbortController();
     runIntegration(controller);
-
     return () => {
       controller.abort();
     };
