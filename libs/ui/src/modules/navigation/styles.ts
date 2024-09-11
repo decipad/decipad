@@ -42,7 +42,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
     padding: 6,
-    gap: 6,
+    gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
   },
   props.marginLeft && {
@@ -71,9 +71,9 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   },
   props.color && {
     color: props.color,
+    filter: 'brightness(80%)',
     '&[type="button"]': {
       cursor: 'pointer',
-
       borderRadius: 6,
       padding: 4,
       transition: `all 50ms ${easingTiming.easeIn}`,
@@ -86,15 +86,21 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   },
 ]);
 
-export const TextWrapper = styled.span(p14Medium, {
+export const TextWrapper = styled.p(p14Medium, {
   lineHeight: 1,
-  display: 'flex',
+  display: 'inline-block',
   alignItems: 'center',
   justifyContent: 'flex-start',
   gap: 4,
   color: 'inherit',
   // some things about our font are just weird, you can't fix that
   paddingTop: 0.5,
+  textOverflow: 'ellipsis',
+  // this is needed to make the text overflow work
+  maxWidth: '164px',
+  whiteSpace: 'nowrap',
+  // just in case...
+  overflow: 'hidden',
 
   '& > svg': {
     width: 16,
