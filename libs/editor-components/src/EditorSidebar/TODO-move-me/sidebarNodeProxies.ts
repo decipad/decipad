@@ -6,9 +6,7 @@ import {
   MyElement,
   MyNode,
   ResultFormatting,
-  VariableDateElement,
   VariableDefinitionElement,
-  VariableExpressionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import { createMultipleNodeProxyFactory } from './createMultipleNodeProxyFactory';
@@ -100,36 +98,16 @@ export const proxyFactories = [
     key: 'expressionVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'expression' },
     factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableExpressionElement) => {
-        const [, expression] = node.children;
-        return {
-          ...mapVariableProperties(node),
-          value: expression.children[0].text,
-        };
-      },
-      actions: {
-        ...variableActions,
-        setValue: (node, editor: MyEditor, value: string) =>
-          setNodeText(editor, node.children[1], value),
-      },
+      mapProperties: mapVariableProperties,
+      actions: variableActions,
     }),
   },
   {
     key: 'dateVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'date' },
     factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableDateElement) => {
-        const [, expression] = node.children;
-        return {
-          ...mapVariableProperties(node),
-          value: expression.children[0].text,
-        };
-      },
-      actions: {
-        ...variableActions,
-        setValue: (node, editor: MyEditor, value: string) =>
-          setNodeText(editor, node.children[1], value),
-      },
+      mapProperties: mapVariableProperties,
+      actions: variableActions,
     }),
   },
   {

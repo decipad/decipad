@@ -5,7 +5,6 @@ import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
 import { ProxyStringField } from './ProxyStringField';
 import { ProxyColorDropdownField } from './ProxyColorDropdownField';
 import { css } from '@emotion/react';
-import { ProxyDateField } from './ProxyDateField';
 import { ProxyDropdownField } from './ProxyDropdownField';
 import { withDefault } from './utils';
 import { ResultFormatting } from '@decipad/editor-types';
@@ -137,24 +136,10 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
 
 const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
   proxy,
-}) => (
-  <VariableForm proxy={proxy}>
-    <ProxyStringField
-      label="Value"
-      property={proxy.properties.value}
-      onChange={proxy.actions.setValue}
-    />
-  </VariableForm>
-);
+}) => <VariableForm proxy={proxy} />;
 
 const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({ proxy }) => (
-  <VariableForm proxy={proxy}>
-    <ProxyDateField
-      label="Value"
-      property={proxy.properties.value}
-      onChange={proxy.actions.setValue}
-    />
-  </VariableForm>
+  <VariableForm proxy={proxy} />
 );
 
 const DropdownVariableForm: FC<ProxyFormProps<'dropdownVariable'>> = ({
