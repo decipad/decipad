@@ -122,8 +122,14 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       version: 1,
       migrate: (state, version) => {
         if (version === 0) {
-          let oldState = state as (NotebookMetaDataType & { sidebarComponent: string });
-          return { ...(state as NotebookMetaDataType), sidebarComponent: oldState.sidebarComponent, sidebarHistory: [] };
+          const oldState = state as (NotebookMetaDataType & {
+            sidebarComponent: string
+          });
+          return {
+            ...(state as NotebookMetaDataType),
+            sidebarComponent: oldState.sidebarComponent,
+            sidebarHistory: []
+          };
         }
         return state as NotebookMetaDataType;
       },
