@@ -1,6 +1,6 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { FC } from 'react';
-import { Folder, File } from '../../icons';
+import { Folder, Sheet } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider } from '../../shared';
 import { colorSwatches, DNDItemTypes } from '../../utils';
@@ -26,11 +26,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             const notebooksPerSection = notebooks?.filter(
               (notebook) => notebook.sectionId === section.id
             );
-
-            console.log('section ID from section: ', section.id);
-
-            console.log('notebooks: ', notebooks);
-
             const selected = false;
             return (
               <SectionItem
@@ -52,17 +47,17 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     <Folder />
                   </Styled.IconWrapper>
                   <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
-                  {[
-                    notebooksPerSection?.map((notebook) => (
-                      <div>
-                        <Styled.IconWrapper color={section.color}>
-                          <File />
-                        </Styled.IconWrapper>
-                        <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
-                      </div>
-                    )),
-                  ]}
                 </Styled.ItemWrapper>
+                {[
+                  notebooksPerSection?.map((notebook) => (
+                    <Styled.ItemWrapper marginLeft={22}>
+                      <Styled.IconWrapper size={16}>
+                        <Sheet />
+                      </Styled.IconWrapper>
+                      <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
+                    </Styled.ItemWrapper>
+                  )),
+                ]}
               </SectionItem>
             );
           }),

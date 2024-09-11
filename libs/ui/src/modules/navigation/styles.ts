@@ -31,23 +31,28 @@ export const Container = styled.div({
 
 type ItemWrapperProps = {
   isButton?: boolean;
+  marginLeft?: number;
 };
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   {
     width: '100%',
-    display: 'grid',
+    display: 'flex',
     justifyItems: 'flex-start',
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
     padding: 6,
-    gap: 2,
+    gap: 6,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
+  },
+  props.marginLeft && {
+    marginLeft: props.marginLeft,
   },
 ]);
 
 type IconWrapperProps = {
   color?: string;
+  size?: number;
 };
 
 export const IconWrapper = styled.div<IconWrapperProps>((props) => [
@@ -60,8 +65,8 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     padding: 3,
 
     '& > svg': {
-      width: 18,
-      height: 18,
+      width: props.size ?? 18,
+      height: props.size ?? 18,
     },
   },
   props.color && {
