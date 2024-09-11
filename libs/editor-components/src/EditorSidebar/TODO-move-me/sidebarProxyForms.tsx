@@ -43,9 +43,33 @@ interface ProxyFormProps<K extends ProxyFactoryKey> {
   proxy: NodeProxyForKey<K>;
 }
 
+// Common template for all variables
+const VariableForm: FC<
+  ProxyFormProps<'genericVariable'> & { children?: ReactNode }
+> = ({ proxy: { properties, actions, nodes }, children }) => (
+  <ProxyFormWrapper>
+    <ProxyStringField
+      label="Variable name"
+      property={properties.name}
+      onChange={actions.setName}
+      disabled={nodes.length > 1}
+    />
+
+    {children}
+
+    <ProxyColorDropdownField
+      label="Variable color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </ProxyFormWrapper>
+);
+
 const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
-  proxy: { properties, actions, nodes },
+  proxy,
 }) => {
+  const { properties, actions, nodes } = proxy;
+
   const validationErrors = useMemo(
     () =>
       validateSliders(
@@ -62,14 +86,7 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
   );
 
   return (
-    <ProxyFormWrapper>
-      <ProxyStringField
-        label="Variable name"
-        property={properties.name}
-        onChange={actions.setName}
-        disabled={nodes.length > 1}
-      />
-
+    <VariableForm proxy={proxy}>
       <InputFieldHorizontalGroup>
         <ProxyStringField
           as={InputFieldHorizontal}
@@ -98,122 +115,44 @@ const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
           error={validationErrors.step}
         />
       </InputFieldHorizontalGroup>
-
-      <ProxyColorDropdownField
-        label="Variable color"
-        property={properties.color}
-        onChange={actions.setColor}
-      />
-    </ProxyFormWrapper>
+    </VariableForm>
   );
 };
 
 const ExpressionVariableForm: FC<ProxyFormProps<'expressionVariable'>> = ({
-  proxy: { properties, actions, nodes },
+  proxy,
 }) => (
-  <ProxyFormWrapper>
-    <ProxyStringField
-      label="Variable name"
-      property={properties.name}
-      onChange={actions.setName}
-      disabled={nodes.length > 1}
-    />
-
+  <VariableForm proxy={proxy}>
     <ProxyStringField
       label="Value"
-      property={properties.value}
-      onChange={actions.setValue}
+      property={proxy.properties.value}
+      onChange={proxy.actions.setValue}
     />
-
-    <ProxyColorDropdownField
-      label="Variable color"
-      property={properties.color}
-      onChange={actions.setColor}
-    />
-  </ProxyFormWrapper>
+  </VariableForm>
 );
 
-const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({
-  proxy: { properties, actions, nodes },
-}) => (
-  <ProxyFormWrapper>
-    <ProxyStringField
-      label="Variable name"
-      property={properties.name}
-      onChange={actions.setName}
-      disabled={nodes.length > 1}
-    />
-
+const DateVariableForm: FC<ProxyFormProps<'dateVariable'>> = ({ proxy }) => (
+  <VariableForm proxy={proxy}>
     <ProxyDateField
       label="Value"
-      property={properties.value}
-      onChange={actions.setValue}
+      property={proxy.properties.value}
+      onChange={proxy.actions.setValue}
     />
-
-    <ProxyColorDropdownField
-      label="Variable color"
-      property={properties.color}
-      onChange={actions.setColor}
-    />
-  </ProxyFormWrapper>
+  </VariableForm>
 );
 
 const DropdownVariableForm: FC<ProxyFormProps<'dropdownVariable'>> = ({
-  proxy: { properties, actions, nodes },
-}) => (
-  <ProxyFormWrapper>
-    <ProxyStringField
-      label="Variable name"
-      property={properties.name}
-      onChange={actions.setName}
-      disabled={nodes.length > 1}
-    />
-
-    <ProxyColorDropdownField
-      label="Variable color"
-      property={properties.color}
-      onChange={actions.setColor}
-    />
-  </ProxyFormWrapper>
-);
+  proxy,
+}) => <VariableForm proxy={proxy} />;
 
 const ToggleVariableForm: FC<ProxyFormProps<'toggleVariable'>> = ({
-  proxy: { properties, actions, nodes },
-}) => (
-  <ProxyFormWrapper>
-    <ProxyStringField
-      label="Variable name"
-      property={properties.name}
-      onChange={actions.setName}
-      disabled={nodes.length > 1}
-    />
+  proxy,
+}) => <VariableForm proxy={proxy} />;
 
-    <ProxyColorDropdownField
-      label="Variable color"
-      property={properties.color}
-      onChange={actions.setColor}
-    />
-  </ProxyFormWrapper>
-);
-
+// Used when multiple kinds of variable are selected
 const GenericVariableForm: FC<ProxyFormProps<'genericVariable'>> = ({
-  proxy: { properties, actions, nodes },
-}) => (
-  <ProxyFormWrapper>
-    <ProxyStringField
-      label="Variable name"
-      property={properties.name}
-      onChange={actions.setName}
-      disabled={nodes.length > 1}
-    />
-
-    <ProxyColorDropdownField
-      label="Variable color"
-      property={properties.color}
-      onChange={actions.setColor}
-    />
-  </ProxyFormWrapper>
-);
+  proxy,
+}) => <VariableForm proxy={proxy} />;
 
 const ResultForm: FC<ProxyFormProps<'result'>> = ({
   proxy: { properties, actions },

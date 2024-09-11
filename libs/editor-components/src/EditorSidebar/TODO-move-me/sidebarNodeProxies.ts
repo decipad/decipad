@@ -46,6 +46,25 @@ const setNodeText = (editor: MyEditor, node: MyElement, text: string) => {
   });
 };
 
+// Shared
+const mapVariableProperties = (node: VariableDefinitionElement) => {
+  const [caption] = node.children;
+  return {
+    name: caption.children[0].text,
+    color: caption.color,
+  };
+};
+
+const variableActions = {
+  setName: (node: VariableDefinitionElement, editor: MyEditor, name: string) =>
+    setNodeText(editor, node.children[0], name),
+  setColor: (
+    node: VariableDefinitionElement,
+    editor: MyEditor,
+    color: string | undefined
+  ) => setNodeProperty(editor, node.children[0], 'color', color),
+};
+
 // The first proxy factory that matches all selected nodes will be used
 export const proxyFactories = [
   {
@@ -53,24 +72,20 @@ export const proxyFactories = [
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'slider' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableSliderElement) => {
-        const [caption, , slider] = node.children;
+        const [, , slider] = node.children;
         return {
-          name: caption.children[0].text,
-          color: caption.color,
+          ...mapVariableProperties(node),
           ...pick(slider, ['max', 'min', 'step']),
         };
       },
       actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
+        ...variableActions,
         setMax: (node, editor: MyEditor, max: string) =>
           setNodeProperty(editor, node.children[2], 'max', max),
         setMin: (node, editor: MyEditor, min: string) =>
           setNodeProperty(editor, node.children[2], 'min', min),
         setStep: (node, editor: MyEditor, step: string) =>
           setNodeProperty(editor, node.children[2], 'step', step),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
       },
     }),
   },
@@ -79,20 +94,16 @@ export const proxyFactories = [
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'expression' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableExpressionElement) => {
-        const [caption, expression] = node.children;
+        const [, expression] = node.children;
         return {
-          name: caption.children[0].text,
+          ...mapVariableProperties(node),
           value: expression.children[0].text,
-          color: caption.color,
         };
       },
       actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
+        ...variableActions,
         setValue: (node, editor: MyEditor, value: string) =>
           setNodeText(editor, node.children[1], value),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
       },
     }),
   },
@@ -101,20 +112,16 @@ export const proxyFactories = [
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'date' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableDateElement) => {
-        const [caption, expression] = node.children;
+        const [, expression] = node.children;
         return {
-          name: caption.children[0].text,
+          ...mapVariableProperties(node),
           value: expression.children[0].text,
-          color: caption.color,
         };
       },
       actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
+        ...variableActions,
         setValue: (node, editor: MyEditor, value: string) =>
           setNodeText(editor, node.children[1], value),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
       },
     }),
   },
@@ -122,38 +129,24 @@ export const proxyFactories = [
     key: 'dropdownVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'dropdown' },
     factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableDateElement) => {
-        const [caption] = node.children;
-        return {
-          name: caption.children[0].text,
-          color: caption.color,
-        };
-      },
-      actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
-      },
+      mapProperties: mapVariableProperties,
+      actions: variableActions,
     }),
   },
   {
     key: 'toggleVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'toggle' },
     factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableDateElement) => {
-        const [caption] = node.children;
-        return {
-          name: caption.children[0].text,
-          color: caption.color,
-        };
-      },
-      actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
-      },
+      mapProperties: mapVariableProperties,
+      actions: variableActions,
+    }),
+  },
+  {
+    key: 'genericVariable' as const,
+    match: { type: ELEMENT_VARIABLE_DEF },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: mapVariableProperties,
+      actions: variableActions,
     }),
   },
   {
@@ -166,25 +159,6 @@ export const proxyFactories = [
       actions: {
         setFormatting: (node, editor: MyEditor, formatting: ResultFormatting) =>
           setNodeProperty(editor, node, 'formatting', formatting),
-      },
-    }),
-  },
-  {
-    key: 'genericVariable' as const,
-    match: { type: ELEMENT_VARIABLE_DEF },
-    factory: createMultipleNodeProxyFactory({
-      mapProperties: (node: VariableDefinitionElement) => {
-        const [caption] = node.children;
-        return {
-          name: caption.children[0].text,
-          color: caption.color,
-        };
-      },
-      actions: {
-        setName: (node, editor: MyEditor, name: string) =>
-          setNodeText(editor, node.children[0], name),
-        setColor: (node, editor: MyEditor, color: string | undefined) =>
-          setNodeProperty(editor, node.children[0], 'color', color),
       },
     }),
   },
