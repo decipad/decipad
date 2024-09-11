@@ -35,6 +35,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
+                highlightOnOver={false}
                 isActive={false} // this might be only useful for collapse/expand
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
@@ -56,7 +57,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     }).$;
                     return (
                       <Anchor href={href} key={`notebook-item-${notebook.id}`}>
-                        <Styled.ItemWrapper marginLeft={22}>
+                        <Styled.ItemWrapper
+                          marginLeft={22}
+                          highlightOnOver={true}
+                        >
                           <Styled.IconWrapper size={16}>
                             <Sheet />
                           </Styled.IconWrapper>

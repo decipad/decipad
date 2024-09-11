@@ -2,7 +2,12 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { useDrop } from 'react-dnd';
-import { cssVar, transparency, transparencyHex } from '../../../primitives';
+import {
+  blue100,
+  cssVar,
+  transparency,
+  transparencyHex,
+} from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../../utils';
 
 import { OpaqueColor } from '@decipad/utils';
@@ -22,6 +27,7 @@ export type SectionItemProps = {
   readonly isActive: boolean;
   readonly href?: string;
   readonly ident?: number;
+  readonly highlightOnOver?: boolean;
 };
 
 export const SectionItem = ({
@@ -32,6 +38,7 @@ export const SectionItem = ({
   href,
   color = cssVar('backgroundDefault'),
   ident = 1,
+  highlightOnOver = true,
 }: SectionItemProps): ReturnType<FC> => {
   const [{ isOver, canDrop }, drop] = useDrop(
     () => ({
@@ -76,6 +83,7 @@ export const SectionItem = ({
           }),
         css({ paddingLeft: ident * 20 }),
       ]}
+      highlightOnOver={highlightOnOver}
       color={weakColor}
     >
       {href ? <Anchor href={href}>{children}</Anchor> : <div>{children}</div>}

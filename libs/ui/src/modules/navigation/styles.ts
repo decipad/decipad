@@ -32,6 +32,7 @@ export const Container = styled.div({
 type ItemWrapperProps = {
   isButton?: boolean;
   marginLeft?: number;
+  highlightOnOver?: boolean;
 };
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
@@ -47,6 +48,13 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   },
   props.marginLeft && {
     marginLeft: props.marginLeft,
+  },
+  props.highlightOnOver && {
+    '&:hover, &:focus': {
+      backgroundColor: cssVar('backgroundHeavy'),
+      transition: `all 150ms ${easingTiming.easeOut}`,
+      borderRadius: '6px',
+    },
   },
 ]);
 
