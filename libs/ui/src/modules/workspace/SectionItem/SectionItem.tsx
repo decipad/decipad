@@ -20,7 +20,7 @@ export type SectionItemProps = {
   readonly MenuComponent: ReactNode;
   readonly dndInfo: DNDType;
   readonly isActive: boolean;
-  readonly href: string;
+  readonly href?: string;
   readonly ident?: number;
 };
 
@@ -78,7 +78,7 @@ export const SectionItem = ({
       ]}
       color={weakColor}
     >
-      <Anchor href={href}>{children}</Anchor>
+      {href ? <Anchor href={href}>{children}</Anchor> : <div>{children}</div>}
       {MenuComponent}
     </Styled.ItemWrapper>
   );

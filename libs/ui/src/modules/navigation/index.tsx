@@ -30,12 +30,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             return (
               <SectionItem
                 ident={0}
-                href=""
                 dndInfo={{
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
-                isActive={selected}
+                isActive={false}
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
                 }
@@ -50,7 +49,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                 </Styled.ItemWrapper>
                 {[
                   notebooksPerSection?.map((notebook) => (
-                    <Styled.ItemWrapper marginLeft={22}>
+                    <Styled.ItemWrapper
+                      marginLeft={22}
+                      key={`notebook-item-${notebook.id}`}
+                    >
                       <Styled.IconWrapper size={16}>
                         <Sheet />
                       </Styled.IconWrapper>
