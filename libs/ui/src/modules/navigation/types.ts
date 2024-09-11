@@ -1,8 +1,9 @@
 import { ReactNode } from 'react';
-import { Section } from '../../types';
+import { Section, Notebook } from '../../types';
 
 export type NavigationSidebarProps = Readonly<{
   readonly sections: Section[];
   readonly folderName: string;
   readonly numberCatalog: ReactNode;
+  readonly notebooks?: Notebook[] | null;
 }>;

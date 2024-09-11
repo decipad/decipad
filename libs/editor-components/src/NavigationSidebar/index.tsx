@@ -1,4 +1,7 @@
-import { useGetWorkspacesWithSharedNotebooksQuery } from '@decipad/graphql-client';
+import {
+  useGetWorkspacesWithSharedNotebooksQuery,
+  useGetWorkspaceNotebooksQuery,
+} from '@decipad/graphql-client';
 import { WorkspaceInfo } from '@decipad/react-contexts';
 import {
   NumberCatalogItemType,
@@ -33,6 +36,13 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const { workspaces } = data;
   const { id: workspaceId, name: workspaceName } = workspaceInfo;
 
+  const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
+    variables: { workspaceId: workspaceId ?? '' },
+  });
+
+  // change this if we need to support pagination in the future
+  const workspaceNotebooks = wsNotebookResult.data?.pads.items;
+
   const sections = workspaces.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
@@ -47,6 +57,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         sections={sections}
         folderName={workspaceName ?? 'Folders'}
         numberCatalog={children}
+        notebooks={workspaceNotebooks}
       />
     </ErrorBoundary>
   );
