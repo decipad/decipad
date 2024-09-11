@@ -71,7 +71,7 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   },
   props.color && {
     color: props.color,
-    filter: 'brightness(80%)',
+    filter: 'brightness(0.7)',
     '&[type="button"]': {
       cursor: 'pointer',
       borderRadius: 6,

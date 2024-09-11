@@ -29,16 +29,16 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const { data, fetching } = result;
   const isFetching = fetching || !data;
 
+  const { id: workspaceId, name: workspaceName } = workspaceInfo;
+  const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
+    variables: { workspaceId: workspaceId ?? '' },
+  });
+
   if (isFetching) {
     return <Spinner />;
   }
 
   const { workspaces } = data;
-  const { id: workspaceId, name: workspaceName } = workspaceInfo;
-
-  const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
-    variables: { workspaceId: workspaceId ?? '' },
-  });
 
   // change this if we need to support pagination in the future
   const workspaceNotebooks = wsNotebookResult.data?.pads.items;

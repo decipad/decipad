@@ -1,9 +1,10 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { FC } from 'react';
+import { notebooks as notebooksRouting } from '@decipad/routing';
 import { Folder, Sheet } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider } from '../../shared';
-import { colorSwatches, DNDItemTypes } from '../../utils';
+import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
 import * as Styled from './styles';
@@ -23,10 +24,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <NavigationList>
         {[
           sections.map((section) => {
-            const notebooksPerSection = notebooks?.filter(
-              (notebook) => notebook.sectionId === section.id
-            );
-            const selected = false;
+            const notebooksPerSection =
+              notebooks?.filter(
+                (notebook) => notebook.sectionId === section.id
+              ) || [];
             return (
               <SectionItem
                 ident={0}
@@ -34,7 +35,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
-                isActive={false}
+                isActive={false} // this might be only useful for collapse/expand
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
                 }
@@ -48,17 +49,24 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
                 </Styled.ItemWrapper>
                 {[
-                  notebooksPerSection?.map((notebook) => (
-                    <Styled.ItemWrapper
-                      marginLeft={22}
-                      key={`notebook-item-${notebook.id}`}
-                    >
-                      <Styled.IconWrapper size={16}>
-                        <Sheet />
-                      </Styled.IconWrapper>
-                      <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
-                    </Styled.ItemWrapper>
-                  )),
+                  notebooksPerSection.map((notebook) => {
+                    const { id, name } = notebook;
+                    const href = notebooksRouting({}).notebook({
+                      notebook: { id, name },
+                    }).$;
+                    return (
+                      <Anchor href={href} key={`notebook-item-${notebook.id}`}>
+                        <Styled.ItemWrapper marginLeft={22}>
+                          <Styled.IconWrapper size={16}>
+                            <Sheet />
+                          </Styled.IconWrapper>
+                          <Styled.TextWrapper>
+                            {notebook.name}
+                          </Styled.TextWrapper>
+                        </Styled.ItemWrapper>
+                      </Anchor>
+                    );
+                  }),
                 ]}
               </SectionItem>
             );
