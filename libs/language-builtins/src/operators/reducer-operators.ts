@@ -17,18 +17,18 @@ const createWasmEvaluator =
     last: (result: Result.Result) => ResultValue.Value,
     jsEvaluator: Evaluator
   ): Evaluator =>
-    async (...args) => {
-      const value = args[0][0];
-      const wasmId = await Value.getWasmId(value);
+  async (...args) => {
+    const value = args[0][0];
+    const wasmId = await Value.getWasmId(value);
 
-      if (wasmId != null) {
-        const wasmRes = wasmFunction(wasmId);
-        const deserializedResult = deserializeResult(wasmRes as any);
-        return last(deserializedResult);
-      }
+    if (wasmId != null) {
+      const wasmRes = wasmFunction(wasmId);
+      const deserializedResult = deserializeResult(wasmRes as any);
+      return last(deserializedResult);
+    }
 
-      return jsEvaluator(...args);
-    };
+    return jsEvaluator(...args);
+  };
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -38,7 +38,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     isReducer: true,
     fnValues: createWasmEvaluator(
       (id) => {
-        debugger;
         const x = computeBackendSingleton.computeBackend.sum(id);
         return x;
       },

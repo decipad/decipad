@@ -78,8 +78,6 @@ export const IntegrationBlock: PlateComponent = ({
   const readOnly = useIsEditorReadOnly();
 
   const result = computer.getBlockIdResult$.use(element.id!)?.result;
-  console.log(element.id, getNodeString(element.children[0]));
-  console.log(result);
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (

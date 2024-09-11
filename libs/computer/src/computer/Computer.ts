@@ -98,6 +98,7 @@ import {
   Kind,
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
+import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -232,7 +233,7 @@ export class Computer implements ComputerInterface {
     name,
     useFirstRowAsHeader,
   }: ComputerImportExternalDataOptions): Promise<string> {
-    return await this.importQueue.push(async () => {
+    return this.importQueue.push(async () => {
       const columns =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
           data,
@@ -256,7 +257,7 @@ export class Computer implements ComputerInterface {
           indexName: columns[0].name,
         },
         value: columns.map((col) => {
-          const columnsGenerator: ResultGenerator = async function* (
+          const columnsGenerator: ResultGenerator = async function* colGen(
             start,
             end
           ) {
@@ -268,7 +269,7 @@ export class Computer implements ComputerInterface {
               ) ?? [];
 
             const fullResult = deserializeResult(
-              slice as any
+              slice as SerializedResult
             ) as Result.Result<'column'>;
 
             if (fullResult.type.kind !== 'column') {

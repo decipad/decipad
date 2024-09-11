@@ -27,12 +27,12 @@ const Styles = {
 
 type CallbackResponse =
   | {
-    action: 'loaded';
-  }
+      action: 'loaded';
+    }
   | {
-    action: 'picked';
-    docs: Array<{ url: string; name: string }>;
-  };
+      action: 'picked';
+      docs: Array<{ url: string; name: string }>;
+    };
 
 const SubsheetSelector: FC<{
   name: string;

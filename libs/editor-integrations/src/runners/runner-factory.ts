@@ -1,5 +1,10 @@
 import type { IntegrationTypes } from '@decipad/editor-types';
-import { CodeRunner, CSVRunner, GenericContainerRunner, LegacyRunner } from './types';
+import {
+  CodeRunner,
+  CSVRunner,
+  GenericContainerRunner,
+  LegacyRunner,
+} from './types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { useMemo } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
@@ -129,6 +134,15 @@ export function useRunner(
         isFirstRowHeader,
         worker,
       }),
-    [name, id, integration, types, notebookId, computer, isFirstRowHeader]
+    [
+      name,
+      worker,
+      id,
+      integration,
+      types,
+      notebookId,
+      computer,
+      isFirstRowHeader,
+    ]
   );
 }

@@ -9,7 +9,11 @@ import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
-import { hydrateResult, hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
+import {
+  hydrateResult,
+  hydrateType,
+  safeNumberForPrecision,
+} from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -180,7 +184,10 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
   }
 }
 
-export class LegacyRunner extends GenericContainerRunner implements GenericRunner {
+export class LegacyRunner
+  extends GenericContainerRunner
+  implements GenericRunner
+{
   // Specific to CSV
   private url: string;
 
@@ -302,7 +309,12 @@ export class LegacyRunner extends GenericContainerRunner implements GenericRunne
           }
 
           this.setLatestResult(hydratedResult);
-          await pushResultToComputer(computer, this.id, this.name, hydratedResult);
+          await pushResultToComputer(
+            computer,
+            this.id,
+            this.name,
+            hydratedResult
+          );
 
           resolve(this.id);
           (await unsubPromise)();
@@ -314,7 +326,8 @@ export class LegacyRunner extends GenericContainerRunner implements GenericRunne
 
 export class CodeRunner
   extends GenericContainerRunner
-  implements GenericRunner {
+  implements GenericRunner
+{
   private worker: SafeJs;
   private computer: Computer;
 
@@ -334,8 +347,8 @@ export class CodeRunner
     this.computer = computer;
 
     this.worker = new SafeJs(
-      () => { },
-      () => { },
+      () => {},
+      () => {},
       { fetchProxyUrl: BackendUrl.fetchProxy(notebookId).toString() }
     );
   }
