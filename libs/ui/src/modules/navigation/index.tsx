@@ -14,13 +14,12 @@ export const minWidthForItemStyles = { minWidth: '132px' };
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   sections,
-  folderName,
   numberCatalog,
   notebooks,
 }) => {
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
-      <Styled.WorkspaceTitle>{folderName}</Styled.WorkspaceTitle>
+      <Styled.WorkspaceTitle>Navigation</Styled.WorkspaceTitle>
       <NavigationList>
         {[
           sections.map((section) => {
@@ -80,7 +79,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
-      <Styled.WorkspaceTitle>Data</Styled.WorkspaceTitle>
+      <Styled.WorkspaceTitle>Notebook Data</Styled.WorkspaceTitle>
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );

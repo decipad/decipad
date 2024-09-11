@@ -29,7 +29,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const { data, fetching } = result;
   const isFetching = fetching || !data;
 
-  const { id: workspaceId, name: workspaceName } = workspaceInfo;
+  const { id: workspaceId } = workspaceInfo;
   const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
     variables: { workspaceId: workspaceId ?? '' },
   });
@@ -55,7 +55,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     <ErrorBoundary fallback={<></>}>
       <UINavigationSidebar
         sections={sections}
-        folderName={workspaceName ?? 'Folders'}
         numberCatalog={children}
         notebooks={workspaceNotebooks}
       />

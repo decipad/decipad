@@ -2,12 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { useDrop } from 'react-dnd';
-import {
-  blue100,
-  cssVar,
-  transparency,
-  transparencyHex,
-} from '../../../primitives';
+import { cssVar, transparency, transparencyHex } from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../../utils';
 
 import { OpaqueColor } from '@decipad/utils';
