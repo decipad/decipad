@@ -25,7 +25,8 @@ export type RPCMethodName =
   | 'getUnitFromText'
   | 'flush'
   | 'terminate'
-  | 'importExternalData';
+  | 'importExternalData'
+  | 'releaseExternalData';
 
 // Args
 

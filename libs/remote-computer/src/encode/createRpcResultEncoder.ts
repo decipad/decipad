@@ -21,6 +21,7 @@ export const resultEncoders: TRPCResultEncoders = {
   flush: identity,
   terminate: identity,
   importExternalData: identity,
+  releaseExternalData: identity,
 };
 
 export const createRpcResultEncoder = <

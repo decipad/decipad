@@ -338,6 +338,7 @@ export const createRemoteComputerClientFromWorker = (
     }
 
     importExternalData = calling<'importExternalData'>('importExternalData');
+    releaseExternalData = calling<'releaseExternalData'>('releaseExternalData');
 
     getNamesDefined = calling<'getNamesDefined'>('getNamesDefined');
     computeDeltaRequest = calling<'computeDeltaRequest'>('computeDeltaRequest');

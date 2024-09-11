@@ -136,7 +136,7 @@ export class Computer implements ComputerInterface {
   private importQueue = fnQueue({
     onError: (err) => {
       console.error('error on import queue:', err);
-    }
+    },
   });
 
   constructor({ initialProgram }: ComputerOpts = {}) {
@@ -223,6 +223,9 @@ export class Computer implements ComputerInterface {
     });
   }
 
+  public async releaseExternalData(id: string): Promise<void> {
+    computeBackendSingleton.computeBackend.release_external_data(id);
+  }
   public async importExternalData({
     data,
     id,
@@ -253,7 +256,10 @@ export class Computer implements ComputerInterface {
           indexName: columns[0].name,
         },
         value: columns.map((col) => {
-          const columnsGenerator: ResultGenerator = async function* (start, end) {
+          const columnsGenerator: ResultGenerator = async function* (
+            start,
+            end
+          ) {
             const slice =
               computeBackendSingleton.computeBackend.get_slice(
                 col.id,
@@ -652,12 +658,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -692,12 +698,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     return {

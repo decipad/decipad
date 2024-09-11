@@ -68,6 +68,7 @@ export interface Computer {
   importExternalData(
     options: ComputerImportExternalDataOptions
   ): Promise<string>;
+  releaseExternalData(id: string): Promise<void>;
 
   // --------------- streams --------------//
   // --- results

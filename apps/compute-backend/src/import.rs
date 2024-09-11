@@ -54,4 +54,8 @@ impl ComputeBackend {
         }
         return column_refs;
     }
+
+    pub fn release_external_data(&mut self, id: String) {
+        self.values.remove(&id);
+    }
 }

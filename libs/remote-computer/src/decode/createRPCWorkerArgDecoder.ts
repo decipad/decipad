@@ -30,6 +30,7 @@ export const argDecoders: TRPCArgDecoders = {
   flush: noChangeArgEncoder,
   terminate: noChangeArgEncoder,
   importExternalData: noChangeArgEncoder,
+  releaseExternalData: noChangeArgEncoder,
 };
 
 export const createRPCWorkerArgDecoder = <TMethodName extends RPCMethodName>(
