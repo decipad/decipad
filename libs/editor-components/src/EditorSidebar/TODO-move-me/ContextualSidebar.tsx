@@ -1,12 +1,17 @@
 import { useEditorChange } from '@decipad/editor-hooks';
-import { useMyEditorRef } from '@decipad/editor-types';
+import { MyNode, useMyEditorRef } from '@decipad/editor-types';
 import { useCallback, useMemo } from 'react';
 import { useBlockSelectionSelectors } from '@udecode/plate-selection';
-import { groupBy, mapValues } from 'lodash';
 import { getSelectedNodesForSidebar } from './getSelectedNodesForSidebar';
-import { NodeProxiesByKey, proxyFactories } from './sidebarNodeProxies';
+import { proxyFactories } from './sidebarNodeProxies';
 import { proxyFormsByKey } from './sidebarProxyForms';
 import { match } from '@udecode/plate-common';
+import { ProxyFactoryConfig } from './types';
+
+const proxyFactoryMatchesNode = (
+  { match: predicate }: ProxyFactoryConfig<any, any>,
+  node: MyNode
+) => match(node, null as any, predicate);
 
 export const ContextualSidebar = () => {
   const editor = useMyEditorRef();
@@ -22,31 +27,27 @@ export const ContextualSidebar = () => {
     )
   );
 
-  const nodeProxies = useMemo(() => {
-    const groupedNodes = groupBy(
-      selectedNodes,
-      (node) =>
-        Object.entries(proxyFactories).find(([, { match: predicate }]) =>
-          match(node, null as any, predicate)
-        )?.[0]
+  /**
+   * Return the form for the first proxy factory that matches all selected
+   * nodes that have forms (i.e. nodes that don't have forms are ignored).
+   */
+  return useMemo(() => {
+    const selectedNodesWithProxies = selectedNodes.filter((node) =>
+      proxyFactories.some((factory) => proxyFactoryMatchesNode(factory, node))
     );
+    if (!selectedNodesWithProxies.length) return null;
 
-    delete groupedNodes.undefined;
+    const proxyFactoryConfig = proxyFactories.find((factory) =>
+      selectedNodesWithProxies.every((node) =>
+        proxyFactoryMatchesNode(factory, node)
+      )
+    );
+    if (!proxyFactoryConfig) return null;
 
-    return mapValues(groupedNodes, (nodes, key) => {
-      const proxyFactory = proxyFactories[key as keyof typeof proxyFactories];
-      if (!proxyFactory) return;
-      return proxyFactory.factory(nodes as any);
-    }) as NodeProxiesByKey;
+    const { key: proxyKey, factory } = proxyFactoryConfig;
+    const Form = proxyFormsByKey[proxyKey];
+    const proxy = factory(selectedNodesWithProxies as any);
+
+    return <Form proxy={proxy as any} />;
   }, [selectedNodes]);
-
-  return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      {Object.entries(nodeProxies).map(([key, proxy]) => {
-        if (!proxy) return;
-        const Form = proxyFormsByKey[key as keyof typeof proxyFormsByKey];
-        return <Form key={key} proxy={proxy as any} />;
-      })}
-    </div>
-  );
 };

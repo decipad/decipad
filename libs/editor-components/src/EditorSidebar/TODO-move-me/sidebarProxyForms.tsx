@@ -1,5 +1,5 @@
 import { ReactNode, useMemo, type FC } from 'react';
-import { type NodeProxiesByKey } from './sidebarNodeProxies';
+import { NodeProxyForKey, ProxyFactoryKey } from './sidebarNodeProxies';
 import { validateSliders } from './validateSliders';
 import {
   InputFieldHorizontal,
@@ -62,8 +62,8 @@ const ProxyFormWrapper = ({
   );
 };
 
-interface ProxyFormProps<K extends keyof NodeProxiesByKey> {
-  proxy: NodeProxiesByKey[K];
+interface ProxyFormProps<K extends ProxyFactoryKey> {
+  proxy: NodeProxyForKey<K>;
 }
 
 const SliderVariableForm: FC<ProxyFormProps<'sliderVariable'>> = ({
@@ -219,6 +219,25 @@ const ToggleVariableForm: FC<ProxyFormProps<'toggleVariable'>> = ({
   </ProxyFormWrapper>
 );
 
+const GenericVariableForm: FC<ProxyFormProps<'genericVariable'>> = ({
+  proxy: { properties, actions, nodes },
+}) => (
+  <ProxyFormWrapper label="Widget" count={nodes.length}>
+    <ProxyStringField
+      label="Variable name"
+      property={properties.name}
+      onChange={actions.setName}
+      disabled={nodes.length > 1}
+    />
+
+    <ProxyColorDropdownField
+      label="Variable color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </ProxyFormWrapper>
+);
+
 const ResultForm: FC<ProxyFormProps<'result'>> = ({
   proxy: { properties, actions, nodes },
 }) => (
@@ -234,7 +253,7 @@ const ResultForm: FC<ProxyFormProps<'result'>> = ({
 );
 
 export const proxyFormsByKey: {
-  [key in keyof NodeProxiesByKey]: FC<{ proxy: NodeProxiesByKey[key] }>;
+  [key in ProxyFactoryKey]: FC<ProxyFormProps<key>>;
 } = {
   sliderVariable: SliderVariableForm,
   expressionVariable: ExpressionVariableForm,
@@ -242,4 +261,5 @@ export const proxyFormsByKey: {
   dropdownVariable: DropdownVariableForm,
   toggleVariable: ToggleVariableForm,
   result: ResultForm,
+  genericVariable: GenericVariableForm,
 };

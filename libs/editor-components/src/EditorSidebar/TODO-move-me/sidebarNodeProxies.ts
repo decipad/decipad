@@ -7,6 +7,7 @@ import {
   MyNode,
   ResultFormatting,
   VariableDateElement,
+  VariableDefinitionElement,
   VariableExpressionElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
@@ -17,6 +18,7 @@ import {
   replaceNodeChildren,
   setNodes,
 } from '@udecode/plate-common';
+import { ProxyFactoryConfig } from './types';
 
 // Lodash's pick function returns a Partial<T> by default, which isn't useful
 const pick = lodashPick as <T, U extends (keyof T)[]>(
@@ -44,8 +46,10 @@ const setNodeText = (editor: MyEditor, node: MyElement, text: string) => {
   });
 };
 
-export const proxyFactories = {
-  sliderVariable: {
+// The first proxy factory that matches all selected nodes will be used
+export const proxyFactories = [
+  {
+    key: 'sliderVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'slider' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableSliderElement) => {
@@ -70,7 +74,8 @@ export const proxyFactories = {
       },
     }),
   },
-  expressionVariable: {
+  {
+    key: 'expressionVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'expression' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableExpressionElement) => {
@@ -91,7 +96,8 @@ export const proxyFactories = {
       },
     }),
   },
-  dateVariable: {
+  {
+    key: 'dateVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'date' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableDateElement) => {
@@ -112,7 +118,8 @@ export const proxyFactories = {
       },
     }),
   },
-  dropdownVariable: {
+  {
+    key: 'dropdownVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'dropdown' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableDateElement) => {
@@ -130,7 +137,8 @@ export const proxyFactories = {
       },
     }),
   },
-  toggleVariable: {
+  {
+    key: 'toggleVariable' as const,
     match: { type: ELEMENT_VARIABLE_DEF, variant: 'toggle' },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: VariableDateElement) => {
@@ -148,7 +156,8 @@ export const proxyFactories = {
       },
     }),
   },
-  result: {
+  {
+    key: 'result' as const,
     match: { type: ELEMENT_DISPLAY },
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: DisplayElement) => ({
@@ -160,10 +169,34 @@ export const proxyFactories = {
       },
     }),
   },
-};
+  {
+    key: 'genericVariable' as const,
+    match: { type: ELEMENT_VARIABLE_DEF },
+    factory: createMultipleNodeProxyFactory({
+      mapProperties: (node: VariableDefinitionElement) => {
+        const [caption] = node.children;
+        return {
+          name: caption.children[0].text,
+          color: caption.color,
+        };
+      },
+      actions: {
+        setName: (node, editor: MyEditor, name: string) =>
+          setNodeText(editor, node.children[0], name),
+        setColor: (node, editor: MyEditor, color: string | undefined) =>
+          setNodeProperty(editor, node.children[0], 'color', color),
+      },
+    }),
+  },
+] satisfies ProxyFactoryConfig<any, any>[];
 
-export type NodeProxiesByKey = {
-  [key in keyof typeof proxyFactories]: ReturnType<
-    typeof proxyFactories[key]['factory']
-  >;
-};
+type MyProxyFactoryConfig = typeof proxyFactories[number];
+
+export type ProxyFactoryKey = MyProxyFactoryConfig['key'];
+type ProxyFactoryConfigForKey<K extends ProxyFactoryKey> = Extract<
+  MyProxyFactoryConfig,
+  { key: K }
+>;
+export type NodeProxyForKey<K extends ProxyFactoryKey> = ReturnType<
+  ProxyFactoryConfigForKey<K>['factory']
+>;
