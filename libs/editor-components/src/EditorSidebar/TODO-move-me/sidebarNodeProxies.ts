@@ -19,6 +19,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import { ProxyFactoryConfig } from './types';
+import { convertVariableDefInto } from '@decipad/editor-utils';
 
 // Lodash's pick function returns a Partial<T> by default, which isn't useful
 const pick = lodashPick as <T, U extends (keyof T)[]>(
@@ -51,6 +52,7 @@ const mapVariableProperties = (node: VariableDefinitionElement) => {
   const [caption] = node.children;
   return {
     name: caption.children[0].text,
+    variant: node.variant,
     color: caption.color,
   };
 };
@@ -58,6 +60,11 @@ const mapVariableProperties = (node: VariableDefinitionElement) => {
 const variableActions = {
   setName: (node: VariableDefinitionElement, editor: MyEditor, name: string) =>
     setNodeText(editor, node.children[0], name),
+  setVariant: (
+    node: VariableDefinitionElement,
+    editor: MyEditor,
+    variant: VariableDefinitionElement['variant']
+  ) => convertVariableDefInto(editor, node)(variant),
   setColor: (
     node: VariableDefinitionElement,
     editor: MyEditor,

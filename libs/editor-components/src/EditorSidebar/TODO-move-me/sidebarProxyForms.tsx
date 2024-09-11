@@ -55,6 +55,22 @@ const VariableForm: FC<
       disabled={nodes.length > 1}
     />
 
+    <ProxyDropdownField
+      label="Visualization"
+      property={properties.variant}
+      onChange={actions.setVariant}
+      options={['expression', 'toggle', 'date', 'slider', 'dropdown']}
+      labelForValue={(variant) =>
+        ({
+          expression: 'Input widget',
+          toggle: 'Toggle widget',
+          date: 'Date widget',
+          slider: 'Slider widget',
+          dropdown: 'Dropdown widget',
+        }[variant])
+      }
+    />
+
     {children}
 
     <ProxyColorDropdownField

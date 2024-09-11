@@ -4,6 +4,7 @@ export * from './block';
 export * from './clone';
 export * from './codeBlock';
 export * from './convertSmartRefs';
+export * from './convertVariableDefInto';
 export * from './createCodeLine';
 export * from './createDefaultNotebook';
 export * from './decorateCode';
