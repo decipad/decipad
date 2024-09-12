@@ -11,7 +11,7 @@ test.describe('staging performance checks', () => {
   let notebook: Notebook;
   let workspace: Workspace;
 
-  const deployName = 'dev'; // process.env.DEPLOY_NAME;
+  const deployName = process.env.DEPLOY_NAME;
   const stagingURL =
     deployName === 'dev'
       ? 'https://dev.decipad.com'

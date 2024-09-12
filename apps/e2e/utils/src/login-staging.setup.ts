@@ -12,7 +12,7 @@ test('save storage state for reuse', async ({ browser }) => {
   // get staging user agent string
   const userAgent = process.env.USER_AGENT_KEY;
 
-  const deployName = 'dev'; // process.env.DEPLOY_NAME;
+  const deployName = process.env.DEPLOY_NAME;
   const stagingURL =
     deployName === 'dev'
       ? 'https://dev.decipad.com'
