@@ -4,7 +4,10 @@ import {
   easingTiming,
   p14Bold,
   p14Medium,
+  p12Medium,
   transparencyHex,
+  componentCssVars,
+  p12Bold,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
@@ -34,6 +37,10 @@ type ItemWrapperProps = {
   marginLeft?: number;
   isSelected?: boolean;
 };
+
+export const TooltipText = styled.p(p12Medium, {
+  color: componentCssVars('TooltipText'),
+});
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   {
@@ -68,6 +75,13 @@ type IconWrapperProps = {
   color?: string;
 };
 
+export const AddButtonWrapper = styled.div({
+  '& > [role="button"]:hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    borderRadius: '6px',
+  },
+});
+
 export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   {
     display: 'flex',
@@ -92,7 +106,6 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
       transition: `all 50ms ${easingTiming.easeIn}`,
 
       '&:hover': {
-        // transition: `all 150ms ${easingTiming.easeOut}`,
         backgroundColor: transparencyHex(props.color, 0.2),
       },
     },

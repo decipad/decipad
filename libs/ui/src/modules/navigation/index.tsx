@@ -4,7 +4,7 @@ import { notebooks as notebooksRouting } from '@decipad/routing';
 import { useCreateNotebookMutation } from '@decipad/graphql-client';
 import { Folder, Sheet, Add } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { Divider } from '../../shared';
+import { Divider, Tooltip } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
@@ -34,13 +34,21 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     await createNotebook(args);
   };
 
+  const tooltipTrigger = (
+    <Styled.AddButtonWrapper>
+      <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
+        <Add />
+      </Styled.IconWrapper>
+    </Styled.AddButtonWrapper>
+  );
+
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
-        <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
-          <Add />
-        </Styled.IconWrapper>
+        <Tooltip side="top" hoverOnly trigger={tooltipTrigger}>
+          <Styled.TooltipText>Add Notebook</Styled.TooltipText>
+        </Tooltip>
       </Styled.NavigationTitleWrapper>
       <NavigationList>
         {[
