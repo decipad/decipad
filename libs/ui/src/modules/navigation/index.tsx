@@ -2,6 +2,8 @@
 import { FC, useState } from 'react';
 import { notebooks as notebooksRouting } from '@decipad/routing';
 import { useCreateNotebookMutation } from '@decipad/graphql-client';
+import { useToast } from '@decipad/toast';
+import { initNewDocument } from '@decipad/docsync';
 import { Folder, Sheet, Add } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider, Tooltip } from '../../shared';
@@ -10,6 +12,7 @@ import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
 import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
+import { useNavigate } from 'react-router-dom';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
@@ -22,7 +25,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
     undefined
   );
-
+  const toast = useToast();
+  const navigate = useNavigate();
   const createNotebook = useCreateNotebookMutation()[1];
   const handleCreateNotebook = async () => {
     const args = {
@@ -31,7 +35,27 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       name: 'Welcome to Decipad!',
     };
 
-    await createNotebook(args);
+    const createdNotebookResult = await createNotebook(args);
+    const { data, error } = createdNotebookResult;
+
+    if (error) {
+      toast('Failed to create new notebook', 'error');
+      return;
+    }
+
+    try {
+      const initResult = await initNewDocument(data?.createPad.id ?? '');
+
+      navigate(
+        notebooksRouting({}).notebook({
+          notebook: initResult,
+          tab: initResult.tabId,
+        }).$
+      );
+    } catch (e) {
+      console.error(e);
+      toast('Failed to create new notebook', 'error');
+    }
   };
 
   const tooltipTrigger = (
