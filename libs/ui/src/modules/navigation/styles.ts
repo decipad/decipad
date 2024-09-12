@@ -7,7 +7,6 @@ import {
   p12Medium,
   transparencyHex,
   componentCssVars,
-  p12Bold,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
