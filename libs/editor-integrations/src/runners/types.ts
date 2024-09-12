@@ -186,8 +186,7 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
 
 export class LegacyRunner
   extends GenericContainerRunner
-  implements GenericRunner
-{
+  implements GenericRunner {
   // Specific to CSV
   private url: string;
 
@@ -326,8 +325,7 @@ export class LegacyRunner
 
 export class CodeRunner
   extends GenericContainerRunner
-  implements GenericRunner
-{
+  implements GenericRunner {
   private worker: SafeJs;
   private computer: Computer;
 
@@ -347,8 +345,8 @@ export class CodeRunner
     this.computer = computer;
 
     this.worker = new SafeJs(
-      () => {},
-      () => {},
+      () => { },
+      () => { },
       { fetchProxyUrl: BackendUrl.fetchProxy(notebookId).toString() }
     );
   }
@@ -402,9 +400,10 @@ export class CodeRunner
         value,
         this.getTypes()
       );
+      await pushResultToComputer(this.computer, this.id, this.name, result);
       this.setLatestResult(result);
 
-      return ''; // FIXME: impl
+      return this.id;
     } catch (err: unknown) {
       assertInstanceOf(err, Error);
 
