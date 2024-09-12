@@ -22,7 +22,7 @@ export type SectionItemProps = {
   readonly isActive: boolean;
   readonly href?: string;
   readonly ident?: number;
-  readonly highlightOnOver?: boolean;
+  readonly hasChildren?: boolean;
 };
 
 export const SectionItem = ({
@@ -33,7 +33,7 @@ export const SectionItem = ({
   href,
   color = cssVar('backgroundDefault'),
   ident = 1,
-  highlightOnOver = true,
+  hasChildren = false,
 }: SectionItemProps): ReturnType<FC> => {
   const [{ isOver, canDrop }, drop] = useDrop(
     () => ({
@@ -78,7 +78,7 @@ export const SectionItem = ({
           }),
         css({ paddingLeft: ident * 20 }),
       ]}
-      highlightOnOver={highlightOnOver}
+      hasChildren={hasChildren}
       color={weakColor}
     >
       {href ? <Anchor href={href}>{children}</Anchor> : <div>{children}</div>}

@@ -56,8 +56,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   target: DNDItemTypes.ICON,
                   id: section.id,
                 }}
-                highlightOnOver={false}
-                isActive={false} // this might be only useful for collapse/expand
+                hasChildren={true}
+                isActive={false}
                 color={
                   hexToOpaqueColor(section.color) || colorSwatches.Catskill.base
                 }
@@ -65,9 +65,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                 MenuComponent={undefined}
               >
                 <Styled.ItemWrapper
+                  isSelected={section.id === selectedSection}
                   onClick={() => {
                     setSelectedSection(section.id);
                   }}
+                  role="button"
                 >
                   <Styled.IconWrapper color={section.color}>
                     <Folder />
@@ -82,10 +84,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     }).$;
                     return (
                       <Anchor href={href} key={`notebook-item-${notebook.id}`}>
-                        <Styled.ItemWrapper
-                          marginLeft={22}
-                          highlightOnOver={true}
-                        >
+                        <Styled.ItemWrapper marginLeft={22}>
                           <Styled.IconWrapper>
                             <Sheet />
                           </Styled.IconWrapper>

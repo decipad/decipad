@@ -4,7 +4,7 @@ import { cssVar, easingTiming } from 'libs/ui/src/primitives';
 
 type ItemWrapperProps = {
   color: string | OpaqueColor;
-  highlightOnOver?: boolean;
+  hasChildren?: boolean; // rename this to something more meaningful
 };
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
@@ -17,19 +17,17 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     borderRadius: 8,
     color: cssVar('textDefault'),
     transition: `all 50ms ${easingTiming.easeIn}`,
-
-    '&:active': {
-      transform: 'scale(0.98)',
-      transition: `all 150ms ${easingTiming.easeOut}`,
-    },
-
     '&:focus-visible': {
       boxShadow: `0 0 0 2px ${cssVar('focusOutline')}`,
     },
   },
-  props.highlightOnOver && {
+  !props.hasChildren && {
     '&:hover, &:focus': {
       backgroundColor: props.color,
+      transition: `all 150ms ${easingTiming.easeOut}`,
+    },
+    '&:active': {
+      transform: 'scale(0.98)',
       transition: `all 150ms ${easingTiming.easeOut}`,
     },
   },

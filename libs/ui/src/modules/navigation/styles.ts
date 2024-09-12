@@ -32,7 +32,7 @@ export const Container = styled.div({
 type ItemWrapperProps = {
   isButton?: boolean;
   marginLeft?: number;
-  highlightOnOver?: boolean;
+  isSelected?: boolean;
 };
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
@@ -45,16 +45,22 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     padding: 6,
     gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
+
+    '&:active': {
+      transform: 'scale(0.98)',
+      transition: `all 150ms ${easingTiming.easeOut}`,
+    },
+
+    '&:hover, &:focus': {
+      backgroundColor: cssVar('backgroundHeavy'),
+      borderRadius: '6px',
+    },
   },
   props.marginLeft && {
     marginLeft: props.marginLeft,
   },
-  props.highlightOnOver && {
-    '&:hover, &:focus': {
-      backgroundColor: cssVar('backgroundHeavy'),
-      transition: `all 150ms ${easingTiming.easeOut}`,
-      borderRadius: '6px',
-    },
+  props.isSelected && {
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 ]);
 
@@ -86,7 +92,7 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
       transition: `all 50ms ${easingTiming.easeIn}`,
 
       '&:hover': {
-        transition: `all 150ms ${easingTiming.easeOut}`,
+        // transition: `all 150ms ${easingTiming.easeOut}`,
         backgroundColor: transparencyHex(props.color, 0.2),
       },
     },
