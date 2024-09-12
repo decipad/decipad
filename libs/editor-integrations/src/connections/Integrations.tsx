@@ -27,6 +27,7 @@ import {
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
   CodeRunner,
+  CSVRunner,
   GenericContainerRunner,
   LegacyRunner,
   useRunner as useIntegrationRunner,
@@ -65,6 +66,9 @@ const useRunner = (
   return useMemo(() => {
     switch (connectionType) {
       case 'csv':
+        const csv = new CSVRunner(name, id, undefined, undefined, notebookId);
+        csv.setIsFirstRowHeader(true);
+        return csv;
       case 'gsheets':
         const r = new LegacyRunner(
           name,
