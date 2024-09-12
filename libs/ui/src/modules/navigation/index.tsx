@@ -6,7 +6,7 @@ import { useToast } from '@decipad/toast';
 import { initNewDocument } from '@decipad/docsync';
 import { Folder, Sheet, Add } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { Divider, Tooltip } from '../../shared';
+import { Divider, Loading, Tooltip } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
@@ -22,6 +22,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebooks,
   workspaceId,
 }) => {
+  //Intermediate state when the new notebook is being created
+  const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
     undefined
   );
@@ -29,6 +31,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const navigate = useNavigate();
   const createNotebook = useCreateNotebookMutation()[1];
   const handleCreateNotebook = async () => {
+    setIsCreatingNotebook(true);
     const args = {
       workspaceId: workspaceId ?? '',
       sectionId: selectedSection,
@@ -40,6 +43,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
     if (error) {
       toast('Failed to create new notebook', 'error');
+      setIsCreatingNotebook(false);
       return;
     }
 
@@ -55,13 +59,15 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     } catch (e) {
       console.error(e);
       toast('Failed to create new notebook', 'error');
+    } finally {
+      setIsCreatingNotebook(false);
     }
   };
 
   const tooltipTrigger = (
     <Styled.AddButtonWrapper>
       <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
-        <Add />
+        {isCreatingNotebook ? <Loading /> : <Add />}
       </Styled.IconWrapper>
     </Styled.AddButtonWrapper>
   );
