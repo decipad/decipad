@@ -60,7 +60,6 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
 
 type IconWrapperProps = {
   color?: string;
-  size?: number;
 };
 
 export const IconWrapper = styled.div<IconWrapperProps>((props) => [
@@ -73,8 +72,8 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     padding: 3,
 
     '& > svg': {
-      width: props.size ?? 18,
-      height: props.size ?? 18,
+      width: 16,
+      height: 16,
     },
   },
   props.color && {
@@ -117,7 +116,12 @@ export const TextWrapper = styled.p(p14Medium, {
   },
 });
 
-export const WorkspaceTitle = styled.div([
+export const NavigationTitleWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+});
+
+export const NavigationTitle = styled.div([
   p14Bold,
   {
     color: cssVar('textHeavy'),

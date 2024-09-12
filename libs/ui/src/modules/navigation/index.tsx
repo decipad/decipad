@@ -1,7 +1,8 @@
 /* eslint-disable decipad/css-prop-named-variable */
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { notebooks as notebooksRouting } from '@decipad/routing';
-import { Folder, Sheet } from '../../icons';
+import { useCreateNotebookMutation } from '@decipad/graphql-client';
+import { Folder, Sheet, Add } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
@@ -16,10 +17,31 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   sections,
   numberCatalog,
   notebooks,
+  workspaceId,
 }) => {
+  const [selectedSection, setSelectedSection] = useState<string | undefined>(
+    undefined
+  );
+
+  const createNotebook = useCreateNotebookMutation()[1];
+  const handleCreateNotebook = async () => {
+    const args = {
+      workspaceId: workspaceId ?? '',
+      sectionId: selectedSection,
+      name: 'Welcome to Decipad!',
+    };
+
+    await createNotebook(args);
+  };
+
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
-      <Styled.WorkspaceTitle>Navigation</Styled.WorkspaceTitle>
+      <Styled.NavigationTitleWrapper>
+        <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
+        <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
+          <Add />
+        </Styled.IconWrapper>
+      </Styled.NavigationTitleWrapper>
       <NavigationList>
         {[
           sections.map((section) => {
@@ -42,7 +64,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                 key={`section-item-${section.id}`}
                 MenuComponent={undefined}
               >
-                <Styled.ItemWrapper>
+                <Styled.ItemWrapper
+                  onClick={() => {
+                    setSelectedSection(section.id);
+                  }}
+                >
                   <Styled.IconWrapper color={section.color}>
                     <Folder />
                   </Styled.IconWrapper>
@@ -60,7 +86,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                           marginLeft={22}
                           highlightOnOver={true}
                         >
-                          <Styled.IconWrapper size={16}>
+                          <Styled.IconWrapper>
                             <Sheet />
                           </Styled.IconWrapper>
                           <Styled.TextWrapper>
@@ -79,7 +105,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
-      <Styled.WorkspaceTitle>Notebook Data</Styled.WorkspaceTitle>
+      <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );

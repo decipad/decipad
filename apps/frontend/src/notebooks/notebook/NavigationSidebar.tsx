@@ -13,7 +13,6 @@ import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
-import { WorkspaceInfo } from '@decipad/react-contexts';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 
@@ -21,13 +20,13 @@ import { FC, useCallback, useMemo, useState } from 'react';
 
 export interface NavigationSidebarProps {
   readonly notebookId: string;
-  readonly workspaceInfo: WorkspaceInfo;
+  readonly workspaceId: string;
   readonly docsync?: DocSyncEditor;
 }
 
 const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebookId,
-  workspaceInfo,
+  workspaceId,
   docsync,
 }) => {
   const editor = useActiveEditor();
@@ -86,7 +85,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     <ErrorBoundary fallback={<></>}>
       <NavigationComponentSidebar
         notebookId={notebookId}
-        workspaceInfo={workspaceInfo}
+        workspaceId={workspaceId}
         items={filteredItems}
         search={search}
         setSearch={setSearch}

@@ -123,6 +123,7 @@ export const Notebook: FC = () => {
   const props = {
     notebookId,
     docsync,
+    workspaceId: workspaceInfo.id ?? '',
   };
 
   const editorClientEvents = useEditorClientEvents(notebookId);
@@ -140,7 +141,7 @@ export const Notebook: FC = () => {
           leftSidebar={
             isFlagEnabled('NAV_SIDEBAR') ? (
               <Suspense fallback={<p>todo: loading state</p>}>
-                <NavigationSidebar {...props} workspaceInfo={workspaceInfo} />
+                <NavigationSidebar {...props} />
               </Suspense>
             ) : null
           }
