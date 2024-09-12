@@ -21,6 +21,7 @@ import {
   Toolbar,
   TopbarPlaceholder,
   useSetCssVarWidth,
+  NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
 import type { FC } from 'react';
@@ -140,7 +141,7 @@ export const Notebook: FC = () => {
           }
           leftSidebar={
             isFlagEnabled('NAV_SIDEBAR') ? (
-              <Suspense fallback={<p>todo: loading state</p>}>
+              <Suspense fallback={<NotebookListPlaceholder />}>
                 <NavigationSidebar {...props} />
               </Suspense>
             ) : null
