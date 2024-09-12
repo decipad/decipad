@@ -442,6 +442,11 @@ export class EditorController implements RootEditorController {
       const nodeToMove = this.getNode(op.path);
       assert(nodeToMove != null);
 
+      this.mirrorEditor.apply({
+        ...op,
+        FROM_ROOT: true,
+      });
+
       //
       // We have to use `FROM_ROOT`, otherwise we get a double apply
       // of both the 'move_node' top level operation and the individual
@@ -732,6 +737,8 @@ export class EditorController implements RootEditorController {
         tabEditor.apply(translatedOp);
       }
     }
+
+    debugger;
 
     op.FROM_ROOT = true;
     if (!op.FROM_MIRROR) {
