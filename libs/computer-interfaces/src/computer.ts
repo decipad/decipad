@@ -20,14 +20,19 @@ import type {
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
-import { type ListenerHelper } from '@decipad/listener-helper';
+import type { DeciType, Importer } from "@decipad/compute-backend-js";
+import type { ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
 
 export type ComputerImportExternalDataOptions = {
   name: string;
   id: string;
   data: Uint8Array;
-  useFirstRowAsHeader: boolean;
+  importer: Importer;
+  types: ({
+    type: DeciType,
+    unit?: Unit[] | undefined,
+  })[];
 };
 
 export interface Computer {

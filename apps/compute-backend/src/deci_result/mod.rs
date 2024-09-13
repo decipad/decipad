@@ -6,10 +6,12 @@ use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
 use num_bigint::{BigInt, Sign, ToBigInt, ToBigUint};
 use num_traits::{One, Signed, ToPrimitive, Zero};
+use serde::{Deserialize, Serialize};
 use std::mem::size_of;
 use std::result;
 use std::str::FromStr;
 use std::{collections::HashMap, io::ErrorKind};
+use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -42,7 +44,9 @@ impl SerializedResult {
     }
 }
 
-#[derive(Clone)]
+#[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
+#[repr(u64)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
 pub enum ResultType {
     Boolean = 0,
     Fraction = 1,

@@ -30,7 +30,7 @@ export interface GenericRunner {
 }
 
 export abstract class GenericContainerRunner implements GenericRunner {
-  private types: TypeArray;
+  protected types: TypeArray;
   private rawResult: string;
   private latestResult: Result.Result | undefined;
   private isFirstRowHeader: boolean;
@@ -176,10 +176,23 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
     const data = new Uint8Array(buf);
 
     return computer.importExternalData({
+      data,
       name: this.name,
       id: this.id,
-      data,
-      useFirstRowAsHeader: this.getIsFirstRowHeader(),
+      importer: {
+        type: "csv",
+        isFirstHeaderRow: this.getIsFirstRowHeader(),
+      },
+      // this.types can have empty spots in it which apparently can't be mapped over,
+      // so we spread ([...x]) it....
+      // javascript actually needs to be burned to the ground
+      types: this.types && [...this.types].map(t => {
+        const val = (t?.kind || "string");
+        return {
+          type: val === "anything" ? "string" : val,
+          unit: (t && ("unit" in t ? t.unit : undefined)) ?? undefined
+        };
+      }),
     });
   }
 }

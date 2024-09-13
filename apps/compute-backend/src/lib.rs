@@ -61,20 +61,26 @@ pub enum ComputeErrors {
 pub fn internal_parse_csv(
     csv: &String,
     is_first_header_row: bool,
+    types: Option<Vec<DeciType>>,
 ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
     let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
-    let inferred_columns = parsed_csv
-        .iter()
-        .map(|col| infer_column(col).expect("valid column"))
-        .collect::<Vec<_>>();
+    let mut column_types = types.unwrap_or_default();
+
+    // infer cols we weren't given types for
+    column_types.extend(
+        parsed_csv
+            .iter()
+            .skip(column_types.len())
+            .map(|col| infer_column(col).expect("valid column")),
+    );
 
     let mut injected_result_names: Vec<String> = Vec::new();
     let mut injested_result: Vec<DeciResult> = Vec::new();
 
     for (index, col) in parsed_csv.into_iter().enumerate() {
-        let inferred_column_type = &inferred_columns[index];
+        let desired_type = &column_types[index];
 
-        let cohersed_column = match inferred_column_type {
+        let coerced_column = match desired_type {
             DeciType::String => DeciResult::Column(
                 col.value
                     .into_iter()
@@ -109,7 +115,7 @@ pub fn internal_parse_csv(
         };
 
         injected_result_names.push(col.name.clone());
-        injested_result.push(cohersed_column);
+        injested_result.push(coerced_column);
     }
 
     Ok((injected_result_names, injested_result))
@@ -117,7 +123,7 @@ pub fn internal_parse_csv(
 
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
-    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row).unwrap();
+    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
 
     serialize_result(DeciResult::Column(csv_columns))
 }
@@ -152,7 +158,7 @@ pub struct ComputeBackend {
 #[wasm_bindgen]
 impl ComputeBackend {
     pub fn read_csv_in(&mut self, csv: String, is_first_header_row: bool) -> Object {
-        let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row).unwrap();
+        let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
         let mut colKeys = vec![];
         for (col, i) in csv_cols.into_iter().zip(0..col_names.len()) {
             let current_key = self.sequence.next().unwrap().to_string();

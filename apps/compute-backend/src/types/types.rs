@@ -1,16 +1,20 @@
 use chrono::NaiveDateTime;
 use num_bigint::BigInt;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
 
-#[derive(PartialEq, Debug, Clone, Copy)]
-#[wasm_bindgen]
+#[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+#[serde(rename_all = "camelCase")]
 pub enum DeciType {
     Number,
     String,
     Boolean,
     Column,
     Table,
+    Date,
 }
 
 #[derive(Clone, PartialEq, Debug, Default)]

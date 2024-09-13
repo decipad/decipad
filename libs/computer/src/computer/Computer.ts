@@ -96,6 +96,7 @@ import {
   computeBackendSingleton,
   deserializeResult,
   Kind,
+  kindToDeciType,
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
@@ -228,30 +229,27 @@ export class Computer implements ComputerInterface {
     computeBackendSingleton.computeBackend.release_external_data(id);
   }
   public async importExternalData({
-    data,
     id,
     name,
-    useFirstRowAsHeader,
+    data,
+    types,
+    importer,
   }: ComputerImportExternalDataOptions): Promise<string> {
     return this.importQueue.push(async () => {
       const columns =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
-          data,
-          useFirstRowAsHeader
+          data, importer, types.map(t => t.type)
         );
 
       const table: Result.Result = {
         type: {
           kind: 'table',
-          columnTypes: columns.map((col): SerializedType => {
-            switch (col.column_type) {
-              case Kind.String:
-                return { kind: 'string' };
-              case Kind.Number:
-                return { kind: 'number' };
-              case Kind.Boolean:
-                return { kind: 'boolean' };
-            }
+          columnTypes: columns.map((col, i): SerializedType => {
+            // not a fan of the as here
+            return {
+              kind: (types[i]?.type ?? kindToDeciType(col.column_type)),
+              unit: types[i]?.unit,
+            } as SerializedType;
           }),
           columnNames: columns.map((col) => col.name),
           indexName: columns[0].name,
@@ -659,12 +657,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -699,12 +697,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {

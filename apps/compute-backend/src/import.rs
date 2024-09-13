@@ -1,5 +1,20 @@
-use crate::{internal_parse_csv, log, types::types::DeciResult, ComputeBackend};
+use crate::{
+    internal_parse_csv, log,
+    types::types::{DeciResult, DeciType},
+    ComputeBackend,
+};
+use serde::{Deserialize, Serialize};
+use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
+
+#[derive(Copy, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+#[serde(tag = "type")]
+#[serde(rename_all = "camelCase")]
+pub enum Importer {
+    #[serde(rename_all = "camelCase")]
+    Csv { is_first_header_row: bool },
+}
 
 #[wasm_bindgen]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -33,11 +48,15 @@ impl ComputeBackend {
     pub fn import_external_data_from_u8_arr(
         &mut self,
         data: &[u8],
-        is_first_header_row: bool,
+        options: Importer,
+        types: Option<Vec<DeciType>>,
     ) -> Vec<ColumnRef> {
+        let Importer::Csv {
+            is_first_header_row,
+        } = options;
         log!("importing external data! {}", data.len());
         let csv: String = String::from_utf8(data.to_vec()).expect("valid utf8");
-        let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row).unwrap();
+        let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row, types).unwrap();
         let mut column_refs = Vec::with_capacity(col_names.len());
         for (col, name) in csv_cols.into_iter().zip(col_names.into_iter()) {
             let current_key = self
