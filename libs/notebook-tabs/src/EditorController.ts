@@ -69,6 +69,7 @@ import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import { Subject } from 'rxjs';
 import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
+import { applyToMirrorAsRoot } from './controller-functions';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
@@ -442,12 +443,7 @@ export class EditorController implements RootEditorController {
       const nodeToMove = this.getNode(op.path);
       assert(nodeToMove != null);
 
-      this.mirrorEditor.apply({
-        ...op,
-        FROM_ROOT: true,
-      });
-
-      op.FROM_MIRROR = true;
+      applyToMirrorAsRoot(op, this.mirrorEditor);
 
       //
       // We have to use `FROM_ROOT`, otherwise we get a double apply

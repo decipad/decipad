@@ -1615,9 +1615,7 @@ describe('Actions', () => {
     actions.onMoveToTab('h2', 'tab-2');
 
     expect(controller.children[FIRST_TAB_INDEX].children).toHaveLength(1);
-
     expect(controller.children[FIRST_TAB_INDEX + 1].children).toHaveLength(3);
-
     expect(controller.children[FIRST_TAB_INDEX + 1].children).toContainEqual({
       children: [
         {
