@@ -297,9 +297,15 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   }, [block, controller, findNodeEntry, runner, setSidebar]);
 
   const toast = useToast();
+  const [gen, setGen] = useState(-1);
+  const lastGen = useRef(-1);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
+      if (err || res) {
+        lastGen.current = gen;
+        queries.incrementUsageWithBackend(workspaceId);
+      }
       if (err) {
         toast.error(err.message);
       }
@@ -313,26 +319,21 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       }
       setLoading(false);
     },
-    [toast]
+    [gen, queries, toast, workspaceId]
   );
-
-  const [gen, setGen] = useState(-1);
 
   const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
   useEffect(() => {
-    let unsubscribe: () => void | undefined;
-    if (gen < 0 || hasReachedLimit) return;
+    if (gen < 0 || gen <= lastGen.current || hasReachedLimit) return;
 
-    queries.incrementUsageWithBackend(workspaceId);
-
-    (async () => {
-      setLoading(true);
-      unsubscribe = await runner.import(resultListener);
-    })();
+    setLoading(true);
+    const unsubscribe = runner.import(resultListener);
 
     return () => {
-      unsubscribe?.();
+      (async () => {
+        (await unsubscribe)();
+      })();
     };
   }, [queries, resultListener, runner, workspaceId, gen, hasReachedLimit]);
 
