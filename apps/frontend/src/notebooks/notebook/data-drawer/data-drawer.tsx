@@ -119,11 +119,7 @@ export const DataDrawerComponent: FC<{
                   }
                   onChange={(v) => {
                     if (v) {
-                      // pushSidebar({
-                      //   type: 'formula-helper',
-                      //   editor: undefined,
-                      // });
-                      pushSidebar({ type: 'formula-helper' });
+                      pushSidebar({ type: 'formula-helper', editor: undefined, selection: undefined });
                     } else {
                       popSidebar();
                     }
@@ -136,14 +132,14 @@ export const DataDrawerComponent: FC<{
                 variant="default"
                 padding="skinny"
                 buttons={[
-                  {
-                    children: (
-                      <DataDrawerCloseButton>
-                        <QuestionMark />
-                      </DataDrawerCloseButton>
-                    ),
-                    onClick: () => {},
-                  },
+                  //{
+                  //  children: (
+                  //    <DataDrawerCloseButton>
+                  //      <QuestionMark />
+                  //    </DataDrawerCloseButton>
+                  //  ),
+                  //  onClick: () => {},
+                  //},
                   {
                     children: (
                       <DataDrawerCloseButton>
