@@ -68,6 +68,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     }
   };
 
+  const noSectionNotebooks =
+    notebooks?.filter((notebook) => !notebook.sectionId) ?? [];
+
   const tooltipTrigger = (
     <Styled.AddButtonWrapper>
       <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
@@ -139,6 +142,26 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   }),
                 ]}
               </SectionItem>
+            );
+          }),
+        ]}
+        {[
+          noSectionNotebooks.map((notebook) => {
+            const { id, name } = notebook;
+            const href = notebooksRouting({}).notebook({
+              notebook: { id, name },
+            }).$;
+            return (
+              <div>
+                <Anchor href={href} key={`notebook-item-${notebook.id}`}>
+                  <Styled.ItemWrapper>
+                    <Styled.IconWrapper>
+                      <Sheet />
+                    </Styled.IconWrapper>
+                    <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
+                  </Styled.ItemWrapper>
+                </Anchor>
+              </div>
             );
           }),
         ]}
