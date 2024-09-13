@@ -19,6 +19,7 @@ import {
   Button,
   cssVar,
   InputField,
+  jsCode,
   p13Regular,
   p14Bold,
   p14Medium,
@@ -27,7 +28,7 @@ import {
 } from '@decipad/ui';
 import * as btnStyles from '@decipad/ui/src/shared/atoms/Button/Button';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
+import { css, keyframes } from '@emotion/react';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import {
   forwardRef,
@@ -66,6 +67,12 @@ const IdentifierEntry = styled.li({
   minHeight: '32px',
   display: 'flex',
   flexDirection: 'column',
+  borderRadius: "6px",
+  overflow: "clip",
+
+  '&[data-state=open]': {
+    marginBottom: '4px',
+  },
 
   '& > button': {
     height: '32px',
@@ -74,8 +81,27 @@ const IdentifierEntry = styled.li({
     justifyContent: 'start',
     color: cssVar('textDefault'),
     gap: '8px',
+    '&[data-state=closed]:hover, &[data-state=closed]': {
+      background: "inherit",
+    },
+    '&[data-state=open]': {
+      background: cssVar('backgroundDefault'),
+    },
     '& > span:nth-last-of-type(2)': {
       flexGrow: 1,
+    },
+
+
+    "& > span > svg": {
+      color: "black",
+      opacity: 0.0,
+      margin: "0 8px",
+    },
+    "&[data-state=open] > span > svg": {
+      opacity: 0.6,
+    },
+    "&:hover > span > svg": {
+      opacity: 0.3,
     },
   },
 });
@@ -126,6 +152,7 @@ const IdentifierWrapper = styled.div(p14Medium, {
 
   '& > ul': css(
     {
+      paddingTop: "8px",
       marginRight: '-8px',
       overflowY: 'auto',
       '& > li': {
@@ -145,16 +172,9 @@ const IdentifierWrapper = styled.div(p14Medium, {
 });
 
 const IdentifierDescriptionWrapper = styled.section(p14Regular, {
-  padding: '1em 16px',
+  padding: '8px',
   paddingTop: '0',
-  // marginTop: "-4px",
-  h1: {
-    ...p14Bold,
-  },
-  h2: {
-    // ...p14Medium,
-    marginBottom: '0.5em',
-  },
+  background: cssVar('backgroundDefault'),
   p: {
     ...p14Regular,
     color: cssVar('textDisabled'),
@@ -162,10 +182,56 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
       paddingLeft: '8px',
     },
   },
-  button: {
-    marginTop: '0.5em',
+  pre: {
+    ...jsCode,
+    color: cssVar('textTitle'),
+    background: cssVar('backgroundHeavy'),
+    borderRadius: '6px',
+    marginTop: '6px',
+    marginBottom: '16px',
+    padding: '4px',
+
+    wordBreak: 'break-word',
+    whiteSpace: 'break-spaces',
   },
+  button: {
+    color: cssVar('textTitle'),
+    "&:hover": {
+      color: cssVar('textSubdued'),
+    },
+    "&:active": {
+      color: cssVar('textDefault'),
+    },
+  },
+
+  // For some reason the animations are really choppy (tested locally on ff + chrome)
+  // If you can figure out why it's choppy feel free to bring them back :)
+  //
+  // overflow: 'hidden',
+  //'&[data-state=open]': {
+  //  animation: `${slideDown} 300ms ease-out`,
+  //},
+  //'&[data-state=closed]': {
+  //  animation: `${slideUp} 300ms ease-out`,
+  //},
+
 });
+//const slideDown = keyframes`
+//  from {
+//    height: 0;
+//  }
+//  to {
+//    height: var(--radix-collapsible-content-height),
+//  }
+//`;
+//const slideUp = keyframes`
+//  from {
+//    height: var(--radix-collapsible-content-height);
+//  }
+//  to {
+//    height: 0,
+//  }
+//`;
 
 const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
   const sidebar = useNotebookMetaData((s) => s.sidebarComponent);
@@ -279,17 +345,17 @@ const FormulaItem: FC<FormulaItemProps> = (props) => {
           </FormulaButton>
         </Collapsible.Trigger>
         <Collapsible.Content asChild>
-          <IdentifierDescriptionWrapper>
+          <IdentifierDescriptionWrapper className="CollapsibleContent">
             <h1>{props.ident.explanation}</h1>
-            <h2>{props.ident.syntax}</h2>
+            <pre>{props.ident.syntax}</pre>
 
-            {props.ident.example && (
-              <p>
-                e.g: <br /> <span>{props.ident.example}</span>
-              </p>
-            )}
+            {props.ident.example && (<>
+              <h2>Example</h2>
+              <pre>{props.ident.example}</pre>
+            </>)}
             <Button
               size="extraSlim"
+              type='text'
               onClick={() => props.onInsert && props.onInsert(props.ident)}
             >
               Insert
