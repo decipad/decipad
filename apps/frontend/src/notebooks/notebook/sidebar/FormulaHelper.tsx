@@ -41,6 +41,8 @@ import {
 } from 'react';
 import { create } from 'zustand';
 import { persist, StorageValue } from 'zustand/middleware';
+import { useComputer } from '@decipad/editor-hooks';
+import { satisfiesVersion } from 'zod-openapi/lib-types/openapi';
 
 const builtInIdentifiers = groupBy(
   getBuiltinsForAutocomplete().filter((v) => !!v.explanation),
@@ -177,6 +179,9 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
   padding: '8px',
   paddingTop: '0',
   background: cssVar('backgroundDefault'),
+  "h1.unknown": {
+    marginBottom: "8px",
+  },
   p: {
     ...p14Regular,
     color: cssVar('textDisabled'),
@@ -197,6 +202,8 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
     whiteSpace: 'break-spaces',
   },
   button: {
+    padding: "0",
+    height: "24px",
     color: cssVar('textTitle'),
     "&:hover": {
       color: cssVar('textSubdued'),
@@ -289,8 +296,20 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
 
   const [expanded, setExpanded] = useFormulaHelperStore((s) => [s.expanded, s.setExpanded]);
 
+  const computer = useComputer();
+
+  const definedNames = computer.getNamesDefined$.use();
+  const customFunctions: FormulaItemProps["ident"][] = useMemo(() => {
+    return definedNames
+      .filter(name => name.kind === "function")
+      .map(item => {
+        (item as FormulaItemProps["ident"]).custom = true; return item
+      }) satisfies FormulaItemProps["ident"][];
+  }, [definedNames]);
+
   const filteredIdents = useMemo(() => {
-    return Object.entries(builtInIdentifiers).map(
+    const combined = [["Custom Functions", customFunctions], ...Object.entries(builtInIdentifiers)] satisfies ([string, AutocompleteName[]][]);
+    return combined.map(
       ([group, idents]) =>
         [
           group,
@@ -384,7 +403,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
 
 type FormulaItemProps = {
   startOpen?: boolean,
-  ident: AutocompleteName;
+  ident: AutocompleteName & { custom?: boolean };
   onInsert?: (ident: AutocompleteName) => void;
   onOpenChange?: (open: boolean) => void;
 };
@@ -399,14 +418,14 @@ const FormulaItem: FC<FormulaItemProps> = (props) => {
         <Collapsible.Trigger asChild>
           <FormulaButton>
             {props.ident.formulaGroup && iconMap[props.ident.formulaGroup]}
-            <span>{props.ident.name}()</span>
+            <span>{props.ident.name}(){!!props.ident.custom ? "*" : ""}</span>
             <span>{open ? <CaretUp /> : <CaretDown />}</span>
           </FormulaButton>
         </Collapsible.Trigger>
         <Collapsible.Content asChild>
           <IdentifierDescriptionWrapper className="CollapsibleContent">
-            <h1>{props.ident.explanation}</h1>
-            <pre>{props.ident.syntax}</pre>
+            {props.ident.explanation && (<h1 className={props.ident.explanation ? "" : "unknown"}>{props.ident.explanation ?? "No explanation available."}</h1>)}
+            {props.ident.syntax && (<pre>{props.ident.syntax}</pre>)}
 
             {props.ident.example && (<>
               <h2>Example</h2>
