@@ -12,7 +12,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useAnalytics,
   useCreateIntegration,
@@ -48,6 +48,7 @@ import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
+import { useToast } from '@decipad/toast';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -120,37 +121,51 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const computer = useComputer();
   const runner = useRunner(notebookId, computer, connectionType!);
   const [loading, setLoading] = useState(false);
+  const [gen, setGen] = useState(0);
 
-  const onRun = useCallback(async () => {
+  const resultListener = useCallback(
+    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
+      if (err) {
+        onExecute((v) => [...v, { status: 'error', err }]);
+      }
+      if (res) {
+        if (res.type.kind === 'type-error') {
+          const error = formatError('en-US', res.type.errorCause);
+          onExecute((v) => [...v, { status: 'error', err: error }]);
+        } else {
+          onExecute((v) => [...v, { status: 'success', ok: true }]);
+          setter({ rawResult: '', resultPreview: res });
+        }
+      }
+      setLoading(false);
+    },
+    [setter]
+  );
+
+  useEffect(() => {
     if (queries.hasReachedLimit) return;
 
     queries.incrementUsageWithBackend(workspaceId);
     onExecute([]);
-
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const res = await runner.import();
-    setLoading(false);
+    const unsubscribe = runner.import(resultListener);
 
-    if (res instanceof Error) {
-      onExecute((v) => [...v, { status: 'error', err: res }]);
-      return;
-    }
+    return () => {
+      (async () => {
+        (await unsubscribe)();
+      })();
+    };
+  }, [queries, resultListener, runner, workspaceId, gen]);
 
-    if (res?.type.kind === 'type-error') {
-      const error = formatError('en-US', res.type.errorCause);
-      onExecute((v) => [...v, { status: 'error', err: error }]);
-      return;
-    }
-
-    onExecute((v) => [...v, { status: 'success', ok: true }]);
-    setter({ rawResult: '', resultPreview: res });
-  }, [queries, runner, setter, workspaceId]);
+  const run = useCallback(() => {
+    setGen((v) => v + 1);
+  }, []);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
     runner,
-    onRun,
+    run,
     externalData,
     setExternalData,
     loading
@@ -275,31 +290,47 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
     setSidebar({ type: 'closed' });
   }, [block, controller, findNodeEntry, runner, setSidebar]);
 
-  const onRun = useCallback(async () => {
+  const toast = useToast();
+
+  const resultListener = useCallback(
+    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
+      if (err) {
+        toast.error(err.message);
+      }
+      if (res) {
+        if (res.type.kind === 'type-error') {
+          const error = formatError('en-US', res.type.errorCause);
+          toast.error(error);
+        } else {
+          setResult(res);
+        }
+      }
+      setLoading(false);
+    },
+    [toast]
+  );
+
+  const [gen, setGen] = useState(0);
+
+  useEffect(() => {
+    let unsubscribe: () => void | undefined;
     if (queries.hasReachedLimit) return;
 
     queries.incrementUsageWithBackend(workspaceId);
-    const res = await runner.import();
-    setLoading(false);
 
-    if (res == null || res instanceof Error) {
-      // TODO: error handling
-      return;
-    }
+    (async () => {
+      setLoading(true);
+      unsubscribe = await runner.import(resultListener);
+    })();
 
-    setResult(res);
-  }, [queries, runner, workspaceId]);
+    return () => {
+      unsubscribe?.();
+    };
+  }, [queries, resultListener, runner, workspaceId, gen]);
 
-  const initialRun = useRef(false);
-  useEffect(() => {
-    if (initialRun.current) {
-      return;
-    }
-
-    initialRun.current = true;
-
-    onRun();
-  }, [onRun, runner, block.integrationType]);
+  const run = useCallback(() => {
+    setGen((v) => v + 1);
+  }, []);
 
   return (
     <WrapperIntegrationModalDialog
@@ -324,7 +355,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
         }}
         setTypeMapping={(index, type) => {
           runner.setTypeIndex(index, type);
-          onRun();
+          run();
         }}
         timeOfLastRun={undefined}
         columnsToHide={[]}
