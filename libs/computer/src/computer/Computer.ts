@@ -94,8 +94,8 @@ import {
 import zip from 'lodash.zip';
 import {
   computeBackendSingleton,
+  dateSpecificityFromWasm,
   deserializeResult,
-  Kind,
   kindToDeciType,
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
@@ -246,8 +246,11 @@ export class Computer implements ComputerInterface {
           kind: 'table',
           columnTypes: columns.map((col, i): SerializedType => {
             // not a fan of the as here
+            const deciType = (types[i]?.type ?? kindToDeciType(col.column_type));
+            const date = 'specificity' in deciType ? deciType.specificity : undefined;
             return {
-              kind: (types[i]?.type ?? kindToDeciType(col.column_type)),
+              kind: deciType.type,
+              date: date && dateSpecificityFromWasm(date),
               unit: types[i]?.unit,
             } as SerializedType;
           }),

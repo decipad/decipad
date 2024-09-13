@@ -1,8 +1,9 @@
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-relative-packages, camelcase
-import { ComputeBackend, console_hook, DeciType, Kind } from './wasm/compute_backend';
+import { ComputeBackend, console_hook, DateSpecificity, DeciType, Kind } from './wasm/compute_backend';
 import { serializeResult, deserializeResult } from './serializableResult';
+import { Specificity } from 'libs/language-interfaces/src/Time';
 
 if (typeof window !== 'undefined') {
   // JS's runtime woes,
@@ -40,12 +41,34 @@ export { Kind };
 export const kindToDeciType = (kind: Kind): DeciType => {
   switch (kind) {
     case Kind.Number:
-      return "number";
+      return { type: "number" };
     case Kind.String:
-      return "string";
+      return { type: "string" };
     case Kind.Boolean:
-      return "boolean";
+      return { type: "boolean" };
+    case Kind.Date:
+      return { type: "date", specificity: "none" };
+    case Kind.Error:
+      return { type: "error" };
     default:
       return assert_never(kind);
+  }
+}
+
+export type { DateSpecificity };
+export const dateSpecificityToWasm = (date: Specificity): DateSpecificity => {
+  switch (date) {
+    case 'undefined':
+      return "none";
+    default:
+      return date;
+  }
+}
+export const dateSpecificityFromWasm = (date: DateSpecificity): Specificity => {
+  switch (date) {
+    case 'none':
+      return "undefined";
+    default:
+      return date;
   }
 }

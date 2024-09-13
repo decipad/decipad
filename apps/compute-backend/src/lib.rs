@@ -3,6 +3,7 @@ mod parse;
 mod types;
 mod value;
 
+use chrono::NaiveDateTime;
 use infer::infer_column;
 
 use deci_result::{deserialize_result, serialize_result};
@@ -77,11 +78,9 @@ pub fn internal_parse_csv(
     let mut injected_result_names: Vec<String> = Vec::new();
     let mut injested_result: Vec<DeciResult> = Vec::new();
 
-    for (index, col) in parsed_csv.into_iter().enumerate() {
-        let desired_type = &column_types[index];
-
+    for (col, desired_type) in parsed_csv.into_iter().zip(column_types.into_iter()) {
         let coerced_column = match desired_type {
-            DeciType::String => DeciResult::Column(
+            DeciType::String | DeciType::Error => DeciResult::Column(
                 col.value
                     .into_iter()
                     .map(|x| DeciResult::String(x))
@@ -91,8 +90,10 @@ pub fn internal_parse_csv(
                 col.value
                     .into_iter()
                     .map(|value| {
+                        let value = value.trim();
                         let float_value = value
                             .parse::<f64>()
+                            .map_err(|err| format!("{err:?} - '{value}'"))
                             .expect("could not parse inferred col")
                             .round();
 
@@ -111,7 +112,22 @@ pub fn internal_parse_csv(
                     })
                     .collect(),
             ),
-            _ => unreachable!(),
+            DeciType::Date { specificity } => {
+                log!("parsing a date");
+                DeciResult::Column(
+                    col.value
+                        .into_iter()
+                        .map(|value| {
+                            specificity
+                                .parse_str(value)
+                                .map(|date| DeciResult::Date(Some(date), specificity))
+                                .unwrap_or_else(|_| DeciResult::TypeError)
+                        })
+                        .collect(),
+                )
+            }
+            DeciType::Column => unreachable!("can't coerce column type to column"),
+            DeciType::Table => unreachable!("can't coerce column type to table"),
         };
 
         injected_result_names.push(col.name.clone());

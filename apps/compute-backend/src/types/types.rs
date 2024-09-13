@@ -8,13 +8,15 @@ use wasm_bindgen::prelude::*;
 #[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
+#[serde(tag = "type")]
 pub enum DeciType {
     Number,
     String,
     Boolean,
     Column,
     Table,
-    Date,
+    Date { specificity: DateSpecificity },
+    Error,
 }
 
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -46,7 +48,9 @@ pub struct Tree {
     pub columns: Vec<TreeColumn>,
 }
 
-#[derive(Clone, PartialEq, Debug, Copy)]
+#[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi)]
+#[serde(rename_all = "camelCase")]
 pub enum DateSpecificity {
     None = 0,
     Year,

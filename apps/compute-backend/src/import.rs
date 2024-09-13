@@ -22,6 +22,8 @@ pub enum Kind {
     Number,
     String,
     Boolean,
+    Date,
+    Error,
 }
 
 fn type_to_kind(res: &DeciResult) -> Kind {
@@ -32,7 +34,13 @@ fn type_to_kind(res: &DeciResult) -> Kind {
         DeciResult::ArbitraryFraction(_, _) => Kind::Number,
         DeciResult::Float(_) => Kind::Number,
         DeciResult::Column(item) => type_to_kind(&item[0]),
-        _ => unreachable!(),
+        DeciResult::Date(_, _) => Kind::Date,
+        DeciResult::Table(_) => todo!(),
+        DeciResult::Tree(_) => todo!(),
+        DeciResult::Range(_) => todo!(),
+        DeciResult::Row(_) => todo!(),
+        DeciResult::TypeError => Kind::Error,
+        DeciResult::Pending => todo!(),
     }
 }
 

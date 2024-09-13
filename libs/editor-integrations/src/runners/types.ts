@@ -19,6 +19,7 @@ import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { LiveConnectionWorker } from '@decipad/live-connect';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { dateSpecificityToWasm, DeciType } from '@decipad/compute-backend-js';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
@@ -187,10 +188,14 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
       // so we spread ([...x]) it....
       // javascript actually needs to be burned to the ground
       types: this.types && [...this.types].map(t => {
-        const val = (t?.kind || "string");
+        if (!t || t.kind === "anything") return { type: { type: "string" } };
+        const kind = t.kind;
         return {
-          type: val === "anything" ? "string" : val,
-          unit: (t && ("unit" in t ? t.unit : undefined)) ?? undefined
+          type: kind === "date" ? {
+            type: kind,
+            specificity: dateSpecificityToWasm(t.date),
+          } : { type: kind },
+          unit: ("unit" in t ? t.unit ?? undefined : undefined)
         };
       }),
     });
