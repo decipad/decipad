@@ -18,11 +18,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: createWasmEvaluator(
-      (id) => {
-        debugger;
-        const x = computeBackendSingleton.computeBackend.sum(id);
-        return x;
-      },
+      (id) => computeBackendSingleton.computeBackend.sum(id),
       (result) => {
         return Value.Scalar.fromValue(result.value as DeciNumber);
       },
