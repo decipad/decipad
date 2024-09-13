@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { serializeType, type Type, Value } from '@decipad/language-types';
-import type { Result } from '@decipad/language-interfaces';
+import { Unknown, type Result } from '@decipad/language-interfaces';
 import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
 import { applyTableFilters } from './applyTableFilters';
 import { applyTableFunctions } from './applyTableFunctions';
@@ -10,6 +10,7 @@ import {
   deserializeResult,
   serializeResult,
 } from '@decipad/compute-backend-js';
+import { getInstanceof } from '@decipad/utils';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
@@ -35,7 +36,7 @@ const makeTreeValue = async (
   );
 };
 
-export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
+export const wasmTreeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   [table],
   [tableType, _filters, _roundings, _aggregations],
   _ctx
@@ -58,4 +59,27 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
   }
 
   return tree.value;
+};
+
+const useWasm = true;
+
+export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
+  ...args
+) => {
+  const [[table], [tableType, filters, roundings, aggregations], ctx] = args;
+
+  if (useWasm) {
+    return wasmTreeValue(...args);
+  }
+
+  return makeTreeValue(
+    ctx,
+    Unknown,
+    undefined,
+    getInstanceof(table, Value.Table),
+    tableType,
+    filters,
+    roundings,
+    aggregations
+  );
 };
