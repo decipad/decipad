@@ -23,7 +23,7 @@ import {
   HotKey,
 } from './styles';
 
-import { Close, QuestionMark } from 'libs/ui/src/icons';
+import { Close } from 'libs/ui/src/icons';
 import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -119,7 +119,11 @@ export const DataDrawerComponent: FC<{
                   }
                   onChange={(v) => {
                     if (v) {
-                      pushSidebar({ type: 'formula-helper', editor: undefined, selection: undefined });
+                      pushSidebar({
+                        type: 'formula-helper',
+                        editor: undefined,
+                        selection: undefined,
+                      });
                     } else {
                       popSidebar();
                     }
@@ -132,14 +136,14 @@ export const DataDrawerComponent: FC<{
                 variant="default"
                 padding="skinny"
                 buttons={[
-                  //{
+                  // {
                   //  children: (
                   //    <DataDrawerCloseButton>
                   //      <QuestionMark />
                   //    </DataDrawerCloseButton>
                   //  ),
                   //  onClick: () => {},
-                  //},
+                  // },
                   {
                     children: (
                       <DataDrawerCloseButton>

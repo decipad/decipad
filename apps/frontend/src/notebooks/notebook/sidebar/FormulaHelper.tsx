@@ -21,14 +21,13 @@ import {
   InputField,
   jsCode,
   p13Regular,
-  p14Bold,
   p14Medium,
   p14Regular,
   scrollbars,
 } from '@decipad/ui';
 import * as btnStyles from '@decipad/ui/src/shared/atoms/Button/Button';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { css, keyframes } from '@emotion/react';
+import { css } from '@emotion/react';
 import * as Collapsible from '@radix-ui/react-collapsible';
 import {
   forwardRef,
@@ -42,7 +41,6 @@ import {
 import { create } from 'zustand';
 import { persist, StorageValue } from 'zustand/middleware';
 import { useComputer } from '@decipad/editor-hooks';
-import { satisfiesVersion } from 'zod-openapi/lib-types/openapi';
 
 const builtInIdentifiers = groupBy(
   getBuiltinsForAutocomplete().filter((v) => !!v.explanation),
@@ -71,8 +69,8 @@ const IdentifierEntry = styled.li({
   minHeight: '32px',
   display: 'flex',
   flexDirection: 'column',
-  borderRadius: "6px",
-  overflow: "clip",
+  borderRadius: '6px',
+  overflow: 'clip',
 
   '&[data-state=open]': {
     marginBottom: '4px',
@@ -86,7 +84,7 @@ const IdentifierEntry = styled.li({
     color: cssVar('textDefault'),
     gap: '8px',
     '&[data-state=closed]:hover, &[data-state=closed]': {
-      background: "inherit",
+      background: 'inherit',
     },
     '&[data-state=open]': {
       background: cssVar('backgroundDefault'),
@@ -95,16 +93,15 @@ const IdentifierEntry = styled.li({
       flexGrow: 1,
     },
 
-
-    "& > span > svg": {
-      color: "black",
+    '& > span > svg': {
+      color: 'black',
       opacity: 0.0,
-      margin: "0 8px",
+      margin: '0 8px',
     },
-    "&[data-state=open] > span > svg": {
+    '&[data-state=open] > span > svg': {
       opacity: 0.6,
     },
-    "&:hover > span > svg": {
+    '&:hover > span > svg': {
       opacity: 0.3,
     },
   },
@@ -156,7 +153,7 @@ const IdentifierWrapper = styled.div(p14Medium, {
 
   '& > ul': css(
     {
-      paddingTop: "8px",
+      paddingTop: '8px',
       marginRight: '-8px',
       overflowY: 'auto',
       '& > li': {
@@ -179,8 +176,8 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
   padding: '8px',
   paddingTop: '0',
   background: cssVar('backgroundDefault'),
-  "h1.unknown": {
-    marginBottom: "8px",
+  'h1.unknown': {
+    marginBottom: '8px',
   },
   p: {
     ...p14Regular,
@@ -202,13 +199,13 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
     whiteSpace: 'break-spaces',
   },
   button: {
-    padding: "0",
-    height: "24px",
+    padding: '0',
+    height: '24px',
     color: cssVar('textTitle'),
-    "&:hover": {
+    '&:hover': {
       color: cssVar('textSubdued'),
     },
-    "&:active": {
+    '&:active': {
       color: cssVar('textDefault'),
     },
   },
@@ -217,30 +214,29 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
   // If you can figure out why it's choppy feel free to bring them back :)
   //
   // overflow: 'hidden',
-  //'&[data-state=open]': {
+  // '&[data-state=open]': {
   //  animation: `${slideDown} 300ms ease-out`,
-  //},
-  //'&[data-state=closed]': {
+  // },
+  // '&[data-state=closed]': {
   //  animation: `${slideUp} 300ms ease-out`,
-  //},
-
+  // },
 });
-//const slideDown = keyframes`
+// const slideDown = keyframes`
 //  from {
 //    height: 0;
 //  }
 //  to {
 //    height: var(--radix-collapsible-content-height),
 //  }
-//`;
-//const slideUp = keyframes`
+// `;
+// const slideUp = keyframes`
 //  from {
 //    height: var(--radix-collapsible-content-height);
 //  }
 //  to {
 //    height: 0,
 //  }
-//`;
+// `;
 
 type FormulaHelperState = {
   expanded: Set<string>;
@@ -248,45 +244,46 @@ type FormulaHelperState = {
 };
 
 const useFormulaHelperStore = create<FormulaHelperState>()(
-  persist((set, get) => ({
-    expanded: new Set(),
-    setExpanded: (key: string, isExpanded: boolean) => {
-      const expanded = get().expanded;
-      if (isExpanded)
-        expanded.add(key);
-      else
-        expanded.delete(key);
-      set({ expanded });
-    },
-  }), {
-    name: 'formula-helper',
-    storage: {
-      getItem: (name) => {
-        const str = localStorage.getItem(name);
-        if (!str) return null;
-        const existingValue = JSON.parse(str);
-        return {
-          ...existingValue,
-          state: {
-            ...existingValue.state,
-            expanded: new Set(existingValue.state.expanded),
-          }
-        }
+  persist(
+    (set, get) => ({
+      expanded: new Set(),
+      setExpanded: (key: string, isExpanded: boolean) => {
+        const { expanded } = get();
+        if (isExpanded) expanded.add(key);
+        else expanded.delete(key);
+        set({ expanded });
       },
-      setItem: (name, newValue: StorageValue<FormulaHelperState>) => {
-        // functions cannot be JSON encoded
-        const str = JSON.stringify({
-          ...newValue,
-          state: {
-            ...newValue.state,
-            expanded: Array.from(newValue.state.expanded.keys()),
-          },
-        })
-        localStorage.setItem(name, str)
+    }),
+    {
+      name: 'formula-helper',
+      storage: {
+        getItem: (name) => {
+          const str = localStorage.getItem(name);
+          if (!str) return null;
+          const existingValue = JSON.parse(str);
+          return {
+            ...existingValue,
+            state: {
+              ...existingValue.state,
+              expanded: new Set(existingValue.state.expanded),
+            },
+          };
+        },
+        setItem: (name, newValue: StorageValue<FormulaHelperState>) => {
+          // functions cannot be JSON encoded
+          const str = JSON.stringify({
+            ...newValue,
+            state: {
+              ...newValue.state,
+              expanded: Array.from(newValue.state.expanded.keys()),
+            },
+          });
+          localStorage.setItem(name, str);
+        },
+        removeItem: (name) => localStorage.removeItem(name),
       },
-      removeItem: (name) => localStorage.removeItem(name),
     }
-  })
+  )
 );
 
 const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
@@ -294,21 +291,29 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
 
   const [search, setSearch] = useState('');
 
-  const [expanded, setExpanded] = useFormulaHelperStore((s) => [s.expanded, s.setExpanded]);
+  const [expanded, setExpanded] = useFormulaHelperStore((s) => [
+    s.expanded,
+    s.setExpanded,
+  ]);
 
   const computer = useComputer();
 
   const definedNames = computer.getNamesDefined$.use();
-  const customFunctions: FormulaItemProps["ident"][] = useMemo(() => {
+  const customFunctions: FormulaItemProps['ident'][] = useMemo(() => {
     return definedNames
-      .filter(name => name.kind === "function")
-      .map(item => {
-        (item as FormulaItemProps["ident"]).custom = true; return item
-      }) satisfies FormulaItemProps["ident"][];
+      .filter((name) => name.kind === 'function')
+      .map((item) => {
+        // eslint-disable-next-line no-param-reassign
+        (item as FormulaItemProps['ident']).custom = true;
+        return item;
+      }) satisfies FormulaItemProps['ident'][];
   }, [definedNames]);
 
   const filteredIdents = useMemo(() => {
-    const combined = [["Custom Functions", customFunctions], ...Object.entries(builtInIdentifiers)] satisfies ([string, AutocompleteName[]][]);
+    const combined = [
+      ['Custom Functions', customFunctions],
+      ...Object.entries(builtInIdentifiers),
+    ] satisfies [string, AutocompleteName[]][];
     return combined.map(
       ([group, idents]) =>
         [
@@ -321,7 +326,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
           ),
         ] satisfies [string, AutocompleteName[]]
     );
-  }, [search]);
+  }, [customFunctions, search]);
 
   const insertOrWrapSelected = useCallback(
     (ident: AutocompleteName) => {
@@ -355,10 +360,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
     [sidebar]
   );
 
-  if (
-    sidebar.type !== 'formula-helper' ||
-    sidebar.editor === undefined
-  ) {
+  if (sidebar.type !== 'formula-helper' || sidebar.editor === undefined) {
     return <></>;
   }
   return (
@@ -402,7 +404,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
 };
 
 type FormulaItemProps = {
-  startOpen?: boolean,
+  startOpen?: boolean;
   ident: AutocompleteName & { custom?: boolean };
   onInsert?: (ident: AutocompleteName) => void;
   onOpenChange?: (open: boolean) => void;
@@ -410,30 +412,42 @@ type FormulaItemProps = {
 const FormulaItem: FC<FormulaItemProps> = (props) => {
   const [open, setOpen] = useState(!!props.startOpen);
   return (
-    <Collapsible.Root asChild open={open} onOpenChange={(open) => {
-      setOpen(open);
-      props.onOpenChange && props.onOpenChange(open);
-    }}>
+    <Collapsible.Root
+      asChild
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        props.onOpenChange && props.onOpenChange(isOpen);
+      }}
+    >
       <IdentifierEntry key={`ident-${props.ident.name}`}>
         <Collapsible.Trigger asChild>
           <FormulaButton>
             {props.ident.formulaGroup && iconMap[props.ident.formulaGroup]}
-            <span>{props.ident.name}(){!!props.ident.custom ? "*" : ""}</span>
+            <span>
+              {props.ident.name}(){props.ident.custom ? '*' : ''}
+            </span>
             <span>{open ? <CaretUp /> : <CaretDown />}</span>
           </FormulaButton>
         </Collapsible.Trigger>
         <Collapsible.Content asChild>
           <IdentifierDescriptionWrapper className="CollapsibleContent">
-            {props.ident.explanation && (<h1 className={props.ident.explanation ? "" : "unknown"}>{props.ident.explanation ?? "No explanation available."}</h1>)}
-            {props.ident.syntax && (<pre>{props.ident.syntax}</pre>)}
+            {props.ident.explanation && (
+              <h1 className={props.ident.explanation ? '' : 'unknown'}>
+                {props.ident.explanation ?? 'No explanation available.'}
+              </h1>
+            )}
+            {props.ident.syntax && <pre>{props.ident.syntax}</pre>}
 
-            {props.ident.example && (<>
-              <h2>Example</h2>
-              <pre>{props.ident.example}</pre>
-            </>)}
+            {props.ident.example && (
+              <>
+                <h2>Example</h2>
+                <pre>{props.ident.example}</pre>
+              </>
+            )}
             <Button
               size="extraSlim"
-              type='text'
+              type="text"
               onClick={() => props.onInsert && props.onInsert(props.ident)}
             >
               Insert
