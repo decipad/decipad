@@ -6,7 +6,7 @@ import { useToast } from '@decipad/toast';
 import { initNewDocument } from '@decipad/docsync';
 import { Folder, Sheet, Add } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { Divider, Loading, Tooltip } from '../../shared';
+import { Divider, Spinner, Tooltip } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
@@ -31,6 +31,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const navigate = useNavigate();
   const createNotebook = useCreateNotebookMutation()[1];
   const handleCreateNotebook = async () => {
+    if (isCreatingNotebook) {
+      return;
+    }
+
     setIsCreatingNotebook(true);
     const args = {
       workspaceId: workspaceId ?? '',
@@ -67,7 +71,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const tooltipTrigger = (
     <Styled.AddButtonWrapper>
       <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
-        {isCreatingNotebook ? <Loading /> : <Add />}
+        {isCreatingNotebook ? <Spinner /> : <Add />}
+        <Spinner />
       </Styled.IconWrapper>
     </Styled.AddButtonWrapper>
   );

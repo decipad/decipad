@@ -90,7 +90,7 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     height: 24,
     padding: 3,
 
-    '& > svg': {
+    '& svg': {
       width: 16,
       height: 16,
     },
