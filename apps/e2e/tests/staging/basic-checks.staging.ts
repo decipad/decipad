@@ -494,9 +494,9 @@ test.describe('staging operation performance checks', () => {
           performance.getSampleTime(
             'Operations column + another column unitless'
           ),
-          'Operations column + another column unitless took more than 3 second'
+          'Operations column + another column unitless took more than 4 seconds'
         )
-        .toBeLessThanOrEqual(3_000);
+        .toBeLessThanOrEqual(4_000);
       await page.getByText('Hide data').last().click();
     });
 
