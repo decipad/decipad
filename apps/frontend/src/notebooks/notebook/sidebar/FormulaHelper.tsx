@@ -39,6 +39,8 @@ import {
   useState,
   type FC,
 } from 'react';
+import { create } from 'zustand';
+import { persist, StorageValue } from 'zustand/middleware';
 
 const builtInIdentifiers = groupBy(
   getBuiltinsForAutocomplete().filter((v) => !!v.explanation),
@@ -233,10 +235,59 @@ const IdentifierDescriptionWrapper = styled.section(p14Regular, {
 //  }
 //`;
 
+type FormulaHelperState = {
+  expanded: Set<string>;
+  setExpanded: (key: string, isExpanded: boolean) => void;
+};
+
+const useFormulaHelperStore = create<FormulaHelperState>()(
+  persist((set, get) => ({
+    expanded: new Set(),
+    setExpanded: (key: string, isExpanded: boolean) => {
+      const expanded = get().expanded;
+      if (isExpanded)
+        expanded.add(key);
+      else
+        expanded.delete(key);
+      set({ expanded });
+    },
+  }), {
+    name: 'formula-helper',
+    storage: {
+      getItem: (name) => {
+        const str = localStorage.getItem(name);
+        if (!str) return null;
+        const existingValue = JSON.parse(str);
+        return {
+          ...existingValue,
+          state: {
+            ...existingValue.state,
+            expanded: new Set(existingValue.state.expanded),
+          }
+        }
+      },
+      setItem: (name, newValue: StorageValue<FormulaHelperState>) => {
+        // functions cannot be JSON encoded
+        const str = JSON.stringify({
+          ...newValue,
+          state: {
+            ...newValue.state,
+            expanded: Array.from(newValue.state.expanded.keys()),
+          },
+        })
+        localStorage.setItem(name, str)
+      },
+      removeItem: (name) => localStorage.removeItem(name),
+    }
+  })
+);
+
 const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
-  const sidebar = useNotebookMetaData((s) => s.sidebarComponent);
+  const [sidebar] = useNotebookMetaData((s) => [s.sidebarComponent]);
 
   const [search, setSearch] = useState('');
+
+  const [expanded, setExpanded] = useFormulaHelperStore((s) => [s.expanded, s.setExpanded]);
 
   const filteredIdents = useMemo(() => {
     return Object.entries(builtInIdentifiers).map(
@@ -286,9 +337,8 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
   );
 
   if (
-    typeof sidebar === 'string' ||
     sidebar.type !== 'formula-helper' ||
-    !sidebar.editor
+    sidebar.editor === undefined
   ) {
     return <></>;
   }
@@ -314,6 +364,10 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
                 {idents.map((ident) => {
                   return (
                     <FormulaItem
+                      startOpen={expanded.has(ident.name)}
+                      onOpenChange={(open) => {
+                        setExpanded(ident.name, open);
+                      }}
                       ident={ident}
                       onInsert={insertOrWrapSelected}
                     />
@@ -329,13 +383,18 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
 };
 
 type FormulaItemProps = {
+  startOpen?: boolean,
   ident: AutocompleteName;
   onInsert?: (ident: AutocompleteName) => void;
+  onOpenChange?: (open: boolean) => void;
 };
 const FormulaItem: FC<FormulaItemProps> = (props) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!props.startOpen);
   return (
-    <Collapsible.Root asChild open={open} onOpenChange={setOpen}>
+    <Collapsible.Root asChild open={open} onOpenChange={(open) => {
+      setOpen(open);
+      props.onOpenChange && props.onOpenChange(open);
+    }}>
       <IdentifierEntry key={`ident-${props.ident.name}`}>
         <Collapsible.Trigger asChild>
           <FormulaButton>
