@@ -72,7 +72,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     <Styled.AddButtonWrapper>
       <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
         {isCreatingNotebook ? <Spinner /> : <Add />}
-        <Spinner />
       </Styled.IconWrapper>
     </Styled.AddButtonWrapper>
   );
