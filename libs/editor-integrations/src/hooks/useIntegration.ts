@@ -130,8 +130,12 @@ export const useIntegration = (
     };
   }, [computer, element.id, result, varName]);
 
+  const refresh = useCallback(() => {
+    setGen((g) => g + 1);
+  }, []);
+
   return {
-    onRefresh: () => setGen((g) => g + 1),
+    onRefresh: refresh,
     result: computerResult?.result,
     loading,
     error,
