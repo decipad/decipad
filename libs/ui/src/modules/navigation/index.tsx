@@ -22,7 +22,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebooks,
   workspaceId,
 }) => {
-  //Intermediate state when the new notebook is being created
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
     undefined
