@@ -318,9 +318,11 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
   const [gen, setGen] = useState(-1);
 
+  const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
+
   useEffect(() => {
     let unsubscribe: () => void | undefined;
-    if (gen < 0 || queries.hasReachedLimit) return;
+    if (gen < 0 || hasReachedLimit) return;
 
     queries.incrementUsageWithBackend(workspaceId);
 
@@ -332,7 +334,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
     return () => {
       unsubscribe?.();
     };
-  }, [queries, resultListener, runner, workspaceId, gen]);
+  }, [queries, resultListener, runner, workspaceId, gen, hasReachedLimit]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
