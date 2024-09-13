@@ -724,11 +724,11 @@ export class EditorController implements RootEditorController {
          * the wrong order and crashing the editor. See TABS.md for sequence
          * diagram.
          */
-        const tabEditorIsNormalizing = isNormalizing(tabEditor as any);
-        setNormalizing(tabEditor as any, false);
+        const tabEditorIsNormalizing = tabEditor.isNormalizing();
+        tabEditor.setNormalizing(false);
 
         cleanUp = () => {
-          setNormalizing(tabEditor as any, tabEditorIsNormalizing);
+          tabEditor.setNormalizing(tabEditorIsNormalizing);
           tabEditor.normalize();
         };
 
