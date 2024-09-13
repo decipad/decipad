@@ -27,7 +27,7 @@ export const useIntegration = (
   );
   const [loading, setLoading] = useState<boolean>(false);
   const pushedCache = useRef(false);
-  const [gen, setGen] = useState(0);
+  const [gen, setGen] = useState(-1);
 
   const varName = useMemo(
     () => getNodeString(element.children[0]),
@@ -60,6 +60,9 @@ export const useIntegration = (
   );
 
   useEffect(() => {
+    if (gen < 0) {
+      return;
+    }
     setLoading(true);
     const unsubscribe = runner.import(importResultListener);
 

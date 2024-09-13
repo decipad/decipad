@@ -12,7 +12,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAnalytics,
   useCreateIntegration,
@@ -121,10 +121,15 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const computer = useComputer();
   const runner = useRunner(notebookId, computer, connectionType!);
   const [loading, setLoading] = useState(false);
-  const [gen, setGen] = useState(0);
+  const [gen, setGen] = useState(-1);
+  const lastGen = useRef(-1);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
+      if (err || res) {
+        lastGen.current = gen;
+        queries.incrementUsageWithBackend(workspaceId);
+      }
       if (err) {
         onExecute((v) => [...v, { status: 'error', err }]);
       }
@@ -139,13 +144,14 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
       }
       setLoading(false);
     },
-    [setter]
+    [gen, queries, setter, workspaceId]
   );
 
-  useEffect(() => {
-    if (queries.hasReachedLimit) return;
+  const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
-    queries.incrementUsageWithBackend(workspaceId);
+  useEffect(() => {
+    if (gen < 0 || gen <= lastGen.current || reachedLimit) return;
+
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
@@ -156,7 +162,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
         (await unsubscribe)();
       })();
     };
-  }, [queries, resultListener, runner, workspaceId, gen]);
+  }, [resultListener, runner, workspaceId, gen, reachedLimit]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
@@ -310,11 +316,11 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
     [toast]
   );
 
-  const [gen, setGen] = useState(0);
+  const [gen, setGen] = useState(-1);
 
   useEffect(() => {
     let unsubscribe: () => void | undefined;
-    if (queries.hasReachedLimit) return;
+    if (gen < 0 || queries.hasReachedLimit) return;
 
     queries.incrementUsageWithBackend(workspaceId);
 

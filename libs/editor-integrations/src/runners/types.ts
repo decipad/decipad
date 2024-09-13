@@ -215,7 +215,9 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
         padId: this.padId,
       },
       async (error, __, res) => {
-        listener([error, res?.result]);
+        if (error || res?.result) {
+          listener([error, res?.result]);
+        }
       }
     );
   }
