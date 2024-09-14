@@ -1010,9 +1010,7 @@ export class Computer implements ComputerInterface {
   }
 
   public async setTriedCache(): Promise<void> {
-    if (this.triedCacheCallback) {
-      this.triedCacheCallback();
-    }
+    this.triedCacheCallback?.();
   }
 }
 
