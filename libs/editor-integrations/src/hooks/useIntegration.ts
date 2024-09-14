@@ -134,6 +134,25 @@ export const useIntegration = (
     setGen((g) => g + 1);
   }, []);
 
+  useEffect(() => {
+    if (gen >= 0) {
+      return;
+    }
+    // check if we need a refresh
+    let canceled = false;
+
+    (async () => {
+      await computer.waitForTriedCache();
+      if (!canceled && !computerResult && gen < 0) {
+        refresh();
+      }
+    })();
+
+    return () => {
+      canceled = true;
+    };
+  }, [computer, computerResult, gen, refresh]);
+
   return {
     onRefresh: refresh,
     result: computerResult?.result,
