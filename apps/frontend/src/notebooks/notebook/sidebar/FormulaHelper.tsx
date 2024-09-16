@@ -94,7 +94,7 @@ const IdentifierEntry = styled.li({
     },
 
     '& > span > svg': {
-      color: 'black',
+      color: cssVar('textTitle'),
       opacity: 0.0,
       margin: '0 8px',
     },
