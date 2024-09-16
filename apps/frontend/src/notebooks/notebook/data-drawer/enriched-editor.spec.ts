@@ -9,20 +9,20 @@ import { DataDrawerEditorValue } from './types';
 const makeChildren = (
   children: (PlainText | SmartRefElement)[]
 ): DataDrawerEditorValue => [
-    {
-      type: 'code_line_v2',
-      children: [
-        {
-          type: 'structured_varname',
-          children: [{ text: 'myName' }],
-        },
-        {
-          type: 'code_line_v2_code',
-          children,
-        },
-      ],
-    },
-  ];
+  {
+    type: 'code_line_v2',
+    children: [
+      {
+        type: 'structured_varname',
+        children: [{ text: 'myName' }],
+      },
+      {
+        type: 'code_line_v2_code',
+        children,
+      },
+    ],
+  },
+];
 
 describe('Selection helper enriched editor', () => {
   const editor = createDataDrawerEditor(getComputer());

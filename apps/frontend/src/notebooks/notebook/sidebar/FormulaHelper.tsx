@@ -357,7 +357,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
         at: selection,
       });
     },
-    [sidebar, setExpanded]
+    [sidebar]
   );
 
   if (sidebar.type !== 'formula-helper' || sidebar.editor === undefined) {
@@ -391,9 +391,9 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
                         setExpanded(ident.name, open);
                       }}
                       ident={ident}
-                      onInsert={(ident) => {
-                        setExpanded(ident.name, false);
-                        insertOrWrapSelected(ident);
+                      onInsert={(i) => {
+                        setExpanded(i.name, false);
+                        insertOrWrapSelected(i);
                       }}
                     />
                   );
