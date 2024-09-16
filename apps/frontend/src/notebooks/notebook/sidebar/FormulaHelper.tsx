@@ -138,6 +138,7 @@ const IdentifierSearch = styled.div(p13Regular, {
     marginTop: '1px',
     height: '18px',
     lineHeight: '18px',
+    border: 'none',
   },
 });
 
@@ -368,7 +369,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
       <IdentifierSearch>
         <MagnifyingGlass />
         <InputField
-          type="search"
+          type="text"
           placeholder="Search"
           size="small"
           value={search}
