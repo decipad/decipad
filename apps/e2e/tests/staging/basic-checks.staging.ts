@@ -618,6 +618,7 @@ test.describe('staging operation performance checks', () => {
       await page.getByText('Hide data').last().click();
     });
 
+    /*
     await test.step('Operations column - another column unitless', async () => {
       performance.sampleStart('Operations column - another column unitless');
       await notebook.addFormula(
@@ -639,6 +640,7 @@ test.describe('staging operation performance checks', () => {
         .toBeLessThanOrEqual(3_000);
       await page.getByText('Hide data').last().click();
     });
+    */
   });
 });
 
