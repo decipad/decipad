@@ -1,7 +1,11 @@
 import type { Session } from 'next-auth';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
-import type { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import type {
+  BlockActions,
+  BlockProcessor,
+  EditorController,
+} from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import type { LiveConnectionWorker } from '@decipad/live-connect';
 import { Subject, Subscription } from 'rxjs';
@@ -86,6 +90,8 @@ export type EditorState = {
   editorChanges: Subject<undefined>;
 
   interactionsSubscription: Subscription | undefined;
+
+  blockActions: BlockActions;
 };
 
 export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
