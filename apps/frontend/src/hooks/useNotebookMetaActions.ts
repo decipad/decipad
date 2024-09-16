@@ -1,6 +1,6 @@
 /* eslint-disable prefer-destructuring */
-import { useCallback, useRef, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { ClientEventsContext } from '@decipad/client-events';
+import { getLocalNotebookUpdates } from '@decipad/docsync';
 import {
   useAddAliasMutation,
   useCreateOrUpdateNotebookSnapshotMutation,
@@ -14,23 +14,24 @@ import {
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
   useUpdateSectionAddNotebookMutation,
+  useUpsertAliasMutation,
 } from '@decipad/graphql-client';
+import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { PublishedVersionName } from '@decipad/interfaces';
 import { notebooks, workspaces } from '@decipad/routing';
+import { toSlateDoc } from '@decipad/slate-yjs';
 import { useToast } from '@decipad/toast';
+import { captureException } from '@sentry/browser';
+import { canonicalize } from 'json-canonicalize';
+import md5 from 'md5';
+import { useCallback, useContext, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Doc, applyUpdate } from 'yjs';
 import {
   exportNotebook,
   exportNotebookBackups,
   useMutationResultHandler,
 } from '../utils';
-import type { NotebookMetaActionsReturn } from '@decipad/interfaces';
-import { PublishedVersionName } from '@decipad/interfaces';
-import { getLocalNotebookUpdates } from '@decipad/docsync';
-import { captureException } from '@sentry/browser';
-import md5 from 'md5';
-import { canonicalize } from 'json-canonicalize';
-import { Doc, applyUpdate } from 'yjs';
-import { toSlateDoc } from '@decipad/slate-yjs';
-import { ClientEventsContext } from '@decipad/client-events';
 
 const SNAPSHOT_NAME = PublishedVersionName.Published;
 
@@ -85,6 +86,11 @@ export function useNotebookMetaActions(
   const addAlias = useMutationResultHandler(
     useAddAliasMutation()[1],
     'Unable to add notebook alias'
+  );
+
+  const upsertAlias = useMutationResultHandler(
+    useUpsertAliasMutation()[1],
+    'Unable to create or update alias'
   );
 
   const removeAlias = useMutationResultHandler(
@@ -305,6 +311,15 @@ export function useNotebookMetaActions(
     [addAlias]
   );
 
+  const onUpsertAlias = useCallback<NotebookMetaActionsReturn['onUpsertAlias']>(
+    async (notebookId, alias, aliasId) => {
+      const data = await upsertAlias({ padId: notebookId, alias, aliasId });
+      const id = data?.upsertAlias.id;
+      return { id };
+    },
+    [upsertAlias]
+  );
+
   const onRemoveAlias = useCallback<NotebookMetaActionsReturn['onRemoveAlias']>(
     async (aliasId) => {
       await removeAlias({ aliasId });
@@ -325,6 +340,7 @@ export function useNotebookMetaActions(
     onPublishNotebook,
     onUpdateAllowDuplicate,
     onAddAlias,
+    onUpsertAlias,
     onRemoveAlias,
   };
 }

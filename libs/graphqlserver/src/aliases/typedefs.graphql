@@ -20,6 +20,8 @@ extend type Query {
 
 extend type Mutation {
   addAlias(alias: String!, padId: ID!): PadAlias!
+  updateAlias(id: ID!, alias: String!): PadAlias!
+  upsertAlias(id: ID, alias: String!, padId: ID!): PadAlias!
   removeAlias(id: ID!): Boolean
 
   recordPadEvent(aliasId: ID!, padId: ID!, name: String!, meta: String): Boolean

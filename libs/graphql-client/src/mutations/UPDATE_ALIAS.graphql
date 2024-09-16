@@ -1,0 +1,7 @@
+mutation UpdateAlias($aliasId: ID!, $newAlias: String!) {
+  updateAlias(id: $aliasId, alias: $newAlias) {
+    id
+    alias
+    pad_id
+  }
+}

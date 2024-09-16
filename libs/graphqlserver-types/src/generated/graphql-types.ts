@@ -265,6 +265,7 @@ export type Mutation = {
   unsharePadWithRole?: Maybe<Scalars['Boolean']['output']>;
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
+  updateAlias: PadAlias;
   updateAnnotation?: Maybe<Annotation>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
@@ -273,6 +274,7 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
+  upsertAlias: PadAlias;
 };
 
 
@@ -650,6 +652,12 @@ export type MutationUnshareWorkspaceWithUserArgs = {
 };
 
 
+export type MutationUpdateAliasArgs = {
+  alias: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationUpdateAnnotationArgs = {
   content: Scalars['String']['input'];
   id: Scalars['String']['input'];
@@ -696,6 +704,13 @@ export type MutationUpdateSelfArgs = {
 export type MutationUpdateWorkspaceArgs = {
   id: Scalars['ID']['input'];
   workspace: WorkspaceInput;
+};
+
+
+export type MutationUpsertAliasArgs = {
+  alias: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  padId: Scalars['ID']['input'];
 };
 
 export type NewResourceQuotaLimit = {
@@ -1730,6 +1745,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   unsharePadWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithRoleArgs, 'id' | 'roleId'>>;
   unsharePadWithUser?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithUserArgs, 'id' | 'userId'>>;
   unshareWorkspaceWithUser?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUnshareWorkspaceWithUserArgs, 'id' | 'userId'>>;
+  updateAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationUpdateAliasArgs, 'alias' | 'id'>>;
   updateAnnotation?: Resolver<Maybe<ResolversTypes['Annotation']>, ParentType, ContextType, RequireFields<MutationUpdateAnnotationArgs, 'content' | 'id'>>;
   updateExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>>;
   updateExtraAiAllowance?: Resolver<Maybe<ResolversTypes['NewResourceQuotaLimit']>, ParentType, ContextType, RequireFields<MutationUpdateExtraAiAllowanceArgs, 'paymentMethodId' | 'resourceId' | 'resourceType'>>;
@@ -1738,6 +1754,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
+  upsertAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationUpsertAliasArgs, 'alias' | 'padId'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {

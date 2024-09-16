@@ -227,6 +227,7 @@ export const publishNewChangesStyles = css({
 
 const publishWritingP = css(p14Medium, { color: cssVar('textHeavy') });
 const publishWritingP2 = css(p14Regular, { color: cssVar('textSubdued') });
+const publishWritingP3 = css(p12Regular, { color: cssVar('textSubdued') });
 
 export const TabContents = styled.div({
   display: 'flex',
@@ -238,6 +239,18 @@ export const TabContents = styled.div({
 export const TabDescription = styled.p({
   ...publishWritingP2,
   margin: 0,
+});
+
+export const Label = styled.p({
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  margin: 0,
+  ...publishWritingP3,
+});
+
+export const StrongText = styled.strong({
+  color: cssVar('textHeavy'),
 });
 
 export const BasicGap = styled.div({
@@ -275,11 +288,12 @@ export const HackyButNeededZIndexStyles = css({
 
 export interface NotebookPublishTabProps {
   readonly notebookId: string;
+  readonly notebookName: string;
   readonly isAdmin: boolean;
   readonly publishingState: Publish_State;
   readonly isPremium: boolean;
   readonly publishedVersionState: PublishedVersionState;
-  readonly link: string;
+  readonly buildLink: (shortName?: string) => string;
   readonly allowDuplicate: boolean;
   readonly currentSnapshot:
     | {
@@ -292,6 +306,7 @@ export interface NotebookPublishTabProps {
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   readonly onUpdateAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
   readonly onAddAlias: NotebookMetaActionsReturn['onAddAlias'];
+  readonly onUpsertAlias: NotebookMetaActionsReturn['onUpsertAlias'];
   readonly onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 }
 
@@ -310,7 +325,7 @@ export const PublishingWriting: FC = () => (
         <div css={titleStyles}>
           <p css={publishWritingP}>Share Externally</p>
           <p css={publishWritingP2}>
-            Generate a sharable link and adjust settings
+            Generate a shareable link and adjust settings
           </p>
         </div>
       </div>
@@ -386,6 +401,13 @@ export const ButtonFlexContainer = styled.div({
     height: 16,
     width: 16,
   },
+});
+
+export const LabelAndInputContainer = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  input: { width: '100%' },
 });
 
 export const InfoButton = ({ message }: { message: string }) => (

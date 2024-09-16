@@ -1,9 +1,9 @@
+import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
 import {
   NotebookPublishingPopUp,
   NotebookSharingPopUpProps,
 } from './NotebookPublishingPopUp';
-import { noop } from '@decipad/utils';
 
 const args: NotebookSharingPopUpProps = {
   onPublish: async () => {},
@@ -24,6 +24,9 @@ const args: NotebookSharingPopUpProps = {
   allowDuplicate: true,
   onUpdateAllowDuplicate: async () => {},
   onAddAlias: async () => {},
+  onUpsertAlias: async () => {
+    return { id: undefined };
+  },
   onRemoveAlias: async () => {},
 };
 

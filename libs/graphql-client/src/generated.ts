@@ -266,6 +266,7 @@ export type Mutation = {
   unsharePadWithRole?: Maybe<Scalars['Boolean']['output']>;
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
+  updateAlias: PadAlias;
   updateAnnotation?: Maybe<Annotation>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
@@ -274,6 +275,7 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
+  upsertAlias: PadAlias;
 };
 
 
@@ -651,6 +653,12 @@ export type MutationUnshareWorkspaceWithUserArgs = {
 };
 
 
+export type MutationUpdateAliasArgs = {
+  alias: Scalars['String']['input'];
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationUpdateAnnotationArgs = {
   content: Scalars['String']['input'];
   id: Scalars['String']['input'];
@@ -697,6 +705,13 @@ export type MutationUpdateSelfArgs = {
 export type MutationUpdateWorkspaceArgs = {
   id: Scalars['ID']['input'];
   workspace: WorkspaceInput;
+};
+
+
+export type MutationUpsertAliasArgs = {
+  alias: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  padId: Scalars['ID']['input'];
 };
 
 export type NewResourceQuotaLimit = {
@@ -1668,6 +1683,14 @@ export type UnshareWorkspaceWithUserMutationVariables = Exact<{
 
 export type UnshareWorkspaceWithUserMutation = { __typename?: 'Mutation', unshareWorkspaceWithUser?: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string } }> | null } | null } | null };
 
+export type UpdateAliasMutationVariables = Exact<{
+  aliasId: Scalars['ID']['input'];
+  newAlias: Scalars['String']['input'];
+}>;
+
+
+export type UpdateAliasMutation = { __typename?: 'Mutation', updateAlias: { __typename?: 'PadAlias', id: string, alias: string, pad_id: string } };
+
 export type UpdateExternalDataMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   dataSource: ExternalDataSourceUpdateInput;
@@ -1759,6 +1782,15 @@ export type IncrementResourceUsageMutationVariables = Exact<{
 
 
 export type IncrementResourceUsageMutation = { __typename?: 'Mutation', incrementResourceUsage?: { __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null };
+
+export type UpsertAliasMutationVariables = Exact<{
+  aliasId?: InputMaybe<Scalars['ID']['input']>;
+  alias: Scalars['String']['input'];
+  padId: Scalars['ID']['input'];
+}>;
+
+
+export type UpsertAliasMutation = { __typename?: 'Mutation', upsertAlias: { __typename?: 'PadAlias', id: string, alias: string, pad_id: string } };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2804,6 +2836,19 @@ export const UnshareWorkspaceWithUserDocument = gql`
 export function useUnshareWorkspaceWithUserMutation() {
   return Urql.useMutation<UnshareWorkspaceWithUserMutation, UnshareWorkspaceWithUserMutationVariables>(UnshareWorkspaceWithUserDocument);
 };
+export const UpdateAliasDocument = gql`
+    mutation UpdateAlias($aliasId: ID!, $newAlias: String!) {
+  updateAlias(id: $aliasId, alias: $newAlias) {
+    id
+    alias
+    pad_id
+  }
+}
+    `;
+
+export function useUpdateAliasMutation() {
+  return Urql.useMutation<UpdateAliasMutation, UpdateAliasMutationVariables>(UpdateAliasDocument);
+};
 export const UpdateExternalDataDocument = gql`
     mutation UpdateExternalData($id: ID!, $dataSource: ExternalDataSourceUpdateInput!) {
   updateExternalDataSource(id: $id, dataSource: $dataSource) {
@@ -2967,6 +3012,19 @@ export const IncrementResourceUsageDocument = gql`
 
 export function useIncrementResourceUsageMutation() {
   return Urql.useMutation<IncrementResourceUsageMutation, IncrementResourceUsageMutationVariables>(IncrementResourceUsageDocument);
+};
+export const UpsertAliasDocument = gql`
+    mutation UpsertAlias($aliasId: ID, $alias: String!, $padId: ID!) {
+  upsertAlias(id: $aliasId, alias: $alias, padId: $padId) {
+    id
+    alias
+    pad_id
+  }
+}
+    `;
+
+export function useUpsertAliasMutation() {
+  return Urql.useMutation<UpsertAliasMutation, UpsertAliasMutationVariables>(UpsertAliasDocument);
 };
 export const GetCreditsPlansDocument = gql`
     query GetCreditsPlans {
@@ -3750,6 +3808,7 @@ export type GraphCacheOptimisticUpdaters = {
   unsharePadWithRole?: GraphCacheOptimisticMutationResolver<MutationUnsharePadWithRoleArgs, Maybe<Scalars['Boolean']>>,
   unsharePadWithUser?: GraphCacheOptimisticMutationResolver<MutationUnsharePadWithUserArgs, Maybe<WithTypename<Pad>>>,
   unshareWorkspaceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareWorkspaceWithUserArgs, Maybe<WithTypename<Workspace>>>,
+  updateAlias?: GraphCacheOptimisticMutationResolver<MutationUpdateAliasArgs, WithTypename<PadAlias>>,
   updateAnnotation?: GraphCacheOptimisticMutationResolver<MutationUpdateAnnotationArgs, Maybe<WithTypename<Annotation>>>,
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationUpdateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   updateExtraAiAllowance?: GraphCacheOptimisticMutationResolver<MutationUpdateExtraAiAllowanceArgs, Maybe<WithTypename<NewResourceQuotaLimit>>>,
@@ -3757,7 +3816,8 @@ export type GraphCacheOptimisticUpdaters = {
   updateSecret?: GraphCacheOptimisticMutationResolver<MutationUpdateSecretArgs, WithTypename<Secret>>,
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
-  updateWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateWorkspaceArgs, WithTypename<Workspace>>
+  updateWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateWorkspaceArgs, WithTypename<Workspace>>,
+  upsertAlias?: GraphCacheOptimisticMutationResolver<MutationUpsertAliasArgs, WithTypename<PadAlias>>
 };
 
 export type GraphCacheUpdaters = {
@@ -3850,6 +3910,7 @@ export type GraphCacheUpdaters = {
     unsharePadWithRole?: GraphCacheUpdateResolver<{ unsharePadWithRole: Maybe<Scalars['Boolean']> }, MutationUnsharePadWithRoleArgs>,
     unsharePadWithUser?: GraphCacheUpdateResolver<{ unsharePadWithUser: Maybe<WithTypename<Pad>> }, MutationUnsharePadWithUserArgs>,
     unshareWorkspaceWithUser?: GraphCacheUpdateResolver<{ unshareWorkspaceWithUser: Maybe<WithTypename<Workspace>> }, MutationUnshareWorkspaceWithUserArgs>,
+    updateAlias?: GraphCacheUpdateResolver<{ updateAlias: WithTypename<PadAlias> }, MutationUpdateAliasArgs>,
     updateAnnotation?: GraphCacheUpdateResolver<{ updateAnnotation: Maybe<WithTypename<Annotation>> }, MutationUpdateAnnotationArgs>,
     updateExternalDataSource?: GraphCacheUpdateResolver<{ updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationUpdateExternalDataSourceArgs>,
     updateExtraAiAllowance?: GraphCacheUpdateResolver<{ updateExtraAiAllowance: Maybe<WithTypename<NewResourceQuotaLimit>> }, MutationUpdateExtraAiAllowanceArgs>,
@@ -3857,7 +3918,8 @@ export type GraphCacheUpdaters = {
     updateSecret?: GraphCacheUpdateResolver<{ updateSecret: WithTypename<Secret> }, MutationUpdateSecretArgs>,
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,
-    updateWorkspace?: GraphCacheUpdateResolver<{ updateWorkspace: WithTypename<Workspace> }, MutationUpdateWorkspaceArgs>
+    updateWorkspace?: GraphCacheUpdateResolver<{ updateWorkspace: WithTypename<Workspace> }, MutationUpdateWorkspaceArgs>,
+    upsertAlias?: GraphCacheUpdateResolver<{ upsertAlias: WithTypename<PadAlias> }, MutationUpsertAliasArgs>
   },
   Subscription?: {
     hello?: GraphCacheUpdateResolver<{ hello: Maybe<Scalars['String']> }, Record<string, never>>,

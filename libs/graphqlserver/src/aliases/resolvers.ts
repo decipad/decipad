@@ -1,11 +1,11 @@
 import tables from '@decipad/tables';
 
-import { UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
 import type {
   MutationResolvers,
   Resolvers,
 } from '@decipad/graphqlserver-types';
+import { UserInputError } from 'apollo-server-lambda';
 import { nanoid } from 'nanoid';
 
 const notebooks = resource('notebook');
@@ -64,6 +64,71 @@ const removeAlias: MutationResolvers['removeAlias'] = async (
   return true;
 };
 
+const upsertAlias: MutationResolvers['upsertAlias'] = async (
+  _,
+  { id, alias, padId },
+  context
+) => {
+  const { user } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: padId,
+    minimumPermissionType: 'ADMIN',
+  });
+  if (user?.banned) {
+    throw new UserInputError('User is banned');
+  }
+
+  const data = await tables();
+
+  let aliasRecord;
+  if (id) {
+    aliasRecord = await data.aliases.get({ id });
+  }
+
+  if (aliasRecord) {
+    aliasRecord.alias = alias;
+    await data.aliases.put(aliasRecord);
+  } else {
+    aliasRecord = {
+      id: id || nanoid(),
+      pad_id: padId,
+      alias,
+    };
+    await data.aliases.put(aliasRecord);
+  }
+
+  return aliasRecord;
+};
+
+const updateAlias: MutationResolvers['updateAlias'] = async (
+  _,
+  { id, alias },
+  context
+) => {
+  const data = await tables();
+
+  const aliasRecord = await data.aliases.get({ id });
+
+  if (!aliasRecord) {
+    throw new UserInputError('Alias not found');
+  }
+
+  const { user } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: aliasRecord.pad_id,
+    minimumPermissionType: 'ADMIN',
+  });
+
+  if (user?.banned) {
+    throw new UserInputError('User is banned');
+  }
+
+  aliasRecord.alias = alias;
+  await data.aliases.put(aliasRecord);
+
+  return aliasRecord;
+};
+
 const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
   _,
   { padId, aliasId, name, meta }
@@ -111,6 +176,8 @@ const resolvers: Resolvers = {
   Mutation: {
     addAlias,
     removeAlias,
+    updateAlias,
+    upsertAlias,
     recordPadEvent,
   },
   PadAlias: {

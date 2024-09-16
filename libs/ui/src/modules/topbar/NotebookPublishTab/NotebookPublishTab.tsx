@@ -2,7 +2,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
 import { ClientEventsContext } from '@decipad/client-events';
-import { FC, ReactNode, useContext, useState } from 'react';
+import { FC, ReactNode, useContext, useMemo, useRef, useState } from 'react';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import {
   CaretDown,
@@ -56,14 +56,15 @@ const PublishingIconMap: Record<Publish_State, ReactNode> = {
  */
 export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   notebookId,
+  notebookName,
   isAdmin,
   publishingState,
   publishedVersionState,
-  link,
+  buildLink,
   onUpdatePublish,
   onPublish,
   onUpdateAllowDuplicate,
-  onAddAlias,
+  onUpsertAlias,
   allowDuplicate,
   isPremium,
   currentSnapshot,
@@ -78,7 +79,29 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const [aliasName, setAliasName] = useState('');
+  const [aliasName, setAliasName] = useState(notebookName.toLocaleLowerCase());
+  const aliasUrl = useMemo(() => {
+    return aliasName
+      .toLocaleLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+  }, [aliasName]);
+  const aliasIdRef = useRef<string | undefined>(undefined);
+
+  const setInputAndUpsertAlias = async (newAlias: string) => {
+    setAliasName(newAlias);
+    if (newAlias.length > 2 && !updating) {
+      const { id } = await onUpsertAlias(
+        notebookId,
+        aliasName,
+        aliasIdRef.current
+      );
+      if (aliasIdRef.current == null && id) {
+        aliasIdRef.current = id;
+      }
+    }
+  };
 
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
@@ -139,7 +162,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
 
   const copyToClipboardButton = (
     <CopyToClipboard
-      text={link}
+      text={buildLink()}
       options={{ format: 'text/plain' }}
       onCopy={() => {
         toast('Link copied to clipboard', 'info');
@@ -313,7 +336,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     trigger={
                       <div>
                         <CopyToClipboard
-                          text={link}
+                          text={buildLink()}
                           options={{ format: 'text/plain' }}
                           onCopy={() => {
                             setCopiedPublicStatusVisible(true);
@@ -348,7 +371,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   </Tooltip>
                 </div>
                 <p css={S.padLinkTextStyles}>
-                  {link.replace(/https?:\/\//, '')}
+                  {buildLink().replace(/https?:\/\//, '')}
                 </p>
               </div>
             </div>
@@ -457,72 +480,61 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     Only people with the link can view this document. You can
                     gather basic analytics on who views the document.
                   </S.TabDescription>
-                  {isPremium && (
-                    <input
-                      type="text"
-                      css={aliasInputStyles}
-                      value={aliasName}
-                      onChange={(e) => setAliasName(e.target.value)}
-                      disabled={updating}
-                    />
+                  {!isPrivatelyShared && (
+                    <S.ButtonFlexContainer>
+                      {isPremium ? (
+                        <Button
+                          onClick={() => {
+                            onUpdatePublish(notebookId, 'PUBLIC');
+                          }}
+                          disabled={updating}
+                        >
+                          Create link
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
+                          type="primaryBrand"
+                        >
+                          Upgrade to share a private link
+                        </Button>
+                      )}
+                    </S.ButtonFlexContainer>
                   )}
-                  <PublishControls
-                    notebookId={notebookId}
-                    allowDuplicate={allowDuplicate}
-                    isPremium={isPremium}
-                    publishedStatus={publishingState}
-                    onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                    linkType="private"
-                  />
-                  {
+                  {isPrivatelyShared && (
                     <>
+                      <S.LabelAndInputContainer>
+                        <S.Label>Link Name</S.Label>
+                        <input
+                          type="text"
+                          css={aliasInputStyles}
+                          value={aliasName}
+                          onChange={(e) =>
+                            setInputAndUpsertAlias(e.target.value)
+                          }
+                          disabled={updating}
+                        />
+                        <S.Label>
+                          https://app.decipad.com/n/
+                          <S.StrongText>{aliasUrl}</S.StrongText>
+                        </S.Label>
+                      </S.LabelAndInputContainer>
+                      <PublishControls
+                        notebookId={notebookId}
+                        allowDuplicate={allowDuplicate}
+                        isPremium={isPremium}
+                        publishedStatus={publishingState}
+                        onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                        linkType="private"
+                      />
                       <S.ButtonFlexContainer>
-                        {!isPrivatelyShared &&
-                          (isPremium ? (
-                            <Button
-                              onClick={() => {
-                                onUpdatePublish(notebookId, 'PUBLIC');
-                              }}
-                              disabled={updating}
-                            >
-                              Create link
-                            </Button>
-                          ) : (
-                            <Button
-                              onClick={() =>
-                                setIsUpgradeWorkspaceModalOpen(true)
-                              }
-                              type="primaryBrand"
-                            >
-                              Upgrade to share a private link
-                            </Button>
-                          ))}
-                        {isPrivatelyShared && (
-                          <>
-                            {deleteButton}
-                            {publishedVersionState !== 'up-to-date' &&
-                              refreshButton}
-                            {copyToClipboardButton}
-                            <input
-                              type="text"
-                              css={aliasInputStyles}
-                              value={aliasName}
-                              onChange={(e) => setAliasName(e.target.value)}
-                              disabled={updating}
-                            />
-                            <Button
-                              onClick={() => onAddAlias(notebookId, aliasName)}
-                              disabled={
-                                !aliasName || aliasName.length < 3 || updating
-                              }
-                            >
-                              Add alias
-                            </Button>
-                          </>
-                        )}
+                        {deleteButton}
+                        {publishedVersionState !== 'up-to-date' &&
+                          refreshButton}
+                        {copyToClipboardButton}
                       </S.ButtonFlexContainer>
                     </>
-                  }
+                  )}
                 </S.TabContents>
               </TabsContent>
             </TabsRoot>

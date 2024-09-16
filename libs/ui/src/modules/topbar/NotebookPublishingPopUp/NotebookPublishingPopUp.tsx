@@ -86,6 +86,7 @@ export type NotebookSharingPopUpProps = Pick<
     readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
     readonly onUpdateAllowDuplicate: NotebookMetaActionsReturn['onUpdateAllowDuplicate'];
     readonly onAddAlias: NotebookMetaActionsReturn['onAddAlias'];
+    readonly onUpsertAlias: NotebookMetaActionsReturn['onUpsertAlias'];
     readonly onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 
     readonly selectedTab: SidebarPublishingTab;
@@ -117,6 +118,7 @@ export const NotebookPublishingPopUp = ({
   onPublish,
 
   onAddAlias,
+  onUpsertAlias,
   onRemoveAlias,
 
   isPremium,
@@ -135,18 +137,18 @@ export const NotebookPublishingPopUp = ({
   canInviteReaders,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const activeTabId = useActiveTabId();
+  const buildLink = (shortName?: string) =>
+    isServerSideRendering()
+      ? ''
+      : new URL(
+          notebooks({}).notebook({
+            notebook: { id: notebookId, name: shortName || notebookName },
+            tab: activeTabId,
+          }).$,
+          window.location.origin
+        ).toString();
 
-  const link = isServerSideRendering()
-    ? ''
-    : new URL(
-        notebooks({}).notebook({
-          notebook: { id: notebookId, name: notebookName },
-          tab: activeTabId,
-        }).$,
-        window.location.origin
-      ).toString();
-
-  const embedLink = `${link}?embed=true`;
+  const embedLink = `${buildLink()}?embed=true`;
 
   const currentSnapshot = snapshots.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
@@ -219,14 +221,16 @@ export const NotebookPublishingPopUp = ({
                 <NotebookPublishTab
                   isPremium={isPremium}
                   notebookId={notebookId}
+                  notebookName={notebookName}
                   isAdmin={isAdmin}
                   publishingState={publishingState}
-                  link={link}
+                  buildLink={buildLink}
                   publishedVersionState={publishedVersionState}
                   currentSnapshot={currentSnapshot}
                   onUpdatePublish={onUpdatePublish}
                   onPublish={onPublish}
                   onAddAlias={onAddAlias}
+                  onUpsertAlias={onUpsertAlias}
                   onRemoveAlias={onRemoveAlias}
                   allowDuplicate={allowDuplicate}
                   onUpdateAllowDuplicate={onUpdateAllowDuplicate}
@@ -268,7 +272,9 @@ export const NotebookPublishingPopUp = ({
                   notebookId={notebookId}
                   isAdmin={isAdmin}
                   publishingState={publishingState}
-                  link={link}
+                  notebookName={notebookName}
+                  buildLink={buildLink}
+                  onUpsertAlias={onUpsertAlias}
                   isPremium={isPremium}
                   publishedVersionState={publishedVersionState}
                   currentSnapshot={currentSnapshot}

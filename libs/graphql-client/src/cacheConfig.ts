@@ -231,6 +231,19 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
           }
         );
       },
+      upsertAlias: (result, args, cache) => {
+        cache.updateQuery<GetNotebookMetaQuery>(
+          { query: GetNotebookMetaDocument, variables: { id: args.padId } },
+          (data) => {
+            if (!data?.getPadById) {
+              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+            }
+
+            data.getPadById?.aliases.push(result.upsertAlias as PadAlias);
+            return data;
+          }
+        );
+      },
 
       removeAlias: (_result, args, cache) => {
         cache.invalidate({

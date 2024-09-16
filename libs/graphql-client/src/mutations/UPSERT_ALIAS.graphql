@@ -1,0 +1,7 @@
+mutation UpsertAlias($aliasId: ID, $alias: String!, $padId: ID!) {
+  upsertAlias(id: $aliasId, alias: $alias, padId: $padId) {
+    id
+    alias
+    pad_id
+  }
+}

@@ -1,4 +1,3 @@
-import { it, expect } from 'vitest';
 import { UserIconKey } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
 import { ToastDisplay } from 'libs/ui/src/shared';
@@ -8,6 +7,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryParamProvider } from 'use-query-params';
 import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
+import { expect, it } from 'vitest';
 import { AvailableSwatchColor, TColorStatus } from '../../../utils';
 import { NotebookListItem } from './NotebookListItem';
 
@@ -34,6 +34,7 @@ const props: ComponentProps<typeof NotebookListItem> = {
     onPublishNotebook: asyncNoop,
     onUpdateAllowDuplicate: asyncNoop,
     onAddAlias: asyncNoop,
+    onUpsertAlias: asyncNoop,
     onRemoveAlias: asyncNoop,
   },
   notebookId: '123',

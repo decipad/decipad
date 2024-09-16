@@ -1,10 +1,10 @@
-import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
+import { PublishedVersionName } from '@decipad/interfaces';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
-import createFetch from 'vitest-fetch-mock';
 import { ComponentProps } from 'react';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import createFetch from 'vitest-fetch-mock';
 import { NotebookPublishTab } from './NotebookPublishTab';
-import { PublishedVersionName } from '@decipad/interfaces';
 
 describe('NotebookPublishingPopUp organism', () => {
   const fetch = createFetch(vi);
@@ -24,13 +24,14 @@ describe('NotebookPublishingPopUp organism', () => {
         updatedAt: '2022-12-17T03:34:00',
         snapshotName: PublishedVersionName.Published,
       },
-      link: 'https://decipad.com/notebook/nbid',
+      buildLink: () => 'https://decipad.com/notebook/nbid',
       publishedVersionState: 'unpublished-changes',
       isPremium: false,
       publishingState: 'PRIVATE',
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onAddAlias: () => noop as any,
+      onUpsertAlias: () => noop as any,
       onRemoveAlias: () => noop as any,
 
       notebookId: 'id',
