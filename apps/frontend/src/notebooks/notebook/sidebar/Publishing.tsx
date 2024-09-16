@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type {
   NotebookMetaDataFragment,
   Publish_State,
@@ -117,14 +116,12 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         canInviteReaders={canInviteReaders}
         canInviteEditors={canInviteEditors}
       />
-      {isFlagEnabled('PRIVATE_LINK_ANALYTICS') && (
-        <NotebookAliases
-          notebookId={notebookId}
-          notebookName={notebookName}
-          aliases={data?.aliases ?? []}
-          onRemoveAlias={actions.onRemoveAlias}
-        />
-      )}
+      <NotebookAliases
+        notebookId={notebookId}
+        notebookName={notebookName}
+        aliases={data?.aliases ?? []}
+        onRemoveAlias={actions.onRemoveAlias}
+      />
     </div>
   );
 };

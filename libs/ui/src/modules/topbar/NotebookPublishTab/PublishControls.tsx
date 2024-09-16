@@ -25,10 +25,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
 }) => {
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
-  if (
-    publishedStatus !== 'PUBLIC' &&
-    !isFlagEnabled('PRIVATE_LINK_ANALYTICS')
-  ) {
+  if (publishedStatus !== 'PUBLIC') {
     return null;
   }
 
@@ -87,7 +84,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
       >
         <S.Text>
           <span>Enable analytics tracking</span>
-          {isFreeAccount && <S.Badge>Plus</S.Badge>}
+          {isFreeAccount && <S.Badge>Upgrade</S.Badge>}
           {!isFreeAccount && <S.InfoButton message={trackMsg} />}
         </S.Text>
         <Toggle

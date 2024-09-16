@@ -1,20 +1,19 @@
-import type { PlateComponent } from '@decipad/editor-types';
 import { ClientEventsContext } from '@decipad/client-events';
+import { useParentNodeEntry } from '@decipad/editor-hooks';
+import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_SLIDER, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useIsEditorReadOnly, useNotebookId } from '@decipad/react-contexts';
-import { Slider as UISlider } from '@decipad/ui';
-import { useCallback, useContext } from 'react';
-import { useVariableEditorContext } from './VariableEditorContext';
-import { useOnSliderChange } from '../hooks';
 import {
   useCreateAnnotationMutation,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
-import { useParentNodeEntry } from '@decipad/editor-hooks';
-import { getAnonUserMetadata } from '@decipad/utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { useIsEditorReadOnly, useNotebookId } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
+import { Slider as UISlider } from '@decipad/ui';
+import { getAnonUserMetadata } from '@decipad/utils';
+import { useCallback, useContext } from 'react';
+import { useOnSliderChange } from '../hooks';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_SLIDER);
@@ -36,25 +35,24 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const isReadOnly = useIsEditorReadOnly();
   const onCommit = useCallback(async () => {
-    if (isFlagEnabled('PRIVATE_LINK_ANALYTICS')) {
-      const meta = (await getAnonUserMetadata()).join(', ');
-      if (parentElement && isReadOnly && aliasId) {
-        await recordPadEvent({
-          padId: notebookId,
-          aliasId,
-          name: 'value_change',
-          meta,
-        });
-        await createAnnotation({
-          type: 'suggestion',
-          aliasId,
-          meta,
-          content: `${parentElement.children[0].children[0].text}, ${value}`,
-          blockId: parentElement.id ?? '',
-          padId: notebookId,
-        });
-      }
+    const meta = (await getAnonUserMetadata()).join(', ');
+    if (parentElement && isReadOnly && aliasId) {
+      await recordPadEvent({
+        padId: notebookId,
+        aliasId,
+        name: 'value_change',
+        meta,
+      });
+      await createAnnotation({
+        type: 'suggestion',
+        aliasId,
+        meta,
+        content: `${parentElement.children[0].children[0].text}, ${value}`,
+        blockId: parentElement.id ?? '',
+        padId: notebookId,
+      });
     }
+
     setSyncValues(true);
     userEvents({
       segmentEvent: {

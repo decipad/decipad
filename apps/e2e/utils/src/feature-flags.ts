@@ -3,5 +3,4 @@ export const e2eFlags = {
   NOTION_CONNECTIONS: true,
   GOOGLE_SHEET_INTEGRATION: true,
   DATA_DRAWER: true,
-  PRIVATE_LINK_ANALYTICS: false,
 };
