@@ -21,10 +21,14 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   numberCatalog,
   notebooks,
   workspaceId,
+  notebookId,
 }) => {
+  const sectionFromCurrentNotebook = notebooks?.find(
+    (nb) => nb.id === notebookId
+  )?.sectionId;
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
-    undefined
+    sectionFromCurrentNotebook ?? undefined
   );
   const toast = useToast();
   const navigate = useNavigate();
@@ -93,6 +97,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
               notebooks?.filter(
                 (notebook) => notebook.sectionId === section.id
               ) || [];
+
             return (
               <SectionItem
                 ident={0}

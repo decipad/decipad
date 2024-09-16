@@ -22,6 +22,7 @@ interface NavigationSidebarProps {
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaceId,
   children,
+  notebookId,
 }) => {
   // todo: this should be a query for only sections
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
@@ -51,6 +52,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   return (
     <ErrorBoundary fallback={<></>}>
       <UINavigationSidebar
+        notebookId={notebookId}
         sections={sections}
         numberCatalog={children}
         notebooks={workspaceNotebooks}

@@ -6,4 +6,5 @@ export type NavigationSidebarProps = Readonly<{
   readonly numberCatalog: ReactNode;
   readonly notebooks?: Notebook[] | null;
   readonly workspaceId?: string;
+  readonly notebookId: string;
 }>;
