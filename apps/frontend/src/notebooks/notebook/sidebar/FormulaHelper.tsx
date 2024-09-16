@@ -357,7 +357,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
         at: selection,
       });
     },
-    [sidebar]
+    [sidebar, setExpanded]
   );
 
   if (sidebar.type !== 'formula-helper' || sidebar.editor === undefined) {
@@ -377,7 +377,7 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
       </IdentifierSearch>
       <ul>
         {filteredIdents.map(([group, idents]) => {
-          if (idents.length === 0) return <></>;
+          if (idents.length === 0) return <li key={`group[${group}]`}></li>;
           return (
             <li key={`group-${group}`}>
               <IdentifierGroup>{group}</IdentifierGroup>
@@ -385,12 +385,16 @@ const FormulaHelper: FC<SidebarComponentProps> = (_props) => {
                 {idents.map((ident) => {
                   return (
                     <FormulaItem
+                      key={`ident-${ident.name}`}
                       startOpen={expanded.has(ident.name)}
                       onOpenChange={(open) => {
                         setExpanded(ident.name, open);
                       }}
                       ident={ident}
-                      onInsert={insertOrWrapSelected}
+                      onInsert={(ident) => {
+                        setExpanded(ident.name, false);
+                        insertOrWrapSelected(ident);
+                      }}
                     />
                   );
                 })}
@@ -448,7 +452,10 @@ const FormulaItem: FC<FormulaItemProps> = (props) => {
             <Button
               size="extraSlim"
               type="text"
-              onClick={() => props.onInsert && props.onInsert(props.ident)}
+              onClick={() => {
+                setOpen(false);
+                props.onInsert && props.onInsert(props.ident);
+              }}
             >
               Insert
             </Button>
