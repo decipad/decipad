@@ -195,3 +195,6 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
 
   return { onDelete, onMoveTab, onDuplicate, onShowHide };
 };
+
+export const useFancyBlockActions = () =>
+  useNotebookWithIdState((s) => s.blockActions);

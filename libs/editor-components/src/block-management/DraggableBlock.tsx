@@ -78,7 +78,7 @@ import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
-import { useBlockActions } from './hooks';
+import { useBlockActions, useFancyBlockActions } from './hooks';
 
 const DraggableBlockStyled = styled.div<{ blockHighlighted: boolean }>({
   '> div': {
@@ -232,6 +232,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       element,
     });
 
+    const fancyActions = useFancyBlockActions();
+
     const handleDelete = useCallback(() => {
       event({
         segmentEvent: {
@@ -267,19 +269,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onDuplicate();
     }, [event, onDuplicate, element]);
 
-    const handleMoveTab = useCallback(
-      (tabId: string) => {
-        event({
-          segmentEvent: {
-            type: 'action',
-            action: 'block moved to other tab',
-            props: { blockType: element.type },
-          },
-        });
-        onMoveTab(tabId);
-      },
-      [event, element, onMoveTab]
-    );
+    // const handleMoveTab = useCallback(
+    //   (tabId: string) => {
+    //     event({
+    //       segmentEvent: {
+    //         type: 'action',
+    //         action: 'block moved to other tab',
+    //         props: { blockType: element.type },
+    //       },
+    //     });
+    //     onMoveTab(tabId);
+    //   },
+    //   [event, element, onMoveTab]
+    // );
 
     const showMakeFullWidthButton = useMemo(
       () =>
@@ -459,7 +461,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           dependenciesForBlock={dependenciesForBlock}
           onDuplicate={handleDuplicate}
           onShowHide={handleShowHide}
-          onMoveToTab={handleMoveTab}
+          onMoveToTab={(tabId) => fancyActions.onMoveToTab(element.id!, tabId)}
           onMakeFullWidth={
             showMakeFullWidthButton ? handleMakeFullWidth : undefined
           }

@@ -74,7 +74,7 @@ export const controllerActionsFactory = (
       controller.apply({
         type: 'move_node',
         path,
-        newPath: [tabIndex + FIRST_TAB_INDEX, editor.children.length],
+        newPath: [tabIndex + FIRST_TAB_INDEX, editor.children.length - 1],
       });
     },
   };
