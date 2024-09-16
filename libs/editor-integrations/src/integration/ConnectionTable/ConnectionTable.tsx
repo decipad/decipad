@@ -2,10 +2,16 @@ import { formatResultPreview } from '@decipad/format';
 import { all } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
-import { cssVar, getTypeIcon, p13Medium, p14Medium } from '@decipad/ui';
+import {
+  PaginationControl,
+  cssVar,
+  getTypeIcon,
+  p13Medium,
+  p14Medium,
+} from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { FC, memo } from 'react';
+import { FC, memo, useMemo, useState } from 'react';
 
 export type ConnectionTableProps = {
   tableResult: Result.Result<'table'>;
@@ -36,8 +42,18 @@ const getHtmlRows = (
 };
 
 const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
+  const [page, setPage] = useState(1);
+
   const rows = useResolved(
-    Promise.all(tableResult.value.map((column) => all(column(0, PAGE_SIZE))))
+    useMemo(
+      () =>
+        Promise.all(
+          tableResult.value.map((column) =>
+            all(column((page - 1) * PAGE_SIZE, page * PAGE_SIZE))
+          )
+        ),
+      [page, tableResult.value]
+    )
   );
 
   if (rows == null) {
@@ -69,6 +85,25 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan={tableResult.value.length}>
+            <PaginationControl
+              startAt={1}
+              maxPages={
+                tableResult.type.rowCount != null
+                  ? Math.ceil(tableResult.type.rowCount / PAGE_SIZE)
+                  : -1
+              }
+              page={page}
+              onPageChange={(newPage) => {
+                console.log(newPage);
+                setPage(newPage);
+              }}
+            />
+          </td>
+        </tr>
+      </tfoot>
     </Table>
   );
 };
@@ -99,11 +134,8 @@ const borderStyles = css({
   },
 
   tbody: {
-    'tr:not(:last-child)': {
-      th: {
-        borderBottom: `1px solid ${cssVar('borderDefault')}`,
-      },
-      td: {
+    tr: {
+      'tr, td': {
         borderBottom: `1px solid ${cssVar('borderDefault')}`,
       },
     },
