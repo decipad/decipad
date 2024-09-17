@@ -114,14 +114,19 @@ pub fn internal_parse_csv(
             ),
             DeciType::Date { specificity } => {
                 log!("parsing a date");
+                let mut memo = None;
                 DeciResult::Column(
                     col.value
                         .into_iter()
                         .map(|value| {
-                            specificity
-                                .parse_str(value)
-                                .map(|date| DeciResult::Date(Some(date), specificity))
-                                .unwrap_or_else(|_| DeciResult::TypeError)
+                            let (out, new_memo) = specificity
+                                .parse_str(value, memo)
+                                .map(|(date, memo)| {
+                                    (DeciResult::Date(Some(date), specificity), memo)
+                                })
+                                .unwrap_or_else(|_| (DeciResult::TypeError, None));
+                            memo = new_memo;
+                            out
                         })
                         .collect(),
                 )
