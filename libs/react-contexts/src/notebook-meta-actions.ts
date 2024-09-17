@@ -137,7 +137,9 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           };
           return {
             ...(state as NotebookMetaDataType),
-            sidebarComponent: { type: oldState.sidebarComponent as SidebarComponent["type"] },
+            sidebarComponent: {
+              type: oldState.sidebarComponent as SidebarComponent['type']
+            },
             sidebarHistory: [],
           };
         }
