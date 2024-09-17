@@ -41,19 +41,19 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
 */
-export enum ComputeErrors {
-  IncorrectType = 0,
-  UnknownId = 1,
-  InferError = 2,
-}
-/**
-*/
 export enum DeciType {
   Number = 0,
   String = 1,
   Boolean = 2,
   Column = 3,
   Table = 4,
+}
+/**
+*/
+export enum ComputeErrors {
+  IncorrectType = 0,
+  UnknownId = 1,
+  InferError = 2,
 }
 /**
 */
@@ -101,40 +101,60 @@ export class ComputeBackend {
 *     * @throws Rust Result are exceptions in JS.
 *     
 * @param {string} id
-* @returns {number}
+* @returns {object}
 */
-  sum(id: string): number;
+  sum(id: string): object;
 /**
-* @param {Float64Array} value
-* @returns {number}
+* @param {string} id
+* @returns {object}
 */
-  sum_from_js(value: Float64Array): number;
+  min(id: string): object;
 /**
-* @param {BigInt64Array} numerators
-* @param {BigInt64Array} denominator
-* @returns {BigInt64Array}
+* @param {string} id
+* @returns {object}
 */
-  sum_from_js_frac(numerators: BigInt64Array, denominator: BigInt64Array): BigInt64Array;
+  max(id: string): object;
 /**
-* @param {object} result
-* @returns {number}
+* @param {string} id
+* @returns {object}
 */
-  sum_result_fraction_column(result: object): number;
+  average(id: string): object;
 /**
-* @param {object} result
-* @returns {number}
+* @param {string} id
+* @returns {object}
 */
-  min_result_fraction_column(result: object): number;
-/**
-* @param {object} result
-* @returns {number}
-*/
-  max_result_fraction_column(result: object): number;
+  median(id: string): object;
 /**
 * @param {object} result
-* @returns {number}
+* @returns {object}
 */
-  mean_result_fraction_column(result: object): number;
+  sum_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @param {object} mask
+* @returns {object}
+*/
+  sumif_result_fraction_column(result: object, mask: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  min_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  max_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  mean_result_fraction_column(result: object): object;
+/**
+* @param {object} result
+* @returns {object}
+*/
+  median_result_fraction_column(result: object): object;
 /**
 * @param {object} result
 * @returns {boolean}
