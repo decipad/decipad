@@ -20,8 +20,6 @@ export const inferColumnAssign = async (
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
-  debugger;
-
   const [tableNameAst, colNameAst, , sortOrder, cellCount] = assign.args;
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
