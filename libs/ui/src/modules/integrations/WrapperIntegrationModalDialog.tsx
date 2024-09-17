@@ -3,27 +3,14 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Close } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
-import { Button, TabsList, TabsRoot, TabsTrigger } from '../../shared';
+import { Button } from '../../shared';
 import { S } from './styles';
-
-type Stages = 'pick-integration' | 'connect' | 'map';
-
-type WithTabs = Readonly<{
-  // Short human readable type of the integration.
-  connectionTabLabel: string;
-
-  tabStage: Stages;
-  onTabClick: (_: Stages) => void;
-}>;
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;
 
   // To be displayed at the top of the modal.
   title: string;
-
-  // Hide tabs if this is undefined
-  tabs?: WithTabs;
 
   // Control buttons.
   onBack: () => void;
@@ -34,37 +21,9 @@ type IntegrationModalProps = Readonly<{
 
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
-}>;
 
-const IntegrationTabs: FC<WithTabs> = ({
-  tabStage,
-  onTabClick,
-  connectionTabLabel,
-}) => (
-  <TabsRoot
-    defaultValue={tabStage}
-    onValueChange={(newValue) => {
-      onTabClick(newValue);
-    }}
-  >
-    <TabsList>
-      <TabsTrigger
-        name="connect"
-        trigger={{
-          label: connectionTabLabel,
-          disabled: false,
-        }}
-      />
-      <TabsTrigger
-        name="map"
-        trigger={{
-          label: 'Preview',
-          disabled: false,
-        }}
-      />
-    </TabsList>
-  </TabsRoot>
-);
+  mode: 'edit' | 'create';
+}>;
 
 export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   title,
@@ -73,8 +32,8 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   onClose,
   children,
 
-  tabs,
   infoPanel,
+  mode,
 }) => (
   <S.IntegrationWrapper data-testId="integration-wrapper">
     <div css={titleWrapperStyles}>
@@ -86,29 +45,39 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
         </div>
       </S.CloseIconWrapper>
     </div>
-    {tabs != null && (
-      <div css={tabsBarStyles}>
-        <IntegrationTabs {...tabs} />
-      </div>
-    )}
     <div css={allChildrenStyles}>{children}</div>
     <section>{infoPanel}</section>
     <div css={bottomBarStyles}>
-      <div css={[connectStyles, buttonWrapperStyles]}>
-        <Button
-          type={'primary'}
-          disabled={false /* TODO */}
-          onClick={onContinue}
-          testId="integration-modal-continue"
-        >
-          Continue
-        </Button>
-      </div>
-      <div css={buttonWrapperStyles}>
-        <Button type="tertiaryAlt" onClick={onBack}>
-          Back
-        </Button>
-      </div>
+      {mode === 'create' ? (
+        <>
+          <div css={continueButtonWrapperStyles}>
+            <Button
+              type="primary"
+              disabled={false /* TODO */}
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Continue
+            </Button>
+          </div>
+          <div css={buttonWrapperStyles}>
+            <Button type="tertiaryAlt" onClick={onBack}>
+              Back
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div css={continueButtonWrapperStyles}>
+          <Button
+            type="primary"
+            disabled={false /* TODO */}
+            onClick={onContinue}
+            testId="integration-modal-continue"
+          >
+            Save
+          </Button>
+        </div>
+      )}
     </div>
   </S.IntegrationWrapper>
 );
@@ -172,11 +141,6 @@ const connectStyles = css({
   gap: '20px',
 });
 
-const tabsBarStyles = css({
-  display: 'flex',
-  width: '100%',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-});
-
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);
+
+const continueButtonWrapperStyles = css(connectStyles, buttonWrapperStyles);

@@ -40,6 +40,8 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  TopLevelValue,
+  ELEMENT_LAYOUT,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -69,6 +71,7 @@ import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import { Subject } from 'rxjs';
 import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
+import { applyToMirrorAsRoot } from './controller-functions';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
@@ -442,6 +445,8 @@ export class EditorController implements RootEditorController {
       const nodeToMove = this.getNode(op.path);
       assert(nodeToMove != null);
 
+      applyToMirrorAsRoot(op, this.mirrorEditor);
+
       //
       // We have to use `FROM_ROOT`, otherwise we get a double apply
       // of both the 'move_node' top level operation and the individual
@@ -721,11 +726,11 @@ export class EditorController implements RootEditorController {
          * the wrong order and crashing the editor. See TABS.md for sequence
          * diagram.
          */
-        const tabEditorIsNormalizing = isNormalizing(tabEditor as any);
-        setNormalizing(tabEditor as any, false);
+        const tabEditorIsNormalizing = tabEditor.isNormalizing();
+        tabEditor.setNormalizing(false);
 
         cleanUp = () => {
-          setNormalizing(tabEditor as any, tabEditorIsNormalizing);
+          tabEditor.setNormalizing(tabEditorIsNormalizing);
           tabEditor.normalize();
         };
 
@@ -975,5 +980,31 @@ export class EditorController implements RootEditorController {
     this.isMoving = true;
     callback();
     this.isMoving = false;
+  }
+
+  public getEntryFromId(
+    blockId: string
+  ):
+    | [NotebookValue[number] | DataTabValue[number] | TopLevelValue, Path]
+    | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 }

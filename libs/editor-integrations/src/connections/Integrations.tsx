@@ -1,224 +1,500 @@
+import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import {
-  getConnectionDisplayLabel,
-  useConnectionStore,
-  useResourceUsage,
-  useNotebookMetaData,
-  ExecutionContext,
-  TExecution,
-} from '@decipad/react-contexts';
-import {
+  cssVar,
+  EmptyDataSet,
+  p14Regular,
   S,
   SelectIntegration,
+  Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useAnalytics,
-  useCreateIntegration,
-  useIntegrationScreenFactory,
-  useResetState,
-} from '../hooks';
-import {
-  ImportElementSource,
-  IntegrationTypes,
-  MyEditor,
-} from '@decipad/editor-types';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
+import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
+  CSVRunner,
   CodeRunner,
   GenericContainerRunner,
-  URLRunner,
-  useRunner as useIntegrationRunner,
+  LegacyRunner,
 } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
-import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
-import { Close } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
-import {
-  useComputer,
-  useGlobalFindNode,
-  useGlobalFindNodeEntry,
-  useLiveConnectionWorker,
-} from '@decipad/editor-hooks';
-import { ResultPreview } from './ResultPreview';
-import { getNodeString } from '@udecode/plate-common';
-import omit from 'lodash/omit';
+import { Close, HideMenu } from 'libs/ui/src/icons';
+import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
-import { useEditorController } from '@decipad/notebook-state';
-import { formatError } from '@decipad/format';
-import { useToast } from '@decipad/toast';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { ResultPreview } from './ResultPreview';
+import { Connection } from './Connection';
+import { createPortal } from 'react-dom';
+import { assert, generatedNames } from '@decipad/utils';
+import { ConnectionProps, IntegrationProps } from './types';
+import { PreviewActionsWrapper } from './styles';
+import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
+import { Dataset, TExecution } from '@decipad/interfaces';
+import { useClientEvents } from '@decipad/client-events';
+import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
+import { nanoid } from 'nanoid';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
-interface IntegrationProps {
-  readonly workspaceId: string;
-  readonly editor: MyEditor;
-}
+type ConcreteIntegrationProps = IntegrationProps & {
+  onReset: () => void;
+
+  connectionType: ImportElementSource;
+  existingDataset: Dataset | undefined;
+};
 
 const useRunner = (
   notebookId: string,
   computer: Computer,
-  connectionType: ImportElementSource
+  name: string,
+  id: string,
+  connectionType: ImportElementSource,
+  existingIntegration: IntegrationTypes.IntegrationBlock | undefined
 ): GenericContainerRunner => {
   const worker = useLiveConnectionWorker();
   return useMemo(() => {
-    switch (connectionType) {
-      case 'csv':
-      case 'gsheets':
-        const r = new URLRunner(
-          worker,
-          undefined,
-          undefined,
-          connectionType,
-          notebookId
-        );
-        r.setIsFirstRowHeader(true);
+    function getRunner() {
+      switch (connectionType) {
+        case 'csv':
+          const csv = new CSVRunner(name, id, undefined, undefined, notebookId);
+          csv.setIsFirstRowHeader(true);
 
-        return r;
-      case 'notion':
-      case 'mysql':
-        return new URLRunner(
-          worker,
-          undefined,
-          undefined,
-          connectionType,
-          notebookId
-        );
-      case 'codeconnection':
-        return new CodeRunner(notebookId, computer, undefined);
-      default:
-        throw new Error('NOT IMPLEMENTED');
+          if (existingIntegration != null) {
+            assert(existingIntegration.integrationType.type === 'csv');
+            csv.setUrl(existingIntegration.integrationType.csvUrl);
+          }
+
+          return csv;
+        case 'gsheets':
+          const r = new LegacyRunner(
+            name,
+            id,
+            worker,
+            undefined,
+            undefined,
+            connectionType,
+            notebookId
+          );
+          r.setIsFirstRowHeader(true);
+
+          if (existingIntegration != null) {
+            assert(existingIntegration.integrationType.type === 'gsheets');
+            r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
+          }
+
+          return r;
+        case 'notion':
+        case 'mysql':
+          const rr = new LegacyRunner(
+            name,
+            id,
+            worker,
+            undefined,
+            undefined,
+            connectionType,
+            notebookId
+          );
+
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'notion' ||
+                existingIntegration.integrationType.type === 'mysql'
+            );
+            if (existingIntegration.integrationType.type === 'notion') {
+              rr.setUrl(existingIntegration.integrationType.notionUrl);
+            } else {
+              rr.setUrl(existingIntegration.integrationType.url);
+              rr.setQuery(existingIntegration.integrationType.query);
+            }
+          }
+
+          return rr;
+        case 'codeconnection':
+          const codeRunner = new CodeRunner(
+            notebookId,
+            computer,
+            name,
+            id,
+            undefined
+          );
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'codeconnection'
+            );
+            codeRunner.code = existingIntegration.integrationType.code;
+          }
+
+          return codeRunner;
+        default:
+          throw new Error('NOT IMPLEMENTED');
+      }
     }
-  }, [connectionType, worker, notebookId, computer]);
+
+    const runner = getRunner();
+    if (existingIntegration != null) {
+      runner.setIsFirstRowHeader(existingIntegration.isFirstRowHeader);
+      runner.setTypes(existingIntegration.typeMappings);
+    }
+
+    return runner;
+  }, [
+    existingIntegration,
+    connectionType,
+    name,
+    id,
+    notebookId,
+    worker,
+    computer,
+  ]);
 };
 
-const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
-  const [stage, connectionType, setter, next, back] = useConnectionStore(
-    (s) => [
-      s.stage,
-      s.connectionType,
-      s.Set,
-      s.next,
-      s.back,
-      s.existingIntegration,
-    ]
+type IntegrationWithRunner = {
+  runner: GenericContainerRunner;
+  onRun: () => void;
+};
+
+const PortalledPreview: FC<ConnectionProps> = ({
+  varName,
+  id,
+  runner,
+  onRun,
+  onCreateColumnFormula,
+  onChangeVarName,
+}) => {
+  if (id == null) {
+    return <EmptyDataSet />;
+  }
+
+  return (
+    <ResultPreview
+      id={id}
+      name={varName}
+      onChangeName={onChangeVarName}
+      onChangeColumnType={(index, type) => {
+        runner.setTypeIndex(index, type);
+        onRun();
+      }}
+      onToggleHideColumn={() => {
+        // todo: also wait for Alan to merge his stuff.
+      }}
+      onChangeColumnName={() => {
+        // todo: wait for Alan to merge his stuff.
+      }}
+      onCreateColumnFormula={onCreateColumnFormula}
+    />
   );
+};
 
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
+  runner,
+  onRun,
+}) => {
+  return (
+    <PreviewActionsWrapper>
+      <div>
+        <p>Use first row as header</p>
+        <Toggle
+          active={runner.getIsFirstRowHeader()}
+          onChange={(isFirstRowHeader) => {
+            runner.setIsFirstRowHeader(isFirstRowHeader);
+            onRun();
+          }}
+        />
+      </div>
+    </PreviewActionsWrapper>
+  );
+};
 
+const Preview: FC<ConnectionProps> = (props) => {
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+
+  if (!isDataDrawerOpen || props.stage !== 'map') {
+    return null;
+  }
+
+  return (
+    <>
+      <SidebarPreviewActions {...props} />
+      {createPortal(
+        <PortalledPreview {...props} />,
+        document.getElementById('integrations-portal')!
+      )}
+    </>
+  );
+};
+
+type UseConcreteIntegrationReturn = {
+  onContinue: () => void;
+  onBack: () => void;
+  onClose: () => void;
+
+  type: 'create' | 'edit';
+  stage: 'connect' | 'map';
+
+  connectionProps: ConnectionProps;
+};
+
+const useConcreteIntegration = (
+  props: ConcreteIntegrationProps
+): UseConcreteIntegrationReturn => {
+  const { type, workspaceId, connectionType, existingDataset, onReset } = props;
+  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
-
   const [info, onExecute] = useState<Array<TExecution>>([]);
-
-  const [externalData, setExternalData] = useState<
-    ExternalDataSourceFragmentFragment | undefined
-  >(undefined);
-
-  useAnalytics();
 
   const { notebookId } = useNotebookRoute();
 
-  const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType!);
-  const [loading, setLoading] = useState(false);
-  const [gen, setGen] = useState(-1);
-  const lastGen = useRef(-1);
-
-  const resultListener = useCallback(
-    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
-      if (err || res) {
-        lastGen.current = gen;
-        queries.incrementUsageWithBackend(workspaceId);
-      }
-      if (err) {
-        onExecute((v) => [...v, { status: 'error', err }]);
-      }
-      if (res) {
-        if (res.type.kind === 'type-error') {
-          const error = formatError('en-US', res.type.errorCause);
-          onExecute((v) => [...v, { status: 'error', err: error }]);
-        } else {
-          onExecute((v) => [...v, { status: 'success', ok: true }]);
-          setter({ rawResult: '', resultPreview: res });
-        }
-      }
-      setLoading(false);
-    },
-    [gen, queries, setter, workspaceId]
-  );
-
-  const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
+  const track = useClientEvents();
 
   useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || reachedLimit) return;
+    track({
+      segmentEvent: {
+        type: 'action',
+        action: 'Notebook Integrations Modal Viewed',
+        props: {
+          integration_type: connectionType as any,
+          analytics_source: 'backend',
+        },
+      },
+    });
+  }, [connectionType, track]);
+
+  const [externalData, setExternalData] =
+    useState<ConnectionProps['externalData']>(undefined);
+  const [stage, setStage] = useState<ConnectionProps['stage']>(
+    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
+  );
+
+  const [blockId] = useState(nanoid());
+  const [varName, setVarName] = useState(generatedNames());
+
+  const [loading, setLoading] = useState(false);
+  const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
+
+  const computer = useComputer();
+  const runner = useRunner(
+    notebookId,
+    computer,
+    varName,
+    blockId,
+    connectionType,
+    props.type === 'create' ? undefined : props.integrationBlock
+  );
+
+  const onCreateIntegration = useCreateIntegration(runner, props);
+
+  useEffect(() => {
+    runner.setName(varName);
+  }, [runner, varName]);
+
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, blockId, varName, undefined);
+      computer.releaseExternalData(blockId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const run = useCallback(() => {
+    if (queries.hasReachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const unsubscribe = runner.import(resultListener);
 
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [resultListener, runner, workspaceId, gen, reachedLimit]);
+    runner.import().then((res) => {
+      setLoading(false);
 
-  const run = useCallback(() => {
-    setGen((v) => v + 1);
-  }, []);
+      if (res instanceof Error) {
+        onExecute((v) => [...v, { status: 'error', err: blockId }]);
+        return;
+      }
 
-  const screen = useIntegrationScreenFactory(
+      if (res) {
+        queries.incrementUsageWithBackend(workspaceId);
+      }
+
+      onExecute((v) => [...v, { status: 'success', ok: true }]);
+    });
+  }, [blockId, queries, runner, workspaceId]);
+
+  const connectionProps: ConnectionProps = {
+    id: blockId,
     workspaceId,
+    notebookId,
+
+    connectionType,
+
     runner,
-    run,
+    onRun: run,
+
     externalData,
     setExternalData,
-    loading
-  );
 
-  useCreateIntegration(editor, runner, notebookId);
+    stage,
+
+    varName,
+
+    info,
+    onExecute,
+    onChangeVarName: setVarName,
+
+    onChangeColumnName(originalColumnName, columnName) {
+      const sanitizedColumnName = columnName.replaceAll(/[^A-z0-9_]/i, '');
+      // TODO: deals with clashes.
+
+      runner.rawColumnNameMap.set(originalColumnName, sanitizedColumnName);
+    },
+
+    onCreateColumnFormula(columnName, expression) {
+      setFormulas((f) => [...f, [columnName, expression]]);
+    },
+  };
+
+  const onBack = () => {
+    if (type === 'create') {
+      if (stage === 'map' && existingDataset == null) {
+        setStage('connect');
+      } else {
+        onReset();
+      }
+    } else {
+      throw new Error('Unreachable');
+    }
+  };
+
+  const onContinue = () => {
+    if (type === 'create' && stage === 'connect' && existingDataset == null) {
+      setStage('map');
+    } else {
+      onCreateIntegration(connectionProps);
+    }
+  };
+
+  return {
+    type,
+    stage,
+    onBack,
+    onContinue,
+    onClose: popSidebar,
+    connectionProps,
+  };
+};
+
+const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
+  const { onContinue, onBack, onClose, type, connectionProps } =
+    useConcreteIntegration(props);
+
+  useOpenDataDrawer();
 
   return (
-    <ExecutionContext.Provider value={{ info, onExecute }}>
-      <WrapperIntegrationModalDialog
-        title="Connect to your data"
-        infoPanel={
-          <UpgradeWarningBlock
-            type="queries"
-            variant="block"
-            workspaceId={workspaceId}
-          />
-        }
-        tabs={{
-          tabStage: stage,
-          connectionTabLabel: getConnectionDisplayLabel(connectionType),
-          onTabClick: (s) => setter({ stage: s }),
-        }}
-        onBack={back}
-        onContinue={next}
-        onClose={() => setSidebar({ type: 'closed' })}
-      >
-        {screen}
-      </WrapperIntegrationModalDialog>
-    </ExecutionContext.Provider>
+    <WrapperIntegrationModalDialog
+      mode={type}
+      title="Connect to your data"
+      infoPanel={
+        <UpgradeWarningBlock
+          type="queries"
+          variant="block"
+          workspaceId={props.workspaceId}
+        />
+      }
+      onBack={onBack}
+      onContinue={onContinue}
+      onClose={onClose}
+    >
+      <Connection {...connectionProps} />
+      <Preview {...connectionProps} />
+    </WrapperIntegrationModalDialog>
   );
 };
 
 const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+  const [setSidebar, popSidebar] = useNotebookMetaData((s) => [
+    s.setSidebar,
+    s.popSidebar,
+  ]);
 
   return (
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
-        {
-          <div onClick={() => setSidebar({ type: 'closed' })}>
-            <Close />
-          </div>
-        }
+        <div onClick={popSidebar}>
+          <HideMenu />
+        </div>
+        <h2>Integrations</h2>
+
+        <div onClick={() => setSidebar({ type: 'closed' })}>
+          <Close />
+        </div>
       </S.CloseIconWrapper>
       {children}
     </S.IntegrationWrapper>
+  );
+};
+
+const useOpenDataDrawer = (): void => {
+  const [onSetIntegration, onSetHeight, onCloseDataDrawer, isClosing] =
+    useNotebookWithIdState(
+      (s) =>
+        [s.setIntegration, s.setHeight, s.closeDataDrawer, s.isClosing] as const
+    );
+
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
+  useEffect(() => {
+    if (isClosing) {
+      setSidebar({ type: 'closed' });
+    }
+  }, [isClosing, setSidebar]);
+
+  useEffect(() => {
+    onSetIntegration();
+    onSetHeight(500);
+
+    return onCloseDataDrawer;
+  }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
+};
+
+const ActiveDataSets: FC<{
+  workspaceId: string;
+  onSelectDataset: (_dataset: Dataset) => void;
+}> = ({ workspaceId, onSelectDataset }) => {
+  const dataSets = useWorkspaceDatasets(workspaceId);
+
+  if (dataSets.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      css={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        'p:first-child': {
+          ...p14Regular,
+          color: cssVar('textDisabled'),
+        },
+      }}
+    >
+      <p>Active Datasets</p>
+      {dataSets.map((set) => (
+        <IntegrationItem
+          icon={<ThumbnailCsv />}
+          title={
+            set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
+          }
+          onClick={() => onSelectDataset(set)}
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
+        />
+      ))}
+    </div>
   );
 };
 
@@ -226,186 +502,43 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
  * Entry component for creating a new integration.
  */
 export const Integrations: FC<IntegrationProps> = (props) => {
-  const stage = useConnectionStore((s) => s.stage);
+  const [connectionType, setConnectionType] = useState<
+    ImportElementSource | undefined
+  >(props.type === 'edit' ? props.connectionType : undefined);
+  const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
+    undefined
+  );
 
-  useResetState();
-
-  if (stage === 'pick-integration') {
+  if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <SelectIntegration integrations={IntegrationList} />
+        <ActiveDataSets
+          workspaceId={props.workspaceId}
+          onSelectDataset={(dataset) => {
+            setExistingDataset(dataset);
+            // For now, this is the only one that can be attached.
+            setConnectionType('csv');
+          }}
+        />
+        <p
+          css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
+        >
+          All services
+        </p>
+        <SelectIntegration
+          integrations={IntegrationList}
+          onSelectIntegration={setConnectionType}
+        />
       </EmptyWrapper>
     );
   }
-
-  return <ConcreteIntegration {...props} />;
-};
-
-type EditIntegrationProps = IntegrationProps & { integrationBlockId: string };
-type ConcreteEditIntegrationProps = EditIntegrationProps & {
-  block: IntegrationTypes.IntegrationBlock;
-};
-
-const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
-  workspaceId,
-  block,
-}) => {
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
-
-  const findNode = useGlobalFindNode();
-  const findNodeEntry = useGlobalFindNodeEntry();
-
-  const controller = useEditorController();
-
-  if (findNode == null || findNodeEntry == null || controller == null) {
-    throw new Error('Needed functions cannot be null here');
-  }
-
-  const { queries } = useResourceUsage();
-
-  const [loading, setLoading] = useState(true);
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
-
-  const varName = getNodeString(block.children[0]);
-  const runner = useIntegrationRunner(
-    block.integrationType,
-    block.typeMappings,
-    block.isFirstRowHeader
-  );
-
-  // Refactor this to allow for testing.
-
-  const onEditBlock = useCallback(() => {
-    const entry = findNodeEntry((n) => n.id === block.id);
-    if (entry == null) {
-      throw new Error('Could not find the integration you are trying to edit.');
-    }
-
-    const [, path] = entry;
-
-    controller.apply({
-      type: 'set_node',
-      path,
-      properties: omit(block, ['children']),
-      newProperties: {
-        ...omit(block, ['children']),
-        typeMappings: runner.getTypes(),
-      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-    });
-
-    setSidebar({ type: 'closed' });
-  }, [block, controller, findNodeEntry, runner, setSidebar]);
-
-  const toast = useToast();
-  const [gen, setGen] = useState(0);
-  const lastGen = useRef(-1);
-
-  const resultListener = useCallback(
-    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
-      if (err || res) {
-        lastGen.current = gen;
-        queries.incrementUsageWithBackend(workspaceId);
-      }
-      if (err) {
-        toast.error(err.message);
-      }
-      if (res) {
-        if (res.type.kind === 'type-error') {
-          const error = formatError('en-US', res.type.errorCause);
-          toast.error(error);
-        } else {
-          setResult(res);
-        }
-      }
-      setLoading(false);
-    },
-    [gen, queries, toast, workspaceId]
-  );
-
-  const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
-
-  useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || hasReachedLimit) return;
-
-    setLoading(true);
-    const unsubscribe = runner.import(resultListener);
-
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [queries, resultListener, runner, workspaceId, gen, hasReachedLimit]);
-
-  const run = useCallback(() => {
-    setGen((v) => v + 1);
-  }, []);
 
   return (
-    <WrapperIntegrationModalDialog
-      title="Edit your integration"
-      infoPanel={
-        <UpgradeWarningBlock
-          type="queries"
-          variant="block"
-          workspaceId={workspaceId}
-        />
-      }
-      onBack={() => setSidebar({ type: 'closed' })}
-      onContinue={onEditBlock}
-      onClose={() => setSidebar({ type: 'closed' })}
-    >
-      <ResultPreview
-        result={result}
-        name={varName}
-        loading={loading}
-        setName={() => {
-          // not used.
-        }}
-        setTypeMapping={(index, type) => {
-          runner.setTypeIndex(index, type);
-          run();
-        }}
-        timeOfLastRun={undefined}
-        columnsToHide={[]}
-        setColumnsToHide={() => {
-          // TODO: add hide columns
-          // In another PR
-        }}
-        isFirstRowHeader={block.isFirstRowHeader}
-        setFirstRowHeader={undefined}
-      />
-    </WrapperIntegrationModalDialog>
+    <ConcreteIntegration
+      {...props}
+      onReset={() => setConnectionType(undefined)}
+      connectionType={connectionType}
+      existingDataset={existingDataset}
+    />
   );
-};
-
-/**
- * Entry component for editing an existing integration.
- *
- * We don't allow complete editing (such as changing URL), but we
- * allow changing types.
- */
-export const EditIntegration: FC<EditIntegrationProps> = (props) => {
-  const findNode = useGlobalFindNode();
-  if (findNode == null) {
-    return (
-      <EmptyWrapper>
-        Sorry, cannot edit integration. Please contact support.
-      </EmptyWrapper>
-    );
-  }
-
-  const block = findNode((n) => n.id === props.integrationBlockId) as
-    | IntegrationTypes.IntegrationBlock
-    | undefined;
-
-  if (block == null || block.type !== 'integration-block') {
-    return (
-      <EmptyWrapper>
-        Sorry, this integration seems to not exist in your notebook.
-      </EmptyWrapper>
-    );
-  }
-
-  return <ConcreteEditIntegration {...props} block={block} />;
 };

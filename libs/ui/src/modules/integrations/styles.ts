@@ -1,15 +1,21 @@
 import styled from '@emotion/styled';
-import { cssVar, mobileQuery, smallestMobile } from '../../primitives';
+import {
+  cssVar,
+  mobileQuery,
+  p14Regular,
+  smallestMobile,
+} from '../../primitives';
+import { noTrackScrollbarStyles } from '../../styles/scrollbars';
 
 export const S = {
-  IntegrationWrapper: styled.div({
+  IntegrationWrapper: styled.div(noTrackScrollbarStyles, {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     width: '500px',
-    height: '662px',
     maxHeight: 'calc(100vh - 40px)',
     padding: '32px',
+    overflowY: 'auto',
     gap: '20px',
 
     border: `1px solid ${cssVar('backgroundDefault')}`,
@@ -23,23 +29,22 @@ export const S = {
     },
   }),
   CloseIconWrapper: styled.div({
-    height: '30px',
     display: 'flex',
-
-    justifyContent: 'right',
     alignItems: 'center',
-
     width: '100%',
 
-    div: {
-      marginLeft: 'auto',
+    h2: { ...p14Regular, color: cssVar('textTitle') },
+
+    // back button + close button
+    svg: {
+      stroke: cssVar('textTitle'),
       width: '16px',
       height: '16px',
-      display: 'grid',
-      borderRadius: 4,
-      ':hover': {
-        backgroundColor: cssVar('backgroundHeavy'),
-      },
+      cursor: 'pointer',
+    },
+
+    'div:last-child': {
+      marginLeft: 'auto',
     },
   }),
 } as const;

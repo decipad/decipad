@@ -3,9 +3,12 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
-import { useConnectionStore } from '@decipad/react-contexts';
-import { nanoid } from 'nanoid';
-import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import {
+  CodeRunner,
+  GenericContainerRunner,
+  CSVRunner,
+  LegacyRunner,
+} from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -25,18 +28,16 @@ export function getNotionDataLink(notionDatabaseId: string): string {
 }
 
 function getDefaultBlock(
-  runner: GenericContainerRunner
+  runner: GenericContainerRunner,
+  varName: string
 ): IntegrationTypes.IntegrationBlock {
-  const store = useConnectionStore.getState();
-
   return {
-    id: nanoid(),
+    id: runner.getId(),
     type: ELEMENT_INTEGRATION,
-    children: [{ text: store.varName }],
+    children: [{ text: varName }],
     typeMappings: runner.getTypes(),
-    latestResult: store.rawResult!,
-    timeOfLastRun: store.timeOfLastRun,
-    columnsToHide: store.columnsToHide,
+    timeOfLastRun: null,
+    columnsToHide: [],
     isFirstRowHeader: runner.getIsFirstRowHeader(),
     integrationType: {} as any, // we can do this because we are about to override this.
   };
@@ -51,9 +52,10 @@ function getDefaultBlock(
  */
 export function getNewIntegration(
   type: ImportElementSource,
+  varName: string,
   runner: GenericContainerRunner
 ): IntegrationTypes.IntegrationBlock {
-  const defaultBlock = getDefaultBlock(runner);
+  const defaultBlock = getDefaultBlock(runner, varName);
 
   switch (type) {
     case 'codeconnection': {
@@ -67,7 +69,7 @@ export function getNewIntegration(
       return defaultBlock;
     }
     case 'mysql': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'mysql',
@@ -80,7 +82,7 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'notion',
@@ -91,7 +93,7 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'gsheets',
@@ -105,8 +107,8 @@ export function getNewIntegration(
     }
 
     case 'csv': {
-      if (!(runner instanceof URLRunner)) {
-        throw new Error('Need URLRunner');
+      if (!(runner instanceof CSVRunner)) {
+        throw new Error('Need CSVRunner');
       }
 
       defaultBlock.typeMappings = runner.getTypes();

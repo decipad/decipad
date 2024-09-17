@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useExecutionContext, useResourceUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
 import { useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
@@ -8,54 +8,60 @@ import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
-import { URLRunner } from '../../runners/types';
+import { LegacyRunner } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
+import styled from '@emotion/styled';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
-export const SQLConnection: FC<ConnectionProps> = ({
-  runner,
-  workspaceId,
+export const SQLConnectionPicker: FC<ConnectionProps> = ({
   externalData,
   setExternalData,
-  onRun,
+  workspaceId,
+  runner,
 }) => {
-  assertInstanceOf(runner, URLRunner);
-
-  const nav = useNavigate();
+  assertInstanceOf(runner, LegacyRunner);
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
-  const { queries } = useResourceUsage();
-  const [query, setQuery] = useState(runner.getQuery());
-  const { info, onExecute } = useExecutionContext();
+  const nav = useNavigate();
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <div>
-        <OptionsList
-          name={externalData?.dataSourceName ?? undefined}
-          label="Select SQL Connection"
-          selections={conn.map((c) => ({
-            ...c,
-            name: c.dataSourceName ?? '',
-          }))}
-          onSelect={(c) => {
-            runner.setUrl(c.dataUrl!);
-            setExternalData(c);
-          }}
-          extraOption={{
-            label: '+ SQL Connection',
-            callback() {
-              nav(
-                workspaces({})
-                  .workspace({ workspaceId })
-                  .connections({})
-                  .sqlConnections({}).$
-              );
-            },
-          }}
-        />
-      </div>
+    <div>
+      <OptionsList
+        name={externalData?.dataSourceName ?? undefined}
+        label="Select SQL Connection"
+        selections={conn.map((c) => ({
+          ...c,
+          name: c.dataSourceName ?? '',
+        }))}
+        onSelect={(c) => {
+          runner.setUrl(c.dataUrl!);
+          setExternalData(c);
+        }}
+        extraOption={{
+          label: '+ SQL Connection',
+          callback() {
+            nav(
+              workspaces({})
+                .workspace({ workspaceId })
+                .connections({})
+                .sqlConnections({}).$
+            );
+          },
+        }}
+      />
+    </div>
+  );
+};
+
+export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun, info }) => {
+  assertInstanceOf(runner, URLRunner);
+
+  const { queries } = useResourceUsage();
+  const [query, setQuery] = useState(runner.getQuery());
+
+  return (
+    <SQLConnectionWrapper>
       <CodeEditor
         code={query}
         setCode={(q) => {
@@ -64,7 +70,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
         }}
         lang="sql"
         log={info}
-        setLog={onExecute}
       />
       <TextAndIconButton
         text="Run"
@@ -76,6 +81,13 @@ export const SQLConnection: FC<ConnectionProps> = ({
       >
         <Play />
       </TextAndIconButton>
-    </div>
+    </SQLConnectionWrapper>
   );
 };
+
+const SQLConnectionWrapper = styled.div({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});

@@ -1,237 +1,152 @@
 import type { Result } from '@decipad/language-interfaces';
-import type { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
-import type { IntegrationStore } from '@decipad/react-contexts';
-import type { FC } from 'react';
-import { useCallback } from 'react';
-import { css } from '@emotion/react';
+import { useState, type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
   LiveCode,
   LoadingIndicator,
-  Toggle,
   VariableTypeMenu,
-  cssVar,
-  getStringType,
-  p12Medium,
-  p16Regular,
 } from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
-import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
-import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
+import {
+  ChangeVariableTypeButton,
+  ResultPreviewTableWrapper,
+  ResultPreviewVariableWrapper,
+} from './styles';
+import { assert } from '@decipad/utils';
+import {
+  ChangableTableOptions,
+  ConnectionTable,
+} from '../integration/ConnectionTable/ConnectionTable';
+import { useComputer } from '@decipad/editor-hooks';
 
-interface ResultPreviewProps {
-  result?: Result.Result;
-  loading: boolean;
+type ResultPreviewCommonProps = {
+  id: string;
   name: string;
-  setName: (n: string) => void;
-  setTypeMapping: (index: number, type: SimpleTableCellType) => void;
-  timeOfLastRun: IntegrationStore['timeOfLastRun'];
+  onChangeName: (name: string) => void;
+} & ChangableTableOptions;
 
-  columnsToHide: Array<string>;
-  setColumnsToHide: (newColumnsToHide: Array<string>) => void;
+type ConcreteResultPreview = ResultPreviewCommonProps & {
+  result: Result.Result | undefined;
+};
 
-  isFirstRowHeader: boolean;
+const ResultPreviewPending: FC = () => {
+  return <LoadingIndicator />;
+};
 
-  // if undefined, then we disable changing the input.
-  setFirstRowHeader?: (value: boolean) => void;
-}
+const ResultPreviewUndefinedResult: FC = () => {
+  return <>No result to preview, did you forget to run the integration?</>;
+};
 
-export const ResultPreview: FC<ResultPreviewProps> = ({
+const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   result,
-  loading,
+
   name,
-  setName,
-  setTypeMapping,
-  timeOfLastRun,
+  onChangeName,
 
-  columnsToHide,
-  setColumnsToHide,
-
-  isFirstRowHeader,
-  setFirstRowHeader,
+  onChangeColumnType,
+  onToggleHideColumn,
+  onChangeColumnName,
+  onCreateColumnFormula,
 }) => {
-  const onChangeColumnType = useCallback(
-    (index: number, type: TableCellType | undefined) => {
-      if (!type) return;
+  assert(result != null, 'unreachable');
+  assert(result.type.kind === 'table', 'should always be table result');
 
-      setTypeMapping(index, type as SimpleTableCellType);
-    },
-    [setTypeMapping]
-  );
-
-  // Changing the type when result is not a table
-  const onChangeType = useCallback(
-    (type: TableCellType | undefined) => {
-      onChangeColumnType(0, type);
-    },
-    [onChangeColumnType]
-  );
-
-  const shouldDisplayPreview = result != null;
-  const isVariableResult =
-    result &&
-    result.type.kind !== 'materialized-table' &&
-    result.type.kind !== 'table';
+  const [formulaValue, setFormulaValue] = useState('');
 
   return (
-    <div
-      css={resultPreviewWrapperStyles(!!isVariableResult)}
-      data-testId="result-preview"
-    >
-      {!isVariableResult && (
-        <div css={useFirstRowAsHeaderStyles}>
-          <label>Use first row as header</label>
-          <Toggle
-            variant="toggle"
-            active={isFirstRowHeader}
-            onChange={setFirstRowHeader}
-          ></Toggle>
-        </div>
-      )}
-      {shouldDisplayPreview && (
-        <LiveCode
-          type={result.type.kind}
-          meta={
-            timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
-          }
-        >
-          <ContentEditableInput
-            value={name}
-            onChange={(newValue) => {
-              setName(newValue);
-            }}
-          />
-        </LiveCode>
-      )}
-      <div css={[isVariableResult && variableResultStyles, maxWidthParaStyles]}>
-        {shouldDisplayPreview ? (
-          <>
-            <CodeResult
-              type={result.type}
-              value={result.value}
-              meta={result.meta}
-              variant="block"
-              isResultPreview
-              isLiveResult
-              onChangeColumnType={onChangeColumnType}
-              onHideColumn={(colName) => {
-                const newColsToHide = [...columnsToHide];
+    <ResultPreviewTableWrapper data-testid="result-preview">
+      <LiveCode type="table" meta={[]}>
+        <ContentEditableInput value={name} onChange={onChangeName} />
+      </LiveCode>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
 
-                const existingIndex = newColsToHide.findIndex(
-                  (v) => v === colName
-                );
-
-                if (existingIndex !== -1) {
-                  newColsToHide.splice(existingIndex, 1);
-                } else {
-                  newColsToHide.push(colName);
-                }
-
-                setColumnsToHide(newColsToHide);
-              }}
-            />
-            {isVariableResult && (
-              <VariableTypeMenu
-                trigger={
-                  <button css={categoryAndCaretIntegrationStyles}>
-                    <span
-                      css={{
-                        width: 14,
-                        display: 'grid',
-                      }}
-                      data-testid="type-picker-button"
-                    >
-                      <Settings />
-                    </span>
-                    <span>Settings</span>
-                  </button>
-                }
-                onChangeType={onChangeType}
-                type={result.type || getStringType()}
-              />
-            )}
-          </>
-        ) : loading ? (
-          <LoadingIndicator />
-        ) : (
-          'No results to preview. Did you forget to run?'
-        )}
-      </div>
-    </div>
+          onCreateColumnFormula('test', formulaValue);
+        }}
+      >
+        <input
+          value={formulaValue}
+          onChange={(e) => setFormulaValue(e.target.value)}
+        />
+      </form>
+      <ConnectionTable
+        type="allow-changes"
+        tableResult={result as Result.Result<'table'>}
+        onChangeColumnType={onChangeColumnType}
+        onToggleHideColumn={onToggleHideColumn}
+        onChangeColumnName={onChangeColumnName}
+        onCreateColumnFormula={onCreateColumnFormula}
+      />
+    </ResultPreviewTableWrapper>
   );
 };
 
-const buttonLook = {
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  backgroundColor: cssVar('backgroundSubdued'),
-  cursor: 'pointer',
-  ':hover, :focus': {
-    backgroundColor: cssVar('backgroundHeavy'),
-  },
+const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
+  result,
+  name,
+  onChangeName,
+  onChangeColumnType,
+}) => {
+  assert(result != null, 'unreachable');
+
+  return (
+    <ResultPreviewVariableWrapper>
+      <LiveCode type="table" meta={[]}>
+        <ContentEditableInput value={name} onChange={onChangeName} />
+      </LiveCode>
+      <CodeResult {...result} variant="block" isResultPreview isLiveResult />
+      <VariableTypeMenu
+        trigger={
+          <ChangeVariableTypeButton>
+            <span data-testid="type-picker-button">
+              <Settings />
+            </span>
+            <span>Settings</span>
+          </ChangeVariableTypeButton>
+        }
+        onChangeType={(type) => onChangeColumnType(0, type)}
+        type={result.type}
+      />
+    </ResultPreviewVariableWrapper>
+  );
 };
 
-const categoryAndCaretIntegrationStyles = css(
-  p12Medium,
-  hideOnPrint,
-  buttonLook,
-  {
-    display: 'inline-flex',
-    gap: 4,
-    padding: '2px 4px',
-    alignItems: 'center',
+const isRectangularTable = (result: Result.Result): boolean => {
+  if (result.type.kind !== 'table') {
+    return false;
   }
-);
 
-const variableResultStyles = css({
-  display: 'flex',
-  flexGrow: '1',
-  gap: 8,
-  alignItems: 'center',
-  justifyContent: 'space-between',
-});
+  const columnKinds = result.type.columnTypes.map((c) => c.kind);
 
-const resultPreviewContainerStyles = css(
-  {
-    display: 'flex',
-    gap: 8,
-    border: `1px solid ${cssVar('backgroundDefault')}`,
-    borderRadius: 12,
-    padding: 16,
-    div: {
-      margin: 0,
-    },
-  },
-  deciOverflowStyles
-);
-
-const resultPreviewWrapperStyles = (isVariableResult: boolean) =>
-  css(
-    resultPreviewContainerStyles,
-    isVariableResult && {
-      flexDirection: 'row',
-      width: '100%',
-    },
-    !isVariableResult && {
-      flexDirection: 'column',
-      height: '100%',
-    }
+  return columnKinds.every(
+    (c) =>
+      c !== 'column' &&
+      c !== 'table' &&
+      c !== 'materialized-column' &&
+      c !== 'materialized-table'
   );
+};
 
-const maxWidthParaStyles = css(deciOverflowStyles, {
-  width: '100%',
-  overflowX: 'auto',
-  span: {
-    maxWidth: 400,
-    overflow: 'initial',
-    whiteSpace: 'normal',
-  },
-});
+export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
+  const computer = useComputer();
+  const result = computer.getBlockIdResult$.use(props.id);
 
-const useFirstRowAsHeaderStyles = css(p16Regular, {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  height: '32px',
-});
+  if (result?.result == null) {
+    return <ResultPreviewUndefinedResult />;
+  }
+
+  switch (result?.result?.type.kind) {
+    case 'pending':
+      return <ResultPreviewPending />;
+    case 'table':
+      return isRectangularTable(result.result) ? (
+        <ResultPreviewTable {...props} result={result?.result} />
+      ) : (
+        <>Non rectangular table</>
+      );
+    default:
+      return <ResultPreviewVariable {...props} result={result?.result} />;
+  }
+};
