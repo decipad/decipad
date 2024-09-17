@@ -570,6 +570,7 @@ test.describe('staging operation performance checks', () => {
         )
         .toBeLessThanOrEqual(3_000);
       await page.getByText('Hide data').last().click();
+      await notebook.deleteBlock(2);
     });
 
     await test.step('Operations column + another column unitless', async () => {
@@ -594,6 +595,7 @@ test.describe('staging operation performance checks', () => {
         )
         .toBeLessThanOrEqual(4_000);
       await page.getByText('Hide data').last().click();
+      await notebook.deleteBlock(2);
     });
 
     await test.step('Operations column - number unitless', async () => {
@@ -616,9 +618,9 @@ test.describe('staging operation performance checks', () => {
         )
         .toBeLessThanOrEqual(3_000);
       await page.getByText('Hide data').last().click();
+      await notebook.deleteBlock(2);
     });
 
-    /*
     await test.step('Operations column - another column unitless', async () => {
       performance.sampleStart('Operations column - another column unitless');
       await notebook.addFormula(
@@ -627,7 +629,7 @@ test.describe('staging operation performance checks', () => {
       );
       performance.sampleStart('Operations column - another column unitless');
       await page.getByText('Show data').last().click();
-      await expect(page.getByTestId('number-result:0')).toBeVisible();
+      await expect(page.getByTestId('number-result:0').last()).toBeVisible();
 
       performance.sampleEnd('Operations column - another column unitless');
       expect
@@ -639,8 +641,8 @@ test.describe('staging operation performance checks', () => {
         )
         .toBeLessThanOrEqual(3_000);
       await page.getByText('Hide data').last().click();
+      await notebook.deleteBlock(2);
     });
-    */
   });
 });
 
