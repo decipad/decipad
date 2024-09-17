@@ -82,12 +82,6 @@ export const StyledTable = styled.table(
   generalStyles
 );
 
-export const TableWrapper = styled.div({
-  width: '500px',
-  overflowX: 'auto',
-  whiteSpace: 'nowrap',
-});
-
 export const StyledFooter = styled.tfoot({
   backgroundColor: cssVar('backgroundSubdued'),
 
