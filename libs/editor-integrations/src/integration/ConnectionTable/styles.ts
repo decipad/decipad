@@ -39,7 +39,7 @@ const spacingStyles = css({
 
   'th, td': {
     padding: '4px 8px',
-    height: '36px',
+    height: '40px',
     verticalAlign: 'middle',
   },
 
@@ -82,10 +82,10 @@ export const StyledTable = styled.table(
   generalStyles
 );
 
-export const StyledFooterPageControl = styled.div({
-  display: 'flex',
-  gap: '4px',
-  alignItems: 'center',
+export const TableWrapper = styled.div({
+  width: '500px',
+  overflowX: 'auto',
+  whiteSpace: 'nowrap',
 });
 
 export const StyledFooter = styled.tfoot({
