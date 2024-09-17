@@ -91,13 +91,13 @@ pub fn internal_parse_csv(
                     .into_iter()
                     .map(|value| {
                         let value = value.trim();
-                        let float_value = value
+                        value
                             .parse::<f64>()
-                            .map_err(|err| format!("{err:?} - '{value}'"))
-                            .expect("could not parse inferred col")
-                            .round();
-
-                        DeciResult::Fraction(float_value as _, 1)
+                            .map(|val| DeciResult::Fraction(val.round() as _, 1))
+                            .unwrap_or_else(|err| {
+                                log!("error parsing number: {err:?}");
+                                DeciResult::TypeError
+                            })
                     })
                     .collect(),
             ),
