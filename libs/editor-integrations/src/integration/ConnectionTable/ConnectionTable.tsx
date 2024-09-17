@@ -1,5 +1,5 @@
 import { formatResultPreview } from '@decipad/format';
-import { all } from '@decipad/generator-utils';
+import { all, count } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import {
@@ -56,7 +56,19 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
     )
   );
 
-  if (rows == null) {
+  const rowCount = useResolved(
+    useMemo(async () => {
+      if (tableResult.type.rowCount != null) {
+        return tableResult.type.rowCount;
+      }
+
+      const firstColumn = tableResult.value[0];
+
+      return count(firstColumn());
+    }, [tableResult.type.rowCount, tableResult.value])
+  );
+
+  if (rows == null || rowCount == null) {
     return null;
   }
 
@@ -90,16 +102,9 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
           <td colSpan={tableResult.value.length}>
             <PaginationControl
               startAt={1}
-              maxPages={
-                tableResult.type.rowCount != null
-                  ? Math.ceil(tableResult.type.rowCount / PAGE_SIZE)
-                  : -1
-              }
+              maxPages={Math.ceil(rowCount / PAGE_SIZE)}
               page={page}
-              onPageChange={(newPage) => {
-                console.log(newPage);
-                setPage(newPage);
-              }}
+              onPageChange={setPage}
             />
           </td>
         </tr>
@@ -176,9 +181,6 @@ const spacingStyles = css({
 });
 
 const generalStyles = css({
-  // TODO: remove, used for testing
-  marginBottom: 100,
-
   th: p13Medium,
   td: p14Medium,
 

@@ -31,6 +31,7 @@ import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
   CodeError,
+  CodeResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
@@ -164,9 +165,6 @@ export const IntegrationBlock: PlateComponent = ({
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
-      {result?.type.kind === 'table' && (
-        <ConnectionTable tableResult={result as Result.Result<'table'>} />
-      )}
       <UIIntegrationBlock
         meta={
           element.timeOfLastRun
@@ -202,8 +200,14 @@ export const IntegrationBlock: PlateComponent = ({
             tooltip: `${showData ? 'Hide' : 'Show'} table`,
           },
         ]}
-        displayResults={showData}
         result={result}
+        resultPreview={
+          !showData ? null : result?.type.kind === 'table' ? (
+            <ConnectionTable tableResult={result as Result.Result<'table'>} />
+          ) : result != null ? (
+            <CodeResult {...result} />
+          ) : null
+        }
       >
         {children}
       </UIIntegrationBlock>
