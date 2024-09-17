@@ -279,76 +279,76 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                   Only people with the link can view this document. You can
                   gather basic analytics on who views the document.
                 </S.TabDescription>
-                <S.ButtonFlexContainer>
-                  {isPremium ? (
-                    <>
-                      <S.ButtonFlexContainer>
-                        <Button
-                          onClick={() => {
-                            setUpdating(true);
-                            upsertAlias(aliasName);
-                            onUpdatePublish(notebookId, 'PUBLIC');
-                            toast('Link created', 'success');
-                            clientEvent({
-                              segmentEvent: {
-                                type: 'action',
-                                action: 'Notebook shared (private)',
-                                props: {
-                                  analytics_source: 'frontend',
-                                },
-                              },
-                            });
-                            setUpdating(false);
-                          }}
-                          disabled={updating}
-                        >
-                          {updating && <Spinner />}
-                          Create link
-                        </Button>
-                      </S.ButtonFlexContainer>
 
-                      <S.LabelAndInputContainer>
-                        <S.Label>Link Name</S.Label>
-                        <input
-                          type="text"
-                          css={aliasInputStyles}
-                          value={aliasName}
-                          onChange={(e) => {
-                            const newAlias = e.target.value;
-                            setAliasName(newAlias);
-                            upsertAlias(newAlias);
-                          }}
-                          disabled={updating}
-                        />
-                        <S.Label>
-                          https://app.decipad.com/n/
-                          <S.StrongText>{aliasUrl}</S.StrongText>
-                        </S.Label>
-                      </S.LabelAndInputContainer>
-                      <PublishControls
-                        notebookId={notebookId}
-                        allowDuplicate={allowDuplicate}
-                        isPremium={isPremium}
-                        publishedStatus={publishingState}
-                        onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                        linkType="private"
+                {isPremium ? (
+                  <>
+                    <S.ButtonFlexContainer>
+                      <Button
+                        onClick={() => {
+                          setUpdating(true);
+                          upsertAlias(aliasName);
+                          onUpdatePublish(notebookId, 'PUBLIC');
+                          toast('Link created', 'success');
+                          clientEvent({
+                            segmentEvent: {
+                              type: 'action',
+                              action: 'Notebook shared (private)',
+                              props: {
+                                analytics_source: 'frontend',
+                              },
+                            },
+                          });
+                          setUpdating(false);
+                        }}
+                        disabled={updating}
+                      >
+                        {updating && <Spinner />}
+                        Create link
+                      </Button>
+                    </S.ButtonFlexContainer>
+
+                    <S.LabelAndInputContainer>
+                      <S.Label>Link Name</S.Label>
+                      <input
+                        type="text"
+                        css={aliasInputStyles}
+                        value={aliasName}
+                        onChange={(e) => {
+                          const newAlias = e.target.value;
+                          setAliasName(newAlias);
+                          upsertAlias(newAlias);
+                        }}
+                        disabled={updating}
                       />
-                      <S.ButtonFlexContainer>
-                        {deleteButton}
-                        {publishedVersionState !== 'up-to-date' &&
-                          refreshButton}
-                        {copyToClipboardButton}
-                      </S.ButtonFlexContainer>
-                    </>
-                  ) : (
+                      <S.Label>
+                        https://app.decipad.com/n/
+                        <S.StrongText>{aliasUrl}</S.StrongText>
+                      </S.Label>
+                    </S.LabelAndInputContainer>
+                    <PublishControls
+                      notebookId={notebookId}
+                      allowDuplicate={allowDuplicate}
+                      isPremium={isPremium}
+                      publishedStatus={publishingState}
+                      onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                      linkType="private"
+                    />
+                    <S.ButtonFlexContainer>
+                      {deleteButton}
+                      {publishedVersionState !== 'up-to-date' && refreshButton}
+                      {copyToClipboardButton}
+                    </S.ButtonFlexContainer>
+                  </>
+                ) : (
+                  <S.ButtonFlexContainer>
                     <Button
                       onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
                       type="primaryBrand"
                     >
                       Upgrade to share a private link
                     </Button>
-                  )}
-                </S.ButtonFlexContainer>
+                  </S.ButtonFlexContainer>
+                )}
               </S.TabContents>
             </TabsContent>
           </TabsRoot>

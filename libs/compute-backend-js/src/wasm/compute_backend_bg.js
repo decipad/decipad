@@ -365,24 +365,20 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_83(arg0, arg1) {
-    wasm.wasm_bindgen__convert__closures__invoke0_mut__hf9a8fb9d66219d0b(arg0, arg1);
-}
-
-function __wbg_adapter_118(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_119(arg0, arg1, arg2, arg3, arg4) {
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h8996fa0a21739f86(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_133(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_134(arg0, arg1, arg2, arg3) {
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h4aa2f52d956981ec(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
 /**
 */
-export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
+export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
 /**
 */
-export const ComputeErrors = Object.freeze({ IncorrectType:0,"0":"IncorrectType",UnknownId:1,"1":"UnknownId",InferError:2,"2":"InferError", });
+export const DeciType = Object.freeze({ Number:0,"0":"Number",String:1,"1":"String",Boolean:2,"2":"Boolean",Column:3,"3":"Column",Table:4,"4":"Table", });
 
 const ComputeBackendFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
@@ -504,13 +500,53 @@ export class ComputeBackend {
     *     * @throws Rust Result are exceptions in JS.
     *
     * @param {string} id
-    * @returns {number}
+    * @returns {object}
     */
     sum(id) {
         const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.computebackend_sum(this.__wbg_ptr, ptr0, len0);
-        return ret;
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    min(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_min(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    max(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_max(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    average(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_average(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
+    }
+    /**
+    * @param {string} id
+    * @returns {object}
+    */
+    median(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.computebackend_median(this.__wbg_ptr, ptr0, len0);
+        return takeObject(ret);
     }
     /**
     * @param {object} result
@@ -832,24 +868,6 @@ export function __wbindgen_string_get(arg0, arg1) {
     getInt32Memory0()[arg0 / 4 + 0] = ptr1;
 };
 
-export function __wbg_wbgtestinvoke_8c20f4132af2bded() { return handleError(function (arg0, arg1) {
-    try {
-        var state0 = {a: arg0, b: arg1};
-        var cb0 = () => {
-            const a = state0.a;
-            state0.a = 0;
-            try {
-                return __wbg_adapter_83(a, state0.b, );
-            } finally {
-                state0.a = a;
-            }
-        };
-        __wbg_test_invoke(cb0);
-    } finally {
-        state0.a = state0.b = 0;
-    }
-}, arguments) };
-
 export function __wbg_static_accessor_document_d4b6ae7f5578480f() {
     const ret = document;
     return addHeapObject(ret);
@@ -1013,7 +1031,7 @@ export function __wbg_forEach_2be8de7347d63332(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_118(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_119(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1046,7 +1064,7 @@ export function __wbg_new_81740750da40724f(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_133(a, state0.b, arg0, arg1);
+                return __wbg_adapter_134(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1207,8 +1225,8 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper887(arg0, arg1, arg2) {
-    const ret = makeMutClosure(arg0, arg1, 201, __wbg_adapter_28);
+export function __wbindgen_closure_wrapper872(arg0, arg1, arg2) {
+    const ret = makeMutClosure(arg0, arg1, 193, __wbg_adapter_28);
     return addHeapObject(ret);
 };
 
