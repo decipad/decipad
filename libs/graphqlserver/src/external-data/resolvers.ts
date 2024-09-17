@@ -1,6 +1,5 @@
 import tables, { timestamp } from '@decipad/tables';
 import type { Resolvers } from '@decipad/graphqlserver-types';
-import { getDefined } from '@decipad/utils';
 import {
   authUrlFor,
   dataUrlFor,
@@ -10,7 +9,7 @@ import { resource } from '@decipad/backend-resources';
 import Boom from '@hapi/boom';
 import {
   provider as externalDataProvider,
-  saveExternalKey,
+  renewKey,
 } from '@decipad/externaldata';
 import { getExternalDataWorkspace } from './helpers';
 import { externaldata } from '@decipad/services';
@@ -29,9 +28,15 @@ const FIVE_MINUTES = 5 * 60;
 const resolvers: Resolvers = {
   Query: {
     async getExternalDataSource(pad, input, context) {
-      return getDefined(
-        await externalDataResource.getById(pad, input, context)
+      const externalDataSource = await externalDataResource.getById(
+        pad,
+        input,
+        context
       );
+      if (externalDataSource == null) {
+        throw Boom.notFound('External data source not found');
+      }
+      return externalDataSource;
     },
     getExternalDataSources: async (_, { notebookId }, context) => {
       await notebooks.expectAuthorizedForGraphql({
@@ -80,7 +85,7 @@ const resolvers: Resolvers = {
       if (dataSource.name === TEMP_CONNECTION_NAME) {
         return externalDataResource.create(
           _,
-          { ...dataSource, expires_at: timestamp() + FIVE_MINUTES },
+          { ...dataSource, expiresAt: timestamp() + FIVE_MINUTES },
           context
         );
       }
@@ -100,7 +105,7 @@ const resolvers: Resolvers = {
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
     shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
 
-    async refreshExternalDataToken(_, { id }, context) {
+    async refreshExternalDataToken(_, { id }) {
       const data = await tables();
       const externalData = await data.externaldatasources.get({ id });
       if (externalData == null) {
@@ -119,37 +124,23 @@ const resolvers: Resolvers = {
       const refreshKey = keys.find((k) => k.refresh_token != null);
 
       if (refreshKey == null) {
-        throw Boom.badRequest(
-          'No refresh key found, unable to refresh access token.'
+        throw Boom.notFound(
+          'Could not find a refresh key with a refresh token for this external data source.'
         );
       }
-
       const provider = externalDataProvider(externalData.provider);
       if (provider == null) {
         throw Boom.badRequest(
           `External data with ID ${id} does not have a provider.`
         );
       }
+      const renewedKey = await renewKey(refreshKey, provider);
 
-      // TODO: Refactor. Type narrowing should be done another way.
-      if (provider.type !== 'gsheets') {
-        throw Boom.badRequest('cant refresh this.');
+      if (renewedKey == null) {
+        throw Boom.badRequest('Could not renew access key');
       }
 
-      const { scope, accessToken, expiresIn, tokenType } =
-        await provider.refreshAccessToken(refreshKey.refresh_token!);
-
-      // TODO: Refactor to go into own provider
-      await saveExternalKey({
-        externalDataSource: externalData,
-        userId: context.user!.id,
-        tokenType,
-        scope,
-        accessToken,
-        expiresIn,
-      });
-
-      return accessToken;
+      return renewedKey.access_token;
     },
   },
 
