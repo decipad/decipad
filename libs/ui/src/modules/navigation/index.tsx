@@ -132,7 +132,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   </Styled.IconWrapper>
                   <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
                 </Styled.ItemWrapper>
-                {[
+                {section.id === selectedSection && [
                   notebooksPerSection.map((notebook) => {
                     const { id, name } = notebook;
                     const href = notebooksRouting({}).notebook({
