@@ -4,10 +4,11 @@ import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
+import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
+// eslint-disable-next-line no-restricted-imports
+import { createResizableArrayBuffer } from '@decipad/language-utils';
 import type { RemoteValueStore } from '../types';
 import { maxBufferSize, pageSize } from './defaultConfig';
-import { encodeString, valueEncoder } from '@decipad/remote-computer-codec';
-import { createResizableArrayBuffer } from '@decipad/language-utils';
 
 export const createValueEncoder = (remoteValueStore: RemoteValueStore) => {
   const recursiveSerializeRemoteValue = async (
