@@ -4,7 +4,7 @@ import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import { PaginationControl, getTypeIcon } from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
-import { StyledTable } from './styles';
+import { StyledFooter, StyledTable } from './styles';
 
 export type ConnectionTableProps = {
   tableResult: Result.Result<'table'>;
@@ -97,18 +97,24 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
           </tr>
         ))}
       </tbody>
-      <tfoot>
+      <StyledFooter>
         <tr>
           <td colSpan={tableResult.value.length}>
-            <PaginationControl
-              startAt={1}
-              maxPages={Math.ceil(rowCount / PAGE_SIZE)}
-              page={page}
-              onPageChange={setPage}
-            />
+            <div>
+              <PaginationControl
+                startAt={1}
+                maxPages={Math.ceil(rowCount / PAGE_SIZE)}
+                page={page}
+                onPageChange={setPage}
+              />
+              <span>
+                {rowCount} rows, previewing rows {(page - 1) * PAGE_SIZE + 1} to{' '}
+                {page * PAGE_SIZE}
+              </span>
+            </div>
           </td>
         </tr>
-      </tfoot>
+      </StyledFooter>
     </StyledTable>
   );
 };

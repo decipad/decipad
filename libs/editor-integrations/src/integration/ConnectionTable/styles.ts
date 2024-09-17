@@ -81,3 +81,23 @@ export const StyledTable = styled.table(
   spacingStyles,
   generalStyles
 );
+
+export const StyledFooterPageControl = styled.div({
+  display: 'flex',
+  gap: '4px',
+  alignItems: 'center',
+});
+
+export const StyledFooter = styled.tfoot({
+  backgroundColor: cssVar('backgroundSubdued'),
+
+  tr: {
+    td: {
+      div: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+      },
+    },
+  },
+});
