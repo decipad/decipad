@@ -1,7 +1,6 @@
 import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 
 const borderStyles = css({
   borderRadius: 8,
@@ -37,9 +36,6 @@ const borderStyles = css({
 
 const spacingStyles = css({
   tableLayout: 'auto',
-
-  marginLeft: '60px',
-  marginRight: '60px',
 
   'th, td': {
     padding: '4px 8px',
@@ -86,12 +82,10 @@ export const StyledTable = styled.table(
   generalStyles
 );
 
-export const TableWrapper = styled.div(noTrackScrollbarStyles, {
-  width: cssVar('editorWidth'),
+export const TableWrapper = styled.div({
+  width: '500px',
   overflowX: 'auto',
   whiteSpace: 'nowrap',
-  position: 'relative',
-  transform: 'translateX(-300px)',
 });
 
 export const StyledFooter = styled.tfoot({
