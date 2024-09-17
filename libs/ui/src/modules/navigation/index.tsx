@@ -1,10 +1,13 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { FC, useState } from 'react';
 import { notebooks as notebooksRouting } from '@decipad/routing';
-import { useCreateNotebookMutation } from '@decipad/graphql-client';
+import {
+  PermissionType,
+  useCreateNotebookMutation,
+} from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { initNewDocument } from '@decipad/docsync';
-import { Folder, Sheet, Add } from '../../icons';
+import { Folder, Sheet, Add, Ellipsis } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider, Spinner, Tooltip } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
@@ -13,6 +16,7 @@ import { SectionItem } from '../workspace/SectionItem/SectionItem';
 import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
 import { useNavigate } from 'react-router-dom';
+import { NotebookOptions } from '../topbar';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
@@ -22,6 +26,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebooks,
   workspaceId,
   notebookId,
+  workspaces,
+  actions,
+  onDuplicate,
 }) => {
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
@@ -132,16 +139,40 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                       notebook: { id, name },
                     }).$;
                     return (
-                      <Anchor href={href} key={`notebook-item-${notebook.id}`}>
-                        <Styled.ItemWrapper marginLeft={22}>
-                          <Styled.IconWrapper>
-                            <Sheet />
-                          </Styled.IconWrapper>
-                          <Styled.TextWrapper>
-                            {notebook.name}
-                          </Styled.TextWrapper>
-                        </Styled.ItemWrapper>
-                      </Anchor>
+                      <Styled.NotebookWrapper>
+                        <Anchor
+                          href={href}
+                          key={`notebook-item-${notebook.id}`}
+                        >
+                          <Styled.ItemWrapper marginLeft={22}>
+                            <Styled.IconWrapper>
+                              <Sheet />
+                            </Styled.IconWrapper>
+                            <Styled.TextWrapper>
+                              {notebook.name}
+                            </Styled.TextWrapper>
+                          </Styled.ItemWrapper>
+                        </Anchor>
+                        <Styled.NotebookOptionsWrapper>
+                          <NotebookOptions
+                            permissionType={
+                              notebook.myPermissionType as PermissionType
+                            }
+                            onDuplicate={onDuplicate}
+                            trigger={
+                              <div data-testid="list-notebook-options">
+                                <Ellipsis />
+                              </div>
+                            }
+                            workspaces={workspaces}
+                            notebookId={id}
+                            creationDate={new Date(notebook.createdAt)}
+                            isArchived={!!notebook.archived}
+                            actions={actions}
+                            workspaceId={workspaceId ?? ''}
+                          />
+                        </Styled.NotebookOptionsWrapper>
+                      </Styled.NotebookWrapper>
                     );
                   }),
                 ]}
@@ -156,7 +187,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
               notebook: { id, name },
             }).$;
             return (
-              <div>
+              <Styled.NotebookWrapper>
                 <Anchor href={href} key={`notebook-item-${notebook.id}`}>
                   <Styled.ItemWrapper>
                     <Styled.IconWrapper>
@@ -165,7 +196,24 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
                   </Styled.ItemWrapper>
                 </Anchor>
-              </div>
+                <Styled.NotebookOptionsWrapper>
+                  <NotebookOptions
+                    permissionType={notebook.myPermissionType as PermissionType}
+                    onDuplicate={onDuplicate}
+                    trigger={
+                      <div data-testid="list-notebook-options">
+                        <Ellipsis />
+                      </div>
+                    }
+                    workspaces={workspaces}
+                    notebookId={id}
+                    creationDate={new Date(notebook.createdAt)}
+                    isArchived={!!notebook.archived}
+                    actions={actions}
+                    workspaceId={workspaceId ?? ''}
+                  />
+                </Styled.NotebookOptionsWrapper>
+              </Styled.NotebookWrapper>
             );
           }),
         ]}

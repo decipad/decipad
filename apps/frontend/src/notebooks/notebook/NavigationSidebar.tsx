@@ -10,6 +10,8 @@ import {
 } from '@decipad/editor-components';
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
@@ -22,12 +24,16 @@ export interface NavigationSidebarProps {
   readonly notebookId: string;
   readonly workspaceId: string;
   readonly docsync?: DocSyncEditor;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  readonly actions: NotebookMetaActionsReturn;
 }
 
 const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebookId,
   workspaceId,
   docsync,
+  workspaces,
+  actions,
 }) => {
   const editor = useActiveEditor();
 
@@ -89,6 +95,8 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
         items={filteredItems}
         search={search}
         setSearch={setSearch}
+        workspaces={workspaces}
+        actions={actions}
       >
         <UINumberCatalog
           items={groupedItems}

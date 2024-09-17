@@ -41,6 +41,17 @@ export const TooltipText = styled.p(p12Medium, {
   color: componentCssVars('TooltipText'),
 });
 
+export const NotebookOptionsWrapper = styled.div({
+  width: '16px',
+});
+
+export const NotebookWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+  width: '100%',
+  cursor: 'pointer',
+});
+
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   {
     width: '100%',

@@ -1,3 +1,5 @@
+import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { ReactNode } from 'react';
 import { Section, Notebook } from '../../types';
 
@@ -7,4 +9,7 @@ export type NavigationSidebarProps = Readonly<{
   readonly notebooks?: Notebook[] | null;
   readonly workspaceId?: string;
   readonly notebookId: string;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  readonly actions: NotebookMetaActionsReturn;
+  readonly onDuplicate: (workspaceId: string) => void;
 }>;

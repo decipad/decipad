@@ -1,7 +1,9 @@
 import {
-  useGetWorkspacesWithSharedNotebooksQuery,
   useGetWorkspaceNotebooksQuery,
+  useGetWorkspacesWithSharedNotebooksQuery,
+  WorkspaceSwitcherWorkspaceFragment,
 } from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import {
   NumberCatalogItemType,
   Spinner,
@@ -17,12 +19,16 @@ interface NavigationSidebarProps {
   readonly children: ReactNode;
   readonly search: string;
   readonly setSearch: Dispatch<SetStateAction<string>>;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  readonly actions: NotebookMetaActionsReturn;
 }
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaceId,
   children,
   notebookId,
+  workspaces,
+  actions,
 }) => {
   // todo: this should be a query for only sections
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
@@ -36,18 +42,20 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     return <Spinner />;
   }
 
-  const { workspaces } = data;
-
   // change this if we need to support pagination in the future
   const workspaceNotebooks = wsNotebookResult.data?.pads.items;
 
-  const sections = workspaces.find(
+  const sections = data.workspaces.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
 
   if (!sections) {
     return <></>;
   }
+
+  const onDuplicate = (wsId: string) => {
+    actions.onDuplicateNotebook(notebookId, wsId);
+  };
 
   return (
     <ErrorBoundary fallback={<></>}>
@@ -57,6 +65,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         numberCatalog={children}
         notebooks={workspaceNotebooks}
         workspaceId={workspaceId}
+        workspaces={workspaces}
+        onDuplicate={onDuplicate}
+        actions={actions}
       />
     </ErrorBoundary>
   );
