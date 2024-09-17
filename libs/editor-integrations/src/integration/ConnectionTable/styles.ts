@@ -41,6 +41,7 @@ const spacingStyles = css({
     padding: '4px 8px',
     height: '40px',
     verticalAlign: 'middle',
+    whiteSpace: 'pre',
   },
 
   th: {
