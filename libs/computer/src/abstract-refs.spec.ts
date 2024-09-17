@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { materializeResult } from '@decipad/language';
@@ -15,9 +16,9 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -39,9 +40,9 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-1']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -82,9 +83,9 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -116,21 +117,21 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-2']?.result;
     expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
-          "errorCause": Object {
-            "context": "in operation \\"+\\" (type-error, number)",
+        "type": {
+          "errorCause": {
+            "context": "in operation "+" (type-error, number)",
             "errType": "unknown-reference",
             "refName": "_A",
           },
-          "errorLocation": Object {
-            "end": Object {
+          "errorLocation": {
+            "end": {
               "char": 6,
               "column": 7,
               "line": 1,
             },
-            "start": Object {
+            "start": {
               "char": 5,
               "column": 6,
               "line": 1,
@@ -157,38 +158,39 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-3']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
-        "meta": [Function],
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
+        {
+          "meta": [Function],
+          "type": {
+            "cellCount": undefined,
+            "cellType": {
+              "kind": "number",
+              "unit": null,
+            },
+            "indexedBy": "exprRef_block_1",
+            "kind": "column",
           },
-          "indexedBy": "exprRef_block_1",
-          "kind": "column",
-        },
-        "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 11n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 12n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 13n,
-            "s": 1n,
-          },
-        ],
-      }
-    `);
+          "value": [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 11n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 12n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 13n,
+              "s": 1n,
+            },
+          ],
+        }
+      `);
   });
 
   it('column name equal to global name works (exprRefs)', async () => {
@@ -205,38 +207,39 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-3']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
-        "meta": [Function],
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
+        {
+          "meta": [Function],
+          "type": {
+            "cellCount": undefined,
+            "cellType": {
+              "kind": "number",
+              "unit": null,
+            },
+            "indexedBy": "exprRef_block_1",
+            "kind": "column",
           },
-          "indexedBy": "exprRef_block_1",
-          "kind": "column",
-        },
-        "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 124n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 125n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 126n,
-            "s": 1n,
-          },
-        ],
-      }
-    `);
+          "value": [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 124n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 125n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 126n,
+              "s": 1n,
+            },
+          ],
+        }
+      `);
   });
 
   it('expression ref to column assign works', async () => {
@@ -252,38 +255,39 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-2']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
-        "meta": [Function],
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
+        {
+          "meta": [Function],
+          "type": {
+            "cellCount": undefined,
+            "cellType": {
+              "kind": "number",
+              "unit": null,
+            },
+            "indexedBy": "exprRef_block_0",
+            "kind": "column",
           },
-          "indexedBy": "exprRef_block_0",
-          "kind": "column",
-        },
-        "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 11n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 12n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 13n,
-            "s": 1n,
-          },
-        ],
-      }
-    `);
+          "value": [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 11n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 12n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 13n,
+              "s": 1n,
+            },
+          ],
+        }
+      `);
   });
 
   it('expression ref to block with expression works', async () => {
@@ -295,9 +299,9 @@ describe('abstract refs', () => {
     const columnResult1 = results.blockResults['block-1']?.result;
     expect(columnResult1 && (await materializeResult(columnResult1)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -330,9 +334,9 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-1']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
           "unit": null,
         },
@@ -358,59 +362,60 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-0']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
-        "meta": [Function],
-        "type": Object {
-          "columnNames": Array [
-            "T1",
-            "T2",
+        {
+          "meta": [Function],
+          "type": {
+            "columnNames": [
+              "T1",
+              "T2",
+            ],
+            "columnTypes": [
+              {
+                "kind": "number",
+                "unit": null,
+              },
+              {
+                "kind": "number",
+                "unit": null,
+              },
+            ],
+            "delegatesIndexTo": "exprRef_block_0",
+            "indexName": "exprRef_block_0",
+            "kind": "table",
+            "rowCount": undefined,
+          },
+          "value": [
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+            ],
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 11n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 12n,
+                "s": 1n,
+              },
+            ],
           ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "exprRef_block_0",
-          "indexName": "exprRef_block_0",
-          "kind": "table",
-        },
-        "value": Array [
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-          ],
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 11n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 12n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
+        }
+      `);
   });
 
   it('column assignments with expr refs all over works', async () => {
@@ -431,89 +436,90 @@ describe('abstract refs', () => {
     const columnResult = results.blockResults['block-6']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
-      Object {
-        "meta": [Function],
-        "type": Object {
-          "columnNames": Array [
-            "A",
-            "Col1",
+        {
+          "meta": [Function],
+          "type": {
+            "columnNames": [
+              "A",
+              "Col1",
+            ],
+            "columnTypes": [
+              {
+                "kind": "number",
+                "unit": null,
+              },
+              {
+                "kind": "number",
+                "unit": null,
+              },
+            ],
+            "delegatesIndexTo": "exprRef_block_0",
+            "indexName": "exprRef_block_4",
+            "kind": "table",
+            "rowCount": undefined,
+          },
+          "value": [
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 3n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 4n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 5n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 6n,
+                "s": 1n,
+              },
+            ],
+            [
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 2n,
+                "s": 1n,
+              },
+              DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 3n,
+                "s": 1n,
+              },
+            ],
           ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "exprRef_block_0",
-          "indexName": "exprRef_block_4",
-          "kind": "table",
-        },
-        "value": Array [
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 5n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 6n,
-              "s": 1n,
-            },
-          ],
-          Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
+        }
+      `);
   });
 
   it('user units work', async () => {
@@ -527,14 +533,14 @@ describe('abstract refs', () => {
     );
     const result = results.blockResults['block-1']?.result;
     expect(result).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
-          "unit": Array [
-            Object {
-              "aliasFor": Array [
-                Object {
+          "unit": [
+            {
+              "aliasFor": [
+                {
                   "baseQuantity": "mass",
                   "baseSuperQuantity": "mass",
                   "exp": DeciNumber {
@@ -606,13 +612,14 @@ describe('abstract refs', () => {
       getDefined(results.blockResults['block-6']?.result)
     );
     expect(totalResult).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": [Function],
-        "type": Object {
-          "cellType": Object {
+        "type": {
+          "cellCount": undefined,
+          "cellType": {
             "kind": "number",
-            "unit": Array [
-              Object {
+            "unit": [
+              {
                 "baseQuantity": "USD",
                 "baseSuperQuantity": "currency",
                 "exp": DeciNumber {
@@ -635,7 +642,7 @@ describe('abstract refs', () => {
           "indexedBy": "exprRef_block_0",
           "kind": "column",
         },
-        "value": Array [
+        "value": [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -674,12 +681,12 @@ describe('abstract refs', () => {
       getDefined(results.blockResults['block-2']?.result)
     );
     expect(result).toMatchInlineSnapshot(`
-      Object {
+      {
         "meta": undefined,
-        "type": Object {
+        "type": {
           "kind": "number",
-          "unit": Array [
-            Object {
+          "unit": [
+            {
               "exp": DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -696,7 +703,7 @@ describe('abstract refs', () => {
               "quality": "flour",
               "unit": "g",
             },
-            Object {
+            {
               "baseQuantity": "mass",
               "baseSuperQuantity": "mass",
               "exp": DeciNumber {

@@ -1,3 +1,4 @@
+import { afterEach, expect, describe, it } from 'vitest';
 import omit from 'lodash/omit';
 import { produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
@@ -300,16 +301,18 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
           "Col3",
         ],
-        "columnTypes": Array [
+        "columnTypes": [
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -342,6 +345,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -374,6 +378,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -448,15 +453,17 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
         ],
-        "columnTypes": Array [
+        "columnTypes": [
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -489,6 +496,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -563,15 +571,17 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
         ],
-        "columnTypes": Array [
+        "columnTypes": [
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -604,6 +614,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -678,15 +689,17 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
-        "columnNames": Array [
+        "columnNames": [
           "Col1",
           "Col2",
         ],
-        "columnTypes": Array [
+        "columnTypes": [
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -719,6 +732,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -837,7 +851,7 @@ describe('Property access', () => {
   it('Property access errors', async () => {
     expect((await inferExpression(realm, prop('Table', 'A'))).errorCause?.spec)
       .toMatchInlineSnapshot(`
-      Object {
+      {
         "columnName": "A",
         "errType": "unknown-table-column",
         "tableName": "Table",
@@ -852,13 +866,14 @@ describe('Property access', () => {
     expect(
       (await inferExpression(realm, prop('MissingVar', 'Col'))).errorCause?.spec
     ).toMatchInlineSnapshot(`
-      Object {
+      {
         "errType": "expected-but-got",
-        "expectedButGot": Array [
+        "expectedButGot": [
           "table or row",
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -885,8 +900,8 @@ describe('Property access', () => {
             "symbol": null,
             "tree": undefined,
             "type": "number",
-            "unit": Array [
-              Object {
+            "unit": [
+              {
                 "exp": DeciNumber {
                   "d": 1n,
                   "infinite": false,
@@ -928,44 +943,45 @@ describe('refs', () => {
 
     expect(await inferExpression(realm, r('AutoGenerated')))
       .toMatchInlineSnapshot(`
-      Type {
-        "anythingness": false,
-        "atParentIndex": null,
-        "cellType": null,
-        "columnNames": null,
-        "columnTypes": null,
-        "date": null,
-        "delegatesIndexTo": undefined,
-        "errorCause": [Error: Inference Error: unknown-reference : {"errType":"unknown-reference","refName":"AutoGenerated"}],
-        "functionArgNames": undefined,
-        "functionBody": undefined,
-        "functionName": undefined,
-        "functionScopeDepth": undefined,
-        "functionness": false,
-        "indexName": null,
-        "indexedBy": null,
-        "node": Object {
-          "args": Array [
-            "AutoGenerated",
-          ],
-          "type": "ref",
-        },
-        "nothingness": false,
-        "numberError": null,
-        "numberFormat": null,
-        "pending": false,
-        "rangeOf": null,
-        "rowCellNames": null,
-        "rowCellTypes": null,
-        "rowCount": undefined,
-        "rowIndexName": null,
-        "symbol": null,
-        "tree": undefined,
-        "type": null,
-        "unit": null,
-        Symbol(immer-draftable): true,
-      }
-    `);
+        Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": [Error: Inference Error: unknown-reference : {"errType":"unknown-reference","refName":"AutoGenerated"}],
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": {
+            "args": [
+              "AutoGenerated",
+            ],
+            "type": "ref",
+          },
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        }
+      `);
   });
 });
 
@@ -1073,7 +1089,7 @@ describe('name usage tracking', () => {
         A + 1
       `)
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         "A",
       ]
     `);
@@ -1085,7 +1101,7 @@ describe('name usage tracking', () => {
         A = 1
         A + "hi"
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
   });
 
   it('tracks columns used indirectly', async () => {
@@ -1096,7 +1112,7 @@ describe('name usage tracking', () => {
         lookup(Table, 1).Col1
       `)
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         "Table",
         "Table.Col1",
       ]
@@ -1111,7 +1127,7 @@ describe('name usage tracking', () => {
         Table.Col2 = Table.Col1 + 1
       `)
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         "Table",
         "Table.Col1",
       ]
@@ -1126,7 +1142,7 @@ describe('name usage tracking', () => {
         F(1)
       `)
     ).toMatchInlineSnapshot(`
-      Array [
+      [
         "F",
       ]
     `);
@@ -1139,7 +1155,7 @@ describe('name usage tracking', () => {
           Xx = X + 1
         }
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
   });
 
   it('does not find self-references', async () => {
@@ -1147,13 +1163,13 @@ describe('name usage tracking', () => {
       await track(`
         A = A + 1
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
 
     expect(
       await track(`
         F(X) = F(X + 1)
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
 
     expect(
       await track(`
@@ -1161,13 +1177,13 @@ describe('name usage tracking', () => {
           X = X + 1
         }
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
 
     expect(
       await track(`
         Table = {}
         Table.X = Table.X
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`[]`);
   });
 });

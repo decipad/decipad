@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { runCode } from '..';
 
 describe('dimension coersion', () => {
@@ -5,94 +6,37 @@ describe('dimension coersion', () => {
     expect(
       await testGrowTable({ startingColumns: ['A = [1, 2]'], newColumn: '1' })
     ).toMatchInlineSnapshot(`
-          Object {
-            "meta": Object {
-              "labels": Promise {},
-            },
-            "type": Type {
+      {
+        "meta": {
+          "labels": Promise {},
+        },
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": [
+            "A",
+            "NewCol",
+          ],
+          "columnTypes": [
+            Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
-              "columnNames": Array [
-                "A",
-                "NewCol",
-              ],
-              "columnTypes": Array [
-                Type {
-                  "anythingness": false,
-                  "atParentIndex": null,
-                  "cellType": null,
-                  "columnNames": null,
-                  "columnTypes": null,
-                  "date": null,
-                  "delegatesIndexTo": undefined,
-                  "errorCause": null,
-                  "functionArgNames": undefined,
-                  "functionBody": undefined,
-                  "functionName": undefined,
-                  "functionScopeDepth": undefined,
-                  "functionness": false,
-                  "indexName": null,
-                  "indexedBy": "Table",
-                  "node": null,
-                  "nothingness": false,
-                  "numberError": null,
-                  "numberFormat": null,
-                  "pending": false,
-                  "rangeOf": null,
-                  "rowCellNames": null,
-                  "rowCellTypes": null,
-                  "rowCount": undefined,
-                  "rowIndexName": null,
-                  "symbol": null,
-                  "tree": undefined,
-                  "type": "number",
-                  "unit": null,
-                  Symbol(immer-draftable): true,
-                },
-                Type {
-                  "anythingness": false,
-                  "atParentIndex": null,
-                  "cellType": null,
-                  "columnNames": null,
-                  "columnTypes": null,
-                  "date": null,
-                  "delegatesIndexTo": undefined,
-                  "errorCause": null,
-                  "functionArgNames": undefined,
-                  "functionBody": undefined,
-                  "functionName": undefined,
-                  "functionScopeDepth": undefined,
-                  "functionness": false,
-                  "indexName": null,
-                  "indexedBy": "Table",
-                  "node": null,
-                  "nothingness": false,
-                  "numberError": null,
-                  "numberFormat": null,
-                  "pending": false,
-                  "rangeOf": null,
-                  "rowCellNames": null,
-                  "rowCellTypes": null,
-                  "rowCount": undefined,
-                  "rowIndexName": null,
-                  "symbol": null,
-                  "tree": undefined,
-                  "type": "number",
-                  "unit": null,
-                  Symbol(immer-draftable): true,
-                },
-              ],
+              "columnNames": null,
+              "columnTypes": null,
               "date": null,
-              "delegatesIndexTo": "Table",
+              "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
               "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
-              "indexName": "Table",
-              "indexedBy": null,
+              "indexName": null,
+              "indexedBy": "Table",
               "node": null,
               "nothingness": false,
               "numberError": null,
@@ -105,42 +49,102 @@ describe('dimension coersion', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
-              "type": null,
+              "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
             },
-            "value": Array [
-              Array [
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 2n,
-                  "s": 1n,
-                },
-              ],
-              Array [
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
-              ],
-            ],
-          }
-      `);
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellCount": undefined,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgNames": undefined,
+              "functionBody": undefined,
+              "functionName": undefined,
+              "functionScopeDepth": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Table",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "tree": undefined,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "Table",
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": "Table",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": [
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+          ],
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
   });
 
   it('accepts multi-d non-indexed columns as having the tables dimension on top', async () => {
@@ -150,25 +154,28 @@ describe('dimension coersion', () => {
         newColumn: '1',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "A",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": null,
                 "columnNames": null,
                 "columnTypes": null,
@@ -229,6 +236,7 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -285,9 +293,9 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
-            Array [
+        "value": [
+          [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -295,7 +303,7 @@ describe('dimension coersion', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -304,7 +312,7 @@ describe('dimension coersion', () => {
               },
             ],
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -330,22 +338,24 @@ describe('dimension coersion', () => {
         newColumn: 'Table.Nums + OtherTable.Nums',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "Nums",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -378,9 +388,11 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": 0,
+              "cellCount": undefined,
               "cellType": Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": null,
                 "columnNames": null,
                 "columnTypes": null,
@@ -465,8 +477,8 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -486,8 +498,8 @@ describe('dimension coersion', () => {
               "s": 1n,
             },
           ],
-          Array [
-            Array [
+          [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -501,7 +513,7 @@ describe('dimension coersion', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -515,7 +527,7 @@ describe('dimension coersion', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -542,22 +554,24 @@ describe('dimension coersion', () => {
         newColumn: 'OtherTable.Nums + Table.Nums',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "Nums",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -590,9 +604,11 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": 0,
+              "cellCount": undefined,
               "cellType": Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": null,
                 "columnNames": null,
                 "columnTypes": null,
@@ -677,8 +693,8 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -698,8 +714,8 @@ describe('dimension coersion', () => {
               "s": 1n,
             },
           ],
-          Array [
-            Array [
+          [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -713,7 +729,7 @@ describe('dimension coersion', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -727,7 +743,7 @@ describe('dimension coersion', () => {
                 "s": 1n,
               },
             ],
-            Array [
+            [
               DeciNumber {
                 "d": 1n,
                 "infinite": false,
@@ -754,22 +770,24 @@ describe('dimension coersion', () => {
         newColumn: 'OtherTable.Nums + Table.Nums + [1, 2, 3]',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "Nums",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -802,12 +820,15 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": 0,
+              "cellCount": undefined,
               "cellType": Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": Type {
                   "anythingness": false,
                   "atParentIndex": null,
+                  "cellCount": undefined,
                   "cellType": null,
                   "columnNames": null,
                   "columnTypes": null,
@@ -920,8 +941,8 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 100n,
               "infinite": false,
@@ -929,9 +950,9 @@ describe('dimension coersion', () => {
               "s": 1n,
             },
           ],
-          Array [
-            Array [
-              Array [
+          [
+            [
+              [
                 DeciNumber {
                   "d": 100n,
                   "infinite": false,
@@ -951,7 +972,7 @@ describe('dimension coersion', () => {
                   "s": 1n,
                 },
               ],
-              Array [
+              [
                 DeciNumber {
                   "d": 100n,
                   "infinite": false,
@@ -985,22 +1006,24 @@ describe('dimension coersion', () => {
         newColumn: 'previous(0) + 100',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": undefined,
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "A",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1033,6 +1056,7 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1089,8 +1113,8 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1098,7 +1122,7 @@ describe('dimension coersion', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1118,22 +1142,24 @@ describe('dimension coersion', () => {
         newColumn: 'previous(0) + 100',
       })
     ).toMatchInlineSnapshot(`
-      Object {
-        "meta": Object {
+      {
+        "meta": {
           "labels": Promise {},
         },
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
-          "columnNames": Array [
+          "columnNames": [
             "A",
             "NewCol",
           ],
-          "columnTypes": Array [
+          "columnTypes": [
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1166,6 +1192,7 @@ describe('dimension coersion', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1222,8 +1249,8 @@ describe('dimension coersion', () => {
           "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": Array [
-          Array [
+        "value": [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1237,7 +1264,7 @@ describe('dimension coersion', () => {
               "s": 1n,
             },
           ],
-          Array [
+          [
             DeciNumber {
               "d": 1n,
               "infinite": false,
@@ -1263,94 +1290,37 @@ describe('dimension coersion', () => {
         newColumn: 'previous(0) + 100',
       })
     ).toMatchInlineSnapshot(`
-          Object {
-            "meta": Object {
-              "labels": undefined,
-            },
-            "type": Type {
+      {
+        "meta": {
+          "labels": undefined,
+        },
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": [
+            "A",
+            "NewCol",
+          ],
+          "columnTypes": [
+            Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
-              "columnNames": Array [
-                "A",
-                "NewCol",
-              ],
-              "columnTypes": Array [
-                Type {
-                  "anythingness": false,
-                  "atParentIndex": null,
-                  "cellType": null,
-                  "columnNames": null,
-                  "columnTypes": null,
-                  "date": null,
-                  "delegatesIndexTo": undefined,
-                  "errorCause": null,
-                  "functionArgNames": undefined,
-                  "functionBody": undefined,
-                  "functionName": undefined,
-                  "functionScopeDepth": undefined,
-                  "functionness": false,
-                  "indexName": null,
-                  "indexedBy": "Table",
-                  "node": null,
-                  "nothingness": false,
-                  "numberError": null,
-                  "numberFormat": null,
-                  "pending": false,
-                  "rangeOf": null,
-                  "rowCellNames": null,
-                  "rowCellTypes": null,
-                  "rowCount": undefined,
-                  "rowIndexName": null,
-                  "symbol": null,
-                  "tree": undefined,
-                  "type": "number",
-                  "unit": null,
-                  Symbol(immer-draftable): true,
-                },
-                Type {
-                  "anythingness": false,
-                  "atParentIndex": null,
-                  "cellType": null,
-                  "columnNames": null,
-                  "columnTypes": null,
-                  "date": null,
-                  "delegatesIndexTo": undefined,
-                  "errorCause": null,
-                  "functionArgNames": undefined,
-                  "functionBody": undefined,
-                  "functionName": undefined,
-                  "functionScopeDepth": undefined,
-                  "functionness": false,
-                  "indexName": null,
-                  "indexedBy": "Table",
-                  "node": null,
-                  "nothingness": false,
-                  "numberError": null,
-                  "numberFormat": null,
-                  "pending": false,
-                  "rangeOf": null,
-                  "rowCellNames": null,
-                  "rowCellTypes": null,
-                  "rowCount": undefined,
-                  "rowIndexName": null,
-                  "symbol": null,
-                  "tree": undefined,
-                  "type": "number",
-                  "unit": null,
-                  Symbol(immer-draftable): true,
-                },
-              ],
+              "columnNames": null,
+              "columnTypes": null,
               "date": null,
-              "delegatesIndexTo": "Table",
+              "delegatesIndexTo": undefined,
               "errorCause": null,
               "functionArgNames": undefined,
               "functionBody": undefined,
               "functionName": undefined,
               "functionScopeDepth": undefined,
               "functionness": false,
-              "indexName": "Table",
-              "indexedBy": null,
+              "indexName": null,
+              "indexedBy": "Table",
               "node": null,
               "nothingness": false,
               "numberError": null,
@@ -1363,30 +1333,90 @@ describe('dimension coersion', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
-              "type": null,
+              "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
             },
-            "value": Array [
-              Array [
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
-              ],
-              Array [
-                DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 100n,
-                  "s": 1n,
-                },
-              ],
-            ],
-          }
-      `);
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellCount": undefined,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgNames": undefined,
+              "functionBody": undefined,
+              "functionName": undefined,
+              "functionScopeDepth": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Table",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "tree": undefined,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "Table",
+          "errorCause": null,
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": "Table",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": [
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+          ],
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 100n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
   });
 
   async function testGrowTable({
@@ -1438,7 +1468,7 @@ describe('dimension coersion', () => {
     const codeColByCol = `
     ${prefixCode}
     Table = {}
-    ${startingColumns.map((colAssign) => `Table.${colAssign}`).join('\n')}
+    ${startingColumns.map((colAssign) => `Table.${colAssign}`).join('n')}
     Table.NewCol = ${newColumn}
     Table
   `;

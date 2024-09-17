@@ -12,11 +12,13 @@ import IntegrationsSidebar from './IntegrationsSidebar';
 import Publishing from './Publishing';
 
 import type { SidebarComponentProps } from './types';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+import FormulaHelper from './FormulaHelper';
 
 type SidebarPropsWithoutEditor = Omit<SidebarComponentProps, 'editor'>;
 
 const SidebarComponents: Record<
-  SidebarComponentsWithoutClosed,
+  SidebarComponentsWithoutClosed['type'],
   FC<SidebarComponentProps>
 > = {
   ai: AssistantChat,
@@ -25,6 +27,7 @@ const SidebarComponents: Record<
   annotations: Annotations,
   integrations: IntegrationsSidebar,
   'edit-integration': IntegrationEditSidebar,
+  'formula-helper': FormulaHelper,
 };
 
 /**
@@ -32,18 +35,29 @@ const SidebarComponents: Record<
  * Deciding which one to show to the user.
  */
 const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
-  const component = useNotebookMetaData((s) => s.sidebarComponent);
+  const [component, setSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.setSidebar,
+  ]);
+
+  const isAddingOrEditingVariable = useNotebookWithIdState(
+    (s) => s.isAddingOrEditingVariable
+  );
 
   const editor = useActiveEditor();
   if (
-    component === 'closed' ||
-    component === 'navigation-sidebar' ||
+    component.type === 'closed' ||
+    component.type === 'navigation-sidebar' ||
     editor == null
   ) {
     return null;
   }
 
-  const SidebarComp = SidebarComponents[component];
+  if (component.type === 'formula-helper' && !isAddingOrEditingVariable) {
+    setSidebar({ type: 'closed' });
+  }
+
+  const SidebarComp = SidebarComponents[component.type];
 
   return (
     <>

@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { getComputer } from '@decipad/computer';
 import type { TableElement } from '@decipad/editor-types';
 import {
@@ -153,7 +154,6 @@ describe('Table', () => {
               {
                 "args": [
                   "tableVariableName",
-                  3,
                 ],
                 "type": "tabledef",
               },
@@ -529,7 +529,6 @@ describe('Table', () => {
               {
                 "args": [
                   "tableVariableName",
-                  1,
                 ],
                 "type": "tabledef",
               },
@@ -768,7 +767,6 @@ describe('Table', () => {
               {
                 "args": [
                   "tableVariableName",
-                  2,
                 ],
                 "type": "tabledef",
               },
@@ -952,7 +950,6 @@ describe('Table', () => {
               {
                 "args": [
                   "Table",
-                  1,
                 ],
                 "type": "tabledef",
               },
