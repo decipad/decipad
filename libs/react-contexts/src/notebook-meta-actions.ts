@@ -137,17 +137,15 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           };
           const extractComponentType = (obj: unknown): string | null => {
             if (typeof obj === 'string') return obj;
-            if (
-              typeof obj === 'object' &&
-              !!obj &&
-              'type' in obj
-            ) return extractComponentType(obj.type);
+            if (typeof obj === 'object' && !!obj && 'type' in obj)
+              return extractComponentType(obj.type);
             return null;
           };
           return {
             ...(state as NotebookMetaDataType),
             sidebarComponent: {
-              type: (extractComponentType(oldState.sidebarComponent) ?? 'closed') as SidebarComponent['type'],
+              type: (extractComponentType(oldState.sidebarComponent) ??
+                'closed') as SidebarComponent['type'],
             },
             sidebarHistory: [],
           };
