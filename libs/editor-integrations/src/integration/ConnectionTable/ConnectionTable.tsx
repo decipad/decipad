@@ -2,16 +2,9 @@ import { formatResultPreview } from '@decipad/format';
 import { all, count } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
-import {
-  PaginationControl,
-  cssVar,
-  getTypeIcon,
-  p13Medium,
-  p14Medium,
-} from '@decipad/ui';
-import { css } from '@emotion/react';
-import styled from '@emotion/styled';
+import { PaginationControl, getTypeIcon } from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
+import { StyledTable } from './styles';
 
 export type ConnectionTableProps = {
   tableResult: Result.Result<'table'>;
@@ -41,6 +34,13 @@ const getHtmlRows = (
   return rows;
 };
 
+/**
+ * A result component that assumes that a table is grid.
+ * This table will not support nested columns, nested tables.
+ *
+ * It is optimizised by using `display: table` which allows the browser to
+ * do a bunch of optimisations when it comes to rendering.
+ */
 const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
   const [page, setPage] = useState(1);
 
@@ -73,7 +73,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
   }
 
   return (
-    <Table contentEditable={false}>
+    <StyledTable contentEditable={false}>
       <thead>
         <tr>
           {tableResult.type.columnNames.map((columnName, i) => {
@@ -109,84 +109,8 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
           </td>
         </tr>
       </tfoot>
-    </Table>
+    </StyledTable>
   );
 };
 
 export const ConnectionTable = memo(UnmemoedConnectionTable);
-
-const borderStyles = css({
-  borderRadius: 8,
-  border: `1px solid ${cssVar('borderDefault')}`,
-  borderCollapse: 'separate',
-  borderSpacing: 0,
-
-  thead: {
-    borderCollapse: 'separate',
-    th: {
-      borderBottom: `2px solid ${cssVar('borderDefault')}`,
-    },
-    'th:first-child': {
-      borderTopLeftRadius: 8,
-    },
-    'th:last-child': {
-      borderTopRightRadius: 8,
-    },
-  },
-
-  'td:not(:last-child), th:not(:last-child)': {
-    borderRight: `1px solid ${cssVar('borderDefault')}`,
-  },
-
-  tbody: {
-    tr: {
-      'tr, td': {
-        borderBottom: `1px solid ${cssVar('borderDefault')}`,
-      },
-    },
-  },
-});
-
-const spacingStyles = css({
-  tableLayout: 'auto',
-
-  'th, td': {
-    padding: '4px 8px',
-    height: '36px',
-    verticalAlign: 'middle',
-  },
-
-  th: {
-    'span:first-child': {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '8px',
-      width: '100%',
-
-      svg: {
-        flex: '0 0 auto',
-        width: '16px',
-        height: '16px',
-      },
-
-      span: {
-        width: '100%',
-        display: 'inline-flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        alignSelf: 'stretch',
-      },
-    },
-  },
-});
-
-const generalStyles = css({
-  th: p13Medium,
-  td: p14Medium,
-
-  thead: {
-    backgroundColor: cssVar('backgroundSubdued'),
-  },
-});
-
-const Table = styled.table(borderStyles, spacingStyles, generalStyles);
