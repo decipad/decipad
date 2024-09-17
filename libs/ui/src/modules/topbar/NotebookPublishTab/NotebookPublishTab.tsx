@@ -46,7 +46,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   isPremium,
   currentSnapshot,
 }) => {
-  const isPublic = publishingState === 'PUBLIC';
+  const isPublic = publishingState === 'PUBLICLY_HIGHLIGHTED';
   const toast = useToast();
 
   const [linkTypeTab, setLinkTypeTab] = useState<'public' | 'private'>(
@@ -119,6 +119,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
             styles={S.iconButtonStyles}
             onClick={() => {
               onUpdatePublish(notebookId, 'PRIVATE');
+              toast('Link unshared', 'info');
             }}
             disabled={updating}
           >
@@ -157,10 +158,16 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
         testId="copy-published-link"
         disabled={updating}
       >
-        <span>
-          <Link />
-        </span>
-        <span>Copy link</span>
+        {updating ? (
+          <Spinner />
+        ) : (
+          <>
+            <span>
+              <Link />
+            </span>
+            <span>Copy link</span>
+          </>
+        )}
       </Button>
     </CopyToClipboard>
   );
@@ -236,11 +243,21 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                               'PUBLICLY_HIGHLIGHTED'
                             );
                             await onPublish(notebookId);
+                            toast('Link created', 'success');
+                            clientEvent({
+                              segmentEvent: {
+                                type: 'action',
+                                action: 'Notebook shared (public)',
+                                props: {
+                                  analytics_source: 'frontend',
+                                },
+                              },
+                            });
                             setUpdating(false);
                           }}
                           disabled={updating}
                         >
-                          Create link
+                          {updating && <Spinner />} Create link
                         </Button>
                       )}
                       {isPublic && (
@@ -264,17 +281,65 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 </S.TabDescription>
                 <S.ButtonFlexContainer>
                   {isPremium ? (
-                    <Button
-                      onClick={() => {
-                        setUpdating(true);
-                        upsertAlias(aliasName);
-                        onUpdatePublish(notebookId, 'PUBLIC');
-                        setUpdating(false);
-                      }}
-                      disabled={updating}
-                    >
-                      Create link
-                    </Button>
+                    <>
+                      <S.ButtonFlexContainer>
+                        <Button
+                          onClick={() => {
+                            setUpdating(true);
+                            upsertAlias(aliasName);
+                            onUpdatePublish(notebookId, 'PUBLIC');
+                            toast('Link created', 'success');
+                            clientEvent({
+                              segmentEvent: {
+                                type: 'action',
+                                action: 'Notebook shared (private)',
+                                props: {
+                                  analytics_source: 'frontend',
+                                },
+                              },
+                            });
+                            setUpdating(false);
+                          }}
+                          disabled={updating}
+                        >
+                          {updating && <Spinner />}
+                          Create link
+                        </Button>
+                      </S.ButtonFlexContainer>
+
+                      <S.LabelAndInputContainer>
+                        <S.Label>Link Name</S.Label>
+                        <input
+                          type="text"
+                          css={aliasInputStyles}
+                          value={aliasName}
+                          onChange={(e) => {
+                            const newAlias = e.target.value;
+                            setAliasName(newAlias);
+                            upsertAlias(newAlias);
+                          }}
+                          disabled={updating}
+                        />
+                        <S.Label>
+                          https://app.decipad.com/n/
+                          <S.StrongText>{aliasUrl}</S.StrongText>
+                        </S.Label>
+                      </S.LabelAndInputContainer>
+                      <PublishControls
+                        notebookId={notebookId}
+                        allowDuplicate={allowDuplicate}
+                        isPremium={isPremium}
+                        publishedStatus={publishingState}
+                        onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                        linkType="private"
+                      />
+                      <S.ButtonFlexContainer>
+                        {deleteButton}
+                        {publishedVersionState !== 'up-to-date' &&
+                          refreshButton}
+                        {copyToClipboardButton}
+                      </S.ButtonFlexContainer>
+                    </>
                   ) : (
                     <Button
                       onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
@@ -284,39 +349,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     </Button>
                   )}
                 </S.ButtonFlexContainer>
-                <>
-                  <S.LabelAndInputContainer>
-                    <S.Label>Link Name</S.Label>
-                    <input
-                      type="text"
-                      css={aliasInputStyles}
-                      value={aliasName}
-                      onChange={(e) => {
-                        const newAlias = e.target.value;
-                        setAliasName(newAlias);
-                        upsertAlias(newAlias);
-                      }}
-                      disabled={updating}
-                    />
-                    <S.Label>
-                      https://app.decipad.com/n/
-                      <S.StrongText>{aliasUrl}</S.StrongText>
-                    </S.Label>
-                  </S.LabelAndInputContainer>
-                  <PublishControls
-                    notebookId={notebookId}
-                    allowDuplicate={allowDuplicate}
-                    isPremium={isPremium}
-                    publishedStatus={publishingState}
-                    onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                    linkType="private"
-                  />
-                  <S.ButtonFlexContainer>
-                    {deleteButton}
-                    {publishedVersionState !== 'up-to-date' && refreshButton}
-                    {copyToClipboardButton}
-                  </S.ButtonFlexContainer>
-                </>
               </S.TabContents>
             </TabsContent>
           </TabsRoot>

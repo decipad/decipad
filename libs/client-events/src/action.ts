@@ -114,6 +114,18 @@ type Action =
       };
     }
   | {
+      action: 'Notebook shared (public)';
+      props: {
+        analytics_source: 'frontend';
+      };
+    }
+  | {
+      action: 'Notebook shared (private)';
+      props: {
+        analytics_source: 'frontend';
+      };
+    }
+  | {
       action: 'Documentation Button Clicked';
       props: {
         analytics_source: 'frontend' | 'backend';
