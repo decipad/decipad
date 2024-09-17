@@ -7,6 +7,9 @@ import { proxyFactories } from './sidebarNodeProxies';
 import { proxyFormsByKey } from './sidebarProxyForms';
 import { match } from '@udecode/plate-common';
 import { ProxyFactoryConfig } from './types';
+import { useEditorController } from '@decipad/notebook-state';
+import { useWriteOnBlur } from './ProxyStringField';
+import { InputField } from '@decipad/ui';
 
 const proxyFactoryMatchesNode = (
   { match: predicate }: ProxyFactoryConfig<any, any>,
@@ -31,7 +34,7 @@ export const ContextualSidebar = () => {
    * Return the form for the first proxy factory that matches all selected
    * nodes that have forms (i.e. nodes that don't have forms are ignored).
    */
-  return useMemo(() => {
+  const form = useMemo(() => {
     const selectedNodesWithProxies = selectedNodes.filter((node) =>
       proxyFactories.some((factory) => proxyFactoryMatchesNode(factory, node))
     );
@@ -50,4 +53,31 @@ export const ContextualSidebar = () => {
 
     return <Form proxy={proxy as any} />;
   }, [selectedNodes]);
+
+  // Default to NotebookFormatting if no other form is visible
+  return form ?? <NotebookFormatting />;
+};
+
+const NotebookFormatting = () => {
+  const editorController = useEditorController();
+  const title = editorController.useTitle();
+
+  const [value, setValue, { onFocus, onBlur, onSubmit }] = useWriteOnBlur(
+    title ?? '',
+    (newTitle) => editorController.setTitle(newTitle)
+  );
+
+  return (
+    <InputField
+      type="text"
+      size="small"
+      label="Notebook title"
+      value={value}
+      // placeholder={varies ? 'Multiple' : ''}
+      onChange={(newValue) => setValue(newValue)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onEnter={onSubmit}
+    />
+  );
 };

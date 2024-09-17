@@ -22,7 +22,10 @@ import { ProxyFieldProps } from './types';
  * while the property is being updated. This grace period ends early if the
  * property value changes before 500ms have elapsed.
  */
-const useWriteOnBlur = <T,>(value: T, setValueProp: (value: T) => void) => {
+export const useWriteOnBlur = <T,>(
+  value: T,
+  setValueProp: (value: T) => void
+) => {
   const setValue = useStableCallback(setValueProp);
 
   const [localValue, setLocalValue] = useState(value);
