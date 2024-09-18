@@ -52,6 +52,11 @@ export const resource = <TData extends ConcreteRecord>(
           throw err;
         }
         rec ??= await load(recordId);
+        if (!def.parentResourceUriFromRecord) {
+          throw new Error(
+            `parentResourceUriFromRecord is not defined in resource definition for ${name}`
+          );
+        }
         const parentResourceId = getDefined(def.parentResourceUriFromRecord)(
           rec
         );
@@ -94,7 +99,11 @@ export const resource = <TData extends ConcreteRecord>(
       if (recordId) {
         resourceIds.push(resourceId(recordId));
       }
-      if (def.parentResourceUriFromRecord && recordId) {
+      if (
+        def.delegateAccessToParentResource &&
+        def.parentResourceUriFromRecord &&
+        recordId
+      ) {
         const rec = await load(recordId);
         const resId = await def.parentResourceUriFromRecord(rec);
         if (resId) {
