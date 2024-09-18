@@ -27,9 +27,6 @@ import {
   createImportPlugin,
   createLayoutPlugin,
   createLinkPlugin,
-  createLiveConnectionPlugin,
-  createLiveDataSetPlugin,
-  createLiveQueryPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
   createMigrateStructuredInputs,
@@ -183,9 +180,6 @@ export const plugins = ({
         options: { rules: autoformatRules(computer) },
       }),
       createImportPlugin(interactions),
-      createLiveConnectionPlugin()(),
-      createLiveDataSetPlugin()(),
-      createLiveQueryPlugin()(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
