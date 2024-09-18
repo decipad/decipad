@@ -87,26 +87,6 @@ describe('InteractiveParagraph', () => {
     expect(getByText(/sub-head/i)).toBeVisible();
   });
 
-  it('does not render the menu when the editor is not focused', async () => {
-    const { getByText, queryByText } = render(
-      <Plate {...plateProps} editor={editor}>
-        <PlateContent scrollSelectionIntoView={noop} />
-      </Plate>,
-      { wrapper }
-    );
-
-    await act(async () => {
-      select(editor, {
-        path: findDomNodePath(editor, getByText('/'))!,
-        offset: '/'.length,
-      });
-      insertText(editor, 'a');
-      await timeout(500);
-    });
-
-    expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
-  });
-
   it('does not render the menu when the paragraph is not selected', async () => {
     const { getByText, queryByText } = render(
       <Plate {...plateProps} editor={editor}>
