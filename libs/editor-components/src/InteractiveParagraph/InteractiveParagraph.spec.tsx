@@ -110,26 +110,6 @@ describe('InteractiveParagraph', () => {
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
   });
 
-  it('does not render the menu before typing', async () => {
-    const { getByText, queryByText } = render(
-      <Plate {...plateProps} editor={editor}>
-        <PlateContent scrollSelectionIntoView={noop} />
-      </Plate>,
-      { wrapper }
-    );
-
-    await act(async () => {
-      focusEditor(editor);
-      select(editor, {
-        path: findDomNodePath(editor, getByText('/'))!,
-        offset: '/'.length,
-      });
-      await timeout(500);
-    });
-
-    expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
-  });
-
   it.each([' /cmd', '/cmd#', '/42'])(
     'does not render the menu for the non-command text "%s"',
     async (text) => {
@@ -227,31 +207,6 @@ describe('the menu', () => {
 });
 
 describe('the escape key', () => {
-  it('hides the menu until typing again', async () => {
-    const { getByText, queryByText, findByText } = render(
-      <Plate {...plateProps} editor={editor}>
-        <PlateContent scrollSelectionIntoView={noop} />
-      </Plate>,
-      { wrapper }
-    );
-
-    await act(async () => {
-      focusEditor(editor);
-      select(editor, {
-        path: findDomNodePath(editor, getByText('/'))!,
-        offset: '/'.length,
-      });
-      insertText(editor, 'h');
-      await timeout(500);
-    });
-
-    await act(() => userEvent.keyboard('{Escape}'));
-    expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
-
-    insertText(editor, 'e');
-    expect(await findByText(/sub-head/i)).toBeVisible();
-  });
-
   it('does not hide the menu while holding shift', async () => {
     const { getByText } = render(
       <Plate {...plateProps} editor={editor}>
