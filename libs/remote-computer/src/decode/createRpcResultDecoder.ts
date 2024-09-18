@@ -30,6 +30,8 @@ export const resultDecoders: TRPCResultDecoders = {
   terminate: noopDecoder,
   importExternalData: noopDecoder,
   releaseExternalData: noopDecoder,
+  setTriedCache: noopDecoder,
+  waitForTriedCache: noopDecoder,
 };
 
 export const createRPCResultDecoder = <TMethodName extends RPCMethodName>(

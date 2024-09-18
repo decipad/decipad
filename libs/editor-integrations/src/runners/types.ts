@@ -8,12 +8,12 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
-import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import {
   hydrateResult,
   hydrateType,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
+import { BackendUrl, assertInstanceOf, noop } from '@decipad/utils';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -23,8 +23,19 @@ import { dateSpecificityToWasm, DeciType } from '@decipad/compute-backend-js';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
+export type UnsubscribeFn = () => void;
+
+export type IntegrationRunnerImportResult = [
+  Error | undefined,
+  Result.Result | undefined
+];
+
+export type ImportListener = (result: IntegrationRunnerImportResult) => unknown;
+
+export type ImportUnsubscribe = () => void;
+
 export interface GenericRunner {
-  import: () => Promise<string | Error | undefined>;
+  import: (listener: ImportListener) => Promise<string | undefined | Error>;
 
   getRawResult: () => string;
   getLatestResult: () => Result.Result | undefined;
@@ -117,7 +128,7 @@ export abstract class GenericContainerRunner implements GenericRunner {
     );
   }
 
-  public async import(): Promise<string | Error | undefined> {
+  public async import(_listener: ImportListener): Promise<string | undefined | Error> {
     throw new Error('Cannot direclty use abstract methods import function');
   }
 }
@@ -170,7 +181,7 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
     this.resourceName = resourceName;
   }
 
-  public async import(): Promise<string | undefined> {
+  public async import(listener: ImportListener): Promise<string | undefined> {
     const computer = getNotebookStore(this.padId!).getState().computer!;
 
     const buf = await fetch(this.url).then((res) => res.arrayBuffer());
@@ -293,7 +304,7 @@ export class LegacyRunner
     return this.worker;
   }
 
-  public async import(): Promise<string | undefined> {
+  public async import(listener: ImportListener): Promise<string | undefined> {
     const worker = await this.getWorker();
 
     return new Promise<string | undefined>((resolve, reject) => {
@@ -309,6 +320,7 @@ export class LegacyRunner
           maxCellCount: 10_000_000_000_000,
           useCache: this.source === 'csv',
           padId: this.padId,
+          pollIntervalSeconds: -1, // disable polling
         },
         async (error, __, res) => {
           if (error) {
@@ -324,6 +336,7 @@ export class LegacyRunner
           if (!hydratedResult) {
             return;
           }
+          listener([error, hydratedResult]);
 
           this.setLatestResult(hydratedResult);
           await pushResultToComputer(
@@ -335,8 +348,7 @@ export class LegacyRunner
 
           resolve(this.id);
           (await unsubPromise)();
-        }
-      );
+        });
     });
   }
 }
@@ -402,7 +414,7 @@ export class CodeRunner
     return resultMap;
   }
 
-  public async import(): Promise<string | Error | undefined> {
+  public async import(listener: ImportListener): Promise<string | Error | undefined> {
     try {
       const value = await this.worker.execute(
         this.code,
@@ -410,23 +422,26 @@ export class CodeRunner
       );
 
       if (value instanceof Error || value == null) {
-        return undefined;
+        listener([value, undefined]);
+      } else {
+        const result = await importFromJSONAndCoercions(
+          this.computer,
+          value,
+          this.getTypes()
+        );
+        await pushResultToComputer(this.computer, this.id, this.name, result);
+        this.setLatestResult(result);
+
+        listener([undefined, result]);
+        return this.id;
       }
-
-      const result = await importFromJSONAndCoercions(
-        this.computer,
-        value,
-        this.getTypes()
-      );
-      await pushResultToComputer(this.computer, this.id, this.name, result);
-      this.setLatestResult(result);
-
-      return this.id;
     } catch (err: unknown) {
       assertInstanceOf(err, Error);
 
+      listener([err, undefined]);
       return err;
     }
+    return undefined;
   }
 
   public deinit(): void {

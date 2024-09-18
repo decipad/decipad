@@ -9,26 +9,7 @@ import {
   serializeResult,
 } from '@decipad/compute-backend-js';
 import DeciNumber from '@decipad/number';
-import { Result, Value as ResultValue } from '@decipad/language-interfaces';
-
-const createWasmEvaluator =
-  (
-    wasmFunction: (id: string) => void,
-    last: (result: Result.Result) => ResultValue.Value,
-    jsEvaluator: Evaluator
-  ): Evaluator =>
-  async (...args) => {
-    const value = args[0][0];
-    const wasmId = await Value.getWasmId(value);
-
-    if (wasmId != null) {
-      const wasmRes = wasmFunction(wasmId);
-      const deserializedResult = deserializeResult(wasmRes as any);
-      return last(deserializedResult);
-    }
-
-    return jsEvaluator(...args);
-  };
+import { createWasmEvaluator } from './wasm-evaluator';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -37,10 +18,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [[2]],
     isReducer: true,
     fnValues: createWasmEvaluator(
-      (id) => {
-        const x = computeBackendSingleton.computeBackend.sum(id);
-        return x;
-      },
+      (id) => computeBackendSingleton.computeBackend.sum(id),
       (result) => {
         return Value.Scalar.fromValue(result.value as DeciNumber);
       },

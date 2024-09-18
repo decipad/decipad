@@ -21,9 +21,9 @@ export const useIntegration = (
 
   const importState = useRef<'idle' | 'importing' | 'imported'>('idle');
   const [loading, setLoading] = useState<boolean>(false);
-
   const [error, setError] = useState<Error | undefined>();
   const pushedCache = useRef(false);
+  const [gen, setGen] = useState(-1);
 
   const varName = useMemo(
     () => getNodeString(element.children[0]),
@@ -41,38 +41,43 @@ export const useIntegration = (
     runner.setName(varName);
   }, [runner, varName]);
 
-
-  const runIntegration = useCallback(
-    async (controller?: AbortController, force = false) => {
-      if (importState.current === 'importing' && !force) {
-        return;
+  const importResultListener = useCallback(
+    ([err, importResult]: [
+      err: Error | undefined,
+      result: Result.Result | undefined
+    ]) => {
+      setError(err);
+      if (importResult) {
+        if (importResult.type.kind !== 'pending') {
+          if (importResult.type.kind === 'type-error') {
+            setError(
+              new Error(formatError('en-US', importResult.type.errorCause))
+            );
+          } else {
+            setResult(importResult);
+          }
+        }
       }
-
-      importState.current = 'importing';
-      try {
-        setLoading(true);
-        const res = await runner.import();
-        if (controller?.signal.aborted) {
-          return;
-        }
-
-        if (res == null) {
-          return;
-        }
-
-        if (res instanceof Error) {
-          throw res;
-        }
-
-        setError(undefined);
-      } catch (e) {
-        setError(e as Error);
-      } finally {
-        importState.current = 'imported';
+      if (err || importResult) {
+        setLoading(false);
       }
     },
-    [runner]
+    []
   );
+
+  useEffect(() => {
+    if (gen < 0) {
+      return;
+    }
+    setLoading(true);
+    const unsubscribe = runner.import(importResultListener);
+
+    return () => {
+      (async () => {
+        (await unsubscribe)();
+      })();
+    };
+  }, [importResultListener, runner, gen]);
 
   useEffect(() => {
     // push cache if no result has come in yet
@@ -113,15 +118,49 @@ export const useIntegration = (
   }, [computer, element.id, error, varName]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    runIntegration(controller);
+    if (result == null) {
+      return;
+    }
+
+    let canceled = false;
+
+    (async () => {
+      if (canceled) {
+        return;
+      }
+      await pushResultToComputer(computer, element.id ?? '', varName, result);
+    })();
+
     return () => {
-      controller.abort();
+      canceled = true;
     };
-  }, [runIntegration]);
+  }, [computer, element.id, result, varName]);
+
+  const refresh = useCallback(() => {
+    setGen((g) => g + 1);
+  }, []);
+
+  useEffect(() => {
+    if (gen >= 0) {
+      return;
+    }
+    // check if we need a refresh
+    let canceled = false;
+
+    (async () => {
+      await computer.waitForTriedCache();
+      if (!canceled && !computerResult && gen < 0) {
+        refresh();
+      }
+    })();
+
+    return () => {
+      canceled = true;
+    };
+  }, [computer, computerResult, gen, refresh]);
 
   return {
-    onRefresh: () => runIntegration(undefined, true),
+    onRefresh: refresh,
     loading,
     error,
   };

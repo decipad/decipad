@@ -22,6 +22,8 @@ export const argEncoders: TRPCArgEncoders = {
   terminate: identity,
   importExternalData: identity,
   releaseExternalData: identity,
+  waitForTriedCache: identity,
+  setTriedCache: identity,
 };
 
 export const createRPCArgEncoder = <TMethodName extends RPCMethodName>(
