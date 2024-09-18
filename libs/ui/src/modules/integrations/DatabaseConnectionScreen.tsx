@@ -191,6 +191,7 @@ function NewDataConnection({
       .then((res) => {
         if (res.status === 200) {
           setPingStatus('Connection Worked');
+          setErrorMessage(undefined);
         } else {
           res.json().then((body) => {
             setErrorMessage(body.message);

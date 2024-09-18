@@ -3,8 +3,9 @@ import {
   BigQueryDate,
   type BigQueryOptions,
 } from '@google-cloud/bigquery';
-import { DatabaseClient, DatabaseClientConfig } from './types';
+import { notAcceptable } from '@hapi/boom';
 import { noop } from '@decipad/utils';
+import { DatabaseClient, DatabaseClientConfig } from './types';
 import { rowsToColumns } from './rowsToColumns';
 
 const prepareCellForJSON = (cell: unknown): unknown => {
@@ -30,7 +31,7 @@ const urlToCredentials = (url: URL): BigQueryOptions['credentials'] => {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
-    throw new Error('Invalid BigQuery credentials');
+    throw notAcceptable('Invalid BigQuery credentials');
   }
 };
 
