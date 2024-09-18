@@ -22,7 +22,6 @@ import {
   ThumbnailNotion,
 } from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import * as Styled from './styles';
 
 interface ServicesProps {

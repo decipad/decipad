@@ -7,7 +7,6 @@ import {
   ThumbnailNotion,
   ThumbnailSql,
 } from '@decipad/ui/src/icons/thumbnail-icons';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const store = useConnectionStore.getState();
 export const IntegrationList: ComponentProps<
