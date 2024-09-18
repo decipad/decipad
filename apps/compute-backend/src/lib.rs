@@ -16,6 +16,7 @@ use rand_unique::{RandomSequence, RandomSequenceBuilder};
 use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
 use value::sorted_column::SortedColumn;
+use value::tree::Tree;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
 pub mod deci_result;
@@ -234,7 +235,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
-            _ => unreachable!(),
+            _ => unreachable!("Get slice expected column."),
         };
 
         let end_usize = if end == -1 {
@@ -258,7 +259,7 @@ impl ComputeBackend {
         let column = self.values.get(&id)?;
         let number_column = match column {
             DeciResult::Column(col) => col,
-            _ => unreachable!(),
+            _ => unreachable!("Get slice string expected column."),
         };
 
         let end_usize = if end == -1 {
@@ -398,6 +399,24 @@ impl ComputeBackend {
         serialize_result(out)
         //out is the value that needs to be passed into the serializer and returned
     }
+}
+
+#[wasm_bindgen]
+pub fn tree(deci_result: Object) -> Object {
+    let res = deserialize_result(deci_result).expect("To be defined");
+    let DeciResult::Table(table) = res else {
+        panic!("has to be a table")
+    };
+
+    let funny_column = DeciResult::Column(
+        table
+            .columns
+            .into_iter()
+            .map(|c| DeciResult::Column(c))
+            .collect(),
+    );
+
+    serialize_result(Tree::new(funny_column).to_deci_result_tree())
 }
 
 #[test]

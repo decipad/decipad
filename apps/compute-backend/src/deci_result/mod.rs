@@ -271,12 +271,7 @@ fn serialize_result_iter(
                 next_results.push(Some(*tree.root.clone()));
 
                 // Serialize root aggregation
-                next_results.push(
-                    (tree
-                        .root_aggregation
-                        .as_ref()
-                        .map(|boxed| (**boxed).clone())),
-                );
+                next_results.push(tree.root_aggregation.clone().map(|inner| *inner));
 
                 // Serialize original cardinality
                 next_results.push(Some(DeciResult::ArbitraryFraction(
