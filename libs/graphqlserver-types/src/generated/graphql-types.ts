@@ -678,7 +678,7 @@ export type Pad = {
   snapshots: Array<PadSnapshot>;
   status?: Maybe<Scalars['String']['output']>;
   tags: Array<Scalars['String']['output']>;
-  userAllowsPublicHighlighting?: Maybe<Scalars['Boolean']['output']>;
+  userConsentToFeatureOnGallery?: Maybe<Scalars['Boolean']['output']>;
   workspace?: Maybe<Workspace>;
   workspaceId?: Maybe<Scalars['ID']['output']>;
 };
@@ -2313,7 +2313,7 @@ export type PadResolvers<
   >;
   status?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  userAllowsPublicHighlighting?: Resolver<
+  userConsentToFeatureOnGallery?: Resolver<
     Maybe<ResolversTypes['Boolean']>,
     ParentType,
     ContextType
