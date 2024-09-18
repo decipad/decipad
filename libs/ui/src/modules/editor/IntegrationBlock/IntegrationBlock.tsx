@@ -63,13 +63,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
       css={integrationBlockStyles}
       data-testid={'integration-block'}
     >
-      <div
-        css={css(hideOnPrint, {
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-        })}
-      >
+      <div css={css(hideOnPrint, { display: 'flex', alignItems: 'center' })}>
         <LiveCode
           meta={meta}
           error={typeof error === 'string' ? new Error(error) : undefined}
@@ -118,6 +112,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
 
 const controlStyles = css(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
+  marginLeft: 'auto',
   display: 'flex',
   alignItems: 'center',
   cursor: 'pointer',
