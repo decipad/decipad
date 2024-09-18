@@ -1,6 +1,5 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable camelcase */
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type {
   NotebookMetaDataFragment,
   Publish_State,
@@ -13,7 +12,7 @@ import type {
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
-import { NotebookAliases, NotebookPublishingPopUp } from '@decipad/ui';
+import { NotebookPublishingPopUp } from '@decipad/ui';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import {
@@ -205,14 +204,6 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
         canInviteReaders={canInviteReaders}
         canInviteEditors={canInviteEditors}
       />
-      {isFlagEnabled('PRIVATE_LINK_ANALYTICS') && (
-        <NotebookAliases
-          notebookId={notebookId}
-          notebookName={notebookName}
-          aliases={data?.aliases ?? []}
-          onRemoveAlias={actions.onRemoveAlias}
-        />
-      )}
     </div>
   );
 };

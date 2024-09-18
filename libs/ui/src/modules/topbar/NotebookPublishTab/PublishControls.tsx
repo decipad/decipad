@@ -1,8 +1,7 @@
-import { FC } from 'react';
-import * as S from './styles';
-import { Toggle } from '../../../shared';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { FC } from 'react';
+import { Toggle } from '../../../shared';
+import * as S from './styles';
 
 interface PublishControlsProps {
   readonly notebookId: string;
@@ -17,10 +16,7 @@ export const PublishControls: FC<PublishControlsProps> = ({
   publishedStatus,
   onChangeAllowDuplicate,
 }) => {
-  if (
-    publishedStatus !== 'PUBLIC' &&
-    !isFlagEnabled('PRIVATE_LINK_ANALYTICS')
-  ) {
+  if (publishedStatus !== 'PUBLIC') {
     return null;
   }
 

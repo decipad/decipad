@@ -1,29 +1,18 @@
 /* eslint-disable complexity */
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
-import { CaretDown, Check, Globe, Link, Lock, World } from '../../../icons';
-import {
-  Button,
-  Dot,
-  SidebarIcon,
-  TabsContent,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
-  Tooltip,
-} from '../../../shared';
-import CopyToClipboard from 'react-copy-to-clipboard';
-import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
+import { FC, ReactNode, useContext, useState } from 'react';
+import CopyToClipboard from 'react-copy-to-clipboard';
+import { CaretDown, Check, Link, Lock, World } from '../../../icons';
+import { Button, Dot, Tooltip } from '../../../shared';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
-import * as S from './styles';
-import { PublishControls } from './PublishControls';
-import { aliasInputStyles } from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
+import { PublishControls } from './PublishControls';
+import * as S from './styles';
 
 const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
@@ -51,22 +40,11 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   onUpdatePublish,
   onPublish,
   onUpdateAllowDuplicate,
-  onAddAlias,
   allowDuplicate,
   isPremium,
   currentSnapshot,
 }) => {
-  const isPublic = publishingState === 'PUBLICLY_HIGHLIGHTED';
-  // hmmm this is counter-intuitive
-  const isPrivate = publishingState === 'PUBLIC';
-
-  const [linkTypeTab, setLinkTypeTab] = useState<'public' | 'private'>(
-    isPremium ? 'private' : 'public'
-  );
-
   const clientEvent = useContext(ClientEventsContext);
-
-  const [aliasName, setAliasName] = useState('');
 
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
@@ -84,215 +62,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
           <S.BasicGap>
             <S.PublishingWriting />
           </S.BasicGap>
-          {isFlagEnabled('PRIVATE_LINK_ANALYTICS') ? (
-            <TabsRoot defaultValue={linkTypeTab} onValueChange={setLinkTypeTab}>
-              <TabsList fullWidth>
-                <TabsTrigger
-                  testId="public-link-tab"
-                  name="public"
-                  trigger={{
-                    children: (
-                      <SidebarIcon
-                        description={'Public Link'}
-                        icon={<Globe />}
-                      />
-                    ),
-                    label: 'Public',
-                    disabled: false,
-                  }}
-                />
-                <TabsTrigger
-                  testId="private-link-tab"
-                  name="private"
-                  trigger={{
-                    children: (
-                      <SidebarIcon
-                        description={'Private Link'}
-                        icon={<Lock />}
-                      />
-                    ),
-                    label: 'Private',
-                    disabled: false,
-                  }}
-                />
-              </TabsList>
-              <TabsContent name="public">
-                <S.TabContents>
-                  <S.TabDescription>
-                    Anyone can view this notebook. It can appear in search
-                    engine results and in the notebook gallery on our website.
-                  </S.TabDescription>
-                  <PublishControls
-                    notebookId={notebookId}
-                    allowDuplicate={allowDuplicate}
-                    publishedStatus={publishingState}
-                    onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                  />
-                  {isAdmin && (
-                    <>
-                      {!isPublic && (
-                        <Button
-                          type="tertiaryAlt"
-                          onClick={() => {
-                            onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
-                          }}
-                        >
-                          Make link public
-                        </Button>
-                      )}
-                      {isPublic && (
-                        <>
-                          <Button
-                            type="danger"
-                            onClick={() => {
-                              onUpdatePublish(notebookId, 'PRIVATE');
-                            }}
-                          >
-                            Delete public link
-                          </Button>
-
-                          {publishedVersionState !== 'up-to-date' && (
-                            <Button
-                              type="primaryBrand"
-                              onClick={() => {
-                                onPublish(notebookId);
-                              }}
-                            >
-                              {publishedVersionState === 'first-time-publish' &&
-                                'Publish link'}
-
-                              {publishedVersionState ===
-                                'unpublished-changes' && 'Publish changes'}
-                            </Button>
-                          )}
-                          {publishedVersionState !== 'first-time-publish' && (
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
-                                  },
-                                });
-                              }}
-                            >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          )}
-                        </>
-                      )}
-                    </>
-                  )}
-                </S.TabContents>
-              </TabsContent>
-              <TabsContent name="private">
-                <S.TabContents>
-                  <S.TabDescription>
-                    Only people with the link can view this document. You can
-                    gather basic analytics on who views the document.
-                  </S.TabDescription>
-                  <PublishControls
-                    notebookId={notebookId}
-                    allowDuplicate={allowDuplicate}
-                    publishedStatus={publishingState}
-                    onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                  />
-
-                  {isAdmin && (
-                    <>
-                      {!isPrivate && (
-                        <Button
-                          type="tertiaryAlt"
-                          onClick={() => {
-                            onUpdatePublish(notebookId, 'PUBLIC');
-                          }}
-                        >
-                          Make link private
-                        </Button>
-                      )}
-                      {isPrivate && (
-                        <>
-                          <Button
-                            type="danger"
-                            onClick={() => {
-                              onUpdatePublish(notebookId, 'PRIVATE');
-                            }}
-                          >
-                            Delete private link
-                          </Button>
-
-                          {publishedVersionState !== 'up-to-date' && (
-                            <Button
-                              type="primaryBrand"
-                              onClick={() => {
-                                onPublish(notebookId);
-                              }}
-                            >
-                              {publishedVersionState === 'first-time-publish' &&
-                                'Publish link'}
-
-                              {publishedVersionState ===
-                                'unpublished-changes' && 'Publish changes'}
-                            </Button>
-                          )}
-                          {publishedVersionState !== 'first-time-publish' && (
-                            <CopyToClipboard
-                              text={link}
-                              options={{ format: 'text/plain' }}
-                              onCopy={() => {
-                                // Analytics
-                                clientEvent({
-                                  segmentEvent: {
-                                    type: 'action',
-                                    action: 'Notebook Share Link Copied',
-                                    props: {
-                                      analytics_source: 'frontend',
-                                    },
-                                  },
-                                });
-                              }}
-                            >
-                              <Button
-                                testId="copy-published-link"
-                                type="tertiaryAlt"
-                              >
-                                Copy link
-                              </Button>
-                            </CopyToClipboard>
-                          )}
-
-                          <input
-                            type="text"
-                            css={aliasInputStyles}
-                            value={aliasName}
-                            onChange={(e) => setAliasName(e.target.value)}
-                          />
-                          <Button
-                            type="tertiaryAlt"
-                            onClick={() => onAddAlias(notebookId, aliasName)}
-                            disabled={!aliasName || aliasName.length < 3}
-                          >
-                            Add alias
-                          </Button>
-                        </>
-                      )}
-                    </>
-                  )}
-                </S.TabContents>
-              </TabsContent>
-            </TabsRoot>
-          ) : (
+          {
             <>
               <S.BasicGap css={S.HackyButNeededZIndexStyles}>
                 <Popover.Root open={open} onOpenChange={setOpen}>
@@ -485,7 +255,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 </S.BasicGap>
               )}
             </>
-          )}
+          }
         </>
       )}
     </div>

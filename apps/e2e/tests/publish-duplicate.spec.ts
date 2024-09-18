@@ -1,10 +1,10 @@
 /* eslint-disable playwright/valid-describe-callback */
 /* eslint-disable playwright/valid-title */
 /* eslint-disable playwright/no-skipped-test */
-import { expect, test } from './manager/decipad-tests';
-import { editorLocator } from '../utils/page/Editor';
-import { Timeouts, getWorkspaces, timeout, snapshot } from '../utils/src';
 import oldNotebookJson from '../__fixtures__/011-old-notebook-json.json';
+import { editorLocator } from '../utils/page/Editor';
+import { Timeouts, getWorkspaces, snapshot, timeout } from '../utils/src';
+import { expect, test } from './manager/decipad-tests';
 
 import {
   duplicatePad,
@@ -859,10 +859,7 @@ test('basic publishing analytics test @publishing-v2', async ({
 }) => {
   let notebookURL = '';
   await test.step('Activate feature flag for testing', async () => {
-    const e2eFlags = {
-      PRIVATE_LINK_ANALYTICS: true,
-    };
-    const flags = JSON.stringify(e2eFlags);
+    const flags = JSON.stringify({});
 
     await testUser.page.evaluate(
       (f) => localStorage.setItem('deciFeatureFlags', f),
@@ -892,7 +889,6 @@ test('basic private publishing analytics test @publishing-v2', async ({
   let notebookURL = '';
   await test.step('Activate feature flag for testing', async () => {
     const e2eFlags = {
-      PRIVATE_LINK_ANALYTICS: true,
       ALLOW_CREATE_NEW_WORKSPACE: true,
     };
     const flags = JSON.stringify(e2eFlags);
