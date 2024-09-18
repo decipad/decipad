@@ -403,7 +403,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   thirdPartyCanWrite?: boolean;
 
-  userAllowsPublicHighlighting?: boolean;
+  userConsentToFeatureOnGallery?: boolean;
 
   icon?: string;
   createdAt: number;
