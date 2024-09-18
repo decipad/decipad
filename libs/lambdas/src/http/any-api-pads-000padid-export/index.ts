@@ -17,7 +17,7 @@ export const handler = handle(async (event) => {
     throw notFound('notebook not found');
   }
 
-  if (!notebook.isPublicWritable) {
+  if (!notebook.thirdPartyCanWrite) {
     const [{ user }] = await expectAuthenticated(event);
     if (!user) {
       throw Boom.forbidden('Needs authentication');

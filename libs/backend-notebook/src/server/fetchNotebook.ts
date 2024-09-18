@@ -15,7 +15,7 @@ export const fetchNotebook = async (notebookId: string) => {
     return notebook;
   }
 
-  if (!notebook.isPublicWritable) {
+  if (!notebook.thirdPartyCanWrite) {
     throw forbidden('Needs authentication');
   }
 

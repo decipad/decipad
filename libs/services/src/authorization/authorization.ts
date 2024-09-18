@@ -93,7 +93,7 @@ export const isAuthorized = async ({
         if (pad?.isPublic && minimumPermissionType === 'READ') {
           return 'READ';
         }
-        if (pad?.isPublicWritable) {
+        if (pad?.thirdPartyCanWrite) {
           return 'WRITE';
         }
       }

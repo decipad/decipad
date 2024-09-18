@@ -159,7 +159,7 @@ export type PadInput = {
   archived?: boolean;
   isTemplate?: number;
   isPublic?: boolean;
-  isPublicWritable?: boolean;
+  thirdPartyCanWrite?: boolean;
   gist?: PadRecord['gist'];
 };
 
@@ -401,7 +401,7 @@ export interface PadRecord extends TableRecordBase {
   workspace_id?: ID;
 
   isPublic?: boolean;
-  isPublicWritable?: boolean;
+  thirdPartyCanWrite?: boolean;
 
   userAllowsPublicHighlighting?: boolean;
 
