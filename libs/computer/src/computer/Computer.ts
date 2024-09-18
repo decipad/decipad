@@ -142,7 +142,6 @@ export class Computer implements ComputerInterface {
     },
   });
 
-  constructor({ initialProgram }: ComputerOpts = {}) {
   // cache
   private triedCache: Promise<void>;
   private triedCacheCallback: (() => void) | undefined;
