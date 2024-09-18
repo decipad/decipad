@@ -24,19 +24,27 @@ const prepareForJSON = (
     ])
   );
 
+const urlToCredentials = (url: URL): BigQueryOptions['credentials'] => {
+  try {
+    return JSON.parse(Buffer.from(url.pathname, 'base64').toString('utf-8'));
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
+    throw new Error('Invalid BigQuery credentials');
+  }
+};
+
 export const createBigQueryClient = (
   url: URL
 ): [DatabaseClient, DatabaseClientConfig] => {
-  const clientConfig: BigQueryOptions = {
-    projectId: url.username,
+  const clientConfig = {
+    credentials: urlToCredentials(url),
   };
-  console.log('clientConfig', clientConfig);
   const client = new BigQuery(clientConfig);
   const wrappedClient = {
     raw: async (query: string) => {
       try {
         const [result] = await client.query(query, { autoPaginate: false });
-        console.log('result', result);
         if (!result) {
           throw new Error('BigQuery error: no result');
         }

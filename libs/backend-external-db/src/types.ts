@@ -6,6 +6,7 @@ export interface DatabaseClient {
 export interface DatabaseClientConfig {
   connection?: {
     password?: string;
+    credentials?: unknown;
     [key: string]: unknown;
   };
 }

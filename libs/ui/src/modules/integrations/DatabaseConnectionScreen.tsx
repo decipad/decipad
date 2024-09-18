@@ -5,7 +5,7 @@ import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { BackendUrl } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useCallback, useState } from 'react';
+import { ChangeEvent, FC, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageBlock } from '.';
 import {
@@ -148,6 +148,7 @@ function NewDataConnection({
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [port, setPort] = useState('');
+  const [credentials, setCredentials] = useState<string | undefined>(undefined);
 
   const [connMethod, setConnMethod] = useState<ConnType>('full-url');
 
@@ -168,15 +169,20 @@ function NewDataConnection({
     setErrorMessage(undefined);
   }, []);
 
+  const composeConnectionUrl = () =>
+    protocol === 'bigquery'
+      ? `${protocol}:${Buffer.from(credentials ?? '').toString('base64')}`
+      : `${protocol}://${encodeURIComponent(username)}:${encodeURIComponent(
+          password
+        )}@${host}:${port}/${databaseName}`;
+
+  const generateUrl = () =>
+    connMethod === 'full-url' ? fullUrl : composeConnectionUrl();
+
   function pingDatabase() {
     setPingStatus('Pinging...');
 
-    const url =
-      connMethod === 'full-url'
-        ? fullUrl
-        : `${protocol}://${encodeURIComponent(username)}:${encodeURIComponent(
-            password
-          )}@${host}:${port}/${databaseName}`;
+    const url = generateUrl();
 
     fetch(BackendUrl.pingDatabase(), {
       method: 'POST',
@@ -199,6 +205,11 @@ function NewDataConnection({
       });
   }
 
+  const validateFields = (): boolean =>
+    connMethod === 'manual' && protocol === 'bigquery'
+      ? !!credentials?.length
+      : host.length > 0 && databaseName.length > 0 && username.length > 0;
+
   // Function would get recreated too many times with `useCallback`
   const onSubmitConnection = useCancelingEvent(() => {
     if (!connMethod) return;
@@ -208,10 +219,7 @@ function NewDataConnection({
       return;
     }
 
-    if (
-      connMethod === 'manual' &&
-      !(host.length > 0 && databaseName.length > 0 && username.length > 0)
-    ) {
+    if (!validateFields()) {
       setErrorMessage('You must fill out all the fields');
       return;
     }
@@ -221,12 +229,7 @@ function NewDataConnection({
       return;
     }
 
-    const url =
-      connMethod === 'full-url'
-        ? fullUrl
-        : `${protocol}://${username}:${encodeURIComponent(
-            password
-          )}@${host}:${port}/${databaseName}`;
+    const url = generateUrl();
 
     if (initialValues) {
       update(initialValues.id as string, {
@@ -269,6 +272,18 @@ function NewDataConnection({
       }
     });
   });
+
+  const onChangeCredentials = useCallback(
+    (ev: ChangeEvent<HTMLInputElement>) => {
+      const file = ev.target.files?.item(0);
+      if (file) {
+        file.text().then((text) => {
+          setCredentials(text);
+        });
+      }
+    },
+    []
+  );
 
   return (
     <form
@@ -380,75 +395,88 @@ function NewDataConnection({
                       </MenuItem>
                     ))}
                   </MenuList>
-                  <input
-                    id="manual-conn-url"
-                    css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
-                    placeholder="database.com"
-                    value={host}
-                    onChange={(e) => setHost(e.target.value)}
-                    onFocus={resetOnFocus}
-                  />
+
+                  {protocol !== 'bigquery' ? (
+                    <input
+                      id="manual-conn-url"
+                      css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
+                      placeholder="database.com"
+                      value={host}
+                      onChange={(e) => setHost(e.target.value)}
+                      onFocus={resetOnFocus}
+                    />
+                  ) : (
+                    <input
+                      type="file"
+                      accept=".json"
+                      id="upload-json-credentials"
+                      css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
+                      onChange={onChangeCredentials}
+                    />
+                  )}
                 </div>
               </div>
 
-              <div css={inputGridStyles}>
-                <div css={inputFieldWrapper}>
-                  <label css={labelStyles} htmlFor="manual-conn-username">
-                    Username
-                  </label>
-                  <input
-                    id="manual-conn-username"
-                    css={inputStyles}
-                    placeholder="admin"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onFocus={resetOnFocus}
-                  />
-                </div>
+              {protocol !== 'bigquery' ? (
+                <div css={inputGridStyles}>
+                  <div css={inputFieldWrapper}>
+                    <label css={labelStyles} htmlFor="manual-conn-username">
+                      Username
+                    </label>
+                    <input
+                      id="manual-conn-username"
+                      css={inputStyles}
+                      placeholder="admin"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      onFocus={resetOnFocus}
+                    />
+                  </div>
 
-                <div css={inputFieldWrapper}>
-                  <label css={labelStyles} htmlFor="manual-conn-password">
-                    Password
-                  </label>
-                  <input
-                    id="manual-conn-password"
-                    type="password"
-                    css={inputStyles}
-                    placeholder="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={resetOnFocus}
-                  />
-                </div>
+                  <div css={inputFieldWrapper}>
+                    <label css={labelStyles} htmlFor="manual-conn-password">
+                      Password
+                    </label>
+                    <input
+                      id="manual-conn-password"
+                      type="password"
+                      css={inputStyles}
+                      placeholder="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onFocus={resetOnFocus}
+                    />
+                  </div>
 
-                <div css={inputFieldWrapper}>
-                  <label css={labelStyles} htmlFor="manual-conn-db">
-                    Database
-                  </label>
-                  <input
-                    id="manual-conn-db"
-                    css={inputStyles}
-                    placeholder="mydb"
-                    value={databaseName}
-                    onChange={(e) => setdatabaseName(e.target.value)}
-                    onFocus={resetOnFocus}
-                  />
-                </div>
+                  <div css={inputFieldWrapper}>
+                    <label css={labelStyles} htmlFor="manual-conn-db">
+                      Database
+                    </label>
+                    <input
+                      id="manual-conn-db"
+                      css={inputStyles}
+                      placeholder="mydb"
+                      value={databaseName}
+                      onChange={(e) => setdatabaseName(e.target.value)}
+                      onFocus={resetOnFocus}
+                    />
+                  </div>
 
-                <div css={inputFieldWrapper}>
-                  <label css={labelStyles} htmlFor="manual-conn-port">
-                    Port
-                  </label>
-                  <input
-                    id="manual-conn-port"
-                    css={inputStyles}
-                    placeholder="5432"
-                    value={port}
-                    onChange={(e) => setPort(e.target.value)}
-                    onFocus={resetOnFocus}
-                  />
+                  <div css={inputFieldWrapper}>
+                    <label css={labelStyles} htmlFor="manual-conn-port">
+                      Port
+                    </label>
+                    <input
+                      id="manual-conn-port"
+                      css={inputStyles}
+                      placeholder="5432"
+                      value={port}
+                      onChange={(e) => setPort(e.target.value)}
+                      onFocus={resetOnFocus}
+                    />
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           </TabsContent>
         </TabsRoot>
