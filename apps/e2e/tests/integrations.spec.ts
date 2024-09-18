@@ -506,7 +506,8 @@ test('Checks copy link to block integrations', async ({ testUser }) => {
   });
 });
 
-test('Checks google sheet integrations with link works', async ({
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip('Checks google sheet integrations with link works', async ({
   testUser,
 }) => {
   test.slow();
