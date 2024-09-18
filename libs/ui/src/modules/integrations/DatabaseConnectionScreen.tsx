@@ -207,9 +207,10 @@ function NewDataConnection({
   }
 
   const validateFields = (): boolean =>
-    connMethod === 'manual' && protocol === 'bigquery'
+    connMethod === 'full-url' ||
+    (protocol === 'bigquery'
       ? !!credentials?.length
-      : host.length > 0 && databaseName.length > 0 && username.length > 0;
+      : host.length > 0 && databaseName.length > 0 && username.length > 0);
 
   // Function would get recreated too many times with `useCallback`
   const onSubmitConnection = useCancelingEvent(() => {
