@@ -16,7 +16,7 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 export const ANNOTATIONS_WIDTH = 320;
 export const SIDEBAR_WIDTH = '320px';
 const ASSISTANT_WIDTH = '640px';
-const INTEGRATIONS_WIDTH = '600px';
+const INTEGRATIONS_WIDTH = '320px';
 const HEADER_HEIGHT = '64px';
 
 /**

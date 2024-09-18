@@ -1,16 +1,10 @@
-import { Computer } from '@decipad/computer-interfaces';
-import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo, useEffect, useMemo } from 'react';
+import { FC, ReactNode, memo, useEffect } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
   useEditingDataDrawer,
 } from './editor';
-import {
-  DataDrawerContext,
-  DataDrawerCreatingCallback,
-  DataDrawerEditorValue,
-} from './types';
+import { DataDrawerCreatingCallback, DataDrawerEditorValue } from './types';
 import {
   CreateVariableWrapper,
   DataDrawerCloseButton,
@@ -81,13 +75,11 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
 };
 
 export const DataDrawerComponent: FC<{
-  computer: Computer;
-  controller: EditorController;
   children: ReactNode;
   onClose: () => void;
   title: string;
   isEditing: boolean;
-}> = ({ computer, controller, children, onClose, title, isEditing }) => {
+}> = ({ children, onClose, title, isEditing }) => {
   const [height, setHeight] = useNotebookWithIdState(
     (s) => [s.height, s.setHeight] as const
   );
@@ -97,70 +89,55 @@ export const DataDrawerComponent: FC<{
   );
 
   return (
-    <DataDrawerContext.Provider
-      value={useMemo(
-        () => ({ computer, controller, isEditing }),
-        [computer, controller, isEditing]
-      )}
-    >
-      <DataDrawerDragWrapper height={height}>
-        <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-        <DataDrawerKeysWrapper>
-          <DataDrawerWrapper>
-            <div>
-              <p css={p14Medium}>{title}</p>
-              <DataDrawerFormulaHelperWrapper>
-                Formula Helper
-                <Toggle
-                  active={
-                    sidebarComponent.type === 'formula-helper'
-                    // typeof sidebarComponent !== 'string' &&
-                    // sidebarComponent.type === 'formula-helper'
+    <DataDrawerDragWrapper height={height}>
+      <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
+      <DataDrawerKeysWrapper>
+        <DataDrawerWrapper>
+          <div>
+            <p css={p14Medium}>{title}</p>
+            <DataDrawerFormulaHelperWrapper>
+              Formula Helper
+              <Toggle
+                active={
+                  sidebarComponent.type === 'formula-helper'
+                  // typeof sidebarComponent !== 'string' &&
+                  // sidebarComponent.type === 'formula-helper'
+                }
+                onChange={(v) => {
+                  if (v) {
+                    pushSidebar({
+                      type: 'formula-helper',
+                      editor: undefined,
+                      selection: undefined,
+                    });
+                  } else {
+                    popSidebar();
                   }
-                  onChange={(v) => {
-                    if (v) {
-                      pushSidebar({
-                        type: 'formula-helper',
-                        editor: undefined,
-                        selection: undefined,
-                      });
-                    } else {
-                      popSidebar();
-                    }
-                  }}
-                  variant="small-toggle"
-                />
-              </DataDrawerFormulaHelperWrapper>
-              <SegmentButtons
-                border
-                variant="default"
-                padding="skinny"
-                buttons={[
-                  // {
-                  //  children: (
-                  //    <DataDrawerCloseButton>
-                  //      <QuestionMark />
-                  //    </DataDrawerCloseButton>
-                  //  ),
-                  //  onClick: () => {},
-                  // },
-                  {
-                    children: (
-                      <DataDrawerCloseButton>
-                        <Close />
-                      </DataDrawerCloseButton>
-                    ),
-                    onClick: onClose,
-                  },
-                ]}
+                }}
+                variant="small-toggle"
               />
-            </div>
-            {children}
-          </DataDrawerWrapper>
-          <HotKeys isEditing={isEditing} />
-        </DataDrawerKeysWrapper>
-      </DataDrawerDragWrapper>
-    </DataDrawerContext.Provider>
+            </DataDrawerFormulaHelperWrapper>
+            <SegmentButtons
+              border
+              variant="default"
+              padding="skinny"
+              buttons={[
+                {
+                  children: (
+                    <DataDrawerCloseButton>
+                      <Close />
+                    </DataDrawerCloseButton>
+                  ),
+                  onClick: onClose,
+                },
+              ]}
+            />
+          </div>
+          {children}
+        </DataDrawerWrapper>
+        <HotKeys isEditing={isEditing} />
+      </DataDrawerKeysWrapper>
+    </DataDrawerDragWrapper>
   );
 };
 

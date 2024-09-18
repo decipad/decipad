@@ -203,7 +203,7 @@ export const RealLiveConnectionVarName: PlateComponent = ({
   return (
     <div {...attributes} css={captionWrapperStyles}>
       <UIIntegrationBlock
-        result={result}
+        resultPreview={null}
         error={error?.message}
         children={children}
         text={prettySourceName}

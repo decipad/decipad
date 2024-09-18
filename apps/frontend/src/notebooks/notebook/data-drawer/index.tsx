@@ -38,8 +38,6 @@ export const DataDrawer: FC = () => {
 
   return (
     <DataDrawerComponent
-      computer={computer}
-      controller={editor}
       onClose={closeDataDrawer}
       title={isAddingOrEditingVariable === 'create' ? 'Add data' : 'Edit data'}
       isEditing={isAddingOrEditingVariable === 'edit'}
