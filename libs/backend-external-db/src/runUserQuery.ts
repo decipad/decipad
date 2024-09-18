@@ -33,5 +33,6 @@ export const runUserQuery = async (url: string, query: string) => {
   } finally {
     await client.destroy();
   }
+  console.log('RESPONSE:', response);
   return parseResponse(response, clientConfig);
 };
