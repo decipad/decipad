@@ -58,4 +58,4 @@ export const useSlashMenu = (
 };
 
 const findStandaloneSlashCommand = (text: string): string | undefined =>
-  /^\/([a-z-]*)$/i.exec(text.trim())?.[1];
+  /^\/([a-z-]*)$/i.exec(text)?.[1];
