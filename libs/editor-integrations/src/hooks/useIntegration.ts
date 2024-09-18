@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { formatError } from '@decipad/format';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
@@ -41,43 +42,21 @@ export const useIntegration = (
     runner.setName(varName);
   }, [runner, varName]);
 
-  const importResultListener = useCallback(
-    ([err, importResult]: [
-      err: Error | undefined,
-      result: Result.Result | undefined
-    ]) => {
-      setError(err);
-      if (importResult) {
-        if (importResult.type.kind !== 'pending') {
-          if (importResult.type.kind === 'type-error') {
-            setError(
-              new Error(formatError('en-US', importResult.type.errorCause))
-            );
-          } else {
-            setResult(importResult);
-          }
-        }
+  useEffect(() => {
+    (async () => {
+      if (gen < 0) {
+        return;
       }
-      if (err || importResult) {
+      setLoading(true);
+      const res = await runner.import();
+      if (typeof res === "string") {
+        setLoading(false);
+      } else if (!!res) {
+        setError(res);
         setLoading(false);
       }
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (gen < 0) {
-      return;
-    }
-    setLoading(true);
-    const unsubscribe = runner.import(importResultListener);
-
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [importResultListener, runner, gen]);
+    })();
+  }, [runner, gen]);
 
   useEffect(() => {
     // push cache if no result has come in yet
@@ -116,25 +95,6 @@ export const useIntegration = (
       pushResultToComputer(computer, element.id ?? '', varName, errorResult);
     }
   }, [computer, element.id, error, varName]);
-
-  useEffect(() => {
-    if (result == null) {
-      return;
-    }
-
-    let canceled = false;
-
-    (async () => {
-      if (canceled) {
-        return;
-      }
-      await pushResultToComputer(computer, element.id ?? '', varName, result);
-    })();
-
-    return () => {
-      canceled = true;
-    };
-  }, [computer, element.id, result, varName]);
 
   const refresh = useCallback(() => {
     setGen((g) => g + 1);

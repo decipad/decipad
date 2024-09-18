@@ -143,6 +143,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   }, [runner, varName]);
   useEffect(() => {
     return () => {
+      console.log("cleanup");
       pushResultToComputer(computer, blockId, varName, undefined);
       computer.releaseExternalData(blockId);
     };
@@ -152,45 +153,31 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
 
-  const resultListener = useCallback(
-    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
-      if (err || res) {
-        lastGen.current = gen;
-        queries.incrementUsageWithBackend(workspaceId);
-      }
-      if (err) {
-        onExecute((v) => [...v, { status: 'error', err }]);
-      }
-      if (res) {
-        if (res.type.kind === 'type-error') {
-          const error = formatError('en-US', res.type.errorCause);
-          onExecute((v) => [...v, { status: 'error', err: error }]);
-        } else {
-          onExecute((v) => [...v, { status: 'success', ok: true }]);
-          setter({ rawResult: '', resultPreview: res });
-        }
-      }
-      setLoading(false);
-    },
-    [gen, queries, setter, workspaceId]
-  );
-
   const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
   useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || reachedLimit) return;
+    if (gen < 0 || gen <= lastGen.current || reachedLimit || loading) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const unsubscribe = runner.import(resultListener);
 
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [resultListener, runner, workspaceId, gen, reachedLimit]);
+    runner.import().then(res => {
+      setLoading(false);
+
+      if (res instanceof Error) {
+        onExecute(v => [...v, { status: 'error', err: blockId }]);
+        return;
+      }
+
+      if (!!res) {
+        lastGen.current = gen;
+        queries.incrementUsageWithBackend(workspaceId);
+      }
+
+      onExecute((v) => [...v, { status: 'success', ok: true }]);
+    });
+  }, [runner, workspaceId, gen, queries, reachedLimit, loading]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
