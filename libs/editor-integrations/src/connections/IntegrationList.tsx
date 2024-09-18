@@ -43,7 +43,7 @@ export const IntegrationList: ComponentProps<
       store.Set({ connectionType: 'notion' });
       store.Set({ stage: 'connect' });
     },
-    enabled: isFlagEnabled('NOTION_CONNECTIONS'),
+    enabled: true,
   },
   {
     icon: <ThumbnailGoogleSheet />,
@@ -52,7 +52,7 @@ export const IntegrationList: ComponentProps<
     onClick: () => {
       store.Set({ connectionType: 'gsheets', stage: 'connect' });
     },
-    enabled: isFlagEnabled('GOOGLE_SHEET_INTEGRATION'),
+    enabled: true,
   },
   {
     icon: <ThumbnailGoogleSheet />,
