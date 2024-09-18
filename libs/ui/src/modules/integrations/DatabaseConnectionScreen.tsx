@@ -41,6 +41,7 @@ const placeholderList: Partial<Record<ImportElementSource, string>> = {
   mssql: 'mssql://',
   redshift: 'redshift://',
   cockroachdb: 'postgresql://',
+  bigquery: 'bigquery://',
 };
 
 const databases = Object.keys(placeholderList);
