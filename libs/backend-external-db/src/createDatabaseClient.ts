@@ -15,6 +15,16 @@ const supportedClients = new Set([
   'bigquery',
 ]);
 
+const knexClients = new Set([
+  'postgresql',
+  'mysql',
+  'mariadb',
+  'cockroachdb',
+  'redshift',
+  'mssql',
+  'oracledb',
+]);
+
 const knexDrivers: Record<string, string> = {
   postgresql: 'pg',
   cockroachdb: 'pg',
@@ -56,10 +66,9 @@ export const createDatabaseClient = (
     );
   }
 
-  const driver = knexDrivers[client];
-  if (driver) {
+  if (knexClients.has(client)) {
     const clientConfig = {
-      client,
+      client: knexDrivers[client] ?? client,
       debug: true,
       useNullAsDefault: true,
       connection: {
@@ -77,6 +86,9 @@ export const createDatabaseClient = (
     };
     return [knex(clientConfig), filterConfig(clientConfig)];
   }
-  // BigQuery
-  return createBigQueryClient(url);
+  switch (client) {
+    case 'bigquery':
+      return createBigQueryClient(url);
+  }
+  throw new TypeError(`Unknown client: ${client}`);
 };
