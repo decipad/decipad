@@ -1,7 +1,8 @@
 import Boom from '@hapi/boom';
 import stringify from 'json-stringify-safe';
-import type { Knex } from 'knex';
+import type { Knex, Client as KnexClient } from 'knex';
 import knex from 'knex';
+import { BigQueryClient } from './BigQueryClient';
 
 const supportedClients = new Set([
   'postgresql',
@@ -11,9 +12,10 @@ const supportedClients = new Set([
   'redshift',
   'mssql',
   'oracledb',
+  'bigquery',
 ]);
 
-const driverForClient: Record<string, string> = {
+const driverForClient: Record<string, string | KnexClient> = {
   postgresql: 'pg',
   cockroachdb: 'pg',
   redshift: 'pg',
@@ -21,6 +23,7 @@ const driverForClient: Record<string, string> = {
   mariadb: 'mysql',
   mssql: 'tedious',
   oracledb: 'oracledb',
+  bigquery: BigQueryClient,
 };
 
 const filterConfig = (config: Knex.Config): Knex.Config => {
