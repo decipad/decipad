@@ -1,8 +1,8 @@
 import Boom from '@hapi/boom';
 import stringify from 'json-stringify-safe';
-import type { Knex, Client as KnexClient } from 'knex';
 import knex from 'knex';
-import { BigQueryClient } from './BigQueryClient';
+import { DatabaseClientConfig, type DatabaseClient } from './types';
+import { createBigQueryClient } from './createBigQueryClient';
 
 const supportedClients = new Set([
   'postgresql',
@@ -15,7 +15,7 @@ const supportedClients = new Set([
   'bigquery',
 ]);
 
-const driverForClient: Record<string, string | KnexClient> = {
+const knexDrivers: Record<string, string> = {
   postgresql: 'pg',
   cockroachdb: 'pg',
   redshift: 'pg',
@@ -23,21 +23,24 @@ const driverForClient: Record<string, string | KnexClient> = {
   mariadb: 'mysql',
   mssql: 'tedious',
   oracledb: 'oracledb',
-  bigquery: BigQueryClient,
 };
 
-const filterConfig = (config: Knex.Config): Knex.Config => {
+const filterConfig = (config: DatabaseClientConfig): DatabaseClientConfig => {
   const { connection = {} } = config;
   // eslint-disable-next-line unused-imports/no-unused-vars, @typescript-eslint/no-unused-vars
   const { password = undefined, ...restOfConnection } =
-    typeof connection === 'object' ? (connection as Knex.ConnectionConfig) : {};
+    typeof connection === 'object'
+      ? (connection as NonNullable<DatabaseClientConfig['connection']>)
+      : {};
   return {
     ...config,
     connection: restOfConnection,
   };
 };
 
-export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
+export const createDatabaseClient = (
+  _url: string
+): [DatabaseClient, DatabaseClientConfig] => {
   let url: URL;
   try {
     url = new URL(_url);
@@ -52,20 +55,28 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
       `We don't support databases of type ${stringify(client)}`
     );
   }
-  const clientConfig: Knex.Config = {
-    client: driverForClient[client] ?? client,
-    debug: true,
-    useNullAsDefault: true,
-    connection: {
-      user: url.username ? decodeURIComponent(url.username) : url.username,
-      password: url.password ? decodeURIComponent(url.password) : url.password,
-      host: url.hostname,
-      port: !url.port ? undefined : Number(url.port),
-      database: url.pathname.substring(1),
-      // ssl: {
-      //   rejectUnauthorized: false,
-      // },
-    },
-  };
-  return [knex(clientConfig), filterConfig(clientConfig)];
+
+  const driver = knexDrivers[client];
+  if (driver) {
+    const clientConfig = {
+      client,
+      debug: true,
+      useNullAsDefault: true,
+      connection: {
+        user: url.username ? decodeURIComponent(url.username) : url.username,
+        password: url.password
+          ? decodeURIComponent(url.password)
+          : url.password,
+        host: url.hostname,
+        port: !url.port ? undefined : Number(url.port),
+        database: url.pathname.substring(1),
+        // ssl: {
+        //   rejectUnauthorized: false,
+        // },
+      },
+    };
+    return [knex(clientConfig), filterConfig(clientConfig)];
+  }
+  // BigQuery
+  return createBigQueryClient(url);
 };
