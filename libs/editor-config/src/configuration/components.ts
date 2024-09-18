@@ -1,4 +1,3 @@
-import type { Computer } from '@decipad/computer-interfaces';
 import {
   Blockquote,
   Bold,
@@ -59,14 +58,14 @@ export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>
 >;
 
-export const components = (computer: Computer): PlateComponents => ({
+export const components = {
   // Headings
   [ELEMENT_H1]: Title,
   [ELEMENT_H2]: Heading1,
   [ELEMENT_H3]: Heading2,
 
   // Text blocks
-  [ELEMENT_PARAGRAPH]: InteractiveParagraph(computer),
+  [ELEMENT_PARAGRAPH]: InteractiveParagraph,
   [ELEMENT_BLOCKQUOTE]: Blockquote,
   [ELEMENT_CALLOUT]: Callout,
   [ELEMENT_HR]: Divider,
@@ -97,4 +96,4 @@ export const components = (computer: Computer): PlateComponents => ({
   [MARK_ITALIC]: Italic,
   [MARK_CODE]: Code,
   [MARK_HIGHLIGHT]: Highlight,
-});
+};

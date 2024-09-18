@@ -243,6 +243,6 @@ export const plugins = ({
       createMathPlugin(),
     ],
     {
-      components: components(computer),
+      components,
     }
   );

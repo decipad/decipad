@@ -30,3 +30,7 @@ export const createOperationsBlackboxPlugin = createOverrideApplyPluginFactory({
     };
   },
 });
+
+window.addEventListener('selectionchange', (e) => {
+  console.log(e);
+});
