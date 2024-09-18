@@ -98,11 +98,7 @@ export const DataDrawerComponent: FC<{
             <DataDrawerFormulaHelperWrapper>
               Formula Helper
               <Toggle
-                active={
-                  sidebarComponent.type === 'formula-helper'
-                  // typeof sidebarComponent !== 'string' &&
-                  // sidebarComponent.type === 'formula-helper'
-                }
+                active={sidebarComponent.type === 'formula-helper'}
                 onChange={(v) => {
                   if (v) {
                     pushSidebar({
@@ -145,7 +141,7 @@ type EditVariableDataDrawerProps = {
   editingId: string;
 };
 
-export const UnmemoEditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
+const UnmemoEditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   editingId,
 }) => {
   const { block, codeEditor, ref } = useEditingDataDrawer(editingId);
@@ -187,7 +183,7 @@ const CreateVariableError: FC<{
   }
 };
 
-export const UnmemoCreateVariableDataDrawer: FC = () => {
+const UnmemoCreateVariableDataDrawer: FC = () => {
   const { codeEditor, error, ref, onSubmit } = useCreatingDataDrawer();
 
   return (
