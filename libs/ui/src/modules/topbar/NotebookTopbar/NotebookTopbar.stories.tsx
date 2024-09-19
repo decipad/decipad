@@ -62,7 +62,9 @@ const args: ComponentProps<typeof NotebookTopbar> = {
         onPublishNotebook: async () => {},
         onUpdateAllowDuplicate: async () => {},
         onAddAlias: async () => {},
-        onUpsertAlias: async () => {},
+        onUpsertAlias: async () => ({
+          id: '123',
+        }),
         onRemoveAlias: async () => {},
       }}
       creationDate={new Date()}

@@ -1,12 +1,8 @@
-import { nanoid } from 'nanoid';
-import md5 from 'md5';
 import { resource } from '@decipad/backend-resources';
-import type {
-  Annotation,
-  PadAlias,
-  Resolvers,
-} from '@decipad/graphqlserver-types';
+import type { Annotation, Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
+import md5 from 'md5';
+import { nanoid } from 'nanoid';
 
 const notebooks = resource('notebook');
 
@@ -118,7 +114,7 @@ const resolvers: Resolvers = {
         id: alias.id,
         alias: alias.alias,
         pad_id: alias.pad_id,
-      } as PadAlias;
+      };
     },
   },
 };

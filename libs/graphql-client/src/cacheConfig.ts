@@ -232,17 +232,35 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         );
       },
       upsertAlias: (result, args, cache) => {
-        cache.updateQuery<GetNotebookMetaQuery>(
-          { query: GetNotebookMetaDocument, variables: { id: args.padId } },
-          (data) => {
-            if (!data?.getPadById) {
-              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
-            }
-
-            data.getPadById?.aliases.push(result.upsertAlias as PadAlias);
-            return data;
-          }
-        );
+        if (args.id)
+          cache.invalidate({
+            __typename: 'PadAlias',
+            id: args.id,
+          });
+        // cache.updateQuery<GetNotebookMetaQuery>(
+        //  { query: GetNotebookMetaDocument, variables: { id: args.padId } },
+        //  (data) => {
+        //    if (!data?.getPadById) {
+        //      throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+        //    }
+        //
+        //    const aliasIndex =
+        //      args.id === null
+        //        ? -1
+        //        : findIndex(data.getPadById?.aliases, {
+        //            id: args.id,
+        //          });
+        //
+        //    if (aliasIndex !== -1) {
+        //      data.getPadById.aliases[aliasIndex] =
+        //        result.upsertAlias as PadAlias;
+        //    } else {
+        //      data.getPadById.aliases.push(result.upsertAlias as PadAlias);
+        //    }
+        //
+        //    return data;
+        //  }
+        //);
       },
 
       removeAlias: (_result, args, cache) => {

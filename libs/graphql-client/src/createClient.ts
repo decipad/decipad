@@ -1,11 +1,11 @@
+import { fetch as myFetch } from '@decipad/fetch';
 import { devtoolsExchange } from '@urql/devtools';
 import { cacheExchange } from '@urql/exchange-graphcache';
 import merge from 'deepmerge';
+import { type Session } from 'next-auth';
 import type { Client, ClientOptions } from 'urql';
 import { fetchExchange, createClient as urqlCreateClient } from 'urql';
-import { fetch as myFetch } from '@decipad/fetch';
 import { graphCacheConfig } from './cacheConfig';
-import { type Session } from 'next-auth';
 
 type WithSession = {
   session: Session;

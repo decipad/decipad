@@ -18,16 +18,11 @@ interface PublishControlsProps {
 export const PublishControls: FC<PublishControlsProps> = ({
   notebookId,
   allowDuplicate,
-  publishedStatus,
   isPremium,
   onChangeAllowDuplicate,
   linkType = 'public',
 }) => {
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
-
-  if (publishedStatus !== 'PUBLIC') {
-    return null;
-  }
 
   const isFreeAccount = !isPremium;
   const analyticsAreActive = false;
@@ -73,27 +68,29 @@ export const PublishControls: FC<PublishControlsProps> = ({
           />
         </S.PublishingControlsItem>
       )}
-      <S.PublishingControlsItem
-        // eslint-disable-next-line decipad/css-prop-named-variable
-        css={css({ userSelect: 'none', cursor: 'pointer' })}
-        onClick={() => {
-          if (isFreeAccount) {
-            setIsUpgradeWorkspaceModalOpen(true);
-          }
-        }}
-      >
-        <S.Text>
-          <span>Enable analytics tracking</span>
-          {isFreeAccount && <S.Badge>Upgrade</S.Badge>}
-          {!isFreeAccount && <S.InfoButton message={trackMsg} />}
-        </S.Text>
-        <Toggle
-          active={analyticsAreActive}
-          variant="small-toggle"
-          onChange={(_newActive) => null}
-          locked={isFreeAccount}
-        />
-      </S.PublishingControlsItem>
+      {isFlagEnabled('TRACK_PUBLIC_NOTEBOOKS') && linkType === 'public' && (
+        <S.PublishingControlsItem
+          // eslint-disable-next-line decipad/css-prop-named-variable
+          css={css({ userSelect: 'none', cursor: 'pointer' })}
+          onClick={() => {
+            if (isFreeAccount) {
+              setIsUpgradeWorkspaceModalOpen(true);
+            }
+          }}
+        >
+          <S.Text>
+            <span>Enable analytics tracking</span>
+            {isFreeAccount && <S.Badge>Upgrade</S.Badge>}
+            {!isFreeAccount && <S.InfoButton message={trackMsg} />}
+          </S.Text>
+          <Toggle
+            active={analyticsAreActive}
+            variant="small-toggle"
+            onChange={(_newActive) => null}
+            locked={isFreeAccount}
+          />
+        </S.PublishingControlsItem>
+      )}
       {isFlagEnabled('AUTO_PUBLISHING') && linkType === 'public' && (
         <S.PublishingControlsItem
           // eslint-disable-next-line decipad/css-prop-named-variable

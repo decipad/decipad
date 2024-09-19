@@ -21,10 +21,11 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 import { useToast } from '@decipad/toast';
 import { cssVar } from 'libs/ui/src/primitives';
-import debounce from 'lodash/debounce';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
 import { aliasInputStyles } from './styles';
+
+type UIState = 'initial' | 'link-created';
 
 /**
  * Publishing controls UI.
@@ -54,8 +55,12 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   );
 
   const clientEvent = useContext(ClientEventsContext);
+  const initialName = notebookName.toLocaleLowerCase();
 
-  const [aliasName, setAliasName] = useState(notebookName.toLocaleLowerCase());
+  const [privateSharingUiState, setPrivateSharingUiState] =
+    useState<UIState>('initial');
+
+  const [aliasName, setAliasName] = useState(initialName);
   const aliasUrl = useMemo(() => {
     return aliasName
       .toLocaleLowerCase()
@@ -65,22 +70,18 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
   }, [aliasName]);
   const aliasIdRef = useRef<string | undefined>(undefined);
 
-  const upsertAlias = debounce(
-    async (newAlias: string) => {
-      if (newAlias.length > 2 && !updating) {
-        const { id } = await onUpsertAlias(
-          notebookId,
-          aliasName,
-          aliasIdRef.current
-        );
-        if (aliasIdRef.current == null && id) {
-          aliasIdRef.current = id;
-        }
+  const upsertAlias = async (newAlias: string) => {
+    if (newAlias.length > 2 && !updating) {
+      const { id } = await onUpsertAlias(
+        notebookId,
+        aliasName,
+        aliasIdRef.current
+      );
+      if (aliasIdRef.current == null && id) {
+        aliasIdRef.current = id;
       }
-    },
-    500,
-    { leading: false, trailing: true }
-  );
+    }
+  };
 
   const { setIsUpgradeWorkspaceModalOpen } = useCurrentWorkspaceStore();
 
@@ -275,69 +276,91 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
             </TabsContent>
             <TabsContent name="private">
               <S.TabContents>
-                <S.TabDescription>
-                  Only people with the link can view this document. You can
-                  gather basic analytics on who views the document.
-                </S.TabDescription>
+                {privateSharingUiState === 'link-created' ? (
+                  <S.TabDescription>
+                    Your link {aliasUrl} is now active. Edit it below.
+                  </S.TabDescription>
+                ) : (
+                  <S.TabDescription>
+                    Only people with the link can view this document. You can
+                    gather basic analytics on who views the document.
+                  </S.TabDescription>
+                )}
 
                 {isPremium ? (
                   <>
-                    <S.ButtonFlexContainer>
-                      <Button
-                        onClick={() => {
-                          setUpdating(true);
-                          upsertAlias(aliasName);
-                          onUpdatePublish(notebookId, 'PUBLIC');
-                          toast('Link created', 'success');
-                          clientEvent({
-                            segmentEvent: {
-                              type: 'action',
-                              action: 'Notebook shared (private)',
-                              props: {
-                                analytics_source: 'frontend',
-                              },
-                            },
-                          });
-                          setUpdating(false);
-                        }}
-                        disabled={updating}
-                      >
-                        {updating && <Spinner />}
-                        Create link
-                      </Button>
-                    </S.ButtonFlexContainer>
-
-                    <S.LabelAndInputContainer>
-                      <S.Label>Link Name</S.Label>
-                      <input
-                        type="text"
-                        css={aliasInputStyles}
-                        value={aliasName}
-                        onChange={(e) => {
-                          const newAlias = e.target.value;
-                          setAliasName(newAlias);
-                          upsertAlias(newAlias);
-                        }}
-                        disabled={updating}
+                    {privateSharingUiState === 'link-created' && (
+                      <S.LabelAndInputContainer>
+                        <S.Label>Link Name</S.Label>
+                        <input
+                          type="text"
+                          css={aliasInputStyles}
+                          value={aliasName}
+                          onChange={(e) => {
+                            const newAlias = e.target.value;
+                            setAliasName(newAlias);
+                          }}
+                          disabled={updating}
+                        />
+                        <S.Label>
+                          https://app.decipad.com/n/
+                          <S.StrongText>{aliasUrl}</S.StrongText>
+                        </S.Label>
+                      </S.LabelAndInputContainer>
+                    )}
+                    {privateSharingUiState === 'link-created' && (
+                      <PublishControls
+                        notebookId={notebookId}
+                        allowDuplicate={allowDuplicate}
+                        isPremium={isPremium}
+                        publishedStatus={publishingState}
+                        onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                        linkType="private"
                       />
-                      <S.Label>
-                        https://app.decipad.com/n/
-                        <S.StrongText>{aliasUrl}</S.StrongText>
-                      </S.Label>
-                    </S.LabelAndInputContainer>
-                    <PublishControls
-                      notebookId={notebookId}
-                      allowDuplicate={allowDuplicate}
-                      isPremium={isPremium}
-                      publishedStatus={publishingState}
-                      onChangeAllowDuplicate={onUpdateAllowDuplicate}
-                      linkType="private"
-                    />
-                    <S.ButtonFlexContainer>
-                      {deleteButton}
-                      {publishedVersionState !== 'up-to-date' && refreshButton}
-                      {copyToClipboardButton}
-                    </S.ButtonFlexContainer>
+                    )}
+                    {privateSharingUiState === 'initial' && (
+                      <S.ButtonFlexContainer>
+                        <Button
+                          onClick={() => {
+                            setUpdating(true);
+                            upsertAlias(aliasName);
+                            onUpdatePublish(notebookId, 'PUBLIC');
+                            toast('Link created', 'success');
+                            clientEvent({
+                              segmentEvent: {
+                                type: 'action',
+                                action: 'Notebook shared (private)',
+                                props: {
+                                  analytics_source: 'frontend',
+                                },
+                              },
+                            });
+                            setUpdating(false);
+                            setPrivateSharingUiState('link-created');
+                          }}
+                          disabled={updating}
+                        >
+                          {updating && <Spinner />}
+                          Create link
+                        </Button>
+                      </S.ButtonFlexContainer>
+                    )}
+                    {privateSharingUiState === 'link-created' && (
+                      <S.ButtonFlexContainer>
+                        <Button
+                          onClick={async () => {
+                            upsertAlias(aliasName).finally(() => {
+                              toast('Link saved', 'success');
+                              setPrivateSharingUiState('initial');
+                              setAliasName(initialName);
+                              aliasIdRef.current = undefined;
+                            });
+                          }}
+                        >
+                          Save
+                        </Button>
+                      </S.ButtonFlexContainer>
+                    )}
                   </>
                 ) : (
                   <S.ButtonFlexContainer>

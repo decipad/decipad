@@ -31,6 +31,7 @@ export const availableFlags = [
 
   'ANONYMOUS_COMMENTING',
   'AUTO_PUBLISHING',
+  'TRACK_PUBLIC_NOTEBOOKS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

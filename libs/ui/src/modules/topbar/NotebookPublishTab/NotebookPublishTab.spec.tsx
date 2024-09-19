@@ -26,6 +26,7 @@ describe('NotebookPublishingPopUp organism', () => {
       },
       buildLink: () => 'https://decipad.com/notebook/nbid',
       publishedVersionState: 'unpublished-changes',
+      notebookName: 'notebook',
       isPremium: false,
       publishingState: 'PRIVATE',
       isAdmin: true,

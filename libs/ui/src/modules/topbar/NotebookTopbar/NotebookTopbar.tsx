@@ -197,25 +197,32 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
 */
   const href = 'https://www.decipad.com/request-access';
 
-  if (isAuthenticated && !isDuplicateAllowed) {
-    return null;
-  }
-
   if (isAuthenticated) {
+    if (!isDuplicateAllowed) {
+      return null;
+    }
     return (
       <Button
         type="primaryBrand"
         onClick={onDuplicateNotebook}
         testId="duplicate-button"
       >
-        Duplicate Notebook
+        Duplicate
+      </Button>
+    );
+  }
+
+  if (isDuplicateAllowed) {
+    return (
+      <Button href={href} type="primaryBrand" onClick={onTryDecipadClick}>
+        Duplicate
       </Button>
     );
   }
 
   return (
     <Button href={href} type="primaryBrand" onClick={onTryDecipadClick}>
-      Try Decipad
+      Request Access
     </Button>
   );
 };

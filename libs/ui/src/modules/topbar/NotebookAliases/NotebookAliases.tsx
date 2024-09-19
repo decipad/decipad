@@ -4,8 +4,8 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
-import { Chat, Duplicate, LineChart, Trash } from 'libs/ui/src/icons';
 import * as Popover from '@radix-ui/react-popover';
+import { Chat, Duplicate, LineChart, Trash } from 'libs/ui/src/icons';
 import {
   cssVar,
   p12Medium,
@@ -14,10 +14,10 @@ import {
   p14Regular,
 } from 'libs/ui/src/primitives';
 
-import { FC } from 'react';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { format, fromUnixTime } from 'date-fns';
+import { FC } from 'react';
+import { CopyToClipboard } from 'react-copy-to-clipboard';
 
 type NotebookAliasesProps = {
   notebookId: string;
