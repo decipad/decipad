@@ -16,12 +16,19 @@ import {
   TabsTrigger,
   Button,
   MenuItem,
+  Tooltip,
 } from '../../shared';
 import { IntegrationActionItem } from './IntegrationItem/IntegrationItem';
-import { cssVar, p13Bold, p14Medium } from '../../primitives';
+import {
+  cssVar,
+  p10Regular,
+  p12Regular,
+  p13Bold,
+  p14Medium,
+} from '../../primitives';
 import { ThumbnailSql } from '../../icons/thumbnail-icons';
 import { useCancelingEvent } from '../../utils';
-import { CaretDown, Warning } from '../../icons';
+import { CaretDown, Question, Warning } from '../../icons';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
@@ -34,6 +41,7 @@ type EditConnectionValues = {
 };
 
 const placeholderList: Partial<Record<ImportElementSource, string>> = {
+  bigquery: 'bigquery://',
   mysql: 'mysql://',
   oracledb: 'oracle://',
   postgresql: 'postgresql://',
@@ -41,7 +49,6 @@ const placeholderList: Partial<Record<ImportElementSource, string>> = {
   mssql: 'mssql://',
   redshift: 'redshift://',
   cockroachdb: 'postgresql://',
-  bigquery: 'bigquery://',
 };
 
 const databases = Object.keys(placeholderList);
@@ -132,6 +139,30 @@ interface NewDataConnectionProps {
 }
 
 type ConnType = 'full-url' | 'manual';
+
+const helpStyles = css(p12Regular, {
+  color: cssVar('textSubdued'),
+  margin: 0,
+  paddingLeft: '124px',
+  marginTop: '-14px',
+  display: 'flex',
+});
+
+const tooltipHelpStyles = css(p10Regular, {
+  color: cssVar('backgroundAccent'),
+  padding: 0,
+  textAlign: 'left',
+  ol: {
+    paddingLeft: '20px',
+  },
+});
+
+const iconWrapper = css({
+  width: '16px',
+  height: '16px',
+  display: 'flex',
+  marginLeft: '104px',
+});
 
 function NewDataConnection({
   workspaceId,
@@ -399,14 +430,16 @@ function NewDataConnection({
                   </MenuList>
 
                   {protocol !== 'bigquery' ? (
-                    <input
-                      id="manual-conn-url"
-                      css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
-                      placeholder="database.com"
-                      value={host}
-                      onChange={(e) => setHost(e.target.value)}
-                      onFocus={resetOnFocus}
-                    />
+                    <>
+                      <input
+                        id="manual-conn-url"
+                        css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
+                        placeholder="database.com"
+                        value={host}
+                        onChange={(e) => setHost(e.target.value)}
+                        onFocus={resetOnFocus}
+                      />
+                    </>
                   ) : (
                     <input
                       type="file"
@@ -418,6 +451,46 @@ function NewDataConnection({
                   )}
                 </div>
               </div>
+
+              {protocol === 'bigquery' ? (
+                <Tooltip
+                  hoverOnly={false}
+                  trigger={
+                    <p>
+                      <span css={iconWrapper}>
+                        <Question />
+                      </span>
+                      <span css={helpStyles}>
+                        For help on how to setup service account and credentials
+                        using the Google Cloud console&nbsp;
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href="https://cloud.google.com/iam/docs/keys-create-delete#iam-service-account-keys-create-console"
+                        >
+                          click here
+                        </a>
+                      </span>
+                    </p>
+                  }
+                >
+                  <p css={tooltipHelpStyles}>
+                    To setup a BigQuery connection in Decipad you will need to
+                    follow these steps:
+                  </p>
+                  <p css={tooltipHelpStyles}>
+                    <ol>
+                      <li>
+                        1. Have a service account in Google Cloud with the
+                        sufficient permissions
+                      </li>
+                      <li>2. Create credentials for that service account</li>
+                      <li>3. Download a JSON file with these credentials</li>
+                      <li>4. Upload it here.</li>
+                    </ol>
+                  </p>
+                </Tooltip>
+              ) : null}
 
               {protocol !== 'bigquery' ? (
                 <div css={inputGridStyles}>
