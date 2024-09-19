@@ -69,7 +69,6 @@ pub enum DeciResult {
     String(String),
     Fraction(i64, i64),
     ArbitraryFraction(BigInt, BigInt),
-    Float(f64),
     Column(Vec<DeciResult>),
     Date(Option<NaiveDateTime>, DateSpecificity),
     Table(Table),

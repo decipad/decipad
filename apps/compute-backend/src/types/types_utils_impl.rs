@@ -24,31 +24,6 @@ impl DeciResult {
         )
     }
 
-    pub fn from_float(nums: Vec<f64>) -> DeciResult {
-        DeciResult::Column(nums.iter().map(|x| DeciResult::Float(*x)).collect())
-    }
-
-    pub fn sum_float(&self) -> DeciResult {
-        match self {
-            DeciResult::Column(column) => {
-                let mut sum = DeciResult::Float(0.0);
-
-                for item in column {
-                    match item {
-                        DeciResult::Column(_) => {
-                            sum = &sum + &item.sum_float();
-                        }
-                        _ => sum = &sum + item,
-                    }
-                }
-                sum
-            }
-            DeciResult::Float(f) => DeciResult::Float(*f),
-            DeciResult::Fraction(n, d) => DeciResult::Fraction(*n, *d).to_float(),
-            _ => panic!("Expected a Column of Fractions"),
-        }
-    }
-
     pub fn sum_frac(&self) -> DeciResult {
         match self {
             DeciResult::Column(items) => {
@@ -58,9 +33,7 @@ impl DeciResult {
                         DeciResult::Column(_) => {
                             sum = &sum + &item.sum_frac();
                         }
-                        _ => {
-                          sum = &sum + item
-                        }
+                        _ => sum = &sum + item,
                     }
                 }
                 sum

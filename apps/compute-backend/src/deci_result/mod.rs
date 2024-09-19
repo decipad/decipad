@@ -4,12 +4,10 @@ use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
-use num_bigint::{BigInt, Sign, ToBigInt, ToBigUint};
-use num_traits::{One, Signed, ToPrimitive, Zero};
+use num_bigint::{BigInt, ToBigInt};
+use num_traits::ToPrimitive;
 use serde::{Deserialize, Serialize};
 use std::mem::size_of;
-use std::result;
-use std::str::FromStr;
 use std::{collections::HashMap, io::ErrorKind};
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
@@ -50,18 +48,17 @@ impl SerializedResult {
 pub enum ResultType {
     Boolean = 0,
     Fraction = 1,
-    Float = 2,
-    String = 3,
-    Column = 4,
-    Date = 5,
-    Table = 6,
-    Range = 7,
-    Row = 8,
-    TypeError = 9,
-    Pending = 10,
-    ArbitraryFraction = 11,
-    Tree = 12,
-    Undefined = 13,
+    String = 2,
+    Column = 3,
+    Date = 4,
+    Table = 5,
+    Range = 6,
+    Row = 7,
+    TypeError = 8,
+    Pending = 9,
+    ArbitraryFraction = 10,
+    Tree = 11,
+    Undefined = 14,
 }
 
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
@@ -231,8 +228,6 @@ fn serialize_result_iter(
                 }
             }
 
-            DeciResult::Float(_) => return Err(ErrorKind::InvalidData),
-
             DeciResult::Table(table) => {
                 type_array.extend_from_slice(&[
                     ResultType::Table as usize,
@@ -340,9 +335,6 @@ fn serialize_result_iter(
                     *data_length as usize,
                     0,
                 ]);
-            }
-            DeciResult::ArbitraryFraction(_, _) => {
-                return Err(ErrorKind::Unsupported);
             }
         }
     }
@@ -476,7 +468,6 @@ fn deserialize_data_iter(
                 .map_err(|e| JsValue::from_str(&format!("Invalid UTF-8 sequence: {}", e)))?;
             Ok(Some(DeciResult::String(value)))
         }
-        ResultType::Float => Err(JsValue::from_str("Floats are not supported yet")),
         ResultType::Date => {
             let date_specificity_number = data.get_index(offset as u32) as u8;
             let date_specificity = match date_specificity_number {
@@ -748,18 +739,17 @@ fn decode_number(number: u64) -> (bool, ResultType) {
     let result_type = match original_number {
         0 => ResultType::Boolean,
         1 => ResultType::Fraction,
-        2 => ResultType::Float,
-        3 => ResultType::String,
-        4 => ResultType::Column,
-        5 => ResultType::Date,
-        6 => ResultType::Table,
-        7 => ResultType::Range,
-        8 => ResultType::Row,
-        9 => ResultType::TypeError,
-        10 => ResultType::Pending,
-        11 => ResultType::ArbitraryFraction,
-        12 => ResultType::Tree,
-        13 => ResultType::Undefined,
+        2 => ResultType::String,
+        3 => ResultType::Column,
+        4 => ResultType::Date,
+        5 => ResultType::Table,
+        6 => ResultType::Range,
+        7 => ResultType::Row,
+        8 => ResultType::TypeError,
+        9 => ResultType::Pending,
+        10 => ResultType::ArbitraryFraction,
+        11 => ResultType::Tree,
+        12 => ResultType::Undefined,
         _ => panic!("Invalid ResultType value: {}", original_number),
     };
 

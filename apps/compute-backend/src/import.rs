@@ -32,7 +32,6 @@ fn type_to_kind(res: &DeciResult) -> Kind {
         DeciResult::String(_) => Kind::String,
         DeciResult::Fraction(_, _) => Kind::Number,
         DeciResult::ArbitraryFraction(_, _) => Kind::Number,
-        DeciResult::Float(_) => Kind::Number,
         DeciResult::Column(item) => type_to_kind(&item[0]),
         DeciResult::Date(_, _) => Kind::Date,
         DeciResult::Table(_) => todo!(),

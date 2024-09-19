@@ -39,6 +39,7 @@ tsify-next = { version = "0.5.4", features = ["js"] }
 serde = { version = "1.0.210", features = ["derive"] }
 thiserror = "1.0.63"
 lazy_static = "1.5.0"
+fraction = "0.15.3"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rayon = {version = "1.5", default-features = false, optional = true}

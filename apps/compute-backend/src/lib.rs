@@ -7,6 +7,7 @@ use chrono::NaiveDateTime;
 use infer::infer_column;
 
 use deci_result::{deserialize_result, serialize_result};
+use fraction::FromPrimitive as _;
 use js_sys;
 use js_sys::Float64Array;
 use js_sys::{BigInt64Array, Object};
@@ -93,7 +94,15 @@ pub fn internal_parse_csv(
                         value
                             .trim()
                             .parse::<f64>()
-                            .map(|val| DeciResult::Fraction(val.round() as _, 1))
+                            .map(|val| fraction::Fraction::from(val))
+                            .map(|frac| {
+                                let (&num, &den) = (frac.numer().unwrap(), frac.denom().unwrap());
+                                match frac.sign() {
+                                    Some(fraction::Sign::Minus) => (-(num as i64), (den as i64)),
+                                    _ => (num as i64, den as i64),
+                                }
+                            })
+                            .map(|(num, den)| DeciResult::Fraction(num, den))
                             .unwrap_or_else(|err| {
                                 log!("error parsing number: {err:?}");
                                 DeciResult::TypeError
@@ -168,15 +177,6 @@ impl ComputeBackend {
             self.values.insert(current_key, col);
         }
         return serialize_result(DeciResult::Column(colKeys));
-    }
-
-    pub fn insert_number_column_float(&mut self, id: String, value: &Float64Array) {
-        let numbers = value.to_vec();
-
-        self.values.insert(
-            id,
-            DeciResult::Column(numbers.iter().map(|x| DeciResult::Float(*x)).collect()),
-        );
     }
 
     pub fn insert_number_column_frac(
