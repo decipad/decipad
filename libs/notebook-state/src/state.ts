@@ -22,8 +22,20 @@ export type EnhancedPromise<T> = typeof Promise & {
 };
 
 export type DataDrawerState = {
-  isAddingOrEditingVariable: 'edit' | 'create' | undefined;
-  editingVariableId: string | undefined;
+  dataDrawerMode:
+    | {
+        type: 'edit';
+        variableId: string;
+      }
+    | {
+        type: 'create';
+      }
+    | {
+        type: 'integration-preview';
+      }
+    | {
+        type: 'closed';
+      };
 
   // Use when you want to create a new variable.
   setAddVariable: () => void;

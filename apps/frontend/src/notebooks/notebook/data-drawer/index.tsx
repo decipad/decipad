@@ -2,24 +2,13 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { FC } from 'react';
-import {
-  CreateVariableDataDrawer,
-  DataDrawerContainer,
-  EditVariableDataDrawer,
-} from './data-drawer';
+import { DataDrawerContainer } from './data-drawer';
 
 export const DataDrawer: FC = () => {
-  const [
-    isAddingOrEditingVariable,
-    editingId,
-    closeDataDrawer,
-    computer,
-    editor,
-  ] = useNotebookWithIdState(
+  const [mode, computer, editor] = useNotebookWithIdState(
     (state) =>
       [
-        state.isAddingOrEditingVariable,
-        state.editingVariableId,
+        state.dataDrawerMode,
         state.closeDataDrawer,
         state.computer,
         state.editor,
@@ -27,7 +16,7 @@ export const DataDrawer: FC = () => {
   );
 
   if (
-    isAddingOrEditingVariable == null ||
+    mode.type === 'closed' ||
     computer == null ||
     editor == null ||
     !(editor instanceof EditorController) ||
@@ -36,18 +25,5 @@ export const DataDrawer: FC = () => {
     return null;
   }
 
-  return (
-    <DataDrawerContainer
-      title={isAddingOrEditingVariable === 'create' ? 'Add data' : 'Edit data'}
-      type="formula"
-      onClose={closeDataDrawer}
-      isEditing={isAddingOrEditingVariable === 'edit'}
-    >
-      {isAddingOrEditingVariable === 'create' ? (
-        <CreateVariableDataDrawer />
-      ) : (
-        <EditVariableDataDrawer editingId={editingId!} />
-      )}
-    </DataDrawerContainer>
-  );
+  return <DataDrawerContainer />;
 };

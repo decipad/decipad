@@ -1,4 +1,4 @@
-import { FC, ReactNode, memo, useEffect } from 'react';
+import { FC, memo, useEffect, useMemo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -23,6 +23,8 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
+import { assert } from '@decipad/utils';
+import { titles } from './title';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -74,14 +76,22 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
   );
 };
 
-type DataDrawerType = {
-  type: 'formula';
-  onClose: () => void;
-  isEditing: boolean;
-};
+type DataDrawerType =
+  | {
+      type: 'edit';
+      onClose: () => void;
+      variableId: string;
+    }
+  | {
+      type: 'create';
+      onClose: () => void;
+    }
+  | {
+      type: 'integration-preview';
+    };
 
 const DataDrawerVariableButtons: FC<
-  Extract<DataDrawerType, { type: 'formula' }>
+  Extract<DataDrawerType, { type: 'edit' | 'create' }>
 > = ({ onClose }) => {
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
@@ -128,43 +138,34 @@ const DataDrawerVariableButtons: FC<
 
 const DataDrawerButtons: FC<DataDrawerType> = (props) => {
   switch (props.type) {
-    case 'formula':
+    case 'create':
+    case 'edit':
       return <DataDrawerVariableButtons {...props} />;
+    case 'integration-preview':
+      return null;
   }
 };
 
 const DataDrawerHotKeys: FC<DataDrawerType> = (props) => {
   switch (props.type) {
-    case 'formula':
-      return <HotKeys isEditing={props.isEditing} />;
+    case 'create':
+      return <HotKeys isEditing={false} />;
+    case 'edit':
+      return <HotKeys isEditing={true} />;
+    case 'integration-preview':
+      return null;
   }
 };
 
-export const DataDrawerContainer: FC<
-  {
-    title: string;
-    children: ReactNode;
-  } & DataDrawerType
-> = ({ title, children, ...dataDrawerType }) => {
-  const [height, setHeight] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight] as const
-  );
-
-  return (
-    <DataDrawerDragWrapper height={height}>
-      <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-      <DataDrawerKeysWrapper>
-        <DataDrawerWrapper>
-          <div>
-            <p css={p14Medium}>{title}</p>
-            <DataDrawerButtons {...dataDrawerType} />
-          </div>
-          {children}
-        </DataDrawerWrapper>
-        <DataDrawerHotKeys {...dataDrawerType} />
-      </DataDrawerKeysWrapper>
-    </DataDrawerDragWrapper>
-  );
+const DataDrawerContent: FC<DataDrawerType> = (props) => {
+  switch (props.type) {
+    case 'create':
+      return <CreateVariableDataDrawer />;
+    case 'edit':
+      return <EditVariableDataDrawer editingId={props.variableId} />;
+    case 'integration-preview':
+      return <>Integration!</>;
+  }
 };
 
 type EditVariableDataDrawerProps = {
@@ -233,5 +234,61 @@ const UnmemoCreateVariableDataDrawer: FC = () => {
   );
 };
 
-export const EditVariableDataDrawer = memo(UnmemoEditVariableDataDrawer);
-export const CreateVariableDataDrawer = memo(UnmemoCreateVariableDataDrawer);
+const EditVariableDataDrawer = memo(UnmemoEditVariableDataDrawer);
+const CreateVariableDataDrawer = memo(UnmemoCreateVariableDataDrawer);
+
+const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
+  const [mode, onCloseDataDrawer] = useNotebookWithIdState(
+    (s) => [s.dataDrawerMode, s.closeDataDrawer] as const
+  );
+
+  const title = titles[mode.type];
+
+  const dataDrawerType = useMemo<DataDrawerType>(() => {
+    assert(mode.type !== 'closed', 'unreachable');
+
+    switch (mode.type) {
+      case 'create':
+        return {
+          type: 'create',
+          onClose: onCloseDataDrawer,
+        };
+      case 'edit':
+        return {
+          type: 'edit',
+          onClose: onCloseDataDrawer,
+          variableId: mode.variableId,
+        };
+      case 'integration-preview':
+        return {
+          type: 'integration-preview',
+        };
+    }
+  }, [mode, onCloseDataDrawer]);
+
+  return [dataDrawerType, title];
+};
+
+export const DataDrawerContainer: FC = () => {
+  const [height, setHeight] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight] as const
+  );
+
+  const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
+
+  return (
+    <DataDrawerDragWrapper height={height}>
+      <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
+      <DataDrawerKeysWrapper>
+        <DataDrawerWrapper>
+          <div>
+            {titles != null && <p css={p14Medium}>{title}</p>}
+            <DataDrawerButtons {...dataDrawerType} />
+          </div>
+          <DataDrawerContent {...dataDrawerType} />
+        </DataDrawerWrapper>
+        <DataDrawerHotKeys {...dataDrawerType} />
+      </DataDrawerKeysWrapper>
+    </DataDrawerDragWrapper>
+  );
+};
