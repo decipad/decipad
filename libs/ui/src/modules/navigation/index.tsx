@@ -37,6 +37,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
     sectionFromCurrentNotebook ?? undefined
   );
+  const [currentNotebookHovered, setCurrentNotebookHovered] = useState<
+    string | undefined
+  >(undefined);
   const toast = useToast();
   const navigate = useNavigate();
   const createNotebook = useCreateNotebookMutation()[1];
@@ -141,7 +144,14 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                       notebook: { id, name },
                     }).$;
                     return (
-                      <Styled.NotebookWrapper>
+                      <Styled.NotebookWrapper
+                        onMouseEnter={() =>
+                          setCurrentNotebookHovered(notebook.id)
+                        }
+                        onMouseLeave={() =>
+                          setCurrentNotebookHovered(undefined)
+                        }
+                      >
                         <Anchor
                           href={href}
                           key={`notebook-item-${notebook.id}`}
@@ -156,23 +166,29 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                           </Styled.ItemWrapper>
                         </Anchor>
                         <Styled.NotebookOptionsWrapper>
-                          <NotebookOptions
-                            permissionType={
-                              notebook.myPermissionType as PermissionType
-                            }
-                            onDuplicate={onDuplicate}
-                            trigger={
-                              <Styled.EllipsisWrapper data-testid="list-notebook-options">
-                                <Ellipsis />
-                              </Styled.EllipsisWrapper>
-                            }
-                            workspaces={workspaces}
-                            notebookId={id}
-                            creationDate={new Date(notebook.createdAt)}
-                            isArchived={!!notebook.archived}
-                            actions={actions}
-                            workspaceId={workspaceId ?? ''}
-                          />
+                          {(currentNotebookHovered === notebook.id ||
+                            notebook.id === notebookId) && (
+                            <NotebookOptions
+                              permissionType={
+                                notebook.myPermissionType as PermissionType
+                              }
+                              onDuplicate={onDuplicate}
+                              trigger={
+                                <Styled.EllipsisWrapper data-testid="list-notebook-options">
+                                  <Ellipsis />
+                                </Styled.EllipsisWrapper>
+                              }
+                              workspaces={workspaces}
+                              notebookId={id}
+                              creationDate={new Date(notebook.createdAt)}
+                              isArchived={!!notebook.archived}
+                              actions={actions}
+                              sections={sections}
+                              workspaceId={workspaceId ?? ''}
+                              popupAlign="start"
+                              popupSide="right"
+                            />
+                          )}
                         </Styled.NotebookOptionsWrapper>
                       </Styled.NotebookWrapper>
                     );
@@ -190,7 +206,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                 notebook: { id, name },
               }).$;
               return (
-                <Styled.NotebookWrapper key={`notebook-item-${notebook.id}`}>
+                <Styled.NotebookWrapper
+                  key={`notebook-item-${notebook.id}`}
+                  onMouseEnter={() => setCurrentNotebookHovered(notebook.id)}
+                  onMouseLeave={() => setCurrentNotebookHovered(undefined)}
+                >
                   <Anchor href={href}>
                     <Styled.ItemWrapper>
                       <Styled.IconWrapper>
@@ -200,23 +220,26 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     </Styled.ItemWrapper>
                   </Anchor>
                   <Styled.NotebookOptionsWrapper>
-                    <NotebookOptions
-                      permissionType={
-                        notebook.myPermissionType as PermissionType
-                      }
-                      onDuplicate={onDuplicate}
-                      trigger={
-                        <Styled.EllipsisWrapper data-testid="list-notebook-options">
-                          <Ellipsis />
-                        </Styled.EllipsisWrapper>
-                      }
-                      workspaces={workspaces}
-                      notebookId={id}
-                      creationDate={new Date(notebook.createdAt)}
-                      isArchived={!!notebook.archived}
-                      actions={actions}
-                      workspaceId={workspaceId ?? ''}
-                    />
+                    {(currentNotebookHovered === notebook.id ||
+                      notebook.id === notebookId) && (
+                      <NotebookOptions
+                        permissionType={
+                          notebook.myPermissionType as PermissionType
+                        }
+                        onDuplicate={onDuplicate}
+                        trigger={
+                          <Styled.EllipsisWrapper data-testid="list-notebook-options">
+                            <Ellipsis />
+                          </Styled.EllipsisWrapper>
+                        }
+                        workspaces={workspaces}
+                        notebookId={id}
+                        creationDate={new Date(notebook.createdAt)}
+                        isArchived={!!notebook.archived}
+                        actions={actions}
+                        workspaceId={workspaceId ?? ''}
+                      />
+                    )}
                   </Styled.NotebookOptionsWrapper>
                 </Styled.NotebookWrapper>
               );

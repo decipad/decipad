@@ -21,6 +21,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     },
   },
   !props.hasChildren && {
+    gridTemplateColumns: 'auto 24px',
     '&:hover, &:focus': {
       backgroundColor: props.color,
       transition: `all 150ms ${easingTiming.easeOut}`,
