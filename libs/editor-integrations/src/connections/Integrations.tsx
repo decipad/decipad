@@ -176,8 +176,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     runner,
     run,
     externalData,
-    setExternalData,
-    loading
+    setExternalData
   );
 
   useCreateIntegration(editor, runner, notebookId);
@@ -373,22 +372,17 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       <ResultPreview
         result={result}
         name={varName}
-        loading={loading}
-        setName={() => {
-          // not used.
+        onChangeName={() => {
+          // not used?
         }}
-        setTypeMapping={(index, type) => {
+        onChangeType={(index, type) => {
           runner.setTypeIndex(index, type);
           run();
         }}
-        timeOfLastRun={undefined}
-        columnsToHide={[]}
-        setColumnsToHide={() => {
-          // TODO: add hide columns
-          // In another PR
-        }}
         isFirstRowHeader={block.isFirstRowHeader}
-        setFirstRowHeader={undefined}
+        setFirstRowHeader={() => {
+          // not used?
+        }}
       />
     </WrapperIntegrationModalDialog>
   );

@@ -17,8 +17,7 @@ export const useIntegrationScreenFactory = (
   runner: GenericContainerRunner,
   onRun: () => void,
   externalData: ExternalDataSourceFragmentFragment | undefined,
-  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void,
-  loading: boolean
+  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void
 ): ReactNode => {
   const { Set, ...store } = useConnectionStore();
 
@@ -41,17 +40,13 @@ export const useIntegrationScreenFactory = (
       case 'map':
         return createPortal(
           <ResultPreview
-            loading={loading}
             result={store.rawResult != null ? store.resultPreview : undefined}
-            name={store.varName || ''}
-            setName={(name) => Set({ varName: name })}
-            setTypeMapping={(index, type) => {
+            name={store.varName}
+            onChangeName={(name) => Set({ varName: name })}
+            onChangeType={(index, type) => {
               runner.setTypeIndex(index, type);
               onRun();
             }}
-            timeOfLastRun={store.timeOfLastRun}
-            columnsToHide={store.columnsToHide}
-            setColumnsToHide={(c) => Set({ columnsToHide: c })}
             isFirstRowHeader={runner.getIsFirstRowHeader()}
             setFirstRowHeader={(v) => {
               runner.setIsFirstRowHeader(v);
@@ -66,17 +61,14 @@ export const useIntegrationScreenFactory = (
   }, [
     Set,
     externalData,
-    loading,
     notebookId,
     onRun,
     runner,
     setExternalData,
-    store.columnsToHide,
     store.connectionType,
     store.rawResult,
     store.resultPreview,
     store.stage,
-    store.timeOfLastRun,
     store.varName,
     workspaceId,
   ]);
