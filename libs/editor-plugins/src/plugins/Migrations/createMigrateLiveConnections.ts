@@ -33,7 +33,9 @@ export const createMigrateLiveConnections = createNormalizerPluginFactory({
             {
               text: `Deprecated Live Conection: with name "${getNodeString(
                 node.children[0]
-              )}" and URL "${node.url}"`,
+              )}" and URL "${
+                node.url
+              }". Please contact support, we'll fix this for you.`,
             },
           ],
         });
