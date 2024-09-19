@@ -37,10 +37,10 @@ export type DataDrawerState = {
         type: 'closed';
       };
 
-  // Use when you want to create a new variable.
   setAddVariable: () => void;
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;
+  setIntegration: () => void;
 
   // cosmetics
   height: number;

@@ -164,7 +164,7 @@ const DataDrawerContent: FC<DataDrawerType> = (props) => {
     case 'edit':
       return <EditVariableDataDrawer editingId={props.variableId} />;
     case 'integration-preview':
-      return <>Integration!</>;
+      return <div id="integrations-portal"></div>;
   }
 };
 

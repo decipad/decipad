@@ -6,6 +6,7 @@ import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Connection } from '../connections/Connection';
 import { ResultPreview } from '../connections/ResultPreview';
 import { type GenericContainerRunner } from '../runners/types';
+import { createPortal } from 'react-dom';
 
 /**
  * Factory method to return different integrations based on state.
@@ -38,7 +39,7 @@ export const useIntegrationScreenFactory = (
           />
         );
       case 'map':
-        return (
+        return createPortal(
           <ResultPreview
             loading={loading}
             result={store.rawResult != null ? store.resultPreview : undefined}
@@ -56,7 +57,8 @@ export const useIntegrationScreenFactory = (
               runner.setIsFirstRowHeader(v);
               onRun();
             }}
-          />
+          />,
+          document.getElementById('integrations-portal')!
         );
       case 'pick-integration':
         throw new Error('should not reach here if pick integration');

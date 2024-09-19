@@ -46,7 +46,10 @@ import { ResultPreview } from './ResultPreview';
 import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
-import { useEditorController } from '@decipad/notebook-state';
+import {
+  useEditorController,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
 import { useToast } from '@decipad/toast';
 
@@ -222,6 +225,17 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   );
 };
 
+const useOpenDataDrawer = (): void => {
+  const [onSetIntegration, onSetHeight] = useNotebookWithIdState(
+    (s) => [s.setIntegration, s.setHeight] as const
+  );
+
+  useEffect(() => {
+    onSetIntegration();
+    onSetHeight(500);
+  }, [onSetIntegration, onSetHeight]);
+};
+
 /**
  * Entry component for creating a new integration.
  */
@@ -229,6 +243,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const stage = useConnectionStore((s) => s.stage);
 
   useResetState();
+  useOpenDataDrawer();
 
   if (stage === 'pick-integration') {
     return (

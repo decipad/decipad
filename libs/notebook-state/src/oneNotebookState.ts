@@ -53,6 +53,7 @@ const initialState = (): Omit<
   | 'height'
   | 'setHeight'
   | 'isClosing'
+  | 'setIntegration'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -395,6 +396,10 @@ export const createNotebookStore = (
             variableId: id,
           },
         }));
+      },
+
+      setIntegration() {
+        set(() => ({ dataDrawerMode: { type: 'integration-preview' } }));
       },
 
       closeDataDrawer() {
