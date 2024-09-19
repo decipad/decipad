@@ -74,18 +74,80 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
   );
 };
 
-export const DataDrawerComponent: FC<{
-  children: ReactNode;
+type DataDrawerType = {
+  type: 'formula';
   onClose: () => void;
-  title: string;
   isEditing: boolean;
-}> = ({ children, onClose, title, isEditing }) => {
-  const [height, setHeight] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight] as const
-  );
+};
 
+const DataDrawerVariableButtons: FC<
+  Extract<DataDrawerType, { type: 'formula' }>
+> = ({ onClose }) => {
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
+  );
+
+  return (
+    <>
+      <DataDrawerFormulaHelperWrapper>
+        Formula Helper
+        <Toggle
+          active={sidebarComponent.type === 'formula-helper'}
+          onChange={(v) => {
+            if (v) {
+              pushSidebar({
+                type: 'formula-helper',
+                editor: undefined,
+                selection: undefined,
+              });
+            } else {
+              popSidebar();
+            }
+          }}
+          variant="small-toggle"
+        />
+      </DataDrawerFormulaHelperWrapper>
+      <SegmentButtons
+        border
+        variant="default"
+        padding="skinny"
+        buttons={[
+          {
+            children: (
+              <DataDrawerCloseButton>
+                <Close />
+              </DataDrawerCloseButton>
+            ),
+            onClick: onClose,
+          },
+        ]}
+      />
+    </>
+  );
+};
+
+const DataDrawerButtons: FC<DataDrawerType> = (props) => {
+  switch (props.type) {
+    case 'formula':
+      return <DataDrawerVariableButtons {...props} />;
+  }
+};
+
+const DataDrawerHotKeys: FC<DataDrawerType> = (props) => {
+  switch (props.type) {
+    case 'formula':
+      return <HotKeys isEditing={props.isEditing} />;
+  }
+};
+
+export const DataDrawerContainer: FC<
+  {
+    title: string;
+    children: ReactNode;
+  } & DataDrawerType
+> = ({ title, children, ...dataDrawerType }) => {
+  const [height, setHeight] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight] as const
   );
 
   return (
@@ -95,43 +157,11 @@ export const DataDrawerComponent: FC<{
         <DataDrawerWrapper>
           <div>
             <p css={p14Medium}>{title}</p>
-            <DataDrawerFormulaHelperWrapper>
-              Formula Helper
-              <Toggle
-                active={sidebarComponent.type === 'formula-helper'}
-                onChange={(v) => {
-                  if (v) {
-                    pushSidebar({
-                      type: 'formula-helper',
-                      editor: undefined,
-                      selection: undefined,
-                    });
-                  } else {
-                    popSidebar();
-                  }
-                }}
-                variant="small-toggle"
-              />
-            </DataDrawerFormulaHelperWrapper>
-            <SegmentButtons
-              border
-              variant="default"
-              padding="skinny"
-              buttons={[
-                {
-                  children: (
-                    <DataDrawerCloseButton>
-                      <Close />
-                    </DataDrawerCloseButton>
-                  ),
-                  onClick: onClose,
-                },
-              ]}
-            />
+            <DataDrawerButtons {...dataDrawerType} />
           </div>
           {children}
         </DataDrawerWrapper>
-        <HotKeys isEditing={isEditing} />
+        <DataDrawerHotKeys {...dataDrawerType} />
       </DataDrawerKeysWrapper>
     </DataDrawerDragWrapper>
   );

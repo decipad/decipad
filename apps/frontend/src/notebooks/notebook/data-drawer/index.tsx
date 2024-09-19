@@ -4,7 +4,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { FC } from 'react';
 import {
   CreateVariableDataDrawer,
-  DataDrawerComponent,
+  DataDrawerContainer,
   EditVariableDataDrawer,
 } from './data-drawer';
 
@@ -37,9 +37,10 @@ export const DataDrawer: FC = () => {
   }
 
   return (
-    <DataDrawerComponent
-      onClose={closeDataDrawer}
+    <DataDrawerContainer
       title={isAddingOrEditingVariable === 'create' ? 'Add data' : 'Edit data'}
+      type="formula"
+      onClose={closeDataDrawer}
       isEditing={isAddingOrEditingVariable === 'edit'}
     >
       {isAddingOrEditingVariable === 'create' ? (
@@ -47,6 +48,6 @@ export const DataDrawer: FC = () => {
       ) : (
         <EditVariableDataDrawer editingId={editingId!} />
       )}
-    </DataDrawerComponent>
+    </DataDrawerContainer>
   );
 };
