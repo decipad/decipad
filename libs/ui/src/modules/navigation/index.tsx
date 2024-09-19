@@ -162,9 +162,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                             }
                             onDuplicate={onDuplicate}
                             trigger={
-                              <div data-testid="list-notebook-options">
+                              <Styled.EllipsisWrapper data-testid="list-notebook-options">
                                 <Ellipsis />
-                              </div>
+                              </Styled.EllipsisWrapper>
                             }
                             workspaces={workspaces}
                             notebookId={id}

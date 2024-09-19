@@ -50,6 +50,10 @@ export const NotebookWrapper = styled.div({
   justifyContent: 'space-between',
   width: '100%',
   cursor: 'pointer',
+  '&:hover, &:focus': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    borderRadius: '6px',
+  },
 });
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
@@ -66,11 +70,6 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     '&:active': {
       transform: 'scale(0.98)',
       transition: `all 150ms ${easingTiming.easeOut}`,
-    },
-
-    '&:hover, &:focus': {
-      backgroundColor: cssVar('backgroundHeavy'),
-      borderRadius: '6px',
     },
   },
   props.marginLeft && {
@@ -160,3 +159,8 @@ export const NavigationTitle = styled.div([
     paddingBottom: 8,
   },
 ]);
+
+export const EllipsisWrapper = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+});
