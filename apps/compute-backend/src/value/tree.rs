@@ -68,6 +68,9 @@ impl Tree {
     }
 
     fn construct_tree(&mut self, result: &DeciResult) {
+        if result.as_column().len() == 0 {
+            return;
+        }
         let column = &result.as_column()[0]; // <- index out of bounds: the len is 0 but the index is 0
         let mut sorted_column = SortedColumn::new(column.clone());
 
