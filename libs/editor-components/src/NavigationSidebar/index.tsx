@@ -1,3 +1,4 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   useGetWorkspaceNotebooksQuery,
   useGetWorkspacesWithSharedNotebooksQuery,
@@ -10,7 +11,7 @@ import {
   NavigationSidebar as UINavigationSidebar,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import type { Dispatch, FC, ReactNode, SetStateAction } from 'react';
+import { useContext, type Dispatch, type FC, type ReactNode, type SetStateAction } from 'react';
 
 interface NavigationSidebarProps {
   readonly notebookId: string;
@@ -19,6 +20,7 @@ interface NavigationSidebarProps {
   readonly children: ReactNode;
   readonly search: string;
   readonly setSearch: Dispatch<SetStateAction<string>>;
+  readonly toggleAddNewVariable: () => void;
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsReturn;
 }
@@ -28,8 +30,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   children,
   notebookId,
   workspaces,
+  toggleAddNewVariable,
   actions,
 }) => {
+  const event = useContext(ClientEventsContext);
+
   // todo: this should be a query for only sections
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
   const { data, fetching } = result;
@@ -57,6 +62,20 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     actions.onDuplicateNotebook(notebookId, wsId);
   };
 
+  const onAddVariable = () => {
+    toggleAddNewVariable();
+    event({
+      segmentEvent: {
+        type: 'action',
+        action: 'Data Drawer Opened',
+        props: {
+          analytics_source: 'frontend',
+          drawer_trigger: 'sidebar',
+        },
+      },
+    });
+  };
+
   return (
     <ErrorBoundary fallback={<></>}>
       <UINavigationSidebar
@@ -67,6 +86,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         workspaceId={workspaceId}
         workspaces={workspaces}
         onDuplicate={onDuplicate}
+        onAddNewVariable={onAddVariable}
         actions={actions}
       />
     </ErrorBoundary>

@@ -95,6 +95,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
         items={filteredItems}
         search={search}
         setSearch={setSearch}
+        toggleAddNewVariable={setAddVariable}
         workspaces={workspaces}
         actions={actions}
       >
@@ -102,7 +103,6 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
           items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          toggleAddNewVariable={setAddVariable}
           editVariable={setEditingVariable}
           overrideNewVarButtonBgColour={true}
         />

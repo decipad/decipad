@@ -1,5 +1,5 @@
 /* eslint-disable decipad/css-prop-named-variable */
-import { FC, useState } from 'react';
+import { FC, MouseEventHandler, useState } from 'react';
 import { notebooks as notebooksRouting } from '@decipad/routing';
 import {
   PermissionType,
@@ -29,6 +29,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaces,
   actions,
   onDuplicate,
+  onAddNewVariable,
 }) => {
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
@@ -81,9 +82,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const noSectionNotebooks =
     notebooks?.filter((notebook) => !notebook.sectionId) ?? [];
 
-  const tooltipTrigger = (
+  const tooltipTrigger = (onClickFunction: MouseEventHandler<HTMLDivElement> | undefined) => (
     <Styled.AddButtonWrapper>
-      <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
+      <Styled.IconWrapper role="button" onClick={onClickFunction}>
         {isCreatingNotebook ? <Spinner /> : <Add />}
       </Styled.IconWrapper>
     </Styled.AddButtonWrapper>
@@ -93,7 +94,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
-        <Tooltip side="top" hoverOnly trigger={tooltipTrigger}>
+        <Tooltip side="top" hoverOnly trigger={tooltipTrigger(handleCreateNotebook)}>
           <Styled.TooltipText>Add Notebook</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>
@@ -227,7 +228,12 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
-      <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
+      <Styled.NavigationTitleWrapper>
+        <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
+        <Tooltip side="top" hoverOnly trigger={tooltipTrigger(onAddNewVariable)}>
+          <Styled.TooltipText>Add Variable</Styled.TooltipText>
+        </Tooltip>
+      </Styled.NavigationTitleWrapper>
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
