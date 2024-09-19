@@ -49,7 +49,6 @@ import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { formatError } from '@decipad/format';
 import { useToast } from '@decipad/toast';
 
 interface IntegrationProps {
@@ -317,42 +316,23 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   const [gen, setGen] = useState(0);
   const lastGen = useRef(-1);
 
-  const resultListener = useCallback(
-    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
-      if (err || res) {
-        lastGen.current = gen;
-        queries.incrementUsageWithBackend(workspaceId);
-      }
-      if (err) {
-        toast.error(err.message);
-      }
-      if (res) {
-        if (res.type.kind === 'type-error') {
-          const error = formatError('en-US', res.type.errorCause);
-          toast.error(error);
-        } else {
-          setResult(res);
-        }
-      }
-      setLoading(false);
-    },
-    [gen, queries, toast, workspaceId]
-  );
-
   const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
   useEffect(() => {
     if (gen < 0 || gen <= lastGen.current || hasReachedLimit) return;
 
     setLoading(true);
-    const unsubscribe = runner.import(resultListener);
-
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [queries, resultListener, runner, workspaceId, gen, hasReachedLimit]);
+    runner.import().then(res => {
+      if (res instanceof Error) {
+        toast.error(res.message);
+      }
+      if (!!res) {
+        lastGen.current = gen;
+        queries.incrementUsageWithBackend(workspaceId);
+      }
+      setLoading(false);
+    });
+  }, [queries, runner, workspaceId, gen, hasReachedLimit]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
