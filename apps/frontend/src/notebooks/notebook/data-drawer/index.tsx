@@ -6,13 +6,7 @@ import { DataDrawerContainer } from './data-drawer';
 
 export const DataDrawer: FC = () => {
   const [mode, computer, editor] = useNotebookWithIdState(
-    (state) =>
-      [
-        state.dataDrawerMode,
-        state.closeDataDrawer,
-        state.computer,
-        state.editor,
-      ] as const
+    (state) => [state.dataDrawerMode, state.computer, state.editor] as const
   );
 
   if (

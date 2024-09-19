@@ -172,7 +172,7 @@ type EditVariableDataDrawerProps = {
   editingId: string;
 };
 
-const UnmemoEditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
+const EditVariableDataDrawer: FC<EditVariableDataDrawerProps> = ({
   editingId,
 }) => {
   const { block, codeEditor, ref } = useEditingDataDrawer(editingId);
@@ -214,7 +214,7 @@ const CreateVariableError: FC<{
   }
 };
 
-const UnmemoCreateVariableDataDrawer: FC = () => {
+const CreateVariableDataDrawer: FC = () => {
   const { codeEditor, error, ref, onSubmit } = useCreatingDataDrawer();
 
   return (
@@ -233,9 +233,6 @@ const UnmemoCreateVariableDataDrawer: FC = () => {
     </DataDrawerCreatingCallback.Provider>
   );
 };
-
-const EditVariableDataDrawer = memo(UnmemoEditVariableDataDrawer);
-const CreateVariableDataDrawer = memo(UnmemoCreateVariableDataDrawer);
 
 const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
   const [mode, onCloseDataDrawer] = useNotebookWithIdState(
@@ -269,26 +266,42 @@ const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
   return [dataDrawerType, title];
 };
 
+const UnmemoedDataDrawerInnerContainer: FC = () => {
+  const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
+
+  return (
+    <DataDrawerKeysWrapper>
+      <DataDrawerWrapper>
+        <div>
+          {titles != null && <p css={p14Medium}>{title}</p>}
+          <DataDrawerButtons {...dataDrawerType} />
+        </div>
+        <DataDrawerContent {...dataDrawerType} />
+      </DataDrawerWrapper>
+      <DataDrawerHotKeys {...dataDrawerType} />
+    </DataDrawerKeysWrapper>
+  );
+};
+
+/**
+ * We wrap this in a memo because the height can change a lot.
+ *
+ * And by default React re-renders children even if no props changed.
+ * Memo alters this behavior, only re-rendering if the props change.
+ *
+ * And since this component has no props. It won't re-render.
+ */
+const DataDrawerInnerContainer = memo(UnmemoedDataDrawerInnerContainer);
+
 export const DataDrawerContainer: FC = () => {
   const [height, setHeight] = useNotebookWithIdState(
     (s) => [s.height, s.setHeight] as const
   );
 
-  const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
-
   return (
     <DataDrawerDragWrapper height={height}>
       <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-      <DataDrawerKeysWrapper>
-        <DataDrawerWrapper>
-          <div>
-            {titles != null && <p css={p14Medium}>{title}</p>}
-            <DataDrawerButtons {...dataDrawerType} />
-          </div>
-          <DataDrawerContent {...dataDrawerType} />
-        </DataDrawerWrapper>
-        <DataDrawerHotKeys {...dataDrawerType} />
-      </DataDrawerKeysWrapper>
+      <DataDrawerInnerContainer />
     </DataDrawerDragWrapper>
   );
 };

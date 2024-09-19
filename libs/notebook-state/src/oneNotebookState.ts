@@ -83,6 +83,9 @@ const initialState = (): Omit<
     liveConnectionWorker: once(() => createLiveConnectWorker()),
     editorChanges: new Subject(),
     interactionsSubscription: undefined,
+    dataDrawerMode: {
+      type: 'closed',
+    },
   };
 };
 
@@ -379,22 +382,26 @@ export const createNotebookStore = (
 
       setAddVariable() {
         set(() => ({
-          isAddingOrEditingVariable: 'create',
-          editingVariableId: undefined,
+          dataDrawerMode: {
+            type: 'create',
+          },
         }));
       },
 
       setEditingVariable(id) {
         set(() => ({
-          isAddingOrEditingVariable: 'edit',
-          editingVariableId: id,
+          dataDrawerMode: {
+            type: 'edit',
+            variableId: id,
+          },
         }));
       },
 
       closeDataDrawer() {
         set(() => ({
-          isAddingOrEditingVariable: undefined,
-          editingVariableId: undefined,
+          dataDrawerMode: {
+            type: 'closed',
+          },
         }));
       },
 
