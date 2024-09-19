@@ -1,6 +1,7 @@
 import { MyEditor, MyNode } from '@decipad/editor-types';
 import { getNodeEntries, isDescendant, isElement } from '@udecode/plate-common';
 import { Path } from 'slate';
+import { uniqWith } from 'lodash';
 
 export const getSelectedNodesForSidebar = (
   editor: MyEditor,
@@ -31,5 +32,8 @@ export const getSelectedNodesForSidebar = (
     )
     .map(([node]) => node);
 
-  return [...slateSelectedNodes, ...blockSelectedNodes];
+  return uniqWith(
+    [...slateSelectedNodes, ...blockSelectedNodes],
+    (a, b) => a === b
+  );
 };

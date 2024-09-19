@@ -75,9 +75,11 @@ describe('getSelectedNodesForSidebar', () => {
     it('returns all ancestors of selection when selection is collapsed', () => {
       const point = { path: [2, 1, 0], offset: 0 };
       editor.selection = { anchor: point, focus: point };
-      expect(new Set(getSelectedNodesForSidebar(editor, []))).toMatchObject(
-        new Set([column2Text(), column2(), layout()])
-      );
+      expect(getSelectedNodesForSidebar(editor, [])).toEqual([
+        layout(),
+        column2(),
+        column2Text(),
+      ]);
     });
 
     it('returns all nodes touching the selection when selection is expanded', () => {
@@ -85,33 +87,58 @@ describe('getSelectedNodesForSidebar', () => {
         anchor: { path: [0, 0], offset: 3 },
         focus: { path: [2, 0, 0], offset: 1 },
       };
-      expect(new Set(getSelectedNodesForSidebar(editor, []))).toMatchObject(
-        new Set([
-          paragraph1Text(),
-          paragraph1(),
-          paragraph2Text(),
-          paragraph2(),
-          column1Text(),
-          column1(),
-          layout(),
-        ])
-      );
+      expect(getSelectedNodesForSidebar(editor, [])).toEqual([
+        paragraph1(),
+        paragraph1Text(),
+        paragraph2(),
+        paragraph2Text(),
+        layout(),
+        column1(),
+        column1Text(),
+      ]);
     });
   });
 
   describe('block selection', () => {
     it('returns selected blocks and their descendants', () => {
-      expect(
-        new Set(getSelectedNodesForSidebar(editor, ['layout']))
-      ).toMatchObject(
-        new Set([layout(), column1(), column1Text(), column2(), column2Text()])
-      );
+      expect(getSelectedNodesForSidebar(editor, ['layout'])).toEqual([
+        layout(),
+        column1(),
+        column1Text(),
+        column2(),
+        column2Text(),
+      ]);
     });
 
     it('does not return ancestors of selected blocks', () => {
-      expect(
-        new Set(getSelectedNodesForSidebar(editor, ['column-1']))
-      ).toMatchObject(new Set([column1(), column1Text()]));
+      expect(getSelectedNodesForSidebar(editor, ['column-1'])).toEqual([
+        column1(),
+        column1Text(),
+      ]);
+    });
+  });
+
+  describe('block selection and slate selection', () => {
+    it('returns all selected blocks without duplicates', () => {
+      // First two paragraphs
+      editor.selection = {
+        anchor: { path: [0, 0], offset: 0 },
+        focus: { path: [1, 0], offset: 1 },
+      };
+
+      const selectedBlockIds = ['paragraph-2', 'layout'];
+
+      expect(getSelectedNodesForSidebar(editor, selectedBlockIds)).toEqual([
+        paragraph1(),
+        paragraph1Text(),
+        paragraph2(),
+        paragraph2Text(),
+        layout(),
+        column1(),
+        column1Text(),
+        column2(),
+        column2Text(),
+      ]);
     });
   });
 });
