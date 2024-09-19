@@ -55,13 +55,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     'Display'
   );
 
-  const changeFormatting = usePathMutatorCallback(
-    editor,
-    path,
-    'formatting' as keyof MyNode,
-    'Display'
-  );
-
   const changeBlockId = usePathMutatorCallback(
     editor,
     path,
@@ -183,12 +176,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
         <VariableEditor
-          onChangeFormatting={changeFormatting}
           variant="display"
-          readOnly={readOnly}
           color={color as AvailableSwatchColor}
-          lineResult={res}
-          formatting={element.formatting}
           insideLayout={insideLayout}
         >
           <DisplayWidget
