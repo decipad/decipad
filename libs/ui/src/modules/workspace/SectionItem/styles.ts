@@ -4,7 +4,7 @@ import { cssVar, easingTiming } from 'libs/ui/src/primitives';
 
 type ItemWrapperProps = {
   color: string | OpaqueColor;
-  hasChildren?: boolean; // rename this to something more meaningful
+  hasChildren?: boolean;
 };
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [

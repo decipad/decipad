@@ -182,43 +182,47 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             );
           }),
         ]}
-        {[
-          noSectionNotebooks.map((notebook) => {
-            const { id, name } = notebook;
-            const href = notebooksRouting({}).notebook({
-              notebook: { id, name },
-            }).$;
-            return (
-              <Styled.NotebookWrapper>
-                <Anchor href={href} key={`notebook-item-${notebook.id}`}>
-                  <Styled.ItemWrapper>
-                    <Styled.IconWrapper>
-                      <Sheet />
-                    </Styled.IconWrapper>
-                    <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
-                  </Styled.ItemWrapper>
-                </Anchor>
-                <Styled.NotebookOptionsWrapper>
-                  <NotebookOptions
-                    permissionType={notebook.myPermissionType as PermissionType}
-                    onDuplicate={onDuplicate}
-                    trigger={
-                      <div data-testid="list-notebook-options">
-                        <Ellipsis />
-                      </div>
-                    }
-                    workspaces={workspaces}
-                    notebookId={id}
-                    creationDate={new Date(notebook.createdAt)}
-                    isArchived={!!notebook.archived}
-                    actions={actions}
-                    workspaceId={workspaceId ?? ''}
-                  />
-                </Styled.NotebookOptionsWrapper>
-              </Styled.NotebookWrapper>
-            );
-          }),
-        ]}
+        <Styled.UnsectionedNotebooksWrapper>
+          {[
+            noSectionNotebooks.map((notebook) => {
+              const { id, name } = notebook;
+              const href = notebooksRouting({}).notebook({
+                notebook: { id, name },
+              }).$;
+              return (
+                <Styled.NotebookWrapper key={`notebook-item-${notebook.id}`}>
+                  <Anchor href={href}>
+                    <Styled.ItemWrapper>
+                      <Styled.IconWrapper>
+                        <Sheet />
+                      </Styled.IconWrapper>
+                      <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
+                    </Styled.ItemWrapper>
+                  </Anchor>
+                  <Styled.NotebookOptionsWrapper>
+                    <NotebookOptions
+                      permissionType={
+                        notebook.myPermissionType as PermissionType
+                      }
+                      onDuplicate={onDuplicate}
+                      trigger={
+                        <Styled.EllipsisWrapper data-testid="list-notebook-options">
+                          <Ellipsis />
+                        </Styled.EllipsisWrapper>
+                      }
+                      workspaces={workspaces}
+                      notebookId={id}
+                      creationDate={new Date(notebook.createdAt)}
+                      isArchived={!!notebook.archived}
+                      actions={actions}
+                      workspaceId={workspaceId ?? ''}
+                    />
+                  </Styled.NotebookOptionsWrapper>
+                </Styled.NotebookWrapper>
+              );
+            }),
+          ]}
+        </Styled.UnsectionedNotebooksWrapper>
       </NavigationList>
       <div css={{ padding: '10px 0' }}>
         <Divider />
