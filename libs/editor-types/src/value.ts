@@ -430,6 +430,8 @@ export interface DisplayElement extends BaseElement {
   */
   varName?: string;
   children: [EmptyText];
+  icon?: string;
+  color?: string;
 }
 
 /**

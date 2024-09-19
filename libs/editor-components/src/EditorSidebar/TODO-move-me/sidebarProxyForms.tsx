@@ -166,6 +166,12 @@ const ResultForm: FC<ProxyFormProps<'result'>> = ({
       options={['automatic', 'precise', 'financial', 'scientific']}
       labelForValue={capitalize}
     />
+
+    <ProxyColorDropdownField
+      label="Result color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
   </ProxyFormWrapper>
 );
 

@@ -10,7 +10,6 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import { createMultipleNodeProxyFactory } from './createMultipleNodeProxyFactory';
-import { pick as lodashPick } from 'lodash';
 import {
   findNodePath,
   replaceNodeChildren,
@@ -18,12 +17,6 @@ import {
 } from '@udecode/plate-common';
 import { ProxyFactoryConfig } from './types';
 import { convertVariableDefInto } from '@decipad/editor-utils';
-
-// Lodash's pick function returns a Partial<T> by default, which isn't useful
-const pick = lodashPick as <T, U extends (keyof T)[]>(
-  obj: T,
-  props: U
-) => Pick<T, U[number]>;
 
 const setNodeProperty = <N extends MyNode, K extends keyof N>(
   editor: MyEditor,
@@ -80,7 +73,9 @@ export const proxyFactories = [
         const [, , slider] = node.children;
         return {
           ...mapVariableProperties(node),
-          ...pick(slider, ['max', 'min', 'step']),
+          max: slider.max,
+          min: slider.min,
+          step: slider.step,
         };
       },
       actions: {
@@ -140,10 +135,16 @@ export const proxyFactories = [
     factory: createMultipleNodeProxyFactory({
       mapProperties: (node: DisplayElement) => ({
         formatting: node.formatting,
+        color: node.color,
       }),
       actions: {
         setFormatting: (node, editor: MyEditor, formatting: ResultFormatting) =>
           setNodeProperty(editor, node, 'formatting', formatting),
+        setColor: (
+          node: DisplayElement,
+          editor: MyEditor,
+          color: string | undefined
+        ) => setNodeProperty(editor, node, 'color', color),
       },
     }),
   },

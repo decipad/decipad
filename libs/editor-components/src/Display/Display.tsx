@@ -42,18 +42,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(
-    editor,
-    path,
-    'icon' as keyof MyNode,
-    'Display'
-  );
-  const saveColor = usePathMutatorCallback(
-    editor,
-    path,
-    'color' as keyof MyNode,
-    'Display'
-  );
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
 
   const changeBlockId = usePathMutatorCallback(
     editor,
@@ -190,7 +180,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             result={element.varName}
             readOnly={readOnly}
             color={color as AvailableSwatchColor}
-            icon={element.icon as UserIconKey}
+            icon={element.icon as UserIconKey | undefined}
             saveIcon={saveIcon}
             saveColor={saveColor}
           >
