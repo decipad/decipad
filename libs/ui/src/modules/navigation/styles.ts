@@ -78,6 +78,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   },
   props.isSelected && {
     backgroundColor: cssVar('backgroundHeavy'),
+    borderRadius: '6px',
   },
 ]);
 

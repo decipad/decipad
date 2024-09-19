@@ -11,5 +11,5 @@ export type NavigationSidebarProps = Readonly<{
   readonly notebookId: string;
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsReturn;
-  readonly onDuplicate: (workspaceId: string) => void;
+  readonly onDuplicate: (_: string) => void;
 }>;

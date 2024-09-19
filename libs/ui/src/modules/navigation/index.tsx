@@ -123,7 +123,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                 <Styled.ItemWrapper
                   isSelected={section.id === selectedSection}
                   onClick={() => {
-                    setSelectedSection(section.id);
+                    setSelectedSection(
+                      section.id !== selectedSection ? section.id : undefined
+                    );
                   }}
                   role="button"
                 >

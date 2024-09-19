@@ -12,7 +12,6 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     width: '100%',
     display: 'grid',
     alignItems: 'center',
-    gridTemplateColumns: 'auto 24px',
     paddingRight: 6,
     borderRadius: 8,
     color: cssVar('textDefault'),
