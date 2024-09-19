@@ -90,8 +90,8 @@ pub fn internal_parse_csv(
                 col.value
                     .into_iter()
                     .map(|value| {
-                        let value = value.trim();
                         value
+                            .trim()
                             .parse::<f64>()
                             .map(|val| DeciResult::Fraction(val.round() as _, 1))
                             .unwrap_or_else(|err| {

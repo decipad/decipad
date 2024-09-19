@@ -4,7 +4,7 @@ use crate::{parse::ParsedColumn, types::types::DeciType};
 pub fn infer_single(value: &str) -> DeciType {
     match value {
         "True" | "true" | "False" | "false" => DeciType::Boolean,
-        s if s.parse::<f64>().is_ok() => DeciType::Number,
+        s if s.trim().parse::<f64>().is_ok() => DeciType::Number,
         _ => DeciType::String,
     }
 }
