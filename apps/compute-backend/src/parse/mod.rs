@@ -38,7 +38,12 @@ pub fn csv_to_parsed(csv_string: &str, is_first_header_row: bool) -> Vec<ParsedC
     for (i, header) in headers.iter().enumerate() {
         dbg!(i, &rows);
         data.push(ParsedColumn {
-            name: header.to_string(),
+            name: header
+                .trim()
+                .split(' ')
+                .filter(|p| !p.is_empty())
+                .collect::<Vec<_>>()
+                .join("_"),
             value: rows
                 .iter()
                 .map(|row| row.get(i).expect("csv must be rectangular").to_string())
