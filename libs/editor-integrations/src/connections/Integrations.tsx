@@ -322,17 +322,17 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
     if (gen < 0 || gen <= lastGen.current || hasReachedLimit) return;
 
     setLoading(true);
-    runner.import().then(res => {
+    runner.import().then((res) => {
       if (res instanceof Error) {
         toast.error(res.message);
       }
-      if (!!res) {
+      if (res) {
         lastGen.current = gen;
         queries.incrementUsageWithBackend(workspaceId);
       }
       setLoading(false);
     });
-  }, [queries, runner, workspaceId, gen, hasReachedLimit]);
+  }, [queries, toast, runner, workspaceId, gen, hasReachedLimit]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
