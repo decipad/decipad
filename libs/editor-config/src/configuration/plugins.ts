@@ -60,6 +60,7 @@ import {
   createCodeLineVarnamePlugin,
   createCodeLineCodeTextPlugin,
   createAutoFormatCodeLinePlugin,
+  createMigrateLiveConnections,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -236,6 +237,7 @@ export const plugins = ({
       // Migrations
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
+      createMigrateLiveConnections(),
       createPreventInvalidSelectionPlugin(),
       createTransformH1(),
 
