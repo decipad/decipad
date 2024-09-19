@@ -54,6 +54,8 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
     isPremium ? 'private' : 'public'
   );
 
+  const [newAliasAllowDuplicate, setNewAliasAllowDuplicate] = useState(false);
+
   const clientEvent = useContext(ClientEventsContext);
   const initialName = notebookName.toLocaleLowerCase();
 
@@ -75,7 +77,8 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
       const { id } = await onUpsertAlias(
         notebookId,
         aliasName,
-        aliasIdRef.current
+        aliasIdRef.current,
+        canBeDuplicated: newAliasAllowDuplicate
       );
       if (aliasIdRef.current == null && id) {
         aliasIdRef.current = id;
@@ -311,10 +314,12 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     {privateSharingUiState === 'link-created' && (
                       <PublishControls
                         notebookId={notebookId}
-                        allowDuplicate={allowDuplicate}
+                        allowDuplicate={newAliasAllowDuplicate}
                         isPremium={isPremium}
                         publishedStatus={publishingState}
-                        onChangeAllowDuplicate={onUpdateAllowDuplicate}
+                        onChangeAllowDuplicate={async (_, newActive) =>
+                          setNewAliasAllowDuplicate(newActive)
+                        }
                         linkType="private"
                       />
                     )}

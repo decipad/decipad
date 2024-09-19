@@ -45,7 +45,8 @@ export interface NotebookMetaActionsReturn {
   onUpsertAlias: (
     notebookId: string,
     alias: string,
-    aliasId?: string
+    aliasId?: string,
+    canBeDuplicated?: boolean
   ) => Promise<{ id: string | undefined }>;
 
   onRemoveAlias: (aliasId: string) => Promise<void>;

@@ -113,6 +113,7 @@ const resolvers: Resolvers = {
       return {
         id: alias.id,
         alias: alias.alias,
+        canBeDuplicated: alias.canBeDuplicated,
         pad_id: alias.pad_id,
       };
     },

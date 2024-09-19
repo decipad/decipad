@@ -66,7 +66,7 @@ const removeAlias: MutationResolvers['removeAlias'] = async (
 
 const upsertAlias: MutationResolvers['upsertAlias'] = async (
   _,
-  { id, alias, padId },
+  { id, alias, padId, canBeDuplicated },
   context
 ) => {
   const { user } = await notebooks.expectAuthorizedForGraphql({
@@ -92,6 +92,7 @@ const upsertAlias: MutationResolvers['upsertAlias'] = async (
     aliasRecord = {
       id: id || nanoid(),
       pad_id: padId,
+      canBeDuplicated,
       alias,
     };
     await data.aliases.put(aliasRecord);

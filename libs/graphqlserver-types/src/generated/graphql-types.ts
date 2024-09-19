@@ -709,6 +709,7 @@ export type MutationUpdateWorkspaceArgs = {
 
 export type MutationUpsertAliasArgs = {
   alias: Scalars['String']['input'];
+  canBeDuplicated: Scalars['Boolean']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
   padId: Scalars['ID']['input'];
 };
@@ -756,6 +757,7 @@ export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
   annotations?: Maybe<Array<Annotation>>;
+  canBeDuplicated: Scalars['Boolean']['output'];
   events?: Maybe<Array<PadEvent>>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['ID']['output'];
@@ -1754,7 +1756,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
-  upsertAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationUpsertAliasArgs, 'alias' | 'padId'>>;
+  upsertAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationUpsertAliasArgs, 'alias' | 'canBeDuplicated' | 'padId'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {
@@ -1794,6 +1796,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
 export type PadAliasResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAlias'] = ResolversParentTypes['PadAlias']> = {
   alias?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   annotations?: Resolver<Maybe<Array<ResolversTypes['Annotation']>>, ParentType, ContextType>;
+  canBeDuplicated?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   events?: Resolver<Maybe<Array<ResolversTypes['PadEvent']>>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;

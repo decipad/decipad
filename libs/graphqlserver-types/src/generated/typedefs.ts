@@ -20,6 +20,7 @@ type PadAlias {
   id: ID!
   pad_id: ID!
   alias: String!
+  canBeDuplicated: Boolean!
   annotations: [Annotation!]
   events: [PadEvent!]
 }
@@ -31,7 +32,12 @@ extend type Query {
 extend type Mutation {
   addAlias(alias: String!, padId: ID!): PadAlias!
   updateAlias(id: ID!, alias: String!): PadAlias!
-  upsertAlias(id: ID, alias: String!, padId: ID!): PadAlias!
+  upsertAlias(
+    id: ID
+    alias: String!
+    padId: ID!
+    canBeDuplicated: Boolean!
+  ): PadAlias!
   removeAlias(id: ID!): Boolean
 
   recordPadEvent(aliasId: ID!, padId: ID!, name: String!, meta: String): Boolean

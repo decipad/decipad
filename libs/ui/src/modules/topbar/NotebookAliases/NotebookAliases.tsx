@@ -192,7 +192,7 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
           insights generated from them.
         </p>
       </div>
-      {aliases.map(({ alias, id, annotations, events }) => (
+      {aliases.map(({ alias, id, canBeDuplicated, annotations, events }) => (
         <div key={id} css={itemStyles}>
           <CopyToClipboard text={link(id)}>
             <button css={nameStyles}>

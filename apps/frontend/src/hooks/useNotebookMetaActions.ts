@@ -312,8 +312,13 @@ export function useNotebookMetaActions(
   );
 
   const onUpsertAlias = useCallback<NotebookMetaActionsReturn['onUpsertAlias']>(
-    async (notebookId, alias, aliasId) => {
-      const data = await upsertAlias({ padId: notebookId, alias, aliasId });
+    async (notebookId, alias, aliasId, canBeDuplicated) => {
+      const data = await upsertAlias({
+        padId: notebookId,
+        alias,
+        aliasId,
+        canBeDuplicated,
+      });
       const id = data?.upsertAlias.id;
       return { id };
     },

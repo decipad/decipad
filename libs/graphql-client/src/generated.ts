@@ -710,6 +710,7 @@ export type MutationUpdateWorkspaceArgs = {
 
 export type MutationUpsertAliasArgs = {
   alias: Scalars['String']['input'];
+  canBeDuplicated: Scalars['Boolean']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
   padId: Scalars['ID']['input'];
 };
@@ -757,6 +758,7 @@ export type PadAlias = {
   __typename?: 'PadAlias';
   alias: Scalars['String']['output'];
   annotations?: Maybe<Array<Annotation>>;
+  canBeDuplicated: Scalars['Boolean']['output'];
   events?: Maybe<Array<PadEvent>>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['ID']['output'];
@@ -1787,10 +1789,11 @@ export type UpsertAliasMutationVariables = Exact<{
   aliasId?: InputMaybe<Scalars['ID']['input']>;
   alias: Scalars['String']['input'];
   padId: Scalars['ID']['input'];
+  canBeDuplicated: Scalars['Boolean']['input'];
 }>;
 
 
-export type UpsertAliasMutation = { __typename?: 'Mutation', upsertAlias: { __typename?: 'PadAlias', id: string, alias: string, pad_id: string } };
+export type UpsertAliasMutation = { __typename?: 'Mutation', upsertAlias: { __typename?: 'PadAlias', id: string, alias: string, canBeDuplicated: boolean, pad_id: string } };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3014,10 +3017,16 @@ export function useIncrementResourceUsageMutation() {
   return Urql.useMutation<IncrementResourceUsageMutation, IncrementResourceUsageMutationVariables>(IncrementResourceUsageDocument);
 };
 export const UpsertAliasDocument = gql`
-    mutation UpsertAlias($aliasId: ID, $alias: String!, $padId: ID!) {
-  upsertAlias(id: $aliasId, alias: $alias, padId: $padId) {
+    mutation UpsertAlias($aliasId: ID, $alias: String!, $padId: ID!, $canBeDuplicated: Boolean!) {
+  upsertAlias(
+    id: $aliasId
+    alias: $alias
+    padId: $padId
+    canBeDuplicated: $canBeDuplicated
+  ) {
     id
     alias
+    canBeDuplicated
     pad_id
   }
 }
@@ -3483,6 +3492,7 @@ export type GraphCacheResolvers = {
   PadAlias?: {
     alias?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['String'] | string>,
     annotations?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Array<WithTypename<Annotation> | string>>,
+    canBeDuplicated?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['Boolean'] | string>,
     events?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Array<WithTypename<PadEvent> | string>>,
     id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<PadAlias>, Record<string, never>, Scalars['ID'] | string>
@@ -4046,6 +4056,7 @@ export type GraphCacheUpdaters = {
   PadAlias?: {
     alias?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     annotations?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
+    canBeDuplicated?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     events?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>,
     pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAlias>>, Record<string, never>>

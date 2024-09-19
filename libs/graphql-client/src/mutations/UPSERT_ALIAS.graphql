@@ -1,7 +1,18 @@
-mutation UpsertAlias($aliasId: ID, $alias: String!, $padId: ID!) {
-  upsertAlias(id: $aliasId, alias: $alias, padId: $padId) {
+mutation UpsertAlias(
+  $aliasId: ID
+  $alias: String!
+  $padId: ID!
+  $canBeDuplicated: Boolean!
+) {
+  upsertAlias(
+    id: $aliasId
+    alias: $alias
+    padId: $padId
+    canBeDuplicated: $canBeDuplicated
+  ) {
     id
     alias
+    canBeDuplicated
     pad_id
   }
 }
