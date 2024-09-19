@@ -104,7 +104,7 @@ test.describe('staging performance checks', () => {
   test('checks reducers from imports', async ({ performance }) => {
     // count
     performance.sampleStart('Reducers count');
-    await notebook.addFormula('countCustomers', 'count(Customers.CustomerId');
+    await notebook.addFormula('countCustomers', 'count(Customers.Customer_Id');
     performance.sampleStart('Reducers count');
     await expect(
       page
@@ -123,7 +123,7 @@ test.describe('staging performance checks', () => {
 
     // min
     performance.sampleStart('Reducers min');
-    await notebook.addFormula('minCustomers', 'min(Customers.RandomNumber');
+    await notebook.addFormula('minCustomers', 'min(Customers.Random_Number');
     performance.sampleStart('Reducers min');
     await expect(
       page
@@ -142,7 +142,7 @@ test.describe('staging performance checks', () => {
 
     // max
     performance.sampleStart('Reducers max');
-    await notebook.addFormula('maxCustomers', 'max(Customers.RandomNumber');
+    await notebook.addFormula('maxCustomers', 'max(Customers.Random_Number');
     performance.sampleStart('Reducers max');
     await expect(
       page
@@ -163,7 +163,7 @@ test.describe('staging performance checks', () => {
     performance.sampleStart('Reducers average');
     await notebook.addFormula(
       'averageCustomers',
-      'average(Customers.RandomNumber'
+      'average(Customers.Random_Number'
     );
     performance.sampleStart('Reducers average');
     await expect(
@@ -187,7 +187,7 @@ test.describe('staging performance checks', () => {
     performance.sampleStart('Reducers median');
     await notebook.addFormula(
       'medianCustomers',
-      'median(Customers.RandomNumber'
+      'median(Customers.Random_Number'
     );
     performance.sampleStart('Reducers median');
     await expect(
@@ -207,7 +207,7 @@ test.describe('staging performance checks', () => {
 
     // sum
     performance.sampleStart('Reducers sum');
-    await notebook.addFormula('sumCustomers', 'sum(Customers.RandomNumber');
+    await notebook.addFormula('sumCustomers', 'sum(Customers.Random_Number');
     performance.sampleStart('Reducers sum');
     await expect(
       page
@@ -228,7 +228,7 @@ test.describe('staging performance checks', () => {
     performance.sampleStart('Reducers sumif');
     await notebook.addFormula(
       'sumifCustomers',
-      'sumif(Customers.RandomNumber, Customers.RandomNumber < 5'
+      'sumif(Customers.Random_Number, Customers.Random_Number < 5'
     );
     performance.sampleStart('Reducers sumif');
     await expect(
@@ -554,7 +554,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column + number unitless');
       await notebook.addFormula(
         'columnaddunitlessnumberCustomers',
-        'Customers.RandomNumber+1025'
+        'Customers.Random_Number+1025'
       );
       performance.sampleStart('Operations column + number unitless');
       await page.getByText('Show data').last().click();
@@ -577,7 +577,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column + another column unitless');
       await notebook.addFormula(
         'columnaddunitlesscolumnCustomers',
-        'Customers.RandomNumber+Customers.RandomNumber'
+        'Customers.Random_Number+Customers.Random_Number'
       );
       performance.sampleStart('Operations column + another column unitless');
       await page.getByText('Show data').last().click();
@@ -602,7 +602,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column - number unitless');
       await notebook.addFormula(
         'columnaddunitlessnumberCustomers',
-        'Customers.RandomNumber-1025'
+        'Customers.Random_Number-1025'
       );
       performance.sampleStart('Operations column - number unitless');
       await page.getByText('Show data').last().click();
@@ -625,7 +625,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column - another column unitless');
       await notebook.addFormula(
         'columnaddunitlesscolumnCustomers',
-        'Customers.RandomNumber-Customers.RandomNumber'
+        'Customers.Random_Number-Customers.Random_Number'
       );
       performance.sampleStart('Operations column - another column unitless');
       await page.getByText('Show data').last().click();
@@ -648,7 +648,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column * number unitless');
       await notebook.addFormula(
         'columnmulunitlessnumberCustomers',
-        'Customers.RandomNumber*1025'
+        'Customers.Random_Number*1025'
       );
       performance.sampleStart('Operations column * number unitless');
       await page.getByText('Show data').last().click();
@@ -671,7 +671,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column * another column unitless');
       await notebook.addFormula(
         'columnmulunitlesscolumnCustomers',
-        'Customers.RandomNumber*Customers.RandomNumber'
+        'Customers.Random_Number*Customers.Random_Number'
       );
       performance.sampleStart('Operations column * another column unitless');
       await page.getByText('Show data').last().click();
@@ -694,7 +694,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column / number unitless');
       await notebook.addFormula(
         'columndivideunitlessnumberCustomers',
-        'Customers.RandomNumber/1025'
+        'Customers.Random_Number/1025'
       );
       performance.sampleStart('Operations column / number unitless');
       await page.getByText('Show data').last().click();
@@ -717,7 +717,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column / another column unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber/Customers.RandomNumber'
+        'Customers.Random_Number/Customers.Random_Number'
       );
       performance.sampleStart('Operations column / another column unitless');
       await page.getByText('Show data').last().click();
@@ -740,7 +740,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column > number unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber > 1'
+        'Customers.Random_Number > 1'
       );
       performance.sampleStart('Operations column > number unitless');
       await page.getByText('Show data').last().click();
@@ -763,7 +763,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column > another column unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber > Customers.RandomNumber'
+        'Customers.Random_Number > Customers.Random_Number'
       );
       performance.sampleStart('Operations column > another column unitless');
       await page.getByText('Show data').last().click();
@@ -788,7 +788,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column >= number unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber >= 1'
+        'Customers.Random_Number >= 1'
       );
       performance.sampleStart('Operations column >= number unitless');
       await page.getByText('Show data').last().click();
@@ -811,7 +811,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column >= another column unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber >= Customers.RandomNumber'
+        'Customers.Random_Number >= Customers.Random_Number'
       );
       performance.sampleStart('Operations column  >= another column unitless');
       await page.getByText('Show data').last().click();
@@ -836,7 +836,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column < number unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber < 1'
+        'Customers.Random_Number < 1'
       );
       performance.sampleStart('Operations column < number unitless');
       await page.getByText('Show data').last().click();
@@ -859,7 +859,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column < another column unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber < Customers.RandomNumber'
+        'Customers.Random_Number < Customers.Random_Number'
       );
       performance.sampleStart('Operations column < another column unitless');
       await page.getByText('Show data').last().click();
@@ -884,7 +884,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column  <= number unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber <= 1'
+        'Customers.Random_Number <= 1'
       );
       performance.sampleStart('Operations column  <= number unitless');
       await page.getByText('Show data').last().click();
@@ -907,7 +907,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Operations column <= another column unitless');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'Customers.RandomNumber <= Customers.RandomNumber'
+        'Customers.Random_Number <= Customers.Random_Number'
       );
       performance.sampleStart('Operations column <= another column unitless');
       await page.getByText('Show data').last().click();
