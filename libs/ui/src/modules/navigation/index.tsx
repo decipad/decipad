@@ -82,7 +82,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const noSectionNotebooks =
     notebooks?.filter((notebook) => !notebook.sectionId) ?? [];
 
-  const tooltipTrigger = (onClickFunction: MouseEventHandler<HTMLDivElement> | undefined) => (
+  const tooltipTrigger = (
+    onClickFunction: MouseEventHandler<HTMLDivElement> | undefined
+  ) => (
     <Styled.AddButtonWrapper>
       <Styled.IconWrapper role="button" onClick={onClickFunction}>
         {isCreatingNotebook ? <Spinner /> : <Add />}
@@ -94,7 +96,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
-        <Tooltip side="top" hoverOnly trigger={tooltipTrigger(handleCreateNotebook)}>
+        <Tooltip
+          side="top"
+          hoverOnly
+          trigger={tooltipTrigger(handleCreateNotebook)}
+        >
           <Styled.TooltipText>Add Notebook</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>
@@ -230,7 +236,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       </div>
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
-        <Tooltip side="top" hoverOnly trigger={tooltipTrigger(onAddNewVariable)}>
+        <Tooltip
+          side="top"
+          hoverOnly
+          trigger={tooltipTrigger(onAddNewVariable)}
+        >
           <Styled.TooltipText>Add Variable</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>

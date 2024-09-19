@@ -11,7 +11,13 @@ import {
   NavigationSidebar as UINavigationSidebar,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { useContext, type Dispatch, type FC, type ReactNode, type SetStateAction } from 'react';
+import {
+  useContext,
+  type Dispatch,
+  type FC,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
 
 interface NavigationSidebarProps {
   readonly notebookId: string;
