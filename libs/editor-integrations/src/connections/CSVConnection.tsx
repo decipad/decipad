@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { type ConnectionProps } from './types';
 import { UploadCSV, OptionsList } from '@decipad/ui';
-import { CSVRunner, LegacyRunner } from '../runners';
+import { CSVRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import { Loading } from './shared';
 import { useWorkspaceDatasets } from '../hooks/useWorkspaceDatasets';

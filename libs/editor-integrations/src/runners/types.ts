@@ -13,13 +13,13 @@ import {
   hydrateType,
   safeNumberForPrecision,
 } from '@decipad/remote-computer';
-import { BackendUrl, assertInstanceOf, noop } from '@decipad/utils';
+import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { LiveConnectionWorker } from '@decipad/live-connect';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { dateSpecificityToWasm, DeciType } from '@decipad/compute-backend-js';
+import { dateSpecificityToWasm } from '@decipad/compute-backend-js';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
@@ -185,30 +185,36 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
       name: this.name,
       id: this.id,
       importer: {
-        type: "csv",
+        type: 'csv',
         isFirstHeaderRow: this.getIsFirstRowHeader(),
       },
       // this.types can have empty spots in it which apparently can't be mapped over,
       // so we spread ([...x]) it....
       // javascript actually needs to be burned to the ground
-      types: this.types && [...this.types].map(t => {
-        if (!t || t.kind === "anything") return { type: { type: "string" } };
-        const kind = t.kind;
-        return {
-          type: kind === "date" ? {
-            type: kind,
-            specificity: dateSpecificityToWasm(t.date),
-          } : { type: kind },
-          unit: ("unit" in t ? t.unit ?? undefined : undefined)
-        };
-      }),
+      types:
+        this.types &&
+        [...this.types].map((t) => {
+          if (!t || t.kind === 'anything') return { type: { type: 'string' } };
+          const kind = t.kind;
+          return {
+            type:
+              kind === 'date'
+                ? {
+                    type: kind,
+                    specificity: dateSpecificityToWasm(t.date),
+                  }
+                : { type: kind },
+            unit: 'unit' in t ? t.unit ?? undefined : undefined,
+          };
+        }),
     });
   }
 }
 
 export class LegacyRunner
   extends GenericContainerRunner
-  implements GenericRunner {
+  implements GenericRunner
+{
   // Specific to CSV
   private url: string;
 
@@ -340,14 +346,16 @@ export class LegacyRunner
 
           resolve(this.id);
           (await unsubPromise)();
-        });
+        }
+      );
     });
   }
 }
 
 export class CodeRunner
   extends GenericContainerRunner
-  implements GenericRunner {
+  implements GenericRunner
+{
   private worker: SafeJs;
   private computer: Computer;
 
@@ -367,8 +375,8 @@ export class CodeRunner
     this.computer = computer;
 
     this.worker = new SafeJs(
-      () => { },
-      () => { },
+      () => {},
+      () => {},
       { fetchProxyUrl: BackendUrl.fetchProxy(notebookId).toString() }
     );
   }
@@ -415,16 +423,15 @@ export class CodeRunner
 
       if (value instanceof Error || value == null) {
         return value;
-      } else {
-        const result = await importFromJSONAndCoercions(
-          this.computer,
-          value,
-          this.getTypes()
-        );
-        await pushResultToComputer(this.computer, this.id, this.name, result);
-        this.setLatestResult(result);
-        return this.id;
       }
+      const result = await importFromJSONAndCoercions(
+        this.computer,
+        value,
+        this.getTypes()
+      );
+      await pushResultToComputer(this.computer, this.id, this.name, result);
+      this.setLatestResult(result);
+      return this.id;
     } catch (err: unknown) {
       assertInstanceOf(err, Error);
       return err;

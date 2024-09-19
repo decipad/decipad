@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { formatError } from '@decipad/format';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
@@ -16,11 +15,9 @@ type UseIntegraionReturn = {
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
   const computer = useComputer();
   const computerResult = computer.getBlockIdResult$.use(element.id);
 
-  const importState = useRef<'idle' | 'importing' | 'imported'>('idle');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | undefined>();
   const pushedCache = useRef(false);
@@ -49,9 +46,9 @@ export const useIntegration = (
       }
       setLoading(true);
       const res = await runner.import();
-      if (typeof res === "string") {
+      if (typeof res === 'string') {
         setLoading(false);
-      } else if (!!res) {
+      } else if (res) {
         setError(res);
         setLoading(false);
       }
@@ -63,7 +60,6 @@ export const useIntegration = (
     (async () => {
       if (
         !error &&
-        (!result || result.type.kind === 'pending') &&
         computerResult != null &&
         computerResult.result?.type.kind !== 'pending' &&
         !pushedCache.current
@@ -77,7 +73,7 @@ export const useIntegration = (
         );
       }
     })();
-  }, [error, computer, computerResult, element.id, result, varName]);
+  }, [error, computer, computerResult, element.id, varName]);
 
   useEffect(() => {
     // push error result if there an error

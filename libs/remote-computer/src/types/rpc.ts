@@ -28,8 +28,7 @@ export type RPCMethodName =
   | 'importExternalData'
   | 'releaseExternalData'
   | 'waitForTriedCache'
-  | 'setTriedCache'
-  ;
+  | 'setTriedCache';
 
 // Args
 
@@ -39,10 +38,10 @@ export type TRPCDecodedArgs<TMethodName extends RPCMethodName> = Parameters<
 
 export type TRPCEncodedArgs<TMethodName extends RPCMethodName> =
   TMethodName extends 'pushComputeDelta' | 'computeDeltaRequest'
-  ? [SerializedComputeDeltaRequest]
-  : TMethodName extends 'expressionType' | 'expressionResult'
-  ? [SerializedASTExpression]
-  : Parameters<Computer[TMethodName]>;
+    ? [SerializedComputeDeltaRequest]
+    : TMethodName extends 'expressionType' | 'expressionResult'
+    ? [SerializedASTExpression]
+    : Parameters<Computer[TMethodName]>;
 
 export type TRPCArgEncoder<TMethodName extends RPCMethodName> = (
   args: TRPCDecodedArgs<TMethodName>
@@ -70,16 +69,16 @@ export type TRPCDecodedResult<TMethodName extends RPCMethodName> = Awaited<
 // TODO: extend this type
 export type TRPCEncodedResult<TMethodName extends RPCMethodName> =
   TMethodName extends 'expressionResult'
-  ? SerializedResult
-  : TMethodName extends 'expressionType'
-  ? SerializedSerializedType
-  : TMethodName extends 'getUnitFromText'
-  ? SerializedUnit[] | null
-  : TMethodName extends 'computeDeltaRequest'
-  ? SerializedNotebookResults | null
-  : TMethodName extends 'getNamesDefined'
-  ? SerializedAutocompleteNames
-  : Awaited<ReturnType<Computer[TMethodName]>>;
+    ? SerializedResult
+    : TMethodName extends 'expressionType'
+    ? SerializedSerializedType
+    : TMethodName extends 'getUnitFromText'
+    ? SerializedUnit[] | null
+    : TMethodName extends 'computeDeltaRequest'
+    ? SerializedNotebookResults | null
+    : TMethodName extends 'getNamesDefined'
+    ? SerializedAutocompleteNames
+    : Awaited<ReturnType<Computer[TMethodName]>>;
 
 export type TRPCResultEncoder<TMethodName extends RPCMethodName> = (
   result: TRPCDecodedResult<TMethodName>,

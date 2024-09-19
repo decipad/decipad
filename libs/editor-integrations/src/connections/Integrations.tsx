@@ -143,7 +143,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   }, [runner, varName]);
   useEffect(() => {
     return () => {
-      console.log("cleanup");
       pushResultToComputer(computer, blockId, varName, undefined);
       computer.releaseExternalData(blockId);
     };
@@ -162,22 +161,22 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
 
-    runner.import().then(res => {
+    runner.import().then((res) => {
       setLoading(false);
 
       if (res instanceof Error) {
-        onExecute(v => [...v, { status: 'error', err: blockId }]);
+        onExecute((v) => [...v, { status: 'error', err: blockId }]);
         return;
       }
 
-      if (!!res) {
+      if (res) {
         lastGen.current = gen;
         queries.incrementUsageWithBackend(workspaceId);
       }
 
       onExecute((v) => [...v, { status: 'success', ok: true }]);
     });
-  }, [runner, workspaceId, gen, queries, reachedLimit, loading]);
+  }, [runner, workspaceId, gen, queries, reachedLimit, loading, blockId]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
