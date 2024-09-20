@@ -27,12 +27,16 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
 import { createPortal } from 'react-dom';
 import { ResultPreview } from './ResultPreview';
-import { useCreateIntegrationState } from './createIntegrationState';
+import {
+  CreateIntegrationState,
+  createInitialState,
+  useCreateIntegrationState,
+} from './createIntegrationState';
 import { Connection } from './Connection';
 
 type IntegrationProps = {
   workspaceId: string;
-  connectionType: ImportElementSource;
+  initialState: CreateIntegrationState;
 };
 
 const useRunner = (
@@ -72,9 +76,9 @@ const useRunner = (
   }, [connectionType, worker, notebookId, computer]);
 };
 
-const ConcreteIntegration: FC<IntegrationProps> = ({
+export const ConcreteIntegration: FC<IntegrationProps> = ({
   workspaceId,
-  connectionType,
+  initialState,
 }) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
@@ -85,14 +89,15 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType);
-  const [loading, setLoading] = useState(false);
+  const runner = useRunner(notebookId, computer, initialState.connectionType);
+  const [, setLoading] = useState(false);
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
 
+  // todo: merge the edit integration into here. But change this function.
   const onCreateIntegration = useCreateIntegration(runner);
 
-  const [state, dispatch] = useCreateIntegrationState(connectionType);
+  const [state, dispatch] = useCreateIntegrationState(initialState);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
@@ -152,7 +157,9 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
         tabs={
           <IntegrationTabs
             tabStage={state.stage}
-            connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+            connectionTabLabel={getConnectionDisplayLabel(
+              initialState.connectionType
+            )}
             onTabClick={(stage) => dispatch({ action: 'set-stage', stage })}
           />
         }
@@ -175,7 +182,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
       >
         {state.stage === 'connect' ? (
           <Connection
-            type={connectionType}
+            type={initialState.connectionType}
             workspaceId={workspaceId}
             notebookId={notebookId}
             runner={runner}
@@ -266,7 +273,7 @@ export const Integrations: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   return (
     <ConcreteIntegration
       workspaceId={workspaceId}
-      connectionType={connectionType}
+      initialState={createInitialState(connectionType)}
     />
   );
 };

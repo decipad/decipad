@@ -80,7 +80,7 @@ const reducer = (
   }
 };
 
-const initialState = (
+export const createInitialState = (
   connectionType: ImportElementSource
 ): CreateIntegrationState => ({
   stage: 'connect',
@@ -93,8 +93,6 @@ const initialState = (
   varName: generatedNames(),
 });
 
-export const useCreateIntegrationState = (
-  connectionType: ImportElementSource
-) => {
-  return useReducer(reducer, initialState(connectionType));
+export const useCreateIntegrationState = (state: CreateIntegrationState) => {
+  return useReducer(reducer, state);
 };

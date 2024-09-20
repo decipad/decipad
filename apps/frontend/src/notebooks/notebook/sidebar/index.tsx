@@ -40,9 +40,7 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
     s.setSidebar,
   ]);
 
-  const isAddingOrEditingVariable = useNotebookWithIdState(
-    (s) => s.isAddingOrEditingVariable
-  );
+  const dataDrawerMode = useNotebookWithIdState((s) => s.dataDrawerMode);
 
   const editor = useActiveEditor();
   if (
@@ -53,7 +51,10 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
     return null;
   }
 
-  if (component.type === 'formula-helper' && !isAddingOrEditingVariable) {
+  if (
+    component.type === 'formula-helper' &&
+    (dataDrawerMode.type === 'edit' || dataDrawerMode.type === 'create')
+  ) {
     setSidebar({ type: 'closed' });
   }
 

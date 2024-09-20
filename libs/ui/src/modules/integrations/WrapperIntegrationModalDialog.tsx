@@ -32,7 +32,7 @@ type IntegrationModalProps = Readonly<{
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
 
-  tabs: ReactNode;
+  tabs?: ReactNode;
 }>;
 
 export const IntegrationTabs: FC<TabsProps> = ({
