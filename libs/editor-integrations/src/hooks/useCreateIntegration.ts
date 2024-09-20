@@ -82,7 +82,11 @@ export const useCreateIntegration = (runner: GenericContainerRunner) => {
 
   const onCreateIntegrationCallback = useCallback(
     (state: CreateIntegrationState) => {
-      const newIntegration = getNewIntegration(state.connectionType, runner);
+      const newIntegration = getNewIntegration(
+        state.connectionType,
+        state.varName,
+        runner
+      );
 
       async function onCreateIntegration() {
         const newBlock = await onBeforeCreateIntegration(newIntegration);

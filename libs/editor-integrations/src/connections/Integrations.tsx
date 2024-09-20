@@ -160,7 +160,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
           if (state.stage === 'map') {
             dispatch({ action: 'back' });
           } else {
-            // abbort;
+            setSidebar({ type: 'closed' });
           }
         }}
         onContinue={() => {
@@ -189,7 +189,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
           createPortal(
             <ResultPreview
               result={state.result}
-              name={state.stage}
+              name={state.varName}
               onChangeName={(varName) =>
                 dispatch({ action: 'set-var-name', varName })
               }
@@ -229,14 +229,17 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
 };
 
 const useOpenDataDrawer = (): void => {
-  const [onSetIntegration, onSetHeight] = useNotebookWithIdState(
-    (s) => [s.setIntegration, s.setHeight] as const
-  );
+  const [onSetIntegration, onSetHeight, onCloseDataDrawer] =
+    useNotebookWithIdState(
+      (s) => [s.setIntegration, s.setHeight, s.closeDataDrawer] as const
+    );
 
   useEffect(() => {
     onSetIntegration();
     onSetHeight(500);
-  }, [onSetIntegration, onSetHeight]);
+
+    return onCloseDataDrawer;
+  }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
 /**

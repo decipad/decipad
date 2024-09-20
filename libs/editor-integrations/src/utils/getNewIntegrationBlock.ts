@@ -3,7 +3,6 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
-import { useConnectionStore } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
@@ -25,18 +24,16 @@ export function getNotionDataLink(notionDatabaseId: string): string {
 }
 
 function getDefaultBlock(
-  runner: GenericContainerRunner
+  runner: GenericContainerRunner,
+  varName: string
 ): IntegrationTypes.IntegrationBlock {
-  const store = useConnectionStore.getState();
-
   return {
     id: nanoid(),
     type: ELEMENT_INTEGRATION,
-    children: [{ text: store.varName }],
+    children: [{ text: varName }],
     typeMappings: runner.getTypes(),
-    latestResult: store.rawResult!,
-    timeOfLastRun: store.timeOfLastRun,
-    columnsToHide: store.columnsToHide,
+    timeOfLastRun: null,
+    columnsToHide: [],
     isFirstRowHeader: runner.getIsFirstRowHeader(),
     integrationType: {} as any, // we can do this because we are about to override this.
   };
@@ -51,9 +48,10 @@ function getDefaultBlock(
  */
 export function getNewIntegration(
   type: ImportElementSource,
+  varName: string,
   runner: GenericContainerRunner
 ): IntegrationTypes.IntegrationBlock {
-  const defaultBlock = getDefaultBlock(runner);
+  const defaultBlock = getDefaultBlock(runner, varName);
 
   switch (type) {
     case 'codeconnection': {
