@@ -46,7 +46,9 @@ export const TooltipText = styled.p(p12Medium, {
 });
 
 export const NotebookOptionsWrapper = styled.div({
-  width: '16px',
+  '& svg': {
+    width: '16px',
+  },
 });
 
 export const NotebookWrapper = styled.div<NotebookWrapperProps>((props) => [
@@ -173,6 +175,8 @@ export const NavigationTitle = styled.div([
 export const EllipsisWrapper = styled.div({
   display: 'flex',
   alignItems: 'center',
+  // to center vertically the ellipsis
+  height: '36px',
 });
 
 export const UnsectionedNotebooksWrapper = styled.div({
