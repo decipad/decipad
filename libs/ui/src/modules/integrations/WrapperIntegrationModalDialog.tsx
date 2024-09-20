@@ -8,22 +8,19 @@ import { S } from './styles';
 
 type Stages = 'connect' | 'map';
 
-type WithTabs = Readonly<{
+type TabsProps = {
   // Short human readable type of the integration.
   connectionTabLabel: string;
 
   tabStage: Stages;
   onTabClick: (_: Stages) => void;
-}>;
+};
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;
 
   // To be displayed at the top of the modal.
   title: string;
-
-  // Hide tabs if this is undefined
-  tabs?: WithTabs;
 
   // Control buttons.
   onBack: () => void;
@@ -34,9 +31,11 @@ type IntegrationModalProps = Readonly<{
 
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
+
+  tabs: ReactNode;
 }>;
 
-const IntegrationTabs: FC<WithTabs> = ({
+export const IntegrationTabs: FC<TabsProps> = ({
   tabStage,
   onTabClick,
   connectionTabLabel,
@@ -86,11 +85,7 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
         </div>
       </S.CloseIconWrapper>
     </div>
-    {tabs != null && (
-      <div css={tabsBarStyles}>
-        <IntegrationTabs {...tabs} />
-      </div>
-    )}
+    {tabs != null && <div css={tabsBarStyles}>{tabs}</div>}
     <div css={allChildrenStyles}>{children}</div>
     <section>{infoPanel}</section>
     <div css={bottomBarStyles}>

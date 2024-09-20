@@ -6,6 +6,7 @@ import {
   TExecution,
 } from '@decipad/react-contexts';
 import {
+  IntegrationTabs,
   S,
   SelectIntegration,
   WrapperIntegrationModalDialog,
@@ -148,11 +149,13 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
             workspaceId={workspaceId}
           />
         }
-        tabs={{
-          tabStage: state.stage,
-          connectionTabLabel: getConnectionDisplayLabel(connectionType),
-          onTabClick: (stage) => dispatch({ action: 'set-stage', stage }),
-        }}
+        tabs={
+          <IntegrationTabs
+            tabStage={state.stage}
+            connectionTabLabel={getConnectionDisplayLabel(connectionType)}
+            onTabClick={(stage) => dispatch({ action: 'set-stage', stage })}
+          />
+        }
         onBack={() => {
           if (state.stage === 'map') {
             dispatch({ action: 'back' });
