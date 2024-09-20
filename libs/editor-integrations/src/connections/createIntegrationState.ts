@@ -1,7 +1,7 @@
 import { ImportElementSource } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Result } from '@decipad/remote-computer';
-import { generatedNames } from '@decipad/utils';
+import { assert, generatedNames } from '@decipad/utils';
 import { useReducer } from 'react';
 
 export type CreateIntegrationState = {
@@ -28,66 +28,57 @@ type CreateIntegrationActions =
   | { action: 'back' }
   | {
       action: 'set-stage';
-      stage: CreateIntegrationState['stage'] | 'pick-integration';
+      stage: CreateIntegrationState['stage'];
     }
   | {
       action: 'set-var-name';
       varName: string;
     };
 
-const reducer =
-  (onCreate: (state: CreateIntegrationState) => void, onAbort: () => void) =>
-  (
-    state: CreateIntegrationState,
-    action: CreateIntegrationActions
-  ): CreateIntegrationState => {
-    switch (action.action) {
-      case 'setExternalData':
+const reducer = (
+  state: CreateIntegrationState,
+  action: CreateIntegrationActions
+): CreateIntegrationState => {
+  switch (action.action) {
+    case 'setExternalData':
+      return {
+        ...state,
+        externalData: action.externalData,
+      };
+    case 'setResultPreview':
+      return {
+        ...state,
+        result: action.result,
+      };
+    case 'continue':
+      if (state.stage === 'connect') {
         return {
           ...state,
-          externalData: action.externalData,
+          stage: 'map',
         };
-      case 'setResultPreview':
-        return {
-          ...state,
-          result: action.result,
-        };
-      case 'continue':
-        if (state.stage === 'connect') {
-          return {
-            ...state,
-            stage: 'map',
-          };
-        }
-        onCreate(state);
-        return state;
-      case 'back':
-        if (state.stage === 'map') {
-          return {
-            ...state,
-            stage: 'connect',
-          };
-        }
-
-        onAbort();
-        return state;
-      case 'set-stage':
-        if (action.stage === 'pick-integration') {
-          onAbort();
-          return state;
-        }
-
-        return {
-          ...state,
-          stage: action.stage,
-        };
-      case 'set-var-name':
-        return {
-          ...state,
-          varName: action.varName,
-        };
-    }
-  };
+      }
+      return state;
+    case 'back':
+      assert(
+        state.stage !== 'connect',
+        'shouldnt call back when stage is `connect`'
+      );
+      return {
+        ...state,
+        stage: 'connect',
+      };
+    case 'set-stage':
+      return {
+        ...state,
+        stage: action.stage,
+      };
+    case 'set-var-name':
+      return {
+        ...state,
+        varName: action.varName,
+      };
+  }
+};
 
 const initialState = (
   connectionType: ImportElementSource
@@ -103,11 +94,7 @@ const initialState = (
 });
 
 export const useCreateIntegrationState = (
-  connectionType: ImportElementSource,
-  onCreate: (state: CreateIntegrationState) => void,
-  onAbort: () => void
+  connectionType: ImportElementSource
 ) => {
-  const curriedReducer = reducer(onCreate, onAbort);
-
-  return useReducer(curriedReducer, initialState(connectionType));
+  return useReducer(reducer, initialState(connectionType));
 };

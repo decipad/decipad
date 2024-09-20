@@ -6,7 +6,7 @@ import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { Button, TabsList, TabsRoot, TabsTrigger } from '../../shared';
 import { S } from './styles';
 
-type Stages = 'pick-integration' | 'connect' | 'map';
+type Stages = 'connect' | 'map';
 
 type WithTabs = Readonly<{
   // Short human readable type of the integration.

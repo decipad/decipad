@@ -26,7 +26,6 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
 import { createPortal } from 'react-dom';
 import { ResultPreview } from './ResultPreview';
-import { noop } from '@decipad/utils';
 import { useCreateIntegrationState } from './createIntegrationState';
 import { Connection } from './Connection';
 
@@ -92,11 +91,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 
   const onCreateIntegration = useCreateIntegration(runner);
 
-  const [state, dispatch] = useCreateIntegrationState(
-    connectionType,
-    onCreateIntegration,
-    noop
-  );
+  const [state, dispatch] = useCreateIntegrationState(connectionType);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
@@ -142,9 +137,6 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
     setGen((v) => v + 1);
   }, []);
 
-  // TODO: this one.
-  // useCreateIntegration(editor, runner, notebookId);
-
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
       <WrapperIntegrationModalDialog
@@ -161,8 +153,21 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
           connectionTabLabel: getConnectionDisplayLabel(connectionType),
           onTabClick: (stage) => dispatch({ action: 'set-stage', stage }),
         }}
-        onBack={() => dispatch({ action: 'back' })}
-        onContinue={() => dispatch({ action: 'continue' })}
+        onBack={() => {
+          if (state.stage === 'map') {
+            dispatch({ action: 'back' });
+          } else {
+            // abbort;
+          }
+        }}
+        onContinue={() => {
+          if (state.stage === 'connect') {
+            dispatch({ action: 'continue' });
+          } else {
+            // create integration
+            onCreateIntegration(state);
+          }
+        }}
         onClose={() => setSidebar({ type: 'closed' })}
       >
         {state.stage === 'connect' ? (
@@ -234,7 +239,7 @@ const useOpenDataDrawer = (): void => {
 /**
  * Entry component for creating a new integration.
  */
-export const Integrations: FC<IntegrationProps> = (props) => {
+export const Integrations: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(undefined);
@@ -252,5 +257,10 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     );
   }
 
-  return <ConcreteIntegration {...props} />;
+  return (
+    <ConcreteIntegration
+      workspaceId={workspaceId}
+      connectionType={connectionType}
+    />
+  );
 };
