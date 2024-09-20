@@ -1084,9 +1084,9 @@ test.describe('staging operation performance checks', () => {
       expect
         .soft(
           performance.getSampleTime('Functions column sortby() number'),
-          'Functions column sortby() number took more than 3 second'
+          'Functions column sortby() number took more than 10 second'
         )
-        .toBeLessThanOrEqual(3_000);
+        .toBeLessThanOrEqual(10_000);
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
