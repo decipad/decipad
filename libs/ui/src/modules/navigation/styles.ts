@@ -10,6 +10,16 @@ import {
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
+type NotebookWrapperProps = {
+  isSelected?: boolean;
+};
+
+type ItemWrapperProps = {
+  isButton?: boolean;
+  marginLeft?: number;
+  isSelected?: boolean;
+};
+
 export const NavigationSidebarWrapperStyles = styled.div(
   {
     position: 'relative',
@@ -31,12 +41,6 @@ export const Container = styled.div({
   justifyContent: 'space-between',
 });
 
-type ItemWrapperProps = {
-  isButton?: boolean;
-  marginLeft?: number;
-  isSelected?: boolean;
-};
-
 export const TooltipText = styled.p(p12Medium, {
   color: componentCssVars('TooltipText'),
 });
@@ -45,16 +49,22 @@ export const NotebookOptionsWrapper = styled.div({
   width: '16px',
 });
 
-export const NotebookWrapper = styled.div({
-  display: 'flex',
-  justifyContent: 'space-between',
-  width: '100%',
-  cursor: 'pointer',
-  '&:hover, &:focus': {
+export const NotebookWrapper = styled.div<NotebookWrapperProps>((props) => [
+  {
+    display: 'flex',
+    justifyContent: 'space-between',
+    width: '100%',
+    cursor: 'pointer',
+    '&:hover, &:focus': {
+      backgroundColor: cssVar('backgroundHeavy'),
+      borderRadius: '6px',
+    },
+  },
+  props.isSelected && {
     backgroundColor: cssVar('backgroundHeavy'),
     borderRadius: '6px',
   },
-});
+]);
 
 export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   {
