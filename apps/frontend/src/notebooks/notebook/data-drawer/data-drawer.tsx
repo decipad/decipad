@@ -15,6 +15,7 @@ import {
   DragPill,
   ErrorParagraph,
   HotKey,
+  StyledIntegrationPortal,
 } from './styles';
 
 import { Close } from 'libs/ui/src/icons';
@@ -164,7 +165,9 @@ const DataDrawerContent: FC<DataDrawerType> = (props) => {
     case 'edit':
       return <EditVariableDataDrawer editingId={props.variableId} />;
     case 'integration-preview':
-      return <div id="integrations-portal"></div>;
+      return (
+        <StyledIntegrationPortal id="integrations-portal"></StyledIntegrationPortal>
+      );
   }
 };
 

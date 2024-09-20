@@ -259,3 +259,7 @@ export const CreateVariableWrapper = styled.div({
 export const ErrorParagraph = styled.p(p13Bold, {
   color: red400.rgb,
 });
+
+export const StyledIntegrationPortal = styled.div({
+  height: '100%',
+});

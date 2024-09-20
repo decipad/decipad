@@ -85,7 +85,7 @@ export const StyledTable = styled.table(
 );
 
 export const TableWrapper = styled.div(noTrackScrollbarStyles, {
-  width: `calc(${cssVar('editorWidth')} - 120px)`,
+  width: '100%',
   overflowX: 'auto',
 });
 

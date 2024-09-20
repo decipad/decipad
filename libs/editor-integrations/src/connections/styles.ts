@@ -17,6 +17,7 @@ export const ResultPreviewTableWrapper = styled.div(
   commonWrapper,
   {
     flexDirection: 'column',
+    height: '100%',
 
     // Select first row as header part.
     'div:first-child': {
