@@ -78,7 +78,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
         notebookId,
         aliasName,
         aliasIdRef.current,
-        canBeDuplicated: newAliasAllowDuplicate
+        newAliasAllowDuplicate
       );
       if (aliasIdRef.current == null && id) {
         aliasIdRef.current = id;
