@@ -12852,27 +12852,27 @@
   resolved "https://registry.yarnpkg.com/@udecode/plate-code-block/-/plate-code-block-36.0.0.tgz#08da3251660dcd12bd3b240f975ea6a6d9df6ea0"
   integrity sha512-YRXuBRDgFYZwlZqSJToa9XiuZ/+9CMKPirvW0N1WQKOyeBDJxg0zvASGzT7saFYZs7pqZYJ+fXmoBYT7xWDJrw==
 
-"@udecode/plate-common@^36.0.6":
-  version "36.0.6"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-common/-/plate-common-36.0.6.tgz#b5ca75099a1ec2ba9bfac32344086fc2bde56f61"
-  integrity sha512-CtNv4eJ6J9DwmGbbHY4iF0eQGqHzKQWdqi3y9DDw6ovZrR24RvuSgJGwduWLmtO5OHPtUccKFx9539zBofpa+Q==
+"@udecode/plate-common@36.5.9":
+  version "36.5.9"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-common/-/plate-common-36.5.9.tgz#8658b8cbcce95b37840889643e63f302000b87a0"
+  integrity sha512-lQaMkd6ZeCiUd6IBUkdDmbTSIpzzfR2rsynU3irRE0PH3/s8kMDI3cvZSeUS1CgvwokwJoRW6dBcRDChhmAXxw==
   dependencies:
-    "@udecode/plate-core" "36.0.6"
-    "@udecode/plate-utils" "36.0.6"
+    "@udecode/plate-core" "36.5.9"
+    "@udecode/plate-utils" "36.5.9"
     "@udecode/react-utils" "33.0.0"
     "@udecode/slate" "36.0.6"
     "@udecode/slate-react" "36.0.6"
-    "@udecode/slate-utils" "36.0.6"
+    "@udecode/slate-utils" "36.3.9"
     "@udecode/utils" "31.0.0"
 
-"@udecode/plate-core@36.0.6":
-  version "36.0.6"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-36.0.6.tgz#59f5de99b55fbb138296b96b71e7daccc7e1c802"
-  integrity sha512-mjBQzNpYN5CbqNFSDp+lA+tYC2wbuzrAQzN+D3OtgKSpazeXOhY14OwmqIDE8zFLffeXwHlOngbd4kDzF6Aa0A==
+"@udecode/plate-core@36.5.9":
+  version "36.5.9"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-core/-/plate-core-36.5.9.tgz#ac6c5c4b8d0f41e880c0fb7be49aafd1f9c41c87"
+  integrity sha512-CcJ4ZIoyVtT2oWPlpmwWrAWyOKizwsgUjiYTxSlfV3DMXo2hn9dbQAI68hEuMgMqUoUM+FY/VS3bXZ055FV2Yg==
   dependencies:
     "@udecode/slate" "36.0.6"
     "@udecode/slate-react" "36.0.6"
-    "@udecode/slate-utils" "36.0.6"
+    "@udecode/slate-utils" "36.3.9"
     "@udecode/utils" "31.0.0"
     clsx "^1.2.1"
     is-hotkey "^0.2.0"
@@ -13041,16 +13041,16 @@
     "@udecode/plate-resizable" "36.0.0"
     lodash "^4.17.21"
 
-"@udecode/plate-utils@36.0.6":
-  version "36.0.6"
-  resolved "https://registry.yarnpkg.com/@udecode/plate-utils/-/plate-utils-36.0.6.tgz#cb663cca5d6e40d7e9fb53932fa47d3fc877a581"
-  integrity sha512-gK/KWgXITzsvqSKA0EShXdHiNKTnqtcLzQ1fDXr0PMyuKMlEJ3VB7GsuyLBcUPhO8qJf91XA0BuyVUYLnQp96w==
+"@udecode/plate-utils@36.5.9":
+  version "36.5.9"
+  resolved "https://registry.yarnpkg.com/@udecode/plate-utils/-/plate-utils-36.5.9.tgz#dd0eed9f6ba38466d1f9e84e43f5c55b31c972b4"
+  integrity sha512-cYv7oGNG8ag/Q13Wo9zwSJ4TqiPxfoEc2uEplYvIueFfzNR2fXRy0wO4yJYdwkVass8eew2P9PjvXIWnfYPAeQ==
   dependencies:
-    "@udecode/plate-core" "36.0.6"
+    "@udecode/plate-core" "36.5.9"
     "@udecode/react-utils" "33.0.0"
     "@udecode/slate" "36.0.6"
     "@udecode/slate-react" "36.0.6"
-    "@udecode/slate-utils" "36.0.6"
+    "@udecode/slate-utils" "36.3.9"
     "@udecode/utils" "31.0.0"
     clsx "^1.2.1"
     lodash "^4.17.21"
@@ -13073,10 +13073,10 @@
     "@udecode/slate" "36.0.6"
     "@udecode/utils" "31.0.0"
 
-"@udecode/slate-utils@36.0.6":
-  version "36.0.6"
-  resolved "https://registry.yarnpkg.com/@udecode/slate-utils/-/slate-utils-36.0.6.tgz#e487e3c25d0997ca75da4bd29aee57caa8a4c61b"
-  integrity sha512-Vxp005SRawW41fTnHhQiPVAsWT6pjjK4p5Mpp4L5CcAoXCguHZORTiAXFHV83+N4nyLoMG7O74fkJkzn07mSsA==
+"@udecode/slate-utils@36.3.9":
+  version "36.3.9"
+  resolved "https://registry.yarnpkg.com/@udecode/slate-utils/-/slate-utils-36.3.9.tgz#7569cdb055c39207368ece3102a2296e2c8f064c"
+  integrity sha512-fIlmDf3etL1HdqHLnuxvloL0AiXv2U6nSaWfuZADeE+1ELU0f2tisCT+MGDJBZws6CCyELLDezMxNDCBwAPwtQ==
   dependencies:
     "@udecode/slate" "36.0.6"
     "@udecode/utils" "31.0.0"
