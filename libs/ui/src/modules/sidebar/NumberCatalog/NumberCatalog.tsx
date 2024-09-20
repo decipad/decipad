@@ -29,6 +29,7 @@ interface NumberCatalogProps {
   overrideNewVarButtonBgColour?: boolean;
 
   editVariable: (id: string) => void;
+  toggleAddNewVariable: () => void;
 }
 
 export const NumberCatalog = ({
