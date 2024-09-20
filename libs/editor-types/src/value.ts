@@ -80,6 +80,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
+  ELEMENT_LIVE_CONNECTION,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -831,4 +832,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,
   ELEMENT_MATH,
+  ELEMENT_LIVE_CONNECTION,
 ];

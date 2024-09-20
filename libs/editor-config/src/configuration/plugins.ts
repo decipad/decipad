@@ -24,7 +24,6 @@ import {
   createIframePlugin,
   createSubmitFormPlugin,
   createImagePlugin,
-  createImportPlugin,
   createLayoutPlugin,
   createLinkPlugin,
   createMarksPlugins,
@@ -60,7 +59,7 @@ import {
   createCodeLineVarnamePlugin,
   createCodeLineCodeTextPlugin,
   createAutoFormatCodeLinePlugin,
-  createMigrateLiveConnections,
+  createCrashingBlock,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -180,7 +179,6 @@ export const plugins = ({
       createMyAutoformatPlugin({
         options: { rules: autoformatRules(computer) },
       }),
-      createImportPlugin(interactions),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -237,10 +235,9 @@ export const plugins = ({
       // Migrations
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
-      createMigrateLiveConnections(),
       createPreventInvalidSelectionPlugin(),
       createTransformH1(),
-
+      createCrashingBlock(),
       // math display
       createMathPlugin(),
     ],

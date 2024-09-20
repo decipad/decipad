@@ -3,6 +3,7 @@ import {
   Bold,
   Callout,
   Code,
+  CrashingLiveConnection,
   Display,
   Divider,
   Heading1,
@@ -41,6 +42,7 @@ import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
@@ -88,6 +90,9 @@ export const components = {
   [ELEMENT_LINK]: Link,
 
   [ELEMENT_DISPLAY]: Display,
+
+  // Deprecated
+  [ELEMENT_LIVE_CONNECTION]: CrashingLiveConnection,
 
   // Marks
   [MARK_BOLD]: Bold,
