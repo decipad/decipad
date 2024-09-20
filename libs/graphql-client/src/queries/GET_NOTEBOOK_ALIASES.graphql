@@ -2,6 +2,7 @@ query GetNotebookAliases($notebookId: String!) {
   getAliasesByPadId(padId: $notebookId) {
     id
     alias
+    canBeDuplicated
     pad_id
   }
 }

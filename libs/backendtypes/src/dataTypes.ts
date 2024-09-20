@@ -1,10 +1,10 @@
+import type { ArcTable } from '@architect/functions/types/tables';
+import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
 import type { PromiseOrType } from '@decipad/utils';
 import type { APIGatewayProxyEventV2 } from 'aws-lambda';
-import type { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
-import type { OBSERVED } from './constants';
-import type { SubscriptionPlansNames } from '@decipad/graphqlserver-types';
-import type { ArcTable } from '@architect/functions/types/tables';
 import type { DynamoDB } from 'aws-sdk';
+import type { OBSERVED } from './constants';
 
 /* Basic */
 
@@ -159,7 +159,6 @@ export type PadInput = {
   archived?: boolean;
   isTemplate?: number;
   isPublic?: boolean;
-  isPublicWritable?: boolean;
   gist?: PadRecord['gist'];
 };
 
@@ -242,7 +241,8 @@ export type ExternalDataSourceProvider =
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
-  | 'mariadb';
+  | 'mariadb'
+  | 'bigquery';
 
 /* Pricing */
 export interface CreditsPricePlan {
@@ -401,9 +401,8 @@ export interface PadRecord extends TableRecordBase {
   workspace_id?: ID;
 
   isPublic?: boolean;
-  isPublicWritable?: boolean;
 
-  userAllowsPublicHighlighting?: boolean;
+  userConsentToFeatureOnGallery?: boolean;
 
   icon?: string;
   createdAt: number;
@@ -663,6 +662,7 @@ export interface AliasRecord extends TableRecordBase {
   id: string;
   alias: string;
   pad_id: string;
+  canBeDuplicated: boolean;
   annotations?: AnnotationRecord[];
   events?: PadEventRecord[];
 }

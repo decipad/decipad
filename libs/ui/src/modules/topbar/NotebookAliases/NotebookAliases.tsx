@@ -5,7 +5,7 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { Chat, Duplicate, LineChart, Trash } from 'libs/ui/src/icons';
+import { Chat, Duplicate, LineChart, Link, Trash } from 'libs/ui/src/icons';
 import {
   cssVar,
   p12Medium,
@@ -198,8 +198,13 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
             <button css={nameStyles}>
               {alias}
               <span css={copyIconStyles}>
-                <Duplicate />
+                <Link />
               </span>
+              {canBeDuplicated && (
+                <span css={copyIconStyles}>
+                  <Duplicate />
+                </span>
+              )}
             </button>
           </CopyToClipboard>
 

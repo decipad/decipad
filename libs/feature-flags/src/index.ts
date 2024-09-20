@@ -24,6 +24,8 @@ export const availableFlags = [
   'POPULATED_NEW_NOTEBOOK',
   'NOTION_CONNECTIONS',
   'GOOGLE_SHEET_INTEGRATION',
+  'ENABLE_COMMENTS',
+  'PRIVATE_LINK_ANALYTICS',
 
   'DATA_DRAWER',
 
@@ -80,6 +82,7 @@ export const getQueryStringOverrides = (): Flags => {
 let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: false,
   NOTION_CONNECTIONS: true,
+  ENABLE_COMMENTS: true,
   DATA_DRAWER: true,
 };
 

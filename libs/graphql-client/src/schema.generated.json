@@ -1344,6 +1344,12 @@
         "interfaces": null,
         "enumValues": [
           {
+            "name": "bigquery",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "cockroachdb",
             "description": null,
             "isDeprecated": false,
@@ -5556,7 +5562,7 @@
             "deprecationReason": null
           },
           {
-            "name": "userAllowsPublicHighlighting",
+            "name": "userConsentToFeatureOnGallery",
             "description": null,
             "args": [],
             "type": {

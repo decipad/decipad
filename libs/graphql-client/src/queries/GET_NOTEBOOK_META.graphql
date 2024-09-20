@@ -26,7 +26,7 @@ fragment NotebookMetaData on Pad {
   status
   myPermissionType
   isPublic
-  userAllowsPublicHighlighting
+  userConsentToFeatureOnGallery
   createdAt
   initialState
   gist
@@ -34,6 +34,7 @@ fragment NotebookMetaData on Pad {
   aliases {
     id
     alias
+    canBeDuplicated
     annotations {
       id
       content

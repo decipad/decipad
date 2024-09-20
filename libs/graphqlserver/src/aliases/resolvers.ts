@@ -29,6 +29,7 @@ const addAlias: MutationResolvers['addAlias'] = async (
     id: nanoid(),
     pad_id: padId,
     alias,
+    canBeDuplicated: false,
   };
 
   await data.aliases.put(aliasRecord);
