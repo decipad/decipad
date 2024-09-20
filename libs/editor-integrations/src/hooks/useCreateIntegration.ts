@@ -1,15 +1,15 @@
-import type { IntegrationTypes, MyEditor } from '@decipad/editor-types';
+import type { IntegrationTypes } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import {
-  useConnectionStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 import { insertNodes } from '@udecode/plate-common';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { getNewIntegration } from '../utils';
 import { GenericContainerRunner } from '../runners';
 import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
-import assert from 'assert';
+import { useActiveEditor } from '@decipad/editor-hooks';
+import { assert } from '@decipad/utils';
+import { useNotebookRoute } from '@decipad/routing';
+import { CreateIntegrationState } from '../connections/createIntegrationState';
 
 /**
  * Returns the attachment ID from a file handle
@@ -70,50 +70,43 @@ const useOnBeforeCreateIntegration = (notebookId: string) => {
 /**
  * Used to create an integration with all its state in the editor
  */
-export const useCreateIntegration = (
-  editor: MyEditor,
-  runner: GenericContainerRunner,
-  notebookId: string
-) => {
+export const useCreateIntegration = (runner: GenericContainerRunner) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
+  const editor = useActiveEditor();
+  assert(editor != null, 'editor cannot be null when creating an integration');
+
+  const { notebookId } = useNotebookRoute();
+
   const onBeforeCreateIntegration = useOnBeforeCreateIntegration(notebookId);
-  const createIntegration = useConnectionStore(
-    (state) => state.createIntegration
+
+  const onCreateIntegrationCallback = useCallback(
+    (state: CreateIntegrationState) => {
+      const newIntegration = getNewIntegration(state.connectionType, runner);
+
+      async function onCreateIntegration() {
+        const newBlock = await onBeforeCreateIntegration(newIntegration);
+        assert(
+          editor != null,
+          'editor cannot be null when creating an integration'
+        );
+
+        // 1 is the first thing after h1, shouldn't happen but
+        const path = editor.selection?.anchor.path[0] || 1;
+        insertNodes(editor, newBlock, {
+          at: [path],
+        });
+
+        const anchor = { offset: 0, path: [path, 0] };
+        setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
+
+        setSidebar({ type: 'closed' });
+      }
+
+      onCreateIntegration();
+    },
+    [editor, onBeforeCreateIntegration, runner, setSidebar]
   );
 
-  useEffect(() => {
-    if (!createIntegration) return;
-
-    // Using getState because I don't want the hook to refresh when store is changing.
-    const store = useConnectionStore.getState();
-
-    if (!store.connectionType || !store.varName) return;
-    if (store.connectionType == null || store.varName == null) return;
-
-    const newIntegration = getNewIntegration(store.connectionType, runner);
-
-    async function onCreateIntegration() {
-      const newBlock = await onBeforeCreateIntegration(newIntegration);
-
-      // 1 is the first thing after h1, shouldn't happen but
-      const path = editor.selection?.anchor.path[0] || 1;
-      insertNodes(editor, newBlock, {
-        at: [path],
-      });
-
-      const anchor = { offset: 0, path: [path, 0] };
-      setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
-
-      store.abort();
-      setSidebar({ type: 'closed' });
-    }
-
-    onCreateIntegration();
-  }, [
-    editor,
-    createIntegration,
-    runner,
-    setSidebar,
-    onBeforeCreateIntegration,
-  ]);
+  return onCreateIntegrationCallback;
 };

@@ -5,19 +5,23 @@ import {
   IntegrationDisabledItem,
   IntegrationItem,
 } from './IntegrationItem/IntegrationItem';
+import { ImportElementSource } from '@decipad/editor-types';
 
 interface SelectIntegrationProps {
   integrations: Array<{
+    type: ImportElementSource;
     icon: ReactNode;
     title: string;
     description: string;
-    onClick: () => void;
     enabled?: boolean;
   }>;
+
+  onSelectIntegration: (connectionType: ImportElementSource) => void;
 }
 
 export const SelectIntegration: FC<SelectIntegrationProps> = ({
   integrations,
+  onSelectIntegration,
 }) => (
   <div css={mainStyles}>
     {integrations.map((i) => {
@@ -29,7 +33,7 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
           title={i.title}
           description={i.description}
           icon={i.icon}
-          onClick={i.onClick}
+          onClick={() => onSelectIntegration(i.type)}
           testId={`select-integration:${i.title}`}
         />
       );

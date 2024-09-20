@@ -1,10 +1,13 @@
+import { ImportElementSource } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Result } from '@decipad/remote-computer';
 import { generatedNames } from '@decipad/utils';
 import { useReducer } from 'react';
 
-type CreateIntegrationState = {
+export type CreateIntegrationState = {
   stage: 'connect' | 'map';
+
+  connectionType: ImportElementSource;
 
   externalData: ExternalDataSourceFragmentFragment | undefined;
   result: Result.Result | undefined;
@@ -33,7 +36,7 @@ type CreateIntegrationActions =
     };
 
 const reducer =
-  (onCreate: () => void, onAbort: () => void) =>
+  (onCreate: (state: CreateIntegrationState) => void, onAbort: () => void) =>
   (
     state: CreateIntegrationState,
     action: CreateIntegrationActions
@@ -56,7 +59,7 @@ const reducer =
             stage: 'map',
           };
         }
-        onCreate();
+        onCreate(state);
         return state;
       case 'back':
         if (state.stage === 'map') {
@@ -86,8 +89,12 @@ const reducer =
     }
   };
 
-const initialState = (): CreateIntegrationState => ({
+const initialState = (
+  connectionType: ImportElementSource
+): CreateIntegrationState => ({
   stage: 'connect',
+
+  connectionType,
 
   externalData: undefined,
   result: undefined,
@@ -96,10 +103,11 @@ const initialState = (): CreateIntegrationState => ({
 });
 
 export const useCreateIntegrationState = (
-  onCreate: () => void,
+  connectionType: ImportElementSource,
+  onCreate: (state: CreateIntegrationState) => void,
   onAbort: () => void
 ) => {
   const curriedReducer = reducer(onCreate, onAbort);
 
-  return useReducer(curriedReducer, initialState());
+  return useReducer(curriedReducer, initialState(connectionType));
 };

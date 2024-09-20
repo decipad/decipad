@@ -1,6 +1,5 @@
 import {
   getConnectionDisplayLabel,
-  useConnectionStore,
   useResourceUsage,
   useNotebookMetaData,
   ExecutionContext,
@@ -13,7 +12,7 @@ import {
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAnalytics, useResetState } from '../hooks';
+import { useAnalytics, useCreateIntegration } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
@@ -83,15 +82,21 @@ const ConcreteIntegration: FC<IntegrationProps> = ({
 
   useAnalytics();
 
-  const [state, dispatch] = useCreateIntegrationState(noop, noop);
-
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType!);
+  const runner = useRunner(notebookId, computer, connectionType);
   const [loading, setLoading] = useState(false);
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
+
+  const onCreateIntegration = useCreateIntegration(runner);
+
+  const [state, dispatch] = useCreateIntegrationState(
+    connectionType,
+    onCreateIntegration,
+    noop
+  );
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
@@ -230,15 +235,19 @@ const useOpenDataDrawer = (): void => {
  * Entry component for creating a new integration.
  */
 export const Integrations: FC<IntegrationProps> = (props) => {
-  const stage = useConnectionStore((s) => s.stage);
+  const [connectionType, setConnectionType] = useState<
+    ImportElementSource | undefined
+  >(undefined);
 
-  useResetState();
   useOpenDataDrawer();
 
-  if (stage === 'pick-integration') {
+  if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <SelectIntegration integrations={IntegrationList} />
+        <SelectIntegration
+          integrations={IntegrationList}
+          onSelectIntegration={setConnectionType}
+        />
       </EmptyWrapper>
     );
   }
