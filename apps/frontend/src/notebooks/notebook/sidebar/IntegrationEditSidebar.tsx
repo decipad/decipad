@@ -4,10 +4,7 @@ import { EditIntegration } from '@decipad/editor-integrations';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 
-const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
-  notebookId,
-  editor,
-}) => {
+const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
@@ -31,7 +28,6 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
   return (
     <EditIntegration
       workspaceId={workspaceId}
-      editor={editor}
       integrationBlockId={integrationBlockId}
     />
   );
