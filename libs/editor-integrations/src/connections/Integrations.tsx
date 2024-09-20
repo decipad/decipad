@@ -380,9 +380,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
           run();
         }}
         isFirstRowHeader={block.isFirstRowHeader}
-        setFirstRowHeader={() => {
-          // not used?
-        }}
+        setFirstRowHeader={() => {}}
       />
     </WrapperIntegrationModalDialog>
   );

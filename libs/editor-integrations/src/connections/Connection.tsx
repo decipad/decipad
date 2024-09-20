@@ -1,7 +1,8 @@
 import type { FC } from 'react';
-import { CodeConnection } from './CodeConnection';
 import type { ConnectionProps } from './types';
-import { CSVConnection } from './CSVConnection';
+
+import { CodeConnection } from './code';
+import { CSVConnection } from './csv';
 import { SQLConnection } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
