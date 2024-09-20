@@ -232,7 +232,10 @@ test.describe('staging performance checks', () => {
     );
     performance.sampleStart('Reducers sumif');
     await expect(
-      page.getByTestId('codeline-code').last().getByTestId('code-line-result:-122686798420')
+      page
+        .getByTestId('codeline-code')
+        .last()
+        .getByTestId('code-line-result:-122686798420')
     ).toBeVisible();
 
     performance.sampleEnd('Reducers sum');
@@ -244,7 +247,7 @@ test.describe('staging performance checks', () => {
       .toBeLessThanOrEqual(3_000);
   });
 
-  test('text formatter with mouse', async ({ }) => {
+  test('text formatter with mouse', async ({}) => {
     await notebook.focusOnBody();
     await notebook.selectLastParagraph();
     await expect(
@@ -1146,7 +1149,7 @@ test.describe('sidebar opens for each new notebook', () => {
       )
       .toBeLessThanOrEqual(8000);
   });
-  test('check sidebar', async ({ }) => {
+  test('check sidebar', async ({}) => {
     const e2eFlags = {
       NAV_SIDEBAR: false,
     };
