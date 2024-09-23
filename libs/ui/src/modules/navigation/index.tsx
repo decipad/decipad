@@ -7,7 +7,15 @@ import {
 } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { initNewDocument } from '@decipad/docsync';
-import { Folder, Sheet, Add, Ellipsis, CaretDown, CaretUp } from '../../icons';
+import {
+  Folder,
+  Sheet,
+  Add,
+  Ellipsis,
+  CaretDown,
+  CaretUp,
+  FolderOpen,
+} from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
 import { Divider, Spinner, Tooltip } from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
@@ -147,7 +155,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     role="button"
                   >
                     <Styled.IconWrapper color={section.color}>
-                      <Folder />
+                      {section.id !== selectedSection && <Folder />}
+                      {section.id === selectedSection && <FolderOpen />}
                     </Styled.IconWrapper>
                     <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
                   </Styled.ItemWrapper>
