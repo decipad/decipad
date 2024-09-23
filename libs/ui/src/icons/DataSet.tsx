@@ -10,7 +10,6 @@ export const DataSet = (props: SVGProps<SVGSVGElement>) => {
       {...props}
     >
       <title>DataSet</title>
-      <rect width={40} height={40} fill="#ECF0F6" rx={8} />
       <path
         fill="#fff"
         d="m27.075 28.735 2.097-7.827c.22-.824-.31-1.681-1.184-1.916l-3.96-1.06-5.456 2.932-1.398 5.218c-.22.823.31 1.68 1.185 1.915l6.732 1.804c.875.234 1.764-.243 1.984-1.066Z"
