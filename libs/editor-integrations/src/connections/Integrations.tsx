@@ -1,5 +1,4 @@
 import {
-  getConnectionDisplayLabel,
   useResourceUsage,
   useNotebookMetaData,
   ExecutionContext,
@@ -157,9 +156,7 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
         tabs={
           <IntegrationTabs
             tabStage={state.stage}
-            connectionTabLabel={getConnectionDisplayLabel(
-              initialState.connectionType
-            )}
+            connectionTabLabel={initialState.connectionType}
             onTabClick={(stage) => dispatch({ action: 'set-stage', stage })}
           />
         }

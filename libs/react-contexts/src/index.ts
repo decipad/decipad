@@ -2,7 +2,6 @@ export * from './ai-chat-history';
 export * from './categories';
 export * from './current-workspace-store';
 export * from './cursor-store';
-export * from './database-store';
 export * from './dnd-preview';
 export * from './editor-block-parent-ref';
 export * from './editor-external-data-sources';
