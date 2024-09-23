@@ -567,6 +567,7 @@
     "socks": "2.8.3",
     "unzip-stream": "0.3.4",
     "dset": "3.1.4",
+    "send": "0.19.0",
     "micromatch": "4.0.8"
   }
 }
