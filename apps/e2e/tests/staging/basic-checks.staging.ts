@@ -1031,12 +1031,12 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Functions column filter() number');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'filter(Customers, Customers.RandomNumber < 89482752'
+        'filter(Customers, Customers.RandomNumber < 89482752)'
       );
       performance.sampleStart('Functions column filter() number');
       await page.getByText('Show data').last().click();
       await expect(
-        page.getByText('4477 rows, previewing rows 1 to 10')
+        page.getByText('4733 rows, previewing rows 1 to 10')
       ).toBeVisible();
 
       performance.sampleEnd('Functions column filter() number');
@@ -1054,7 +1054,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Functions column lookup() number');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'filter(Customers, Customers.RandomNumber == 44967639'
+        'filter(Customers, Customers.RandomNumber == -35728242)'
       );
       performance.sampleStart('Functions column lookup() number');
       await page.getByText('Show data').last().click();
@@ -1075,7 +1075,7 @@ test.describe('staging operation performance checks', () => {
       performance.sampleStart('Functions column sortby() number');
       await notebook.addFormula(
         'columndivideunitlesscolumnCustomers',
-        'sortby(Customers, Customers.SubscriptionDate'
+        'sortby(Customers, Customers.SubscriptionDate)'
       );
       performance.sampleStart('Functions column sortby() number');
       await page.getByText('Show data').last().click();
