@@ -16,13 +16,16 @@ export const EmptyDataSet: FC = () => {
 };
 
 const EmptyDataSetStyled = styled.div({
+  width: '100%',
+  height: '100%',
+
   display: 'flex',
   flexDirection: 'column',
 
   justifyContent: 'center',
   alignItems: 'center',
 
-  borderRadius: '8px',
+  borderRadius: '16px',
   border: `1px solid ${cssVar('borderDefault')}`,
 
   'div:first-child': {

@@ -275,10 +275,12 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
   return (
     <DataDrawerKeysWrapper>
       <DataDrawerWrapper>
-        <div>
-          {titles != null && <p css={p14Medium}>{title}</p>}
-          <DataDrawerButtons {...dataDrawerType} />
-        </div>
+        {titles != null && (
+          <div>
+            <p css={p14Medium}>{title}</p>
+            <DataDrawerButtons {...dataDrawerType} />
+          </div>
+        )}
         <DataDrawerContent {...dataDrawerType} />
       </DataDrawerWrapper>
       <DataDrawerHotKeys {...dataDrawerType} />

@@ -9,4 +9,5 @@ export const titles: Record<
   edit: 'Edit data',
   create: 'Add data',
   'integration-preview': undefined,
+  closed: undefined,
 };
