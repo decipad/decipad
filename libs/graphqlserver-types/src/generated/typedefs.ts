@@ -171,6 +171,7 @@ export default gql`
     mariadb
     mssql
     notion
+    bigquery
   }
 
   enum HTTPMethods {
