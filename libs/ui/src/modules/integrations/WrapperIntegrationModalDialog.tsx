@@ -9,9 +9,6 @@ import { S } from './styles';
 type Stages = 'connect' | 'map';
 
 type TabsProps = {
-  // Short human readable type of the integration.
-  connectionTabLabel: string;
-
   tabStage: Stages;
   onTabClick: (_: Stages) => void;
 };
@@ -35,11 +32,7 @@ type IntegrationModalProps = Readonly<{
   tabs?: ReactNode;
 }>;
 
-export const IntegrationTabs: FC<TabsProps> = ({
-  tabStage,
-  onTabClick,
-  connectionTabLabel,
-}) => (
+export const IntegrationTabs: FC<TabsProps> = ({ tabStage, onTabClick }) => (
   <TabsRoot
     defaultValue={tabStage}
     onValueChange={(newValue) => {
@@ -50,7 +43,7 @@ export const IntegrationTabs: FC<TabsProps> = ({
       <TabsTrigger
         name="connect"
         trigger={{
-          label: connectionTabLabel,
+          label: 'Connect',
           disabled: false,
         }}
       />

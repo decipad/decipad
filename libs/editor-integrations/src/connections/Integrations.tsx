@@ -5,6 +5,7 @@ import {
   TExecution,
 } from '@decipad/react-contexts';
 import {
+  EmptyDataSet,
   IntegrationTabs,
   S,
   SelectIntegration,
@@ -24,7 +25,6 @@ import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
-import { createPortal } from 'react-dom';
 import { ResultPreview } from './ResultPreview';
 import {
   CreateIntegrationState,
@@ -32,6 +32,7 @@ import {
   useCreateIntegrationState,
 } from './createIntegrationState';
 import { Connection } from './Connection';
+import { createPortal } from 'react-dom';
 
 type IntegrationProps = {
   workspaceId: string;
@@ -156,7 +157,6 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
         tabs={
           <IntegrationTabs
             tabStage={state.stage}
-            connectionTabLabel={initialState.connectionType}
             onTabClick={(stage) => dispatch({ action: 'set-stage', stage })}
           />
         }
@@ -177,20 +177,21 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
         }}
         onClose={() => setSidebar({ type: 'closed' })}
       >
-        {state.stage === 'connect' ? (
-          <Connection
-            type={initialState.connectionType}
-            workspaceId={workspaceId}
-            notebookId={notebookId}
-            runner={runner}
-            onRun={run}
-            externalData={state.externalData}
-            setExternalData={(externalData) =>
-              dispatch({ action: 'setExternalData', externalData })
-            }
-          />
-        ) : state.stage === 'map' ? (
-          createPortal(
+        <Connection
+          type={initialState.connectionType}
+          workspaceId={workspaceId}
+          notebookId={notebookId}
+          runner={runner}
+          onRun={run}
+          externalData={state.externalData}
+          setExternalData={(externalData) =>
+            dispatch({ action: 'setExternalData', externalData })
+          }
+        />
+        {createPortal(
+          state.result == null ? (
+            <EmptyDataSet />
+          ) : (
             <ResultPreview
               result={state.result}
               name={state.varName}
@@ -206,11 +207,9 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
                 runner.setIsFirstRowHeader(v);
                 run();
               }}
-            />,
-            document.getElementById('integrations-portal')!
-          )
-        ) : (
-          <>Unreachable</>
+            />
+          ),
+          document.getElementById('integrations-portal')!
         )}
       </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>

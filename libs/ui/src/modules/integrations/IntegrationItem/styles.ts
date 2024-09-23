@@ -7,6 +7,8 @@ export const IntegrationItemStyled = css({
   alignItems: 'center',
   gap: '12px',
 
+  cursor: 'pointer',
+
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderSubdued')}`,
 });
