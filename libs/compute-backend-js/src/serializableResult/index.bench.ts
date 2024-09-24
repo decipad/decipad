@@ -2,7 +2,7 @@ import { bench, describe } from 'vitest';
 import { deserializeResult, SerializedResult, serializeResult } from '.';
 import { Result, SerializedType } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
-import { createSerializedResult } from './index.spec';
+import { computeBackendSingleton } from '../index';
 
 describe('serializeResult', async () => {
   const bool = {
@@ -75,7 +75,7 @@ describe('serializeResult', async () => {
   });
 });
 
-describe('benchmark deserializeResult', async () => {
+describe('deserializeResult', async () => {
   const bool = {
     type: BigUint64Array.from([0n, 0n, 1n]),
     data: new Uint8Array([1]),
@@ -141,13 +141,8 @@ describe('benchmark deserializeResult', async () => {
     stringCol10_000.data[i] = helloString[i % 5];
   }
 
-  let flag = true;
   bench('column of 10,000 strings', () => {
     const res = deserializeResult(stringCol10_000);
-    if (flag) {
-      console.log(res);
-    }
-    flag = false;
   });
 
   const numCol10_000 = {
@@ -171,5 +166,65 @@ describe('benchmark deserializeResult', async () => {
 
   bench('column of 10,000 numbers', () => {
     deserializeResult(numCol10_000);
+  });
+});
+
+describe('Rust serializeResult', () => {
+  bench('benchmark nothing', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_nothing();
+  });
+
+  bench('serialize boolean', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_boolean();
+  });
+
+  bench('serialize number', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_number();
+  });
+
+  bench('serialize string', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_string();
+  });
+
+  bench('serialize boolean column', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_bool_col();
+  });
+
+  bench('serialize number column', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_num_col();
+  });
+
+  bench('serialize string column', () => {
+    computeBackendSingleton.computeBackend.bench_serialize_string_col();
+  });
+});
+
+describe('Rust deserializeResult', () => {
+  bench('deserializeResult nothing', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_nothing();
+  });
+
+  bench('deserializeResult bool', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_bool();
+  });
+
+  bench('deserializeResult number', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_number();
+  });
+
+  bench('deserializeResult string', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_string();
+  });
+
+  bench('deserializeResult bool col', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_bool_col();
+  });
+
+  bench('deserializeResult number col', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_num_col();
+  });
+
+  bench('deserializeResult string col', () => {
+    computeBackendSingleton.computeBackend.bench_deserialize_string_col();
   });
 });
