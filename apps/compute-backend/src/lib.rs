@@ -425,7 +425,7 @@ fn test_masking() {
     println!(
         "{}",
         my_deci
-            .mask_with(my_deci.lt_num(DeciResult::Float(5.0)))
+            .mask_with(my_deci.lt_num(DeciResult::from_float(5.0)))
             .get_string()
     );
 }
