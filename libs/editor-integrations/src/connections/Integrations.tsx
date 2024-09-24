@@ -6,9 +6,9 @@ import {
 } from '@decipad/react-contexts';
 import {
   EmptyDataSet,
-  IntegrationTabs,
   S,
   SelectIntegration,
+  Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
@@ -26,17 +26,17 @@ import { Computer } from '@decipad/computer-interfaces';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { formatError } from '@decipad/format';
 import { ResultPreview } from './ResultPreview';
-import {
-  CreateIntegrationState,
-  createInitialState,
-  useCreateIntegrationState,
-} from './createIntegrationState';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
+import { generatedNames } from '@decipad/utils';
+import { IntegrationState } from './types';
 
 type IntegrationProps = {
   workspaceId: string;
-  initialState: CreateIntegrationState;
+};
+
+type ConcreteIntegrationProps = IntegrationProps & {
+  connectionType: ImportElementSource;
 };
 
 const useRunner = (
@@ -76,11 +76,98 @@ const useRunner = (
   }, [connectionType, worker, notebookId, computer]);
 };
 
-export const ConcreteIntegration: FC<IntegrationProps> = ({
-  workspaceId,
-  initialState,
+type IntegrationWithRunner = {
+  runner: GenericContainerRunner;
+  onRun: () => void;
+};
+
+type IntegrationWithState = IntegrationState & IntegrationWithRunner;
+
+const PortalledPreview: FC<IntegrationWithState> = ({
+  varName,
+  result,
+  runner,
+  onRun,
 }) => {
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+  if (result == null) {
+    return <EmptyDataSet />;
+  }
+
+  return (
+    <ResultPreview
+      result={result}
+      name={varName}
+      onChangeName={() => {
+        /* TODO: wait for Alan to merge his PR. */
+      }}
+      onChangeColumnType={(index, type) => {
+        runner.setTypeIndex(index, type);
+        onRun();
+      }}
+      onToggleHideColumn={() => {
+        // todo: also wait for Alan to merge his stuff.
+      }}
+      onChangeColumnName={() => {
+        // todo: wait for Alan to merge his stuff.
+      }}
+    />
+  );
+};
+
+const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
+  runner,
+  onRun,
+}) => {
+  return (
+    <div
+      css={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        div: {
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'space-between',
+        },
+      }}
+    >
+      <div>
+        <p>Use first row as header</p>
+        <Toggle
+          active={runner.getIsFirstRowHeader()}
+          onChange={(isFirstRowHeader) => {
+            runner.setIsFirstRowHeader(isFirstRowHeader);
+            onRun();
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const Preview: FC<IntegrationWithState> = (props) => {
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+
+  if (!isDataDrawerOpen) {
+    return null;
+  }
+
+  return (
+    <>
+      <SidebarPreviewActions {...props} />
+      {createPortal(
+        <PortalledPreview {...props} />,
+        document.getElementById('integrations-portal')!
+      )}
+    </>
+  );
+};
+
+export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
+  workspaceId,
+  connectionType,
+}) => {
+  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
 
@@ -89,15 +176,19 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, initialState.connectionType);
+  const runner = useRunner(notebookId, computer, connectionType);
   const [, setLoading] = useState(false);
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
 
+  const [externalData, setExternalData] =
+    useState<IntegrationState['externalData']>(undefined);
+  const [result, setResult] = useState<IntegrationState['result']>(undefined);
+  const [stage, setStage] = useState<IntegrationState['stage']>('connect');
+  const [varName, setVarName] = useState(generatedNames());
+
   // todo: merge the edit integration into here. But change this function.
   const onCreateIntegration = useCreateIntegration(runner);
-
-  const [state, dispatch] = useCreateIntegrationState(initialState);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
@@ -114,12 +205,12 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
           onExecute((v) => [...v, { status: 'error', err: error }]);
         } else {
           onExecute((v) => [...v, { status: 'success', ok: true }]);
-          dispatch({ action: 'setResultPreview', result: res });
+          setResult(res);
         }
       }
       setLoading(false);
     },
-    [dispatch, gen, queries, workspaceId]
+    [gen, queries, workspaceId]
   );
 
   const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
@@ -143,6 +234,14 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
     setGen((v) => v + 1);
   }, []);
 
+  const state: IntegrationState = {
+    varName,
+    result,
+    externalData,
+    stage,
+    connectionType,
+  };
+
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
       <WrapperIntegrationModalDialog
@@ -154,68 +253,35 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
             workspaceId={workspaceId}
           />
         }
-        tabs={
-          <IntegrationTabs
-            tabStage={state.stage}
-            onTabClick={(stage) => dispatch({ action: 'set-stage', stage })}
-          />
-        }
         onBack={() => {
-          if (state.stage === 'map') {
-            dispatch({ action: 'back' });
+          if (stage === 'map') {
+            setStage('connect');
           } else {
-            setSidebar({ type: 'closed' });
+            popSidebar();
           }
         }}
         onContinue={() => {
-          if (state.stage === 'connect') {
-            dispatch({ action: 'continue' });
+          if (stage === 'connect') {
+            setStage('map');
           } else {
             // create integration
             onCreateIntegration(state);
           }
         }}
-        onClose={() => setSidebar({ type: 'closed' })}
+        onClose={popSidebar}
       >
-        <Connection
-          type={initialState.connectionType}
-          workspaceId={workspaceId}
-          notebookId={notebookId}
-          runner={runner}
-          onRun={run}
-          externalData={state.externalData}
-          setExternalData={(externalData) =>
-            dispatch({ action: 'setExternalData', externalData })
-          }
-        />
-        {createPortal(
-          state.result == null ? (
-            <EmptyDataSet />
-          ) : (
-            <ResultPreview
-              result={state.result}
-              name={state.varName}
-              onChangeName={(varName) =>
-                dispatch({ action: 'set-var-name', varName })
-              }
-              onChangeColumnType={(index, type) => {
-                runner.setTypeIndex(index, type);
-                run();
-              }}
-              isFirstRowHeader={runner.getIsFirstRowHeader()}
-              setFirstRowHeader={(v) => {
-                runner.setIsFirstRowHeader(v);
-                run();
-              }}
-              onToggleHideColumn={() => {
-                // todo: also wait for Alan to merge his stuff.
-              }}
-              onChangeColumnName={() => {
-                // todo: wait for Alan to merge his stuff.
-              }}
-            />
-          ),
-          document.getElementById('integrations-portal')!
+        {stage === 'connect' ? (
+          <Connection
+            type={connectionType}
+            workspaceId={workspaceId}
+            notebookId={notebookId}
+            runner={runner}
+            onRun={run}
+            externalData={externalData}
+            setExternalData={setExternalData}
+          />
+        ) : (
+          <Preview {...state} onRun={run} runner={runner} />
         )}
       </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>
@@ -275,7 +341,7 @@ export const Integrations: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   return (
     <ConcreteIntegration
       workspaceId={workspaceId}
-      initialState={createInitialState(connectionType)}
+      connectionType={connectionType}
     />
   );
 };

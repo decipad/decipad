@@ -3,15 +3,8 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Close } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
-import { Button, TabsList, TabsRoot, TabsTrigger } from '../../shared';
+import { Button } from '../../shared';
 import { S } from './styles';
-
-type Stages = 'connect' | 'map';
-
-type TabsProps = {
-  tabStage: Stages;
-  onTabClick: (_: Stages) => void;
-};
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;
@@ -28,35 +21,7 @@ type IntegrationModalProps = Readonly<{
 
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
-
-  tabs?: ReactNode;
 }>;
-
-export const IntegrationTabs: FC<TabsProps> = ({ tabStage, onTabClick }) => (
-  <TabsRoot
-    defaultValue={tabStage}
-    onValueChange={(newValue) => {
-      onTabClick(newValue);
-    }}
-  >
-    <TabsList>
-      <TabsTrigger
-        name="connect"
-        trigger={{
-          label: 'Connect',
-          disabled: false,
-        }}
-      />
-      <TabsTrigger
-        name="map"
-        trigger={{
-          label: 'Preview',
-          disabled: false,
-        }}
-      />
-    </TabsList>
-  </TabsRoot>
-);
 
 export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   title,
@@ -65,7 +30,6 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   onClose,
   children,
 
-  tabs,
   infoPanel,
 }) => (
   <S.IntegrationWrapper data-testId="integration-wrapper">
@@ -78,7 +42,6 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
         </div>
       </S.CloseIconWrapper>
     </div>
-    {tabs != null && <div css={tabsBarStyles}>{tabs}</div>}
     <div css={allChildrenStyles}>{children}</div>
     <section>{infoPanel}</section>
     <div css={bottomBarStyles}>
@@ -158,13 +121,6 @@ const bottomBarStyles = css({
 const connectStyles = css({
   display: 'flex',
   gap: '20px',
-});
-
-const tabsBarStyles = css({
-  display: 'flex',
-  width: '100%',
-  justifyContent: 'space-between',
-  alignItems: 'center',
 });
 
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);

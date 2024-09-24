@@ -9,7 +9,7 @@ import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
 import { useActiveEditor } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
 import { useNotebookRoute } from '@decipad/routing';
-import { CreateIntegrationState } from '../connections/createIntegrationState';
+import { IntegrationState } from '../connections';
 
 /**
  * Returns the attachment ID from a file handle
@@ -81,7 +81,7 @@ export const useCreateIntegration = (runner: GenericContainerRunner) => {
   const onBeforeCreateIntegration = useOnBeforeCreateIntegration(notebookId);
 
   const onCreateIntegrationCallback = useCallback(
-    (state: CreateIntegrationState) => {
+    (state: IntegrationState) => {
       const newIntegration = getNewIntegration(
         state.connectionType,
         state.varName,

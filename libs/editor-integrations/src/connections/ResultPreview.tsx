@@ -5,7 +5,6 @@ import {
   ContentEditableInput,
   LiveCode,
   LoadingIndicator,
-  Toggle,
   VariableTypeMenu,
 } from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
@@ -25,9 +24,6 @@ type ResultPreviewCommonProps = {
 
   name: string;
   onChangeName: (name: string) => void;
-
-  isFirstRowHeader: boolean;
-  setFirstRowHeader: (firstRowHeader: boolean) => void;
 } & ChangableTableOptions;
 
 const ResultPreviewPending: FC = () => {
@@ -41,9 +37,6 @@ const ResultPreviewUndefinedResult: FC = () => {
 const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
   result,
 
-  isFirstRowHeader,
-  setFirstRowHeader,
-
   name,
   onChangeName,
 
@@ -56,14 +49,6 @@ const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
-      <div>
-        <label>Use first row as header</label>
-        <Toggle
-          variant="toggle"
-          active={isFirstRowHeader}
-          onChange={setFirstRowHeader}
-        />
-      </div>
       <LiveCode type="table" meta={[]}>
         <ContentEditableInput value={name} onChange={onChangeName} />
       </LiveCode>

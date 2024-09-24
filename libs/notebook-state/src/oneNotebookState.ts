@@ -54,6 +54,8 @@ const initialState = (): Omit<
   | 'setHeight'
   | 'isClosing'
   | 'setIntegration'
+  | 'isDataDrawerOpen'
+  | 'setIsDataDrawerOpen'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -426,6 +428,13 @@ export const createNotebookStore = (
 
       setAnnotations(annotations) {
         set(() => ({ annotations }));
+      },
+
+      isDataDrawerOpen: false,
+      setIsDataDrawerOpen(isDataDrawerOpen) {
+        set(() => ({
+          isDataDrawerOpen,
+        }));
       },
 
       isClosing: false,

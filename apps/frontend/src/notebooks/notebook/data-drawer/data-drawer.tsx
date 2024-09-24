@@ -299,9 +299,13 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
 const DataDrawerInnerContainer = memo(UnmemoedDataDrawerInnerContainer);
 
 export const DataDrawerContainer: FC = () => {
-  const [height, setHeight] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight] as const
+  const [height, setHeight, setIsDataDrawerOpen] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight, s.setIsDataDrawerOpen] as const
   );
+
+  useEffect(() => {
+    setIsDataDrawerOpen(true);
+  }, [setIsDataDrawerOpen]);
 
   return (
     <DataDrawerDragWrapper height={height}>

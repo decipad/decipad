@@ -37,6 +37,9 @@ export type DataDrawerState = {
         type: 'closed';
       };
 
+  isDataDrawerOpen: boolean;
+  setIsDataDrawerOpen: (isOpen: boolean) => void;
+
   setAddVariable: () => void;
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;

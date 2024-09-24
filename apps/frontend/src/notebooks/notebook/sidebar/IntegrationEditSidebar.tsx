@@ -4,27 +4,9 @@ import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useGlobalFindNode } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
-import {
-  ConcreteIntegration,
-  createInitialState,
-} from '@decipad/editor-integrations';
-import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
+import { ConcreteIntegration } from '@decipad/editor-integrations';
+import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-
-const createInitialStateFromIntegration = (
-  block: IntegrationTypes.IntegrationBlock
-): ReturnType<typeof createInitialState> => {
-  const initialState = createInitialState(block.integrationType.type);
-
-  // todo.
-  // figure out a way to get externalData from the url?
-  switch (block.integrationType.type) {
-    case 'csv':
-      initialState.externalData = block.integrationType.type;
-  }
-
-  return initialState;
-};
 
 const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
@@ -56,13 +38,10 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
 
   assertElementType(integrationBlock, ELEMENT_INTEGRATION);
 
-  const editIntegrationState =
-    createInitialStateFromIntegration(integrationBlock);
-
   return (
     <ConcreteIntegration
       workspaceId={workspaceId}
-      initialState={editIntegrationState}
+      connectionType={integrationBlock.integrationType.type}
     />
   );
 };
