@@ -1,4 +1,7 @@
+import { PlateEditorWithSelectionHelpers } from '@decipad/interfaces';
 import { isE2E } from '@decipad/utils';
+import { TEditor } from '@udecode/plate-common';
+import { BaseRange } from 'slate';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -9,13 +12,20 @@ export type SidebarComponent =
   | { type: 'navigation-sidebar' }
   | SidebarComponentsWithoutClosed;
 
+type FormulaHelperType = {
+  type: 'formula-helper';
+  editor?: PlateEditorWithSelectionHelpers<TEditor> | undefined;
+  selection?: Partial<BaseRange> | undefined;
+};
+
 export type SidebarComponentsWithoutClosed =
   | { type: 'default-sidebar' }
   | { type: 'ai' }
   | { type: 'publishing' }
   | { type: 'annotations' }
   | { type: 'integrations' }
-  | { type: 'edit-integration' };
+  | { type: 'edit-integration' }
+  | FormulaHelperType;
 
 export type SidebarPublishingTab = 'collaborators' | 'publishing' | 'embed';
 
@@ -119,15 +129,24 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
     },
     {
       name: 'notebook-ui-meta',
-      version: 1,
+      version: 3,
       migrate: (state, version) => {
-        if (version === 0) {
+        if (version < 3) {
           const oldState = state as NotebookMetaDataType & {
-            sidebarComponent: string;
+            sidebarComponent: unknown;
+          };
+          const extractComponentType = (obj: unknown): string | null => {
+            if (typeof obj === 'string') return obj;
+            if (typeof obj === 'object' && !!obj && 'type' in obj)
+              return extractComponentType(obj.type);
+            return null;
           };
           return {
             ...(state as NotebookMetaDataType),
-            sidebarComponent: oldState.sidebarComponent,
+            sidebarComponent: {
+              type: (extractComponentType(oldState.sidebarComponent) ??
+                'closed') as SidebarComponent['type'],
+            },
             sidebarHistory: [],
           };
         }
