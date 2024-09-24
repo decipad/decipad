@@ -12,7 +12,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useAnalytics,
   useCreateIntegration,
@@ -148,13 +148,11 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [loading, setLoading] = useState(false);
-  const [gen, setGen] = useState(-1);
-  const lastGen = useRef(-1);
 
   const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
-  useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || reachedLimit || loading) return;
+  const run = useCallback(() => {
+    if (reachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
@@ -169,17 +167,12 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
       }
 
       if (res) {
-        lastGen.current = gen;
         queries.incrementUsageWithBackend(workspaceId);
       }
 
       onExecute((v) => [...v, { status: 'success', ok: true }]);
     });
-  }, [runner, workspaceId, gen, queries, reachedLimit, loading, blockId]);
-
-  const run = useCallback(() => {
-    setGen((v) => v + 1);
-  }, []);
+  }, [blockId, queries, reachedLimit, runner, workspaceId]);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
@@ -277,7 +270,6 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   const { queries } = useResourceUsage();
 
   const [loading, setLoading] = useState(false);
-
   const computer = useComputer();
 
   const varName = getNodeString(block.children[0]);
@@ -313,13 +305,11 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   }, [block, controller, findNodeEntry, runner, setSidebar]);
 
   const toast = useToast();
-  const [gen, setGen] = useState(-1);
-  const lastGen = useRef(-1);
 
   const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
-  useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || hasReachedLimit) return;
+  const run = useCallback(() => {
+    if (hasReachedLimit) return;
 
     setLoading(true);
     runner.import().then((res) => {
@@ -327,16 +317,11 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
         toast.error(res.message);
       }
       if (res) {
-        lastGen.current = gen;
         queries.incrementUsageWithBackend(workspaceId);
       }
       setLoading(false);
     });
-  }, [queries, toast, runner, workspaceId, gen, hasReachedLimit]);
-
-  const run = useCallback(() => {
-    setGen((v) => v + 1);
-  }, []);
+  }, [queries, runner, workspaceId, hasReachedLimit, toast]);
 
   return (
     <WrapperIntegrationModalDialog
