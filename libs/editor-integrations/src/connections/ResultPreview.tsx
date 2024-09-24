@@ -1,5 +1,4 @@
 import type { Result } from '@decipad/language-interfaces';
-import type { SimpleTableCellType } from '@decipad/editor-types';
 import type { FC } from 'react';
 import {
   CodeResult,
@@ -16,7 +15,10 @@ import {
   ResultPreviewVariableWrapper,
 } from './styles';
 import { assert } from '@decipad/utils';
-import { ConnectionTable } from '../integration/ConnectionTable/ConnectionTable';
+import {
+  ChangableTableOptions,
+  ConnectionTable,
+} from '../integration/ConnectionTable/ConnectionTable';
 
 type ResultPreviewCommonProps = {
   result: Result.Result | undefined;
@@ -26,9 +28,7 @@ type ResultPreviewCommonProps = {
 
   isFirstRowHeader: boolean;
   setFirstRowHeader: (firstRowHeader: boolean) => void;
-
-  onChangeType: (index: number, type: SimpleTableCellType | undefined) => void;
-};
+} & ChangableTableOptions;
 
 const ResultPreviewPending: FC = () => {
   return <LoadingIndicator />;
@@ -47,7 +47,9 @@ const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
   name,
   onChangeName,
 
-  onChangeType,
+  onChangeColumnType,
+  onToggleHideColumn,
+  onChangeColumnName,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
@@ -65,7 +67,13 @@ const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
       <LiveCode type="table" meta={[]}>
         <ContentEditableInput value={name} onChange={onChangeName} />
       </LiveCode>
-      <ConnectionTable tableResult={result as Result.Result<'table'>} />
+      <ConnectionTable
+        type="allow-changes"
+        tableResult={result as Result.Result<'table'>}
+        onChangeColumnType={onChangeColumnType}
+        onToggleHideColumn={onToggleHideColumn}
+        onChangeColumnName={onChangeColumnName}
+      />
     </ResultPreviewTableWrapper>
   );
 };
@@ -74,7 +82,7 @@ const ResultPreviewVariable: FC<ResultPreviewCommonProps> = ({
   result,
   name,
   onChangeName,
-  onChangeType,
+  onChangeColumnType,
 }) => {
   assert(result != null, 'unreachable');
 
@@ -93,10 +101,26 @@ const ResultPreviewVariable: FC<ResultPreviewCommonProps> = ({
             <span>Settings</span>
           </ChangeVariableTypeButton>
         }
-        onChangeType={(type) => onChangeType(0, type)}
+        onChangeType={(type) => onChangeColumnType(0, type)}
         type={result.type}
       />
     </ResultPreviewVariableWrapper>
+  );
+};
+
+const isRectangularTable = (result: Result.Result): boolean => {
+  if (result.type.kind !== 'table') {
+    return false;
+  }
+
+  const columnKinds = result.type.columnTypes.map((c) => c.kind);
+
+  return columnKinds.every(
+    (c) =>
+      c !== 'column' &&
+      c !== 'table' &&
+      c !== 'materialized-column' &&
+      c !== 'materialized-table'
   );
 };
 
@@ -109,7 +133,11 @@ export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':
-      return <ResultPreviewTable {...props} />;
+      return isRectangularTable(props.result) ? (
+        <ResultPreviewTable {...props} />
+      ) : (
+        <>Non rectangular table</>
+      );
     default:
       return <ResultPreviewVariable {...props} />;
   }

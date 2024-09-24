@@ -2,13 +2,35 @@ import { formatResultPreview } from '@decipad/format';
 import { all, count } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
-import { PaginationControl, getTypeIcon } from '@decipad/ui';
+import { PaginationControl, VariableTypeMenu, getTypeIcon } from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
-import { StyledFooter, StyledTable, TableWrapper } from './styles';
+import {
+  StyledFooter,
+  StyledTable,
+  TableHeaderCaret,
+  TableWrapper,
+} from './styles';
+import { CaretDown } from 'libs/ui/src/icons';
+import { SimpleTableCellType } from '@decipad/editor-types';
 
-export type ConnectionTableProps = {
-  tableResult: Result.Result<'table'>;
+export type ChangableTableOptions = {
+  onChangeColumnType: (
+    columnIndex: number,
+    type: SimpleTableCellType | undefined
+  ) => void;
+  onToggleHideColumn: (columnIndex: number) => void;
+  onChangeColumnName: (columnIndex: number, columnName: string) => void;
 };
+
+export type ConnectionTableProps =
+  | {
+      type: 'static';
+      tableResult: Result.Result<'table'>;
+    }
+  | ({
+      type: 'allow-changes';
+      tableResult: Result.Result<'table'>;
+    } & ChangableTableOptions);
 
 const PAGE_SIZE = 10;
 
@@ -34,6 +56,71 @@ const getHtmlRows = (
   return rows;
 };
 
+const StaticTableHeader: FC<
+  Extract<ConnectionTableProps, { type: 'static' }>
+> = ({ tableResult }) => {
+  return (
+    <thead>
+      <tr>
+        {tableResult.type.columnNames.map((columnName, i) => {
+          const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+          return (
+            <th key={columnName} scope="col">
+              <span>
+                <Icon /> <span>{columnName}</span>
+              </span>
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+  );
+};
+
+const ChangableTableHeader: FC<
+  Extract<ConnectionTableProps, { type: 'allow-changes' }>
+> = ({
+  tableResult,
+  onChangeColumnType,
+  onToggleHideColumn,
+  onChangeColumnName,
+}) => {
+  return (
+    <thead>
+      <tr>
+        {tableResult.type.columnNames.map((columnName, i) => {
+          const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+          return (
+            <th key={columnName} scope="col">
+              <span>
+                <Icon /> <span>{columnName}</span>{' '}
+                <VariableTypeMenu
+                  trigger={
+                    <TableHeaderCaret>
+                      <CaretDown />
+                    </TableHeaderCaret>
+                  }
+                  type={tableResult.type.columnTypes[i]}
+                  onChangeType={(type) => onChangeColumnType(i, type)}
+                />
+              </span>
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+  );
+};
+
+const TableHeader: FC<ConnectionTableProps> = (props) => {
+  switch (props.type) {
+    case 'static':
+      return <StaticTableHeader {...props} />;
+    case 'allow-changes':
+      return <ChangableTableHeader {...props} />;
+  }
+};
+
 /**
  * A result component that assumes that a table is grid.
  * This table will not support nested columns, nested tables.
@@ -41,7 +128,8 @@ const getHtmlRows = (
  * It is optimizised by using `display: table` which allows the browser to
  * do a bunch of optimisations when it comes to rendering.
  */
-const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
+const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
+  const { tableResult } = props;
   const [page, setPage] = useState(1);
 
   const htmlRows = useResolved(
@@ -75,20 +163,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = ({ tableResult }) => {
   return (
     <TableWrapper>
       <StyledTable contentEditable={false}>
-        <thead>
-          <tr>
-            {tableResult.type.columnNames.map((columnName, i) => {
-              const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
-              return (
-                <th key={columnName} scope="col">
-                  <span>
-                    <Icon /> <span>{columnName}</span>
-                  </span>
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
+        <TableHeader {...props} />
         <tbody>
           {htmlRows.map((row, i) => (
             <tr key={i}>

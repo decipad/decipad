@@ -58,7 +58,7 @@ const spacingStyles = css({
         height: '16px',
       },
 
-      span: {
+      'span:first-child': {
         width: '100%',
         display: 'inline-flex',
         justifyContent: 'center',
@@ -100,5 +100,17 @@ export const StyledFooter = styled.tfoot({
         gap: '4px',
       },
     },
+  },
+});
+
+export const TableHeaderCaret = styled.span({
+  width: 'unset',
+  marginLeft: 'auto',
+  display: 'inline-flex',
+  justifyContent: 'end',
+  svg: {
+    cursor: 'pointer',
+    width: '16px',
+    height: '16px',
   },
 });

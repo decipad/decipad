@@ -198,7 +198,7 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
               onChangeName={(varName) =>
                 dispatch({ action: 'set-var-name', varName })
               }
-              onChangeType={(index, type) => {
+              onChangeColumnType={(index, type) => {
                 runner.setTypeIndex(index, type);
                 run();
               }}
@@ -207,6 +207,8 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
                 runner.setIsFirstRowHeader(v);
                 run();
               }}
+              onToggleHideColumn={() => {}}
+              onChangeColumnName={() => {}}
             />
           ),
           document.getElementById('integrations-portal')!
