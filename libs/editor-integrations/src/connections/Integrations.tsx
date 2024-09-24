@@ -154,7 +154,7 @@ const Preview: FC<IntegrationWithState> = (props) => {
 
   return (
     <>
-      <SidebarPreviewActions {...props} />
+      {props.stage === 'map' && <SidebarPreviewActions {...props} />}
       {createPortal(
         <PortalledPreview {...props} />,
         document.getElementById('integrations-portal')!
@@ -270,19 +270,17 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
         }}
         onClose={popSidebar}
       >
-        {stage === 'connect' ? (
-          <Connection
-            type={connectionType}
-            workspaceId={workspaceId}
-            notebookId={notebookId}
-            runner={runner}
-            onRun={run}
-            externalData={externalData}
-            setExternalData={setExternalData}
-          />
-        ) : (
-          <Preview {...state} onRun={run} runner={runner} />
-        )}
+        <Connection
+          stage={stage}
+          type={connectionType}
+          workspaceId={workspaceId}
+          notebookId={notebookId}
+          runner={runner}
+          onRun={run}
+          externalData={externalData}
+          setExternalData={setExternalData}
+        />
+        <Preview {...state} onRun={run} runner={runner} />
       </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>
   );

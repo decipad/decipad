@@ -9,6 +9,10 @@ import { GoogleSheetConnection } from './gsheet';
 
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
+  if (props.stage !== 'connect') {
+    return null;
+  }
+
   switch (props.type) {
     case 'codeconnection':
       return <CodeConnection {...props} />;
