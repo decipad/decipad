@@ -8,11 +8,7 @@ import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { Result } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
-import {
-  hydrateResult,
-  hydrateType,
-  safeNumberForPrecision,
-} from '@decipad/remote-computer';
+import { hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
@@ -326,23 +322,14 @@ export class LegacyRunner
             (await unsubPromise)();
             return resolve(error);
           }
-          if (res.loading == null || res.loading) {
+          if (res.loading == null || res.loading || !res.result) {
+            (await unsubPromise)();
             return;
           }
           const computer = getNotebookStore(this.padId!).getState().computer!;
 
-          const hydratedResult = hydrateResult(res.result);
-          if (!hydratedResult) {
-            return;
-          }
-
-          this.setLatestResult(hydratedResult);
-          await pushResultToComputer(
-            computer,
-            this.id,
-            this.name,
-            hydratedResult
-          );
+          this.setLatestResult(res.result);
+          await pushResultToComputer(computer, this.id, this.name, res.result);
 
           resolve(this.id);
           (await unsubPromise)();
