@@ -1098,12 +1098,12 @@ mod serialize_result_tests {
         assert_eq!(result.type_array().length(), 6 * 3);
 
         // Check the first entry (Row type)
-        assert_eq!(result.type_array().get_index(0), 8);
+        assert_eq!(result.type_array().get_index(0), 7);
         assert_eq!(result.type_array().get_index(1), 1);
         assert_eq!(result.type_array().get_index(2), 2);
 
         // Check the second entry (rowIndexName)
-        assert_eq!(result.type_array().get_index(3), 3);
+        assert_eq!(result.type_array().get_index(3), 2);
         assert_eq!(result.type_array().get_index(4), 0);
         assert_eq!(result.type_array().get_index(5), 12);
 
@@ -1217,7 +1217,7 @@ mod serialize_result_tests {
             vec![
                 11, 1, 7, // tree
                 0, 0, 1, // root
-                12, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 10, 1, 10, // originalCardinality
                 10, 11, 10, // column length
                 2, 21, 4, // Col1 name
@@ -1279,7 +1279,7 @@ mod serialize_result_tests {
             vec![
                 11, 1, 9, // tree
                 0, 0, 1, // root
-                12, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 10, 1, 10, // originalCardinality
                 10, 11, 10, // column length
                 2, 21, 4, // Col1 name
@@ -1989,8 +1989,8 @@ mod deserialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_deserialize_type_error() {
-        let type_array = BigUint64Array::from(&[9, 0, 0][..]); // Pending
-        let data_array = Uint8Array::new_with_length(0); // Empty data for Pending
+        let type_array = BigUint64Array::from(&[8, 0, 0][..]); // Type Error
+        let data_array = Uint8Array::new_with_length(0); // Empty data for Type Error
 
         let serialized_type_error = SerializedResult::new(type_array, data_array);
 
