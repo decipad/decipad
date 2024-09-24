@@ -39,7 +39,10 @@ impl Tree {
     }
 
     fn construct_tree(&mut self, result: &DeciResult) {
-        let column = &result.as_column()[0];
+        if result.as_column().is_empty() {
+            return;
+        }
+        let column = &result.as_column()[0]; // <- index out of bounds: the len is 0 but the index is 0
         let mut sorted_column = SortedColumn::new(column.clone());
 
         let slices = contiguous_slice(sorted_column.get_sorted().as_column());

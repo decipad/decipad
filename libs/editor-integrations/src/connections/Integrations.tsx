@@ -276,7 +276,9 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
   const { queries } = useResourceUsage();
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  const computer = useComputer();
 
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
@@ -286,8 +288,6 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
     block.typeMappings,
     block.isFirstRowHeader
   );
-
-  const computer = useComputer();
 
   // Refactor this to allow for testing.
 
@@ -313,7 +313,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   }, [block, controller, findNodeEntry, runner, setSidebar]);
 
   const toast = useToast();
-  const [gen, setGen] = useState(0);
+  const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
 
   const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
