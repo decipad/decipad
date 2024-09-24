@@ -13,6 +13,7 @@ import {
 import { Height } from '../../../styles/spacings';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
+import styled from '@emotion/styled';
 
 type IntegrationButton =
   | {
@@ -110,7 +111,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   );
 };
 
-const controlStyles = css(p12Medium, hideOnPrint, {
+const controlStyles = styled.div(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
   marginLeft: 'auto',
   display: 'flex',

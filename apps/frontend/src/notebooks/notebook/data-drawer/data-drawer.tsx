@@ -273,7 +273,7 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
   const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
 
   return (
-    <DataDrawerKeysWrapper>
+    <>
       <DataDrawerWrapper>
         {titles != null && (
           <div>
@@ -284,7 +284,7 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
         <DataDrawerContent {...dataDrawerType} />
       </DataDrawerWrapper>
       <DataDrawerHotKeys {...dataDrawerType} />
-    </DataDrawerKeysWrapper>
+    </>
   );
 };
 
@@ -306,7 +306,9 @@ export const DataDrawerContainer: FC = () => {
   return (
     <DataDrawerDragWrapper height={height}>
       <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-      <DataDrawerInnerContainer />
+      <DataDrawerKeysWrapper maxHeight={height}>
+        <DataDrawerInnerContainer />
+      </DataDrawerKeysWrapper>
     </DataDrawerDragWrapper>
   );
 };

@@ -144,34 +144,38 @@ export const DragPill = styled.div({
   },
 });
 
-export const DataDrawerKeysWrapper = styled.div({
-  width: '100%',
-  height: '100%',
+export const DataDrawerKeysWrapper = styled.div<{ maxHeight: number }>(
+  (props) => ({
+    width: '100%',
+    height: '100%',
 
-  display: 'flex',
-  flexDirection: 'column',
-
-  background: cssVar('backgroundMain'),
-  borderRadius: '16px',
-
-  '> footer': {
-    ...p12Regular,
-    color: cssVar('textDefault'),
+    maxHeight: props.maxHeight - DRAG_PILL_HEIGHT,
 
     display: 'flex',
-    justifyContent: 'end',
-    alignItems: 'center',
+    flexDirection: 'column',
 
-    height: '48px',
+    background: cssVar('backgroundMain'),
+    borderRadius: '16px',
 
-    backgroundColor: cssVar('backgroundHeavy'),
+    '> footer': {
+      ...p12Regular,
+      color: cssVar('textDefault'),
 
-    borderBottomLeftRadius: '16px',
-    borderBottomRightRadius: '16px',
+      display: 'flex',
+      justifyContent: 'end',
+      alignItems: 'center',
 
-    padding: '0px 16px',
-  },
-});
+      height: '48px',
+
+      backgroundColor: cssVar('backgroundHeavy'),
+
+      borderBottomLeftRadius: '16px',
+      borderBottomRightRadius: '16px',
+
+      padding: '0px 16px',
+    },
+  })
+);
 
 export const DataDrawerWrapper = styled.div({
   padding: '16px',
