@@ -1,11 +1,12 @@
 import { formatResultPreview } from '@decipad/format';
 import { all, count } from '@decipad/generator-utils';
-import { useResolved } from '@decipad/react-utils';
+import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import { PaginationControl, VariableTypeMenu, getTypeIcon } from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
 import {
   StyledFooter,
+  StyledInput,
   StyledTable,
   TableHeaderCaret,
   TableWrapper,
@@ -77,6 +78,51 @@ const StaticTableHeader: FC<
   );
 };
 
+const ToggleInput: FC<{
+  text: string;
+  onChangeText: (_text: string) => void;
+}> = ({ text, onChangeText }) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [inputText, setInputText] = useState(text);
+
+  const formRef = useActiveElement<HTMLFormElement>(() => {
+    if (!isEditing) {
+      return;
+    }
+
+    setIsEditing(false);
+  });
+
+  if (isEditing) {
+    return (
+      <form
+        ref={formRef}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setIsEditing(false);
+          onChangeText(inputText);
+        }}
+      >
+        <StyledInput
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+        />
+      </form>
+    );
+  }
+
+  return (
+    <span
+      onDoubleClick={() => {
+        setIsEditing(true);
+        setInputText(text);
+      }}
+    >
+      {text}
+    </span>
+  );
+};
+
 const ChangableTableHeader: FC<
   Extract<ConnectionTableProps, { type: 'allow-changes' }>
 > = ({
@@ -93,7 +139,8 @@ const ChangableTableHeader: FC<
           return (
             <th key={columnName} scope="col">
               <span>
-                <Icon /> <span>{columnName}</span>{' '}
+                <Icon />{' '}
+                <ToggleInput text={columnName} onChangeText={console.log} />{' '}
                 <VariableTypeMenu
                   trigger={
                     <TableHeaderCaret>

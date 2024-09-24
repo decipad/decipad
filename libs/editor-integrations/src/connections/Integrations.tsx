@@ -207,8 +207,12 @@ export const ConcreteIntegration: FC<IntegrationProps> = ({
                 runner.setIsFirstRowHeader(v);
                 run();
               }}
-              onToggleHideColumn={() => {}}
-              onChangeColumnName={() => {}}
+              onToggleHideColumn={() => {
+                // todo: also wait for Alan to merge his stuff.
+              }}
+              onChangeColumnName={() => {
+                // todo: wait for Alan to merge his stuff.
+              }}
             />
           ),
           document.getElementById('integrations-portal')!

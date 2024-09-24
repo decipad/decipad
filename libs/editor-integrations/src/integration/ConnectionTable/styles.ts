@@ -114,3 +114,9 @@ export const TableHeaderCaret = styled.span({
     height: '16px',
   },
 });
+
+export const StyledInput = styled.input({
+  backgroundColor: cssVar('backgroundAccent'),
+  borderRadius: '8px',
+  padding: '4px',
+});
