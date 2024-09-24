@@ -3,7 +3,12 @@ import { getNodeEntries, isDescendant, isElement } from '@udecode/plate-common';
 import { Path } from 'slate';
 import { uniqWith } from 'lodash';
 
-export const getSelectedNodesForSidebar = (
+/**
+ * Get all selected nodes, where a node is selected if:
+ * - any part of the node is included in editor.selection OR
+ * - the node or one of its ancestor nodes is included in selectedBlockIds.
+ */
+export const getSelectedNodes = (
   editor: MyEditor,
   selectedBlockIds: string[]
 ): MyNode[] => {

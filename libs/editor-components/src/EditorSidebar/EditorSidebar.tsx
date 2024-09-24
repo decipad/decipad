@@ -21,11 +21,11 @@ import { selectCatalogNames } from '../utils/selectCatalogNames';
 import { execute } from '../utils/slashCommands';
 import { toVar } from '../utils/toVar';
 import { useOnDragEnd } from '../utils/useDnd';
-import { ContextualSidebar } from './TODO-move-me/ContextualSidebar';
 import {
   blockSelectionStore,
   useBlockSelectionSelectors,
 } from '@udecode/plate-selection';
+import { FormattingTab } from '../FormattingTab';
 
 interface EditorSidebarProps {
   notebookId: string;
@@ -144,7 +144,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           onExecute={myOnExec}
           search={search}
         />
-        <ContextualSidebar />
+        <FormattingTab />
       </UIEditorSidebar>
     </ErrorBoundary>
   );

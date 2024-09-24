@@ -2,21 +2,21 @@ import { useEditorChange } from '@decipad/editor-hooks';
 import { MyNode, useMyEditorRef } from '@decipad/editor-types';
 import { useCallback, useMemo } from 'react';
 import { useBlockSelectionSelectors } from '@udecode/plate-selection';
-import { getSelectedNodesForSidebar } from './getSelectedNodesForSidebar';
-import { proxyFactories } from './sidebarNodeProxies';
-import { proxyFormsByKey } from './sidebarProxyForms';
+import { getSelectedNodes } from '@decipad/editor-utils';
+import {
+  proxyFactories,
+  proxyFormsByKey,
+  ProxyFactoryConfig,
+} from './node-proxies';
 import { match } from '@udecode/plate-common';
-import { ProxyFactoryConfig } from './types';
-import { useEditorController } from '@decipad/notebook-state';
-import { useWriteOnBlur } from './ProxyStringField';
-import { InputField } from '@decipad/ui';
+import { NotebookFormatting } from './NotebookFormatting';
 
 const proxyFactoryMatchesNode = (
   { match: predicate }: ProxyFactoryConfig<any, any>,
   node: MyNode
 ) => match(node, null as any, predicate);
 
-export const ContextualSidebar = () => {
+export const FormattingTab = () => {
   const editor = useMyEditorRef();
 
   const selectedBlockIds = Array.from(
@@ -25,7 +25,7 @@ export const ContextualSidebar = () => {
 
   const selectedNodes = useEditorChange(
     useCallback(
-      () => getSelectedNodesForSidebar(editor, selectedBlockIds),
+      () => getSelectedNodes(editor, selectedBlockIds),
       [editor, selectedBlockIds]
     )
   );
@@ -56,28 +56,4 @@ export const ContextualSidebar = () => {
 
   // Default to NotebookFormatting if no other form is visible
   return form ?? <NotebookFormatting />;
-};
-
-const NotebookFormatting = () => {
-  const editorController = useEditorController();
-  const title = editorController.useTitle();
-
-  const [value, setValue, { onFocus, onBlur, onSubmit }] = useWriteOnBlur(
-    title ?? '',
-    (newTitle) => editorController.setTitle(newTitle)
-  );
-
-  return (
-    <InputField
-      type="text"
-      size="small"
-      label="Notebook title"
-      value={value}
-      // placeholder={varies ? 'Multiple' : ''}
-      onChange={(newValue) => setValue(newValue)}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onEnter={onSubmit}
-    />
-  );
 };

@@ -1,8 +1,8 @@
 import { ProxyDropdownField } from './ProxyDropdownField';
 import { colorSwatches } from '@decipad/ui';
-import { MultipleNodeProxyProperty, ProxyFieldProps } from './types';
+import { MultipleNodeProxyProperty, withDefault } from '../proxy';
+import { ProxyFieldProps } from './types';
 import { Palette } from 'libs/ui/src/icons';
-import { withDefault } from './utils';
 
 type ColorSwatch = keyof typeof colorSwatches;
 

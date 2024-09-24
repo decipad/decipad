@@ -1,0 +1,53 @@
+import {
+  ELEMENT_DISPLAY,
+  DisplayElement,
+  MyEditor,
+  ResultFormatting,
+} from '@decipad/editor-types';
+import { createMultipleNodeProxyFactory, withDefault } from '../proxy';
+import { setNodeProperty } from './utils';
+import { ProxyFactoryConfig, ProxyFormProps } from './types';
+import { FC } from 'react';
+import { ProxyFormWrapper } from './ProxyFormWrapper';
+import { ProxyDropdownField, ProxyColorDropdownField } from '../proxy-fields';
+import { capitalize } from 'lodash';
+
+export const resultConfig = {
+  key: 'result' as const,
+  match: { type: ELEMENT_DISPLAY },
+  factory: createMultipleNodeProxyFactory({
+    mapProperties: (node: DisplayElement) => ({
+      formatting: node.formatting,
+      color: node.color,
+    }),
+    actions: {
+      setFormatting: (node, editor: MyEditor, formatting: ResultFormatting) =>
+        setNodeProperty(editor, node, 'formatting', formatting),
+      setColor: (
+        node: DisplayElement,
+        editor: MyEditor,
+        color: string | undefined
+      ) => setNodeProperty(editor, node, 'color', color),
+    },
+  }),
+} satisfies ProxyFactoryConfig<any, any>;
+
+export const ResultForm: FC<ProxyFormProps<typeof resultConfig>> = ({
+  proxy: { properties, actions },
+}) => (
+  <ProxyFormWrapper>
+    <ProxyDropdownField<ResultFormatting>
+      label="Number format"
+      property={withDefault(properties.formatting, 'automatic')}
+      onChange={actions.setFormatting}
+      options={['automatic', 'precise', 'financial', 'scientific']}
+      labelForValue={capitalize}
+    />
+
+    <ProxyColorDropdownField
+      label="Result color"
+      property={properties.color}
+      onChange={actions.setColor}
+    />
+  </ProxyFormWrapper>
+);

@@ -1,8 +1,9 @@
 type SliderMinMaxStep = { min: number; max: number; step: number };
-
 type SliderValidationResult = Partial<Record<'min' | 'max' | 'step', string>>;
 
-export const validateSliders = (sliders: SliderMinMaxStep[]) => {
+export const validateSliders = (
+  sliders: SliderMinMaxStep[]
+): SliderValidationResult => {
   const highestMin = Math.max(...sliders.map((s) => s.min));
   const lowestMax = Math.min(...sliders.map((s) => s.max));
   const lowestRange = Math.min(...sliders.map((s) => s.max - s.min));
@@ -28,6 +29,3 @@ export const validateSliders = (sliders: SliderMinMaxStep[]) => {
 
   return errors;
 };
-
-export const validateSlider = (slider: SliderMinMaxStep) =>
-  validateSliders([slider]);

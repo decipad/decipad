@@ -22,6 +22,7 @@ export * from './getNotebook';
 export * from './getPointSafe';
 export * from './getRangeSafe';
 export * from './getResultErrorMessage';
+export * from './getSelectedNodes';
 export * from './getSlateFragment';
 export * from './getSyntaxErrorRanges';
 export * from './getUrlComponents';
