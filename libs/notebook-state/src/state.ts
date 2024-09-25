@@ -37,9 +37,10 @@ export type DataDrawerState = {
         type: 'closed';
       };
 
+  // Specific boolean so we can know that the data drawer has been fully rendered to the DOM.
   isDataDrawerOpen: boolean;
-  setIsDataDrawerOpen: (isOpen: boolean) => void;
 
+  setIsDataDrawerOpen: (isOpen: boolean) => void;
   setAddVariable: () => void;
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;

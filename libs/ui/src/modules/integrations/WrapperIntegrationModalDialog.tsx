@@ -21,6 +21,8 @@ type IntegrationModalProps = Readonly<{
 
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
+
+  mode: 'edit' | 'create';
 }>;
 
 export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
@@ -31,6 +33,7 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   children,
 
   infoPanel,
+  mode,
 }) => (
   <S.IntegrationWrapper data-testId="integration-wrapper">
     <div css={titleWrapperStyles}>
@@ -45,21 +48,36 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
     <div css={allChildrenStyles}>{children}</div>
     <section>{infoPanel}</section>
     <div css={bottomBarStyles}>
-      <div css={[connectStyles, buttonWrapperStyles]}>
-        <Button
-          type={'primary'}
-          disabled={false /* TODO */}
-          onClick={onContinue}
-          testId="integration-modal-continue"
-        >
-          Continue
-        </Button>
-      </div>
-      <div css={buttonWrapperStyles}>
-        <Button type="tertiaryAlt" onClick={onBack}>
-          Back
-        </Button>
-      </div>
+      {mode === 'create' ? (
+        <>
+          <div css={continueButtonWrapperStyles}>
+            <Button
+              type="primary"
+              disabled={false /* TODO */}
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Continue
+            </Button>
+          </div>
+          <div css={buttonWrapperStyles}>
+            <Button type="tertiaryAlt" onClick={onBack}>
+              Back
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div css={continueButtonWrapperStyles}>
+          <Button
+            type="primary"
+            disabled={false /* TODO */}
+            onClick={onContinue}
+            testId="integration-modal-continue"
+          >
+            Save
+          </Button>
+        </div>
+      )}
     </div>
   </S.IntegrationWrapper>
 );
@@ -124,3 +142,5 @@ const connectStyles = css({
 });
 
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);
+
+const continueButtonWrapperStyles = css(connectStyles, buttonWrapperStyles);

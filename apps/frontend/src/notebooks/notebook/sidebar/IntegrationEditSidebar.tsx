@@ -4,7 +4,7 @@ import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useGlobalFindNode } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
-import { ConcreteIntegration } from '@decipad/editor-integrations';
+import { Integrations } from '@decipad/editor-integrations';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 
@@ -39,7 +39,9 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
   assertElementType(integrationBlock, ELEMENT_INTEGRATION);
 
   return (
-    <ConcreteIntegration
+    <Integrations
+      type="edit"
+      integrationBlock={integrationBlock}
       workspaceId={workspaceId}
       connectionType={integrationBlock.integrationType.type}
     />

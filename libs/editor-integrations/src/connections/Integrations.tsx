@@ -14,7 +14,7 @@ import {
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAnalytics, useCreateIntegration } from '../hooks';
-import { ImportElementSource } from '@decipad/editor-types';
+import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
@@ -28,12 +28,9 @@ import { formatError } from '@decipad/format';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { generatedNames } from '@decipad/utils';
-import { IntegrationState } from './types';
-
-type IntegrationProps = {
-  workspaceId: string;
-};
+import { assert, generatedNames } from '@decipad/utils';
+import { IntegrationProps, IntegrationState } from './types';
+import { PreviewActionsWrapper } from './styles';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
@@ -42,38 +39,84 @@ type ConcreteIntegrationProps = IntegrationProps & {
 const useRunner = (
   notebookId: string,
   computer: Computer,
-  connectionType: ImportElementSource
+  connectionType: ImportElementSource,
+  existingIntegration: IntegrationTypes.IntegrationBlock | undefined
 ): GenericContainerRunner => {
   const worker = useLiveConnectionWorker();
   return useMemo(() => {
-    switch (connectionType) {
-      case 'csv':
-      case 'gsheets':
-        const r = new URLRunner(
-          worker,
-          undefined,
-          undefined,
-          connectionType,
-          notebookId
-        );
-        r.setIsFirstRowHeader(true);
+    function getRunner() {
+      switch (connectionType) {
+        case 'csv':
+        case 'gsheets':
+          const r = new URLRunner(
+            worker,
+            undefined,
+            undefined,
+            connectionType,
+            notebookId
+          );
+          r.setIsFirstRowHeader(true);
 
-        return r;
-      case 'notion':
-      case 'mysql':
-        return new URLRunner(
-          worker,
-          undefined,
-          undefined,
-          connectionType,
-          notebookId
-        );
-      case 'codeconnection':
-        return new CodeRunner(notebookId, computer, undefined);
-      default:
-        throw new Error('NOT IMPLEMENTED');
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'csv' ||
+                existingIntegration.integrationType.type === 'gsheets'
+            );
+            if (existingIntegration.integrationType.type === 'gsheets') {
+              r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
+            } else {
+              r.setUrl(existingIntegration.integrationType.csvUrl);
+            }
+          }
+
+          return r;
+        case 'notion':
+        case 'mysql':
+          const rr = new URLRunner(
+            worker,
+            undefined,
+            undefined,
+            connectionType,
+            notebookId
+          );
+
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'notion' ||
+                existingIntegration.integrationType.type === 'mysql'
+            );
+            if (existingIntegration.integrationType.type === 'notion') {
+              rr.setUrl(existingIntegration.integrationType.notionUrl);
+            } else {
+              rr.setUrl(existingIntegration.integrationType.url);
+              rr.setQuery(existingIntegration.integrationType.query);
+            }
+          }
+
+          return rr;
+        case 'codeconnection':
+          const codeRunner = new CodeRunner(notebookId, computer, undefined);
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'codeconnection'
+            );
+            codeRunner.code = existingIntegration.integrationType.code;
+          }
+
+          return codeRunner;
+        default:
+          throw new Error('NOT IMPLEMENTED');
+      }
     }
-  }, [connectionType, worker, notebookId, computer]);
+
+    const runner = getRunner();
+    if (existingIntegration != null) {
+      runner.setIsFirstRowHeader(existingIntegration.isFirstRowHeader);
+      runner.setTypes(existingIntegration.typeMappings);
+    }
+
+    return runner;
+  }, [existingIntegration, connectionType, worker, notebookId, computer]);
 };
 
 type IntegrationWithRunner = {
@@ -119,18 +162,7 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
   onRun,
 }) => {
   return (
-    <div
-      css={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        div: {
-          display: 'flex',
-          width: '100%',
-          justifyContent: 'space-between',
-        },
-      }}
-    >
+    <PreviewActionsWrapper>
       <div>
         <p>Use first row as header</p>
         <Toggle
@@ -141,7 +173,7 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
           }}
         />
       </div>
-    </div>
+    </PreviewActionsWrapper>
   );
 };
 
@@ -163,10 +195,8 @@ const Preview: FC<IntegrationWithState> = (props) => {
   );
 };
 
-export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
-  workspaceId,
-  connectionType,
-}) => {
+export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
+  const { type, workspaceId, connectionType } = props;
   const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
@@ -176,7 +206,12 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType);
+  const runner = useRunner(
+    notebookId,
+    computer,
+    connectionType,
+    props.type === 'create' ? undefined : props.integrationBlock
+  );
   const [, setLoading] = useState(false);
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
@@ -184,11 +219,13 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
   const [externalData, setExternalData] =
     useState<IntegrationState['externalData']>(undefined);
   const [result, setResult] = useState<IntegrationState['result']>(undefined);
-  const [stage, setStage] = useState<IntegrationState['stage']>('connect');
+  const [stage, setStage] = useState<IntegrationState['stage']>(
+    props.type === 'create' ? 'connect' : 'map'
+  );
   const [varName, setVarName] = useState(generatedNames());
 
   // todo: merge the edit integration into here. But change this function.
-  const onCreateIntegration = useCreateIntegration(runner);
+  const onCreateIntegration = useCreateIntegration(runner, props);
 
   const resultListener = useCallback(
     ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
@@ -234,6 +271,17 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
     setGen((v) => v + 1);
   }, []);
 
+  const hasRan = useRef(false);
+
+  useEffect(() => {
+    if (props.type !== 'edit' || hasRan.current) {
+      return;
+    }
+
+    hasRan.current = true;
+    run();
+  }, [props.type, run]);
+
   const state: IntegrationState = {
     varName,
     result,
@@ -242,9 +290,30 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
     connectionType,
   };
 
+  const onBack = () => {
+    if (type === 'create') {
+      if (stage === 'map') {
+        setStage('connect');
+      } else {
+        popSidebar();
+      }
+    } else {
+      throw new Error('Unreachable');
+    }
+  };
+
+  const onContinue = () => {
+    if (type === 'create' && stage === 'connect') {
+      setStage('map');
+    } else {
+      onCreateIntegration(state);
+    }
+  };
+
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
       <WrapperIntegrationModalDialog
+        mode={type}
         title="Connect to your data"
         infoPanel={
           <UpgradeWarningBlock
@@ -253,21 +322,8 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
             workspaceId={workspaceId}
           />
         }
-        onBack={() => {
-          if (stage === 'map') {
-            setStage('connect');
-          } else {
-            popSidebar();
-          }
-        }}
-        onContinue={() => {
-          if (stage === 'connect') {
-            setStage('map');
-          } else {
-            // create integration
-            onCreateIntegration(state);
-          }
-        }}
+        onBack={onBack}
+        onContinue={onContinue}
         onClose={popSidebar}
       >
         <Connection
@@ -326,10 +382,10 @@ const useOpenDataDrawer = (): void => {
 /**
  * Entry component for creating a new integration.
  */
-export const Integrations: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
-  >(undefined);
+  >(props.type === 'edit' ? props.connectionType : undefined);
 
   useOpenDataDrawer();
 
@@ -344,10 +400,5 @@ export const Integrations: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     );
   }
 
-  return (
-    <ConcreteIntegration
-      workspaceId={workspaceId}
-      connectionType={connectionType}
-    />
-  );
+  return <ConcreteIntegration {...props} connectionType={connectionType} />;
 };

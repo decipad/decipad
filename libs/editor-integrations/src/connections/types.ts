@@ -1,4 +1,7 @@
-import type { ImportElementSource } from '@decipad/editor-types';
+import type {
+  ImportElementSource,
+  IntegrationTypes,
+} from '@decipad/editor-types';
 import { GenericContainerRunner } from '../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Result } from '@decipad/remote-computer';
@@ -29,3 +32,15 @@ export type IntegrationState = {
   stage: 'connect' | 'map';
   varName: string;
 };
+
+export type IntegrationProps =
+  | {
+      type: 'create';
+      workspaceId: string;
+    }
+  | {
+      type: 'edit';
+      integrationBlock: IntegrationTypes.IntegrationBlock;
+      connectionType: ImportElementSource;
+      workspaceId: string;
+    };

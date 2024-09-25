@@ -318,6 +318,10 @@ export const DataDrawerContainer: FC = () => {
 
   useEffect(() => {
     setIsDataDrawerOpen(true);
+
+    return () => {
+      setIsDataDrawerOpen(false);
+    };
   }, [setIsDataDrawerOpen]);
 
   return (
