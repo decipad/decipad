@@ -94,6 +94,9 @@ pub fn internal_parse_csv(
                     .map(|value| {
                         value
                             .trim()
+                            .replace("r$", "")
+                            .replace("R$", "")
+                            .replace(['_', ' ', ',', '$', '£', '€'], "")
                             .parse::<f64>()
                             .map(|val| fraction::Fraction::from(val))
                             .map(|frac| {
