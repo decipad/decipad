@@ -41,6 +41,7 @@ export const ProxyColorDropdownField = ({
       labelForValue={(color) => colorNames[color]}
       iconForValue={paletteIcon}
       variesIcon={paletteIcon(defaultColor)}
+      squareIcon={false}
       onChange={onChange}
     />
   );

@@ -238,8 +238,9 @@ test('dropdown widget', async ({ randomFreeUser }) => {
   });
 
   await test.step('Load Drop down with values from table column', async () => {
-    await page.getByRole('button', { name: 'Ellipsis' }).click();
-    await page.getByRole('menuitem', { name: 'Change type' }).click();
+    await notebook.openSidebar();
+    await page.getByTestId('sidebar-Format').click();
+    await page.getByLabel('Dropdown type').click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
     await writeInTable(page, 'One', 1, 0);

@@ -5,6 +5,14 @@ import { MenuList } from '../../../shared';
 import { cssVar, inputLabel, p13Medium } from 'libs/ui/src/primitives';
 import { CaretDown } from 'libs/ui/src/icons';
 
+const iconWrapperStyles = (squareIcon: boolean) =>
+  css({
+    display: 'grid',
+    alignItems: 'center',
+    width: squareIcon ? '16px' : undefined,
+    height: '16px',
+  });
+
 const triggerStyles = css([
   p13Medium,
   {
@@ -26,13 +34,17 @@ const triggerStyles = css([
 
 interface DropdownFieldProps {
   readonly label?: string;
-  readonly trigger: ReactNode;
+  readonly icon?: ReactNode;
+  readonly squareIcon?: boolean;
+  readonly triggerText: string;
   readonly children: ReactNode;
 }
 
 export const DropdownField = ({
   label,
-  trigger,
+  icon,
+  squareIcon = true,
+  triggerText,
   children,
 }: DropdownFieldProps) => {
   const id = `dropdown-${useId()}`;
@@ -51,7 +63,8 @@ export const DropdownField = ({
         dropdown
         trigger={
           <button id={id} type="button" css={triggerStyles}>
-            {trigger}
+            {icon && <span css={iconWrapperStyles(squareIcon)}>{icon}</span>}
+            {triggerText}
             <CaretDown css={{ width: '12px', marginLeft: 'auto' }} />
           </button>
         }
