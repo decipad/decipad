@@ -71,7 +71,14 @@ export const useIntegration = (
         (await unsubscribe)();
       })();
     };
-  }, [importResultListener, runner, gen]);
+  }, [
+    importResultListener,
+    runner,
+    gen,
+    // Adding extra deps to re-import when these change.
+    element.typeMappings,
+    element.isFirstRowHeader,
+  ]);
 
   useEffect(() => {
     // push cache if no result has come in yet

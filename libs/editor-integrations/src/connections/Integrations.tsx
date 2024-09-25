@@ -224,7 +224,6 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
   );
   const [varName, setVarName] = useState(generatedNames());
 
-  // todo: merge the edit integration into here. But change this function.
   const onCreateIntegration = useCreateIntegration(runner, props);
 
   const resultListener = useCallback(
