@@ -1,5 +1,9 @@
 /* eslint-disable no-restricted-globals */
-import type { Result, SerializedTypes } from '@decipad/language-interfaces';
+import type {
+  Result,
+  SerializedType,
+  SerializedTypes,
+} from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { buildResult, hydrateResult } from '@decipad/computer';
@@ -11,16 +15,17 @@ import {
   inferNumber,
 } from '@decipad/parse';
 import stringify from 'json-stringify-safe';
+import omit from 'lodash/omit';
+import { isValid, parseISO } from 'date-fns';
+import type { Computer } from '@decipad/computer-interfaces';
+import { isColumn } from '@decipad/computer-utils';
 import { errorResult } from './utils/errorResult';
 import { normalizeColumnName } from './utils/normalizeColumnName';
 import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
-import omit from 'lodash/omit';
-import { isValid, parseISO } from 'date-fns';
-import type { Computer } from '@decipad/computer-interfaces';
+import { N } from '@decipad/number';
 import type { ImportOptions } from './types';
-import { isColumn } from '@decipad/computer-utils';
 
 const unknownResult: Result.Result = {
   type: {
@@ -45,6 +50,43 @@ const importTableFromArray = async (
     ),
     options
   );
+};
+
+const defaultType = (type: TableCellType): Result.OneResult | undefined => {
+  switch (type.kind) {
+    case 'string':
+      return '';
+    case 'number':
+      return N(undefined);
+    case 'date':
+      return undefined;
+  }
+  return undefined;
+};
+
+const trySalvagingColumnResultFromUncongruentTypes = (
+  results: Array<Result.Result>,
+  type?: TableCellType
+): [TableCellType | undefined, Result.OneResult[]] | undefined => {
+  let congruentType: TableCellType | undefined = type;
+  const salvagedResult: Result.OneResult[] = [];
+
+  for (const result of results) {
+    const thisType = result.type;
+    if (thisType.kind === 'nothing' || result.value == null) {
+      if (congruentType != null) {
+        const defaulted = defaultType(congruentType);
+        if (defaulted != null) {
+          salvagedResult.push(defaulted);
+          continue;
+        }
+      }
+      return undefined;
+    }
+    congruentType = thisType as TableCellType;
+    salvagedResult.push(result.value as Result.OneResult);
+  }
+  return [congruentType, salvagedResult];
 };
 
 const importFromArray = async (
@@ -72,6 +114,23 @@ const importFromArray = async (
   );
 
   if (!sameType(results.map(({ type }) => type))) {
+    const salvagedResult = trySalvagingColumnResultFromUncongruentTypes(
+      results,
+      cohersion
+    );
+    if (salvagedResult) {
+      const [salvagedType, salvagedValues] = salvagedResult;
+      if (salvagedType != null) {
+        return {
+          type: {
+            kind: 'column',
+            indexedBy: null,
+            cellType: salvagedType as SerializedType,
+          },
+          value: salvagedValues,
+        };
+      }
+    }
     return buildResult(
       {
         kind: 'column',
