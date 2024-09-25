@@ -1,4 +1,4 @@
-import { FC, memo, useEffect, useMemo } from 'react';
+import { FC, memo, ReactNode, useEffect, useMemo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -269,18 +269,31 @@ const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
   return [dataDrawerType, title];
 };
 
+const TitleAndButtons: FC<{
+  title: string | undefined;
+  children: ReactNode;
+}> = ({ title, children }) => {
+  if (title == null) {
+    return null;
+  }
+
+  return (
+    <div>
+      <p css={p14Medium}>{title}</p>
+      {children}
+    </div>
+  );
+};
+
 const UnmemoedDataDrawerInnerContainer: FC = () => {
   const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
 
   return (
     <>
       <DataDrawerWrapper>
-        {titles != null && (
-          <div>
-            <p css={p14Medium}>{title}</p>
-            <DataDrawerButtons {...dataDrawerType} />
-          </div>
-        )}
+        <TitleAndButtons title={title}>
+          <DataDrawerButtons {...dataDrawerType} />
+        </TitleAndButtons>
         <DataDrawerContent {...dataDrawerType} />
       </DataDrawerWrapper>
       <DataDrawerHotKeys {...dataDrawerType} />
