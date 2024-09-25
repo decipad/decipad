@@ -46,7 +46,8 @@ const spacingStyles = css({
   },
 
   th: {
-    'span:first-child': {
+    // Icon + Title + Type Menu
+    '> span:first-child': {
       display: 'inline-flex',
       alignItems: 'center',
       gap: '8px',
@@ -58,12 +59,15 @@ const spacingStyles = css({
         height: '16px',
       },
 
+      // Type menu
       'span:first-child': {
         width: '100%',
         display: 'inline-flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        alignSelf: 'stretch',
+        justifyContent: 'end',
+
+        svg: {
+          cursor: 'pointer',
+        },
       },
     },
   },
@@ -100,18 +104,6 @@ export const StyledFooter = styled.tfoot({
         gap: '4px',
       },
     },
-  },
-});
-
-export const TableHeaderCaret = styled.span({
-  width: 'unset',
-  marginLeft: 'auto',
-  display: 'inline-flex',
-  justifyContent: 'end',
-  svg: {
-    cursor: 'pointer',
-    width: '16px',
-    height: '16px',
   },
 });
 

@@ -4,13 +4,7 @@ import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import { PaginationControl, VariableTypeMenu, getTypeIcon } from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
-import {
-  StyledFooter,
-  StyledInput,
-  StyledTable,
-  TableHeaderCaret,
-  TableWrapper,
-} from './styles';
+import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
 import { CaretDown } from 'libs/ui/src/icons';
 import { SimpleTableCellType } from '@decipad/editor-types';
 
@@ -143,9 +137,9 @@ const ChangableTableHeader: FC<
                 <ToggleInput text={columnName} onChangeText={console.log} />{' '}
                 <VariableTypeMenu
                   trigger={
-                    <TableHeaderCaret>
+                    <span>
                       <CaretDown />
-                    </TableHeaderCaret>
+                    </span>
                   }
                   type={tableResult.type.columnTypes[i]}
                   onChangeType={(type) => onChangeColumnType(i, type)}
