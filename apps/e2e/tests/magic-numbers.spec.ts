@@ -122,3 +122,13 @@ test('Inputs and magic numbers', async ({ testUser }) => {
     ).toBeVisible();
   });
 });
+
+test('check data drawer opens', async ({ testUser }) => {
+  const { page, notebook } = testUser;
+
+  await notebook.focusOnBody();
+  await notebook.addParagraph('this is a number =');
+  await expect(testUser.notebook.dataDrawer).toBeVisible();
+  await page.getByTestId('close.data.drawer').click();
+  await expect(testUser.notebook.dataDrawer).toBeHidden();
+});

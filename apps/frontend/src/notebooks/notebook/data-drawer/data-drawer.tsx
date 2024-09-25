@@ -145,6 +145,7 @@ export const DataDrawerComponent: FC<{
                   //  onClick: () => {},
                   // },
                   {
+                    testId: 'close-data-drawer',
                     children: (
                       <DataDrawerCloseButton>
                         <Close />
