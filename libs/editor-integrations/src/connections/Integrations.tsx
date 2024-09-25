@@ -8,11 +8,7 @@ import {
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useAnalytics,
-  useCreateIntegration,
-  useWorkspaceDatasets,
-} from '../hooks';
+import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
@@ -32,6 +28,7 @@ import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset, TExecution } from '@decipad/interfaces';
+import { useClientEvents } from '@decipad/client-events';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -216,9 +213,22 @@ const useConcreteIntegration = (
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
 
-  useAnalytics();
-
   const { notebookId } = useNotebookRoute();
+
+  const track = useClientEvents();
+
+  useEffect(() => {
+    track({
+      segmentEvent: {
+        type: 'action',
+        action: 'Notebook Integrations Modal Viewed',
+        props: {
+          integration_type: connectionType as any,
+          analytics_source: 'backend',
+        },
+      },
+    });
+  }, [connectionType, track]);
 
   const computer = useComputer();
   const runner = useRunner(
@@ -445,17 +455,11 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
-
   const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
 
   const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
-  //
-  // TODO: Lift the state up to here, so we can control it using
-  // the active data sets stuff.
-  //
 
   useOpenDataDrawer();
 
