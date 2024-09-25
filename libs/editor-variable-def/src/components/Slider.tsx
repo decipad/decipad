@@ -3,6 +3,7 @@ import { useParentNodeEntry } from '@decipad/editor-hooks';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_SLIDER, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useCreateAnnotationMutation,
   useRecordPadEventMutation,
@@ -22,8 +23,6 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   const parentEntry = useParentNodeEntry(element);
   const parentElement = parentEntry && parentEntry[0];
 
-  assertElementType(parentElement, ELEMENT_VARIABLE_DEF);
-
   const notebookId = useNotebookId();
 
   const [, createAnnotation] = useCreateAnnotationMutation();
@@ -35,22 +34,26 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const isReadOnly = useIsEditorReadOnly();
   const onCommit = useCallback(async () => {
-    const meta = (await getAnonUserMetadata()).join(', ');
-    if (parentElement && isReadOnly && aliasId) {
-      await recordPadEvent({
-        padId: notebookId,
-        aliasId,
-        name: 'value_change',
-        meta,
-      });
-      await createAnnotation({
-        type: 'suggestion',
-        aliasId,
-        meta,
-        content: `${parentElement.children[0].children[0].text}, ${value}`,
-        blockId: parentElement.id ?? '',
-        padId: notebookId,
-      });
+    if (isFlagEnabled('PRIVATE_LINK_ANALYTICS')) {
+      assertElementType(parentElement, ELEMENT_VARIABLE_DEF);
+
+      const meta = (await getAnonUserMetadata()).join(', ');
+      if (parentElement && isReadOnly && aliasId) {
+        await recordPadEvent({
+          padId: notebookId,
+          aliasId,
+          name: 'value_change',
+          meta,
+        });
+        await createAnnotation({
+          type: 'suggestion',
+          aliasId,
+          meta,
+          content: `${parentElement.children[0].children[0].text}, ${value}`,
+          blockId: parentElement.id ?? '',
+          padId: notebookId,
+        });
+      }
     }
 
     setSyncValues(true);
