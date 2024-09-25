@@ -266,6 +266,9 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<Result.Result | undefined>(undefined);
 
+  const computer = useComputer();
+  const notebookResult = computer.getBlockIdResult$.use(block.id);
+
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
     block.integrationType,
@@ -356,7 +359,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       onClose={() => setSidebar({ type: 'closed' })}
     >
       <ResultPreview
-        result={result}
+        result={result ?? notebookResult?.result}
         name={varName}
         loading={loading}
         setName={() => {

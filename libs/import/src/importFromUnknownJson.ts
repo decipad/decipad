@@ -22,6 +22,13 @@ import type { Computer } from '@decipad/computer-interfaces';
 import type { ImportOptions } from './types';
 import { isColumn } from '@decipad/computer-utils';
 
+const unknownResult: Result.Result = {
+  type: {
+    kind: 'nothing',
+  },
+  value: Unknown,
+};
+
 const importTableFromArray = async (
   computer: Computer,
   arr: Array<unknown>,
@@ -142,7 +149,7 @@ const importTableFromObject = async (
 };
 
 const importSingleValueWithCohersion = async (
-  value: bigint | number | boolean | string,
+  value: bigint | number | boolean | string | symbol,
   cohersion: TableCellType
 ): Promise<Result.Result> => {
   switch (cohersion.kind) {
@@ -151,11 +158,11 @@ const importSingleValueWithCohersion = async (
         type: {
           kind: 'string',
         },
-        value: value.toString(),
+        value: value === Unknown ? '' : value.toString(),
         meta: undefined,
       };
     case 'date': {
-      let unixDate = 0n;
+      let unixDate: bigint | undefined;
       if (typeof value === 'string') {
         let parsedDate = new Date(value);
         if (parsedDate.toString() === 'Invalid Date') {
@@ -166,7 +173,10 @@ const importSingleValueWithCohersion = async (
       } else if (typeof value === 'boolean') {
         unixDate = BigInt(new Date(0).getTime());
       } else {
-        unixDate = BigInt(value);
+        unixDate =
+          value == null || value === Unknown
+            ? undefined
+            : BigInt(value as bigint);
       }
 
       return {
@@ -207,7 +217,7 @@ const importSingleValueWithCohersion = async (
 
 const importSingleValue = async (
   computer: Computer,
-  value: bigint | number | boolean | string
+  value: bigint | number | boolean | string | null | symbol
 ): Promise<Result.Result> => {
   switch (typeof value) {
     case 'bigint':
@@ -270,7 +280,9 @@ const importSingleValue = async (
         };
       }
 
-      const inferredType = await inferNumber(computer, value);
+      const inferredType = await inferNumber(computer, value, {
+        doNotTryExpressionNumbersParse: true,
+      });
       const numberType = inferredType?.type as SerializedTypes.Number;
 
       //
@@ -348,7 +360,7 @@ const internalImportFromUnknownJson = async (
 
   if (typeof json === 'object') {
     if (json == null) {
-      throw new Error("Don't know what to do with null");
+      return unknownResult;
     }
     return importTableFromObject(computer, json, options);
   }
@@ -359,11 +371,7 @@ const internalImportFromUnknownJson = async (
     return importSingleValue(computer, puntedJson);
   }
 
-  if (cohersion != null) {
-    return importSingleValueWithCohersion(puntedJson, cohersion);
-  }
-
-  throw new Error('Shouldnt reach end of function');
+  return importSingleValueWithCohersion(puntedJson, cohersion);
 };
 
 export const importFromUnknownJson = async (
