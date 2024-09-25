@@ -2,7 +2,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 /* eslint-disable camelcase */
 import { ClientEventsContext } from '@decipad/client-events';
-import { FC, useContext, useMemo, useRef, useState } from 'react';
+import { FC, useContext, useRef, useState } from 'react';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { Globe, Link, Lock, Refresh, Trash } from '../../../icons';
 import {
@@ -21,6 +21,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
 import { useToast } from '@decipad/toast';
 import { cssVar } from 'libs/ui/src/primitives';
+import { aliasUrl } from 'libs/ui/src/utils/publishing';
 import { PublishControls } from './PublishControls';
 import * as S from './styles';
 import { aliasInputStyles } from './styles';
@@ -63,13 +64,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
     useState<UIState>('initial');
 
   const [aliasName, setAliasName] = useState(initialName);
-  const aliasUrl = useMemo(() => {
-    return aliasName
-      .toLocaleLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
-  }, [aliasName]);
+  const aliasHref = aliasUrl(aliasName);
   const aliasIdRef = useRef<string | undefined>(undefined);
 
   const upsertAlias = async (newAlias: string) => {
@@ -281,7 +276,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
               <S.TabContents>
                 {privateSharingUiState === 'link-created' ? (
                   <S.TabDescription>
-                    Your link {aliasUrl} is now active. Edit it below.
+                    Your link {aliasHref} is now active. Edit it below.
                   </S.TabDescription>
                 ) : (
                   <S.TabDescription>

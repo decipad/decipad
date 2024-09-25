@@ -15,7 +15,9 @@ import {
 } from 'libs/ui/src/primitives';
 
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import { noop } from '@decipad/utils';
 import { format, fromUnixTime } from 'date-fns';
+import { aliasUrl } from 'libs/ui/src/utils/publishing';
 import { FC } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 
@@ -59,9 +61,8 @@ const itemStyles = css({
   gap: '8px',
 });
 
-const nameStyles = css(p14Medium, {
+const nameStyles = css(p14Regular, {
   display: 'flex',
-  flex: '0 0 50%',
   alignItems: 'center',
   gap: '4px',
   color: cssVar('textHeavy'),
@@ -78,6 +79,7 @@ const copyIconStyles = css({
   display: 'grid',
   height: '14px',
   width: '14px',
+  color: cssVar('textSubdued'),
 });
 
 const actionContainerStyles = css({
@@ -167,12 +169,12 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
     toggleSidebar: state.toggleSidebar,
   }));
 
-  const link = (aliasId: string) =>
+  const link = (aliasId: string, aliasCuteHref?: string) =>
     isServerSideRendering()
       ? ''
       : new URL(
           notebooks({}).notebook({
-            notebook: { id: notebookId, name: notebookName },
+            notebook: { id: notebookId, name: aliasCuteHref || notebookName },
             tab: activeTabId,
             alias: aliasId,
           }).$,
@@ -192,76 +194,94 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
           insights generated from them.
         </p>
       </div>
-      {aliases.map(({ alias, id, canBeDuplicated, annotations, events }) => (
-        <div key={id} css={itemStyles}>
-          <CopyToClipboard text={link(id)}>
-            <button css={nameStyles}>
-              {alias}
-              <span css={copyIconStyles}>
-                <Link />
-              </span>
-              {canBeDuplicated && (
+      {aliases.map(({ alias, id, canBeDuplicated, annotations, events }) => {
+        const aliasHref = aliasUrl(alias);
+        return (
+          <div key={id} css={itemStyles}>
+            <CopyToClipboard text={link(id, aliasHref)}>
+              <button css={nameStyles}>
+                {alias}
                 <span css={copyIconStyles}>
-                  <Duplicate />
+                  <Link />
                 </span>
-              )}
-            </button>
-          </CopyToClipboard>
+              </button>
+            </CopyToClipboard>
 
-          <div css={actionContainerStyles}>
-            <div css={insightContainerStyles}>
-              <div
-                css={insightStyles}
-                onClick={() =>
-                  sidebarData.toggleSidebar({ type: 'annotations' })
-                }
-              >
-                <span css={insightIconStyles}>
-                  <Chat />
-                </span>
-                <span>{annotations?.length || 0}</span>
-              </div>
-
-              <Popover.Root>
-                <Popover.Trigger>
-                  <div css={insightStyles}>
-                    <span css={insightIconStyles}>
-                      <LineChart />
-                    </span>
-                    <span>{events?.length || 0}</span>
-                  </div>
-                </Popover.Trigger>
-
-                <Popover.Content
-                  avoidCollisions={true}
-                  css={dataPopoverStyles}
-                  sideOffset={4}
-                  hideWhenDetached={true}
-                  sticky="always"
+            <div css={actionContainerStyles}>
+              <div css={insightContainerStyles}>
+                <div
+                  css={insightStyles}
+                  onClick={() =>
+                    sidebarData.toggleSidebar({ type: 'annotations' })
+                  }
                 >
-                  {events &&
-                    events.map(
-                      ({ name, created_at: createdAt, meta, id: eventId }) => (
-                        <div css={eventDataItemStyles} key={eventId}>
-                          <p css={eventDataItemTitleStyles}>
-                            <span>{name}</span>
-                            <span css={eventDataItemDateStyles}>
-                              {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-                            </span>
-                          </p>
-                          <p css={eventDataItemMetaStyles}>{meta}</p>
-                        </div>
-                      )
-                    )}
-                </Popover.Content>
-              </Popover.Root>
+                  <span css={insightIconStyles}>
+                    <Chat />
+                  </span>
+                  <span>{annotations?.length || 0}</span>
+                </div>
+
+                {canBeDuplicated && (
+                  <div css={insightStyles} onClick={noop}>
+                    <span css={insightIconStyles}>
+                      <Duplicate />
+                    </span>
+                    <span>{annotations?.length || 0}</span>
+                  </div>
+                )}
+
+                <Popover.Root>
+                  <Popover.Trigger>
+                    <div css={insightStyles}>
+                      <span css={insightIconStyles}>
+                        <LineChart />
+                      </span>
+                      <span>{events?.length || 0}</span>
+                    </div>
+                  </Popover.Trigger>
+
+                  <Popover.Content
+                    avoidCollisions={true}
+                    css={dataPopoverStyles}
+                    sideOffset={4}
+                    hideWhenDetached={true}
+                    sticky="always"
+                  >
+                    {events &&
+                      events.map(
+                        ({
+                          name,
+                          created_at: createdAt,
+                          meta,
+                          id: eventId,
+                        }) => (
+                          <div css={eventDataItemStyles} key={eventId}>
+                            <p css={eventDataItemTitleStyles}>
+                              <span>{name}</span>
+                              <span css={eventDataItemDateStyles}>
+                                {format(
+                                  fromUnixTime(createdAt / 1000),
+                                  `MMM do`
+                                )}
+                              </span>
+                            </p>
+                            <p css={eventDataItemMetaStyles}>{meta}</p>
+                          </div>
+                        )
+                      )}
+                  </Popover.Content>
+                </Popover.Root>
+              </div>
+              <button
+                css={deleteButtonStyles}
+                onClick={() => onRemoveAlias(id)}
+              >
+                <Trash />
+              </button>
             </div>
-            <button css={deleteButtonStyles} onClick={() => onRemoveAlias(id)}>
-              <Trash />
-            </button>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

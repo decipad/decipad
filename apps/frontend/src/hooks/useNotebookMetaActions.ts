@@ -317,7 +317,7 @@ export function useNotebookMetaActions(
         padId: notebookId,
         alias,
         aliasId,
-        canBeDuplicated,
+        canBeDuplicated: canBeDuplicated || false,
       });
       const id = data?.upsertAlias.id;
       return { id };
