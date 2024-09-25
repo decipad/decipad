@@ -19,7 +19,7 @@ import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
-import { Close } from 'libs/ui/src/icons';
+import { Close, HideMenu } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
@@ -287,11 +287,19 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = ({
 };
 
 const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+  const [setSidebar, popSidebar] = useNotebookMetaData((s) => [
+    s.setSidebar,
+    s.popSidebar,
+  ]);
 
   return (
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
+        <div onClick={popSidebar}>
+          <HideMenu />
+        </div>
+        <h2>Integrations</h2>
+
         <div onClick={() => setSidebar({ type: 'closed' })}>
           <Close />
         </div>

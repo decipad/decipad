@@ -1,5 +1,10 @@
 import styled from '@emotion/styled';
-import { cssVar, mobileQuery, smallestMobile } from '../../primitives';
+import {
+  cssVar,
+  mobileQuery,
+  p14Regular,
+  smallestMobile,
+} from '../../primitives';
 
 export const S = {
   IntegrationWrapper: styled.div({
@@ -23,23 +28,22 @@ export const S = {
     },
   }),
   CloseIconWrapper: styled.div({
-    height: '30px',
     display: 'flex',
-
-    justifyContent: 'right',
     alignItems: 'center',
-
     width: '100%',
 
-    div: {
-      marginLeft: 'auto',
+    h2: { ...p14Regular, color: cssVar('textTitle') },
+
+    // back button + close button
+    svg: {
+      stroke: cssVar('textTitle'),
       width: '16px',
       height: '16px',
-      display: 'grid',
-      borderRadius: 4,
-      ':hover': {
-        backgroundColor: cssVar('backgroundHeavy'),
-      },
+      cursor: 'pointer',
+    },
+
+    'div:last-child': {
+      marginLeft: 'auto',
     },
   }),
 } as const;
