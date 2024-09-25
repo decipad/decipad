@@ -20,6 +20,14 @@ type ItemWrapperProps = {
   isSelected?: boolean;
 };
 
+type IconWrapperProps = {
+  color?: string;
+};
+
+type IconOuterWrapperProps = {
+  hasOver?: boolean;
+};
+
 export const NavigationSidebarWrapperStyles = styled.div(
   {
     position: 'relative',
@@ -93,16 +101,25 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   },
 ]);
 
-type IconWrapperProps = {
-  color?: string;
-};
-
 export const AddButtonWrapper = styled.div({
   '& > [role="button"]:hover': {
     backgroundColor: cssVar('backgroundHeavy'),
     borderRadius: '6px',
   },
 });
+
+export const IconOuterWrapper = styled.div<IconOuterWrapperProps>((props) => [
+  {
+    color: cssVar('textDisabled'),
+  },
+  props.hasOver && {
+    ':hover': {
+      color: cssVar('textHeavy'),
+      backgroundColor: cssVar('backgroundHeavy'),
+      borderRadius: '6px',
+    },
+  },
+]);
 
 export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   {
@@ -159,6 +176,7 @@ export const TextWrapper = styled.p(p14Medium, {
 
 export const NavigationTitleInnerWrapper = styled.div({
   display: 'flex',
+  cursor: 'pointer',
 });
 
 export const NavigationTitleWrapper = styled.div({

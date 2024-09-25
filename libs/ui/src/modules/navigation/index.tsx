@@ -13,7 +13,7 @@ import {
   Add,
   Ellipsis,
   CaretDown,
-  CaretUp,
+  CaretRight,
   FolderOpen,
 } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
@@ -41,6 +41,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
   )?.sectionId;
+  const [sectionHovered, setSectionHovered] = useState<string | undefined>(
+    undefined
+  );
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [isNavigationExpanded, setIsNavigationExpanded] = useState(true);
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
@@ -92,28 +95,26 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   const tooltipTrigger = (
     <Styled.AddButtonWrapper>
-      <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
-        {isCreatingNotebook ? <Spinner /> : <Add />}
-      </Styled.IconWrapper>
+      <Styled.IconOuterWrapper hasOver={true}>
+        <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
+          {isCreatingNotebook ? <Spinner /> : <Add />}
+        </Styled.IconWrapper>
+      </Styled.IconOuterWrapper>
     </Styled.AddButtonWrapper>
   );
 
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
       <Styled.NavigationTitleWrapper>
-        <Styled.NavigationTitleInnerWrapper>
-          <Styled.IconWrapper>
-            {isNavigationExpanded && (
-              <CaretDown
-                onClick={() => setIsNavigationExpanded(!isNavigationExpanded)}
-              />
-            )}
-            {!isNavigationExpanded && (
-              <CaretUp
-                onClick={() => setIsNavigationExpanded(!isNavigationExpanded)}
-              />
-            )}
-          </Styled.IconWrapper>
+        <Styled.NavigationTitleInnerWrapper
+          onClick={() => setIsNavigationExpanded(!isNavigationExpanded)}
+        >
+          <Styled.IconOuterWrapper>
+            <Styled.IconWrapper>
+              {isNavigationExpanded && <CaretDown />}
+              {!isNavigationExpanded && <CaretRight />}
+            </Styled.IconWrapper>
+          </Styled.IconOuterWrapper>
           <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
         </Styled.NavigationTitleInnerWrapper>
         <Tooltip side="top" hoverOnly trigger={tooltipTrigger}>
@@ -146,7 +147,12 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   MenuComponent={undefined}
                 >
                   <Styled.ItemWrapper
-                    isSelected={section.id === selectedSection}
+                    onMouseEnter={() => setSectionHovered(section.id)}
+                    onMouseLeave={() => setSectionHovered(undefined)}
+                    isSelected={
+                      section.id === selectedSection ||
+                      section.id === sectionHovered
+                    }
                     onClick={() => {
                       setSelectedSection(
                         section.id !== selectedSection ? section.id : undefined
@@ -155,8 +161,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     role="button"
                   >
                     <Styled.IconWrapper color={section.color}>
-                      {section.id !== selectedSection && <Folder />}
-                      {section.id === selectedSection && <FolderOpen />}
+                      {section.id !== selectedSection &&
+                        section.id !== sectionHovered && <Folder />}
+                      {(section.id === selectedSection ||
+                        section.id === sectionHovered) && <FolderOpen />}
                     </Styled.IconWrapper>
                     <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
                   </Styled.ItemWrapper>
@@ -169,11 +177,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                       return (
                         <Styled.NotebookWrapper
                           isSelected={notebook.id === notebookId}
+                          key={`notebook-item-${notebook.id}`}
                         >
-                          <Anchor
-                            href={href}
-                            key={`notebook-item-${notebook.id}`}
-                          >
+                          <Anchor href={href}>
                             <Styled.ItemWrapper marginLeft={22}>
                               <Styled.IconWrapper>
                                 <Sheet />
