@@ -1,4 +1,4 @@
-import { empty, generate } from '@decipad/generator-utils';
+import { all, empty } from '@decipad/generator-utils';
 import { getDefined } from '@decipad/utils';
 import type { ColumnLike } from './ColumnLike';
 
@@ -8,10 +8,18 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
 {
   readonly map: number[];
   readonly source: TColumn;
+  private sourceValues: TValue[] | undefined;
 
   constructor(col: TColumn, map: number[]) {
     this.source = col;
     this.map = map;
+  }
+
+  private async getSourceValues() {
+    if (this.sourceValues == null) {
+      this.sourceValues = await all(this.source.values());
+    }
+    return this.sourceValues;
   }
 
   values(start = 0, end = Infinity): AsyncGenerator<TValue> {
@@ -23,14 +31,17 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
     if (index > stopAt) {
       return empty();
     }
-    return generate(async (done) => {
-      index += 1;
-      if (index > stopAt) {
-        return done;
+    const { map } = this;
+    const getSourceValues = this.getSourceValues.bind(this);
+
+    return (async function* generate() {
+      const sourceValues = await getSourceValues();
+      while (index < stopAt) {
+        index += 1;
+        const pos = getDefined(map[index], `no map at position ${index}`);
+        yield sourceValues[pos];
       }
-      const pos = getDefined(this.map[index], `no map at position ${index}`);
-      return this.source.atIndex(pos) as TValue;
-    });
+    })();
   }
 
   async rowCount() {
