@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useExecutionContext, useResourceUsage } from '@decipad/react-contexts';
+import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
 import { useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
@@ -19,6 +19,8 @@ export const SQLConnection: FC<ConnectionProps> = ({
   externalData,
   setExternalData,
   onRun,
+  info,
+  onExecute,
 }) => {
   assertInstanceOf(runner, URLRunner);
 
@@ -27,7 +29,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.getQuery());
-  const { info, onExecute } = useExecutionContext();
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

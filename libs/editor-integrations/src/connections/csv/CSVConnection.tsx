@@ -31,6 +31,7 @@ const getDatasetNameAndId = (
 export const CSVConnection: FC<ConnectionProps> = ({
   runner,
   workspaceId,
+  info,
   onRun,
 }) => {
   assertInstanceOf(runner, URLRunner);
@@ -60,7 +61,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
         }}
       />
 
-      <Loading />
+      <Loading info={info} />
 
       <UpgradeWarningBlock
         type="storage"

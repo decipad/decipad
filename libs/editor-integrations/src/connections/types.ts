@@ -5,6 +5,7 @@ import type {
 import { GenericContainerRunner } from '../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Result } from '@decipad/remote-computer';
+import { TExecution } from '@decipad/interfaces';
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -22,6 +23,9 @@ export interface ConnectionProps {
 
   varName: string;
   result: Result.Result | undefined;
+
+  info: Array<TExecution>;
+  onExecute: (_: Array<TExecution>) => void;
 }
 
 export type IntegrationProps =

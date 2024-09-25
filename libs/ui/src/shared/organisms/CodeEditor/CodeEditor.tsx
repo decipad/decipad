@@ -1,7 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
-import { TExecution } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
 import { ComponentProps, FC, useCallback, useEffect, useRef } from 'react';
@@ -9,6 +8,7 @@ import { Code } from '../../../icons';
 import { codeLog, cssVar, jsCode, componentCssVars } from '../../../primitives';
 import { defaultScrollbarWidth } from '../../../styles/scrollbars';
 import { themeStore } from '@decipad/utils';
+import { TExecution } from '@decipad/interfaces';
 
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
@@ -18,7 +18,6 @@ interface CodeEditorProps {
   lang: 'javascript' | 'sql';
 
   log: Array<TExecution>;
-  setLog: (_: Array<TExecution>) => void;
 }
 
 const logDetailHeight = 120;
