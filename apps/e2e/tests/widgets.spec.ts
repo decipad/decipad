@@ -95,8 +95,8 @@ test('date widget + date widget read mode', async ({
 });
 
 test('slider Widget', async ({ testUser }) => {
-  const { page } = testUser;
-  await createSliderBelow(page, 'Input3', '$5 per hotdog');
+  const { page, notebook } = testUser;
+  await createSliderBelow(page, notebook, 'Input3', '$5 per hotdog');
   await page.getByRole('slider').click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
