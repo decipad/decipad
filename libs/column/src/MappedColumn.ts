@@ -1,4 +1,4 @@
-import { all, empty } from '@decipad/generator-utils';
+import { all, empty, from } from '@decipad/generator-utils';
 import { getDefined } from '@decipad/utils';
 import type { ColumnLike } from './ColumnLike';
 
@@ -9,6 +9,7 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
   readonly map: number[];
   readonly source: TColumn;
   private sourceValues: TValue[] | undefined;
+  private memo: undefined | Array<TValue>;
 
   constructor(col: TColumn, map: number[]) {
     this.source = col;
@@ -22,7 +23,7 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
     return this.sourceValues;
   }
 
-  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+  private internalValues(start = 0, end = Infinity): AsyncGenerator<TValue> {
     if (this.map.length < 1) {
       return empty();
     }
@@ -41,6 +42,21 @@ export class MappedColumn<TValue, TColumn extends ColumnLike<TValue>>
         const pos = getDefined(map[index], `no map at position ${index}`);
         yield sourceValues[pos];
       }
+    })();
+  }
+
+  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+    if (this.memo) {
+      return from(this.memo.slice(start, end));
+    }
+    const setMemo = (m: TValue[]) => {
+      this.memo = m;
+    };
+    const getInternalValues = this.internalValues.bind(this);
+    return (async function* generate() {
+      const every = await all(getInternalValues());
+      setMemo(every);
+      return yield* from(every.slice(start, end));
     })();
   }
 
