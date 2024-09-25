@@ -1,6 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
-import { FC, useState } from 'react';
+import { FC, useContext, useState } from 'react';
 import { notebooks as notebooksRouting } from '@decipad/routing';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   PermissionType,
   useCreateNotebookMutation,
@@ -37,6 +38,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaces,
   actions,
   onDuplicate,
+  toggleAddNewVariable,
 }) => {
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
@@ -46,11 +48,14 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [isNavigationExpanded, setIsNavigationExpanded] = useState(true);
+  const [isNotebookDataExpanded, setIsNotebookDataExpanded] = useState(true);
   const [selectedSection, setSelectedSection] = useState<string | undefined>(
     sectionFromCurrentNotebook ?? undefined
   );
   const toast = useToast();
   const navigate = useNavigate();
+  const event = useContext(ClientEventsContext);
+
   const createNotebook = useCreateNotebookMutation()[1];
   const handleCreateNotebook = async () => {
     if (isCreatingNotebook) {
@@ -90,10 +95,24 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     }
   };
 
+  const handleCreateVariable = () => {
+    toggleAddNewVariable();
+    event({
+      segmentEvent: {
+        type: 'action',
+        action: 'Data Drawer Opened',
+        props: {
+          analytics_source: 'frontend',
+          drawer_trigger: 'sidebar',
+        },
+      },
+    });
+  };
+
   const noSectionNotebooks =
     notebooks?.filter((notebook) => !notebook.sectionId) ?? [];
 
-  const tooltipTrigger = (
+  const tooltipTriggerNotebook = (
     <Styled.AddButtonWrapper>
       <Styled.IconOuterWrapper hasOver={true}>
         <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
@@ -103,8 +122,21 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     </Styled.AddButtonWrapper>
   );
 
+  const tooltipTriggerVariable = (
+    <Styled.AddButtonWrapper>
+      <Styled.IconOuterWrapper hasOver={true}>
+        <Styled.IconWrapper role="button" onClick={handleCreateVariable}>
+          <Add />
+        </Styled.IconWrapper>
+      </Styled.IconOuterWrapper>
+    </Styled.AddButtonWrapper>
+  );
+
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
+      <div css={{ padding: '10px 0' }}>
+        <Divider />
+      </div>
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitleInnerWrapper
           onClick={() => setIsNavigationExpanded(!isNavigationExpanded)}
@@ -117,8 +149,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           </Styled.IconOuterWrapper>
           <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
         </Styled.NavigationTitleInnerWrapper>
-        <Tooltip side="top" hoverOnly trigger={tooltipTrigger}>
-          <Styled.TooltipText>Add Notebook</Styled.TooltipText>
+        <Tooltip side="top" hoverOnly trigger={tooltipTriggerNotebook}>
+          <Styled.TooltipText>New Notebook</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>
       {isNavigationExpanded && (
@@ -269,7 +301,22 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       <div css={{ padding: '10px 0' }}>
         <Divider />
       </div>
-      <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
+      <Styled.NavigationTitleWrapper>
+        <Styled.NavigationTitleInnerWrapper
+          onClick={() => setIsNotebookDataExpanded(!isNotebookDataExpanded)}
+        >
+          <Styled.IconOuterWrapper>
+            <Styled.IconWrapper>
+              {isNotebookDataExpanded && <CaretDown />}
+              {!isNotebookDataExpanded && <CaretRight />}
+            </Styled.IconWrapper>
+          </Styled.IconOuterWrapper>
+          <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
+        </Styled.NavigationTitleInnerWrapper>
+        <Tooltip side="top" hoverOnly trigger={tooltipTriggerVariable}>
+          <Styled.TooltipText>New Variable</Styled.TooltipText>
+        </Tooltip>
+      </Styled.NavigationTitleWrapper>
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
