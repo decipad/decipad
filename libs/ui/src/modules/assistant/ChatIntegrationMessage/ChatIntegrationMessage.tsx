@@ -330,7 +330,6 @@ const Integration = ({
             }}
             lang="javascript"
             log={[]}
-            setLog={() => {}}
           />
         )}
       </div>

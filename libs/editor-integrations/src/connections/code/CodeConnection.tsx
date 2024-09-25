@@ -2,16 +2,15 @@
 import type { FC } from 'react';
 import { useState } from 'react';
 import { CodeEditor, TextAndIconButton } from '@decipad/ui';
-import type { ConnectionProps } from './types';
 import { CodeRunner } from '../../runners';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
+import { ConnectionProps } from '../types';
 
 export const CodeConnection: FC<ConnectionProps> = ({
   runner,
   info,
-  onExecute,
   onRun,
 }) => {
   assertInstanceOf(runner, CodeRunner);
@@ -29,7 +28,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
           setCode(newCode);
         }}
         log={info}
-        setLog={onExecute}
       />
       <TextAndIconButton
         text="Run"

@@ -1,9 +1,4 @@
-import {
-  useResourceUsage,
-  useNotebookMetaData,
-  ExecutionContext,
-  TExecution,
-} from '@decipad/react-contexts';
+import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import {
   EmptyDataSet,
   S,
@@ -36,7 +31,7 @@ import { assert, assertInstanceOf, generatedNames } from '@decipad/utils';
 import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
-import { Dataset } from '@decipad/interfaces';
+import { Dataset, TExecution } from '@decipad/interfaces';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
@@ -205,9 +200,6 @@ type UseConcreteIntegrationReturn = {
   onBack: () => void;
   onClose: () => void;
 
-  onExecute: (_: Array<TExecution>) => void;
-  info: Array<TExecution>;
-
   type: 'create' | 'edit';
   stage: 'connect' | 'map';
 
@@ -325,6 +317,9 @@ const useConcreteIntegration = (
 
     varName,
     result,
+
+    info,
+    onExecute,
   };
 
   const onBack = () => {
@@ -353,43 +348,32 @@ const useConcreteIntegration = (
     onBack,
     onContinue,
     onClose: popSidebar,
-    info,
-    onExecute,
     connectionProps,
   };
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const {
-    onContinue,
-    onBack,
-    onClose,
-    type,
-    info,
-    onExecute,
-    connectionProps,
-  } = useConcreteIntegration(props);
+  const { onContinue, onBack, onClose, type, connectionProps } =
+    useConcreteIntegration(props);
 
   return (
-    <ExecutionContext.Provider value={{ info, onExecute }}>
-      <WrapperIntegrationModalDialog
-        mode={type}
-        title="Connect to your data"
-        infoPanel={
-          <UpgradeWarningBlock
-            type="queries"
-            variant="block"
-            workspaceId={props.workspaceId}
-          />
-        }
-        onBack={onBack}
-        onContinue={onContinue}
-        onClose={onClose}
-      >
-        <Connection {...connectionProps} />
-        <Preview {...connectionProps} />
-      </WrapperIntegrationModalDialog>
-    </ExecutionContext.Provider>
+    <WrapperIntegrationModalDialog
+      mode={type}
+      title="Connect to your data"
+      infoPanel={
+        <UpgradeWarningBlock
+          type="queries"
+          variant="block"
+          workspaceId={props.workspaceId}
+        />
+      }
+      onBack={onBack}
+      onContinue={onContinue}
+      onClose={onClose}
+    >
+      <Connection {...connectionProps} />
+      <Preview {...connectionProps} />
+    </WrapperIntegrationModalDialog>
   );
 };
 

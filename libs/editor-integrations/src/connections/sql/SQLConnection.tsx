@@ -20,7 +20,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
   setExternalData,
   onRun,
   info,
-  onExecute,
 }) => {
   assertInstanceOf(runner, URLRunner);
 
@@ -65,7 +64,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
         }}
         lang="sql"
         log={info}
-        setLog={onExecute}
       />
       <TextAndIconButton
         text="Run"
