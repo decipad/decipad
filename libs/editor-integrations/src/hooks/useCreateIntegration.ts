@@ -12,7 +12,7 @@ import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
 import { useActiveEditor } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
 import { useNotebookRoute } from '@decipad/routing';
-import { IntegrationProps, IntegrationState } from '../connections';
+import { ConnectionProps, IntegrationProps } from '../connections';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import omit from 'lodash/omit';
 
@@ -78,7 +78,7 @@ const useOnBeforeCreateIntegration = (notebookId: string) => {
 export const useCreateIntegration = (
   runner: GenericContainerRunner,
   props: IntegrationProps
-): ((state: IntegrationState) => void) => {
+): ((state: ConnectionProps) => void) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   const editor = useActiveEditor();
@@ -91,7 +91,7 @@ export const useCreateIntegration = (
   const onBeforeCreateIntegration = useOnBeforeCreateIntegration(notebookId);
 
   const onEditIntegrationCallback = useCallback(
-    (_: IntegrationState) => {
+    (_: ConnectionProps) => {
       assert(
         controller != null,
         'controller cannot be null when editing the integration'
@@ -130,7 +130,7 @@ export const useCreateIntegration = (
   );
 
   const onCreateIntegrationCallback = useCallback(
-    (state: IntegrationState) => {
+    (state: ConnectionProps) => {
       const newIntegration = getNewIntegration(
         state.connectionType,
         state.varName,

@@ -13,7 +13,7 @@ export const Connection: FC<ConnectionProps> = (props) => {
     return null;
   }
 
-  switch (props.type) {
+  switch (props.connectionType) {
     case 'codeconnection':
       return <CodeConnection {...props} />;
     case 'mysql':

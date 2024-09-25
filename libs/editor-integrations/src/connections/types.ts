@@ -6,15 +6,11 @@ import { GenericContainerRunner } from '../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Result } from '@decipad/remote-computer';
 
-//
-// TODO: consolidate these interfaces.
-//
-
 export interface ConnectionProps {
   workspaceId: string;
   notebookId: string;
 
-  type: ImportElementSource;
+  connectionType: ImportElementSource;
 
   runner: GenericContainerRunner;
   onRun: () => void;
@@ -23,15 +19,10 @@ export interface ConnectionProps {
   setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
 
   stage: 'connect' | 'map';
-}
 
-export type IntegrationState = {
-  connectionType: ImportElementSource;
-  externalData: ExternalDataSourceFragmentFragment | undefined;
-  result: Result.Result | undefined;
-  stage: 'connect' | 'map';
   varName: string;
-};
+  result: Result.Result | undefined;
+}
 
 export type IntegrationProps =
   | {

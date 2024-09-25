@@ -13,13 +13,17 @@ import {
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAnalytics, useCreateIntegration } from '../hooks';
+import {
+  useAnalytics,
+  useCreateIntegration,
+  useWorkspaceDatasets,
+} from '../hooks';
 import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
-import { Close, HideMenu } from 'libs/ui/src/icons';
+import { Close, File, HideMenu } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
@@ -28,12 +32,15 @@ import { formatError } from '@decipad/format';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { assert, generatedNames } from '@decipad/utils';
-import { IntegrationProps, IntegrationState } from './types';
+import { assert, assertInstanceOf, generatedNames } from '@decipad/utils';
+import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
+import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
+import { Dataset } from '@decipad/interfaces';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
+  existingDataset: Dataset | undefined;
 };
 
 const useRunner = (
@@ -124,9 +131,7 @@ type IntegrationWithRunner = {
   onRun: () => void;
 };
 
-type IntegrationWithState = IntegrationState & IntegrationWithRunner;
-
-const PortalledPreview: FC<IntegrationWithState> = ({
+const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   result,
   runner,
@@ -177,7 +182,7 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
   );
 };
 
-const Preview: FC<IntegrationWithState> = (props) => {
+const Preview: FC<ConnectionProps> = (props) => {
   const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
   if (!isDataDrawerOpen) {
@@ -195,8 +200,24 @@ const Preview: FC<IntegrationWithState> = (props) => {
   );
 };
 
-export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { type, workspaceId, connectionType } = props;
+type UseConcreteIntegrationReturn = {
+  onContinue: () => void;
+  onBack: () => void;
+  onClose: () => void;
+
+  onExecute: (_: Array<TExecution>) => void;
+  info: Array<TExecution>;
+
+  type: 'create' | 'edit';
+  stage: 'connect' | 'map';
+
+  connectionProps: ConnectionProps;
+};
+
+const useConcreteIntegration = (
+  props: ConcreteIntegrationProps
+): UseConcreteIntegrationReturn => {
+  const { type, workspaceId, connectionType, existingDataset } = props;
   const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
@@ -212,15 +233,16 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     connectionType,
     props.type === 'create' ? undefined : props.integrationBlock
   );
+
   const [, setLoading] = useState(false);
   const [gen, setGen] = useState(-1);
   const lastGen = useRef(-1);
 
   const [externalData, setExternalData] =
-    useState<IntegrationState['externalData']>(undefined);
-  const [result, setResult] = useState<IntegrationState['result']>(undefined);
-  const [stage, setStage] = useState<IntegrationState['stage']>(
-    props.type === 'create' ? 'connect' : 'map'
+    useState<ConnectionProps['externalData']>(undefined);
+  const [result, setResult] = useState<ConnectionProps['result']>(undefined);
+  const [stage, setStage] = useState<ConnectionProps['stage']>(
+    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
   const [varName, setVarName] = useState(generatedNames());
 
@@ -249,10 +271,8 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     [gen, queries, workspaceId]
   );
 
-  const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
-
   useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || reachedLimit) return;
+    if (gen < 0 || gen <= lastGen.current || queries.hasReachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
@@ -264,7 +284,7 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
         (await unsubscribe)();
       })();
     };
-  }, [resultListener, runner, workspaceId, gen, reachedLimit]);
+  }, [resultListener, runner, workspaceId, gen, queries.hasReachedLimit]);
 
   const run = useCallback(() => {
     setGen((v) => v + 1);
@@ -273,25 +293,43 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
   const hasRan = useRef(false);
 
   useEffect(() => {
-    if (props.type !== 'edit' || hasRan.current) {
+    if ((type !== 'edit' && existingDataset == null) || hasRan.current) {
       return;
     }
 
     hasRan.current = true;
-    run();
-  }, [props.type, run]);
+    if (existingDataset) {
+      assertInstanceOf(runner, URLRunner);
+      assert(existingDataset.type === 'attachment');
 
-  const state: IntegrationState = {
+      runner.setResourceName(existingDataset.dataset.fileName);
+      runner.setUrl(existingDataset.dataset.url);
+    }
+
+    run();
+  }, [existingDataset, run, runner, type]);
+
+  const connectionProps: ConnectionProps = {
+    workspaceId,
+    notebookId,
+
+    connectionType,
+
+    runner,
+    onRun: run,
+
+    externalData,
+    setExternalData,
+
+    stage,
+
     varName,
     result,
-    externalData,
-    stage,
-    connectionType,
   };
 
   const onBack = () => {
     if (type === 'create') {
-      if (stage === 'map') {
+      if (stage === 'map' && existingDataset == null) {
         setStage('connect');
       } else {
         popSidebar();
@@ -302,12 +340,35 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
   };
 
   const onContinue = () => {
-    if (type === 'create' && stage === 'connect') {
+    if (type === 'create' && stage === 'connect' && existingDataset == null) {
       setStage('map');
     } else {
-      onCreateIntegration(state);
+      onCreateIntegration(connectionProps);
     }
   };
+
+  return {
+    type,
+    stage,
+    onBack,
+    onContinue,
+    onClose: popSidebar,
+    info,
+    onExecute,
+    connectionProps,
+  };
+};
+
+const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
+  const {
+    onContinue,
+    onBack,
+    onClose,
+    type,
+    info,
+    onExecute,
+    connectionProps,
+  } = useConcreteIntegration(props);
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
@@ -318,24 +379,15 @@ export const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
           <UpgradeWarningBlock
             type="queries"
             variant="block"
-            workspaceId={workspaceId}
+            workspaceId={props.workspaceId}
           />
         }
         onBack={onBack}
         onContinue={onContinue}
-        onClose={popSidebar}
+        onClose={onClose}
       >
-        <Connection
-          stage={stage}
-          type={connectionType}
-          workspaceId={workspaceId}
-          notebookId={notebookId}
-          runner={runner}
-          onRun={run}
-          externalData={externalData}
-          setExternalData={setExternalData}
-        />
-        <Preview {...state} onRun={run} runner={runner} />
+        <Connection {...connectionProps} />
+        <Preview {...connectionProps} />
       </WrapperIntegrationModalDialog>
     </ExecutionContext.Provider>
   );
@@ -378,6 +430,28 @@ const useOpenDataDrawer = (): void => {
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
+const ActiveDataSets: FC<{
+  workspaceId: string;
+  onSelectDataset: (_dataset: Dataset) => void;
+}> = ({ workspaceId, onSelectDataset }) => {
+  const dataSets = useWorkspaceDatasets(workspaceId);
+
+  return (
+    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      {dataSets.map((set) => (
+        <IntegrationItem
+          icon={<File />}
+          title={
+            set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
+          }
+          onClick={() => onSelectDataset(set)}
+          description=""
+        />
+      ))}
+    </div>
+  );
+};
+
 /**
  * Entry component for creating a new integration.
  */
@@ -385,6 +459,15 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
+
+  const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
+    undefined
+  );
+
+  //
+  // TODO: Lift the state up to here, so we can control it using
+  // the active data sets stuff.
+  //
 
   useOpenDataDrawer();
 
@@ -395,9 +478,23 @@ export const Integrations: FC<IntegrationProps> = (props) => {
           integrations={IntegrationList}
           onSelectIntegration={setConnectionType}
         />
+        <ActiveDataSets
+          workspaceId={props.workspaceId}
+          onSelectDataset={(dataset) => {
+            setExistingDataset(dataset);
+            // For now, this is the only one that can be attached.
+            setConnectionType('csv');
+          }}
+        />
       </EmptyWrapper>
     );
   }
 
-  return <ConcreteIntegration {...props} connectionType={connectionType} />;
+  return (
+    <ConcreteIntegration
+      {...props}
+      connectionType={connectionType}
+      existingDataset={existingDataset}
+    />
+  );
 };
