@@ -2,10 +2,11 @@
 /* eslint-disable no-bitwise */
 import { describe, expect, it } from 'vitest';
 import { N } from '@decipad/number';
-import { Result, SerializedType } from '@decipad/language-interfaces';
+import { AST, Result, SerializedType } from '@decipad/language-interfaces';
 import chunk from 'lodash/chunk';
 import { deserializeResult, SerializedResult, serializeResult } from '.';
 import { Value } from '@decipad/language-types';
+import { FunctionValue } from 'libs/language-types/src/Value';
 
 describe('serializeResult', () => {
   it('should serialize true', async () => {
@@ -758,6 +759,59 @@ describe('serializeResult', () => {
     expect(result).toEqual({
       type: new BigUint64Array([10n, 0n, 0n]),
       data: new Uint8Array(0),
+    });
+  });
+
+  it('should serialize a function', async () => {
+    const block: AST.Block = {
+      type: 'block',
+      id: 'block-id',
+      args: [
+        {
+          type: 'function-call',
+          args: [
+            { type: 'funcref', args: ['+'] },
+            {
+              type: 'argument-list',
+              args: [
+                { type: 'ref', args: ['arg1'] },
+                { type: 'ref', args: ['arg2'] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const value: FunctionValue = {
+      argumentNames: ['arg1', 'arg2'],
+      body: block,
+      // not sure why we need this tbh, but the type checker complains otherwise
+      async getData() {
+        return this;
+      },
+    };
+
+    const result = await serializeResult({
+      type: {
+        kind: 'function',
+        name: 'add',
+        argNames: ['arg1', 'arg2'],
+      },
+      value,
+    });
+    expect(result).toEqual({
+      type: BigUint64Array.from([
+        ...[13n, 1n, 2n],
+        // function name
+        ...[3n, 0n, 3n],
+        ...[3n, 3n, 4n],
+        ...[3n, 7n, 4n],
+        ...[3n, 11n, 203n],
+      ]),
+      data: new TextEncoder().encode(
+        'addarg1arg2{"type":"block","id":"block-id","args":[{"type":"function-call","args":[{"type":"funcref","args":["+"]},{"type":"argument-list","args":[{"type":"ref","args":["arg1"]},{"type":"ref","args":["arg2"]}]}]}]}'
+      ),
     });
   });
 });

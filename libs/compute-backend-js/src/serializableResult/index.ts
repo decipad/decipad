@@ -13,7 +13,7 @@ import { columnToMeta } from './columnToMeta';
 import { oneResultToResult } from './oneResultToResult';
 import { getResultGenerator } from '@decipad/language-types';
 import { all } from '@decipad/generator-utils';
-import { SerializedType } from '@decipad/language-interfaces';
+import { Result, SerializedType } from '@decipad/language-interfaces';
 import { TreeColumn } from 'libs/language-interfaces/src/Value';
 import { Tree } from 'libs/language-types/src/Value';
 
@@ -35,7 +35,8 @@ enum ResultType {
   Pending = 10,
   BigFraction = 11,
   Tree = 12,
-  Undefined = 13,
+  Function = 13,
+  Undefined = 14,
 }
 
 const fixedLengths = {
@@ -520,6 +521,31 @@ export const serializeResultIter = async <T extends Result>(
         typeArray.push(0);
         break;
       }
+      case 'function': {
+        const functionResult = result as Result<'function'>;
+        typeArray.push(ResultType.Function);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
+        typeArray.push(functionResult.value.argumentNames.length);
+
+        nextResults.push({
+          value: functionResult.type.name,
+          type: { kind: 'string' },
+        });
+
+        // push argument names
+        for (const argName of functionResult.value.argumentNames) {
+          nextResults.push({
+            value: argName,
+            type: { kind: 'string' },
+          });
+        }
+
+        // push stringified body
+        nextResults.push({
+          type: { kind: 'string' },
+          value: JSON.stringify(functionResult.value.body),
+        });
+      }
     }
   }
 
@@ -530,7 +556,8 @@ export const serializeResultIter = async <T extends Result>(
       typeArray[i] !== ResultType.Column &&
       typeArray[i] !== ResultType.Table &&
       typeArray[i] !== ResultType.Row &&
-      typeArray[i] !== ResultType.Tree
+      typeArray[i] !== ResultType.Tree &&
+      typeArray[i] !== ResultType.Function
     ) {
       continue;
     }
