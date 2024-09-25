@@ -34,6 +34,8 @@ import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationIte
 import { Dataset, TExecution } from '@decipad/interfaces';
 
 type ConcreteIntegrationProps = IntegrationProps & {
+  onReset: () => void;
+
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
@@ -209,7 +211,7 @@ type UseConcreteIntegrationReturn = {
 const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
-  const { type, workspaceId, connectionType, existingDataset } = props;
+  const { type, workspaceId, connectionType, existingDataset, onReset } = props;
   const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
@@ -327,7 +329,7 @@ const useConcreteIntegration = (
       if (stage === 'map' && existingDataset == null) {
         setStage('connect');
       } else {
-        popSidebar();
+        onReset();
       }
     } else {
       throw new Error('Unreachable');
@@ -448,6 +450,8 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     undefined
   );
 
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+
   //
   // TODO: Lift the state up to here, so we can control it using
   // the active data sets stuff.
@@ -470,6 +474,11 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             setConnectionType('csv');
           }}
         />
+        {isDataDrawerOpen &&
+          createPortal(
+            <EmptyDataSet />,
+            document.getElementById('integrations-portal')!
+          )}
       </EmptyWrapper>
     );
   }
@@ -477,6 +486,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   return (
     <ConcreteIntegration
       {...props}
+      onReset={() => setConnectionType(undefined)}
       connectionType={connectionType}
       existingDataset={existingDataset}
     />
