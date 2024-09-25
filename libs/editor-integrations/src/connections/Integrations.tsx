@@ -1,6 +1,8 @@
 import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import {
+  cssVar,
   EmptyDataSet,
+  p14Regular,
   S,
   SelectIntegration,
   Toggle,
@@ -14,7 +16,7 @@ import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
-import { Close, File, HideMenu } from 'libs/ui/src/icons';
+import { Close, HideMenu } from 'libs/ui/src/icons';
 import { Result } from '@decipad/remote-computer';
 import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
@@ -29,6 +31,7 @@ import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset, TExecution } from '@decipad/interfaces';
 import { useClientEvents } from '@decipad/client-events';
+import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -433,15 +436,31 @@ const ActiveDataSets: FC<{
   const dataSets = useWorkspaceDatasets(workspaceId);
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <div
+      css={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        'p:first-child': {
+          ...p14Regular,
+          color: cssVar('textDisabled'),
+        },
+      }}
+    >
+      <p>Active Datasets</p>
       {dataSets.map((set) => (
         <IntegrationItem
-          icon={<File />}
+          icon={<ThumbnailCsv />}
           title={
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description=""
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
         />
       ))}
     </div>
@@ -466,10 +485,6 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <SelectIntegration
-          integrations={IntegrationList}
-          onSelectIntegration={setConnectionType}
-        />
         <ActiveDataSets
           workspaceId={props.workspaceId}
           onSelectDataset={(dataset) => {
@@ -477,6 +492,15 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             // For now, this is the only one that can be attached.
             setConnectionType('csv');
           }}
+        />
+        <p
+          css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
+        >
+          All services
+        </p>
+        <SelectIntegration
+          integrations={IntegrationList}
+          onSelectIntegration={setConnectionType}
         />
         {isDataDrawerOpen &&
           createPortal(
