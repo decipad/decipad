@@ -22,6 +22,7 @@ export interface ConnectionProps {
   stage: 'connect' | 'map';
 
   varName: string;
+
   result: Result.Result | undefined;
 
   info: Array<TExecution>;

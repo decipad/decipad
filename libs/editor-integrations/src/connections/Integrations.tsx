@@ -416,10 +416,19 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
 };
 
 const useOpenDataDrawer = (): void => {
-  const [onSetIntegration, onSetHeight, onCloseDataDrawer] =
+  const [onSetIntegration, onSetHeight, onCloseDataDrawer, isClosing] =
     useNotebookWithIdState(
-      (s) => [s.setIntegration, s.setHeight, s.closeDataDrawer] as const
+      (s) =>
+        [s.setIntegration, s.setHeight, s.closeDataDrawer, s.isClosing] as const
     );
+
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+
+  useEffect(() => {
+    if (isClosing) {
+      setSidebar({ type: 'closed' });
+    }
+  }, [isClosing, setSidebar]);
 
   useEffect(() => {
     onSetIntegration();
