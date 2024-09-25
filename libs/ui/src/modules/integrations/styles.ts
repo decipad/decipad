@@ -5,16 +5,17 @@ import {
   p14Regular,
   smallestMobile,
 } from '../../primitives';
+import { noTrackScrollbarStyles } from '../../styles/scrollbars';
 
 export const S = {
-  IntegrationWrapper: styled.div({
+  IntegrationWrapper: styled.div(noTrackScrollbarStyles, {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     width: '500px',
-    height: '662px',
     maxHeight: 'calc(100vh - 40px)',
     padding: '32px',
+    overflowY: 'auto',
     gap: '20px',
 
     border: `1px solid ${cssVar('backgroundDefault')}`,
