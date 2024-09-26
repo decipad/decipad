@@ -6,6 +6,7 @@ use chrono::NaiveDateTime;
 use js_sys::{BigUint64Array, Object, Uint8Array};
 use num_bigint::{BigInt, Sign, ToBigInt, ToBigUint};
 use num_traits::{One, Signed, ToPrimitive, Zero};
+use serde_json;
 use std::mem::size_of;
 use std::result;
 use std::str::FromStr;
@@ -1296,7 +1297,7 @@ mod serialize_result_tests {
             vec![
                 12, 1, 7, // tree
                 0, 0, 1, // root
-                13, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 11, 1, 10, // originalCardinality
                 11, 11, 10, // column length
                 3, 21, 4, // Col1 name
@@ -1358,7 +1359,7 @@ mod serialize_result_tests {
             vec![
                 12, 1, 9, // tree
                 0, 0, 1, // root
-                13, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 11, 1, 10, // originalCardinality
                 11, 11, 10, // column length
                 3, 21, 4, // Col1 name
@@ -1366,7 +1367,7 @@ mod serialize_result_tests {
                 11, 35, 10, // child count
                 12, 10, 5, // tree 1
                 12, 15, 5, // tree 2
-                11, 45, 10, 13, 0, 0, 11, 55, 10, 11, 65, 10, 11, 75, 10, 11, 85, 10, 13, 0, 0, 11,
+                11, 45, 10, 14, 0, 0, 11, 55, 10, 11, 65, 10, 11, 75, 10, 11, 85, 10, 14, 0, 0, 11,
                 95, 10, 11, 105, 10, 11, 115, 10,
             ]
         );
@@ -1421,7 +1422,7 @@ mod serialize_result_tests {
         let serialized = serialize_result_internal(function_result).unwrap();
 
         // Expected serialized type array and data array
-        let expected_type_array = vec![
+        let expected_type_array: Vec<u64> = vec![
             13,
             1,
             2, // ResultType::Function, offset placeholder, arg_count
@@ -1436,7 +1437,7 @@ mod serialize_result_tests {
             4, // ResultType::String, offset, length ('arg2')
             3,
             11,
-            body.len(), // ResultType::String, offset, length (body)
+            body.len() as u64, // ResultType::String, offset, length (body)
         ];
 
         // Build the expected data array
@@ -1455,14 +1456,14 @@ mod serialize_result_tests {
     fn test_serialize_type_error() {
         let result = serialize_result_internal(DeciResult::TypeError).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![9, 0, 0]);
-        assert_eq!(result.data().to_vec(), vec![]);
+        assert_eq!(result.data().to_vec(), Vec::<u8>::new());
     }
 
     #[wasm_bindgen_test]
     fn test_serialize_pending() {
         let result = serialize_result_internal(DeciResult::Pending).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![10, 0, 0]);
-        assert_eq!(result.data().to_vec(), vec![]);
+        assert_eq!(result.data().to_vec(), Vec::<u8>::new());
     }
 }
 
@@ -2021,7 +2022,7 @@ mod deserialize_result_tests {
             vec![
                 12, 1, 7, // tree
                 0, 0, 1, // root
-                13, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 11, 1, 10, // originalCardinality
                 11, 11, 10, // column length
                 3, 21, 4, // Col1 name
@@ -2061,7 +2062,7 @@ mod deserialize_result_tests {
             vec![
                 12, 1, 9, // tree
                 0, 0, 1, // root
-                13, 0, 0, // root aggregation
+                14, 0, 0, // root aggregation
                 11, 1, 10, // originalCardinality
                 11, 11, 10, // column length
                 3, 21, 4, // Col1 name
@@ -2070,12 +2071,12 @@ mod deserialize_result_tests {
                 12, 10, 5, // tree 1
                 12, 15, 5, // tree 2
                 11, 45, 10, // tree 1 root
-                13, 0, 0, // tree 1 root aggregation
+                14, 0, 0, // tree 1 root aggregation
                 11, 55, 10, // tree 1 originalCardinality
                 11, 65, 10, // tree 1 column length
                 11, 75, 10, // tree 1 child count
                 11, 85, 10, // tree 2 root
-                13, 0, 0, // tree 2 root aggregation
+                14, 0, 0, // tree 2 root aggregation
                 11, 95, 10, // tree 2 originalCardinality
                 11, 105, 10, // tree 2 column length
                 11, 115, 10, // tree 2 child count
@@ -2130,6 +2131,40 @@ mod deserialize_result_tests {
         } else {
             panic!("Expected Tree result");
         }
+    }
+
+    #[wasm_bindgen_test]
+    fn test_deserialize_function() {
+        let type_array: Vec<u64> = vec![
+            13, 1, 2, // ResultType::Function, offset placeholder, arg_count
+            3, 0, 3, // ResultType::String, offset, length ('add')
+            3, 3, 4, // ResultType::String, offset, length ('arg1')
+            3, 7, 4, // ResultType::String, offset, length ('arg2')
+            3, 11, 203, // ResultType::String, offset, length (body length)
+        ];
+
+        let data_string = "addarg1arg2{\"type\":\"block\",\"id\":\"block-id\",\"args\":[{\"type\":\"function-call\",\"args\":[{\"type\":\"funcref\",\"args\":[\"+\"]},{\"type\":\"argument-list\",\"args\":[{\"type\":\"ref\",\"args\":[\"arg1\"]},{\"type\":\"ref\",\"args\":[\"arg2\"]}]}]}]}";
+        let data_bytes = data_string.as_bytes().to_vec();
+
+        // Create the SerializedResult
+        let serialized_function = SerializedResult::new(
+            BigUint64Array::from(&type_array[..]),
+            Uint8Array::from(&data_bytes[..]),
+        );
+
+        // Deserialize the function
+        let result = deserialize_result_internal(serialized_function).unwrap();
+
+        // Expected DeciResult::Function
+        let expected_body = "{\"type\":\"block\",\"id\":\"block-id\",\"args\":[{\"type\":\"function-call\",\"args\":[{\"type\":\"funcref\",\"args\":[\"+\"]},{\"type\":\"argument-list\",\"args\":[{\"type\":\"ref\",\"args\":[\"arg1\"]},{\"type\":\"ref\",\"args\":[\"arg2\"]}]}]}]}".to_string();
+
+        let expected = DeciResult::Function {
+            name: "add".to_string(),
+            argument_names: vec!["arg1".to_string(), "arg2".to_string()],
+            body: expected_body.clone(),
+        };
+
+        assert_eq!(result, expected);
     }
 
     #[wasm_bindgen_test]
