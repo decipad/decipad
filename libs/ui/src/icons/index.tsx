@@ -117,6 +117,7 @@ export { Play } from './Play';
 export { PointChart } from './PointChart';
 export { Question } from './Question';
 export { QuestionMark } from './QuestionMark';
+export { RainbowPalette } from './RainbowPalette';
 export { RadarChart } from './RadarChart';
 export { Redo } from './Redo';
 export { Refresh } from './Refresh';

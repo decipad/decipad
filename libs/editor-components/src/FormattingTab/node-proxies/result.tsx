@@ -9,7 +9,11 @@ import { setNodeProperty } from './utils';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { FC } from 'react';
 import { ProxyFormWrapper } from './ProxyFormWrapper';
-import { ProxyDropdownField, ProxyColorDropdownField } from '../proxy-fields';
+import {
+  ProxyDropdownField,
+  ProxyColorDropdownField,
+  ColorSwatchOrAuto,
+} from '../proxy-fields';
 import { capitalize } from 'lodash';
 
 export const resultConfig = {
@@ -18,7 +22,7 @@ export const resultConfig = {
   factory: createMultipleNodeProxyFactory({
     mapProperties: (node: DisplayElement) => ({
       formatting: node.formatting,
-      color: node.color,
+      color: (node.color ?? 'auto') as ColorSwatchOrAuto,
     }),
     actions: {
       setFormatting: (node, editor: MyEditor, formatting: ResultFormatting) =>
@@ -26,8 +30,14 @@ export const resultConfig = {
       setColor: (
         node: DisplayElement,
         editor: MyEditor,
-        color: string | undefined
-      ) => setNodeProperty(editor, node, 'color', color),
+        color: ColorSwatchOrAuto
+      ) =>
+        setNodeProperty(
+          editor,
+          node,
+          'color',
+          color === 'auto' ? undefined : color
+        ),
     },
   }),
 } satisfies ProxyFactoryConfig<any, any>;

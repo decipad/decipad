@@ -1,12 +1,13 @@
 import { ProxyDropdownField } from './ProxyDropdownField';
 import { colorSwatches } from '@decipad/ui';
-import { MultipleNodeProxyProperty, withDefault } from '../proxy';
 import { ProxyFieldProps } from './types';
-import { Palette } from 'libs/ui/src/icons';
+import { Palette, RainbowPalette } from 'libs/ui/src/icons';
 
-type ColorSwatch = keyof typeof colorSwatches;
+export type ColorSwatch = keyof typeof colorSwatches;
+export type ColorSwatchOrAuto = ColorSwatch | 'auto';
 
-const colorNames: Record<ColorSwatch, string> = {
+const colorNames: Record<ColorSwatchOrAuto, string> = {
+  auto: 'Default',
   Catskill: 'Gray',
   Sulu: 'Green',
   Sun: 'Yellow',
@@ -16,35 +17,36 @@ const colorNames: Record<ColorSwatch, string> = {
   Malibu: 'Blue',
 };
 
-const paletteIcon = (color: ColorSwatch) => (
-  <Palette css={{ height: '8px' }} color={colorSwatches[color].vivid.hex} />
-);
+const options: ColorSwatchOrAuto[] = [
+  'auto',
+  ...(Object.keys(colorSwatches) as ColorSwatch[]),
+];
+
+const paletteIcon = (color: ColorSwatchOrAuto) => {
+  if (color === 'auto') {
+    return <RainbowPalette css={{ height: '8px ' }} />;
+  }
+
+  return (
+    <Palette css={{ height: '8px' }} color={colorSwatches[color].vivid.hex} />
+  );
+};
 
 export const ProxyColorDropdownField = ({
   editor,
   label,
   property,
   onChange,
-  defaultColor = 'Catskill',
-}: ProxyFieldProps<string | undefined> & {
-  defaultColor?: ColorSwatch;
-}) => {
-  const propertyWithDefault = withDefault(
-    property,
-    defaultColor
-  ) as MultipleNodeProxyProperty<ColorSwatch>;
-
-  return (
-    <ProxyDropdownField<ColorSwatch>
-      editor={editor}
-      label={label}
-      property={propertyWithDefault}
-      options={Object.keys(colorSwatches) as ColorSwatch[]}
-      labelForValue={(color) => colorNames[color]}
-      iconForValue={paletteIcon}
-      variesIcon={paletteIcon(defaultColor)}
-      squareIcon={false}
-      onChange={onChange}
-    />
-  );
-};
+}: ProxyFieldProps<ColorSwatchOrAuto>) => (
+  <ProxyDropdownField<ColorSwatchOrAuto>
+    editor={editor}
+    label={label}
+    property={property}
+    options={options}
+    labelForValue={(color) => colorNames[color]}
+    iconForValue={paletteIcon}
+    variesIcon={paletteIcon('auto')}
+    squareIcon={false}
+    onChange={onChange}
+  />
+);

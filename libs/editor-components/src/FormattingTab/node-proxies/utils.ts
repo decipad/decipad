@@ -10,6 +10,7 @@ import {
   replaceNodeChildren,
   setNodes,
 } from '@udecode/plate-common';
+import { ColorSwatchOrAuto } from '../proxy-fields';
 
 export const setNodeProperty = <N extends MyNode, K extends keyof N>(
   editor: MyEditor,
@@ -40,7 +41,7 @@ export const mapVariableProperties = (node: VariableDefinitionElement) => {
   return {
     name: caption.children[0].text,
     variant: node.variant,
-    color: caption.color,
+    color: (caption.color ?? 'auto') as ColorSwatchOrAuto,
   };
 };
 
@@ -55,8 +56,14 @@ export const variableActions = {
   setColor: (
     node: VariableDefinitionElement,
     editor: MyEditor,
-    color: string | undefined
-  ) => setNodeProperty(editor, node.children[0], 'color', color),
+    color: ColorSwatchOrAuto
+  ) =>
+    setNodeProperty(
+      editor,
+      node.children[0],
+      'color',
+      color === 'auto' ? undefined : color
+    ),
 };
 
 const normalizeNumber = (value: string, allowNegative: boolean) => {
