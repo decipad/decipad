@@ -1,5 +1,5 @@
-import { useEditorChange } from '@decipad/editor-hooks';
-import { MyNode, useMyEditorRef } from '@decipad/editor-types';
+import { useExternalEditorChange } from '@decipad/editor-hooks';
+import { MyEditor, MyNode } from '@decipad/editor-types';
 import { ReactElement, useCallback, useMemo } from 'react';
 import { useBlockSelectionSelectors } from '@udecode/plate-selection';
 import { getSelectedNodes } from '@decipad/editor-utils';
@@ -15,14 +15,13 @@ const proxyFactoryMatchesNode = (
   node: MyNode
 ) => match(node, null as any, predicate);
 
-export const useFormattingTabForm = (): ReactElement | null => {
-  const editor = useMyEditorRef();
-
+export const useFormattingTabForm = (editor: MyEditor): ReactElement | null => {
   const selectedBlockIds = Array.from(
     useBlockSelectionSelectors().selectedIds()
   ) as string[];
 
-  const selectedNodes = useEditorChange(
+  const selectedNodes = useExternalEditorChange(
+    editor,
     useCallback(
       () => getSelectedNodes(editor, selectedBlockIds),
       [editor, selectedBlockIds]
@@ -34,7 +33,7 @@ export const useFormattingTabForm = (): ReactElement | null => {
    * nodes that have forms (i.e. nodes that don't have forms are ignored).
    */
   return useMemo(() => {
-    const selectedNodesWithProxies = selectedNodes.filter((node) =>
+    const selectedNodesWithProxies = (selectedNodes ?? []).filter((node) =>
       proxyFactories.some((factory) => proxyFactoryMatchesNode(factory, node))
     );
     if (!selectedNodesWithProxies.length) return null;
@@ -50,6 +49,6 @@ export const useFormattingTabForm = (): ReactElement | null => {
     const Form = proxyFormsByKey[proxyKey];
     const proxy = factory(selectedNodesWithProxies as any);
 
-    return <Form proxy={proxy as any} />;
-  }, [selectedNodes]);
+    return <Form proxy={proxy as any} editor={editor} />;
+  }, [editor, selectedNodes]);
 };

@@ -10,9 +10,10 @@ import { genericVariableConfig } from './genericVariable';
 
 export const VariableForm: FC<
   ProxyFormProps<typeof genericVariableConfig> & { children?: ReactNode }
-> = ({ proxy: { properties, actions, nodes }, children }) => (
+> = ({ editor, proxy: { properties, actions, nodes }, children }) => (
   <ProxyFormWrapper>
     <ProxyStringField
+      editor={editor}
       label="Variable name"
       property={properties.name}
       onChange={actions.setName}
@@ -20,6 +21,7 @@ export const VariableForm: FC<
     />
 
     <ProxyDropdownField
+      editor={editor}
       label="Visualization"
       property={properties.variant}
       onChange={actions.setVariant}
@@ -38,6 +40,7 @@ export const VariableForm: FC<
     {children}
 
     <ProxyColorDropdownField
+      editor={editor}
       label="Variable color"
       property={properties.color}
       onChange={actions.setColor}

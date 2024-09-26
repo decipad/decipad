@@ -33,10 +33,12 @@ export const resultConfig = {
 } satisfies ProxyFactoryConfig<any, any>;
 
 export const ResultForm: FC<ProxyFormProps<typeof resultConfig>> = ({
+  editor,
   proxy: { properties, actions },
 }) => (
   <ProxyFormWrapper>
     <ProxyDropdownField<ResultFormatting>
+      editor={editor}
       label="Number format"
       property={withDefault(properties.formatting, 'automatic')}
       onChange={actions.setFormatting}
@@ -45,6 +47,7 @@ export const ResultForm: FC<ProxyFormProps<typeof resultConfig>> = ({
     />
 
     <ProxyColorDropdownField
+      editor={editor}
       label="Result color"
       property={properties.color}
       onChange={actions.setColor}

@@ -21,6 +21,7 @@ const paletteIcon = (color: ColorSwatch) => (
 );
 
 export const ProxyColorDropdownField = ({
+  editor,
   label,
   property,
   onChange,
@@ -35,6 +36,7 @@ export const ProxyColorDropdownField = ({
 
   return (
     <ProxyDropdownField<ColorSwatch>
+      editor={editor}
       label={label}
       property={propertyWithDefault}
       options={Object.keys(colorSwatches) as ColorSwatch[]}

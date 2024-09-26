@@ -1,9 +1,9 @@
 import { MenuItem, DropdownField } from '@decipad/ui';
 import { ProxyFieldProps } from './types';
-import { useMyEditorRef } from '@decipad/editor-types';
 import { ReactNode } from 'react';
 
 export const ProxyDropdownField = <T extends string>({
+  editor,
   label,
   property,
   onChange,
@@ -19,7 +19,6 @@ export const ProxyDropdownField = <T extends string>({
   variesIcon?: ReactNode;
   squareIcon?: boolean;
 }) => {
-  const editor = useMyEditorRef();
   const varies = property === 'varies';
 
   const icon = varies ? variesIcon : iconForValue(property.value);

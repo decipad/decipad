@@ -45,7 +45,7 @@ export const sliderVariableConfig = {
 
 export const SliderVariableForm: FC<
   ProxyFormProps<typeof sliderVariableConfig>
-> = ({ proxy }) => {
+> = ({ editor, proxy }) => {
   const { properties, actions, nodes } = proxy;
 
   const validationErrors = useMemo(
@@ -64,9 +64,10 @@ export const SliderVariableForm: FC<
   );
 
   return (
-    <VariableForm proxy={proxy}>
+    <VariableForm editor={editor} proxy={proxy}>
       <InputFieldHorizontalGroup>
         <ProxyStringField
+          editor={editor}
           as={InputFieldHorizontal}
           label="Minimum value"
           property={properties.min}
@@ -76,6 +77,7 @@ export const SliderVariableForm: FC<
         />
 
         <ProxyStringField
+          editor={editor}
           as={InputFieldHorizontal}
           label="Maximum value"
           property={properties.max}
@@ -85,6 +87,7 @@ export const SliderVariableForm: FC<
         />
 
         <ProxyStringField
+          editor={editor}
           as={InputFieldHorizontal}
           label="Step size"
           property={properties.step}

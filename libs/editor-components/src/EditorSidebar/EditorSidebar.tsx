@@ -127,7 +127,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     [filteredTransformedItems]
   );
 
-  const formattingTabForm = useFormattingTabForm();
+  const formattingTabForm = useFormattingTabForm(editor);
 
   useEffect(() => {
     if (formattingTabForm !== null) {

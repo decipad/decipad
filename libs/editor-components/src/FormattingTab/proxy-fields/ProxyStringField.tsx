@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { useMyEditorRef } from '@decipad/editor-types';
 import { identity } from '@decipad/utils';
 import { InputField, InputFieldHorizontal } from '@decipad/ui';
 import { useStableCallback } from '@decipad/react-utils';
@@ -77,6 +76,7 @@ export interface ProxyStringFieldProps extends ProxyFieldProps<string> {
 }
 
 export const ProxyStringField = ({
+  editor,
   as: Component = InputField,
   label,
   property,
@@ -85,7 +85,6 @@ export const ProxyStringField = ({
   disabled,
   error,
 }: ProxyStringFieldProps) => {
-  const editor = useMyEditorRef();
   const varies = property === 'varies';
 
   const [value, setValue, { onFocus, onBlur, onSubmit }] = useWriteOnBlur(

@@ -1,4 +1,4 @@
-import { MyElement } from '@decipad/editor-types';
+import { MyEditor, MyElement } from '@decipad/editor-types';
 import { Predicate } from '@udecode/plate-common';
 import { MultipleNodeProxy } from '../proxy';
 import { FC } from 'react';
@@ -16,6 +16,7 @@ export type AnyProxyFactoryConfig = ProxyFactoryConfig<any, any>;
 
 export interface ProxyFormProps<T extends AnyProxyFactoryConfig> {
   proxy: ProxyForFactory<T>;
+  editor: MyEditor;
 }
 
 /**

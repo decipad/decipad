@@ -65,12 +65,13 @@ export const dropdownVariableConfig = {
 
 export const DropdownVariableForm: FC<
   ProxyFormProps<typeof dropdownVariableConfig>
-> = ({ proxy }) => {
+> = ({ editor, proxy }) => {
   const { properties, actions } = proxy;
 
   return (
-    <VariableForm proxy={proxy}>
+    <VariableForm editor={editor} proxy={proxy}>
       <ProxyDropdownField
+        editor={editor}
         label="Dropdown type"
         property={properties.dropdownType}
         onChange={actions.setDropdownType}
