@@ -190,18 +190,25 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
       types:
         this.types &&
         [...this.types].map((t) => {
-          if (!t || t.kind === 'anything') return { type: { type: 'string' } };
-          const kind = t.kind;
-          return {
-            type:
-              kind === 'date'
-                ? {
-                    type: kind,
-                    specificity: dateSpecificityToWasm(t.date),
-                  }
-                : { type: kind },
-            unit: 'unit' in t ? t.unit ?? undefined : undefined,
-          };
+          if (!t) return { type: { type: 'string' } };
+          switch (t.kind) {
+            case 'date':
+              return {
+                type: {
+                  type: t.kind,
+                  specificity: dateSpecificityToWasm(t.date),
+                },
+              };
+            case 'string':
+            case 'number':
+            case 'boolean':
+              return {
+                type: { type: t.kind },
+                unit: 'unit' in t ? t.unit ?? undefined : undefined,
+              };
+            default:
+              return { type: { type: 'string' } };
+          }
         }),
     });
   }
