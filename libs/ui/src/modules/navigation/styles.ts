@@ -28,6 +28,10 @@ type IconOuterWrapperProps = {
   hasOver?: boolean;
 };
 
+type TextWrapperProps = {
+  isSelected?: boolean;
+};
+
 export const NavigationSidebarWrapperStyles = styled.div(
   {
     position: 'relative',
@@ -151,28 +155,34 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   },
 ]);
 
-export const TextWrapper = styled.p(p14Medium, {
-  lineHeight: 1,
-  display: 'inline-block',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-  gap: 4,
-  color: 'inherit',
-  // some things about our font are just weird, you can't fix that
-  paddingTop: 0.5,
-  textOverflow: 'ellipsis',
-  // this is needed to make the text overflow work
-  maxWidth: '164px',
-  whiteSpace: 'nowrap',
-  // just in case...
-  overflow: 'hidden',
+export const TextWrapper = styled.p<TextWrapperProps>((props) => [
+  p14Medium,
+  {
+    lineHeight: 1,
+    display: 'inline-block',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 4,
+    color: 'inherit',
+    // some things about our font are just weird, you can't fix that
+    paddingTop: 0.5,
+    textOverflow: 'ellipsis',
+    // this is needed to make the text overflow work
+    maxWidth: '170px',
+    whiteSpace: 'nowrap',
+    // just in case...
+    overflow: 'hidden',
 
-  '& > svg': {
-    width: 16,
-    height: 16,
-    color: cssVar('textSubdued'),
+    '& > svg': {
+      width: 16,
+      height: 16,
+      color: cssVar('textSubdued'),
+    },
   },
-});
+  props.isSelected && {
+    color: cssVar('textTitle'),
+  },
+]);
 
 export const NavigationTitleInnerWrapper = styled.div({
   display: 'flex',
@@ -182,15 +192,15 @@ export const NavigationTitleInnerWrapper = styled.div({
 export const NavigationTitleWrapper = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
+  marginBottom: '8px',
 });
 
 export const NavigationTitle = styled.p([
   p14Bold,
   {
     color: cssVar('textHeavy'),
-    lineHeight: '30px',
+    lineHeight: '24px',
     flexShrink: 0,
-    paddingBottom: 8,
     display: 'inline',
   },
 ]);
@@ -204,6 +214,6 @@ export const EllipsisWrapper = styled.div({
 
 export const UnsectionedNotebooksWrapper = styled.div({
   width: '100%',
-  overflowY: 'auto',
-  maxHeight: '220px',
+  // overflowY: 'auto',
+  // maxHeight: '220px',
 });

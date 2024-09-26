@@ -224,7 +224,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                               <Styled.IconWrapper>
                                 <Sheet />
                               </Styled.IconWrapper>
-                              <Styled.TextWrapper>
+                              <Styled.TextWrapper
+                                isSelected={notebook.id === notebookId}
+                              >
                                 {notebook.name}
                               </Styled.TextWrapper>
                             </Styled.ItemWrapper>
@@ -306,8 +308,19 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           </Styled.UnsectionedNotebooksWrapper>
         </NavigationList>
       )}
-      <div css={{ padding: '10px 0' }}>
+      <div css={{ padding: '12px 0' }}>
         <Divider />
+      </div>
+      <div css={{ marginBottom: '8px' }}>
+        <SearchFieldWithDropdown
+          searchTerm={search}
+          onSearchChange={(newValue) => {
+            setSearch(newValue.toLocaleLowerCase());
+          }}
+          placeholder="Search"
+          icon={<MagnifyingGlass />}
+          hasGreyBackGround={true}
+        />
       </div>
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitleInnerWrapper
@@ -325,16 +338,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           <Styled.TooltipText>New Variable</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>
-      <SearchFieldWithDropdown
-        searchTerm={search}
-        onSearchChange={(newValue) => {
-          setSearch(newValue.toLocaleLowerCase());
-        }}
-        placeholder="Search"
-        icon={<MagnifyingGlass />}
-        hasGreyBackGround={true}
-      />
-      {numberCatalog}
+      {isNotebookDataExpanded && numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
 };
