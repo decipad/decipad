@@ -30,6 +30,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebookId,
   workspaces,
   actions,
+  search,
+  setSearch,
   toggleAddNewVariable,
 }) => {
   // todo: this should be a query for only sections
@@ -71,6 +73,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         onDuplicate={onDuplicate}
         actions={actions}
         toggleAddNewVariable={toggleAddNewVariable}
+        search={search}
+        setSearch={setSearch}
       />
     </ErrorBoundary>
   );

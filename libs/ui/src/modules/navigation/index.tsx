@@ -16,9 +16,15 @@ import {
   CaretDown,
   CaretRight,
   FolderOpen,
+  MagnifyingGlass,
 } from '../../icons';
 import { hexToOpaqueColor } from '../../primitives';
-import { Divider, Spinner, Tooltip } from '../../shared';
+import {
+  Divider,
+  SearchFieldWithDropdown,
+  Spinner,
+  Tooltip,
+} from '../../shared';
 import { Anchor, colorSwatches, DNDItemTypes } from '../../utils';
 import { NavigationList } from '../workspace/NavigationList/NavigationList';
 import { SectionItem } from '../workspace/SectionItem/SectionItem';
@@ -39,6 +45,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   actions,
   onDuplicate,
   toggleAddNewVariable,
+  search,
+  setSearch,
 }) => {
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
@@ -317,6 +325,15 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           <Styled.TooltipText>New Variable</Styled.TooltipText>
         </Tooltip>
       </Styled.NavigationTitleWrapper>
+      <SearchFieldWithDropdown
+        searchTerm={search}
+        onSearchChange={(newValue) => {
+          setSearch(newValue.toLocaleLowerCase());
+        }}
+        placeholder="Search"
+        icon={<MagnifyingGlass />}
+        hasGreyBackGround={true}
+      />
       {numberCatalog}
     </Styled.NavigationSidebarWrapperStyles>
   );
