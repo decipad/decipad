@@ -182,13 +182,13 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
 const Preview: FC<ConnectionProps> = (props) => {
   const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
-  if (!isDataDrawerOpen) {
+  if (!isDataDrawerOpen || props.stage !== 'map') {
     return null;
   }
 
   return (
     <>
-      {props.stage === 'map' && <SidebarPreviewActions {...props} />}
+      <SidebarPreviewActions {...props} />
       {createPortal(
         <PortalledPreview {...props} />,
         document.getElementById('integrations-portal')!

@@ -6,13 +6,39 @@ import { CSVConnection } from './csv';
 import { SQLConnection } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
+import { EmptyDataSet } from '@decipad/ui';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { createPortal } from 'react-dom';
 
-// Component used for different types of connection. A bridge.
-export const Connection: FC<ConnectionProps> = (props) => {
-  if (props.stage !== 'connect') {
+const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
+  switch (props.connectionType) {
+    case 'csv':
+    case 'gsheets':
+    case 'notion':
+      return <EmptyDataSet />;
+    case 'codeconnection':
+      return <>for code connections</>;
+    case 'mysql':
+      return <>for code connections</>;
+    default:
+      return null;
+  }
+};
+
+const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+
+  if (!isDataDrawerOpen) {
     return null;
   }
 
+  return createPortal(
+    <ConnectionDataDrawer {...props} />,
+    document.getElementById('integrations-portal')!
+  );
+};
+
+const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
       return <CodeConnection {...props} />;
@@ -27,4 +53,18 @@ export const Connection: FC<ConnectionProps> = (props) => {
     default:
       return null;
   }
+};
+
+// Component used for different types of connection. A bridge.
+export const Connection: FC<ConnectionProps> = (props) => {
+  if (props.stage !== 'connect') {
+    return null;
+  }
+
+  return (
+    <>
+      <ConnectionSidebar {...props} />
+      <ConnectionDataDrawerPortal {...props} />
+    </>
+  );
 };
