@@ -1,38 +1,36 @@
 import { bench, describe } from 'vitest';
-import { deserializeResult, SerializedResult, serializeResult } from '.';
-import { Result, SerializedType } from '@decipad/language-interfaces';
+import { deserializeResult, serializeResult } from '.';
 import { N } from '@decipad/number';
+import { Result } from 'libs/language-interfaces/src/Result';
 import { computeBackendSingleton } from '../index';
 
 describe('serializeResult', async () => {
-  const bool = {
-    type: 'boolean',
-    value: true,
-  } as Result.Boolean;
-
   bench('boolean', () => {
-    serializeResult(bool);
+    serializeResult({
+      type: { kind: 'boolean' },
+      value: true,
+    });
   });
 
-  const num = {
-    type: 'number',
+  const num: Result<'number'> = {
+    type: { kind: 'number' },
     value: N({ n: 1n, d: 2n, s: 1n, infinite: false }),
-  } as Result.Number;
+  };
 
   bench('number', () => {
     serializeResult(num);
   });
 
-  const string = {
-    type: 'string',
+  const string: Result<'string'> = {
+    type: { kind: 'string' },
     value: 'hello',
-  } as Result.String;
+  };
 
   bench('string', () => {
     serializeResult(string);
   });
 
-  const boolCol10_000 = {
+  const boolCol10_000: Result<'materialized-column'> = {
     type: {
       kind: 'materialized-column',
       indexedBy: 'number',
@@ -40,13 +38,13 @@ describe('serializeResult', async () => {
     },
     value: new Array(10_000).fill(true),
     meta: undefined,
-  } as Result.AnyResult;
+  };
 
   bench('column of 10,000 bools', () => {
     serializeResult(boolCol10_000);
   });
 
-  const numCol10_000 = {
+  const numCol10_000: Result<'materialized-column'> = {
     type: {
       kind: 'materialized-column',
       indexedBy: 'number',
@@ -54,13 +52,13 @@ describe('serializeResult', async () => {
     },
     value: new Array(10_000).fill(N({ n: 1n, d: 2n, s: 1n, infinite: false })),
     meta: undefined,
-  } as Result.AnyResult;
+  };
 
   bench('column of 10,000 numbers', () => {
     serializeResult(numCol10_000);
   });
 
-  const stringCol10_000 = {
+  const stringCol10_000: Result<'materialized-column'> = {
     type: {
       kind: 'materialized-column',
       indexedBy: 'number',
@@ -68,7 +66,7 @@ describe('serializeResult', async () => {
     },
     value: new Array(10_000).fill('hello'),
     meta: undefined,
-  } as Result.AnyResult;
+  };
 
   bench('column of 10,000 strings', () => {
     serializeResult(stringCol10_000);
@@ -142,7 +140,7 @@ describe('deserializeResult', async () => {
   }
 
   bench('column of 10,000 strings', () => {
-    const res = deserializeResult(stringCol10_000);
+    deserializeResult(stringCol10_000);
   });
 
   const numCol10_000 = {
