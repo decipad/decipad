@@ -1,3 +1,4 @@
+import { useEffect, useCallback, useContext, useMemo, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { type MyEditor, type SlashCommand } from '@decipad/editor-types';
@@ -9,11 +10,11 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
+  EditorSidebarTab,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import type { FC } from 'react';
-import { useCallback, useContext, useMemo, useState } from 'react';
 import { catalogDebounceTimeMs } from '../utils';
 import { catalogItems } from '../utils/catalogItems';
 import { groupByTab } from '../utils/groupByTab';
@@ -25,7 +26,7 @@ import {
   blockSelectionStore,
   useBlockSelectionSelectors,
 } from '@udecode/plate-selection';
-import { FormattingTab } from '../FormattingTab';
+import { FormattingTab, useFormattingTabForm } from '../FormattingTab';
 
 interface EditorSidebarProps {
   notebookId: string;
@@ -38,6 +39,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   editor,
   controller,
 }) => {
+  const [selectedTab, setSelectedTab] = useState<EditorSidebarTab>('block');
   const notebookMetaData = useNotebookMetaData();
 
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
@@ -124,9 +126,20 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     () => groupByTab(filteredTransformedItems),
     [filteredTransformedItems]
   );
+
+  const formattingTabForm = useFormattingTabForm();
+
+  useEffect(() => {
+    if (formattingTabForm !== null) {
+      setSelectedTab('format');
+    }
+  }, [formattingTabForm]);
+
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
+        selectedTab={selectedTab}
+        onSelectTab={setSelectedTab}
         items={filteredTransformedItems}
         search={search}
         setSearch={setSearch}
@@ -144,7 +157,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           onExecute={myOnExec}
           search={search}
         />
-        <FormattingTab />
+        <FormattingTab form={formattingTabForm} />
       </UIEditorSidebar>
     </ErrorBoundary>
   );

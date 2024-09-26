@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SearchFieldWithDropdown } from 'libs/ui/src/shared/molecules';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import { Formula, MagnifyingGlass, Sheet, ShowMore } from '../../../icons';
 import {
   SidebarIcon,
@@ -15,13 +15,15 @@ import {
   sidebarContentStyles,
   sidebarWrapperStyles,
 } from './styles';
-import { EditorSidebarProps, SelectedTab } from './types';
+import { EditorSidebarProps, EditorSidebarTab } from './types';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
-const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable', 'format'];
+export type { EditorSidebarTab };
 
-const getTriggerMetaForTab = (tab: SelectedTab) => {
+const AVAILABLE_TABS: EditorSidebarTab[] = ['block', 'variable', 'format'];
+
+const getTriggerMetaForTab = (tab: EditorSidebarTab) => {
   switch (tab) {
     case 'variable':
       return {
@@ -51,21 +53,22 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
 };
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
+  selectedTab,
+  onSelectTab,
   children,
   search,
   setSearch,
 }) => {
   const [variable, block, format] = children;
-  const [activeTab, setActiveTab] = useState<SelectedTab>('block');
 
   return (
     <div css={sidebarColumnStyles} data-testid="editor-sidebar">
       <TabsRoot
         styles={sidebarWrapperStyles}
-        defaultValue={activeTab}
+        defaultValue={selectedTab}
         onValueChange={(newValue: string) => {
-          if (AVAILABLE_TABS.includes(newValue as SelectedTab)) {
-            setActiveTab(newValue as SelectedTab);
+          if (AVAILABLE_TABS.includes(newValue as EditorSidebarTab)) {
+            onSelectTab(newValue as EditorSidebarTab);
           } else {
             console.warn('Invalid tab value:', newValue);
           }
@@ -95,14 +98,14 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             })}
           </TabsList>
 
-          {activeTab !== 'format' && (
+          {selectedTab !== 'format' && (
             <SearchFieldWithDropdown
               searchTerm={search}
               onSearchChange={(newValue) => {
                 setSearch(newValue.toLocaleLowerCase());
               }}
               placeholder={
-                activeTab === 'variable'
+                selectedTab === 'variable'
                   ? 'Search for variables...'
                   : 'Search for blocks...'
               }
