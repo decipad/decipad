@@ -1,4 +1,11 @@
-import { useEffect, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { type MyEditor, type SlashCommand } from '@decipad/editor-types';
@@ -129,11 +136,15 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
 
   const formattingTabForm = useFormattingTabForm(editor);
 
-  useEffect(() => {
-    if (formattingTabForm !== null) {
+  // Switch to the format tab if a form becomes available
+  const hasFormattingTab = formattingTabForm !== null;
+  const previousHasFormattingTab = useRef(hasFormattingTab);
+  useLayoutEffect(() => {
+    if (hasFormattingTab && !previousHasFormattingTab.current) {
       setSelectedTab('format');
     }
-  }, [formattingTabForm]);
+    previousHasFormattingTab.current = hasFormattingTab;
+  }, [hasFormattingTab]);
 
   return (
     <ErrorBoundary fallback={<></>}>
