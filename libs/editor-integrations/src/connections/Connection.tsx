@@ -3,10 +3,10 @@ import type { ConnectionProps } from './types';
 
 import { CodeConnection } from './code';
 import { CSVConnection } from './csv';
-import { SQLConnection } from './sql';
+import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
-import { EmptyDataSet } from '@decipad/ui';
+import { EmptyDataSet, Logs } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { createPortal } from 'react-dom';
 
@@ -41,9 +41,14 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
-      return <>what to do here</>;
+      return <Logs logs={props.info} />;
     case 'mysql':
-      return <>what to do here</>;
+      return (
+        <>
+          <SQLConnectionPicker {...props} />
+          <Logs logs={props.info} />
+        </>
+      );
     case 'notion':
       return <NotionConnection {...props} />;
     case 'gsheets':

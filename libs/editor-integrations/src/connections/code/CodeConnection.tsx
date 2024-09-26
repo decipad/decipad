@@ -9,11 +9,7 @@ import { assertInstanceOf } from '@decipad/utils';
 import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
 
-export const CodeConnection: FC<ConnectionProps> = ({
-  runner,
-  info,
-  onRun,
-}) => {
+export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
   assertInstanceOf(runner, CodeRunner);
 
   const [code, setCode] = useState(runner.code);
@@ -28,7 +24,6 @@ export const CodeConnection: FC<ConnectionProps> = ({
           runner.code = newCode;
           setCode(newCode);
         }}
-        log={info}
       />
       <TextAndIconButton
         text="Run"

@@ -14,49 +14,54 @@ import styled from '@emotion/styled';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
-export const SQLConnection: FC<ConnectionProps> = ({
-  runner,
-  workspaceId,
+export const SQLConnectionPicker: FC<ConnectionProps> = ({
   externalData,
   setExternalData,
-  onRun,
-  info,
+  workspaceId,
+  runner,
 }) => {
   assertInstanceOf(runner, URLRunner);
 
+  const conn = useWorkspaceConnections(workspaceId, SQL);
   const nav = useNavigate();
 
-  const conn = useWorkspaceConnections(workspaceId, SQL);
+  return (
+    <div>
+      <OptionsList
+        name={externalData?.dataSourceName ?? undefined}
+        label="Select SQL Connection"
+        selections={conn.map((c) => ({
+          ...c,
+          name: c.dataSourceName ?? '',
+        }))}
+        onSelect={(c) => {
+          runner.setUrl(c.dataUrl!);
+          setExternalData(c);
+        }}
+        extraOption={{
+          label: '+ SQL Connection',
+          callback() {
+            nav(
+              workspaces({})
+                .workspace({ workspaceId })
+                .connections({})
+                .sqlConnections({}).$
+            );
+          },
+        }}
+      />
+    </div>
+  );
+};
+
+export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun, info }) => {
+  assertInstanceOf(runner, URLRunner);
+
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.getQuery());
 
   return (
     <SQLConnectionWrapper>
-      <div>
-        <OptionsList
-          name={externalData?.dataSourceName ?? undefined}
-          label="Select SQL Connection"
-          selections={conn.map((c) => ({
-            ...c,
-            name: c.dataSourceName ?? '',
-          }))}
-          onSelect={(c) => {
-            runner.setUrl(c.dataUrl!);
-            setExternalData(c);
-          }}
-          extraOption={{
-            label: '+ SQL Connection',
-            callback() {
-              nav(
-                workspaces({})
-                  .workspace({ workspaceId })
-                  .connections({})
-                  .sqlConnections({}).$
-              );
-            },
-          }}
-        />
-      </div>
       <CodeEditor
         code={query}
         setCode={(q) => {
