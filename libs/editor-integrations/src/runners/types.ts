@@ -323,7 +323,6 @@ export class LegacyRunner
             return resolve(error);
           }
           if (res.loading == null || res.loading || !res.result) {
-            (await unsubPromise)();
             return;
           }
           const computer = getNotebookStore(this.padId!).getState().computer!;
