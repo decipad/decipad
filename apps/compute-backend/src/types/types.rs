@@ -70,4 +70,9 @@ pub enum DeciResult {
     Row(Row),
     TypeError,
     Pending,
+    Function {
+        name: String,
+        argument_names: Vec<String>,
+        body: String,
+    },
 }

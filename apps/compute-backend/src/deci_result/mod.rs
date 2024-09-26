@@ -60,7 +60,8 @@ enum ResultType {
     Pending = 10,
     ArbitraryFraction = 11,
     Tree = 12,
-    Undefined = 13,
+    Function = 13,
+    Undefined = 14,
 }
 
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
@@ -333,6 +334,27 @@ fn serialize_result_iter(
                     0,
                 ]);
             }
+
+            DeciResult::Function {
+                name,
+                argument_names,
+                body,
+            } => {
+                type_array.extend_from_slice(&[
+                    ResultType::Function as usize,
+                    0, // placeholder value
+                    argument_names.len(),
+                ]);
+
+                next_results.push(Some(DeciResult::String(name.clone())));
+
+                for arg_name in &argument_names {
+                    next_results.push(Some(DeciResult::String(arg_name.clone())));
+                }
+
+                next_results.push(Some(DeciResult::String(body.clone())));
+            }
+
             DeciResult::Pending => {
                 type_array.extend_from_slice(&[
                     ResultType::Pending as usize,
@@ -353,6 +375,7 @@ fn serialize_result_iter(
             && type_array[i] != ResultType::Table as usize
             && type_array[i] != ResultType::Row as usize
             && type_array[i] != ResultType::Tree as usize
+            && type_array[i] != ResultType::Function as usize
         {
             continue;
         }
@@ -732,6 +755,52 @@ fn deserialize_data_iter(
                 cells,
             })))
         }
+        ResultType::Function => {
+            let arg_count = length as usize;
+
+            // Deserialize function name
+            let name_result =
+                deserialize_data_iter(data, type_description, type_description_pointer + 1)?;
+            let name = match name_result {
+                Some(DeciResult::String(name)) => name,
+                _ => return Err(JsValue::from_str("Function name is not a string")),
+            };
+
+            // Deserialize argument names
+            let mut argument_names = Vec::with_capacity(arg_count);
+            for i in 0..arg_count {
+                let arg_result = deserialize_data_iter(
+                    data,
+                    type_description,
+                    type_description_pointer + 2 + i,
+                )?;
+                match arg_result {
+                    Some(DeciResult::String(arg_name)) => {
+                        argument_names.push(arg_name);
+                    }
+                    _ => {
+                        return Err(JsValue::from_str("Function argument name is not a string"));
+                    }
+                }
+            }
+
+            // Deserialize function body
+            let body_result = deserialize_data_iter(
+                data,
+                type_description,
+                type_description_pointer + 2 + arg_count,
+            )?;
+            let body = match body_result {
+                Some(DeciResult::String(body)) => body,
+                _ => return Err(JsValue::from_str("Function body is not a string")),
+            };
+
+            Ok(Some(DeciResult::Function {
+                name,
+                argument_names,
+                body,
+            }))
+        }
         ResultType::TypeError => Ok(Some(DeciResult::TypeError)),
         ResultType::Pending => Ok(Some(DeciResult::Pending)),
     }
@@ -755,7 +824,8 @@ fn decode_number(number: u64) -> (bool, ResultType) {
         10 => ResultType::Pending,
         11 => ResultType::ArbitraryFraction,
         12 => ResultType::Tree,
-        13 => ResultType::Undefined,
+        13 => ResultType::Function,
+        14 => ResultType::Undefined,
         _ => panic!("Invalid ResultType value: {}", original_number),
     };
 
@@ -1311,6 +1381,74 @@ mod serialize_result_tests {
                 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1,
             ]
         );
+    }
+
+    #[wasm_bindgen_test]
+    fn test_serialize_function() {
+        // Construct the AST.Block equivalent in Rust
+        // Here, we'll represent the AST as a JSON string to match the TypeScript example
+        let block = serde_json::json!({
+            "type": "block",
+            "id": "block-id",
+            "args": [
+                {
+                    "type": "function-call",
+                    "args": [
+                        { "type": "funcref", "args": ["+"] },
+                        {
+                            "type": "argument-list",
+                            "args": [
+                                { "type": "ref", "args": ["arg1"] },
+                                { "type": "ref", "args": ["arg2"] },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        });
+
+        // Serialize the block to a JSON string
+        let body = serde_json::to_string(&block).unwrap();
+
+        // Construct the DeciResult::Function
+        let function_result = DeciResult::Function {
+            name: "add".to_string(),
+            argument_names: vec!["arg1".to_string(), "arg2".to_string()],
+            body: body.clone(),
+        };
+
+        // Serialize the result
+        let serialized = serialize_result_internal(function_result).unwrap();
+
+        // Expected serialized type array and data array
+        let expected_type_array = vec![
+            13,
+            1,
+            2, // ResultType::Function, offset placeholder, arg_count
+            3,
+            0,
+            3, // ResultType::String, offset, length ('add')
+            3,
+            3,
+            4, // ResultType::String, offset, length ('arg1')
+            3,
+            7,
+            4, // ResultType::String, offset, length ('arg2')
+            3,
+            11,
+            body.len(), // ResultType::String, offset, length (body)
+        ];
+
+        // Build the expected data array
+        let mut expected_data = Vec::new();
+        expected_data.extend_from_slice(b"add");
+        expected_data.extend_from_slice(b"arg1");
+        expected_data.extend_from_slice(b"arg2");
+        expected_data.extend_from_slice(body.as_bytes());
+
+        // Verify the serialized type array and data array
+        assert_eq!(serialized.type_array().to_vec(), expected_type_array);
+        assert_eq!(serialized.data().to_vec(), expected_data);
     }
 
     #[wasm_bindgen_test]
