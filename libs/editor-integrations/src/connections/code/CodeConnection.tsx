@@ -7,6 +7,7 @@ import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
 import { ConnectionProps } from '../types';
+import styled from '@emotion/styled';
 
 export const CodeConnection: FC<ConnectionProps> = ({
   runner,
@@ -19,7 +20,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
   const { queries } = useResourceUsage();
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <CodeConnectionWrapper>
       <CodeEditor
         lang="javascript"
         code={code}
@@ -39,6 +40,13 @@ export const CodeConnection: FC<ConnectionProps> = ({
       >
         <Play />
       </TextAndIconButton>
-    </div>
+    </CodeConnectionWrapper>
   );
 };
+
+const CodeConnectionWrapper = styled.div({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});

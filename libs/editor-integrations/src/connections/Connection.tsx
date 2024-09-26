@@ -17,9 +17,9 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
     case 'notion':
       return <EmptyDataSet />;
     case 'codeconnection':
-      return <>for code connections</>;
+      return <CodeConnection {...props} />;
     case 'mysql':
-      return <>for code connections</>;
+      return <SQLConnection {...props} />;
     default:
       return null;
   }
@@ -41,9 +41,9 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
-      return <CodeConnection {...props} />;
+      return <>what to do here</>;
     case 'mysql':
-      return <SQLConnection {...props} />;
+      return <>what to do here</>;
     case 'notion':
       return <NotionConnection {...props} />;
     case 'gsheets':

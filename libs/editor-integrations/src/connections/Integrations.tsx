@@ -444,6 +444,10 @@ const ActiveDataSets: FC<{
 }> = ({ workspaceId, onSelectDataset }) => {
   const dataSets = useWorkspaceDatasets(workspaceId);
 
+  if (dataSets.length === 0) {
+    return null;
+  }
+
   return (
     <div
       css={{

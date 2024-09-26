@@ -10,6 +10,7 @@ import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
 import { URLRunner } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
+import styled from '@emotion/styled';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -30,7 +31,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const [query, setQuery] = useState(runner.getQuery());
 
   return (
-    <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <SQLConnectionWrapper>
       <div>
         <OptionsList
           name={externalData?.dataSourceName ?? undefined}
@@ -75,6 +76,13 @@ export const SQLConnection: FC<ConnectionProps> = ({
       >
         <Play />
       </TextAndIconButton>
-    </div>
+    </SQLConnectionWrapper>
   );
 };
+
+const SQLConnectionWrapper = styled.div({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
