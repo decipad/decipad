@@ -645,7 +645,7 @@ describe('serializeResult', () => {
     expect(chunk(result.type, 3)).toEqual([
       [12n, 1n, 7n], // tree
       [0n, 0n, 1n], // root
-      [13n, 0n, 0n], // root aggregation
+      [14n, 0n, 0n], // root aggregation
       [11n, 1n, 10n], // originalCardinality
       [11n, 11n, 10n], // column length
       [3n, 21n, 4n], // Col1 name
@@ -692,7 +692,7 @@ describe('serializeResult', () => {
     expect(chunk(result.type, 3)).toEqual([
       [12n, 1n, 9n], // tree
       [0n, 0n, 1n], // root
-      [13n, 0n, 0n], // root aggregation
+      [14n, 0n, 0n], // root aggregation
       [11n, 1n, 10n], // originalCardinality
       [11n, 11n, 10n], // column length
       [3n, 21n, 4n], // Col1 name
@@ -701,12 +701,12 @@ describe('serializeResult', () => {
       [12n, 10n, 5n], // tree 1
       [12n, 15n, 5n], // tree 2
       [11n, 45n, 10n],
-      [13n, 0n, 0n],
+      [14n, 0n, 0n],
       [11n, 55n, 10n],
       [11n, 65n, 10n],
       [11n, 75n, 10n],
       [11n, 85n, 10n],
-      [13n, 0n, 0n],
+      [14n, 0n, 0n],
       [11n, 95n, 10n],
       [11n, 105n, 10n],
       [11n, 115n, 10n],
@@ -1659,5 +1659,54 @@ describe('deserializeResult', () => {
       type: { kind: 'pending' },
       value: undefined,
     });
+  });
+
+  it('should deserialize a function', () => {
+    const serializedFunction = {
+      type: BigUint64Array.from([
+        ...[13n, 1n, 2n],
+        // function name
+        ...[3n, 0n, 3n],
+        ...[3n, 3n, 4n],
+        ...[3n, 7n, 4n],
+        ...[3n, 11n, 203n],
+      ]),
+      data: new TextEncoder().encode(
+        'addarg1arg2{"type":"block","id":"block-id","args":[{"type":"function-call","args":[{"type":"funcref","args":["+"]},{"type":"argument-list","args":[{"type":"ref","args":["arg1"]},{"type":"ref","args":["arg2"]}]}]}]}'
+      ),
+    };
+    console.log('serializedFunction', serializedFunction);
+    const result = deserializeResult(serializedFunction);
+
+    const expected = {
+      type: {
+        kind: 'function',
+        name: 'add',
+      },
+      value: {
+        argumentNames: ['arg1', 'arg2'],
+        // N.B. we're not testing for getData here because it makes the tests fail. But maybe we should be?
+        body: {
+          type: 'block',
+          id: 'block-id',
+          args: [
+            {
+              type: 'function-call',
+              args: [
+                { type: 'funcref', args: ['+'] },
+                {
+                  type: 'argument-list',
+                  args: [
+                    { type: 'ref', args: ['arg1'] },
+                    { type: 'ref', args: ['arg2'] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    expect(result).toMatchObject(expected);
   });
 });

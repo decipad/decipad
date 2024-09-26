@@ -13,8 +13,8 @@ import { columnToMeta } from './columnToMeta';
 import { oneResultToResult } from './oneResultToResult';
 import { getResultGenerator } from '@decipad/language-types';
 import { all } from '@decipad/generator-utils';
-import { Result, SerializedType } from '@decipad/language-interfaces';
-import { TreeColumn } from 'libs/language-interfaces/src/Value';
+import { AST, SerializedType } from '@decipad/language-interfaces';
+import { FunctionValue, TreeColumn } from 'libs/language-interfaces/src/Value';
 import { Tree } from 'libs/language-types/src/Value';
 
 const FULL_BYTE = 0xff;
@@ -646,6 +646,9 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
       result = ResultType.Tree;
       break;
     case 13:
+      result = ResultType.Function;
+      break;
+    case 14:
       result = ResultType.Undefined;
       break;
     default:
@@ -725,6 +728,11 @@ const deserializeResultIter = (
   const offset = Number(typeDescription[3 * typeDescriptionPointer + 1]);
   const length = Number(typeDescription[3 * typeDescriptionPointer + 2]);
 
+  console.log(
+    'resultType',
+    typeDescription[3 * typeDescriptionPointer],
+    decodeNumber(typeDescription[3 * typeDescriptionPointer])
+  );
   switch (resultType) {
     case ResultType.Boolean: {
       return {
@@ -1103,6 +1111,67 @@ const deserializeResultIter = (
         },
         value: rowCells,
         meta: undefined,
+      };
+    }
+
+    case ResultType.Function: {
+      const argCount = Number(typeDescription[3 * typeDescriptionPointer + 2]);
+
+      console.log('1');
+      // get function name
+      const nameResult = deserializeResultIter(
+        data,
+        typeDescription,
+        typeDescriptionPointer + 1
+      );
+      if (nameResult?.type.kind !== 'string') {
+        throw new Error('Function name is not a string');
+      }
+      const fnName = (nameResult as Result<'string'>).value;
+
+      // get function arguments
+      const argNames: string[] = [];
+      const argsOffset = typeDescriptionPointer + 2;
+      for (let i = 0; i < argCount; i++) {
+        console.log('2', i);
+        const argResult = deserializeResultIter(
+          data,
+          typeDescription,
+          argsOffset + i
+        );
+        if (argResult?.type.kind !== 'string') {
+          throw new Error('function argument name is not a string.');
+        }
+        argNames.push((argResult as Result<'string'>).value);
+      }
+
+      console.log('3');
+      // get function body and deserialize
+      const fnBodyResult = deserializeResultIter(
+        data,
+        typeDescription,
+        typeDescriptionPointer + 2 + argCount
+      );
+      if (nameResult?.type.kind !== 'string') {
+        throw new Error('Function body is not a string');
+      }
+      const fnBodyString = (fnBodyResult as Result<'string'>).value;
+      let fnBody: AST.Block;
+      try {
+        fnBody = JSON.parse(fnBodyString);
+      } catch (e) {
+        throw new Error('Funciton body string is not valid JSON.');
+      }
+
+      return {
+        type: { kind: 'function', name: fnName },
+        value: {
+          argumentNames: argNames,
+          body: fnBody,
+          async getData() {
+            return this as FunctionValue;
+          },
+        },
       };
     }
 
