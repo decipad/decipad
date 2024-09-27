@@ -310,9 +310,11 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
             </Styled.Status>
           </Styled.TitleContainer>
           {UndoButtons}
-          <Styled.EllipsisButtonContainer>
-            {NotebookOptions}
-          </Styled.EllipsisButtonContainer>
+          {NotebookOptions && (
+            <Styled.EllipsisButtonContainer>
+              {NotebookOptions}
+            </Styled.EllipsisButtonContainer>
+          )}
         </Styled.LeftContainer>
 
         <Styled.RightContainer>
@@ -377,9 +379,11 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           <Styled.HiddenFromSmallScreens>
             <Styled.AiContainer>{AiModeSwitch}</Styled.AiContainer>
           </Styled.HiddenFromSmallScreens>
-          <Styled.EllipsisButtonContainer>
-            {NotebookOptions}
-          </Styled.EllipsisButtonContainer>
+          {NotebookOptions && (
+            <Styled.EllipsisButtonContainer>
+              {NotebookOptions}
+            </Styled.EllipsisButtonContainer>
+          )}
         </Styled.LeftContainer>
         <Styled.RightContainer>
           <NotebookAuthors {...authors} />

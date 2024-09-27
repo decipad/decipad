@@ -35,6 +35,7 @@ import {
 
 export interface TopbarProps {
   readonly notebookId: string;
+  readonly aliasId?: string;
   readonly docsync: DocSyncEditor | undefined;
 }
 
@@ -57,7 +58,8 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  *
  * Responsible for loading topbar dependencies, and all its elements.
  */
-const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
+// eslint-disable-next-line complexity
+const Topbar: FC<TopbarProps> = ({ notebookId, docsync, aliasId }) => {
   const actions = useNotebookMetaActions();
 
   const sidebarData = useNotebookMetaData((state) => ({
@@ -111,46 +113,66 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const isReadOnly = Boolean(docsync?.isReadOnly);
   const notebookName = data?.name ?? 'Untitled';
-  const showTrigger =
+  const userCanSetNotebookOptions =
     data?.myPermissionType === 'WRITE' || data?.myPermissionType === 'ADMIN';
 
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
 
+  const aliases = data?.aliases || [];
+  const matchingAlias = aliases.find((alias) => alias.id === aliasId);
+
+  // Determine if the alias can be duplicated
+  const aliasCanBeDuplicated = matchingAlias
+    ? matchingAlias.canBeDuplicated
+    : false;
+
+  const access = {
+    isAuthenticated: sessionStatus === 'authenticated',
+    isSharedNotebook: data?.myPermissionType == null,
+    hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
+    permissionType: data?.myPermissionType ?? undefined,
+    isGPTGenerated,
+    isDuplicateAllowed:
+      aliasCanBeDuplicated || (data?.canPublicDuplicate ?? true),
+  };
+
   return (
     <NotebookTopbar
       notebookName={notebookName}
       NotebookOptions={
-        <NotebookOptions
-          notebookId={notebookId}
-          canDelete={false}
-          permissionType={data?.myPermissionType}
-          isArchived={Boolean(data?.archived)}
-          workspaces={userWorkspaces}
-          trigger={
-            <MenuItemButton
-              data-testId="notebook-actions"
-              isReadOnly={isReadOnly}
-            >
-              {showTrigger && <Ellipsis />}
-            </MenuItemButton>
-          }
-          notebookStatus={
-            <NotebookStatusDropdown
-              status={(data?.status ?? 'Draft') as TColorStatus}
-              onChangeStatus={(s) => actions.onChangeStatus(notebookId, s)}
-              permissionType={data?.myPermissionType}
-            />
-          }
-          actions={actions}
-          creationDate={new Date(data?.createdAt)}
-          workspaceId={data?.workspace?.id ?? ''}
-          workspaceForDuplicate={workspaceForDuplicate}
-          onDuplicate={(workspaceId) =>
-            actions.onDuplicateNotebook(notebookId, workspaceId, true)
-          }
-        />
+        userCanSetNotebookOptions ? (
+          <NotebookOptions
+            notebookId={notebookId}
+            canDelete={false}
+            permissionType={data?.myPermissionType}
+            isArchived={Boolean(data?.archived)}
+            workspaces={userWorkspaces}
+            trigger={
+              <MenuItemButton
+                data-testId="notebook-actions"
+                isReadOnly={isReadOnly}
+              >
+                <Ellipsis />
+              </MenuItemButton>
+            }
+            notebookStatus={
+              <NotebookStatusDropdown
+                status={(data?.status ?? 'Draft') as TColorStatus}
+                onChangeStatus={(s) => actions.onChangeStatus(notebookId, s)}
+                permissionType={data?.myPermissionType}
+              />
+            }
+            actions={actions}
+            creationDate={new Date(data?.createdAt)}
+            workspaceId={data?.workspace?.id ?? ''}
+            workspaceForDuplicate={workspaceForDuplicate}
+            onDuplicate={(workspaceId) =>
+              actions.onDuplicateNotebook(notebookId, workspaceId, true)
+            }
+          />
+        ) : null
       }
       UndoButtons={
         <UndoButtons
@@ -199,14 +221,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           )}
         </Button>
       }
-      access={{
-        isAuthenticated: sessionStatus === 'authenticated',
-        isSharedNotebook: data?.myPermissionType == null,
-        hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
-        permissionType: data?.myPermissionType ?? undefined,
-        isGPTGenerated,
-        isDuplicateAllowed: data?.canPublicDuplicate ?? true,
-      }}
+      access={access}
       actions={{
         onBack,
         onGalleryClick: () => {

@@ -16,12 +16,12 @@ import { useNotebookRoute } from '@decipad/routing';
 import {
   AddCreditsModal,
   EditorPlaceholder,
+  NotebookListPlaceholder,
   NotebookPage,
   PaywallModal,
   Toolbar,
   TopbarPlaceholder,
   useSetCssVarWidth,
-  NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
 import type { FC } from 'react';
@@ -131,6 +131,7 @@ export const Notebook: FC = () => {
     workspaceId: workspaceInfo.id ?? '',
     workspaces: notebookMetadaData?.workspaces ?? [],
     actions,
+    aliasId,
   };
 
   const editorClientEvents = useEditorClientEvents(notebookId);
