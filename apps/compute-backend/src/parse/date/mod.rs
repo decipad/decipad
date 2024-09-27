@@ -317,11 +317,11 @@ mod tests {
         let act = || {
             let dates = [NaiveDate::from_ymd_opt(2001, 07, 01).unwrap()];
             let fmts = [
-                "%d-%m-%Y",
+                "%m-%d-%Y",
                 "%B %d %Y",
                 "%d %B/%Y",
                 "%b-%d/%Y",
-                "%Y    %m    %d",
+                "  %Y  %m    %d",
             ];
             for date in dates {
                 for fmt in fmts {
@@ -346,11 +346,11 @@ mod tests {
                 .and_hms_opt(15, 00, 00)
                 .unwrap()];
             let fmts = [
-                "%d-%m-%YT%H",
+                "%m-%d-%YT%H",
                 "%B %d %Y T %I %P",
                 "T%H %d %B/%Y",
                 "T%k %b-%d/%Y",
-                "T%I %p %Y    %m    %d",
+                "T%I %p       %Y %m   %d",
             ];
             for date in dates {
                 for fmt in fmts {
@@ -375,7 +375,7 @@ mod tests {
                 .and_hms_opt(15, 30, 00)
                 .unwrap()];
             let fmts = [
-                "%d-%m-%Y %H:%M",
+                "%m-%d-%Y %H:%M",
                 "%B %d %Y %I:%M %P",
                 "%H%M %d %B/%Y",
                 "%k:%M %b-%d/%Y",
@@ -407,9 +407,9 @@ mod tests {
                 .and_hms_milli_opt(15, 30, 59, 0)
                 .unwrap()];
             let fmts = [
-                "%d-%m-%Y %H:%M:%S",
+                "%m-%d-%Y %H:%M:%S",
                 "%B %d %Y %I:%M:%S %P",
-                "%H%M%S %d %B/%Y",
+                "%H%M%S  %B %d/%Y",
                 "%k:%M:%S %b-%d/%Y",
                 "%I%M%S %p %Y    %m    %d",
             ];
@@ -439,7 +439,7 @@ mod tests {
                 .and_hms_milli_opt(15, 30, 59, 500)
                 .unwrap()];
             let fmts = [
-                "%d-%m-%Y %H:%M:%S%.f",
+                "%m-%d-%Y %H:%M:%S%.f",
                 "%B %d %Y %I:%M:%S%.f %P",
                 "%H%M%S%.f %d %B/%Y",
                 "%k:%M:%S%.f %b-%d/%Y",

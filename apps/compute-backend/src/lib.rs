@@ -8,7 +8,7 @@ use infer::infer_column;
 
 use deci_result::{deserialize_result, serialize_result};
 use fraction::FromPrimitive as _;
-use js_sys;
+use infer::infer_column;
 use js_sys::Float64Array;
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
