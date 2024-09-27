@@ -491,8 +491,6 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     undefined
   );
 
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
   useOpenDataDrawer();
 
   if (connectionType == null) {
@@ -515,11 +513,6 @@ export const Integrations: FC<IntegrationProps> = (props) => {
           integrations={IntegrationList}
           onSelectIntegration={setConnectionType}
         />
-        {isDataDrawerOpen &&
-          createPortal(
-            <EmptyDataSet />,
-            document.getElementById('integrations-portal')!
-          )}
       </EmptyWrapper>
     );
   }
