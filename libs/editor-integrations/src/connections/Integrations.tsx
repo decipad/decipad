@@ -133,6 +133,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   result,
   runner,
   onRun,
+  onCreateColumnFormula,
 }) => {
   if (result == null) {
     return <EmptyDataSet />;
@@ -155,6 +156,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
       onChangeColumnName={() => {
         // todo: wait for Alan to merge his stuff.
       }}
+      onCreateColumnFormula={onCreateColumnFormula}
     />
   );
 };
@@ -252,6 +254,7 @@ const useConcreteIntegration = (
     props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
   const [varName, setVarName] = useState(generatedNames());
+  const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
@@ -270,6 +273,7 @@ const useConcreteIntegration = (
           onExecute((v) => [...v, { status: 'error', err: error }]);
         } else {
           onExecute((v) => [...v, { status: 'success', ok: true }]);
+
           setResult(res);
         }
       }
@@ -335,6 +339,10 @@ const useConcreteIntegration = (
 
     info,
     onExecute,
+
+    onCreateColumnFormula(columnName, expression) {
+      setFormulas((f) => [...f, [columnName, expression]]);
+    },
   };
 
   const onBack = () => {
@@ -370,6 +378,8 @@ const useConcreteIntegration = (
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
   const { onContinue, onBack, onClose, type, connectionProps } =
     useConcreteIntegration(props);
+
+  useOpenDataDrawer();
 
   return (
     <WrapperIntegrationModalDialog
@@ -490,8 +500,6 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
-
-  useOpenDataDrawer();
 
   if (connectionType == null) {
     return (

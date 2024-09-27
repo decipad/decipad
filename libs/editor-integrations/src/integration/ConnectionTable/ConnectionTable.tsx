@@ -15,6 +15,7 @@ export type ChangableTableOptions = {
   ) => void;
   onToggleHideColumn: (columnIndex: number) => void;
   onChangeColumnName: (columnIndex: number, columnName: string) => void;
+  onCreateColumnFormula: (columnName: string, expression: string) => void;
 };
 
 export type ConnectionTableProps =

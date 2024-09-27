@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
@@ -43,21 +43,37 @@ const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
   onChangeColumnType,
   onToggleHideColumn,
   onChangeColumnName,
+  onCreateColumnFormula,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
+
+  const [formulaValue, setFormulaValue] = useState('');
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
       <LiveCode type="table" meta={[]}>
         <ContentEditableInput value={name} onChange={onChangeName} />
       </LiveCode>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+
+          onCreateColumnFormula('test', formulaValue);
+        }}
+      >
+        <input
+          value={formulaValue}
+          onChange={(e) => setFormulaValue(e.target.value)}
+        />
+      </form>
       <ConnectionTable
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
+        onCreateColumnFormula={onCreateColumnFormula}
       />
     </ResultPreviewTableWrapper>
   );

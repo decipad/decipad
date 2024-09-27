@@ -27,6 +27,9 @@ export interface ConnectionProps {
 
   info: Array<TExecution>;
   onExecute: (_: Array<TExecution>) => void;
+
+  // TODO: this probably shouldn't be here.
+  onCreateColumnFormula: (columnName: string, expression: string) => void;
 }
 
 export type IntegrationProps =
