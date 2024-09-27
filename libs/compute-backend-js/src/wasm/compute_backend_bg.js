@@ -365,11 +365,11 @@ export function __wbgtest_console_error(args) {
     }
 }
 
-function __wbg_adapter_119(arg0, arg1, arg2, arg3, arg4) {
+function __wbg_adapter_133(arg0, arg1, arg2, arg3, arg4) {
     wasm.wasm_bindgen__convert__closures__invoke3_mut__h8996fa0a21739f86(arg0, arg1, addHeapObject(arg2), arg3, addHeapObject(arg4));
 }
 
-function __wbg_adapter_134(arg0, arg1, arg2, arg3) {
+function __wbg_adapter_148(arg0, arg1, arg2, arg3) {
     wasm.wasm_bindgen__convert__closures__invoke2_mut__h4aa2f52d956981ec(arg0, arg1, addHeapObject(arg2), addHeapObject(arg3));
 }
 
@@ -443,6 +443,76 @@ export class ComputeBackend {
         const ret = wasm.computebackend_new();
         this.__wbg_ptr = ret >>> 0;
         return this;
+    }
+    /**
+    */
+    bench_serialize_nothing() {
+        wasm.computebackend_bench_serialize_nothing(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_boolean() {
+        wasm.computebackend_bench_serialize_boolean(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_number() {
+        wasm.computebackend_bench_serialize_number(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_string() {
+        wasm.computebackend_bench_serialize_string(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_bool_col() {
+        wasm.computebackend_bench_serialize_bool_col(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_num_col() {
+        wasm.computebackend_bench_serialize_num_col(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_serialize_string_col() {
+        wasm.computebackend_bench_serialize_string_col(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_nothing() {
+        wasm.computebackend_bench_deserialize_nothing(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_bool() {
+        wasm.computebackend_bench_deserialize_bool(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_number() {
+        wasm.computebackend_bench_deserialize_number(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_string() {
+        wasm.computebackend_bench_deserialize_string(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_bool_col() {
+        wasm.computebackend_bench_deserialize_bool_col(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_num_col() {
+        wasm.computebackend_bench_deserialize_num_col(this.__wbg_ptr);
+    }
+    /**
+    */
+    bench_deserialize_string_col() {
+        wasm.computebackend_bench_deserialize_string_col(this.__wbg_ptr);
     }
     /**
     * @param {string} id
@@ -1031,7 +1101,7 @@ export function __wbg_forEach_2be8de7347d63332(arg0, arg1, arg2) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_119(a, state0.b, arg0, arg1, arg2);
+                return __wbg_adapter_133(a, state0.b, arg0, arg1, arg2);
             } finally {
                 state0.a = a;
             }
@@ -1064,7 +1134,7 @@ export function __wbg_new_81740750da40724f(arg0, arg1) {
             const a = state0.a;
             state0.a = 0;
             try {
-                return __wbg_adapter_134(a, state0.b, arg0, arg1);
+                return __wbg_adapter_148(a, state0.b, arg0, arg1);
             } finally {
                 state0.a = a;
             }
@@ -1225,7 +1295,7 @@ export function __wbindgen_memory() {
     return addHeapObject(ret);
 };
 
-export function __wbindgen_closure_wrapper872(arg0, arg1, arg2) {
+export function __wbindgen_closure_wrapper916(arg0, arg1, arg2) {
     const ret = makeMutClosure(arg0, arg1, 193, __wbg_adapter_28);
     return addHeapObject(ret);
 };
