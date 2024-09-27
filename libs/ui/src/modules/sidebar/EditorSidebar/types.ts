@@ -1,8 +1,7 @@
 import { ReactNode } from 'react';
 import { NumberCatalogItemType } from '../NumberCatalog/NumberCatalog';
 import { NotebookMetaDataType } from '@decipad/react-contexts';
-
-export type EditorSidebarTab = 'variable' | 'block' | 'format';
+import { EditorSidebarTab } from '@decipad/editor-types';
 
 export type EditorSidebarProps = Readonly<{
   selectedTab: EditorSidebarTab;

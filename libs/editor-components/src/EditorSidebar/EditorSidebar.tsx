@@ -1,14 +1,11 @@
-import {
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
-import { type MyEditor, type SlashCommand } from '@decipad/editor-types';
+import {
+  EditorSidebarTab,
+  type MyEditor,
+  type SlashCommand,
+} from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { type AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
@@ -17,11 +14,10 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
-  EditorSidebarTab,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import type { FC } from 'react';
+import type { FC, ReactElement } from 'react';
 import { catalogDebounceTimeMs } from '../utils';
 import { catalogItems } from '../utils/catalogItems';
 import { groupByTab } from '../utils/groupByTab';
@@ -33,21 +29,33 @@ import {
   blockSelectionStore,
   useBlockSelectionSelectors,
 } from '@udecode/plate-selection';
-import { FormattingTab, useFormattingTabForm } from '../FormattingTab';
+import { FormattingTab } from '../FormattingTab';
+import { assert } from '@decipad/utils';
 
 interface EditorSidebarProps {
   notebookId: string;
   editor: MyEditor;
   controller: EditorController;
+  formattingTabForm: ReactElement | null;
 }
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
   notebookId,
   editor,
   controller,
+  formattingTabForm,
 }) => {
-  const [selectedTab, setSelectedTab] = useState<EditorSidebarTab>('block');
   const notebookMetaData = useNotebookMetaData();
+  assert(notebookMetaData.sidebarComponent.type === 'default-sidebar');
+  const { selectedTab = 'block' } = notebookMetaData.sidebarComponent;
+  const setSelectedTab = useCallback(
+    (tab: EditorSidebarTab) =>
+      notebookMetaData.setSidebar({
+        type: 'default-sidebar',
+        selectedTab: tab,
+      }),
+    [notebookMetaData]
+  );
 
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
@@ -133,18 +141,6 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     () => groupByTab(filteredTransformedItems),
     [filteredTransformedItems]
   );
-
-  const formattingTabForm = useFormattingTabForm(editor);
-
-  // Switch to the format tab if a form becomes available
-  const hasFormattingTab = formattingTabForm !== null;
-  const previousHasFormattingTab = useRef(hasFormattingTab);
-  useLayoutEffect(() => {
-    if (hasFormattingTab && !previousHasFormattingTab.current) {
-      setSelectedTab('format');
-    }
-    previousHasFormattingTab.current = hasFormattingTab;
-  }, [hasFormattingTab]);
 
   return (
     <ErrorBoundary fallback={<></>}>

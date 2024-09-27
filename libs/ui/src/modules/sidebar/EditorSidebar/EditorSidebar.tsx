@@ -15,11 +15,10 @@ import {
   sidebarContentStyles,
   sidebarWrapperStyles,
 } from './styles';
-import { EditorSidebarProps, EditorSidebarTab } from './types';
+import { EditorSidebarProps } from './types';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
-
-export type { EditorSidebarTab };
+import { EditorSidebarTab } from '@decipad/editor-types';
 
 const AVAILABLE_TABS: EditorSidebarTab[] = ['block', 'variable', 'format'];
 
