@@ -1160,7 +1160,7 @@ const deserializeResultIter = (
       try {
         fnBody = JSON.parse(fnBodyString);
       } catch (e) {
-        throw new Error('Funciton body string is not valid JSON.');
+        throw new Error('Function body string is not valid JSON.');
       }
 
       return {
