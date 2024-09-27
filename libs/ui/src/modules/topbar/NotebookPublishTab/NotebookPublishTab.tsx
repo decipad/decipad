@@ -203,7 +203,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 name="private"
                 trigger={{
                   children: (
-                    <SidebarIcon description={'Private Link'} icon={<Lock />} />
+                    <SidebarIcon description={'Tracked Link'} icon={<Lock />} />
                   ),
                   label: 'Private',
                   disabled: false,
@@ -302,7 +302,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                         />
                         <S.Label>
                           https://app.decipad.com/n/
-                          <S.StrongText>{aliasUrl}</S.StrongText>
+                          <S.StrongText>{aliasHref}</S.StrongText>
                         </S.Label>
                       </S.LabelAndInputContainer>
                     )}
