@@ -29,6 +29,7 @@ import {
 } from '@udecode/plate-selection';
 import { Add } from 'libs/ui/src/icons';
 import styled from '@emotion/styled';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface EditorSidebarProps {
   notebookId: string;
@@ -159,15 +160,19 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
         setSearch={setSearch}
         {...notebookMetaData}
       >
-        <div>
-          {temporaryNewVariableButton}
-          <UINumberCatalog
-            items={groupedItems}
-            onDragStart={onDragStart}
-            onDragEnd={onDragEnd}
-            editVariable={onSetEditingVariable}
-          />
-        </div>
+        {!isFlagEnabled('DATA_DRAWER') ? (
+          <div>
+            {temporaryNewVariableButton}
+            <UINumberCatalog
+              items={groupedItems}
+              onDragStart={onDragStart}
+              onDragEnd={onDragEnd}
+              editVariable={onSetEditingVariable}
+            />
+          </div>
+        ) : (
+          <></>
+        )}
         <SlashCommandsMenu
           variant="inline"
           onExecute={myOnExec}

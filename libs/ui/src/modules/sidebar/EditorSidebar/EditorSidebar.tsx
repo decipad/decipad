@@ -18,8 +18,11 @@ import {
 import { EditorSidebarProps, SelectedTab } from './types';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
-const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable'];
+const AVAILABLE_TABS: SelectedTab[] = isFlagEnabled('DATA_DRAWER')
+  ? ['block']
+  : ['block', 'variable'];
 
 const getTriggerMetaForTab = (tab: SelectedTab) => {
   switch (tab) {
