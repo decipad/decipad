@@ -18,13 +18,17 @@ import {
   ChangableTableOptions,
   ConnectionTable,
 } from '../integration/ConnectionTable/ConnectionTable';
+import { useComputer } from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
-  result: Result.Result | undefined;
-
+  id: string;
   name: string;
   onChangeName: (name: string) => void;
 } & ChangableTableOptions;
+
+type ConcreteResultPreview = ResultPreviewCommonProps & {
+  result: Result.Result | undefined;
+};
 
 const ResultPreviewPending: FC = () => {
   return <LoadingIndicator />;
@@ -34,7 +38,7 @@ const ResultPreviewUndefinedResult: FC = () => {
   return <>No result to preview, did you forget to run the integration?</>;
 };
 
-const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
+const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   result,
 
   name,
@@ -79,7 +83,7 @@ const ResultPreviewTable: FC<ResultPreviewCommonProps> = ({
   );
 };
 
-const ResultPreviewVariable: FC<ResultPreviewCommonProps> = ({
+const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
   result,
   name,
   onChangeName,
@@ -126,20 +130,19 @@ const isRectangularTable = (result: Result.Result): boolean => {
 };
 
 export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
-  if (props.result == null) {
-    return <ResultPreviewUndefinedResult />;
-  }
+  const computer = useComputer();
+  const result = computer.getBlockIdResult$.use(props.id);
 
-  switch (props.result.type.kind) {
+  switch (result?.result?.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':
-      return isRectangularTable(props.result) ? (
-        <ResultPreviewTable {...props} />
+      return isRectangularTable(result.result) ? (
+        <ResultPreviewTable {...props} result={result?.result} />
       ) : (
         <>Non rectangular table</>
       );
     default:
-      return <ResultPreviewVariable {...props} />;
+      return <ResultPreviewVariable {...props} result={result?.result} />;
   }
 };

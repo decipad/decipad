@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import { CSVRunner, CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { Close, HideMenu } from 'libs/ui/src/icons';
@@ -43,6 +43,8 @@ type ConcreteIntegrationProps = IntegrationProps & {
 const useRunner = (
   notebookId: string,
   computer: Computer,
+  name: string,
+  id: string,
   connectionType: ImportElementSource,
   existingIntegration: IntegrationTypes.IntegrationBlock | undefined
 ): GenericContainerRunner => {
@@ -51,6 +53,17 @@ const useRunner = (
     function getRunner() {
       switch (connectionType) {
         case 'csv':
+          const csv = new CSVRunner(name, id, undefined, undefined, notebookId);
+          csv.setIsFirstRowHeader(true);
+
+          if (existingIntegration != null) {
+            assert(
+              existingIntegration.integrationType.type === 'csv'
+            );
+            csv.setUrl(existingIntegration.integrationType.csvUrl);
+          }
+
+          return csv;
         case 'gsheets':
           const r = new URLRunner(
             worker,
@@ -63,14 +76,9 @@ const useRunner = (
 
           if (existingIntegration != null) {
             assert(
-              existingIntegration.integrationType.type === 'csv' ||
-                existingIntegration.integrationType.type === 'gsheets'
+              existingIntegration.integrationType.type === 'gsheets'
             );
-            if (existingIntegration.integrationType.type === 'gsheets') {
-              r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
-            } else {
-              r.setUrl(existingIntegration.integrationType.csvUrl);
-            }
+            r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
           }
 
           return r;
@@ -87,7 +95,7 @@ const useRunner = (
           if (existingIntegration != null) {
             assert(
               existingIntegration.integrationType.type === 'notion' ||
-                existingIntegration.integrationType.type === 'mysql'
+              existingIntegration.integrationType.type === 'mysql'
             );
             if (existingIntegration.integrationType.type === 'notion') {
               rr.setUrl(existingIntegration.integrationType.notionUrl);
@@ -99,7 +107,7 @@ const useRunner = (
 
           return rr;
         case 'codeconnection':
-          const codeRunner = new CodeRunner(notebookId, computer, undefined);
+          const codeRunner = new CodeRunner(notebookId, computer, name, id, undefined);
           if (existingIntegration != null) {
             assert(
               existingIntegration.integrationType.type === 'codeconnection'
@@ -130,18 +138,18 @@ type IntegrationWithRunner = {
 
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
-  result,
+  id,
   runner,
   onRun,
   onCreateColumnFormula,
 }) => {
-  if (result == null) {
+  if (id == null) {
     return <EmptyDataSet />;
   }
 
   return (
     <ResultPreview
-      result={result}
+      id={id}
       name={varName}
       onChangeName={() => {
         /* TODO: wait for Alan to merge his PR. */
@@ -281,6 +289,17 @@ const useConcreteIntegration = (
     },
     [gen, queries, workspaceId]
   );
+  useEffect(() => {
+    runner.setName(varName);
+  }, [runner, varName]);
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, blockId, varName, undefined);
+      computer.releaseExternalData(blockId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (gen < 0 || gen <= lastGen.current || queries.hasReachedLimit) return;
@@ -288,7 +307,6 @@ const useConcreteIntegration = (
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const unsubscribe = runner.import(resultListener);
 
     return () => {
       (async () => {
@@ -297,82 +315,91 @@ const useConcreteIntegration = (
     };
   }, [resultListener, runner, workspaceId, gen, queries.hasReachedLimit]);
 
-  const run = useCallback(() => {
-    setGen((v) => v + 1);
-  }, []);
+  if (res instanceof Error) {
+    onExecute((v) => [...v, { status: 'error', err: blockId }]);
+    return;
+  }
 
-  const hasRan = useRef(false);
+  if (res) {
+    queries.incrementUsageWithBackend(workspaceId);
+  }
 
-  useEffect(() => {
-    if ((type !== 'edit' && existingDataset == null) || hasRan.current) {
-      return;
-    }
+  onExecute((v) => [...v, { status: 'success', ok: true }]);
+});
+  }, [blockId, queries, reachedLimit, runner, workspaceId]);
 
-    hasRan.current = true;
-    if (existingDataset) {
-      assertInstanceOf(runner, URLRunner);
-      assert(existingDataset.type === 'attachment');
+const hasRan = useRef(false);
 
-      runner.setResourceName(existingDataset.dataset.fileName);
-      runner.setUrl(existingDataset.dataset.url);
-    }
+useEffect(() => {
+  if ((type !== 'edit' && existingDataset == null) || hasRan.current) {
+    return;
+  }
 
-    run();
-  }, [existingDataset, run, runner, type]);
+  hasRan.current = true;
+  if (existingDataset) {
+    assertInstanceOf(runner, URLRunner);
+    assert(existingDataset.type === 'attachment');
 
-  const connectionProps: ConnectionProps = {
-    workspaceId,
-    notebookId,
+    runner.setResourceName(existingDataset.dataset.fileName);
+    runner.setUrl(existingDataset.dataset.url);
+  }
 
-    connectionType,
+  run();
+}, [existingDataset, run, runner, type]);
 
-    runner,
-    onRun: run,
+const connectionProps: ConnectionProps = {
+  workspaceId,
+  notebookId,
 
-    externalData,
-    setExternalData,
+  connectionType,
 
-    stage,
+  runner,
+  onRun: run,
 
-    varName,
-    result,
+  externalData,
+  setExternalData,
 
-    info,
-    onExecute,
+  stage,
 
-    onCreateColumnFormula(columnName, expression) {
-      setFormulas((f) => [...f, [columnName, expression]]);
-    },
-  };
+  varName,
+  result,
 
-  const onBack = () => {
-    if (type === 'create') {
-      if (stage === 'map' && existingDataset == null) {
-        setStage('connect');
-      } else {
-        onReset();
-      }
+  info,
+  onExecute,
+
+  onCreateColumnFormula(columnName, expression) {
+    setFormulas((f) => [...f, [columnName, expression]]);
+  },
+};
+
+const onBack = () => {
+  if (type === 'create') {
+    if (stage === 'map' && existingDataset == null) {
+      setStage('connect');
     } else {
-      throw new Error('Unreachable');
+      onReset();
     }
-  };
+  } else {
+    throw new Error('Unreachable');
+  }
+};
 
-  const onContinue = () => {
-    if (type === 'create' && stage === 'connect' && existingDataset == null) {
-      setStage('map');
-    } else {
-      onCreateIntegration(connectionProps);
-    }
-  };
+const onContinue = () => {
+  if (type === 'create' && stage === 'connect' && existingDataset == null) {
+    setStage('map');
+  } else {
+    onCreateIntegration(connectionProps);
+  }
+};
 
-  return {
-    type,
-    stage,
-    onBack,
-    onContinue,
-    onClose: popSidebar,
-    connectionProps,
-  };
+return {
+  type,
+  stage,
+  onBack,
+  onContinue,
+  onClose: popSidebar,
+  connectionProps,
+};
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
@@ -479,11 +506,10 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${
-            set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-          }MB`}
+          description={`Size: ${set.type === 'attachment'
+            ? Math.round(set.dataset.fileSize / 100_000) / 10
+            : '0'
+            }MB`}
         />
       ))}
     </div>

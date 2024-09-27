@@ -8,7 +8,7 @@ import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
-import { URLRunner } from '../../runners/types';
+import { LegacyRunner } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 
@@ -20,7 +20,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   workspaceId,
   runner,
 }) => {
-  assertInstanceOf(runner, URLRunner);
+  assertInstanceOf(runner, LegacyRunner);
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const nav = useNavigate();

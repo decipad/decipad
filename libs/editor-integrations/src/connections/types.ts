@@ -4,7 +4,6 @@ import type {
 } from '@decipad/editor-types';
 import { GenericContainerRunner } from '../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
-import { Result } from '@decipad/remote-computer';
 import { TExecution } from '@decipad/interfaces';
 
 export interface ConnectionProps {
@@ -21,9 +20,8 @@ export interface ConnectionProps {
 
   stage: 'connect' | 'map';
 
+  id: string | undefined;
   varName: string;
-
-  result: Result.Result | undefined;
 
   info: Array<TExecution>;
   onExecute: (_: Array<TExecution>) => void;

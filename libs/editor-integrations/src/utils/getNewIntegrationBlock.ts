@@ -3,8 +3,12 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
-import { CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import {
+  CodeRunner,
+  GenericContainerRunner,
+  CSVRunner,
+  LegacyRunner,
+} from '../runners';
 import { assertInstanceOf } from '@decipad/utils';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -28,7 +32,7 @@ function getDefaultBlock(
   varName: string
 ): IntegrationTypes.IntegrationBlock {
   return {
-    id: nanoid(),
+    id: runner.getId(),
     type: ELEMENT_INTEGRATION,
     children: [{ text: varName }],
     typeMappings: runner.getTypes(),
@@ -65,7 +69,7 @@ export function getNewIntegration(
       return defaultBlock;
     }
     case 'mysql': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'mysql',
@@ -78,7 +82,7 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'notion',
@@ -89,7 +93,7 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      assertInstanceOf(runner, URLRunner);
+      assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'gsheets',
@@ -103,8 +107,8 @@ export function getNewIntegration(
     }
 
     case 'csv': {
-      if (!(runner instanceof URLRunner)) {
-        throw new Error('Need URLRunner');
+      if (!(runner instanceof CSVRunner)) {
+        throw new Error('Need CSVRunner');
       }
 
       defaultBlock.typeMappings = runner.getTypes();
