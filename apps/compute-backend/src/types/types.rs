@@ -1,5 +1,7 @@
+use crate::types::ast::Node;
 use chrono::NaiveDateTime;
 use num_bigint::BigInt;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 
@@ -73,6 +75,6 @@ pub enum DeciResult {
     Function {
         name: String,
         argument_names: Vec<String>,
-        body: String,
+        body: Node,
     },
 }

@@ -1,5 +1,6 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
+use crate::types::ast::{BasicNode, Node};
 use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
@@ -352,8 +353,8 @@ fn serialize_result_iter(
                 for arg_name in &argument_names {
                     next_results.push(Some(DeciResult::String(arg_name.clone())));
                 }
-
-                next_results.push(Some(DeciResult::String(body.clone())));
+                let block_json = serde_json::to_string(&body).unwrap();
+                next_results.push(Some(DeciResult::String(block_json)));
             }
 
             DeciResult::Pending => {
@@ -791,11 +792,12 @@ fn deserialize_data_iter(
                 type_description,
                 type_description_pointer + 2 + arg_count,
             )?;
-            let body = match body_result {
+            let body_string = match body_result {
                 Some(DeciResult::String(body)) => body,
                 _ => return Err(JsValue::from_str("Function body is not a string")),
             };
 
+            let body = serde_json::from_str(&body_string).unwrap();
             Ok(Some(DeciResult::Function {
                 name,
                 argument_names,
@@ -1408,14 +1410,54 @@ mod serialize_result_tests {
             ],
         });
 
-        // Serialize the block to a JSON string
         let body = serde_json::to_string(&block).unwrap();
+        let empty_basic_node = BasicNode {
+            cache_key: None,
+            start: None,
+            end: None,
+            inferred_type: None,
+        };
 
-        // Construct the DeciResult::Function
+        let arg1_ref = Node::RefNode {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["arg1".to_string()],
+            previous_var_name: None,
+            is_missing: None,
+        };
+
+        let arg2_ref = Node::RefNode {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["arg2".to_string()],
+            previous_var_name: None,
+            is_missing: None,
+        };
+
+        let arg_list = Node::ArgList {
+            basic_node: empty_basic_node.clone(),
+            args: vec![arg1_ref, arg2_ref],
+        };
+
+        let func_ref = Node::FuncRef {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["+".to_string()],
+        };
+
+        let function_call = Node::FunctionCall {
+            basic_node: empty_basic_node.clone(),
+            args: vec![func_ref, arg_list],
+        };
+
+        let block_node = Node::Block {
+            basic_node: empty_basic_node,
+            id: "block-id".to_string(),
+            args: vec![function_call],
+            has_duplicate_name: None,
+        };
+
         let function_result = DeciResult::Function {
             name: "add".to_string(),
             argument_names: vec!["arg1".to_string(), "arg2".to_string()],
-            body: body.clone(),
+            body: block_node,
         };
 
         // Serialize the result
@@ -1445,7 +1487,7 @@ mod serialize_result_tests {
         expected_data.extend_from_slice(b"add");
         expected_data.extend_from_slice(b"arg1");
         expected_data.extend_from_slice(b"arg2");
-        expected_data.extend_from_slice(body.as_bytes());
+        expected_data.extend_from_slice(b"{\"type\":\"block\",\"id\":\"block-id\",\"args\":[{\"type\":\"function-call\",\"args\":[{\"type\":\"funcref\",\"args\":[\"+\"]},{\"type\":\"argument-list\",\"args\":[{\"type\":\"ref\",\"args\":[\"arg1\"]},{\"type\":\"ref\",\"args\":[\"arg2\"]}]}]}]}");
 
         // Verify the serialized type array and data array
         assert_eq!(serialized.type_array().to_vec(), expected_type_array);
@@ -2155,13 +2197,53 @@ mod deserialize_result_tests {
         // Deserialize the function
         let result = deserialize_result_internal(serialized_function).unwrap();
 
-        // Expected DeciResult::Function
-        let expected_body = "{\"type\":\"block\",\"id\":\"block-id\",\"args\":[{\"type\":\"function-call\",\"args\":[{\"type\":\"funcref\",\"args\":[\"+\"]},{\"type\":\"argument-list\",\"args\":[{\"type\":\"ref\",\"args\":[\"arg1\"]},{\"type\":\"ref\",\"args\":[\"arg2\"]}]}]}]}".to_string();
+        let empty_basic_node = BasicNode {
+            cache_key: None,
+            start: None,
+            end: None,
+            inferred_type: None,
+        };
+
+        let arg1_ref = Node::RefNode {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["arg1".to_string()],
+            previous_var_name: None,
+            is_missing: None,
+        };
+
+        let arg2_ref = Node::RefNode {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["arg2".to_string()],
+            previous_var_name: None,
+            is_missing: None,
+        };
+
+        let arg_list = Node::ArgList {
+            basic_node: empty_basic_node.clone(),
+            args: vec![arg1_ref, arg2_ref],
+        };
+
+        let func_ref = Node::FuncRef {
+            basic_node: empty_basic_node.clone(),
+            args: vec!["+".to_string()],
+        };
+
+        let function_call = Node::FunctionCall {
+            basic_node: empty_basic_node.clone(),
+            args: vec![func_ref, arg_list],
+        };
+
+        let block_node = Node::Block {
+            basic_node: empty_basic_node,
+            id: "block-id".to_string(),
+            args: vec![function_call],
+            has_duplicate_name: None,
+        };
 
         let expected = DeciResult::Function {
             name: "add".to_string(),
             argument_names: vec!["arg1".to_string(), "arg2".to_string()],
-            body: expected_body.clone(),
+            body: block_node,
         };
 
         assert_eq!(result, expected);
