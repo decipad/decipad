@@ -728,11 +728,6 @@ const deserializeResultIter = (
   const offset = Number(typeDescription[3 * typeDescriptionPointer + 1]);
   const length = Number(typeDescription[3 * typeDescriptionPointer + 2]);
 
-  console.log(
-    'resultType',
-    typeDescription[3 * typeDescriptionPointer],
-    decodeNumber(typeDescription[3 * typeDescriptionPointer])
-  );
   switch (resultType) {
     case ResultType.Boolean: {
       return {
@@ -1117,7 +1112,6 @@ const deserializeResultIter = (
     case ResultType.Function: {
       const argCount = Number(typeDescription[3 * typeDescriptionPointer + 2]);
 
-      console.log('1');
       // get function name
       const nameResult = deserializeResultIter(
         data,
@@ -1133,7 +1127,6 @@ const deserializeResultIter = (
       const argNames: string[] = [];
       const argsOffset = typeDescriptionPointer + 2;
       for (let i = 0; i < argCount; i++) {
-        console.log('2', i);
         const argResult = deserializeResultIter(
           data,
           typeDescription,
@@ -1145,7 +1138,6 @@ const deserializeResultIter = (
         argNames.push((argResult as Result<'string'>).value);
       }
 
-      console.log('3');
       // get function body and deserialize
       const fnBodyResult = deserializeResultIter(
         data,
