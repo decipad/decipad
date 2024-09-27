@@ -3,13 +3,8 @@ mod parse;
 mod types;
 mod value;
 
-use chrono::NaiveDateTime;
-use infer::infer_column;
-
 use deci_result::{deserialize_result, serialize_result};
-use fraction::FromPrimitive as _;
 use infer::infer_column;
-use js_sys::Float64Array;
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use parse::csv_to_parsed;
@@ -19,7 +14,7 @@ use std::collections::HashMap;
 use types::types::{DeciResult, DeciType};
 use value::sorted_column::SortedColumn;
 use wasm_bindgen::prelude::*;
-use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
+use wasm_bindgen_test::wasm_bindgen_test_configure;
 pub mod deci_result;
 pub mod import;
 #[cfg(test)]
@@ -157,7 +152,7 @@ pub fn internal_parse_csv(
 
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
-    let (column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
+    let (_column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
 
     serialize_result(DeciResult::Column(csv_columns))
 }
@@ -171,16 +166,16 @@ pub struct ComputeBackend {
 impl ComputeBackend {
     pub fn read_csv_in(&mut self, csv: String, is_first_header_row: bool) -> Object {
         let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
-        let mut colKeys = vec![];
+        let mut col_keys = vec![];
         for (col, i) in csv_cols.into_iter().zip(0..col_names.len()) {
             let current_key = self.sequence.next().unwrap().to_string();
-            colKeys.push(DeciResult::Column(vec![
+            col_keys.push(DeciResult::Column(vec![
                 DeciResult::String(col_names[i].clone()),
                 DeciResult::String(current_key.clone()),
             ]));
             self.values.insert(current_key, col);
         }
-        return serialize_result(DeciResult::Column(colKeys));
+        return serialize_result(DeciResult::Column(col_keys));
     }
 
     pub fn insert_number_column_frac(
@@ -189,15 +184,15 @@ impl ComputeBackend {
         nums: &BigInt64Array,
         dens: &BigInt64Array,
     ) {
-        let numsN = nums.to_vec();
-        let densN = dens.to_vec();
+        let nums_n = nums.to_vec();
+        let dens_n = dens.to_vec();
 
         self.values.insert(
             id,
             DeciResult::Column(
-                numsN
+                nums_n
                     .iter()
-                    .zip(densN.iter())
+                    .zip(dens_n.iter())
                     .map(|(n, d)| DeciResult::Fraction(*n, *d))
                     .collect(),
             ),
