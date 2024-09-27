@@ -133,6 +133,10 @@ export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
   const computer = useComputer();
   const result = computer.getBlockIdResult$.use(props.id);
 
+  if (result?.result == null) {
+    return <ResultPreviewUndefinedResult />;
+  }
+
   switch (result?.result?.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;

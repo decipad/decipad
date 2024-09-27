@@ -21,6 +21,8 @@ export interface ConnectionProps {
   stage: 'connect' | 'map';
 
   id: string | undefined;
+
+  onChangeVarName: (varName: string) => void;
   varName: string;
 
   info: Array<TExecution>;

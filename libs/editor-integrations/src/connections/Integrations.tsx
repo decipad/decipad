@@ -9,29 +9,34 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { CSVRunner, CodeRunner, GenericContainerRunner, URLRunner } from '../runners';
+import {
+  CSVRunner,
+  CodeRunner,
+  GenericContainerRunner,
+  LegacyRunner,
+} from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { Close, HideMenu } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
 import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
 import { Computer } from '@decipad/computer-interfaces';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { formatError } from '@decipad/format';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { assert, assertInstanceOf, generatedNames } from '@decipad/utils';
+import { assert, generatedNames } from '@decipad/utils';
 import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset, TExecution } from '@decipad/interfaces';
 import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
+import { nanoid } from 'nanoid';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -57,15 +62,15 @@ const useRunner = (
           csv.setIsFirstRowHeader(true);
 
           if (existingIntegration != null) {
-            assert(
-              existingIntegration.integrationType.type === 'csv'
-            );
+            assert(existingIntegration.integrationType.type === 'csv');
             csv.setUrl(existingIntegration.integrationType.csvUrl);
           }
 
           return csv;
         case 'gsheets':
-          const r = new URLRunner(
+          const r = new LegacyRunner(
+            name,
+            id,
             worker,
             undefined,
             undefined,
@@ -75,16 +80,16 @@ const useRunner = (
           r.setIsFirstRowHeader(true);
 
           if (existingIntegration != null) {
-            assert(
-              existingIntegration.integrationType.type === 'gsheets'
-            );
+            assert(existingIntegration.integrationType.type === 'gsheets');
             r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
           }
 
           return r;
         case 'notion':
         case 'mysql':
-          const rr = new URLRunner(
+          const rr = new LegacyRunner(
+            name,
+            id,
             worker,
             undefined,
             undefined,
@@ -95,7 +100,7 @@ const useRunner = (
           if (existingIntegration != null) {
             assert(
               existingIntegration.integrationType.type === 'notion' ||
-              existingIntegration.integrationType.type === 'mysql'
+                existingIntegration.integrationType.type === 'mysql'
             );
             if (existingIntegration.integrationType.type === 'notion') {
               rr.setUrl(existingIntegration.integrationType.notionUrl);
@@ -107,7 +112,13 @@ const useRunner = (
 
           return rr;
         case 'codeconnection':
-          const codeRunner = new CodeRunner(notebookId, computer, name, id, undefined);
+          const codeRunner = new CodeRunner(
+            notebookId,
+            computer,
+            name,
+            id,
+            undefined
+          );
           if (existingIntegration != null) {
             assert(
               existingIntegration.integrationType.type === 'codeconnection'
@@ -128,7 +139,15 @@ const useRunner = (
     }
 
     return runner;
-  }, [existingIntegration, connectionType, worker, notebookId, computer]);
+  }, [
+    existingIntegration,
+    connectionType,
+    name,
+    id,
+    notebookId,
+    worker,
+    computer,
+  ]);
 };
 
 type IntegrationWithRunner = {
@@ -142,6 +161,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   runner,
   onRun,
   onCreateColumnFormula,
+  onChangeVarName,
 }) => {
   if (id == null) {
     return <EmptyDataSet />;
@@ -151,9 +171,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
     <ResultPreview
       id={id}
       name={varName}
-      onChangeName={() => {
-        /* TODO: wait for Alan to merge his PR. */
-      }}
+      onChangeName={onChangeVarName}
       onChangeColumnType={(index, type) => {
         runner.setTypeIndex(index, type);
         onRun();
@@ -243,55 +261,34 @@ const useConcreteIntegration = (
     });
   }, [connectionType, track]);
 
+  const [externalData, setExternalData] =
+    useState<ConnectionProps['externalData']>(undefined);
+  const [stage, setStage] = useState<ConnectionProps['stage']>(
+    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
+  );
+
+  const [blockId] = useState(nanoid());
+  const [varName, setVarName] = useState(generatedNames());
+
+  const [loading, setLoading] = useState(false);
+  const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
+
   const computer = useComputer();
   const runner = useRunner(
     notebookId,
     computer,
+    varName,
+    blockId,
     connectionType,
     props.type === 'create' ? undefined : props.integrationBlock
   );
 
-  const [, setLoading] = useState(false);
-  const [gen, setGen] = useState(-1);
-  const lastGen = useRef(-1);
-
-  const [externalData, setExternalData] =
-    useState<ConnectionProps['externalData']>(undefined);
-  const [result, setResult] = useState<ConnectionProps['result']>(undefined);
-  const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
-  );
-  const [varName, setVarName] = useState(generatedNames());
-  const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
-
   const onCreateIntegration = useCreateIntegration(runner, props);
 
-  const resultListener = useCallback(
-    ([err, res]: [err: Error | undefined, res: Result.Result | undefined]) => {
-      if (err || res) {
-        lastGen.current = gen;
-        queries.incrementUsageWithBackend(workspaceId);
-      }
-      if (err) {
-        onExecute((v) => [...v, { status: 'error', err }]);
-      }
-      if (res) {
-        if (res.type.kind === 'type-error') {
-          const error = formatError('en-US', res.type.errorCause);
-          onExecute((v) => [...v, { status: 'error', err: error }]);
-        } else {
-          onExecute((v) => [...v, { status: 'success', ok: true }]);
-
-          setResult(res);
-        }
-      }
-      setLoading(false);
-    },
-    [gen, queries, workspaceId]
-  );
   useEffect(() => {
     runner.setName(varName);
   }, [runner, varName]);
+
   useEffect(() => {
     return () => {
       pushResultToComputer(computer, blockId, varName, undefined);
@@ -299,107 +296,84 @@ const useConcreteIntegration = (
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (gen < 0 || gen <= lastGen.current || queries.hasReachedLimit) return;
+  const run = useCallback(() => {
+    if (queries.hasReachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
 
-    return () => {
-      (async () => {
-        (await unsubscribe)();
-      })();
-    };
-  }, [resultListener, runner, workspaceId, gen, queries.hasReachedLimit]);
+    runner.import().then((res) => {
+      setLoading(false);
 
-  if (res instanceof Error) {
-    onExecute((v) => [...v, { status: 'error', err: blockId }]);
-    return;
-  }
+      if (res instanceof Error) {
+        onExecute((v) => [...v, { status: 'error', err: blockId }]);
+        return;
+      }
 
-  if (res) {
-    queries.incrementUsageWithBackend(workspaceId);
-  }
+      if (res) {
+        queries.incrementUsageWithBackend(workspaceId);
+      }
 
-  onExecute((v) => [...v, { status: 'success', ok: true }]);
-});
-  }, [blockId, queries, reachedLimit, runner, workspaceId]);
+      onExecute((v) => [...v, { status: 'success', ok: true }]);
+    });
+  }, [blockId, queries, runner, workspaceId]);
 
-const hasRan = useRef(false);
+  const connectionProps: ConnectionProps = {
+    id: blockId,
+    workspaceId,
+    notebookId,
 
-useEffect(() => {
-  if ((type !== 'edit' && existingDataset == null) || hasRan.current) {
-    return;
-  }
+    connectionType,
 
-  hasRan.current = true;
-  if (existingDataset) {
-    assertInstanceOf(runner, URLRunner);
-    assert(existingDataset.type === 'attachment');
+    runner,
+    onRun: run,
 
-    runner.setResourceName(existingDataset.dataset.fileName);
-    runner.setUrl(existingDataset.dataset.url);
-  }
+    externalData,
+    setExternalData,
 
-  run();
-}, [existingDataset, run, runner, type]);
+    stage,
 
-const connectionProps: ConnectionProps = {
-  workspaceId,
-  notebookId,
+    varName,
 
-  connectionType,
+    info,
+    onExecute,
+    onChangeVarName: setVarName,
 
-  runner,
-  onRun: run,
+    onCreateColumnFormula(columnName, expression) {
+      setFormulas((f) => [...f, [columnName, expression]]);
+    },
+  };
 
-  externalData,
-  setExternalData,
-
-  stage,
-
-  varName,
-  result,
-
-  info,
-  onExecute,
-
-  onCreateColumnFormula(columnName, expression) {
-    setFormulas((f) => [...f, [columnName, expression]]);
-  },
-};
-
-const onBack = () => {
-  if (type === 'create') {
-    if (stage === 'map' && existingDataset == null) {
-      setStage('connect');
+  const onBack = () => {
+    if (type === 'create') {
+      if (stage === 'map' && existingDataset == null) {
+        setStage('connect');
+      } else {
+        onReset();
+      }
     } else {
-      onReset();
+      throw new Error('Unreachable');
     }
-  } else {
-    throw new Error('Unreachable');
-  }
-};
+  };
 
-const onContinue = () => {
-  if (type === 'create' && stage === 'connect' && existingDataset == null) {
-    setStage('map');
-  } else {
-    onCreateIntegration(connectionProps);
-  }
-};
+  const onContinue = () => {
+    if (type === 'create' && stage === 'connect' && existingDataset == null) {
+      setStage('map');
+    } else {
+      onCreateIntegration(connectionProps);
+    }
+  };
 
-return {
-  type,
-  stage,
-  onBack,
-  onContinue,
-  onClose: popSidebar,
-  connectionProps,
-};
+  return {
+    type,
+    stage,
+    onBack,
+    onContinue,
+    onClose: popSidebar,
+    connectionProps,
+  };
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
@@ -506,10 +480,11 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
-            }MB`}
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
         />
       ))}
     </div>
