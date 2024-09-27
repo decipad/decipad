@@ -7,7 +7,7 @@ export type ColorSwatch = keyof typeof colorSwatches;
 export type ColorSwatchOrAuto = ColorSwatch | 'auto';
 
 const colorNames: Record<ColorSwatchOrAuto, string> = {
-  auto: 'Default',
+  auto: 'Notebook theme',
   Catskill: 'Gray',
   Sulu: 'Green',
   Sun: 'Yellow',
