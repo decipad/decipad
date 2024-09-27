@@ -48,7 +48,17 @@ export interface IntegrationBlock<
   children: [PlainText];
 
   // Keeps the users desired result mappings.
-  typeMappings: Array<SimpleTableCellType | undefined>;
+  // THIS NEEDS TO BE MIGRATED.
+  // typeMappings: Array<SimpleTableCellType | undefined>;
+
+  typeMappings: Record<
+    string,
+    {
+      type: SimpleTableCellType | undefined;
+      desiredName?: string | undefined;
+      order: number;
+    }
+  >;
 
   // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
   columnsToHide: Array<string>;

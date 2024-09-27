@@ -30,6 +30,8 @@ export interface ConnectionProps {
 
   // TODO: this probably shouldn't be here.
   onCreateColumnFormula: (columnName: string, expression: string) => void;
+
+  onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 }
 
 export type IntegrationProps =

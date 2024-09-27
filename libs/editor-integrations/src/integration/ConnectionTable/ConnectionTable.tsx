@@ -14,7 +14,7 @@ export type ChangableTableOptions = {
     type: SimpleTableCellType | undefined
   ) => void;
   onToggleHideColumn: (columnIndex: number) => void;
-  onChangeColumnName: (columnIndex: number, columnName: string) => void;
+  onChangeColumnName: (originalColumnName: string, columnName: string) => void;
   onCreateColumnFormula: (columnName: string, expression: string) => void;
 };
 
@@ -135,7 +135,12 @@ const ChangableTableHeader: FC<
             <th key={columnName} scope="col">
               <span>
                 <Icon />{' '}
-                <ToggleInput text={columnName} onChangeText={console.log} />{' '}
+                <ToggleInput
+                  text={columnName}
+                  onChangeText={(newColumnName) =>
+                    onChangeColumnName(columnName, newColumnName)
+                  }
+                />{' '}
                 <VariableTypeMenu
                   trigger={
                     <span>

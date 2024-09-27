@@ -238,35 +238,42 @@ export class Computer implements ComputerInterface {
     id,
     name,
     data,
-    types,
-    importer,
+    importOptions,
+    metaColumnOptions,
   }: ComputerImportExternalDataOptions): Promise<string> {
     return this.importQueue.push(async () => {
-      const columns =
+      const tableResult =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
           data,
-          importer,
-          types.map((t) => t.type)
+          importOptions
         );
 
       const table: Result.Result = {
         type: {
           kind: 'table',
-          columnTypes: columns.map((col, i): SerializedType => {
+          columnTypes: tableResult.map((col): SerializedType => {
+            const columnType = importOptions.column_types?.[col.name];
+
             // not a fan of the as here
-            const deciType = types[i]?.type ?? kindToDeciType(col.column_type);
+            const deciType = columnType ?? kindToDeciType(col.column_type);
+
             const date =
               'specificity' in deciType ? deciType.specificity : undefined;
+
+            // TODO: fix the AS here. Use satisfies.
+
             return {
               kind: deciType.type,
               date: date && dateSpecificityFromWasm(date),
-              unit: types[i]?.unit,
+              unit: importOptions.column_types,
             } as SerializedType;
           }),
-          columnNames: columns.map((col) => col.name),
-          indexName: columns[0].name,
+          columnNames: tableResult.map(
+            (col) => metaColumnOptions[col.name]?.desiredName ?? col.name
+          ),
+          indexName: tableResult[0].name,
         },
-        value: columns.map((col) => {
+        value: tableResult.map((col) => {
           const columnsGenerator: ResultGenerator = async function* colGen(
             start,
             end
@@ -669,12 +676,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -709,12 +716,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {

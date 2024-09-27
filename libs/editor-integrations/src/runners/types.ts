@@ -17,7 +17,14 @@ import { LiveConnectionWorker } from '@decipad/live-connect';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { dateSpecificityToWasm } from '@decipad/compute-backend-js';
 
-type TypeArray = Array<SimpleTableCellType | undefined>;
+type TypeMap = Record<
+  string,
+  | {
+      type?: SimpleTableCellType | undefined;
+      desiredName?: string | undefined;
+    }
+  | undefined
+>;
 
 export type UnsubscribeFn = () => void;
 
@@ -31,7 +38,7 @@ export interface GenericRunner {
 }
 
 export abstract class GenericContainerRunner implements GenericRunner {
-  protected types: TypeArray;
+  protected types: TypeMap;
   private rawResult: string;
   private latestResult: Result.Result | undefined;
   private isFirstRowHeader: boolean;
@@ -39,10 +46,14 @@ export abstract class GenericContainerRunner implements GenericRunner {
   protected name: string;
   protected id: string;
 
-  constructor(name: string, id: string, types?: TypeArray) {
+  // Maps the original name of the column to the user's column name.
+  public rawColumnNameMap: Map<string, string> = new Map();
+
+  constructor(name: string, id: string, types?: TypeMap) {
     this.name = name;
     this.id = id;
-    this.types = [];
+    this.types = types ?? {};
+
     if (types != null) {
       this.setTypes(types);
     }
@@ -73,20 +84,30 @@ export abstract class GenericContainerRunner implements GenericRunner {
     this.latestResult = res;
   }
 
-  public setTypes(types: TypeArray): void {
-    this.types = types.map((t) =>
-      t ? (hydrateType(t) as SimpleTableCellType) : t
-    );
+  public setTypes(types: TypeMap): void {
+    for (const [columnName, columnType] of Object.entries(types)) {
+      if (columnType == null) {
+        continue;
+      }
+
+      this.types[columnName] = {
+        type:
+          columnType.type &&
+          (hydrateType(columnType.type) as SimpleTableCellType),
+      };
+    }
   }
 
-  public setTypeIndex(
-    index: number,
+  public setColumnType(
+    name: string,
     type: SimpleTableCellType | undefined
   ): void {
-    const typeCopy = [...this.types];
-    typeCopy[index] = type ? (hydrateType(type) as SimpleTableCellType) : type;
+    const existingType = this.types[name];
 
-    this.setTypes(typeCopy);
+    this.types[name] = {
+      desiredName: existingType?.desiredName,
+      type: type && (hydrateType(type) as SimpleTableCellType),
+    };
   }
 
   public getIsFirstRowHeader(): boolean {
@@ -100,21 +121,19 @@ export abstract class GenericContainerRunner implements GenericRunner {
   public getSubscribeTypes(): Record<number, TableCellType> {
     const typeRecord: Record<number, TableCellType> = {};
 
-    for (const [index, t] of this.getTypes().entries()) {
-      if (t == null) {
+    for (const columnType of Object.values(this.types)) {
+      if (columnType.type == null) {
         continue;
       }
 
-      typeRecord[index] = t;
+      typeRecord[columnType.order] = columnType.type;
     }
 
     return typeRecord;
   }
 
-  public getTypes(): TypeArray {
-    return this.types.map((t) =>
-      t != null ? (hydrateType(t) as SimpleTableCellType) : t
-    );
+  public getTypes(): TypeMap {
+    return this.types;
   }
 
   public async import(): Promise<string | undefined | Error> {
@@ -137,7 +156,7 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
     name: string,
     id: string,
     url?: string,
-    types?: TypeArray,
+    types?: TypeMap,
     padId?: string
   ) {
     super(name, id, types);
@@ -180,36 +199,44 @@ export class CSVRunner extends GenericContainerRunner implements GenericRunner {
       data,
       name: this.name,
       id: this.id,
-      importer: {
-        type: 'csv',
-        isFirstHeaderRow: this.getIsFirstRowHeader(),
+      importOptions: {
+        importer: {
+          type: 'csv',
+          isFirstHeaderRow: this.getIsFirstRowHeader(),
+        },
+        column_types: Object.fromEntries(
+          Object.entries(this.types).map(([k, { type: t }]) => {
+            if (!t) return [k, { type: 'string' }];
+            switch (t.kind) {
+              case 'date':
+                return [
+                  k,
+                  {
+                    type: t.kind,
+                    specificity: dateSpecificityToWasm(t.date),
+                  },
+                ];
+              case 'string':
+              case 'number':
+              case 'boolean':
+                return [k, { type: t.kind }];
+              default:
+                return [k, { type: 'string' }];
+            }
+          })
+        ),
       },
-      // this.types can have empty spots in it which apparently can't be mapped over,
-      // so we spread ([...x]) it....
-      // javascript actually needs to be burned to the ground
-      types:
-        this.types &&
-        [...this.types].map((t) => {
-          if (!t) return { type: { type: 'string' } };
-          switch (t.kind) {
-            case 'date':
-              return {
-                type: {
-                  type: t.kind,
-                  specificity: dateSpecificityToWasm(t.date),
-                },
-              };
-            case 'string':
-            case 'number':
-            case 'boolean':
-              return {
-                type: { type: t.kind },
-                unit: 'unit' in t ? t.unit ?? undefined : undefined,
-              };
-            default:
-              return { type: { type: 'string' } };
-          }
-        }),
+      metaColumnOptions: Object.fromEntries(
+        Object.entries(this.types).map(([k, { type, desiredName }]) => {
+          return [
+            k,
+            {
+              unit: type && 'unit' in type ? type.unit ?? undefined : undefined,
+              desiredName,
+            },
+          ];
+        })
+      ),
     });
   }
 }
@@ -249,7 +276,7 @@ export class LegacyRunner
     id: string,
     worker: LiveConnectionWorker,
     url?: string,
-    types?: TypeArray,
+    types?: TypeMap,
     source?: ImportElementSource,
     padId?: string
   ) {
@@ -360,7 +387,7 @@ export class CodeRunner
     name: string,
     id: string,
     code?: string,
-    types?: TypeArray
+    types?: TypeMap
   ) {
     super(name, id, types);
 
@@ -417,11 +444,18 @@ export class CodeRunner
       if (value instanceof Error || value == null) {
         return value;
       }
+
+      const typeArray: Array<SimpleTableCellType | undefined> = [];
+      for (const type of Object.values(this.types)) {
+        typeArray[type.order] = type.type;
+      }
+
       const result = await importFromJSONAndCoercions(
         this.computer,
         value,
-        this.getTypes()
+        typeArray
       );
+
       await pushResultToComputer(this.computer, this.id, this.name, result);
       this.setLatestResult(result);
       return this.id;

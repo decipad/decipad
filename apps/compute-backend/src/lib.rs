@@ -4,6 +4,7 @@ mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
+use import::{ImportOptions, Importer};
 use infer::infer_column;
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
@@ -58,19 +59,23 @@ pub enum ComputeErrors {
  */
 pub fn internal_parse_csv(
     csv: &String,
-    is_first_header_row: bool,
-    types: Option<Vec<DeciType>>,
+    import_options: &ImportOptions,
 ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
-    let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
-    let mut column_types = types.unwrap_or_default();
+    let Importer::Csv {
+        is_first_header_row,
+    } = import_options.importer;
 
-    // infer cols we weren't given types for
-    column_types.extend(
-        parsed_csv
-            .iter()
-            .skip(column_types.len())
-            .map(|col| infer_column(col).expect("valid column")),
-    );
+    let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
+    let column_types = parsed_csv
+        .iter()
+        .map(|col| {
+            import_options
+                .column_types
+                .as_ref()
+                .and_then(|t| t.get(&col.name).copied())
+                .unwrap_or_else(|| infer_column(col).expect("to be defined"))
+        })
+        .collect::<Vec<_>>();
 
     let mut injected_result_names: Vec<String> = Vec::new();
     let mut injested_result: Vec<DeciResult> = Vec::new();
@@ -152,7 +157,14 @@ pub fn internal_parse_csv(
 
 #[wasm_bindgen]
 pub fn parse_csv(csv: String, is_first_header_row: bool) -> Object {
-    let (_column_names, csv_columns) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
+    let options = ImportOptions {
+        column_types: None,
+        importer: Importer::Csv {
+            is_first_header_row,
+        },
+    };
+
+    let (_column_names, csv_columns) = internal_parse_csv(&csv, &options).unwrap();
 
     serialize_result(DeciResult::Column(csv_columns))
 }
@@ -164,20 +176,6 @@ pub struct ComputeBackend {
 
 #[wasm_bindgen]
 impl ComputeBackend {
-    pub fn read_csv_in(&mut self, csv: String, is_first_header_row: bool) -> Object {
-        let (col_names, csv_cols) = internal_parse_csv(&csv, is_first_header_row, None).unwrap();
-        let mut col_keys = vec![];
-        for (col, i) in csv_cols.into_iter().zip(0..col_names.len()) {
-            let current_key = self.sequence.next().unwrap().to_string();
-            col_keys.push(DeciResult::Column(vec![
-                DeciResult::String(col_names[i].clone()),
-                DeciResult::String(current_key.clone()),
-            ]));
-            self.values.insert(current_key, col);
-        }
-        return serialize_result(DeciResult::Column(col_keys));
-    }
-
     pub fn insert_number_column_frac(
         &mut self,
         id: String,

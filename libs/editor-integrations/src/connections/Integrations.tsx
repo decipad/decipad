@@ -341,6 +341,13 @@ const useConcreteIntegration = (
     onExecute,
     onChangeVarName: setVarName,
 
+    onChangeColumnName(originalColumnName, columnName) {
+      const sanitizedColumnName = columnName.replaceAll(/[^A-z0-9_]/i, '');
+      // TODO: deals with clashes.
+
+      runner.rawColumnNameMap.set(originalColumnName, sanitizedColumnName);
+    },
+
     onCreateColumnFormula(columnName, expression) {
       setFormulas((f) => [...f, [columnName, expression]]);
     },
