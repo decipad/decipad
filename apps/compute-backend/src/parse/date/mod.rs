@@ -97,11 +97,10 @@ impl<'a> Into<DateMemo<'a>> for &'a Cow<'a, str> {
 impl DateSpecificity {
     // this is awful, we need notebook/csv level localization so we don't need to make assumptions
     // in ambiguous situations (01/04/1999 vs 04/01/1999)
-    const DAY_FMTS: [&'static str; 16] = [
+    const DAY_FMTS: [&'static str; 12] = [
         "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
-        "%d-%m-%Y", "%e-%m-%Y", "%d-%B-%Y", "%e-%B-%Y", // d/m/y
         "%m-%d-%Y", "%m-%e-%Y", "%B-%d-%Y", "%B-%e-%Y", // m/d/y
-        "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
+        "%d-%m-%Y", "%e-%m-%Y", "%d-%B-%Y", "%e-%B-%Y", // d/m/y
     ];
     const MINUTE_FMTS: [&'static str; 8] = [
         "%H:%M", "%k:%m", "%H%M", "%k%m", // 24 hr
