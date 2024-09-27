@@ -20,7 +20,7 @@ import { css } from '@emotion/react';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
-const AVAILABLE_TABS: SelectedTab[] = isFlagEnabled('DATA_DRAWER')
+const AVAILABLE_TABS: SelectedTab[] = isFlagEnabled('NAV_SIDEBAR')
   ? ['block']
   : ['block', 'variable'];
 

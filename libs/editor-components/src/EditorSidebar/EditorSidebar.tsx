@@ -160,7 +160,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
         setSearch={setSearch}
         {...notebookMetaData}
       >
-        {!isFlagEnabled('DATA_DRAWER') ? (
+        {!isFlagEnabled('NAV_SIDEBAR') ? (
           <div>
             {temporaryNewVariableButton}
             <UINumberCatalog

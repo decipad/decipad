@@ -118,7 +118,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   };
 
   const noSectionNotebooks =
-    notebooks?.filter((notebook) => !notebook.sectionId) ?? [];
+    notebooks?.filter(
+      (notebook) => !notebook.sectionId && !notebook.archived
+    ) ?? [];
 
   const tooltipTriggerNotebook = (
     <Styled.AddButtonWrapper>
@@ -167,9 +169,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             sections.map((section) => {
               const notebooksPerSection =
                 notebooks?.filter(
-                  (notebook) => notebook.sectionId === section.id
+                  (notebook) =>
+                    notebook.sectionId === section.id && !notebook.archived
                 ) || [];
-
               return (
                 <SectionItem
                   ident={0}
@@ -214,6 +216,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                       const href = notebooksRouting({}).notebook({
                         notebook: { id, name },
                       }).$;
+
                       return (
                         <Styled.NotebookWrapper
                           isSelected={notebook.id === notebookId}
