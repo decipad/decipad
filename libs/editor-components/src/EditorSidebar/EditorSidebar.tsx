@@ -159,13 +159,15 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
         setSearch={setSearch}
         {...notebookMetaData}
       >
-        {temporaryNewVariableButton}
-        <UINumberCatalog
-          items={groupedItems}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          editVariable={onSetEditingVariable}
-        />
+        <div>
+          {temporaryNewVariableButton}
+          <UINumberCatalog
+            items={groupedItems}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            editVariable={onSetEditingVariable}
+          />
+        </div>
         <SlashCommandsMenu
           variant="inline"
           onExecute={myOnExec}
