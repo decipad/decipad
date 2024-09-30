@@ -7,11 +7,15 @@ import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
 import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
+import { CodeRunner } from '../../runners';
+import { codePlaceholder } from '@decipad/editor-utils';
 
 export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
   assertInstanceOf(runner, CodeRunner);
 
-  const [code, setCode] = useState(runner.code);
+  const [code, setCode] = useState(
+    runner.options.runner.code ?? codePlaceholder()
+  );
   const { queries } = useResourceUsage();
 
   return (
@@ -20,7 +24,7 @@ export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
         lang="javascript"
         code={code}
         setCode={(newCode) => {
-          runner.code = newCode;
+          runner.options.runner.code = newCode;
           setCode(newCode);
         }}
       />

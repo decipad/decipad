@@ -36,12 +36,12 @@ export interface ConnectionProps {
 
 export type IntegrationProps =
   | {
-    type: 'create';
-    workspaceId: string;
-  }
+      type: 'create';
+      workspaceId: string;
+    }
   | {
-    type: 'edit';
-    integrationBlock: IntegrationTypes.IntegrationBlock;
-    connectionType: ImportElementSource;
-    workspaceId: string;
-  };
+      type: 'edit';
+      integrationBlock: IntegrationTypes.IntegrationBlock;
+      connectionType: ImportElementSource;
+      workspaceId: string;
+    };

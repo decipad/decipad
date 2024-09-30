@@ -7,7 +7,6 @@ import { useRefreshKeyMutation } from '@decipad/graphql-client';
 import { env } from '@decipad/client-env';
 import { getExternalDataUrl } from '../../utils';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
-import { assertInstanceOf } from '@decipad/utils';
 import { useComputer } from '@decipad/editor-hooks';
 
 const Styles = {
@@ -26,12 +25,12 @@ const Styles = {
 
 type CallbackResponse =
   | {
-    action: 'loaded';
-  }
+      action: 'loaded';
+    }
   | {
-    action: 'picked';
-    docs: Array<{ url: string; name: string }>;
-  };
+      action: 'picked';
+      docs: Array<{ url: string; name: string }>;
+    };
 
 const SubsheetSelector: FC<{
   name: string;
@@ -59,7 +58,7 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
   onRun,
   runner,
 }) => {
-  assertInstanceOf(runner, LegacyRunner);
+  // assertInstanceOf(runner, LegacyRunner);
   if (_externalData == null) {
     throw new Error('External data should never be null here');
   }
@@ -136,10 +135,10 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
           mappedSubsheets
         );
 
-        runner.setProxy(getExternalDataUrl(externalData.id));
-        runner.setUrl(picked.docs[0].url);
-        runner.setResourceName(picked.docs[0].name);
-        runner.setSubId(mappedSubsheets[0]);
+        // runner.setProxy(getExternalDataUrl(externalData.id));
+        // runner.setUrl(picked.docs[0].url);
+        // runner.setResourceName(picked.docs[0].name);
+        // runner.setSubId(mappedSubsheets[0]);
 
         onRun();
 
@@ -153,8 +152,11 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
     return null;
   }
 
-  const resourceName = runner.getResourceName();
-  const subsheet = runner.getSubId();
+  // const resourceName = runner.getResourceName();
+  // const subsheet = runner.getSubId();
+  //
+  const resourceName = 'FIXME';
+  const subsheet = { name: 'FIXME' };
 
   return (
     <>
@@ -170,13 +172,13 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
           <div css={{ width: '100%' }}>
             <SubsheetSelector
               name={subsheet!.name}
-              subsheets={SUBSHEET_CACHE.get(new URL(runner.getUrl()).pathname)}
+              subsheets={SUBSHEET_CACHE.get(new URL('FIXME').pathname)}
               setSubsheet={(s) => {
-                const url = new URL(runner.getUrl());
-                url.hash = `gid=${s.id.toString()}`;
-
-                runner.setUrl(url.toString());
-                runner.setSubId(s);
+                // const url = new URL(runner.getUrl());
+                // url.hash = `gid=${s.id.toString()}`;
+                //
+                // runner.setUrl(url.toString());
+                // runner.setSubId(s);
 
                 onRun();
               }}

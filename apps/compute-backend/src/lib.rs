@@ -63,7 +63,10 @@ pub fn internal_parse_csv(
 ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
     let Importer::Csv {
         is_first_header_row,
-    } = import_options.importer;
+    } = import_options.importer
+    else {
+        unreachable!("csv only please");
+    };
 
     let parsed_csv = csv_to_parsed(&csv, is_first_header_row);
     let column_types = parsed_csv

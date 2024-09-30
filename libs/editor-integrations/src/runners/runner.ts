@@ -1,55 +1,60 @@
-import { dateSpecificityToWasm, Importer, ImportOptions } from "@decipad/compute-backend-js";
-import { SimpleTableCellType, TableCellType } from "@decipad/editor-types";
-import { getNotebookStore } from "@decipad/notebook-state";
-import { hydrateType } from "@decipad/remote-computer";
-import { assert } from "@decipad/utils";
-import { DeepReadonly } from "utility-types";
+import {
+  dateSpecificityToWasm,
+  Importer,
+  ImportOptions,
+} from '@decipad/compute-backend-js';
+import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import { getNotebookStore } from '@decipad/notebook-state';
+import { hydrateType } from '@decipad/remote-computer';
+import { assert } from '@decipad/utils';
+import { TypeMap } from 'libs/editor-types/src/integrations';
 
-type TypeMap = Record<
-  string,
-  | {
-    type?: SimpleTableCellType | undefined;
-    desiredName?: string | undefined;
-  }
-  | undefined
->;
-
-
-
-type ImporterTypes = Importer["type"];
+type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
-  name?: string,
+  name?: string;
   /** Options specific to the WASM-land importer */
-  importer: Omit<GenericImportOptions<T>["importer"], "type">,
+  importer: Omit<GenericImportOptions<T>['importer'], 'type'>;
   /** Options specific to the JS-land runner */
-  runner: O,
-  padId: string,
+  runner: O;
+  padId: string;
   /** Desired column types for inference.
    *
    * If a column is not defined, its type will be guessed.
    * If this field is `undefined`, every column's type will be guessed. */
-  types?: TypeMap
+  types?: TypeMap;
 };
 
-export type PartialOptions<T extends ImporterTypes, O extends Record<string, any>> = Omit<Options<T, O>, "importer" | "runner"> & {
-  importer: Partial<Options<T, O>["importer"]>,
-  runner: Partial<Options<T, O>["runner"]>,
+export type PartialOptions<
+  T extends ImporterTypes,
+  O extends Record<string, any>
+> = Omit<Options<T, O>, 'runner'> & {
+  runner: Partial<Options<T, O>['runner']>;
 };
-type GenericImportOptions<T extends ImporterTypes> = ImportOptions & { importer: Extract<Importer, { type: T }> };
-export abstract class Runner<T extends ImporterTypes, O extends Record<string, any>> {
-  public readonly abstract type: T;
+type GenericImportOptions<T extends ImporterTypes> = ImportOptions & {
+  importer: Extract<Importer, { type: T }>;
+};
+export abstract class Runner<
+  T extends ImporterTypes = ImporterTypes,
+  O extends Record<string, any> = Record<string, any>
+> {
+  public abstract readonly type: T;
   protected _types: TypeMap;
 
   public name: string | undefined;
   protected _id: string;
-  public get id(): string { return this._id; };
+  public get id(): string {
+    return this._id;
+  }
 
   protected padId: string;
-  public options: Pick<PartialOptions<T, O>, "runner" | "importer">;
+  public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
 
   private rawResult: string;
 
-  constructor(id: string, { name, types, importer, padId, runner }: PartialOptions<T, O>) {
+  constructor(
+    id: string,
+    { name, types, importer, padId, runner }: PartialOptions<T, O>
+  ) {
     this.name = name;
     this._id = id;
 
@@ -88,25 +93,27 @@ export abstract class Runner<T extends ImporterTypes, O extends Record<string, a
     };
   }
 
-
-  public get types(): TypeMap { return this._types; }
+  public get types(): TypeMap {
+    return this._types;
+  }
   public getSubscribeTypes(): Record<number, TableCellType> {
     const typeRecord: Record<number, TableCellType> = {};
 
     // FIXME: impl
-    //for (const columnType of Object.values(this.types)) {
+    // for (const columnType of Object.values(this.types)) {
     //  if (columnType.type == null) {
     //    continue;
     //  }
     //
     //  typeRecord[columnType.order] = columnType.type;
-    //}
+    // }
 
     return typeRecord;
-
   }
   protected abstract fetchData(): Promise<Uint8Array>;
-  protected abstract assertOptions(opts: Pick<PartialOptions<T, O>, "runner" | "importer">): asserts opts is Options<T, O>;
+  public abstract assertOptions(
+    opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
+  ): asserts opts is Options<T, O>;
 
   public async import(): Promise<string | undefined | Error> {
     assert(!!this.name);
@@ -156,8 +163,6 @@ export abstract class Runner<T extends ImporterTypes, O extends Record<string, a
           ];
         })
       ),
-
     });
   }
-
 }

@@ -270,7 +270,7 @@ const Integration = ({
       id: nanoid(),
       type: ELEMENT_INTEGRATION,
       children: [{ text: fnName }],
-      typeMappings: [],
+      typeMappings: {},
       latestResult: resultJSON.result,
       timeOfLastRun,
       columnsToHide: [],
@@ -329,7 +329,6 @@ const Integration = ({
               setTempCode(code);
             }}
             lang="javascript"
-            log={[]}
           />
         )}
       </div>

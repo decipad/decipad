@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { useNotebookRoute } from '@decipad/routing';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
@@ -23,20 +24,24 @@ export const useIntegration = (
   const pushedCache = useRef(false);
   const [gen, setGen] = useState(-1);
 
+  const { notebookId } = useNotebookRoute();
+
   const varName = useMemo(
     () => getNodeString(element.children[0]),
     [element.children]
   );
-  const runner = useRunner(
-    varName,
-    element.id!,
-    element.integrationType,
-    element.typeMappings,
-    element.isFirstRowHeader
-  );
+  const runner = useRunner({
+    id: element.id!,
+    name: varName,
+    integration: element,
+    types: element.typeMappings,
+    notebookId,
+    computer,
+    integrationType: undefined,
+  });
 
   useEffect(() => {
-    runner.setName(varName);
+    runner.name = varName;
   }, [runner, varName]);
 
   useEffect(() => {

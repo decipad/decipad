@@ -16,6 +16,8 @@ use wasm_bindgen::prelude::*;
 pub enum Importer {
     #[serde(rename_all = "camelCase")]
     Csv { is_first_header_row: bool },
+    #[serde(rename_all = "camelCase")]
+    Code { is_first_header_row: bool },
 }
 
 #[derive(Clone, Serialize, Deserialize, Tsify)]

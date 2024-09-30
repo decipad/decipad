@@ -4,6 +4,8 @@ import type {
 } from '@decipad/editor-types';
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertInstanceOf } from '@decipad/utils';
+import { Runner } from '../runners/runner';
+import { CodeRunner, CSVRunner } from '../runners';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);
@@ -22,17 +24,17 @@ export function getNotionDataLink(notionDatabaseId: string): string {
 }
 
 function getDefaultBlock(
-  runner: GenericContainerRunner,
+  runner: Runner,
   varName: string
 ): IntegrationTypes.IntegrationBlock {
   return {
-    id: runner.getId(),
+    id: runner.id,
     type: ELEMENT_INTEGRATION,
     children: [{ text: varName }],
-    typeMappings: runner.getTypes(),
+    typeMappings: runner.types,
     timeOfLastRun: null,
     columnsToHide: [],
-    isFirstRowHeader: runner.getIsFirstRowHeader(),
+    isFirstRowHeader: runner.options.importer.isFirstHeaderRow ?? false,
     integrationType: {} as any, // we can do this because we are about to override this.
   };
 }
@@ -47,68 +49,68 @@ function getDefaultBlock(
 export function getNewIntegration(
   type: ImportElementSource,
   varName: string,
-  runner: GenericContainerRunner
+  runner: Runner
 ): IntegrationTypes.IntegrationBlock {
   const defaultBlock = getDefaultBlock(runner, varName);
 
   switch (type) {
     case 'codeconnection': {
       assertInstanceOf(runner, CodeRunner);
+      runner.assertOptions(runner.options);
 
       defaultBlock.integrationType = {
         type: 'codeconnection',
-        code: runner.code,
+        code: runner.options.runner.code,
       };
 
       return defaultBlock;
     }
     case 'mysql': {
-      assertInstanceOf(runner, LegacyRunner);
+      // assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'mysql',
 
-        url: runner.getUrl(),
-        query: runner.getQuery(),
+        url: runner.options.runner.url,
+        query: runner.options.runner.query,
       };
 
       return defaultBlock;
     }
 
     case 'notion': {
-      assertInstanceOf(runner, LegacyRunner);
+      // assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'notion',
-        notionUrl: runner.getUrl(),
+        notionUrl: runner.options.runner.notionUrl(),
       };
 
       return defaultBlock;
     }
 
     case 'gsheets': {
-      assertInstanceOf(runner, LegacyRunner);
+      // assertInstanceOf(runner, LegacyRunner);
 
       defaultBlock.integrationType = {
         type: 'gsheets',
-        spreadsheetUrl:
-          runner.getProxy() != null
-            ? `${runner.getProxy()!}?url=${runner.getUrl()}`
-            : runner.getUrl(),
+        spreadsheetUrl: 'FIXME',
+        // runner.getProxy() != null
+        //  ? `${runner.getProxy()!}?url=${runner.getUrl()}`
+        //  : runner.getUrl(),
       };
 
       return defaultBlock;
     }
 
     case 'csv': {
-      if (!(runner instanceof CSVRunner)) {
-        throw new Error('Need CSVRunner');
-      }
+      assertInstanceOf(runner, CSVRunner);
+      runner.assertOptions(runner.options);
 
-      defaultBlock.typeMappings = runner.getTypes();
+      defaultBlock.typeMappings = runner.types;
       defaultBlock.integrationType = {
         type: 'csv',
-        csvUrl: runner.getUrl(),
+        csvUrl: runner.options.runner.csvUrl,
       };
 
       return defaultBlock;

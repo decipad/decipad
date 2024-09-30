@@ -9,20 +9,19 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
-import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
+import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { Close, HideMenu } from 'libs/ui/src/icons';
-import { useComputer, useLiveConnectionWorker } from '@decipad/editor-hooks';
-import { Computer } from '@decipad/computer-interfaces';
+import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { assert, generatedNames } from '@decipad/utils';
+import { generatedNames } from '@decipad/utils';
 import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
@@ -31,9 +30,8 @@ import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { RunnerFactoryParams, useRunner } from '../runners';
+import { useRunner } from '../runners';
 import { Runner } from '../runners/runner';
-import { getRunningMode } from 'vitest';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -65,7 +63,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
       name={varName}
       onChangeName={onChangeVarName}
       onChangeColumnType={(index, type) => {
-        //runner.setColumnType(index, type);
+        // runner.setColumnType(index, type);
         onRun();
       }}
       onToggleHideColumn={() => {
@@ -166,16 +164,16 @@ const useConcreteIntegration = (
   const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
 
   const computer = useComputer();
-  const runner = useRunner(
-    {
-      notebookId,
-      computer,
-      name: varName,
-      id: blockId,
-      integration: props.type === 'create' ? undefined : props.integrationBlock,
-      integrationType: props.type === 'create' ? props.connectionType : undefined,
-    }
-  );
+  const runner = useRunner({
+    notebookId,
+    computer,
+    name: varName,
+    id: blockId,
+    integration: props.type === 'create' ? undefined : props.integrationBlock,
+    integrationType:
+      props.type === 'create' ? (props.connectionType as any) : undefined,
+    types: {},
+  });
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
@@ -239,7 +237,7 @@ const useConcreteIntegration = (
       const sanitizedColumnName = columnName.replaceAll(/[^A-z0-9_]/i, '');
       // TODO: deals with clashes.
 
-      runner.rawColumnNameMap.set(originalColumnName, sanitizedColumnName);
+      // runner.rawColumnNameMap.set(originalColumnName, sanitizedColumnName);
     },
 
     onCreateColumnFormula(columnName, expression) {
@@ -381,10 +379,11 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
-            }MB`}
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
         />
       ))}
     </div>

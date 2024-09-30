@@ -41,6 +41,15 @@ type IntegrationTypes =
   | GoogleSheetIntegration
   | CSVIntegration;
 
+export type TypeMap = Record<
+  string,
+  | {
+      type?: SimpleTableCellType | undefined;
+      desiredName?: string | undefined;
+    }
+  | undefined
+>;
+
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']
 > extends BaseElement {
@@ -51,14 +60,7 @@ export interface IntegrationBlock<
   // THIS NEEDS TO BE MIGRATED.
   // typeMappings: Array<SimpleTableCellType | undefined>;
 
-  typeMappings: Record<
-    string,
-    {
-      type: SimpleTableCellType | undefined;
-      desiredName?: string | undefined;
-      order: number;
-    }
-  >;
+  typeMappings: TypeMap;
 
   // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
   columnsToHide: Array<string>;

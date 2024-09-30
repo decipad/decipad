@@ -7,7 +7,6 @@ import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 
@@ -19,7 +18,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   workspaceId,
   runner,
 }) => {
-  //assertInstanceOf(runner, LegacyRunner);
+  // assertInstanceOf(runner, LegacyRunner);
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const nav = useNavigate();
@@ -34,7 +33,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
           name: c.dataSourceName ?? '',
         }))}
         onSelect={(c) => {
-          runner.setUrl(c.dataUrl!);
+          // runner.setUrl(c.dataUrl!);
           setExternalData(c);
         }}
         extraOption={{
@@ -54,21 +53,20 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
 };
 
 export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun, info }) => {
-  assertInstanceOf(runner, URLRunner);
+  // assertInstanceOf(runner, URLRunner);
 
   const { queries } = useResourceUsage();
-  const [query, setQuery] = useState(runner.getQuery());
+  const [query, setQuery] = useState('FIXME');
 
   return (
     <SQLConnectionWrapper>
       <CodeEditor
         code={query}
         setCode={(q) => {
-          runner.setQuery(q);
+          // runner.setQuery(q);
           setQuery(q);
         }}
         lang="sql"
-        log={info}
       />
       <TextAndIconButton
         text="Run"

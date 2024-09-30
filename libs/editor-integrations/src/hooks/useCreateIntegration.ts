@@ -7,7 +7,6 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { insertNodes } from '@udecode/plate-common';
 import { useCallback } from 'react';
 import { getNewIntegration } from '../utils';
-import { GenericContainerRunner } from '../runners';
 import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
 import { useActiveEditor } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
@@ -16,6 +15,7 @@ import { ConnectionProps, IntegrationProps } from '../connections';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import omit from 'lodash/omit';
 import { useClientEvents } from '@decipad/client-events';
+import { Runner } from '../runners';
 
 /**
  * Returns the attachment ID from a file handle
@@ -77,7 +77,7 @@ const useOnBeforeCreateIntegration = (notebookId: string) => {
  * Used to create an integration with all its state in the editor
  */
 export const useCreateIntegration = (
-  runner: GenericContainerRunner,
+  runner: Runner,
   props: IntegrationProps
 ): ((state: ConnectionProps) => void) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
@@ -123,8 +123,8 @@ export const useCreateIntegration = (
         properties: childlessNode,
         newProperties: {
           ...childlessNode,
-          isFirstRowHeader: runner.getIsFirstRowHeader(),
-          typeMappings: runner.getTypes(),
+          isFirstRowHeader: runner.options.importer.isFirstHeaderRow,
+          typeMappings: runner.types,
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
     },

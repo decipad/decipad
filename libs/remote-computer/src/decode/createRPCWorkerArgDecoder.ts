@@ -36,7 +36,10 @@ export const argDecoders: TRPCArgDecoders = {
     for (const k of Object.keys(options.metaColumnOptions)) {
       const t = options.metaColumnOptions[k];
       // eslint-disable-next-line no-param-reassign
-      options.metaColumnOptions[k] = t && { unit: t.unit && t.unit.map(hydrateUnit), desiredName: t.desiredName };
+      options.metaColumnOptions[k] = t && {
+        unit: t.unit && t.unit.map(hydrateUnit),
+        desiredName: t.desiredName,
+      };
     }
     return [options];
   },

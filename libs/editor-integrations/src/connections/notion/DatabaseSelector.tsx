@@ -1,16 +1,11 @@
 import { FC, useEffect, useState } from 'react';
 import { ConnectionProps } from '../types';
-import {
-  getExternalDataReqUrl,
-  getExternalDataUrl,
-  getNotionQueryDbLink,
-} from '../../utils';
+import { getExternalDataReqUrl } from '../../utils';
 import { LoadingIndicator, MenuItem, MenuList } from '@decipad/ui';
 import { Styles } from './styles';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { importDatabases } from '@decipad/import';
-import { assertInstanceOf } from '@decipad/utils';
 
 const DATABASES_CACHE = new Map<string, Array<{ id: string; name: string }>>();
 
@@ -19,7 +14,7 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
   runner,
   onRun,
 }) => {
-  assertInstanceOf(runner, LegacyRunner);
+  // assertInstanceOf(runner, LegacyRunner);
   if (_externalData == null) {
     throw new Error('Checked in comp above');
   }
@@ -57,7 +52,8 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
       return <LoadingIndicator />;
     }
 
-    const databaseName = runner.getSubId();
+    // const databaseName = runner.getSubId();
+    const databaseName = { name: 'FIXME' };
 
     if (databaseName == null) {
       return 'Select Database';
@@ -96,14 +92,14 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
           key={db.id}
           css={{ minWidth: '240px' }}
           onSelect={() => {
-            runner.setSubId(db);
-
-            runner.setUrl(
-              getExternalDataUrl(externalData.id, {
-                url: encodeURI(getNotionQueryDbLink(db.id)),
-                method: 'POST',
-              })
-            );
+            // runner.setSubId(db);
+            //
+            // runner.setUrl(
+            //  getExternalDataUrl(externalData.id, {
+            //    url: encodeURI(getNotionQueryDbLink(db.id)),
+            //    method: 'POST',
+            //  })
+            // );
 
             onRun();
           }}
