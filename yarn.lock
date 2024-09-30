@@ -11407,10 +11407,10 @@
     "@jest/create-cache-key-function" "^29.7.0"
     jsonc-parser "^3.2.0"
 
-"@swc/plugin-emotion@^3.0.0":
-  version "3.0.0"
-  resolved "https://registry.yarnpkg.com/@swc/plugin-emotion/-/plugin-emotion-3.0.0.tgz#acfc81dc05230e119cd458a03516bc311d200a57"
-  integrity sha512-qQZVW6vxQo5Ckzs7GS4qlC7r9jFaJ1dBvAcLbtPkdvvo68vJgWrvJIorFTOZ59NwQql7YXf2NMSLnUN2Zv4q8g==
+"@swc/plugin-emotion@^4.0.0":
+  version "4.0.2"
+  resolved "https://registry.yarnpkg.com/@swc/plugin-emotion/-/plugin-emotion-4.0.2.tgz#7b320713d890fe08343857daf976cef365b9582c"
+  integrity sha512-CFRqg+GyGybRLm4n9DrohKG8lBY8wS7QtDI7HfS0KY8odIREJZ4WQJC88OpAOjTmBtxqzRt7VQmhAOb2/H9fxg==
   dependencies:
     "@swc/counter" "^0.1.3"
 
@@ -17367,11 +17367,6 @@ emotion-reset@3.0.1:
   version "3.0.1"
   resolved "https://registry.yarnpkg.com/emotion-reset/-/emotion-reset-3.0.1.tgz#1445e66bab7e8fd9975ce0d8cd3324589981f0a6"
   integrity sha512-v6scW83qSu+wtxg7lX1s0+/2U4EAAGFxDQMkvXE10jhKtyuXCzy3/su5/MU9ZjXeNv6ZjxZH51WktrKosKUy9g==
-
-emotion-swc-plugin@^0.0.5:
-  version "0.0.5"
-  resolved "https://registry.yarnpkg.com/emotion-swc-plugin/-/emotion-swc-plugin-0.0.5.tgz#b400c247c2c695156d642922305a11e511d90715"
-  integrity sha512-yXTaS1uKVtr+gbLedL3Hd6ESeNtw4OXCV5lA4GddI7wJTPGPiJxHaGSVy812XYzVFMHoanEiwJFvP8Qu3/ti2A==
 
 enabled@2.0.x:
   version "2.0.0"
