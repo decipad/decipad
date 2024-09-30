@@ -90,7 +90,7 @@ const AnnotationsToggle: FC<TopbarActions> = ({
             ),
             onClick: onToggleAnnotations,
             selected: isSidebarOpen,
-            tooltip: 'Show annotations',
+            tooltip: 'Comments',
             testId: 'top-bar-annotations',
           },
         ]}

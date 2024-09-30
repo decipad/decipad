@@ -324,7 +324,6 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           onClick={() => {
                             setUpdating(true);
                             upsertAlias(aliasName);
-                            onUpdatePublish(notebookId, 'PUBLIC');
                             toast('Link created', 'success');
                             clientEvent({
                               segmentEvent: {
