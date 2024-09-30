@@ -2,6 +2,9 @@
 /* eslint-disable */
 /**
 */
+export function console_hook(): void;
+/**
+*/
 export function greet(): void;
 /**
 * @param {string} csv
@@ -41,12 +44,12 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
 */
-export enum DeciType {
+export enum Kind {
   Number = 0,
   String = 1,
   Boolean = 2,
-  Column = 3,
-  Table = 4,
+  Date = 3,
+  Error = 4,
 }
 /**
 */
@@ -54,6 +57,28 @@ export enum ComputeErrors {
   IncorrectType = 0,
   UnknownId = 1,
   InferError = 2,
+}
+export type DeciType = { type: "number" } | { type: "string" } | { type: "boolean" } | { type: "column" } | { type: "table" } | { type: "date"; specificity: DateSpecificity } | { type: "error" };
+
+export type DateSpecificity = "none" | "year" | "quarter" | "month" | "day" | "hour" | "minute" | "second" | "millisecond";
+
+export type ResultType = "Boolean" | "Fraction" | "String" | "Column" | "Date" | "Table" | "Range" | "Row" | "TypeError" | "Pending" | "ArbitraryFraction" | "Tree" | "Undefined";
+
+export type Importer = { type: "csv"; isFirstHeaderRow: boolean };
+
+/**
+*/
+export class ColumnRef {
+  free(): void;
+/**
+*/
+  column_type: Kind;
+/**
+*/
+  id: string;
+/**
+*/
+  name: string;
 }
 /**
 */
@@ -67,11 +92,6 @@ export class ComputeBackend {
   read_csv_in(csv: string, is_first_header_row: boolean): object;
 /**
 * @param {string} id
-* @param {Float64Array} value
-*/
-  insert_number_column_float(id: string, value: Float64Array): void;
-/**
-* @param {string} id
 * @param {BigInt64Array} nums
 * @param {BigInt64Array} dens
 */
@@ -80,12 +100,54 @@ export class ComputeBackend {
 */
   constructor();
 /**
+*/
+  bench_serialize_nothing(): void;
+/**
+*/
+  bench_serialize_boolean(): void;
+/**
+*/
+  bench_serialize_number(): void;
+/**
+*/
+  bench_serialize_string(): void;
+/**
+*/
+  bench_serialize_bool_col(): void;
+/**
+*/
+  bench_serialize_num_col(): void;
+/**
+*/
+  bench_serialize_string_col(): void;
+/**
+*/
+  bench_deserialize_nothing(): void;
+/**
+*/
+  bench_deserialize_bool(): void;
+/**
+*/
+  bench_deserialize_number(): void;
+/**
+*/
+  bench_deserialize_string(): void;
+/**
+*/
+  bench_deserialize_bool_col(): void;
+/**
+*/
+  bench_deserialize_num_col(): void;
+/**
+*/
+  bench_deserialize_string_col(): void;
+/**
 * @param {string} id
 * @param {bigint} start
 * @param {bigint} end
-* @returns {Float64Array | undefined}
+* @returns {object | undefined}
 */
-  get_slice(id: string, start: bigint, end: bigint): Float64Array | undefined;
+  get_slice(id: string, start: bigint, end: bigint): object | undefined;
 /**
 * @param {string} id
 * @param {bigint} start
@@ -195,6 +257,17 @@ export class ComputeBackend {
 * @returns {object}
 */
   eq_mask(id: string, n: bigint, d: bigint): object;
+/**
+* @param {Uint8Array} data
+* @param {Importer} options
+* @param {(DeciType)[] | undefined} [types]
+* @returns {(ColumnRef)[]}
+*/
+  import_external_data_from_u8_arr(data: Uint8Array, options: Importer, types?: (DeciType)[]): (ColumnRef)[];
+/**
+* @param {string} id
+*/
+  release_external_data(id: string): void;
 }
 /**
 */
