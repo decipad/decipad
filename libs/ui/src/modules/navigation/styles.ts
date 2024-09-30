@@ -208,7 +208,7 @@ export const EllipsisWrapper = styled.div({
   display: 'flex',
   alignItems: 'center',
   // to center vertically the ellipsis
-  height: '32px',
+  height: '40px',
 });
 
 export const UnsectionedNotebooksWrapper = styled.div({
