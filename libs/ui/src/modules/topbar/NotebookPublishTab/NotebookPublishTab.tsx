@@ -203,7 +203,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                 name="private"
                 trigger={{
                   children: (
-                    <SidebarIcon description={'Tracked Link'} icon={<Lock />} />
+                    <SidebarIcon description={'Private Link'} icon={<Lock />} />
                   ),
                   label: 'Private',
                   disabled: false,
