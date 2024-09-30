@@ -24,7 +24,7 @@ type IconWrapperProps = {
 };
 
 type IconOuterWrapperProps = {
-  hasOver?: boolean;
+  highlightBackgroundOnHover?: boolean;
 };
 
 type TextWrapperProps = {
@@ -115,10 +115,12 @@ export const AddButtonWrapper = styled.div({
 export const IconOuterWrapper = styled.div<IconOuterWrapperProps>((props) => [
   {
     color: cssVar('textDisabled'),
-  },
-  props.hasOver && {
     ':hover': {
       color: cssVar('textHeavy'),
+    },
+  },
+  props.highlightBackgroundOnHover && {
+    ':hover': {
       backgroundColor: cssVar('backgroundHeavy'),
       borderRadius: '6px',
     },
@@ -131,6 +133,7 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     alignItems: 'center',
     justifyContent: 'center',
     height: '24px',
+    width: '24px',
 
     '& svg': {
       width: 16,
@@ -213,4 +216,6 @@ export const EllipsisWrapper = styled.div({
 
 export const UnsectionedNotebooksWrapper = styled.div({
   width: '100%',
+  overflowY: 'auto',
+  maxHeight: '220px',
 });

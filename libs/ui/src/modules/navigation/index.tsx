@@ -124,7 +124,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   const tooltipTriggerNotebook = (
     <Styled.AddButtonWrapper>
-      <Styled.IconOuterWrapper hasOver={true}>
+      <Styled.IconOuterWrapper highlightBackgroundOnHover={true}>
         <Styled.IconWrapper role="button" onClick={handleCreateNotebook}>
           {isCreatingNotebook ? <Spinner /> : <Add />}
         </Styled.IconWrapper>
@@ -134,7 +134,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   const tooltipTriggerVariable = (
     <Styled.AddButtonWrapper>
-      <Styled.IconOuterWrapper hasOver={true}>
+      <Styled.IconOuterWrapper highlightBackgroundOnHover={true}>
         <Styled.IconWrapper role="button" onClick={handleCreateVariable}>
           <Add />
         </Styled.IconWrapper>
