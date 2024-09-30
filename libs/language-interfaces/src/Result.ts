@@ -28,6 +28,7 @@ export type ResultTree = Value.Tree;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
 export type ResultFunction = Value.FunctionValue;
+export type ResultTrend = Value.TrendValue;
 
 // trees
 export type ResultTreeGroup = {
@@ -45,7 +46,8 @@ export type OneMaterializedResult =
   | ResultRow
   | ResultMaterializedTable
   | ResultUnknown
-  | ResultFunction;
+  | ResultFunction
+  | ResultTrend;
 
 export type OneResult =
   | ResultNumber

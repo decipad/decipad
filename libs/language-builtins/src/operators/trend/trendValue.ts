@@ -2,7 +2,9 @@
 import { getResultGenerator, Value } from '@decipad/language-types';
 import { type FullBuiltinSpec } from '../../types';
 import { reduce } from '@decipad/generator-utils';
-import { Result } from '@decipad/language-interfaces';
+import { Result, Value as ValueInterface } from '@decipad/language-interfaces';
+import { getInstanceof } from '@decipad/utils';
+import DeciNumber from '@decipad/number';
 
 const firstAndLast = async (
   generator: Result.ResultGenerator
@@ -19,6 +21,16 @@ const firstAndLast = async (
     {} as { first?: Result.OneResult; last?: Result.OneResult }
   );
   return [first, last];
+};
+
+const compareNumbers = (
+  _a: Result.OneResult | undefined,
+  _b: Result.OneResult | undefined
+): ValueInterface.TrendValue => {
+  const a = _a != null ? getInstanceof(_a, DeciNumber) : undefined;
+  const b = _b != null ? getInstanceof(_b, DeciNumber) : undefined;
+
+  return new Value.Trend(a, b, a && b && a.sub(b));
 };
 
 export const trendValue: NonNullable<
