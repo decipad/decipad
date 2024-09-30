@@ -14,6 +14,7 @@ import { notebookErrorFactory } from './Errors';
 
 export interface EditorProps {
   readonly notebookId: string;
+  readonly aliasId?: string;
   readonly docsync: DocSyncEditor | undefined;
 }
 
@@ -22,9 +23,10 @@ export interface EditorProps {
  *
  * Responsible for loading all backend data it needs.
  */
-const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
+const AppEditor: FC<EditorProps> = ({ notebookId, aliasId, docsync }) => {
   const actions = useNotebookStateAndActions({
     notebookId,
+    aliasId,
     docsync,
   });
 

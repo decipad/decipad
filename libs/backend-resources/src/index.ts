@@ -88,7 +88,7 @@ export const resource = <TData extends ConcreteRecord>(
       return resourceIds;
     },
 
-    async expectAuthorizedForGraphql({
+    async isAuthorizedForGraphql({
       context,
       recordId,
       resourceIds: _resourceIds = [],
@@ -116,8 +116,9 @@ export const resource = <TData extends ConcreteRecord>(
         minimumPermissionType,
         ignorePadPublic
       );
+
       if (!permissionType) {
-        throw new ForbiddenError('Forbidden');
+        return undefined;
       }
 
       return {
@@ -125,6 +126,14 @@ export const resource = <TData extends ConcreteRecord>(
         permissionType,
         resources: resourceIds,
       };
+    },
+
+    async expectAuthorizedForGraphql(params) {
+      const authorizedResult = await this.isAuthorizedForGraphql(params);
+      if (!authorizedResult) {
+        throw new ForbiddenError('Forbidden');
+      }
+      return authorizedResult;
     },
   };
 };

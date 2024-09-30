@@ -61,7 +61,7 @@ export const Notebook: FC = () => {
   const setPermission = useNotebookWithIdState((s) => s.setPermission);
 
   const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   useEffect(() => {
@@ -143,7 +143,11 @@ export const Notebook: FC = () => {
           articleRef={articleRef}
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
-              <Editor notebookId={notebookId} docsync={docsync} />
+              <Editor
+                notebookId={notebookId}
+                aliasId={aliasId}
+                docsync={docsync}
+              />
             </Suspense>
           }
           leftSidebar={

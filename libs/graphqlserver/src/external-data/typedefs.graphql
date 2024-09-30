@@ -75,7 +75,7 @@ type ExternalDataSource {
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
 
-  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSources(notebookId: ID!, aliasId: ID): [ExternalDataSource!]!
   getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 

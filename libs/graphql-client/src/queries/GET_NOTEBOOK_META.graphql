@@ -89,8 +89,8 @@ fragment NotebookWorkspacesData on Workspace {
   name
 }
 
-query GetNotebookMeta($id: ID!) {
-  getPadById(id: $id) {
+query GetNotebookMeta($id: ID!, $snapshotName: String, $aliasId: String) {
+  getPadById(id: $id, snapshotName: $snapshotName, aliasId: $aliasId) {
     ...NotebookMetaData
   }
   workspaces {

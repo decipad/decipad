@@ -6,10 +6,11 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 
 const IntegrationEditSidebar: FC<SidebarComponentProps> = ({
   notebookId,
+  aliasId,
   editor,
 }) => {
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   const integrationBlockId = useNotebookMetaData((s) => s.integrationBlockId);

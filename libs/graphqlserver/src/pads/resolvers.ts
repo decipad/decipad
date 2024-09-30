@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { badRequest, unauthorized, internal, notFound } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import type { DynamoDbQuery, PadRecord } from '@decipad/backendtypes';
+import type {
+  AliasRecord,
+  DynamoDbQuery,
+  PadRecord,
+} from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
@@ -52,12 +56,29 @@ const workspaces = resource('workspace');
 const resolvers: Resolvers = {
   Query: {
     async getPadById(_, params, context) {
+      const { id: notebookId, snapshotName, aliasId } = params;
       // So we can set `initialState` to be the last published snapshot.
-      if (params.snapshotName) {
-        context.snapshotName = params.snapshotName;
+      if (snapshotName) {
+        context.snapshotName = snapshotName;
       }
 
-      const pad = await padResource.getById(_, params, context);
+      const data = await tables();
+      let alias: AliasRecord | undefined;
+      if (aliasId) {
+        alias = await data.aliases.get({ id: aliasId });
+        if (!alias) {
+          throw notFound('alias not found');
+        }
+        if (alias.pad_id !== notebookId) {
+          throw notFound('alias does not belong to this notebook');
+        }
+      }
+
+      const pad = await padResource.getById(
+        _,
+        { ...params, alwaysAllow: alias != null },
+        context
+      );
       if (pad && pad.banned) {
         throw notFound();
       }

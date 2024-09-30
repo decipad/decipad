@@ -21,9 +21,9 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
   credits,
 }) => {
-  const { notebookId } = useNotebookRoute();
+  const { notebookId, aliasId } = useNotebookRoute();
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
   const workspaceId = meta.data?.getPadById?.workspace?.id ?? '';
 

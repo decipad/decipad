@@ -72,11 +72,12 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync, aliasId }) => {
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   const publishedVersionState = usePublishedVersionState({
     notebookId,
+    aliasId,
     docsync,
   });
   const needsUpdate =

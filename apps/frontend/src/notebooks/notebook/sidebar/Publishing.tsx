@@ -35,9 +35,13 @@ function getPublishingState(
   return 'PRIVATE';
 }
 
-const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
+const Publishing: FC<SidebarComponentProps> = ({
+  notebookId,
+  aliasId,
+  docsync,
+}) => {
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   const actions = useNotebookMetaActions();

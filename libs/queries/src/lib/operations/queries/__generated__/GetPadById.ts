@@ -56,4 +56,5 @@ export interface GetPadById {
 
 export interface GetPadByIdVariables {
   id: string;
+  aliasId?: string;
 }

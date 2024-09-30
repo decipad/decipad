@@ -38,13 +38,21 @@ const resolvers: Resolvers = {
       }
       return externalDataSource;
     },
-    getExternalDataSources: async (_, { notebookId }, context) => {
-      await notebooks.expectAuthorizedForGraphql({
-        context,
-        recordId: notebookId,
-        minimumPermissionType: 'READ',
-      });
+    getExternalDataSources: async (_, { notebookId, aliasId }, context) => {
       const data = await tables();
+      if (
+        !(await notebooks.isAuthorizedForGraphql({
+          context,
+          recordId: notebookId,
+          minimumPermissionType: 'READ',
+        })) &&
+        aliasId
+      ) {
+        const alias = await data.aliases.get({ aliasId });
+        if (!alias || alias.pad_id !== notebookId) {
+          throw Boom.unauthorized();
+        }
+      }
 
       const { Items } = await data.externaldatasources.query({
         IndexName: 'byPadId',

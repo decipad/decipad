@@ -5,10 +5,11 @@ import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 
 const IntegrationsSidebar: FC<SidebarComponentProps> = ({
   notebookId,
+  aliasId,
   editor,
 }) => {
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   const workspaceId = meta.data?.getPadById?.workspace?.id;

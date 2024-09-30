@@ -20,6 +20,7 @@ export function getById<
       throw new UserInputError(`No such ${resource.humanName}`);
     }
     if (
+      !args.alwaysAllow &&
       !resource.skipPermissions &&
       (!resource.isPublic || !resource.isPublic(record))
     ) {

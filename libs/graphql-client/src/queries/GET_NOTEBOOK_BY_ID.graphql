@@ -58,8 +58,8 @@ fragment EditorNotebook on Pad {
   }
 }
 
-query GetNotebookById($id: ID!, $snapshotName: String) {
-  getPadById(id: $id, snapshotName: $snapshotName) {
+query GetNotebookById($id: ID!, $snapshotName: String, $aliasId: String) {
+  getPadById(id: $id, snapshotName: $snapshotName, aliasId: $aliasId) {
     ...EditorNotebook
   }
 }

@@ -19,7 +19,7 @@ import {
 export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
   getById: (
     _: unknown,
-    { id }: { id: ID },
+    { id, alwaysAllow }: { id: ID; alwaysAllow?: boolean },
     context: GraphqlContext
   ) => Promise<GraphqlT | undefined>;
   create: (

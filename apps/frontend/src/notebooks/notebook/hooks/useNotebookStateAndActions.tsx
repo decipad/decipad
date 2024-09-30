@@ -35,6 +35,7 @@ export type Notebook = GetNotebookByIdQuery['getPadById'];
 
 interface useNotebookStateAndActionsProps {
   readonly notebookId: string;
+  readonly aliasId?: string;
   readonly docsync: DocSyncEditor | undefined;
 }
 
@@ -95,6 +96,7 @@ interface UseNotebookStateAndActionsResult {
 
 export const useNotebookStateAndActions = ({
   notebookId,
+  aliasId,
   docsync,
 }: useNotebookStateAndActionsProps): UseNotebookStateAndActionsResult => {
   // ------- internal hooks -------
@@ -106,6 +108,7 @@ export const useNotebookStateAndActions = ({
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
+      aliasId,
     },
   });
   const notebook = getNotebookResult.data?.getPadById;

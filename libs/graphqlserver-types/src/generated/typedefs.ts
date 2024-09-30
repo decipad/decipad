@@ -239,7 +239,7 @@ type ExternalDataSource {
 extend type Query {
   getExternalDataSource(id: ID!): ExternalDataSource!
 
-  getExternalDataSources(notebookId: ID!): [ExternalDataSource!]!
+  getExternalDataSources(notebookId: ID!, aliasId: ID): [ExternalDataSource!]!
   getExternalDataSourcesWorkspace(workspaceId: ID!): [ExternalDataSource!]!
 }
 
@@ -446,7 +446,7 @@ enum PUBLISH_STATE {
 }
 
 extend type Query {
-  getPadById(id: ID!, snapshotName: String): Pad
+  getPadById(id: ID!, snapshotName: String, aliasId: String): Pad
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad

@@ -40,6 +40,13 @@ export type BackendResource = {
     minimumPermissionType: PermissionType;
     user?: User;
   }) => Promise<AuthorizedResult>;
+  isAuthorizedForGraphql: (params: {
+    context: GraphqlContext;
+    recordId?: string;
+    resourceIds?: string[];
+    minimumPermissionType: PermissionType;
+    ignorePadPublic?: boolean;
+  }) => Promise<AuthorizedResult | undefined>;
   expectAuthorizedForGraphql: (params: {
     context: GraphqlContext;
     recordId?: string;

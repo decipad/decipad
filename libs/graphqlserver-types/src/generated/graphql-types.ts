@@ -897,6 +897,7 @@ export type QueryGetExternalDataSourceArgs = {
 
 
 export type QueryGetExternalDataSourcesArgs = {
+  aliasId?: InputMaybe<Scalars['ID']['input']>;
   notebookId: Scalars['ID']['input'];
 };
 
@@ -907,6 +908,7 @@ export type QueryGetExternalDataSourcesWorkspaceArgs = {
 
 
 export type QueryGetPadByIdArgs = {
+  aliasId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   snapshotName?: InputMaybe<Scalars['String']['input']>;
 };

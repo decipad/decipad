@@ -104,7 +104,7 @@ enum PUBLISH_STATE {
 }
 
 extend type Query {
-  getPadById(id: ID!, snapshotName: String): Pad
+  getPadById(id: ID!, snapshotName: String, aliasId: String): Pad
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad

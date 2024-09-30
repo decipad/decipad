@@ -12,6 +12,7 @@ import { Doc, applyUpdate } from 'yjs';
 
 export interface Props {
   readonly notebookId: string;
+  readonly aliasId?: string;
   readonly docsync: DocSyncEditor | undefined;
 }
 
@@ -26,6 +27,7 @@ export interface Props {
  */
 export function usePublishedVersionState({
   notebookId,
+  aliasId,
   docsync,
 }: Props): PublishedVersionState {
   const [hasUnpublishedChanges, setHasUnpublishedChanges] =
@@ -36,7 +38,7 @@ export function usePublishedVersionState({
   // So this should come from cache and cause no further suspense barriers hits.
   //
   const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
+    variables: { id: notebookId, aliasId },
   });
 
   const publishedSnapshot = useMemo(

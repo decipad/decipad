@@ -43,12 +43,13 @@ type UseGetNotebookById = {
 
 export const useGetNotebookById = (
   notebookId: string,
+  aliasId?: string,
   secret?: string
 ): UseGetNotebookById => {
   const { data, loading } = useQuery<GetPadById, GetPadByIdVariables>(
     GET_PAD_BY_ID,
     {
-      variables: { id: notebookId },
+      variables: { id: notebookId, aliasId },
       context: secret
         ? { headers: { authorization: `Bearer ${secret}` } }
         : undefined,
