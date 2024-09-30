@@ -191,10 +191,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   <Styled.ItemWrapper
                     onMouseEnter={() => setSectionHovered(section.id)}
                     onMouseLeave={() => setSectionHovered(undefined)}
-                    isSelected={
-                      section.id === selectedSection ||
-                      section.id === sectionHovered
-                    }
+                    isSelected={section.id === sectionHovered}
                     onClick={() => {
                       setSelectedSection(
                         section.id !== selectedSection ? section.id : undefined
@@ -229,6 +226,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                               </Styled.IconWrapper>
                               <Styled.TextWrapper
                                 isSelected={notebook.id === notebookId}
+                                isNested={true}
                               >
                                 {notebook.name}
                               </Styled.TextWrapper>

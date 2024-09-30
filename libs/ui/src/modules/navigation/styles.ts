@@ -2,7 +2,6 @@ import styled from '@emotion/styled';
 import {
   cssVar,
   easingTiming,
-  p14Bold,
   p14Medium,
   p12Medium,
   transparencyHex,
@@ -30,17 +29,17 @@ type IconOuterWrapperProps = {
 
 type TextWrapperProps = {
   isSelected?: boolean;
+  isNested?: boolean;
 };
 
 export const NavigationSidebarWrapperStyles = styled.div(
   {
     position: 'relative',
     overflowX: 'hidden',
-    width: 320,
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-    marginLeft: 24,
+    marginLeft: '16px',
   },
   deciOverflowYStyles
 );
@@ -61,6 +60,7 @@ export const NotebookOptionsWrapper = styled.div({
   '& svg': {
     width: '16px',
   },
+  paddingRight: '6px',
 });
 
 export const NotebookWrapper = styled.div<NotebookWrapperProps>((props) => [
@@ -87,7 +87,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     justifyItems: 'flex-start',
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
-    padding: 6,
+    padding: '8px 6px',
     gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
 
@@ -130,9 +130,7 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 24,
-    height: 24,
-    padding: 3,
+    height: '24px',
 
     '& svg': {
       width: 16,
@@ -166,9 +164,10 @@ export const TextWrapper = styled.p<TextWrapperProps>((props) => [
     color: 'inherit',
     // some things about our font are just weird, you can't fix that
     paddingTop: 0.5,
+    paddingLeft: '6px',
     textOverflow: 'ellipsis',
     // this is needed to make the text overflow work
-    maxWidth: '170px',
+    maxWidth: props.isNested ? '130px' : '160px',
     whiteSpace: 'nowrap',
     // just in case...
     overflow: 'hidden',
@@ -193,12 +192,12 @@ export const NavigationTitleWrapper = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
   marginBottom: '8px',
+  alignItems: 'center',
 });
 
 export const NavigationTitle = styled.p([
-  p14Bold,
+  p14Medium,
   {
-    color: cssVar('textHeavy'),
     lineHeight: '24px',
     flexShrink: 0,
     display: 'inline',
@@ -209,7 +208,7 @@ export const EllipsisWrapper = styled.div({
   display: 'flex',
   alignItems: 'center',
   // to center vertically the ellipsis
-  height: '36px',
+  height: '32px',
 });
 
 export const UnsectionedNotebooksWrapper = styled.div({
