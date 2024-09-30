@@ -9,6 +9,8 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
+import { SQLRunner } from '../../runners/mysql';
+import { assertInstanceOf } from '@decipad/utils';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -18,7 +20,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   workspaceId,
   runner,
 }) => {
-  // assertInstanceOf(runner, LegacyRunner);
+  assertInstanceOf(runner, SQLRunner);
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const nav = useNavigate();
@@ -33,7 +35,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
           name: c.dataSourceName ?? '',
         }))}
         onSelect={(c) => {
-          // runner.setUrl(c.dataUrl!);
+          runner.options.runner.url = c.dataUrl!;
           setExternalData(c);
         }}
         extraOption={{
@@ -53,17 +55,17 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
 };
 
 export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun, info }) => {
-  // assertInstanceOf(runner, URLRunner);
+  assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
-  const [query, setQuery] = useState('FIXME');
+  const [query, setQuery] = useState(runner.options.runner.query ?? "");
 
   return (
     <SQLConnectionWrapper>
       <CodeEditor
         code={query}
         setCode={(q) => {
-          // runner.setQuery(q);
+          runner.options.runner.query = q;
           setQuery(q);
         }}
         lang="sql"

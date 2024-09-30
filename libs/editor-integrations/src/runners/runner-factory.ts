@@ -5,6 +5,7 @@ import { CSVRunner } from './csv';
 import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 import { CodeRunner } from './code';
 import { useState } from 'react';
+import { SQLRunner } from './mysql';
 
 export type RunnerFactoryParams = {
   notebookId: string;
@@ -54,38 +55,36 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
     //  options.notebookId
     // );
     case 'gsheets':
-    // const url = new URL(options.integration.spreadsheetUrl);
-    //
-    // const spreadsheetUrl = url.searchParams.get('url');
-    // if (spreadsheetUrl == null) {
-    //  // Imported directly from GSheet URL.
-    //  runner.setUrl(url.toString());
-    //
-    //  return runner;
-    // }
-    //
-    // const urlWithHash = new URL(url.searchParams.get('url')!);
-    // urlWithHash.hash = url.hash;
-    //
-    /// / data?url=googlehseeturl
-    // runner.setUrl(urlWithHash.toString());
-    // runner.setProxy(url.origin + url.pathname);
-    //
-    // return runner;
-    case 'mysql':
-      // const sqlRunner = new LegacyRunner(
-      //  options.name,
-      //  options.id,
-      //  options.worker,
-      //  options.integration.url,
-      //  options.types,
-      //  'mysql',
-      //  options.notebookId
-      // );
-      // sqlRunner.setQuery(options.integration.query);
+      // const url = new URL(options.integration.spreadsheetUrl);
       //
-      // return sqlRunner;
+      // const spreadsheetUrl = url.searchParams.get('url');
+      // if (spreadsheetUrl == null) {
+      //  // Imported directly from GSheet URL.
+      //  runner.setUrl(url.toString());
+      //
+      //  return runner;
+      // }
+      //
+      // const urlWithHash = new URL(url.searchParams.get('url')!);
+      // urlWithHash.hash = url.hash;
+      //
+      /// / data?url=googlehseeturl
+      // runner.setUrl(urlWithHash.toString());
+      // runner.setProxy(url.origin + url.pathname);
+      //
+      // return runner;
       throw new Error('FIXME: impl');
+    case 'mysql':
+      return new SQLRunner(
+        options.id,
+        {
+          name: options.name,
+          runner: { url: integrationType.url, query: integrationType.query },
+          importer: { isFirstHeaderRow: options.integration?.isFirstRowHeader ?? true },
+          types: options.types,
+          padId: options.notebookId,
+        }
+      );
     case 'codeconnection':
       return new CodeRunner(options.id, {
         padId: options.notebookId,

@@ -6,6 +6,7 @@ import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertInstanceOf } from '@decipad/utils';
 import { Runner } from '../runners/runner';
 import { CodeRunner, CSVRunner } from '../runners';
+import { SQLRunner } from '../runners/mysql';
 
 export function getNotionDbLink(url: string): string | undefined {
   const parsedUrl = url.match(/notion.so\/.*\?v=/);
@@ -66,7 +67,8 @@ export function getNewIntegration(
       return defaultBlock;
     }
     case 'mysql': {
-      // assertInstanceOf(runner, LegacyRunner);
+      assertInstanceOf(runner, SQLRunner);
+      runner.assertOptions(runner.options);
 
       defaultBlock.integrationType = {
         type: 'mysql',

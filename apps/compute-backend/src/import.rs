@@ -18,6 +18,8 @@ pub enum Importer {
     Csv { is_first_header_row: bool },
     #[serde(rename_all = "camelCase")]
     Code { is_first_header_row: bool },
+    #[serde(rename_all = "camelCase")]
+    MySql { is_first_header_row: bool },
 }
 
 #[derive(Clone, Serialize, Deserialize, Tsify)]
