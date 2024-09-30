@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode, useId } from 'react';
 import { inputLabel } from '../../../primitives/text';
 import { InputField, InputFieldProps } from '../InputField/InputField';
-import { red400 } from 'libs/ui/src/primitives';
+import { componentCssVars } from 'libs/ui/src/primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 const containerStyles = css({
@@ -22,7 +22,7 @@ const labelStyles = css([
 ]);
 
 const errorInputStyles = css({
-  borderColor: red400.hex,
+  borderColor: componentCssVars('InputFieldDangerBorder'),
 });
 
 export const InputFieldHorizontalGroup = ({
