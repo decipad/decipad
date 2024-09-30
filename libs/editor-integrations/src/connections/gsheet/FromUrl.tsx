@@ -2,7 +2,6 @@ import { Button, cssVar, isValidURL, sanitizeInput } from '@decipad/ui';
 import { assertInstanceOf } from '@decipad/utils';
 import styled from '@emotion/styled';
 import { FC, useCallback, useMemo, useRef, useState } from 'react';
-import { LegacyRunner } from '../../runners';
 import { ConnectionProps } from '../types';
 
 export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {

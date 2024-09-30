@@ -6,7 +6,6 @@ import { useCustomScript } from '@decipad/react-utils';
 import { useRefreshKeyMutation } from '@decipad/graphql-client';
 import { env } from '@decipad/client-env';
 import { getExternalDataUrl } from '../../utils';
-import { LegacyRunner } from '../../runners';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { assertInstanceOf } from '@decipad/utils';
 import { useComputer } from '@decipad/editor-hooks';
@@ -27,12 +26,12 @@ const Styles = {
 
 type CallbackResponse =
   | {
-      action: 'loaded';
-    }
+    action: 'loaded';
+  }
   | {
-      action: 'picked';
-      docs: Array<{ url: string; name: string }>;
-    };
+    action: 'picked';
+    docs: Array<{ url: string; name: string }>;
+  };
 
 const SubsheetSelector: FC<{
   name: string;

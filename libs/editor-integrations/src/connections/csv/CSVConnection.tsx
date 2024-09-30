@@ -3,10 +3,10 @@ import styled from '@emotion/styled';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { type ConnectionProps } from '../types';
 import { UploadCSV, OptionsList } from '@decipad/ui';
-import { CSVRunner } from '../../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import { Loading } from '../shared';
 import { useWorkspaceDatasets } from '../../hooks/useWorkspaceDatasets';
+import { CSVRunner } from '../../runners/csv';
 
 const Wrapper = styled.div({
   display: 'flex',
@@ -42,13 +42,13 @@ export const CSVConnection: FC<ConnectionProps> = ({
   return (
     <Wrapper>
       <OptionsList
-        name={runner.getResourceName() ?? 'Select CSV'}
+        name={runner.resourceName ?? 'Select CSV'}
         label="Select CSV"
         disabled={workspaceDatasets.length === 0}
         selections={selections}
         onSelect={(selection) => {
-          runner.setUrl(selection.id);
-          runner.setResourceName(selection.name);
+          runner.options.runner.csvUrl = selection.id;
+          runner.resourceName = selection.name;
           onRun();
         }}
       />
@@ -56,7 +56,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
       <UploadCSV
         workspaceId={workspaceId}
         afterUpload={(url) => {
-          runner.setUrl(url);
+          runner.options.runner.csvUrl = url;
           onRun();
         }}
       />

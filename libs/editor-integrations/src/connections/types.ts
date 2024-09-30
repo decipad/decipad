@@ -2,9 +2,9 @@ import type {
   ImportElementSource,
   IntegrationTypes,
 } from '@decipad/editor-types';
-import { GenericContainerRunner } from '../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { TExecution } from '@decipad/interfaces';
+import { Runner } from '../runners/runner';
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -12,7 +12,7 @@ export interface ConnectionProps {
 
   connectionType: ImportElementSource;
 
-  runner: GenericContainerRunner;
+  runner: Runner<any, any>;
   onRun: () => void;
 
   externalData: ExternalDataSourceFragmentFragment | undefined;
@@ -36,12 +36,12 @@ export interface ConnectionProps {
 
 export type IntegrationProps =
   | {
-      type: 'create';
-      workspaceId: string;
-    }
+    type: 'create';
+    workspaceId: string;
+  }
   | {
-      type: 'edit';
-      integrationBlock: IntegrationTypes.IntegrationBlock;
-      connectionType: ImportElementSource;
-      workspaceId: string;
-    };
+    type: 'edit';
+    integrationBlock: IntegrationTypes.IntegrationBlock;
+    connectionType: ImportElementSource;
+    workspaceId: string;
+  };

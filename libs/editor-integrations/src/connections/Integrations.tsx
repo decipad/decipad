@@ -13,12 +13,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import {
-  CSVRunner,
-  CodeRunner,
-  GenericContainerRunner,
-  LegacyRunner,
-} from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { Close, HideMenu } from 'libs/ui/src/icons';
@@ -37,6 +31,9 @@ import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { RunnerFactoryParams, useRunner } from '../runners';
+import { Runner } from '../runners/runner';
+import { getRunningMode } from 'vitest';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -45,113 +42,8 @@ type ConcreteIntegrationProps = IntegrationProps & {
   existingDataset: Dataset | undefined;
 };
 
-const useRunner = (
-  notebookId: string,
-  computer: Computer,
-  name: string,
-  id: string,
-  connectionType: ImportElementSource,
-  existingIntegration: IntegrationTypes.IntegrationBlock | undefined
-): GenericContainerRunner => {
-  const worker = useLiveConnectionWorker();
-  return useMemo(() => {
-    function getRunner() {
-      switch (connectionType) {
-        case 'csv':
-          const csv = new CSVRunner(name, id, undefined, undefined, notebookId);
-          csv.setIsFirstRowHeader(true);
-
-          if (existingIntegration != null) {
-            assert(existingIntegration.integrationType.type === 'csv');
-            csv.setUrl(existingIntegration.integrationType.csvUrl);
-          }
-
-          return csv;
-        case 'gsheets':
-          const r = new LegacyRunner(
-            name,
-            id,
-            worker,
-            undefined,
-            undefined,
-            connectionType,
-            notebookId
-          );
-          r.setIsFirstRowHeader(true);
-
-          if (existingIntegration != null) {
-            assert(existingIntegration.integrationType.type === 'gsheets');
-            r.setUrl(existingIntegration.integrationType.spreadsheetUrl);
-          }
-
-          return r;
-        case 'notion':
-        case 'mysql':
-          const rr = new LegacyRunner(
-            name,
-            id,
-            worker,
-            undefined,
-            undefined,
-            connectionType,
-            notebookId
-          );
-
-          if (existingIntegration != null) {
-            assert(
-              existingIntegration.integrationType.type === 'notion' ||
-                existingIntegration.integrationType.type === 'mysql'
-            );
-            if (existingIntegration.integrationType.type === 'notion') {
-              rr.setUrl(existingIntegration.integrationType.notionUrl);
-            } else {
-              rr.setUrl(existingIntegration.integrationType.url);
-              rr.setQuery(existingIntegration.integrationType.query);
-            }
-          }
-
-          return rr;
-        case 'codeconnection':
-          const codeRunner = new CodeRunner(
-            notebookId,
-            computer,
-            name,
-            id,
-            undefined
-          );
-          if (existingIntegration != null) {
-            assert(
-              existingIntegration.integrationType.type === 'codeconnection'
-            );
-            codeRunner.code = existingIntegration.integrationType.code;
-          }
-
-          return codeRunner;
-        default:
-          throw new Error('NOT IMPLEMENTED');
-      }
-    }
-
-    const runner = getRunner();
-    if (existingIntegration != null) {
-      runner.setIsFirstRowHeader(existingIntegration.isFirstRowHeader);
-      runner.setTypes(existingIntegration.typeMappings);
-    }
-
-    return runner;
-  }, [
-    existingIntegration,
-    connectionType,
-    name,
-    id,
-    notebookId,
-    worker,
-    computer,
-  ]);
-};
-
 type IntegrationWithRunner = {
-  runner: GenericContainerRunner;
+  runner: Runner<any, any>;
   onRun: () => void;
 };
 
@@ -173,7 +65,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
       name={varName}
       onChangeName={onChangeVarName}
       onChangeColumnType={(index, type) => {
-        runner.setTypeIndex(index, type);
+        //runner.setColumnType(index, type);
         onRun();
       }}
       onToggleHideColumn={() => {
@@ -196,9 +88,9 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
       <div>
         <p>Use first row as header</p>
         <Toggle
-          active={runner.getIsFirstRowHeader()}
+          active={runner.options.importer.isFirstHeaderRow}
           onChange={(isFirstRowHeader) => {
-            runner.setIsFirstRowHeader(isFirstRowHeader);
+            runner.options.importer.isFirstHeaderRow = isFirstRowHeader;
             onRun();
           }}
         />
@@ -275,18 +167,20 @@ const useConcreteIntegration = (
 
   const computer = useComputer();
   const runner = useRunner(
-    notebookId,
-    computer,
-    varName,
-    blockId,
-    connectionType,
-    props.type === 'create' ? undefined : props.integrationBlock
+    {
+      notebookId,
+      computer,
+      name: varName,
+      id: blockId,
+      integration: props.type === 'create' ? undefined : props.integrationBlock,
+      integrationType: props.type === 'create' ? props.connectionType : undefined,
+    }
   );
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
   useEffect(() => {
-    runner.setName(varName);
+    runner.name = varName;
   }, [runner, varName]);
 
   useEffect(() => {
@@ -487,11 +381,10 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${
-            set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-          }MB`}
+          description={`Size: ${set.type === 'attachment'
+            ? Math.round(set.dataset.fileSize / 100_000) / 10
+            : '0'
+            }MB`}
         />
       ))}
     </div>

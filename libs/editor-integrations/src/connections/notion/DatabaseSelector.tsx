@@ -8,7 +8,6 @@ import {
 import { LoadingIndicator, MenuItem, MenuList } from '@decipad/ui';
 import { Styles } from './styles';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
-import { LegacyRunner } from '../../runners';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { importDatabases } from '@decipad/import';
 import { assertInstanceOf } from '@decipad/utils';
