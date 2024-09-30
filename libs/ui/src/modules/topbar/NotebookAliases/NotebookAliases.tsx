@@ -15,6 +15,7 @@ import {
 } from 'libs/ui/src/primitives';
 
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 import { noop } from '@decipad/utils';
 import { format, fromUnixTime } from 'date-fns';
 import { aliasUrl } from 'libs/ui/src/utils/publishing';
@@ -164,6 +165,7 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
   onRemoveAlias,
 }) => {
   const activeTabId = useActiveTabId();
+  const toast = useToast();
 
   const sidebarData = useNotebookMetaData((state) => ({
     toggleSidebar: state.toggleSidebar,
@@ -197,7 +199,11 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
       {aliases.map(({ alias, id, canBeDuplicated, annotations, events }) => {
         const aliasHref = aliasUrl(alias);
         return (
-          <div key={id} css={itemStyles}>
+          <div
+            key={id}
+            css={itemStyles}
+            onClick={() => toast('Link copied', 'info')}
+          >
             <CopyToClipboard text={link(id, aliasHref)}>
               <button css={nameStyles}>
                 {alias}
