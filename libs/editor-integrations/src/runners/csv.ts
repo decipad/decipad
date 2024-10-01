@@ -16,8 +16,8 @@ export class CSVRunner extends Runner<T, O> {
   }
 
   protected fetchData(): Promise<Uint8Array> {
-    this.assertedOptions(this.options);
-    return fetch(this.options.runner.csvUrl)
+    const options = this.assertedOptions();
+    return fetch(options.runner.csvUrl)
       .then((res) => res.arrayBuffer())
       .then((res) => new Uint8Array(res));
   }

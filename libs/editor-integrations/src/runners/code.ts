@@ -78,9 +78,9 @@ export class CodeRunner extends Runner<T, O> {
       assert(this.name !== undefined);
       // debugger;
       const computer = getNotebookStore(this.padId).getState().computer!;
-      this.assertedOptions(this.options);
+      const options = this.assertedOptions();
       const value = await this.worker.execute(
-        this.options.runner.code,
+        options.runner.code,
         this.getComputerVariables(computer)
       );
 

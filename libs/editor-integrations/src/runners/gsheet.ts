@@ -6,18 +6,18 @@ import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
 import { getExternalDataUrl } from '../utils';
 
-type T = 'gsheet';
+type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
 
 export class GSheetRunner extends Runner<T, O> {
-  public type = 'gsheet' as const;
+  public type = 'gSheets' as const;
 
   public externalDataId: string | undefined = undefined;
 
-  public assertedOptions(): Pick<Options<'gsheet', O>, 'runner' | 'importer'> {
+  public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
     assert(this.options.runner.spreadsheetUrl != null);
 
-    return this.options as Pick<Options<'gsheet', O>, 'runner' | 'importer'>;
+    return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }
 
   protected fetchData(): Promise<Uint8Array> {
