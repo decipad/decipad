@@ -103,20 +103,15 @@ export const trendValue: NonNullable<
         newColumns.map((col, colIndex) =>
           Value.LeanColumn.fromGeneratorAndType(
             col,
-            serializeType(getDefined(argType.columnTypes)[colIndex]),
+            serializeType(getDefined(cellType.columnTypes)[colIndex]),
             undefined
           )
         ),
-        getDefined(argType.columnNames),
+        getDefined(cellType.columnNames),
         undefined
       );
     } else if (cellType.type === 'number') {
       // calculate trend of numeric column
-      console.log(
-        'trendValue: calculating trend of numeric column',
-        first,
-        last
-      );
       return compareNumbers(first, last);
     }
   }

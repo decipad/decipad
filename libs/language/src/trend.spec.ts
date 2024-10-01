@@ -12,18 +12,120 @@ describe('trend builtin', () => {
       `,
       ['TrendResult']
     );
-    const treeResultValue = results.variables
+    const trendResultValue = results.variables
       .TrendResult as Result.Result<'trend'>['value'];
-    const treeResultType = serializeType(
+    const trendResultType = serializeType(
       results.types.TrendResult
     ) as Result.Result<'tree'>['type'];
 
-    expect(treeResultType.kind).toBe('trend');
-    expect(treeResultValue.first).toBeInstanceOf(DeciNumber);
-    expect(treeResultValue.last).toBeInstanceOf(DeciNumber);
-    expect(treeResultValue.diff).toBeInstanceOf(DeciNumber);
-    expect(treeResultValue.first).toMatchObject(N(4));
-    expect(treeResultValue.last).toMatchObject(N(400));
-    expect(treeResultValue.diff).toMatchObject(N(396));
+    expect(trendResultType.kind).toBe('trend');
+    expect(trendResultValue.first).toBeInstanceOf(DeciNumber);
+    expect(trendResultValue.last).toBeInstanceOf(DeciNumber);
+    expect(trendResultValue.diff).toBeInstanceOf(DeciNumber);
+    expect(trendResultValue.first).toMatchObject(N(4));
+    expect(trendResultValue.last).toMatchObject(N(400));
+    expect(trendResultValue.diff).toMatchObject(N(396));
+  });
+
+  it('works for tables', async () => {
+    const results = await runCodeForVariables(
+      `
+        TableA = {
+          Col1 = ['a', 'b', 'c']
+          Col2 = [4, 40, 400]
+          Col3 = [true, false, true]
+        }
+        TableB = {
+          Col1 = ['a', 'b', 'c']
+          Col2 = [3, 44, 411]
+          Col3 = [true, false, true]
+        }
+        TrendResult = trend([TableA, TableB])
+      `,
+      ['TrendResult']
+    );
+    const trendResultValue = results.variables
+      .TrendResult as Result.Result<'trend'>['value'];
+    const trendResultType = serializeType(
+      results.types.TrendResult
+    ) as Result.Result<'tree'>['type'];
+
+    expect(trendResultType.kind).toBe('table');
+    expect(trendResultValue).toMatchInlineSnapshot(`
+      [
+        [
+          "a",
+          "b",
+          "c",
+        ],
+        [
+          Trend {
+            "diff": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": -1n,
+            },
+            "first": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 4n,
+              "s": 1n,
+            },
+            "last": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+          },
+          Trend {
+            "diff": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 4n,
+              "s": 1n,
+            },
+            "first": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 40n,
+              "s": 1n,
+            },
+            "last": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 44n,
+              "s": 1n,
+            },
+          },
+          Trend {
+            "diff": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 11n,
+              "s": 1n,
+            },
+            "first": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 400n,
+              "s": 1n,
+            },
+            "last": DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 411n,
+              "s": 1n,
+            },
+          },
+        ],
+        [
+          true,
+          false,
+          true,
+        ],
+      ]
+    `);
   });
 });
