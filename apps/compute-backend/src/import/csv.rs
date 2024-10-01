@@ -1,3 +1,4 @@
+use compute_backend_derive::suppress_derive_case_warnings;
 use csv::{Reader, StringRecord};
 use js_sys::Object;
 use serde::{Deserialize, Serialize};
@@ -15,6 +16,7 @@ use crate::{
 
 use super::{Import, ImportColumn, ImportOptions, ImportResult};
 
+#[suppress_derive_case_warnings]
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]

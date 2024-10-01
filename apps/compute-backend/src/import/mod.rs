@@ -5,6 +5,7 @@ use crate::{
     types::types::{DeciResult, DeciType},
     ComputeBackend, ComputeErrors,
 };
+use compute_backend_derive::suppress_derive_case_warnings;
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
@@ -16,6 +17,7 @@ mod csv;
 mod mysql;
 pub use mysql::*;
 
+#[suppress_derive_case_warnings]
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(tag = "type")]
@@ -49,6 +51,7 @@ pub trait Import {
     fn import(&self, from: &Self::From, options: &ImportOptions) -> ImportResult;
 }
 
+#[suppress_derive_case_warnings]
 #[derive(Clone, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub struct ImportOptions {

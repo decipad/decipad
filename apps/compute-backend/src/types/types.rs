@@ -1,10 +1,12 @@
 use chrono::NaiveDateTime;
+use compute_backend_derive::suppress_derive_case_warnings;
 use num_bigint::BigInt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
 
+#[suppress_derive_case_warnings]
 #[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
@@ -48,6 +50,7 @@ pub struct Tree {
     pub columns: Vec<TreeColumn>,
 }
 
+#[suppress_derive_case_warnings]
 #[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]

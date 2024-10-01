@@ -3,6 +3,7 @@ extern crate wasm_bindgen_test;
 use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
+use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::{BigUint64Array, Object, Uint8Array};
 use num_bigint::{BigInt, ToBigInt};
 use num_traits::ToPrimitive;
@@ -42,6 +43,7 @@ impl SerializedResult {
     }
 }
 
+#[suppress_derive_case_warnings]
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
 #[repr(u64)]
 #[tsify(into_wasm_abi, from_wasm_abi)]

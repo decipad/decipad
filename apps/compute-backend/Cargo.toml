@@ -12,6 +12,8 @@ default = ["console_error_panic_hook"]
 
 
 [dependencies]
+compute-backend-derive = {path = "compute-backend-derive"}
+
 wasm-bindgen = "0.2.84"
 wasm-bindgen-test = "0.3"
 chrono = "0.4"
