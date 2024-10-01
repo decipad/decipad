@@ -99,13 +99,11 @@ export abstract class Runner<
 
   protected abstract fetchData(): Promise<Uint8Array>;
 
-  public abstract assertOptions(
-    opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
-  ): asserts opts is Options<T, O>;
+  public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
 
   public async import(): Promise<string | undefined | Error> {
     assert(!!this.name);
-    this.assertOptions(this.options);
+    const options = this.assertedOptions();
 
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
@@ -115,7 +113,7 @@ export abstract class Runner<
       name: this.name,
       id: this._id,
       importOptions: {
-        importer: { type: this.type, ...this.options.importer },
+        importer: { type: this.type, ...options.importer },
         column_types: Object.fromEntries(
           Object.entries(this._types).map(([k, v]) => {
             if (!v || !v.type) return [k, { type: 'string' }];

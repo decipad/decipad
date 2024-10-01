@@ -60,24 +60,24 @@ export function getNewIntegration(
   switch (type) {
     case 'codeconnection': {
       assertInstanceOf(runner, CodeRunner);
-      runner.assertOptions(runner.options);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'codeconnection',
-        code: runner.options.runner.code!,
+        code: options.runner.code,
       };
 
       return defaultBlock;
     }
     case 'mysql': {
       assertInstanceOf(runner, SQLRunner);
-      runner.assertOptions(runner.options);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'mysql',
 
-        url: runner.options.runner.url,
-        query: runner.options.runner.query,
+        url: options.runner.url,
+        query: options.runner.query,
       };
 
       return defaultBlock;
@@ -85,12 +85,11 @@ export function getNewIntegration(
 
     case 'notion': {
       assertInstanceOf(runner, NotionRunner);
-      runner.assertOptions(runner.options);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'notion',
-        // TODO: no types?
-        notionUrl: runner.options.runner.notionUrl,
+        notionUrl: options.runner.notionUrl,
       };
 
       return defaultBlock;
@@ -112,12 +111,13 @@ export function getNewIntegration(
 
     case 'csv': {
       assertInstanceOf(runner, CSVRunner);
-      runner.assertOptions(runner.options);
+
+      const options = runner.assertedOptions();
 
       defaultBlock.typeMappings = runner.types;
       defaultBlock.integrationType = {
         type: 'csv',
-        csvUrl: runner.options.runner.csvUrl,
+        csvUrl: options.runner.csvUrl,
       };
 
       return defaultBlock;

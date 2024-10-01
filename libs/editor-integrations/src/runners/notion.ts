@@ -1,5 +1,5 @@
 import { IntegrationTypes } from '@decipad/editor-types';
-import { Options, PartialOptions, Runner } from './runner';
+import { Options, Runner } from './runner';
 import { assert } from '@decipad/utils';
 import { importFromNotion, importFromUnknownJson } from '@decipad/import';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -13,10 +13,10 @@ export class NotionRunner extends Runner<T, O> {
 
   public resourceName: string | undefined = undefined;
 
-  public assertOptions(
-    opts: Pick<PartialOptions<'notion', O>, 'runner' | 'importer'>
-  ): asserts opts is Options<'notion', O> {
-    assert(opts.runner.notionUrl != null);
+  public assertedOptions(): Pick<Options<'notion', O>, 'runner' | 'importer'> {
+    assert(this.options.runner.notionUrl != null);
+
+    return this.options as Pick<Options<'notion', O>, 'runner' | 'importer'>;
   }
 
   protected fetchData(): Promise<Uint8Array> {
@@ -25,11 +25,11 @@ export class NotionRunner extends Runner<T, O> {
 
   override async import(): Promise<string | undefined | Error> {
     assert(this.name != null);
-    this.assertOptions(this.options);
+    const options = this.assertedOptions();
 
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    const json = await fetch(this.options.runner.notionUrl).then((res) =>
+    const json = await fetch(options.runner.notionUrl).then((res) =>
       res.json()
     );
     const [importedNotion] = importFromNotion(json);
