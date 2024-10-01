@@ -83,17 +83,20 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
 }) => {
   return (
     <PreviewActionsWrapper>
-      {("isFirstHeaderRow" in runner.options.importer && typeof runner.options.importer.isFirstHeaderRow === "boolean") && (<div>
-        <p>Use first row as header</p>
-        <Toggle
-          active={runner.options.importer.isFirstHeaderRow}
-          onChange={(isFirstRowHeader) => {
-            if (!("isFirstHeaderRow" in runner.options.importer)) return;
-            runner.options.importer.isFirstHeaderRow = isFirstRowHeader;
-            onRun();
-          }}
-        />
-      </div>)}
+      {'isFirstHeaderRow' in runner.options.importer &&
+        typeof runner.options.importer.isFirstHeaderRow === 'boolean' && (
+          <div>
+            <p>Use first row as header</p>
+            <Toggle
+              active={runner.options.importer.isFirstHeaderRow}
+              onChange={(isFirstRowHeader) => {
+                if (!('isFirstHeaderRow' in runner.options.importer)) return;
+                runner.options.importer.isFirstHeaderRow = isFirstRowHeader;
+                onRun();
+              }}
+            />
+          </div>
+        )}
     </PreviewActionsWrapper>
   );
 };
@@ -380,10 +383,11 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
-            }MB`}
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
         />
       ))}
     </div>
