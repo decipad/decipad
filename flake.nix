@@ -53,6 +53,7 @@
             cargo
             wasm-pack
             wabt
+            bacon
           ];
           RUST_SRC_PATH = "${rustToolchain.${pkgs.system}}/lib/rustlib/src/rust/library";
           PLAYWRIGHT_BROWSERS_PATH = "${browsers}";
