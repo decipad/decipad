@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
@@ -54,11 +55,11 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 
-export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun, info }) => {
+export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
-  const [query, setQuery] = useState(runner.options.runner.query ?? "");
+  const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
   return (
     <SQLConnectionWrapper>

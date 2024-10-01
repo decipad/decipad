@@ -12,9 +12,7 @@ export class CSVRunner extends Runner<T, O> {
   public assertOptions(
     opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
   ): asserts opts is Options<T, O> {
-    assert(
-      opts.runner.csvUrl !== undefined
-    );
+    assert(opts.runner.csvUrl !== undefined);
   }
 
   protected fetchData(): Promise<Uint8Array> {

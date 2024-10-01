@@ -22,7 +22,7 @@ export class CodeRunner extends Runner<T, O> {
   ): asserts opts is Options<T, O> {
     assert(
       opts.importer.isFirstHeaderRow !== undefined &&
-      opts.runner.code !== undefined
+        opts.runner.code !== undefined
     );
   }
 
@@ -31,8 +31,8 @@ export class CodeRunner extends Runner<T, O> {
     this.options.runner.code ??= codePlaceholder();
 
     this.worker = new SafeJs(
-      () => { },
-      () => { },
+      () => {},
+      () => {},
       { fetchProxyUrl: BackendUrl.fetchProxy(this.padId).toString() }
     );
   }
