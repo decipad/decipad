@@ -19,6 +19,9 @@ pub use csv::*;
 mod mysql;
 pub use mysql::*;
 
+mod gsheets;
+pub use gsheets::*;
+
 mod notion;
 pub use notion::*;
 
@@ -32,6 +35,7 @@ pub enum Importer {
     Code(Code),
     MySql(MySql),
     Notion(Notion),
+    GSheets(GSheets),
 }
 
 #[derive(Clone, Debug)]
@@ -49,6 +53,7 @@ impl Import for Importer {
             Importer::Code(inner) => inner.import(from, options),
             Importer::MySql(inner) => inner.import(from, options),
             Importer::Notion(inner) => inner.import(from, options),
+            Importer::GSheets(inner) => inner.import(from, options),
         }
     }
 }
