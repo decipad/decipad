@@ -122,24 +122,6 @@ impl ComputeBackend {
             }
         });
         return column_refs.collect();
-
-        //let csv: String = String::from_utf8(data.to_vec()).expect("valid utf8");
-        //let (col_names, csv_cols) = internal_parse_csv(&csv, &options).unwrap();
-        //let mut column_refs = Vec::with_capacity(col_names.len());
-        //for (col, name) in csv_cols.into_iter().zip(col_names.into_iter()) {
-        //    let current_key = self
-        //        .sequence
-        //        .next()
-        //        .expect("next random number must exist")
-        //        .to_string();
-        //    column_refs.push(ColumnRef {
-        //        id: current_key.clone(),
-        //        name,
-        //        column_type: type_to_kind(&col),
-        //    });
-        //    self.values.insert(current_key, col);
-        //}
-        //return column_refs;
     }
 
     pub fn release_external_data(&mut self, id: String) {
