@@ -4,7 +4,7 @@ import { type FullBuiltinSpec } from '../../types';
 
 export const trendFunctor: NonNullable<
   FullBuiltinSpec['functorNoAutomap']
-> = async ([thing], arg2, arg3) =>
+> = async ([thing]) =>
   Type.either(
     // column of numbers
     (
@@ -21,7 +21,7 @@ export const trendFunctor: NonNullable<
           (t.columnTypes ?? []).map(async (cellType) => {
             // if each cell is a number, we recurse
             if (cellType.type === 'number') {
-              return trendFunctor([cellType], arg2, arg3);
+              return buildType.trendOf(cellType);
             }
             return cellType;
           })

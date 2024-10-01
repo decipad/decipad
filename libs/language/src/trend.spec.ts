@@ -51,6 +51,34 @@ describe('trend builtin', () => {
     ) as Result.Result<'tree'>['type'];
 
     expect(trendResultType.kind).toBe('table');
+    expect(trendResultType).toMatchInlineSnapshot(`
+      {
+        "columnNames": [
+          "Col1",
+          "Col2",
+          "Col3",
+        ],
+        "columnTypes": [
+          {
+            "kind": "string",
+          },
+          {
+            "kind": "trend",
+            "trendOf": {
+              "kind": "number",
+              "unit": null,
+            },
+          },
+          {
+            "kind": "boolean",
+          },
+        ],
+        "delegatesIndexTo": "TableA",
+        "indexName": "TrendResult",
+        "kind": "table",
+        "rowCount": undefined,
+      }
+    `);
     expect(trendResultValue).toMatchInlineSnapshot(`
       [
         [

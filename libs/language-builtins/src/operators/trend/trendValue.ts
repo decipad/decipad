@@ -8,6 +8,7 @@ import { type FullBuiltinSpec } from '../../types';
 import { map, reduce, zip } from '@decipad/generator-utils';
 import {
   Result,
+  SerializedType,
   Type,
   Value as ValueInterface,
 } from '@decipad/language-interfaces';
@@ -64,6 +65,7 @@ const compareColumns = async (
   columnB: Result.ResultGenerator
 ): Promise<Result.ResultGenerator> => {
   if (columnType.type === 'number') {
+    console.log('compareNumberColumns');
     return compareNumberColumns(columnA, columnB);
   }
   return columnB;
@@ -88,6 +90,25 @@ const compareTables = async (
   );
 };
 
+const getTableColumnType = (
+  originalTypes: Type[] | null,
+  colIndex: number
+): SerializedType => {
+  const cellType = serializeType(
+    getDefined(
+      originalTypes?.[colIndex],
+      `could not find column type for column at index ${colIndex}`
+    )
+  );
+  if (cellType.kind === 'number') {
+    return {
+      kind: 'trend',
+      trendOf: cellType,
+    };
+  }
+  return cellType;
+};
+
 export const trendValue: NonNullable<
   FullBuiltinSpec['fnValuesNoAutomap']
 > = async ([thing], [argType]) => {
@@ -103,7 +124,7 @@ export const trendValue: NonNullable<
         newColumns.map((col, colIndex) =>
           Value.LeanColumn.fromGeneratorAndType(
             col,
-            serializeType(getDefined(cellType.columnTypes)[colIndex]),
+            getTableColumnType(cellType.columnTypes, colIndex),
             undefined
           )
         ),
