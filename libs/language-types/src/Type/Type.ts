@@ -300,7 +300,7 @@ export const table = ({
   });
 };
 
-interface BuildTreeArgs {
+export interface BuildTreeArgs {
   columnTypes: Type[];
   columnNames: string[];
 }
@@ -315,6 +315,16 @@ export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
   return produce(new Type(), (t) => {
     t.tree = columnTypes;
     t.columnNames = columnNames;
+  });
+};
+
+export interface BuildTrendArgs {
+  trendOf: Type;
+}
+
+export const trend = ({ trendOf }: BuildTrendArgs) => {
+  return produce(new Type(), (t) => {
+    t.trendOf = trendOf;
   });
 };
 

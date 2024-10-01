@@ -62,7 +62,8 @@ export type OneResult =
   | ResultTree
   | ResultMaterializedTable
   | ResultUnknown
-  | ResultFunction;
+  | ResultFunction
+  | ResultTrend;
 
 export interface ResultMetadataColumn {
   labels?: Promise<Array<Array<string>>> | undefined;
@@ -98,6 +99,8 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultRow
     : T extends 'tree'
     ? ResultTree
+    : T extends 'trend'
+    ? ResultTrend
     : T extends 'function'
     ? ResultFunction
     : T extends 'type-error'

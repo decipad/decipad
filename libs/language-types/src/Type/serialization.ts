@@ -14,6 +14,7 @@ import {
   functionPlaceholder,
   impossible,
   row,
+  trend,
 } from './Type';
 import { InferError } from '../InferError';
 
@@ -181,6 +182,11 @@ export function deserializeType(type: Type | SerializedType): Type {
           return tree({
             columnTypes: columnTypes.map((t) => deserializeType(t)),
             columnNames,
+          });
+        }
+        case 'trend': {
+          return trend({
+            trendOf: deserializeType(getDefined(type.trendOf)),
           });
         }
         case 'row':

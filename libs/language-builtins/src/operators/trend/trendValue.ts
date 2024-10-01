@@ -1,9 +1,17 @@
 // eslint-disable-next-line no-restricted-imports
-import { getResultGenerator, Value } from '@decipad/language-types';
+import {
+  getResultGenerator,
+  serializeType,
+  Value,
+} from '@decipad/language-types';
 import { type FullBuiltinSpec } from '../../types';
-import { reduce } from '@decipad/generator-utils';
-import { Result, Value as ValueInterface } from '@decipad/language-interfaces';
-import { getInstanceof } from '@decipad/utils';
+import { map, reduce, zip } from '@decipad/generator-utils';
+import {
+  Result,
+  Type,
+  Value as ValueInterface,
+} from '@decipad/language-interfaces';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import DeciNumber from '@decipad/number';
 
 const firstAndLast = async (
@@ -33,6 +41,53 @@ const compareNumbers = (
   return new Value.Trend(a, b, a && b && a.sub(b));
 };
 
+const getTableColumn = (table: Result.OneResult, columnIndex: number) => {
+  if (!Array.isArray(table)) {
+    throw new Error('table is not an array');
+  }
+  return getResultGenerator(table[columnIndex]);
+};
+
+const compareNumberColumns =
+  async (
+    columnA: Result.ResultGenerator,
+    columnB: Result.ResultGenerator
+  ): Promise<Result.ResultGenerator> =>
+  (start = 0, end = Infinity) =>
+    map(zip(columnA(start, end), columnB(start, end)), ([a, b]) =>
+      compareNumbers(a, b)
+    );
+
+const compareColumns = async (
+  columnType: Type,
+  columnA: Result.ResultGenerator,
+  columnB: Result.ResultGenerator
+): Promise<Result.ResultGenerator> => {
+  if (columnType.type === 'number') {
+    return compareNumberColumns(columnA, columnB);
+  }
+  return columnB;
+};
+
+const compareTables = async (
+  tableType: Type,
+  tableA: Result.OneResult | undefined,
+  tableB: Result.OneResult | undefined
+): Promise<Result.ResultGenerator[]> => {
+  const columnNames = getDefined(tableType.columnNames);
+  return Promise.all(
+    columnNames.map(async (_, index) => {
+      const columnType = getDefined(
+        tableType.columnTypes?.[index],
+        'could not find column type'
+      );
+      const columnA = getTableColumn(tableA, index);
+      const columnB = getTableColumn(tableB, index);
+      return compareColumns(columnType, columnA, columnB);
+    })
+  );
+};
+
 export const trendValue: NonNullable<
   FullBuiltinSpec['fnValuesNoAutomap']
 > = async ([thing], [resultType]) => {
@@ -43,7 +98,18 @@ export const trendValue: NonNullable<
     );
     if (trendOf == null && (await resultType.isTable()).errorCause == null) {
       // compare multiple tables
-      return compareTables(first, last);
+      const newColumns = await compareTables(resultType, first, last);
+      return Value.Table.fromNamedColumns(
+        newColumns.map((col, colIndex) =>
+          Value.LeanColumn.fromGeneratorAndType(
+            col,
+            serializeType(getDefined(resultType.columnTypes)[colIndex]),
+            undefined
+          )
+        ),
+        getDefined(resultType.columnNames),
+        undefined
+      );
     } else if (trendOf?.type === 'number') {
       // calculate trend of numeric column
       return compareNumbers(first, last);
