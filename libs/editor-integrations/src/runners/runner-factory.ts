@@ -80,7 +80,7 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
         {
           name: options.name,
           runner: { url: integrationType.url, query: integrationType.query },
-          importer: { isFirstHeaderRow: options.integration?.isFirstRowHeader ?? true },
+          importer: {},
           types: options.types,
           padId: options.notebookId,
         }

@@ -19,7 +19,7 @@ pub enum Importer {
     #[serde(rename_all = "camelCase")]
     Code { is_first_header_row: bool },
     #[serde(rename_all = "camelCase")]
-    MySql { is_first_header_row: bool },
+    MySql,
 }
 
 #[derive(Clone, Serialize, Deserialize, Tsify)]
