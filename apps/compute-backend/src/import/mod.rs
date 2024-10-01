@@ -26,6 +26,7 @@ pub enum Importer {
     Csv(Csv),
     Code(Code),
     MySql(MySql),
+    Notion,
 }
 
 #[derive(Clone, Debug)]

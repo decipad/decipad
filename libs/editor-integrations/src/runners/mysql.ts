@@ -1,25 +1,23 @@
-
 import { assert } from '@decipad/utils';
-import { Options, PartialOptions, Runner } from './runner';
-import { SQLBlockIntegration } from 'libs/editor-types/src/integrations';
+import { Options, Runner } from './runner';
 import { importFromUnknownJson } from '@decipad/import';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { IntegrationTypes } from '@decipad/editor-types';
 
 type T = 'mySql';
-type O = Omit<SQLBlockIntegration, 'type'>;
+type O = Omit<IntegrationTypes.SQLBlockIntegration, 'type'>;
 export class SQLRunner extends Runner<T, O> {
   public readonly type = 'mySql' as const;
 
   public resourceName: string | undefined = undefined;
 
-  public assertOptions(
-    opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
-  ): asserts opts is Options<T, O> {
+  public assertedOptions(): Pick<Options<'mySql', O>, 'runner' | 'importer'> {
     assert(
-      opts.runner.url !== undefined &&
-      opts.runner.query !== undefined
+      this.options.runner.url != null && this.options.runner.query != null
     );
+
+    return this.options as Pick<Options<'mySql', O>, 'runner' | 'importer'>;
   }
 
   protected fetchData(): Promise<Uint8Array> {
@@ -28,15 +26,15 @@ export class SQLRunner extends Runner<T, O> {
 
   override async import(): Promise<string | undefined | Error> {
     assert(this.name !== undefined);
-    this.assertOptions(this.options);
-    const json = await fetch(this.options.runner.url, {
+    const options = this.assertedOptions();
+
+    const json = await fetch(options.runner.url, {
       body: this.options.runner.query,
       method: 'POST',
-    })
-      .then((res) => res.json());
+    }).then((res) => res.json());
 
     const computer = getNotebookStore(this.padId).getState().computer!;
-    const result = await importFromUnknownJson(computer, json, { useFirstRowAsHeader: this.options.importer.isFirstHeaderRow });
+    const result = await importFromUnknownJson(computer, json, {});
     await pushResultToComputer(computer, this.id, this.name, result);
     return this.id;
   }

@@ -6,6 +6,7 @@ import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 import { CodeRunner } from './code';
 import { useState } from 'react';
 import { SQLRunner } from './mysql';
+import { NotionRunner } from './notion';
 
 export type RunnerFactoryParams = {
   notebookId: string;
@@ -16,22 +17,22 @@ export type RunnerFactoryParams = {
 
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
 } & (
-    | {
+  | {
       integration: IntegrationTypes.IntegrationBlock;
       integrationType: undefined;
     }
-    | {
+  | {
       integration: undefined;
       integrationType: IntegrationTypes.IntegrationBlock['integrationType']['type'];
     }
-  );
+);
 
 function getRunner(options: RunnerFactoryParams): Runner<any, any> {
   const integrationType = options.integration
     ? options.integration?.integrationType
     : ({ type: options.integrationType } as Partial<
-      IntegrationBlock['integrationType']
-    >);
+        IntegrationBlock['integrationType']
+      >);
   switch (integrationType.type) {
     case 'csv':
       const csvRunner = new CSVRunner(options.id, {
@@ -45,15 +46,13 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
       });
       return csvRunner;
     case 'notion':
-    // return new LegacyRunner(
-    //  options.name,
-    //  options.id,
-    //  options.worker,
-    //  options.integration.notionUrl,
-    //  options.types,
-    //  'notion',
-    //  options.notebookId
-    // );
+      return new NotionRunner(options.id, {
+        name: options.name,
+        runner: { notionUrl: integrationType.notionUrl },
+        importer: {},
+        types: options.types,
+        padId: options.notebookId,
+      });
     case 'gsheets':
       // const url = new URL(options.integration.spreadsheetUrl);
       //
@@ -75,16 +74,13 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
       // return runner;
       throw new Error('FIXME: impl');
     case 'mysql':
-      return new SQLRunner(
-        options.id,
-        {
-          name: options.name,
-          runner: { url: integrationType.url, query: integrationType.query },
-          importer: {},
-          types: options.types,
-          padId: options.notebookId,
-        }
-      );
+      return new SQLRunner(options.id, {
+        name: options.name,
+        runner: { url: integrationType.url, query: integrationType.query },
+        importer: {},
+        types: options.types,
+        padId: options.notebookId,
+      });
     case 'codeconnection':
       return new CodeRunner(options.id, {
         padId: options.notebookId,
@@ -102,4 +98,4 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
 
 export const useRunner = (opts: RunnerFactoryParams) => {
   return useState(getRunner(opts))[0];
-}
+};

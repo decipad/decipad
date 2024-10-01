@@ -3,7 +3,7 @@ import {
   Importer,
   ImportOptions,
 } from '@decipad/compute-backend-js';
-import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
@@ -30,9 +30,11 @@ export type PartialOptions<
 > = Omit<Options<T, O>, 'runner'> & {
   runner: Partial<Options<T, O>['runner']>;
 };
+
 type GenericImportOptions<T extends ImporterTypes> = ImportOptions & {
   importer: Extract<Importer, { type: T }>;
 };
+
 export abstract class Runner<
   T extends ImporterTypes = ImporterTypes,
   O extends Record<string, any> = Record<string, any>
@@ -49,8 +51,6 @@ export abstract class Runner<
   protected padId: string;
   public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
 
-  private rawResult: string;
-
   constructor(
     id: string,
     { name, types, importer, padId, runner }: PartialOptions<T, O>
@@ -62,7 +62,6 @@ export abstract class Runner<
     this.options = { importer, runner };
     this.padId = padId;
 
-    this.rawResult = '';
     if (types != null) {
       this.setTypes(types);
     }
@@ -81,6 +80,7 @@ export abstract class Runner<
       };
     }
   }
+
   public setColumnType(
     name: string,
     type: SimpleTableCellType | undefined
@@ -96,37 +96,24 @@ export abstract class Runner<
   public get types(): TypeMap {
     return this._types;
   }
-  public getSubscribeTypes(): Record<number, TableCellType> {
-    const typeRecord: Record<number, TableCellType> = {};
 
-    // FIXME: impl
-    // for (const columnType of Object.values(this.types)) {
-    //  if (columnType.type == null) {
-    //    continue;
-    //  }
-    //
-    //  typeRecord[columnType.order] = columnType.type;
-    // }
-
-    return typeRecord;
-  }
   protected abstract fetchData(): Promise<Uint8Array>;
-  public abstract assertOptions(
-    opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
-  ): asserts opts is Options<T, O>;
+
+  public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
 
   public async import(): Promise<string | undefined | Error> {
     assert(!!this.name);
-    this.assertOptions(this.options);
+    const options = this.assertedOptions();
 
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
+
     return computer.importExternalData({
       data,
       name: this.name,
       id: this._id,
       importOptions: {
-        importer: { type: this.type, ...this.options.importer },
+        importer: { type: this.type, ...options.importer },
         column_types: Object.fromEntries(
           Object.entries(this._types).map(([k, v]) => {
             if (!v || !v.type) return [k, { type: 'string' }];

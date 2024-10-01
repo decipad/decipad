@@ -5,7 +5,7 @@ import type {
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertInstanceOf } from '@decipad/utils';
 import { Runner } from '../runners/runner';
-import { CodeRunner, CSVRunner } from '../runners';
+import { CodeRunner, CSVRunner, NotionRunner } from '../runners';
 import { SQLRunner } from '../runners/mysql';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -35,7 +35,10 @@ function getDefaultBlock(
     typeMappings: runner.types,
     timeOfLastRun: null,
     columnsToHide: [],
-    isFirstRowHeader: runner.options.importer.isFirstHeaderRow ?? false,
+    isFirstRowHeader:
+      'isFirstRowHeader' in runner.options.importer
+        ? (runner.options.importer.isFirstRowHeader as boolean) ?? false
+        : false,
     integrationType: {} as any, // we can do this because we are about to override this.
   };
 }
@@ -57,35 +60,36 @@ export function getNewIntegration(
   switch (type) {
     case 'codeconnection': {
       assertInstanceOf(runner, CodeRunner);
-      runner.assertOptions(runner.options);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'codeconnection',
-        code: runner.options.runner.code,
+        code: options.runner.code,
       };
 
       return defaultBlock;
     }
     case 'mysql': {
       assertInstanceOf(runner, SQLRunner);
-      runner.assertOptions(runner.options);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'mysql',
 
-        url: runner.options.runner.url,
-        query: runner.options.runner.query,
+        url: options.runner.url,
+        query: options.runner.query,
       };
 
       return defaultBlock;
     }
 
     case 'notion': {
-      // assertInstanceOf(runner, LegacyRunner);
+      assertInstanceOf(runner, NotionRunner);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'notion',
-        notionUrl: runner.options.runner.notionUrl(),
+        notionUrl: options.runner.notionUrl,
       };
 
       return defaultBlock;
@@ -107,12 +111,13 @@ export function getNewIntegration(
 
     case 'csv': {
       assertInstanceOf(runner, CSVRunner);
-      runner.assertOptions(runner.options);
+
+      const options = runner.assertedOptions();
 
       defaultBlock.typeMappings = runner.types;
       defaultBlock.integrationType = {
         type: 'csv',
-        csvUrl: runner.options.runner.csvUrl,
+        csvUrl: options.runner.csvUrl,
       };
 
       return defaultBlock;

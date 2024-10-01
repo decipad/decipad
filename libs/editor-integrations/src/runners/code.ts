@@ -17,13 +17,13 @@ export class CodeRunner extends Runner<T, O> {
   public resourceName: string | undefined = undefined;
   private worker: SafeJs;
 
-  public assertOptions(
-    opts: Pick<PartialOptions<T, O>, 'runner' | 'importer'>
-  ): asserts opts is Options<T, O> {
+  public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
     assert(
-      opts.importer.isFirstHeaderRow !== undefined &&
-      opts.runner.code !== undefined
+      this.options.importer.isFirstHeaderRow !== undefined &&
+        this.options.runner.code !== undefined
     );
+
+    return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }
 
   constructor(id: string, opts: PartialOptions<T, O>) {
@@ -31,8 +31,8 @@ export class CodeRunner extends Runner<T, O> {
     this.options.runner.code ??= codePlaceholder();
 
     this.worker = new SafeJs(
-      () => { },
-      () => { },
+      () => {},
+      () => {},
       { fetchProxyUrl: BackendUrl.fetchProxy(this.padId).toString() }
     );
   }
@@ -76,9 +76,9 @@ export class CodeRunner extends Runner<T, O> {
   override async import(): Promise<string | undefined | Error> {
     try {
       assert(this.name !== undefined);
-      //debugger;
+      // debugger;
       const computer = getNotebookStore(this.padId).getState().computer!;
-      this.assertOptions(this.options);
+      this.assertedOptions(this.options);
       const value = await this.worker.execute(
         this.options.runner.code,
         this.getComputerVariables(computer)
