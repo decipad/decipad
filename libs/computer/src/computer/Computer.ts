@@ -238,6 +238,7 @@ export class Computer implements ComputerInterface {
     id,
     name,
     data,
+    importer,
     importOptions,
     metaColumnOptions,
   }: ComputerImportExternalDataOptions): Promise<string> {
@@ -245,6 +246,7 @@ export class Computer implements ComputerInterface {
       const tableResult =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
           data,
+          importer,
           importOptions
         );
 

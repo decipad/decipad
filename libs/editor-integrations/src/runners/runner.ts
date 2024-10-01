@@ -14,6 +14,7 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
   name?: string;
   /** Options specific to the WASM-land importer */
   importer: Omit<GenericImportOptions<T>['importer'], 'type'>;
+  importOptions: ImportOptions;
   /** Options specific to the JS-land runner */
   runner: O;
   padId: string;
@@ -31,9 +32,11 @@ export type PartialOptions<
   runner: Partial<Options<T, O>['runner']>;
 };
 
-type GenericImportOptions<T extends ImporterTypes> = ImportOptions & {
+type GenericImportOptions<T extends ImporterTypes> = {
   importer: Extract<Importer, { type: T }>;
 };
+
+type A = GenericImportOptions<'csv'>;
 
 export abstract class Runner<
   T extends ImporterTypes = ImporterTypes,
@@ -53,7 +56,14 @@ export abstract class Runner<
 
   constructor(
     id: string,
-    { name, types, importer, padId, runner }: PartialOptions<T, O>
+    {
+      name,
+      types,
+      importer,
+      importOptions,
+      padId,
+      runner,
+    }: PartialOptions<T, O>
   ) {
     this.name = name;
     this._id = id;
@@ -112,8 +122,8 @@ export abstract class Runner<
       data,
       name: this.name,
       id: this._id,
+      importer: { type: this.type, ...options.importer },
       importOptions: {
-        importer: { type: this.type, ...options.importer },
         column_types: Object.fromEntries(
           Object.entries(this._types).map(([k, v]) => {
             if (!v || !v.type) return [k, { type: 'string' }];

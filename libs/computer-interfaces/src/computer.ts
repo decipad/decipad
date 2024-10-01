@@ -20,7 +20,7 @@ import type {
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
-import type { ImportOptions } from '@decipad/compute-backend-js';
+import type { Importer, ImportOptions } from '@decipad/compute-backend-js';
 import type { ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
 
@@ -29,6 +29,7 @@ export type ComputerImportExternalDataOptions = {
   id: string;
   data: Uint8Array;
 
+  importer: Importer;
   importOptions: ImportOptions;
 
   metaColumnOptions: {
