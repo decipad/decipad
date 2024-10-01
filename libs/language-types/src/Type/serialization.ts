@@ -120,6 +120,12 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         ast: type.node,
       };
     }
+    if (type.trendOf) {
+      return {
+        kind: 'trend',
+        trendOf: serializeType(type.trendOf),
+      };
+    }
     if (type.errorCause) {
       return {
         kind: 'type-error',
@@ -141,7 +147,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
   }
 
   /* istanbul ignore next */
-  console.error(type);
+  console.error('panic: serializing invalid type', type);
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 

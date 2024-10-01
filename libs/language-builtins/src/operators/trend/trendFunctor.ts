@@ -1,28 +1,19 @@
 // eslint-disable-next-line no-restricted-imports
-import {
-  BuildTableArgs,
-  buildType,
-  InferError,
-  Type,
-} from '@decipad/language-types';
+import { BuildTableArgs, buildType, Type } from '@decipad/language-types';
 import { type FullBuiltinSpec } from '../../types';
 
 export const trendFunctor: NonNullable<
   FullBuiltinSpec['functorNoAutomap']
 > = async ([thing], arg2, arg3) =>
-  Type.combine(
-    thing.isColumn(),
+  Type.either(
+    // column of numbers
     (
-      (await thing.cellType?.isScalar('number')) ??
-      buildType.impossible(
-        InferError.expectedButGot(buildType.column(buildType.number()), thing)
-      )
-    ).mapType((t) => buildType.trendOf(t)),
-    (
-      await (thing.cellType?.isTable() ??
-        buildType.impossible(
-          InferError.expectedButGot(buildType.column(buildType.number()), thing)
-        ))
+      await (await (await thing.isColumn()).reduced()).isScalar('number')
+    ).mapType(buildType.trendOf),
+
+    // table
+    await (
+      await (await (await thing.isColumn()).reduced()).isTable()
     ).mapType(async (t) =>
       buildType.table({
         ...(t as BuildTableArgs),

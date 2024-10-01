@@ -38,7 +38,7 @@ const compareNumbers = (
   const a = _a != null ? getInstanceof(_a, DeciNumber) : undefined;
   const b = _b != null ? getInstanceof(_b, DeciNumber) : undefined;
 
-  return new Value.Trend(a, b, a && b && a.sub(b));
+  return new Value.Trend(a, b, a && b && b.sub(a));
 };
 
 const getTableColumn = (table: Result.OneResult, columnIndex: number) => {
@@ -90,30 +90,37 @@ const compareTables = async (
 
 export const trendValue: NonNullable<
   FullBuiltinSpec['fnValuesNoAutomap']
-> = async ([thing], [resultType]) => {
-  const { trendOf } = resultType;
+> = async ([thing], [argType]) => {
   if (Value.isColumnLike(thing)) {
     const [first, last] = await firstAndLast(
       getResultGenerator(await thing.getData())
     );
-    if (trendOf == null && (await resultType.isTable()).errorCause == null) {
+    const cellType = await argType.reduced();
+    if ((await cellType.isTable()).errorCause == null) {
       // compare multiple tables
-      const newColumns = await compareTables(resultType, first, last);
+      const newColumns = await compareTables(cellType, first, last);
       return Value.Table.fromNamedColumns(
         newColumns.map((col, colIndex) =>
           Value.LeanColumn.fromGeneratorAndType(
             col,
-            serializeType(getDefined(resultType.columnTypes)[colIndex]),
+            serializeType(getDefined(argType.columnTypes)[colIndex]),
             undefined
           )
         ),
-        getDefined(resultType.columnNames),
+        getDefined(argType.columnNames),
         undefined
       );
-    } else if (trendOf?.type === 'number') {
+    } else if (cellType.type === 'number') {
       // calculate trend of numeric column
+      console.log(
+        'trendValue: calculating trend of numeric column',
+        first,
+        last
+      );
       return compareNumbers(first, last);
     }
   }
-  throw new Error('trendValue: not implemented');
+  throw new Error(
+    'trendValue: expected value to be column of tables or numbers'
+  );
 };
