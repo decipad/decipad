@@ -1,8 +1,5 @@
 import { assert } from '@decipad/utils';
 import { Options, Runner } from './runner';
-import { importFromUnknownJson } from '@decipad/import';
-import { getNotebookStore } from '@decipad/notebook-state';
-import { pushResultToComputer } from '@decipad/computer-utils';
 import { IntegrationTypes } from '@decipad/editor-types';
 
 type T = 'mySql';
@@ -21,21 +18,12 @@ export class SQLRunner extends Runner<T, O> {
   }
 
   protected fetchData(): Promise<Uint8Array> {
-    throw new Error('Method not in use.');
-  }
-
-  override async import(): Promise<string | undefined | Error> {
-    assert(this.name !== undefined);
     const options = this.assertedOptions();
-
-    const json = await fetch(options.runner.url, {
+    return fetch(options.runner.url, {
       body: this.options.runner.query,
       method: 'POST',
-    }).then((res) => res.json());
-
-    const computer = getNotebookStore(this.padId).getState().computer!;
-    const result = await importFromUnknownJson(computer, json, {});
-    await pushResultToComputer(computer, this.id, this.name, result);
-    return this.id;
+    })
+      .then((res) => res.arrayBuffer())
+      .then((res) => new Uint8Array(res));
   }
 }
