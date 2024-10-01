@@ -5,7 +5,7 @@ import type {
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertInstanceOf } from '@decipad/utils';
 import { Runner } from '../runners/runner';
-import { CodeRunner, CSVRunner } from '../runners';
+import { CodeRunner, CSVRunner, NotionRunner } from '../runners';
 import { SQLRunner } from '../runners/mysql';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -35,7 +35,10 @@ function getDefaultBlock(
     typeMappings: runner.types,
     timeOfLastRun: null,
     columnsToHide: [],
-    isFirstRowHeader: runner.options.importer.isFirstHeaderRow ?? false,
+    isFirstRowHeader:
+      'isFirstRowHeader' in runner.options.importer
+        ? (runner.options.importer.isFirstRowHeader as boolean) ?? false
+        : false,
     integrationType: {} as any, // we can do this because we are about to override this.
   };
 }
@@ -61,7 +64,7 @@ export function getNewIntegration(
 
       defaultBlock.integrationType = {
         type: 'codeconnection',
-        code: runner.options.runner.code,
+        code: runner.options.runner.code!,
       };
 
       return defaultBlock;
@@ -81,11 +84,13 @@ export function getNewIntegration(
     }
 
     case 'notion': {
-      // assertInstanceOf(runner, LegacyRunner);
+      assertInstanceOf(runner, NotionRunner);
+      runner.assertOptions(runner.options);
 
       defaultBlock.integrationType = {
         type: 'notion',
-        notionUrl: runner.options.runner.notionUrl(),
+        // TODO: no types?
+        notionUrl: runner.options.runner.notionUrl,
       };
 
       return defaultBlock;

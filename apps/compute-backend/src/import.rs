@@ -20,6 +20,8 @@ pub enum Importer {
     Code { is_first_header_row: bool },
     #[serde(rename_all = "camelCase")]
     MySql,
+    #[serde(rename_all = "camelCase")]
+    Notion,
 }
 
 #[derive(Clone, Serialize, Deserialize, Tsify)]
