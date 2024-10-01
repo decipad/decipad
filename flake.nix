@@ -36,6 +36,8 @@
           nativeBuildInputs = with pkgs; [
             clang
             browsers
+            chromium
+            chromedriver
             # Use mold when we are runnning in Linux
             (lib.optionals stdenv.isLinux mold)
           ];
@@ -54,6 +56,7 @@
           ];
           RUST_SRC_PATH = "${rustToolchain.${pkgs.system}}/lib/rustlib/src/rust/library";
           PLAYWRIGHT_BROWSERS_PATH = "${browsers}";
+          CHROMEDRIVER = "${pkgs.chromedriver}/bin/chromedriver";
         };
       });
     };
