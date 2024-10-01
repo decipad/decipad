@@ -12,10 +12,15 @@ use wasm_bindgen::prelude::*;
 
 mod code;
 pub use code::*;
-pub use csv::*;
+
 mod csv;
+pub use csv::*;
+
 mod mysql;
 pub use mysql::*;
+
+mod notion;
+pub use notion::*;
 
 #[suppress_derive_case_warnings]
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
@@ -26,7 +31,7 @@ pub enum Importer {
     Csv(Csv),
     Code(Code),
     MySql(MySql),
-    Notion,
+    Notion(Notion),
 }
 
 #[derive(Clone, Debug)]
@@ -43,6 +48,7 @@ impl Import for Importer {
             Importer::Csv(inner) => inner.import(from, options),
             Importer::Code(inner) => inner.import(from, options),
             Importer::MySql(inner) => inner.import(from, options),
+            Importer::Notion(inner) => inner.import(from, options),
         }
     }
 }
