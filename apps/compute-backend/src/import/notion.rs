@@ -8,7 +8,9 @@ use super::{Import, ImportOptions, ImportResult};
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
-pub struct Notion;
+pub struct Notion {
+
+}
 
 impl Import for Notion {
     type From = [u8];
