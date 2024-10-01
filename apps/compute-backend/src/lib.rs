@@ -408,12 +408,7 @@ fn test_masking() {
             })
             .to_vec(),
     );
-    println!(
-        "{}",
-        my_deci
-            .mask_with(my_deci.lt_num(DeciResult::from_float(5.0)))
-            .get_string()
-    );
+    println!("{}", my_deci.mask_with(my_deci.lt_num(5.0)).get_string());
 }
 
 #[test]
