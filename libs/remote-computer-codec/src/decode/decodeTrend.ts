@@ -1,5 +1,6 @@
 import { Result } from '@decipad/language-interfaces';
 import { RecursiveDecoder } from './types';
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { getInstanceof } from '@decipad/utils';
 import DeciNumber from '@decipad/number';

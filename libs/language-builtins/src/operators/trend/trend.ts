@@ -7,6 +7,6 @@ export const trend: BuiltinSpec = {
   functorNoAutomap: trendFunctor,
   fnValuesNoAutomap: trendValue,
   explanation: 'analyze trends in a column. Can be used to compare tables.',
-  syntax: 'trend(Thing)',
+  syntax: 'trend(Column)',
   formulaGroup: 'Numbers',
 };
