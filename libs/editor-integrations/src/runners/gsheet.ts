@@ -81,12 +81,12 @@ export class GSheetRunner extends Runner<T, O> {
     const options = this.assertedOptions();
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    const { gid } = getSheetRequestDataFromUrl(
+    const { sheetId, gid } = getSheetRequestDataFromUrl(
       new URL(options.runner.spreadsheetUrl)
     );
 
     const meta = await this.fetchSheetMetaData();
-    const dataUrl = this.getDataURL(options.runner.spreadsheetUrl, gid, meta);
+    const dataUrl = this.getDataURL(sheetId, gid, meta);
 
     const sheetsJson = await fetch(dataUrl).then((res) => res.json());
 
