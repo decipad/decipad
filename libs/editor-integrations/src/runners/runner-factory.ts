@@ -7,6 +7,7 @@ import { CodeRunner } from './code';
 import { useState } from 'react';
 import { SQLRunner } from './mysql';
 import { NotionRunner } from './notion';
+import { GSheetRunner } from './gsheet';
 
 export type RunnerFactoryParams = {
   notebookId: string;
@@ -54,25 +55,15 @@ function getRunner(options: RunnerFactoryParams): Runner<any, any> {
         padId: options.notebookId,
       });
     case 'gsheets':
-      // const url = new URL(options.integration.spreadsheetUrl);
-      //
-      // const spreadsheetUrl = url.searchParams.get('url');
-      // if (spreadsheetUrl == null) {
-      //  // Imported directly from GSheet URL.
-      //  runner.setUrl(url.toString());
-      //
-      //  return runner;
-      // }
-      //
-      // const urlWithHash = new URL(url.searchParams.get('url')!);
-      // urlWithHash.hash = url.hash;
-      //
-      /// / data?url=googlehseeturl
-      // runner.setUrl(urlWithHash.toString());
-      // runner.setProxy(url.origin + url.pathname);
-      //
-      // return runner;
-      throw new Error('FIXME: impl');
+      return new GSheetRunner(options.id, {
+        name: options.name,
+        runner: { spreadsheetUrl: integrationType.spreadsheetUrl },
+        importer: {
+          isFirstHeaderRow: options.integration?.isFirstRowHeader ?? true,
+        },
+        types: options.types,
+        padId: options.notebookId,
+      });
     case 'mysql':
       return new SQLRunner(options.id, {
         name: options.name,

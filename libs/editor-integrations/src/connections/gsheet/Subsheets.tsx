@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { Button, OptionsList, cssVar, p13Bold } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useCallback, useState } from 'react';
@@ -8,6 +9,8 @@ import { env } from '@decipad/client-env';
 import { getExternalDataUrl } from '../../utils';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
+import { assertInstanceOf } from '@decipad/utils';
+import { GSheetRunner } from '../../runners';
 
 const Styles = {
   Trigger: styled.div({
@@ -135,10 +138,9 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
           mappedSubsheets
         );
 
-        // runner.setProxy(getExternalDataUrl(externalData.id));
-        // runner.setUrl(picked.docs[0].url);
-        // runner.setResourceName(picked.docs[0].name);
-        // runner.setSubId(mappedSubsheets[0]);
+        assertInstanceOf(runner, GSheetRunner);
+        runner.options.runner.spreadsheetUrl = picked.docs[0].url;
+        runner.externalDataId = externalData.id;
 
         onRun();
 
@@ -172,7 +174,7 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
           <div css={{ width: '100%' }}>
             <SubsheetSelector
               name={subsheet!.name}
-              subsheets={SUBSHEET_CACHE.get(new URL('FIXME').pathname)}
+              subsheets={[]}
               setSubsheet={(s) => {
                 // const url = new URL(runner.getUrl());
                 // url.hash = `gid=${s.id.toString()}`;
