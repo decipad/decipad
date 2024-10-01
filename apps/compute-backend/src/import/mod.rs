@@ -76,20 +76,18 @@ pub enum Kind {
     Error,
 }
 
-fn type_to_kind(res: &DeciResult) -> Kind {
-    match res {
-        DeciResult::Boolean(_) => Kind::Boolean,
-        DeciResult::String(_) => Kind::String,
-        DeciResult::Fraction(_, _) => Kind::Number,
-        DeciResult::ArbitraryFraction(_, _) => Kind::Number,
-        DeciResult::Column(item) => type_to_kind(&item[0]),
-        DeciResult::Date(_, _) => Kind::Date,
-        DeciResult::Table(_) => todo!(),
-        DeciResult::Tree(_) => todo!(),
-        DeciResult::Range(_) => todo!(),
-        DeciResult::Row(_) => todo!(),
-        DeciResult::TypeError => Kind::Error,
-        DeciResult::Pending => todo!(),
+impl Into<Option<Kind>> for &DeciResult {
+    fn into(self) -> Option<Kind> {
+        match self {
+            DeciResult::Boolean(_) => Some(Kind::Boolean),
+            DeciResult::String(_) => Some(Kind::String),
+            DeciResult::Fraction(_, _) => Some(Kind::Number),
+            DeciResult::ArbitraryFraction(_, _) => Some(Kind::Number),
+            DeciResult::Column(item) => item.get(0).and_then(|i| i.into()),
+            DeciResult::Date(_, _) => Some(Kind::Date),
+            DeciResult::TypeError => Some(Kind::Error),
+            _ => None,
+        }
     }
 }
 
@@ -119,7 +117,11 @@ impl ComputeBackend {
                 .next()
                 .expect("next random number must exist")
                 .to_string();
-            let column_type = col.values.get(0).map(type_to_kind).unwrap_or(Kind::String);
+            let column_type = col
+                .values
+                .get(0)
+                .and_then(Into::into)
+                .unwrap_or(Kind::String);
             self.values
                 .insert(id.clone(), DeciResult::Column(col.values));
             ColumnRef {
