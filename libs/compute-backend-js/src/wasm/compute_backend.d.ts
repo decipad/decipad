@@ -62,7 +62,7 @@ export type DeciType = { type: "number" } | { type: "string" } | { type: "boolea
 
 export type DateSpecificity = "none" | "year" | "quarter" | "month" | "day" | "hour" | "minute" | "second" | "millisecond";
 
-export type ResultType = "Boolean" | "Fraction" | "String" | "Column" | "Date" | "Table" | "Range" | "Row" | "TypeError" | "Pending" | "ArbitraryFraction" | "Tree" | "Undefined";
+export type ResultType = "Boolean" | "Fraction" | "String" | "Column" | "Date" | "Table" | "Range" | "Row" | "TypeError" | "Pending" | "ArbitraryFraction" | "Tree" | "Function" | "Undefined";
 
 export type Importer = { type: "csv"; isFirstHeaderRow: boolean };
 
