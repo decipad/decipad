@@ -75,8 +75,10 @@ where
 
     fn coerce(self) -> Result<DeciDate, Self::Error> {
         let (str, specificity) = self;
-        specificity.parse_str(str, &mut None);
-        todo!()
+        specificity
+            .parse_str(str, &mut None)
+            .map(|date| DeciDate(Some(date), specificity))
+            .map_err(|_| ())
     }
     fn coerce_memo(self, memo: &'_ mut Self::Memo) -> Result<DeciDate, Self::Error> {
         let (str, specificity) = self;
@@ -95,6 +97,7 @@ macro_rules! coerce {
         }
     };
 }
+
 macro_rules! coerce_via_string {
     ($kind:ident, $inner:ident) => {
         match $kind {
