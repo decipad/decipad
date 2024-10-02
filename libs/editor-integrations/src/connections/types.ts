@@ -15,7 +15,7 @@ export interface ConnectionProps {
   runner: Runner<any, any>;
   onRun: () => void;
 
-  externalData: ExternalDataSourceFragmentFragment | undefined;
+  externalData?: ExternalDataSourceFragmentFragment;
   setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
 
   stage: 'connect' | 'map';

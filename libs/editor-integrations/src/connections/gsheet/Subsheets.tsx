@@ -9,7 +9,7 @@ import { env } from '@decipad/client-env';
 import { getExternalDataUrl } from '../../utils';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
-import { assertInstanceOf } from '@decipad/utils';
+import { assert, assertInstanceOf } from '@decipad/utils';
 import { GSheetRunner } from '../../runners';
 
 const Styles = {
@@ -61,10 +61,8 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
   onRun,
   runner,
 }) => {
-  // assertInstanceOf(runner, LegacyRunner);
-  if (_externalData == null) {
-    throw new Error('External data should never be null here');
-  }
+  assertInstanceOf(runner, GSheetRunner);
+  assert(_externalData != null, 'External data should never be null here');
   const externalData = _externalData;
 
   const [loaded, setLoaded] = useState(false);
@@ -139,7 +137,13 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         );
 
         assertInstanceOf(runner, GSheetRunner);
+
         runner.options.runner.spreadsheetUrl = picked.docs[0].url;
+        runner.resourceName = {
+          sheet: picked.docs[0].name,
+          subsheet: mappedSubsheets[0].name,
+        };
+
         runner.externalDataId = externalData.id;
 
         onRun();
@@ -148,17 +152,11 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
       })
       .build();
     picker.setVisible(true);
-  }, [computer, externalData.id, externalData.keys, onRun, refreshKey, runner]);
+  }, [computer, externalData, onRun, refreshKey, runner]);
 
   if (!loaded) {
     return null;
   }
-
-  // const resourceName = runner.getResourceName();
-  // const subsheet = runner.getSubId();
-  //
-  const resourceName = 'FIXME';
-  const subsheet = { name: 'FIXME' };
 
   return (
     <>
@@ -167,20 +165,22 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         <Button onClick={selectGSheet} styles={{ whiteSpace: 'nowrap' }}>
           Select Spreadsheet
         </Button>
-        {resourceName != null && (
-          <Styles.Trigger>{resourceName}</Styles.Trigger>
+        {runner.resourceName != null && (
+          <Styles.Trigger>{runner.resourceName.sheet}</Styles.Trigger>
         )}
-        {resourceName != null && (
+        {runner.resourceName != null && (
           <div css={{ width: '100%' }}>
             <SubsheetSelector
-              name={subsheet!.name}
-              subsheets={[]}
+              name={runner.resourceName.subsheet}
+              subsheets={
+                SUBSHEET_CACHE.get(
+                  new URL(runner.options.runner.spreadsheetUrl!).pathname
+                ) ?? []
+              }
               setSubsheet={(s) => {
-                // const url = new URL(runner.getUrl());
-                // url.hash = `gid=${s.id.toString()}`;
-                //
-                // runner.setUrl(url.toString());
-                // runner.setSubId(s);
+                const url = new URL(runner.options.runner.spreadsheetUrl!);
+                url.hash = `gid=${s.id.toString()}`;
+                runner.options.runner.spreadsheetUrl = url.toString();
 
                 onRun();
               }}
