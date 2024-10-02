@@ -240,8 +240,8 @@ export const VariableEditor = ({
               css={[
                 iconWrapperStyles(variant),
                 {
-                  // Always visible on devices without a mouse
-                  '@media (pointer: fine)': {
+                  // Always visible on devices that cannot hover
+                  '@media (hover: hover)': {
                     opacity: 'var(--variable-editor-hover)',
                     transition: `opacity ${shortAnimationDuration}`,
                   },
