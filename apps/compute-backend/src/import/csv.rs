@@ -14,7 +14,7 @@ use crate::{
     ComputeErrors,
 };
 
-use super::{Import, ImportColumn, ImportOptions, ImportResult};
+use super::{idx_to_alphabetic, Import, ImportColumn, ImportOptions, ImportResult};
 
 #[suppress_derive_case_warnings]
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
@@ -162,12 +162,12 @@ fn get_headers(reader: &mut Reader<&[u8]>, is_first_header_row: bool) -> StringR
 
     let column_number = reader.headers().expect("Cannot find header row").len();
 
-    let mut header_row: Vec<String> = vec!["A".into(); column_number];
-    for i in 0..column_number {
-        header_row[i] = String::from_utf8([b'A' + i as u8].to_vec()).unwrap();
-    }
-
-    StringRecord::from(header_row)
+    StringRecord::from(
+        (0..column_number)
+            .into_iter()
+            .map(|i| idx_to_alphabetic(i))
+            .collect::<Vec<_>>(),
+    )
 }
 
 pub fn csv_to_parsed(csv_string: &str, is_first_header_row: bool) -> Vec<ParsedColumn> {
