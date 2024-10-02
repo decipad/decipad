@@ -69,6 +69,15 @@ pub enum DateSpecificity {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DeciDate(pub Option<NaiveDateTime>, pub DateSpecificity);
 
+impl PartialOrd for DeciDate {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        match (self.0, other.0) {
+            (Some(a), Some(b)) => a.partial_cmp(&b),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum DeciResult {
     Boolean(bool),
