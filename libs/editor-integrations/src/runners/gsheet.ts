@@ -1,18 +1,13 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { Options, Runner } from './runner';
-import { assert, assertInstanceOf } from '@decipad/utils';
-import { getNotebookStore } from '@decipad/notebook-state';
+import { assert } from '@decipad/utils';
 import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
 import {
-  Sheet,
   SheetMeta,
   getExternalDataUrl,
   getSheetRequestDataFromUrl,
 } from '../utils';
-import { pushResultToComputer } from '@decipad/computer-utils';
-import { inferTable } from '@decipad/parse';
-import { Result } from '@decipad/language-interfaces';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
@@ -28,10 +23,6 @@ export class GSheetRunner extends Runner<T, O> {
     assert(this.options.runner.spreadsheetUrl != null);
 
     return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
-  }
-
-  protected fetchData(): Promise<Uint8Array> {
-    throw new Error('Method not implemented.');
   }
 
   private getDataURL(
@@ -77,43 +68,23 @@ export class GSheetRunner extends Runner<T, O> {
       key: googleSheets.apiKey,
     });
 
-    const metadataUrl = new URL(
-      `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
-    );
-
-    return fetch(metadataUrl).then((res) => res.json());
+    return fetch(
+      getExternalDataUrl(this.externalDataId!, {
+        url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
+      })
+    ).then((res) => res.json());
   }
-
-  override async import(): Promise<string | undefined | Error> {
-    assert(this.name != null);
+  protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
-    const computer = getNotebookStore(this.padId).getState().computer!;
-
     const { sheetId, gid } = getSheetRequestDataFromUrl(
       new URL(options.runner.spreadsheetUrl)
     );
 
-    try {
-      const meta = await this.fetchSheetMetaData();
-      const dataUrl = this.getDataURL(sheetId, gid, meta);
+    const meta = await this.fetchSheetMetaData();
+    const dataUrl = this.getDataURL(sheetId, gid, meta);
 
-      const sheetsJson: Sheet = await fetch(dataUrl).then((res) => res.json());
-
-      const importedResult = await inferTable(computer, sheetsJson, {
-        useFirstRowAsHeader: options.importer.isFirstHeaderRow,
-        doNotTryExpressionNumbersParse: true,
-      });
-
-      await pushResultToComputer(
-        computer,
-        this.id,
-        this.name,
-        importedResult as Result.Result
-      );
-      return this.id;
-    } catch (e: unknown) {
-      assertInstanceOf(e, Error);
-      return e;
-    }
+    return fetch(dataUrl)
+      .then((res) => res.arrayBuffer())
+      .then((res) => new Uint8Array(res));
   }
 }
