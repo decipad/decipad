@@ -47,6 +47,9 @@ export abstract class Runner<
   protected padId: string;
   public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
 
+  private _nameToColumnId: Record<string, string | undefined> | undefined =
+    undefined;
+
   constructor(
     id: string,
     { name, types, importer, padId, runner }: PartialOptions<T, O>
@@ -61,6 +64,36 @@ export abstract class Runner<
     if (types != null) {
       this.setTypes(types);
     }
+  }
+
+  public get nameToColumnId() {
+    return this._nameToColumnId;
+  }
+
+  public renameColumn(
+    currentColumnName: string,
+    desiredColumnName: string
+  ): void {
+    const sanitizedColumnName = desiredColumnName.replaceAll(
+      /[^A-z0-9_-]/g,
+      ''
+    );
+
+    if (this.nameToColumnId == null) {
+      throw new Error(
+        'You cant call this function if no import has taken place'
+      );
+    }
+
+    const columnId = this.nameToColumnId[currentColumnName];
+    if (columnId == null) {
+      throw new Error('We are out of sync, something wrong :(');
+    }
+
+    const type = this._types[columnId] ?? {};
+
+    type.desiredName = sanitizedColumnName;
+    this._types[columnId] = type;
   }
 
   public setTypes(types: TypeMap): void {
@@ -104,11 +137,12 @@ export abstract class Runner<
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
 
-    return computer.importExternalData({
+    const importedResult = await computer.importExternalData({
       data,
       name: this.name,
       id: this._id,
       importer: { type: this.type, ...options.importer } as Importer,
+
       importOptions: {
         column_types: Object.fromEntries(
           Object.entries(this._types).map(([k, v]) => {
@@ -148,5 +182,9 @@ export abstract class Runner<
         })
       ),
     });
+
+    this._nameToColumnId = importedResult.columnNamesToId;
+
+    return importedResult.id;
   }
 }

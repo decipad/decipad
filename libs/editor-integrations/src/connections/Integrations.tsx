@@ -52,6 +52,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onRun,
   onCreateColumnFormula,
   onChangeVarName,
+  onChangeColumnName,
 }) => {
   if (id == null) {
     return <EmptyDataSet />;
@@ -69,9 +70,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
       onToggleHideColumn={() => {
         // todo: also wait for Alan to merge his stuff.
       }}
-      onChangeColumnName={() => {
-        // todo: wait for Alan to merge his stuff.
-      }}
+      onChangeColumnName={onChangeColumnName}
       onCreateColumnFormula={onCreateColumnFormula}
     />
   );
@@ -238,11 +237,9 @@ const useConcreteIntegration = (
     onExecute,
     onChangeVarName: setVarName,
 
-    onChangeColumnName(originalColumnName, columnName) {
-      const sanitizedColumnName = columnName.replaceAll(/[^A-z0-9_]/i, '');
-      // TODO: deals with clashes.
-
-      // runner.rawColumnNameMap.set(originalColumnName, sanitizedColumnName);
+    onChangeColumnName(originalColumnName, desiredColumnName) {
+      runner.renameColumn(originalColumnName, desiredColumnName);
+      run();
     },
 
     onCreateColumnFormula(columnName, expression) {

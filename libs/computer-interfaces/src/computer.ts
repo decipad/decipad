@@ -42,6 +42,11 @@ export type ComputerImportExternalDataOptions = {
   };
 };
 
+export type ImportedExternalDataResult = {
+  id: string;
+  columnNamesToId: Record<string, string>;
+};
+
 export interface Computer {
   // --------------- results --------------//
   readonly results: NotebookResultStream;
@@ -79,7 +84,7 @@ export interface Computer {
   // ------------ external import ---------//
   importExternalData(
     options: ComputerImportExternalDataOptions
-  ): Promise<string>;
+  ): Promise<ImportedExternalDataResult>;
   releaseExternalData(id: string): Promise<void>;
 
   // --------------- streams --------------//

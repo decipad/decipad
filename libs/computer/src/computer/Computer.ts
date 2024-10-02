@@ -45,6 +45,7 @@ import type {
   TableDesc,
   ComputeDeltaRequest,
   ComputerImportExternalDataOptions,
+  ImportedExternalDataResult,
 } from '@decipad/computer-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
@@ -241,8 +242,7 @@ export class Computer implements ComputerInterface {
     importer,
     importOptions,
     metaColumnOptions,
-  }: ComputerImportExternalDataOptions): Promise<string> {
-    debugger;
+  }: ComputerImportExternalDataOptions): Promise<ImportedExternalDataResult> {
     return this.importQueue.push(async () => {
       const tableResult =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
@@ -308,7 +308,15 @@ export class Computer implements ComputerInterface {
 
       await pushResultToComputer(this, id, name, table);
       await firstValueFrom(this.getBlockIdResult$.observe(id));
-      return id;
+      return {
+        id,
+        columnNamesToId: Object.fromEntries(
+          tableResult.map((col) => [
+            metaColumnOptions[col.name]?.desiredName ?? col.name,
+            col.name,
+          ])
+        ),
+      } satisfies ImportedExternalDataResult;
     });
   }
 
@@ -679,12 +687,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -719,12 +727,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
+                            cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
+                      columnIndex
                       ]
                     );
                     return {
