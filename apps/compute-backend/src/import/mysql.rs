@@ -27,11 +27,22 @@ impl Import for MySql {
         Ok(cols
             .into_iter()
             .map(|(name, values)| super::ImportColumn {
-                name,
                 values: values
                     .into_iter()
                     .map(|val| val.try_into().unwrap_or(DeciResult::TypeError))
+                    .map(|res| {
+                        if let Some(&desired_type) =
+                            options.column_types.as_ref().and_then(|c| c.get(&name))
+                        {
+                            log!("trying to coerce {name:?} -> {desired_type:?}");
+                            return res
+                                .try_coerce(desired_type)
+                                .unwrap_or(DeciResult::TypeError);
+                        }
+                        res
+                    })
                     .collect(),
+                name,
             })
             .collect())
     }
