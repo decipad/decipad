@@ -66,6 +66,9 @@ pub enum DateSpecificity {
     Millisecond,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DeciDate(pub Option<NaiveDateTime>, pub DateSpecificity);
+
 #[derive(Clone, Debug)]
 pub enum DeciResult {
     Boolean(bool),
@@ -73,11 +76,17 @@ pub enum DeciResult {
     Fraction(i64, i64),
     ArbitraryFraction(BigInt, BigInt),
     Column(Vec<DeciResult>),
-    Date(Option<NaiveDateTime>, DateSpecificity),
+    Date(DeciDate),
     Table(Table),
     Tree(Tree),
     Range(Vec<DeciResult>),
     Row(Row),
     TypeError,
     Pending,
+}
+
+impl Into<DeciResult> for DeciDate {
+    fn into(self) -> DeciResult {
+        DeciResult::Date(self)
+    }
 }
