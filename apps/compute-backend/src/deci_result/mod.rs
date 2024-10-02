@@ -13,6 +13,8 @@ use std::{collections::HashMap, io::ErrorKind};
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
 
+pub mod coerce;
+
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = console)]
