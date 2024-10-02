@@ -96,10 +96,8 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
       return numericSumEval([values], [type], ...rest);
     },
     async functor([type]) {
-      return Type.either(
-        (await (await type.isColumn()).reduced()).isScalar('number'),
-        (await (await type.isColumn()).reduced()).isTrend()
-      );
+      const cellType = await (await type.isColumn()).reduced();
+      return Type.either(cellType.isScalar('number'), cellType.isTrend());
     },
     explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',
