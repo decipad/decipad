@@ -36,7 +36,7 @@ export abstract class Runner<
   O extends Record<string, any> = Record<string, any>
 > {
   public abstract readonly type: T;
-  protected _types: TypeMap;
+  protected _types: TypeMap = {};
 
   public name: string | undefined;
   protected _id: string;
@@ -57,7 +57,6 @@ export abstract class Runner<
     this.name = name;
     this._id = id;
 
-    this._types = types ?? {};
     this.options = { importer, runner };
     this.padId = padId;
 
@@ -105,6 +104,7 @@ export abstract class Runner<
       }
 
       rebuiltTypes[columnName] = {
+        ...columnType,
         type:
           columnType.type &&
           (hydrateType(columnType.type) as SimpleTableCellType),
