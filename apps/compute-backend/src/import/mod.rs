@@ -80,19 +80,17 @@ pub enum Kind {
     Date,
     Error,
 }
-
-impl Into<Option<Kind>> for &DeciResult {
-    fn into(self) -> Option<Kind> {
-        match self {
-            DeciResult::Boolean(_) => Some(Kind::Boolean),
-            DeciResult::String(_) => Some(Kind::String),
-            DeciResult::Fraction(_, _) => Some(Kind::Number),
-            DeciResult::ArbitraryFraction(_, _) => Some(Kind::Number),
-            DeciResult::Column(item) => item.get(0).and_then(|i| i.into()),
-            DeciResult::Date(_, _) => Some(Kind::Date),
-            DeciResult::TypeError => Some(Kind::Error),
-            _ => None,
-        }
+impl DeciResult {
+    pub fn kind(&self) -> Option<Kind> {
+        Some(match self {
+            DeciResult::Boolean(_) => Kind::Boolean,
+            DeciResult::String(_) => Kind::String,
+            DeciResult::Fraction(_, _) => Kind::Number,
+            DeciResult::ArbitraryFraction(_, _) => Kind::Number,
+            DeciResult::Date(_) => Kind::Date,
+            DeciResult::TypeError => Kind::Error,
+            _ => return None,
+        })
     }
 }
 
@@ -125,7 +123,7 @@ impl ComputeBackend {
             let column_type = col
                 .values
                 .get(0)
-                .and_then(Into::into)
+                .and_then(DeciResult::kind)
                 .unwrap_or(Kind::String);
             self.values
                 .insert(id.clone(), DeciResult::Column(col.values));
