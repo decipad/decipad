@@ -1,9 +1,7 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { Options, Runner } from './runner';
 import { assert } from '@decipad/utils';
-import { importFromNotion, importFromUnknownJson } from '@decipad/import';
-import { getNotebookStore } from '@decipad/notebook-state';
-import { pushResultToComputer } from '@decipad/computer-utils';
+import { importFromNotion } from '@decipad/import';
 
 type T = 'notion';
 type O = Omit<IntegrationTypes.NotionBlockIntegration, 'type'>;
@@ -19,23 +17,12 @@ export class NotionRunner extends Runner<T, O> {
     return this.options as Pick<Options<'notion', O>, 'runner' | 'importer'>;
   }
 
-  protected fetchData(): Promise<Uint8Array> {
-    throw new Error('Method not implemented.');
-  }
-
-  override async import(): Promise<string | undefined | Error> {
-    assert(this.name != null);
+  protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
-
-    const computer = getNotebookStore(this.padId).getState().computer!;
-
     const json = await fetch(options.runner.notionUrl).then((res) =>
       res.json()
     );
     const [importedNotion] = importFromNotion(json);
-
-    const result = await importFromUnknownJson(computer, importedNotion, {});
-    await pushResultToComputer(computer, this.id, this.name, result);
-    return this.id;
+    return new Uint8Array(Buffer.from(JSON.stringify(importedNotion)));
   }
 }
