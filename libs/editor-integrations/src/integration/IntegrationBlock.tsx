@@ -102,6 +102,7 @@ export const IntegrationBlock: PlateComponent = ({
     },
     [editor, element.id, path]
   );
+  console.log(element);
 
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock

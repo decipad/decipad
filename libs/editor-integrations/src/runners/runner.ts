@@ -118,12 +118,15 @@ export abstract class Runner<
     name: string,
     type: SimpleTableCellType | undefined
   ): void {
-    const existingType = this._types[name];
+    const rebuiltTypes = { ...this._types };
+    const existingType = rebuiltTypes[name];
 
-    this._types[name] = {
-      desiredName: existingType?.desiredName,
+    rebuiltTypes[name] = {
+      ...existingType,
       type: type && (hydrateType(type) as SimpleTableCellType),
     };
+
+    this._types = rebuiltTypes;
   }
 
   public get types(): TypeMap {

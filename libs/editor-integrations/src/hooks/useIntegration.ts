@@ -45,6 +45,12 @@ export const useIntegration = (
   }, [runner, varName]);
 
   useEffect(() => {
+    runner.setTypes(element.typeMappings);
+    runner.import();
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [element.typeMappings]);
+
+  useEffect(() => {
     (async () => {
       if (gen < 0) {
         return;

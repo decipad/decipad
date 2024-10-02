@@ -186,6 +186,13 @@ const useConcreteIntegration = (
   }, [runner, varName]);
 
   useEffect(() => {
+    if (type === 'edit') {
+      runner.setTypes(props.integrationBlock.typeMappings);
+      runner.import();
+    }
+  }, [type, runner, props.integrationBlock]);
+
+  useEffect(() => {
     return () => {
       pushResultToComputer(computer, blockId, varName, undefined);
       computer.releaseExternalData(blockId);
