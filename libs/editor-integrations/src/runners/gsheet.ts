@@ -10,8 +10,9 @@ import {
   getExternalDataUrl,
   getSheetRequestDataFromUrl,
 } from '../utils';
-import { importFromUnknownJson } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { inferTable } from '@decipad/parse';
+import { Result } from '@decipad/language-interfaces';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
@@ -98,15 +99,17 @@ export class GSheetRunner extends Runner<T, O> {
 
       const sheetsJson: Sheet = await fetch(dataUrl).then((res) => res.json());
 
-      const importedResult = await importFromUnknownJson(
-        computer,
-        sheetsJson.values,
-        {
-          useFirstRowAsHeader: options.importer.isFirstHeaderRow,
-        }
-      );
+      const importedResult = await inferTable(computer, sheetsJson, {
+        useFirstRowAsHeader: options.importer.isFirstHeaderRow,
+        doNotTryExpressionNumbersParse: true,
+      });
 
-      await pushResultToComputer(computer, this.id, this.name, importedResult);
+      await pushResultToComputer(
+        computer,
+        this.id,
+        this.name,
+        importedResult as Result.Result
+      );
       return this.id;
     } catch (e: unknown) {
       assertInstanceOf(e, Error);
