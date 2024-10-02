@@ -106,7 +106,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
             <span>Settings</span>
           </ChangeVariableTypeButton>
         }
-        onChangeType={(type) => onChangeColumnType(0, type)}
+        onChangeType={(type) => onChangeColumnType(name, type)}
         type={result.type}
       />
     </ResultPreviewVariableWrapper>
