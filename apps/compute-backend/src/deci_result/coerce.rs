@@ -29,22 +29,23 @@ impl Coerce<f32> for String {
     type Memo = ();
     type Error = std::num::ParseFloatError;
     fn coerce(self) -> Result<f32, Self::Error> {
-        self.trim()
-            .replace("r$", "")
-            .replace("R$", "")
-            .replace(['_', ' ', ',', '$', '£', '€'], "")
-            .parse::<f32>()
+        number_parse_preprocess(self).parse::<f32>()
     }
 }
+
+pub fn number_parse_preprocess<S: AsRef<str>>(str: S) -> String {
+    str.as_ref()
+        .trim()
+        .replace("r$", "")
+        .replace("R$", "")
+        .replace(['_', ' ', ',', '$', '£', '€'], "")
+}
+
 impl Coerce<f64> for String {
     type Memo = ();
     type Error = std::num::ParseFloatError;
     fn coerce(self) -> Result<f64, Self::Error> {
-        self.trim()
-            .replace("r$", "")
-            .replace("R$", "")
-            .replace(['_', ' ', ',', '$', '£', '€'], "")
-            .parse::<f64>()
+        number_parse_preprocess(self).parse::<f64>()
     }
 }
 
@@ -130,7 +131,9 @@ impl DeciResult {
             },
             DeciResult::String(ref s) => {
                 match to {
-                    DeciType::Number => fraction::Fraction::from_str(&s).map(|f| f.into()).ok(),
+                    DeciType::Number => fraction::Fraction::from_str(&number_parse_preprocess(s))
+                        .map(|f| f.into())
+                        .ok(),
                     DeciType::String => Some(self),
                     // the clone here is unavoidable, since str -> bool would need to build a
                     // String for lowercasing anyway
