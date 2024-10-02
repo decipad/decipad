@@ -1,10 +1,18 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { Options, Runner } from './runner';
-import { assert } from '@decipad/utils';
+import { assert, assertInstanceOf } from '@decipad/utils';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
-import { getExternalDataUrl } from '../utils';
+import {
+  Sheet,
+  SheetMeta,
+  getExternalDataUrl,
+  getSheetRequestDataFromUrl,
+} from '../utils';
+import { pushResultToComputer } from '@decipad/computer-utils';
+import { inferTable } from '@decipad/parse';
+import { Result } from '@decipad/language-interfaces';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
@@ -13,6 +21,8 @@ export class GSheetRunner extends Runner<T, O> {
   public type = 'gSheets' as const;
 
   public externalDataId: string | undefined = undefined;
+  public resourceName: { sheet: string; subsheet: string } | undefined =
+    undefined;
 
   public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
     assert(this.options.runner.spreadsheetUrl != null);
@@ -75,8 +85,6 @@ export class GSheetRunner extends Runner<T, O> {
   }
 
   override async import(): Promise<string | undefined | Error> {
-    debugger;
-
     assert(this.name != null);
     const options = this.assertedOptions();
     const computer = getNotebookStore(this.padId).getState().computer!;
@@ -85,67 +93,27 @@ export class GSheetRunner extends Runner<T, O> {
       new URL(options.runner.spreadsheetUrl)
     );
 
-    const meta = await this.fetchSheetMetaData();
-    const dataUrl = this.getDataURL(sheetId, gid, meta);
+    try {
+      const meta = await this.fetchSheetMetaData();
+      const dataUrl = this.getDataURL(sheetId, gid, meta);
 
-    const sheetsJson = await fetch(dataUrl).then((res) => res.json());
+      const sheetsJson: Sheet = await fetch(dataUrl).then((res) => res.json());
 
-    return undefined;
-    // todo: this.
+      const importedResult = await inferTable(computer, sheetsJson, {
+        useFirstRowAsHeader: options.importer.isFirstHeaderRow,
+        doNotTryExpressionNumbersParse: true,
+      });
+
+      await pushResultToComputer(
+        computer,
+        this.id,
+        this.name,
+        importedResult as Result.Result
+      );
+      return this.id;
+    } catch (e: unknown) {
+      assertInstanceOf(e, Error);
+      return e;
+    }
   }
 }
-
-type SheetRequestData = {
-  sheetId: string;
-  gid: number;
-};
-
-type SheetMeta = {
-  spreadsheetId: string;
-  properties: {
-    sheetId: number;
-    title: string;
-  };
-  sheets: SheetMeta[];
-};
-
-const getSheetRequestDataFromApiUrl = (sheetUrl: URL): SheetRequestData => {
-  const match = sheetUrl.pathname.match(
-    /^\/v4\/spreadsheets\/([^/]+)\/values\/([^/]+)/
-  );
-
-  if (!match) {
-    throw new Error(`Could not extract request data from ${sheetUrl}`);
-  }
-
-  const [, sheetId, gid] = match;
-  return { sheetId, gid: Number(gid) };
-};
-
-const getSheetRequestDataFromUserUrl = (sheetUrl: URL): SheetRequestData => {
-  let match = sheetUrl.pathname.match(/^\/spreadsheets\/d\/([^/]+)\/edit/);
-  if (!match) {
-    match = sheetUrl.pathname.match(
-      /^\/spreadsheets\/u\/[^/]+\/d\/([^/]+)\/edit/
-    );
-  }
-  if (!match) {
-    throw new Error(`Could not extract sheet id from ${sheetUrl}`);
-  }
-  const [, sheetId] = match;
-  if (!sheetId) {
-    throw new Error(`Could not extract sheet id from ${sheetUrl}`);
-  }
-
-  const hashMatch = sheetUrl.hash.match(/gid=([0-9]+)/);
-  const gid = Number((hashMatch && hashMatch[1]) ?? 0);
-
-  return { sheetId, gid };
-};
-
-const getSheetRequestDataFromUrl = (sheetUrl: URL): SheetRequestData => {
-  if (sheetUrl.hostname === 'content-sheets.googleapis.com') {
-    return getSheetRequestDataFromApiUrl(sheetUrl);
-  }
-  return getSheetRequestDataFromUserUrl(sheetUrl);
-};
