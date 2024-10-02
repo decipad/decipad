@@ -161,7 +161,7 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
   return (
     <>
       <p css={p13Bold}>Select Spreadsheet</p>
-      <div css={{ display: 'flex', gap: '6px' }}>
+      <div css={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <Button onClick={selectGSheet} styles={{ whiteSpace: 'nowrap' }}>
           Select Spreadsheet
         </Button>
@@ -181,6 +181,7 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
                 const url = new URL(runner.options.runner.spreadsheetUrl!);
                 url.hash = `gid=${s.id.toString()}`;
                 runner.options.runner.spreadsheetUrl = url.toString();
+                runner.resourceName!.subsheet = s.name;
 
                 onRun();
               }}
