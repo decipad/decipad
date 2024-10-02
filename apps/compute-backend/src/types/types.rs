@@ -84,6 +84,26 @@ pub enum DeciResult {
     TypeError,
     Pending,
 }
+impl DeciResult {
+    pub fn deci_type(&self) -> Option<DeciType> {
+        Some(match self {
+            DeciResult::Boolean(_) => DeciType::Boolean,
+            DeciResult::String(_) => DeciType::String,
+            DeciResult::Fraction(_, _) => DeciType::Number,
+            DeciResult::ArbitraryFraction(_, _) => DeciType::Number,
+            DeciResult::Column(_) => DeciType::Column,
+            DeciResult::Date(DeciDate(_, specificity)) => DeciType::Date {
+                specificity: *specificity,
+            },
+            DeciResult::Table(_) => DeciType::Table,
+            DeciResult::Tree(_) => return None,
+            DeciResult::Range(_) => return None,
+            DeciResult::Row(_) => return None,
+            DeciResult::TypeError => DeciType::Error,
+            DeciResult::Pending => return None,
+        })
+    }
+}
 
 impl Into<DeciResult> for DeciDate {
     fn into(self) -> DeciResult {
