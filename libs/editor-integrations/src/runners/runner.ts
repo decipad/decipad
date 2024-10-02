@@ -108,7 +108,6 @@ export abstract class Runner<
       data,
       name: this.name,
       id: this._id,
-      // TODO: figure this out, I can't get typescript to be happy here
       importer: { type: this.type, ...options.importer } as Importer,
       importOptions: {
         column_types: Object.fromEntries(
@@ -124,8 +123,9 @@ export abstract class Runner<
                     specificity: dateSpecificityToWasm(t.date),
                   },
                 ];
-              case 'string':
               case 'number':
+                return [k, { type: t.kind }];
+              case 'string':
               case 'boolean':
                 return [k, { type: t.kind }];
               default:
