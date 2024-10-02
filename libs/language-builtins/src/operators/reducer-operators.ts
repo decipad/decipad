@@ -7,7 +7,7 @@ import {
   Type,
   Value,
 } from '@decipad/language-types';
-import type { BuiltinSpec } from '../types';
+import type { BuiltinSpec, Evaluator } from '../types';
 import {
   computeBackendSingleton,
   deserializeResult,
@@ -17,8 +17,46 @@ import DeciNumber, { ZERO } from '@decipad/number';
 import { createWasmEvaluator } from './wasm-evaluator';
 import { getColumnLike, getTrendValue } from 'libs/language-types/src/Value';
 import { map } from '@decipad/generator-utils';
-import { Result } from '@decipad/language-interfaces';
 import { getInstanceof } from '@decipad/utils';
+
+const trendSumEval: Evaluator = async ([values]) => {
+  // trend
+  const trendGen = getResultGenerator(await getColumnLike(values).getData());
+
+  const firstResult = await serializeResult({
+    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    value: (start = 0, end = Infinity) =>
+      map(trendGen(start, end), (value) => getTrendValue(value).first ?? ZERO),
+    meta: undefined,
+  });
+
+  const firstSum = getInstanceof(
+    deserializeResult(
+      computeBackendSingleton.computeBackend.sum_result_fraction_column(
+        firstResult
+      ) as any
+    ).value,
+    DeciNumber
+  );
+
+  const lastResult = await serializeResult({
+    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    value: (start = 0, end = Infinity) =>
+      map(trendGen(start, end), (value) => getTrendValue(value).last ?? ZERO),
+    meta: undefined,
+  });
+
+  const lastSum = getInstanceof(
+    deserializeResult(
+      computeBackendSingleton.computeBackend.sum_result_fraction_column(
+        lastResult
+      ) as any
+    ).value,
+    DeciNumber
+  );
+
+  return Value.Trend.from(firstSum, lastSum, lastSum.sub(firstSum));
+};
 
 const numericSumEval = createWasmEvaluator(
   (id) => computeBackendSingleton.computeBackend.sum(id),
@@ -53,50 +91,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         (await (await (await type.isColumn()).reduced()).isTrend())
           .errorCause == null
       ) {
-        // trend
-        const trendGen = getResultGenerator(
-          await getColumnLike(values).getData()
-        );
-
-        const firstResult: Result.Result = {
-          type: { kind: 'number' },
-          value: (start = 0, end = Infinity) =>
-            map(
-              trendGen(start, end),
-              (value) => getTrendValue(value).first ?? ZERO
-            ),
-          meta: undefined,
-        };
-
-        const firstSum = getInstanceof(
-          deserializeResult(
-            computeBackendSingleton.computeBackend.sum_result_fraction_column(
-              firstResult
-            ) as any
-          ),
-          DeciNumber
-        );
-
-        const lastResult: Result.Result = {
-          type: { kind: 'number' },
-          value: (start = 0, end = Infinity) =>
-            map(
-              trendGen(start, end),
-              (value) => getTrendValue(value).last ?? ZERO
-            ),
-          meta: undefined,
-        };
-
-        const lastSum = getInstanceof(
-          deserializeResult(
-            computeBackendSingleton.computeBackend.sum_result_fraction_column(
-              lastResult
-            ) as any
-          ),
-          DeciNumber
-        );
-
-        return Value.Trend.from(firstSum, lastSum, lastSum.sub(firstSum));
+        return trendSumEval([values], [type], ...rest);
       }
       return numericSumEval([values], [type], ...rest);
     },
