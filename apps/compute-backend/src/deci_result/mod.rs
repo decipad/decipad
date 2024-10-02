@@ -1,6 +1,6 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
-use crate::types::types::{DateSpecificity, Row, Table, Tree, TreeColumn};
+use crate::types::types::{DateSpecificity, DeciDate, Row, Table, Tree, TreeColumn};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use compute_backend_derive::suppress_derive_case_warnings;
@@ -12,6 +12,8 @@ use std::mem::size_of;
 use std::{collections::HashMap, io::ErrorKind};
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
+
+pub mod coerce;
 
 #[wasm_bindgen]
 extern "C" {
@@ -178,7 +180,7 @@ fn serialize_result_iter(
                 ]);
                 *data_length += bytes.len();
             }
-            DeciResult::Date(date, specificity) => {
+            DeciResult::Date(DeciDate(date, specificity)) => {
                 data_array.extend_from_slice(&[specificity as u8]);
 
                 let mut length = 1;
@@ -363,7 +365,8 @@ fn serialize_result_iter(
 }
 
 // Just used for testing serialize_result_iter
-fn serialize_result_internal(result: DeciResult) -> Result<SerializedResult, ErrorKind> {
+fn serialize_result_internal(result: impl Into<DeciResult>) -> Result<SerializedResult, ErrorKind> {
+    let result = result.into();
     let mut type_array = Vec::new();
     let mut data_array = Vec::new();
     let mut data_length = 0;
@@ -491,7 +494,7 @@ fn deserialize_data_iter(
             } else {
                 None
             };
-            Ok(Some(DeciResult::Date(date, date_specificity)))
+            Ok(Some(DeciDate(date, date_specificity).into()))
         }
         ResultType::Column => {
             let is_compressed = if let Some(content_type) = type_description.get(3) {
@@ -937,8 +940,7 @@ mod serialize_result_tests {
     #[wasm_bindgen_test]
     fn test_serialize_date_with_value() {
         let date = NaiveDateTime::from_timestamp(1721668184, 0);
-        let result =
-            serialize_result_internal(DeciResult::Date(Some(date), DateSpecificity::Day)).unwrap();
+        let result = serialize_result_internal(DeciDate(Some(date), DateSpecificity::Day)).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![4, 0, 9]);
         assert_eq!(
             result.data().to_vec(),
@@ -948,8 +950,7 @@ mod serialize_result_tests {
 
     #[wasm_bindgen_test]
     fn test_serialize_date_without_value() {
-        let result =
-            serialize_result_internal(DeciResult::Date(None, DateSpecificity::Day)).unwrap();
+        let result = serialize_result_internal(DeciDate(None, DateSpecificity::Day)).unwrap();
         assert_eq!(result.type_array().to_vec(), vec![4, 0, 1]);
         assert_eq!(result.data().to_vec(), vec![4]);
     }

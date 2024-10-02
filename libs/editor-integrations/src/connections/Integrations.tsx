@@ -62,8 +62,8 @@ const PortalledPreview: FC<ConnectionProps> = ({
       id={id}
       name={varName}
       onChangeName={onChangeVarName}
-      onChangeColumnType={(index, type) => {
-        // runner.setColumnType(index, type);
+      onChangeColumnType={(colName, type) => {
+        runner.setColumnType(colName, type);
         onRun();
       }}
       onToggleHideColumn={() => {

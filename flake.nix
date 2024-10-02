@@ -51,6 +51,7 @@
             rustToolchain.${pkgs.system}
             rust-analyzer-unwrapped
             cargo
+            cargo-expand
             wasm-pack
             wabt
             bacon

@@ -66,6 +66,18 @@ pub enum DateSpecificity {
     Millisecond,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DeciDate(pub Option<NaiveDateTime>, pub DateSpecificity);
+
+impl PartialOrd for DeciDate {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        match (self.0, other.0) {
+            (Some(a), Some(b)) => a.partial_cmp(&b),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum DeciResult {
     Boolean(bool),
@@ -73,11 +85,37 @@ pub enum DeciResult {
     Fraction(i64, i64),
     ArbitraryFraction(BigInt, BigInt),
     Column(Vec<DeciResult>),
-    Date(Option<NaiveDateTime>, DateSpecificity),
+    Date(DeciDate),
     Table(Table),
     Tree(Tree),
     Range(Vec<DeciResult>),
     Row(Row),
     TypeError,
     Pending,
+}
+impl DeciResult {
+    pub fn deci_type(&self) -> Option<DeciType> {
+        Some(match self {
+            DeciResult::Boolean(_) => DeciType::Boolean,
+            DeciResult::String(_) => DeciType::String,
+            DeciResult::Fraction(_, _) => DeciType::Number,
+            DeciResult::ArbitraryFraction(_, _) => DeciType::Number,
+            DeciResult::Column(_) => DeciType::Column,
+            DeciResult::Date(DeciDate(_, specificity)) => DeciType::Date {
+                specificity: *specificity,
+            },
+            DeciResult::Table(_) => DeciType::Table,
+            DeciResult::Tree(_) => return None,
+            DeciResult::Range(_) => return None,
+            DeciResult::Row(_) => return None,
+            DeciResult::TypeError => DeciType::Error,
+            DeciResult::Pending => return None,
+        })
+    }
+}
+
+impl Into<DeciResult> for DeciDate {
+    fn into(self) -> DeciResult {
+        DeciResult::Date(self)
+    }
 }

@@ -10,10 +10,10 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 
 export type ChangableTableOptions = {
   onChangeColumnType: (
-    columnIndex: number,
+    columnName: string,
     type: SimpleTableCellType | undefined
   ) => void;
-  onToggleHideColumn: (columnIndex: number) => void;
+  onToggleHideColumn: (columnName: string) => void;
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
   onCreateColumnFormula: (columnName: string, expression: string) => void;
 };
@@ -148,7 +148,7 @@ const ChangableTableHeader: FC<
                     </span>
                   }
                   type={tableResult.type.columnTypes[i]}
-                  onChangeType={(type) => onChangeColumnType(i, type)}
+                  onChangeType={(type) => onChangeColumnType(columnName, type)}
                 />
               </span>
             </th>

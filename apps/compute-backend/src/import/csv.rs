@@ -10,7 +10,7 @@ use crate::{
     infer::infer_column,
     log,
     parse::ParsedColumn,
-    types::types::{DeciResult, DeciType},
+    types::types::{DeciDate, DeciResult, DeciType},
     ComputeErrors,
 };
 
@@ -102,13 +102,10 @@ impl Csv {
                         col.value
                             .into_iter()
                             .map(|value| {
-                                let (out, new_memo) = specificity
-                                    .parse_str(value, memo)
-                                    .map(|(date, memo)| {
-                                        (DeciResult::Date(Some(date), specificity), memo)
-                                    })
-                                    .unwrap_or_else(|_| (DeciResult::TypeError, None));
-                                memo = new_memo;
+                                let out = specificity
+                                    .parse_str(value, &mut memo)
+                                    .map(|date| (DeciDate(Some(date), specificity).into()))
+                                    .unwrap_or_else(|_| DeciResult::TypeError);
                                 out
                             })
                             .collect(),
