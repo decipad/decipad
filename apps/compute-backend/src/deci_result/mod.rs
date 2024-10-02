@@ -1118,13 +1118,13 @@ mod serialize_result_tests {
             let entry_type = result.type_array().get_index(i * 3);
             let entry_length = result.type_array().get_index(i * 3 + 2);
 
-            if entry_type == ResultType::String as _ && entry_length == 6 {
+            if entry_type == ResultType::String as u64 && entry_length == 6 {
                 // String key
                 found_string = true;
-            } else if entry_type == ResultType::String as _ && entry_length == 11 {
+            } else if entry_type == ResultType::String as u64 && entry_length == 11 {
                 // String value
                 found_string = true;
-            } else if entry_type == ResultType::Fraction as _ && entry_length == 16 {
+            } else if entry_type == ResultType::Fraction as u64 && entry_length == 16 {
                 // Fraction value
                 found_number = true;
             }
@@ -1487,17 +1487,18 @@ mod deserialize_result_tests {
         let result = deserialize_result_internal(serializde).unwrap();
         assert_eq!(
             result,
-            DeciResult::Date(
+            DeciDate(
                 Some(NaiveDateTime::from_timestamp(1721668184, 0)),
                 DateSpecificity::Day
             )
+            .into()
         );
     }
     #[wasm_bindgen_test]
     fn test_deserialize_date_without_value() {
         let serialized = create_serialized_result(vec![4, 0, 1], vec![4]);
         let result = deserialize_result_internal(serialized).unwrap();
-        assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));
+        assert_eq!(result, DeciDate(None, DateSpecificity::Day).into());
     }
 
     #[wasm_bindgen_test]
