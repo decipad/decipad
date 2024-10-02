@@ -36,8 +36,9 @@ function getDefaultBlock(
     timeOfLastRun: null,
     columnsToHide: [],
     isFirstRowHeader:
-      'isFirstRowHeader' in runner.options.importer
-        ? (runner.options.importer.isFirstRowHeader as boolean) ?? false
+      'isFirstHeaderRow' in runner.options.importer &&
+      typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+        ? runner.options.importer.isFirstHeaderRow ?? false
         : false,
     integrationType: {} as any, // we can do this because we are about to override this.
   };

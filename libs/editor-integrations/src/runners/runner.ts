@@ -97,17 +97,21 @@ export abstract class Runner<
   }
 
   public setTypes(types: TypeMap): void {
+    const rebuiltTypes = { ...this._types };
+
     for (const [columnName, columnType] of Object.entries(types)) {
       if (columnType == null) {
         continue;
       }
 
-      this._types[columnName] = {
+      rebuiltTypes[columnName] = {
         type:
           columnType.type &&
           (hydrateType(columnType.type) as SimpleTableCellType),
       };
     }
+
+    this._types = rebuiltTypes;
   }
 
   public setColumnType(
