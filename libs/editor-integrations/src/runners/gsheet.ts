@@ -5,6 +5,8 @@ import { getNotebookStore } from '@decipad/notebook-state';
 import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
 import { getExternalDataUrl } from '../utils';
+import { importFromUnknownJson } from '@decipad/import';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
@@ -75,8 +77,6 @@ export class GSheetRunner extends Runner<T, O> {
   }
 
   override async import(): Promise<string | undefined | Error> {
-    debugger;
-
     assert(this.name != null);
     const options = this.assertedOptions();
     const computer = getNotebookStore(this.padId).getState().computer!;
@@ -88,11 +88,26 @@ export class GSheetRunner extends Runner<T, O> {
     const meta = await this.fetchSheetMetaData();
     const dataUrl = this.getDataURL(sheetId, gid, meta);
 
-    const sheetsJson = await fetch(dataUrl).then((res) => res.json());
+    const sheetsJson: Sheet = await fetch(dataUrl).then((res) => res.json());
 
-    return undefined;
-    // todo: this.
+    const importedResult = await importFromUnknownJson(
+      computer,
+      sheetsJson.values,
+      {
+        useFirstRowAsHeader: options.importer.isFirstHeaderRow,
+      }
+    );
+
+    await pushResultToComputer(computer, this.id, this.name, importedResult);
+    return this.id;
   }
+}
+
+type SpreadsheetValue = string | boolean | number;
+type SpreadsheetColumn = SpreadsheetValue[];
+
+interface Sheet {
+  values: SpreadsheetColumn[];
 }
 
 type SheetRequestData = {
