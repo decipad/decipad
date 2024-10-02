@@ -101,7 +101,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         (await (await type.isColumn()).reduced()).isTrend()
       );
     },
-    functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',
     syntax: 'total(Column)',
