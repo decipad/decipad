@@ -30,14 +30,23 @@ impl Into<DeciResult> for f32 {
 impl Into<DeciResult> for f64 {
     fn into(self) -> DeciResult {
         let f = fraction::Fraction::from(self);
-        let (num, den) = (
-            match f.is_sign_positive() {
-                true => *f.numer().unwrap() as i64,
-                false => -(*f.numer().unwrap() as i64),
+        f.into()
+    }
+}
+impl Into<DeciResult> for bool {
+    fn into(self) -> DeciResult {
+        DeciResult::Boolean(self)
+    }
+}
+impl Into<DeciResult> for fraction::GenericFraction<u64> {
+    fn into(self) -> DeciResult {
+        DeciResult::Fraction(
+            match self.is_sign_negative() {
+                true => -(*self.numer().unwrap() as i64),
+                false => *self.numer().unwrap() as i64,
             },
-            *f.denom().unwrap() as i64,
-        );
-        DeciResult::Fraction(num, den)
+            *self.denom().unwrap() as i64,
+        )
     }
 }
 
