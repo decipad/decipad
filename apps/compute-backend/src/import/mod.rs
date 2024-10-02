@@ -101,6 +101,32 @@ pub struct ColumnRef {
     pub column_type: Kind,
 }
 
+pub fn idx_to_alphabetic(mut idx: usize) -> String {
+    idx += 1;
+    let mut s = String::with_capacity(idx / 26);
+    while idx > 0 {
+        idx -= 1;
+        let c = (idx % 26) as u8;
+        s.push((b'A' + c) as char);
+        idx /= 26;
+    }
+    s.chars().rev().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn check_idx_to_alphabetic() {
+        assert_eq!(idx_to_alphabetic(0), "A");
+        assert_eq!(idx_to_alphabetic(1), "B");
+        assert_eq!(idx_to_alphabetic(25), "Z");
+        assert_eq!(idx_to_alphabetic(26), "AA");
+        assert_eq!(idx_to_alphabetic(27), "AB");
+        assert_eq!(idx_to_alphabetic(30), "AE");
+    }
+}
+
 #[wasm_bindgen]
 impl ComputeBackend {
     pub fn import_external_data_from_u8_arr(
