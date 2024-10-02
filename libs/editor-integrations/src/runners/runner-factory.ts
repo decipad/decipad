@@ -28,7 +28,7 @@ export type RunnerFactoryParams = {
     }
 );
 
-function getRunner(options: RunnerFactoryParams): Runner<any, any> {
+function getRunner(options: RunnerFactoryParams): Runner {
   const integrationType = options.integration
     ? options.integration?.integrationType
     : ({ type: options.integrationType } as Partial<

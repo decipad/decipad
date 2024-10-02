@@ -51,6 +51,22 @@ export const useIntegration = (
   }, [element.typeMappings]);
 
   useEffect(() => {
+    // 😭
+    if (
+      'isFirstHeaderRow' in runner.options.importer &&
+      typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+    ) {
+      runner.options.importer.isFirstHeaderRow = element.isFirstRowHeader;
+    }
+  }, [element.isFirstRowHeader]);
+
+  useEffect(() => {
+    runner.setTypes(element.typeMappings);
+    runner.import();
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [element.typeMappings]);
+
+  useEffect(() => {
     (async () => {
       if (gen < 0) {
         return;
