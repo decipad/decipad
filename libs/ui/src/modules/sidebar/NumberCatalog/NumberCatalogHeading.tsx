@@ -22,8 +22,7 @@ export const NumberCatalogHeading = ({
   return (
     <span css={numberCatalogListStyles}>
       <div>
-        <Styled.IconOuterWrapper
-          onClick={setIsHeadingExpanded}>
+        <Styled.IconOuterWrapper onClick={setIsHeadingExpanded}>
           <Styled.IconWrapper>
             {isHeadingExpanded && <CaretDown />}
             {!isHeadingExpanded && <CaretRight />}
@@ -88,7 +87,7 @@ export const NumberCatalogHeading = ({
 
 export const numberCatalogListStyles = css(p14Medium, {
   padding: '4px 0px 4px 0px',
-  display: "flex",
+  display: 'flex',
   alignItems: 'center',
   gap: '2px',
   cursor: 'grab',

@@ -32,9 +32,11 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
+  const [expandedHeadings, setExpandedHeadings] = useState<
+    Record<string, boolean>
+  >({});
   const setIsHeadingExpanded = (blockId: string) => {
-    setExpandedHeadings(prev => ({
+    setExpandedHeadings((prev) => ({
       ...prev,
       [blockId]: !prev[blockId],
     }));
@@ -52,9 +54,11 @@ export const NumberCatalog = ({
               isHeadingExpanded={!!expandedHeadings[item.blockId]}
               setIsHeadingExpanded={() => setIsHeadingExpanded(item.blockId)}
               key={item.blockId}
-              {...item} />
+              {...item}
+            />
           </div>
-        )
+        );
+
       case 'var':
         return (
           <NumberCatalogItem
@@ -67,7 +71,7 @@ export const NumberCatalog = ({
             isDataTab={item.dataTab}
             isSelected={item.isSelected}
           />
-        )
+        );
       default:
         return null;
     }
@@ -88,7 +92,10 @@ export const NumberCatalog = ({
                 }
 
                 if (item.type === 'var') {
-                  const prevItem = items[tab].slice(0, index).reverse().find(i => i.type === 'h3' || i.type === 'h2');
+                  const prevItem = items[tab]
+                    .slice(0, index)
+                    .reverse()
+                    .find((i) => i.type === 'h3' || i.type === 'h2');
                   if (prevItem && expandedHeadings[prevItem.blockId]) {
                     return getNumberCatalogItemComponent(item);
                   }

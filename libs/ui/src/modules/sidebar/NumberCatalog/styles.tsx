@@ -1,9 +1,5 @@
 import styled from '@emotion/styled';
-import {
-  cssVar,
-  easingTiming,
-  transparencyHex,
-} from '../../../primitives';
+import { cssVar, easingTiming, transparencyHex } from '../../../primitives';
 
 type IconWrapperProps = {
   color?: string;
