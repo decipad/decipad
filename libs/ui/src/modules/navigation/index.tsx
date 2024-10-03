@@ -144,8 +144,16 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   return (
     <Styled.NavigationSidebarWrapperStyles data-testid="editor-navigation-bar">
-      <div css={{ padding: '10px 0' }}>
-        <Divider />
+      <div css={{ marginBottom: '8px' }}>
+        <SearchFieldWithDropdown
+          searchTerm={search}
+          onSearchChange={(newValue) => {
+            setSearch(newValue.toLocaleLowerCase());
+          }}
+          placeholder="Search"
+          icon={<MagnifyingGlass />}
+          hasGreyBackGround={true}
+        />
       </div>
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitleInnerWrapper
@@ -311,17 +319,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       )}
       <div css={{ padding: '12px 0' }}>
         <Divider />
-      </div>
-      <div css={{ marginBottom: '8px' }}>
-        <SearchFieldWithDropdown
-          searchTerm={search}
-          onSearchChange={(newValue) => {
-            setSearch(newValue.toLocaleLowerCase());
-          }}
-          placeholder="Search"
-          icon={<MagnifyingGlass />}
-          hasGreyBackGround={true}
-        />
       </div>
       <Styled.NavigationTitleWrapper>
         <Styled.NavigationTitleInnerWrapper
