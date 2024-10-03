@@ -1,3 +1,4 @@
+use crate::types::ast::Node;
 use chrono::NaiveDateTime;
 use compute_backend_derive::suppress_derive_case_warnings;
 use num_bigint::BigInt;
@@ -92,6 +93,11 @@ pub enum DeciResult {
     Row(Row),
     TypeError,
     Pending,
+    Function {
+        name: String,
+        argument_names: Vec<String>,
+        body: Node,
+    },
 }
 impl DeciResult {
     pub fn deci_type(&self) -> Option<DeciType> {

@@ -15,8 +15,6 @@ import type { SidebarComponentProps } from './types';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import FormulaHelper from './FormulaHelper';
 
-type SidebarPropsWithoutEditor = Omit<SidebarComponentProps, 'editor'>;
-
 const SidebarComponents: Record<
   SidebarComponentsWithoutClosed['type'],
   FC<SidebarComponentProps>
@@ -34,7 +32,7 @@ const SidebarComponents: Record<
  * Renders the various components on the sidebar
  * Deciding which one to show to the user.
  */
-const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
+const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
   const [component, setSidebar] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
@@ -43,6 +41,7 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
   const dataDrawerMode = useNotebookWithIdState((s) => s.dataDrawerMode);
 
   const editor = useActiveEditor();
+
   if (
     component.type === 'closed' ||
     component.type === 'navigation-sidebar' ||

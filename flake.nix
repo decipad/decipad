@@ -31,6 +31,23 @@
       devShells = eachSystem (pkgs:
       let
         browsers = playwright-browsers.${pkgs.system};
+        tmux-script = pkgs.writeShellApplication {
+          name = "decimux";
+          runtimeInputs = with pkgs; [tmux];
+
+          text = ''
+            FLAKE_ROOT="$(git rev-parse --show-toplevel)"
+            cd "$FLAKE_ROOT"
+            sn=decipad
+            tmux new-session -s "$sn" -n frontend -d yarn serve:frontend
+            tmux new-window -t "$sn:2" -n backend yarn serve:backend
+            tmux new-window -t "$sn:3" -n typecheck yarn typecheck:watch
+            cd apps/compute-backend
+            tmux new-window -t "$sn:4" -n bacon bacon
+            tmux select-window -t "$sn:3"
+            tmux -2 attach-session -t "$sn"
+          '';
+        };
       in {
         default = pkgs.mkShell {
           nativeBuildInputs = with pkgs; [
@@ -38,6 +55,9 @@
             browsers
             chromium
             chromedriver
+            prettierd
+
+            tmux-script
             # Use mold when we are runnning in Linux
             (lib.optionals stdenv.isLinux mold)
           ];
