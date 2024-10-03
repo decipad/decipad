@@ -33,6 +33,7 @@ import {
   CommandToggle,
 } from '../../../icons/command-icons';
 import { InlineMenu } from '../InlineMenu/InlineMenu';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const integrationCmd = {
   command: 'open-integration',
@@ -287,6 +288,14 @@ const widgetGroup = {
       icon: <CommandResult />,
       enabled: true,
       extraSearchTerms: ['display', 'result', 'show'],
+    },
+    {
+      command: 'trend',
+      title: 'Trend',
+      description: 'See how a value has changed over time', // TODO
+      icon: <CommandResult />, // TODO
+      enabled: isFlagEnabled('TREND_BLOCK'),
+      extraSearchTerms: ['trend', 'compare'], // TODO
     },
   ],
 };

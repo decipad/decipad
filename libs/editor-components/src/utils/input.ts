@@ -4,6 +4,7 @@ import type {
   DropdownElement,
   ElementVariants,
   MyEditor,
+  TrendElement,
   VariableDefinitionElement,
   VariableDropdownElement,
   VariableSliderElement,
@@ -14,6 +15,7 @@ import {
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
+  ELEMENT_TREND,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import type { GetAvailableIdentifier } from '@decipad/editor-utils';
@@ -150,19 +152,34 @@ export const insertSliderInputBelow = (
   );
 };
 
-const getDisplayElement = () => {
+const getDisplayElement = (): DisplayElement => {
   return {
     id: nanoid(),
     blockId: '',
     type: ELEMENT_DISPLAY,
     children: [{ text: '' }],
-  } as DisplayElement;
+  };
 };
 
 export const insertDisplayBelow = (editor: MyEditor, path: Path): void => {
   const display = getDisplayElement();
   display.varName = 'Result';
   insertNodes(editor, [display], {
+    at: requirePathBelowBlock(editor, path),
+  });
+};
+
+const getTrendElement = (): TrendElement => {
+  return {
+    id: nanoid(),
+    type: ELEMENT_TREND,
+    children: [{ text: '' }],
+  };
+};
+
+export const insertTrendBelow = (editor: MyEditor, path: Path): void => {
+  const trend = getTrendElement();
+  insertNodes(editor, [trend], {
     at: requirePathBelowBlock(editor, path),
   });
 };

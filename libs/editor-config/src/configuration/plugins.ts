@@ -49,6 +49,7 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
+  createTrendPlugin,
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createTabSelectionPlugin,
@@ -118,6 +119,7 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
+      createTrendPlugin(),
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
