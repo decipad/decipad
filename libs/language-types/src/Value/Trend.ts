@@ -30,9 +30,9 @@ export class Trend implements Value.Value {
 
 export const isTrendValue = (v: unknown): v is Trend => v instanceof Trend;
 
-export const getTrendValue = (v: unknown): Trend => {
+export const getTrendValue = (v: unknown): Trend | undefined => {
   if (v instanceof Trend) {
     return v;
   }
-  throw new Error(`Expected a trend, got ${v}`);
+  return undefined;
 };

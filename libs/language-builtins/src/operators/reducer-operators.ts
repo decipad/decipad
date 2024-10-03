@@ -26,7 +26,7 @@ const trendSumEval: Evaluator = async ([values]) => {
   const firstResult = await serializeResult({
     type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
     value: (start = 0, end = Infinity) =>
-      map(trendGen(start, end), (value) => getTrendValue(value).first ?? ZERO),
+      map(trendGen(start, end), (value) => getTrendValue(value)?.first ?? ZERO),
     meta: undefined,
   });
 
@@ -42,7 +42,7 @@ const trendSumEval: Evaluator = async ([values]) => {
   const lastResult = await serializeResult({
     type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
     value: (start = 0, end = Infinity) =>
-      map(trendGen(start, end), (value) => getTrendValue(value).last ?? ZERO),
+      map(trendGen(start, end), (value) => getTrendValue(value)?.last ?? ZERO),
     meta: undefined,
   });
 
