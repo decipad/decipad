@@ -19,6 +19,9 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
    * If a column is not defined, its type will be guessed.
    * If this field is `undefined`, every column's type will be guessed. */
   types?: TypeMap;
+
+  /** Columns to be hidden before importing. */
+  hiddenColumns?: Array<string>;
 };
 
 export type PartialOptions<
@@ -180,12 +183,12 @@ export abstract class Runner<
       metaColumnOptions: Object.fromEntries(
         Object.entries(this._types).map(([k, v]) => {
           if (!v) return [k, undefined];
-          const { type, desiredName } = v;
+          const { type } = v;
           return [
             k,
             {
+              ...v,
               unit: type && 'unit' in type ? type.unit ?? undefined : undefined,
-              desiredName,
             },
           ];
         })

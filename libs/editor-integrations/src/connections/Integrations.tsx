@@ -30,7 +30,7 @@ import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { useRunner } from '../runners';
+import { RunnerFactoryParams, useRunner } from '../runners';
 import { Runner } from '../runners/runner';
 
 type ConcreteIntegrationProps = IntegrationProps & {
@@ -53,6 +53,8 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onCreateColumnFormula,
   onChangeVarName,
   onChangeColumnName,
+  onToggleHideColumn,
+  hiddenColumns,
 }) => {
   if (id == null) {
     return <EmptyDataSet />;
@@ -67,9 +69,8 @@ const PortalledPreview: FC<ConnectionProps> = ({
         runner.setColumnType(colName, type);
         onRun();
       }}
-      onToggleHideColumn={() => {
-        // todo: also wait for Alan to merge his stuff.
-      }}
+      hiddenColumns={hiddenColumns}
+      onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}
       onCreateColumnFormula={onCreateColumnFormula}
     />
@@ -166,6 +167,7 @@ const useConcreteIntegration = (
 
   const [loading, setLoading] = useState(false);
   const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
+  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>([]);
 
   const computer = useComputer();
   const runner = useRunner({
@@ -177,7 +179,8 @@ const useConcreteIntegration = (
     integrationType:
       props.type === 'create' ? (props.connectionType as any) : undefined,
     types: {},
-  });
+    hiddenColumns: [],
+  } as RunnerFactoryParams);
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
@@ -207,21 +210,14 @@ const useConcreteIntegration = (
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
 
-    runner.import().then((res) => {
+    runner.import().then(() => {
       setLoading(false);
 
-      if (res instanceof Error) {
-        onExecute((v) => [...v, { status: 'error', err: blockId }]);
-        return;
-      }
-
-      if (res) {
-        queries.incrementUsageWithBackend(workspaceId);
-      }
+      queries.incrementUsageWithBackend(workspaceId);
 
       onExecute((v) => [...v, { status: 'success', ok: true }]);
     });
-  }, [blockId, queries, runner, workspaceId]);
+  }, [queries, runner, workspaceId]);
 
   const connectionProps: ConnectionProps = {
     id: blockId,
@@ -229,6 +225,7 @@ const useConcreteIntegration = (
     notebookId,
 
     connectionType,
+    hiddenColumns,
 
     runner,
     onRun: run,
@@ -252,6 +249,14 @@ const useConcreteIntegration = (
     onCreateColumnFormula(columnName, expression) {
       setFormulas((f) => [...f, [columnName, expression]]);
     },
+
+    onToggleHideColumn(columnName) {
+      if (hiddenColumns.some((c) => c === columnName)) {
+        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
+      } else {
+        setHiddenColumns([...hiddenColumns, columnName]);
+      }
+    },
   };
 
   const onBack = () => {
@@ -270,6 +275,16 @@ const useConcreteIntegration = (
     if (type === 'create' && stage === 'connect' && existingDataset == null) {
       setStage('map');
     } else {
+      const newTypes = runner.types;
+      for (const column of hiddenColumns) {
+        if (column in newTypes) {
+          newTypes[column]!.isHidden = true;
+        } else {
+          newTypes[column] = { isHidden: true };
+        }
+      }
+
+      runner.setTypes(newTypes);
       onCreateIntegration(connectionProps);
     }
   };

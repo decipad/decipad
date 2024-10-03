@@ -254,56 +254,74 @@ export class Computer implements ComputerInterface {
       const table: Result.Result = {
         type: {
           kind: 'table',
-          columnTypes: tableResult.map((col): SerializedType => {
-            const columnType = importOptions.column_types?.[col.name];
+          columnTypes: tableResult
+            .map((col): SerializedType | undefined => {
+              const columnType = importOptions.column_types?.[col.name];
 
-            // not a fan of the as here
-            const deciType = columnType ?? kindToDeciType(col.column_type);
+              // not a fan of the as here
+              const deciType = columnType ?? kindToDeciType(col.column_type);
 
-            const date =
-              'specificity' in deciType ? deciType.specificity : undefined;
+              const date =
+                'specificity' in deciType ? deciType.specificity : undefined;
 
-            // TODO: fix the AS here. Use satisfies.
+              // TODO: fix the AS here. Use satisfies.
 
-            return {
-              kind: deciType.type,
-              date: date && dateSpecificityFromWasm(date),
-              unit: metaColumnOptions[col.name]?.unit,
-            } as SerializedType;
-          }),
-          columnNames: tableResult.map(
-            (col) => metaColumnOptions[col.name]?.desiredName ?? col.name
-          ),
+              const metaColumn = metaColumnOptions[col.name];
+
+              if (metaColumn?.isHidden) {
+                return undefined;
+              }
+
+              return {
+                kind: deciType.type,
+                date: date && dateSpecificityFromWasm(date),
+                unit: metaColumn?.unit,
+              } as SerializedType;
+            })
+            .filter((col): col is SerializedType => col != null),
+          columnNames: tableResult
+            .map((col) =>
+              metaColumnOptions[col.name]?.isHidden
+                ? undefined
+                : metaColumnOptions[col.name]?.desiredName ?? col.name
+            )
+            .filter((name): name is string => name != null),
           indexName: tableResult[0].name,
         },
-        value: tableResult.map((col) => {
-          const columnsGenerator: ResultGenerator = async function* colGen(
-            start,
-            end
-          ) {
-            const slice =
-              computeBackendSingleton.computeBackend.get_slice(
-                col.id,
-                BigInt(start ?? 0),
-                BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
-              ) ?? [];
-
-            const fullResult = deserializeResult(
-              slice as SerializedResult
-            ) as Result.Result<'column'>;
-
-            if (fullResult.type.kind !== 'column') {
-              throw new Error('oops');
+        value: tableResult
+          .map((col) => {
+            const metaColumn = metaColumnOptions[col.name];
+            if (metaColumn?.isHidden) {
+              return undefined;
             }
+            const columnsGenerator: ResultGenerator = async function* colGen(
+              start,
+              end
+            ) {
+              const slice =
+                computeBackendSingleton.computeBackend.get_slice(
+                  col.id,
+                  BigInt(start ?? 0),
+                  BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+                ) ?? [];
 
-            yield* fullResult.value(start, end);
-          };
+              const fullResult = deserializeResult(
+                slice as SerializedResult
+              ) as Result.Result<'column'>;
 
-          columnsGenerator.WASM_ID = col.id;
-          columnsGenerator.WASM_REALM_ID = 'compute-backend';
+              if (fullResult.type.kind !== 'column') {
+                throw new Error('oops');
+              }
 
-          return columnsGenerator;
-        }),
+              yield* fullResult.value(start, end);
+            };
+
+            columnsGenerator.WASM_ID = col.id;
+            columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+            return columnsGenerator;
+          })
+          .filter((col) => col != null),
       };
 
       await pushResultToComputer(this, id, name, table);

@@ -76,7 +76,6 @@ export class CodeRunner extends Runner<T, O> {
   }
   override async import(): Promise<string> {
     assert(this.name !== undefined);
-    // debugger;
     const computer = getNotebookStore(this.padId).getState().computer!;
     const options = this.assertedOptions();
     const value = await this.worker.execute(

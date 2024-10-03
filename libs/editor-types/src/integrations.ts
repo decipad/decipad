@@ -46,6 +46,7 @@ export type TypeMap = Record<
   | {
       type?: SimpleTableCellType | undefined;
       desiredName?: string | undefined;
+      isHidden?: boolean;
     }
   | undefined
 >;
@@ -63,7 +64,7 @@ export interface IntegrationBlock<
   typeMappings: TypeMap;
 
   // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
-  columnsToHide: Array<string>;
+  hiddenColumns: Array<string>;
 
   // TODO: migration to make this present everytime.
   isFirstRowHeader: boolean;

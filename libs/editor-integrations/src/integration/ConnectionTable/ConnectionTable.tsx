@@ -2,7 +2,12 @@ import { formatResultPreview } from '@decipad/format';
 import { all, count } from '@decipad/generator-utils';
 import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
-import { PaginationControl, VariableTypeMenu, getTypeIcon } from '@decipad/ui';
+import {
+  HideColumn,
+  PaginationControl,
+  VariableTypeMenu,
+  getTypeIcon,
+} from '@decipad/ui';
 import { FC, memo, useMemo, useState } from 'react';
 import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
 import { CaretDown } from 'libs/ui/src/icons';
@@ -18,33 +23,40 @@ export type ChangableTableOptions = {
   onCreateColumnFormula: (columnName: string, expression: string) => void;
 };
 
+type CommonTableProps = {
+  tableResult: Result.Result<'table'>;
+  hiddenColumns: Array<string>;
+};
+
 export type ConnectionTableProps =
-  | {
+  | ({
       type: 'static';
-      tableResult: Result.Result<'table'>;
-    }
+    } & CommonTableProps)
   | ({
       type: 'allow-changes';
-      tableResult: Result.Result<'table'>;
-    } & ChangableTableOptions);
+    } & ChangableTableOptions &
+      CommonTableProps);
 
 const PAGE_SIZE = 10;
+
+type Cell = { columnName: string; content: string };
 
 const getHtmlRows = (
   table: Result.Result<'table'>,
   columns: Array<Result.ResultMaterializedColumn>
-): Array<Array<string>> => {
-  const rows: Array<Array<string>> = [];
+): Array<Array<Cell>> => {
+  const rows: Array<Array<Cell>> = [];
 
   for (let i = 0; i < columns[0].length; i++) {
-    const row: Array<string> = [];
+    const row: Array<Cell> = [];
     for (let j = 0; j < columns.length; j++) {
-      row.push(
-        formatResultPreview({
+      row.push({
+        columnName: table.type.columnNames[j],
+        content: formatResultPreview({
           type: table.type.columnTypes[j],
           value: columns[j][i]!,
-        })
-      );
+        }),
+      });
     }
     rows.push(row);
   }
@@ -61,7 +73,7 @@ const StaticTableHeader: FC<
         {tableResult.type.columnNames.map((columnName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
           return (
-            <th key={columnName} scope="col">
+            <th key={columnName} scope="col" data-hidden={i === 3}>
               <span>
                 <Icon /> <span>{columnName}</span>
               </span>
@@ -122,17 +134,20 @@ const ChangableTableHeader: FC<
   Extract<ConnectionTableProps, { type: 'allow-changes' }>
 > = ({
   tableResult,
+  hiddenColumns,
   onChangeColumnType,
-  onToggleHideColumn,
   onChangeColumnName,
+  onToggleHideColumn,
 }) => {
   return (
     <thead>
       <tr>
         {tableResult.type.columnNames.map((columnName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+          const isColumnHidden = hiddenColumns.some((c) => c === columnName);
+
           return (
-            <th key={columnName} scope="col">
+            <th key={columnName} scope="col" data-hidden={isColumnHidden}>
               <span>
                 <Icon />{' '}
                 <ToggleInput
@@ -149,7 +164,12 @@ const ChangableTableHeader: FC<
                   }
                   type={tableResult.type.columnTypes[i]}
                   onChangeType={(type) => onChangeColumnType(columnName, type)}
-                />
+                >
+                  <HideColumn
+                    isColumnHidden={isColumnHidden}
+                    onToggleColumn={() => onToggleHideColumn(columnName)}
+                  />
+                </VariableTypeMenu>
               </span>
             </th>
           );
@@ -176,7 +196,7 @@ const TableHeader: FC<ConnectionTableProps> = (props) => {
  * do a bunch of optimisations when it comes to rendering.
  */
 const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
-  const { tableResult } = props;
+  const { tableResult, hiddenColumns } = props;
   const [page, setPage] = useState(1);
 
   const htmlRows = useResolved(
@@ -215,7 +235,12 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
           {htmlRows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j}>{cell}</td>
+                <td
+                  key={j}
+                  data-hidden={hiddenColumns.some((c) => c === cell.columnName)}
+                >
+                  {cell.content}
+                </td>
               ))}
             </tr>
           ))}

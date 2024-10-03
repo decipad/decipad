@@ -82,10 +82,20 @@ const generalStyles = css({
   },
 });
 
+const hiddenStyles = css({
+  'th[data-hidden="true"]': {
+    backgroundColor: cssVar('backgroundHeavier'),
+  },
+  'td[data-hidden="true"]': {
+    backgroundColor: cssVar('backgroundDefault'),
+  },
+});
+
 export const StyledTable = styled.table(
   borderStyles,
   spacingStyles,
-  generalStyles
+  generalStyles,
+  hiddenStyles
 );
 
 export const TableWrapper = styled.div(noTrackScrollbarStyles, {

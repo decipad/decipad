@@ -32,6 +32,9 @@ export interface ConnectionProps {
   onCreateColumnFormula: (columnName: string, expression: string) => void;
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
+
+  hiddenColumns: Array<string>;
+  onToggleHideColumn: (columnName: string) => void;
 }
 
 export type IntegrationProps =

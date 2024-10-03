@@ -37,6 +37,7 @@ export type ComputerImportExternalDataOptions = {
       | {
           desiredName?: string;
           unit?: Unit[];
+          isHidden?: boolean;
         }
       | undefined;
   };

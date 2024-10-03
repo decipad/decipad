@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import { useState, type FC } from 'react';
+import { type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
@@ -24,6 +24,7 @@ type ResultPreviewCommonProps = {
   id: string;
   name: string;
   onChangeName: (name: string) => void;
+  hiddenColumns: Array<string>;
 } & ChangableTableOptions;
 
 type ConcreteResultPreview = ResultPreviewCommonProps & {
@@ -43,6 +44,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
 
   name,
   onChangeName,
+  hiddenColumns,
 
   onChangeColumnType,
   onToggleHideColumn,
@@ -52,28 +54,15 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
 
-  const [formulaValue, setFormulaValue] = useState('');
-
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
       <LiveCode type="table" meta={[]}>
         <ContentEditableInput value={name} onChange={onChangeName} />
       </LiveCode>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-
-          onCreateColumnFormula('test', formulaValue);
-        }}
-      >
-        <input
-          value={formulaValue}
-          onChange={(e) => setFormulaValue(e.target.value)}
-        />
-      </form>
       <ConnectionTable
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
+        hiddenColumns={hiddenColumns}
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}

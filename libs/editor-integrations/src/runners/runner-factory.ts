@@ -123,12 +123,14 @@ const useDeepEqualState = <TInput, TOutput>(
   return state;
 };
 
+const identity = <T>(i: T) => i;
+
 export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
   const diffedIntegration = useDeepEqualState(
     opts.integration,
     integrationWithoutChildren
   );
-  const diffedTypes = useDeepEqualState(opts.types, (i) => i);
+  const diffedTypes = useDeepEqualState(opts.types, identity);
 
   return useMemo(() => {
     return getRunner({
