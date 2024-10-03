@@ -289,14 +289,18 @@ const widgetGroup = {
       enabled: true,
       extraSearchTerms: ['display', 'result', 'show'],
     },
-    {
-      command: 'trend',
-      title: 'Trend',
-      description: 'See how a value has changed over time', // TODO
-      icon: <CommandResult />, // TODO
-      enabled: isFlagEnabled('TREND_BLOCK'),
-      extraSearchTerms: ['trend', 'compare'], // TODO
-    },
+    ...(isFlagEnabled('TREND_BLOCK')
+      ? [
+          {
+            command: 'trend',
+            title: 'Trend',
+            description: 'See how a value has changed over time', // TODO
+            icon: <CommandResult />, // TODO
+            enabled: true,
+            extraSearchTerms: ['trend', 'compare'], // TODO
+          },
+        ]
+      : []),
   ],
 };
 
