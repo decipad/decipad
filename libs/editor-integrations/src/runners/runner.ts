@@ -1,4 +1,5 @@
 import { dateSpecificityToWasm, Importer } from '@decipad/compute-backend-js';
+import { pushResultNameChange } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
@@ -39,6 +40,7 @@ export abstract class Runner<
   protected _types: TypeMap = {};
 
   public name: string | undefined;
+
   protected _id: string;
   public get id(): string {
     return this._id;
@@ -137,7 +139,7 @@ export abstract class Runner<
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
 
-  public async import(): Promise<string | undefined | Error> {
+  public async import(): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
 
@@ -193,5 +195,11 @@ export abstract class Runner<
     this._nameToColumnId = importedResult.columnNamesToId;
 
     return importedResult.id;
+  }
+
+  public async rename(newName: string): Promise<void> {
+    const computer = getNotebookStore(this.padId).getState().computer!;
+
+    return pushResultNameChange(computer, this.id, newName);
   }
 }

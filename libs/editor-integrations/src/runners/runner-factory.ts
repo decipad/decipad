@@ -4,10 +4,12 @@ import { Runner } from './runner';
 import { CSVRunner } from './csv';
 import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 import { CodeRunner } from './code';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SQLRunner } from './mysql';
 import { NotionRunner } from './notion';
 import { GSheetRunner } from './gsheet';
+import { omit } from 'lodash';
+import { dequal } from '@decipad/utils';
 
 export type RunnerFactoryParams = {
   notebookId: string;
@@ -87,6 +89,66 @@ function getRunner(options: RunnerFactoryParams): Runner {
   }
 }
 
+/**
+ * @returns a static runner that will not be rebuilt if the `opts` change.
+ */
 export const useRunner = (opts: RunnerFactoryParams) => {
   return useState(getRunner(opts))[0];
+};
+
+const integrationWithoutChildren = (
+  integration: RunnerFactoryParams['integration']
+): Omit<RunnerFactoryParams['integration'], 'children'> => {
+  return omit(integration, 'children');
+};
+
+const useDeepEqualState = <TInput, TOutput>(
+  input: TInput,
+  transformer: (i: TInput) => TOutput
+): TInput => {
+  const [state, setState] = useState<TInput>(input);
+
+  useEffect(() => {
+    const previousState = transformer(state);
+    const newState = transformer(input);
+    if (dequal(previousState, newState)) {
+      return;
+    }
+
+    setState(input);
+    // Don't memo the transformer function
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [input, state]);
+
+  return state;
+};
+
+export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
+  const diffedIntegration = useDeepEqualState(
+    opts.integration,
+    integrationWithoutChildren
+  );
+  const diffedTypes = useDeepEqualState(opts.types, (i) => i);
+
+  return useMemo(() => {
+    return getRunner({
+      name: opts.name,
+      id: opts.id,
+      computer: opts.computer,
+      notebookId: opts.notebookId,
+      integrationType: opts.integrationType,
+
+      types: diffedTypes,
+      integration: diffedIntegration,
+    } as RunnerFactoryParams);
+    // Don't depend on name.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    diffedIntegration,
+    diffedTypes,
+    opts.computer,
+    opts.id,
+    opts.integrationType,
+    opts.notebookId,
+  ]);
 };

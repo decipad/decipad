@@ -1,6 +1,5 @@
-import { assert, assertInstanceOf, BackendUrl } from '@decipad/utils';
+import { assert, BackendUrl } from '@decipad/utils';
 import { Options, PartialOptions, Runner } from './runner';
-import { CodeBlockIntegration } from 'libs/editor-types/src/integrations';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { SafeJs } from '@decipad/safejs';
@@ -8,9 +7,11 @@ import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { IntegrationTypes } from '@decipad/editor-types';
+import { Result, Unknown } from '@decipad/language-interfaces';
 
 type T = 'code';
-type O = Omit<CodeBlockIntegration, 'type'>;
+type O = Omit<IntegrationTypes.CodeBlockIntegration, 'type'>;
 export class CodeRunner extends Runner<T, O> {
   public readonly type = 'code' as const;
 
@@ -73,26 +74,37 @@ export class CodeRunner extends Runner<T, O> {
 
     return resultMap;
   }
-  override async import(): Promise<string | undefined | Error> {
-    try {
-      assert(this.name !== undefined);
-      // debugger;
-      const computer = getNotebookStore(this.padId).getState().computer!;
-      const options = this.assertedOptions();
-      const value = await this.worker.execute(
-        options.runner.code,
-        this.getComputerVariables(computer)
-      );
+  override async import(): Promise<string> {
+    assert(this.name !== undefined);
+    // debugger;
+    const computer = getNotebookStore(this.padId).getState().computer!;
+    const options = this.assertedOptions();
+    const value = await this.worker.execute(
+      options.runner.code,
+      this.getComputerVariables(computer)
+    );
 
-      if (value instanceof Error || value == null) {
-        return value;
-      }
-      const result = await importFromJSONAndCoercions(computer, value, []);
-      await pushResultToComputer(computer, this.id, this.name, result);
+    if (value instanceof Error || value == null) {
+      const errorResult: Result.Result = {
+        type: {
+          kind: 'type-error',
+          errorCause: {
+            errType: 'free-form',
+            message:
+              value instanceof Error
+                ? value.message
+                : 'Nothing returned from JS.',
+          },
+        },
+        value: Unknown,
+      };
+
+      await pushResultToComputer(computer, this.id, this.name, errorResult);
+
       return this.id;
-    } catch (err: unknown) {
-      assertInstanceOf(err, Error);
-      return err;
     }
+    const result = await importFromJSONAndCoercions(computer, value, []);
+    await pushResultToComputer(computer, this.id, this.name, result);
+    return this.id;
   }
 }
