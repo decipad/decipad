@@ -1,6 +1,11 @@
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
-import type { MyEditor, SlashCommand } from '@decipad/editor-types';
+import {
+  EditorSidebarTab,
+  type MyEditor,
+  type SlashCommand,
+} from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { type AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
@@ -10,10 +15,11 @@ import {
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
+  p13Medium,
+  cssVar,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import type { FC } from 'react';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import type { FC, ReactElement } from 'react';
 import { catalogDebounceTimeMs } from '../utils';
 import { catalogItems } from '../utils/catalogItems';
 import { groupByTab } from '../utils/groupByTab';
@@ -25,19 +31,36 @@ import {
   blockSelectionStore,
   useBlockSelectionSelectors,
 } from '@udecode/plate-selection';
+import { Add } from 'libs/ui/src/icons';
+import styled from '@emotion/styled';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { FormattingTab } from '../FormattingTab';
+import { assert } from '@decipad/utils';
 
 interface EditorSidebarProps {
   notebookId: string;
   editor: MyEditor;
   controller: EditorController;
+  formattingTabForm: ReactElement | null;
 }
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
   notebookId,
   editor,
   controller,
+  formattingTabForm,
 }) => {
   const notebookMetaData = useNotebookMetaData();
+  assert(notebookMetaData.sidebarComponent.type === 'default-sidebar');
+  const { selectedTab = 'block' } = notebookMetaData.sidebarComponent;
+  const setSelectedTab = useCallback(
+    (tab: EditorSidebarTab) =>
+      notebookMetaData.setSidebar({
+        type: 'default-sidebar',
+        selectedTab: tab,
+      }),
+    [notebookMetaData]
+  );
 
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
@@ -119,31 +142,90 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     [items, search, selectedIds]
   );
 
+  // TODO: remove this all of this when launching left side bar
+  const temporaryNewVariableButton = (
+    <NewVariableButton
+      onClick={() => {
+        setAddVariable();
+        clientEvent({
+          segmentEvent: {
+            type: 'action',
+            action: 'Data Drawer Opened',
+            props: {
+              analytics_source: 'frontend',
+              drawer_trigger: 'sidebar',
+            },
+          },
+        });
+      }}
+    >
+      <NewVariableIcon>
+        <Add />
+      </NewVariableIcon>{' '}
+      New Variable
+    </NewVariableButton>
+  );
+
   const groupedItems = useMemo(
     () => groupByTab(filteredTransformedItems),
     [filteredTransformedItems]
   );
+
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
+        selectedTab={selectedTab}
+        onSelectTab={setSelectedTab}
         items={filteredTransformedItems}
         search={search}
         setSearch={setSearch}
         {...notebookMetaData}
       >
-        <UINumberCatalog
-          items={groupedItems}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          toggleAddNewVariable={setAddVariable}
-          editVariable={onSetEditingVariable}
-        />
+        {!isFlagEnabled('NAV_SIDEBAR') ? (
+          <div>
+            {temporaryNewVariableButton}
+            <UINumberCatalog
+              items={groupedItems}
+              onDragStart={onDragStart}
+              onDragEnd={onDragEnd}
+              editVariable={onSetEditingVariable}
+            />
+          </div>
+        ) : (
+          <></>
+        )}
         <SlashCommandsMenu
           variant="inline"
           onExecute={myOnExec}
           search={search}
         />
+        <FormattingTab form={formattingTabForm} />
       </UIEditorSidebar>
     </ErrorBoundary>
   );
 };
+
+// TODO: remove this all of this when launching left side bar
+const NewVariableButton = styled.button<{ isBackgroundGrey?: boolean }>(
+  p13Medium,
+  (props) => ({
+    padding: '8px 6px',
+    color: cssVar('textDisabled'),
+    backgroundColor: props.isBackgroundGrey
+      ? cssVar('backgroundAccent')
+      : cssVar('backgroundMain'),
+    bottom: '24px',
+    textAlign: 'left',
+    display: 'flex',
+    width: '100%',
+    position: 'sticky',
+    top: 0,
+    zIndex: '10',
+  })
+);
+
+const NewVariableIcon = styled.div({
+  marginRight: '8px',
+  width: '16px',
+  height: '16px',
+});
