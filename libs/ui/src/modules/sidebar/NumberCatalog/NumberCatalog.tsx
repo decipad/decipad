@@ -33,18 +33,15 @@ export const NumberCatalog = ({
   editVariable,
 }: NumberCatalogProps) => {
   const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
-
-  // Toggles the heading's expanded state
-  const toggleHeading = (blockId: string) => {
-    setExpandedHeadings((prev) => ({
+  const setIsHeadingExpanded = (blockId: string) => {
+    setExpandedHeadings(prev => ({
       ...prev,
-      [blockId]: !prev[blockId], // Toggle the state for this heading
+      [blockId]: !prev[blockId],
     }));
   };
 
   function getNumberCatalogItemComponent(
-    item: NumberCatalogItemType,
-    isExpanded: boolean
+    item: NumberCatalogItemType
   ): ReactNode {
     switch (item.type) {
       case 'h2':
@@ -52,29 +49,25 @@ export const NumberCatalog = ({
         return (
           <div key={item.blockId}>
             <NumberCatalogHeading
+              isHeadingExpanded={!!expandedHeadings[item.blockId]}
+              setIsHeadingExpanded={() => setIsHeadingExpanded(item.blockId)}
               key={item.blockId}
-              {...item}
-              isHeadingExpanded={expandedHeadings[item.blockId] || false}
-              setIsHeadingExpanded={() => toggleHeading(item.blockId)}
-            />
+              {...item} />
           </div>
         )
       case 'var':
-        if (isExpanded) {
-          return (
-            <NumberCatalogItem
-              key={item.blockId}
-              name={item.name}
-              blockId={item.blockId}
-              onDragStart={onDragStart}
-              onDragEnd={onDragEnd}
-              onClick={() => editVariable(item.blockId)}
-              isDataTab={item.dataTab}
-              isSelected={item.isSelected}
-            />
-          );
-        }
-        return null;
+        return (
+          <NumberCatalogItem
+            key={item.blockId}
+            name={item.name}
+            blockId={item.blockId}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onClick={() => editVariable(item.blockId)}
+            isDataTab={item.dataTab}
+            isSelected={item.isSelected}
+          />
+        )
       default:
         return null;
     }
@@ -89,19 +82,7 @@ export const NumberCatalog = ({
               {Object.keys(items).length > 1 && (
                 <span css={groupHeadingStyles}>{tab}:</span>
               )}
-              {items[tab].map((item, index) => {
-                const isExpanded = item.type === 'h3' ? expandedHeadings[item.blockId] : true;
-
-                if (item.type === 'h3') {
-                  return getNumberCatalogItemComponent(item, isExpanded);
-                } else if (item.type === 'var') {
-                  const prevItem = items[tab][index - 1];
-                  if (prevItem?.type === 'h3' && expandedHeadings[prevItem.blockId]) {
-                    return getNumberCatalogItemComponent(item, true);
-                  }
-                }
-                return null;
-              })}
+              {items[tab].map((item) => getNumberCatalogItemComponent(item))}
             </div>
           ))}
         </div>
