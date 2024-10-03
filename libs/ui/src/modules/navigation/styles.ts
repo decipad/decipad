@@ -214,8 +214,7 @@ export const EllipsisWrapper = styled.div({
   height: '40px',
 });
 
-export const UnsectionedNotebooksWrapper = styled.div({
+export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
   width: '100%',
-  overflowY: 'auto',
   maxHeight: '220px',
 });
