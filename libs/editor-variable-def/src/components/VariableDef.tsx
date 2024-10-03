@@ -28,7 +28,7 @@ export const VariableDef: PlateComponent = ({
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
-  const onEdit = useEditElement();
+  const onEdit = useEditElement(element);
 
   const inferredType = useTextTypeInference(element);
 

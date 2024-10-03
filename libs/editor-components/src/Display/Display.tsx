@@ -39,7 +39,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
-  const onEdit = useEditElement();
+  const onEdit = useEditElement(element);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
