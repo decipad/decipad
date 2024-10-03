@@ -32,9 +32,15 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<
-    Record<string, boolean>
-  >({});
+  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>(() => {
+    return Object.values(items).flat().reduce((acc, item) => {
+      if (item.type === 'h2' || item.type === 'h3') {
+        acc[item.blockId] = true;
+      }
+      return acc;
+    }, {} as Record<string, boolean>);
+  });
+
   const setIsHeadingExpanded = (blockId: string) => {
     setExpandedHeadings((prev) => ({
       ...prev,
