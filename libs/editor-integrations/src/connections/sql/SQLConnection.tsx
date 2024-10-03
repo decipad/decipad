@@ -27,10 +27,12 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.getQuery());
+  const [varIdentifiers, setVarIdentifiers] = useState<RegExpExecArray[]>([]);
   const { info, onExecute } = useExecutionContext();
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <ul>{...varIdentifiers.map((id) => <li>{id[1]}</li>)}</ul>
       <div>
         <OptionsList
           name={externalData?.dataSourceName ?? undefined}
@@ -59,6 +61,8 @@ export const SQLConnection: FC<ConnectionProps> = ({
       <CodeEditor
         code={query}
         setCode={(q) => {
+          const identifiers = q.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g);
+          setVarIdentifiers([...identifiers]);
           runner.setQuery(q);
           setQuery(q);
         }}
