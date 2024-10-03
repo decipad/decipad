@@ -43,12 +43,9 @@ export function __wbgtest_console_warn(args: Array<any>): void;
 */
 export function __wbgtest_console_error(args: Array<any>): void;
 /**
+* @returns {Uint8Array | undefined}
 */
-export enum ComputeErrors {
-  IncorrectType = 0,
-  UnknownId = 1,
-  InferError = 2,
-}
+export function __wbgtest_cov_dump(): Uint8Array | undefined;
 /**
 */
 export enum Kind {
@@ -57,6 +54,13 @@ export enum Kind {
   Boolean = 2,
   Date = 3,
   Error = 4,
+}
+/**
+*/
+export enum ComputeErrors {
+  IncorrectType = 0,
+  UnknownId = 1,
+  InferError = 2,
 }
 export type DeciType = { type: "number" } | { type: "string" } | { type: "boolean" } | { type: "column" } | { type: "table" } | { type: "date"; specificity: DateSpecificity } | { type: "error" };
 
