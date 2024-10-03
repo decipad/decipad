@@ -159,6 +159,15 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const parameters =
+    element.integrationType.type === 'mysql'
+      ? new Set<RegExpExecArray>(
+          element.integrationType.query.matchAll(
+            /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g
+          )
+        )
+      : undefined;
+
   return (
     <DraggableBlock
       {...attributes}
@@ -166,6 +175,7 @@ export const IntegrationBlock: PlateComponent = ({
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
+      {parameters && [...parameters].map((x) => <p>{x[1]}</p>)}
       <UIIntegrationBlock
         meta={
           element.timeOfLastRun

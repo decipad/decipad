@@ -370,7 +370,6 @@ export class LegacyRunner
           identifier.index + fullMatch.length
         )}`;
       }, this.query);
-      console.log('new query', newQuery);
 
       const unsubPromise = worker.subscribe(
         {
