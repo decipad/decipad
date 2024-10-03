@@ -1,4 +1,6 @@
 /* eslint-disable camelcase */
+import { app } from '@decipad/backend-config';
+import type { ExternalDataSourceRecord } from '@decipad/backendtypes';
 import { provider as externalDataProvider } from '@decipad/externaldata';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
@@ -11,8 +13,6 @@ import { nanoid } from 'nanoid';
 import { OAuth2 } from 'oauth';
 import { checkNotebookOrWorkspaceAccess } from './checkAccess';
 import { encodeState } from './state';
-import type { ExternalDataSourceRecord } from '@decipad/backendtypes';
-import { app } from '@decipad/backend-config';
 
 /**
  * Helper function
@@ -37,7 +37,7 @@ async function getRequestData(
   const data = await tables();
   const externalDataSource = await data.externaldatasources.get({ id });
   if (!externalDataSource) {
-    throw Boom.notFound();
+    throw Boom.notFound('Data source not found');
   }
 
   await checkNotebookOrWorkspaceAccess({

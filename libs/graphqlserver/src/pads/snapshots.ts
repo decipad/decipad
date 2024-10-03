@@ -1,25 +1,25 @@
-import { nanoid } from 'nanoid';
-import { backup, currentEpoque } from '@decipad/notebook-maintenance';
-import type { ID } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
-import { snapshot, storeSnapshotDataAsFile } from '@decipad/services/notebooks';
-import { timestamp } from '@decipad/backend-utils';
-import Boom from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
 import { indexNotebook } from '@decipad/backend-search';
-import { snapshotFilePath } from './snapshotFilePath';
-import stringify from 'json-stringify-safe';
-import type {
-  GraphqlContext,
-  MutationResolvers,
-} from '@decipad/graphqlserver-types';
+import { timestamp } from '@decipad/backend-utils';
+import type { ID } from '@decipad/backendtypes';
 import {
   ELEMENT_INTEGRATION,
   ELEMENT_TAB,
   IntegrationTypes,
   type RootDocument,
 } from '@decipad/editor-types';
+import type {
+  GraphqlContext,
+  MutationResolvers,
+} from '@decipad/graphqlserver-types';
+import { backup, currentEpoque } from '@decipad/notebook-maintenance';
 import { externaldata } from '@decipad/services';
+import { snapshot, storeSnapshotDataAsFile } from '@decipad/services/notebooks';
+import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
+import stringify from 'json-stringify-safe';
+import { nanoid } from 'nanoid';
+import { snapshotFilePath } from './snapshotFilePath';
 
 const MAX_DATA_SIZE_BYTES = 100_000;
 
@@ -108,7 +108,7 @@ export const createOrUpdateSnapshot: MutationResolvers['createOrUpdateSnapshot']
     const pad = await data.pads.get({ id: notebookId });
 
     if (!pad) {
-      throw Boom.notFound();
+      throw Boom.notFound('Notebook not found');
     }
 
     let [existingSnapshot] = (
@@ -184,7 +184,7 @@ export const createSnapshot = async (
   const pad = await data.pads.get({ id: notebookId });
 
   if (!pad) {
-    throw Boom.notFound();
+    throw Boom.notFound('Notebook not found');
   }
 
   await backup(currentEpoque(), notebookId);
