@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
@@ -32,10 +32,10 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<
-    Record<string, boolean>
-  >(() => {
-    return Object.values(items)
+  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const newExpandedHeadings = Object.values(items)
       .flat()
       .reduce((acc, item) => {
         if (item.type === 'h2' || item.type === 'h3') {
@@ -43,7 +43,9 @@ export const NumberCatalog = ({
         }
         return acc;
       }, {} as Record<string, boolean>);
-  });
+
+    setExpandedHeadings(newExpandedHeadings);
+  }, [items]);
 
   const setIsHeadingExpanded = (blockId: string) => {
     setExpandedHeadings((prev) => ({
