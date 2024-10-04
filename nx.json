@@ -10,7 +10,6 @@
           "test",
           "e2e",
           "build-storybook",
-          "deploy",
           "depcheck"
         ],
         "runtimeCacheInputs": [
