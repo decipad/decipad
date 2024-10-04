@@ -30,7 +30,7 @@ import {
   insertDropdownBelow,
   insertInputBelow,
   insertSliderInputBelow,
-  insertTrendBelow,
+  insertMetricBelow,
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
@@ -94,8 +94,8 @@ export const execute = async ({
       case 'display':
         insertDisplayBelow(editor, path);
         break;
-      case 'trend':
-        insertTrendBelow(editor, path);
+      case 'metric':
+        insertMetricBelow(editor, path);
         break;
       case 'dropdown':
         insertDropdownBelow(editor, path, getAvailableIdentifier);

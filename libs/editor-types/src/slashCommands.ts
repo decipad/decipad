@@ -7,7 +7,7 @@ export type SlashCommand =
   | 'datepicker'
   | 'slider'
   | 'display'
-  | 'trend'
+  | 'metric'
   | 'dropdown'
   | 'table'
   | 'data-view'

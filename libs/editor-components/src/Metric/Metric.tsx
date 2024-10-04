@@ -1,21 +1,21 @@
 import {
   AvailableSwatchColor,
-  ELEMENT_TREND,
+  ELEMENT_METRIC,
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { Trend as UITrend } from '@decipad/ui';
+import { Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
 
-export const Trend: PlateComponent = ({ attributes, element, children }) => {
-  assertElementType(element, ELEMENT_TREND);
+export const Metric: PlateComponent = ({ attributes, element, children }) => {
+  assertElementType(element, ELEMENT_METRIC);
 
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
-        <UITrend color={element.color as AvailableSwatchColor | undefined}>
+        <UIMetric color={element.color as AvailableSwatchColor | undefined}>
           {children}
-        </UITrend>
+        </UIMetric>
       </DraggableBlock>
     </div>
   );

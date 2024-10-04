@@ -81,7 +81,7 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
-  ELEMENT_TREND,
+  ELEMENT_METRIC,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -366,8 +366,8 @@ export interface DisplayElement extends BaseElement {
   color?: string;
 }
 
-export interface TrendElement extends BaseElement {
-  type: typeof ELEMENT_TREND;
+export interface MetricElement extends BaseElement {
+  type: typeof ELEMENT_METRIC;
   children: [EmptyText];
   color?: string;
 }
@@ -462,7 +462,7 @@ export type InteractiveElement =
   | PlotElement
   | MathElement
   | DisplayElement
-  | TrendElement
+  | MetricElement
   | DeprecatedInputElement
   | ExpressionElement
   | VariableDefinitionElement
@@ -714,7 +714,7 @@ export type BlockElement =
   | TableCellElement
   | ExpressionElement
   | DisplayElement
-  | TrendElement
+  | MetricElement
   | CaptionElement
   | SliderElement
   | DataViewElement
@@ -847,7 +847,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DRAW,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
-  ELEMENT_TREND,
+  ELEMENT_METRIC,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,

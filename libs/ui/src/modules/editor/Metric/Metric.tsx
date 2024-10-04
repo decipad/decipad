@@ -31,13 +31,13 @@ const hiddenChildrenStyles = css({
   display: 'none',
 });
 
-interface TrendProps {
+interface MetricProps {
   children?: ReactNode;
   // TODO: Do something with color
   color?: AvailableSwatchColor;
 }
 
-export const Trend = ({ children }: TrendProps): ReturnType<FC> => {
+export const Metric = ({ children }: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
 
   return (

@@ -1,18 +1,18 @@
-import type { TrendElement } from '@decipad/editor-types';
-import { createMyPluginFactory, ELEMENT_TREND } from '@decipad/editor-types';
-import { Trend } from '@decipad/editor-components';
+import type { MetricElement } from '@decipad/editor-types';
+import { createMyPluginFactory, ELEMENT_METRIC } from '@decipad/editor-types';
+import { Metric } from '@decipad/editor-components';
 import { nanoid } from 'nanoid';
 
-export const createTrendPlugin = createMyPluginFactory({
-  key: ELEMENT_TREND,
+export const createMetricPlugin = createMyPluginFactory({
+  key: ELEMENT_METRIC,
   isElement: true,
   isVoid: true,
-  component: Trend,
+  component: Metric,
   // TODO: Not sure if we need this? Copied from Display.
   // plugins: [
   //   createEventInterceptorPluginFactory({
-  //     name: 'INTERCEPT_TREND',
-  //     elementTypes: [ELEMENT_TREND],
+  //     name: 'INTERCEPT_METRIC',
+  //     elementTypes: [ELEMENT_METRIC],
   //     interceptor: () => {
   //       return true;
   //     },
@@ -24,15 +24,15 @@ export const createTrendPlugin = createMyPluginFactory({
         validNodeName: 'div',
       },
     ],
-    getNode: (): TrendElement | undefined => {
+    getNode: (): MetricElement | undefined => {
       return {
         id: nanoid(),
-        type: ELEMENT_TREND,
+        type: ELEMENT_METRIC,
         children: [{ text: '' }],
       };
     },
   },
   serializeHtml: ({ children }) => {
-    return <div data-type="trend">{children}</div>;
+    return <div data-type="metric">{children}</div>;
   },
 });

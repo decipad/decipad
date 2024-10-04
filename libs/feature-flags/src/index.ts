@@ -29,7 +29,7 @@ export const availableFlags = [
 
   'NAV_SIDEBAR',
 
-  'TREND_BLOCK',
+  'METRIC_BLOCK',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

@@ -21,7 +21,7 @@ import {
   Strikethrough,
   SubmitForm,
   Title,
-  Trend,
+  Metric,
   Underline,
   UnorderedList,
 } from '@decipad/editor-components';
@@ -48,7 +48,7 @@ import {
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_SUBMIT_FORM,
-  ELEMENT_TREND,
+  ELEMENT_METRIC,
   ELEMENT_UL,
   MARK_BOLD,
   MARK_CODE,
@@ -92,7 +92,7 @@ export const components = {
   [ELEMENT_LINK]: Link,
 
   [ELEMENT_DISPLAY]: Display,
-  [ELEMENT_TREND]: Trend,
+  [ELEMENT_METRIC]: Metric,
 
   // Deprecated
   [ELEMENT_LIVE_CONNECTION]: CrashingLiveConnection,
