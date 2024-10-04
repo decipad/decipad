@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
 import {
-  brand700,
+  componentCssVars,
   cssVar,
   p13Medium,
   p14Medium,
@@ -40,6 +40,8 @@ interface MetricProps {
 export const Metric = ({ children }: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
 
+  const trendColor = componentCssVars('TrendUpGreenColor');
+
   return (
     <div
       // TODO: Why is this here? Copied from VariableEditor.
@@ -52,11 +54,11 @@ export const Metric = ({ children }: MetricProps): ReturnType<FC> => {
           7.64
         </div>
         <div css={[p14Medium, { color: cssVar('textHeavy'), display: 'flex' }]}>
-          <span css={{ color: brand700.hex, width: 16, height: 16 }}>
+          <span css={{ color: trendColor, width: 16, height: 16 }}>
             <ArrowUp2 />
           </span>
-          <span css={{ color: brand700.hex, display: 'inline-flex' }}>6%</span>{' '}
-          vs last week
+          <span css={{ color: trendColor, display: 'inline-flex' }}>6%</span> vs
+          last week
         </div>
       </div>
 
