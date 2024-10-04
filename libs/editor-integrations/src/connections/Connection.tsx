@@ -6,7 +6,7 @@ import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
-import { EmptyDataSet, Logs } from '@decipad/ui';
+import { Logs } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { createPortal } from 'react-dom';
 
@@ -15,7 +15,7 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
     case 'csv':
     case 'gsheets':
     case 'notion':
-      return <EmptyDataSet />;
+      return null;
     case 'codeconnection':
       return <CodeConnection {...props} />;
     case 'mysql':

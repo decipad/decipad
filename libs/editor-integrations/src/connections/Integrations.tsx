@@ -21,7 +21,6 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { generatedNames } from '@decipad/utils';
 import { ConnectionProps, IntegrationProps } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
@@ -31,18 +30,12 @@ import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { RunnerFactoryParams, useRunner } from '../runners';
-import { Runner } from '../runners/runner';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
 
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
-};
-
-type IntegrationWithRunner = {
-  runner: Runner<any, any>;
-  onRun: () => void;
 };
 
 const PortalledPreview: FC<ConnectionProps> = ({
@@ -75,10 +68,15 @@ const PortalledPreview: FC<ConnectionProps> = ({
   );
 };
 
-const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
+const SidebarPreviewActions: FC<ConnectionProps> = ({
   runner,
   onRun,
+  stage,
 }) => {
+  if (stage !== 'map') {
+    return null;
+  }
+
   return (
     <PreviewActionsWrapper>
       {'isFirstHeaderRow' in runner.options.importer &&
@@ -103,7 +101,7 @@ const SidebarPreviewActions: FC<IntegrationWithRunner> = ({
 const Preview: FC<ConnectionProps> = (props) => {
   const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
-  if (!isDataDrawerOpen || props.stage !== 'map') {
+  if (!isDataDrawerOpen) {
     return null;
   }
 
@@ -160,12 +158,15 @@ const useConcreteIntegration = (
     props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
 
+  const computer = useComputer();
+
   const [blockId] = useState(nanoid());
-  const [varName, setVarName] = useState(generatedNames());
+  const [varName, setVarName] = useState(() =>
+    computer.getAvailableIdentifier('Table', 1, true)
+  );
 
   const [hiddenColumns, setHiddenColumns] = useState<Array<string>>([]);
 
-  const computer = useComputer();
   const runner = useRunner({
     notebookId,
     computer,

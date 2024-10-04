@@ -3,6 +3,7 @@ import { type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
+  EmptyDataSet,
   LiveCode,
   LoadingIndicator,
   VariableTypeMenu,
@@ -33,10 +34,6 @@ type ConcreteResultPreview = ResultPreviewCommonProps & {
 
 const ResultPreviewPending: FC = () => {
   return <LoadingIndicator />;
-};
-
-const ResultPreviewUndefinedResult: FC = () => {
-  return <>No result to preview, did you forget to run the integration?</>;
 };
 
 const ResultPreviewTable: FC<ConcreteResultPreview> = ({
@@ -121,7 +118,7 @@ export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
   const result = computer.getBlockIdResult$.use(props.id);
 
   if (result?.result == null) {
-    return <ResultPreviewUndefinedResult />;
+    return <EmptyDataSet />;
   }
 
   switch (result?.result?.type.kind) {
