@@ -20,7 +20,6 @@ export type ChangableTableOptions = {
   ) => void;
   onToggleHideColumn: (columnName: string) => void;
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
-  onCreateColumnFormula: (columnName: string, expression: string) => void;
 };
 
 type CommonTableProps = {

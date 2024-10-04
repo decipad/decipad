@@ -50,7 +50,6 @@ const PortalledPreview: FC<ConnectionProps> = ({
   id,
   runner,
   onRun,
-  onCreateColumnFormula,
   onChangeVarName,
   onChangeColumnName,
   onToggleHideColumn,
@@ -72,7 +71,6 @@ const PortalledPreview: FC<ConnectionProps> = ({
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}
-      onCreateColumnFormula={onCreateColumnFormula}
     />
   );
 };
@@ -165,8 +163,6 @@ const useConcreteIntegration = (
   const [blockId] = useState(nanoid());
   const [varName, setVarName] = useState(generatedNames());
 
-  const [loading, setLoading] = useState(false);
-  const [formulas, setFormulas] = useState<Array<[string, string]>>([]);
   const [hiddenColumns, setHiddenColumns] = useState<Array<string>>([]);
 
   const computer = useComputer();
@@ -208,16 +204,11 @@ const useConcreteIntegration = (
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
-    setLoading(true);
 
     runner.import().then(() => {
-      setLoading(false);
-
-      queries.incrementUsageWithBackend(workspaceId);
-
       onExecute((v) => [...v, { status: 'success', ok: true }]);
     });
-  }, [queries, runner, workspaceId]);
+  }, [queries, runner]);
 
   const connectionProps: ConnectionProps = {
     id: blockId,
@@ -244,10 +235,6 @@ const useConcreteIntegration = (
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(originalColumnName, desiredColumnName);
       run();
-    },
-
-    onCreateColumnFormula(columnName, expression) {
-      setFormulas((f) => [...f, [columnName, expression]]);
     },
 
     onToggleHideColumn(columnName) {

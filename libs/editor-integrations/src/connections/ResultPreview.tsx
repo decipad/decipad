@@ -49,7 +49,6 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   onChangeColumnType,
   onToggleHideColumn,
   onChangeColumnName,
-  onCreateColumnFormula,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
@@ -66,7 +65,6 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
-        onCreateColumnFormula={onCreateColumnFormula}
       />
     </ResultPreviewTableWrapper>
   );

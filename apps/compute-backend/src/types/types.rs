@@ -116,6 +116,7 @@ impl DeciResult {
             DeciResult::Row(_) => return None,
             DeciResult::TypeError => DeciType::Error,
             DeciResult::Pending => return None,
+            DeciResult::Function { .. } => return None,
         })
     }
 }
