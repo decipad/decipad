@@ -10,7 +10,11 @@ import {
 } from '@decipad/editor-components';
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
-import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import {
+  useGetWorkspaceNotebooksQuery,
+  useGetWorkspacesWithSharedNotebooksQuery,
+  WorkspaceSwitcherWorkspaceFragment,
+} from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { AutocompleteName } from '@decipad/language-interfaces';
 import { useNotebookState } from '@decipad/notebook-state';
@@ -35,6 +39,12 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaces,
   actions,
 }) => {
+  const [result] = useGetWorkspacesWithSharedNotebooksQuery();
+  const { data, fetching } = result;
+  const isFetching = fetching || !data;
+  const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
+    variables: { workspaceId: workspaceId ?? '' },
+  });
   const editor = useActiveEditor();
 
   const onDragStart = useMemo(
@@ -68,6 +78,11 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     )
   );
 
+  const sections = data?.workspaces.find(
+    (workspace) => workspace.id === workspaceId
+  )?.sections;
+  const workspaceNotebooks = wsNotebookResult.data?.pads.items;
+
   const [search, setSearch] = useState('');
 
   const filteredItems = useMemo(
@@ -77,6 +92,16 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
       ),
     [items, search]
   );
+
+  const filteredNotebooks = useMemo(() => {
+    if (!!search) {
+      return workspaceNotebooks?.filter((nb) =>
+        nb.name.toLowerCase().includes(search)
+      );
+    }
+
+    return workspaceNotebooks;
+  }, [search, workspaceNotebooks]);
 
   const groupedItems = useMemo(
     () => groupByTab(filteredItems),
@@ -98,6 +123,9 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
         workspaces={workspaces}
         actions={actions}
         toggleAddNewVariable={setAddVariable}
+        isFetching={isFetching}
+        sections={sections || []}
+        workspaceNotebooks={filteredNotebooks}
       >
         <UINumberCatalog
           items={groupedItems}

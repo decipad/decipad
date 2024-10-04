@@ -167,10 +167,9 @@ export const TextWrapper = styled.p<TextWrapperProps>((props) => [
     color: 'inherit',
     // some things about our font are just weird, you can't fix that
     paddingTop: 0.5,
-    paddingLeft: '6px',
     textOverflow: 'ellipsis',
     // this is needed to make the text overflow work
-    maxWidth: props.isNested ? '130px' : '160px',
+    maxWidth: props.isNested ? '105px' : '125px',
     whiteSpace: 'nowrap',
     // just in case...
     overflow: 'hidden',
