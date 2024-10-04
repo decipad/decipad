@@ -19,6 +19,7 @@ export async function pushExtraData(
   computer: Computer,
   blockId: string,
   variableName: string,
+  columnIds: string[],
   columnNames: string[]
 ): Promise<void> {
   const programBlocks: ProgramBlock[] = [];
@@ -37,8 +38,8 @@ export async function pushExtraData(
 
   programBlocks.push(tableNamespaceBlock);
 
-  for (const columnName of columnNames) {
-    const columnId = getColumnId(blockId, columnName);
+  for (const [originalColumnId, columnName] of zip(columnIds, columnNames)) {
+    const columnId = getColumnId(blockId, originalColumnId);
 
     const columnProgramBlock: ProgramBlock = {
       type: 'identified-block',

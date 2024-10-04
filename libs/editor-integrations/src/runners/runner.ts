@@ -205,12 +205,20 @@ export abstract class Runner<
       ),
     });
 
-    console.log(importedResult.columnNamesToId);
+    //
+    // Some documentation.
+    //
+    // To keep the ID's consistent we are making the assumption the data that comes to us has
+    // unique column names. And therefore these can be the stable ID's for the columns.
+    //
+    // When we rename a column we must keep track of that original name, to create an ID.
+    //
 
     await pushExtraData(
       computer,
       this.id,
       this.name,
+      Object.values(importedResult.columnNamesToId),
       Object.keys(importedResult.columnNamesToId)
     );
 
