@@ -17,6 +17,12 @@ import { ArrowUp2 } from 'libs/ui/src/icons';
 const bottomBarSize = 2;
 
 const wrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: 4,
+  padding: 16,
+
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '16px',
 
@@ -35,9 +41,13 @@ interface MetricProps {
   children?: ReactNode;
   // TODO: Do something with color
   color?: AvailableSwatchColor;
+  fullHeight?: boolean;
 }
 
-export const Metric = ({ children }: MetricProps): ReturnType<FC> => {
+export const Metric = ({
+  children,
+  fullHeight,
+}: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
 
   const trendColor = componentCssVars('TrendUpGreenColor');
@@ -46,20 +56,20 @@ export const Metric = ({ children }: MetricProps): ReturnType<FC> => {
     <div
       // TODO: Why is this here? Copied from VariableEditor.
       aria-roledescription="column-content"
-      css={[wrapperStyles, selected && selectedStyles]}
+      css={[
+        wrapperStyles,
+        selected && selectedStyles,
+        fullHeight && { height: '100%' },
+      ]}
     >
-      <div css={{ padding: 16, overflow: 'hidden' }}>
-        <div css={[p13Medium, { marginBottom: 8 }]}>Revenue per pet</div>
-        <div css={[p24Medium, { color: cssVar('textHeavy'), marginBottom: 4 }]}>
-          7.64
-        </div>
-        <div css={[p14Medium, { color: cssVar('textHeavy'), display: 'flex' }]}>
-          <span css={{ color: trendColor, width: 16, height: 16 }}>
-            <ArrowUp2 />
-          </span>
-          <span css={{ color: trendColor, display: 'inline-flex' }}>6%</span> vs
-          last week
-        </div>
+      <div css={[p13Medium, { marginBottom: 4 }]}>Revenue per pet</div>
+      <div css={[p24Medium, { color: cssVar('textHeavy') }]}>7.64</div>
+      <div css={[p14Medium, { color: cssVar('textHeavy'), display: 'flex' }]}>
+        <span css={{ color: trendColor, width: 16, height: 16 }}>
+          <ArrowUp2 />
+        </span>
+        <span css={{ color: trendColor, display: 'inline-flex' }}>6%</span> vs
+        last week
       </div>
 
       <div css={hiddenChildrenStyles}>{children}</div>
