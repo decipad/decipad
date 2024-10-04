@@ -36,7 +36,7 @@ export async function pushResultNameChange(
     throw new Error('Currently, we only support renaming on table level.');
   }
 
-  const renamedBlocksMap = new Map<string, ProgramBlock[]>();
+  const renamedBlocks: ProgramBlock[] = [];
 
   switch (options.type) {
     case 'table': {
@@ -52,7 +52,8 @@ export async function pushResultNameChange(
         isArtificial: true,
       };
 
-      renamedBlocksMap.set(blockId, [tableBlock]);
+      renamedBlocks.push(tableBlock);
+
       break;
     }
     case 'column': {
@@ -68,7 +69,7 @@ export async function pushResultNameChange(
 
       const columnBlock: ProgramBlock = {
         type: 'identified-block',
-        id: blockId,
+        id: columnId,
         block: {
           id: columnId,
           type: 'block',
@@ -86,10 +87,10 @@ export async function pushResultNameChange(
         artificiallyDerivedFrom: [blockId],
       };
 
-      renamedBlocksMap.set(blockId, [columnBlock]);
+      renamedBlocks.push(columnBlock);
       break;
     }
   }
 
-  await computer.pushComputeDelta({ extra: { upsert: renamedBlocksMap } });
+  await computer.pushComputeDelta({ program: { upsert: renamedBlocks } });
 }

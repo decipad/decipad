@@ -55,7 +55,7 @@ export async function pushExtraData(
           ),
         ],
       },
-      definesVariable: columnName,
+      definesTableColumn: [variableName, columnName],
       isArtificial: true,
       artificiallyDerivedFrom: [blockId],
     };
@@ -71,7 +71,7 @@ export async function pushExtraData(
 export async function pushExternalData(
   computer: Computer,
   blockId: string,
-  varName: string,
+  variableName: string,
   computerResult: Result.Result
 ): Promise<void> {
   const externalDataMap = new Map<BlockId, Result.Result>();
@@ -88,7 +88,7 @@ export async function pushExternalData(
 
     externalDataMap.set(columnId, {
       type: serializeType(
-        buildType.column(deserializeType(columnType), varName, index)
+        buildType.column(deserializeType(columnType), variableName, index)
       ),
       value: tableResult.value[index],
       meta: tableResult.meta,
