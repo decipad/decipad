@@ -157,6 +157,8 @@ export abstract class Runner<
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
 
+    console.log(this._types);
+
     const importedResult = await computer.importExternalData({
       data,
       name: this.name,
@@ -203,11 +205,13 @@ export abstract class Runner<
       ),
     });
 
+    console.log(importedResult.columnNamesToId);
+
     await pushExtraData(
       computer,
       this.id,
       this.name,
-      Object.values(importedResult.columnNamesToId)
+      Object.keys(importedResult.columnNamesToId)
     );
 
     this._nameToColumnId = importedResult.columnNamesToId;

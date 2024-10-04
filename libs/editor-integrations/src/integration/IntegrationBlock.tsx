@@ -21,7 +21,6 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import {
-  useCurrentWorkspaceStore,
   useIsEditorReadOnly,
   useNotebookMetaData,
   useResourceUsage,
@@ -64,8 +63,6 @@ export const IntegrationBlock: PlateComponent = ({
       toast.error(`Error in integration: ${error.message}`);
     }
   }, [error, toast]);
-
-  const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
 
   const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
     s.setSidebar,
@@ -136,14 +133,6 @@ export const IntegrationBlock: PlateComponent = ({
 
   const handleClick = async () => {
     if (queries.hasReachedLimit) return;
-
-    if (workspaceId) {
-      //
-      // Potentially undefined because we could be in the Playground
-      // And there we don't want to increment usage.
-      //
-      queries.incrementUsageWithBackend(workspaceId);
-    }
 
     onRefresh();
 
