@@ -1,5 +1,5 @@
 import { dateSpecificityToWasm, Importer } from '@decipad/compute-backend-js';
-import { pushResultNameChange } from '@decipad/computer-utils';
+import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
@@ -202,6 +202,13 @@ export abstract class Runner<
         })
       ),
     });
+
+    await pushExtraData(
+      computer,
+      this.id,
+      this.name,
+      Object.values(importedResult.columnNamesToId)
+    );
 
     this._nameToColumnId = importedResult.columnNamesToId;
 

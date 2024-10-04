@@ -205,28 +205,16 @@ const useConcreteIntegration = (
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
-    setLoading(true);
 
     runner
       .import()
-      .then((res) => {
-        setLoading(false);
-
-        if (res instanceof Error) {
-          onExecute((v) => [...v, { status: 'error', err: res.message }]);
-          return;
-        }
-
-        if (res) {
-          queries.incrementUsageWithBackend(workspaceId);
-        }
-
+      .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
       })
       .catch((err) => {
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
       });
-  }, [queries, reachedLimit, runner, workspaceId]);
+  }, [queries, runner]);
 
   const connectionProps: ConnectionProps = {
     id: blockId,

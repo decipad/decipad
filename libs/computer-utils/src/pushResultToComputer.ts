@@ -10,6 +10,7 @@ import {
 } from '@decipad/language-types';
 import { zip } from '@decipad/utils';
 import { isTableResult } from './isTableResult';
+
 /**
  * Inject a table into the computer so the rest of the notebook can read isTableResult
  * Pass `computerResult` as `undefined` if you want to erase the result.

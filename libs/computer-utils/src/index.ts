@@ -5,3 +5,4 @@ export * from './isTable';
 export * from './isTableResult';
 export * from './pushResultToComputer';
 export * from './pushResultNameChange';
+export * from './pushExternalData';

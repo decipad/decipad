@@ -4,6 +4,7 @@ import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
 import {
   concatMap,
   distinctUntilChanged,
+  filter,
   map,
   switchMap,
 } from 'rxjs/operators';
@@ -83,7 +84,7 @@ import {
   isTableResult,
   isTable,
   isColumn,
-  pushResultToComputer,
+  pushExternalData,
 } from '@decipad/computer-utils';
 import zip from 'lodash.zip';
 import {
@@ -324,8 +325,11 @@ export class Computer implements ComputerInterface {
           .filter((col) => col != null),
       };
 
-      await pushResultToComputer(this, id, name, table);
-      await firstValueFrom(this.getBlockIdResult$.observe(id));
+      await pushExternalData(this, id, name, table);
+      await firstValueFrom(
+        this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
+      );
+
       return {
         id,
         columnNamesToId: Object.fromEntries(
