@@ -136,34 +136,3 @@ export async function pushResultToComputer(
     });
   }
 }
-
-export async function pushResultNameChange(
-  computer: Computer,
-  blockId: string,
-  newVarName: string
-): Promise<void> {
-  const exists = computer.getBlockIdResult(blockId) != null;
-  if (!exists) {
-    throw new Error(
-      'Result does not exist, check you are pushing before renaming.'
-    );
-  }
-
-  const renamedBlock: ProgramBlock = {
-    type: 'identified-block',
-    id: blockId,
-    block: {
-      id: blockId,
-      type: 'block',
-      args: [astNode('table', astNode('tabledef', newVarName))],
-    },
-    definesVariable: newVarName,
-    isArtificial: true,
-  };
-
-  const renamedBlocksMap = new Map<string, ProgramBlock[]>();
-
-  renamedBlocksMap.set(blockId, [renamedBlock]);
-
-  await computer.pushComputeDelta({ extra: { upsert: renamedBlocksMap } });
-}

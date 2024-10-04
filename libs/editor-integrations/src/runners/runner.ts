@@ -74,10 +74,10 @@ export abstract class Runner<
     return this._nameToColumnId;
   }
 
-  public renameColumn(
+  public async renameColumn(
     currentColumnName: string,
     desiredColumnName: string
-  ): void {
+  ): Promise<void> {
     const sanitizedColumnName = desiredColumnName.replaceAll(
       /[^A-z0-9_-]/g,
       ''
@@ -98,6 +98,14 @@ export abstract class Runner<
 
     type.desiredName = sanitizedColumnName;
     this._types[columnId] = type;
+
+    const computer = getNotebookStore(this.padId).getState().computer!;
+
+    return pushResultNameChange(computer, this.id, sanitizedColumnName, {
+      type: 'column',
+      tableName: this.name!,
+      currentColumnName: columnId,
+    });
   }
 
   public setTypes(types: TypeMap): void {
@@ -203,6 +211,6 @@ export abstract class Runner<
   public async rename(newName: string): Promise<void> {
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, newName);
+    return pushResultNameChange(computer, this.id, newName, { type: 'table' });
   }
 }

@@ -235,7 +235,6 @@ const useConcreteIntegration = (
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(originalColumnName, desiredColumnName);
-      run();
     },
 
     onToggleHideColumn(columnName) {
