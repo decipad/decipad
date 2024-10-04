@@ -286,7 +286,6 @@ export const createRemoteComputerClientFromWorker = (
     getVarBlock(varName: string): ProgramBlock | undefined {
       const isColumnName = varName.includes('.');
       if (isColumnName) {
-        const x = this.#latestProgram;
         for (const p of this.#latestProgram.values()) {
           if (
             p.definesTableColumn &&
