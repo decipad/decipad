@@ -69,9 +69,11 @@ export class GSheetRunner extends Runner<T, O> {
     });
 
     return fetch(
-      getExternalDataUrl(this.externalDataId!, {
-        url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
-      })
+      this.externalDataId
+        ? getExternalDataUrl(this.externalDataId, {
+            url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
+          })
+        : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
     ).then((res) => res.json());
   }
   protected async fetchData(): Promise<Uint8Array> {
