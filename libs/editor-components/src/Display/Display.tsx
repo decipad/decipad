@@ -5,6 +5,7 @@ import {
   useNodePath,
   usePathMutatorCallback,
   useComputer,
+  useEditElement,
 } from '@decipad/editor-hooks';
 import type {
   PlateComponent,
@@ -22,7 +23,6 @@ import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
-import type { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -39,29 +39,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
+  const onEdit = useEditElement(element);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(
-    editor,
-    path,
-    'icon' as keyof MyNode,
-    'Display'
-  );
-  const saveColor = usePathMutatorCallback(
-    editor,
-    path,
-    'color' as keyof MyNode,
-    'Display'
-  );
-
-  const changeFormatting = usePathMutatorCallback(
-    editor,
-    path,
-    'formatting' as keyof MyNode,
-    'Display'
-  );
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
 
   const changeBlockId = usePathMutatorCallback(
     editor,
@@ -184,25 +168,23 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
         <VariableEditor
-          onChangeFormatting={changeFormatting}
           variant="display"
-          readOnly={readOnly}
           color={color as AvailableSwatchColor}
-          lineResult={res}
-          formatting={element.formatting as ResultFormatting}
+          readOnly={readOnly}
           insideLayout={insideLayout}
+          onClickEdit={onEdit}
         >
           <DisplayWidget
             openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
             allResults={allResults}
-            formatting={element.formatting as ResultFormatting}
+            formatting={element.formatting}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
             color={color as AvailableSwatchColor}
-            icon={element.icon as UserIconKey}
+            icon={element.icon as UserIconKey | undefined}
             saveIcon={saveIcon}
             saveColor={saveColor}
           >
