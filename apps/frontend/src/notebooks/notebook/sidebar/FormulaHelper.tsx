@@ -453,7 +453,9 @@ const FormulaItem: FC<FormulaItemProps> = (props) => {
             <Button
               size="extraSlim"
               type="text"
-              onClick={() => {
+              onClick={(ev) => {
+                ev.stopPropagation();
+                ev.preventDefault();
                 setOpen(false);
                 props.onInsert && props.onInsert(props.ident);
               }}

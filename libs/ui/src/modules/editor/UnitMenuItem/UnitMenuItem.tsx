@@ -7,6 +7,7 @@ import { FC, useMemo, useReducer, useRef } from 'react';
 import { MenuItem } from '../../../shared';
 import { cssVar, p12Medium, p13Medium } from '../../../primitives';
 import { menu } from '../../../styles';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 const menuItemStyles = css({
   background: cssVar('backgroundMain'),
@@ -152,7 +153,7 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
 
         <button
           css={buttonStyles}
-          onClick={() => onSelect(unitOrConstant)}
+          onClick={useEventNoEffect(() => onSelect(unitOrConstant))}
           disabled={!showCommitBtn}
         >
           Add

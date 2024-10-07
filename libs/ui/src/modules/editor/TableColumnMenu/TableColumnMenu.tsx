@@ -15,6 +15,7 @@ import { css } from '@emotion/react';
 import { cssVar, p12Medium } from 'libs/ui/src/primitives';
 import {
   ComponentProps,
+  MouseEvent,
   ReactNode,
   useCallback,
   useMemo,
@@ -133,7 +134,11 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   };
 
   const onTriggerClick = useCallback(
-    () => onChangeOpen?.(true),
+    (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onChangeOpen?.(true);
+    },
     [onChangeOpen]
   );
 

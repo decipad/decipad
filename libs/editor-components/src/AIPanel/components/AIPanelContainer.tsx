@@ -1,4 +1,10 @@
-import { cssVar, offBlack, transparency, weakOpacity } from '@decipad/ui';
+import {
+  cssVar,
+  offBlack,
+  transparency,
+  useEventNoEffect,
+  weakOpacity,
+} from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Close } from 'libs/ui/src/icons';
 import { closeButtonStyles } from 'libs/ui/src/styles/buttons';
@@ -30,7 +36,7 @@ export const AIPanelContainer: FC<AIPanelContainerProps> = ({
   return (
     <div css={aiContainerParaStyles}>
       <button
-        onClick={toggle}
+        onClick={useEventNoEffect(toggle)}
         css={[closeButtonStyles, additionalCloseButtonStyles]}
       >
         <Close />

@@ -4,7 +4,7 @@ import {
 } from '@decipad/editor-components';
 import { ELEMENT_CODE_LINE_V2, PlateComponent } from '@decipad/editor-types';
 import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
-import { Children, useMemo } from 'react';
+import { Children, useCallback, useMemo, type MouseEvent } from 'react';
 import { useDataDrawerContext, useDataDrawerCreatingCallback } from './types';
 import { parseExpression } from '@decipad/remote-computer';
 import { useResolved } from '@decipad/react-utils';
@@ -63,6 +63,15 @@ export const DataDrawerEditingComponent: PlateComponent = ({
 
   const isNameEmpty = getNodeString(element.children[0]).length === 0;
 
+  const onEnterClick = useCallback(
+    (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onSubmitCreate();
+    },
+    [onSubmitCreate]
+  );
+
   const unit = isSimpleValue ? (
     <StructuredInputUnits
       unit={simpleValue?.unit ?? expression}
@@ -103,7 +112,7 @@ export const DataDrawerEditingComponent: PlateComponent = ({
             data-testid={`data-drawer-result:${String(result.value)}`}
           >
             <CodeResult {...result} variant="inline" />
-            {!isEditing ? <Enter onClick={onSubmitCreate} /> : <PaddingDiv />}
+            {!isEditing ? <Enter onClick={onEnterClick} /> : <PaddingDiv />}
           </aside>
         )}
       </DataDrawerCodeWrapper>

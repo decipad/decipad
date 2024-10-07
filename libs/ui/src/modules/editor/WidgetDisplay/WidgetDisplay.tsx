@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { Result } from '@decipad/language-interfaces';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { FC, MouseEvent, ReactNode, useCallback } from 'react';
 import { CaretDown, CaretUp } from '../../../icons';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { cssVar, p24Medium } from '../../../primitives';
@@ -57,7 +57,16 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
   return (
     <div
       css={mainStyles(!allowOpen && readOnly, openMenu)}
-      onClick={() => showMenu && setOpenMenu(!openMenu)}
+      onClick={useCallback(
+        (ev: MouseEvent) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          if (showMenu) {
+            setOpenMenu(!openMenu);
+          }
+        },
+        [openMenu, setOpenMenu, showMenu]
+      )}
       data-testid="dropdown-display"
     >
       {result ? (

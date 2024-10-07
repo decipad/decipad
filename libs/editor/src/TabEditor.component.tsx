@@ -136,7 +136,9 @@ const InfiniteLoadingWarning: FC = () => {
           <section>
             <Button
               type="primary"
-              onClick={() => {
+              onClick={(ev) => {
+                ev.stopPropagation();
+                ev.preventDefault();
                 show();
                 showNewMessage();
               }}

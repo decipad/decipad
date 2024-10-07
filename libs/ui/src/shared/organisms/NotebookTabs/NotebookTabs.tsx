@@ -418,6 +418,8 @@ const Tab: FC<TabProps> = ({
     useCancelingEvent<MouseEvent<HTMLButtonElement>>(
       useCallback(
         (event: MouseEvent<HTMLButtonElement>): void => {
+          event.preventDefault();
+          event.stopPropagation();
           switch (event.detail) {
             case 1:
               onClick();

@@ -27,6 +27,7 @@ import { tdMinWidth } from '../../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../../../shared';
+import { useEventNoEffect } from '@decipad/ui';
 
 interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;
@@ -85,10 +86,10 @@ const DropSourceAndTarget = forwardRef<
       ]}
       ref={ref}
       contentEditable={false}
-      onClick={() => {
+      onClick={useEventNoEffect(() => {
         onSelectColumn?.();
         toggleOpen();
-      }}
+      })}
     >
       <span aria-roledescription="table-header-icon">{icon}</span>
       <span aria-roledescription="table-header-icon-handle">

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css, CSSObject, SerializedStyles } from '@emotion/react';
-import { forwardRef, ReactNode } from 'react';
+import { forwardRef, MouseEvent, ReactNode } from 'react';
 import {
   cssVar,
   grey700,
@@ -232,7 +232,7 @@ type ButtonProps = {
   readonly href?: string;
   readonly tabIndex?: number;
   readonly autoFocus?: boolean;
-  readonly onClick?: () => void;
+  readonly onClick?: (ev: MouseEvent) => void;
   readonly submit?: boolean;
   readonly styles?: SerializedStyles | Parameters<typeof css>[0];
   readonly sameTab?: boolean;
@@ -268,7 +268,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           disabled ? disabledStyles : enabledStyles,
           extraStyles,
         ])}
-        onClick={onClick}
+        onClick={onButtonClick}
         sameTab={sameTab}
         data-testid={testId}
       >
