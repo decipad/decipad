@@ -32,7 +32,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
 
   return (
     <div css={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      <ul>{...varIdentifiers.map((id) => <li>{id[1]}</li>)}</ul>
       <div>
         <OptionsList
           name={externalData?.dataSourceName ?? undefined}
