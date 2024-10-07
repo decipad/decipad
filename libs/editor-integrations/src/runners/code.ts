@@ -27,6 +27,14 @@ export class CodeRunner extends Runner<T, O> {
     return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }
 
+  public intoIntegrationType(): IntegrationTypes.IntegrationTypes {
+    const options = this.assertedOptions();
+    return {
+      type: 'codeconnection',
+      ...options.runner,
+    };
+  }
+
   constructor(id: string, opts: PartialOptions<T, O>) {
     super(id, opts);
     this.options.runner.code ??= codePlaceholder();

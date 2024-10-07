@@ -24,6 +24,13 @@ export class GSheetRunner extends Runner<T, O> {
 
     return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }
+  public intoIntegrationType(): IntegrationTypes.IntegrationTypes {
+    const options = this.assertedOptions();
+    return {
+      type: 'gsheets',
+      ...options.runner,
+    };
+  }
 
   private getDataURL(
     sheetId: string,

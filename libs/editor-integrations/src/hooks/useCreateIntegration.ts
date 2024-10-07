@@ -137,11 +137,7 @@ export const useCreateIntegration = (
 
   const onCreateIntegrationCallback = useCallback(
     (state: ConnectionProps) => {
-      const newIntegration = getNewIntegration(
-        state.connectionType,
-        state.varName,
-        runner
-      );
+      const newIntegration = getNewIntegration(state.varName, runner);
 
       async function onCreateIntegration() {
         const newBlock = await onBeforeCreateIntegration(newIntegration);

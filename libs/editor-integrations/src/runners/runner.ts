@@ -4,7 +4,7 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
-import { TypeMap } from 'libs/editor-types/src/integrations';
+import { IntegrationTypes, TypeMap } from 'libs/editor-types/src/integrations';
 
 type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
@@ -158,6 +158,7 @@ export abstract class Runner<
   protected abstract fetchData(): Promise<Uint8Array>;
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
+  public abstract intoIntegrationType(): IntegrationTypes;
 
   public async import(): Promise<string> {
     assert(!!this.name);

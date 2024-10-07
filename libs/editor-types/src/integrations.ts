@@ -34,7 +34,7 @@ export interface CSVIntegration {
   csvUrl: string;
 }
 
-type IntegrationTypes =
+export type IntegrationTypes =
   | CodeBlockIntegration
   | SQLBlockIntegration
   | NotionBlockIntegration
