@@ -47,6 +47,8 @@ export interface Type {
 
   tree: Type[] | undefined;
 
+  trendOf: Type | undefined;
+
   // Set to true when the type is still pending inference
   pending: boolean;
 
@@ -72,6 +74,7 @@ export interface Type {
   isScalar(type: PrimitiveTypeName): Promise<Type>;
   isColumn(): Promise<Type>;
   isTree(): Promise<Type>;
+  isTrend(): Promise<Type>;
   isFunction(): Promise<Type>;
   isTable(): Promise<Type>;
   isTableOrRow(): Promise<Type>;
