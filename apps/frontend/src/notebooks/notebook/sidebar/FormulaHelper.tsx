@@ -24,6 +24,7 @@ import {
   p14Medium,
   p14Regular,
   scrollbars,
+  useEventNoEffect,
 } from '@decipad/ui';
 import * as btnStyles from '@decipad/ui/src/shared/atoms/Button/Button';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -453,12 +454,12 @@ const FormulaItem: FC<FormulaItemProps> = (props) => {
             <Button
               size="extraSlim"
               type="text"
-              onClick={(ev) => {
-                ev.stopPropagation();
-                ev.preventDefault();
-                setOpen(false);
-                props.onInsert && props.onInsert(props.ident);
-              }}
+              onClick={useEventNoEffect(
+                useCallback(() => {
+                  setOpen(false);
+                  props.onInsert?.(props.ident);
+                }, [props])
+              )}
             >
               Insert
             </Button>

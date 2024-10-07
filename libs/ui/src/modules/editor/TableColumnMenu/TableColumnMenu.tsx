@@ -15,7 +15,6 @@ import { css } from '@emotion/react';
 import { cssVar, p12Medium } from 'libs/ui/src/primitives';
 import {
   ComponentProps,
-  MouseEvent,
   ReactNode,
   useCallback,
   useMemo,
@@ -49,6 +48,7 @@ import { getFormulaType } from '../../../utils/table';
 import { UnitMenuItem, UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 import { useComputer } from '@decipad/editor-hooks';
+import { useEventNoEffect } from 'libs/ui/src/utils/useEventNoEffect';
 
 const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
@@ -133,13 +133,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     }
   };
 
-  const onTriggerClick = useCallback(
-    (ev: MouseEvent) => {
-      ev.preventDefault();
-      ev.stopPropagation();
+  const onTriggerClick = useEventNoEffect(
+    useCallback(() => {
       onChangeOpen?.(true);
-    },
-    [onChangeOpen]
+    }, [onChangeOpen])
   );
 
   return (
