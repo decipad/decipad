@@ -15,7 +15,6 @@ import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { SmartCell } from '../SmartCell';
 import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
 import { DataViewTableHeader } from '../DataViewTableHeader/DataViewTableHeader';
-import { Value } from '@decipad/language-types';
 import { Unknown } from '@decipad/language-interfaces';
 
 export interface DataViewLayoutProps {
