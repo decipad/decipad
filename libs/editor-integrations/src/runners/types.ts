@@ -241,11 +241,21 @@ const getVariablesFromComputer = (computer: Computer): Record<string, any> => {
         resultMap[varName] = valOf;
         break;
       }
+      case 'date': {
+        if (typeof res.result.value !== 'bigint') {
+          break;
+        }
+        const date = new Date(Number(res.result.value));
+        resultMap[varName] = date;
+      }
     }
   }
 
   return resultMap;
 };
+
+// Matches on {{var_name}} etc.
+export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g;
 
 export class LegacyRunner
   extends GenericContainerRunner
@@ -346,9 +356,7 @@ export class LegacyRunner
       const computer = getNotebookStore(this.padId!).getState().computer!;
       const variables = getVariablesFromComputer(computer);
 
-      const identifiers = [
-        ...this.query.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g),
-      ];
+      const identifiers = [...this.query.matchAll(varIdentifierRegex)];
 
       const newQuery = identifiers.reduce((query, identifier) => {
         const variableName = identifier[1];
@@ -358,17 +366,33 @@ export class LegacyRunner
         }
         const fullMatch = identifier[0];
 
-        // check that variable has the right type
-        if (
-          typeof variable !== 'string' &&
-          typeof variable !== 'number' &&
-          typeof variable !== 'boolean'
-        ) {
-          throw new Error(`Variable ${variableName} has wrong type.`);
+        let variableString: string;
+        switch (typeof variable) {
+          case 'string': {
+            variableString = `'${variable.replace(/'/g, "''")}'`;
+            break;
+          }
+          case 'number':
+          case 'boolean': {
+            variableString = variable.toString();
+            break;
+          }
+          // @ts-ignore: no-switch-case-fall-through
+          case 'object': {
+            if ((variable as any) instanceof Date) {
+              variableString = `'${(variable as Date).toISOString()}'`;
+              break;
+            }
+          }
+          default: {
+            throw new Error(`Variable ${variableName} has wrong type.`);
+          }
         }
-        return `${query.slice(0, identifier.index)}${variable}${query.slice(
-          identifier.index + fullMatch.length
-        )}`;
+
+        return `${query.slice(
+          0,
+          identifier.index
+        )}${variableString}${query.slice(identifier.index + fullMatch.length)}`;
       }, this.query);
 
       const unsubPromise = worker.subscribe(
