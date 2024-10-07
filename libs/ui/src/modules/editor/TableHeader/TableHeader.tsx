@@ -27,7 +27,7 @@ import { tdMinWidth } from '../../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../../../shared';
-import { useEventNoEffect } from '@decipad/ui';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;
