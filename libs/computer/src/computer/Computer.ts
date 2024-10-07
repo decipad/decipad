@@ -93,6 +93,7 @@ import {
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
+import { ComputingBlockState } from '../internalTypes';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -121,7 +122,10 @@ export class Computer implements ComputerInterface {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public readonly results = this.resultStreams.global;
-  private flushedSubject = new BehaviorSubject<boolean>(true);
+  private readonly computing = new BehaviorSubject<
+    ComputingBlockState | undefined
+  >(undefined);
+  private readonly flushedSubject = new BehaviorSubject<boolean>(true);
 
   private deltaQueue = fnQueue({
     onError: (err) => {
@@ -358,6 +362,17 @@ export class Computer implements ComputerInterface {
   getVarBlockId(varName: string): string | undefined {
     return this.getVarBlock(varName)?.id;
   }
+
+  computing$ = listenerHelper<
+    ComputingBlockState | undefined,
+    [blockId?: string],
+    ComputingBlockState | undefined
+  >(this.computing, (state, blockId) => {
+    if (!blockId) {
+      return state;
+    }
+    return state?.[0] === blockId ? state : undefined;
+  });
 
   results$ = listenerHelper(this.results, identity);
 
