@@ -457,14 +457,6 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     await testUser.page.locator('#upload-json-credentials').click();
 
-    /*
-    await testUser.page
-      .locator('#upload-json-credentials')
-      .setInputFiles(
-        '/Users/decipad/Downloads/decipad-434509-696e2a95c0fe.json'
-      );
-*/
-
     const base64Data = process.env.GOOGLE_BIGQUERY_CREDENTIALS as string;
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
