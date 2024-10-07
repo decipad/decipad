@@ -123,7 +123,11 @@ export const useCreateIntegration = (
         properties: childlessNode,
         newProperties: {
           ...childlessNode,
-          isFirstRowHeader: runner.options.importer.isFirstHeaderRow,
+          isFirstRowHeader:
+            'isFirstHeaderRow' in runner.options.importer &&
+            typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+              ? runner.options.importer.isFirstHeaderRow
+              : false,
           typeMappings: runner.types,
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
