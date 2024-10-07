@@ -66,9 +66,7 @@ export const createDatabaseClient = (
         host: url.hostname,
         port: !url.port ? undefined : Number(url.port),
         database: url.pathname.substring(1),
-        // ssl: {
-        //   rejectUnauthorized: false,
-        // },
+        ssl: true,
       },
     };
     return [knex(clientConfig), clientConfig];
