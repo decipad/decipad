@@ -5,7 +5,7 @@ import type {
 import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
 import { assertInstanceOf } from '@decipad/utils';
 import { Runner } from '../runners/runner';
-import { CodeRunner, CSVRunner, NotionRunner } from '../runners';
+import { CodeRunner, CSVRunner, GSheetRunner, NotionRunner } from '../runners';
 import { SQLRunner } from '../runners/mysql';
 
 export function getNotionDbLink(url: string): string | undefined {
@@ -97,11 +97,12 @@ export function getNewIntegration(
     }
 
     case 'gsheets': {
-      // assertInstanceOf(runner, LegacyRunner);
+      assertInstanceOf(runner, GSheetRunner);
+      const options = runner.assertedOptions();
 
       defaultBlock.integrationType = {
         type: 'gsheets',
-        spreadsheetUrl: 'FIXME',
+        spreadsheetUrl: options.runner.spreadsheetUrl,
         // runner.getProxy() != null
         //  ? `${runner.getProxy()!}?url=${runner.getUrl()}`
         //  : runner.getUrl(),
