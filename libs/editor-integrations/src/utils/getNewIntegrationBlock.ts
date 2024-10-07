@@ -34,7 +34,7 @@ function getDefaultBlock(
     children: [{ text: varName }],
     typeMappings: runner.types,
     timeOfLastRun: null,
-    hiddenColumns: runner.hiddenColumns,
+    hiddenColumns: runner.hiddenColumns ?? [],
     isFirstRowHeader:
       'isFirstHeaderRow' in runner.options.importer &&
       typeof runner.options.importer.isFirstHeaderRow === 'boolean'

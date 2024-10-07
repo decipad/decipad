@@ -51,18 +51,27 @@ export abstract class Runner<
 
   protected padId: string;
   public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
+  public hiddenColumns: PartialOptions<T, O>['hiddenColumns'];
 
   private _nameToColumnId: Record<string, string | undefined> | undefined =
     undefined;
 
   constructor(
     id: string,
-    { name, types, importer, padId, runner }: PartialOptions<T, O>
+    {
+      name,
+      types,
+      importer,
+      padId,
+      runner,
+      hiddenColumns,
+    }: PartialOptions<T, O>
   ) {
     this.name = name;
     this._id = id;
 
     this.options = { importer, runner };
+    this.hiddenColumns = hiddenColumns;
     this.padId = padId;
 
     if (types != null) {
