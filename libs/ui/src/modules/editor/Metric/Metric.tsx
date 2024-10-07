@@ -12,8 +12,6 @@ import {
 import { AvailableSwatchColor } from '../../../utils';
 import { ArrowUp2 } from 'libs/ui/src/icons';
 
-// Contains TODO's
-
 const bottomBarSize = 2;
 
 const wrapperStyles = css({
@@ -54,7 +52,6 @@ export const Metric = ({
 
   return (
     <div
-      // TODO: Why is this here? Copied from VariableEditor.
       aria-roledescription="column-content"
       css={[
         wrapperStyles,
