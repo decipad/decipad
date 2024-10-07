@@ -12,7 +12,7 @@ export interface ConnectionProps {
 
   connectionType: ImportElementSource;
 
-  runner: Runner<any, any>;
+  runner: Runner;
   onRun: () => void;
 
   externalData?: ExternalDataSourceFragmentFragment;
