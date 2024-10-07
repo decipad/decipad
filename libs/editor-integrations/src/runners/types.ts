@@ -359,6 +359,10 @@ export class LegacyRunner
       const identifiers = [...this.query.matchAll(varIdentifierRegex)];
 
       const newQuery = identifiers.reduce((query, identifier) => {
+        const offset = identifier.index;
+        if (offset === undefined) {
+          return query;
+        }
         const variableName = identifier[1];
         const variable = variables[variableName];
         if (!variable) {
@@ -377,22 +381,22 @@ export class LegacyRunner
             variableString = variable.toString();
             break;
           }
-          // @ts-ignore: no-switch-case-fall-through
           case 'object': {
             if ((variable as any) instanceof Date) {
               variableString = `'${(variable as Date).toISOString()}'`;
               break;
             }
+
+            throw new Error(`Variable ${variableName} has wrong type.`);
           }
           default: {
             throw new Error(`Variable ${variableName} has wrong type.`);
           }
         }
 
-        return `${query.slice(
-          0,
-          identifier.index
-        )}${variableString}${query.slice(identifier.index + fullMatch.length)}`;
+        return `${query.slice(0, offset)}${variableString}${query.slice(
+          offset + fullMatch.length
+        )}`;
       }, this.query);
 
       const unsubPromise = worker.subscribe(

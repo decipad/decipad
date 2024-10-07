@@ -27,7 +27,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const conn = useWorkspaceConnections(workspaceId, SQL);
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.getQuery());
-  const [varIdentifiers, setVarIdentifiers] = useState<RegExpExecArray[]>([]);
+  const [varIdentifiers, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
   const { info, onExecute } = useExecutionContext();
 
   return (
