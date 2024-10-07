@@ -4,7 +4,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -12,11 +12,7 @@ import {
   insertDataViewBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
-import {
-  useComputer,
-  useNodePath,
-  usePathMutatorCallback,
-} from '@decipad/editor-hooks';
+import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
   MarkType,
   MyElement,
@@ -34,7 +30,6 @@ import {
   useNotebookMetaData,
   useResourceUsage,
 } from '@decipad/react-contexts';
-import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
