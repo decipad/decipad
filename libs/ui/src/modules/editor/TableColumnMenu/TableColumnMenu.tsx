@@ -133,11 +133,9 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
     }
   };
 
-  const onTriggerClick = useEventNoEffect(
-    useCallback(() => {
-      onChangeOpen?.(true);
-    }, [onChangeOpen])
-  );
+  const onTriggerClick = useCallback(() => {
+    onChangeOpen?.(true);
+  }, [onChangeOpen]);
 
   return (
     <div contentEditable={false} css={tableColumnMenuStyles}>
