@@ -280,7 +280,10 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   notebook: { id, name },
                 }).$;
                 return (
-                  <Styled.NotebookWrapper key={`notebook-item-${notebook.id}`}>
+                  <Styled.NotebookWrapper
+                    key={`notebook-item-${notebook.id}`}
+                    isSelected={notebook.id === notebookId}
+                  >
                     <Anchor href={href}>
                       <Styled.ItemWrapper>
                         <Styled.IconWrapper>
