@@ -19,6 +19,7 @@ import {
   inlineStyles,
   variableNameContainerStyles,
 } from './styles';
+import { Spinner } from 'libs/ui/src/shared';
 
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;
@@ -34,11 +35,13 @@ interface CodeLineStructuredProps {
   readonly unitPicker: ReactNode;
   readonly readOnly?: boolean;
   readonly insideLayout?: boolean;
+  readonly computing?: boolean;
 }
 
 export const CodeLineStructured = ({
   highlight = false,
   result,
+  computing = false,
   syntaxError,
   onDragStartInlineResult,
   onDragStartCell,
@@ -156,6 +159,7 @@ export const CodeLineStructured = ({
           </div>
         </code>
       </div>
+      {computing ? <Spinner /> : null}
       {showResult && <div css={showResult}>{expanded}</div>}
     </StructuredInputLines>
   );

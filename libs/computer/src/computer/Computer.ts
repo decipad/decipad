@@ -4,6 +4,7 @@ import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
 import {
   concatMap,
   distinctUntilChanged,
+  filter,
   map,
   switchMap,
 } from 'rxjs/operators';
@@ -122,7 +123,7 @@ export class Computer implements ComputerInterface {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public readonly results = this.resultStreams.global;
-  private readonly computing = new BehaviorSubject<
+  public readonly computing = new BehaviorSubject<
     ComputingBlockState | undefined
   >(undefined);
   private readonly flushedSubject = new BehaviorSubject<boolean>(true);
@@ -367,12 +368,32 @@ export class Computer implements ComputerInterface {
     ComputingBlockState | undefined,
     [blockId?: string],
     ComputingBlockState | undefined
-  >(this.computing, (state, blockId) => {
-    if (!blockId) {
-      return state;
+  >(
+    (blockId) => {
+      if (blockId) {
+        const observable = this.computing.pipe(
+          filter((v) => v?.[0] === blockId)
+        );
+        const subject = new BehaviorSubject<ComputingBlockState | undefined>(
+          undefined
+        );
+        const sub = observable.subscribe(subject);
+        const oldUnsubscribe = subject.unsubscribe.bind(subject);
+        subject.unsubscribe = () => {
+          sub.unsubscribe();
+          oldUnsubscribe();
+        };
+        return subject;
+      }
+      return this.computing;
+    },
+    (state, blockId) => {
+      if (!blockId) {
+        return state;
+      }
+      return state?.[0] === blockId ? state : undefined;
     }
-    return state?.[0] === blockId ? state : undefined;
-  });
+  );
 
   results$ = listenerHelper(this.results, identity);
 

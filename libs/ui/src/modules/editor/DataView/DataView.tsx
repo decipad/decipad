@@ -92,6 +92,7 @@ interface DataViewProps {
   readonly onChangeAlternateRotation: (alternateRotation: boolean) => void;
   children: ReactNode;
   data: ReactNode;
+  computing?: boolean;
 }
 
 export const DataView: FC<DataViewProps> = ({
@@ -100,6 +101,7 @@ export const DataView: FC<DataViewProps> = ({
   icon,
   color,
   empty,
+  computing,
 
   onChangeVariableName = noop,
   onChangeIcon = noop,
@@ -209,9 +211,8 @@ export const DataView: FC<DataViewProps> = ({
                 </thead>
                 <tbody aria-roledescription="data view data">{data}</tbody>
               </table>
-            ) : variableName ? (
-              <Spinner />
             ) : null}
+            {computing ? <Spinner /> : null}
             {variableName && addNewColumnComponent}
           </div>
         </div>
