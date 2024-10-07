@@ -505,18 +505,18 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     await testUser.page.keyboard.type(
       `
-      -- This query shows a list of the daily top Google Search terms for the specified date range.
+      -- This query shows a list of the daily top Google Search terms.
 SELECT
    refresh_date AS Day,
    term AS Top_Term,
-   rank
-   -- These search terms are in the top 25 in the US each day.
+       -- These search terms are in the top 25 in the US each day.
+   rank,
 FROM \`bigquery-public-data.google_trends.top_terms\`
 WHERE
    rank = 1
-   -- Choose only the top term each day.
-   AND refresh_date BETWEEN '2024-09-19' AND '2024-10-02'
-   -- Filter to the specified date range.
+       -- Choose only the top term each day.
+   AND refresh_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 2 WEEK)
+       -- Filter to the last 2 weeks.
 GROUP BY Day, Top_Term, rank
 ORDER BY Day DESC
    -- Show the days in reverse chronological order.
