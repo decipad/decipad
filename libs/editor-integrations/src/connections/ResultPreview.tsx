@@ -11,6 +11,7 @@ import {
 import { Settings } from 'libs/ui/src/icons';
 import {
   ChangeVariableTypeButton,
+  LiveCodeNameWrapper,
   ResultPreviewTableWrapper,
   ResultPreviewVariableWrapper,
 } from './styles';
@@ -22,6 +23,7 @@ import {
 import { useComputer } from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
+  type: 'create' | 'edit';
   id: string;
   name: string;
   onChangeName: (name: string) => void;
@@ -38,6 +40,7 @@ const ResultPreviewPending: FC = () => {
 
 const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   result,
+  type,
 
   name,
   onChangeName,
@@ -52,9 +55,13 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
-      <LiveCode type="table" meta={[]}>
-        <ContentEditableInput value={name} onChange={onChangeName} />
-      </LiveCode>
+      {type === 'create' && (
+        <LiveCodeNameWrapper>
+          <LiveCode type="table" meta={[]}>
+            <ContentEditableInput value={name} onChange={onChangeName} />
+          </LiveCode>
+        </LiveCodeNameWrapper>
+      )}
       <ConnectionTable
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}

@@ -42,6 +42,7 @@ type ConcreteIntegrationProps = IntegrationProps & {
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
+  type,
   runner,
   onRun,
   onChangeVarName,
@@ -55,11 +56,12 @@ const PortalledPreview: FC<ConnectionProps> = ({
 
   return (
     <ResultPreview
+      type={type}
       id={id}
       name={varName}
       onChangeName={onChangeVarName}
-      onChangeColumnType={(colName, type) => {
-        runner.setColumnType(colName, type);
+      onChangeColumnType={(colName, t) => {
+        runner.setColumnType(colName, t);
         onRun();
       }}
       hiddenColumns={hiddenColumns}
@@ -237,6 +239,7 @@ const useConcreteIntegration = (
     connectionType,
     hiddenColumns,
 
+    type,
     runner,
     onRun: run,
 
@@ -430,21 +433,13 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
-  const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
+  const [existingDataset, _setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
 
   if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <ActiveDataSets
-          workspaceId={props.workspaceId}
-          onSelectDataset={(dataset) => {
-            setExistingDataset(dataset);
-            // For now, this is the only one that can be attached.
-            setConnectionType('csv');
-          }}
-        />
         <p
           css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
         >
