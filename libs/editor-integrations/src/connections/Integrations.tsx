@@ -297,11 +297,7 @@ const useConcreteIntegration = (
       }
 
       for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column]!.isHidden = true;
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
+        newTypes[column] = { isHidden: true };
       }
 
       runner.setTypes(newTypes);
@@ -424,11 +420,10 @@ export const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${
-            set.type === 'attachment'
+          description={`Size: ${set.type === 'attachment'
               ? Math.round(set.dataset.fileSize / 100_000) / 10
               : '0'
-          }MB`}
+            }MB`}
         />
       ))}
     </div>
