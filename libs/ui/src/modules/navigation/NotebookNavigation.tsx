@@ -57,7 +57,7 @@ function CustomDragLayer() {
             }}
           >
             <span
-              css={{
+              style={{
                 height: 16,
                 width: 16,
                 alignItems: 'center',
@@ -67,7 +67,7 @@ function CustomDragLayer() {
               <Sheet />;
             </span>
             <span
-              css={{
+              style={{
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: cssVar('textTitle'),
@@ -88,7 +88,7 @@ function CustomDragLayer() {
 
   return (
     <div
-      css={getDragLayerStyles(
+      style={getDragLayerStyles(
         initialOffset,
         currentOffset,
         mousePosition,

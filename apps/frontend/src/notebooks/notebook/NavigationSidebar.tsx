@@ -81,8 +81,6 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     )
     .filter((item) => itemsTypesForNumberCatalog.includes(item.type));
 
-  console.log('items: ', items);
-
   const sections = data?.workspaces.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
@@ -99,7 +97,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
 
   const filteredNotebooks = useMemo(() => {
-    if (!!search) {
+    if (search) {
       return workspaceNotebooks?.filter((nb) =>
         nb.name.toLowerCase().includes(search)
       );
