@@ -43,39 +43,12 @@ function CustomDragLayer() {
     switch (itemType) {
       case DNDItemTypes.ICON:
         return (
-          <div
-            style={{
-              backgroundColor: cssVar('backgroundDefault'),
-              opacity: 1,
-              color: cssVar('textDefault'),
-              padding: 6,
-              borderRadius: 6,
-              display: 'inline-flex',
-              gap: 4,
-              zIndex: 1000,
-              transform: 'rotate(3deg)',
-            }}
-          >
-            <span
-              style={{
-                height: 16,
-                width: 16,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Sheet />;
-            </span>
-            <span
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: cssVar('textTitle'),
-              }}
-            >
-              {item.title}
-            </span>
-          </div>
+          <Styled.DragDropWrapper>
+            <Styled.DragDropIcon>
+              <Sheet />
+            </Styled.DragDropIcon>
+            <Styled.DragDropTitle>{item.title}</Styled.DragDropTitle>
+          </Styled.DragDropWrapper>
         );
       default:
         return null;
@@ -86,18 +59,14 @@ function CustomDragLayer() {
     return null;
   }
 
-  return (
-    <div
-      style={getDragLayerStyles(
-        initialOffset,
-        currentOffset,
-        mousePosition,
-        isDragging
-      )}
-    >
-      {renderItem()}
-    </div>
+  const dragLayerStyles = getDragLayerStyles(
+    initialOffset,
+    currentOffset,
+    mousePosition,
+    isDragging
   );
+
+  return <div css={dragLayerStyles}>{renderItem()}</div>;
 }
 
 function getDragLayerStyles(
@@ -146,7 +115,12 @@ export const NotebookNavigation: FC<NotebookNavigationProps> = ({
   const [{ isDragging }, drag, preview] = useCustomDrag(
     () => ({
       type: DNDItemTypes.ICON,
-      item: { id, title: name, icon: <Sheet />, color: '#dddddd' },
+      item: {
+        id,
+        title: name,
+        icon: <Sheet />,
+        color: cssVar('backgroundDefault'),
+      },
       end: (item, monitor) => {
         const dropResult = monitor.getDropResult<DropResult>();
         if (item && dropResult) {

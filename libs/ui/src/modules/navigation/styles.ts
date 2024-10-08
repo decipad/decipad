@@ -220,3 +220,29 @@ export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
   width: '100%',
   maxHeight: '220px',
 });
+
+// Drag and Drop
+export const DragDropWrapper = styled.div({
+  backgroundColor: cssVar('backgroundDefault'),
+  opacity: 1,
+  color: cssVar('textDefault'),
+  padding: 6,
+  borderRadius: 6,
+  display: 'inline-flex',
+  gap: 4,
+  zIndex: 1000,
+  transform: 'rotate(3deg)',
+});
+
+export const DragDropIcon = styled.span({
+  height: 16,
+  width: 16,
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+export const DragDropTitle = styled.span({
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textTitle'),
+});
