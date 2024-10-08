@@ -106,7 +106,7 @@ export const Metric = ({
     () =>
       new ResizeObserver(([entry]) => {
         if (entry) {
-          setHeight(entry.contentRect.height);
+          setHeight(entry.borderBoxSize[0].blockSize);
         }
       })
   );
