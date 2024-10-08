@@ -173,9 +173,15 @@ const useConcreteIntegration = (
     return nanoid();
   });
 
-  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(
-    props.integrationBlock?.hiddenColumns ?? []
-  );
+  console.log(props.integrationBlock);
+
+  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
+    if (props.integrationBlock == null) {
+      return [];
+    }
+
+    return Object.entries(props.integrationBlock.typeMappings).filter(([_, v]) => v?.isHidden).map(([k]) => k)
+  });
 
   const runner = useRunner({
     notebookId,
@@ -297,7 +303,11 @@ const useConcreteIntegration = (
       }
 
       for (const column of hiddenColumns) {
-        newTypes[column] = { isHidden: true };
+        if (column in newTypes) {
+          newTypes[column] = { ...newTypes[column], isHidden: true };
+        } else {
+          newTypes[column] = { isHidden: true };
+        }
       }
 
       runner.setTypes(newTypes);
@@ -421,8 +431,8 @@ export const ActiveDataSets: FC<{
           }
           onClick={() => onSelectDataset(set)}
           description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
+            ? Math.round(set.dataset.fileSize / 100_000) / 10
+            : '0'
             }MB`}
         />
       ))}

@@ -64,9 +64,6 @@ export interface IntegrationBlock<
 
   typeMappings: TypeMap;
 
-  // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
-  hiddenColumns: Array<string>;
-
   // TODO: migration to make this present everytime.
   isFirstRowHeader: boolean;
 
