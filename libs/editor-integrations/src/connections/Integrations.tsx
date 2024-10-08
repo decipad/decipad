@@ -212,6 +212,7 @@ const useConcreteIntegration = (
         onExecute((v) => [...v, { status: 'success', ok: true }]);
       })
       .catch((err) => {
+        console.error('error importing:', err);
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
       });
   }, [queries, runner]);
