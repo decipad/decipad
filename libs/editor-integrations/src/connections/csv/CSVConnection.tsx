@@ -47,7 +47,9 @@ export const CSVConnection: FC<ConnectionProps> = ({
         disabled={workspaceDatasets.length === 0}
         selections={selections}
         onSelect={(selection) => {
+          // eslint-disable-next-line no-param-reassign
           runner.options.runner.csvUrl = selection.id;
+          // eslint-disable-next-line no-param-reassign
           runner.resourceName = selection.name;
           onRun();
         }}
@@ -56,6 +58,7 @@ export const CSVConnection: FC<ConnectionProps> = ({
       <UploadCSV
         workspaceId={workspaceId}
         afterUpload={(url) => {
+          // eslint-disable-next-line no-param-reassign
           runner.options.runner.csvUrl = url;
           onRun();
         }}

@@ -133,9 +133,9 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         errorCause: type.errorCause.spec,
         errorLocation: type.node
           ? {
-            start: type.node.start,
-            end: type.node.end,
-          }
+              start: type.node.start,
+              end: type.node.end,
+            }
           : undefined,
       };
     }
@@ -174,7 +174,11 @@ export function deserializeType(type: Type | SerializedType): Type {
           return range(deserializeType(type.rangeOf));
         case 'column':
         case 'materialized-column':
-          return column(deserializeType(type.cellType), type.indexedBy, type.atParentIndex);
+          return column(
+            deserializeType(type.cellType),
+            type.indexedBy,
+            type.atParentIndex
+          );
         case 'materialized-table':
         case 'table': {
           const { columnTypes, columnNames, delegatesIndexTo } = type;

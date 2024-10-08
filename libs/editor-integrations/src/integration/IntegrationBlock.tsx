@@ -1,6 +1,10 @@
-import { getNodeString, getPreviousNode } from '@udecode/plate-common';
+import {
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -25,7 +29,6 @@ import {
   useNotebookMetaData,
   useResourceUsage,
 } from '@decipad/react-contexts';
-import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
@@ -53,7 +56,6 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const [showData, setShowData] = useState(true);
   const { onRefresh, loading, error } = useIntegration(element);
 
   // error handling
@@ -103,18 +105,18 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-      {
-        type: 'button',
-        text: 'Edit',
-        onClick: () => {
-          setSidebar({ type: 'edit-integration' });
-          setIntegrationBlockId(element.id ?? '');
-        },
-        icon: <icons.Edit />,
+    {
+      type: 'button',
+      text: 'Edit',
+      onClick: () => {
+        setSidebar({ type: 'edit-integration' });
+        setIntegrationBlockId(element.id ?? '');
       },
-      ...(!canBePlotted(result)
-        ? []
-        : [
+      icon: <icons.Edit />,
+    },
+    ...(!canBePlotted(result)
+      ? []
+      : [
           {
             type: 'button' as const,
             text: 'Pivot view',
@@ -126,7 +128,7 @@ export const IntegrationBlock: PlateComponent = ({
             onClick: onAddChartViewButtonPress,
           },
         ]),
-    ];
+  ];
 
   const track = useClientEvents();
   const { queries } = useResourceUsage();
@@ -182,17 +184,26 @@ export const IntegrationBlock: PlateComponent = ({
             disabled: queries.hasReachedLimit,
           },
           {
-            children: showData ? <icons.Hide /> : <icons.Show />,
-            onClick: () => {
-              setShowData(!showData);
-              removeFocusFromAllBecauseSlate();
+            children: element.hideResult ? <icons.Show /> : <icons.Hide />,
+            onClick: (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (path) {
+                setNodes(
+                  editor,
+                  { hideResult: !element.hideResult },
+                  { at: path }
+                );
+              }
             },
-            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+            tooltip: `${element.hideResult ? 'Show' : 'Hide'} table`,
           },
         ]}
         result={result}
         resultPreview={
-          result != null ? <CodeResult {...result} isLiveResult /> : null
+          result != null && !element.hideResult ? (
+            <CodeResult {...result} isLiveResult />
+          ) : null
         }
       >
         {children}
