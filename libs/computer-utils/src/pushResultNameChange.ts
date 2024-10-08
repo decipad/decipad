@@ -1,16 +1,18 @@
 import { Computer, ProgramBlock } from '@decipad/computer-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { astNode } from '@decipad/language-utils';
+import { getColumnId } from './pushExternalData';
 
 type Options =
   | {
-      type: 'table';
-    }
+    type: 'table';
+  }
   | {
-      type: 'column';
-      tableName: string;
-      currentColumnName: string;
-    };
+    type: 'column';
+    originalColumnName: string;
+    tableName: string;
+    tableId: string;
+  };
 
 export async function pushResultNameChange(
   computer: Computer,
@@ -57,14 +59,17 @@ export async function pushResultNameChange(
       break;
     }
     case 'column': {
-      const columnId = computer.getVarBlockId(
-        `${options.tableName}.${options.currentColumnName}`
-      );
+      const columnId = getColumnId(options.tableId, options.originalColumnName);
 
-      if (columnId == null) {
-        throw new Error(
-          `Could not find a column with name ${options.tableName}.${options.currentColumnName}`
-        );
+      const columnResult = computer.getBlockIdResult(columnId)!;
+      if (columnResult.type === 'identified-error') {
+        throw new Error("stub");
+      }
+
+      const columnType = columnResult.result.type;
+
+      if (columnType.kind !== 'column' && columnType.kind !== 'materialized-column') {
+        throw new Error("not a table");
       }
 
       const columnBlock: ProgramBlock = {
@@ -78,7 +83,8 @@ export async function pushResultNameChange(
               'table-column-assign',
               astNode('tablepartialdef', options.tableName),
               astNode('coldef', newVarName),
-              astNode('externalref', columnId)
+              astNode('externalref', columnId),
+              columnType.atParentIndex ?? undefined,
             ),
           ],
         },

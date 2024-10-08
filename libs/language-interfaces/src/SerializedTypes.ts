@@ -37,6 +37,7 @@ export type Column = {
   readonly kind: 'column';
   readonly indexedBy: string | null;
   readonly cellCount?: number;
+  readonly atParentIndex: number | null;
   cellType: SerializedType;
 } & Common;
 
@@ -44,6 +45,7 @@ export type MaterializedColumn = {
   readonly kind: 'materialized-column';
   readonly indexedBy: string | null;
   readonly cellType: SerializedType;
+  readonly atParentIndex: number | null;
 } & Common;
 
 export type Table = {
@@ -85,17 +87,17 @@ export type Trend = {
 // Non-groups
 export type Number =
   | ({
-      readonly kind: 'number';
-      unit?: Unit[] | null;
-      readonly numberError?: 'month-day-conversion';
-      readonly numberFormat?: null;
-    } & Common)
+    readonly kind: 'number';
+    unit?: Unit[] | null;
+    readonly numberError?: 'month-day-conversion';
+    readonly numberFormat?: null;
+  } & Common)
   | ({
-      readonly kind: 'number';
-      readonly numberFormat: AST.NumberFormat;
-      readonly unit?: null;
-      readonly numberError?: null;
-    } & Common);
+    readonly kind: 'number';
+    readonly numberFormat: AST.NumberFormat;
+    readonly unit?: null;
+    readonly numberError?: null;
+  } & Common);
 export type Boolean = { readonly kind: 'boolean' } & Common;
 export type String = { readonly kind: 'string' } & Common;
 export type Date = {
