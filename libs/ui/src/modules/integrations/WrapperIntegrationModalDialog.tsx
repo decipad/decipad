@@ -61,10 +61,10 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
       </div>
       <div css={allChildrenStyles}>{children}</div>
       {sqlProps && (
-        <div>
+        <div css={paramsContainerStyles}>
           {sqlProps.sqlQueryParameters.map((parameter) => {
             return (
-              <div>
+              <div css={paramContainerStyles}>
                 <h2>{parameter.name}</h2>
                 <select
                   value={
@@ -164,14 +164,12 @@ const titleStyles = css([
 
 const childrenStyles = css({
   width: '100%',
-  flexGrow: 1,
   display: 'flex',
   flexDirection: 'column',
 });
 
 const mapChildrenStyles = css({
   overflow: 'auto',
-  height: '100%',
 });
 
 export const dividerStyles = css({
@@ -197,3 +195,12 @@ const connectStyles = css({
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);
 
 const continueButtonWrapperStyles = css(connectStyles, buttonWrapperStyles);
+
+const paramsContainerStyles = css({
+  width: '100%',
+});
+const paramContainerStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+});

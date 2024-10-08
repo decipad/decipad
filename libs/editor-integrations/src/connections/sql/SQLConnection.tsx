@@ -71,7 +71,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
         code={query}
         setCode={(q) => {
           runner.options.runner.query = q;
-          const matches = q.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g);
+          const matches = q.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi);
           const matchStrings = new Set(
             [...matches].map((match) => {
               return match[1];
