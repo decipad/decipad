@@ -10,6 +10,6 @@ export interface TrendValue extends Value {
 export const isTrendValue = (value: unknown): value is TrendValue =>
   value != null &&
   typeof value === 'object' &&
-  (value as TrendValue).first !== undefined &&
-  (value as TrendValue).last !== undefined &&
-  (value as TrendValue).diff !== undefined;
+  Object.hasOwn(value, 'first') &&
+  Object.hasOwn(value, 'last') &&
+  Object.hasOwn(value, 'diff');

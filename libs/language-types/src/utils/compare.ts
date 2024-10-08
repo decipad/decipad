@@ -113,11 +113,17 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
       }
       return 0;
     }
-    if (Value.isTrendValue(a) && Value.isTrendValue(b)) {
-      return a.diff?.compare(b.diff ?? ZERO) ?? 0;
-    }
 
     return lengthComparison;
+  }
+
+  if (Value.isTrendValue(a) && Value.isTrendValue(b)) {
+    return (
+      (a.diff?.compare(b.diff ?? ZERO) ||
+        a.first?.compare(b.last ?? ZERO) ||
+        a.first?.compare(b.last ?? ZERO)) ??
+      1
+    );
   }
 
   return 1;
