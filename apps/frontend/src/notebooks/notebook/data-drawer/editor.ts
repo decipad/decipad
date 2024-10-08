@@ -271,9 +271,10 @@ type UseEditorDataDrawerReturn = {
 export const useEditingDataDrawer = (
   editingId: string
 ): UseEditorDataDrawerReturn => {
-  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
+  const [sidebar, setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
+    s.setIntegrationBlockId
   ]);
 
   const [computer, controller] = useNotebookWithIdState(
@@ -344,8 +345,7 @@ export const useEditingDataDrawer = (
     if (
       node.type === ELEMENT_CODE_LINE ||
       node.type === ELEMENT_TABLE ||
-      node.type === ELEMENT_DATA_VIEW ||
-      node.type === ELEMENT_INTEGRATION
+      node.type === ELEMENT_DATA_VIEW
     ) {
       onCloseDataDrawer();
 
@@ -360,6 +360,15 @@ export const useEditingDataDrawer = (
       }
 
       htmlElement.scrollIntoView();
+    } else if (node.type === ELEMENT_INTEGRATION) {
+      // Cursed.
+      //
+      // To avoid changing default behavior of left sidebar item onClick
+      setSidebar({ type: 'edit-integration' });
+      setIntegrationBlockId(node.id!);
+
+      onCloseDataDrawer();
+      return;
     }
 
     const { apply, normalize } = codeEditor;
@@ -419,7 +428,7 @@ export const useEditingDataDrawer = (
       resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
       isResetting.current = false;
     };
-  }, [codeEditor, controller, block, editingId, toast, onCloseDataDrawer]);
+  }, [setIntegrationBlockId, setSidebar, codeEditor, controller, block, editingId, toast, onCloseDataDrawer]);
 
   const ref = useActiveElement(() => {
     codeEditor.deselect();
