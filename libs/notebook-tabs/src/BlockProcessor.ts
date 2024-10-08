@@ -127,9 +127,11 @@ export class BlockProcessor {
         return;
       }
 
-      const dirtyOnes = this.DirtyBlocksSet.values() as Iterable<AnyElement>;
+      const dirtyOnes = [
+        ...this.DirtyBlocksSet.values(),
+      ] as Iterable<AnyElement>;
       this.DirtyBlocksSet.clear();
-      const removedOnes = this.RemovedNodes;
+      const removedOnes = [...this.RemovedNodes];
       this.RemovedNodes = [];
 
       const changedProgram = await editorToProgram(
