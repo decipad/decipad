@@ -81,6 +81,8 @@ export abstract class Runner<
     currentColumnName: string,
     desiredColumnName: string
   ): Promise<void> {
+    assert(this._nameToColumnId != null);
+
     const sanitizedColumnName = desiredColumnName.replaceAll(
       /[^A-z0-9_-]/g,
       ''
@@ -104,12 +106,15 @@ export abstract class Runner<
 
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, sanitizedColumnName, {
+    await pushResultNameChange(computer, this.id, sanitizedColumnName, {
       type: 'column',
       originalColumnName: columnId,
       tableId: this.id,
       tableName: this.name!,
     });
+
+    delete this._nameToColumnId[currentColumnName]
+    this._nameToColumnId[sanitizedColumnName] = columnId;
   }
 
   public setTypes(types: TypeMap): void {
