@@ -9,6 +9,7 @@ describe('contract operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -60,6 +61,7 @@ describe('contract operators', () => {
                     "inferredType": Type {
                       "anythingness": false,
                       "atParentIndex": null,
+                      "cellCount": undefined,
                       "cellType": null,
                       "columnNames": null,
                       "columnTypes": null,
@@ -85,6 +87,7 @@ describe('contract operators', () => {
                       "rowIndexName": null,
                       "symbol": null,
                       "tree": undefined,
+                      "trendOf": undefined,
                       "type": "number",
                       "unit": null,
                       Symbol(immer-draftable): true,
@@ -133,6 +136,7 @@ describe('contract operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,

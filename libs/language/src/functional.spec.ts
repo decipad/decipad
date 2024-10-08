@@ -626,6 +626,7 @@ ${'' /* Get capital needed */}
           "CapitalNeeded": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -651,6 +652,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -677,6 +679,7 @@ ${'' /* Get capital needed */}
           "CumulativeMonthlyExpenses": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -702,6 +705,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -728,6 +732,7 @@ ${'' /* Get capital needed */}
           "CumulativeMonthlyRevenue": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -753,6 +758,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -779,6 +785,7 @@ ${'' /* Get capital needed */}
           "IPOTargetMonthlyRevenue": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -804,6 +811,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -830,6 +838,7 @@ ${'' /* Get capital needed */}
           "InitialMonthlyRevenue": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -855,6 +864,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -881,6 +891,7 @@ ${'' /* Get capital needed */}
           "MonthlyExpenses": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -906,6 +917,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -932,6 +944,7 @@ ${'' /* Get capital needed */}
           "MonthlyRevenueGrowthRate": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -957,6 +970,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -964,6 +978,7 @@ ${'' /* Get capital needed */}
           "TimeToIPO": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -989,6 +1004,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -996,6 +1012,7 @@ ${'' /* Get capital needed */}
           "TimeToProfitability": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -1021,6 +1038,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -1653,6 +1671,7 @@ ${'' /* Get capital needed */}
           "type": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": [
               "Year",
@@ -1662,6 +1681,7 @@ ${'' /* Get capital needed */}
               Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": null,
                 "columnNames": null,
                 "columnTypes": null,
@@ -1687,6 +1707,7 @@ ${'' /* Get capital needed */}
                 "rowIndexName": null,
                 "symbol": null,
                 "tree": undefined,
+                "trendOf": undefined,
                 "type": null,
                 "unit": null,
                 Symbol(immer-draftable): true,
@@ -1694,6 +1715,7 @@ ${'' /* Get capital needed */}
               Type {
                 "anythingness": false,
                 "atParentIndex": null,
+                "cellCount": undefined,
                 "cellType": null,
                 "columnNames": null,
                 "columnTypes": null,
@@ -1719,6 +1741,7 @@ ${'' /* Get capital needed */}
                 "rowIndexName": null,
                 "symbol": null,
                 "tree": undefined,
+                "trendOf": undefined,
                 "type": "number",
                 "unit": null,
                 Symbol(immer-draftable): true,
@@ -1746,6 +1769,7 @@ ${'' /* Get capital needed */}
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": null,
             "unit": null,
             Symbol(immer-draftable): true,
@@ -1810,6 +1834,7 @@ describe('column assignment integration', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": [
             "A",
@@ -1819,6 +1844,7 @@ describe('column assignment integration', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1844,6 +1870,7 @@ describe('column assignment integration', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
+              "trendOf": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -1851,6 +1878,7 @@ describe('column assignment integration', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -1876,6 +1904,7 @@ describe('column assignment integration', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
+              "trendOf": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -1903,6 +1932,7 @@ describe('column assignment integration', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -1986,6 +2016,7 @@ describe('column assignment integration', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -1998,7 +2029,7 @@ describe('column assignment integration', () => {
           "functionScopeDepth": undefined,
           "functionness": false,
           "indexName": null,
-          "indexedBy": null,
+          "indexedBy": "T1",
           "node": null,
           "nothingness": false,
           "numberError": null,
@@ -2011,6 +2042,7 @@ describe('column assignment integration', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2042,9 +2074,11 @@ describe('previous', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": 1,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -2070,6 +2104,7 @@ describe('previous', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -2098,6 +2133,7 @@ describe('previous', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2141,9 +2177,11 @@ describe('previous', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": 1,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -2169,6 +2207,7 @@ describe('previous', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -2197,6 +2236,7 @@ describe('previous', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2240,9 +2280,11 @@ describe('previous', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": 1,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -2268,6 +2310,7 @@ describe('previous', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -2296,6 +2339,7 @@ describe('previous', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2343,9 +2387,11 @@ describe('multi-dim ops', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -2371,6 +2417,7 @@ describe('multi-dim ops', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -2432,6 +2479,7 @@ describe('multi-dim ops', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -2485,12 +2533,15 @@ describe('multi-dim ops', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": 2,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -2516,6 +2567,7 @@ describe('multi-dim ops', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
+              "trendOf": undefined,
               "type": "number",
               "unit": [
                 {
@@ -2563,6 +2615,7 @@ describe('multi-dim ops', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": null,
             "unit": null,
             Symbol(immer-draftable): true,
@@ -2591,6 +2644,7 @@ describe('multi-dim ops', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,

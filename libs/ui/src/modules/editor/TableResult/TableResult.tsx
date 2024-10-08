@@ -10,7 +10,7 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import { PaginationControl } from '../../../shared';
+import { LoadingIndicator, PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
@@ -104,8 +104,11 @@ export const TableResult: FC<TableResultProps> = ({
   const tableLength =
     useResolved(
       useMemo(
-        () => (isExpectedValueType ? count(all[0]()) : Promise.resolve(0)),
-        [isExpectedValueType, all]
+        () =>
+          isExpectedValueType
+            ? type.rowCount ?? count(all[0]())
+            : Promise.resolve(0),
+        [isExpectedValueType, type.rowCount, all]
       )
     ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
@@ -191,7 +194,7 @@ export const TableResult: FC<TableResultProps> = ({
         }
         body={
           <>
-            {materializedValuesForPage &&
+            {materializedValuesForPage ? (
               Array.from({ length: presentRowCount }, (_, rowIndex) => (
                 <TableRow
                   key={rowIndex}
@@ -227,7 +230,14 @@ export const TableResult: FC<TableResultProps> = ({
                     />
                   ))}
                 </TableRow>
-              ))}
+              ))
+            ) : (
+              <TableRow>
+                <td colSpan={type.columnNames.length}>
+                  <LoadingIndicator />
+                </td>
+              </TableRow>
+            )}
           </>
         }
         footer={

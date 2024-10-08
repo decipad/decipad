@@ -1,10 +1,10 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable complexity */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
-import { nanoid } from 'nanoid';
-import { Subject } from 'rxjs';
+import { Subject, filter } from 'rxjs';
 import type {
   EElement,
   ENode,
@@ -24,6 +24,7 @@ import {
   isEditorNormalizing,
   isElement,
   removeNodes,
+  replaceNodeChildren,
 } from '@udecode/plate-common';
 import {
   AnyElement,
@@ -42,7 +43,7 @@ import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
 } from '@decipad/editor-types';
-import { assertEqual, getDefined } from '@decipad/utils';
+import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
   childIndexForOp,
   translateOpDown,
@@ -57,9 +58,6 @@ import {
   type Path,
   setNormalizing,
 } from 'slate';
-import type { RootEditorController } from './types';
-import { withoutNormalizingEditors } from './withoutNormalizingEditors';
-import stringify from 'json-stringify-safe';
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
 import {
@@ -68,6 +66,12 @@ import {
   SUB_EDITOR_OFFSET,
   TITLE_INDEX,
 } from './constants';
+import { useSyncExternalStore } from 'react';
+import type { RootEditorController } from './types';
+import { withoutNormalizingEditors } from './withoutNormalizingEditors';
+import stringify from 'json-stringify-safe';
+import { nanoid } from 'nanoid';
+import { applyToMirrorAsRoot } from './controller-functions';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
@@ -120,15 +124,21 @@ export class EditorController implements RootEditorController {
 
   private debugPrintMirrorState() {
     // eslint-disable-next-line no-console
-    console.log(
+    console.debug(
       'mirror editor children:',
       stringify(this.mirrorEditor.children)
     );
     // eslint-disable-next-line no-console
-    console.log('title editor children:', stringify(this.titleEditor.children));
+    console.debug(
+      'title editor children:',
+      stringify(this.titleEditor.children)
+    );
     this.tabEditors.forEach((editor, index) => {
       // eslint-disable-next-line no-console
-      console.log(`tab editor ${index} children:`, stringify(editor.children));
+      console.debug(
+        `tab editor ${index} children:`,
+        stringify(editor.children)
+      );
     });
   }
 
@@ -141,6 +151,7 @@ export class EditorController implements RootEditorController {
     titleEditor.apply = (_op) => {
       const op = _op as TOperation;
       if (op.FROM_ROOT) {
+        this.events.next({ type: 'title-change' });
         this.events.next({ type: 'any-change' });
         apply(op);
         return;
@@ -278,6 +289,27 @@ export class EditorController implements RootEditorController {
     return title.children[0].text;
   }
 
+  public useTitle(): string | undefined {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useSyncExternalStore(
+      (listener) => {
+        const sub = this.events
+          .pipe(filter((e) => e.type === 'title-change'))
+          .subscribe(listener);
+
+        return () => sub.unsubscribe();
+      },
+      () => this.getTitle()
+    );
+  }
+
+  public setTitle(title: string) {
+    replaceNodeChildren(this.titleEditor as any, {
+      at: [0],
+      nodes: [{ text: title }],
+    });
+  }
+
   // TEditor methods
   public get children(): NotebookValue {
     return [
@@ -412,13 +444,84 @@ export class EditorController implements RootEditorController {
     }
   }
 
+  private moveNode(op: TMoveNodeOperation): boolean {
+    // we must be moving a tab.
+    if (op.path.length === 1 && op.newPath.length === 1) {
+      this.MoveTab(op);
+      return true;
+    }
+
+    assert(op.path.length !== 0 && op.newPath.length !== 0);
+
+    const [fromIndex] = op.path;
+    const [toIndex] = op.newPath;
+
+    // We are moving an element within the same tab.
+    if (fromIndex === toIndex) {
+      return false;
+    }
+
+    // If the path for both is bigger than 0, but not zero (as asserted above).
+    // We are moving between editors. (Tab or data tab)
+    if (op.path.length > 1 && op.newPath.length > 1) {
+      const nodeToMove = this.getNode(op.path);
+      assert(nodeToMove != null);
+
+      applyToMirrorAsRoot(op, this.mirrorEditor);
+
+      //
+      // We have to use `FROM_ROOT`, otherwise we get a double apply
+      // of both the 'move_node' top level operation and the individual
+      // inserts and deletes.
+      //
+      // @note the title editor doesn't need to be translated down. Hence
+      // the ternary for this check.
+      //
+      this.apply({
+        type: 'insert_node',
+        path: op.newPath,
+        node: nodeToMove as TDescendant,
+        IS_LOCAL: true,
+        FROM_MIRROR: true,
+      });
+
+      this.apply({
+        type: 'remove_node',
+        path: op.path,
+        node: nodeToMove as TDescendant,
+        IS_LOCAL: true,
+        FROM_MIRROR: true,
+      });
+
+      return true;
+    }
+
+    // We use the `newPath` beacuse at this point the mirror editor has already
+    // applied the move operation.
+    const nodeToMove = getNode(this.mirrorEditor, op.newPath);
+    assert(nodeToMove != null);
+
+    const [, translateOp] = translateOpDown(op);
+
+    this.tabEditors[getOffsetIndex(toIndex)].apply({
+      type: 'insert_node',
+      path: translateOp.newPath,
+      node: nodeToMove as TDescendant,
+      FROM_ROOT: true,
+    });
+
+    return true;
+  }
+
   /**
    * Helps declutter the `apply` function.
    * Various error throwing, and its crutial this part works perfectly.
    */
-  private handleTopLevelOps(op: TOperation): boolean {
+  private unsafePerformTopLevelOps(op: TOperation): boolean {
     if (op.type === 'set_selection') return false;
-    if (op.type !== 'move_node' && op.path.length !== 1) return false;
+    if (op.type !== 'move_node' && op.path.length !== 1) {
+      return false;
+    }
 
     if (op.type === 'move_node' && op.path[0] === op.newPath[0]) return false;
 
@@ -448,50 +551,7 @@ export class EditorController implements RootEditorController {
         this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
       }
     } else if (op.type === 'move_node') {
-      const sourceBlock = getNode(this.mirrorEditor, [op.path[0]]);
-      const targetBlock = getNode(this.mirrorEditor, [op.newPath[0]]);
-      if (
-        op.path.length === 1 &&
-        op.newPath.length === 1 &&
-        IsTab(sourceBlock) &&
-        IsTab(targetBlock)
-      ) {
-        this.MoveTab(op);
-        return true;
-      }
-      if (!IsTab(sourceBlock) && !IsTab(targetBlock)) {
-        return true;
-      }
-      if (sourceBlock === targetBlock) {
-        const [tabIndex, translatedOp] = translateOpDown(op);
-        this.tabEditors[tabIndex - 1].apply(translatedOp);
-        return true;
-      }
-      // moving a node from one tab to another
-      const [tabIndex, translatedOp] = translateOpDown(op);
-
-      const sourceNode = getDefined(
-        getNode(this.mirrorEditor, op.newPath)
-      ) as TDescendant;
-
-      const offsetTabIndex = getOffsetIndex(tabIndex);
-
-      if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
-        this.tabEditors[offsetTabIndex].apply({
-          type: 'remove_node',
-          path: translatedOp.path,
-          node: sourceNode,
-          FROM_ROOT: true,
-        });
-      }
-      if (IsTab(targetBlock)) {
-        this.tabEditors[offsetTabIndex].apply({
-          type: 'insert_node',
-          path: translatedOp.newPath,
-          node: sourceNode,
-          FROM_ROOT: true,
-        });
-      }
+      return this.moveNode(op);
     }
 
     return true;
@@ -548,12 +608,14 @@ export class EditorController implements RootEditorController {
   }
 
   private MoveTab(op: TMoveNodeOperation): void {
-    if (op.path[0] === 0 || op.newPath[0] === 0) {
-      return;
-    }
+    assert(op.path.length === 1);
+    assert(op.newPath.length === 1);
 
-    const originalIndex = getOffsetIndex(op.path[0]);
-    const newIndex = getOffsetIndex(op.newPath[0]);
+    const [fromTabIndex] = op.path;
+    const [toTabIndex] = op.newPath;
+
+    const originalIndex = getOffsetIndex(fromTabIndex);
+    const newIndex = getOffsetIndex(toTabIndex);
 
     [this.tabEditors[originalIndex], this.tabEditors[newIndex]] = [
       this.tabEditors[newIndex],
@@ -642,13 +704,17 @@ export class EditorController implements RootEditorController {
   }
 
   private unguardedApply(op: TOperation): void {
+    // console.debug('>>>>>>> EditorController unguardedApply', op);
+
     if (op.FROM_ROOT) {
       return;
     }
 
     this.events.next({ type: 'root-any-change', op });
 
-    const isTopLevel = this.handleTopLevelOps(op);
+    let cleanUp = () => {};
+
+    const isTopLevel = this.unsafePerformTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
       // Remote event to the title (no need to translate down)
@@ -676,15 +742,31 @@ export class EditorController implements RootEditorController {
           throw new Error(`Could not find editor at index ${tabEditorIndex}`);
         }
 
+        /**
+         * Prevent the tabEditor from normalizing before we apply the operation
+         * to the mirror editor. This prevents operations from being applied in
+         * the wrong order and crashing the editor. See TABS.md for sequence
+         * diagram.
+         */
+        const tabEditorIsNormalizing = tabEditor.isNormalizing();
+        tabEditor.setNormalizing(false);
+
+        cleanUp = () => {
+          tabEditor.setNormalizing(tabEditorIsNormalizing);
+          tabEditor.normalize();
+        };
+
         tabEditor.apply(translatedOp);
       }
     }
 
     op.FROM_ROOT = true;
     if (!op.FROM_MIRROR) {
-      // console.log('going to apply to mirror', op);
+      // console.debug('going to apply to mirror', op);
       this.mirrorEditor.apply(op);
     }
+
+    cleanUp();
     // console.log('<<<<<<< EditorController unguardedApply', op);
   }
 

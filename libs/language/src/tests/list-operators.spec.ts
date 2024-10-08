@@ -11,9 +11,11 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -39,6 +41,7 @@ describe('list operators', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -67,6 +70,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -108,6 +112,7 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -133,6 +138,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -154,6 +160,7 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -179,6 +186,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": [
             {
@@ -219,6 +227,7 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -244,6 +253,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": [
             {
@@ -280,62 +290,12 @@ describe('list operators', () => {
   it('countif: counts the true elements in a list', async () => {
     expect(await runCode('countif([true, false, true])'))
       .toMatchInlineSnapshot(`
-      {
-        "meta": undefined,
-        "type": Type {
-          "anythingness": false,
-          "atParentIndex": null,
-          "cellType": null,
-          "columnNames": null,
-          "columnTypes": null,
-          "date": null,
-          "delegatesIndexTo": undefined,
-          "errorCause": null,
-          "functionArgNames": undefined,
-          "functionBody": undefined,
-          "functionName": undefined,
-          "functionScopeDepth": undefined,
-          "functionness": false,
-          "indexName": null,
-          "indexedBy": null,
-          "node": null,
-          "nothingness": false,
-          "numberError": null,
-          "numberFormat": null,
-          "pending": false,
-          "rangeOf": null,
-          "rowCellNames": null,
-          "rowCellTypes": null,
-          "rowCount": undefined,
-          "rowIndexName": null,
-          "symbol": null,
-          "tree": undefined,
-          "type": "number",
-          "unit": null,
-          Symbol(immer-draftable): true,
-        },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-      }
-    `);
-  });
-
-  it('sorts a list', async () => {
-    expect(await runCode('sort([2, -1, 11])')).toMatchInlineSnapshot(`
-      {
-        "meta": {
-          "labels": undefined,
-        },
-        "type": Type {
-          "anythingness": false,
-          "atParentIndex": null,
-          "cellType": Type {
+        {
+          "meta": undefined,
+          "type": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -361,6 +321,61 @@ describe('list operators', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
+            "type": "number",
+            "unit": null,
+            Symbol(immer-draftable): true,
+          },
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+        }
+      `);
+  });
+
+  it('sorts a list', async () => {
+    expect(await runCode('sort([2, -1, 11])')).toMatchInlineSnapshot(`
+      {
+        "meta": {
+          "labels": undefined,
+        },
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": Type {
+            "anythingness": false,
+            "atParentIndex": null,
+            "cellCount": undefined,
+            "cellType": null,
+            "columnNames": null,
+            "columnTypes": null,
+            "date": null,
+            "delegatesIndexTo": undefined,
+            "errorCause": null,
+            "functionArgNames": undefined,
+            "functionBody": undefined,
+            "functionName": undefined,
+            "functionScopeDepth": undefined,
+            "functionness": false,
+            "indexName": null,
+            "indexedBy": null,
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "pending": false,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowCount": undefined,
+            "rowIndexName": null,
+            "symbol": null,
+            "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -389,6 +404,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -426,9 +442,11 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -454,6 +472,7 @@ describe('list operators', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -482,6 +501,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -525,9 +545,11 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -553,6 +575,7 @@ describe('list operators', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -581,6 +604,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,
@@ -623,6 +647,7 @@ describe('list operators', () => {
         "type": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": [
             "A",
@@ -632,6 +657,7 @@ describe('list operators', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -657,6 +683,7 @@ describe('list operators', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
+              "trendOf": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -664,6 +691,7 @@ describe('list operators', () => {
             Type {
               "anythingness": false,
               "atParentIndex": null,
+              "cellCount": undefined,
               "cellType": null,
               "columnNames": null,
               "columnTypes": null,
@@ -689,6 +717,7 @@ describe('list operators', () => {
               "rowIndexName": null,
               "symbol": null,
               "tree": undefined,
+              "trendOf": undefined,
               "type": "number",
               "unit": null,
               Symbol(immer-draftable): true,
@@ -716,6 +745,7 @@ describe('list operators', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": null,
           "unit": null,
           Symbol(immer-draftable): true,

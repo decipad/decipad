@@ -24,7 +24,11 @@ export type RPCMethodName =
   | 'computeDeltaRequest'
   | 'getUnitFromText'
   | 'flush'
-  | 'terminate';
+  | 'terminate'
+  | 'importExternalData'
+  | 'releaseExternalData'
+  | 'waitForTriedCache'
+  | 'setTriedCache';
 
 // Args
 

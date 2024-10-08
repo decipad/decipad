@@ -1,0 +1,1 @@
+export { FormattingTab } from './FormattingTab';

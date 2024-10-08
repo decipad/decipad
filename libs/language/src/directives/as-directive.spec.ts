@@ -113,6 +113,7 @@ describe('getType', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": [
           "Col1",
@@ -122,6 +123,7 @@ describe('getType', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -147,6 +149,7 @@ describe('getType', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -154,6 +157,7 @@ describe('getType', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -179,6 +183,7 @@ describe('getType', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -206,6 +211,7 @@ describe('getType', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,

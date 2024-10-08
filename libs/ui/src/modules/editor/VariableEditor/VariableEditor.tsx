@@ -1,45 +1,25 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import type {
-  IdentifiedError,
-  IdentifiedResult,
-  SerializedType,
-} from '@decipad/remote-computer';
+import type { SerializedType } from '@decipad/remote-computer';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  Children,
-  ComponentProps,
-  FC,
-  ReactNode,
-  useCallback,
-  useMemo,
-} from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { VariableEditorMenu } from '../VariableEditorMenu/VariableEditorMenu';
-import { All, Ellipsis } from '../../../icons';
 import { DatePickerWrapper, Toggle } from '../../../shared';
 import {
   cssVar,
   grey700,
   p24Medium,
   offBlack,
-  smallestDesktop,
   transparency,
+  smallScreenQuery,
+  shortAnimationDuration,
 } from '../../../primitives';
-import {
-  AvailableSwatchColor,
-  getTypeIcon,
-  swatchesThemed,
-} from '../../../utils';
+import { AvailableSwatchColor, swatchesThemed } from '../../../utils';
+import { ElementVariants } from '@decipad/editor-types';
+import { Settings2 } from 'libs/ui/src/icons';
 
 const leftBarSize = 2;
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
-
-type Variant = Pick<
-  ComponentProps<typeof VariableEditorMenu>,
-  'variant'
->['variant'];
 
 export const wrapperStyles = ({
   color,
@@ -72,6 +52,12 @@ export const wrapperStyles = ({
      0px 2px 8px ${transparency(offBlack, 0.02).rgba},
      -${leftBarSize}px 0px ${color}`,
     marginLeft: `${leftBarSize}px`,
+
+    '--variable-editor-hover': 0,
+
+    '&:hover': {
+      '--variable-editor-hover': 1,
+    },
   });
 };
 
@@ -92,7 +78,7 @@ const headerWrapperStyles = css({
   padding: '0 2px',
 });
 
-const iconWrapperStyles = (variant: Variant) =>
+const iconWrapperStyles = (variant: ElementVariants) =>
   css({
     display: 'grid',
     alignItems: 'center',
@@ -111,7 +97,7 @@ const iconWrapperStyles = (variant: Variant) =>
     },
   });
 
-const buttonWrapperStyles = (variant: Variant) =>
+const buttonWrapperStyles = (variant: ElementVariants) =>
   css({
     padding: '2px',
     flexShrink: 0,
@@ -158,19 +144,17 @@ const hiddenChildrenStyles = css({
   display: 'none',
 });
 
-interface VariableEditorProps
-  extends Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
+interface VariableEditorProps {
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
   type?: SerializedType;
-  onChangeType?: (type: SerializedType | 'smart-selection' | undefined) => void;
+  variant?: ElementVariants;
   value?: string;
-  lineResult?: IdentifiedResult | IdentifiedError;
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
-  smartSelection?: boolean;
+  onClickEdit?: () => void;
   insideLayout?: boolean;
 }
 
@@ -179,22 +163,17 @@ export const VariableEditor = ({
   readOnly = false,
   color = 'Catskill',
   type,
-  onChangeType = noop,
   value,
-  lineResult,
   onChangeValue = noop,
+  onClickEdit,
   variant,
   insideLayout = false,
-  ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
 
-  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? All, [type]);
   const selected = useSelected();
-
-  const resultType = lineResult?.result?.type;
 
   const editor = useCallback(() => {
     if (variant === 'display' || childrenArray.length === 0) {
@@ -253,43 +232,31 @@ export const VariableEditor = ({
             },
           ]}
         >
-          <>
-            <div css={variableNameStyles}>{childrenArray[0]}</div>
-            {variant !== 'display' && (
-              <span
-                contentEditable={false}
-                css={[
-                  iconWrapperStyles(variant),
-                  readOnly && { display: 'none' },
-                ]}
+          <div css={variableNameStyles}>{childrenArray[0]}</div>
+
+          {variant && !readOnly && onClickEdit && (
+            <div
+              contentEditable={false}
+              css={[
+                iconWrapperStyles(variant),
+                {
+                  // Always visible on devices that cannot hover
+                  '@media (hover: hover)': {
+                    opacity: 'var(--variable-editor-hover)',
+                    transition: `opacity ${shortAnimationDuration}`,
+                  },
+                },
+              ]}
+            >
+              <button
+                type="button"
+                css={buttonWrapperStyles(variant)}
+                onClick={onClickEdit}
               >
-                <Icon />
-              </span>
-            )}
-            {isMenuVariant(variant) && (
-              <div
-                contentEditable={false}
-                css={[
-                  iconWrapperStyles(variant),
-                  readOnly && { display: 'none' },
-                ]}
-              >
-                <VariableEditorMenu
-                  {...({ ...menuProps, variant } as ComponentProps<
-                    typeof VariableEditorMenu
-                  >)}
-                  trigger={
-                    <button css={[buttonWrapperStyles(variant)]}>
-                      <Ellipsis />
-                    </button>
-                  }
-                  lineResult={lineResult}
-                  type={variant !== 'display' ? type : resultType}
-                  onChangeType={onChangeType}
-                />
-              </div>
-            )}
-          </>
+                <Settings2 />
+              </button>
+            </div>
+          )}
         </div>
 
         {editor}
@@ -297,11 +264,3 @@ export const VariableEditor = ({
     </div>
   );
 };
-
-/**
- * Small helper function
- * Does this variant have a menu (...), on the top right?
- */
-function isMenuVariant(variant: Variant): boolean {
-  return !(variant === 'date' || variant === 'toggle');
-}

@@ -15,6 +15,7 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 export const ANNOTATIONS_WIDTH = 320;
 export const SIDEBAR_WIDTH = '320px';
+const NAVIGATION_SIDEBAR_WIDTH = '222px';
 const ASSISTANT_WIDTH = '640px';
 const INTEGRATIONS_WIDTH = '600px';
 const HEADER_HEIGHT = '64px';
@@ -100,7 +101,7 @@ type ArticleWrapperProps = {
 };
 
 const ComponentWidths: Record<
-  SidebarComponent,
+  SidebarComponent['type'],
   { default: string; tablet?: string; mobile?: string }
 > = {
   'default-sidebar': { default: SIDEBAR_WIDTH },
@@ -110,7 +111,8 @@ const ComponentWidths: Record<
   annotations: { default: '0px', tablet: '0px' },
   integrations: { default: INTEGRATIONS_WIDTH },
   'edit-integration': { default: INTEGRATIONS_WIDTH },
-  'navigation-sidebar': { default: SIDEBAR_WIDTH },
+  'navigation-sidebar': { default: NAVIGATION_SIDEBAR_WIDTH },
+  'formula-helper': { default: SIDEBAR_WIDTH },
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
@@ -247,19 +249,21 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     justifyContent: 'flex-end',
     overflowY: 'auto',
     flexShrink: 0,
-    width: ComponentWidths[sidebarComponent].default,
+    width: ComponentWidths[sidebarComponent.type].default,
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
 
     '& > :first-child': {
-      width: ComponentWidths[sidebarComponent].default,
+      width: ComponentWidths[sidebarComponent.type].default,
       height:
-        sidebarComponent === 'publishing' ? undefined : 'calc(100vh - 80px)',
+        sidebarComponent.type === 'publishing'
+          ? undefined
+          : 'calc(100vh - 80px)',
 
       [tabletScreenQuery]: {
         height:
-          sidebarComponent === 'publishing'
+          sidebarComponent.type === 'publishing'
             ? undefined
             : isDataDrawerOpen
             ? `calc(100vh - 80px - ${cssVar('dataDrawerHeight')})`
@@ -276,8 +280,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
         ? {
             position: 'absolute',
             background: cssVar('backgroundMain'),
-            ...(ComponentWidths[sidebarComponent].tablet && {
-              width: ComponentWidths[sidebarComponent].tablet,
+            ...(ComponentWidths[sidebarComponent.type].tablet && {
+              width: ComponentWidths[sidebarComponent.type].tablet,
             }),
 
             border: `solid 1px ${cssVar('borderDefault')}`,

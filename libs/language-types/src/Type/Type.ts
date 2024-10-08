@@ -43,12 +43,13 @@ export class Type implements TypeInterface {
   // Column
   cellType: Type | null = null;
   atParentIndex: number | null = null;
+  cellCount?: number;
 
   // Table
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
-  rowCount?: number;
   delegatesIndexTo?: string | null;
+  rowCount?: number;
 
   rowIndexName: string | null = null;
   rowCellTypes: Type[] | null = null;
@@ -62,6 +63,9 @@ export class Type implements TypeInterface {
   functionScopeDepth: number | undefined;
 
   tree: Type[] | undefined;
+
+  // trend
+  trendOf: Type | undefined;
 
   // Set to true when the type is still pending inference
   pending = false;
@@ -163,6 +167,10 @@ export class Type implements TypeInterface {
 
   async isTree(): Promise<Type> {
     return isTree(this);
+  }
+
+  async isTrend(): Promise<Type> {
+    return isTrend(this);
   }
 
   async isFunction(): Promise<Type> {
@@ -272,11 +280,12 @@ export const symbol = (symbol: string) =>
     t.symbol = symbol;
   });
 
-interface BuildTableArgs {
+export interface BuildTableArgs {
   indexName?: string | null;
   delegatesIndexTo?: string | null;
   columnTypes: Type[];
   columnNames: string[];
+  rowCount?: number;
 }
 
 export const table = ({
@@ -284,16 +293,18 @@ export const table = ({
   columnTypes,
   columnNames,
   delegatesIndexTo,
+  rowCount,
 }: BuildTableArgs) => {
   return produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
     t.delegatesIndexTo = delegatesIndexTo;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
+    t.rowCount = rowCount;
   });
 };
 
-interface BuildTreeArgs {
+export interface BuildTreeArgs {
   columnTypes: Type[];
   columnNames: string[];
 }
@@ -308,6 +319,16 @@ export const tree = ({ columnTypes, columnNames }: BuildTreeArgs) => {
   return produce(new Type(), (t) => {
     t.tree = columnTypes;
     t.columnNames = columnNames;
+  });
+};
+
+export interface BuildTrendArgs {
+  trendOf: Type;
+}
+
+export const trend = ({ trendOf }: BuildTrendArgs) => {
+  return produce(new Type(), (t) => {
+    t.trendOf = trendOf;
   });
 };
 
@@ -334,12 +355,14 @@ export const row = (
 export const column = (
   cellType: Type,
   indexedBy?: string | null,
-  atParentIndex?: number | null
+  atParentIndex?: number | null,
+  cellCount?: number
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
     t.atParentIndex = atParentIndex ?? null;
+    t.cellCount = cellCount;
   });
 
   if (cellType.errorCause != null) {
@@ -381,6 +404,11 @@ export const anything = () =>
 export const date = (specificity: Specificity) =>
   produce(new Type(), (t) => {
     t.date = specificity;
+  });
+
+export const trendOf = (type: Type) =>
+  produce(new Type(), (trendOfType) => {
+    trendOfType.trendOf = type;
   });
 
 export const impossible = (
@@ -487,6 +515,14 @@ export const isTree = checker(async (me: Type) => {
     return me;
   } else {
     return me.expected('tree');
+  }
+});
+
+export const isTrend = checker(async (me: Type) => {
+  if (me.trendOf != null) {
+    return me;
+  } else {
+    return me.expected('trend');
   }
 });
 

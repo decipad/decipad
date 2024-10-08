@@ -9,12 +9,7 @@ import {
   openColTypeMenu,
   writeInTable,
 } from '../utils/page/Table';
-import {
-  createDropdownBelow,
-  createToggleBelow,
-  createSliderBelow,
-  createResultBelow,
-} from '../utils/page/Block';
+import { createSliderBelow, createResultBelow } from '../utils/page/Block';
 
 import { Timeouts } from '../utils/src';
 
@@ -23,7 +18,7 @@ test('toggle Widget', async ({ testUser }) => {
 
   await test.step('can create a toggle', async () => {
     await notebook.focusOnBody();
-    await createToggleBelow(page, 'Input2');
+    await notebook.addToggleWidget('Input2');
     await page.keyboard.press('ArrowRight');
     await expect(page.getByText('Input2')).toBeVisible();
     await expect(
@@ -100,8 +95,8 @@ test('date widget + date widget read mode', async ({
 });
 
 test('slider Widget', async ({ testUser }) => {
-  const { page } = testUser;
-  await createSliderBelow(page, 'Input3', '$5 per hotdog');
+  const { page, notebook } = testUser;
+  await createSliderBelow(page, notebook, 'Input3', '$5 per hotdog');
   await page.getByRole('slider').click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
@@ -116,7 +111,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
     await notebook.waitForEditorToLoad();
     await randomFreeUser.notebook.closeSidebar();
     await notebook.focusOnBody();
-    await createDropdownBelow(page, 'Dropdown');
+    await notebook.addDropdownWidget('Dropdown');
     expect(await page.getByText('Dropdown').count()).toBe(1);
   });
 
@@ -243,8 +238,9 @@ test('dropdown widget', async ({ randomFreeUser }) => {
   });
 
   await test.step('Load Drop down with values from table column', async () => {
-    await page.getByRole('button', { name: 'Ellipsis' }).click();
-    await page.getByRole('menuitem', { name: 'Change type' }).click();
+    await notebook.openSidebar();
+    await page.getByTestId('sidebar-Format').click();
+    await page.getByLabel('Dropdown type').click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
     await writeInTable(page, 'One', 1, 0);

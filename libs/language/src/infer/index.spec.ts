@@ -301,6 +301,7 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": [
           "Col1",
@@ -311,6 +312,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -336,6 +338,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -343,6 +346,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -368,6 +372,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -375,6 +380,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -400,6 +406,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -427,6 +434,7 @@ describe('tables', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -449,6 +457,7 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": [
           "Col1",
@@ -458,6 +467,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -483,6 +493,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -490,6 +501,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -515,6 +527,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -542,6 +555,7 @@ describe('tables', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -564,6 +578,7 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": [
           "Col1",
@@ -573,6 +588,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -598,6 +614,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -605,6 +622,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -630,6 +648,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -657,6 +676,7 @@ describe('tables', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -679,6 +699,7 @@ describe('tables', () => {
       Type {
         "anythingness": false,
         "atParentIndex": null,
+        "cellCount": undefined,
         "cellType": null,
         "columnNames": [
           "Col1",
@@ -688,6 +709,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -713,6 +735,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -720,6 +743,7 @@ describe('tables', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -745,6 +769,7 @@ describe('tables', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -772,6 +797,7 @@ describe('tables', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -860,6 +886,7 @@ describe('Property access', () => {
           Type {
             "anythingness": false,
             "atParentIndex": null,
+            "cellCount": undefined,
             "cellType": null,
             "columnNames": null,
             "columnTypes": null,
@@ -885,6 +912,7 @@ describe('Property access', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": [
               {
@@ -929,44 +957,46 @@ describe('refs', () => {
 
     expect(await inferExpression(realm, r('AutoGenerated')))
       .toMatchInlineSnapshot(`
-      Type {
-        "anythingness": false,
-        "atParentIndex": null,
-        "cellType": null,
-        "columnNames": null,
-        "columnTypes": null,
-        "date": null,
-        "delegatesIndexTo": undefined,
-        "errorCause": [Error: Inference Error: unknown-reference : {"errType":"unknown-reference","refName":"AutoGenerated"}],
-        "functionArgNames": undefined,
-        "functionBody": undefined,
-        "functionName": undefined,
-        "functionScopeDepth": undefined,
-        "functionness": false,
-        "indexName": null,
-        "indexedBy": null,
-        "node": {
-          "args": [
-            "AutoGenerated",
-          ],
-          "type": "ref",
-        },
-        "nothingness": false,
-        "numberError": null,
-        "numberFormat": null,
-        "pending": false,
-        "rangeOf": null,
-        "rowCellNames": null,
-        "rowCellTypes": null,
-        "rowCount": undefined,
-        "rowIndexName": null,
-        "symbol": null,
-        "tree": undefined,
-        "type": null,
-        "unit": null,
-        Symbol(immer-draftable): true,
-      }
-    `);
+        Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellCount": undefined,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": [Error: Inference Error: unknown-reference : {"errType":"unknown-reference","refName":"AutoGenerated"}],
+          "functionArgNames": undefined,
+          "functionBody": undefined,
+          "functionName": undefined,
+          "functionScopeDepth": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": {
+            "args": [
+              "AutoGenerated",
+            ],
+            "type": "ref",
+          },
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "tree": undefined,
+          "trendOf": undefined,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        }
+      `);
   });
 });
 

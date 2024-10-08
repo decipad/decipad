@@ -1,6 +1,10 @@
-import { getNodeString, getPreviousNode } from '@udecode/plate-common';
+import {
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -26,11 +30,11 @@ import {
   useNotebookMetaData,
   useResourceUsage,
 } from '@decipad/react-contexts';
-import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
   CodeError,
+  CodeResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
@@ -53,8 +57,7 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const [showData, setShowData] = useState(true);
-  const { onRefresh, loading, result, error } = useIntegration(element);
+  const { onRefresh, loading, error } = useIntegration(element);
 
   // error handling
   const toast = useToast();
@@ -76,6 +79,8 @@ export const IntegrationBlock: PlateComponent = ({
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
+
+  const result = computer.getBlockIdResult$.use(element.id!)?.result;
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -107,7 +112,7 @@ export const IntegrationBlock: PlateComponent = ({
       type: 'button',
       text: 'Edit',
       onClick: () => {
-        setSidebar('edit-integration');
+        setSidebar({ type: 'edit-integration' });
         setIntegrationBlockId(element.id ?? '');
       },
       icon: <icons.Edit />,
@@ -190,16 +195,27 @@ export const IntegrationBlock: PlateComponent = ({
             disabled: queries.hasReachedLimit,
           },
           {
-            children: showData ? <icons.Hide /> : <icons.Show />,
-            onClick: () => {
-              setShowData(!showData);
-              removeFocusFromAllBecauseSlate();
+            children: element.hideResult ? <icons.Show /> : <icons.Hide />,
+            onClick: (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (path) {
+                setNodes(
+                  editor,
+                  { hideResult: !element.hideResult },
+                  { at: path }
+                );
+              }
             },
-            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+            tooltip: `${element.hideResult ? 'Show' : 'Hide'} table`,
           },
         ]}
-        displayResults={showData}
         result={result}
+        resultPreview={
+          result != null && !element.hideResult ? (
+            <CodeResult {...result} isLiveResult />
+          ) : null
+        }
       >
         {children}
       </UIIntegrationBlock>

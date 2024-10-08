@@ -159,7 +159,6 @@ export type PadInput = {
   archived?: boolean;
   isTemplate?: number;
   isPublic?: boolean;
-  isPublicWritable?: boolean;
   gist?: PadRecord['gist'];
 };
 
@@ -242,7 +241,8 @@ export type ExternalDataSourceProvider =
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
-  | 'mariadb';
+  | 'mariadb'
+  | 'bigquery';
 
 /* Pricing */
 export interface CreditsPricePlan {
@@ -401,9 +401,8 @@ export interface PadRecord extends TableRecordBase {
   workspace_id?: ID;
 
   isPublic?: boolean;
-  isPublicWritable?: boolean;
 
-  userAllowsPublicHighlighting?: boolean;
+  userConsentToFeatureOnGallery?: boolean;
 
   icon?: string;
   createdAt: number;
@@ -562,7 +561,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
   externalId: string;
   dataSourceName?: string;
-  expires_at?: number;
+  expiresAt?: number;
 }
 
 export interface ExternalDataSourceSnapshotRecord extends TableRecordBase {

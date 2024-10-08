@@ -12,7 +12,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useAnalytics,
   useCreateIntegration,
@@ -27,15 +27,16 @@ import {
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import {
   CodeRunner,
+  CSVRunner,
   GenericContainerRunner,
-  URLRunner,
+  LegacyRunner,
   useRunner as useIntegrationRunner,
 } from '../runners';
 import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Close } from 'libs/ui/src/icons';
-import { Result } from '@decipad/remote-computer';
+
 import {
   useComputer,
   useGlobalFindNode,
@@ -47,7 +48,8 @@ import { getNodeString } from '@udecode/plate-common';
 import omit from 'lodash/omit';
 import { Computer } from '@decipad/computer-interfaces';
 import { useEditorController } from '@decipad/notebook-state';
-import { formatError } from '@decipad/format';
+import { pushResultToComputer } from '@decipad/computer-utils';
+import { useToast } from '@decipad/toast';
 
 interface IntegrationProps {
   readonly workspaceId: string;
@@ -57,14 +59,21 @@ interface IntegrationProps {
 const useRunner = (
   notebookId: string,
   computer: Computer,
+  name: string,
+  id: string,
   connectionType: ImportElementSource
 ): GenericContainerRunner => {
   const worker = useLiveConnectionWorker();
   return useMemo(() => {
     switch (connectionType) {
       case 'csv':
+        const csv = new CSVRunner(name, id, undefined, undefined, notebookId);
+        csv.setIsFirstRowHeader(true);
+        return csv;
       case 'gsheets':
-        const r = new URLRunner(
+        const r = new LegacyRunner(
+          name,
+          id,
           worker,
           undefined,
           undefined,
@@ -76,7 +85,9 @@ const useRunner = (
         return r;
       case 'notion':
       case 'mysql':
-        return new URLRunner(
+        return new LegacyRunner(
+          name,
+          id,
           worker,
           undefined,
           undefined,
@@ -84,24 +95,25 @@ const useRunner = (
           notebookId
         );
       case 'codeconnection':
-        return new CodeRunner(notebookId, computer, undefined);
+        return new CodeRunner(notebookId, computer, name, id, undefined);
       default:
         throw new Error('NOT IMPLEMENTED');
     }
-  }, [connectionType, worker, notebookId, computer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connectionType, id, notebookId, computer, worker]);
 };
 
 const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
-  const [stage, connectionType, setter, next, back] = useConnectionStore(
-    (s) => [
+  const [stage, connectionType, setter, next, back, varName, blockId] =
+    useConnectionStore((s) => [
       s.stage,
       s.connectionType,
       s.Set,
       s.next,
       s.back,
-      s.existingIntegration,
-    ]
-  );
+      s.varName,
+      s.blockId,
+    ]);
 
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
@@ -118,39 +130,59 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
   const { notebookId } = useNotebookRoute();
 
   const computer = useComputer();
-  const runner = useRunner(notebookId, computer, connectionType!);
+  const runner = useRunner(
+    notebookId,
+    computer,
+    varName,
+    blockId,
+    connectionType!
+  );
+  useEffect(() => {
+    runner.setName(varName);
+  }, [runner, varName]);
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, blockId, varName, undefined);
+      computer.releaseExternalData(blockId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [loading, setLoading] = useState(false);
 
-  const onRun = useCallback(async () => {
-    if (queries.hasReachedLimit) return;
+  const reachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
-    queries.incrementUsageWithBackend(workspaceId);
+  const run = useCallback(() => {
+    if (reachedLimit) return;
+
     onExecute([]);
-
     onExecute((v) => [...v, { status: 'run' }]);
     setLoading(true);
-    const res = await runner.import();
-    setLoading(false);
 
-    if (res instanceof Error) {
-      onExecute((v) => [...v, { status: 'error', err: res }]);
-      return;
-    }
+    runner
+      .import()
+      .then((res) => {
+        setLoading(false);
 
-    if (res?.type.kind === 'type-error') {
-      const error = formatError('en-US', res.type.errorCause);
-      onExecute((v) => [...v, { status: 'error', err: error }]);
-      return;
-    }
+        if (res instanceof Error) {
+          onExecute((v) => [...v, { status: 'error', err: res.message }]);
+          return;
+        }
 
-    onExecute((v) => [...v, { status: 'success', ok: true }]);
-    setter({ rawResult: '', resultPreview: res });
-  }, [queries, runner, setter, workspaceId]);
+        if (res) {
+          queries.incrementUsageWithBackend(workspaceId);
+        }
+
+        onExecute((v) => [...v, { status: 'success', ok: true }]);
+      })
+      .catch((err) => {
+        onExecute((v) => [...v, { status: 'error', err: err.message }]);
+      });
+  }, [queries, reachedLimit, runner, workspaceId]);
 
   const screen = useIntegrationScreenFactory(
     workspaceId,
     runner,
-    onRun,
+    run,
     externalData,
     setExternalData,
     loading
@@ -176,7 +208,7 @@ const ConcreteIntegration: FC<IntegrationProps> = ({ workspaceId, editor }) => {
         }}
         onBack={back}
         onContinue={next}
-        onClose={() => setSidebar('closed')}
+        onClose={() => setSidebar({ type: 'closed' })}
       >
         {screen}
       </WrapperIntegrationModalDialog>
@@ -191,7 +223,7 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
         {
-          <div onClick={() => setSidebar('closed')}>
+          <div onClick={() => setSidebar({ type: 'closed' })}>
             <Close />
           </div>
         }
@@ -242,11 +274,13 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
 
   const { queries } = useResourceUsage();
 
-  const [loading, setLoading] = useState(true);
-  const [result, setResult] = useState<Result.Result | undefined>(undefined);
+  const [loading, setLoading] = useState(false);
+  const computer = useComputer();
 
   const varName = getNodeString(block.children[0]);
   const runner = useIntegrationRunner(
+    varName,
+    block.id!,
     block.integrationType,
     block.typeMappings,
     block.isFirstRowHeader
@@ -272,34 +306,27 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
       } satisfies Partial<IntegrationTypes.IntegrationBlock>,
     });
 
-    setSidebar('closed');
+    setSidebar({ type: 'closed' });
   }, [block, controller, findNodeEntry, runner, setSidebar]);
 
-  const onRun = useCallback(async () => {
-    if (queries.hasReachedLimit) return;
+  const toast = useToast();
 
-    queries.incrementUsageWithBackend(workspaceId);
-    const res = await runner.import();
-    setLoading(false);
+  const hasReachedLimit = useMemo(() => queries.hasReachedLimit, [queries]);
 
-    if (res == null || res instanceof Error) {
-      // TODO: error handling
-      return;
-    }
+  const run = useCallback(() => {
+    if (hasReachedLimit) return;
 
-    setResult(res);
-  }, [queries, runner, workspaceId]);
-
-  const initialRun = useRef(false);
-  useEffect(() => {
-    if (initialRun.current) {
-      return;
-    }
-
-    initialRun.current = true;
-
-    onRun();
-  }, [onRun, runner, block.integrationType]);
+    setLoading(true);
+    runner.import().then((res) => {
+      if (res instanceof Error) {
+        toast.error(res.message);
+      }
+      if (res) {
+        queries.incrementUsageWithBackend(workspaceId);
+      }
+      setLoading(false);
+    });
+  }, [queries, runner, workspaceId, hasReachedLimit, toast]);
 
   return (
     <WrapperIntegrationModalDialog
@@ -311,12 +338,13 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
           workspaceId={workspaceId}
         />
       }
-      onBack={() => setSidebar('closed')}
+      onBack={() => setSidebar({ type: 'closed' })}
       onContinue={onEditBlock}
-      onClose={() => setSidebar('closed')}
+      onClose={() => setSidebar({ type: 'closed' })}
     >
       <ResultPreview
-        result={result}
+        computer={computer}
+        blockId={block.id!}
         name={varName}
         loading={loading}
         setName={() => {
@@ -324,7 +352,7 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
         }}
         setTypeMapping={(index, type) => {
           runner.setTypeIndex(index, type);
-          onRun();
+          run();
         }}
         timeOfLastRun={undefined}
         columnsToHide={[]}
