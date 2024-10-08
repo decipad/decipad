@@ -361,13 +361,9 @@ export const useEditingDataDrawer = (
 
       htmlElement.scrollIntoView();
     } else if (node.type === ELEMENT_INTEGRATION) {
-      // Cursed.
-      //
-      // To avoid changing default behavior of left sidebar item onClick
-      setSidebar({ type: 'edit-integration' });
-      setIntegrationBlockId(node.id!);
-
       onCloseDataDrawer();
+      // TODO: fix this stuff.
+
       return;
     }
 
