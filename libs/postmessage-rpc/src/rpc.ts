@@ -59,6 +59,8 @@ const magicReadyCallId = 'ready';
  * Primitive postMessage based RPC.
  */
 export class RPC extends EventEmitter {
+  private nextSequence = 0;
+
   /**
    * Promise that resolves once the RPC connection is established.
    */
@@ -194,6 +196,7 @@ export class RPC extends EventEmitter {
       type: 'method',
       serviceID: this.options.serviceId,
       id,
+      sequence: this.nextSequence++,
       params,
       method,
       discard: !waitForReply,
@@ -296,8 +299,31 @@ export class RPC extends EventEmitter {
       }
     }
 
-    this.dispatchIncoming(packet);
+    this.receiveIncoming(packet);
   };
+
+  private expectingNextSequence = 0;
+  private incomingPending: Array<IRPCMethod<unknown>> = [];
+
+  private receiveIncoming(packet: RPCMessage<unknown>) {
+    if (packet.type === 'reply') {
+      return this.dispatchIncoming(packet);
+    }
+    console.log('received incoming', packet.sequence, packet);
+    this.incomingPending.push(packet);
+    this.incomingPending.sort((a, b) => a.sequence - b.sequence);
+
+    let next = this.incomingPending.at(0);
+    while (next?.sequence === this.expectingNextSequence) {
+      this.expectingNextSequence++;
+      this.incomingPending.pop();
+      this.dispatchIncoming(next);
+      next = this.incomingPending.at(0);
+    }
+    console.log(
+      `received incoming: still have ${this.incomingPending.length} messages left to process`
+    );
+  }
 
   private dispatchIncoming(packet: RPCMessage<unknown>) {
     switch (packet.type) {

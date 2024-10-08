@@ -5,6 +5,7 @@ export interface IRPCMethod<T> {
   type: 'method';
   serviceID: string;
   id: string;
+  sequence: number;
   method: string;
   discard?: boolean;
   params: T;
