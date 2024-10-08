@@ -40,6 +40,9 @@ export const NavigationSidebarWrapperStyles = styled.div(
     display: 'flex',
     flexDirection: 'column',
     marginLeft: '16px',
+    // small hack to avoid the marginRight: 24px coming from parent components.
+    // TODO: unify all margins and sidebars
+    marginRight: '-8px',
   },
   deciOverflowYStyles
 );

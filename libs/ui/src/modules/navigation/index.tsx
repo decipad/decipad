@@ -1,5 +1,6 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { FC, useContext, useState } from 'react';
+import { useDrag as useCustomDrag } from 'react-dnd';
 import { notebooks as notebooksRouting } from '@decipad/routing';
 import { ClientEventsContext } from '@decipad/client-events';
 import {
@@ -102,6 +103,24 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       setIsCreatingNotebook(false);
     }
   };
+
+  // const [{ isDragging }, drag, preview] = useCustomDrag(
+  //   () => ({
+  //     type: DNDItemTypes.ICON,
+  //     item: { id, title: name, icon: <Sheet />, color: '#dddddd' },
+  //     end: (item, monitor) => {
+  //       const dropResult = monitor.getDropResult<DropResult>();
+  //       if (item && dropResult) {
+  //         actions.onMoveToSection(item.id, dropResult.id);
+  //       }
+  //     },
+  //     collect: (monitor) => ({
+  //       isDragging: !!monitor.isDragging(),
+  //       handlerId: monitor.getHandlerId(),
+  //     }),
+  //   }),
+  //   [id, name, actions.onMoveToSection]
+  // );
 
   const handleCreateVariable = () => {
     toggleAddNewVariable();
@@ -289,7 +308,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                         <Styled.IconWrapper>
                           <Sheet />
                         </Styled.IconWrapper>
-                        <Styled.TextWrapper>{notebook.name}</Styled.TextWrapper>
+                        <Styled.TextWrapper
+                          isSelected={notebook.id === notebookId}
+                        >
+                          {notebook.name}
+                        </Styled.TextWrapper>
                       </Styled.ItemWrapper>
                     </Anchor>
                     <Styled.NotebookOptionsWrapper>
