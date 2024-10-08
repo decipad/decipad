@@ -145,9 +145,12 @@ export abstract class Runner<
     type: SimpleTableCellType | undefined
   ): void {
     const rebuiltTypes = { ...this._types };
-    const existingType = rebuiltTypes[name];
 
-    rebuiltTypes[name] = {
+    const originalName = Object.entries(rebuiltTypes).find(([_, t]) => t?.desiredName === name)?.[0] ?? name;
+
+    const existingType = rebuiltTypes[originalName];
+
+    rebuiltTypes[originalName] = {
       ...existingType,
       type: type && (hydrateType(type) as SimpleTableCellType),
     };
