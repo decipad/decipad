@@ -328,7 +328,7 @@ export class Computer implements ComputerInterface {
       const x: Record<string, string> = {};
       for (const [k, v] of Object.entries(metaColumnOptions)) {
         if (v?.desiredName == null) {
-          continue
+          continue;
         }
 
         x[v.desiredName] = k;

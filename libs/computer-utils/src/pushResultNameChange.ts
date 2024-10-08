@@ -5,14 +5,14 @@ import { getColumnId } from './pushExternalData';
 
 type Options =
   | {
-    type: 'table';
-  }
+      type: 'table';
+    }
   | {
-    type: 'column';
-    originalColumnName: string;
-    tableName: string;
-    tableId: string;
-  };
+      type: 'column';
+      originalColumnName: string;
+      tableName: string;
+      tableId: string;
+    };
 
 export async function pushResultNameChange(
   computer: Computer,
@@ -63,13 +63,16 @@ export async function pushResultNameChange(
 
       const columnResult = computer.getBlockIdResult(columnId)!;
       if (columnResult.type === 'identified-error') {
-        throw new Error("stub");
+        throw new Error('stub');
       }
 
       const columnType = columnResult.result.type;
 
-      if (columnType.kind !== 'column' && columnType.kind !== 'materialized-column') {
-        throw new Error("not a table");
+      if (
+        columnType.kind !== 'column' &&
+        columnType.kind !== 'materialized-column'
+      ) {
+        throw new Error('not a table');
       }
 
       const columnBlock: ProgramBlock = {
@@ -84,7 +87,7 @@ export async function pushResultNameChange(
               astNode('tablepartialdef', options.tableName),
               astNode('coldef', newVarName),
               astNode('externalref', columnId),
-              columnType.atParentIndex ?? undefined,
+              columnType.atParentIndex ?? undefined
             ),
           ],
         },

@@ -9,10 +9,12 @@ import type {
 
 export function importFromNotion(
   source: QueryDatabaseResponse
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): [Record<string, Array<any>>, Array<TableCellType | undefined>] {
   const cleanResponse = filterNotionQuery(source);
 
   // Turns a parsed notion response into a json object
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const data: Record<string, Array<any>> = {};
   const cohersingTypes: Array<TableCellType | undefined> = [];
 
@@ -103,6 +105,7 @@ export function importDatabases(
 export interface NotionResponse {
   type: string;
   column_name: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   value: any;
   cohersion: TableCellType | undefined;
 }
@@ -115,6 +118,7 @@ type ExtractRecord<R> = R extends Record<string, infer T> ? T : never;
 // eslint-disable-next-line complexity
 function getValue(
   object: ExtractRecord<PageObjectResponse['properties']>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): [any, TableCellType | undefined] {
   switch (object.type) {
     case 'title':

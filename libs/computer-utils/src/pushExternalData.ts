@@ -12,7 +12,7 @@ import {
 
 type BlockId = string;
 
-//todo util file
+// todo util file
 export const getColumnId = (tableId: string, uniqueColumnName: string) =>
   `${tableId}--${uniqueColumnName}`;
 
@@ -39,7 +39,10 @@ export async function pushExtraData(
 
   programBlocks.push(tableNamespaceBlock);
 
-  for (const [index, [originalColumnId, columnName]] of zip(columnIds, columnNames).entries()) {
+  for (const [index, [originalColumnId, columnName]] of zip(
+    columnIds,
+    columnNames
+  ).entries()) {
     const columnId = getColumnId(blockId, originalColumnId);
 
     const columnProgramBlock: ProgramBlock = {
@@ -54,7 +57,7 @@ export async function pushExtraData(
             astNode('tablepartialdef', variableName),
             astNode('coldef', columnName),
             astNode('externalref', columnId),
-            index, 
+            index
           ),
         ],
       },
@@ -66,7 +69,6 @@ export async function pushExtraData(
     programBlocks.push(columnProgramBlock);
   }
 
-  console.log(programBlocks);
   return computer.pushComputeDelta({
     program: { upsert: programBlocks },
   });
@@ -77,7 +79,7 @@ export async function pushExternalData(
   blockId: string,
   variableName: string,
   computerResult: Result.Result,
-  columnNameToId: Record<string, string> = {},
+  columnNameToId: Record<string, string> = {}
 ): Promise<void> {
   const externalDataMap = new Map<BlockId, Result.Result>();
 
@@ -90,7 +92,10 @@ export async function pushExternalData(
     tableResult.type.columnNames,
     tableResult.type.columnTypes
   ).entries()) {
-    const columnId = getColumnId(blockId, columnNameToId[columnName] ?? columnName);
+    const columnId = getColumnId(
+      blockId,
+      columnNameToId[columnName] ?? columnName
+    );
 
     externalDataMap.set(columnId, {
       type: serializeType(
@@ -100,8 +105,6 @@ export async function pushExternalData(
       meta: tableResult.meta,
     });
   }
-
-  console.log(externalDataMap);
 
   return computer.pushComputeDelta({
     external: { upsert: externalDataMap },

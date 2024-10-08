@@ -27,7 +27,7 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
     }
     const sanitizedUrl = sanitizeInput({ input: url, isURL: true });
 
-    // runner.setUrl(sanitizedUrl);
+    // eslint-disable-next-line no-param-reassign
     runner.options.runner.spreadsheetUrl = sanitizedUrl;
     onRun();
   };

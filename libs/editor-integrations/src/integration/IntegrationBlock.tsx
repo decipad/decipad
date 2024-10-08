@@ -103,18 +103,18 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-      {
-        type: 'button',
-        text: 'Edit',
-        onClick: () => {
-          setSidebar({ type: 'edit-integration' });
-          setIntegrationBlockId(element.id ?? '');
-        },
-        icon: <icons.Edit />,
+    {
+      type: 'button',
+      text: 'Edit',
+      onClick: () => {
+        setSidebar({ type: 'edit-integration' });
+        setIntegrationBlockId(element.id ?? '');
       },
-      ...(!canBePlotted(result)
-        ? []
-        : [
+      icon: <icons.Edit />,
+    },
+    ...(!canBePlotted(result)
+      ? []
+      : [
           {
             type: 'button' as const,
             text: 'Pivot view',
@@ -126,7 +126,7 @@ export const IntegrationBlock: PlateComponent = ({
             onClick: onAddChartViewButtonPress,
           },
         ]),
-    ];
+  ];
 
   const track = useClientEvents();
   const { queries } = useResourceUsage();
