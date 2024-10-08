@@ -6,6 +6,12 @@ import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { TExecution } from '@decipad/interfaces';
 import { Runner } from '../runners/runner';
 
+export type Parameter = {
+  name: string;
+  type: 'date' | 'string' | 'number' | 'boolean' | undefined;
+  variableName: string | undefined;
+};
+
 export interface ConnectionProps {
   workspaceId: string;
   notebookId: string;
@@ -29,6 +35,10 @@ export interface ConnectionProps {
   onExecute: (_: Array<TExecution>) => void;
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
+
+  sqlQueryParameters: Parameter[];
+  setSqlQueryParameters: (params: Parameter[]) => void;
+  sqlParameterisableVariables: Record<string, any>;
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;

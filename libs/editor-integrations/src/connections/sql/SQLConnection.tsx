@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import type { ConnectionProps } from '../types';
+import type { ConnectionProps, Parameter } from '../types';
 import { useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
@@ -55,7 +55,11 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 
-export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
+export const SQLConnection: FC<ConnectionProps> = ({
+  runner,
+  onRun,
+  setSqlQueryParameters,
+}) => {
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
@@ -67,6 +71,19 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
         code={query}
         setCode={(q) => {
           runner.options.runner.query = q;
+          const matches = q.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g);
+          const matchStrings = new Set(
+            [...matches].map((match) => {
+              return match[1];
+            })
+          );
+          const parameters = [...matchStrings].map((str): Parameter => {
+            return { name: str, type: undefined, variableName: undefined };
+          });
+          console.log('parameters (editor)', parameters);
+
+          setSqlQueryParameters(parameters);
+
           setQuery(q);
         }}
         lang="sql"

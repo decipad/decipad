@@ -1,10 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { Dispatch, FC, ReactNode, SetStateAction, useState } from 'react';
 import { Close } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { Button } from '../../shared';
 import { S } from './styles';
+
+// TODO DRY this urgently!, copied form editor-integrations/src/connections/types.ts
+export type Parameter = {
+  name: string;
+  type: 'date' | 'string' | 'number' | 'boolean' | undefined;
+  variableName: string | undefined;
+};
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;
@@ -22,6 +29,12 @@ type IntegrationModalProps = Readonly<{
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
 
+  sqlProps?: {
+    sqlQueryParameters: Parameter[];
+    setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
+    sqlParameterisableVariables: Record<string, any>;
+  };
+
   mode: 'edit' | 'create';
 }>;
 
@@ -31,25 +44,81 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   onBack,
   onClose,
   children,
-
   infoPanel,
   mode,
-}) => (
-  <S.IntegrationWrapper data-testId="integration-wrapper">
-    <div css={titleWrapperStyles}>
-      <div css={titleStyles}>{title}</div>
+  sqlProps,
+}) => {
+  return (
+    <S.IntegrationWrapper data-testId="integration-wrapper">
+      <div css={titleWrapperStyles}>
+        <div css={titleStyles}>{title}</div>
 
-      <S.CloseIconWrapper>
-        <div role="button" onClick={onClose}>
-          <Close />
+        <S.CloseIconWrapper>
+          <div role="button" onClick={onClose}>
+            <Close />
+          </div>
+        </S.CloseIconWrapper>
+      </div>
+      <div css={allChildrenStyles}>{children}</div>
+      {sqlProps && (
+        <div>
+          {sqlProps.sqlQueryParameters.map((parameter) => {
+            return (
+              <div>
+                <h2>{parameter.name}</h2>
+                <select
+                  value={
+                    Object.keys(sqlProps.sqlParameterisableVariables).includes(
+                      parameter.variableName as string
+                    )
+                      ? parameter.variableName
+                      : undefined
+                  }
+                  onChange={(e) => {
+                    sqlProps.setSqlQueryParameters((params) => {
+                      const newParams = params.map((param) => {
+                        return param.name === parameter.name
+                          ? { ...param, variableName: e.target.value }
+                          : param;
+                      });
+                      console.log('params', params, newParams);
+                      return newParams;
+                    });
+                  }}
+                >
+                  <option></option>
+                  {Object.keys(sqlProps.sqlParameterisableVariables).map(
+                    (varName) => {
+                      return <option value={varName}>{varName}</option>;
+                    }
+                  )}
+                </select>
+              </div>
+            );
+          })}
         </div>
-      </S.CloseIconWrapper>
-    </div>
-    <div css={allChildrenStyles}>{children}</div>
-    <section>{infoPanel}</section>
-    <div css={bottomBarStyles}>
-      {mode === 'create' ? (
-        <>
+      )}
+      <section>{infoPanel}</section>
+      <div css={bottomBarStyles}>
+        {mode === 'create' ? (
+          <>
+            <div css={continueButtonWrapperStyles}>
+              <Button
+                type="primary"
+                disabled={false /* TODO */}
+                onClick={onContinue}
+                testId="integration-modal-continue"
+              >
+                Continue
+              </Button>
+            </div>
+            <div css={buttonWrapperStyles}>
+              <Button type="tertiaryAlt" onClick={onBack}>
+                Back
+              </Button>
+            </div>
+          </>
+        ) : (
           <div css={continueButtonWrapperStyles}>
             <Button
               type="primary"
@@ -57,30 +126,14 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
               onClick={onContinue}
               testId="integration-modal-continue"
             >
-              Continue
+              Save
             </Button>
           </div>
-          <div css={buttonWrapperStyles}>
-            <Button type="tertiaryAlt" onClick={onBack}>
-              Back
-            </Button>
-          </div>
-        </>
-      ) : (
-        <div css={continueButtonWrapperStyles}>
-          <Button
-            type="primary"
-            disabled={false /* TODO */}
-            onClick={onContinue}
-            testId="integration-modal-continue"
-          >
-            Save
-          </Button>
-        </div>
-      )}
-    </div>
-  </S.IntegrationWrapper>
-);
+        )}
+      </div>
+    </S.IntegrationWrapper>
+  );
+};
 
 const buttonWrapperStyles = css({
   button: {

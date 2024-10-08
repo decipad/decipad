@@ -8,7 +8,7 @@ import {
   Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import type { FC, ReactNode } from 'react';
+import type { Dispatch, FC, ReactNode, SetStateAction } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
@@ -21,7 +21,7 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { ConnectionProps, IntegrationProps } from './types';
+import { ConnectionProps, IntegrationProps, Parameter } from './types';
 import { PreviewActionsWrapper } from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset, TExecution } from '@decipad/interfaces';
@@ -30,6 +30,48 @@ import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { RunnerFactoryParams, useRunner } from '../runners';
+import { Computer } from '@decipad/computer-interfaces';
+import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
+
+const getVariablesFromComputer = (computer: Computer): Record<string, any> => {
+  const notebookResults = computer.results$.get();
+  const resultMap: Record<string, any> = {};
+
+  for (const res of Object.values(notebookResults.blockResults)) {
+    if (res.type === 'identified-error') {
+      continue;
+    }
+
+    const varName = computer.getSymbolDefinedInBlock(res.id);
+    if (varName == null) {
+      continue;
+    }
+
+    switch (res.result.type.kind) {
+      case 'string':
+      case 'boolean': {
+        resultMap[varName] = res.result.value?.valueOf();
+        break;
+      }
+      case 'number': {
+        const [, valOf] = safeNumberForPrecision(
+          res.result.value as DeciNumber
+        );
+        resultMap[varName] = valOf;
+        break;
+      }
+      case 'date': {
+        if (typeof res.result.value !== 'bigint') {
+          break;
+        }
+        const date = new Date(Number(res.result.value));
+        resultMap[varName] = date;
+      }
+    }
+  }
+
+  return resultMap;
+};
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -134,6 +176,7 @@ const useConcreteIntegration = (
   const popSidebar = useNotebookMetaData((s) => s.popSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
+  const [parameters, setParameters] = useState<Parameter[]>([]);
 
   const { notebookId } = useNotebookRoute();
 
@@ -238,6 +281,10 @@ const useConcreteIntegration = (
     onExecute,
     onChangeVarName: setVarName,
 
+    sqlQueryParameters: parameters,
+    setSqlQueryParameters: setParameters,
+    sqlParameterisableVariables: getVariablesFromComputer(computer),
+
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(originalColumnName, desiredColumnName);
     },
@@ -296,6 +343,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     useConcreteIntegration(props);
 
   useOpenDataDrawer();
+  console.log(connectionProps.sqlQueryParameters);
 
   return (
     <WrapperIntegrationModalDialog
@@ -311,6 +359,12 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       onBack={onBack}
       onContinue={onContinue}
       onClose={onClose}
+      sqlProps={{
+        sqlQueryParameters: connectionProps.sqlQueryParameters,
+        setSqlQueryParameters: connectionProps.setSqlQueryParameters,
+        sqlParameterisableVariables:
+          connectionProps.sqlParameterisableVariables,
+      }}
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
