@@ -41,15 +41,16 @@ export type IntegrationTypes =
   | GoogleSheetIntegration
   | CSVIntegration;
 
+export type TypeObject = {
+  type?: SimpleTableCellType | undefined;
+  desiredName?: string | undefined;
+  isHidden?: boolean;
+}
+  | undefined
+
 export type TypeMap = Record<
   string,
-  | {
-      type?: SimpleTableCellType | undefined;
-      desiredName?: string | undefined;
-      isHidden?: boolean;
-    }
-  | undefined
->;
+  TypeObject>;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']

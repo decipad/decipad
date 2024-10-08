@@ -4,7 +4,7 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
-import { IntegrationTypes, TypeMap } from 'libs/editor-types/src/integrations';
+import { IntegrationTypes, TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
 
 type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
@@ -93,10 +93,10 @@ export abstract class Runner<
       throw new Error('We are out of sync, something wrong :(');
     }
 
-    const type = this._types[columnId] ?? {};
-
+    const type = { ...(this._types[columnId] ?? {}) };
     type.desiredName = sanitizedColumnName;
-    this._types[columnId] = type;
+
+    this.setTypeAt(columnId, type);
 
     const computer = getNotebookStore(this.padId).getState().computer!;
 
@@ -109,6 +109,16 @@ export abstract class Runner<
 
     delete this._nameToColumnId[currentColumnName];
     this._nameToColumnId[sanitizedColumnName] = columnId;
+  }
+
+  public setTypeAt(name: string, type: TypeObject): void {
+    // I hate this.
+    // React keeps freezing the objects and we get weird errors if we
+    // mutate....
+    const rebuiltTypes = structuredClone(this._types);
+    rebuiltTypes[name] = structuredClone(type);
+
+    this.setTypes(rebuiltTypes);
   }
 
   public setTypes(types: TypeMap): void {
