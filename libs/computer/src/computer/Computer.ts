@@ -244,6 +244,14 @@ export class Computer implements ComputerInterface {
     importOptions,
     metaColumnOptions,
   }: ComputerImportExternalDataOptions): Promise<ImportedExternalDataResult> {
+    await this.pushComputeDelta({
+      external: {
+        upsert: {
+          id: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
+        },
+      },
+    });
+
     return this.importQueue.push(async () => {
       const tableResult =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
