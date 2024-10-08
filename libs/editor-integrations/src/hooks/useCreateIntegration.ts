@@ -125,7 +125,7 @@ export const useCreateIntegration = (
           ...childlessNode,
           isFirstRowHeader:
             'isFirstHeaderRow' in runner.options.importer &&
-              typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+            typeof runner.options.importer.isFirstHeaderRow === 'boolean'
               ? runner.options.importer.isFirstHeaderRow
               : false,
           typeMappings: runner.types,

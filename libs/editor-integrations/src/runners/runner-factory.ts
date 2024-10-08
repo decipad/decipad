@@ -20,22 +20,22 @@ export type RunnerFactoryParams = {
 
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
 } & (
-    | {
+  | {
       integration: IntegrationTypes.IntegrationBlock;
       integrationType: undefined;
     }
-    | {
+  | {
       integration: undefined;
       integrationType: IntegrationTypes.IntegrationBlock['integrationType']['type'];
     }
-  );
+);
 
 function getRunner(options: RunnerFactoryParams): Runner {
   const integrationType = options.integration
     ? options.integration?.integrationType
     : ({ type: options.integrationType } as Partial<
-      IntegrationBlock['integrationType']
-    >);
+        IntegrationBlock['integrationType']
+      >);
   switch (integrationType.type) {
     case 'csv':
       const csvRunner = new CSVRunner(options.id, {

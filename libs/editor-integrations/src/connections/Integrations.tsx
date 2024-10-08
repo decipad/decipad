@@ -173,7 +173,9 @@ const useConcreteIntegration = (
     return nanoid();
   });
 
-  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(props.integrationBlock?.hiddenColumns ?? []);
+  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(
+    props.integrationBlock?.hiddenColumns ?? []
+  );
 
   const runner = useRunner({
     notebookId,
@@ -195,14 +197,15 @@ const useConcreteIntegration = (
 
   useEffect(() => {
     if (type === 'edit') {
-
       //
       // Delete the hidden type from the types.
       // Because on edit we want to show the user the columns that they hid.
       //
 
       const types: TypeMap = {};
-      for (const [k, v] of Object.entries(props.integrationBlock.typeMappings)) {
+      for (const [k, v] of Object.entries(
+        props.integrationBlock.typeMappings
+      )) {
         types[k] = { ...v, isHidden: false };
       }
 
@@ -421,10 +424,11 @@ export const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
-            }MB`}
+          description={`Size: ${
+            set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+          }MB`}
         />
       ))}
     </div>

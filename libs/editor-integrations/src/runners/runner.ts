@@ -54,13 +54,7 @@ export abstract class Runner<
 
   constructor(
     id: string,
-    {
-      name,
-      types,
-      importer,
-      padId,
-      runner,
-    }: PartialOptions<T, O>
+    { name, types, importer, padId, runner }: PartialOptions<T, O>
   ) {
     this.name = name;
     this._id = id;
@@ -113,7 +107,7 @@ export abstract class Runner<
       tableName: this.name!,
     });
 
-    delete this._nameToColumnId[currentColumnName]
+    delete this._nameToColumnId[currentColumnName];
     this._nameToColumnId[sanitizedColumnName] = columnId;
   }
 

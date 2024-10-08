@@ -37,13 +37,13 @@ export interface ConnectionProps {
 
 export type IntegrationProps =
   | {
-    type: 'create';
-    workspaceId: string;
-    integrationBlock: undefined;
-  }
+      type: 'create';
+      workspaceId: string;
+      integrationBlock: undefined;
+    }
   | {
-    type: 'edit';
-    integrationBlock: IntegrationTypes.IntegrationBlock;
-    connectionType: ImportElementSource;
-    workspaceId: string;
-  };
+      type: 'edit';
+      integrationBlock: IntegrationTypes.IntegrationBlock;
+      connectionType: ImportElementSource;
+      workspaceId: string;
+    };
