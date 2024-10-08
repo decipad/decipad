@@ -112,8 +112,9 @@ export abstract class Runner<
 
     return pushResultNameChange(computer, this.id, sanitizedColumnName, {
       type: 'column',
+      originalColumnName: columnId,
+      tableId: this.id,
       tableName: this.name!,
-      currentColumnName: columnId,
     });
   }
 
@@ -166,8 +167,6 @@ export abstract class Runner<
 
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
-
-    console.log(this._types);
 
     const importedResult = await computer.importExternalData({
       data,

@@ -325,7 +325,18 @@ export class Computer implements ComputerInterface {
           .filter((col) => col != null),
       };
 
-      await pushExternalData(this, id, name, table);
+      const x: Record<string, string> = {};
+      for (const [k, v] of Object.entries(metaColumnOptions)) {
+        if (v?.desiredName == null) {
+          continue
+        }
+
+        x[v.desiredName] = k;
+      }
+
+      debugger;
+
+      await pushExternalData(this, id, name, table, x);
       await firstValueFrom(
         this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
       );
