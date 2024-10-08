@@ -118,7 +118,7 @@ export abstract class Runner<
   }
 
   public setTypes(types: TypeMap): void {
-    const rebuiltTypes = { ...this._types };
+    const rebuiltTypes = structuredClone(types);
 
     for (const [columnName, columnType] of Object.entries(types)) {
       if (columnType == null) {
