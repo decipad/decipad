@@ -709,12 +709,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -749,12 +749,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     return {

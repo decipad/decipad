@@ -2,11 +2,8 @@ import { Button, cssVar, isValidURL, sanitizeInput } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useCallback, useMemo, useRef, useState } from 'react';
 import { ConnectionProps } from '../types';
-import { CSVRunner } from '../../runners';
-import { assertInstanceOf } from '@decipad/utils';
 
 export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
-
   const inputUrlRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState<string>('');
 
@@ -24,7 +21,7 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
       console.error('Url is invalid or not provided');
       return;
     }
-    if (runner.type !== "gSheets") {
+    if (runner.type !== 'gSheets') {
       console.error('runner is not gsheets!');
       return;
     }
