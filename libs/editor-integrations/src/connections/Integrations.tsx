@@ -29,8 +29,9 @@ import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { RunnerFactoryParams, useRunner } from '../runners';
+import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { TypeMap } from 'libs/editor-types/src/integrations';
+import { assertInstanceOf } from '@decipad/utils';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -157,6 +158,7 @@ const useConcreteIntegration = (
 
   const [externalData, setExternalData] =
     useState<ConnectionProps['externalData']>(undefined);
+
   const [stage, setStage] = useState<ConnectionProps['stage']>(
     props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
@@ -195,9 +197,41 @@ const useConcreteIntegration = (
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
+  const run = useCallback(() => {
+    if (queries.hasReachedLimit) return;
+
+    onExecute([]);
+    onExecute((v) => [...v, { status: 'run' }]);
+
+    runner
+      .import()
+      .then(() => {
+        onExecute((v) => [...v, { status: 'success', ok: true }]);
+      })
+      .catch((err) => {
+        console.error('error importing:', err);
+        onExecute((v) => [...v, { status: 'error', err: err.message }]);
+      });
+  }, [queries, runner]);
+
   useEffect(() => {
     runner.name = varName;
   }, [runner, varName]);
+
+  useEffect(() => {
+    if (existingDataset == null) {
+      return;
+    }
+
+    if (existingDataset.type !== 'attachment') {
+      return;
+    }
+
+    assertInstanceOf(runner, CSVRunner);
+    runner.options.runner.csvUrl = existingDataset.dataset.url;
+
+    run();
+  }, [run, existingDataset, runner]);
 
   useEffect(() => {
     if (type === 'edit') {
@@ -225,23 +259,6 @@ const useConcreteIntegration = (
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const run = useCallback(() => {
-    if (queries.hasReachedLimit) return;
-
-    onExecute([]);
-    onExecute((v) => [...v, { status: 'run' }]);
-
-    runner
-      .import()
-      .then(() => {
-        onExecute((v) => [...v, { status: 'success', ok: true }]);
-      })
-      .catch((err) => {
-        console.error('error importing:', err);
-        onExecute((v) => [...v, { status: 'error', err: err.message }]);
-      });
-  }, [queries, runner]);
 
   const connectionProps: ConnectionProps = {
     id: blockId,
@@ -397,7 +414,7 @@ const useOpenDataDrawer = (): void => {
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
-export const ActiveDataSets: FC<{
+const ActiveDataSets: FC<{
   workspaceId: string;
   onSelectDataset: (_dataset: Dataset) => void;
 }> = ({ workspaceId, onSelectDataset }) => {
@@ -445,13 +462,19 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
-  const [existingDataset, _setExistingDataset] = useState<Dataset | undefined>(
+  const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
 
   if (connectionType == null) {
     return (
       <EmptyWrapper>
+        <ActiveDataSets workspaceId={props.workspaceId} onSelectDataset={(dataset) => {
+          setExistingDataset(dataset);
+
+          // Currently the only one we support.
+          setConnectionType('csv');
+        }} />
         <p
           css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
         >
