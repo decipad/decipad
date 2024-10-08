@@ -5,14 +5,15 @@ import { getColumnId } from './pushExternalData';
 
 type Options =
   | {
-      type: 'table';
-    }
+    type: 'table';
+    columnNameToIds: Record<string, string | undefined>
+  }
   | {
-      type: 'column';
-      originalColumnName: string;
-      tableName: string;
-      tableId: string;
-    };
+    type: 'column';
+    originalColumnName: string;
+    tableName: string;
+    tableId: string;
+  };
 
 export async function pushResultNameChange(
   computer: Computer,
@@ -22,9 +23,7 @@ export async function pushResultNameChange(
 ): Promise<void> {
   const result = computer.getBlockIdResult(blockId);
   if (result == null) {
-    throw new Error(
-      'Result does not exist, check you are pushing before renaming.'
-    );
+    return;
   }
 
   if (result.type !== 'computer-result') {
@@ -42,6 +41,7 @@ export async function pushResultNameChange(
 
   switch (options.type) {
     case 'table': {
+      // TODO: need to change all the columns too?
       const tableBlock: ProgramBlock = {
         type: 'identified-block',
         id: blockId,
@@ -55,6 +55,33 @@ export async function pushResultNameChange(
       };
 
       renamedBlocks.push(tableBlock);
+
+      for (const [index, columnName] of result.result.type.columnNames.entries()) {
+        const columnId = getColumnId(blockId, options.columnNameToIds[columnName] ?? columnName);
+
+        const columnBlock: ProgramBlock = {
+          type: 'identified-block',
+          id: columnId,
+          block: {
+            id: columnId,
+            type: 'block',
+            args: [
+              astNode(
+                'table-column-assign',
+                astNode('tablepartialdef', newVarName),
+                astNode('coldef', columnName),
+                astNode('externalref', columnId),
+                index
+              ),
+            ],
+          },
+          definesVariable: newVarName,
+          isArtificial: true,
+        };
+
+        renamedBlocks.push(columnBlock);
+      }
+
 
       break;
     }

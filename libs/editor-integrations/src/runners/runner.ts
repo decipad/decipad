@@ -252,6 +252,6 @@ export abstract class Runner<
   public async rename(newName: string): Promise<void> {
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, newName, { type: 'table' });
+    return pushResultNameChange(computer, this.id, newName, { type: 'table', columnNameToIds: this.nameToColumnId ?? {} });
   }
 }

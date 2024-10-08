@@ -173,8 +173,6 @@ const useConcreteIntegration = (
     return nanoid();
   });
 
-  console.log(props.integrationBlock);
-
   const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
     if (props.integrationBlock == null) {
       return [];

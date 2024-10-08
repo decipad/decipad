@@ -36,10 +36,9 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
-  // useEffect(() => {
-  // TODO: This causes an error.
-  // runner.rename(varName);
-  // }, [runner, varName]);
+  useEffect(() => {
+    runner.rename(varName);
+  }, [runner, varName]);
 
   const onRefresh = useCallback(() => {
     setLoading(true);
