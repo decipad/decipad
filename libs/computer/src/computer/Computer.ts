@@ -260,6 +260,8 @@ export class Computer implements ComputerInterface {
           importOptions
         );
 
+      console.log(metaColumnOptions);
+
       const table: Result.Result = {
         type: {
           kind: 'table',
@@ -335,12 +337,13 @@ export class Computer implements ComputerInterface {
 
       const x: Record<string, string> = {};
       for (const [k, v] of Object.entries(metaColumnOptions)) {
-        if (v?.desiredName == null) {
-          continue;
+        if (v?.isHidden || v?.desiredName == null) {
+          continue
         }
 
         x[v.desiredName] = k;
       }
+      console.log(table);
 
       await pushExternalData(this, id, name, table, x);
       await firstValueFrom(

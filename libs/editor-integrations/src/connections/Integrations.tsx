@@ -30,6 +30,7 @@ import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { RunnerFactoryParams, useRunner } from '../runners';
+import { TypeMap } from 'libs/editor-types/src/integrations';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -165,7 +166,7 @@ const useConcreteIntegration = (
     computer.getAvailableIdentifier('Table', 1, true)
   );
 
-  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>([]);
+  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(props.integrationBlock?.hiddenColumns ?? []);
 
   const runner = useRunner({
     notebookId,
@@ -187,7 +188,18 @@ const useConcreteIntegration = (
 
   useEffect(() => {
     if (type === 'edit') {
-      runner.setTypes(props.integrationBlock.typeMappings);
+
+      //
+      // Delete the hidden type from the types.
+      // Because on edit we want to show the user the columns that they hid.
+      //
+
+      const types: TypeMap = {};
+      for (const [k, v] of Object.entries(props.integrationBlock.typeMappings)) {
+        types[k] = { ...v, isHidden: false };
+      }
+
+      runner.setTypes(types);
       runner.import();
     }
   }, [type, runner, props.integrationBlock]);
@@ -268,7 +280,11 @@ const useConcreteIntegration = (
     if (type === 'create' && stage === 'connect' && existingDataset == null) {
       setStage('map');
     } else {
-      const newTypes = runner.types;
+      const newTypes: TypeMap = {};
+      for (const [k, v] of Object.entries(runner.types)) {
+        newTypes[k] = v;
+      }
+
       for (const column of hiddenColumns) {
         if (column in newTypes) {
           newTypes[column]!.isHidden = true;
@@ -278,6 +294,7 @@ const useConcreteIntegration = (
       }
 
       runner.setTypes(newTypes);
+
       onCreateIntegration(connectionProps);
     }
   };
@@ -396,11 +413,10 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${
-            set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-          }MB`}
+          description={`Size: ${set.type === 'attachment'
+            ? Math.round(set.dataset.fileSize / 100_000) / 10
+            : '0'
+            }MB`}
         />
       ))}
     </div>

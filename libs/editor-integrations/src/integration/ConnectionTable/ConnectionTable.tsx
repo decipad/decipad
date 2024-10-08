@@ -29,12 +29,12 @@ type CommonTableProps = {
 
 export type ConnectionTableProps =
   | ({
-      type: 'static';
-    } & CommonTableProps)
+    type: 'static';
+  } & CommonTableProps)
   | ({
-      type: 'allow-changes';
-    } & ChangableTableOptions &
-      CommonTableProps);
+    type: 'allow-changes';
+  } & ChangableTableOptions &
+    CommonTableProps);
 
 const PAGE_SIZE = 10;
 
@@ -45,6 +45,8 @@ const getHtmlRows = (
   columns: Array<Result.ResultMaterializedColumn>
 ): Array<Array<Cell>> => {
   const rows: Array<Array<Cell>> = [];
+
+  if (columns.length === 0) { return rows };
 
   for (let i = 0; i < columns[0].length; i++) {
     const row: Array<Cell> = [];
@@ -138,45 +140,45 @@ const ChangableTableHeader: FC<
   onChangeColumnName,
   onToggleHideColumn,
 }) => {
-  return (
-    <thead>
-      <tr>
-        {tableResult.type.columnNames.map((columnName, i) => {
-          const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
-          const isColumnHidden = hiddenColumns.some((c) => c === columnName);
+    return (
+      <thead>
+        <tr>
+          {tableResult.type.columnNames.map((columnName, i) => {
+            const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+            const isColumnHidden = hiddenColumns.some((c) => c === columnName);
 
-          return (
-            <th key={columnName} scope="col" data-hidden={isColumnHidden}>
-              <span>
-                <Icon />{' '}
-                <ToggleInput
-                  text={columnName}
-                  onChangeText={(newColumnName) =>
-                    onChangeColumnName(columnName, newColumnName)
-                  }
-                />{' '}
-                <VariableTypeMenu
-                  trigger={
-                    <span>
-                      <CaretDown />
-                    </span>
-                  }
-                  type={tableResult.type.columnTypes[i]}
-                  onChangeType={(type) => onChangeColumnType(columnName, type)}
-                >
-                  <HideColumn
-                    isColumnHidden={isColumnHidden}
-                    onToggleColumn={() => onToggleHideColumn(columnName)}
-                  />
-                </VariableTypeMenu>
-              </span>
-            </th>
-          );
-        })}
-      </tr>
-    </thead>
-  );
-};
+            return (
+              <th key={columnName} scope="col" data-hidden={isColumnHidden}>
+                <span>
+                  <Icon />{' '}
+                  <ToggleInput
+                    text={columnName}
+                    onChangeText={(newColumnName) =>
+                      onChangeColumnName(columnName, newColumnName)
+                    }
+                  />{' '}
+                  <VariableTypeMenu
+                    trigger={
+                      <span>
+                        <CaretDown />
+                      </span>
+                    }
+                    type={tableResult.type.columnTypes[i]}
+                    onChangeType={(type) => onChangeColumnType(columnName, type)}
+                  >
+                    <HideColumn
+                      isColumnHidden={isColumnHidden}
+                      onToggleColumn={() => onToggleHideColumn(columnName)}
+                    />
+                  </VariableTypeMenu>
+                </span>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+    );
+  };
 
 const TableHeader: FC<ConnectionTableProps> = (props) => {
   switch (props.type) {
@@ -214,6 +216,10 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
     useMemo(async () => {
       if (tableResult.type.rowCount != null) {
         return tableResult.type.rowCount;
+      }
+
+      if (tableResult.value.length === 0) {
+        return undefined;
       }
 
       const firstColumn = tableResult.value[0];
