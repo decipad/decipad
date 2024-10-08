@@ -19,9 +19,6 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
    * If a column is not defined, its type will be guessed.
    * If this field is `undefined`, every column's type will be guessed. */
   types?: TypeMap;
-
-  /** Columns to be hidden before importing. */
-  hiddenColumns?: Array<string>;
 };
 
 export type PartialOptions<
@@ -51,7 +48,6 @@ export abstract class Runner<
 
   protected padId: string;
   public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
-  public hiddenColumns: PartialOptions<T, O>['hiddenColumns'];
 
   private _nameToColumnId: Record<string, string | undefined> | undefined =
     undefined;
@@ -64,14 +60,12 @@ export abstract class Runner<
       importer,
       padId,
       runner,
-      hiddenColumns,
     }: PartialOptions<T, O>
   ) {
     this.name = name;
     this._id = id;
 
     this.options = { importer, runner };
-    this.hiddenColumns = hiddenColumns;
     this.padId = padId;
 
     if (types != null) {
@@ -223,12 +217,22 @@ export abstract class Runner<
     // When we rename a column we must keep track of that original name, to create an ID.
     //
 
+    // TODO: this jank
+    const nonHiddenColumns: Record<string, string> = {};
+    for (const [k, v] of Object.entries(importedResult.columnNamesToId)) {
+      if (k in this.types && this.types[k]!.isHidden) {
+        continue;
+      }
+
+      nonHiddenColumns[k] = v;
+    }
+
     await pushExtraData(
       computer,
       this.id,
       this.name,
-      Object.values(importedResult.columnNamesToId),
-      Object.keys(importedResult.columnNamesToId)
+      Object.values(nonHiddenColumns),
+      Object.keys(nonHiddenColumns)
     );
 
     this._nameToColumnId = importedResult.columnNamesToId;
