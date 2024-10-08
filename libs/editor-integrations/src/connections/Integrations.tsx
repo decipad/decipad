@@ -164,9 +164,14 @@ const useConcreteIntegration = (
   const computer = useComputer();
 
   const [blockId] = useState(nanoid());
-  const [varName, setVarName] = useState(() =>
-    computer.getAvailableIdentifier('Table', 1, true)
-  );
+  const [varName, setVarName] = useState(() => {
+    if (props.type === 'create') {
+      return computer.getAvailableIdentifier('Table', 1, true);
+    }
+
+    // Return random varname because it doesnt actually matter. It's just for editing
+    return nanoid();
+  });
 
   const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(props.integrationBlock?.hiddenColumns ?? []);
 
@@ -385,7 +390,7 @@ const useOpenDataDrawer = (): void => {
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
-const ActiveDataSets: FC<{
+export const ActiveDataSets: FC<{
   workspaceId: string;
   onSelectDataset: (_dataset: Dataset) => void;
 }> = ({ workspaceId, onSelectDataset }) => {
