@@ -309,7 +309,6 @@ export class RPC extends EventEmitter {
     if (packet.type === 'reply') {
       return this.dispatchIncoming(packet);
     }
-    console.log('received incoming', packet.sequence, packet);
     this.incomingPending.push(packet);
     this.incomingPending.sort((a, b) => a.sequence - b.sequence);
 
@@ -320,9 +319,6 @@ export class RPC extends EventEmitter {
       this.dispatchIncoming(next);
       next = this.incomingPending.at(0);
     }
-    console.log(
-      `received incoming: still have ${this.incomingPending.length} messages left to process`
-    );
   }
 
   private dispatchIncoming(packet: RPCMessage<unknown>) {
