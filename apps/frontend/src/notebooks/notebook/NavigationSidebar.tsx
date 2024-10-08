@@ -46,6 +46,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     variables: { workspaceId: workspaceId ?? '' },
   });
   const editor = useActiveEditor();
+  const itemsTypesForNumberCatalog = ['var'];
 
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
@@ -68,15 +69,19 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     [editor, docsync]
   );
 
-  const items = computer.getNamesDefined$.useWithSelectorDebounced(
-    catalogDebounceTimeMs,
-    useCallback(
-      (_items: AutocompleteName[]) => {
-        return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
-      },
-      [catalog]
+  const items = computer.getNamesDefined$
+    .useWithSelectorDebounced(
+      catalogDebounceTimeMs,
+      useCallback(
+        (_items: AutocompleteName[]) => {
+          return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
+        },
+        [catalog]
+      )
     )
-  );
+    .filter((item) => itemsTypesForNumberCatalog.includes(item.type));
+
+  console.log('items: ', items);
 
   const sections = data?.workspaces.find(
     (workspace) => workspace.id === workspaceId
