@@ -358,7 +358,7 @@ export class LegacyRunner
 
       const identifiers = [...this.query.matchAll(varIdentifierRegex)];
 
-      const newQuery = identifiers.reduce((query, identifier) => {
+      const newQuery = identifiers.reduceRight((query, identifier) => {
         const offset = identifier.index;
         if (offset === undefined) {
           return query;
