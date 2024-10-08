@@ -255,7 +255,7 @@ const getVariablesFromComputer = (computer: Computer): Record<string, any> => {
 };
 
 // Matches on {{var_name}} etc.
-export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/g;
+export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
 
 export class LegacyRunner
   extends GenericContainerRunner
