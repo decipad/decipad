@@ -7,6 +7,7 @@ import {
   cssVar,
   p13Medium,
   p14Medium,
+  shortAnimationDuration,
 } from '../../../primitives';
 import { AvailableSwatchColor } from '../../../utils';
 import { ArrowUp2 } from 'libs/ui/src/icons';
@@ -73,6 +74,8 @@ const valueStyles = (height: number) =>
     fontWeight: 500, // Medium
     fontSize: `${fontSizeForHeight(height)}px`,
     lineHeight: `${lineHeightForHeight(height)}px`,
+    transitionProperty: 'font-size, line-height',
+    transitionDuration: shortAnimationDuration,
   });
 
 const comparisonStyles = css([
