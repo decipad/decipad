@@ -334,8 +334,6 @@ export class Computer implements ComputerInterface {
         x[v.desiredName] = k;
       }
 
-      debugger;
-
       await pushExternalData(this, id, name, table, x);
       await firstValueFrom(
         this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))

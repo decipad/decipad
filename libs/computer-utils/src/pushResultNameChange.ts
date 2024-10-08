@@ -59,7 +59,6 @@ export async function pushResultNameChange(
       break;
     }
     case 'column': {
-      debugger;
       const columnId = getColumnId(options.tableId, options.originalColumnName);
 
       const columnResult = computer.getBlockIdResult(columnId)!;
