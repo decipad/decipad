@@ -12,6 +12,13 @@ const commonWrapper = css({
   padding: '16px',
 });
 
+export const LiveCodeNameWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  height: '32px',
+});
+
 export const ResultPreviewTableWrapper = styled.div(
   deciOverflowStyles,
   commonWrapper,
@@ -19,14 +26,6 @@ export const ResultPreviewTableWrapper = styled.div(
     width: '100%',
     flexDirection: 'column',
     height: '100%',
-
-    // Select first row as header part.
-    'div:first-child': {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      height: '32px',
-    },
   }
 );
 

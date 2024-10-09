@@ -4,8 +4,6 @@ import { FC, useCallback, useMemo, useRef, useState } from 'react';
 import { ConnectionProps } from '../types';
 
 export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
-  // assertInstanceOf(runner, LegacyRunner);
-
   const inputUrlRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState<string>('');
 
@@ -23,9 +21,14 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
       console.error('Url is invalid or not provided');
       return;
     }
+    if (runner.type !== 'gSheets') {
+      console.error('runner is not gsheets!');
+      return;
+    }
     const sanitizedUrl = sanitizeInput({ input: url, isURL: true });
 
-    // runner.setUrl(sanitizedUrl);
+    // eslint-disable-next-line no-param-reassign
+    runner.options.runner.spreadsheetUrl = sanitizedUrl;
     onRun();
   };
 

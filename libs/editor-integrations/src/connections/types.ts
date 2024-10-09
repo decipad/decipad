@@ -18,12 +18,13 @@ export interface ConnectionProps {
 
   connectionType: ImportElementSource;
 
-  runner: Runner<any, any>;
+  runner: Runner;
   onRun: () => void;
 
   externalData?: ExternalDataSourceFragmentFragment;
   setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
 
+  type: 'create' | 'edit';
   stage: 'connect' | 'map';
 
   id: string | undefined;
@@ -42,17 +43,20 @@ export interface ConnectionProps {
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
+
+  onContinue: () => void;
+  onBack: () => void;
 }
 
 export type IntegrationProps =
   | {
-      type: 'create';
-      workspaceId: string;
-      integrationBlock: undefined;
-    }
+    type: 'create';
+    workspaceId: string;
+    integrationBlock: undefined;
+  }
   | {
-      type: 'edit';
-      integrationBlock: IntegrationTypes.IntegrationBlock;
-      connectionType: ImportElementSource;
-      workspaceId: string;
-    };
+    type: 'edit';
+    integrationBlock: IntegrationTypes.IntegrationBlock;
+    connectionType: ImportElementSource;
+    workspaceId: string;
+  };

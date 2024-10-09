@@ -17,6 +17,14 @@ export class NotionRunner extends Runner<T, O> {
     return this.options as Pick<Options<'notion', O>, 'runner' | 'importer'>;
   }
 
+  public intoIntegrationType(): IntegrationTypes.IntegrationTypes {
+    const options = this.assertedOptions();
+    return {
+      type: 'notion',
+      ...options.runner,
+    };
+  }
+
   protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
     const json = await fetch(options.runner.notionUrl).then((res) =>

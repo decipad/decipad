@@ -123,7 +123,11 @@ export const useCreateIntegration = (
         properties: childlessNode,
         newProperties: {
           ...childlessNode,
-          isFirstRowHeader: runner.options.importer.isFirstHeaderRow,
+          isFirstRowHeader:
+            'isFirstHeaderRow' in runner.options.importer &&
+            typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+              ? runner.options.importer.isFirstHeaderRow
+              : false,
           typeMappings: runner.types,
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
@@ -133,11 +137,7 @@ export const useCreateIntegration = (
 
   const onCreateIntegrationCallback = useCallback(
     (state: ConnectionProps) => {
-      const newIntegration = getNewIntegration(
-        state.connectionType,
-        state.varName,
-        runner
-      );
+      const newIntegration = getNewIntegration(state.varName, runner);
 
       async function onCreateIntegration() {
         const newBlock = await onBeforeCreateIntegration(newIntegration);

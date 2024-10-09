@@ -15,7 +15,6 @@ import {
   DragPill,
   ErrorParagraph,
   HotKey,
-  StyledIntegrationPortal,
 } from './styles';
 
 import { Close } from 'libs/ui/src/icons';
@@ -79,17 +78,17 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
 
 type DataDrawerType =
   | {
-      type: 'edit';
-      onClose: () => void;
-      variableId: string;
-    }
+    type: 'edit';
+    onClose: () => void;
+    variableId: string;
+  }
   | {
-      type: 'create';
-      onClose: () => void;
-    }
+    type: 'create';
+    onClose: () => void;
+  }
   | {
-      type: 'integration-preview';
-    };
+    type: 'integration-preview';
+  };
 
 const DataDrawerVariableButtons: FC<
   Extract<DataDrawerType, { type: 'edit' | 'create' }>
@@ -165,9 +164,8 @@ const DataDrawerContent: FC<DataDrawerType> = (props) => {
     case 'edit':
       return <EditVariableDataDrawer editingId={props.variableId} />;
     case 'integration-preview':
-      return (
-        <StyledIntegrationPortal id="integrations-portal"></StyledIntegrationPortal>
-      );
+      // We portal in.
+      return null;
   }
 };
 
@@ -294,7 +292,9 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
         <TitleAndButtons title={title}>
           <DataDrawerButtons {...dataDrawerType} />
         </TitleAndButtons>
-        <DataDrawerContent {...dataDrawerType} />
+        <div id="data-drawer-content" style={{ height: '100%' }}>
+          <DataDrawerContent {...dataDrawerType} />
+        </div>
       </DataDrawerWrapper>
       <DataDrawerHotKeys {...dataDrawerType} />
     </>

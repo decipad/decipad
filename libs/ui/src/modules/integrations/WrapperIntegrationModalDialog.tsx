@@ -1,9 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { Dispatch, FC, ReactNode, SetStateAction, useState } from 'react';
+import { Dispatch, FC, ReactNode, SetStateAction } from 'react';
 import { Close } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
-import { Button } from '../../shared';
 import { S } from './styles';
 
 // TODO DRY this urgently!, copied form editor-integrations/src/connections/types.ts
@@ -19,10 +18,6 @@ type IntegrationModalProps = Readonly<{
   // To be displayed at the top of the modal.
   title: string;
 
-  // Control buttons.
-  onBack: () => void;
-  onContinue: () => void;
-
   // Close the panel.
   onClose: () => void;
 
@@ -34,25 +29,19 @@ type IntegrationModalProps = Readonly<{
     setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
     sqlParameterisableVariables: Record<string, any>;
   };
-
-  mode: 'edit' | 'create';
 }>;
 
 export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   title,
-  onContinue,
-  onBack,
   onClose,
   children,
   infoPanel,
-  mode,
   sqlProps,
 }) => {
   return (
     <S.IntegrationWrapper data-testId="integration-wrapper">
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
-
         <S.CloseIconWrapper>
           <div role="button" onClick={onClose}>
             <Close />
@@ -99,47 +88,9 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
         </div>
       )}
       <section>{infoPanel}</section>
-      <div css={bottomBarStyles}>
-        {mode === 'create' ? (
-          <>
-            <div css={continueButtonWrapperStyles}>
-              <Button
-                type="primary"
-                disabled={false /* TODO */}
-                onClick={onContinue}
-                testId="integration-modal-continue"
-              >
-                Continue
-              </Button>
-            </div>
-            <div css={buttonWrapperStyles}>
-              <Button type="tertiaryAlt" onClick={onBack}>
-                Back
-              </Button>
-            </div>
-          </>
-        ) : (
-          <div css={continueButtonWrapperStyles}>
-            <Button
-              type="primary"
-              disabled={false /* TODO */}
-              onClick={onContinue}
-              testId="integration-modal-continue"
-            >
-              Save
-            </Button>
-          </div>
-        )}
-      </div>
     </S.IntegrationWrapper>
   );
 };
-
-const buttonWrapperStyles = css({
-  button: {
-    height: '32px',
-  },
-});
 
 const titleWrapperStyles = css(p15Medium, {
   color: cssVar('textDefault'),
@@ -178,23 +129,7 @@ export const dividerStyles = css({
   borderRadius: '4px',
 });
 
-const bottomBarStyles = css({
-  width: '100%',
-  justifyContent: 'flex-start',
-  alignItems: 'center',
-  marginTop: 'auto',
-  display: 'flex',
-  gap: '8px',
-});
-
-const connectStyles = css({
-  display: 'flex',
-  gap: '20px',
-});
-
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);
-
-const continueButtonWrapperStyles = css(connectStyles, buttonWrapperStyles);
 
 const paramsContainerStyles = css({
   width: '100%',

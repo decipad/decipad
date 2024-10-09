@@ -24,6 +24,13 @@ export class GSheetRunner extends Runner<T, O> {
 
     return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }
+  public intoIntegrationType(): IntegrationTypes.IntegrationTypes {
+    const options = this.assertedOptions();
+    return {
+      type: 'gsheets',
+      ...options.runner,
+    };
+  }
 
   private getDataURL(
     sheetId: string,
@@ -69,9 +76,11 @@ export class GSheetRunner extends Runner<T, O> {
     });
 
     return fetch(
-      getExternalDataUrl(this.externalDataId!, {
-        url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
-      })
+      this.externalDataId
+        ? getExternalDataUrl(this.externalDataId, {
+            url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
+          })
+        : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
     ).then((res) => res.json());
   }
   protected async fetchData(): Promise<Uint8Array> {

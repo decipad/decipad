@@ -17,6 +17,14 @@ export class SQLRunner extends Runner<T, O> {
     return this.options as Pick<Options<'mySql', O>, 'runner' | 'importer'>;
   }
 
+  public intoIntegrationType(): IntegrationTypes.IntegrationTypes {
+    const options = this.assertedOptions();
+    return {
+      type: 'mysql',
+      ...options.runner,
+    };
+  }
+
   protected fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
     return fetch(options.runner.url, {

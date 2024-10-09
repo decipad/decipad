@@ -4,7 +4,7 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
-import { TypeMap } from 'libs/editor-types/src/integrations';
+import { IntegrationTypes, TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
 
 type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
@@ -19,9 +19,6 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
    * If a column is not defined, its type will be guessed.
    * If this field is `undefined`, every column's type will be guessed. */
   types?: TypeMap;
-
-  /** Columns to be hidden before importing. */
-  hiddenColumns?: Array<string>;
 };
 
 export type PartialOptions<
@@ -78,6 +75,8 @@ export abstract class Runner<
     currentColumnName: string,
     desiredColumnName: string
   ): Promise<void> {
+    assert(this._nameToColumnId != null);
+
     const sanitizedColumnName = desiredColumnName.replaceAll(
       /[^A-z0-9_-]/g,
       ''
@@ -94,22 +93,36 @@ export abstract class Runner<
       throw new Error('We are out of sync, something wrong :(');
     }
 
-    const type = this._types[columnId] ?? {};
-
+    const type = { ...(this._types[columnId] ?? {}) };
     type.desiredName = sanitizedColumnName;
-    this._types[columnId] = type;
+
+    this.setTypeAt(columnId, type);
 
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, sanitizedColumnName, {
+    await pushResultNameChange(computer, this.id, sanitizedColumnName, {
       type: 'column',
+      originalColumnName: columnId,
+      tableId: this.id,
       tableName: this.name!,
-      currentColumnName: columnId,
     });
+
+    delete this._nameToColumnId[currentColumnName];
+    this._nameToColumnId[sanitizedColumnName] = columnId;
+  }
+
+  public setTypeAt(name: string, type: TypeObject): void {
+    // I hate this.
+    // React keeps freezing the objects and we get weird errors if we
+    // mutate....
+    const rebuiltTypes = structuredClone(this._types);
+    rebuiltTypes[name] = structuredClone(type);
+
+    this.setTypes(rebuiltTypes);
   }
 
   public setTypes(types: TypeMap): void {
-    const rebuiltTypes = { ...this._types };
+    const rebuiltTypes = structuredClone(types);
 
     for (const [columnName, columnType] of Object.entries(types)) {
       if (columnType == null) {
@@ -132,9 +145,12 @@ export abstract class Runner<
     type: SimpleTableCellType | undefined
   ): void {
     const rebuiltTypes = { ...this._types };
-    const existingType = rebuiltTypes[name];
 
-    rebuiltTypes[name] = {
+    const originalName = Object.entries(rebuiltTypes).find(([_, t]) => t?.desiredName === name)?.[0] ?? name;
+
+    const existingType = rebuiltTypes[originalName];
+
+    rebuiltTypes[originalName] = {
       ...existingType,
       type: type && (hydrateType(type) as SimpleTableCellType),
     };
@@ -149,6 +165,7 @@ export abstract class Runner<
   protected abstract fetchData(): Promise<Uint8Array>;
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
+  public abstract intoIntegrationType(): IntegrationTypes;
 
   public async import(): Promise<string> {
     assert(!!this.name);
@@ -156,8 +173,6 @@ export abstract class Runner<
 
     const computer = getNotebookStore(this.padId).getState().computer!;
     const data = await this.fetchData();
-
-    console.log(this._types);
 
     const importedResult = await computer.importExternalData({
       data,
@@ -214,12 +229,22 @@ export abstract class Runner<
     // When we rename a column we must keep track of that original name, to create an ID.
     //
 
+    // TODO: this jank
+    const nonHiddenColumns: Record<string, string> = {};
+    for (const [k, v] of Object.entries(importedResult.columnNamesToId)) {
+      if (k in this.types && this.types[k]!.isHidden) {
+        continue;
+      }
+
+      nonHiddenColumns[k] = v;
+    }
+
     await pushExtraData(
       computer,
       this.id,
       this.name,
-      Object.values(importedResult.columnNamesToId),
-      Object.keys(importedResult.columnNamesToId)
+      Object.values(nonHiddenColumns),
+      Object.keys(nonHiddenColumns)
     );
 
     this._nameToColumnId = importedResult.columnNamesToId;
@@ -230,6 +255,6 @@ export abstract class Runner<
   public async rename(newName: string): Promise<void> {
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, newName, { type: 'table' });
+    return pushResultNameChange(computer, this.id, newName, { type: 'table', columnNameToIds: this.nameToColumnId ?? {} });
   }
 }

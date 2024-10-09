@@ -34,22 +34,23 @@ export interface CSVIntegration {
   csvUrl: string;
 }
 
-type IntegrationTypes =
+export type IntegrationTypes =
   | CodeBlockIntegration
   | SQLBlockIntegration
   | NotionBlockIntegration
   | GoogleSheetIntegration
   | CSVIntegration;
 
+export type TypeObject = {
+  type?: SimpleTableCellType | undefined;
+  desiredName?: string | undefined;
+  isHidden?: boolean;
+}
+  | undefined
+
 export type TypeMap = Record<
   string,
-  | {
-      type?: SimpleTableCellType | undefined;
-      desiredName?: string | undefined;
-      isHidden?: boolean;
-    }
-  | undefined
->;
+  TypeObject>;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']
@@ -63,13 +64,12 @@ export interface IntegrationBlock<
 
   typeMappings: TypeMap;
 
-  // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
-  hiddenColumns: Array<string>;
-
   // TODO: migration to make this present everytime.
   isFirstRowHeader: boolean;
 
   timeOfLastRun: string | undefined | null;
 
   integrationType: Extract<IntegrationTypes, { type: T }>;
+
+  hideResult?: boolean;
 }

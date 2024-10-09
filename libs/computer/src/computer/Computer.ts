@@ -244,6 +244,14 @@ export class Computer implements ComputerInterface {
     importOptions,
     metaColumnOptions,
   }: ComputerImportExternalDataOptions): Promise<ImportedExternalDataResult> {
+    await this.pushComputeDelta({
+      external: {
+        upsert: {
+          id: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
+        },
+      },
+    });
+
     return this.importQueue.push(async () => {
       const tableResult =
         computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
@@ -251,6 +259,8 @@ export class Computer implements ComputerInterface {
           importer,
           importOptions
         );
+
+      console.log(metaColumnOptions);
 
       const table: Result.Result = {
         type: {
@@ -325,7 +335,17 @@ export class Computer implements ComputerInterface {
           .filter((col) => col != null),
       };
 
-      await pushExternalData(this, id, name, table);
+      const x: Record<string, string> = {};
+      for (const [k, v] of Object.entries(metaColumnOptions)) {
+        if (v?.isHidden || v?.desiredName == null) {
+          continue;
+        }
+
+        x[v.desiredName] = k;
+      }
+      console.log(table);
+
+      await pushExternalData(this, id, name, table, x);
       await firstValueFrom(
         this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
       );
@@ -709,12 +729,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (extData.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     const tableName = this.getSymbolDefinedInBlock(b.id);
@@ -749,12 +769,12 @@ export class Computer implements ComputerInterface {
                         cellType,
                         indexedBy:
                           cellType.kind === 'column' ||
-                            cellType.kind === 'materialized-column'
+                          cellType.kind === 'materialized-column'
                             ? cellType.indexedBy
                             : '',
                       },
                       (b.result.value as Result.Result<'table'>['value'])[
-                      columnIndex
+                        columnIndex
                       ]
                     );
                     return {

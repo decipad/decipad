@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import { type FC } from 'react';
+import { ReactNode, type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
@@ -11,6 +11,7 @@ import {
 import { Settings } from 'libs/ui/src/icons';
 import {
   ChangeVariableTypeButton,
+  LiveCodeNameWrapper,
   ResultPreviewTableWrapper,
   ResultPreviewVariableWrapper,
 } from './styles';
@@ -22,10 +23,12 @@ import {
 import { useComputer } from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
+  type: 'create' | 'edit';
   id: string;
   name: string;
   onChangeName: (name: string) => void;
   hiddenColumns: Array<string>;
+  children?: ReactNode;
 } & ChangableTableOptions;
 
 type ConcreteResultPreview = ResultPreviewCommonProps & {
@@ -38,6 +41,7 @@ const ResultPreviewPending: FC = () => {
 
 const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   result,
+  type,
 
   name,
   onChangeName,
@@ -46,15 +50,21 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   onChangeColumnType,
   onToggleHideColumn,
   onChangeColumnName,
+
+  children,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
-      <LiveCode type="table" meta={[]}>
-        <ContentEditableInput value={name} onChange={onChangeName} />
-      </LiveCode>
+      {type === 'create' && (
+        <LiveCodeNameWrapper>
+          <LiveCode type="table" meta={[]}>
+            <ContentEditableInput value={name} onChange={onChangeName} />
+          </LiveCode>
+        </LiveCodeNameWrapper>
+      )}
       <ConnectionTable
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
@@ -63,6 +73,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
       />
+      {children}
     </ResultPreviewTableWrapper>
   );
 };
@@ -72,6 +83,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
   name,
   onChangeName,
   onChangeColumnType,
+  children,
 }) => {
   assert(result != null, 'unreachable');
 
@@ -93,6 +105,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
         onChangeType={(type) => onChangeColumnType(name, type)}
         type={result.type}
       />
+      {children}
     </ResultPreviewVariableWrapper>
   );
 };
@@ -118,10 +131,10 @@ export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
   const result = computer.getBlockIdResult$.use(props.id);
 
   if (result?.result == null) {
-    return <EmptyDataSet />;
+    return null;
   }
 
-  switch (result?.result?.type.kind) {
+  switch (result.result.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':

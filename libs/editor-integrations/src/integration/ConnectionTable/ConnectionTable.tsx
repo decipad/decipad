@@ -46,6 +46,10 @@ const getHtmlRows = (
 ): Array<Array<Cell>> => {
   const rows: Array<Array<Cell>> = [];
 
+  if (columns.length === 0) {
+    return rows;
+  }
+
   for (let i = 0; i < columns[0].length; i++) {
     const row: Array<Cell> = [];
     for (let j = 0; j < columns.length; j++) {
@@ -214,6 +218,10 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
     useMemo(async () => {
       if (tableResult.type.rowCount != null) {
         return tableResult.type.rowCount;
+      }
+
+      if (tableResult.value.length === 0) {
+        return undefined;
       }
 
       const firstColumn = tableResult.value[0];
