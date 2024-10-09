@@ -1,0 +1,231 @@
+import {
+  ConcreteIntegrationProps,
+  ConnectionProps,
+  UseConcreteIntegrationReturn,
+} from './types';
+import { TExecution } from '@decipad/interfaces';
+import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
+import { useCallback, useEffect, useState } from 'react';
+import { useNotebookRoute } from '@decipad/routing';
+import { useClientEvents } from '@decipad/client-events';
+import { useComputer } from '@decipad/editor-hooks';
+import { nanoid } from 'nanoid';
+import { getExprRef } from '@decipad/computer';
+import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
+import { useCreateIntegration } from '../hooks';
+import { assertInstanceOf } from '@decipad/utils';
+import { TypeMap } from 'libs/editor-types/src/integrations';
+import { pushResultToComputer } from '@decipad/computer-utils';
+
+export const useConcreteIntegration = (
+  props: ConcreteIntegrationProps
+): UseConcreteIntegrationReturn => {
+  const { type, workspaceId, connectionType, existingDataset, onReset } = props;
+  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
+  const { queries } = useResourceUsage();
+  const [info, onExecute] = useState<Array<TExecution>>([]);
+
+  const { notebookId } = useNotebookRoute();
+
+  const track = useClientEvents();
+
+  useEffect(() => {
+    track({
+      segmentEvent: {
+        type: 'action',
+        action: 'Notebook Integrations Modal Viewed',
+        props: {
+          integration_type: connectionType as any,
+          analytics_source: 'backend',
+        },
+      },
+    });
+  }, [connectionType, track]);
+
+  const [externalData, setExternalData] =
+    useState<ConnectionProps['externalData']>(undefined);
+
+  const [stage, setStage] = useState<ConnectionProps['stage']>(
+    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
+  );
+
+  const computer = useComputer();
+
+  const [blockId] = useState(nanoid());
+  const [varName, setVarName] = useState(() => {
+    if (props.type === 'create') {
+      return computer.getAvailableIdentifier('Table', 1, true);
+    }
+
+    // Return random varname because it doesnt actually matter. It's just for editing
+    // Cursed. But expr_ref's are ignored by the number catalogue.
+    return getExprRef(nanoid());
+  });
+
+  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
+    if (props.integrationBlock == null) {
+      return [];
+    }
+
+    return Object.entries(props.integrationBlock.typeMappings)
+      .filter(([_, v]) => v?.isHidden)
+      .map(([k]) => k);
+  });
+
+  const runner = useRunner({
+    notebookId,
+    computer,
+    name: varName,
+    id: blockId,
+    integration: props.type === 'create' ? undefined : props.integrationBlock,
+    integrationType:
+      props.type === 'create' ? (props.connectionType as any) : undefined,
+    types: {},
+    hiddenColumns: [],
+  } as RunnerFactoryParams);
+
+  const onCreateIntegration = useCreateIntegration(runner, props);
+
+  const run = useCallback(() => {
+    if (queries.hasReachedLimit) return;
+
+    onExecute([]);
+    onExecute((v) => [...v, { status: 'run' }]);
+
+    runner
+      .import()
+      .then(() => {
+        onExecute((v) => [...v, { status: 'success', ok: true }]);
+      })
+      .catch((err) => {
+        console.error('error importing:', err);
+        onExecute((v) => [...v, { status: 'error', err: err.message }]);
+      });
+  }, [queries, runner]);
+
+  useEffect(() => {
+    runner.name = varName;
+  }, [runner, varName]);
+
+  useEffect(() => {
+    if (existingDataset == null) {
+      return;
+    }
+
+    if (existingDataset.type !== 'attachment') {
+      return;
+    }
+
+    assertInstanceOf(runner, CSVRunner);
+    runner.options.runner.csvUrl = existingDataset.dataset.url;
+
+    run();
+  }, [run, existingDataset, runner]);
+
+  useEffect(() => {
+    if (type === 'edit') {
+      //
+      // Delete the hidden type from the types.
+      // Because on edit we want to show the user the columns that they hid.
+      //
+
+      const types: TypeMap = {};
+      for (const [k, v] of Object.entries(
+        props.integrationBlock.typeMappings
+      )) {
+        types[k] = { ...v, isHidden: false };
+      }
+
+      runner.setTypes(types);
+      runner.import();
+    }
+  }, [type, runner, props.integrationBlock]);
+
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, blockId, varName, undefined);
+      computer.releaseExternalData(blockId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onBack = () => {
+    if (type === 'create') {
+      if (stage === 'map' && existingDataset == null) {
+        setStage('connect');
+      } else {
+        onReset();
+      }
+    } else {
+      throw new Error('Unreachable');
+    }
+  };
+
+  const onContinue = () => {
+    if (type === 'create' && stage === 'connect' && existingDataset == null) {
+      setStage('map');
+    } else {
+      const newTypes: TypeMap = {};
+      for (const [k, v] of Object.entries(runner.types)) {
+        newTypes[k] = v;
+      }
+
+      for (const column of hiddenColumns) {
+        if (column in newTypes) {
+          newTypes[column] = { ...newTypes[column], isHidden: true };
+        } else {
+          newTypes[column] = { isHidden: true };
+        }
+      }
+
+      runner.setTypes(newTypes);
+
+      onCreateIntegration(connectionProps);
+    }
+  };
+
+  const connectionProps: ConnectionProps = {
+    id: blockId,
+    workspaceId,
+    notebookId,
+
+    onContinue,
+    onBack,
+
+    connectionType,
+    hiddenColumns,
+
+    type,
+    runner,
+    onRun: run,
+
+    externalData,
+    setExternalData,
+
+    stage,
+
+    varName,
+
+    info,
+    onExecute,
+    onChangeVarName: setVarName,
+
+    onChangeColumnName(originalColumnName, desiredColumnName) {
+      runner.renameColumn(originalColumnName, desiredColumnName);
+    },
+
+    onToggleHideColumn(columnName) {
+      if (hiddenColumns.some((c) => c === columnName)) {
+        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
+      } else {
+        setHiddenColumns([...hiddenColumns, columnName]);
+      }
+    },
+  };
+
+  return {
+    stage,
+    onClose: popSidebar,
+    connectionProps,
+  };
+};

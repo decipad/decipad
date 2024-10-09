@@ -8,10 +8,11 @@ import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { assertInstanceOf } from '@decipad/utils';
+import { varIdentifierRegex } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SQLRunner } from '../../runners/mysql';
-import { assertInstanceOf } from '@decipad/utils';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -36,7 +37,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
           name: c.dataSourceName ?? '',
         }))}
         onSelect={(c) => {
-          runner.options.runner.url = c.dataUrl!;
+          runner.setOptions({ runner: { url: c.dataUrl! } });
           setExternalData(c);
         }}
         extraOption={{
@@ -65,11 +66,14 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
+  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
+
   return (
     <SQLConnectionWrapper>
       <CodeEditor
         code={query}
         setCode={(q) => {
+<<<<<<< HEAD
           runner.options.runner.query = q;
           const matches = q.matchAll(/{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi);
           const matchStrings = new Set(
@@ -84,6 +88,11 @@ export const SQLConnection: FC<ConnectionProps> = ({
 
           setSqlQueryParameters(parameters);
 
+=======
+          const identifiers = q.matchAll(varIdentifierRegex);
+          setVarIdentifiers([...identifiers]);
+          runner.setOptions({ runner: { query: q } });
+>>>>>>> feat/rust/sql
           setQuery(q);
         }}
         lang="sql"

@@ -3,7 +3,7 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
-import { TExecution } from '@decipad/interfaces';
+import { Dataset, TExecution } from '@decipad/interfaces';
 import { Runner } from '../runners/runner';
 
 export type Parameter = {
@@ -27,7 +27,7 @@ export interface ConnectionProps {
   type: 'create' | 'edit';
   stage: 'connect' | 'map';
 
-  id: string | undefined;
+  id: string;
 
   onChangeVarName: (varName: string) => void;
   varName: string;
@@ -50,13 +50,26 @@ export interface ConnectionProps {
 
 export type IntegrationProps =
   | {
-    type: 'create';
-    workspaceId: string;
-    integrationBlock: undefined;
-  }
+      type: 'create';
+      workspaceId: string;
+      integrationBlock: undefined;
+    }
   | {
-    type: 'edit';
-    integrationBlock: IntegrationTypes.IntegrationBlock;
-    connectionType: ImportElementSource;
-    workspaceId: string;
-  };
+      type: 'edit';
+      integrationBlock: IntegrationTypes.IntegrationBlock;
+      connectionType: ImportElementSource;
+      workspaceId: string;
+    };
+
+export type UseConcreteIntegrationReturn = {
+  onClose: () => void;
+  stage: 'connect' | 'map';
+  connectionProps: ConnectionProps;
+};
+
+export type ConcreteIntegrationProps = IntegrationProps & {
+  onReset: () => void;
+
+  connectionType: ImportElementSource;
+  existingDataset: Dataset | undefined;
+};

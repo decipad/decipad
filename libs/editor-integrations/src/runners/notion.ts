@@ -10,6 +10,9 @@ export class NotionRunner extends Runner<T, O> {
   public type = 'notion' as const;
 
   public resourceName: string | undefined = undefined;
+  public setResourceName(resourceName: string) {
+    this.resourceName = resourceName;
+  }
 
   public assertedOptions(): Pick<Options<'notion', O>, 'runner' | 'importer'> {
     assert(this.options.runner.notionUrl != null);

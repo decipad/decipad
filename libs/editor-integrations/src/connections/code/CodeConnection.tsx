@@ -24,7 +24,7 @@ export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
         lang="javascript"
         code={code}
         setCode={(newCode) => {
-          runner.options.runner.code = newCode;
+          runner.setOptions({ runner: { code: newCode } });
           setCode(newCode);
         }}
       />

@@ -9,6 +9,9 @@ export class CSVRunner extends Runner<T, O> {
   public readonly type = 'csv' as const;
 
   public resourceName: string | undefined = undefined;
+  public setResourceName(resourceName: string) {
+    this.resourceName = resourceName;
+  }
 
   public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
     assert(this.options.runner.csvUrl !== undefined);
