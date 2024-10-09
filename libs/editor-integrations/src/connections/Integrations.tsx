@@ -28,14 +28,14 @@ import {
 } from './types';
 import {
   ActiveDataSetsWrapper,
-  AllServicesParagraph,
+  AllServicesWrapper,
   DataDrawerButtonWrapper,
   PreviewActionsWrapper,
 } from './styles';
-import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
+import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -165,7 +165,9 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
-                runner.setOptions({ importer: { isFirstHeaderRow: isFirstRowHeader } });
+                runner.setOptions({
+                  importer: { isFirstHeaderRow: isFirstRowHeader },
+                });
                 onRun();
               }}
             />
@@ -225,16 +227,16 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
-        <Button type='minimal' onClick={popSidebar}>
+        <Button type="minimal" onClick={popSidebar}>
           <HideMenu />
         </Button>
         <h2>Integrations</h2>
         <span />
-        <Button type='minimal' onClick={() => setSidebar({ type: 'closed' })}>
+        <Button type="minimal" onClick={() => setSidebar({ type: 'closed' })}>
           <Close />
         </Button>
       </S.CloseIconWrapper>
-      {children}
+      <main>{children}</main>
     </S.IntegrationWrapper>
   );
 };
@@ -275,19 +277,25 @@ const ActiveDataSets: FC<{
   return (
     <ActiveDataSetsWrapper>
       <p>Active Datasets</p>
-      {dataSets.map((set) => (
-        <IntegrationItem
-          icon={<ThumbnailCsv />}
-          title={
-            set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
-          }
-          onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
+      <div>
+        {dataSets.map((set) => (
+          <InlineMenuItem
+            icon={<ThumbnailCsv />}
+            title={
+              set.type === 'attachment'
+                ? set.dataset.fileName
+                : set.dataset.name
+            }
+            enabled={true}
+            onExecute={() => onSelectDataset(set)}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
             }MB`}
-        />
-      ))}
+          />
+        ))}
+      </div>
     </ActiveDataSetsWrapper>
   );
 };
@@ -316,13 +324,19 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             setConnectionType('csv');
           }}
         />
-        <AllServicesParagraph>All services</AllServicesParagraph>
-        <SelectIntegration
-          integrations={IntegrationList}
-          onSelectIntegration={setConnectionType}
-        />
+        <AllServicesWrapper>
+          <p>All services</p>
+          <SelectIntegration
+            integrations={IntegrationList}
+            onSelectIntegration={setConnectionType}
+          />
+        </AllServicesWrapper>
       </EmptyWrapper>
     );
+    // <SelectIntegration
+    //  integrations={IntegrationList}
+    //  onSelectIntegration={setConnectionType}
+    /// >
   }
 
   return (
