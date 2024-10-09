@@ -16,6 +16,7 @@ import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
 import { pushResultToComputer } from '@decipad/computer-utils';
+import { useToast } from '@decipad/toast';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -86,6 +87,7 @@ export const useConcreteIntegration = (
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
+  const toast = useToast();
   const run = useCallback(() => {
     if (queries.hasReachedLimit) return;
 
@@ -96,12 +98,14 @@ export const useConcreteIntegration = (
       .import()
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
+        toast.success('Integration loaded successfully!');
       })
       .catch((err) => {
         console.error('error importing:', err);
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
+        toast.error('Error importing integration!');
       });
-  }, [queries, runner]);
+  }, [queries, runner, toast]);
 
   useEffect(() => {
     runner.name = varName;
