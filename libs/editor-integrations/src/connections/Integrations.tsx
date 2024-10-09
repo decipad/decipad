@@ -225,14 +225,14 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
-        <div onClick={popSidebar}>
+        <Button type='minimal' onClick={popSidebar}>
           <HideMenu />
-        </div>
+        </Button>
         <h2>Integrations</h2>
-
-        <div onClick={() => setSidebar({ type: 'closed' })}>
+        <span />
+        <Button type='minimal' onClick={() => setSidebar({ type: 'closed' })}>
           <Close />
-        </div>
+        </Button>
       </S.CloseIconWrapper>
       {children}
     </S.IntegrationWrapper>
@@ -283,8 +283,8 @@ const ActiveDataSets: FC<{
           }
           onClick={() => onSelectDataset(set)}
           description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
+            ? Math.round(set.dataset.fileSize / 100_000) / 10
+            : '0'
             }MB`}
         />
       ))}
