@@ -32,6 +32,22 @@ export class GSheetRunner extends Runner<T, O> {
     };
   }
 
+  public setUrl(url: string) {
+    this.options.runner.spreadsheetUrl = url;
+  }
+
+  public setExternalDataId(externalDataId: string) {
+    this.externalDataId = externalDataId;
+  }
+  public setResourceName(resourceName: Partial<GSheetRunner['resourceName']>) {
+    this.resourceName = {
+      sheet: '',
+      subsheet: '',
+      ...this.resourceName,
+      ...resourceName,
+    };
+  }
+
   private getDataURL(
     sheetId: string,
     gid: number,

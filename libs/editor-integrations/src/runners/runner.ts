@@ -36,6 +36,11 @@ type GenericImportOptions<T extends ImporterTypes> = {
   importer: Extract<Importer, { type: T }>;
 };
 
+export const isRunnerOfType = <T extends ImporterTypes>(
+  runner: Runner,
+  typ: T
+): runner is Runner<T> => runner.type === typ;
+
 export abstract class Runner<
   T extends ImporterTypes = ImporterTypes,
   O extends Record<string, any> = Record<string, any>
@@ -69,6 +74,19 @@ export abstract class Runner<
     if (types != null) {
       this.setTypes(types);
     }
+  }
+
+  public setOptions(options: Partial<Runner<T, O>['options']>) {
+    this.options = {
+      runner: {
+        ...this.options.runner,
+        ...options.runner,
+      },
+      importer: {
+        ...this.options.importer,
+        ...options.importer,
+      },
+    };
   }
 
   public get nameToColumnId() {
