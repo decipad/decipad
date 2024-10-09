@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import { type FC } from 'react';
+import { ReactNode, type FC } from 'react';
 import {
   CodeResult,
   ContentEditableInput,
@@ -28,6 +28,7 @@ type ResultPreviewCommonProps = {
   name: string;
   onChangeName: (name: string) => void;
   hiddenColumns: Array<string>;
+  children?: ReactNode;
 } & ChangableTableOptions;
 
 type ConcreteResultPreview = ResultPreviewCommonProps & {
@@ -49,6 +50,8 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   onChangeColumnType,
   onToggleHideColumn,
   onChangeColumnName,
+
+  children,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
@@ -70,6 +73,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
       />
+      {children}
     </ResultPreviewTableWrapper>
   );
 };
@@ -79,6 +83,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
   name,
   onChangeName,
   onChangeColumnType,
+  children,
 }) => {
   assert(result != null, 'unreachable');
 
@@ -100,6 +105,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
         onChangeType={(type) => onChangeColumnType(name, type)}
         type={result.type}
       />
+      {children}
     </ResultPreviewVariableWrapper>
   );
 };
@@ -125,10 +131,10 @@ export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
   const result = computer.getBlockIdResult$.use(props.id);
 
   if (result?.result == null) {
-    return <EmptyDataSet />;
+    return null;
   }
 
-  switch (result?.result?.type.kind) {
+  switch (result.result.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':

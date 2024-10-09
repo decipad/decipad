@@ -1,5 +1,6 @@
 import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import {
+  Button,
   cssVar,
   EmptyDataSet,
   p14Regular,
@@ -32,6 +33,7 @@ import { pushResultToComputer } from '@decipad/computer-utils';
 import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { TypeMap } from 'libs/editor-types/src/integrations';
 import { assertInstanceOf } from '@decipad/utils';
+import styled from '@emotion/styled';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -39,6 +41,52 @@ type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
+
+type DataDrawerButtonProps = {
+  type: 'create' | 'edit';
+  onContinue: () => void;
+  onBack: () => void;
+}
+
+const DataDrawerButtonWrapper = styled.div({
+  display: 'flex',
+  gap: '20px',
+  button: {
+    height: '32px',
+  },
+});
+
+const DataDrawerButtons: FC<DataDrawerButtonProps> = ({ type, onContinue, onBack }) => {
+  switch (type) {
+    case 'create':
+      return (
+        <DataDrawerButtonWrapper>
+          <Button
+            type="primary"
+            onClick={onContinue}
+            testId="integration-modal-continue"
+          >
+            Continue
+          </Button>
+          <Button type="tertiaryAlt" onClick={onBack}>
+            Back
+          </Button>
+        </DataDrawerButtonWrapper>
+      );
+    case 'edit':
+      return (
+        <DataDrawerButtonWrapper>
+          <Button
+            type="primary"
+            onClick={onContinue}
+            testId="integration-modal-continue"
+          >
+            Save
+          </Button>
+        </DataDrawerButtonWrapper>
+      )
+  }
+}
 
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
@@ -50,8 +98,24 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onChangeColumnName,
   onToggleHideColumn,
   hiddenColumns,
+  stage,
+  onContinue,
+  onBack
 }) => {
-  if (id == null) {
+  const computer = useComputer();
+  const res = computer.getBlockIdResult$.use(id);
+
+  //
+  // Code and SQL require us to edit code and therefore we can't show a placeholder
+  // for empty data.
+  //
+  // TODO: this looks janky.
+  //
+  if (stage === 'connect' && (runner.type === 'code' || runner.type === 'mySql')) {
+    return null;
+  }
+
+  if (res == null) {
     return <EmptyDataSet />;
   }
 
@@ -68,7 +132,9 @@ const PortalledPreview: FC<ConnectionProps> = ({
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}
-    />
+    >
+      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
+    </ResultPreview>
   );
 };
 
@@ -121,11 +187,8 @@ const Preview: FC<ConnectionProps> = (props) => {
 };
 
 type UseConcreteIntegrationReturn = {
-  onContinue: () => void;
-  onBack: () => void;
   onClose: () => void;
 
-  type: 'create' | 'edit';
   stage: 'connect' | 'map';
 
   connectionProps: ConnectionProps;
@@ -260,42 +323,6 @@ const useConcreteIntegration = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const connectionProps: ConnectionProps = {
-    id: blockId,
-    workspaceId,
-    notebookId,
-
-    connectionType,
-    hiddenColumns,
-
-    type,
-    runner,
-    onRun: run,
-
-    externalData,
-    setExternalData,
-
-    stage,
-
-    varName,
-
-    info,
-    onExecute,
-    onChangeVarName: setVarName,
-
-    onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
-    },
-
-    onToggleHideColumn(columnName) {
-      if (hiddenColumns.some((c) => c === columnName)) {
-        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
-      } else {
-        setHiddenColumns([...hiddenColumns, columnName]);
-      }
-    },
-  };
-
   const onBack = () => {
     if (type === 'create') {
       if (stage === 'map' && existingDataset == null) {
@@ -331,25 +358,60 @@ const useConcreteIntegration = (
     }
   };
 
-  return {
-    type,
-    stage,
-    onBack,
+
+  const connectionProps: ConnectionProps = {
+    id: blockId,
+    workspaceId,
+    notebookId,
+
     onContinue,
+    onBack,
+
+    connectionType,
+    hiddenColumns,
+
+    type,
+    runner,
+    onRun: run,
+
+    externalData,
+    setExternalData,
+
+    stage,
+
+    varName,
+
+    info,
+    onExecute,
+    onChangeVarName: setVarName,
+
+    onChangeColumnName(originalColumnName, desiredColumnName) {
+      runner.renameColumn(originalColumnName, desiredColumnName);
+    },
+
+    onToggleHideColumn(columnName) {
+      if (hiddenColumns.some((c) => c === columnName)) {
+        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
+      } else {
+        setHiddenColumns([...hiddenColumns, columnName]);
+      }
+    },
+  };
+
+  return {
+    stage,
     onClose: popSidebar,
     connectionProps,
   };
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onContinue, onBack, onClose, type, connectionProps } =
-    useConcreteIntegration(props);
+  const { onClose, connectionProps } = useConcreteIntegration(props);
 
   useOpenDataDrawer();
 
   return (
     <WrapperIntegrationModalDialog
-      mode={type}
       title="Connect to your data"
       infoPanel={
         <UpgradeWarningBlock
@@ -358,8 +420,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
           workspaceId={props.workspaceId}
         />
       }
-      onBack={onBack}
-      onContinue={onContinue}
       onClose={onClose}
     >
       <Connection {...connectionProps} />
