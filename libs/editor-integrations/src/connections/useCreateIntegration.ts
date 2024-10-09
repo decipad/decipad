@@ -1,10 +1,9 @@
-import { ImportElementSource } from '@decipad/editor-types';
 import {
+  ConcreteIntegrationProps,
   ConnectionProps,
-  IntegrationProps,
   UseConcreteIntegrationReturn,
 } from './types';
-import { Dataset, TExecution } from '@decipad/interfaces';
+import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
 import { useCallback, useEffect, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
