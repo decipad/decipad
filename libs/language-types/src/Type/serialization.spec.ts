@@ -211,6 +211,7 @@ it('can parse a type', () => {
       kind: 'column',
       indexedBy: null,
       cellType: unitlessNumber,
+      atParentIndex: null,
     })
   ).toMatchObject({
     cellType: {
@@ -269,3 +270,4 @@ it('can parse a type', () => {
     deserializeType({ kind: 'type-error', errorCause: errorCause.spec })
   ).toMatchObject({ errorCause });
 });
+

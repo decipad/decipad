@@ -6,3 +6,5 @@ export * from './isTableResult';
 export * from './pushResultToComputer';
 export * from './pushResultNameChange';
 export * from './pushExternalData';
+export * from './jsifyComputerVariables';
+

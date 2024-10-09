@@ -112,7 +112,9 @@ const PortalledPreview: FC<ConnectionProps> = ({
     stage === 'connect' &&
     (runner.type === 'code' || runner.type === 'mySql')
   ) {
-    return null;
+    return (
+      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
+    );
   }
 
   if (res == null || id == null) {
@@ -348,3 +350,4 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
+
