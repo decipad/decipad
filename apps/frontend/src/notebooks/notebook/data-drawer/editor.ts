@@ -274,7 +274,7 @@ export const useEditingDataDrawer = (
   const [sidebar, setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
-    s.setIntegrationBlockId
+    s.setIntegrationBlockId,
   ]);
 
   const [computer, controller] = useNotebookWithIdState(
@@ -361,8 +361,8 @@ export const useEditingDataDrawer = (
 
       htmlElement.scrollIntoView();
     } else if (node.type === ELEMENT_INTEGRATION) {
-      onCloseDataDrawer();
-      // TODO: fix this stuff.
+      setIntegrationBlockId(node.id!);
+      setSidebar({ type: 'edit-integration' })
 
       return;
     }

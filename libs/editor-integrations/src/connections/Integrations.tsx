@@ -114,7 +114,7 @@ const Preview: FC<ConnectionProps> = (props) => {
       <SidebarPreviewActions {...props} />
       {createPortal(
         <PortalledPreview {...props} />,
-        document.getElementById('integrations-portal')!
+        document.getElementById('data-drawer-content')!
       )}
     </>
   );

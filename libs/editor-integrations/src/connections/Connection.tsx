@@ -34,7 +34,7 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 
   return createPortal(
     <ConnectionDataDrawer {...props} />,
-    document.getElementById('integrations-portal')!
+    document.getElementById('data-drawer-content')!
   );
 };
 
