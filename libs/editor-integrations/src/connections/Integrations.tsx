@@ -39,7 +39,7 @@ import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/Inline
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
-  info?: ConnectionProps['info'];
+  canContinue?: boolean;
   onContinue: () => void;
   onBack: () => void;
 };
@@ -48,9 +48,8 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   type,
   onContinue,
   onBack,
-  info,
+  canContinue,
 }) => {
-  const lastLog = info?.at(-1);
   switch (type) {
     case 'create':
       return (
@@ -58,7 +57,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
           <Button
             type="primary"
             onClick={onContinue}
-            disabled={lastLog?.status !== 'success'}
+            disabled={!(canContinue ?? true)}
             testId="integration-modal-continue"
           >
             Continue
@@ -201,6 +200,10 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     useConcreteIntegration(props);
 
   useOpenDataDrawer();
+  const computer = useComputer();
+  const result = computer.getBlockIdResult$.use(connectionProps.id);
+
+  const lastLog = connectionProps.info.at(-1);
 
   return (
     <WrapperIntegrationModalDialog
@@ -219,7 +222,11 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       <Preview {...connectionProps} />
       <span />
       <DataDrawerButtons
-        info={connectionProps.info}
+        canContinue={
+          (lastLog?.status !== 'run' && lastLog?.status !== 'error' && lastLog?.status !== 'warning')
+          &&
+          (result?.type === "computer-result" && result.result.type.kind !== 'pending')
+        }
         onBack={props.onReset}
         type={props.type}
         onContinue={onContinue}
@@ -303,11 +310,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-            }MB`}
+            description={`Size: ${set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+              }MB`}
           />
         ))}
       </div>
