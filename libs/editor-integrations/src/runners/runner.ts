@@ -4,7 +4,11 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
-import { IntegrationTypes, TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
+import {
+  IntegrationTypes,
+  TypeMap,
+  TypeObject,
+} from 'libs/editor-types/src/integrations';
 
 type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
@@ -146,7 +150,10 @@ export abstract class Runner<
   ): void {
     const rebuiltTypes = { ...this._types };
 
-    const originalName = Object.entries(rebuiltTypes).find(([_, t]) => t?.desiredName === name)?.[0] ?? name;
+    const originalName =
+      Object.entries(rebuiltTypes).find(
+        ([_, t]) => t?.desiredName === name
+      )?.[0] ?? name;
 
     const existingType = rebuiltTypes[originalName];
 
@@ -255,6 +262,9 @@ export abstract class Runner<
   public async rename(newName: string): Promise<void> {
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, newName, { type: 'table', columnNameToIds: this.nameToColumnId ?? {} });
+    return pushResultNameChange(computer, this.id, newName, {
+      type: 'table',
+      columnNameToIds: this.nameToColumnId ?? {},
+    });
   }
 }

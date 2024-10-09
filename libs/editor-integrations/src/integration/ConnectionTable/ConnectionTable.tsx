@@ -22,6 +22,10 @@ export type ChangableTableOptions = {
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 };
 
+export type ChangableVariableOptions = {
+  onChangeVariableType: (type: SimpleTableCellType | undefined) => void;
+};
+
 type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;

@@ -1,35 +1,26 @@
 import type { Result } from '@decipad/language-interfaces';
 import { ReactNode, type FC } from 'react';
-import {
-  CodeResult,
-  ContentEditableInput,
-  EmptyDataSet,
-  LiveCode,
-  LoadingIndicator,
-  VariableTypeMenu,
-} from '@decipad/ui';
+import { CodeResult, LoadingIndicator, VariableTypeMenu } from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
 import {
   ChangeVariableTypeButton,
-  LiveCodeNameWrapper,
   ResultPreviewTableWrapper,
   ResultPreviewVariableWrapper,
 } from './styles';
 import { assert } from '@decipad/utils';
 import {
   ChangableTableOptions,
+  ChangableVariableOptions,
   ConnectionTable,
 } from '../integration/ConnectionTable/ConnectionTable';
 import { useComputer } from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
-  type: 'create' | 'edit';
   id: string;
-  name: string;
-  onChangeName: (name: string) => void;
+  varNameInput?: ReactNode;
   hiddenColumns: Array<string>;
   children?: ReactNode;
-} & ChangableTableOptions;
+};
 
 type ConcreteResultPreview = ResultPreviewCommonProps & {
   result: Result.Result | undefined;
@@ -39,12 +30,10 @@ const ResultPreviewPending: FC = () => {
   return <LoadingIndicator />;
 };
 
-const ResultPreviewTable: FC<ConcreteResultPreview> = ({
+const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
   result,
-  type,
+  varNameInput,
 
-  name,
-  onChangeName,
   hiddenColumns,
 
   onChangeColumnType,
@@ -58,13 +47,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
-      {type === 'create' && (
-        <LiveCodeNameWrapper>
-          <LiveCode type="table" meta={[]}>
-            <ContentEditableInput value={name} onChange={onChangeName} />
-          </LiveCode>
-        </LiveCodeNameWrapper>
-      )}
+      {varNameInput}
       <ConnectionTable
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
@@ -78,20 +61,14 @@ const ResultPreviewTable: FC<ConcreteResultPreview> = ({
   );
 };
 
-const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
-  result,
-  name,
-  onChangeName,
-  onChangeColumnType,
-  children,
-}) => {
+const ResultPreviewVariable: FC<
+  ConcreteResultPreview & ChangableVariableOptions
+> = ({ result, varNameInput, onChangeVariableType, children }) => {
   assert(result != null, 'unreachable');
 
   return (
     <ResultPreviewVariableWrapper>
-      <LiveCode type="table" meta={[]}>
-        <ContentEditableInput value={name} onChange={onChangeName} />
-      </LiveCode>
+      {varNameInput}
       <CodeResult {...result} variant="block" isResultPreview isLiveResult />
       <VariableTypeMenu
         trigger={
@@ -102,7 +79,7 @@ const ResultPreviewVariable: FC<ConcreteResultPreview> = ({
             <span>Settings</span>
           </ChangeVariableTypeButton>
         }
-        onChangeType={(type) => onChangeColumnType(name, type)}
+        onChangeType={onChangeVariableType}
         type={result.type}
       />
       {children}
@@ -126,7 +103,9 @@ const isRectangularTable = (result: Result.Result): boolean => {
   );
 };
 
-export const ResultPreview: FC<ResultPreviewCommonProps> = (props) => {
+export const ResultPreview: FC<
+  ResultPreviewCommonProps & ChangableVariableOptions & ChangableTableOptions
+> = (props) => {
   const computer = useComputer();
   const result = computer.getBlockIdResult$.use(props.id);
 

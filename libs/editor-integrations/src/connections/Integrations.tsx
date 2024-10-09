@@ -1,20 +1,19 @@
-import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   Button,
-  cssVar,
+  ContentEditableInput,
   EmptyDataSet,
-  p14Regular,
+  LiveCode,
   S,
   SelectIntegration,
   Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useState } from 'react';
-import { useCreateIntegration, useWorkspaceDatasets } from '../hooks';
+import { useEffect, useState } from 'react';
+import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { useNotebookRoute } from '@decipad/routing';
 import { IntegrationList } from './IntegrationList';
 import { Close, HideMenu } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
@@ -22,41 +21,33 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
-import { ConnectionProps, IntegrationProps } from './types';
-import { PreviewActionsWrapper } from './styles';
+import {
+  ConcreteIntegrationProps,
+  ConnectionProps,
+  IntegrationProps,
+} from './types';
+import {
+  ActiveDataSetsWrapper,
+  AllServicesParagraph,
+  DataDrawerButtonWrapper,
+  PreviewActionsWrapper,
+} from './styles';
 import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
-import { Dataset, TExecution } from '@decipad/interfaces';
-import { useClientEvents } from '@decipad/client-events';
+import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
-import { nanoid } from 'nanoid';
-import { pushResultToComputer } from '@decipad/computer-utils';
-import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
-import { TypeMap } from 'libs/editor-types/src/integrations';
-import { assertInstanceOf } from '@decipad/utils';
-import styled from '@emotion/styled';
-
-type ConcreteIntegrationProps = IntegrationProps & {
-  onReset: () => void;
-
-  connectionType: ImportElementSource;
-  existingDataset: Dataset | undefined;
-};
+import { useConcreteIntegration } from './useCreateIntegration';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
   onContinue: () => void;
   onBack: () => void;
-}
+};
 
-const DataDrawerButtonWrapper = styled.div({
-  display: 'flex',
-  gap: '20px',
-  button: {
-    height: '32px',
-  },
-});
-
-const DataDrawerButtons: FC<DataDrawerButtonProps> = ({ type, onContinue, onBack }) => {
+const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
+  type,
+  onContinue,
+  onBack,
+}) => {
   switch (type) {
     case 'create':
       return (
@@ -90,9 +81,9 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({ type, onContinue, onBack
             </Button>
           </div>
         </DataDrawerButtonWrapper>
-      )
+      );
   }
-}
+};
 
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
@@ -106,7 +97,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   hiddenColumns,
   stage,
   onContinue,
-  onBack
+  onBack,
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
@@ -117,20 +108,27 @@ const PortalledPreview: FC<ConnectionProps> = ({
   //
   // TODO: this looks janky.
   //
-  if (stage === 'connect' && (runner.type === 'code' || runner.type === 'mySql')) {
+  if (
+    stage === 'connect' &&
+    (runner.type === 'code' || runner.type === 'mySql')
+  ) {
     return null;
   }
 
-  if (res == null) {
+  if (res == null || id == null) {
     return <EmptyDataSet />;
   }
 
   return (
     <ResultPreview
-      type={type}
+      varNameInput={
+        type === 'create' && (
+          <LiveCode type="table" meta={[]}>
+            <ContentEditableInput value={varName} onChange={onChangeVarName} />
+          </LiveCode>
+        )
+      }
       id={id}
-      name={varName}
-      onChangeName={onChangeVarName}
       onChangeColumnType={(colName, t) => {
         runner.setColumnType(colName, t);
         onRun();
@@ -138,6 +136,10 @@ const PortalledPreview: FC<ConnectionProps> = ({
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}
+      onChangeVariableType={(t) => {
+        runner.setColumnType(varName, t);
+        onRun();
+      }}
     >
       <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
     </ResultPreview>
@@ -190,225 +192,6 @@ const Preview: FC<ConnectionProps> = (props) => {
       )}
     </>
   );
-};
-
-type UseConcreteIntegrationReturn = {
-  onClose: () => void;
-
-  stage: 'connect' | 'map';
-
-  connectionProps: ConnectionProps;
-};
-
-const useConcreteIntegration = (
-  props: ConcreteIntegrationProps
-): UseConcreteIntegrationReturn => {
-  const { type, workspaceId, connectionType, existingDataset, onReset } = props;
-  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
-  const { queries } = useResourceUsage();
-  const [info, onExecute] = useState<Array<TExecution>>([]);
-
-  const { notebookId } = useNotebookRoute();
-
-  const track = useClientEvents();
-
-  useEffect(() => {
-    track({
-      segmentEvent: {
-        type: 'action',
-        action: 'Notebook Integrations Modal Viewed',
-        props: {
-          integration_type: connectionType as any,
-          analytics_source: 'backend',
-        },
-      },
-    });
-  }, [connectionType, track]);
-
-  const [externalData, setExternalData] =
-    useState<ConnectionProps['externalData']>(undefined);
-
-  const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
-  );
-
-  const computer = useComputer();
-
-  const [blockId] = useState(nanoid());
-  const [varName, setVarName] = useState(() => {
-    if (props.type === 'create') {
-      return computer.getAvailableIdentifier('Table', 1, true);
-    }
-
-    // Return random varname because it doesnt actually matter. It's just for editing
-    return nanoid();
-  });
-
-  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
-    if (props.integrationBlock == null) {
-      return [];
-    }
-
-    return Object.entries(props.integrationBlock.typeMappings).filter(([_, v]) => v?.isHidden).map(([k]) => k)
-  });
-
-  const runner = useRunner({
-    notebookId,
-    computer,
-    name: varName,
-    id: blockId,
-    integration: props.type === 'create' ? undefined : props.integrationBlock,
-    integrationType:
-      props.type === 'create' ? (props.connectionType as any) : undefined,
-    types: {},
-    hiddenColumns: [],
-  } as RunnerFactoryParams);
-
-  const onCreateIntegration = useCreateIntegration(runner, props);
-
-  const run = useCallback(() => {
-    if (queries.hasReachedLimit) return;
-
-    onExecute([]);
-    onExecute((v) => [...v, { status: 'run' }]);
-
-    runner
-      .import()
-      .then(() => {
-        onExecute((v) => [...v, { status: 'success', ok: true }]);
-      })
-      .catch((err) => {
-        console.error('error importing:', err);
-        onExecute((v) => [...v, { status: 'error', err: err.message }]);
-      });
-  }, [queries, runner]);
-
-  useEffect(() => {
-    runner.name = varName;
-  }, [runner, varName]);
-
-  useEffect(() => {
-    if (existingDataset == null) {
-      return;
-    }
-
-    if (existingDataset.type !== 'attachment') {
-      return;
-    }
-
-    assertInstanceOf(runner, CSVRunner);
-    runner.options.runner.csvUrl = existingDataset.dataset.url;
-
-    run();
-  }, [run, existingDataset, runner]);
-
-  useEffect(() => {
-    if (type === 'edit') {
-      //
-      // Delete the hidden type from the types.
-      // Because on edit we want to show the user the columns that they hid.
-      //
-
-      const types: TypeMap = {};
-      for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
-      )) {
-        types[k] = { ...v, isHidden: false };
-      }
-
-      runner.setTypes(types);
-      runner.import();
-    }
-  }, [type, runner, props.integrationBlock]);
-
-  useEffect(() => {
-    return () => {
-      pushResultToComputer(computer, blockId, varName, undefined);
-      computer.releaseExternalData(blockId);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const onBack = () => {
-    if (type === 'create') {
-      if (stage === 'map' && existingDataset == null) {
-        setStage('connect');
-      } else {
-        onReset();
-      }
-    } else {
-      throw new Error('Unreachable');
-    }
-  };
-
-  const onContinue = () => {
-    if (type === 'create' && stage === 'connect' && existingDataset == null) {
-      setStage('map');
-    } else {
-      const newTypes: TypeMap = {};
-      for (const [k, v] of Object.entries(runner.types)) {
-        newTypes[k] = v;
-      }
-
-      for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column] = { ...newTypes[column], isHidden: true };
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
-      }
-
-      runner.setTypes(newTypes);
-
-      onCreateIntegration(connectionProps);
-    }
-  };
-
-
-  const connectionProps: ConnectionProps = {
-    id: blockId,
-    workspaceId,
-    notebookId,
-
-    onContinue,
-    onBack,
-
-    connectionType,
-    hiddenColumns,
-
-    type,
-    runner,
-    onRun: run,
-
-    externalData,
-    setExternalData,
-
-    stage,
-
-    varName,
-
-    info,
-    onExecute,
-    onChangeVarName: setVarName,
-
-    onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
-    },
-
-    onToggleHideColumn(columnName) {
-      if (hiddenColumns.some((c) => c === columnName)) {
-        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
-      } else {
-        setHiddenColumns([...hiddenColumns, columnName]);
-      }
-    },
-  };
-
-  return {
-    stage,
-    onClose: popSidebar,
-    connectionProps,
-  };
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
@@ -491,18 +274,7 @@ const ActiveDataSets: FC<{
   }
 
   return (
-    <div
-      css={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        'p:first-child': {
-          ...p14Regular,
-          color: cssVar('textDisabled'),
-        },
-      }}
-    >
+    <ActiveDataSetsWrapper>
       <p>Active Datasets</p>
       {dataSets.map((set) => (
         <IntegrationItem
@@ -512,12 +284,12 @@ const ActiveDataSets: FC<{
           }
           onClick={() => onSelectDataset(set)}
           description={`Size: ${set.type === 'attachment'
-            ? Math.round(set.dataset.fileSize / 100_000) / 10
-            : '0'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
             }MB`}
         />
       ))}
-    </div>
+    </ActiveDataSetsWrapper>
   );
 };
 
@@ -528,6 +300,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
+
   const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
@@ -535,17 +308,16 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <ActiveDataSets workspaceId={props.workspaceId} onSelectDataset={(dataset) => {
-          setExistingDataset(dataset);
+        <ActiveDataSets
+          workspaceId={props.workspaceId}
+          onSelectDataset={(dataset) => {
+            setExistingDataset(dataset);
 
-          // Currently the only one we support.
-          setConnectionType('csv');
-        }} />
-        <p
-          css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
-        >
-          All services
-        </p>
+            // Currently the only one we support.
+            setConnectionType('csv');
+          }}
+        />
+        <AllServicesParagraph>All services</AllServicesParagraph>
         <SelectIntegration
           integrations={IntegrationList}
           onSelectIntegration={setConnectionType}

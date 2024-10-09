@@ -1,4 +1,4 @@
-import { cssVar, p12Medium } from '@decipad/ui';
+import { cssVar, p12Medium, p14Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
@@ -65,5 +65,29 @@ export const PreviewActionsWrapper = styled.div({
     display: 'flex',
     width: '100%',
     justifyContent: 'space-between',
+  },
+});
+
+export const ActiveDataSetsWrapper = styled.div({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  'p:first-child': {
+    ...p14Regular,
+    color: cssVar('textDisabled'),
+  },
+});
+
+export const AllServicesParagraph = styled.p(p14Regular, {
+  width: '100%',
+  color: cssVar('textDisabled'),
+});
+
+export const DataDrawerButtonWrapper = styled.div({
+  display: 'flex',
+  gap: '20px',
+  button: {
+    height: '32px',
   },
 });
