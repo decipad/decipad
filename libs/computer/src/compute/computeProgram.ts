@@ -63,8 +63,6 @@ const internalComputeStatement = async (
     }
   }
 
-  computer.computing.next([blockId, true]);
-
   try {
     const statement = block.args[0];
 

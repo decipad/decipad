@@ -313,6 +313,14 @@ export class Computer implements ComputerInterface {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
+        map((req) => {
+          for (const upsert of req.program?.upsert ?? []) {
+            if (upsert.type === 'identified-block') {
+              this.computing.next([upsert.id, true]);
+            }
+          }
+          return req;
+        }),
         // Compute me some computes!
         concatMap(async ({ done, error, ...req }) => {
           try {

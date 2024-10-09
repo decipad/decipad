@@ -118,7 +118,6 @@ export const createWorkerWorker = <
     'subscribe',
     async (params: TSubscribeOptions & { newSubscriptionId?: string }) => {
       debug('subscribe', params);
-      console.log('rpc subscribe', params);
       await rpc.isReady;
       const subscriptionId = params.newSubscriptionId ?? nanoid();
       const unsubscribe = await subscribe(params, async (notification) => {
