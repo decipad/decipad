@@ -190,7 +190,7 @@ export const DataDrawerWrapper = styled.div({
     width: '100%',
 
     display: 'flex',
-    alignItems: 'center',
+    // alignItems: 'center',
     gap: '8px',
   },
 
@@ -266,4 +266,11 @@ export const ErrorParagraph = styled.p(p13Bold, {
 
 export const StyledIntegrationPortal = styled.div({
   height: '100%',
+});
+
+export const DataDrawerContentWrapper = styled.div({
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'start',
 });

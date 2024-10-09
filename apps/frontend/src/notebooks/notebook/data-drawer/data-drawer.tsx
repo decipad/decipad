@@ -15,6 +15,7 @@ import {
   DragPill,
   ErrorParagraph,
   HotKey,
+  DataDrawerContentWrapper,
 } from './styles';
 
 import { Close } from 'libs/ui/src/icons';
@@ -292,9 +293,9 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
         <TitleAndButtons title={title}>
           <DataDrawerButtons {...dataDrawerType} />
         </TitleAndButtons>
-        <div id="data-drawer-content" style={{ height: '100%' }}>
+        <DataDrawerContentWrapper id="data-drawer-content">
           <DataDrawerContent {...dataDrawerType} />
-        </div>
+        </DataDrawerContentWrapper>
       </DataDrawerWrapper>
       <DataDrawerHotKeys {...dataDrawerType} />
     </>

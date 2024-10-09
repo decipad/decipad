@@ -189,9 +189,6 @@ export const useConcreteIntegration = (
     workspaceId,
     notebookId,
 
-    onContinue,
-    onBack,
-
     connectionType,
     hiddenColumns,
 
@@ -227,5 +224,7 @@ export const useConcreteIntegration = (
     stage,
     onClose: popSidebar,
     connectionProps,
+    onContinue,
+    onBack,
   };
 };

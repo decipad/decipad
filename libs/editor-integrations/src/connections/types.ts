@@ -33,9 +33,6 @@ export interface ConnectionProps {
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
-
-  onContinue: () => void;
-  onBack: () => void;
 }
 
 export type IntegrationProps =
@@ -55,6 +52,8 @@ export type UseConcreteIntegrationReturn = {
   onClose: () => void;
   stage: 'connect' | 'map';
   connectionProps: ConnectionProps;
+  onContinue: () => void;
+  onBack: () => void;
 };
 
 export type ConcreteIntegrationProps = IntegrationProps & {

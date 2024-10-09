@@ -7,7 +7,6 @@ import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 const commonWrapper = css({
   display: 'flex',
   gap: '8px',
-  border: `1px solid ${cssVar('backgroundDefault')}`,
   borderRadius: '16px',
   padding: '16px',
 });
@@ -100,6 +99,7 @@ export const AllServicesWrapper = styled.div({
 
 export const DataDrawerButtonWrapper = styled.div({
   display: 'flex',
+  order: 2,
   gap: '20px',
   button: {
     height: '32px',
