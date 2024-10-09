@@ -93,7 +93,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   openMenu,
   onChangeOpen,
   lineResult,
-  formatting = 'automatic',
+  formatting,
   result = 'Result',
   readOnly,
   children,
