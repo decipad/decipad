@@ -112,7 +112,9 @@ const PortalledPreview: FC<ConnectionProps> = ({
     stage === 'connect' &&
     (runner.type === 'code' || runner.type === 'mySql')
   ) {
-    return null;
+    return (
+      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
+    );
   }
 
   if (res == null || id == null) {
@@ -165,7 +167,9 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
-                runner.setOptions({ importer: { isFirstHeaderRow: isFirstRowHeader } });
+                runner.setOptions({
+                  importer: { isFirstHeaderRow: isFirstRowHeader },
+                });
                 onRun();
               }}
             />
@@ -282,10 +286,11 @@ const ActiveDataSets: FC<{
             set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
           }
           onClick={() => onSelectDataset(set)}
-          description={`Size: ${set.type === 'attachment'
+          description={`Size: ${
+            set.type === 'attachment'
               ? Math.round(set.dataset.fileSize / 100_000) / 10
               : '0'
-            }MB`}
+          }MB`}
         />
       ))}
     </ActiveDataSetsWrapper>
@@ -334,3 +339,4 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
+

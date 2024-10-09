@@ -45,6 +45,8 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
 
+  console.log('hello?');
+
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
       {varNameInput}
@@ -65,6 +67,8 @@ const ResultPreviewVariable: FC<
   ConcreteResultPreview & ChangableVariableOptions
 > = ({ result, varNameInput, onChangeVariableType, children }) => {
   assert(result != null, 'unreachable');
+
+  console.log('hello');
 
   return (
     <ResultPreviewVariableWrapper>
@@ -126,3 +130,4 @@ export const ResultPreview: FC<
       return <ResultPreviewVariable {...props} result={result?.result} />;
   }
 };
+
