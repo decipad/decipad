@@ -61,28 +61,34 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({ type, onContinue, onBack
     case 'create':
       return (
         <DataDrawerButtonWrapper>
-          <Button
-            type="primary"
-            onClick={onContinue}
-            testId="integration-modal-continue"
-          >
-            Continue
-          </Button>
-          <Button type="tertiaryAlt" onClick={onBack}>
-            Back
-          </Button>
+          <div>
+            <Button
+              type="primary"
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Continue
+            </Button>
+          </div>
+          <div>
+            <Button type="tertiaryAlt" onClick={onBack}>
+              Back
+            </Button>
+          </div>
         </DataDrawerButtonWrapper>
       );
     case 'edit':
       return (
         <DataDrawerButtonWrapper>
-          <Button
-            type="primary"
-            onClick={onContinue}
-            testId="integration-modal-continue"
-          >
-            Save
-          </Button>
+          <div>
+            <Button
+              type="primary"
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Save
+            </Button>
+          </div>
         </DataDrawerButtonWrapper>
       )
   }
