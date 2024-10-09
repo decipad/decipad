@@ -15,7 +15,7 @@ import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
-import { Close, HideMenu } from 'libs/ui/src/icons';
+import { ArrowBack2, Close } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
@@ -249,7 +249,7 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
         <Button type="minimal" onClick={popSidebar}>
-          <HideMenu />
+          <ArrowBack2 />
         </Button>
         <h2>Integrations</h2>
         <span />

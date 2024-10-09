@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Close, HideMenu } from '../../icons';
+import { Close, ArrowBack2 } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { S } from './styles';
 import { Button } from '@decipad/ui';
@@ -31,7 +31,7 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   <S.IntegrationWrapper data-testId="integration-wrapper">
     <S.CloseIconWrapper>
       <Button type="minimal" onClick={onBack}>
-        <HideMenu />
+        <ArrowBack2 />
       </Button>
       <h2>{title}</h2>
       <span />
@@ -72,7 +72,7 @@ const childrenStyles = css({
   flexDirection: 'column',
   '& > span': {
     flexGrow: 1,
-  }
+  },
 });
 
 const mapChildrenStyles = css({
