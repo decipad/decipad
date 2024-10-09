@@ -36,7 +36,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
           name: c.dataSourceName ?? '',
         }))}
         onSelect={(c) => {
-          runner.options.runner.url = c.dataUrl!;
+          runner.setOptions({ runner: { url: c.dataUrl! } });
           setExternalData(c);
         }}
         extraOption={{
@@ -66,7 +66,7 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
       <CodeEditor
         code={query}
         setCode={(q) => {
-          runner.options.runner.query = q;
+          runner.setOptions({ runner: { query: q } });
           setQuery(q);
         }}
         lang="sql"

@@ -90,8 +90,7 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
-                // eslint-disable-next-line no-param-reassign
-                runner.options.importer.isFirstHeaderRow = isFirstRowHeader;
+                runner.setOptions({ importer: { isFirstHeaderRow: isFirstRowHeader } });
                 onRun();
               }}
             />

@@ -99,12 +99,15 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
           key={db.id}
           css={{ minWidth: '240px' }}
           onSelect={() => {
-            runner.resourceName = db.name;
-            runner.options.runner.notionUrl = getExternalDataUrl(
-              externalData.id,
-              { url: encodeURI(getNotionQueryDbLink(db.id)), method: 'POST' }
-            );
-
+            runner.setResourceName(db.name);
+            runner.setOptions({
+              runner: {
+                notionUrl: getExternalDataUrl(
+                  externalData.id,
+                  { url: encodeURI(getNotionQueryDbLink(db.id)), method: 'POST' }
+                )
+              }
+            })
             onRun();
           }}
         >

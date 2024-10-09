@@ -4,7 +4,11 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { hydrateType } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
-import { IntegrationTypes, TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
+import {
+  IntegrationTypes,
+  TypeMap,
+  TypeObject,
+} from 'libs/editor-types/src/integrations';
 
 type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
@@ -31,6 +35,11 @@ export type PartialOptions<
 type GenericImportOptions<T extends ImporterTypes> = {
   importer: Extract<Importer, { type: T }>;
 };
+
+export const isRunnerOfType = <T extends ImporterTypes>(
+  runner: Runner,
+  typ: T
+): runner is Runner<T> => runner.type === typ;
 
 export abstract class Runner<
   T extends ImporterTypes = ImporterTypes,
@@ -65,6 +74,19 @@ export abstract class Runner<
     if (types != null) {
       this.setTypes(types);
     }
+  }
+
+  public setOptions(options: Partial<Runner<T, O>['options']>) {
+    this.options = {
+      runner: {
+        ...this.options.runner,
+        ...options.runner,
+      },
+      importer: {
+        ...this.options.importer,
+        ...options.importer,
+      },
+    };
   }
 
   public get nameToColumnId() {
