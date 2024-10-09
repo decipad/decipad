@@ -11,7 +11,6 @@ import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
 import { assert, assertInstanceOf } from '@decipad/utils';
 import { GSheetRunner } from '../../runners';
-import { pick } from 'lodash';
 
 const Styles = {
   Trigger: styled.div({
@@ -29,12 +28,12 @@ const Styles = {
 
 type CallbackResponse =
   | {
-    action: 'loaded';
-  }
+      action: 'loaded';
+    }
   | {
-    action: 'picked';
-    docs: Array<{ url: string; name: string }>;
-  };
+      action: 'picked';
+      docs: Array<{ url: string; name: string }>;
+    };
 
 const SubsheetSelector: FC<{
   name: string;
@@ -140,7 +139,10 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
         assertInstanceOf(runner, GSheetRunner);
 
         runner.setOptions({ runner: { spreadsheetUrl: picked.docs[0].url } });
-        runner.setResourceName({ sheet: picked.docs[0].name, subsheet: mappedSubsheets[0].name });
+        runner.setResourceName({
+          sheet: picked.docs[0].name,
+          subsheet: mappedSubsheets[0].name,
+        });
 
         runner.setExternalDataId(externalData.id);
 
@@ -178,7 +180,9 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
               setSubsheet={(s) => {
                 const url = new URL(runner.options.runner.spreadsheetUrl!);
                 url.hash = `gid=${s.id.toString()}`;
-                runner.setOptions({ runner: { spreadsheetUrl: url.toString() } });
+                runner.setOptions({
+                  runner: { spreadsheetUrl: url.toString() },
+                });
                 runner.setResourceName({ subsheet: s.name });
 
                 onRun();

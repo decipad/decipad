@@ -102,12 +102,12 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
             runner.setResourceName(db.name);
             runner.setOptions({
               runner: {
-                notionUrl: getExternalDataUrl(
-                  externalData.id,
-                  { url: encodeURI(getNotionQueryDbLink(db.id)), method: 'POST' }
-                )
-              }
-            })
+                notionUrl: getExternalDataUrl(externalData.id, {
+                  url: encodeURI(getNotionQueryDbLink(db.id)),
+                  method: 'POST',
+                }),
+              },
+            });
             onRun();
           }}
         >

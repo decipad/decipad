@@ -271,11 +271,9 @@ type UseEditorDataDrawerReturn = {
 export const useEditingDataDrawer = (
   editingId: string
 ): UseEditorDataDrawerReturn => {
-  const [sidebar, setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
-    s.sidebarComponent,
-    s.setSidebar,
-    s.setIntegrationBlockId,
-  ]);
+  const [sidebar, setSidebar, setIntegrationBlockId] = useNotebookMetaData(
+    (s) => [s.sidebarComponent, s.setSidebar, s.setIntegrationBlockId]
+  );
 
   const [computer, controller] = useNotebookWithIdState(
     (s) => [s.computer, s.controller] as const
@@ -362,7 +360,7 @@ export const useEditingDataDrawer = (
       htmlElement.scrollIntoView();
     } else if (node.type === ELEMENT_INTEGRATION) {
       setIntegrationBlockId(node.id!);
-      setSidebar({ type: 'edit-integration' })
+      setSidebar({ type: 'edit-integration' });
 
       return;
     }
@@ -424,7 +422,16 @@ export const useEditingDataDrawer = (
       resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
       isResetting.current = false;
     };
-  }, [setIntegrationBlockId, setSidebar, codeEditor, controller, block, editingId, toast, onCloseDataDrawer]);
+  }, [
+    setIntegrationBlockId,
+    setSidebar,
+    codeEditor,
+    controller,
+    block,
+    editingId,
+    toast,
+    onCloseDataDrawer,
+  ]);
 
   const ref = useActiveElement(() => {
     codeEditor.deselect();
