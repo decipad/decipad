@@ -27448,10 +27448,10 @@ renderkid@^3.0.0:
     lodash "^4.17.21"
     strip-ansi "^6.0.1"
 
-replicate@^0.32.0:
-  version "0.32.0"
-  resolved "https://registry.yarnpkg.com/replicate/-/replicate-0.32.0.tgz#d35821571fb465d10554233d226fdeb2ddc9d8f4"
-  integrity sha512-XOJBnV/FpRsz/r7DEj8KL4pdDk9BpptkljGOhKmjlZGdNcBvt532GxxmjT4ZaqdExg7STxrh1JHhI91zg+CZTw==
+replicate@^0.34.1:
+  version "0.34.1"
+  resolved "https://registry.yarnpkg.com/replicate/-/replicate-0.34.1.tgz#66082f6c91c3521d48c3ad5064902e22c4106c2b"
+  integrity sha512-kQ5ULqowkZsx34WdUhlAtp9IcpalIfkaSRrFPUGP3gEpXouCxGsjXpn57e3Ic7K3mNw74cLkIrtAgcrlP+pzvg==
   optionalDependencies:
     readable-stream ">=4.0.0"
 
