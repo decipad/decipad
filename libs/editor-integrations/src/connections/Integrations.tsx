@@ -298,6 +298,7 @@ const ActiveDataSets: FC<{
         {dataSets
           .map((set) => (
             <InlineMenuItem
+              key={set.dataset.id}
               icon={<ThumbnailCsv />}
               title={
                 set.type === 'attachment'
