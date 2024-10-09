@@ -39,7 +39,7 @@ import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/Inline
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
-  info?: ConnectionProps["info"],
+  info?: ConnectionProps['info'];
   onContinue: () => void;
   onBack: () => void;
 };
@@ -58,7 +58,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
           <Button
             type="primary"
             onClick={onContinue}
-            disabled={lastLog?.status !== "success"}
+            disabled={lastLog?.status !== 'success'}
             testId="integration-modal-continue"
           >
             Continue
@@ -218,15 +218,19 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
       <span />
-      <DataDrawerButtons info={connectionProps.info} onBack={props.onReset} type={props.type} onContinue={onContinue} />
-
+      <DataDrawerButtons
+        info={connectionProps.info}
+        onBack={props.onReset}
+        type={props.type}
+        onContinue={onContinue}
+      />
     </WrapperIntegrationModalDialog>
   );
-  //<PortalledDataDrawerButtons
+  // <PortalledDataDrawerButtons
   //  type={props.type}
   //  onContinue={onContinue}
   //  onBack={onBack}
-  ///>
+  /// >
 };
 
 const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
@@ -299,10 +303,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>

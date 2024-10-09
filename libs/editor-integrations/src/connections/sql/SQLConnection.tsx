@@ -95,4 +95,3 @@ const SQLConnectionWrapper = styled.div({
   flexDirection: 'column',
   gap: '8px',
 });
-

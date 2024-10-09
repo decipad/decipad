@@ -12,6 +12,11 @@ const Wrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+
+  '& > section': {
+    display: 'flex',
+    gap: '4px',
+  },
 });
 
 const getDatasetNameAndId = (
@@ -41,25 +46,29 @@ export const CSVConnection: FC<ConnectionProps> = ({
 
   return (
     <Wrapper>
-      <OptionsList
-        name={runner.resourceName ?? 'Select CSV'}
-        label="Select CSV"
-        disabled={workspaceDatasets.length === 0}
-        selections={selections}
-        onSelect={(selection) => {
-          runner.setOptions({ runner: { csvUrl: selection.id } });
-          runner.setResourceName(selection.name);
-          onRun();
-        }}
-      />
+      <section>
+        <OptionsList
+          name={runner.resourceName ?? 'Select CSV'}
+          label="Select CSV"
+          disabled={workspaceDatasets.length === 0}
+          selections={selections}
+          onSelect={(selection) => {
+            runner.setOptions({ runner: { csvUrl: selection.id } });
+            runner.setResourceName(selection.name);
+            onRun();
+          }}
+        />
 
-      <UploadCSV
-        workspaceId={workspaceId}
-        afterUpload={(url) => {
-          runner.setOptions({ runner: { csvUrl: url } });
-          onRun();
-        }}
-      />
+        <UploadCSV
+          workspaceId={workspaceId}
+          afterUpload={(url) => {
+            runner.setOptions({ runner: { csvUrl: url } });
+            onRun();
+          }}
+          type="secondary"
+          text="+"
+        />
+      </section>
 
       <Loading info={info} />
 
