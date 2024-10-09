@@ -6,7 +6,7 @@ import type {
 } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { buildResult, hydrateResult } from '@decipad/computer';
+import { buildResult } from '@decipad/computer';
 import type { ColIndex, TableCellType } from '@decipad/editor-types';
 import {
   columnNameFromIndex,
@@ -438,16 +438,7 @@ export const importFromUnknownJson = async (
   json: unknown,
   options: ImportOptions,
   cohersion?: TableCellType
-): Promise<Result.Result> => {
-  const hydratedResult = hydrateResult(
-    rowsToColumns(
-      await internalImportFromUnknownJson(computer, json, options, cohersion)
-    )
+): Promise<Result.Result> =>
+  rowsToColumns(
+    await internalImportFromUnknownJson(computer, json, options, cohersion)
   );
-
-  if (hydratedResult == null) {
-    throw new Error('Could not hydrate the result');
-  }
-
-  return hydratedResult;
-};

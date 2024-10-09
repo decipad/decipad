@@ -58,7 +58,6 @@ export { materializeColumnDesc, memoizedColumnResultGenerator } from './result';
 export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
 export {
   hasBracketError,
-  hydrateResult,
   identifiedErrorToMessage,
   isBracketError,
   isTableColumn,

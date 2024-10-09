@@ -37,7 +37,6 @@ export {
   getUnitByName,
   getUsedIdentifiers,
   hasBracketError,
-  hydrateResult,
   hydrateType,
   identifiedErrorToMessage,
   identifierRegExpGlobal,
