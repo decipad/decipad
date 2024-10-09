@@ -45,5 +45,14 @@ export const applyToTemplate = (
   template: string,
   values: Record<string, [SerializedType, unknown]>
 ) => {
+  const mustacheTemplate = Mustache.parse(template);
+  for (const elem of mustacheTemplate) {
+    const [type, varName] = elem;
+    if (type === 'name') {
+      if (!values[varName]) {
+        throw new Error(`Variable ${varName} not found in values.`);
+      }
+    }
+  }
   return Mustache.render(template, valuesToFunctions(values));
 };
