@@ -2,6 +2,9 @@ import { assert } from '@decipad/utils';
 import { Options, Runner } from './runner';
 import { IntegrationTypes } from '@decipad/editor-types';
 
+/** Matches on `{{var_name}}` etc. */
+export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
+
 type T = 'mySql';
 type O = Omit<IntegrationTypes.SQLBlockIntegration, 'type'>;
 export class SQLRunner extends Runner<T, O> {

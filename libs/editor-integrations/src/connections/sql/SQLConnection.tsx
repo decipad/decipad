@@ -9,10 +9,9 @@ import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
-import { varIdentifierRegex } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
-import { SQLRunner } from '../../runners/mysql';
+import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
