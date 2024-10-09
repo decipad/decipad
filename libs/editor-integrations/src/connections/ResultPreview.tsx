@@ -19,7 +19,6 @@ type ResultPreviewCommonProps = {
   id: string;
   varNameInput?: ReactNode;
   hiddenColumns: Array<string>;
-  children?: ReactNode;
 };
 
 type ConcreteResultPreview = ResultPreviewCommonProps & {
@@ -39,13 +38,9 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
   onChangeColumnType,
   onToggleHideColumn,
   onChangeColumnName,
-
-  children,
 }) => {
   assert(result != null, 'unreachable');
   assert(result.type.kind === 'table', 'should always be table result');
-
-  console.log('hello?');
 
   return (
     <ResultPreviewTableWrapper data-testid="result-preview">
@@ -58,17 +53,14 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
       />
-      {children}
     </ResultPreviewTableWrapper>
   );
 };
 
 const ResultPreviewVariable: FC<
   ConcreteResultPreview & ChangableVariableOptions
-> = ({ result, varNameInput, onChangeVariableType, children }) => {
+> = ({ result, varNameInput, onChangeVariableType }) => {
   assert(result != null, 'unreachable');
-
-  console.log('hello');
 
   return (
     <ResultPreviewVariableWrapper>
@@ -86,7 +78,6 @@ const ResultPreviewVariable: FC<
         onChangeType={onChangeVariableType}
         type={result.type}
       />
-      {children}
     </ResultPreviewVariableWrapper>
   );
 };
@@ -130,4 +121,3 @@ export const ResultPreview: FC<
       return <ResultPreviewVariable {...props} result={result?.result} />;
   }
 };
-

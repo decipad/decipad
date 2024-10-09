@@ -85,6 +85,19 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
+const PortalledDataDrawerButtons: FC<DataDrawerButtonProps> = (props) => {
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+
+  if (!isDataDrawerOpen) {
+    return null;
+  }
+
+  return createPortal(
+    <DataDrawerButtons {...props} />,
+    document.getElementById('data-drawer-content')!
+  );
+};
+
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
@@ -96,25 +109,16 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onToggleHideColumn,
   hiddenColumns,
   stage,
-  onContinue,
-  onBack,
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
 
-  //
-  // Code and SQL require us to edit code and therefore we can't show a placeholder
-  // for empty data.
-  //
-  // TODO: this looks janky.
-  //
+  console.log('runner', runner);
   if (
-    stage === 'connect' &&
-    (runner.type === 'code' || runner.type === 'mySql')
+    (runner.type === 'code' || runner.type == 'mySql') &&
+    stage === 'connect'
   ) {
-    return (
-      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
-    );
+    return null;
   }
 
   if (res == null || id == null) {
@@ -142,9 +146,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
         runner.setColumnType(varName, t);
         onRun();
       }}
-    >
-      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
-    </ResultPreview>
+    />
   );
 };
 
@@ -198,7 +200,8 @@ const Preview: FC<ConnectionProps> = (props) => {
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onClose, connectionProps } = useConcreteIntegration(props);
+  const { onClose, connectionProps, onContinue, onBack } =
+    useConcreteIntegration(props);
 
   useOpenDataDrawer();
 
@@ -216,6 +219,11 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
+      <PortalledDataDrawerButtons
+        type={props.type}
+        onContinue={onContinue}
+        onBack={onBack}
+      />
     </WrapperIntegrationModalDialog>
   );
 };
@@ -339,4 +347,3 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
-
