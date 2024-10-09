@@ -8,10 +8,11 @@ import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { assertInstanceOf } from '@decipad/utils';
+import { varIdentifierRegex } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SQLRunner } from '../../runners/mysql';
-import { assertInstanceOf } from '@decipad/utils';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -61,11 +62,15 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
+  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
+
   return (
     <SQLConnectionWrapper>
       <CodeEditor
         code={query}
         setCode={(q) => {
+          const identifiers = q.matchAll(varIdentifierRegex);
+          setVarIdentifiers([...identifiers]);
           runner.setOptions({ runner: { query: q } });
           setQuery(q);
         }}
