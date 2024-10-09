@@ -10,6 +10,7 @@ import { CodeError } from '../CodeError/CodeError';
 import { useResultInfo } from '../CodeLine/CodeLine';
 import { StructuredInputLines } from '../StructuredInputLines/StructuredInputLines';
 import { TableButton } from '../TableButton/TableButton';
+import { Loading } from '../../../shared';
 import {
   canGrabStyles,
   codeContainerStyles,
@@ -19,7 +20,14 @@ import {
   inlineStyles,
   variableNameContainerStyles,
 } from './styles';
-import { Spinner } from 'libs/ui/src/shared';
+import { css } from '@emotion/react';
+
+export const loadingIconStyles = css({
+  minHeight: '19px',
+  margin: 'auto',
+  display: 'grid',
+  '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+});
 
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;
@@ -93,6 +101,12 @@ export const CodeLineStructured = ({
     );
   };
 
+  const loading = computing ? (
+    <div css={loadingIconStyles}>
+      <Loading />
+    </div>
+  ) : null;
+
   return (
     <StructuredInputLines highlight={highlight} fadeLines={!insideLayout}>
       <div
@@ -148,6 +162,7 @@ export const CodeLineStructured = ({
               setGrabbing(false);
             }}
           >
+            {loading}
             {inline}
           </div>
           <div
@@ -159,7 +174,6 @@ export const CodeLineStructured = ({
           </div>
         </code>
       </div>
-      {computing ? <Spinner /> : null}
       {showResult && <div css={showResult}>{expanded}</div>}
     </StructuredInputLines>
   );
