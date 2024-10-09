@@ -220,13 +220,16 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
-      <PortalledDataDrawerButtons
-        type={props.type}
-        onContinue={onContinue}
-        onBack={onBack}
-      />
+      <span />
+      <DataDrawerButtons onBack={props.onReset} type={props.type} onContinue={onContinue} />
+
     </WrapperIntegrationModalDialog>
   );
+  //<PortalledDataDrawerButtons
+  //  type={props.type}
+  //  onContinue={onContinue}
+  //  onBack={onBack}
+  ///>
 };
 
 const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
@@ -300,8 +303,8 @@ const ActiveDataSets: FC<{
             enabled={true}
             onExecute={() => onSelectDataset(set)}
             description={`Size: ${set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
               }MB`}
           />
         ))}

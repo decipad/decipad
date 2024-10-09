@@ -70,6 +70,9 @@ const childrenStyles = css({
   flexGrow: 1,
   display: 'flex',
   flexDirection: 'column',
+  '& > span': {
+    flexGrow: 1,
+  }
 });
 
 const mapChildrenStyles = css({
