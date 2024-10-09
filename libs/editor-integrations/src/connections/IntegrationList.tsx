@@ -13,37 +13,35 @@ export const IntegrationList: ComponentProps<
   {
     icon: <ThumbnailCode />,
     title: 'Code',
-    description:
-      'Harness the power of JavaScript to manipulate data from web APIs.',
+    description: 'Use JavaScript to work with data from APIs',
     type: 'codeconnection',
     enabled: true,
   },
   {
     icon: <ThumbnailSql />,
     title: 'SQL',
-    description:
-      'Effortlessly access data from SQL databases through simple queries.',
+    description: 'Access data from SQL databases with simple queries',
     type: 'mysql',
     enabled: true,
   },
   {
     icon: <ThumbnailNotion />,
     title: 'Notion',
-    description: 'Connect your notion databases to decipad.',
+    description: 'Connect your Notion databases to Decipad',
     type: 'notion',
     enabled: true,
   },
   {
     icon: <ThumbnailGoogleSheet />,
-    title: 'Google sheet',
-    description: 'Import, collaborate, and analyze Google Sheets data.',
+    title: 'Google Sheets',
+    description: 'Import and analyze data from Google Sheets',
     type: 'gsheets',
     enabled: true,
   },
   {
     icon: <ThumbnailGoogleSheet />,
     title: 'CSV',
-    description: 'Easily retrieve your CSV and use it in Deci.',
+    description: 'Retrieve your CSV data and use it in Decipad',
     type: 'csv',
     enabled: true,
   },
