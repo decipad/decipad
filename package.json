@@ -479,7 +479,7 @@
     "data-urls": "5.0.0",
     "debug": "^4.3.4",
     "dependency-cruiser": "^16.4.0",
-    "diff": "5.2.0",
+    "diff": "7.0.0",
     "esbuild": "0.24.0",
     "eslint": "8.57.0",
     "eslint-config-airbnb-base": "^15.0.0",
@@ -494,7 +494,7 @@
     "eslint-plugin-react-hooks": "4.6.0",
     "eslint-plugin-tailwindcss": "3.17.4",
     "eslint-plugin-testing-library": "6.2.0",
-    "fake-indexeddb": "5.0.0",
+    "fake-indexeddb": "6.0.0",
     "fast-check": "3.22.0",
     "geometry-polyfill": "1.0.7",
     "husky": "9.1.1",
@@ -569,7 +569,7 @@
     "send": "0.19.0",
     "dompurify": "3.1.6",
     "rollup": "4.24.0",
-    "cookie": "0.7.0",
+    "cookie": "1.0.0",
     "micromatch": "4.0.8"
   }
 }
