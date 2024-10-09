@@ -23,6 +23,7 @@ export const ResultPreviewTableWrapper = styled.div(
   commonWrapper,
   {
     padding: 0,
+    borderRadius: 0,
     width: '100%',
     flexDirection: 'column',
     height: '100%',
