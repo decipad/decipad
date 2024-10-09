@@ -34,12 +34,8 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
   return (
     <div css={IntegrationItemStyled} data-testid={testId} onClick={onClick}>
       <div css={IntegrationItemIconWrapper}>{icon}</div>
-      <div css={IntegrationItemTextAndActions}>
-        <div>
-          <p css={p14Medium}>{title}</p>
-          {description.length > 0 && <p css={p12Regular}>{description}</p>}
-        </div>
-      </div>
+      <h2 css={p14Medium}>{title}</h2>
+      {description.length > 0 && <p css={p12Regular}>{description}</p>}
     </div>
   );
 };

@@ -5,15 +5,15 @@ import { getColumnId } from './pushExternalData';
 
 type Options =
   | {
-    type: 'table';
-    columnNameToIds: Record<string, string | undefined>
-  }
+      type: 'table';
+      columnNameToIds: Record<string, string | undefined>;
+    }
   | {
-    type: 'column';
-    originalColumnName: string;
-    tableName: string;
-    tableId: string;
-  };
+      type: 'column';
+      originalColumnName: string;
+      tableName: string;
+      tableId: string;
+    };
 
 export async function pushResultNameChange(
   computer: Computer,
@@ -56,8 +56,14 @@ export async function pushResultNameChange(
 
       renamedBlocks.push(tableBlock);
 
-      for (const [index, columnName] of result.result.type.columnNames.entries()) {
-        const columnId = getColumnId(blockId, options.columnNameToIds[columnName] ?? columnName);
+      for (const [
+        index,
+        columnName,
+      ] of result.result.type.columnNames.entries()) {
+        const columnId = getColumnId(
+          blockId,
+          options.columnNameToIds[columnName] ?? columnName
+        );
 
         const columnBlock: ProgramBlock = {
           type: 'identified-block',
@@ -81,7 +87,6 @@ export async function pushResultNameChange(
 
         renamedBlocks.push(columnBlock);
       }
-
 
       break;
     }

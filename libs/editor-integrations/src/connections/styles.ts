@@ -72,15 +72,29 @@ export const ActiveDataSetsWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  '& > div': {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    padding: '8px',
+  },
   'p:first-child': {
     ...p14Regular,
+    padding: '0 8px',
     color: cssVar('textDisabled'),
   },
 });
 
-export const AllServicesParagraph = styled.p(p14Regular, {
+export const AllServicesWrapper = styled.div({
   width: '100%',
-  color: cssVar('textDisabled'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  'p:first-child': {
+    ...p14Regular,
+    padding: '0 8px',
+    color: cssVar('textDisabled'),
+  },
 });
 
 export const DataDrawerButtonWrapper = styled.div({

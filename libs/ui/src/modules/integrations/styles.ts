@@ -6,30 +6,31 @@ import {
   smallestMobile,
 } from '../../primitives';
 import { noTrackScrollbarStyles } from '../../styles/scrollbars';
+import { sidebarWrapperStyles } from '../sidebar/EditorSidebar/styles';
 
 export const S = {
-  IntegrationWrapper: styled.div(noTrackScrollbarStyles, {
-    display: 'flex',
-    flexDirection: 'column',
+  IntegrationWrapper: styled.div(noTrackScrollbarStyles, sidebarWrapperStyles, {
     alignItems: 'center',
-    width: '500px',
+    // width: '500px',
     maxHeight: 'calc(100vh - 40px)',
-    padding: '32px',
     overflowY: 'auto',
-    gap: '20px',
+    gap: '8px',
+    paddingRight: '16px',
 
-    border: `1px solid ${cssVar('backgroundDefault')}`,
-    borderRadius: '24px',
-
-    backgroundColor: cssVar('backgroundMain'),
     [mobileQuery]: { width: smallestMobile.landscape.width },
 
     section: {
       width: '100%',
     },
+    '& > main': {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '16px',
+    },
   }),
   CloseIconWrapper: styled.div({
     display: 'flex',
+    gap: '8px',
     alignItems: 'center',
     width: '100%',
 
@@ -42,9 +43,23 @@ export const S = {
       height: '16px',
       cursor: 'pointer',
     },
-
-    'div:last-child': {
-      marginLeft: 'auto',
+    // 'div:last-child > svg': {
+    //  width: '28px',
+    //  height: '28px',
+    //  padding: '6px',
+    // },
+    button: {
+      width: '28px',
+      height: '28px',
+      flexGrow: '0',
+      padding: '6px',
+      '&:hover': {
+        backgroundColor: cssVar('backgroundHeavy'),
+        borderRadius: '6px',
+      },
+    },
+    span: {
+      flexGrow: '1',
     },
   }),
 } as const;

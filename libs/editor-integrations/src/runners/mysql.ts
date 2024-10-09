@@ -4,6 +4,7 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { getNotebookStore } from '@decipad/notebook-state';
 
+/** Matches on `{{var_name}}` etc. */
 export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
 
 type T = 'mySql';
@@ -88,4 +89,3 @@ export class SQLRunner extends Runner<T, O> {
       .then((res) => new Uint8Array(res));
   }
 }
-

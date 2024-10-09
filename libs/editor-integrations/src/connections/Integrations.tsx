@@ -28,14 +28,14 @@ import {
 } from './types';
 import {
   ActiveDataSetsWrapper,
-  AllServicesParagraph,
+  AllServicesWrapper,
   DataDrawerButtonWrapper,
   PreviewActionsWrapper,
 } from './styles';
-import { IntegrationItem } from 'libs/ui/src/modules/integrations/IntegrationItem/IntegrationItem';
 import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
+import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -237,16 +237,16 @@ const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <S.IntegrationWrapper>
       <S.CloseIconWrapper>
-        <div onClick={popSidebar}>
+        <Button type="minimal" onClick={popSidebar}>
           <HideMenu />
-        </div>
+        </Button>
         <h2>Integrations</h2>
-
-        <div onClick={() => setSidebar({ type: 'closed' })}>
+        <span />
+        <Button type="minimal" onClick={() => setSidebar({ type: 'closed' })}>
           <Close />
-        </div>
+        </Button>
       </S.CloseIconWrapper>
-      {children}
+      <main>{children}</main>
     </S.IntegrationWrapper>
   );
 };
@@ -287,20 +287,25 @@ const ActiveDataSets: FC<{
   return (
     <ActiveDataSetsWrapper>
       <p>Active Datasets</p>
-      {dataSets.map((set) => (
-        <IntegrationItem
-          icon={<ThumbnailCsv />}
-          title={
-            set.type === 'attachment' ? set.dataset.fileName : set.dataset.name
-          }
-          onClick={() => onSelectDataset(set)}
-          description={`Size: ${
-            set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-          }MB`}
-        />
-      ))}
+      <div>
+        {dataSets.map((set) => (
+          <InlineMenuItem
+            icon={<ThumbnailCsv />}
+            title={
+              set.type === 'attachment'
+                ? set.dataset.fileName
+                : set.dataset.name
+            }
+            enabled={true}
+            onExecute={() => onSelectDataset(set)}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
+          />
+        ))}
+      </div>
     </ActiveDataSetsWrapper>
   );
 };
@@ -329,13 +334,19 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             setConnectionType('csv');
           }}
         />
-        <AllServicesParagraph>All services</AllServicesParagraph>
-        <SelectIntegration
-          integrations={IntegrationList}
-          onSelectIntegration={setConnectionType}
-        />
+        <AllServicesWrapper>
+          <p>All services</p>
+          <SelectIntegration
+            integrations={IntegrationList}
+            onSelectIntegration={setConnectionType}
+          />
+        </AllServicesWrapper>
       </EmptyWrapper>
     );
+    // <SelectIntegration
+    //  integrations={IntegrationList}
+    //  onSelectIntegration={setConnectionType}
+    /// >
   }
 
   return (
