@@ -14,7 +14,7 @@ export const S = {
     // width: '500px',
     maxHeight: 'calc(100vh - 40px)',
     overflowY: 'auto',
-    gap: '8px',
+    gap: '16px',
     paddingRight: '16px',
 
     [mobileQuery]: { width: smallestMobile.landscape.width },
