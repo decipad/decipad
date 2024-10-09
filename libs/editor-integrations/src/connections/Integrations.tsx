@@ -39,6 +39,7 @@ import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/Inline
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
+  info?: ConnectionProps["info"],
   onContinue: () => void;
   onBack: () => void;
 };
@@ -47,25 +48,21 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   type,
   onContinue,
   onBack,
+  info,
 }) => {
+  const lastLog = info?.at(-1);
   switch (type) {
     case 'create':
       return (
         <DataDrawerButtonWrapper>
-          <div>
-            <Button
-              type="primary"
-              onClick={onContinue}
-              testId="integration-modal-continue"
-            >
-              Continue
-            </Button>
-          </div>
-          <div>
-            <Button type="tertiaryAlt" onClick={onBack}>
-              Back
-            </Button>
-          </div>
+          <Button
+            type="primary"
+            onClick={onContinue}
+            disabled={lastLog?.status !== "success"}
+            testId="integration-modal-continue"
+          >
+            Continue
+          </Button>
         </DataDrawerButtonWrapper>
       );
     case 'edit':
@@ -221,7 +218,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
       <span />
-      <DataDrawerButtons onBack={props.onReset} type={props.type} onContinue={onContinue} />
+      <DataDrawerButtons info={connectionProps.info} onBack={props.onReset} type={props.type} onContinue={onContinue} />
 
     </WrapperIntegrationModalDialog>
   );

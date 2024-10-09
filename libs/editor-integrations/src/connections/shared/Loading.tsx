@@ -25,7 +25,8 @@ export const Loading: FC<Pick<ConnectionProps, 'info'>> = ({ info }) => {
         </LoadingDiv>
       );
     case 'success':
-      return <LoadingDiv>Integration loaded successfully!</LoadingDiv>;
+      //return <LoadingDiv>Integration loaded successfully!</LoadingDiv>;
+      return <></>;
     case 'warning':
     case 'error':
       return (

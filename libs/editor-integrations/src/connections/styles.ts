@@ -104,4 +104,7 @@ export const DataDrawerButtonWrapper = styled.div({
   button: {
     height: '32px',
   },
+  span: {
+    flexGrow: 1,
+  },
 });
