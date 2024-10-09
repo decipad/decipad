@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import {
   cssVar,
   mobileQuery,
+  p14Medium,
   p14Regular,
   smallestMobile,
 } from '../../primitives';
@@ -26,6 +27,13 @@ export const S = {
       display: 'flex',
       flexDirection: 'column',
       gap: '16px',
+      width: '100%',
+
+      '& > p': {
+        ...p14Medium,
+        width: '100%',
+        textAlign: 'center',
+      },
     },
   }),
   CloseIconWrapper: styled.div({

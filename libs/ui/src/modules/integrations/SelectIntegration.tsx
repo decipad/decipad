@@ -13,7 +13,6 @@ interface SelectIntegrationProps {
     description: string;
     enabled: boolean;
   }>;
-
   onSelectIntegration: (connectionType: ImportElementSource) => void;
 }
 

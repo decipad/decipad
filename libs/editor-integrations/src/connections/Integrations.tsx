@@ -5,17 +5,18 @@ import {
   EmptyDataSet,
   LiveCode,
   S,
+  SearchFieldWithDropdown,
   SelectIntegration,
   Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
-import { ArrowBack2, Close } from 'libs/ui/src/icons';
+import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { ResultPreview } from './ResultPreview';
@@ -36,6 +37,7 @@ import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
+import { filter } from 'lodash';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -286,35 +288,30 @@ const useOpenDataDrawer = (): void => {
 };
 
 const ActiveDataSets: FC<{
-  workspaceId: string;
+  dataSets: Dataset[],
   onSelectDataset: (_dataset: Dataset) => void;
-}> = ({ workspaceId, onSelectDataset }) => {
-  const dataSets = useWorkspaceDatasets(workspaceId);
-
-  if (dataSets.length === 0) {
-    return null;
-  }
-
+}> = ({ dataSets, onSelectDataset }) => {
   return (
     <ActiveDataSetsWrapper>
       <p>Active Datasets</p>
       <div>
-        {dataSets.map((set) => (
-          <InlineMenuItem
-            icon={<ThumbnailCsv />}
-            title={
-              set.type === 'attachment'
-                ? set.dataset.fileName
-                : set.dataset.name
-            }
-            enabled={true}
-            onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
-          />
-        ))}
+        {dataSets
+          .map((set) => (
+            <InlineMenuItem
+              icon={<ThumbnailCsv />}
+              title={
+                set.type === 'attachment'
+                  ? set.dataset.fileName
+                  : set.dataset.name
+              }
+              enabled={true}
+              onExecute={() => onSelectDataset(set)}
+              description={`Size: ${set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+                }MB`}
+            />
+          ))}
       </div>
     </ActiveDataSetsWrapper>
   );
@@ -332,25 +329,58 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     undefined
   );
 
+  const [search, setSearch] = useState("");
+
+  const integrations = useMemo(() =>
+    IntegrationList.filter((i) =>
+      (search.length == 0) || i.title.toLowerCase().indexOf(search) !== -1
+    )
+    , [IntegrationList, search])
+
+  const dataSets = useWorkspaceDatasets(props.workspaceId);
+  const filteredDataSets = useMemo(() =>
+    dataSets.filter((set) =>
+      (search.length == 0) ||
+      (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name).toLowerCase().indexOf(search) !== -1
+    )
+    , [dataSets, search]);
+
   if (connectionType == null) {
     return (
       <EmptyWrapper>
-        <ActiveDataSets
-          workspaceId={props.workspaceId}
-          onSelectDataset={(dataset) => {
-            setExistingDataset(dataset);
-
-            // Currently the only one we support.
-            setConnectionType('csv');
+        <SearchFieldWithDropdown
+          searchTerm={search}
+          onSearchChange={(newValue) => {
+            setSearch(newValue.toLocaleLowerCase());
           }}
+          placeholder={
+            'Search'
+          }
+          icon={<MagnifyingGlass />}
         />
-        <AllServicesWrapper>
-          <p>All services</p>
-          <SelectIntegration
-            integrations={IntegrationList}
-            onSelectIntegration={setConnectionType}
+        {filteredDataSets.length > 0 && (
+          <ActiveDataSets
+            dataSets={filteredDataSets}
+            onSelectDataset={(dataset) => {
+              setExistingDataset(dataset);
+
+              // Currently the only one we support.
+              setConnectionType('csv');
+            }}
           />
-        </AllServicesWrapper>
+        )}
+        {integrations.length > 0 && (
+          <AllServicesWrapper>
+            <p>All services</p>
+            <SelectIntegration
+              integrations={integrations}
+              onSelectIntegration={setConnectionType}
+            />
+          </AllServicesWrapper>)
+        }
+        {integrations.length + filteredDataSets.length == 0 && (
+          <p>No integrations found!</p>
+        )}
       </EmptyWrapper>
     );
     // <SelectIntegration
