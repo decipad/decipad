@@ -361,8 +361,6 @@ export class LegacyRunner
 
       const newQuery = applyToTemplate(this.query, variables);
 
-      console.log('new query:', newQuery);
-
       const unsubPromise = worker.subscribe(
         {
           useFirstRowAsHeader: this.getIsFirstRowHeader(),
