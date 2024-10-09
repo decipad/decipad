@@ -67,15 +67,13 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
     case 'edit':
       return (
         <DataDrawerButtonWrapper>
-          <div>
-            <Button
-              type="primary"
-              onClick={onContinue}
-              testId="integration-modal-continue"
-            >
-              Save
-            </Button>
-          </div>
+          <Button
+            type="primary"
+            onClick={onContinue}
+            testId="integration-modal-continue"
+          >
+            Save
+          </Button>
         </DataDrawerButtonWrapper>
       );
   }
@@ -143,6 +141,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
         onRun();
       }}
     />
+
   );
 };
 
