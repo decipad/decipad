@@ -1,5 +1,6 @@
 import { useResourceUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import {
+  Button,
   cssVar,
   EmptyDataSet,
   p14Regular,
@@ -29,8 +30,10 @@ import { useClientEvents } from '@decipad/client-events';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { nanoid } from 'nanoid';
 import { pushResultToComputer } from '@decipad/computer-utils';
-import { RunnerFactoryParams, useRunner } from '../runners';
+import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { TypeMap } from 'libs/editor-types/src/integrations';
+import { assertInstanceOf } from '@decipad/utils';
+import styled from '@emotion/styled';
 
 type ConcreteIntegrationProps = IntegrationProps & {
   onReset: () => void;
@@ -38,6 +41,58 @@ type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
+
+type DataDrawerButtonProps = {
+  type: 'create' | 'edit';
+  onContinue: () => void;
+  onBack: () => void;
+}
+
+const DataDrawerButtonWrapper = styled.div({
+  display: 'flex',
+  gap: '20px',
+  button: {
+    height: '32px',
+  },
+});
+
+const DataDrawerButtons: FC<DataDrawerButtonProps> = ({ type, onContinue, onBack }) => {
+  switch (type) {
+    case 'create':
+      return (
+        <DataDrawerButtonWrapper>
+          <div>
+            <Button
+              type="primary"
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Continue
+            </Button>
+          </div>
+          <div>
+            <Button type="tertiaryAlt" onClick={onBack}>
+              Back
+            </Button>
+          </div>
+        </DataDrawerButtonWrapper>
+      );
+    case 'edit':
+      return (
+        <DataDrawerButtonWrapper>
+          <div>
+            <Button
+              type="primary"
+              onClick={onContinue}
+              testId="integration-modal-continue"
+            >
+              Save
+            </Button>
+          </div>
+        </DataDrawerButtonWrapper>
+      )
+  }
+}
 
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
@@ -49,8 +104,24 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onChangeColumnName,
   onToggleHideColumn,
   hiddenColumns,
+  stage,
+  onContinue,
+  onBack
 }) => {
-  if (id == null) {
+  const computer = useComputer();
+  const res = computer.getBlockIdResult$.use(id);
+
+  //
+  // Code and SQL require us to edit code and therefore we can't show a placeholder
+  // for empty data.
+  //
+  // TODO: this looks janky.
+  //
+  if (stage === 'connect' && (runner.type === 'code' || runner.type === 'mySql')) {
+    return null;
+  }
+
+  if (res == null) {
     return <EmptyDataSet />;
   }
 
@@ -67,7 +138,9 @@ const PortalledPreview: FC<ConnectionProps> = ({
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}
-    />
+    >
+      <DataDrawerButtons type={type} onContinue={onContinue} onBack={onBack} />
+    </ResultPreview>
   );
 };
 
@@ -112,18 +185,15 @@ const Preview: FC<ConnectionProps> = (props) => {
       <SidebarPreviewActions {...props} />
       {createPortal(
         <PortalledPreview {...props} />,
-        document.getElementById('integrations-portal')!
+        document.getElementById('data-drawer-content')!
       )}
     </>
   );
 };
 
 type UseConcreteIntegrationReturn = {
-  onContinue: () => void;
-  onBack: () => void;
   onClose: () => void;
 
-  type: 'create' | 'edit';
   stage: 'connect' | 'map';
 
   connectionProps: ConnectionProps;
@@ -156,6 +226,7 @@ const useConcreteIntegration = (
 
   const [externalData, setExternalData] =
     useState<ConnectionProps['externalData']>(undefined);
+
   const [stage, setStage] = useState<ConnectionProps['stage']>(
     props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
@@ -171,8 +242,6 @@ const useConcreteIntegration = (
     // Return random varname because it doesnt actually matter. It's just for editing
     return nanoid();
   });
-
-  console.log(props.integrationBlock);
 
   const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
     if (props.integrationBlock == null) {
@@ -196,9 +265,41 @@ const useConcreteIntegration = (
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
+  const run = useCallback(() => {
+    if (queries.hasReachedLimit) return;
+
+    onExecute([]);
+    onExecute((v) => [...v, { status: 'run' }]);
+
+    runner
+      .import()
+      .then(() => {
+        onExecute((v) => [...v, { status: 'success', ok: true }]);
+      })
+      .catch((err) => {
+        console.error('error importing:', err);
+        onExecute((v) => [...v, { status: 'error', err: err.message }]);
+      });
+  }, [queries, runner]);
+
   useEffect(() => {
     runner.name = varName;
   }, [runner, varName]);
+
+  useEffect(() => {
+    if (existingDataset == null) {
+      return;
+    }
+
+    if (existingDataset.type !== 'attachment') {
+      return;
+    }
+
+    assertInstanceOf(runner, CSVRunner);
+    runner.options.runner.csvUrl = existingDataset.dataset.url;
+
+    run();
+  }, [run, existingDataset, runner]);
 
   useEffect(() => {
     if (type === 'edit') {
@@ -226,59 +327,6 @@ const useConcreteIntegration = (
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const run = useCallback(() => {
-    if (queries.hasReachedLimit) return;
-
-    onExecute([]);
-    onExecute((v) => [...v, { status: 'run' }]);
-
-    runner
-      .import()
-      .then(() => {
-        onExecute((v) => [...v, { status: 'success', ok: true }]);
-      })
-      .catch((err) => {
-        console.error('error importing:', err);
-        onExecute((v) => [...v, { status: 'error', err: err.message }]);
-      });
-  }, [queries, runner]);
-
-  const connectionProps: ConnectionProps = {
-    id: blockId,
-    workspaceId,
-    notebookId,
-
-    connectionType,
-    hiddenColumns,
-
-    type,
-    runner,
-    onRun: run,
-
-    externalData,
-    setExternalData,
-
-    stage,
-
-    varName,
-
-    info,
-    onExecute,
-    onChangeVarName: setVarName,
-
-    onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
-    },
-
-    onToggleHideColumn(columnName) {
-      if (hiddenColumns.some((c) => c === columnName)) {
-        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
-      } else {
-        setHiddenColumns([...hiddenColumns, columnName]);
-      }
-    },
-  };
 
   const onBack = () => {
     if (type === 'create') {
@@ -315,25 +363,60 @@ const useConcreteIntegration = (
     }
   };
 
-  return {
-    type,
-    stage,
-    onBack,
+
+  const connectionProps: ConnectionProps = {
+    id: blockId,
+    workspaceId,
+    notebookId,
+
     onContinue,
+    onBack,
+
+    connectionType,
+    hiddenColumns,
+
+    type,
+    runner,
+    onRun: run,
+
+    externalData,
+    setExternalData,
+
+    stage,
+
+    varName,
+
+    info,
+    onExecute,
+    onChangeVarName: setVarName,
+
+    onChangeColumnName(originalColumnName, desiredColumnName) {
+      runner.renameColumn(originalColumnName, desiredColumnName);
+    },
+
+    onToggleHideColumn(columnName) {
+      if (hiddenColumns.some((c) => c === columnName)) {
+        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
+      } else {
+        setHiddenColumns([...hiddenColumns, columnName]);
+      }
+    },
+  };
+
+  return {
+    stage,
     onClose: popSidebar,
     connectionProps,
   };
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onContinue, onBack, onClose, type, connectionProps } =
-    useConcreteIntegration(props);
+  const { onClose, connectionProps } = useConcreteIntegration(props);
 
   useOpenDataDrawer();
 
   return (
     <WrapperIntegrationModalDialog
-      mode={type}
       title="Connect to your data"
       infoPanel={
         <UpgradeWarningBlock
@@ -342,8 +425,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
           workspaceId={props.workspaceId}
         />
       }
-      onBack={onBack}
-      onContinue={onContinue}
       onClose={onClose}
     >
       <Connection {...connectionProps} />
@@ -398,7 +479,7 @@ const useOpenDataDrawer = (): void => {
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
-export const ActiveDataSets: FC<{
+const ActiveDataSets: FC<{
   workspaceId: string;
   onSelectDataset: (_dataset: Dataset) => void;
 }> = ({ workspaceId, onSelectDataset }) => {
@@ -446,13 +527,19 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
-  const [existingDataset, _setExistingDataset] = useState<Dataset | undefined>(
+  const [existingDataset, setExistingDataset] = useState<Dataset | undefined>(
     undefined
   );
 
   if (connectionType == null) {
     return (
       <EmptyWrapper>
+        <ActiveDataSets workspaceId={props.workspaceId} onSelectDataset={(dataset) => {
+          setExistingDataset(dataset);
+
+          // Currently the only one we support.
+          setConnectionType('csv');
+        }} />
         <p
           css={{ ...p14Regular, width: '100%', color: cssVar('textDisabled') }}
         >

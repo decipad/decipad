@@ -167,9 +167,12 @@ export abstract class Runner<
     type: SimpleTableCellType | undefined
   ): void {
     const rebuiltTypes = { ...this._types };
-    const existingType = rebuiltTypes[name];
 
-    rebuiltTypes[name] = {
+    const originalName = Object.entries(rebuiltTypes).find(([_, t]) => t?.desiredName === name)?.[0] ?? name;
+
+    const existingType = rebuiltTypes[originalName];
+
+    rebuiltTypes[originalName] = {
       ...existingType,
       type: type && (hydrateType(type) as SimpleTableCellType),
     };
@@ -274,6 +277,6 @@ export abstract class Runner<
   public async rename(newName: string): Promise<void> {
     const computer = getNotebookStore(this.padId).getState().computer!;
 
-    return pushResultNameChange(computer, this.id, newName, { type: 'table' });
+    return pushResultNameChange(computer, this.id, newName, { type: 'table', columnNameToIds: this.nameToColumnId ?? {} });
   }
 }
