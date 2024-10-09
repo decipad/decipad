@@ -57,6 +57,9 @@ export const S = {
         backgroundColor: cssVar('backgroundHeavy'),
         borderRadius: '6px',
       },
+      '&:last-child': {
+        color: cssVar('textDisabled'),
+      },
     },
     span: {
       flexGrow: '1',

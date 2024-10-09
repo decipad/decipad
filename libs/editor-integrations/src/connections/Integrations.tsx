@@ -213,6 +213,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
         />
       }
       onClose={onClose}
+      onBack={props.onReset}
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
@@ -290,11 +291,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
+            description={`Size: ${set.type === 'attachment'
                 ? Math.round(set.dataset.fileSize / 100_000) / 10
                 : '0'
-            }MB`}
+              }MB`}
           />
         ))}
       </div>

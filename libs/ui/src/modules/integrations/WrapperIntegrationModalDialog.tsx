@@ -1,9 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Close } from '../../icons';
+import { Close, HideMenu } from '../../icons';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { S } from './styles';
+import { Button } from '@decipad/ui';
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;
@@ -12,7 +13,8 @@ type IntegrationModalProps = Readonly<{
   title: string;
 
   // Close the panel.
-  onClose: () => void;
+  onClose?: () => void;
+  onBack?: () => void;
 
   // Display above the run and back button to show some extra information.
   infoPanel: ReactNode;
@@ -21,20 +23,22 @@ type IntegrationModalProps = Readonly<{
 export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   title,
   onClose,
+  onBack,
   children,
 
   infoPanel,
 }) => (
   <S.IntegrationWrapper data-testId="integration-wrapper">
-    <div css={titleWrapperStyles}>
-      <div css={titleStyles}>{title}</div>
-
-      <S.CloseIconWrapper>
-        <div role="button" onClick={onClose}>
-          <Close />
-        </div>
-      </S.CloseIconWrapper>
-    </div>
+    <S.CloseIconWrapper>
+      <Button type="minimal" onClick={onBack}>
+        <HideMenu />
+      </Button>
+      <h2>{title}</h2>
+      <span />
+      <Button type="minimal" onClick={onClose}>
+        <Close />
+      </Button>
+    </S.CloseIconWrapper>
     <div css={allChildrenStyles}>{children}</div>
     <section>{infoPanel}</section>
   </S.IntegrationWrapper>
