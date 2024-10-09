@@ -22,6 +22,7 @@ export const ResultPreviewTableWrapper = styled.div(
   deciOverflowStyles,
   commonWrapper,
   {
+    padding: 0,
     width: '100%',
     flexDirection: 'column',
     height: '100%',
