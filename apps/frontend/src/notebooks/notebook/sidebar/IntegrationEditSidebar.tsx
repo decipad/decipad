@@ -13,7 +13,10 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
-  const integrationBlockId = useNotebookMetaData((s) => s.integrationBlockId);
+  const [integrationBlockId, popSidebar] = useNotebookMetaData((s) => [
+    s.integrationBlockId,
+    s.popSidebar,
+  ]);
   const findNode = useGlobalFindNode();
   assert(findNode != null, 'unreachable. Find node is always defined here.');
 
@@ -28,12 +31,8 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
     integrationBlock == null ||
     integrationBlock.type !== ELEMENT_INTEGRATION
   ) {
-    return (
-      <>
-        Sorry, but we don't know which integration you are editing, please
-        contact support.
-      </>
-    );
+    popSidebar();
+    return null;
   }
 
   assertElementType(integrationBlock, ELEMENT_INTEGRATION);
@@ -49,3 +48,4 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
 };
 
 export default IntegrationEditSidebar;
+
