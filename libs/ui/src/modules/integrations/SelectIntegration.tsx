@@ -30,7 +30,7 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
           icon={i.icon}
           enabled={i.enabled}
           onExecute={() => onSelectIntegration(i.type)}
-          data-testId={`select-integration:${i.title}`}
+          testId={`select-integration:${i.title}`}
         />
       );
     })}
@@ -43,3 +43,4 @@ const mainStyles = css({
   gap: '16px 0',
   padding: '8px',
 });
+
