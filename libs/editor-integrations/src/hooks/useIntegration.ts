@@ -12,6 +12,8 @@ type UseIntegraionReturn = {
   error?: Error;
 };
 
+const WAIT_FOR_RESULT_MS = 3000;
+
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
@@ -39,20 +41,20 @@ export const useIntegration = (
     runner.setName(varName);
   }, [runner, varName]);
 
-  // // first result is unknown
-  // const pushedUnknown = useRef(false);
-  // useEffect(() => {
-  //   if (!pushedUnknown.current) {
-  //     pushedUnknown.current = true;
-  //     pushResultToComputer(computer, element.id ?? '', varName, {
-  //       type: {
-  //         kind: 'pending',
-  //       },
-  //       value: Unknown,
-  //       meta: undefined,
-  //     });
-  //   }
-  // }, [computer, element.id, varName]);
+  // first result is unknown
+  const pushedUnknown = useRef(false);
+  useEffect(() => {
+    if (!pushedUnknown.current) {
+      pushedUnknown.current = true;
+      pushResultToComputer(computer, element.id ?? '', varName, {
+        type: {
+          kind: 'pending',
+        },
+        value: Unknown,
+        meta: undefined,
+      });
+    }
+  }, [computer, element.id, varName]);
 
   useEffect(() => {
     (async () => {
@@ -111,8 +113,10 @@ export const useIntegration = (
     setGen((g) => g + 1);
   }, []);
 
+  const autoRefreshed = useRef(false);
+
   useEffect(() => {
-    if (gen >= 0) {
+    if (gen >= 0 || autoRefreshed.current) {
       return;
     }
     // check if we need a refresh
@@ -120,8 +124,13 @@ export const useIntegration = (
 
     (async () => {
       await computer.waitForTriedCache();
-      if (!canceled && !computerResult && gen < 0) {
-        refresh();
+      if (!canceled && !computerResult && gen < 0 && !autoRefreshed.current) {
+        setTimeout(() => {
+          if (!computerResult && gen < 0 && !autoRefreshed.current) {
+            autoRefreshed.current = true;
+            refresh();
+          }
+        }, WAIT_FOR_RESULT_MS);
       }
     })();
 
