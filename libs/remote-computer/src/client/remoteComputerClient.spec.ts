@@ -263,6 +263,7 @@ describe('remote computer client', () => {
                       "result": {
                         "meta": [Function],
                         "type": {
+                          "atParentIndex": 0,
                           "cellType": {
                             "kind": "number",
                             "unit": null,
@@ -479,6 +480,7 @@ describe('remote computer client', () => {
                     "result": {
                       "meta": [Function],
                       "type": {
+                        "atParentIndex": 0,
                         "cellType": {
                           "kind": "number",
                           "unit": null,
@@ -707,6 +709,7 @@ describe('remote computer client', () => {
           "kind": "column",
           "name": "T.C1",
           "serializedType": {
+            "atParentIndex": 0,
             "cellType": {
               "kind": "number",
               "unit": null,
@@ -1076,6 +1079,7 @@ describe('remote computer client', () => {
               "kind": "column",
               "name": "T.C1",
               "serializedType": {
+                "atParentIndex": 0,
                 "cellType": {
                   "kind": "number",
                   "unit": null,
@@ -1174,6 +1178,7 @@ describe('remote computer client', () => {
               {
                 "blockId": "block-4",
                 "blockType": {
+                  "atParentIndex": 0,
                   "cellType": {
                     "kind": "number",
                     "unit": null,
@@ -1191,6 +1196,7 @@ describe('remote computer client', () => {
                   },
                   "meta": [Function],
                   "type": {
+                    "atParentIndex": 0,
                     "cellType": {
                       "kind": "number",
                       "unit": null,
@@ -1215,6 +1221,7 @@ describe('remote computer client', () => {
                 },
                 "meta": [Function],
                 "type": {
+                  "atParentIndex": 0,
                   "cellType": {
                     "kind": "number",
                     "unit": null,
@@ -1366,6 +1373,7 @@ describe('remote computer client', () => {
               {
                 "meta": [Function],
                 "type": {
+                  "atParentIndex": null,
                   "cellType": {
                     "kind": "number",
                     "unit": null,
@@ -1475,6 +1483,7 @@ describe('remote computer client', () => {
                   "result": {
                     "meta": [Function],
                     "type": {
+                      "atParentIndex": 0,
                       "cellType": {
                         "kind": "number",
                         "unit": null,
@@ -1509,6 +1518,7 @@ describe('remote computer client', () => {
                   "result": {
                     "meta": [Function],
                     "type": {
+                      "atParentIndex": 1,
                       "cellType": {
                         "kind": "number",
                         "unit": null,
