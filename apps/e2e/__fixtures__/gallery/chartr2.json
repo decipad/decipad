@@ -848,10 +848,6 @@
 						},
 						"Unique clicks": {
 							"desiredName": "UniqueClicks",
-							"type": {
-								"kind": "number",
-								"unit": null
-							},
 							"isHidden": false
 						}
 					},
