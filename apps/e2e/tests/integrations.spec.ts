@@ -297,6 +297,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     await testUser.page
       .getByPlaceholder('mysql://user:password@host.')
       .fill(process.env.TEST_DATABASE!);
+    await expect(testUser.page.getByText('aaaa')).toBeVisible();
 
     await testUser.page
       .getByRole('button', { name: 'Test Connection' })
