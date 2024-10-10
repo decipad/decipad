@@ -266,7 +266,9 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
           sidebarComponent.type === 'publishing'
             ? undefined
             : isDataDrawerOpen
-            ? `calc(100vh - 80px - ${cssVar('dataDrawerHeight')})`
+            ? `max(calc(100vh - 80px - ${cssVar('dataDrawerHeight')}), ${
+                MIN_DATA_DRAWER_HEIGHT * 2
+              }px)`
             : 'calc(100vh - 80px)',
       },
     },
@@ -299,3 +301,4 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     }),
   })
 );
+

@@ -123,8 +123,11 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 
 const mainStyles = css(jsCode, {
   width: '100%',
-  height: '90%',
-  maxHeight: '100%',
+
+  // cursed??? Sets the height to 100% and respects flex properties
+  height: 0,
+  flexGrow: 1,
+
   borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderDefault')}`,
   '> div:first-of-type': {

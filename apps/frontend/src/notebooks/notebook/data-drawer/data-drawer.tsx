@@ -1,4 +1,4 @@
-import { FC, memo, ReactNode, useEffect, useMemo } from 'react';
+import { FC, memo, ReactNode, Ref, useEffect, useMemo, useRef } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -24,27 +24,35 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
-import { assert } from '@decipad/utils';
+import { assert, assertDefined } from '@decipad/utils';
 import { titles } from './title';
 
 type DataDrawerResizerProps = {
-  height: number;
-  onCommitNewHeigfht: (_height: number) => void;
+  parentRef: HTMLElement | null;
+  onCommitNewHeight: (_height: number) => void;
 };
 
 const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
-  height,
-  onCommitNewHeigfht,
+  parentRef,
+  onCommitNewHeight,
 }) => {
+  if (parentRef == null) {
+    return null;
+  }
+
   return (
     <DragPill
       onMouseDown={(e) => {
+        assertDefined(parentRef);
+
         const startY = e.clientY;
-        const startHeight = height;
+        const startHeight = parentRef.clientHeight;
+
+        onCommitNewHeight(parentRef.clientHeight);
 
         const onMouseMove = (moveEvent: MouseEvent) => {
           const newHeight = startHeight - (moveEvent.clientY - startY);
-          onCommitNewHeigfht(newHeight);
+          onCommitNewHeight(newHeight);
         };
 
         const onMouseUp = () => {
@@ -317,6 +325,8 @@ export const DataDrawerContainer: FC = () => {
     (s) => [s.height, s.setHeight, s.setIsDataDrawerOpen] as const
   );
 
+  const dataDrawerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setIsDataDrawerOpen(true);
 
@@ -326,11 +336,15 @@ export const DataDrawerContainer: FC = () => {
   }, [setIsDataDrawerOpen]);
 
   return (
-    <DataDrawerDragWrapper height={height}>
-      <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
+    <DataDrawerDragWrapper ref={dataDrawerRef} height={height}>
+      <DataDrawerResizer
+        parentRef={dataDrawerRef.current}
+        onCommitNewHeight={setHeight}
+      />
       <DataDrawerKeysWrapper maxHeight={height}>
         <DataDrawerInnerContainer />
       </DataDrawerKeysWrapper>
     </DataDrawerDragWrapper>
   );
 };
+
