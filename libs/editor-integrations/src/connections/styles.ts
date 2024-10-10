@@ -64,6 +64,7 @@ export const PreviewActionsWrapper = styled.div({
   gap: '8px',
   div: {
     display: 'flex',
+    alignItems: 'center',
     width: '100%',
     justifyContent: 'space-between',
   },
@@ -110,3 +111,4 @@ export const DataDrawerButtonWrapper = styled.div({
     flexGrow: 1,
   },
 });
+
