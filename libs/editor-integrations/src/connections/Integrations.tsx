@@ -61,7 +61,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
             disabled={!(canContinue ?? true)}
             testId="integration-modal-continue"
           >
-            Continue
+            Add
           </Button>
         </DataDrawerButtonWrapper>
       );

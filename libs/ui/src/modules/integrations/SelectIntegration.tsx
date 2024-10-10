@@ -43,4 +43,3 @@ const mainStyles = css({
   gap: '16px 0',
   padding: '8px',
 });
-
