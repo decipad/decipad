@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Close, ArrowBack2 } from '../../icons';
-import { cssVar, p15Medium, p16Medium } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { S } from './styles';
 import { Button } from '@decipad/ui';
 
@@ -44,27 +44,6 @@ export const WrapperIntegrationModalDialog: FC<IntegrationModalProps> = ({
   </S.IntegrationWrapper>
 );
 
-const titleWrapperStyles = css(p15Medium, {
-  color: cssVar('textDefault'),
-  height: '30px',
-
-  width: '100%',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'end',
-});
-
-const titleStyles = css([
-  p16Medium,
-  {
-    color: cssVar('textHeavy'),
-    lineHeight: '30px',
-    flexShrink: 0,
-    paddingLeft: '5px',
-    paddingRight: '15px',
-  },
-]);
-
 const childrenStyles = css({
   width: '100%',
   flexGrow: 1,
@@ -87,3 +66,4 @@ export const dividerStyles = css({
 });
 
 const allChildrenStyles = css(childrenStyles, mapChildrenStyles);
+
