@@ -404,7 +404,7 @@ test('Checks google sheet integrations with link works', async ({
 
   await test.step('create integration', async () => {
     await testUser.notebook.addBlock('open-integration');
-    await testUser.page.getByTestId('select-integration:Google sheet').click();
+    await testUser.page.getByTestId('select-integration:Google Sheets').click();
     // fill with wrong usl
     await testUser.page
       .getByPlaceholder('Google Sheet URL')
@@ -420,7 +420,7 @@ test('Checks google sheet integrations with link works', async ({
       );
     await testUser.page.getByRole('button', { name: 'Import' }).click();
     await expect(
-      testUser.page.getByText('Integration loaded successfully!')
+      testUser.page.getByText('Integration loaded successfully!').first()
     ).toBeVisible();
     await testUser.page.getByRole('button', { name: 'Continue' }).click();
 
@@ -433,3 +433,4 @@ test('Checks google sheet integrations with link works', async ({
     ).toBeVisible();
   });
 });
+
