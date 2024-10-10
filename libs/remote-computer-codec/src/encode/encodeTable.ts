@@ -48,4 +48,3 @@ export const encodeTable = async (
 
   return offset;
 };
-

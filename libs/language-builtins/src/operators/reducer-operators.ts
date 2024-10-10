@@ -159,4 +159,3 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     formulaGroup: 'Columns',
   },
 };
-

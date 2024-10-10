@@ -37,7 +37,6 @@ import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
-import { filter } from 'lodash';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -143,7 +142,6 @@ const PortalledPreview: FC<ConnectionProps> = ({
         onRun();
       }}
     />
-
   );
 };
 
@@ -224,9 +222,11 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       <span />
       <DataDrawerButtons
         canContinue={
-          (lastLog?.status !== 'run' && lastLog?.status !== 'error' && lastLog?.status !== 'warning')
-          &&
-          (result?.type === "computer-result" && result.result.type.kind !== 'pending')
+          lastLog?.status !== 'run' &&
+          lastLog?.status !== 'error' &&
+          lastLog?.status !== 'warning' &&
+          result?.type === 'computer-result' &&
+          result.result.type.kind !== 'pending'
         }
         onBack={props.onReset}
         type={props.type}
@@ -288,31 +288,31 @@ const useOpenDataDrawer = (): void => {
 };
 
 const ActiveDataSets: FC<{
-  dataSets: Dataset[],
+  dataSets: Dataset[];
   onSelectDataset: (_dataset: Dataset) => void;
 }> = ({ dataSets, onSelectDataset }) => {
   return (
     <ActiveDataSetsWrapper>
       <p>Active Datasets</p>
       <div>
-        {dataSets
-          .map((set) => (
-            <InlineMenuItem
-              key={set.dataset.id}
-              icon={<ThumbnailCsv />}
-              title={
-                set.type === 'attachment'
-                  ? set.dataset.fileName
-                  : set.dataset.name
-              }
-              enabled={true}
-              onExecute={() => onSelectDataset(set)}
-              description={`Size: ${set.type === 'attachment'
+        {dataSets.map((set) => (
+          <InlineMenuItem
+            key={set.dataset.id}
+            icon={<ThumbnailCsv />}
+            title={
+              set.type === 'attachment'
+                ? set.dataset.fileName
+                : set.dataset.name
+            }
+            enabled={true}
+            onExecute={() => onSelectDataset(set)}
+            description={`Size: ${
+              set.type === 'attachment'
                 ? Math.round(set.dataset.fileSize / 100_000) / 10
                 : '0'
-                }MB`}
-            />
-          ))}
+            }MB`}
+          />
+        ))}
       </div>
     </ActiveDataSetsWrapper>
   );
@@ -330,21 +330,29 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     undefined
   );
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
-  const integrations = useMemo(() =>
-    IntegrationList.filter((i) =>
-      (search.length == 0) || i.title.toLowerCase().indexOf(search) !== -1
-    )
-    , [IntegrationList, search])
+  const integrations = useMemo(
+    () =>
+      IntegrationList.filter(
+        (i) =>
+          search.length == 0 || i.title.toLowerCase().indexOf(search) !== -1
+      ),
+    [IntegrationList, search]
+  );
 
   const dataSets = useWorkspaceDatasets(props.workspaceId);
-  const filteredDataSets = useMemo(() =>
-    dataSets.filter((set) =>
-      (search.length == 0) ||
-      (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name).toLowerCase().indexOf(search) !== -1
-    )
-    , [dataSets, search]);
+  const filteredDataSets = useMemo(
+    () =>
+      dataSets.filter(
+        (set) =>
+          search.length == 0 ||
+          (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name)
+            .toLowerCase()
+            .indexOf(search) !== -1
+      ),
+    [dataSets, search]
+  );
 
   if (connectionType == null) {
     return (
@@ -354,9 +362,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
           onSearchChange={(newValue) => {
             setSearch(newValue.toLocaleLowerCase());
           }}
-          placeholder={
-            'Search'
-          }
+          placeholder={'Search'}
           icon={<MagnifyingGlass />}
         />
         {filteredDataSets.length > 0 && (
@@ -377,8 +383,8 @@ export const Integrations: FC<IntegrationProps> = (props) => {
               integrations={integrations}
               onSelectIntegration={setConnectionType}
             />
-          </AllServicesWrapper>)
-        }
+          </AllServicesWrapper>
+        )}
         {integrations.length + filteredDataSets.length == 0 && (
           <p>No integrations found!</p>
         )}

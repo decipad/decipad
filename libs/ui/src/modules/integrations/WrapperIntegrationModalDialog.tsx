@@ -4,7 +4,7 @@ import { FC, ReactNode } from 'react';
 import { Close, ArrowBack2 } from '../../icons';
 import { cssVar } from '../../primitives';
 import { S } from './styles';
-import { Button } from '@decipad/ui';
+import { Button } from '../../shared';
 
 type IntegrationModalProps = Readonly<{
   children: ReactNode;

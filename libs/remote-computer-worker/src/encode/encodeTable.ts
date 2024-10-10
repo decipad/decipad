@@ -54,4 +54,3 @@ export const encodeTable = async (
 
   return targetBuffer.seal(offset);
 };
-

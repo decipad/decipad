@@ -100,4 +100,3 @@ export const hydrateResult = <T extends Result.Result>(
   }
   return result;
 };
-

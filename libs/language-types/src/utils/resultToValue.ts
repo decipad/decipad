@@ -170,4 +170,3 @@ export const resultToValue = (result: Result.Result): Value.Value => {
       return getInstanceof(value, Trend);
   }
 };
-

@@ -483,4 +483,3 @@ describe('it works with un-materialized tables and columns', () => {
     `);
   });
 });
-

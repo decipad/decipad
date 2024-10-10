@@ -44,4 +44,3 @@ export const streamingTable = async (
 
   return columns as Result.ResultTable;
 };
-

@@ -270,4 +270,3 @@ it('can parse a type', () => {
     deserializeType({ kind: 'type-error', errorCause: errorCause.spec })
   ).toMatchObject({ errorCause });
 });
-

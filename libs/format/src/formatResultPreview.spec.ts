@@ -128,4 +128,3 @@ it('random types', async () => {
     })
   ).toMatchInlineSnapshot(`"function"`);
 });
-

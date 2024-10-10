@@ -98,4 +98,3 @@ const getColumnResultValue = async (
   }
   return undefined;
 };
-

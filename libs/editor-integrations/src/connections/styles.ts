@@ -1,4 +1,4 @@
-import { cssVar, p12Medium, p14Medium, p14Regular } from '@decipad/ui';
+import { cssVar, p12Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';

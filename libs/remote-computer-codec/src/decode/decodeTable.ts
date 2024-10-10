@@ -37,4 +37,3 @@ export const decodeTable: RecursiveDecoder = async (
 
   return [columns, offset];
 };
-

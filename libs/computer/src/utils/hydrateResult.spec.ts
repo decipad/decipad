@@ -481,4 +481,3 @@ describe('hydrateResult result', () => {
     `);
   });
 });
-

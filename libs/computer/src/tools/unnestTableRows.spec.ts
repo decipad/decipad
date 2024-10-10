@@ -336,4 +336,3 @@ describe('unnestTableRows', () => {
     `);
   });
 });
-

@@ -101,4 +101,3 @@ export const formatResult: FormatResult = (
 
   return [color(util.inspect(result)), formatType(locale, type)].join(' ');
 };
-

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Computer } from '@decipad/computer-interfaces';
 import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 
@@ -42,4 +43,3 @@ export const getVariablesFromComputer = (
 
   return resultMap;
 };
-

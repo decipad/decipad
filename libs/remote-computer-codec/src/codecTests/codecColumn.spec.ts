@@ -107,4 +107,3 @@ describe('encode and decode column', () => {
     `);
   });
 });
-
