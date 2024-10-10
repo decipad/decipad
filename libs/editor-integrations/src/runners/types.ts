@@ -355,7 +355,7 @@ export class LegacyRunner
   public async import(): Promise<string | Error | undefined> {
     const worker = await this.getWorker();
 
-    return new Promise<string | Error | undefined>((resolve, reject) => {
+    return new Promise<string | Error | undefined>((resolve) => {
       const computer = getNotebookStore(this.padId!).getState().computer!;
       const variables = getVariablesFromComputer(computer);
 
@@ -377,7 +377,7 @@ export class LegacyRunner
         async (error, __, res) => {
           if (error) {
             (await unsubPromise)();
-            return reject(error);
+            return resolve(error);
           }
           if (res.loading == null || res.loading || !res.result) {
             return;
