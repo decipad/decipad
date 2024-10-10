@@ -62,6 +62,7 @@ it('can stringify a type', () => {
   `);
   expect(serializeType(t.column(t.number(), 'Index'))).toMatchInlineSnapshot(`
     {
+      "atParentIndex": null,
       "cellCount": undefined,
       "cellType": {
         "kind": "number",

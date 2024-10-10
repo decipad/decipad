@@ -1140,6 +1140,7 @@ describe('deserializeResult', () => {
     expect(result.type).toEqual({
       kind: 'column',
       indexedBy: 'number',
+      atParentIndex: null,
       cellType: { kind: 'anything' },
     });
   });

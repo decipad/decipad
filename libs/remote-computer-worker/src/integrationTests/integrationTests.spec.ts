@@ -147,6 +147,7 @@ describe('remote computer worker integration tests', () => {
                 kind: 'materialized-column',
                 cellType: { kind: 'number' },
                 indexedBy: null,
+                atParentIndex: null,
               });
               expect(typeof value).toEqual('function');
               const resultValue = await all(value());
@@ -201,6 +202,7 @@ describe('remote computer worker integration tests', () => {
                 kind: 'materialized-column',
                 cellType: { kind: 'number' },
                 indexedBy: null,
+                atParentIndex: null,
               });
               expect(typeof value).toEqual('function');
               const resultValue = await all(value(1, 3));
@@ -256,6 +258,7 @@ describe('remote computer worker integration tests', () => {
                 kind: 'column',
                 cellType: { kind: 'number' },
                 indexedBy: null,
+                atParentIndex: null,
               });
               expect(typeof value).toEqual('function');
               const resultValue = await all(value());
@@ -311,6 +314,7 @@ describe('remote computer worker integration tests', () => {
                 kind: 'column',
                 cellType: { kind: 'number' },
                 indexedBy: null,
+                atParentIndex: null,
               });
               expect(typeof value).toEqual('function');
               const resultValue = await all(value(1, 3));
@@ -504,6 +508,7 @@ describe('remote computer worker integration tests', () => {
                     kind: 'column',
                     cellType: { kind: 'number' },
                     indexedBy: null,
+                    atParentIndex: null,
                   },
                   { kind: 'number' },
                 ],
@@ -548,3 +553,4 @@ describe('remote computer worker integration tests', () => {
     ONE_MINUTE_MS
   );
 });
+
