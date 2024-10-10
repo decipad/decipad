@@ -94,9 +94,11 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
     value: isE2E ? '' : code,
     extensions: [lang === 'sql' ? sql() : javascript()],
     lang,
-    height: `${editorHeight + logDetailHeight}px`,
     theme: themeStore().theme ? 'dark' : 'light',
     onChange: handleCode,
+    height: '100%',
+    maxHeight: '100%',
+    minHeight: '100%',
     basicSetup: isE2E
       ? false
       : {
@@ -121,8 +123,13 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 
 const mainStyles = css(jsCode, {
   width: '100%',
+  height: '90%',
+  maxHeight: '100%',
   borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderDefault')}`,
+  '> div:first-of-type': {
+    height: '100%',
+  },
   '.cm-focused': {
     outline: 0,
   },
@@ -209,3 +216,4 @@ const outputErrorLabel = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('stateDangerBackground')}`,
 });
+

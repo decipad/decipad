@@ -44,7 +44,9 @@ export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
 
 const CodeConnectionWrapper = styled.div({
   width: '100%',
+  height: '100%',
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
 });
+
