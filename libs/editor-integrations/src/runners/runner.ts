@@ -207,27 +207,29 @@ export abstract class Runner<
 
       importOptions: {
         column_types: Object.fromEntries(
-          Object.entries(this._types).map(([k, v]) => {
-            if (!v || !v.type) return [k, { type: 'string' }];
-            const { type: t } = v;
-            switch (t.kind) {
-              case 'date':
-                return [
-                  k,
-                  {
-                    type: t.kind,
-                    specificity: dateSpecificityToWasm(t.date),
-                  },
-                ];
-              case 'number':
-                return [k, { type: t.kind }];
-              case 'string':
-              case 'boolean':
-                return [k, { type: t.kind }];
-              default:
-                return [k, { type: 'string' }];
-            }
-          })
+          Object.entries(this._types)
+            .map(([k, v]) => {
+              if (!v || !v.type) return undefined;
+              const { type: t } = v;
+              switch (t.kind) {
+                case 'date':
+                  return [
+                    k,
+                    {
+                      type: t.kind,
+                      specificity: dateSpecificityToWasm(t.date),
+                    },
+                  ];
+                case 'number':
+                  return [k, { type: t.kind }];
+                case 'string':
+                case 'boolean':
+                  return [k, { type: t.kind }];
+                default:
+                  return [k, { type: 'string' }];
+              }
+            })
+            .filter((i) => !!i)
         ),
       },
       metaColumnOptions: Object.fromEntries(
