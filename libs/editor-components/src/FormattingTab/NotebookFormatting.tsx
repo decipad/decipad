@@ -39,7 +39,6 @@ export const NotebookFormatting = ({
         size="small"
         label="Notebook title"
         value={value}
-        // placeholder={varies ? 'Multiple' : ''}
         onChange={(newValue) => setValue(newValue)}
         onFocus={onFocus}
         onBlur={onBlur}
