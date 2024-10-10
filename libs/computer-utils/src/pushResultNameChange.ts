@@ -7,6 +7,7 @@ type Options =
   | {
       type: 'table';
       columnNameToIds: Record<string, string | undefined>;
+      columnsToHide: string[];
     }
   | {
       type: 'column';
@@ -60,6 +61,10 @@ export async function pushResultNameChange(
         index,
         columnName,
       ] of result.result.type.columnNames.entries()) {
+        if (options.columnsToHide.includes(columnName)) {
+          continue;
+        }
+
         const columnId = getColumnId(
           blockId,
           options.columnNameToIds[columnName] ?? columnName
@@ -83,6 +88,7 @@ export async function pushResultNameChange(
           },
           definesVariable: newVarName,
           isArtificial: true,
+          artificiallyDerivedFrom: [blockId],
         };
 
         renamedBlocks.push(columnBlock);
@@ -135,3 +141,4 @@ export async function pushResultNameChange(
 
   await computer.pushComputeDelta({ program: { upsert: renamedBlocks } });
 }
+

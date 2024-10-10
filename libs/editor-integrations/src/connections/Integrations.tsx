@@ -80,19 +80,6 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-const PortalledDataDrawerButtons: FC<DataDrawerButtonProps> = (props) => {
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
-  if (!isDataDrawerOpen) {
-    return null;
-  }
-
-  return createPortal(
-    <DataDrawerButtons {...props} />,
-    document.getElementById('data-drawer-content')!
-  );
-};
-
 const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
@@ -108,7 +95,6 @@ const PortalledPreview: FC<ConnectionProps> = ({
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
 
-  console.log('runner', runner);
   if (
     (runner.type === 'code' || runner.type == 'mySql') &&
     stage === 'connect'
@@ -195,7 +181,7 @@ const Preview: FC<ConnectionProps> = (props) => {
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onClose, connectionProps, onContinue, onBack } =
+  const { onClose, connectionProps, onContinue } =
     useConcreteIntegration(props);
 
   useOpenDataDrawer();
@@ -405,3 +391,4 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
+

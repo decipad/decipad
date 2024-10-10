@@ -110,3 +110,40 @@ export async function pushExternalData(
     external: { upsert: externalDataMap },
   });
 }
+
+export async function pushDeleteExternalData(
+  computer: Computer,
+  blockId: string,
+  columnNameToId: Record<string, string | undefined> = {}
+): Promise<void> {
+  const externalDataIds: string[] = [blockId];
+
+  const computerResult = computer.getBlockIdResult(blockId);
+  if (computerResult == null) {
+    return;
+  }
+
+  if (computerResult.type === 'identified-error') {
+    return computer.pushComputeDelta({ program: { remove: [blockId] } });
+  }
+
+  // wrong. Could be anything.
+  const tableResult = computerResult.result as Result.Result<'table'>;
+
+  if (computerResult.result.type.kind === 'table') {
+    for (const columnName of tableResult.type.columnNames) {
+      const columnId = getColumnId(
+        blockId,
+        columnNameToId[columnName] ?? columnName
+      );
+
+      externalDataIds.push(columnId);
+    }
+  }
+
+  return computer.pushComputeDelta({
+    external: { remove: externalDataIds },
+    program: { remove: [blockId] },
+  });
+}
+

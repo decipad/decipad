@@ -285,6 +285,10 @@ export abstract class Runner<
     return pushResultNameChange(computer, this.id, newName, {
       type: 'table',
       columnNameToIds: this.nameToColumnId ?? {},
+      columnsToHide: Object.entries(this._types)
+        .filter(([, v]) => v?.isHidden)
+        .map(([k]) => k),
     });
   }
 }
+

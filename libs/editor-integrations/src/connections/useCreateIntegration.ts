@@ -15,7 +15,10 @@ import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
-import { pushResultToComputer } from '@decipad/computer-utils';
+import {
+  pushDeleteExternalData,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 
 export const useConcreteIntegration = (
@@ -147,7 +150,7 @@ export const useConcreteIntegration = (
 
   useEffect(() => {
     return () => {
-      pushResultToComputer(computer, blockId, varName, undefined);
+      pushDeleteExternalData(computer, blockId, runner.nameToColumnId ?? {});
       computer.releaseExternalData(blockId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,3 +235,4 @@ export const useConcreteIntegration = (
     onBack,
   };
 };
+

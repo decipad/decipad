@@ -341,7 +341,6 @@ export class Computer implements ComputerInterface {
 
         x[v.desiredName] = k;
       }
-      console.log(table);
 
       await pushExternalData(this, id, name, table, x);
       await firstValueFrom(

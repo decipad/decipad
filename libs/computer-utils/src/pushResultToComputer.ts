@@ -133,7 +133,8 @@ export async function pushResultToComputer(
   } else {
     await computer.pushComputeDelta({
       external: { remove: [`${blockId}-external`] },
-      extra: { remove: [blockId] },
+      program: { remove: [blockId] },
     });
   }
 }
+
