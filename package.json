@@ -545,7 +545,7 @@
     "react-dom": "18.2.0",
     "csstype": "3.1.1",
     "@types/unist": "3.0.0",
-    "tar": "6.2.1",
+    "tar": "7.4.3",
     "express": "4.21.0",
     "axios": "1.7.4",
     "postcss": "8.4.39",
