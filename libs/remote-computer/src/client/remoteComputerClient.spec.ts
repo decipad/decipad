@@ -1312,6 +1312,7 @@ describe('remote computer client', () => {
               kind: 'materialized-column',
               indexedBy: null,
               cellType: { kind: 'number', unit: null },
+              atParentIndex: null,
             },
             [N(10), N(20), N(30)]
           ),
@@ -1548,3 +1549,4 @@ describe('remote computer client', () => {
     subscription?.unsubscribe();
   }, 20000);
 });
+

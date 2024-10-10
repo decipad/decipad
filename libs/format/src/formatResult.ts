@@ -81,6 +81,7 @@ export const formatResult: FormatResult = (
               kind: 'column',
               cellType: t,
               indexedBy: null,
+              atParentIndex: null,
             },
             color
           )}`
@@ -100,3 +101,4 @@ export const formatResult: FormatResult = (
 
   return [color(util.inspect(result)), formatType(locale, type)].join(' ');
 };
+

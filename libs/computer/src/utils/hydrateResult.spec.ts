@@ -92,6 +92,7 @@ describe('hydrateResult result', () => {
         type: {
           kind: 'column',
           indexedBy: '',
+          atParentIndex: null,
           cellType: {
             kind: 'number',
             unit: [
@@ -354,6 +355,7 @@ describe('hydrateResult result', () => {
             {
               kind: 'column',
               indexedBy: '',
+              atParentIndex: null,
               cellType: {
                 kind: 'number',
                 unit: [
@@ -479,3 +481,4 @@ describe('hydrateResult result', () => {
     `);
   });
 });
+

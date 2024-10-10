@@ -727,6 +727,11 @@ export class Computer implements ComputerInterface {
                       {
                         kind: 'column',
                         cellType,
+                        atParentIndex:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.atParentIndex
+                            : null,
                         indexedBy:
                           cellType.kind === 'column' ||
                           cellType.kind === 'materialized-column'
@@ -767,6 +772,11 @@ export class Computer implements ComputerInterface {
                       {
                         kind: 'column',
                         cellType,
+                        atParentIndex:
+                          cellType.kind === 'column' ||
+                          cellType.kind === 'materialized-column'
+                            ? cellType.atParentIndex
+                            : null,
                         indexedBy:
                           cellType.kind === 'column' ||
                           cellType.kind === 'materialized-column'
@@ -1165,3 +1175,4 @@ export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
 
 export const createRemoteComputerClient = getComputer; // for backend build
+
