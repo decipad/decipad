@@ -79,6 +79,10 @@ export const IntegrationBlock: PlateComponent = ({
 
   const result = computer.getBlockIdResult$.use(element.id!)?.result;
 
+  useEffect(() => {
+    console.log(result);
+  }, [result]);
+
   const onAddDataViewButtonPress = useCallback(() => {
     return (
       path &&
@@ -212,3 +216,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+

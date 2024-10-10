@@ -112,7 +112,7 @@ export const useConcreteIntegration = (
   }, [runner, varName]);
 
   useEffect(() => {
-    if (existingDataset == null) {
+    if (existingDataset === undefined) {
       return;
     }
 

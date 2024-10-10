@@ -247,3 +247,4 @@ if (typeof importScripts === 'function') {
   });
 }
 export default {};
+

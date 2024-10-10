@@ -260,8 +260,6 @@ export class Computer implements ComputerInterface {
           importOptions
         );
 
-      console.log(metaColumnOptions);
-
       const table: Result.Result = {
         type: {
           kind: 'table',
@@ -1036,6 +1034,7 @@ export class Computer implements ComputerInterface {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
+        debugger;
         const { program } = this.ingestComputeRequest(req);
         const goodBlocks = getGoodBlocks(program.asSequence);
 
@@ -1175,3 +1174,4 @@ export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
 
 export const createRemoteComputerClient = getComputer; // for backend build
+
