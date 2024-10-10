@@ -48,4 +48,3 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
 };
 
 export default IntegrationEditSidebar;
-

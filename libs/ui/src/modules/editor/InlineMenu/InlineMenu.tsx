@@ -171,4 +171,3 @@ export const InlineMenu: FC<InlineMenuProps> = ({
     </div>
   );
 };
-
