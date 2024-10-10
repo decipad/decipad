@@ -62,11 +62,17 @@ export const useIntegration = (
         return;
       }
       setLoading(true);
-      const res = await runner.import();
-      if (typeof res === 'string') {
-        setLoading(false);
-      } else if (res) {
-        setError(res);
+      try {
+        const res = await runner.import();
+        if (typeof res === 'string') {
+          setLoading(false);
+          setError(undefined);
+        } else if (res) {
+          setError(res);
+        }
+      } catch (err) {
+        setError(err as Error);
+      } finally {
         setLoading(false);
       }
     })();
