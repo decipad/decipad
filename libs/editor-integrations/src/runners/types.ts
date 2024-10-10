@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable prefer-destructuring */
 import {
   ImportElementSource,
@@ -375,6 +376,7 @@ export class LegacyRunner
           pollIntervalSeconds: -1, // disable polling
         },
         async (error, __, res) => {
+          console.log('LegacyRunner: subscription response', { error, res });
           if (error) {
             (await unsubPromise)();
             return resolve(error);
@@ -384,6 +386,11 @@ export class LegacyRunner
           }
 
           this.setLatestResult(res.result);
+          console.log(
+            'LegacyRunner: pushing result to computer for block id',
+            this.id,
+            res.result
+          );
           await pushResultToComputer(computer, this.id, this.name, res.result);
 
           resolve(this.id);
