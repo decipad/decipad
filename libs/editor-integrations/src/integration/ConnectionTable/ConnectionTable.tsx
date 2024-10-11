@@ -282,4 +282,3 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
 };
 
 export const ConnectionTable = memo(UnmemoedConnectionTable);
-
