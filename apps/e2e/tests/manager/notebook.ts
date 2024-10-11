@@ -1987,4 +1987,3 @@ export class Notebook {
     return this.commentsSidebar.isVisible();
   }
 }
-

@@ -429,4 +429,3 @@ test('Checks google sheet integrations with link works', async ({
     ).toBeVisible();
   });
 });
-

@@ -376,4 +376,3 @@ test('csv calculations propagate @csv', async ({
   // await randomFreeUser.notebook.checkCalculationErrors();
   await snapshot(randomFreeUser.page, 'Notebook: Welcome to decipad 2.0');
 });
-

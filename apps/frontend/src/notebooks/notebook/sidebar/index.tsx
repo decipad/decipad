@@ -70,4 +70,3 @@ const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
 };
 
 export default Sidebar;
-
