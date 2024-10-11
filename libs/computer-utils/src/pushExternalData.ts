@@ -126,7 +126,7 @@ export async function pushDeleteExternalData(
     return computer.pushComputeDelta({ program: { remove: [blockId] } });
   }
 
-  const result = computerResult.result;
+  const { result } = computerResult;
 
   if (result.type.kind === 'table') {
     for (const columnName of result.type.columnNames) {
