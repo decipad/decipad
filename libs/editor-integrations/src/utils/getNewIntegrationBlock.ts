@@ -35,7 +35,6 @@ export function getNewIntegration(
     children: [{ text: varName }],
     typeMappings: runner.types,
     timeOfLastRun: null,
-    hiddenColumns: runner.hiddenColumns ?? [],
     isFirstRowHeader:
       'isFirstHeaderRow' in runner.options.importer &&
       typeof runner.options.importer.isFirstHeaderRow === 'boolean'
@@ -44,3 +43,4 @@ export function getNewIntegration(
     integrationType: runner.intoIntegrationType(),
   };
 }
+
