@@ -22,8 +22,7 @@ export type ListenerMethodName =
   | 'getVarResult$'
   | 'getVarBlockId$'
   | 'getNamesDefined$'
-  | 'results$'
-  | 'computing$';
+  | 'results$';
 
 export type TListenerSubscriptionParams<
   TMethodName extends ListenerMethodName

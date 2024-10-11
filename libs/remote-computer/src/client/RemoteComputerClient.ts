@@ -426,13 +426,6 @@ export const createRemoteComputerClientFromWorker = (
       (args) => args.join(',')
     );
 
-    computing$ = remoteListenerHelper(
-      'computing$',
-      subscriptionCentral,
-      undefined,
-      (args) => args.join(',')
-    );
-
     results$ = listenerHelper(this.results, identity);
 
     getAllColumns$ = remoteListenerHelper(
@@ -638,9 +631,6 @@ export const createRemoteComputerClientFromWorker = (
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
           debug('Remote computer cache: fetched notebook cache, applying it');
-          console.log(
-            'Remote computer cache: fetched notebook cache, applying it'
-          );
           this.results.next(remoteNotebookResults);
         } else if (!remoteNotebookResults) {
           console.warn(
