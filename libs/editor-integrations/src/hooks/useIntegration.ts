@@ -90,6 +90,7 @@ export const useIntegration = (
           setError(res);
         }
       } catch (err) {
+        console.error('useIntegration: Caught error', err);
         setError(err as Error);
       } finally {
         setLoading(false);

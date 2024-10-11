@@ -242,7 +242,7 @@ const getVariablesFromComputer = (
         const [, valOf] = safeNumberForPrecision(
           res.result.value as DeciNumber
         );
-        resultMap[varName] = [res.result.type, valOf];
+        resultMap[varName] = [res.result.type, valOf.valueOf()];
         break;
       }
       case 'date': {
@@ -431,7 +431,11 @@ export class CodeRunner
   }
 
   private getComputerVariables(): Record<string, any> {
-    return getVariablesFromComputer(this.computer);
+    return Object.fromEntries(
+      Object.entries(getVariablesFromComputer(this.computer)).map(
+        ([key, [, value]]) => [key, value]
+      )
+    );
   }
 
   public async import(): Promise<string | Error | undefined> {
@@ -453,6 +457,7 @@ export class CodeRunner
       this.setLatestResult(result);
       return this.id;
     } catch (err: unknown) {
+      console.error('Error on code import:', err);
       assertInstanceOf(err, Error);
       return err;
     }
