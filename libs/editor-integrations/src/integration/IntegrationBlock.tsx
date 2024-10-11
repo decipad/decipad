@@ -56,15 +56,15 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const { onRefresh, loading, error } = useIntegration(element);
+  const { onRefresh, importState } = useIntegration(element);
 
   // error handling
   const toast = useToast();
   useEffect(() => {
-    if (error) {
-      toast.error(`Error in integration: ${error.message}`);
+    if (importState.type === 'error') {
+      toast.error(`Error in integration: ${importState.message}`);
     }
-  }, [error, toast]);
+  }, [importState, toast]);
 
   const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
     s.setSidebar,
@@ -163,13 +163,15 @@ export const IntegrationBlock: PlateComponent = ({
             ? [{ label: 'Last run', value: element.timeOfLastRun }]
             : []
         }
-        error={undefined}
         text={ImportElementSourcePretty[element.integrationType.type]}
         actionButtons={actionButtons}
         buttons={[
           {
             children: (
-              <AnimatedIcon icon={<icons.Refresh />} animated={loading} />
+              <AnimatedIcon
+                icon={<icons.Refresh />}
+                animated={importState.type === 'loading'}
+              />
             ),
             onClick: handleClick,
             tooltip: (
@@ -208,7 +210,10 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
-      {error ? <CodeError message={error.message} /> : null}
+      {importState.type === 'error' && (
+        <CodeError message={importState.message} />
+      )}
     </DraggableBlock>
   );
 };
+

@@ -3,11 +3,15 @@ import {
   DeciType,
   Importer,
 } from '@decipad/compute-backend-js';
-import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
+import {
+  pushExtraData,
+  pushResultNameChange,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
-import { hydrateType } from '@decipad/remote-computer';
-import { assert } from '@decipad/utils';
+import { hydrateType, Result } from '@decipad/remote-computer';
+import { assert, assertInstanceOf } from '@decipad/utils';
 import {
   IntegrationTypes,
   TypeMap,
@@ -295,3 +299,4 @@ export abstract class Runner<
     });
   }
 }
+
