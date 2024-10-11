@@ -66,10 +66,7 @@ export const IntegrationBlock: PlateComponent = ({
     }
   }, [importState, toast]);
 
-  const [pushSidebar, setSidebar] = useNotebookMetaData((s) => [
-    s.pushSidebar,
-    s.setSidebar,
-  ]);
+  const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);

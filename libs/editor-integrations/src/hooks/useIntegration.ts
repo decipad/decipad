@@ -70,7 +70,7 @@ export const useIntegration = (
     } else {
       onRefresh();
     }
-  }, [computer, hasTriedCache, runner]);
+  }, [computer, hasTriedCache, runner, onRefresh]);
 
   return {
     onRefresh,

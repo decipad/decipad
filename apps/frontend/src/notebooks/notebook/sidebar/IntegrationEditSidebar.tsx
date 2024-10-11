@@ -20,20 +20,18 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
   ]);
 
   const findNode = useGlobalFindNode();
-  assert(findNode != null, 'unreachable. Find node is always defined here.');
+
+  const integrationBlock = useMemo(() => {
+    assert(findNode != null, 'unreachable. Find node is always defined here.');
+    return findNode(
+      (n) => n.id === (sidebar.type === 'integrations' && sidebar.blockId)
+    );
+  }, [sidebar, findNode]);
 
   const workspaceId = meta.data?.getPadById?.workspace?.id;
   if (workspaceId == null) {
     return <>Sorry, you cannot use integrations right now.</>;
   }
-
-  const integrationBlock = useMemo(() => {
-    console.log(sidebar);
-
-    return findNode(
-      (n) => n.id === (sidebar.type === 'integrations' && sidebar.blockId)
-    );
-  }, [sidebar]);
 
   if (
     integrationBlock == null ||
@@ -42,8 +40,6 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
     popSidebar();
     return null;
   }
-
-  console.log({ integrationBlock });
 
   assertElementType(integrationBlock, ELEMENT_INTEGRATION);
 

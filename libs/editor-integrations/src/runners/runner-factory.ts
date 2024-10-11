@@ -93,6 +93,7 @@ function getRunner(options: RunnerFactoryParams): Runner {
  * @returns a static runner that will not be rebuilt if the `opts` change.
  */
 export const useRunner = (opts: RunnerFactoryParams) => {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => getRunner(opts), [opts.id, opts.integration]);
 };
 

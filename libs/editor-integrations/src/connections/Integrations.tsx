@@ -316,10 +316,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   );
 
   const [search, setSearch] = useState('');
-  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
-    s.sidebarComponent,
-    s.setSidebar,
-  ]);
+  const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const integrations = useMemo(
     () =>
