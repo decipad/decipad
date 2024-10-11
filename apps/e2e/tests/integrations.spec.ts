@@ -261,12 +261,8 @@ test('Checks the ability to change the unit of a response', async ({
   await page.keyboard.type('F');
 
   // The column menu button for the API response
-  await page
-    .getByRole('cell', { name: 'value' })
-    .getByTestId('table-column-menu-button')
-    .click();
+  await page.getByTestId('table-column-menu-button:value').click();
 
-  await page.getByRole('menuitem').getByText('Number').nth(1).click();
   await page.getByRole('menuitem').getByText('Currency').click();
   await page.getByRole('menuitem').getByText('USD').click();
 
@@ -422,14 +418,15 @@ test('Checks google sheet integrations with link works', async ({
     await expect(
       testUser.page.getByText('Integration loaded successfully!').first()
     ).toBeVisible();
-    await testUser.page.getByRole('button', { name: 'Continue' }).click();
+    await testUser.page.getByTestId('integration-modal-continue').click();
 
     await expect(
       testUser.page.getByText('11 rows, previewing rows 1 to 10')
     ).toBeVisible();
-    await testUser.page.getByRole('button', { name: 'Continue' }).click();
+    await testUser.page.getByTestId('integration-modal-continue').click();
     await expect(
       testUser.page.getByText('11 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 });
+

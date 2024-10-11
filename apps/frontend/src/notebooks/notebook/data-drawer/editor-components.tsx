@@ -28,7 +28,7 @@ export const DataDrawerEditingComponent: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const [computer, isEditing] = useNotebookWithIdState(
-    (s) => [s.computer, s.isAddingOrEditingVariable === 'edit'] as const
+    (s) => [s.computer, s.dataDrawerMode.type === 'edit'] as const
   );
   assert(computer != null, 'unreachable: computer cannot be null here.');
 
@@ -116,3 +116,4 @@ export const DataDrawerEditingComponent: PlateComponent = ({
     </DataDrawerEditor>
   );
 };
+

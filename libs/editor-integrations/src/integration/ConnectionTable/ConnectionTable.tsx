@@ -165,9 +165,11 @@ const ChangableTableHeader: FC<
                 />{' '}
                 <VariableTypeMenu
                   trigger={
-                    <span>
+                    <button
+                      data-testid={`table-column-menu-button:${columnName}`}
+                    >
                       <CaretDown />
-                    </span>
+                    </button>
                   }
                   type={tableResult.type.columnTypes[i]}
                   onChangeType={(type) => onChangeColumnType(columnName, type)}
@@ -280,3 +282,4 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
 };
 
 export const ConnectionTable = memo(UnmemoedConnectionTable);
+

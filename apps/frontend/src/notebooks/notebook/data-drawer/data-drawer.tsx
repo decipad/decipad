@@ -105,6 +105,7 @@ const DataDrawerVariableButtons: FC<
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
+  console.log(sidebarComponent);
 
   return (
     <>
@@ -347,3 +348,4 @@ export const DataDrawerContainer: FC = () => {
     </DataDrawerDragWrapper>
   );
 };
+

@@ -52,7 +52,8 @@ const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
 
   if (
     component.type === 'formula-helper' &&
-    (dataDrawerMode.type === 'edit' || dataDrawerMode.type === 'create')
+    dataDrawerMode.type !== 'edit' &&
+    dataDrawerMode.type !== 'create'
   ) {
     setSidebar({ type: 'closed' });
   }
@@ -69,3 +70,4 @@ const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
 };
 
 export default Sidebar;
+
