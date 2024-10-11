@@ -218,4 +218,3 @@ const outputErrorLabel = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('stateDangerBackground')}`,
 });
-
