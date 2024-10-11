@@ -7,7 +7,6 @@ import { Suspense } from 'react';
 import Annotations from './Annotations';
 import AssistantChat from './AssistantChat';
 import EditorSidebar from './EditorSidebar';
-import IntegrationEditSidebar from './IntegrationEditSidebar';
 import IntegrationsSidebar from './IntegrationsSidebar';
 import Publishing from './Publishing';
 
@@ -24,7 +23,6 @@ const SidebarComponents: Record<
   publishing: Publishing,
   annotations: Annotations,
   integrations: IntegrationsSidebar,
-  'edit-integration': IntegrationEditSidebar,
   'formula-helper': FormulaHelper,
 };
 

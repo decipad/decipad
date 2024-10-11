@@ -110,7 +110,6 @@ const ComponentWidths: Record<
   closed: { default: '0px' },
   annotations: { default: '0px', tablet: '0px' },
   integrations: { default: INTEGRATIONS_WIDTH },
-  'edit-integration': { default: INTEGRATIONS_WIDTH },
   'navigation-sidebar': { default: NAVIGATION_SIDEBAR_WIDTH },
   'formula-helper': { default: SIDEBAR_WIDTH },
 };

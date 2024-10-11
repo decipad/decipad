@@ -5,7 +5,7 @@ import {
 } from './types';
 import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
@@ -73,12 +73,16 @@ export const useConcreteIntegration = (
       .map(([k]) => k);
   });
 
+  const integration = useMemo(
+    () => (props.type === 'create' ? undefined : props.integrationBlock),
+    [props]
+  );
   const runner = useRunner({
     notebookId,
     computer,
     name: varName,
     id: blockId,
-    integration: props.type === 'create' ? undefined : props.integrationBlock,
+    integration,
     integrationType:
       props.type === 'create' ? (props.connectionType as any) : undefined,
     types: {},

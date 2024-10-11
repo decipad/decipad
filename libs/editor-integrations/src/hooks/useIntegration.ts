@@ -50,8 +50,7 @@ export const useIntegration = (
       setHasTriedCache(true);
       computer.waitForTriedCache().then(() => setLoading(false));
     } else {
-      setLoading(true);
-      runner.import().then(() => setLoading(false));
+      onRefresh();
     }
   }, [computer, hasTriedCache, runner]);
 

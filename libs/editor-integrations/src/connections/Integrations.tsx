@@ -316,6 +316,10 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   );
 
   const [search, setSearch] = useState('');
+  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.setSidebar,
+  ]);
 
   const integrations = useMemo(
     () =>
@@ -366,7 +370,10 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             <p>All services</p>
             <SelectIntegration
               integrations={integrations}
-              onSelectIntegration={setConnectionType}
+              onSelectIntegration={(type) => {
+                setExistingDataset(undefined);
+                setConnectionType(type);
+              }}
             />
           </AllServicesWrapper>
         )}
@@ -380,7 +387,11 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   return (
     <ConcreteIntegration
       {...props}
-      onReset={() => setConnectionType(undefined)}
+      onReset={() => {
+        setExistingDataset(undefined);
+        setConnectionType(undefined);
+        setSidebar({ type: 'integrations' });
+      }}
       connectionType={connectionType}
       existingDataset={existingDataset}
     />

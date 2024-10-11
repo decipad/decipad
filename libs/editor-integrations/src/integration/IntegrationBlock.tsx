@@ -66,9 +66,9 @@ export const IntegrationBlock: PlateComponent = ({
     }
   }, [error, toast]);
 
-  const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
+  const [pushSidebar, setSidebar] = useNotebookMetaData((s) => [
+    s.pushSidebar,
     s.setSidebar,
-    s.setIntegrationBlockId,
   ]);
 
   const editor = useMyEditorRef();
@@ -109,8 +109,7 @@ export const IntegrationBlock: PlateComponent = ({
       type: 'button',
       text: 'Edit',
       onClick: () => {
-        setSidebar({ type: 'edit-integration' });
-        setIntegrationBlockId(element.id ?? '');
+        setSidebar({ type: 'integrations', blockId: element.id ?? '' });
       },
       icon: <icons.Edit />,
     },

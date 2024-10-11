@@ -271,9 +271,10 @@ type UseEditorDataDrawerReturn = {
 export const useEditingDataDrawer = (
   editingId: string
 ): UseEditorDataDrawerReturn => {
-  const [sidebar, setSidebar, setIntegrationBlockId] = useNotebookMetaData(
-    (s) => [s.sidebarComponent, s.setSidebar, s.setIntegrationBlockId]
-  );
+  const [sidebar, setSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.setSidebar,
+  ]);
 
   const [computer, controller] = useNotebookWithIdState(
     (s) => [s.computer, s.controller] as const
@@ -359,9 +360,7 @@ export const useEditingDataDrawer = (
 
       htmlElement.scrollIntoView();
     } else if (node.type === ELEMENT_INTEGRATION) {
-      setIntegrationBlockId(node.id!);
-      setSidebar({ type: 'edit-integration' });
-
+      setSidebar({ type: 'integrations', blockId: node.id });
       return;
     }
 
@@ -423,7 +422,6 @@ export const useEditingDataDrawer = (
       isResetting.current = false;
     };
   }, [
-    setIntegrationBlockId,
     setSidebar,
     codeEditor,
     controller,
