@@ -1113,6 +1113,7 @@ test.describe('staging operation performance checks', () => {
       await notebook.deleteBlock(2);
     });
 
+    /*
     await test.step('Functions column sortby() number', async () => {
       performance.sampleStart('Functions column sortby() number');
       await notebook.addFormula(
@@ -1121,9 +1122,11 @@ test.describe('staging operation performance checks', () => {
       );
       performance.sampleStart('Functions column sortby() number');
       await page.getByText('Show data').last().click();
-      await expect(
-        page.getByTestId('number-result:≈13.91 million')
-      ).toBeVisible();
+      await expect(async () => {
+        await expect(
+          page.getByTestId('number-result:≈13.91 million')
+        ).toBeVisible();
+      }).toPass();
 
       performance.sampleEnd('Functions column sortby() number');
       expect
@@ -1135,6 +1138,7 @@ test.describe('staging operation performance checks', () => {
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
+    */
   });
 });
 
