@@ -141,4 +141,3 @@ export async function pushResultNameChange(
 
   await computer.pushComputeDelta({ program: { upsert: renamedBlocks } });
 }
-

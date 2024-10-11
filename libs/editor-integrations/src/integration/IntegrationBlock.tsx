@@ -216,4 +216,3 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
-

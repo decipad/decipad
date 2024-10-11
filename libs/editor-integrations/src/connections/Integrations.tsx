@@ -391,4 +391,3 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
-

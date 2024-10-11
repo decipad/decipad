@@ -347,4 +347,3 @@ export const DataDrawerContainer: FC = () => {
     </DataDrawerDragWrapper>
   );
 };
-

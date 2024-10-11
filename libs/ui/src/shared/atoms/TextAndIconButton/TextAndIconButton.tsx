@@ -295,4 +295,3 @@ const brandBackgroundStyles = (disabled: boolean) =>
       ),
     },
   });
-

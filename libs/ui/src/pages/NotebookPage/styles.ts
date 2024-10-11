@@ -301,4 +301,3 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     }),
   })
 );
-
