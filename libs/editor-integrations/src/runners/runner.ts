@@ -1,4 +1,8 @@
-import { dateSpecificityToWasm, Importer } from '@decipad/compute-backend-js';
+import {
+  dateSpecificityToWasm,
+  DeciType,
+  Importer,
+} from '@decipad/compute-backend-js';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -229,7 +233,7 @@ export abstract class Runner<
                   return [k, { type: 'string' }];
               }
             })
-            .filter((i) => !!i)
+            .filter((i): i is [string, DeciType] => !!i)
         ),
       },
       metaColumnOptions: Object.fromEntries(
