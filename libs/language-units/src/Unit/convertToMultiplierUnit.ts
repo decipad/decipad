@@ -1,11 +1,11 @@
 import type { DeciNumberBase } from '@decipad/number';
-import { N, ONE } from '@decipad/number';
+import { ONE } from '@decipad/number';
 import type { Unit } from '@decipad/language-interfaces';
 
 function multipliersFor(units: Unit[]): DeciNumberBase {
   let acc = ONE;
   for (const unit of units) {
-    acc = acc.mul(N(unit.multiplier).pow(N(unit.exp)));
+    acc = acc.mul(unit.multiplier.pow(unit.exp));
   }
 
   return acc;

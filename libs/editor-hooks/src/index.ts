@@ -22,4 +22,3 @@ export * from './useComputer';
 export * from './useNotebookId';
 export * from './useLiveConnectionWorker';
 export * from './usePersistentVariableName';
-export * from './useIsBeingComputed';
