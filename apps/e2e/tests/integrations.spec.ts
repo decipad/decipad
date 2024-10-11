@@ -319,28 +319,28 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     );
 
     await testUser.page.getByRole('button', { name: 'Play Run' }).click();
-    await testUser.page.getByRole('tab', { name: 'Preview' }).click();
+    await testUser.page.getByTestId('integration-modal-continue').click();
   });
 
   await test.step('check table data', async () => {
     await Promise.all([
       expect(
-        testUser.page.locator('div').filter({ hasText: /^1$/ })
+        testUser.page.locator('td').filter({ hasText: /^1$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^one$/ })
+        testUser.page.locator('td').filter({ hasText: /^one$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^10$/ })
+        testUser.page.locator('td').filter({ hasText: /^10$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^ten$/ })
+        testUser.page.locator('td').filter({ hasText: /^ten$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^11$/ })
+        testUser.page.locator('td').filter({ hasText: /^11$/ })
       ).toBeHidden(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+        testUser.page.locator('td').filter({ hasText: /^eleven$/ })
       ).toBeHidden(),
       expect(
         testUser.page.getByText('15 rows, previewing rows 1 to 10')
@@ -354,22 +354,22 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
 
     await Promise.all([
       expect(
-        testUser.page.locator('div').filter({ hasText: /^1$/ })
+        testUser.page.locator('td').filter({ hasText: /^1$/ })
       ).toBeHidden(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^one$/ })
+        testUser.page.locator('td').filter({ hasText: /^one$/ })
       ).toBeHidden(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^11$/ })
+        testUser.page.locator('td').filter({ hasText: /^11$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^eleven$/ })
+        testUser.page.locator('td').filter({ hasText: /^eleven$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^15$/ })
+        testUser.page.locator('td').filter({ hasText: /^15$/ })
       ).toBeVisible(),
       expect(
-        testUser.page.locator('div').filter({ hasText: /^fifteen$/ })
+        testUser.page.locator('td').filter({ hasText: /^fifteen$/ })
       ).toBeVisible(),
       expect(
         testUser.page.getByText('15 rows, previewing rows 11 to 15')
@@ -429,3 +429,4 @@ test('Checks google sheet integrations with link works', async ({
     ).toBeVisible();
   });
 });
+

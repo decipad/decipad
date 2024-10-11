@@ -270,7 +270,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
                 />
                 <span>
                   {rowCount} rows, previewing rows {(page - 1) * PAGE_SIZE + 1}{' '}
-                  to {page * PAGE_SIZE}
+                  to {Math.min(page * PAGE_SIZE, rowCount)}
                 </span>
               </div>
             </td>
@@ -282,3 +282,4 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
 };
 
 export const ConnectionTable = memo(UnmemoedConnectionTable);
+

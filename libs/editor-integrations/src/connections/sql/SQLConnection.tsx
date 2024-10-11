@@ -90,8 +90,10 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
 };
 
 const SQLConnectionWrapper = styled.div({
+  height: '100%',
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
 });
+
