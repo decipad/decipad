@@ -15,10 +15,7 @@ import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
-import {
-  pushDeleteExternalData,
-  pushResultToComputer,
-} from '@decipad/computer-utils';
+import { pushDeleteExternalData } from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 
 export const useConcreteIntegration = (

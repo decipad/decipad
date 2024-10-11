@@ -19,7 +19,6 @@ interface CodeEditorProps {
 }
 
 const logDetailHeight = 120;
-const editorHeight = 252;
 
 export const Logs: FC<{ logs: Array<TExecution> }> = ({ logs }) => {
   if (logs.length === 0) {
@@ -219,3 +218,4 @@ const outputErrorLabel = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('stateDangerBackground')}`,
 });
+

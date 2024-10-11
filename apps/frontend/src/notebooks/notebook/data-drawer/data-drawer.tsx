@@ -1,4 +1,4 @@
-import { FC, memo, ReactNode, Ref, useEffect, useMemo, useRef } from 'react';
+import { FC, memo, ReactNode, useEffect, useMemo, useRef } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,

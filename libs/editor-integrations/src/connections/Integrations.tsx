@@ -48,7 +48,6 @@ type DataDrawerButtonProps = {
 const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   type,
   onContinue,
-  onBack,
   canContinue,
 }) => {
   switch (type) {
@@ -96,7 +95,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   const res = computer.getBlockIdResult$.use(id);
 
   if (
-    (runner.type === 'code' || runner.type == 'mySql') &&
+    (runner.type === 'code' || runner.type === 'mySql') &&
     stage === 'connect'
   ) {
     return null;
@@ -322,9 +321,9 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     () =>
       IntegrationList.filter(
         (i) =>
-          search.length == 0 || i.title.toLowerCase().indexOf(search) !== -1
+          search.length === 0 || i.title.toLowerCase().indexOf(search) !== -1
       ),
-    [IntegrationList, search]
+    [search]
   );
 
   const dataSets = useWorkspaceDatasets(props.workspaceId);
@@ -332,7 +331,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     () =>
       dataSets.filter(
         (set) =>
-          search.length == 0 ||
+          search.length === 0 ||
           (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name)
             .toLowerCase()
             .indexOf(search) !== -1
@@ -371,15 +370,11 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             />
           </AllServicesWrapper>
         )}
-        {integrations.length + filteredDataSets.length == 0 && (
+        {integrations.length + filteredDataSets.length === 0 && (
           <p>No integrations found!</p>
         )}
       </EmptyWrapper>
     );
-    // <SelectIntegration
-    //  integrations={IntegrationList}
-    //  onSelectIntegration={setConnectionType}
-    /// >
   }
 
   return (

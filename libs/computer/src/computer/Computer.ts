@@ -1033,7 +1033,6 @@ export class Computer implements ComputerInterface {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
-        debugger;
         const { program } = this.ingestComputeRequest(req);
         const goodBlocks = getGoodBlocks(program.asSequence);
 
