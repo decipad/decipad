@@ -39,7 +39,7 @@ export type IntegrationProps =
   | {
       type: 'create';
       workspaceId: string;
-      integrationBlock: undefined;
+      integrationBlock?: undefined;
     }
   | {
       type: 'edit';
