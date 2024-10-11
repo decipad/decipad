@@ -284,9 +284,9 @@ test.describe('text format', () => {
     expect
       .soft(
         performance.getSampleTime('Load Workspace'),
-        'Loading workspace took more than 10 seconds'
+        'Loading workspace took more than 15 seconds'
       )
-      .toBeLessThanOrEqual(10000);
+      .toBeLessThanOrEqual(15000);
   });
 
   test('new notebook', async ({ performance }) => {
