@@ -22,7 +22,7 @@ export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
-  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
 
@@ -230,7 +230,9 @@ export const useConcreteIntegration = (
 
   return {
     stage,
-    onClose: popSidebar,
+    onClose: () => {
+      setSidebar({ type: 'integrations' });
+    },
     connectionProps,
     onContinue,
     onBack,

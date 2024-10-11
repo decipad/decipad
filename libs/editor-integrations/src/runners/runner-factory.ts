@@ -93,7 +93,7 @@ function getRunner(options: RunnerFactoryParams): Runner {
  * @returns a static runner that will not be rebuilt if the `opts` change.
  */
 export const useRunner = (opts: RunnerFactoryParams) => {
-  return useState(getRunner(opts))[0];
+  return useMemo(() => getRunner(opts), [opts.id, opts.integration]);
 };
 
 const integrationWithoutChildren = (
