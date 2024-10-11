@@ -7,16 +7,27 @@ import { useNotebookRoute } from '@decipad/routing';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
-  loading: boolean;
-  error?: Error;
+  importState: State;
 };
+
+type State =
+  | {
+      type: 'loading';
+    }
+  | {
+      type: 'loaded';
+    }
+  | {
+      type: 'error';
+      message: string;
+    };
 
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
   const computer = useComputer();
 
-  const [loading, setLoading] = useState(true);
+  const [importState, setImportState] = useState<State>({ type: 'loaded' });
   const [hasTriedCache, setHasTriedCache] = useState(false);
 
   const { notebookId } = useNotebookRoute();
@@ -41,14 +52,21 @@ export const useIntegration = (
   }, [runner, varName]);
 
   const onRefresh = useCallback(() => {
-    setLoading(true);
-    runner.import().then(() => setLoading(false));
+    setImportState({ type: 'loading' });
+    runner
+      .import()
+      .then(() => setImportState({ type: 'loaded' }))
+      .catch((err: Error) =>
+        setImportState({ type: 'error', message: err.message })
+      );
   }, [runner]);
 
   useEffect(() => {
     if (!hasTriedCache) {
       setHasTriedCache(true);
-      computer.waitForTriedCache().then(() => setLoading(false));
+      computer
+        .waitForTriedCache()
+        .then(() => setImportState({ type: 'loaded' }));
     } else {
       onRefresh();
     }
@@ -56,6 +74,6 @@ export const useIntegration = (
 
   return {
     onRefresh,
-    loading,
+    importState,
   };
 };
