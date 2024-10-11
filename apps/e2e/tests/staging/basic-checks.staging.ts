@@ -246,22 +246,67 @@ test.describe('staging performance checks', () => {
       )
       .toBeLessThanOrEqual(3_000);
   });
+});
+
+test.describe('text format', () => {
+  let page: Page;
+  let notebook: Notebook;
+  let workspace: Workspace;
+
+  const deployName = process.env.DEPLOY_NAME;
+  const stagingURL =
+    deployName === 'dev'
+      ? 'https://dev.decipad.com'
+      : `https://${deployName}.decipadstaging.com`;
+
+  test('login', async ({ browser }) => {
+    // get staging user agent string
+    const userAgent = process.env.USER_AGENT_KEY;
+
+    // Create a new browser context with the custom user agent
+    const context = await browser.newContext({
+      userAgent,
+    });
+
+    // Use the custom context to create a new page
+    page = await context.newPage();
+
+    notebook = new Notebook(page);
+    workspace = new Workspace(page);
+  });
+
+  test('load workspace', async ({ performance }) => {
+    performance.sampleStart('Load Workspace');
+    await page.goto(stagingURL);
+    await expect(page.getByText('Welcome to').first()).toBeVisible();
+    await expect(page.getByTestId('dashboard')).toBeVisible();
+    performance.sampleEnd('Load Workspace');
+    expect
+      .soft(
+        performance.getSampleTime('Load Workspace'),
+        'Loading workspace took more than 10 seconds'
+      )
+      .toBeLessThanOrEqual(10000);
+  });
+
+  test('new notebook', async ({ performance }) => {
+    performance.sampleStart('New Notebook');
+    await workspace.clickNewPadButton();
+    await notebook.waitForEditorToLoad();
+    performance.sampleEnd('New Notebook');
+    expect
+      .soft(
+        performance.getSampleTime('New Notebook'),
+        'Creating a Notebook took more than 8 seconds'
+      )
+      .toBeLessThanOrEqual(8000);
+  });
 
   test('text formatter with mouse', async ({}) => {
     await notebook.focusOnBody();
     await notebook.selectLastParagraph();
-    await expect(
-      page.getByText('4999 rows, previewing rows 1 to 10')
-    ).toBeVisible();
-    await expect(
-      page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: 'Customers' })
-        .first()
-    ).toBeVisible();
     await page.keyboard.type('this is the content for the first paragraph');
-    await expect(page.getByTestId('paragraph-wrapper').nth(1)).toHaveText(
+    await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
       'this is the content for the first paragraph'
     );
 
