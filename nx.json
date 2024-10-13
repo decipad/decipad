@@ -56,7 +56,8 @@
           "echo WORKSPACE_FREE_PLAN=$WORKSPACE_FREE_PLAN",
           "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN"
         ],
-        "parallel": 12
+        "parallel": 12,
+        "accessToken": "ODYzMjhhZjAtMTNiZS00YWVjLWE3M2ItN2VmYjZkNTc3MTFlfHJlYWQtd3JpdGU="
       }
     }
   },
@@ -96,5 +97,6 @@
       "!{projectRoot}/.storybook/**/*"
     ],
     "projectSpecificFiles": []
-  }
+  },
+  "neverConnectoToCloud": true
 }
