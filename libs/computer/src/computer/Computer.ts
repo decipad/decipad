@@ -332,10 +332,7 @@ export class Computer implements ComputerInterface {
           }
         })
       )
-      .subscribe(({ done, result }) => {
-        if (result) {
-          this.resultStreams.pushResults(result);
-        }
+      .subscribe(({ done }) => {
         if (done) {
           done();
         }
@@ -1015,7 +1012,8 @@ export class Computer implements ComputerInterface {
 
         const computeResults = await computeProgram(
           programToComputerProgram(goodBlocks),
-          this
+          this,
+          this.resultStreams
         );
 
         const updates: Array<IdentifiedError | IdentifiedResult> = [];

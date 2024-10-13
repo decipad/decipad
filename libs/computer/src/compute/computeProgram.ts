@@ -16,17 +16,14 @@ import {
   isErrorType,
   isFunctionType,
 } from '@decipad/language';
-import { getDefined, zip } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import type {
   ComputerProgram,
   IdentifiedResult,
 } from '@decipad/computer-interfaces';
 import { captureException } from '../reporting';
 import { getBlockFromProgram } from '../utils';
-import type {
-  CacheContents,
-  ComputationRealm,
-} from '../computer/ComputationRealm';
+import type { ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef, toUserlandResult } from '../exprRefs';
 import type { Computer } from '../computer';
@@ -34,6 +31,7 @@ import { massageComputeResult } from './massageComputeResult';
 import { serializeComputeResult } from './serializeComputeResult';
 import { TStackFrame } from '../../../language/src/scopedRealm/stack';
 import { UnknownValue } from 'libs/language-types/src/Value';
+import { ResultStreams } from '../resultStreams';
 
 /*
  - Skip cached stuff
@@ -203,27 +201,18 @@ export const resultFromError = (
   };
 };
 
-function resultsToCacheMap(result: CacheContents): CacheContents {
-  return {
-    result: { ...result.result },
-    value: result.value,
-  };
-}
-
-function cacheContentsToResult(cacheContents: CacheContents): IdentifiedResult {
-  return cacheContents.result;
-}
-
 export const computeProgram = async (
   program: ComputerProgram,
-  computer: Computer
+  computer: Computer,
+  resultStreams?: ResultStreams
 ): Promise<IdentifiedResult[]> => {
   const realm = computer.computationRealm;
 
   const interimValueStack = realm.interpreterRealm.stack.push();
   const interimTypeStack = realm.inferContext.stack.push();
 
-  let resultsToCache: CacheContents[] = [];
+  const results: IdentifiedResult[] = [];
+
   for (const block of program.asSequence) {
     try {
       // eslint-disable-next-line no-await-in-loop
@@ -235,7 +224,9 @@ export const computeProgram = async (
         interimTypeStack
       );
 
-      resultsToCache.push({ result, value });
+      results.push(result);
+      realm.addToCache(block.id, { result, value });
+      resultStreams?.blockSubject(block.id).next(result);
 
       if (block.definesVariable) {
         interimValueStack.set(block.definesVariable, value);
@@ -243,22 +234,20 @@ export const computeProgram = async (
       }
     } catch (err) {
       console.error('computeProgram: caught error', err);
-      resultsToCache.push({
-        result: resultFromError(err as Error, block.id, realm),
+      const errorResult = resultFromError(err as Error, block.id, realm);
+      results.push(errorResult);
+      realm.addToCache(block.id, {
+        result: errorResult,
       });
+      resultStreams?.blockSubject(block.id).next(errorResult);
     }
   }
 
-  // copying the result triggers the getter from the identified result,
-  // ... effectively freezing the type
-  // We can only do this after computing the whole program.
-  resultsToCache = resultsToCache.map(resultsToCacheMap);
+  resultStreams?.global.next({
+    blockResults: Object.fromEntries(results.map((r) => [r.id, r])),
+  });
 
-  for (const [block, result] of zip(program.asSequence, resultsToCache)) {
-    realm.addToCache(block.id, result);
-  }
-  // same here:
-  return resultsToCache.map(cacheContentsToResult);
+  return results;
 };
 
 const inferWhileRetrievingNames = async (
