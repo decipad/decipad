@@ -243,9 +243,12 @@ export const computeProgram = async (
     }
   }
 
-  resultStreams?.global.next({
-    blockResults: Object.fromEntries(results.map((r) => [r.id, r])),
-  });
+  resultStreams?.pushResults(
+    {
+      blockResults: Object.fromEntries(results.map((r) => [r.id, r])),
+    },
+    false
+  );
 
   return results;
 };

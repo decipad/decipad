@@ -41,7 +41,7 @@ export class ResultStreams {
     );
   }
 
-  pushResults(results: NotebookResults) {
+  pushResults(results: NotebookResults, pushIndividualBlocks = true) {
     if (!dequal(results, this.global.value)) {
       const existingBlockIds = new Map(
         Array.from(this.blocks.keys()).map((key) => [key, true])
@@ -50,7 +50,9 @@ export class ResultStreams {
         results.blockResults
       )) {
         existingBlockIds.delete(blockId);
-        this.blockSubject(blockId).next(blockResult);
+        if (pushIndividualBlocks) {
+          this.blockSubject(blockId).next(blockResult);
+        }
       }
       this.global.next(results);
       // remove blocks that no longer exist
