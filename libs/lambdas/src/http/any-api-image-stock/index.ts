@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars  */
-/* eslint-disable unused-imports/no-unused-vars */
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import Boom from '@hapi/boom';
@@ -83,3 +82,4 @@ export const handler = handle(async (event) => {
     }),
   };
 });
+

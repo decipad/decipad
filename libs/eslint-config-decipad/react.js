@@ -29,11 +29,5 @@ module.exports = {
       rules: { 'no-script-url': 'off' },
     },
   ],
-  env: {
-    browser: true,
-  },
-  globals: {
-    React: true,
-  },
 };
 

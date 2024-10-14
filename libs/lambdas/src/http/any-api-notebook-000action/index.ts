@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars  */
-/* eslint-disable unused-imports/no-unused-vars */
 import { server } from '@decipad/backend-notebook';
 import type {
   APIGatewayProxyHandlerV2,
@@ -75,3 +74,4 @@ export const handler: APIGatewayProxyHandlerV2 = handle(
   },
   { cors: true }
 );
+

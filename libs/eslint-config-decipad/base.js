@@ -72,6 +72,7 @@ module.exports = {
     ],
 
     '@typescript-eslint/no-useless-constructor': 'off',
+    '@typescript-eslint/no-unused-expressions': 'off',
     'import/order': 'off',
     'no-restricted-imports': [
       'error',

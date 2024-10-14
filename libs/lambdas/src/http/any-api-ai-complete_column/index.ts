@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unused-vars  */
-/* eslint-disable unused-imports/no-unused-vars */
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
@@ -218,3 +217,4 @@ export const handler = handle(async (event) => {
     }),
   };
 });
+

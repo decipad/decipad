@@ -1,4 +1,3 @@
-/* eslint-disable unused-imports/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
 import type { TOperation } from '@udecode/plate-common';
@@ -175,3 +174,4 @@ export function withYjs<TEditor extends MinimalRootEditor>(
 
   return editor as TYjsEditor<TEditor>;
 }
+
