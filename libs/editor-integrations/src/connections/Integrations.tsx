@@ -10,7 +10,7 @@ import {
   Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import type { FC, ReactNode } from 'react';
+import type { Dispatch, FC, ReactNode, SetStateAction } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
@@ -26,6 +26,7 @@ import {
   ConcreteIntegrationProps,
   ConnectionProps,
   IntegrationProps,
+  Parameter,
 } from './types';
 import {
   ActiveDataSetsWrapper,
@@ -37,6 +38,7 @@ import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
+import { SqlParams } from './sql';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -204,6 +206,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
 
   const lastLog = connectionProps.info.at(-1);
 
+  console.log(connectionProps.sqlQueryParameters);
   return (
     <WrapperIntegrationModalDialog
       title="Connect to your data"
@@ -219,6 +222,13 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
+      <SqlParams
+        sqlQueryParameters={connectionProps.sqlQueryParameters}
+        sqlParameterisableVariables={
+          connectionProps.sqlParameterisableVariables
+        }
+        setSqlQueryParameters={connectionProps.setSqlQueryParameters}
+      />
       <span />
       <DataDrawerButtons
         canContinue={

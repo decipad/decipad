@@ -1,6 +1,7 @@
 import {
   ConcreteIntegrationProps,
   ConnectionProps,
+  Parameter,
   UseConcreteIntegrationReturn,
 } from './types';
 import { TExecution } from '@decipad/interfaces';
@@ -15,7 +16,10 @@ import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
-import { pushResultToComputer } from '@decipad/computer-utils';
+import {
+  getVariablesFromComputer,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 
 export const useConcreteIntegration = (
@@ -188,6 +192,8 @@ export const useConcreteIntegration = (
     }
   };
 
+  const [sqlQueryParameters, setSqlQueryParameters] = useState<Parameter[]>([]);
+
   const connectionProps: ConnectionProps = {
     id: blockId,
     workspaceId,
@@ -210,6 +216,9 @@ export const useConcreteIntegration = (
     info,
     onExecute,
     onChangeVarName: setVarName,
+    sqlQueryParameters,
+    setSqlQueryParameters,
+    sqlParameterisableVariables: getVariablesFromComputer(computer),
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(originalColumnName, desiredColumnName);

@@ -5,6 +5,13 @@ import type {
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Dataset, TExecution } from '@decipad/interfaces';
 import { Runner } from '../runners/runner';
+import { Dispatch, SetStateAction } from 'react';
+
+export type Parameter = {
+  name: string;
+  type: 'date' | 'string' | 'number' | 'boolean' | undefined;
+  variableName: string | undefined;
+};
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -33,6 +40,9 @@ export interface ConnectionProps {
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
+  sqlQueryParameters: Parameter[];
+  setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
+  sqlParameterisableVariables: Record<string, any>;
 }
 
 export type IntegrationProps =

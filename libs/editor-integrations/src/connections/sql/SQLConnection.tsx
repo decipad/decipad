@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import type { ConnectionProps } from '../types';
+import type { ConnectionProps, Parameter } from '../types';
 import { useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
@@ -55,13 +55,16 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 
-export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
+export const SQLConnection: FC<ConnectionProps> = ({
+  runner,
+  onRun,
+  sqlQueryParameters,
+  setSqlQueryParameters,
+}) => {
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
-
-  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
 
   return (
     <SQLConnectionWrapper>
@@ -69,7 +72,23 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
         code={query}
         setCode={(q) => {
           const identifiers = q.matchAll(varIdentifierRegex);
-          setVarIdentifiers([...identifiers]);
+          const matchStrings = new Set(
+            [...identifiers].map((match) => {
+              return match[1];
+            })
+          );
+          const parameters = [...matchStrings].map((str): Parameter => {
+            const existingParameter = sqlQueryParameters.find(
+              ({ name: n }) => n === str
+            );
+            return {
+              name: str,
+              type: undefined,
+              variableName: existingParameter?.variableName,
+            };
+          });
+          setSqlQueryParameters(parameters);
+
           runner.setOptions({ runner: { query: q } });
           setQuery(q);
         }}
