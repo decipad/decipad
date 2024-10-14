@@ -1,3 +1,4 @@
+/* eslint-disable playwright/prefer-web-first-assertions */
 /* eslint-disable playwright/no-skipped-test */
 /* eslint-disable playwright/prefer-web-first-assertions */
 import { expect, test } from './manager/decipad-tests';
