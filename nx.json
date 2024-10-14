@@ -86,7 +86,7 @@
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
     "default": [
-      "package.json",
+      "{workspaceRoot}/package.json",
       "{projectRoot}/**/*",
       "sharedGlobals",
       "projectSpecificFiles"
