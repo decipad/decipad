@@ -97,5 +97,10 @@
       "!{projectRoot}/.storybook/**/*"
     ],
     "projectSpecificFiles": []
+  },
+  "implicitDependencies": {
+    "package.json": {
+      "dependencies": "*"
+    }
   }
 }
