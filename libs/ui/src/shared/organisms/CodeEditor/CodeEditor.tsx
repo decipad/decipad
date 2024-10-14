@@ -3,6 +3,9 @@ import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
 import { css } from '@emotion/react';
 import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
+import { autocompletion } from '@codemirror/autocomplete';
+
+import { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { ComponentProps, FC, useCallback, useEffect, useRef } from 'react';
 import { Code } from '../../../icons';
 import { codeLog, cssVar, jsCode, componentCssVars } from '../../../primitives';
@@ -16,6 +19,9 @@ interface CodeEditorProps {
   code: string;
   setCode: (newCode: string) => void;
   lang: 'javascript' | 'sql';
+  completions?: (
+    completionContext: CompletionContext
+  ) => CompletionResult | null;
 }
 
 const logDetailHeight = 120;
@@ -77,7 +83,12 @@ export const Logs: FC<{ logs: Array<TExecution> }> = ({ logs }) => {
   );
 };
 
-export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
+export const CodeEditor: FC<CodeEditorProps> = ({
+  code,
+  setCode,
+  lang,
+  completions,
+}) => {
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
   >(
@@ -92,11 +103,21 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
   const { setContainer } = useCodeMirror({
     container: editor.current,
     value: isE2E ? '' : code,
-    extensions: [lang === 'sql' ? sql() : javascript()],
+    extensions: [
+      lang === 'sql' ? sql() : javascript(),
+      ...(completions
+        ? [
+            autocompletion({
+              override: [completions],
+            }),
+          ]
+        : []),
+    ],
     lang,
     height: `${editorHeight + logDetailHeight}px`,
     theme: themeStore().theme ? 'dark' : 'light',
     onChange: handleCode,
+
     basicSetup: isE2E
       ? false
       : {

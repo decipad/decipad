@@ -2,7 +2,7 @@
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps, Parameter } from '../types';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
@@ -12,6 +12,7 @@ import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
+import { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -60,11 +61,28 @@ export const SQLConnection: FC<ConnectionProps> = ({
   onRun,
   sqlQueryParameters,
   setSqlQueryParameters,
+  sqlParameterisableVariables,
 }) => {
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
+
+  const variableCompletions = useCallback(
+    (context: CompletionContext): CompletionResult | null => {
+      // We have to exclude the }} because it only matches before the cursor
+      let word = context.matchBefore(/{{\s*([_$a-z][_$a-z0-9]*)\s*/i);
+      if (!word || (word.from == word.to && !context.explicit)) return null;
+      return {
+        from: word.from + 2, // + 2 accounts for {{
+        options: Object.keys(sqlParameterisableVariables).map((varName) => ({
+          label: varName,
+          type: 'variable',
+        })),
+      };
+    },
+    [sqlParameterisableVariables]
+  );
 
   return (
     <SQLConnectionWrapper>
@@ -92,6 +110,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
           runner.setOptions({ runner: { query: q } });
           setQuery(q);
         }}
+        completions={variableCompletions}
         lang="sql"
       />
       <TextAndIconButton

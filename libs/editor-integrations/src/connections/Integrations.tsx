@@ -110,7 +110,6 @@ const PortalledPreview: FC<ConnectionProps> = ({
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
 
-  console.log('runner', runner);
   if (
     (runner.type === 'code' || runner.type == 'mySql') &&
     stage === 'connect'
@@ -206,7 +205,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
 
   const lastLog = connectionProps.info.at(-1);
 
-  console.log(connectionProps.sqlQueryParameters);
   return (
     <WrapperIntegrationModalDialog
       title="Connect to your data"
