@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
 import { useState } from 'react';
-import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
+import { CodeEditor, OptionsList, TabsContent, TabsList, TabsRoot, TabsTrigger, TextAndIconButton } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,8 @@ import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
+import { PortalledPreview } from '../Integrations';
+import { css } from '@emotion/react';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -54,8 +56,15 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
     </div>
   );
 };
-
-export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
+const AVAILABLE_TABS: {
+  id: string,
+  label: string
+}[] = [
+  { id: "code", label: "Code" },
+  { id: "preview", label: "Preview" }
+] as const;
+export const SQLConnection: FC<ConnectionProps> = (props) => {
+  const { runner, onRun } = props;
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
@@ -65,26 +74,36 @@ export const SQLConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
 
   return (
     <SQLConnectionWrapper>
-      <CodeEditor
-        code={query}
-        setCode={(q) => {
-          const identifiers = q.matchAll(varIdentifierRegex);
-          setVarIdentifiers([...identifiers]);
-          runner.setOptions({ runner: { query: q } });
-          setQuery(q);
-        }}
-        lang="sql"
-      />
-      <TextAndIconButton
-        text="Run"
-        size="normal"
-        iconPosition="left"
-        color="brand"
-        onClick={onRun}
-        disabled={queries.hasReachedLimit}
-      >
-        <Play />
-      </TextAndIconButton>
+      <TabsRoot defaultValue='code' styles={css({ display: 'contents' })}>
+        <TabsList fullWidth>{AVAILABLE_TABS.map((tab) => {
+          return (<TabsTrigger name={tab.id} key={tab.id} trigger={{ label: tab.label }} />);
+        })}</TabsList>
+        <TabsContent name="code">
+          <CodeEditor
+            code={query}
+            setCode={(q) => {
+              const identifiers = q.matchAll(varIdentifierRegex);
+              setVarIdentifiers([...identifiers]);
+              runner.setOptions({ runner: { query: q } });
+              setQuery(q);
+            }}
+            lang="sql"
+          />
+          <TextAndIconButton
+            text="Run"
+            size="normal"
+            iconPosition="left"
+            color="brand"
+            onClick={onRun}
+            disabled={queries.hasReachedLimit}
+          >
+            <Play />
+          </TextAndIconButton>
+        </TabsContent>
+        <TabsContent name="preview">
+          <PortalledPreview {...props} />
+        </TabsContent>
+      </TabsRoot>
     </SQLConnectionWrapper>
   );
 };
@@ -95,4 +114,7 @@ const SQLConnectionWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  '[role=tabpanel]': {
+    display: 'contents',
+  }
 });

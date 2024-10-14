@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useState } from 'react';
-import { CodeEditor, TextAndIconButton } from '@decipad/ui';
+import { CodeEditor, ContentEditableInput, LiveCode, TabsContent, TabsRoot, TextAndIconButton } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
@@ -9,8 +9,22 @@ import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
 import { CodeRunner } from '../../runners';
 import { codePlaceholder } from '@decipad/editor-utils';
+import { TabsList, TabsTrigger } from '@decipad/ui';
+import { ResultPreview } from '../ResultPreview';
+import { PortalledPreview } from '../Integrations';
+import { css } from '@emotion/react';
 
-export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
+
+const AVAILABLE_TABS: {
+  id: string,
+  label: string
+}[] = [
+  { id: "code", label: "Code" },
+  { id: "preview", label: "Preview" }
+] as const;
+
+export const CodeConnection: FC<ConnectionProps> = (props) => {
+  const { runner, onRun } = props;
   assertInstanceOf(runner, CodeRunner);
 
   const [code, setCode] = useState(
@@ -20,24 +34,34 @@ export const CodeConnection: FC<ConnectionProps> = ({ runner, onRun }) => {
 
   return (
     <CodeConnectionWrapper>
-      <CodeEditor
-        lang="javascript"
-        code={code}
-        setCode={(newCode) => {
-          runner.setOptions({ runner: { code: newCode } });
-          setCode(newCode);
-        }}
-      />
-      <TextAndIconButton
-        text="Run"
-        size="normal"
-        iconPosition="left"
-        color="brand"
-        onClick={onRun}
-        disabled={queries.hasReachedLimit}
-      >
-        <Play />
-      </TextAndIconButton>
+      <TabsRoot defaultValue='code' styles={css({ display: 'contents' })}>
+        <TabsList fullWidth>{AVAILABLE_TABS.map((tab) => {
+          return (<TabsTrigger name={tab.id} key={tab.id} trigger={{ label: tab.label }} />);
+        })}</TabsList>
+        <TabsContent name="code">
+          <CodeEditor
+            lang="javascript"
+            code={code}
+            setCode={(newCode) => {
+              runner.setOptions({ runner: { code: newCode } });
+              setCode(newCode);
+            }}
+          />
+          <TextAndIconButton
+            text="Run"
+            size="normal"
+            iconPosition="left"
+            color="brand"
+            onClick={onRun}
+            disabled={queries.hasReachedLimit}
+          >
+            <Play />
+          </TextAndIconButton>
+        </TabsContent>
+        <TabsContent name="preview">
+          <PortalledPreview {...props} />
+        </TabsContent>
+      </TabsRoot>
     </CodeConnectionWrapper>
   );
 };
@@ -48,4 +72,7 @@ const CodeConnectionWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  '[role=tabpanel]': {
+    display: 'contents',
+  }
 });

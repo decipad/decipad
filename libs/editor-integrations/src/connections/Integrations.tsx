@@ -79,7 +79,8 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-const PortalledPreview: FC<ConnectionProps> = ({
+
+export const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
   type,
@@ -94,12 +95,7 @@ const PortalledPreview: FC<ConnectionProps> = ({
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
 
-  if (
-    (runner.type === 'code' || runner.type === 'mySql') &&
-    stage === 'connect'
-  ) {
-    return null;
-  }
+
 
   if (res == null || id == null) {
     return <EmptyDataSet />;
@@ -172,7 +168,10 @@ const Preview: FC<ConnectionProps> = (props) => {
     <>
       <SidebarPreviewActions {...props} />
       {createPortal(
-        <PortalledPreview {...props} />,
+        !(
+          (props.runner.type === 'code' || props.runner.type === 'mySql') &&
+          props.stage === 'connect'
+        ) && <PortalledPreview {...props} />,
         document.getElementById('data-drawer-content')!
       )}
     </>
@@ -291,11 +290,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-            }MB`}
+            description={`Size: ${set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+              }MB`}
           />
         ))}
       </div>
