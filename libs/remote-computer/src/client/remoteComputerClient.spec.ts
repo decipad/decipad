@@ -20,6 +20,7 @@ import { N } from '@decipad/number';
 import { getDefined, timeout } from '@decipad/utils';
 import { pushResultToComputer, serializeResult } from '@decipad/computer-utils';
 import { Subscription } from 'rxjs';
+import debounce from 'lodash.debounce';
 
 describe('remote computer client', () => {
   const onError = (err: Error) => {
@@ -89,9 +90,8 @@ describe('remote computer client', () => {
 
     const waitForResult$ = async () => {
       await new Promise<void>((resolve, reject) => {
-        const subscription = computer.results$
-          .observe()
-          .subscribe(async (results) => {
+        const subscription = computer.results$.observe().subscribe(
+          debounce(async (results) => {
             try {
               if (!Object.values(results.blockResults).length) {
                 return;
@@ -301,18 +301,20 @@ describe('remote computer client', () => {
             } catch (err) {
               reject(err);
             }
-          });
+          }, 500)
+        );
       });
     };
 
     const waitForResult = async () => {
       return new Promise<void>((resolve, reject) => {
-        const subscription = computer.results.subscribe((results) => {
-          try {
-            if (!Object.values(results.blockResults).length) {
-              return;
-            }
-            expect(results).toMatchInlineSnapshot(`
+        const subscription = computer.results.subscribe(
+          debounce((results) => {
+            try {
+              if (!Object.values(results.blockResults).length) {
+                return;
+              }
+              expect(results).toMatchInlineSnapshot(`
               {
                 "blockResults": {
                   "block-0": {
@@ -512,12 +514,13 @@ describe('remote computer client', () => {
                 },
               }
             `);
-            subscription?.unsubscribe();
-            resolve();
-          } catch (err) {
-            reject(err);
-          }
-        });
+              subscription?.unsubscribe();
+              resolve();
+            } catch (err) {
+              reject(err);
+            }
+          }, 500)
+        );
       });
     };
 
@@ -1411,13 +1414,14 @@ describe('remote computer client', () => {
     let subscription: Subscription | undefined;
 
     await new Promise<void>((resolve, reject) => {
-      subscription = computer.results$.observe().subscribe(async (results) => {
-        try {
-          if (!Object.values(results.blockResults).length) {
-            return;
-          }
-          subscription?.unsubscribe();
-          expect(results).toMatchInlineSnapshot(`
+      subscription = computer.results$.observe().subscribe(
+        debounce(async (results) => {
+          try {
+            if (!Object.values(results.blockResults).length) {
+              return;
+            }
+            subscription?.unsubscribe();
+            expect(results).toMatchInlineSnapshot(`
             {
               "blockResults": {
                 "block-id": {
@@ -1539,11 +1543,12 @@ describe('remote computer client', () => {
               },
             }
           `);
-          resolve();
-        } catch (err) {
-          return reject(err);
-        }
-      });
+            resolve();
+          } catch (err) {
+            return reject(err);
+          }
+        }, 500)
+      );
     });
     subscription?.unsubscribe();
   }, 20000);

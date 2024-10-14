@@ -20,7 +20,7 @@ export const streamingTable = async (
   const colCount = buffer.getUint32(offset);
   offset += 4;
 
-  if (colCount !== type.columnTypes.length) {
+  if (colCount < type.columnTypes.length) {
     throw new TypeError(
       `Expected ${type.columnTypes.length} columns, got ${colCount}`
     );
