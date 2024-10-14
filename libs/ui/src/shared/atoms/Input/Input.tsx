@@ -1,0 +1,47 @@
+import { css, SerializedStyles } from "@emotion/react";
+import { cssVar, inputLabel, p13Medium, p14Regular } from "libs/ui/src/primitives";
+import { FC, HTMLProps, useId } from "react";
+
+
+export interface InputProps extends HTMLProps<HTMLInputElement> {
+  variant?: 'small' | 'regular',
+  label?: string,
+};
+
+const commonStyles = css(p14Regular, {
+  padding: '12px',
+  backgroundColor: cssVar('backgroundMain'),
+
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  borderRadius: '6px',
+
+  color: cssVar('textDefault'),
+  '::placeholder': {
+    color: cssVar('textDisabled'),
+  },
+
+  '&:disabled': {
+    backgroundColor: cssVar('backgroundSubdued'),
+    cursor: 'not-allowed',
+  }
+});
+const variantStyles: { [V in NonNullable<InputProps["variant"]>]: SerializedStyles } = {
+  'small': css(commonStyles, p13Medium, {
+    height: '32px',
+    padding: '10px 12px',
+  }),
+  'regular': css(commonStyles),
+};
+
+const labelStyle = css(inputLabel, { marginBottom: 0, })
+
+
+export const Input: FC<InputProps> = (props) => {
+  const { variant = 'regular', label, placeholder = props.label } = props;
+  const defaultId = `input-${useId()}`;
+  const id = props.id ?? defaultId;
+  return (<>
+    {(label && <label htmlFor={id} css={labelStyle}>{label}</label>)}
+    <input css={variantStyles[variant]} {...props} placeholder={placeholder} id={id} />
+  </>)
+}
