@@ -33,6 +33,14 @@ impl Import for GSheets {
             ComputeErrors::InferError
         })?;
 
+        let major_size = data.values.len();
+        let minor_size = data
+            .values
+            .iter()
+            .map(|major| major.len())
+            .max()
+            .expect("minor size");
+
         let headers: Vec<String> = match self.is_first_header_row {
             true => data
                 .values
@@ -44,13 +52,14 @@ impl Import for GSheets {
                             serde_json::Value::String(str) => str,
                             _ => header.to_string(),
                         })
+                        .and_then(|header| match header.trim().is_empty() {
+                            true => None,
+                            false => Some(header),
+                        })
                         .unwrap_or_else(|| idx_to_alphabetic(i))
                 })
                 .collect(),
-            false => (0..data.values.len())
-                .into_iter()
-                .map(idx_to_alphabetic)
-                .collect(),
+            false => (0..data.values.len()).map(idx_to_alphabetic).collect(),
         };
 
         if headers.len() != data.values.len() {
@@ -61,25 +70,29 @@ impl Import for GSheets {
         Ok(data
             .values
             .into_iter()
-            .zip(headers.into_iter())
-            .map(|(col, name)| ImportColumn {
-                values: col
-                    .into_iter()
-                    .map(|value| value.try_into().unwrap_or(DeciResult::TypeError))
-                    .map(|result| {
-                        match options
-                            .column_types
-                            .as_ref()
-                            .and_then(|types| types.get(&name))
-                        {
-                            Some(&desired_type) => result
-                                .try_coerce(desired_type)
-                                .unwrap_or(DeciResult::TypeError),
-                            None => result,
-                        }
-                    })
-                    .collect(),
-                name,
+            .zip(headers)
+            .map(|(col, name)| {
+                let col_len = col.len();
+                ImportColumn {
+                    values: col
+                        .into_iter()
+                        .map(|value| value.try_into().unwrap_or(DeciResult::TypeError))
+                        .map(|result| {
+                            match options
+                                .column_types
+                                .as_ref()
+                                .and_then(|types| types.get(&name))
+                            {
+                                Some(&desired_type) => result
+                                    .try_coerce(desired_type)
+                                    .unwrap_or(DeciResult::TypeError),
+                                None => result,
+                            }
+                        })
+                        .chain((col_len..minor_size).map(|_| DeciResult::String(String::new())))
+                        .collect(),
+                    name,
+                }
             })
             .collect::<Vec<_>>())
     }
