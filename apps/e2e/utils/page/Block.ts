@@ -1,7 +1,7 @@
 /* eslint-disable playwright/no-wait-for-selector */
 import type { Locator, Page } from '@playwright/test';
 import { Timeouts, cleanText } from '../src';
-import { keyPress } from './Editor';
+import { Notebook } from 'apps/e2e/tests/manager/notebook';
 
 export async function focusTrailingParagraph(page: Page) {
   // Clicking once doesn't always work when running tests at full speed
@@ -31,66 +31,6 @@ export async function createWithSlashCommand(
   } else {
     await page.keyboard.press('Enter');
   }
-}
-
-export async function createNumberInputBelow(
-  page: Page,
-  identifier: string,
-  value: string
-) {
-  await createWithSlashCommand(page, '/number');
-
-  await page.dblclick(
-    '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
-  );
-
-  await page.keyboard.type(identifier);
-
-  await page.keyboard.press('ArrowRight');
-
-  await page.keyboard.press('ControlOrMeta+A');
-
-  await page.keyboard.type(value);
-
-  await page.waitForSelector('[data-slate-editor] code >> nth=-1');
-}
-
-export async function createInputBelow(
-  page: Page,
-  identifier: string,
-  value: number | string
-) {
-  await createWithSlashCommand(page, '/input', 'input');
-
-  await page
-    .locator('[data-testid="widget-caption"] >> text=/Input/')
-    .last()
-    .dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
-
-  await page.click('div [data-testid="input-widget-name"] >> nth=-1');
-  await keyPress(page, 'ArrowDown');
-  // erase 100$, then focus goes to title, we come back down
-  await keyPress(page, 'End');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(value.toString());
-}
-
-export async function createDropdownBelow(page: Page, identifier: string) {
-  await createWithSlashCommand(page, '/dropdown');
-
-  await page.getByText('Dropdown', { exact: true }).last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createResultBelow(page: Page) {
@@ -123,21 +63,9 @@ export async function createScatterChartBelow(page: Page) {
   await createWithSlashCommand(page, '/scatter chart');
 }
 
-export async function createToggleBelow(page: Page, identifier: string) {
-  await createWithSlashCommand(page, '/toggle');
-
-  await page
-    .locator('[data-testid="widget-caption"] >> text=/Input/')
-    .last()
-    .dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
-}
-
 export async function createSliderBelow(
   page: Page,
+  notebook: Notebook,
   identifier: string,
   value: number | string,
   options?: { min?: number; max?: number; step?: number }
@@ -149,47 +77,40 @@ export async function createSliderBelow(
     .last()
     .dblclick();
 
-  await keyPress(page, 'Backspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(identifier);
 
   await page.click('div [data-testid="input-widget-name"] >> nth=-1');
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  await keyPress(page, 'ArrowDown');
+  await page.keyboard.press('ArrowDown');
   // erase 100$, then focus goes to title, we come back down
-  await keyPress(page, 'End');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
-  await keyPress(page, 'Backspace');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(value.toString(), { delay: Timeouts.typing });
 
   if (options) {
-    await page
-      .locator('[data-testid="widget-editor"] button >> nth=-1')
-      .click();
+    await notebook.openSidebar();
+    await page.getByTestId('sidebar-Format').click();
 
     if (options.min) {
-      await page
-        .locator('[role = "menu"] input >> nth=0')
-        .fill(String(options.min));
+      await page.getByLabel('Minimum value').fill(String(options.min));
     }
 
     if (options.max) {
-      await page
-        .locator('[role = "menu"] input >> nth=1')
-        .fill(String(options.max));
+      await page.getByLabel('Maximum value').fill(String(options.max));
     }
 
     if (options.step) {
-      await page
-        .locator('[role = "menu"] input >> nth=2')
-        .fill(String(options.step));
+      await page.getByLabel('Step size').fill(String(options.step));
     }
 
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
   }
 }
 
@@ -201,7 +122,7 @@ export async function createDateBelow(page: Page, identifier: string) {
     .last()
     .dblclick();
 
-  await keyPress(page, 'Backspace');
+  await page.keyboard.press('Backspace');
 
   await page.keyboard.type(identifier);
 }

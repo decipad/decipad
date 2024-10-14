@@ -167,6 +167,7 @@ enum ExternalProvider {
   mariadb
   mssql
   notion
+  bigquery
 }
 
 enum HTTPMethods {
@@ -334,6 +335,7 @@ extend type Mutation {
 input PadInput {
   name: String
   icon: String
+  numberFormatting: String
   status: String
   archived: Boolean
   section_id: String
@@ -373,9 +375,10 @@ type Pad {
 
   # Has the user published to the internet?
   # And allow us to feature this notebook on our website.
-  userAllowsPublicHighlighting: Boolean
+  userConsentToFeatureOnGallery: Boolean
 
   icon: String
+  numberFormatting: String
   status: String
   archived: Boolean
 

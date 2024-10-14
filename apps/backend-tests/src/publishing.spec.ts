@@ -1,4 +1,4 @@
-import { describe } from 'vitest';
+import { beforeAll, expect, describe, it } from 'vitest';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { create } from '../../../libs/services/src/notebooks/create';
 import { putPad } from '../../../libs/services/src/notebooks/helpers';
@@ -113,7 +113,7 @@ describe.sequential('Publishing', () => {
 
       await putPad(padId, {
         isPublic: true,
-        userAllowsPublicHighlighting: true,
+        userConsentToFeatureOnGallery: true,
       });
 
       const res = await ensureGraphqlResponseIsErrorFree(
@@ -135,7 +135,7 @@ describe.sequential('Publishing', () => {
 
       await putPad(padId, {
         isPublic: true,
-        userAllowsPublicHighlighting: undefined,
+        userConsentToFeatureOnGallery: undefined,
       });
 
       const res = await ensureGraphqlResponseIsErrorFree(
@@ -157,7 +157,7 @@ describe.sequential('Publishing', () => {
 
       await putPad(padId, {
         isPublic: true,
-        userAllowsPublicHighlighting: false,
+        userConsentToFeatureOnGallery: false,
         canPublicDuplicate: false,
       });
 

@@ -1,9 +1,84 @@
 /* eslint-disable no-bitwise */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // eslint-disable-next-line no-restricted-imports
-import { Value } from '@decipad/language-types';
-import type { Value as ValueTypes } from '@decipad/language-interfaces';
-import type { BuiltinSpec } from '../types';
-import { coerceToFraction } from '../utils/coerceToFraction';
+import {
+  getResultGenerator,
+  serializeType,
+  Type,
+  Value,
+} from '@decipad/language-types';
+import type { BuiltinSpec, Evaluator } from '../types';
+import {
+  computeBackendSingleton,
+  deserializeResult,
+  serializeResult,
+} from '@decipad/compute-backend-js';
+import DeciNumber, { ZERO } from '@decipad/number';
+import { createWasmEvaluator } from './wasm-evaluator';
+import { getColumnLike, getTrendValue } from 'libs/language-types/src/Value';
+import { map } from '@decipad/generator-utils';
+import { getInstanceof } from '@decipad/utils';
+
+const trendSumEval: Evaluator = async ([values]) => {
+  // trend
+  const trendGen = getResultGenerator(await getColumnLike(values).getData());
+
+  const firstResult = await serializeResult({
+    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    value: (start = 0, end = Infinity) =>
+      map(trendGen(start, end), (value) => getTrendValue(value)?.first ?? ZERO),
+    meta: undefined,
+  });
+
+  const firstSum = getInstanceof(
+    deserializeResult(
+      computeBackendSingleton.computeBackend.sum_result_fraction_column(
+        firstResult
+      ) as any
+    ).value,
+    DeciNumber
+  );
+
+  const lastResult = await serializeResult({
+    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    value: (start = 0, end = Infinity) =>
+      map(trendGen(start, end), (value) => getTrendValue(value)?.last ?? ZERO),
+    meta: undefined,
+  });
+
+  const lastSum = getInstanceof(
+    deserializeResult(
+      computeBackendSingleton.computeBackend.sum_result_fraction_column(
+        lastResult
+      ) as any
+    ).value,
+    DeciNumber
+  );
+
+  return Value.Trend.from(firstSum, lastSum, lastSum.sub(firstSum));
+};
+
+const numericSumEval = createWasmEvaluator(
+  (id) => computeBackendSingleton.computeBackend.sum(id),
+  (result) => {
+    return Value.Scalar.fromValue(result.value as DeciNumber);
+  },
+  async ([nums], [numsType]) => {
+    const column = Value.getColumnLike(nums);
+
+    const col = await serializeResult({
+      type: serializeType(numsType),
+      value: await column.getData(),
+    });
+
+    const sum =
+      computeBackendSingleton.computeBackend.sum_result_fraction_column(col);
+
+    const deserializedResult = deserializeResult(sum as any);
+
+    return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+  }
+);
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -11,20 +86,22 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [[2]],
     isReducer: true,
-    fnValues: async ([nums]) => {
-      let acc = 0;
-      for await (const v of Value.getColumnLike(nums).values()) {
-        const f = coerceToFraction(await v.getData());
-        if (f.infinite) {
-          return Value.Scalar.fromValue(f);
-        }
-        const ff = f.valueOf();
-        acc += ff;
+    fnValues: async ([values], [type], ...rest) => {
+      if (
+        (await (await (await type.isColumn()).reduced()).isTrend())
+          .errorCause == null
+      ) {
+        return trendSumEval([values], [type], ...rest);
       }
-
-      return Value.Scalar.fromValue(acc);
+      return numericSumEval([values], [type], ...rest);
     },
-    functionSignature: 'column<number:R> -> R',
+    async functor([type]) {
+      const cellType = await (await type.isColumn()).reduced();
+      if (cellType.pending) {
+        return cellType;
+      }
+      return Type.either(cellType.isScalar('number'), cellType.isTrend());
+    },
     explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',
     syntax: 'total(Column)',
@@ -41,34 +118,29 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 2,
     noAutoconvert: true,
     argCardinalities: [[2, 2]],
-    fnValues: async ([numbers, bools]: ValueTypes.Value[]) => {
-      if (!Value.isColumnLike(numbers)) {
-        return numbers;
-      }
-      if (!Value.isColumnLike(bools)) {
-        throw new Error('Expected second argument to be a column of booleans');
-      }
+    fnValues: async ([numbers, bools], [numbersType, boolsType]) => {
+      const column = Value.getColumnLike(numbers);
+      const mask = Value.getColumnLike(bools);
 
-      let acc = 0;
-      const boolsIt = bools.values();
-      for await (const n of numbers.values()) {
-        const b = await boolsIt.next();
-        if (b.done) {
-          throw new Error(
-            'sumif requires both arguments to have the same length'
-          );
-        }
-        if (await b.value.getData()) {
-          const f = coerceToFraction(await n.getData());
-          if (f.infinite) {
-            return Value.Scalar.fromValue(f);
-          }
-          const ff = f.valueOf();
-          acc += ff;
-        }
-      }
+      const serializedColumn = await serializeResult({
+        type: serializeType(numbersType),
+        value: await column.getData(),
+      });
 
-      return Value.Scalar.fromValue(acc);
+      const serializedMask = await serializeResult({
+        type: serializeType(boolsType),
+        value: await mask.getData(),
+      });
+
+      const sum =
+        computeBackendSingleton.computeBackend.sumif_result_fraction_column(
+          serializedColumn,
+          serializedMask
+        );
+
+      const deserializedResult = deserializeResult(sum as any);
+
+      return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
     },
     functionSignature: 'column<number:R>, column<boolean> -> R',
     explanation: 'Adds all the elements of a column that match condition.',

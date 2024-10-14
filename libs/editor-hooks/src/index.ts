@@ -1,3 +1,4 @@
+export * from './useEditElement';
 export * from './useElementAbove';
 export * from './useEnsureValidVariableName';
 export * from './useGlobalParentNode';
@@ -21,3 +22,4 @@ export * from './useComputer';
 export * from './useNotebookId';
 export * from './useLiveConnectionWorker';
 export * from './usePersistentVariableName';
+export * from './useIsBeingComputed';

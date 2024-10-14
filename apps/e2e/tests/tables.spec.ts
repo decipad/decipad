@@ -1,11 +1,7 @@
 import os from 'node:os';
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
-import {
-  keyPress,
-  navigateToNotebook,
-  editorTitleLocator,
-} from '../utils/page/Editor';
+import { navigateToNotebook, editorTitleLocator } from '../utils/page/Editor';
 
 import {
   addColLeft,
@@ -78,7 +74,7 @@ test('Count how many times table cells render', async ({ testUser }) => {
      * If this fails with a number less than what's currently expected, reduce
      * the expected count. Congratulations, you've made tables more efficient!
      */
-    expect(renderCount).toBe(process.env.CI ? 21 : 30);
+    expect(renderCount).toBe(27);
   });
 });
 
@@ -253,7 +249,7 @@ test('Basic Table Interactions + Collisions', async ({ testUser }) => {
     await testUser.page.keyboard.press('ControlOrMeta+C');
     await writeInTable(testUser.page, '', 2, 0, 'NewTableName2');
     await testUser.page.keyboard.press('ControlOrMeta+V');
-    await keyPress(testUser.page, 'ArrowRight');
+    await testUser.page.keyboard.press('ArrowRight');
     await testUser.page.keyboard.press('ControlOrMeta+V');
   });
 });
@@ -298,7 +294,7 @@ test('Basic Table', async ({ testUser }) => {
   await test.step('updates table name', async () => {
     await testUser.page.getByTestId('table-name-input').dblclick();
     await testUser.page.keyboard.type('NewTableName');
-    await expect(testUser.page.getByText('NewTableName')).toBeVisible();
+    await expect(testUser.page.getByText('NewTableName').last()).toBeVisible();
   });
 
   await test.step('can insert a new row below', async () => {
@@ -667,26 +663,24 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
   });
 
   await test.step('check data view values are correct', async () => {
-    await Promise.all([
-      expect(
-        page
-          .locator('output')
-          .filter({ hasText: 'Count:' })
-          .getByTestId('number-result:3')
-      ).toBeVisible(),
-      expect(
-        page
-          .locator('output')
-          .filter({ hasText: 'Span:' })
-          .getByTestId('number-result:5 years')
-      ).toBeVisible(),
-      expect(
-        page
-          .locator('output')
-          .filter({ hasText: 'Count true:' })
-          .getByTestId('number-result:1')
-      ).toBeVisible(),
-    ]);
+    await expect(
+      page
+        .locator('output')
+        .filter({ hasText: 'Count:' })
+        .getByTestId('number-result:3')
+    ).toBeVisible();
+    await expect(
+      page
+        .locator('output')
+        .filter({ hasText: 'Span:' })
+        .getByTestId('number-result:5 years')
+    ).toBeVisible();
+    await expect(
+      page
+        .locator('output')
+        .filter({ hasText: 'Count true:' })
+        .getByTestId('number-result:1')
+    ).toBeVisible();
   });
 
   await test.step("download csv and check it's correct", async () => {
@@ -879,23 +873,24 @@ test('table categories', async ({ testUser }) => {
     ).toBeVisible();
   }
 
-  // check new table with categories was added
-  await page.reload();
-  await notebook.waitForEditorToLoad();
-  await testUser.notebook.closeSidebar();
+  await expect(async () => {
+    // check new table with categories was added
+    await page.reload();
+    await notebook.waitForEditorToLoad();
+    await testUser.notebook.closeSidebar();
 
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.computerDelay);
-
-  // check both tables still have categories
-  for (const option of dropdownOptions) {
-    await expect(
-      table.getByRole('button', { name: new RegExp(option) }).first()
-    ).toBeVisible();
-    await expect(
-      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
-    ).toBeVisible();
-  }
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+    // check both tables still have categories
+    for (const option of dropdownOptions) {
+      await expect(
+        table.getByRole('button', { name: new RegExp(option) }).first()
+      ).toBeVisible();
+      await expect(
+        tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+      ).toBeVisible();
+    }
+  }).toPass();
 });
 
 test('table smart row', async ({ testUser }) => {

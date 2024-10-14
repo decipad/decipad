@@ -48,10 +48,6 @@ import {
   ELEMENT_LINE,
   ELEMENT_LINEAR,
   ELEMENT_LINK,
-  ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
-  ELEMENT_LIVE_QUERY_QUERY,
-  ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_PLOT,
@@ -78,15 +74,14 @@ import {
   ELEMENT_DRAW,
   ELEMENT_IFRAME,
   ELEMENT_IMPORT,
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_LIVE_DATASET,
-  ELEMENT_LIVE_QUERY,
   ELEMENT_MATH,
   ELEMENT_STRUCTURED_IN,
   ELEMENT_SUBMIT_FORM,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_METRIC,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -103,6 +98,12 @@ import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 
 export type SeriesType = 'date' | 'number';
+
+export type NumberFormatting =
+  | 'automatic'
+  | 'precise'
+  | 'financial'
+  | 'scientific';
 
 /**
  * Used throughout the table header menu
@@ -228,7 +229,8 @@ export type ImportElementSource =
   | 'redshift'
   | 'mssql'
   | 'mariadb'
-  | 'notion';
+  | 'notion'
+  | 'bigquery';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -244,6 +246,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mssql: 'MySQL',
   mariadb: 'MariaDB',
   notion: 'Notion',
+  bigquery: 'BigQuery',
 };
 
 export interface ImportElement extends BaseElement {
@@ -254,72 +257,7 @@ export interface ImportElement extends BaseElement {
   children: [EmptyText];
 }
 
-// Live Connection
-
-export interface LiveConnectionVarNameElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
-  children: [PlainText];
-}
-
-export interface LiveDataSetVarNameElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_DATASET_VARIABLE_NAME;
-  children: [PlainText];
-}
-
 export type ColIndex = number;
-export interface LiveConnectionElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION;
-  url: string;
-  proxy?: string;
-  source?: ImportElementSource;
-  externalDataSourceId?: string;
-  isFirstRowHeaderRow: boolean;
-  columnTypeCoercions: Record<ColIndex, TableCellType>;
-  jsonPath?: string;
-  delimiter?: string;
-  children: [LiveConnectionVarNameElement];
-}
-
-export interface LiveDataSetElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_DATASET;
-  url: string;
-  proxy?: string;
-  source?: ImportElementSource;
-  externalDataSourceId?: string;
-  isFirstRowHeaderRow: boolean;
-  columnTypeCoercions: Record<ColIndex, TableCellType>;
-  jsonPath?: string;
-  delimiter?: string;
-  children: [LiveDataSetVarNameElement, LiveQueryElement];
-  hideLiveQueryResults?: boolean;
-}
-
-export interface LiveDataSetQueryElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
-  children: [PlainText];
-}
-
-// Live Query
-
-export interface LiveQueryVarNameElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
-  children: [PlainText];
-  isHidden?: boolean;
-}
-
-export interface LiveQueryQueryElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_QUERY_QUERY;
-  connectionBlockId?: string;
-  children: [PlainText];
-  isHidden?: boolean;
-}
-
-export interface LiveQueryElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_QUERY;
-  connectionBlockId?: string;
-  columnTypeCoercions: Record<ColIndex, TableCellType>;
-  children: [LiveQueryVarNameElement, LiveQueryQueryElement];
-}
 
 // legacy FetchElement
 export interface FetchElement extends BaseElement {
@@ -417,12 +355,21 @@ export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   /** blockId of the calculation/widget it is displaying */
   blockId: string;
+  formatting?: NumberFormatting;
   /**
     varName the last known variable name of the result, this is here
     because calculating it is expensive, so we need to cache it.
   */
   varName?: string;
   children: [EmptyText];
+  icon?: string;
+  color?: string;
+}
+
+export interface MetricElement extends BaseElement {
+  type: typeof ELEMENT_METRIC;
+  children: [EmptyText];
+  color?: string;
 }
 
 /**
@@ -455,7 +402,6 @@ export interface SliderElement extends BaseElement {
   max: string;
   min: string;
   step: string;
-  value: string;
   children: [EmptyText];
 }
 
@@ -513,15 +459,13 @@ export type InteractiveElement =
   | TableElement
   | FetchElement
   | ImportElement
-  | LiveConnectionElement
-  | LiveDataSetElement
   | PlotElement
   | MathElement
   | DisplayElement
+  | MetricElement
   | DeprecatedInputElement
   | ExpressionElement
   | VariableDefinitionElement
-  | LiveQueryElement
   | IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;
@@ -759,10 +703,6 @@ export type BlockElement =
   | LayoutElement
   // Special elements
   | InteractiveElement
-  | LiveConnectionVarNameElement
-  | LiveDataSetVarNameElement
-  | LiveQueryVarNameElement
-  | LiveQueryQueryElement
   // Table elements
   | DeprecatedTableInputElement
   | TableElement
@@ -774,6 +714,7 @@ export type BlockElement =
   | TableCellElement
   | ExpressionElement
   | DisplayElement
+  | MetricElement
   | CaptionElement
   | SliderElement
   | DataViewElement
@@ -900,19 +841,16 @@ export const topLevelBlockKinds: string[] = [
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
   ELEMENT_DATA_VIEW,
-  ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_LAYOUT,
   ELEMENT_VARIABLE_DEF,
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_LIVE_DATASET,
-  ELEMENT_IMPORT,
   ELEMENT_DRAW,
-  ELEMENT_LIVE_QUERY,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
+  ELEMENT_METRIC,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,
   ELEMENT_MATH,
+  ELEMENT_LIVE_CONNECTION,
 ];

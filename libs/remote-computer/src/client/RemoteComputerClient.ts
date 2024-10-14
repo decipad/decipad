@@ -37,7 +37,6 @@ import {
   getDefinedSymbol,
   getIdentifierString,
 } from '../../../computer/src/utils';
-import { isColumn } from '../../../computer/src/utils/isColumn';
 import type {
   TCommonSubjectName,
   TCommonTypedSubscriptionParams,
@@ -65,7 +64,9 @@ import { PROTOCOL_VERSION } from '../constants';
 import { deserializeType } from '@decipad/language';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import zip from 'lodash.zip';
-import { getDeepLengths } from '@decipad/computer-utils';
+import { getDeepLengths, isColumn } from '@decipad/computer-utils';
+
+const testing = !!(process.env.VITEST_WORKER_ID ?? process.env.VITEST);
 
 const unknownResult: ResultType = {
   type: { kind: 'anything' },
@@ -335,6 +336,10 @@ export const createRemoteComputerClientFromWorker = (
     pushExtraProgramBlocksDelete(ids: string[]): Promise<void> {
       return this.pushComputeDelta({ extra: { remove: ids } });
     }
+
+    importExternalData = calling<'importExternalData'>('importExternalData');
+    releaseExternalData = calling<'releaseExternalData'>('releaseExternalData');
+
     getNamesDefined = calling<'getNamesDefined'>('getNamesDefined');
     computeDeltaRequest = calling<'computeDeltaRequest'>('computeDeltaRequest');
     getUnitFromText = calling<'getUnitFromText'>('getUnitFromText');
@@ -418,6 +423,13 @@ export const createRemoteComputerClientFromWorker = (
       'blocksInUse$',
       subscriptionCentral,
       [],
+      (args) => args.join(',')
+    );
+
+    computing$ = remoteListenerHelper(
+      'computing$',
+      subscriptionCentral,
+      undefined,
       (args) => args.join(',')
     );
 
@@ -626,6 +638,9 @@ export const createRemoteComputerClientFromWorker = (
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
           debug('Remote computer cache: fetched notebook cache, applying it');
+          console.log(
+            'Remote computer cache: fetched notebook cache, applying it'
+          );
           this.results.next(remoteNotebookResults);
         } else if (!remoteNotebookResults) {
           console.warn(
@@ -635,6 +650,9 @@ export const createRemoteComputerClientFromWorker = (
         }
       }
     }
+
+    waitForTriedCache = calling<'waitForTriedCache'>('waitForTriedCache');
+    setTriedCache = calling<'setTriedCache'>('setTriedCache');
 
     #resultsMonitorSubscription: Subscription;
     #gotFirstResults = false;
@@ -647,12 +665,22 @@ export const createRemoteComputerClientFromWorker = (
           this.#gotFirstResults = true;
         }
       });
-      this.#fetchNotebookResultsFromRemoteCache().catch((err) => {
-        console.error(
-          'Error trying to fetch notebook results from the remote cache',
-          err
-        );
-      });
+      this.#fetchNotebookResultsFromRemoteCache()
+        .catch((err) => {
+          if (!testing) {
+            console.error(
+              'Error trying to fetch notebook results from the remote cache',
+              err
+            );
+          }
+        })
+        .finally(() => {
+          this.setTriedCache().catch((err) => {
+            if (!testing) {
+              console.error('Error setting tried cache', err);
+            }
+          });
+        });
     }
   }
   return new RemoteComputerClient();

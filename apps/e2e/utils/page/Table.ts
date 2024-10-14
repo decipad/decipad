@@ -1,7 +1,6 @@
 /* eslint-disable playwright/no-force-option */
 import type { JSHandle, Locator, Page } from '@playwright/test';
 import { Timeouts } from '../src';
-import { keyPress } from './Editor';
 import { createWithSlashCommand } from './Block';
 
 export async function createTable(page: Page) {
@@ -322,7 +321,7 @@ export async function addColumnUnit(
   await page.getByText('Custom Unit').click();
   await page.getByPlaceholder('add custom unit').click();
   await page.keyboard.type(unit);
-  await keyPress(page, 'Enter');
+  await page.keyboard.press('Enter');
 }
 
 export async function addColRight(page: Page, col: number, tableName?: string) {
@@ -375,7 +374,9 @@ export async function renameColumn(
   tableName?: string
 ) {
   await selectColumnName(page, col, tableName);
-  await keyPress(page, 'Backspace');
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  await page.keyboard.press('Backspace');
   await page.keyboard.type(identifier);
 }
 
@@ -471,10 +472,7 @@ export async function pasteHtmlIntoCell(
     Object.assign(event, {
       inputType: 'insertFromPaste',
       dataTransfer: {
-        getData: (type: string) => {
-          if (type === 'text/html') return html;
-          return '';
-        },
+        getData: (type: string) => (type === 'text/html' ? html : ''),
         types: ['text/plain', 'text/html'],
         constructor: { name: 'DataTransfer' },
       },
@@ -503,7 +501,7 @@ export async function pastePlainTextIntoCell(
 
     Object.assign(event, {
       clipboardData: {
-        getData: () => text,
+        getData: (type: string) => (type === 'text/plain' ? text : ''),
         types: ['text/plain'],
       },
     });
@@ -516,10 +514,12 @@ export async function pastePlainTextIntoCell(
 
 export async function downloadTableCSV(page: Page, tableName?: string) {
   await getTableOrPage(page, tableName).getByTestId('drag-handle').click();
-  const [, download] = await Promise.all([
-    page.getByText('Download as CSV').first().click(),
-    page.waitForEvent('download'),
-  ]);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByText('Download as CSV').first().click();
+
+  const download = await downloadPromise;
+
   await download.saveAs(download.suggestedFilename());
   return page.evaluate(async (url) => {
     const res = await fetch(url);

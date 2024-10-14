@@ -26,7 +26,7 @@ import { createComputerResultsCache } from './computerResultsCache';
 import { ComputerResultsCache } from './types';
 
 if (typeof importScripts === 'function') {
-  const computer = getComputer();
+  const computer = getComputer({ willTryCache: true });
 
   const initialized = new Promise<void>((initializationDone) => {
     const subscribe: CreateWorkerWorkerOptions<
@@ -166,6 +166,15 @@ if (typeof importScripts === 'function') {
       createWorkerHandler(computer, remoteValueStore, 'flush')
     );
 
+    rpc.expose(
+      'importExternalData',
+      createWorkerHandler(computer, remoteValueStore, 'importExternalData')
+    );
+    rpc.expose(
+      'releaseExternalData',
+      createWorkerHandler(computer, remoteValueStore, 'releaseExternalData')
+    );
+
     // Cache results when initializing
     let resultsCache: ComputerResultsCache | undefined;
     rpc.expose<{ notebookId: string }>(
@@ -177,6 +186,16 @@ if (typeof importScripts === 'function') {
           notebookId
         );
       }
+    );
+
+    rpc.expose(
+      'setTriedCache',
+      createWorkerHandler(computer, remoteValueStore, 'setTriedCache')
+    );
+
+    rpc.expose(
+      'waitForTriedCache',
+      createWorkerHandler(computer, remoteValueStore, 'waitForTriedCache')
     );
 
     // Termination

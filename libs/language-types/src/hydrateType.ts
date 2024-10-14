@@ -1,7 +1,7 @@
 import type { SerializedType, Unit } from '@decipad/language-interfaces';
 import { N } from '@decipad/number';
 
-const hydrateUnit = (u: Unit): Unit => ({
+export const hydrateUnit = (u: Unit): Unit => ({
   ...u,
   exp: N(u.exp),
   multiplier: N(u.multiplier),
@@ -42,6 +42,11 @@ export const hydrateType = (type: SerializedType): SerializedType => {
       return {
         ...type,
         rangeOf: hydrateType(type.rangeOf),
+      };
+    case 'trend':
+      return {
+        ...type,
+        trendOf: hydrateType(type.trendOf),
       };
     default:
       return type;

@@ -1,5 +1,4 @@
 import { describe, expect, afterAll, test } from 'vitest';
-/* eslint-disable jest/expect-expect */
 import stringify from 'json-stringify-safe';
 // eslint-disable-next-line no-restricted-imports
 import type { Type } from '@decipad/language-types';
@@ -9,7 +8,6 @@ import {
   buildType,
   getResultGenerator,
   isErrorType,
-  serializeType,
 } from '@decipad/language-types';
 import { all, slice } from '@decipad/generator-utils';
 import type { DeciNumberBase } from '@decipad/number';
@@ -81,10 +79,6 @@ describe('callBuiltin performance', () => {
         )}`
       );
     }
-    console.log(
-      'Return type:',
-      stringify(serializeType(returnType), null, '\t')
-    );
 
     // test speed ot calling the builtin
     let start = Date.now();
@@ -360,8 +354,6 @@ describe('callBuiltin performance', () => {
       });
     });
 
-    // TODO: make unitful conversions performant
-    // eslint-disable-next-line jest/no-disabled-tests
     describe('unitful', () => {
       describe('addition', () => {
         test.each([
@@ -426,8 +418,6 @@ describe('callBuiltin performance', () => {
       });
     });
 
-    // TODO: make unitful conversions performant
-    // eslint-disable-next-line jest/no-disabled-tests
     describe('unitful', () => {
       describe('addition', () => {
         test.each([

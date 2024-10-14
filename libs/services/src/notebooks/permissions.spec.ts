@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 import { internalCanDuplicatePad } from './permissions';
 
 describe('Can duplicate pad', () => {
@@ -46,7 +47,7 @@ describe('Can duplicate pad', () => {
         name: 'id1',
         createdAt: 0,
         isPublic: false,
-        userAllowsPublicHighlighting: true,
+        userConsentToFeatureOnGallery: true,
       })
     ).toBeTruthy();
     expect(
@@ -55,7 +56,7 @@ describe('Can duplicate pad', () => {
         name: 'id1',
         createdAt: 0,
         isPublic: true,
-        userAllowsPublicHighlighting: true,
+        userConsentToFeatureOnGallery: true,
       })
     ).toBeTruthy();
   });

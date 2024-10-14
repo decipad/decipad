@@ -1,3 +1,4 @@
+import { beforeEach, expect, describe, it } from 'vitest';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import type { Value } from '@decipad/language-types';
@@ -31,9 +32,11 @@ describe('Column assignment inference', () => {
       Type {
         "anythingness": false,
         "atParentIndex": 1,
+        "cellCount": undefined,
         "cellType": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -59,6 +62,7 @@ describe('Column assignment inference', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -87,6 +91,7 @@ describe('Column assignment inference', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -102,9 +107,11 @@ describe('Column assignment inference', () => {
       Type {
         "anythingness": false,
         "atParentIndex": 1,
+        "cellCount": undefined,
         "cellType": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -130,6 +137,7 @@ describe('Column assignment inference', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -158,6 +166,7 @@ describe('Column assignment inference', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -173,9 +182,11 @@ describe('Column assignment inference', () => {
       Type {
         "anythingness": false,
         "atParentIndex": 1,
+        "cellCount": undefined,
         "cellType": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -201,6 +212,7 @@ describe('Column assignment inference', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -229,6 +241,7 @@ describe('Column assignment inference', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -244,9 +257,11 @@ describe('Column assignment inference', () => {
       Type {
         "anythingness": false,
         "atParentIndex": 1,
+        "cellCount": undefined,
         "cellType": Type {
           "anythingness": false,
           "atParentIndex": null,
+          "cellCount": undefined,
           "cellType": null,
           "columnNames": null,
           "columnTypes": null,
@@ -272,6 +287,7 @@ describe('Column assignment inference', () => {
           "rowIndexName": null,
           "symbol": null,
           "tree": undefined,
+          "trendOf": undefined,
           "type": "number",
           "unit": null,
           Symbol(immer-draftable): true,
@@ -300,6 +316,7 @@ describe('Column assignment inference', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,
@@ -385,7 +402,7 @@ describe('Column assignment evaluation', () => {
       parseExpressionOrThrow('1meter + 1s')
     );
     expect(assigned).toMatchInlineSnapshot(`
-      Object {
+      {
         "getData": [Function],
       }
     `);

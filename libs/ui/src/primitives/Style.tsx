@@ -438,6 +438,10 @@ export interface ComponentCssVariables {
   ButtonDangerDisabledText: string;
   // ------------- End Buttons ----------------
 
+  // ----------------- Inputs -----------------
+  InputFieldDangerBorder: string;
+  // --------------- End Inputs ---------------
+
   // ---------------- Links -------------------
   LinkDefaultColor: string;
   LinkLighterColor: string;
@@ -535,6 +539,11 @@ export interface ComponentCssVariables {
   // -------------- Data Drawer ---------------
   DataDrawerUnitColour: string;
   // ------------ End Data Drawer -------------
+
+  // ----------------- Trends -----------------
+  TrendUpGreenColor: string;
+  TrendDownRedColor: string;
+  // --------------- End Trends ---------------
 }
 
 /**
@@ -585,6 +594,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonDangerHoverText: white.hex,
       ButtonDangerDisabledBackground: red200.hex,
       ButtonDangerDisabledText: white.hex,
+
+      InputFieldDangerBorder: red400.hex,
 
       LinkDefaultColor: blue700.hex,
       LinkLighterColor: blue500.hex,
@@ -657,6 +668,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       RequiresPremiumText: blackWhiteBlack.hex,
 
       DataDrawerUnitColour: blue600.rgb,
+
+      TrendUpGreenColor: brand700.hex,
+      TrendDownRedColor: red600.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -700,6 +714,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonDangerHoverText: dark100.hex,
       ButtonDangerDisabledBackground: red900.hex,
       ButtonDangerDisabledText: dark500.hex,
+
+      InputFieldDangerBorder: red400.hex,
 
       LinkDefaultColor: blue700.hex,
       LinkLighterColor: blue500.hex,
@@ -772,6 +788,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       RequiresPremiumText: blackWhiteBlack.hex,
 
       DataDrawerUnitColour: blue600.rgb,
+
+      TrendUpGreenColor: brand600.hex,
+      TrendDownRedColor: red500.hex,
     },
   } as const;
 

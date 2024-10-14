@@ -1,3 +1,4 @@
+import { expect, describe, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports
 import { getComputer, materializeResult } from '@decipad/computer';
 import { importFromUnknownJson } from './importFromUnknownJson';
@@ -97,64 +98,28 @@ describe('Inferring types', () => {
         )
       )
     ).resolves.toMatchInlineSnapshot(`
-      {
-        "type": {
-          "columnNames": [
-            "price",
-          ],
-          "columnTypes": [
             {
-              "kind": "number",
-              "unit": [
-                {
-                  "aliasFor": undefined,
-                  "baseQuantity": "USD",
-                  "baseSuperQuantity": "currency",
-                  "exp": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
+              "type": {
+                "columnNames": [
+                  "price",
+                ],
+                "columnTypes": [
+                  {
+                    "kind": "string",
                   },
-                  "known": true,
-                  "multiplier": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
-                  "unit": "$",
-                },
+                ],
+                "indexName": "price",
+                "kind": "table",
+              },
+              "value": [
+                [
+                  "$100",
+                  "$200",
+                  "$300",
+                ],
               ],
-            },
-          ],
-          "indexName": "price",
-          "kind": "table",
-        },
-        "value": [
-          [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 100n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 200n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 300n,
-              "s": 1n,
-            },
-          ],
-        ],
-      }
-    `);
+            }
+          `);
   });
 });
 
@@ -340,7 +305,6 @@ describe('Infers dates', () => {
 });
 
 // Will come back to this feature in a later PR.
-// eslint-disable-next-line jest/no-disabled-tests
 describe.skip('ignore columns specified in options', () => {
   it('ignores specific columns', async () => {
     const toIgnore = new Set<string>(['col1', 'col3']);

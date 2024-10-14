@@ -3,6 +3,7 @@ export * from './client';
 export type {
   AST,
   AutocompleteName,
+  AutocompleteNameWithSerializedType,
   Constant,
   Parser,
   SerializedTypes,
@@ -43,14 +44,11 @@ export {
   inferBlock,
   InferError,
   isBracketError,
-  isColumn,
   isExpression,
   isExprRef,
   isResultGenerator,
   isSyntaxError,
-  isTable,
   isTableColumn,
-  isTableResult,
   materializeColumnDesc,
   makeInferContext,
   materializeOneResult,
@@ -107,6 +105,7 @@ export type {
   SimpleValue,
   SimpleValueAST,
   Token,
+  FormulaGroup,
 } from '@decipad/computer';
 
 export * from './client';

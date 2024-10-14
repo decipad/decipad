@@ -127,10 +127,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
         dateCreated: new Date().getTime(),
         dateUpdated: new Date().getTime(),
         content: args.content,
-        alias_id: args.aliasId,
+        alias_id: args.aliasId ?? null,
+        scenario_id: args.scenarioId ?? null,
         pad_id: args.padId,
-        meta: args.meta,
-        scenario_id: null,
+        meta: args.meta ?? null,
         ...(session?.user
           ? {
               user: {
@@ -191,7 +191,10 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
               dateCreated: new Date().getTime(),
               type: args.type,
               content: args.content,
-              alias_id: args.aliasId,
+              alias_id: args.aliasId ?? null,
+              alias: null,
+              meta: args.meta ?? null,
+              scenario_id: args.scenarioId ?? null,
               pad_id: args.padId,
               block_id: args.blockId,
               id: nanoid(),
@@ -340,19 +343,19 @@ export const graphCacheConfig = (session?: Session): GraphCacheConfig => ({
 
             if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {
               data.getPadById.isPublic = true;
-              data.getPadById.userAllowsPublicHighlighting = true;
+              data.getPadById.userConsentToFeatureOnGallery = true;
               return data;
             }
 
             if (args.publishState === 'PUBLIC') {
               data.getPadById.isPublic = true;
-              data.getPadById.userAllowsPublicHighlighting = false;
+              data.getPadById.userConsentToFeatureOnGallery = false;
               return data;
             }
 
             if (args.publishState === 'PRIVATE') {
               data.getPadById.isPublic = false;
-              data.getPadById.userAllowsPublicHighlighting = false;
+              data.getPadById.userConsentToFeatureOnGallery = false;
 
               const snapshots = data.getPadById.snapshots.map((s) => ({
                 ...s,

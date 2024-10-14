@@ -1,4 +1,8 @@
-import type { Result, SerializedType } from '@decipad/language-interfaces';
+import {
+  Unknown,
+  type Result,
+  type SerializedType,
+} from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import { N } from '@decipad/number';
@@ -11,6 +15,7 @@ import { encodeTable } from './encodeTable';
 import { encodeTree } from './encodeTree';
 import type { RecursiveEncoder } from './types';
 import { recursiveEncodeColumn } from './recursiveEncodeColumn';
+import { encodeTrend } from './encodeTrend';
 
 const recNoop = (_: Result.Result, __: DataView, offset: number) => offset;
 
@@ -28,7 +33,7 @@ export const recursiveEncoders: Record<
   },
   date: ({ value }, buffer, _offset) => {
     let offset = _offset;
-    if (value == null) {
+    if (value == null || value === Unknown) {
       buffer.setUint8(offset, 0);
       offset += 1;
     } else {
@@ -116,6 +121,7 @@ export const recursiveEncoders: Record<
   'materialized-table': async (result, buffer, _offset) =>
     encodeTable(result, buffer, _offset, recursiveEncoders),
   tree: encodeTree,
+  trend: encodeTrend,
 };
 
 const noop = () => 0;
@@ -161,6 +167,8 @@ const encoders: Record<
     ),
   tree: (result, buffer, offset) =>
     recursiveEncoders.tree(result, buffer, offset, recursiveEncoders),
+  trend: (result, buffer, offset) =>
+    recursiveEncoders.trend(result, buffer, offset, recursiveEncoders),
 };
 
 export const valueEncoder = (type: SerializedType) => {

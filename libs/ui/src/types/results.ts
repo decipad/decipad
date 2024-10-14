@@ -3,7 +3,11 @@ import type {
   SerializedType,
   SerializedTypeKind,
 } from '@decipad/remote-computer';
-import { AnyElement, SimpleTableCellType } from '@decipad/editor-types';
+import {
+  AnyElement,
+  NumberFormatting,
+  SimpleTableCellType,
+} from '@decipad/editor-types';
 import { DragEvent, ReactNode, RefObject } from 'react';
 
 export interface DragCellData {
@@ -11,12 +15,6 @@ export interface DragCellData {
   columnName: string;
   cellValue: string;
 }
-
-export type ResultFormatting =
-  | 'automatic'
-  | 'precise'
-  | 'financial'
-  | 'scientific';
 
 export interface CodeResultProps<T extends SerializedTypeKind> {
   readonly type: Result.Result<T>['type'];
@@ -31,7 +29,7 @@ export interface CodeResultProps<T extends SerializedTypeKind> {
   ) => (e: DragEvent<HTMLDivElement>) => void;
   readonly onDragEnd?: (e: DragEvent<HTMLDivElement>) => void;
   readonly tooltip?: boolean;
-  readonly formatting?: ResultFormatting;
+  readonly formatting?: NumberFormatting;
   readonly isLiveResult?: boolean;
   readonly isResultPreview?: boolean;
   readonly isNotEditable?: boolean;

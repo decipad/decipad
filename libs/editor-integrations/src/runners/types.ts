@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable prefer-destructuring */
 import {
   ImportElementSource,
@@ -6,34 +7,43 @@ import {
 } from '@decipad/editor-types';
 import { codePlaceholder } from '@decipad/frontend-config';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import { Result } from '@decipad/language-interfaces';
+import { Result, SerializedType } from '@decipad/language-interfaces';
 import { SafeJs } from '@decipad/safejs';
+import { hydrateType, safeNumberForPrecision } from '@decipad/remote-computer';
 import { BackendUrl, assertInstanceOf } from '@decipad/utils';
-import { LiveConnectionWorker } from 'libs/live-connect/src/types';
-import {
-  hydrateResult,
-  hydrateType,
-  safeNumberForPrecision,
-} from '@decipad/remote-computer';
 import DeciNumber from '@decipad/number';
 import { Computer } from '@decipad/computer-interfaces';
+import { getNotebookStore } from '@decipad/notebook-state';
+import { LiveConnectionWorker } from '@decipad/live-connect';
+import { pushResultToComputer } from '@decipad/computer-utils';
+import { dateSpecificityToWasm } from '@decipad/compute-backend-js';
+import { applyToTemplate } from '../utils/applyToTemplate';
 
 type TypeArray = Array<SimpleTableCellType | undefined>;
 
+export type UnsubscribeFn = () => void;
+
+export type ImportUnsubscribe = () => void;
+
 export interface GenericRunner {
-  import: () => Promise<Result.Result | Error | undefined>;
+  import: () => Promise<string | undefined | Error>;
 
   getRawResult: () => string;
   getLatestResult: () => Result.Result | undefined;
 }
 
 export abstract class GenericContainerRunner implements GenericRunner {
-  private types: TypeArray;
+  protected types: TypeArray;
   private rawResult: string;
   private latestResult: Result.Result | undefined;
   private isFirstRowHeader: boolean;
 
-  constructor(types?: TypeArray) {
+  protected name: string;
+  protected id: string;
+
+  constructor(name: string, id: string, types?: TypeArray) {
+    this.name = name;
+    this.id = id;
     this.types = [];
     if (types != null) {
       this.setTypes(types);
@@ -41,6 +51,16 @@ export abstract class GenericContainerRunner implements GenericRunner {
 
     this.rawResult = '';
     this.isFirstRowHeader = false;
+  }
+
+  public getName(): string {
+    return this.name;
+  }
+  public setName(name: string) {
+    this.name = name;
+  }
+  public getId(): string {
+    return this.id;
   }
 
   public getRawResult(): string {
@@ -99,12 +119,152 @@ export abstract class GenericContainerRunner implements GenericRunner {
     );
   }
 
-  public async import(): Promise<Result.Result | Error | undefined> {
+  public async import(): Promise<string | undefined | Error> {
     throw new Error('Cannot direclty use abstract methods import function');
   }
 }
 
-export class URLRunner extends GenericContainerRunner implements GenericRunner {
+export class CSVRunner extends GenericContainerRunner implements GenericRunner {
+  private url: string;
+
+  // private source: ImportElementSource;
+  private proxy: string | undefined;
+
+  private resourceName: string | undefined;
+
+  private padId: string | undefined;
+
+  // TODO, this sucks, change to object
+  constructor(
+    name: string,
+    id: string,
+    url?: string,
+    types?: TypeArray,
+    padId?: string
+  ) {
+    super(name, id, types);
+
+    this.url = url ?? '';
+    this.padId = padId;
+  }
+
+  public setUrl(url: string): void {
+    this.url = url;
+  }
+
+  public getUrl(): string {
+    return this.url;
+  }
+
+  public getProxy(): string | undefined {
+    return this.proxy;
+  }
+
+  public setProxy(proxy: string | undefined): void {
+    this.proxy = proxy;
+  }
+
+  public getResourceName(): string | undefined {
+    return this.resourceName;
+  }
+
+  public setResourceName(resourceName: string | undefined): void {
+    this.resourceName = resourceName;
+  }
+
+  public async import(): Promise<string | undefined> {
+    const computer = getNotebookStore(this.padId!).getState().computer!;
+
+    const buf = await fetch(this.url).then((res) => res.arrayBuffer());
+    const data = new Uint8Array(buf);
+
+    return computer.importExternalData({
+      data,
+      name: this.name,
+      id: this.id,
+      importer: {
+        type: 'csv',
+        isFirstHeaderRow: this.getIsFirstRowHeader(),
+      },
+      // this.types can have empty spots in it which apparently can't be mapped over,
+      // so we spread ([...x]) it....
+      // javascript actually needs to be burned to the ground
+      types:
+        this.types &&
+        [...this.types].map((t) => {
+          if (!t) return { type: { type: 'string' } };
+          switch (t.kind) {
+            case 'date':
+              return {
+                type: {
+                  type: t.kind,
+                  specificity: dateSpecificityToWasm(t.date),
+                },
+              };
+            case 'string':
+            case 'number':
+            case 'boolean':
+              return {
+                type: { type: t.kind },
+                unit: 'unit' in t ? t.unit ?? undefined : undefined,
+              };
+            default:
+              return { type: { type: 'string' } };
+          }
+        }),
+    });
+  }
+}
+
+const getVariablesFromComputer = (
+  computer: Computer
+): Record<string, [SerializedType, unknown]> => {
+  const notebookResults = computer.results$.get();
+  const resultMap: Record<string, [SerializedType, unknown]> = {};
+
+  for (const res of Object.values(notebookResults.blockResults)) {
+    if (res.type === 'identified-error') {
+      continue;
+    }
+
+    const varName = computer.getSymbolDefinedInBlock(res.id);
+    if (varName == null) {
+      continue;
+    }
+
+    switch (res.result.type.kind) {
+      case 'string':
+      case 'boolean': {
+        resultMap[varName] = [res.result.type, res.result.value?.valueOf()];
+        break;
+      }
+      case 'number': {
+        const [, valOf] = safeNumberForPrecision(
+          res.result.value as DeciNumber
+        );
+        resultMap[varName] = [res.result.type, valOf.valueOf()];
+        break;
+      }
+      case 'date': {
+        if (typeof res.result.value !== 'bigint') {
+          break;
+        }
+        const date = new Date(Number(res.result.value));
+        resultMap[varName] = [res.result.type, date];
+      }
+    }
+  }
+
+  return resultMap;
+};
+
+// Matches on {{var_name}} etc.
+export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
+
+export class LegacyRunner
+  extends GenericContainerRunner
+  implements GenericRunner
+{
   // Specific to CSV
   private url: string;
 
@@ -132,13 +292,15 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
 
   // TODO, this sucks, change to object
   constructor(
+    name: string,
+    id: string,
     worker: LiveConnectionWorker,
     url?: string,
     types?: TypeArray,
     source?: ImportElementSource,
     padId?: string
   ) {
-    super(types);
+    super(name, id, types);
 
     this.worker = worker;
     this.url = url ?? '';
@@ -191,43 +353,51 @@ export class URLRunner extends GenericContainerRunner implements GenericRunner {
     return this.worker;
   }
 
-  public async import(): Promise<Result.Result | undefined> {
+  public async import(): Promise<string | Error | undefined> {
     const worker = await this.getWorker();
 
-    let resolveProm: (_: Result.Result | undefined) => void = () => {};
+    return new Promise<string | Error | undefined>((resolve) => {
+      const computer = getNotebookStore(this.padId!).getState().computer!;
+      const variables = getVariablesFromComputer(computer);
 
-    const resultPromise = new Promise<Result.Result | undefined>((resolve) => {
-      resolveProm = resolve;
-    });
+      const newQuery = applyToTemplate(this.query, variables);
 
-    const unsubPromise = worker.subscribe(
-      {
-        useFirstRowAsHeader: this.getIsFirstRowHeader(),
-        query: this.query,
+      const unsubPromise = worker.subscribe(
+        {
+          useFirstRowAsHeader: this.getIsFirstRowHeader(),
+          query: newQuery,
+          url: this.url,
+          columnTypeCoercions: this.getSubscribeTypes(),
+          proxy: this.proxy,
+          source: this.source,
+          maxCellCount: 10_000_000_000_000,
+          useCache: this.source === 'csv',
+          padId: this.padId,
+          pollIntervalSeconds: -1, // disable polling
+        },
+        async (error, __, res) => {
+          console.log('LegacyRunner: subscription response', { error, res });
+          if (error) {
+            (await unsubPromise)();
+            return resolve(error);
+          }
+          if (res.loading == null || res.loading || !res.result) {
+            return;
+          }
 
-        url: this.url,
-        columnTypeCoercions: this.getSubscribeTypes(),
-        proxy: this.proxy,
-        source: this.source,
-        maxCellCount: 10_000_000_000_000,
-        useCache: this.source === 'csv',
-        padId: this.padId,
-      },
-      async (_, __, res) => {
-        if (res.loading == null || res.loading) {
-          return;
+          this.setLatestResult(res.result);
+          console.log(
+            'LegacyRunner: pushing result to computer for block id',
+            this.id,
+            res.result
+          );
+          await pushResultToComputer(computer, this.id, this.name, res.result);
+
+          resolve(this.id);
+          (await unsubPromise)();
         }
-        const unsubValue = await unsubPromise;
-
-        const hydratedResult = hydrateResult(res.result);
-
-        this.setLatestResult(hydratedResult);
-        resolveProm(hydratedResult);
-        unsubValue();
-      }
-    );
-
-    return resultPromise;
+      );
+    });
   }
 }
 
@@ -243,10 +413,12 @@ export class CodeRunner
   constructor(
     notebookId: string,
     computer: Computer,
+    name: string,
+    id: string,
     code?: string,
     types?: TypeArray
   ) {
-    super(types);
+    super(name, id, types);
 
     this.code = code ?? codePlaceholder();
     this.computer = computer;
@@ -259,39 +431,14 @@ export class CodeRunner
   }
 
   private getComputerVariables(): Record<string, any> {
-    const notebookResults = this.computer.results$.get();
-    const resultMap: Record<string, any> = {};
-
-    for (const res of Object.values(notebookResults.blockResults)) {
-      if (res.type === 'identified-error') {
-        continue;
-      }
-
-      const varName = this.computer.getSymbolDefinedInBlock(res.id);
-      if (varName == null) {
-        continue;
-      }
-
-      switch (res.result.type.kind) {
-        case 'string':
-        case 'boolean': {
-          resultMap[varName] = res.result.value?.valueOf();
-          break;
-        }
-        case 'number': {
-          const [, valOf] = safeNumberForPrecision(
-            res.result.value as DeciNumber
-          );
-          resultMap[varName] = valOf;
-          break;
-        }
-      }
-    }
-
-    return resultMap;
+    return Object.fromEntries(
+      Object.entries(getVariablesFromComputer(this.computer)).map(
+        ([key, [, value]]) => [key, value]
+      )
+    );
   }
 
-  public async import(): Promise<Result.Result | Error | undefined> {
+  public async import(): Promise<string | Error | undefined> {
     try {
       const value = await this.worker.execute(
         this.code,
@@ -299,20 +446,19 @@ export class CodeRunner
       );
 
       if (value instanceof Error || value == null) {
-        return undefined;
+        return value;
       }
-
       const result = await importFromJSONAndCoercions(
         this.computer,
         value,
         this.getTypes()
       );
+      await pushResultToComputer(this.computer, this.id, this.name, result);
       this.setLatestResult(result);
-
-      return result;
+      return this.id;
     } catch (err: unknown) {
+      console.error('Error on code import:', err);
       assertInstanceOf(err, Error);
-
       return err;
     }
   }

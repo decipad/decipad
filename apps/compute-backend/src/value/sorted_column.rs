@@ -18,7 +18,7 @@ pub struct SortedColumn {
 }
 
 impl SortedColumn {
-    fn sort_and_save(&mut self) {
+    pub fn sort_and_save(&mut self) {
         let binding = self.column.clone();
 
         let mut cloned_column: Vec<(usize, &DeciResult)> =
@@ -64,6 +64,21 @@ impl SortedColumn {
             sort_map: None,
         }
     }
+
+    pub fn median(&self) -> DeciResult {
+        match &self.sorted_column {
+            Some(item) => {
+                let col = item.as_column();
+                let l = item.len();
+                if l % 2 == 0 {
+                    (col[l / 2].clone() + col[(l - 2) / 2].clone()) * DeciResult::Fraction(1, 2)
+                } else {
+                    col[(l - 1) / 2].clone()
+                }
+            }
+            None => DeciResult::String("You must sort_and_save() first".to_string()),
+        }
+    }
 }
 
 #[test]
@@ -82,7 +97,7 @@ fn test_sort_col() {
 
 #[test]
 fn test_sort_map() {
-    let my_col = DeciResult::from_float(vec![1.0, 5.0, 3.0, 4.0]);
+    let my_col = DeciResult::col_from_floats([1.0, 5.0, 3.0, 4.0]);
 
     let sorted_column = SortedColumn::new(my_col);
 

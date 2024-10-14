@@ -14,6 +14,7 @@ export {
   getResultGenerator,
   getUnitByName,
   hydrateType,
+  hydrateUnit,
   identifierRegExpGlobal,
   inferBlock,
   InferError,
@@ -50,6 +51,7 @@ export type {
   SimpleValue,
   SimpleValueAST,
   Token,
+  FormulaGroup,
 } from '@decipad/language';
 export * as Format from './format';
 export { materializeColumnDesc, memoizedColumnResultGenerator } from './result';
@@ -57,12 +59,9 @@ export { getExprRef, isExprRef, shadowExprRef } from './exprRefs';
 export {
   hasBracketError,
   hydrateResult,
-  isColumn,
   identifiedErrorToMessage,
   isBracketError,
-  isTable,
   isTableColumn,
-  isTableResult,
   isSyntaxError,
   selectErrorFromResult,
   statementToIdentifiedBlock,

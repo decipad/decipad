@@ -13,15 +13,27 @@ import type {
 } from './types';
 import type {
   AST,
-  AutocompleteName,
+  AutocompleteNameWithSerializedType,
   ExternalDataMap,
   Parser,
   Result,
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
-import { type ListenerHelper } from '@decipad/listener-helper';
+import type { DeciType, Importer } from '@decipad/compute-backend-js';
+import type { ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
+
+export type ComputerImportExternalDataOptions = {
+  name: string;
+  id: string;
+  data: Uint8Array;
+  importer: Importer;
+  types: {
+    type: DeciType;
+    unit?: Unit[] | undefined;
+  }[];
+};
 
 export interface Computer {
   // --------------- results --------------//
@@ -57,7 +69,19 @@ export interface Computer {
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
+  // ------------ external import ---------//
+  importExternalData(
+    options: ComputerImportExternalDataOptions
+  ): Promise<string>;
+  releaseExternalData(id: string): Promise<void>;
+
   // --------------- streams --------------//
+  // --- computing
+  computing$: ListenerHelper<
+    [_blockId?: string | null | undefined],
+    [blockId: string, computing: boolean] | undefined
+  >;
+
   // --- results
   results$: ListenerHelper<[], NotebookResults>;
   getBlockIdResult$: ListenerHelper<
@@ -74,10 +98,12 @@ export interface Computer {
 
   // --- symbols
   getSetOfNamesDefined$: ListenerHelper<[], Set<string>>;
-  getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]>;
+  getNamesDefined(
+    inBlockId?: string
+  ): Promise<AutocompleteNameWithSerializedType[]>;
   getNamesDefined$: ListenerHelper<
     [inBlockId?: string | undefined],
-    AutocompleteName[]
+    AutocompleteNameWithSerializedType[]
   >;
   blocksInUse$: ListenerHelper<string[], BlockDependents[]>;
   getSymbolDefinedInBlock$: ListenerHelper<
@@ -123,6 +149,10 @@ export interface Computer {
 
   // expression refs
   latestExprRefToVarNameMap: Map<string, string>;
+
+  // --------------- results --------------//
+  waitForTriedCache(): Promise<void>;
+  setTriedCache(): Promise<void>;
 
   // --------------- weird stuff for tests --------------//
   getExternalData(): Promise<ExternalDataMap>;

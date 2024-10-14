@@ -1,9 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 import type { Observable } from 'rxjs';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
 import {
   concatMap,
   distinctUntilChanged,
+  filter,
   map,
   switchMap,
 } from 'rxjs/operators';
@@ -15,7 +16,7 @@ import type {
   SerializedType,
   SerializedTypes,
   Unit,
-  AutocompleteName,
+  AutocompleteNameWithSerializedType,
 } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
@@ -44,6 +45,7 @@ import type {
   DimensionExplanation,
   TableDesc,
   ComputeDeltaRequest,
+  ComputerImportExternalDataOptions,
 } from '@decipad/computer-interfaces';
 import { listenerHelper } from '@decipad/listener-helper';
 import { findNames } from '../autocomplete';
@@ -60,11 +62,8 @@ import {
   getDefinedSymbol,
   getGoodBlocks,
   getIdentifierString,
-  isTableResult,
   isEmptyDelta,
 } from '../utils';
-import { isColumn } from '../utils/isColumn';
-import { isTable } from '../utils/isTable';
 import { ComputationRealm } from './ComputationRealm';
 import { astToParseable } from './astToParseable';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
@@ -78,13 +77,30 @@ import { linearizeType } from 'libs/language-types/src/Dimension';
 import { statementToML } from '../mathML/statementToML';
 import { updateProgram } from './updateProgram';
 import type { ComputeDeltaRequestWithDone } from '../../../computer-interfaces/src/types';
-import { getDeepLengths, serializeResult } from '@decipad/computer-utils';
+import {
+  getDeepLengths,
+  serializeResult,
+  isTableResult,
+  isTable,
+  isColumn,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import zip from 'lodash.zip';
+import {
+  computeBackendSingleton,
+  dateSpecificityFromWasm,
+  deserializeResult,
+  kindToDeciType,
+} from '@decipad/compute-backend-js';
+import { ResultGenerator } from 'libs/language-interfaces/src/Result';
+import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
+import { ComputingBlockState } from '../internalTypes';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
 export interface ComputerOpts {
   initialProgram?: Program;
+  willTryCache?: boolean;
 }
 
 export interface IngestComputeRequestResponse {
@@ -107,7 +123,10 @@ export class Computer implements ComputerInterface {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public readonly results = this.resultStreams.global;
-  private flushedSubject = new BehaviorSubject<boolean>(true);
+  public readonly computing = new BehaviorSubject<
+    ComputingBlockState | undefined
+  >(undefined);
+  private readonly flushedSubject = new BehaviorSubject<boolean>(true);
 
   private deltaQueue = fnQueue({
     onError: (err) => {
@@ -115,7 +134,25 @@ export class Computer implements ComputerInterface {
     },
   });
 
-  constructor({ initialProgram }: ComputerOpts = {}) {
+  private importQueue = fnQueue({
+    onError: (err) => {
+      console.error('error on import queue:', err);
+    },
+  });
+
+  // cache
+  private triedCache: Promise<void>;
+  private triedCacheCallback: (() => void) | undefined;
+
+  constructor({ initialProgram, willTryCache = false }: ComputerOpts = {}) {
+    if (willTryCache) {
+      this.triedCache = new Promise((resolve) => {
+        this.triedCacheCallback = resolve;
+      });
+    } else {
+      this.triedCache = Promise.resolve();
+    }
+
     this.wireRequestsToResults();
     if (initialProgram) {
       void this.pushComputeDelta({ program: { upsert: initialProgram } });
@@ -199,12 +236,91 @@ export class Computer implements ComputerInterface {
     });
   }
 
+  public async releaseExternalData(id: string): Promise<void> {
+    computeBackendSingleton.computeBackend.release_external_data(id);
+  }
+  public async importExternalData({
+    id,
+    name,
+    data,
+    types,
+    importer,
+  }: ComputerImportExternalDataOptions): Promise<string> {
+    return this.importQueue.push(async () => {
+      const columns =
+        computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
+          data,
+          importer,
+          types.map((t) => t.type)
+        );
+
+      const table: Result.Result = {
+        type: {
+          kind: 'table',
+          columnTypes: columns.map((col, i): SerializedType => {
+            // not a fan of the as here
+            const deciType = types[i]?.type ?? kindToDeciType(col.column_type);
+            const date =
+              'specificity' in deciType ? deciType.specificity : undefined;
+            return {
+              kind: deciType.type,
+              date: date && dateSpecificityFromWasm(date),
+              unit: types[i]?.unit,
+            } as SerializedType;
+          }),
+          columnNames: columns.map((col) => col.name),
+          indexName: columns[0].name,
+        },
+        value: columns.map((col) => {
+          const columnsGenerator: ResultGenerator = async function* colGen(
+            start,
+            end
+          ) {
+            const slice =
+              computeBackendSingleton.computeBackend.get_slice(
+                col.id,
+                BigInt(start ?? 0),
+                BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+              ) ?? [];
+
+            const fullResult = deserializeResult(
+              slice as SerializedResult
+            ) as Result.Result<'column'>;
+
+            if (fullResult.type.kind !== 'column') {
+              throw new Error('oops');
+            }
+
+            yield* fullResult.value(start, end);
+          };
+
+          columnsGenerator.WASM_ID = col.id;
+          columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+          return columnsGenerator;
+        }),
+      };
+
+      await pushResultToComputer(this, id, name, table);
+      await firstValueFrom(this.getBlockIdResult$.observe(id));
+      return id;
+    });
+  }
+
   /**
    * Wire our computeRequests stream to the "results" stream.
    */
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
+        map((req) => {
+          for (const upsert of req.program?.upsert ?? []) {
+            if (upsert.type === 'identified-block') {
+              this.computing.next([upsert.id, true]);
+            }
+          }
+          return req;
+        }),
         // Compute me some computes!
         concatMap(async ({ done, error, ...req }) => {
           try {
@@ -255,6 +371,37 @@ export class Computer implements ComputerInterface {
   getVarBlockId(varName: string): string | undefined {
     return this.getVarBlock(varName)?.id;
   }
+
+  computing$ = listenerHelper<
+    ComputingBlockState | undefined,
+    [blockId?: string],
+    ComputingBlockState | undefined
+  >(
+    (blockId) => {
+      if (blockId) {
+        const observable = this.computing.pipe(
+          filter((v) => v?.[0] === blockId)
+        );
+        const subject = new BehaviorSubject<ComputingBlockState | undefined>(
+          undefined
+        );
+        const sub = observable.subscribe(subject);
+        const oldUnsubscribe = subject.unsubscribe.bind(subject);
+        subject.unsubscribe = () => {
+          sub.unsubscribe();
+          oldUnsubscribe();
+        };
+        return subject;
+      }
+      return this.computing;
+    },
+    (state, blockId) => {
+      if (!blockId) {
+        return state;
+      }
+      return state?.[0] === blockId ? state : undefined;
+    }
+  );
 
   results$ = listenerHelper(this.results, identity);
 
@@ -407,7 +554,9 @@ export class Computer implements ComputerInterface {
     (_, blockId: string) => this.getParseableTypeInBlock(blockId)
   );
 
-  private _getNamesDefined(inBlockId?: string): AutocompleteName[] {
+  private _getNamesDefined(
+    inBlockId?: string
+  ): AutocompleteNameWithSerializedType[] {
     const program = getGoodBlocks(this.latestProgram.asSequence);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
     return Array.from(findNames(this, program, toIgnore, inBlockId));
@@ -416,7 +565,7 @@ export class Computer implements ComputerInterface {
   /**
    * Get names for the autocomplete, and information about them
    */
-  async getNamesDefined(inBlockId?: string): Promise<AutocompleteName[]> {
+  async getNamesDefined(inBlockId?: string) {
     return this._getNamesDefined(inBlockId);
   }
 
@@ -763,7 +912,7 @@ export class Computer implements ComputerInterface {
       );
 
       if (type.errorCause) {
-        return buildResult(serializeType(type), Unknown, false);
+        return buildResult(serializeType(type), Unknown);
       }
 
       try {
@@ -774,8 +923,7 @@ export class Computer implements ComputerInterface {
 
         return buildResult(
           serializeType(type),
-          (await value.getData()) as Result.OneResult,
-          false
+          (await value.getData()) as Result.OneResult
         );
       } catch (err) {
         return {
@@ -985,6 +1133,15 @@ export class Computer implements ComputerInterface {
 
   async terminate(): Promise<void> {
     // nothing to do here
+  }
+
+  // cache
+  public async waitForTriedCache(): Promise<void> {
+    return this.triedCache;
+  }
+
+  public async setTriedCache(): Promise<void> {
+    this.triedCacheCallback?.();
   }
 }
 
