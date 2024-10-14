@@ -186,6 +186,12 @@ export const useConcreteIntegration = (
         }
       }
 
+      for (const [k, v] of Object.entries(newTypes)) {
+        if (!hiddenColumns.includes(k) && v?.isHidden) {
+          newTypes[k] = { ...v, isHidden: false };
+        }
+      }
+
       runner.setTypes(newTypes);
 
       onCreateIntegration(connectionProps);

@@ -26,6 +26,7 @@ export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
   const computer = useComputer();
+  console.log(element);
 
   const [importState, setImportState] = useState<State>({ type: 'loaded' });
   const [hasTriedCache, setHasTriedCache] = useState(false);

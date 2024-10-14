@@ -79,7 +79,6 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-
 export const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
@@ -94,8 +93,6 @@ export const PortalledPreview: FC<ConnectionProps> = ({
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
-
-
 
   if (res == null || id == null) {
     return <EmptyDataSet />;
@@ -142,6 +139,7 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
           <div>
             <p>Use first row as header</p>
             <Toggle
+              variant="small-toggle"
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
@@ -290,10 +288,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>

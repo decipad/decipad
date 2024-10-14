@@ -1,7 +1,14 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useState } from 'react';
-import { CodeEditor, ContentEditableInput, LiveCode, TabsContent, TabsRoot, TextAndIconButton } from '@decipad/ui';
+import {
+  CodeEditor,
+  ContentEditableInput,
+  LiveCode,
+  TabsContent,
+  TabsRoot,
+  TextAndIconButton,
+} from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
@@ -14,13 +21,12 @@ import { ResultPreview } from '../ResultPreview';
 import { PortalledPreview } from '../Integrations';
 import { css } from '@emotion/react';
 
-
 const AVAILABLE_TABS: {
-  id: string,
-  label: string
+  id: string;
+  label: string;
 }[] = [
-  { id: "code", label: "Code" },
-  { id: "preview", label: "Preview" }
+  { id: 'code', label: 'Code' },
+  { id: 'preview', label: 'Preview' },
 ] as const;
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
@@ -34,10 +40,18 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <CodeConnectionWrapper>
-      <TabsRoot defaultValue='code' styles={css({ display: 'contents' })}>
-        <TabsList fullWidth>{AVAILABLE_TABS.map((tab) => {
-          return (<TabsTrigger name={tab.id} key={tab.id} trigger={{ label: tab.label }} />);
-        })}</TabsList>
+      <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
+        <TabsList fullWidth>
+          {AVAILABLE_TABS.map((tab) => {
+            return (
+              <TabsTrigger
+                name={tab.id}
+                key={tab.id}
+                trigger={{ label: tab.label }}
+              />
+            );
+          })}
+        </TabsList>
         <TabsContent name="code">
           <CodeEditor
             lang="javascript"
@@ -74,5 +88,5 @@ const CodeConnectionWrapper = styled.div({
   gap: '8px',
   '[role=tabpanel]': {
     display: 'contents',
-  }
+  },
 });

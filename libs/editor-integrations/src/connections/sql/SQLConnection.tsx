@@ -3,7 +3,15 @@ import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
 import { useState } from 'react';
-import { CodeEditor, OptionsList, TabsContent, TabsList, TabsRoot, TabsTrigger, TextAndIconButton } from '@decipad/ui';
+import {
+  CodeEditor,
+  OptionsList,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+  TextAndIconButton,
+} from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
@@ -57,11 +65,11 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 const AVAILABLE_TABS: {
-  id: string,
-  label: string
+  id: string;
+  label: string;
 }[] = [
-  { id: "code", label: "Code" },
-  { id: "preview", label: "Preview" }
+  { id: 'code', label: 'Code' },
+  { id: 'preview', label: 'Preview' },
 ] as const;
 export const SQLConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;
@@ -74,10 +82,18 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <SQLConnectionWrapper>
-      <TabsRoot defaultValue='code' styles={css({ display: 'contents' })}>
-        <TabsList fullWidth>{AVAILABLE_TABS.map((tab) => {
-          return (<TabsTrigger name={tab.id} key={tab.id} trigger={{ label: tab.label }} />);
-        })}</TabsList>
+      <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
+        <TabsList fullWidth>
+          {AVAILABLE_TABS.map((tab) => {
+            return (
+              <TabsTrigger
+                name={tab.id}
+                key={tab.id}
+                trigger={{ label: tab.label }}
+              />
+            );
+          })}
+        </TabsList>
         <TabsContent name="code">
           <CodeEditor
             code={query}
@@ -116,5 +132,5 @@ const SQLConnectionWrapper = styled.div({
   gap: '8px',
   '[role=tabpanel]': {
     display: 'contents',
-  }
+  },
 });
