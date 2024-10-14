@@ -1,0 +1,13 @@
+diff --git a/node_modules/@typescript-eslint/eslint-plugin/dist/rules/no-unused-vars.js b/node_modules/@typescript-eslint/eslint-plugin/dist/rules/no-unused-vars.js
+index 04f308d..3206ec3 100644
+--- a/node_modules/@typescript-eslint/eslint-plugin/dist/rules/no-unused-vars.js
++++ b/node_modules/@typescript-eslint/eslint-plugin/dist/rules/no-unused-vars.js
+@@ -450,7 +450,7 @@ exports.default = (0, util_1.createRule)({
+                         });
+                         // If there are no regular declaration, report the first `/*globals*/` comment directive.
+                     }
+-                    else if ('eslintExplicitGlobalComments' in unusedVar &&
++                    else if (unusedVar != null && 'eslintExplicitGlobalComments' in unusedVar &&
+                         unusedVar.eslintExplicitGlobalComments) {
+                         const directiveComment = unusedVar.eslintExplicitGlobalComments[0];
+                         context.report({

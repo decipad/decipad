@@ -1,24 +1,13 @@
 const { overrides } = require('.');
+const globals = require('globals');
 
 module.exports = {
-  plugins: ['unused-imports'],
   extends: [
     './base',
     'eslint-config-react-app', // includes the TypeScript plugin
     'eslint-config-prettier',
   ],
   rules: {
-    '@typescript-eslint/no-unused-vars': 'off',
-    'unused-imports/no-unused-imports': 'error',
-    'unused-imports/no-unused-vars': [
-      'warn',
-      {
-        vars: 'all',
-        varsIgnorePattern: '^_',
-        args: 'after-used',
-        argsIgnorePattern: '^_',
-      },
-    ],
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/no-useless-constructor': 'off',
 
@@ -40,4 +29,11 @@ module.exports = {
       rules: { 'no-script-url': 'off' },
     },
   ],
+  env: {
+    browser: true,
+  },
+  globals: {
+    React: true,
+  },
 };
+

@@ -25,6 +25,9 @@ module.exports = {
     'require-await': 'off',
     'import/prefer-default-export': 'off',
     'no-plusplus': 'off',
+    'no-underscore-dangle': 'off',
+    'no-unused-vars': 'off',
+    'no-loss-of-precision': 'off',
     'import/extensions': [
       'error',
       'ignorePackages',
@@ -56,20 +59,19 @@ module.exports = {
     'no-continue': 'off',
     'no-case-declarations': 'off',
     'no-void': 'off',
+    'no-use-before-define': 'off',
 
-    '@typescript-eslint/no-unused-vars': 'off', // or "@typescript-eslint/no-unused-vars": "off",
-    '@typescript-eslint/no-useless-constructor': 'off',
-    'unused-imports/no-unused-imports': 'error',
-    'unused-imports/no-unused-vars': [
-      'warn',
+    '@typescript-eslint/no-unused-vars': [
+      'error',
       {
-        vars: 'all',
-        varsIgnorePattern: '^_',
-        args: 'after-used',
         argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
+        caughtErrors: 'none',
       },
     ],
 
+    '@typescript-eslint/no-useless-constructor': 'off',
     'import/order': 'off',
     'no-restricted-imports': [
       'error',
@@ -130,6 +132,9 @@ module.exports = {
     ],
     complexity: ['error', { max: 23 }],
   },
+  env: {
+    node: true,
+  },
   overrides: [
     {
       files: '**/*.js',
@@ -145,3 +150,4 @@ module.exports = {
     },
   ],
 };
+
