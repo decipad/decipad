@@ -19,7 +19,6 @@ module.exports = {
     '@typescript-eslint/no-non-null-assertion': 'off',
     '@typescript-eslint/no-floating-promises': 'error',
     '@typescript-eslint/no-misused-promises': 'error',
-    '@typescript-eslint/no-unused-expressions': 'off',
 
     'no-await-in-loop': 'off',
     'playwright/expect-expect': 'off',

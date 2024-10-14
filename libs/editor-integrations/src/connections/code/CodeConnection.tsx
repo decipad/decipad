@@ -3,11 +3,11 @@ import type { FC } from 'react';
 import { useState } from 'react';
 import {
   CodeEditor,
-  ContentEditableInput,
-  LiveCode,
   TabsContent,
   TabsRoot,
   TextAndIconButton,
+  TabsList,
+  TabsTrigger,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
@@ -16,15 +16,10 @@ import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
 import { CodeRunner } from '../../runners';
 import { codePlaceholder } from '@decipad/editor-utils';
-import { TabsList, TabsTrigger } from '@decipad/ui';
-import { ResultPreview } from '../ResultPreview';
 import { PortalledPreview } from '../Integrations';
 import { css } from '@emotion/react';
 
-const AVAILABLE_TABS: {
-  id: string;
-  label: string;
-}[] = [
+const AVAILABLE_TABS = [
   { id: 'code', label: 'Code' },
   { id: 'preview', label: 'Preview' },
 ] as const;

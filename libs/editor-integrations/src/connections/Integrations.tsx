@@ -89,7 +89,6 @@ export const PortalledPreview: FC<ConnectionProps> = ({
   onChangeColumnName,
   onToggleHideColumn,
   hiddenColumns,
-  stage,
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
