@@ -19,9 +19,9 @@ interface CodeEditorProps {
   code: string;
   setCode: (newCode: string) => void;
   lang: 'javascript' | 'sql';
-  completions?: (
+  completions?: ((
     completionContext: CompletionContext
-  ) => CompletionResult | null;
+  ) => CompletionResult | null)[];
 }
 
 const logDetailHeight = 120;
@@ -108,7 +108,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       ...(completions
         ? [
             autocompletion({
-              override: [completions],
+              override: completions,
             }),
           ]
         : []),

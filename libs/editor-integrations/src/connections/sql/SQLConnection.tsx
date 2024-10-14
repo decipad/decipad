@@ -4,7 +4,7 @@ import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps, Parameter } from '../types';
 import { useCallback, useState } from 'react';
 import { CodeEditor, OptionsList, TextAndIconButton } from '@decipad/ui';
-import { ExternalProvider } from '@decipad/graphql-client';
+import { ExternalProvider, useWorkspaceSecrets } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
@@ -59,6 +59,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
 export const SQLConnection: FC<ConnectionProps> = ({
   runner,
   onRun,
+  workspaceId,
   sqlQueryParameters,
   setSqlQueryParameters,
   sqlParameterisableVariables,
@@ -68,13 +69,40 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
+  const { secrets } = useWorkspaceSecrets(workspaceId);
+
+  const secretCompletion = useCallback(
+    (context: CompletionContext): CompletionResult | null => {
+      if (!secrets) return null;
+      // We have to exclude the }} because it only matches before the cursor
+      let word = context.matchBefore(
+        /{{\s*secrets\.([_$a-zA-Z][_$a-zA-Z0-9]*)?\s*/
+      );
+      console.log('word', word);
+      if (!word || (word.from == word.to && !context.explicit)) return null;
+      console.log('word match', word.text.match(/{{\s*secrets\./));
+      const offset = word.text.match(/{{\s*secrets\./)?.[0]?.length;
+      if (offset === undefined) return null; // this should never happen
+      return {
+        from: word.from + offset,
+        options: secrets.map(({ name: secretName }) => ({
+          label: secretName,
+          type: 'property',
+        })),
+      };
+    },
+    [secrets]
+  );
+
   const variableCompletions = useCallback(
     (context: CompletionContext): CompletionResult | null => {
       // We have to exclude the }} because it only matches before the cursor
       let word = context.matchBefore(/{{\s*([_$a-z][_$a-z0-9]*)\s*/i);
       if (!word || (word.from == word.to && !context.explicit)) return null;
+      const offset = word.text.match(/{{\s*/)?.[0]?.length;
+      if (offset === undefined) return null; // this should never happen
       return {
-        from: word.from + 2, // + 2 accounts for {{
+        from: word.from + offset,
         options: Object.keys(sqlParameterisableVariables).map((varName) => ({
           label: varName,
           type: 'variable',
@@ -110,7 +138,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
           runner.setOptions({ runner: { query: q } });
           setQuery(q);
         }}
-        completions={variableCompletions}
+        completions={[variableCompletions, secretCompletion]}
         lang="sql"
       />
       <TextAndIconButton
