@@ -31,7 +31,6 @@ import { massageComputeResult } from './massageComputeResult';
 import { serializeComputeResult } from './serializeComputeResult';
 import { TStackFrame } from '../../../language/src/scopedRealm/stack';
 import { UnknownValue } from 'libs/language-types/src/Value';
-import { ResultStreams } from '../resultStreams';
 
 /*
  - Skip cached stuff
@@ -61,97 +60,93 @@ const internalComputeStatement = async (
     }
   }
 
-  try {
-    const statement = block.args[0];
+  const statement = block.args[0];
 
-    realm.interpreterRealm.statementId = getExprRef(blockId);
-    const [valueType, usedNames] = await inferWhileRetrievingNames(
-      realm.interpreterRealm,
-      block
+  realm.interpreterRealm.statementId = getExprRef(blockId);
+  const [valueType, usedNames] = await inferWhileRetrievingNames(
+    realm.interpreterRealm,
+    block
+  );
+
+  const getUsedNames = (): (readonly [string, string])[] | undefined =>
+    usedNames?.map(
+      (names): readonly [string, string] =>
+        names.map(
+          (name) => computer.latestExprRefToVarNameMap.get(name) ?? name
+        ) as [string, string]
     );
 
-    const getUsedNames = (): (readonly [string, string])[] | undefined =>
-      usedNames?.map(
-        (names): readonly [string, string] =>
-          names.map(
-            (name) => computer.latestExprRefToVarNameMap.get(name) ?? name
-          ) as [string, string]
-      );
-
-    if (valueType.pending) {
-      value = Value.UnknownValue;
-    } else if (!isErrorType(valueType) || isFunctionType(valueType)) {
-      realm.interpreterRealm.statementId = getExprRef(blockId);
-      try {
-        value = await evaluateStatement(realm.interpreterRealm, statement);
-      } catch (err) {
-        // early return with error
-        return [
-          {
-            type: 'computer-result',
-            id: blockId,
-            epoch: realm.epoch,
-            result: serializeComputeResult(
-              t.impossible((err as Error).message),
-              Value.UnknownValue,
-              undefined
-            ),
-            visibleVariables: getVisibleVariables(
-              program,
-              blockId,
-              realm.inferContext,
-              computer.latestExprRefToVarNameMap
-            ),
-            usedNames: getUsedNames(),
-          },
-          undefined,
-          valueType,
-        ];
-      }
-    } else {
-      value = Value.UnknownValue;
+  if (valueType.pending) {
+    value = Value.UnknownValue;
+  } else if (!isErrorType(valueType) || isFunctionType(valueType)) {
+    realm.interpreterRealm.statementId = getExprRef(blockId);
+    try {
+      value = await evaluateStatement(realm.interpreterRealm, statement);
+    } catch (err) {
+      // early return with error
+      return [
+        {
+          type: 'computer-result',
+          id: blockId,
+          epoch: realm.epoch,
+          result: serializeComputeResult(
+            t.impossible((err as Error).message),
+            Value.UnknownValue,
+            undefined
+          ),
+          visibleVariables: getVisibleVariables(
+            program,
+            blockId,
+            realm.inferContext,
+            computer.latestExprRefToVarNameMap
+          ),
+          usedNames: getUsedNames(),
+        },
+        undefined,
+        valueType,
+      ];
     }
-
-    const data = await value?.getData();
-
-    const variableName =
-      statement.type === 'assign' || statement.type === 'table'
-        ? statement.args[0].args[0]
-        : undefined;
-
-    const result: IdentifiedResult = {
-      type: 'computer-result',
-      id: blockId,
-      epoch: realm.epoch,
-      get result() {
-        return serializeComputeResult(
-          ...massageComputeResult(
-            realm,
-            interimValueStack,
-            interimTypeStack,
-            valueType,
-            variableName,
-            statement,
-            value ?? UnknownValue,
-            data
-          )
-        );
-      },
-      get visibleVariables() {
-        return getVisibleVariables(
-          program,
-          blockId,
-          realm.inferContext,
-          computer.latestExprRefToVarNameMap
-        );
-      },
-      usedNames: getUsedNames(),
-    };
-
-    return [result, value, valueType];
-  } finally {
-    computer.computing.next([blockId, false]);
+  } else {
+    value = Value.UnknownValue;
   }
+
+  const data = await value?.getData();
+
+  const variableName =
+    statement.type === 'assign' || statement.type === 'table'
+      ? statement.args[0].args[0]
+      : undefined;
+
+  const result: IdentifiedResult = {
+    type: 'computer-result',
+    id: blockId,
+    epoch: realm.epoch,
+    get result() {
+      return serializeComputeResult(
+        ...massageComputeResult(
+          realm,
+          interimValueStack,
+          interimTypeStack,
+          valueType,
+          variableName,
+          statement,
+          value ?? UnknownValue,
+          data
+        )
+      );
+    },
+    get visibleVariables() {
+      return getVisibleVariables(
+        program,
+        blockId,
+        realm.inferContext,
+        computer.latestExprRefToVarNameMap
+      );
+    },
+    usedNames: getUsedNames(),
+  };
+
+  return [result, value, valueType];
 };
 
 const computeStatement = async (
@@ -204,7 +199,7 @@ export const resultFromError = (
 export const computeProgram = async (
   program: ComputerProgram,
   computer: Computer,
-  resultStreams?: ResultStreams
+  emitOneResult?: (result: IdentifiedResult) => void
 ): Promise<IdentifiedResult[]> => {
   const realm = computer.computationRealm;
 
@@ -224,9 +219,8 @@ export const computeProgram = async (
         interimTypeStack
       );
 
+      emitOneResult?.(result);
       results.push(result);
-      realm.addToCache(block.id, { result, value });
-      resultStreams?.blockSubject(block.id).next(result);
 
       if (block.definesVariable) {
         interimValueStack.set(block.definesVariable, value);
@@ -235,20 +229,10 @@ export const computeProgram = async (
     } catch (err) {
       console.error('computeProgram: caught error', err);
       const errorResult = resultFromError(err as Error, block.id, realm);
+      emitOneResult?.(errorResult);
       results.push(errorResult);
-      realm.addToCache(block.id, {
-        result: errorResult,
-      });
-      resultStreams?.blockSubject(block.id).next(errorResult);
     }
   }
-
-  resultStreams?.pushResults(
-    {
-      blockResults: Object.fromEntries(results.map((r) => [r.id, r])),
-    },
-    false
-  );
 
   return results;
 };

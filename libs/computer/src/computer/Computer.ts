@@ -95,6 +95,7 @@ import {
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 import { ComputingBlockState } from '../internalTypes';
+import { identifiedResultsToNotebookResults } from '../utils/identifiedResultsToNotebookResults';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -1000,6 +1001,12 @@ export class Computer implements ComputerInterface {
     };
   }
 
+  private emitOneResultWhileComputing(result: IdentifiedResult) {
+    this.computationRealm.addToCache(result.id, { result });
+    this.resultStreams.pushIndividualResult(result);
+    this.computing.next([result.id, false]);
+  }
+
   public async computeDeltaRequest(
     req: ComputeDeltaRequest
   ): Promise<NotebookResults | null> {
@@ -1013,7 +1020,12 @@ export class Computer implements ComputerInterface {
         const computeResults = await computeProgram(
           programToComputerProgram(goodBlocks),
           this,
-          this.resultStreams
+          this.emitOneResultWhileComputing.bind(this)
+        );
+
+        this.resultStreams.pushResults(
+          identifiedResultsToNotebookResults(computeResults),
+          { pushIndividualBlocks: false, closeUnusedBlocks: true }
         );
 
         const updates: Array<IdentifiedError | IdentifiedResult> = [];

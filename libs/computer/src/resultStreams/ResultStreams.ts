@@ -15,6 +15,11 @@ import { defaultBlockResults } from './defaultBlockResults';
 import { areBlockResultsEqual } from '../utils/areBlockResultsEqual';
 import { dequal } from '@decipad/utils';
 
+export interface PushResultsOptions {
+  pushIndividualBlocks?: boolean;
+  closeUnusedBlocks?: boolean;
+}
+
 export class ResultStreams {
   global: NotebookResultStream = new BehaviorSubject(defaultComputerResults);
   private blocks: Map<string, BlockResultStream> = new Map();
@@ -41,7 +46,25 @@ export class ResultStreams {
     );
   }
 
-  pushResults(results: NotebookResults, pushIndividualBlocks = true) {
+  pushIndividualResult(result: IdentifiedResult) {
+    this.blockSubject(result.id).next(result);
+    const currentResult = this.global.getValue();
+    this.global.next({
+      ...currentResult,
+      blockResults: {
+        ...currentResult.blockResults,
+        [result.id]: result,
+      },
+    });
+  }
+
+  pushResults(
+    results: NotebookResults,
+    { pushIndividualBlocks, closeUnusedBlocks }: PushResultsOptions = {
+      pushIndividualBlocks: true,
+      closeUnusedBlocks: true,
+    }
+  ) {
     if (!dequal(results, this.global.value)) {
       const existingBlockIds = new Map(
         Array.from(this.blocks.keys()).map((key) => [key, true])
@@ -55,9 +78,11 @@ export class ResultStreams {
         }
       }
       this.global.next(results);
-      // remove blocks that no longer exist
-      for (const toDeleteBlockId of existingBlockIds.keys()) {
-        this.close(toDeleteBlockId, true);
+      if (closeUnusedBlocks) {
+        // remove blocks that no longer exist
+        for (const toDeleteBlockId of existingBlockIds.keys()) {
+          this.close(toDeleteBlockId, true);
+        }
       }
     }
   }
