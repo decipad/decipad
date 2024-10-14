@@ -1,3 +1,4 @@
+/* eslint-disable playwright/prefer-web-first-assertions */
 /* eslint-disable playwright/no-skipped-test */
 import { expect, test } from './manager/decipad-tests';
 
@@ -57,7 +58,9 @@ test('check inviting readers stay in reading mode', async ({
 
     const titleElementPage1 = testUser.page.getByTestId('editor-title');
     const titleElementPage2 = anotherTestUser.page.getByTestId('editor-title');
-    expect(titleElementPage1).toBe(await titleElementPage2.textContent());
+    const page1Text = await titleElementPage1.textContent();
+    const page2Text = await titleElementPage2.textContent();
+    expect(page1Text).toEqual(page2Text);
 
     expect(
       await anotherTestUser.page
@@ -108,7 +111,10 @@ test('check invited collaborators can edit notebook', async ({
 
     const titleElementPage1 = testUser.page.getByTestId('editor-title');
     const titleElementPage2 = anotherTestUser.page.getByTestId('editor-title');
-    expect(titleElementPage1).toBe(await titleElementPage2.textContent());
+    const page1Text = await titleElementPage1.textContent();
+    const page2Text = await titleElementPage2.textContent();
+
+    expect(page1Text).toEqual(page2Text);
 
     expect(
       await anotherTestUser.page
