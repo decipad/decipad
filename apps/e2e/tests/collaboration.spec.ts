@@ -57,9 +57,7 @@ test('check inviting readers stay in reading mode', async ({
 
     const titleElementPage1 = testUser.page.getByTestId('editor-title');
     const titleElementPage2 = anotherTestUser.page.getByTestId('editor-title');
-    const page1Text = await titleElementPage1.textContent();
-    const page2Text = await titleElementPage2.textContent();
-    expect(page1Text).toEqual(page2Text);
+    expect(titleElementPage1).toBe(await titleElementPage2.textContent());
 
     expect(
       await anotherTestUser.page
@@ -110,10 +108,7 @@ test('check invited collaborators can edit notebook', async ({
 
     const titleElementPage1 = testUser.page.getByTestId('editor-title');
     const titleElementPage2 = anotherTestUser.page.getByTestId('editor-title');
-    const page1Text = await titleElementPage1.textContent();
-    const page2Text = await titleElementPage2.textContent();
-
-    expect(page1Text).toEqual(page2Text);
+    expect(titleElementPage1).toBe(await titleElementPage2.textContent());
 
     expect(
       await anotherTestUser.page
