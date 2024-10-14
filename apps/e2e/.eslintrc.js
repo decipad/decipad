@@ -7,7 +7,7 @@ const { rules, ...playWrightConfig } =
 module.exports = {
   ...playWrightConfig,
   extends: ['../../libs/eslint-config-decipad'],
-  ignorePatterns: ['!**/*'],
+  ignorePatterns: ['!**/*', '.eslintrc.js'],
   parserOptions: {
     project: join(__dirname, 'tsconfig.json'),
   },
@@ -19,6 +19,7 @@ module.exports = {
     '@typescript-eslint/no-non-null-assertion': 'off',
     '@typescript-eslint/no-floating-promises': 'error',
     '@typescript-eslint/no-misused-promises': 'error',
+    '@typescript-eslint/no-unused-expressions': 'off',
 
     'no-await-in-loop': 'off',
     'playwright/expect-expect': 'off',
