@@ -16,7 +16,7 @@ import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
 import { CodeRunner } from '../../runners';
 import { codePlaceholder } from '@decipad/editor-utils';
-import { PortalledPreview } from '../Integrations';
+import { PortalledPreview } from '../ResultPreview';
 import { css } from '@emotion/react';
 
 const AVAILABLE_TABS = [
