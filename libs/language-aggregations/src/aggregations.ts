@@ -138,6 +138,13 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       name: 'Sum',
       expression: (colRef) => `sum(${colRef})`,
     },
+    {
+      id: 'number:percent-of-total',
+      name: '% of total',
+      shortName: 'Percent',
+      expression: (colDef, totalAggregationExpressions) =>
+        `sum(${colDef}) / (${totalAggregationExpressions.sum}) in %`,
+    },
   ],
 };
 
