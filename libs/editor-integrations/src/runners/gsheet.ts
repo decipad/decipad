@@ -108,8 +108,14 @@ export class GSheetRunner extends Runner<T, O> {
     const meta = await this.fetchSheetMetaData();
     const dataUrl = this.getDataURL(sheetId, gid, meta);
 
-    return fetch(dataUrl)
-      .then((res) => res.arrayBuffer())
-      .then((res) => new Uint8Array(res));
+    const res = await fetch(dataUrl);
+    if (res.status !== 200) {
+      const json = await res.json().catch((_) => ({}));
+      console.log('failed to get gsheets data: ', json);
+      throw new Error(
+        `Failed to fetch Google Sheets data - got status code ${res.status}`
+      );
+    }
+    return res.arrayBuffer().then((res) => new Uint8Array(res));
   }
 }

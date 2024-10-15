@@ -30,9 +30,16 @@ export class NotionRunner extends Runner<T, O> {
 
   protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
-    const json = await fetch(options.runner.notionUrl).then((res) =>
-      res.json()
-    );
+    const res = await fetch(options.runner.notionUrl);
+    const json = await res.json();
+
+    if (res.status !== 200) {
+      console.log('failed to get notion data: ', json);
+      throw new Error(
+        `Failed to fetch Notion data - got status code ${res.status}`
+      );
+    }
+
     const [importedNotion] = importFromNotion(json);
     return new Uint8Array(Buffer.from(JSON.stringify(importedNotion)));
   }

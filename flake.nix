@@ -23,8 +23,8 @@
         targets = ["wasm32-unknown-unknown"];
       });
       playwright-browsers = eachSystem(pkgs: ((pkgs.callPackage ./driver.nix {inherit pkgs;}) {
-              version = "1.47.0";
-              sha256 = "sha256-cKjVDy1wFo8NlF8v+8YBuQUF2OUYjCmv27uhEoVUrno=";
+              version = "1.48.0";
+              sha256 = "sha256-uay2XLmX9+/6OI0i7OP/Y1exWtUt37FVuOAl5/7jClo=";
              }));
     in
     {
