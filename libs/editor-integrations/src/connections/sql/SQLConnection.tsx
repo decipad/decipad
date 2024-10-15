@@ -2,7 +2,7 @@
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   CodeEditor,
   OptionsList,
@@ -19,9 +19,10 @@ import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
-import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
+import { SQLRunner } from '../../runners/mysql';
 import { PortalledPreview } from '../Integrations';
 import { css } from '@emotion/react';
+import { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -74,54 +75,31 @@ const AVAILABLE_TABS: {
 ] as const;
 
 export const SQLConnection: FC<ConnectionProps> = (props) => {
-  const { runner, onRun } = props;
+  const { runner, sqlParameterisableVariables, onRun, setSqlQueryParameters } =
+    props;
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
-  // const { secrets } = useWorkspaceSecrets(workspaceId);
-
-  // const secretCompletion = useCallback(
-  //   (context: CompletionContext): CompletionResult | null => {
-  //     if (!secrets) return null;
-  //     // We have to exclude the }} because it only matches before the cursor
-  //     let word = context.matchBefore(
-  //       /{{\s*secrets\.([_$a-zA-Z][_$a-zA-Z0-9]*)?\s*/
-  //     );
-  //     console.log('word', word);
-  //     if (!word || (word.from == word.to && !context.explicit)) return null;
-  //     console.log('word match', word.text.match(/{{\s*secrets\./));
-  //     const offset = word.text.match(/{{\s*secrets\./)?.[0]?.length;
-  //     if (offset === undefined) return null; // this should never happen
-  //     return {
-  //       from: word.from + offset,
-  //       options: secrets.map(({ name: secretName }) => ({
-  //         label: secretName,
-  //         type: 'property',
-  //       })),
-  //     };
-  //   },
-  //   [secrets]
-  // );
-
-  // const variableCompletions = useCallback(
-  //   (context: CompletionContext): CompletionResult | null => {
-  //     // We have to exclude the }} because it only matches before the cursor
-  //     let word = context.matchBefore(/{{\s*([_$a-z][_$a-z0-9]*)\s*/i);
-  //     if (!word || (word.from == word.to && !context.explicit)) return null;
-  //     const offset = word.text.match(/{{\s*/)?.[0]?.length;
-  //     if (offset === undefined) return null; // this should never happen
-  //     return {
-  //       from: word.from + offset,
-  //       options: Object.keys(sqlParameterisableVariables).map((varName) => ({
-  //         label: varName,
-  //         type: 'variable',
-  //       })),
-  //     };
-  //   },
-  //   [sqlParameterisableVariables]
-  // );
+  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
+  const variableCompletions = useCallback(
+    (context: CompletionContext): CompletionResult | null => {
+      // We have to exclude the }} because it only matches before the cursor
+      let word = context.matchBefore(/{{\s*([_$a-z][_$a-z0-9]*)\s*/i);
+      if (!word || (word.from == word.to && !context.explicit)) return null;
+      const offset = word.text.match(/{{\s*/)?.[0]?.length;
+      if (offset === undefined) return null; // this should never happen
+      return {
+        from: word.from + offset,
+        options: Object.keys(sqlParameterisableVariables).map((varName) => ({
+          label: varName,
+          type: 'variable',
+        })),
+      };
+    },
+    [sqlParameterisableVariables]
+  );
 
   return (
     <SQLConnectionWrapper>
@@ -139,6 +117,7 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
         </TabsList>
         <TabsContent name="code">
           <CodeEditor
+            completions={[variableCompletions]}
             code={query}
             setCode={(q) => {
               // const identifiers = q.matchAll(varIdentifierRegex);
@@ -177,3 +156,4 @@ const SQLConnectionWrapper = styled.div({
     display: 'contents',
   },
 });
+

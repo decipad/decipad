@@ -85,12 +85,19 @@ export const handler = handle(async (event, user) => {
   if (event.isBase64Encoded && requestBody) {
     requestBody = Buffer.from(requestBody, 'base64').toString('utf8');
   }
-  const secrets = externalDataSource.workspace_id
-    ? await fetchSecrets(externalDataSource.workspace_id)
-    : {};
 
-  const requestBodyWithSecrets =
-    requestBody && replaceWithSecrets(requestBody, secrets);
+  if (requestBody == null) {
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: stringify({
+        url: app().urlBase + event.rawPath,
+        ...(await pingDatabase(externalDataSource.externalId)),
+      }),
+    };
+  }
 
   return {
     statusCode: 200,
@@ -98,15 +105,8 @@ export const handler = handle(async (event, user) => {
       'Content-Type': 'application/json',
     },
     body: stringify(
-      requestBodyWithSecrets
-        ? await runUserQuery(
-            externalDataSource.externalId,
-            requestBodyWithSecrets
-          )
-        : {
-            url: app().urlBase + event.rawPath,
-            ...(await pingDatabase(externalDataSource.externalId)),
-          }
+      await runUserQuery(externalDataSource.externalId, requestBody)
     ),
   };
 });
+

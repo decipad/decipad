@@ -40,6 +40,7 @@ export interface ConnectionProps {
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
+
   sqlQueryParameters: Parameter[];
   setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
   sqlParameterisableVariables: Record<string, any>;
@@ -72,3 +73,4 @@ export type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
+
