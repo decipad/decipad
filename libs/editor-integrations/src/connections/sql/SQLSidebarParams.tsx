@@ -2,19 +2,24 @@ import { FC } from 'react';
 import styled from '@emotion/styled';
 import { OptionsList } from '@decipad/ui';
 import { ConnectionProps } from '../types';
+import { assertInstanceOf } from '@decipad/utils';
+import { SQLRunner } from '../../runners';
 
 export const SqlParams: FC<
   Pick<
     ConnectionProps,
+    | 'runner'
     | 'sqlQueryParameters'
     | 'setSqlQueryParameters'
     | 'sqlParameterisableVariables'
   >
 > = ({
+  runner,
   sqlQueryParameters,
   setSqlQueryParameters,
   sqlParameterisableVariables,
 }) => {
+  assertInstanceOf(runner, SQLRunner);
   return (
     <ParamsContainer>
       {Object.entries(sqlQueryParameters)
@@ -38,6 +43,15 @@ export const SqlParams: FC<
                 newSqlQueryParameters[sqlParamName] = id;
 
                 setSqlQueryParameters(newSqlQueryParameters);
+                runner.setOptions({
+                  runner: {
+                    parameters: Object.fromEntries(
+                      Object.entries(newSqlQueryParameters).filter(
+                        (entry): entry is [string, string] => entry[1] != null
+                      )
+                    ),
+                  },
+                });
               }}
             ></OptionsList>
           </ParamContainer>

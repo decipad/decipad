@@ -202,6 +202,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
       <SqlParams
+        runner={connectionProps.runner}
         sqlQueryParameters={connectionProps.sqlQueryParameters}
         sqlParameterisableVariables={
           connectionProps.sqlParameterisableVariables

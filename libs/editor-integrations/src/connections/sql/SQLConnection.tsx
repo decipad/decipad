@@ -131,8 +131,6 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
                 })
               );
 
-              debugger;
-
               const definedParameters: Record<string, string> = {};
               const newParameters: Record<string, string | null> = {};
 
