@@ -111,11 +111,11 @@ export class GSheetRunner extends Runner<T, O> {
     const res = await fetch(dataUrl);
     if (res.status !== 200) {
       const json = await res.json().catch((_) => ({}));
-      console.log('failed to get gsheets data: ', json);
+      console.error('failed to get gsheets data: ', json);
       throw new Error(
         `Failed to fetch Google Sheets data - got status code ${res.status}`
       );
     }
-    return res.arrayBuffer().then((res) => new Uint8Array(res));
+    return res.arrayBuffer().then((arr) => new Uint8Array(arr));
   }
 }

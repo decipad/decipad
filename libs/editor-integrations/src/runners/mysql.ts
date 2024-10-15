@@ -51,6 +51,6 @@ export class SQLRunner extends Runner<T, O> {
       );
     }
 
-    return res.arrayBuffer().then((res) => new Uint8Array(res));
+    return res.arrayBuffer().then((arr) => new Uint8Array(arr));
   }
 }
