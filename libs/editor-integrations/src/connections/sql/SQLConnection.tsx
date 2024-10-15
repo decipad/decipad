@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import type { ConnectionProps } from '../types';
+import type { ConnectionProps, Parameter } from '../types';
 import { useCallback, useState } from 'react';
 import {
   CodeEditor,
@@ -65,14 +65,23 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
     </div>
   );
 };
+
+/** Matches on `{{var_name}}` etc. */
+export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
+
 const AVAILABLE_TABS = [
   { id: 'code', label: 'Code' },
   { id: 'preview', label: 'Preview' },
 ] as const;
 
 export const SQLConnection: FC<ConnectionProps> = (props) => {
-  const { runner, sqlParameterisableVariables, onRun, setSqlQueryParameters } =
-    props;
+  const {
+    runner,
+    sqlParameterisableVariables,
+    sqlQueryParameters,
+    onRun,
+    setSqlQueryParameters,
+  } = props;
   assertInstanceOf(runner, SQLRunner);
 
   const { queries } = useResourceUsage();
@@ -116,9 +125,27 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
             completions={[variableCompletions]}
             code={query}
             setCode={(q) => {
-              // const identifiers = q.matchAll(varIdentifierRegex);
-              // setVarIdentifiers([...identifiers]);
+              const identifiers = q.matchAll(varIdentifierRegex);
+              const matchStrings = new Set(
+                [...identifiers].map((match) => {
+                  return match[1];
+                })
+              );
+
+              const parameters = [...matchStrings].map((str): Parameter => {
+                const existingParameter = sqlQueryParameters.find(
+                  ({ name: n }) => n === str
+                );
+                return {
+                  name: str,
+                  type: undefined,
+                  variableName: existingParameter?.variableName,
+                };
+              });
+
               runner.setOptions({ runner: { query: q } });
+
+              setSqlQueryParameters(parameters);
               setQuery(q);
             }}
             lang="sql"

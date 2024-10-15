@@ -33,13 +33,14 @@ const valueToString = (
 
 const valuesToFunctions = (
   values: Record<string, [SerializedType, unknown]>
-): Record<string, () => unknown> =>
-  Object.fromEntries(
+): Record<string, () => unknown> => {
+  return Object.fromEntries(
     Object.entries(values).map(([name, [type, value]]) => [
       name,
       () => valueToString(name, type, value),
     ])
   );
+};
 
 export const applyToTemplate = (
   template: string,
@@ -56,3 +57,4 @@ export const applyToTemplate = (
   }
   return Mustache.render(template, valuesToFunctions(values));
 };
+
