@@ -77,4 +77,3 @@ export const getVariablesFromComputer = (
 
   return resultMap;
 };
-
