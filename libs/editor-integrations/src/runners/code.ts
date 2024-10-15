@@ -3,7 +3,6 @@ import { Options, PartialOptions, Runner } from './runner';
 import { Computer } from '@decipad/computer-interfaces';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { SafeJs } from '@decipad/safejs';
-import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { importFromJSONAndCoercions } from '@decipad/import';
 import {
@@ -56,7 +55,7 @@ export class CodeRunner extends Runner<T, O> {
   private getComputerVariables(computer: Computer): Record<string, any> {
     const variables = getVariablesFromComputer(computer);
     return Object.fromEntries(
-      Object.entries(variables).map(([k, [_type, value]]) => [k, value])
+      Object.entries(variables).map(([k, { value }]) => [k, value])
     );
   }
   override async import(): Promise<string> {

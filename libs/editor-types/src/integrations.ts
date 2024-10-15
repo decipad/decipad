@@ -13,6 +13,12 @@ export interface CodeBlockIntegration {
 export interface SQLBlockIntegration {
   type: 'mysql';
 
+  /**
+   * A record between the variable name in the Query {{Variable}}
+   * and the block ID it points to, as the user can change this
+   * mapping if they so choose. Or the variable name changes.
+   */
+  parameters?: Record<string, string>;
   query: string;
   url: string;
 }
@@ -72,3 +78,4 @@ export interface IntegrationBlock<
 
   hideResult?: boolean;
 }
+

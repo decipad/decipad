@@ -87,7 +87,6 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
-  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
   const variableCompletions = useCallback(
     (context: CompletionContext): CompletionResult | null => {
       // We have to exclude the }} because it only matches before the cursor
@@ -142,6 +141,8 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
                   variableName: existingParameter?.variableName,
                 };
               });
+
+              debugger;
 
               runner.setOptions({ runner: { query: q } });
 
