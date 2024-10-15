@@ -95,6 +95,7 @@ import {
 } from '@decipad/compute-backend-js';
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
+import { ComputingBlockState } from '../internalTypes';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -123,7 +124,10 @@ export class Computer implements ComputerInterface {
   private readonly computeRequests = new Subject<ComputeDeltaRequestWithDone>();
   private resultStreams = new ResultStreams(this);
   public readonly results = this.resultStreams.global;
-  private flushedSubject = new BehaviorSubject<boolean>(true);
+  public readonly computing = new BehaviorSubject<
+    ComputingBlockState | undefined
+  >(undefined);
+  private readonly flushedSubject = new BehaviorSubject<boolean>(true);
 
   private deltaQueue = fnQueue({
     onError: (err) => {
@@ -252,114 +256,113 @@ export class Computer implements ComputerInterface {
       },
     });
 
-    return this.importQueue.push(async () => {
-      const tableResult =
-        computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
-          data,
-          importer,
-          importOptions
-        );
+    return this.importQueue.push(() =>
+      this.waitForTriedCache().then(async () => {
+        const tableResult =
+          computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
+            data,
+            importer,
+            importOptions
+          );
 
-      console.log(metaColumnOptions);
+        const table: Result.Result = {
+          type: {
+            kind: 'table',
+            columnTypes: tableResult
+              .map((col): SerializedType | undefined => {
+                const columnType = importOptions.column_types?.[col.name];
 
-      const table: Result.Result = {
-        type: {
-          kind: 'table',
-          columnTypes: tableResult
-            .map((col): SerializedType | undefined => {
-              const columnType = importOptions.column_types?.[col.name];
+                // not a fan of the as here
+                const deciType = columnType ?? kindToDeciType(col.column_type);
 
-              // not a fan of the as here
-              const deciType = columnType ?? kindToDeciType(col.column_type);
+                const date =
+                  'specificity' in deciType ? deciType.specificity : undefined;
 
-              const date =
-                'specificity' in deciType ? deciType.specificity : undefined;
+                // TODO: fix the AS here. Use satisfies.
 
-              // TODO: fix the AS here. Use satisfies.
+                const metaColumn = metaColumnOptions[col.name];
 
+                if (metaColumn?.isHidden) {
+                  return undefined;
+                }
+
+                return {
+                  kind: deciType.type,
+                  date: date && dateSpecificityFromWasm(date),
+                  unit: metaColumn?.unit,
+                } as SerializedType;
+              })
+              .filter((col): col is SerializedType => col != null),
+            columnNames: tableResult
+              .map((col) =>
+                metaColumnOptions[col.name]?.isHidden
+                  ? undefined
+                  : metaColumnOptions[col.name]?.desiredName ?? col.name
+              )
+              .filter((name): name is string => name != null),
+            indexName: tableResult[0].name,
+          },
+          value: tableResult
+            .map((col) => {
               const metaColumn = metaColumnOptions[col.name];
-
               if (metaColumn?.isHidden) {
                 return undefined;
               }
+              const columnsGenerator: ResultGenerator = async function* colGen(
+                start,
+                end
+              ) {
+                const slice =
+                  computeBackendSingleton.computeBackend.get_slice(
+                    col.id,
+                    BigInt(start ?? 0),
+                    BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
+                  ) ?? [];
 
-              return {
-                kind: deciType.type,
-                date: date && dateSpecificityFromWasm(date),
-                unit: metaColumn?.unit,
-              } as SerializedType;
+                const fullResult = deserializeResult(
+                  slice as SerializedResult
+                ) as Result.Result<'column'>;
+
+                if (fullResult.type.kind !== 'column') {
+                  throw new Error('oops');
+                }
+
+                yield* fullResult.value(start, end);
+              };
+
+              columnsGenerator.WASM_ID = col.id;
+              columnsGenerator.WASM_REALM_ID = 'compute-backend';
+
+              return columnsGenerator;
             })
-            .filter((col): col is SerializedType => col != null),
-          columnNames: tableResult
-            .map((col) =>
-              metaColumnOptions[col.name]?.isHidden
-                ? undefined
-                : metaColumnOptions[col.name]?.desiredName ?? col.name
-            )
-            .filter((name): name is string => name != null),
-          indexName: tableResult[0].name,
-        },
-        value: tableResult
-          .map((col) => {
-            const metaColumn = metaColumnOptions[col.name];
-            if (metaColumn?.isHidden) {
-              return undefined;
-            }
-            const columnsGenerator: ResultGenerator = async function* colGen(
-              start,
-              end
-            ) {
-              const slice =
-                computeBackendSingleton.computeBackend.get_slice(
-                  col.id,
-                  BigInt(start ?? 0),
-                  BigInt((Number.isFinite(end ?? 0) ? end : -1) ?? -1)
-                ) ?? [];
+            .filter((col) => col != null),
+        };
 
-              const fullResult = deserializeResult(
-                slice as SerializedResult
-              ) as Result.Result<'column'>;
+        const x: Record<string, string> = {};
+        for (const [k, v] of Object.entries(metaColumnOptions)) {
+          if (v?.isHidden || v?.desiredName == null) {
+            continue;
+          }
 
-              if (fullResult.type.kind !== 'column') {
-                throw new Error('oops');
-              }
-
-              yield* fullResult.value(start, end);
-            };
-
-            columnsGenerator.WASM_ID = col.id;
-            columnsGenerator.WASM_REALM_ID = 'compute-backend';
-
-            return columnsGenerator;
-          })
-          .filter((col) => col != null),
-      };
-
-      const x: Record<string, string> = {};
-      for (const [k, v] of Object.entries(metaColumnOptions)) {
-        if (v?.isHidden || v?.desiredName == null) {
-          continue;
+          x[v.desiredName] = k;
         }
 
-        x[v.desiredName] = k;
-      }
-      console.log(table);
+        await pushExternalData(this, id, name, table, x);
+        await firstValueFrom(
+          this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
+        );
 
-      await pushExternalData(this, id, name, table, x);
-      await firstValueFrom(
-        this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
-      );
-
-      return {
-        id,
-        columnNamesToId: Object.fromEntries(
-          tableResult.map((col) => [
-            metaColumnOptions[col.name]?.desiredName ?? col.name,
-            col.name,
-          ])
-        ),
-      } satisfies ImportedExternalDataResult;
-    });
+        return {
+          id,
+          columnNamesToId: Object.fromEntries(
+            tableResult.map((col) => [
+              metaColumnOptions[col.name]?.desiredName ?? col.name,
+              col.name,
+            ])
+          ),
+        } satisfies ImportedExternalDataResult;
+      })
+    );
   }
 
   /**
@@ -368,6 +371,14 @@ export class Computer implements ComputerInterface {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
+        map((req) => {
+          for (const upsert of req.program?.upsert ?? []) {
+            if (upsert.type === 'identified-block') {
+              this.computing.next([upsert.id, true]);
+            }
+          }
+          return req;
+        }),
         // Compute me some computes!
         concatMap(async ({ done, error, ...req }) => {
           try {
@@ -418,6 +429,37 @@ export class Computer implements ComputerInterface {
   getVarBlockId(varName: string): string | undefined {
     return this.getVarBlock(varName)?.id;
   }
+
+  computing$ = listenerHelper<
+    ComputingBlockState | undefined,
+    [blockId?: string],
+    ComputingBlockState | undefined
+  >(
+    (blockId) => {
+      if (blockId) {
+        const observable = this.computing.pipe(
+          filter((v) => v?.[0] === blockId)
+        );
+        const subject = new BehaviorSubject<ComputingBlockState | undefined>(
+          undefined
+        );
+        const sub = observable.subscribe(subject);
+        const oldUnsubscribe = subject.unsubscribe.bind(subject);
+        subject.unsubscribe = () => {
+          sub.unsubscribe();
+          oldUnsubscribe();
+        };
+        return subject;
+      }
+      return this.computing;
+    },
+    (state, blockId) => {
+      if (!blockId) {
+        return state;
+      }
+      return state?.[0] === blockId ? state : undefined;
+    }
+  );
 
   results$ = listenerHelper(this.results, identity);
 

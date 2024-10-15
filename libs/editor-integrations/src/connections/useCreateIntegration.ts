@@ -6,7 +6,7 @@ import {
 } from './types';
 import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
@@ -18,7 +18,7 @@ import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
 import {
   getVariablesFromComputer,
-  pushResultToComputer,
+  pushDeleteExternalData,
 } from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 
@@ -26,7 +26,7 @@ export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
-  const popSidebar = useNotebookMetaData((s) => s.popSidebar);
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
 
@@ -77,12 +77,16 @@ export const useConcreteIntegration = (
       .map(([k]) => k);
   });
 
+  const integration = useMemo(
+    () => (props.type === 'create' ? undefined : props.integrationBlock),
+    [props]
+  );
   const runner = useRunner({
     notebookId,
     computer,
     name: varName,
     id: blockId,
-    integration: props.type === 'create' ? undefined : props.integrationBlock,
+    integration,
     integrationType:
       props.type === 'create' ? (props.connectionType as any) : undefined,
     types: {},
@@ -116,7 +120,7 @@ export const useConcreteIntegration = (
   }, [runner, varName]);
 
   useEffect(() => {
-    if (existingDataset == null) {
+    if (existingDataset === undefined) {
       return;
     }
 
@@ -151,7 +155,7 @@ export const useConcreteIntegration = (
 
   useEffect(() => {
     return () => {
-      pushResultToComputer(computer, blockId, varName, undefined);
+      pushDeleteExternalData(computer, blockId, runner.nameToColumnId ?? {});
       computer.releaseExternalData(blockId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,6 +187,12 @@ export const useConcreteIntegration = (
           newTypes[column] = { ...newTypes[column], isHidden: true };
         } else {
           newTypes[column] = { isHidden: true };
+        }
+      }
+
+      for (const [k, v] of Object.entries(newTypes)) {
+        if (!hiddenColumns.includes(k) && v?.isHidden) {
+          newTypes[k] = { ...v, isHidden: false };
         }
       }
 
@@ -235,7 +245,9 @@ export const useConcreteIntegration = (
 
   return {
     stage,
-    onClose: popSidebar,
+    onClose: () => {
+      setSidebar({ type: 'integrations' });
+    },
     connectionProps,
     onContinue,
     onBack,

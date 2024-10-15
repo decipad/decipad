@@ -1,4 +1,8 @@
-import { dateSpecificityToWasm, Importer } from '@decipad/compute-backend-js';
+import {
+  dateSpecificityToWasm,
+  DeciType,
+  Importer,
+} from '@decipad/compute-backend-js';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
@@ -207,27 +211,29 @@ export abstract class Runner<
 
       importOptions: {
         column_types: Object.fromEntries(
-          Object.entries(this._types).map(([k, v]) => {
-            if (!v || !v.type) return [k, { type: 'string' }];
-            const { type: t } = v;
-            switch (t.kind) {
-              case 'date':
-                return [
-                  k,
-                  {
-                    type: t.kind,
-                    specificity: dateSpecificityToWasm(t.date),
-                  },
-                ];
-              case 'number':
-                return [k, { type: t.kind }];
-              case 'string':
-              case 'boolean':
-                return [k, { type: t.kind }];
-              default:
-                return [k, { type: 'string' }];
-            }
-          })
+          Object.entries(this._types)
+            .map(([k, v]) => {
+              if (!v || !v.type) return undefined;
+              const { type: t } = v;
+              switch (t.kind) {
+                case 'date':
+                  return [
+                    k,
+                    {
+                      type: t.kind,
+                      specificity: dateSpecificityToWasm(t.date),
+                    },
+                  ];
+                case 'number':
+                  return [k, { type: t.kind }];
+                case 'string':
+                case 'boolean':
+                  return [k, { type: t.kind }];
+                default:
+                  return [k, { type: 'string' }];
+              }
+            })
+            .filter((i): i is [string, DeciType] => !!i)
         ),
       },
       metaColumnOptions: Object.fromEntries(
@@ -283,6 +289,9 @@ export abstract class Runner<
     return pushResultNameChange(computer, this.id, newName, {
       type: 'table',
       columnNameToIds: this.nameToColumnId ?? {},
+      columnsToHide: Object.entries(this._types)
+        .filter(([, v]) => v?.isHidden)
+        .map(([k]) => k),
     });
   }
 }

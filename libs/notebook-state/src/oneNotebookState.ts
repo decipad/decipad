@@ -467,6 +467,7 @@ export const createNotebookStore = (
         }
 
         let height = h;
+
         if (height < MIN_DATA_DRAWER_HEIGHT) {
           height = MIN_DATA_DRAWER_HEIGHT;
         }

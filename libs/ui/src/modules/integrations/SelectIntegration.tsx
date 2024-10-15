@@ -30,7 +30,7 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
           icon={i.icon}
           enabled={i.enabled}
           onExecute={() => onSelectIntegration(i.type)}
-          data-testId={`select-integration:${i.title}`}
+          testId={`select-integration:${i.title}`}
         />
       );
     })}

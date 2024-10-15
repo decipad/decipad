@@ -108,6 +108,8 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
 
 export const DataDrawerDragWrapper = styled.div<{ height: number }>(
   (props) => ({
+    // 400px = notebook height
+    maxHeight: 'calc(100svh - 400px)',
     height: props.height,
     overflow: 'hidden',
 

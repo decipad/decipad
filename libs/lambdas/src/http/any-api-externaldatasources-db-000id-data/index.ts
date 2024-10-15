@@ -8,6 +8,39 @@ import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import type { ExternalDataSourceRecord } from '../../types';
 
+const fetchSecrets = async (
+  workspaceId: string
+): Promise<Record<string, string>> => {
+  const data = await tables();
+  return Object.fromEntries(
+    (
+      await data.secrets.query({
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':workspace_id': workspaceId,
+        },
+      })
+    ).Items.map((secret) => {
+      return [secret.name, secret.secret];
+    })
+  );
+};
+
+const replaceWithSecrets = (
+  template: string,
+  secrets: Record<string, string>
+): string => {
+  if (!template) {
+    return template;
+  }
+  const cTemplate = Handlebars.compile(template, {
+    strict: true,
+    preventIndent: true,
+  });
+  return cTemplate({ secrets });
+};
+
 const notebook = resource('notebook');
 const workspace = resource('workspace');
 
@@ -19,6 +52,7 @@ const fetchExternalDataSource = async (
 };
 
 export const handler = handle(async (event, user) => {
+  console.log('made it to handler');
   const externalDataSourceId = getDefined(getDefined(event.pathParameters).id);
   const externalDataSource = await fetchExternalDataSource(
     externalDataSourceId
@@ -51,14 +85,24 @@ export const handler = handle(async (event, user) => {
   if (event.isBase64Encoded && requestBody) {
     requestBody = Buffer.from(requestBody, 'base64').toString('utf8');
   }
+  const secrets = externalDataSource.workspace_id
+    ? await fetchSecrets(externalDataSource.workspace_id)
+    : {};
+
+  const requestBodyWithSecrets =
+    requestBody && replaceWithSecrets(requestBody, secrets);
+
   return {
     statusCode: 200,
     headers: {
       'Content-Type': 'application/json',
     },
     body: stringify(
-      requestBody
-        ? await runUserQuery(externalDataSource.externalId, requestBody)
+      requestBodyWithSecrets
+        ? await runUserQuery(
+            externalDataSource.externalId,
+            requestBodyWithSecrets
+          )
         : {
             url: app().urlBase + event.rawPath,
             ...(await pingDatabase(externalDataSource.externalId)),

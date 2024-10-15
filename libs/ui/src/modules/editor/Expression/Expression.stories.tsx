@@ -1,7 +1,7 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { Expression } from './Expression';
 
-const args = {
+const _args = {
   children: <span>children here</span>,
   error: {
     message: 'some error',
@@ -13,16 +13,18 @@ const args = {
 export default {
   title: 'Molecules / Editor / Input / Expression',
   component: Expression,
-} as Meta<typeof args>;
+} as Meta<typeof _args>;
 
-export const Normal: StoryFn<typeof args> = (props) => (
+export const Normal: StoryFn<typeof _args> = (props) => (
   <Expression {...props} />
 );
 Normal.args = {
   children: <span>1 m/s</span>,
 };
 
-export const Error: StoryFn<typeof args> = (props) => <Expression {...props} />;
+export const Error: StoryFn<typeof _args> = (props) => (
+  <Expression {...props} />
+);
 Error.args = {
   children: <span>Boinkster</span>,
   error: {
@@ -31,7 +33,7 @@ Error.args = {
   },
 };
 
-export const Placeholder: StoryFn<typeof args> = (props) => (
+export const Placeholder: StoryFn<typeof _args> = (props) => (
   <Expression {...props} />
 );
 Placeholder.args = {

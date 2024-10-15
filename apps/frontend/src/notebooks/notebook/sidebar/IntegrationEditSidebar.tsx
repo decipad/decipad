@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useMemo } from 'react';
 import { SidebarComponentProps } from './types';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -13,27 +14,31 @@ const IntegrationEditSidebar: FC<SidebarComponentProps> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
-  const integrationBlockId = useNotebookMetaData((s) => s.integrationBlockId);
+  const [sidebar, popSidebar] = useNotebookMetaData((s) => [
+    s.sidebarComponent,
+    s.popSidebar,
+  ]);
+
   const findNode = useGlobalFindNode();
-  assert(findNode != null, 'unreachable. Find node is always defined here.');
+
+  const integrationBlock = useMemo(() => {
+    assert(findNode != null, 'unreachable. Find node is always defined here.');
+    return findNode(
+      (n) => n.id === (sidebar.type === 'integrations' && sidebar.blockId)
+    );
+  }, [sidebar, findNode]);
 
   const workspaceId = meta.data?.getPadById?.workspace?.id;
   if (workspaceId == null) {
     return <>Sorry, you cannot use integrations right now.</>;
   }
 
-  const integrationBlock = findNode((n) => n.id === integrationBlockId);
-
   if (
     integrationBlock == null ||
     integrationBlock.type !== ELEMENT_INTEGRATION
   ) {
-    return (
-      <>
-        Sorry, but we don't know which integration you are editing, please
-        contact support.
-      </>
-    );
+    popSidebar();
+    return null;
   }
 
   assertElementType(integrationBlock, ELEMENT_INTEGRATION);

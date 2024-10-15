@@ -37,11 +37,14 @@ impl Import for GSheets {
             true => data
                 .values
                 .iter_mut()
-                .filter_map(|rows| {
-                    rows.pop_front().map(|header| match header {
-                        serde_json::Value::String(str) => str,
-                        _ => header.to_string(),
-                    })
+                .enumerate()
+                .map(|(i, rows)| {
+                    rows.pop_front()
+                        .map(|header| match header {
+                            serde_json::Value::String(str) => str,
+                            _ => header.to_string(),
+                        })
+                        .unwrap_or_else(|| idx_to_alphabetic(i))
                 })
                 .collect(),
             false => (0..data.values.len())

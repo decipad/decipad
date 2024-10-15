@@ -25,7 +25,6 @@ interface CodeEditorProps {
 }
 
 const logDetailHeight = 120;
-const editorHeight = 252;
 
 export const Logs: FC<{ logs: Array<TExecution> }> = ({ logs }) => {
   if (logs.length === 0) {
@@ -114,10 +113,11 @@ export const CodeEditor: FC<CodeEditorProps> = ({
         : []),
     ],
     lang,
-    height: `${editorHeight + logDetailHeight}px`,
     theme: themeStore().theme ? 'dark' : 'light',
     onChange: handleCode,
-
+    height: '100%',
+    maxHeight: '100%',
+    minHeight: '100%',
     basicSetup: isE2E
       ? false
       : {
@@ -142,8 +142,16 @@ export const CodeEditor: FC<CodeEditorProps> = ({
 
 const mainStyles = css(jsCode, {
   width: '100%',
+
+  // cursed??? Sets the height to 100% and respects flex properties
+  height: 0,
+  flexGrow: 1,
+
   borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderDefault')}`,
+  '> div:first-of-type': {
+    height: '100%',
+  },
   '.cm-focused': {
     outline: 0,
   },

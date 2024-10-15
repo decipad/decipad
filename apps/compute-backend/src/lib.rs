@@ -213,7 +213,7 @@ impl ComputeBackend {
         };
         let start_usize = start as usize;
 
-        assert!(start_usize < end_usize);
+        assert!(start_usize <= end_usize);
 
         Some(serialize_result(DeciResult::Column(
             number_column[start_usize..end_usize].to_vec(),

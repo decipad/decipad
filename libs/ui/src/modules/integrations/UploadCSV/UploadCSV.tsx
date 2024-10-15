@@ -49,7 +49,9 @@ export const UploadCSV: FC<{
               align="center"
               trigger={
                 <div>
-                  <Button type={type ?? 'primary'}>{text ?? 'Add CSV'}</Button>
+                  <Button testId="add-csv" type={type ?? 'primary'}>
+                    {text ?? 'Add CSV'}
+                  </Button>
                 </div>
               }
             >

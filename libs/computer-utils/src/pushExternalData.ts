@@ -85,28 +85,62 @@ export async function pushExternalData(
 
   externalDataMap.set(blockId, computerResult);
 
-  // TODO
-  const tableResult = computerResult as Result.Result<'table'>;
+  if (computerResult.type.kind === 'table') {
+    for (const [index, [columnName, columnType]] of zip(
+      computerResult.type.columnNames,
+      computerResult.type.columnTypes
+    ).entries()) {
+      const columnId = getColumnId(
+        blockId,
+        columnNameToId[columnName] ?? columnName
+      );
 
-  for (const [index, [columnName, columnType]] of zip(
-    tableResult.type.columnNames,
-    tableResult.type.columnTypes
-  ).entries()) {
-    const columnId = getColumnId(
-      blockId,
-      columnNameToId[columnName] ?? columnName
-    );
-
-    externalDataMap.set(columnId, {
-      type: serializeType(
-        buildType.column(deserializeType(columnType), variableName, index)
-      ),
-      value: tableResult.value[index],
-      meta: tableResult.meta,
-    });
+      externalDataMap.set(columnId, {
+        type: serializeType(
+          buildType.column(deserializeType(columnType), variableName, index)
+        ),
+        value: (computerResult.value as Result.Result<'table'>['value'])[index],
+        meta: computerResult.meta,
+      });
+    }
   }
 
   return computer.pushComputeDelta({
     external: { upsert: externalDataMap },
+  });
+}
+
+export async function pushDeleteExternalData(
+  computer: Computer,
+  blockId: string,
+  columnNameToId: Record<string, string | undefined> = {}
+): Promise<void> {
+  const externalDataIds: string[] = [blockId];
+
+  const computerResult = computer.getBlockIdResult(blockId);
+  if (computerResult == null) {
+    return;
+  }
+
+  if (computerResult.type === 'identified-error') {
+    return computer.pushComputeDelta({ program: { remove: [blockId] } });
+  }
+
+  const { result } = computerResult;
+
+  if (result.type.kind === 'table') {
+    for (const columnName of result.type.columnNames) {
+      const columnId = getColumnId(
+        blockId,
+        columnNameToId[columnName] ?? columnName
+      );
+
+      externalDataIds.push(columnId);
+    }
+  }
+
+  return computer.pushComputeDelta({
+    external: { remove: externalDataIds },
+    program: { remove: [blockId] },
   });
 }

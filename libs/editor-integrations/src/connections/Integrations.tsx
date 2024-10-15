@@ -50,7 +50,6 @@ type DataDrawerButtonProps = {
 const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   type,
   onContinue,
-  onBack,
   canContinue,
 }) => {
   switch (type) {
@@ -63,7 +62,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
             disabled={!(canContinue ?? true)}
             testId="integration-modal-continue"
           >
-            Continue
+            Add
           </Button>
         </DataDrawerButtonWrapper>
       );
@@ -82,20 +81,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-const PortalledDataDrawerButtons: FC<DataDrawerButtonProps> = (props) => {
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
-  if (!isDataDrawerOpen) {
-    return null;
-  }
-
-  return createPortal(
-    <DataDrawerButtons {...props} />,
-    document.getElementById('data-drawer-content')!
-  );
-};
-
-const PortalledPreview: FC<ConnectionProps> = ({
+export const PortalledPreview: FC<ConnectionProps> = ({
   varName,
   id,
   type,
@@ -105,17 +91,9 @@ const PortalledPreview: FC<ConnectionProps> = ({
   onChangeColumnName,
   onToggleHideColumn,
   hiddenColumns,
-  stage,
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
-
-  if (
-    (runner.type === 'code' || runner.type == 'mySql') &&
-    stage === 'connect'
-  ) {
-    return null;
-  }
 
   if (res == null || id == null) {
     return <EmptyDataSet />;
@@ -162,6 +140,7 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
           <div>
             <p>Use first row as header</p>
             <Toggle
+              variant="small-toggle"
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
@@ -188,7 +167,10 @@ const Preview: FC<ConnectionProps> = (props) => {
     <>
       <SidebarPreviewActions {...props} />
       {createPortal(
-        <PortalledPreview {...props} />,
+        !(
+          (props.runner.type === 'code' || props.runner.type === 'mySql') &&
+          props.stage === 'connect'
+        ) && <PortalledPreview {...props} />,
         document.getElementById('data-drawer-content')!
       )}
     </>
@@ -196,7 +178,7 @@ const Preview: FC<ConnectionProps> = (props) => {
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onClose, connectionProps, onContinue, onBack } =
+  const { onClose, connectionProps, onContinue } =
     useConcreteIntegration(props);
 
   useOpenDataDrawer();
@@ -339,14 +321,15 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   );
 
   const [search, setSearch] = useState('');
+  const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const integrations = useMemo(
     () =>
       IntegrationList.filter(
         (i) =>
-          search.length == 0 || i.title.toLowerCase().indexOf(search) !== -1
+          search.length === 0 || i.title.toLowerCase().indexOf(search) !== -1
       ),
-    [IntegrationList, search]
+    [search]
   );
 
   const dataSets = useWorkspaceDatasets(props.workspaceId);
@@ -354,7 +337,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     () =>
       dataSets.filter(
         (set) =>
-          search.length == 0 ||
+          search.length === 0 ||
           (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name)
             .toLowerCase()
             .indexOf(search) !== -1
@@ -389,25 +372,28 @@ export const Integrations: FC<IntegrationProps> = (props) => {
             <p>All services</p>
             <SelectIntegration
               integrations={integrations}
-              onSelectIntegration={setConnectionType}
+              onSelectIntegration={(type) => {
+                setExistingDataset(undefined);
+                setConnectionType(type);
+              }}
             />
           </AllServicesWrapper>
         )}
-        {integrations.length + filteredDataSets.length == 0 && (
+        {integrations.length + filteredDataSets.length === 0 && (
           <p>No integrations found!</p>
         )}
       </EmptyWrapper>
     );
-    // <SelectIntegration
-    //  integrations={IntegrationList}
-    //  onSelectIntegration={setConnectionType}
-    /// >
   }
 
   return (
     <ConcreteIntegration
       {...props}
-      onReset={() => setConnectionType(undefined)}
+      onReset={() => {
+        setExistingDataset(undefined);
+        setConnectionType(undefined);
+        setSidebar({ type: 'integrations' });
+      }}
       connectionType={connectionType}
       existingDataset={existingDataset}
     />
