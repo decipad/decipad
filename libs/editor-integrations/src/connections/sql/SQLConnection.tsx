@@ -64,13 +64,11 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
     </div>
   );
 };
-const AVAILABLE_TABS: {
-  id: string;
-  label: string;
-}[] = [
+const AVAILABLE_TABS = [
   { id: 'code', label: 'Code' },
   { id: 'preview', label: 'Preview' },
 ] as const;
+
 export const SQLConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;
   assertInstanceOf(runner, SQLRunner);
