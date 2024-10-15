@@ -6,7 +6,10 @@ import { SafeJs } from '@decipad/safejs';
 import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { importFromJSONAndCoercions } from '@decipad/import';
-import { pushResultToComputer } from '@decipad/computer-utils';
+import {
+  getVariablesFromComputer,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { Result, Unknown } from '@decipad/language-interfaces';
 
@@ -51,36 +54,10 @@ export class CodeRunner extends Runner<T, O> {
   }
 
   private getComputerVariables(computer: Computer): Record<string, any> {
-    const notebookResults = computer.results$.get();
-    const resultMap: Record<string, any> = {};
-
-    for (const res of Object.values(notebookResults.blockResults)) {
-      if (res.type === 'identified-error') {
-        continue;
-      }
-
-      const varName = computer.getSymbolDefinedInBlock(res.id);
-      if (varName == null) {
-        continue;
-      }
-
-      switch (res.result.type.kind) {
-        case 'string':
-        case 'boolean': {
-          resultMap[varName] = res.result.value?.valueOf();
-          break;
-        }
-        case 'number': {
-          const [, valOf] = safeNumberForPrecision(
-            res.result.value as DeciNumber
-          );
-          resultMap[varName] = valOf;
-          break;
-        }
-      }
-    }
-
-    return resultMap;
+    const variables = getVariablesFromComputer(computer);
+    return Object.fromEntries(
+      Object.entries(variables).map(([k, [_type, value]]) => [k, value])
+    );
   }
   override async import(): Promise<string> {
     assert(this.name !== undefined);
@@ -115,3 +92,4 @@ export class CodeRunner extends Runner<T, O> {
     return this.id;
   }
 }
+
