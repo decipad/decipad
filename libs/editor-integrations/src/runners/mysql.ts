@@ -3,6 +3,7 @@ import { Options, Runner } from './runner';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { getNotebookStore } from '@decipad/notebook-state';
+import { applyToTemplate } from '../utils/applyToTemplate';
 
 /** Matches on `{{var_name}}` etc. */
 export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
@@ -30,59 +31,14 @@ export class SQLRunner extends Runner<T, O> {
     };
   }
 
-  private injectedQuery(): string {
-    const options = this.assertedOptions();
-    const computer = getNotebookStore(this.padId).getState().computer!;
-
-    const variables = getVariablesFromComputer(computer);
-    const identifiers = [...options.runner.query.matchAll(varIdentifierRegex)];
-
-    return identifiers.reduceRight((query, identifier) => {
-      const offset = identifier.index;
-      if (offset === undefined) {
-        return query;
-      }
-      const variableName = identifier[1];
-      const variable = variables[variableName];
-      if (!variable) {
-        throw new Error(`Variable ${variable} is not defined.`);
-      }
-      const fullMatch = identifier[0];
-
-      let variableString: string;
-      switch (typeof variable) {
-        case 'string': {
-          variableString = `'${variable.replace(/'/g, "''")}'`;
-          break;
-        }
-        case 'number':
-        case 'boolean': {
-          variableString = variable.toString();
-          break;
-        }
-        case 'object': {
-          if ((variable as any) instanceof Date) {
-            variableString = `'${(variable as Date).toISOString()}'`;
-            break;
-          }
-
-          throw new Error(`Variable ${variableName} has wrong type.`);
-        }
-        default: {
-          throw new Error(`Variable ${variableName} has wrong type.`);
-        }
-      }
-
-      return `${query.slice(0, offset)}${variableString}${query.slice(
-        offset + fullMatch.length
-      )}`;
-    }, options.runner.query);
-  }
-
   protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
+
+    const computer = getNotebookStore(this.padId!).getState().computer!;
+    const variables = getVariablesFromComputer(computer);
+
     const res = await fetch(options.runner.url, {
-      body: this.injectedQuery(),
+      body: applyToTemplate(options.runner.query, variables),
       method: 'POST',
     });
 
