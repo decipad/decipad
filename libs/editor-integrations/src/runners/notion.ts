@@ -34,7 +34,7 @@ export class NotionRunner extends Runner<T, O> {
     const json = await res.json();
 
     if (res.status !== 200) {
-      console.log('failed to get notion data: ', json);
+      console.error('failed to get notion data: ', json);
       throw new Error(
         `Failed to fetch Notion data - got status code ${res.status}`
       );
