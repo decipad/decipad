@@ -79,13 +79,22 @@ export class SQLRunner extends Runner<T, O> {
     }, options.runner.query);
   }
 
-  protected fetchData(): Promise<Uint8Array> {
+  protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
-    return fetch(options.runner.url, {
+    const res = await fetch(options.runner.url, {
       body: this.injectedQuery(),
       method: 'POST',
-    })
-      .then((res) => res.arrayBuffer())
-      .then((res) => new Uint8Array(res));
+    });
+
+    if (res.status !== 200) {
+      const msg = (await res.json()) || {};
+      throw new Error(
+        `Failed to fetch SQL data - ${
+          msg.message ?? `got status ${res.status}`
+        }`
+      );
+    }
+
+    return res.arrayBuffer().then((res) => new Uint8Array(res));
   }
 }
