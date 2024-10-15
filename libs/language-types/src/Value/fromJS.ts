@@ -14,7 +14,7 @@ type ValidFromJSArg =
   | Date
   | DeciNumberBase
   | FunctionValue
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // eslint-disable-next-line @typescript-eslint/ban-types
   | Function;
 
 export type FromJSArg =
