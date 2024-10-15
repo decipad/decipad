@@ -1,9 +1,6 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   Button,
-  ContentEditableInput,
-  EmptyDataSet,
-  LiveCode,
   S,
   SearchFieldWithDropdown,
   SelectIntegration,
@@ -244,10 +241,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>

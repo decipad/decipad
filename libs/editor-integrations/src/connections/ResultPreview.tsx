@@ -1,6 +1,13 @@
 import type { Result } from '@decipad/language-interfaces';
 import { ReactNode, type FC } from 'react';
-import { CodeResult, ContentEditableInput, EmptyDataSet, LiveCode, LoadingIndicator, VariableTypeMenu } from '@decipad/ui';
+import {
+  CodeResult,
+  ContentEditableInput,
+  EmptyDataSet,
+  LiveCode,
+  LoadingIndicator,
+  VariableTypeMenu,
+} from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
 import {
   ChangeVariableTypeButton,
