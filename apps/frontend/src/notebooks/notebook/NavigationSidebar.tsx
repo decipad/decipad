@@ -39,6 +39,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   workspaces,
   actions,
 }) => {
+  const passedController = docsync as unknown as EditorController;
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
   const { data, fetching } = result;
   const isFetching = fetching || !data;
@@ -74,9 +75,26 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
       catalogDebounceTimeMs,
       useCallback(
         (_items: AutocompleteName[]) => {
-          return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
+          const mappedItems = _items.map((_item) => {
+            const elementFromBlockId = passedController.findNodeById(
+              _item.blockId ?? ''
+            );
+
+            console.log('elementFromBlockId: ', elementFromBlockId);
+            return {
+              ..._item,
+              blockType: elementFromBlockId?.type,
+              integrationBlockType: elementFromBlockId?.integrationType
+                ? elementFromBlockId?.integrationType?.type
+                : undefined,
+            };
+          });
+
+          return catalog
+            ? catalog(selectCatalogNames(mappedItems).map(toVar))
+            : [];
         },
-        [catalog]
+        [catalog, passedController]
       )
     )
     .filter((item) => itemsTypesForNumberCatalog.includes(item.type));

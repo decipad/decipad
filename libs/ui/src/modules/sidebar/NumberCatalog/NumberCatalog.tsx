@@ -13,7 +13,7 @@ export type NumberCatalogItemType = {
   type: 'h2' | 'h3' | 'var';
   currentTab: boolean;
   dataTab: boolean;
-
+  integrationBlockType?: string;
   isSelected?: boolean;
 };
 
@@ -50,6 +50,7 @@ export const NumberCatalog = ({
             onClick={() => editVariable(item.blockId)}
             isDataTab={item.dataTab}
             isSelected={item.isSelected}
+            integrationBlockType={item.integrationBlockType}
           />
         );
       default:

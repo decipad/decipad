@@ -9,6 +9,7 @@ import { cssVar, p14Medium } from '../../../primitives';
 import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
 import { isTable } from '@decipad/computer-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface NumberProps {
   name: string;
@@ -19,6 +20,7 @@ interface NumberProps {
   isDataTab?: boolean;
 
   isSelected?: boolean;
+  integrationBlockType?: string;
 }
 
 export const NumberCatalogItem = ({
@@ -27,7 +29,7 @@ export const NumberCatalogItem = ({
   onDragStart,
   onDragEnd,
   onClick,
-
+  integrationBlockType,
   isSelected = false,
 }: NumberProps) => {
   const computer = useComputer();
@@ -63,6 +65,9 @@ export const NumberCatalogItem = ({
 
   const displayResultType = (res: Result.Result) => {
     if (isTable(res.type)) {
+      if (isFlagEnabled('NAV_SIDEBAR') && integrationBlockType) {
+        return integrationBlockType;
+      }
       return 'Table';
     }
 

@@ -15,6 +15,21 @@ export type FormulaGroup =
   | 'Trigonometric'
   | 'Units';
 
+type IntegrationTypes =
+  | 'decipad'
+  | 'gsheets'
+  | 'notion'
+  | 'csv'
+  | 'json'
+  | 'postgresql'
+  | 'mysql'
+  | 'mssql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mariadb'
+  | 'bigquery';
+
 export interface AutocompleteName<
   Kind extends SerializedType['kind'] = SerializedType['kind']
 > {
@@ -29,6 +44,8 @@ export interface AutocompleteName<
   blockId?: string;
   columnId?: string;
   isLocal?: boolean;
+  blockType?: string;
+  integrationBlockType?: string; //IntegrationTypes;
 }
 
 export interface AutocompleteNameWithSerializedType<
