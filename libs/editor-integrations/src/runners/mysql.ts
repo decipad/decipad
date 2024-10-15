@@ -1,15 +1,16 @@
-import { assert } from '@decipad/utils';
+import { assert, assertInstanceOf } from '@decipad/utils';
 import { Options, Runner } from './runner';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { getNotebookStore } from '@decipad/notebook-state';
-import { applyToTemplate } from '../utils/applyToTemplate';
+import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 
 /** Matches on `{{var_name}}` etc. */
 export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
 
 type T = 'mySql';
 type O = Omit<IntegrationTypes.SQLBlockIntegration, 'type'>;
+
 export class SQLRunner extends Runner<T, O> {
   public readonly type = 'mySql' as const;
 
@@ -31,14 +32,64 @@ export class SQLRunner extends Runner<T, O> {
     };
   }
 
+  private getQueryWithParameters(): string {
+    const computer = getNotebookStore(this.padId!).getState().computer!;
+
+    const options = this.assertedOptions();
+
+    let { query } = options.runner;
+
+    const parameters = options.runner.query.matchAll(varIdentifierRegex);
+    const parametersMap = options.runner.parameters;
+
+    for (const [bracedParameter, parameter] of parameters) {
+      assert(parametersMap != null);
+
+      const blockId = parametersMap[parameter];
+      const computerResult = computer.getBlockIdResult(blockId);
+      assert(
+        computerResult != null && computerResult.type !== 'identified-error'
+      );
+
+      const { result } = computerResult;
+
+      switch (result.type.kind) {
+        case 'boolean':
+          assert(typeof result.value === 'boolean');
+          query = query.replaceAll(bracedParameter, String(result.value));
+          break;
+        case 'number':
+          assertInstanceOf(result.value, DeciNumber);
+          const [, numberValue] = safeNumberForPrecision(result.value);
+
+          query = query.replaceAll(bracedParameter, String(numberValue));
+          break;
+        case 'string':
+          assert(typeof result.value === 'string');
+          query = query.replaceAll(bracedParameter, `'${result.value}'`);
+
+          break;
+        case 'date':
+          assert(typeof result.value !== 'bigint');
+          const date = new Date(Number(result.value));
+
+          query = query.replaceAll(bracedParameter, `'${date.toISOString()}'`);
+          break;
+        default:
+          throw new Error(
+            'Cannot use any other type in query parameterisation.'
+          );
+      }
+    }
+
+    return query;
+  }
+
   protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
 
-    const computer = getNotebookStore(this.padId!).getState().computer!;
-    const variables = getVariablesFromComputer(computer);
-
     const res = await fetch(options.runner.url, {
-      body: applyToTemplate(options.runner.query, variables),
+      body: this.getQueryWithParameters(),
       method: 'POST',
     });
 
@@ -54,3 +105,4 @@ export class SQLRunner extends Runner<T, O> {
     return res.arrayBuffer().then((arr) => new Uint8Array(arr));
   }
 }
+

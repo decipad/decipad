@@ -1,24 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Computer } from '@decipad/computer-interfaces';
 import {
-  Boolean,
-  Date as DeciDate,
-  Number,
-  SerializedType,
-  String,
+  Boolean as BooleanType,
+  Number as NumberType,
+  String as StringType,
+  Date as DateType,
 } from '@decipad/language-interfaces';
 import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 import { assert, assertInstanceOf } from '@decipad/utils';
 
 type VarName = string;
 
-type ComputerVariable = {
+export type ComputerVariable = {
   blockId: string;
 } & (
-  | { type: Number; value: number }
-  | { type: Boolean; value: boolean }
-  | { type: String; value: string }
-  | { type: DeciDate; value: Date }
+  | { type: BooleanType; value: boolean }
+  | { type: NumberType; value: number }
+  | { type: StringType; value: string }
+  | { type: DateType; value: Date }
 );
 
 export const getVariablesFromComputer = (

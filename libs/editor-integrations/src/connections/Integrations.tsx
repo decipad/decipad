@@ -10,7 +10,7 @@ import {
   Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import type { Dispatch, FC, ReactNode, SetStateAction } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
@@ -26,7 +26,6 @@ import {
   ConcreteIntegrationProps,
   ConnectionProps,
   IntegrationProps,
-  Parameter,
 } from './types';
 import {
   ActiveDataSetsWrapper,
@@ -399,3 +398,4 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
+

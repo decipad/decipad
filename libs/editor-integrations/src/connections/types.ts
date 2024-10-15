@@ -6,12 +6,7 @@ import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Dataset, TExecution } from '@decipad/interfaces';
 import { Runner } from '../runners/runner';
 import { Dispatch, SetStateAction } from 'react';
-
-export type Parameter = {
-  name: string;
-  type: 'date' | 'string' | 'number' | 'boolean' | undefined;
-  variableName: string | undefined;
-};
+import { getVariablesFromComputer } from '@decipad/computer-utils';
 
 export interface ConnectionProps {
   workspaceId: string;
@@ -41,9 +36,17 @@ export interface ConnectionProps {
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
 
-  sqlQueryParameters: Parameter[];
-  setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
-  sqlParameterisableVariables: Record<string, any>;
+  /**
+   * CodeMirror parameter name to actual block id.
+   * If the variable name is missing in the notebook (not defined),
+   * we set the record to undefined.
+   * */
+  sqlQueryParameters: Record<string, string | null>;
+  setSqlQueryParameters: Dispatch<
+    SetStateAction<Record<string, string | null>>
+  >;
+
+  sqlParameterisableVariables: ReturnType<typeof getVariablesFromComputer>;
 }
 
 export type IntegrationProps =

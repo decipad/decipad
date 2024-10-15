@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import type { ConnectionProps, Parameter } from '../types';
+import type { ConnectionProps } from '../types';
 import { useCallback, useState } from 'react';
 import {
   CodeEditor,
@@ -125,28 +125,45 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
             code={query}
             setCode={(q) => {
               const identifiers = q.matchAll(varIdentifierRegex);
-              const matchStrings = new Set(
+              const matchedQueryParameters = new Set(
                 [...identifiers].map((match) => {
                   return match[1];
                 })
               );
 
-              const parameters = [...matchStrings].map((str): Parameter => {
-                const existingParameter = sqlQueryParameters.find(
-                  ({ name: n }) => n === str
-                );
-                return {
-                  name: str,
-                  type: undefined,
-                  variableName: existingParameter?.variableName,
-                };
-              });
-
               debugger;
 
-              runner.setOptions({ runner: { query: q } });
+              const definedParameters: Record<string, string> = {};
+              const newParameters: Record<string, string | null> = {};
 
-              setSqlQueryParameters(parameters);
+              for (const queryParameter of matchedQueryParameters) {
+                if (queryParameter in sqlQueryParameters) {
+                  // Already existed in parameters.
+                  // Copy it over to the new record.
+                  newParameters[queryParameter] =
+                    sqlQueryParameters[queryParameter]!;
+
+                  definedParameters[queryParameter] =
+                    sqlQueryParameters[queryParameter]!;
+                } else {
+                  // If we don't find this variable name in the parameterisable variable,
+                  // this means it isn't defined in the notebook. Let's assign an undefined to it.
+
+                  const maybeBlockId =
+                    sqlParameterisableVariables[queryParameter]?.blockId;
+
+                  newParameters[queryParameter] = maybeBlockId ?? null;
+                  if (maybeBlockId != null) {
+                    definedParameters[queryParameter] = maybeBlockId;
+                  }
+                }
+              }
+
+              runner.setOptions({
+                runner: { query: q, parameters: definedParameters },
+              });
+
+              setSqlQueryParameters(newParameters);
               setQuery(q);
             }}
             lang="sql"

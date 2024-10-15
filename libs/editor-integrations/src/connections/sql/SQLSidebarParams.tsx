@@ -1,70 +1,47 @@
-import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
+import { FC } from 'react';
 import styled from '@emotion/styled';
 import { OptionsList } from '@decipad/ui';
-import { Parameter } from '../types';
+import { ConnectionProps } from '../types';
 
-type SqlParamsProps = {
-  sqlQueryParameters: Parameter[];
-  setSqlQueryParameters: Dispatch<SetStateAction<Parameter[]>>;
-  sqlParameterisableVariables: Record<string, any>;
-};
-
-export const SqlParams = ({
+export const SqlParams: FC<
+  Pick<
+    ConnectionProps,
+    | 'sqlQueryParameters'
+    | 'setSqlQueryParameters'
+    | 'sqlParameterisableVariables'
+  >
+> = ({
   sqlQueryParameters,
   setSqlQueryParameters,
   sqlParameterisableVariables,
-}: SqlParamsProps) => {
-  const prevSqlQueryParameters = useRef(
-    sqlQueryParameters.map(({ name: n }) => n)
-  );
-  useEffect(() => {
-    const changedParams = sqlQueryParameters.filter(
-      ({ name: n }) => !prevSqlQueryParameters.current.includes(n)
-    );
-    if (changedParams.length === 0) {
-      return;
-    }
-    const changedParamsWithVariableName = changedParams.filter(({ name: n }) =>
-      Object.keys(sqlParameterisableVariables).includes(n)
-    );
-    setSqlQueryParameters((params) => {
-      return params.map((param) => {
-        return changedParamsWithVariableName.includes(param)
-          ? { ...param, variableName: param.name }
-          : param;
-      });
-    });
-
-    prevSqlQueryParameters.current = sqlQueryParameters.map(({ name: n }) => n);
-  }, [sqlQueryParameters]);
-
+}) => {
   return (
     <ParamsContainer>
-      {sqlQueryParameters.map((parameter) => (
-        <ParamContainer>
-          <div>{parameter.name}</div>
-          <OptionsList
-            name={parameter.variableName ?? undefined}
-            label="Select Value"
-            selections={Object.keys(sqlParameterisableVariables).map(
-              (varName) => ({
-                name: varName,
-                id: varName,
-              })
-            )}
-            onSelect={({ id }) => {
-              setSqlQueryParameters((params) => {
-                const newParams = params.map((param) => {
-                  return param.name === parameter.name
-                    ? { ...param, variableName: id }
-                    : param;
-                });
-                return newParams;
-              });
-            }}
-          ></OptionsList>
-        </ParamContainer>
-      ))}
+      {Object.entries(sqlQueryParameters)
+        .filter((entry): entry is [string, string] => entry[1] != null)
+        .map(([sqlParamName, blockId]) => (
+          <ParamContainer>
+            <div>{sqlParamName}</div>
+            <OptionsList
+              name={
+                Object.entries(sqlParameterisableVariables).find(
+                  ([_, v]) => v?.blockId === blockId
+                )?.[0] ?? 'Unknown'
+              }
+              label="Select Value"
+              selections={Object.entries(sqlParameterisableVariables).map(
+                ([varName, { blockId }]) => ({ id: blockId, name: varName })
+              )}
+              onSelect={({ id }) => {
+                const newSqlQueryParameters =
+                  structuredClone(sqlQueryParameters);
+                newSqlQueryParameters[sqlParamName] = id;
+
+                setSqlQueryParameters(newSqlQueryParameters);
+              }}
+            ></OptionsList>
+          </ParamContainer>
+        ))}
     </ParamsContainer>
   );
 };
@@ -81,3 +58,4 @@ const ParamContainer = styled.div({
   alignItems: 'center',
   gap: '8px',
 });
+

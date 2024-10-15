@@ -1,7 +1,6 @@
 import {
   ConcreteIntegrationProps,
   ConnectionProps,
-  Parameter,
   UseConcreteIntegrationReturn,
 } from './types';
 import { TExecution } from '@decipad/interfaces';
@@ -202,7 +201,9 @@ export const useConcreteIntegration = (
     }
   };
 
-  const [sqlQueryParameters, setSqlQueryParameters] = useState<Parameter[]>([]);
+  const [sqlQueryParameters, setSqlQueryParameters] = useState<
+    Record<string, string | null>
+  >({});
 
   const connectionProps: ConnectionProps = {
     id: blockId,
@@ -226,8 +227,10 @@ export const useConcreteIntegration = (
     info,
     onExecute,
     onChangeVarName: setVarName,
+
     sqlQueryParameters,
     setSqlQueryParameters,
+
     sqlParameterisableVariables: getVariablesFromComputer(computer),
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
@@ -253,3 +256,4 @@ export const useConcreteIntegration = (
     onBack,
   };
 };
+
