@@ -1,12 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Computer } from '@decipad/computer-interfaces';
+import {
+  Boolean as BooleanType,
+  Number as NumberType,
+  String as StringType,
+  Date as DateType,
+} from '@decipad/language-interfaces';
 import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
+import { assert, assertInstanceOf } from '@decipad/utils';
+
+type VarName = string;
+
+export type ComputerVariable = {
+  blockId: string;
+} & (
+  | { type: BooleanType; value: boolean }
+  | { type: NumberType; value: number }
+  | { type: StringType; value: string }
+  | { type: DateType; value: Date }
+);
 
 export const getVariablesFromComputer = (
   computer: Computer
-): Record<string, any> => {
+): Record<VarName, ComputerVariable> => {
   const notebookResults = computer.results$.get();
-  const resultMap: Record<string, any> = {};
+  const resultMap: Record<VarName, ComputerVariable> = {};
 
   for (const res of Object.values(notebookResults.blockResults)) {
     if (res.type === 'identified-error') {
@@ -18,28 +36,45 @@ export const getVariablesFromComputer = (
       continue;
     }
 
-    switch (res.result.type.kind) {
+    const { result, id: blockId } = res;
+
+    switch (result.type.kind) {
       case 'string':
+        assert(typeof result.value === 'string');
+        resultMap[varName] = {
+          blockId,
+          type: result.type,
+          value: result.value,
+        };
+        break;
       case 'boolean': {
-        resultMap[varName] = res.result.value?.valueOf();
+        assert(typeof result.value === 'boolean');
+        resultMap[varName] = {
+          blockId,
+          type: result.type,
+          value: result.value,
+        };
         break;
       }
       case 'number': {
-        const [, valOf] = safeNumberForPrecision(
-          res.result.value as DeciNumber
-        );
-        resultMap[varName] = valOf;
+        assertInstanceOf(result.value, DeciNumber);
+        const [, numberValue] = safeNumberForPrecision(result.value);
+        resultMap[varName] = {
+          blockId,
+          type: result.type,
+          value: numberValue,
+        };
         break;
       }
       case 'date': {
-        if (typeof res.result.value !== 'bigint') {
-          break;
-        }
+        assert(typeof res.result.value !== 'bigint');
+
         const date = new Date(Number(res.result.value));
-        resultMap[varName] = date;
+        resultMap[varName] = { blockId, type: result.type, value: date };
       }
     }
   }
 
   return resultMap;
 };
+
