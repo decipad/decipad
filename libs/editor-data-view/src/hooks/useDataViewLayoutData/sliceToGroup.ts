@@ -94,7 +94,10 @@ export const sliceToGroup = async ({
     ...(isExpanded || !collapsible ? newGroups : []),
   ].filter(Boolean) as DataGroup[];
 
-  const aggregationResult = indent > 0 ? tree.value.rootAggregation : undefined;
+  const aggregationResult =
+    indent > 0
+      ? previousColumns[previousColumns.length - 1]?.aggregation
+      : undefined;
 
   return {
     elementType: 'group',

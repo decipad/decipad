@@ -38,7 +38,6 @@ export const makeRecursiveTreeValue = async (
 ): Promise<Value.Tree> => {
   const [firstColumn] = table.columns;
   if (!firstColumn) {
-    console.log('returning empty tree');
     return Value.Tree.empty(root);
   }
 

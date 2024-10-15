@@ -12,9 +12,7 @@ export const maybeAggregateColumn = async (
   columnType?: Type,
   aggregations?: Type
 ): Promise<Result.Result | undefined> => {
-  console.log('maybeAggregateColumn', columnName, aggregations);
   if (!aggregations || !columnType) {
-    console.log('A');
     return;
   }
 
@@ -26,7 +24,6 @@ export const maybeAggregateColumn = async (
     (name) => name === columnName
   );
   if (columnIndexInFullTable < 0) {
-    console.log('B');
     return;
   }
   const fullColumnValue = getDefined(fullTable.columns[columnIndexInFullTable]);
@@ -63,13 +60,11 @@ export const maybeAggregateColumn = async (
       )
     ).getData();
 
-    console.log('aggregation value', value);
     return {
       type: serializeType(resultType),
       value,
       meta: undefined,
     };
   }
-  console.log('C');
   return undefined;
 };
