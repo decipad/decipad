@@ -8,39 +8,6 @@ import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import type { ExternalDataSourceRecord } from '../../types';
 
-const fetchSecrets = async (
-  workspaceId: string
-): Promise<Record<string, string>> => {
-  const data = await tables();
-  return Object.fromEntries(
-    (
-      await data.secrets.query({
-        IndexName: 'byWorkspace',
-        KeyConditionExpression: 'workspace_id = :workspace_id',
-        ExpressionAttributeValues: {
-          ':workspace_id': workspaceId,
-        },
-      })
-    ).Items.map((secret) => {
-      return [secret.name, secret.secret];
-    })
-  );
-};
-
-const replaceWithSecrets = (
-  template: string,
-  secrets: Record<string, string>
-): string => {
-  if (!template) {
-    return template;
-  }
-  const cTemplate = Handlebars.compile(template, {
-    strict: true,
-    preventIndent: true,
-  });
-  return cTemplate({ secrets });
-};
-
 const notebook = resource('notebook');
 const workspace = resource('workspace');
 
@@ -109,4 +76,3 @@ export const handler = handle(async (event, user) => {
     ),
   };
 });
-
