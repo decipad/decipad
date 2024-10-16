@@ -35,9 +35,9 @@ const getNumberType = async (
   if (representsPercentage(unitExpr)) {
     return Dimension.automapTypes(
       ctx.utils,
-      [await expressionType.isScalar('number')],
+      [await (await expressionType.reducedToLowest()).isScalar('number')],
       (): Type => {
-        return t.number(null, 'percentage');
+        return buildType(t.number(null, 'percentage'));
       }
     );
   }
@@ -100,8 +100,11 @@ const getTrendType = async (
   expressionType: Type,
   unitExpr: AST.Expression
 ): Promise<Type> =>
-  getNumberType(ctx, getDefined(expressionType.trendOf), unitExpr, (type) =>
-    t.trend({ trendOf: type })
+  getNumberType(
+    ctx,
+    expressionType.trendOf ?? expressionType,
+    unitExpr,
+    (type) => t.trend({ trendOf: type })
   );
 
 export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
