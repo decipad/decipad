@@ -25,6 +25,7 @@ export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
+
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
   const [info, onExecute] = useState<Array<TExecution>>([]);
@@ -201,9 +202,14 @@ export const useConcreteIntegration = (
     }
   };
 
+  // TODO find some way of getting the query paramters into here
   const [sqlQueryParameters, setSqlQueryParameters] = useState<
     Record<string, string | null>
-  >({});
+  >(
+    props.integrationBlock?.integrationType.type === 'mysql'
+      ? props.integrationBlock.integrationType.parameters ?? {}
+      : {}
+  );
 
   const connectionProps: ConnectionProps = {
     id: blockId,
@@ -256,4 +262,3 @@ export const useConcreteIntegration = (
     onBack,
   };
 };
-
