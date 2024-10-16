@@ -67,9 +67,8 @@ export const getVariablesFromComputer = (
         break;
       }
       case 'date': {
-        assert(typeof res.result.value !== 'bigint');
-
         const date = new Date(Number(res.result.value));
+        console.log({ date });
         resultMap[varName] = { blockId, type: result.type, value: date };
       }
     }
