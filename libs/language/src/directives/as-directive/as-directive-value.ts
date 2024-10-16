@@ -274,13 +274,16 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   }
   const reducedToLowest = await expressionType.reducedToLowest();
   if (reducedToLowest.trendOf) {
-    return getTrendValue(
+    console.log('getting trend value');
+    const v = await getTrendValue(
       realm,
       root,
       expressionType,
       expression,
       unitsExpression
     );
+    console.log(v);
+    return v;
   }
 
   return getNumberValue(

@@ -30,7 +30,7 @@ const getNumberType = async (
   ctx: TScopedRealm,
   expressionType: Type,
   unitExpr: AST.Expression,
-  builtType: (numberType: Type) => Type = identity
+  buildType: (numberType: Type) => Type = identity
 ): Promise<Type> => {
   if (representsPercentage(unitExpr)) {
     return Dimension.automapTypes(
@@ -58,10 +58,12 @@ const getNumberType = async (
   }
 
   if (targetUnit != null && isTypeCoercion(targetUnit)) {
-    return coerceType(
-      ctx,
-      expressionType,
-      getDefined(singleUnitRef(targetUnit[0]))
+    return buildType(
+      await coerceType(
+        ctx,
+        expressionType,
+        getDefined(singleUnitRef(targetUnit[0]))
+      )
     );
   }
 
@@ -71,7 +73,7 @@ const getNumberType = async (
     ([expressionType]: Type[]): Type => {
       const sourceUnits = expressionType.unit;
       if (!sourceUnits || sourceUnits.length === 0) {
-        return builtType(t.number(targetUnit));
+        return buildType(t.number(targetUnit));
       }
 
       if (unit && !areUnitsConvertible(sourceUnits, unit)) {
@@ -79,7 +81,7 @@ const getNumberType = async (
           areUnitsConvertible(sourceUnits, unit, { tolerateImprecision: true })
         ) {
           // Only imprecision available today
-          return builtType(
+          return buildType(
             t.number(targetUnit, undefined, 'month-day-conversion')
           );
         }
@@ -88,7 +90,7 @@ const getNumberType = async (
         );
       }
 
-      return builtType(t.number(targetUnit));
+      return buildType(t.number(targetUnit));
     }
   );
 };
