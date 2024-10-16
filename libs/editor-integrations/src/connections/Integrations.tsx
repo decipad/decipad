@@ -289,13 +289,10 @@ const ConcreteEditIntegration: FC<ConcreteEditIntegrationProps> = ({
   // Refactor this to allow for testing.
 
   const onEditBlock = useCallback(() => {
-    console.log('here');
     const entry = findNodeEntry((n) => n.id === block.id);
     if (entry == null) {
       throw new Error('Could not find the integration you are trying to edit.');
     }
-
-    console.log('entry: ', entry);
 
     const [, path] = entry;
 
