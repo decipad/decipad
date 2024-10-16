@@ -1,7 +1,6 @@
 import { assert, assertInstanceOf } from '@decipad/utils';
 import { Options, Runner } from './runner';
 import { IntegrationTypes } from '@decipad/editor-types';
-import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { getNotebookStore } from '@decipad/notebook-state';
 import DeciNumber, { safeNumberForPrecision } from '@decipad/number';
 
@@ -46,6 +45,9 @@ export class SQLRunner extends Runner<T, O> {
       assert(parametersMap != null);
 
       const blockId = parametersMap[parameter];
+      if (blockId == null) {
+        throw new Error(`Missing argument for "${parameter}"`);
+      }
       const computerResult = computer.getBlockIdResult(blockId);
       assert(
         computerResult != null && computerResult.type !== 'identified-error'
@@ -105,4 +107,3 @@ export class SQLRunner extends Runner<T, O> {
     return res.arrayBuffer().then((arr) => new Uint8Array(arr));
   }
 }
-

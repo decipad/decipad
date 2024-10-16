@@ -18,7 +18,7 @@ export interface SQLBlockIntegration {
    * and the block ID it points to, as the user can change this
    * mapping if they so choose. Or the variable name changes.
    */
-  parameters?: Record<string, string>;
+  parameters?: Record<string, string | null>;
   query: string;
   url: string;
 }
@@ -78,4 +78,3 @@ export interface IntegrationBlock<
 
   hideResult?: boolean;
 }
-

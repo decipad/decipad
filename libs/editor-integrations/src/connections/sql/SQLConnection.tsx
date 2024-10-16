@@ -2,7 +2,7 @@
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import type { ConnectionProps } from '../types';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   CodeEditor,
   OptionsList,
@@ -105,6 +105,8 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
     [sqlParameterisableVariables]
   );
 
+  const prevParameters = useRef<Set<string>>(new Set());
+
   return (
     <SQLConnectionWrapper>
       <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
@@ -131,38 +133,34 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
                 })
               );
 
-              const definedParameters: Record<string, string> = {};
-              const newParameters: Record<string, string | null> = {};
-
-              for (const queryParameter of matchedQueryParameters) {
-                if (queryParameter in sqlQueryParameters) {
-                  // Already existed in parameters.
-                  // Copy it over to the new record.
-                  newParameters[queryParameter] =
-                    sqlQueryParameters[queryParameter]!;
-
-                  definedParameters[queryParameter] =
-                    sqlQueryParameters[queryParameter]!;
-                } else {
-                  // If we don't find this variable name in the parameterisable variable,
-                  // this means it isn't defined in the notebook. Let's assign an undefined to it.
-
-                  const maybeBlockId =
-                    sqlParameterisableVariables[queryParameter]?.blockId;
-
-                  newParameters[queryParameter] = maybeBlockId ?? null;
-                  if (maybeBlockId != null) {
-                    definedParameters[queryParameter] = maybeBlockId;
+              const updatedParameters = Object.fromEntries(
+                [...matchedQueryParameters].map(
+                  (paramName): [string, string | null] => {
+                    if (sqlQueryParameters[paramName]) {
+                      // if we can find it in the old params, use that
+                      return [paramName, sqlQueryParameters[paramName]];
+                    } else if (sqlParameterisableVariables[paramName]) {
+                      // if it's not in the old params, but we can find it in the variables, default to that variable
+                      return [
+                        paramName,
+                        sqlParameterisableVariables[paramName].blockId,
+                      ];
+                    } else {
+                      // fall back to null
+                      return [paramName, null];
+                    }
                   }
-                }
-              }
+                )
+              );
+              console.log('updated parameters', updatedParameters);
 
               runner.setOptions({
-                runner: { query: q, parameters: definedParameters },
+                runner: { query: q, parameters: updatedParameters },
               });
 
-              setSqlQueryParameters(newParameters);
+              setSqlQueryParameters(updatedParameters);
               setQuery(q);
+              prevParameters.current = matchedQueryParameters;
             }}
             lang="sql"
           />
@@ -195,4 +193,3 @@ const SQLConnectionWrapper = styled.div({
     display: 'contents',
   },
 });
-

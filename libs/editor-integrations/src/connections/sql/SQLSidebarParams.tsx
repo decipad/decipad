@@ -22,40 +22,37 @@ export const SqlParams: FC<
   assertInstanceOf(runner, SQLRunner);
   return (
     <ParamsContainer>
-      {Object.entries(sqlQueryParameters)
-        .filter((entry): entry is [string, string] => entry[1] != null)
-        .map(([sqlParamName, blockId]) => (
-          <ParamContainer>
-            <div>{sqlParamName}</div>
-            <OptionsList
-              name={
-                Object.entries(sqlParameterisableVariables).find(
-                  ([_, v]) => v?.blockId === blockId
-                )?.[0] ?? 'Unknown'
-              }
-              label="Select Value"
-              selections={Object.entries(sqlParameterisableVariables).map(
-                ([varName, { blockId }]) => ({ id: blockId, name: varName })
-              )}
-              onSelect={({ id }) => {
-                const newSqlQueryParameters =
-                  structuredClone(sqlQueryParameters);
-                newSqlQueryParameters[sqlParamName] = id;
+      {Object.entries(sqlQueryParameters).map(([sqlParamName, blockId]) => (
+        <ParamContainer key={blockId}>
+          <ParamName>{sqlParamName}</ParamName>
+          <OptionsList
+            name={
+              Object.entries(sqlParameterisableVariables).find(
+                ([_, v]) => v?.blockId === blockId
+              )?.[0] ?? undefined
+            }
+            label="Select Value"
+            selections={Object.entries(sqlParameterisableVariables).map(
+              ([varName, { blockId }]) => ({ id: blockId, name: varName })
+            )}
+            onSelect={({ id }) => {
+              const newSqlQueryParameters = structuredClone(sqlQueryParameters);
+              newSqlQueryParameters[sqlParamName] = id;
 
-                setSqlQueryParameters(newSqlQueryParameters);
-                runner.setOptions({
-                  runner: {
-                    parameters: Object.fromEntries(
-                      Object.entries(newSqlQueryParameters).filter(
-                        (entry): entry is [string, string] => entry[1] != null
-                      )
-                    ),
-                  },
-                });
-              }}
-            ></OptionsList>
-          </ParamContainer>
-        ))}
+              setSqlQueryParameters(newSqlQueryParameters);
+              runner.setOptions({
+                runner: {
+                  parameters: Object.fromEntries(
+                    Object.entries(newSqlQueryParameters).filter(
+                      (entry): entry is [string, string] => entry[1] != null
+                    )
+                  ),
+                },
+              });
+            }}
+          ></OptionsList>
+        </ParamContainer>
+      ))}
     </ParamsContainer>
   );
 };
@@ -66,10 +63,14 @@ const ParamsContainer = styled.div({
 });
 
 const ParamContainer = styled.div({
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
+  display: 'grid',
+  gridTemplateColumns: '1fr 2fr',
   gap: '8px',
+  marginBlock: '8px',
 });
 
+const ParamName = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'end',
+});
