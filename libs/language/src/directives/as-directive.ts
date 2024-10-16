@@ -5,7 +5,7 @@ import type {
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
 import DeciNumber, { N, ONE } from '@decipad/number';
-import { produce, getDefined, getInstanceof } from '@decipad/utils';
+import { produce, getDefined, getInstanceof, identity } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
@@ -29,6 +29,8 @@ import {
   coerceValue,
 } from '../type-coercion';
 import { inferExpression } from '../infer/infer';
+import { TScopedRealm } from '../scopedRealm';
+import { UnknownValue } from 'libs/language-types/src/Value';
 
 function isUserUnit(exp: AST.Expression, targetUnit: TUnit[]) {
   if (exp.type !== 'ref') {
@@ -76,15 +78,12 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
   );
 }
 
-export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
-  ctx,
-  { args: [, expr, unitExpr] }
+const getNumberType = async (
+  ctx: TScopedRealm,
+  expressionType: Type,
+  unitExpr: AST.Expression,
+  builtType: (numberType: Type) => Type = identity
 ): Promise<Type> => {
-  const expressionType = await inferExpression(ctx, expr);
-  if (expressionType.errorCause) {
-    return expressionType;
-  }
-
   if (representsPercentage(unitExpr)) {
     return Dimension.automapTypes(
       ctx.utils,
@@ -110,17 +109,21 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
     });
   }
 
-  if (unit != null && isTypeCoercion(unit)) {
-    return coerceType(ctx, expressionType, getDefined(singleUnitRef(unit[0])));
+  if (targetUnit != null && isTypeCoercion(targetUnit)) {
+    return coerceType(
+      ctx,
+      expressionType,
+      getDefined(singleUnitRef(targetUnit[0]))
+    );
   }
 
-  const ret = Dimension.automapTypes(
+  return Dimension.automapTypes(
     ctx.utils,
     [expressionType],
     ([expressionType]: Type[]): Type => {
       const sourceUnits = expressionType.unit;
       if (!sourceUnits || sourceUnits.length === 0) {
-        return t.number(targetUnit);
+        return builtType(t.number(targetUnit));
       }
 
       if (unit && !areUnitsConvertible(sourceUnits, unit)) {
@@ -128,17 +131,43 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
           areUnitsConvertible(sourceUnits, unit, { tolerateImprecision: true })
         ) {
           // Only imprecision available today
-          return t.number(targetUnit, undefined, 'month-day-conversion');
+          return builtType(
+            t.number(targetUnit, undefined, 'month-day-conversion')
+          );
         }
         return t.impossible(
           InferError.cannotConvertBetweenUnits(sourceUnits, unit)
         );
       }
 
-      return t.number(targetUnit);
+      return builtType(t.number(targetUnit));
     }
   );
-  return ret;
+};
+
+const getTrendType = async (
+  ctx: TScopedRealm,
+  expressionType: Type,
+  unitExpr: AST.Expression
+): Promise<Type> =>
+  getNumberType(ctx, getDefined(expressionType.trendOf), unitExpr, (type) =>
+    t.trend({ trendOf: type })
+  );
+
+export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
+  ctx,
+  { args: [, expr, unitExpr] }
+): Promise<Type> => {
+  const expressionType = await inferExpression(ctx, expr);
+  if (expressionType.errorCause) {
+    return expressionType;
+  }
+  const reducedToLowest = await expressionType.reducedToLowest();
+  if (reducedToLowest.trendOf) {
+    return getTrendType(ctx, expressionType, unitExpr);
+  }
+
+  return getNumberType(ctx, expressionType, unitExpr);
 };
 
 function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
@@ -162,12 +191,13 @@ function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
   }, []);
 }
 
-export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
-  realm,
-  root
-): Promise<ValueTypes.Value> => {
-  const [, expression, unitsExpression] = root.args;
-  const expressionType = realm.getTypeAt(expression);
+const getNumberValue = async (
+  realm: TScopedRealm,
+  root: AST.AsDirective,
+  expressionType: Type,
+  expression: AST.Expression,
+  unitsExpression: AST.Expression
+) => {
   const expressionValue = await evaluate(realm, expression);
 
   if (representsPercentage(unitsExpression)) {
@@ -260,6 +290,36 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
             `Don't know how to convert value to ${value?.getData()?.toString()}`
           );
     }
+  );
+};
+
+export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
+  realm,
+  root
+): Promise<ValueTypes.Value> => {
+  const [, expression, unitsExpression] = root.args;
+  const expressionType = realm.getTypeAt(expression);
+
+  if (expressionType.errorCause) {
+    return UnknownValue;
+  }
+  const reducedToLowest = await expressionType.reducedToLowest();
+  if (reducedToLowest.trendOf) {
+    return getNumberValue(
+      realm,
+      root,
+      reducedToLowest.trendOf,
+      expression,
+      unitsExpression
+    );
+  }
+
+  return getNumberValue(
+    realm,
+    root,
+    expressionType,
+    expression,
+    unitsExpression
   );
 };
 
