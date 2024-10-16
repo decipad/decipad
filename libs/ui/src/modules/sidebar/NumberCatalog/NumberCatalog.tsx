@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
@@ -32,6 +32,8 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
+  const [selectedItem, setSelectedItem] = useState<string | null>(null);
+
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
   ): ReactNode {
@@ -47,9 +49,9 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={() => editVariable(item.blockId)}
+            onClick={() => { editVariable(item.blockId); setSelectedItem(item.blockId); }}
             isDataTab={item.dataTab}
-            isSelected={item.isSelected}
+            isSelected={item.isSelected || selectedItem === item.blockId}
           />
         );
       default:

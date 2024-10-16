@@ -4,11 +4,12 @@ import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { DragHandle } from '../../../icons';
+import { DragHandle, Trash } from '../../../icons';
 import { cssVar, p14Medium } from '../../../primitives';
 import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
 import { isTable } from '@decipad/computer-utils';
+import { Pencil } from '../../../icons/user-icons';
 
 interface NumberProps {
   name: string;
@@ -30,6 +31,7 @@ export const NumberCatalogItem = ({
 
   isSelected = false,
 }: NumberProps) => {
+
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
 
@@ -98,8 +100,13 @@ export const NumberCatalogItem = ({
           <DragHandle />
         </span>
         <span css={contentWrapper}>
-          <span>{name}</span>
-          <span>{displayResultType(result.result)}</span>
+          <span css={nameGroupStyles}>
+            <span css={combinedStyles}>
+              {name}
+              {!isSelected && <span css={pencilIconStyles}><Pencil /></span>}
+            </span>
+          </span>
+          {isSelected ? <span css={trashIconStyles}><Trash /></span> : <span>{displayResultType(result.result)}</span>}
         </span>
       </div>
     </div>
@@ -118,6 +125,50 @@ const dragHandleStyles = css({
     width: '16px',
     height: '16px',
   },
+});
+
+const trashIconStyles = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textHeavy'),
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
+
+const pencilIconStyles = css({
+  opacity: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textHeavy'),
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+  transition: 'opacity 0.2s ease', // Smooth transition if you want
+  '&:hover': {
+    opacity: 1, // Ensures it appears without affecting layout
+  },
+});
+
+const nameGroupStyles = css({
+  display: 'flex',
+  gap: '4px',
+  alignItems: 'center',
+  '&:hover': {
+    [`${pencilIconStyles}`]: {
+      display: 'flex', // Show icon on hover
+    },
+  },
+});
+
+const combinedStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
 });
 
 export const numberCatalogListItemStyles = css(p14Medium, {
@@ -144,13 +195,13 @@ export const numberCatalogListItemStyles = css(p14Medium, {
 });
 
 const contentWrapper = css(p14Medium, {
+  display: 'flex',
+  alignItems: 'center',
   position: 'relative',
   whiteSpace: 'nowrap',
   textOverflow: 'ellipsis',
   overflow: 'hidden',
   minWidth: 0,
-  display: 'inline-flex',
-  alignItems: 'baseline',
   justifyContent: 'space-between',
 
   '> span:first-of-type': {
