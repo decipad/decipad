@@ -5,8 +5,13 @@ import {
   Type,
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
-import DeciNumber, { DeciNumberBase, N } from '@decipad/number';
-import { produce, getDefined, getInstanceof } from '@decipad/utils';
+import DeciNumber, { DeciNumberBase, N, UNDEFINED } from '@decipad/number';
+import {
+  produce,
+  getDefined,
+  getInstanceof,
+  PromiseOrType,
+} from '@decipad/utils';
 import {
   Dimension,
   InferError,
@@ -25,6 +30,7 @@ import { UnknownValue } from 'libs/language-types/src/Value';
 import { representsPercentage } from './utils/representsPercentage';
 import { isTypeCoercion } from './utils/isTypeCoercion';
 import { singleUnitRef } from './utils/singleUnitRef';
+import { AsDirective } from 'libs/language-interfaces/src/AST';
 
 function multiplyUnitMultipliers(
   units: TUnit[] | null | undefined
@@ -69,7 +75,7 @@ function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
 type ValueToPercentage = (
   values: ValueTypes.Value[],
   targetTypes: Type[]
-) => ValueTypes.Value;
+) => PromiseOrType<ValueTypes.Value>;
 
 const numberToPercentage: ValueToPercentage = (
   [value]: ValueTypes.Value[],
@@ -89,7 +95,7 @@ type UnitConverter = (
   defaultValue: ValueTypes.Value
 ) => (values: ValueTypes.Value[], types: Type[]) => Promise<ValueTypes.Value>;
 
-const numberConvertUnits: UnitConverter =
+const convertNumberUnits: UnitConverter =
   (
     targetUnits: TUnit[] | null,
     sourceUnits: TUnit[] | null,
@@ -129,7 +135,7 @@ const getNumberValue = async (
   expression: AST.Expression,
   unitsExpression: AST.Expression,
   convertToPercentage: ValueToPercentage = numberToPercentage,
-  convertUnits: UnitConverter = numberConvertUnits
+  convertUnits: UnitConverter = convertNumberUnits
 ) => {
   const expressionValue = await evaluate(realm, expression);
 
@@ -198,6 +204,64 @@ const getNumberValue = async (
   );
 };
 
+const convertTrendToPercentage: ValueToPercentage = async (
+  [value]: ValueTypes.Value[],
+  [targetType]: Type[]
+) => {
+  const trendValue = Value.getTrendValue(value);
+  const first = await numberToPercentage(
+    [Value.Scalar.fromValue(trendValue?.first ?? UNDEFINED)],
+    [getDefined(targetType.trendOf)]
+  );
+
+  const last = await numberToPercentage(
+    [Value.Scalar.fromValue(trendValue?.last ?? UNDEFINED)],
+    [getDefined(targetType.trendOf)]
+  );
+
+  return Value.Trend.from(
+    getInstanceof(await first.getData(), DeciNumber),
+    getInstanceof(await last.getData(), DeciNumber)
+  );
+};
+
+const convertTrendUnits: UnitConverter = (...args) => {
+  const numberConverter = convertNumberUnits(...args);
+  return async ([value], [type]) => {
+    const trendValue = Value.getTrendValue(value);
+    const trendOfType = getDefined(type.trendOf);
+    const first = await numberConverter(
+      [Value.Scalar.fromValue(trendValue?.first ?? UNDEFINED)],
+      [trendOfType]
+    );
+    const last = await numberConverter(
+      [Value.Scalar.fromValue(trendValue?.last ?? UNDEFINED)],
+      [trendOfType]
+    );
+    return Value.Trend.from(
+      getInstanceof(await first.getData(), DeciNumber),
+      getInstanceof(await last.getData(), DeciNumber)
+    );
+  };
+};
+
+const getTrendValue = async (
+  realm: TScopedRealm,
+  root: AsDirective,
+  expressionType: Type,
+  expression: AST.Expression,
+  unitsExpression: AST.Expression
+) =>
+  getNumberValue(
+    realm,
+    root,
+    expressionType,
+    expression,
+    unitsExpression,
+    convertTrendToPercentage,
+    convertTrendUnits
+  );
+
 export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   realm,
   root
@@ -210,10 +274,10 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   }
   const reducedToLowest = await expressionType.reducedToLowest();
   if (reducedToLowest.trendOf) {
-    return getNumberValue(
+    return getTrendValue(
       realm,
       root,
-      reducedToLowest.trendOf,
+      expressionType,
       expression,
       unitsExpression
     );
