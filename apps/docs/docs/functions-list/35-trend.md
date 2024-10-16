@@ -23,5 +23,9 @@ my_table = {
 }
 
 trend(my_table.column_B)
-==> 15
+==> Trend {
++   first: DeciNumber { n: 4n, d: 1n, s: 1n, infinite: false },
++   last: DeciNumber { n: 6n, d: 1n, s: 1n, infinite: false },
++   diff: DeciNumber { n: 2n, d: 1n, s: 1n, infinite: false }
++ }
 ```
