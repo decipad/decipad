@@ -31,7 +31,6 @@ export const NumberCatalogItem = ({
 
   isSelected = false,
 }: NumberProps) => {
-
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
 
@@ -103,10 +102,20 @@ export const NumberCatalogItem = ({
           <span css={nameGroupStyles}>
             <span css={combinedStyles}>
               {name}
-              {!isSelected && <span css={pencilIconStyles}><Pencil /></span>}
+              {!isSelected && (
+                <span css={pencilIconStyles}>
+                  <Pencil />
+                </span>
+              )}
             </span>
           </span>
-          {isSelected ? <span css={trashIconStyles}><Trash /></span> : <span>{displayResultType(result.result)}</span>}
+          {isSelected ? (
+            <span css={trashIconStyles}>
+              <Trash />
+            </span>
+          ) : (
+            <span>{displayResultType(result.result)}</span>
+          )}
         </span>
       </div>
     </div>

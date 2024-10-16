@@ -49,7 +49,10 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={() => { editVariable(item.blockId); setSelectedItem(item.blockId); }}
+            onClick={() => {
+              editVariable(item.blockId);
+              setSelectedItem(item.blockId);
+            }}
             isDataTab={item.dataTab}
             isSelected={item.isSelected || selectedItem === item.blockId}
           />
