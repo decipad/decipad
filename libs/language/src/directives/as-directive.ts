@@ -4,7 +4,7 @@ import type {
   Type,
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
-import DeciNumber, { N, ONE } from '@decipad/number';
+import DeciNumber, { DeciNumberBase, N, ONE } from '@decipad/number';
 import { produce, getDefined, getInstanceof, identity } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -191,6 +191,50 @@ function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
   }, []);
 }
 
+const numberToPercentage = (
+  [value]: ValueTypes.Value[],
+  [targetType]: Type[]
+) => {
+  const noMultiplier = Unit.convertToMultiplierUnit(
+    getInstanceof(value, Value.NumberValue).value,
+    targetType.unit
+  );
+  return Value.NumberValue.fromValue(noMultiplier);
+};
+
+const convertUnits =
+  (
+    targetUnits: TUnit[] | null,
+    sourceUnits: TUnit[] | null,
+    conversionRate: DeciNumberBase,
+    defaultValue: ValueTypes.Value
+  ) =>
+  async ([value]: ValueTypes.Value[]) => {
+    if (value instanceof Value.NumberValue) {
+      if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
+        return Value.fromJS(
+          (await value.getData()).div(conversionRate),
+          defaultValue
+        );
+      }
+
+      const converted = convertBetweenUnits(
+        await value.getData(),
+        sourceUnits,
+        targetUnits,
+        { tolerateImprecision: true }
+      );
+
+      return Value.fromJS(converted.div(conversionRate), defaultValue);
+    }
+
+    throw targetUnits
+      ? InferError.cannotConvertToUnit(targetUnits)
+      : new RuntimeError(
+          `Don't know how to convert value to ${value?.getData()?.toString()}`
+        );
+  };
+
 const getNumberValue = async (
   realm: TScopedRealm,
   root: AST.AsDirective,
@@ -205,13 +249,7 @@ const getNumberValue = async (
       realm.utils,
       [expressionType],
       [expressionValue],
-      ([value], [type]) => {
-        const noMultiplier = Unit.convertToMultiplierUnit(
-          getInstanceof(value, Value.NumberValue).value,
-          type.unit
-        );
-        return Value.NumberValue.fromValue(noMultiplier);
-      }
+      numberToPercentage
     );
   }
 
@@ -262,34 +300,12 @@ const getNumberValue = async (
     realm.utils,
     [expressionType],
     [expressionValue],
-    async ([value]) => {
-      if (value instanceof Value.NumberValue) {
-        if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
-          return Value.fromJS(
-            (await value.getData()).div(conversionRate),
-            Value.defaultValue(expressionType)
-          );
-        }
-
-        const converted = convertBetweenUnits(
-          await value.getData(),
-          sourceUnits,
-          targetUnits,
-          { tolerateImprecision: true }
-        );
-
-        return Value.fromJS(
-          converted.div(conversionRate),
-          Value.defaultValue(expressionType)
-        );
-      }
-
-      throw targetUnits
-        ? InferError.cannotConvertToUnit(targetUnits)
-        : new RuntimeError(
-            `Don't know how to convert value to ${value?.getData()?.toString()}`
-          );
-    }
+    convertUnits(
+      targetUnits,
+      sourceUnits,
+      conversionRate,
+      Value.defaultValue(expressionType)
+    )
   );
 };
 
