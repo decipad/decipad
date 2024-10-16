@@ -9,7 +9,6 @@ import { getDefined } from '@decipad/utils';
 import { Result, Value as ValueTypes } from '@decipad/language-interfaces';
 
 const divFunctor: Functor = async ([a, b]) => {
-  console.log('divFunctor', a, b);
   return Type.either(
     (await Type.combine(a.isTrend(), b.isTrend())).mapType(async () => {
       return buildType.trend({
