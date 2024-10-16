@@ -22,6 +22,20 @@ pub enum DeciType {
     Error,
 }
 
+impl DeciType {
+    pub fn make_default(&self) -> DeciResult {
+        match self {
+            DeciType::Number => DeciResult::Fraction(0, 1),
+            DeciType::String => String::new().into(),
+            DeciType::Boolean => false.into(),
+            DeciType::Column => DeciResult::Column(Vec::new()),
+            DeciType::Table => DeciResult::Table(Table::default()),
+            DeciType::Date { specificity } => DeciResult::Date(DeciDate(None, *specificity)),
+            DeciType::Error => DeciResult::TypeError,
+        }
+    }
+}
+
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Row {
     pub row_index_name: String,
