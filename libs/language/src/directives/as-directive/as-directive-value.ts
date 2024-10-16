@@ -1,63 +1,30 @@
-import type {
+/* eslint-disable no-restricted-imports */
+import {
   Unit as TUnit,
   AST,
   Type,
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
-import DeciNumber, { DeciNumberBase, N, ONE } from '@decipad/number';
-import { produce, getDefined, getInstanceof, identity } from '@decipad/utils';
-// eslint-disable-next-line no-restricted-imports
+import DeciNumber, { DeciNumberBase, N } from '@decipad/number';
+import { produce, getDefined, getInstanceof } from '@decipad/utils';
 import {
   Dimension,
   InferError,
   RuntimeError,
   Unit,
   Value,
-  areUnitsConvertible,
   convertBetweenUnits,
   isErrorType,
-  parseUnit,
-  buildType as t,
 } from '@decipad/language-types';
-// eslint-disable-next-line no-restricted-imports
-import { getIdentifierString, U } from '@decipad/language-utils';
-import { evaluate } from '../interpreter';
-import type { DirectiveImpl } from './types';
-import {
-  isTypeCoercionTarget,
-  coerceType,
-  coerceValue,
-} from '../type-coercion';
-import { inferExpression } from '../infer/infer';
-import { TScopedRealm } from '../scopedRealm';
+import { evaluate } from '../../interpreter';
+import { DirectiveImpl } from '../types';
+import { coerceValue } from '../../type-coercion';
+import { inferExpression } from '../../infer/infer';
+import { TScopedRealm } from '../../scopedRealm';
 import { UnknownValue } from 'libs/language-types/src/Value';
-
-function isUserUnit(exp: AST.Expression, targetUnit: TUnit[]) {
-  if (exp.type !== 'ref') {
-    return false;
-  }
-  const unit: TUnit[] = [parseUnit(getIdentifierString(exp))];
-  return !Unit.matchUnitArrays(unit, targetUnit);
-}
-
-function singleUnitRef(unit?: TUnit): string | undefined {
-  if (!unit || !unit.exp.equals(ONE) || !unit.multiplier.equals(ONE)) {
-    return undefined;
-  }
-  return unit.unit;
-}
-
-function isTypeCoercion(units: TUnit[]): boolean {
-  if (units.length !== 1) {
-    return false;
-  }
-  const [unit] = units;
-  const ref = singleUnitRef(unit);
-  if (!ref) {
-    return false;
-  }
-  return isTypeCoercionTarget(ref);
-}
+import { representsPercentage } from './utils/representsPercentage';
+import { isTypeCoercion } from './utils/isTypeCoercion';
+import { singleUnitRef } from './utils/singleUnitRef';
 
 function multiplyUnitMultipliers(
   units: TUnit[] | null | undefined
@@ -77,98 +44,6 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
     N(1)
   );
 }
-
-const getNumberType = async (
-  ctx: TScopedRealm,
-  expressionType: Type,
-  unitExpr: AST.Expression,
-  builtType: (numberType: Type) => Type = identity
-): Promise<Type> => {
-  if (representsPercentage(unitExpr)) {
-    return Dimension.automapTypes(
-      ctx.utils,
-      [await expressionType.isScalar('number')],
-      (): Type => {
-        return t.number(null, 'percentage');
-      }
-    );
-  }
-
-  const unitExpressionType = await (
-    await inferExpression(ctx, unitExpr)
-  ).isScalar('number');
-  if (unitExpressionType.errorCause) {
-    return unitExpressionType;
-  }
-  const { unit } = await unitExpressionType.reducedToLowest();
-  let targetUnit = unit;
-  if (unitExpr.type === 'ref' && unit && isUserUnit(unitExpr, unit)) {
-    targetUnit = U(unitExpr.previousVarName ?? getIdentifierString(unitExpr), {
-      known: false,
-      aliasFor: unit,
-    });
-  }
-
-  if (targetUnit != null && isTypeCoercion(targetUnit)) {
-    return coerceType(
-      ctx,
-      expressionType,
-      getDefined(singleUnitRef(targetUnit[0]))
-    );
-  }
-
-  return Dimension.automapTypes(
-    ctx.utils,
-    [expressionType],
-    ([expressionType]: Type[]): Type => {
-      const sourceUnits = expressionType.unit;
-      if (!sourceUnits || sourceUnits.length === 0) {
-        return builtType(t.number(targetUnit));
-      }
-
-      if (unit && !areUnitsConvertible(sourceUnits, unit)) {
-        if (
-          areUnitsConvertible(sourceUnits, unit, { tolerateImprecision: true })
-        ) {
-          // Only imprecision available today
-          return builtType(
-            t.number(targetUnit, undefined, 'month-day-conversion')
-          );
-        }
-        return t.impossible(
-          InferError.cannotConvertBetweenUnits(sourceUnits, unit)
-        );
-      }
-
-      return builtType(t.number(targetUnit));
-    }
-  );
-};
-
-const getTrendType = async (
-  ctx: TScopedRealm,
-  expressionType: Type,
-  unitExpr: AST.Expression
-): Promise<Type> =>
-  getNumberType(ctx, getDefined(expressionType.trendOf), unitExpr, (type) =>
-    t.trend({ trendOf: type })
-  );
-
-export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
-  ctx,
-  { args: [, expr, unitExpr] }
-): Promise<Type> => {
-  const expressionType = await inferExpression(ctx, expr);
-  if (expressionType.errorCause) {
-    return expressionType;
-  }
-  const reducedToLowest = await expressionType.reducedToLowest();
-  if (reducedToLowest.trendOf) {
-    return getTrendType(ctx, expressionType, unitExpr);
-  }
-
-  return getNumberType(ctx, expressionType, unitExpr);
-};
 
 function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
   if (!units) {
@@ -191,7 +66,12 @@ function inlineUnitAliases(units: TUnit[] | null): TUnit[] | null {
   }, []);
 }
 
-const numberToPercentage = (
+type ValueToPercentage = (
+  values: ValueTypes.Value[],
+  targetTypes: Type[]
+) => ValueTypes.Value;
+
+const numberToPercentage: ValueToPercentage = (
   [value]: ValueTypes.Value[],
   [targetType]: Type[]
 ) => {
@@ -202,7 +82,14 @@ const numberToPercentage = (
   return Value.NumberValue.fromValue(noMultiplier);
 };
 
-const convertUnits =
+type UnitConverter = (
+  targetUnits: TUnit[] | null,
+  sourceUnits: TUnit[] | null,
+  conversionRate: DeciNumberBase,
+  defaultValue: ValueTypes.Value
+) => (values: ValueTypes.Value[], types: Type[]) => Promise<ValueTypes.Value>;
+
+const numberConvertUnits: UnitConverter =
   (
     targetUnits: TUnit[] | null,
     sourceUnits: TUnit[] | null,
@@ -240,7 +127,9 @@ const getNumberValue = async (
   root: AST.AsDirective,
   expressionType: Type,
   expression: AST.Expression,
-  unitsExpression: AST.Expression
+  unitsExpression: AST.Expression,
+  convertToPercentage: ValueToPercentage = numberToPercentage,
+  convertUnits: UnitConverter = numberConvertUnits
 ) => {
   const expressionValue = await evaluate(realm, expression);
 
@@ -249,7 +138,7 @@ const getNumberValue = async (
       realm.utils,
       [expressionType],
       [expressionValue],
-      numberToPercentage
+      convertToPercentage
     );
   }
 
@@ -338,15 +227,3 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     unitsExpression
   );
 };
-
-export const as: DirectiveImpl<AST.AsDirective> = {
-  getType,
-  getValue,
-};
-
-function representsPercentage(
-  unitExpr: AST.Expression | AST.GenericIdentifier
-): unitExpr is AST.GenericIdentifier {
-  // Parser only uses "generic-identifier" to represent percentage here
-  return unitExpr.type === 'generic-identifier';
-}
