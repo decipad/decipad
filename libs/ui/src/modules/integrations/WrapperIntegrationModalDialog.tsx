@@ -6,7 +6,7 @@ import { cssVar } from '../../primitives';
 import { S } from './styles';
 import { Button } from '../../shared';
 
-type IntegrationModalProps = Readonly<{
+export type IntegrationModalProps = Readonly<{
   children: ReactNode;
 
   // To be displayed at the top of the modal.

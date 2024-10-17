@@ -26,23 +26,42 @@ impl Import for MySql {
 
         Ok(cols
             .into_iter()
-            .map(|(name, values)| super::ImportColumn {
-                values: values
+            .map(|(name, values)| {
+                let mut col_type = None;
+                let values = values
                     .into_iter()
-                    .map(|val| val.try_into().unwrap_or(DeciResult::TypeError))
-                    .map(|res| {
-                        if let Some(&desired_type) =
-                            options.column_types.as_ref().and_then(|c| c.get(&name))
-                        {
-                            log!("trying to coerce {name:?} -> {desired_type:?}");
-                            return res
-                                .try_coerce(desired_type)
-                                .unwrap_or(DeciResult::TypeError);
+                    .map(|val| match val {
+                        serde_json::Value::Null => None,
+                        val => {
+                            let val = val.try_into().unwrap_or(DeciResult::TypeError);
+                            if let Some(dtype) = val.deci_type() {
+                                col_type.replace(dtype);
+                            }
+                            Some(val)
                         }
-                        res
                     })
-                    .collect(),
-                name,
+                    .collect::<Vec<_>>();
+
+                let col_type = col_type.unwrap_or(crate::types::types::DeciType::String);
+
+                super::ImportColumn {
+                    values: values
+                        .into_iter()
+                        .map(|res| {
+                            let res = res.unwrap_or_else(|| col_type.make_default());
+                            if let Some(&desired_type) =
+                                options.column_types.as_ref().and_then(|c| c.get(&name))
+                            {
+                                log!("trying to coerce {name:?} -> {desired_type:?}");
+                                return res
+                                    .try_coerce(desired_type)
+                                    .unwrap_or(DeciResult::TypeError);
+                            }
+                            res
+                        })
+                        .collect(),
+                    name,
+                }
             })
             .collect())
     }

@@ -1,9 +1,6 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   Button,
-  ContentEditableInput,
-  EmptyDataSet,
-  LiveCode,
   S,
   SearchFieldWithDropdown,
   SelectIntegration,
@@ -22,7 +19,6 @@ import { IntegrationList } from './IntegrationList';
 import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { ResultPreview } from './ResultPreview';
 import { Connection } from './Connection';
 import { createPortal } from 'react-dom';
 import {
@@ -41,6 +37,7 @@ import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 import { SqlParams } from './sql';
+import { PortalledPreview } from './ResultPreview';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -81,49 +78,6 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
         </DataDrawerButtonWrapper>
       );
   }
-};
-
-export const PortalledPreview: FC<ConnectionProps> = ({
-  varName,
-  id,
-  type,
-  runner,
-  onRun,
-  onChangeVarName,
-  onChangeColumnName,
-  onToggleHideColumn,
-  hiddenColumns,
-}) => {
-  const computer = useComputer();
-  const res = computer.getBlockIdResult$.use(id);
-
-  if (res == null || id == null) {
-    return <EmptyDataSet />;
-  }
-
-  return (
-    <ResultPreview
-      varNameInput={
-        type === 'create' && (
-          <LiveCode type="table" meta={[]}>
-            <ContentEditableInput value={varName} onChange={onChangeVarName} />
-          </LiveCode>
-        )
-      }
-      id={id}
-      onChangeColumnType={(colName, t) => {
-        runner.setColumnType(colName, t);
-        onRun();
-      }}
-      hiddenColumns={hiddenColumns}
-      onToggleHideColumn={onToggleHideColumn}
-      onChangeColumnName={onChangeColumnName}
-      onChangeVariableType={(t) => {
-        runner.setColumnType(varName, t);
-        onRun();
-      }}
-    />
-  );
 };
 
 const SidebarPreviewActions: FC<ConnectionProps> = ({

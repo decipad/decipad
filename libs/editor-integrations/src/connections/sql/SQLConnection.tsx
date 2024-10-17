@@ -19,8 +19,8 @@ import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
-import { SQLRunner } from '../../runners/mysql';
-import { PortalledPreview } from '../Integrations';
+import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
+import { PortalledPreview } from '../ResultPreview';
 import { css } from '@emotion/react';
 import { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 

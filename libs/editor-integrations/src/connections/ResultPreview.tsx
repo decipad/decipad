@@ -1,6 +1,13 @@
 import type { Result } from '@decipad/language-interfaces';
 import { ReactNode, type FC } from 'react';
-import { CodeResult, LoadingIndicator, VariableTypeMenu } from '@decipad/ui';
+import {
+  CodeResult,
+  ContentEditableInput,
+  EmptyDataSet,
+  LiveCode,
+  LoadingIndicator,
+  VariableTypeMenu,
+} from '@decipad/ui';
 import { Settings } from 'libs/ui/src/icons';
 import {
   ChangeVariableTypeButton,
@@ -14,6 +21,7 @@ import {
   ConnectionTable,
 } from '../integration/ConnectionTable/ConnectionTable';
 import { useComputer } from '@decipad/editor-hooks';
+import { ConnectionProps } from './types';
 
 type ResultPreviewCommonProps = {
   id: string;
@@ -120,4 +128,47 @@ export const ResultPreview: FC<
     default:
       return <ResultPreviewVariable {...props} result={result?.result} />;
   }
+};
+
+export const PortalledPreview: FC<ConnectionProps> = ({
+  varName,
+  id,
+  type,
+  runner,
+  onRun,
+  onChangeVarName,
+  onChangeColumnName,
+  onToggleHideColumn,
+  hiddenColumns,
+}) => {
+  const computer = useComputer();
+  const res = computer.getBlockIdResult$.use(id);
+
+  if (res == null || id == null) {
+    return <EmptyDataSet />;
+  }
+
+  return (
+    <ResultPreview
+      varNameInput={
+        type === 'create' && (
+          <LiveCode type="table" meta={[]}>
+            <ContentEditableInput value={varName} onChange={onChangeVarName} />
+          </LiveCode>
+        )
+      }
+      id={id}
+      onChangeColumnType={(colName, t) => {
+        runner.setColumnType(colName, t);
+        onRun();
+      }}
+      hiddenColumns={hiddenColumns}
+      onToggleHideColumn={onToggleHideColumn}
+      onChangeColumnName={onChangeColumnName}
+      onChangeVariableType={(t) => {
+        runner.setColumnType(varName, t);
+        onRun();
+      }}
+    />
+  );
 };
