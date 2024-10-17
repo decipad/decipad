@@ -13,7 +13,9 @@ export const formatTypeToBasicString = (
     case 'date':
       return `date(${type.date})`;
     case 'column':
-      return `column<${formatTypeToBasicString(locale, type.cellType)}>`;
+      return type.cellType.kind === 'anything'
+        ? 'column'
+        : `column<${formatTypeToBasicString(locale, type.cellType)}>`;
     case 'table':
       return `table<${type.columnNames
         .map(
