@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+/* eslint-disable playwright/no-conditional-in-test */
 import type { Page } from './manager/decipad-tests';
 import { expect, test } from './manager/decipad-tests';
 import {
@@ -460,8 +462,17 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     const base64Data = process.env.GOOGLE_BIGQUERY_CREDENTIALS as string;
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
-    const tempFilePath = path.join(__dirname, 'temp-file.txt');
+    const tempFilePath = path.join(__dirname, 'temp-file.json');
     fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    // Check if the file was written successfully
+    if (fs.existsSync(tempFilePath)) {
+      console.log('File created successfully');
+    } else {
+      console.error('File was not created');
+      return;
+    }
+    console.log('Decoded JSON String:', jsonString);
+    console.log('Temp file path:', tempFilePath);
 
     void (async () => {
       await testUser.page.locator('#upload-json-credentials').click();
