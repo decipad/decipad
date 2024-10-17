@@ -132,6 +132,25 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       expression: (colRef) => `count(${colRef})`,
     },
   ],
+  trend: [
+    {
+      id: 'number:sum',
+      name: 'Sum',
+      expression: (colRef) => `sum(${colRef})`,
+    },
+    {
+      id: 'number:percent-of-total',
+      name: '% of total',
+      shortName: 'Percent',
+      expression: (colDef, totalAggregationExpressions) =>
+        `sum(${colDef}) / (${totalAggregationExpressions.sum}) in %`,
+    },
+    {
+      id: 'number:average',
+      name: 'Average',
+      expression: (colRef) => `avg(${colRef})`,
+    },
+  ],
 };
 
 const typeById = once(() => {
