@@ -143,7 +143,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
 
   const lastLog = connectionProps.info.at(-1);
 
-  props.connectionType;
   return (
     <WrapperIntegrationModalDialog
       title="Connect to your data"
