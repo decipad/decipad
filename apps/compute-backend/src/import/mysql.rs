@@ -1,6 +1,10 @@
-use std::{collections::HashMap, convert::TryInto};
+use std::{
+    collections::{BTreeMap, HashMap},
+    convert::TryInto,
+};
 
 use compute_backend_derive::suppress_derive_case_warnings;
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
 
@@ -18,7 +22,7 @@ impl Import for MySql {
     type From = [u8];
 
     fn import(&self, from: &Self::From, options: &ImportOptions) -> ImportResult {
-        let cols = serde_json::from_slice::<HashMap<String, Vec<serde_json::Value>>>(from)
+        let cols = serde_json::from_slice::<IndexMap<String, Vec<serde_json::Value>>>(from)
             .map_err(|e| {
                 log!("failed to parse json - {e:?}");
                 ComputeErrors::InferError
