@@ -251,7 +251,7 @@ export class Computer implements ComputerInterface {
     await this.pushComputeDelta({
       external: {
         upsert: {
-          id: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
+          [id]: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
         },
       },
     });
