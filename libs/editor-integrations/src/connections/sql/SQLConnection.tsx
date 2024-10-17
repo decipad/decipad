@@ -5,6 +5,8 @@ import type { ConnectionProps } from '../types';
 import { useState } from 'react';
 import {
   CodeEditor,
+  ContentEditableInput,
+  LiveCode,
   OptionsList,
   TabsContent,
   TabsList,
@@ -115,7 +117,19 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
           </TextAndIconButton>
         </TabsContent>
         <TabsContent name="preview">
-          <PortalledPreview {...props} />
+          <PortalledPreview
+            {...props}
+            varNameInput={
+              props.type === 'create' && (
+                <LiveCode type="table" meta={[]}>
+                  <ContentEditableInput
+                    value={props.varName}
+                    onChange={props.onChangeVarName}
+                  />
+                </LiveCode>
+              )
+            }
+          />
         </TabsContent>
       </TabsRoot>
     </SQLConnectionWrapper>

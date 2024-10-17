@@ -17,7 +17,6 @@ import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Connection } from './Connection';
-import { createPortal } from 'react-dom';
 import {
   ConcreteIntegrationProps,
   ConnectionProps,
@@ -33,7 +32,6 @@ import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
-import { PortalledPreview } from './ResultPreview';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -118,13 +116,6 @@ const Preview: FC<ConnectionProps> = (props) => {
   return (
     <>
       <SidebarPreviewActions {...props} />
-      {createPortal(
-        !(
-          (props.runner.type === 'code' || props.runner.type === 'mySql') &&
-          props.stage === 'connect'
-        ) && <PortalledPreview {...props} />,
-        document.getElementById('data-drawer-content')!
-      )}
     </>
   );
 };

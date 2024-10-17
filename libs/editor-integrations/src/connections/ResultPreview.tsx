@@ -2,9 +2,7 @@ import type { Result } from '@decipad/language-interfaces';
 import { ReactNode, type FC } from 'react';
 import {
   CodeResult,
-  ContentEditableInput,
   EmptyDataSet,
-  LiveCode,
   LoadingIndicator,
   VariableTypeMenu,
 } from '@decipad/ui';
@@ -130,16 +128,17 @@ export const ResultPreview: FC<
   }
 };
 
-export const PortalledPreview: FC<ConnectionProps> = ({
+export const PortalledPreview: FC<
+  ConnectionProps & { varNameInput: ReactNode }
+> = ({
   varName,
   id,
-  type,
   runner,
   onRun,
-  onChangeVarName,
   onChangeColumnName,
   onToggleHideColumn,
   hiddenColumns,
+  varNameInput,
 }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(id);
@@ -150,13 +149,7 @@ export const PortalledPreview: FC<ConnectionProps> = ({
 
   return (
     <ResultPreview
-      varNameInput={
-        type === 'create' && (
-          <LiveCode type="table" meta={[]}>
-            <ContentEditableInput value={varName} onChange={onChangeVarName} />
-          </LiveCode>
-        )
-      }
+      varNameInput={varNameInput}
       id={id}
       onChangeColumnType={(colName, t) => {
         runner.setColumnType(colName, t);
