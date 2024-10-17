@@ -66,9 +66,6 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 
-/** Matches on `{{var_name}}` etc. */
-export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;
-
 const AVAILABLE_TABS = [
   { id: 'code', label: 'Code' },
   { id: 'preview', label: 'Preview' },

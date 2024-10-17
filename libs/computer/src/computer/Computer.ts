@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import type { Observable } from 'rxjs';
-import { BehaviorSubject, firstValueFrom, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import {
   concatMap,
   distinctUntilChanged,
