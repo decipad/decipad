@@ -6,10 +6,12 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_H1,
   ELEMENT_H2,
+  ELEMENT_LAYOUT,
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  LayoutElement,
   MyValue,
   ParagraphElement,
   TabElement,
@@ -1664,5 +1666,35 @@ describe('findNodeEntry', () => {
       [2, 0],
     ]);
   });
-});
 
+  it('returns the correct entry inside ELEMENT_LAYOUT', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'my-id',
+        type: ELEMENT_LAYOUT,
+        children: [
+          {
+            id: 'my-id2',
+            type: ELEMENT_PARAGRAPH,
+            children: [{ text: 'some-text' }],
+          } satisfies ParagraphElement,
+        ],
+      } satisfies LayoutElement,
+    });
+
+    expect(controller.findNodeEntryById('my-id2')).toMatchObject([
+      {
+        children: [
+          {
+            text: 'some-text',
+          },
+        ],
+        id: 'my-id2',
+        type: 'p',
+      },
+      [2, 0, 0],
+    ]);
+  });
+});

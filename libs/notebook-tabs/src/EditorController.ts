@@ -1029,4 +1029,3 @@ export class EditorController implements RootEditorController {
     this.isMoving = false;
   }
 }
-

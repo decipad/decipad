@@ -10,6 +10,10 @@ import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
 import { isTable } from '@decipad/computer-utils';
 import { Pencil } from '../../../icons/user-icons';
+import { useNotebookWithIdState } from '../../../../../notebook-state/src';
+import {
+  blockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 interface NumberProps {
   name: string;
@@ -33,6 +37,27 @@ export const NumberCatalogItem = ({
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
+
+  const controller = useNotebookWithIdState((s) => s.controller);
+  if (controller == null) {
+    throw new Error('Controller is null');
+  }
+
+  const handleDelete = () => {
+    console.log("hi")
+
+    const block = controller.findNodeEntryById(blockId);
+    if (block == null) {
+      throw new Error('Block is null');
+    }
+
+    const [node, path] = block;
+    controller.apply({
+      type: 'remove_node',
+      path,
+      node,
+    });
+  };
 
   const result = useDelayedValue(
     undebouncedResult,
