@@ -70,16 +70,19 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
           </TextAndIconButton>
         </TabsContent>
         <TabsContent name="preview">
-          <PortalledPreview {...props} varNameInput={
-            props.type === 'create' && (
-              <LiveCode type="table" meta={[]}>
-                <ContentEditableInput
-                  value={props.varName}
-                  onChange={props.onChangeVarName}
-                />
-              </LiveCode>
-            )
-          } />
+          <PortalledPreview
+            {...props}
+            varNameInput={
+              props.type === 'create' && (
+                <LiveCode type="table" meta={[]}>
+                  <ContentEditableInput
+                    value={props.varName}
+                    onChange={props.onChangeVarName}
+                  />
+                </LiveCode>
+              )
+            }
+          />
         </TabsContent>
       </TabsRoot>
     </CodeConnectionWrapper>
