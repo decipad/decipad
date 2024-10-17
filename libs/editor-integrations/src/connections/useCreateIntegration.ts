@@ -170,7 +170,13 @@ export const useConcreteIntegration = (
   };
 
   const onContinue = () => {
-    if (type === 'create' && stage === 'connect' && existingDataset == null) {
+    if (
+      type === 'create' &&
+      stage === 'connect' &&
+      existingDataset == null &&
+      connectionType !== 'mysql' &&
+      connectionType !== 'codeconnection'
+    ) {
       setStage('map');
     } else {
       const newTypes: TypeMap = {};
