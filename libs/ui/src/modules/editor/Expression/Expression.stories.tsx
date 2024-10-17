@@ -39,4 +39,3 @@ export const Placeholder: StoryFn<typeof _args> = (
 Placeholder.args = {
   placeholder: 'Your value here',
 };
-

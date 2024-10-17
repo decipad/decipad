@@ -96,6 +96,7 @@ import {
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 import { ComputingBlockState } from '../internalTypes';
+// eslint-disable-next-line no-restricted-imports
 import { astNode } from '@decipad/language-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';

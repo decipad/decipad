@@ -15,4 +15,3 @@ export default {
 export const Normal: StoryFn<typeof _args> = (props: FilterBubblesProps) => (
   <FilterBubbles {...props} />
 );
-
