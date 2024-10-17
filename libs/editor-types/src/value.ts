@@ -232,6 +232,21 @@ export type ImportElementSource =
   | 'notion'
   | 'bigquery';
 
+export const connectionTypeHasMustacheParams = (
+  source: ImportElementSource
+) => {
+  return [
+    'sql',
+    'mysql',
+    'postgresql',
+    'oracledb',
+    'cockroachdb',
+    'redshift',
+    'mssql',
+    'mariadb',
+  ].includes(source);
+};
+
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
   codeconnection: 'JS',

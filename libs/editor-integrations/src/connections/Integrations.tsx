@@ -13,7 +13,10 @@ import {
 import type { FC, ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceDatasets } from '../hooks';
-import { ImportElementSource } from '@decipad/editor-types';
+import {
+  connectionTypeHasMustacheParams,
+  ImportElementSource,
+} from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
 import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
@@ -186,6 +189,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
 
   const lastLog = connectionProps.info.at(-1);
 
+  props.connectionType;
   return (
     <WrapperIntegrationModalDialog
       title="Connect to your data"
@@ -201,14 +205,16 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
-      <SqlParams
-        runner={connectionProps.runner}
-        sqlQueryParameters={connectionProps.sqlQueryParameters}
-        sqlParameterisableVariables={
-          connectionProps.sqlParameterisableVariables
-        }
-        setSqlQueryParameters={connectionProps.setSqlQueryParameters}
-      />
+      {connectionTypeHasMustacheParams(props.connectionType) && (
+        <SqlParams
+          runner={connectionProps.runner}
+          sqlQueryParameters={connectionProps.sqlQueryParameters}
+          sqlParameterisableVariables={
+            connectionProps.sqlParameterisableVariables
+          }
+          setSqlQueryParameters={connectionProps.setSqlQueryParameters}
+        />
+      )}
       <span />
       <DataDrawerButtons
         canContinue={
@@ -374,6 +380,7 @@ export const Integrations: FC<IntegrationProps> = (props) => {
               integrations={integrations}
               onSelectIntegration={(type) => {
                 setExistingDataset(undefined);
+                console.log('type', type);
                 setConnectionType(type);
               }}
             />
@@ -399,4 +406,3 @@ export const Integrations: FC<IntegrationProps> = (props) => {
     />
   );
 };
-
