@@ -74,7 +74,7 @@ export function getNewIntegration(
 
       defaultBlock.integrationType = {
         type: 'mysql',
-
+        provider: runner.getProvider(),
         url: runner.getUrl(),
         query: runner.getQuery(),
       };

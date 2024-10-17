@@ -21,6 +21,7 @@ import { useNotebookState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
+import { SQLBlockIntegration } from 'libs/editor-types/src/integrations';
 
 import { FC, useCallback, useMemo, useState } from 'react';
 
@@ -76,17 +77,20 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
       useCallback(
         (_items: AutocompleteName[]) => {
           const mappedItems = _items.map((_item) => {
+            let integrationProvider;
             const elementFromBlockId = passedController.findNodeById(
               _item.blockId ?? ''
             );
+            if (elementFromBlockId) {
+              integrationProvider = (
+                elementFromBlockId.integrationType as SQLBlockIntegration
+              ).provider;
+            }
 
-            console.log('elementFromBlockId: ', elementFromBlockId);
             return {
               ..._item,
               blockType: elementFromBlockId?.type,
-              integrationBlockType: elementFromBlockId?.integrationType
-                ? elementFromBlockId?.integrationType?.type
-                : undefined,
+              integrationProvider,
             };
           });
 

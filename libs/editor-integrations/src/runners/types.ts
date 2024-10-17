@@ -287,6 +287,7 @@ export class LegacyRunner
    * Getting a small problem where this URLRunner is trying to do too much.
    */
   private query: string;
+  private provider?: ImportElementSource;
 
   private padId: string | undefined;
 
@@ -307,6 +308,7 @@ export class LegacyRunner
     this.source = source ?? 'csv';
     this.query = '';
     this.padId = padId;
+    this.provider = undefined;
   }
 
   public setUrl(url: string): void {
@@ -347,6 +349,14 @@ export class LegacyRunner
 
   public setQuery(query: string): void {
     this.query = query;
+  }
+
+  public getProvider(): ImportElementSource | undefined {
+    return this.provider;
+  }
+
+  public setProvider(provider: ImportElementSource): void {
+    this.provider = provider;
   }
 
   private async getWorker(): Promise<LiveConnectionWorker> {

@@ -1,6 +1,9 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { ImportElementSource } from '@decipad/editor-types';
-import { useWorkspaceExternalData } from '@decipad/graphql-client';
+import {
+  ExternalProvider,
+  useWorkspaceExternalData,
+} from '@decipad/graphql-client';
 import { workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { BackendUrl } from '@decipad/utils';
@@ -285,12 +288,19 @@ function NewDataConnection({
       return;
     }
 
+    let provider;
+    if (connMethod === 'full-url') {
+      provider = fullUrl.split('://')[0] as ImportElementSource;
+    } else {
+      provider = protocol;
+    }
+
     add({
       name: `data-source/${workspaceId}/${protocol}/${url}`,
       externalId: url,
       workspaceId,
       padId: undefined, // Resource belongs to the workspace, and not a specific notebook
-      provider: 'postgresql',
+      provider: provider as ExternalProvider,
       dataSourceName: name,
     }).then((success) => {
       if (success) {

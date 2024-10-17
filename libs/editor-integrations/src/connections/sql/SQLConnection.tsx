@@ -25,6 +25,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
   const nav = useNavigate();
 
   const conn = useWorkspaceConnections(workspaceId, SQL);
+
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.getQuery());
   // Use this later for UI
@@ -43,6 +44,7 @@ export const SQLConnection: FC<ConnectionProps> = ({
           }))}
           onSelect={(c) => {
             runner.setUrl(c.dataUrl!);
+            runner.setProvider(c.provider);
             setExternalData(c);
           }}
           extraOption={{

@@ -15,19 +15,20 @@ export type FormulaGroup =
   | 'Trigonometric'
   | 'Units';
 
-type IntegrationTypes =
+export type ImportElementSource =
   | 'decipad'
+  | 'codeconnection'
   | 'gsheets'
-  | 'notion'
   | 'csv'
   | 'json'
   | 'postgresql'
   | 'mysql'
-  | 'mssql'
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
+  | 'mssql'
   | 'mariadb'
+  | 'notion'
   | 'bigquery';
 
 export interface AutocompleteName<
@@ -45,7 +46,7 @@ export interface AutocompleteName<
   columnId?: string;
   isLocal?: boolean;
   blockType?: string;
-  integrationBlockType?: string; //IntegrationTypes;
+  integrationProvider?: ImportElementSource;
 }
 
 export interface AutocompleteNameWithSerializedType<

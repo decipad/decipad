@@ -4,7 +4,6 @@ import type {
   ELEMENT_H2,
   ELEMENT_H3,
 } from '@decipad/editor-types';
-import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 
 export type CatalogHeadingItem = {
   type: typeof ELEMENT_H2 | typeof ELEMENT_H3;
@@ -25,7 +24,7 @@ export type CatalogItemVar = {
   isSelected?: boolean;
   blockType?: ElementKind;
   autocompleteGroup?: string;
-  integrationBlockType?: string;
+  integrationProvider?: string;
 };
 
 export type CatalogItem = CatalogHeadingItem | CatalogItemVar;

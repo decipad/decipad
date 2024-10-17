@@ -13,5 +13,5 @@ export const toVar = (
   isSelected: false,
   blockType: name.blockType as ElementKind,
   autocompleteGroup: name.autocompleteGroup,
-  integrationBlockType: name.integrationBlockType,
+  integrationProvider: name.integrationProvider,
 });
