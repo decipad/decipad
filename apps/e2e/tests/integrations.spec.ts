@@ -460,7 +460,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     const base64Data = process.env.GOOGLE_BIGQUERY_CREDENTIALS as string;
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
-    const tempFilePath = path.join(__dirname, 'temp-file.json');
+    const tempFilePath = path.join(__dirname, 'temp-file.txt');
     fs.writeFileSync(tempFilePath, jsonString, 'utf8');
 
     void (async () => {
