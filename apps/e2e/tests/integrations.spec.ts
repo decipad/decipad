@@ -463,7 +463,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
-    fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
     // Check if the file was written successfully
     if (fs.existsSync(tempFilePath)) {
       console.log('File created successfully');
@@ -518,7 +518,7 @@ FROM \`bigquery-public-data.google_trends.top_terms\`
 WHERE
    rank = 1
        -- Choose only the top term each day.
-   AND refresh_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 2 WEEK)
+   AND refresh_date BETWEEN '2024-09-19' AND '2024-10-02'
        -- Filter to the last 2 weeks.
 GROUP BY Day, Top_Term, rank
 ORDER BY Day DESC
