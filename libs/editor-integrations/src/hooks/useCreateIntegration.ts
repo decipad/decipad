@@ -135,6 +135,10 @@ export const useCreateIntegration = (
               ? runner.options.importer.isFirstHeaderRow
               : false,
           typeMappings: runner.types,
+          integrationType: {
+            ...(childlessNode.integrationType as any),
+            parameters: runner.options.runner.parameters,
+          },
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
     },

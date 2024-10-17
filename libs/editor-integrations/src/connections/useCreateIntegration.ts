@@ -173,6 +173,15 @@ export const useConcreteIntegration = (
     }
   };
 
+  // TODO find some way of getting the query paramters into here
+  const [sqlQueryParameters, setSqlQueryParameters] = useState<
+    Record<string, string | null>
+  >(
+    props.integrationBlock?.integrationType.type === 'mysql'
+      ? props.integrationBlock.integrationType.parameters ?? {}
+      : {}
+  );
+
   const onContinue = () => {
     if (type === 'create' && stage === 'connect' && existingDataset == null) {
       setStage('map');
@@ -196,20 +205,19 @@ export const useConcreteIntegration = (
         }
       }
 
+      if (props.integrationBlock?.integrationType.type === 'mysql') {
+        runner.setOptions({
+          runner: {
+            parameters: sqlQueryParameters,
+          },
+        });
+      }
+
       runner.setTypes(newTypes);
 
       onCreateIntegration(connectionProps);
     }
   };
-
-  // TODO find some way of getting the query paramters into here
-  const [sqlQueryParameters, setSqlQueryParameters] = useState<
-    Record<string, string | null>
-  >(
-    props.integrationBlock?.integrationType.type === 'mysql'
-      ? props.integrationBlock.integrationType.parameters ?? {}
-      : {}
-  );
 
   const connectionProps: ConnectionProps = {
     id: blockId,
