@@ -20,7 +20,10 @@ interface CodeEditorProps {
 
 const logDetailHeight = 120;
 
-export const Logs: FC<{ logs: Array<TExecution> }> = ({ logs }) => {
+export const Logs: FC<{
+  type: CodeEditorProps['lang'];
+  logs: Array<TExecution>;
+}> = ({ type, logs }) => {
   if (logs.length === 0) {
     return null;
   }
@@ -56,7 +59,7 @@ export const Logs: FC<{ logs: Array<TExecution> }> = ({ logs }) => {
               >
                 &#9989;
               </span>{' '}
-              Code successfully run!
+              {type === 'sql' ? 'Query' : 'Code'} ran successfully!
             </>
           )}
           {logEntry.status === 'warning' && (
