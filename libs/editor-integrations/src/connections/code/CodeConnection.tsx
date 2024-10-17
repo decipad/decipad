@@ -8,6 +8,8 @@ import {
   TextAndIconButton,
   TabsList,
   TabsTrigger,
+  LiveCode,
+  ContentEditableInput,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
@@ -68,7 +70,16 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
           </TextAndIconButton>
         </TabsContent>
         <TabsContent name="preview">
-          <PortalledPreview {...props} />
+          <PortalledPreview {...props} varNameInput={
+            props.type === 'create' && (
+              <LiveCode type="table" meta={[]}>
+                <ContentEditableInput
+                  value={props.varName}
+                  onChange={props.onChangeVarName}
+                />
+              </LiveCode>
+            )
+          } />
         </TabsContent>
       </TabsRoot>
     </CodeConnectionWrapper>
