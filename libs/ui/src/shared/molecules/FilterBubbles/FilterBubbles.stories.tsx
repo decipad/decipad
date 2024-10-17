@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { Warning } from '../../../icons';
-import { FilterBubbles } from './FilterBubbles';
+import { FilterBubbles, FilterBubblesProps } from './FilterBubbles';
 
 const _args = {
   icon: <Warning />,
@@ -12,6 +12,7 @@ export default {
   component: FilterBubbles,
 } as Meta<typeof _args>;
 
-export const Normal: StoryFn<typeof _args> = (props) => (
+export const Normal: StoryFn<typeof _args> = (props: FilterBubblesProps) => (
   <FilterBubbles {...props} />
 );
+

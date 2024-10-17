@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { Expression } from './Expression';
+import { Expression, VariableEditorProps } from './Expression';
 
 const _args = {
   children: <span>children here</span>,
@@ -15,14 +15,14 @@ export default {
   component: Expression,
 } as Meta<typeof _args>;
 
-export const Normal: StoryFn<typeof _args> = (props) => (
+export const Normal: StoryFn<typeof _args> = (props: VariableEditorProps) => (
   <Expression {...props} />
 );
 Normal.args = {
   children: <span>1 m/s</span>,
 };
 
-export const Error: StoryFn<typeof _args> = (props) => (
+export const Error: StoryFn<typeof _args> = (props: VariableEditorProps) => (
   <Expression {...props} />
 );
 Error.args = {
@@ -33,9 +33,10 @@ Error.args = {
   },
 };
 
-export const Placeholder: StoryFn<typeof _args> = (props) => (
-  <Expression {...props} />
-);
+export const Placeholder: StoryFn<typeof _args> = (
+  props: VariableEditorProps
+) => <Expression {...props} />;
 Placeholder.args = {
   placeholder: 'Your value here',
 };
+
