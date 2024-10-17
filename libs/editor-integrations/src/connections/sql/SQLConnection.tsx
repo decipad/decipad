@@ -67,7 +67,7 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
   );
 };
 const AVAILABLE_TABS = [
-  { id: 'code', label: 'Code' },
+  { id: 'code', label: 'Query' },
   { id: 'preview', label: 'Preview' },
 ] as const;
 
