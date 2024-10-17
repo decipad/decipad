@@ -11,6 +11,7 @@ import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
   MyValue,
+  ParagraphElement,
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
@@ -1627,3 +1628,41 @@ describe('Actions', () => {
     });
   });
 });
+
+describe('findNodeEntry', () => {
+  let controller = new EditorController('id', []);
+  beforeEach(() => {
+    controller = new EditorController('id', []);
+    controller.forceNormalize();
+  });
+
+  it('returns undefined when it cannot find the node', () => {
+    expect(controller.findNodeEntryById('wrong')).toBeUndefined();
+  });
+
+  it('returns the correct entry for an element', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'my-id',
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'some-text' }],
+      } satisfies ParagraphElement,
+    });
+
+    expect(controller.findNodeEntryById('my-id')).toMatchObject([
+      {
+        children: [
+          {
+            text: 'some-text',
+          },
+        ],
+        id: 'my-id',
+        type: 'p',
+      },
+      [2, 0],
+    ]);
+  });
+});
+
