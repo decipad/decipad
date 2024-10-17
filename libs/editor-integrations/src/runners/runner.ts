@@ -6,7 +6,7 @@ import {
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
-import { hydrateType } from '@decipad/remote-computer';
+import { astNode, hydrateType, Unknown } from '@decipad/remote-computer';
 import { assert } from '@decipad/utils';
 import {
   IntegrationTypes,
@@ -199,8 +199,41 @@ export abstract class Runner<
   public async import(): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
-
     const computer = getNotebookStore(this.padId).getState().computer!;
+
+    // TODO: Is this correct? I think we need more on program field.
+    // Also clean up on errors.
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: this._id,
+            type: 'identified-block',
+            block: {
+              id: this._id,
+              type: 'block',
+              args: [
+                astNode(
+                  'assign',
+                  astNode('def', this.name),
+                  astNode('externalref', this._id)
+                ),
+              ],
+            },
+          },
+        ],
+      },
+      external: {
+        upsert: {
+          [this._id]: {
+            type: { kind: 'pending' },
+            value: Unknown,
+            meta: undefined,
+          },
+        },
+      },
+    });
+
     const data = await this.fetchData();
 
     const importedResult = await computer.importExternalData({

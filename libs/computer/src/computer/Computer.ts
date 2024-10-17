@@ -96,8 +96,6 @@ import {
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 import { ComputingBlockState } from '../internalTypes';
-// eslint-disable-next-line no-restricted-imports
-import { astNode } from '@decipad/language-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -252,39 +250,6 @@ export class Computer implements ComputerInterface {
   }: ComputerImportExternalDataOptions): Promise<ImportedExternalDataResult> {
     return this.importQueue.push(() =>
       this.waitForTriedCache().then(async () => {
-        // TODO: Is this correct? I think we need more on program field.
-        // Also clean up on errors.
-        await this.pushComputeDelta({
-          program: {
-            upsert: [
-              {
-                id,
-                type: 'identified-block',
-                block: {
-                  id,
-                  type: 'block',
-                  args: [
-                    astNode(
-                      'assign',
-                      astNode('def', name),
-                      astNode('externalref', id)
-                    ),
-                  ],
-                },
-              },
-            ],
-          },
-          external: {
-            upsert: {
-              [id]: {
-                type: { kind: 'pending' },
-                value: Unknown,
-                meta: undefined,
-              },
-            },
-          },
-        });
-
         const tableResult =
           computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
             data,
