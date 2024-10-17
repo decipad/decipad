@@ -47,6 +47,16 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
+  if (element.integrationType.type === 'mysql') {
+    runner.setOptions({
+      runner: {
+        parameters: element.integrationType.parameters,
+      },
+    });
+  }
+
+  // set options to include params if they exist
+
   useEffect(() => {
     runner.rename(varName);
   }, [runner, varName]);
