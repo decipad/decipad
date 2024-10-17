@@ -255,7 +255,7 @@ export const useConcreteIntegration = (
   return {
     stage,
     onClose: () => {
-      setSidebar({ type: 'integrations' });
+      setSidebar({ type: 'closed' });
     },
     connectionProps,
     onContinue,
