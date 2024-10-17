@@ -273,11 +273,14 @@ export class Computer implements ComputerInterface {
       },
       external: {
         upsert: {
-          [id]: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
+          [id]: {
+            type: { kind: 'pending' },
+            value: Unknown,
+            meta: undefined,
+          },
         },
       },
     });
-
     return this.importQueue.push(() =>
       this.waitForTriedCache().then(async () => {
         const tableResult =
@@ -286,37 +289,6 @@ export class Computer implements ComputerInterface {
             importer,
             importOptions
           );
-
-        const existingTableComputerResult = this.getBlockIdResult(id);
-        if (
-          existingTableComputerResult != null &&
-          existingTableComputerResult.type === 'computer-result' &&
-          existingTableComputerResult.result.type.kind === 'table'
-        ) {
-          const existingTableResult =
-            existingTableComputerResult.result as Result.Result<'table'>;
-
-          const sortMap: Record<string, number> = {};
-          for (const [
-            columnIndex,
-            columnName,
-          ] of existingTableResult.type.columnNames.entries()) {
-            sortMap[columnName] = columnIndex;
-          }
-
-          for (let i = 0; i < tableResult.length; i++) {
-            const columnName = tableResult[i].name;
-            const sortMapPosition: number | undefined = sortMap[columnName];
-
-            if (sortMapPosition == null) {
-              continue;
-            }
-
-            const temp = tableResult[sortMapPosition];
-            tableResult[sortMapPosition] = tableResult[i];
-            tableResult[i] = temp;
-          }
-        }
 
         const table: Result.Result = {
           type: {
