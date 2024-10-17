@@ -96,6 +96,7 @@ import {
 import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 import { SerializedResult } from 'libs/compute-backend-js/src/serializableResult';
 import { ComputingBlockState } from '../internalTypes';
+import { astNode } from '@decipad/language-utils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -251,6 +252,25 @@ export class Computer implements ComputerInterface {
     // TODO: Is this correct? I think we need more on program field.
     // Also clean up on errors.
     await this.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id,
+            type: 'identified-block',
+            block: {
+              id,
+              type: 'block',
+              args: [
+                astNode(
+                  'assign',
+                  astNode('def', name),
+                  astNode('externalref', id)
+                ),
+              ],
+            },
+          },
+        ],
+      },
       external: {
         upsert: {
           [id]: { type: { kind: 'pending' }, value: Unknown, meta: undefined },
@@ -381,9 +401,6 @@ export class Computer implements ComputerInterface {
         }
 
         await pushExternalData(this, id, name, table, x);
-        await firstValueFrom(
-          this.getBlockIdResult$.observe(id).pipe(filter((v) => v != null))
-        );
 
         return {
           id,
