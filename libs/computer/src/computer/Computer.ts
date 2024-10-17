@@ -250,40 +250,41 @@ export class Computer implements ComputerInterface {
     importOptions,
     metaColumnOptions,
   }: ComputerImportExternalDataOptions): Promise<ImportedExternalDataResult> {
-    // TODO: Is this correct? I think we need more on program field.
-    // Also clean up on errors.
-    await this.pushComputeDelta({
-      program: {
-        upsert: [
-          {
-            id,
-            type: 'identified-block',
-            block: {
-              id,
-              type: 'block',
-              args: [
-                astNode(
-                  'assign',
-                  astNode('def', name),
-                  astNode('externalref', id)
-                ),
-              ],
-            },
-          },
-        ],
-      },
-      external: {
-        upsert: {
-          [id]: {
-            type: { kind: 'pending' },
-            value: Unknown,
-            meta: undefined,
-          },
-        },
-      },
-    });
     return this.importQueue.push(() =>
       this.waitForTriedCache().then(async () => {
+        // TODO: Is this correct? I think we need more on program field.
+        // Also clean up on errors.
+        await this.pushComputeDelta({
+          program: {
+            upsert: [
+              {
+                id,
+                type: 'identified-block',
+                block: {
+                  id,
+                  type: 'block',
+                  args: [
+                    astNode(
+                      'assign',
+                      astNode('def', name),
+                      astNode('externalref', id)
+                    ),
+                  ],
+                },
+              },
+            ],
+          },
+          external: {
+            upsert: {
+              [id]: {
+                type: { kind: 'pending' },
+                value: Unknown,
+                meta: undefined,
+              },
+            },
+          },
+        });
+
         const tableResult =
           computeBackendSingleton.computeBackend.import_external_data_from_u8_arr(
             data,
