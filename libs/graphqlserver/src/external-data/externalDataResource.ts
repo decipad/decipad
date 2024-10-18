@@ -58,6 +58,7 @@ export const externalDataResource = Resource<
         access: {} as any,
         dataLinks: [],
         keys: [],
+        snapshots: [],
       };
     }
 
@@ -120,3 +121,4 @@ export const externalDataResource = Resource<
       ? `/pads/${record.padId}`
       : `/workspaces/${getDefined(record.workspace_id)}`,
 });
+

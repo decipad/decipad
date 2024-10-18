@@ -47,7 +47,7 @@ function getUrl(url: string | undefined): string {
  * sorted by data (newest first), so you can check `.at(0)`, to get,
  * the latest snapshot.
  */
-async function getSortedExternalDataSnapshotRecords(
+export async function getSortedExternalDataSnapshotRecords(
   externalDataId: string,
   url: string | undefined
 ): Promise<Array<ExternalDataSourceSnapshotRecord>> {
@@ -375,3 +375,4 @@ export async function setSnapshotsAsPublished(
     )
   );
 }
+

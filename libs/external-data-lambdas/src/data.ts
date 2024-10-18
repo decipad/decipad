@@ -159,6 +159,7 @@ export const data: Handler = async (event) => {
       url,
       method,
     });
+    console.log('external data: ', externalDataSource);
     const response = await proxy(externalDataSource, key, url, method);
     if (typeof response !== 'object') {
       throw Boom.internal();
@@ -244,3 +245,4 @@ export const data: Handler = async (event) => {
 
   throw Boom.unauthorized();
 };
+

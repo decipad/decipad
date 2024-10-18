@@ -52,6 +52,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   const [{ data }] = useGetExternalDataSourcesWorkspaceQuery({
     variables: { workspaceId },
   });
+  console.log(data);
 
   const [, removeExternalData] = useDeleteExternalDataMutation();
 
@@ -147,3 +148,4 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
     </Styled.Wrapper>
   );
 };
+

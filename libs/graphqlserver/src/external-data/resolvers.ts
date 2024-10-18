@@ -166,7 +166,22 @@ const resolvers: Resolvers = {
     },
     dataUrl: (d) => dataUrlFor(d),
     authUrl: (d) => authUrlFor(d),
+
+    snapshots: async (externalDataSource) => {
+      const externalDataRecords =
+        await externaldata.getSortedExternalDataSnapshotRecords(
+          externalDataSource.id,
+          undefined
+        );
+
+      return externalDataRecords.map((record) => ({
+        id: record.id,
+        url: record.resource_uri,
+        createdAt: record.createdAt!,
+      }));
+    },
   },
 };
 
 export default resolvers;
+

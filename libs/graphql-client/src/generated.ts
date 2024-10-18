@@ -108,6 +108,18 @@ export type CreditsPlan = {
   title?: Maybe<Scalars['String']['output']>;
 };
 
+export type ExternalDataSnapshot = {
+  __typename?: 'ExternalDataSnapshot';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type ExternalDataSnapshots = {
+  __typename?: 'ExternalDataSnapshots';
+  id: Scalars['ID']['output'];
+};
+
 export type ExternalDataSource = {
   __typename?: 'ExternalDataSource';
   access: ResourceAccess;
@@ -121,6 +133,7 @@ export type ExternalDataSource = {
   owner: ExternalDataSourceOwnership;
   ownerId: Scalars['String']['output'];
   provider: ExternalProvider;
+  snapshots: Array<ExternalDataSnapshot>;
 };
 
 export type ExternalDataSourceCreateInput = {
@@ -1379,7 +1392,7 @@ export type CreateExternalDataSourceMutationVariables = Exact<{
 }>;
 
 
-export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> } | null };
+export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> } | null };
 
 export type CreateLogsMutationVariables = Exact<{
   resource: Scalars['String']['input'];
@@ -1743,21 +1756,21 @@ export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, credits: number, isDefault?: boolean | null, promotionTag?: string | null, currency: string }> } | null };
 
-export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> };
+export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> };
 
 export type GetExternalDataSourcesQueryVariables = Exact<{
   notebookId: Scalars['ID']['input'];
 }>;
 
 
-export type GetExternalDataSourcesQuery = { __typename?: 'Query', getExternalDataSources: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> }> };
+export type GetExternalDataSourcesQuery = { __typename?: 'Query', getExternalDataSources: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> }> };
 
 export type GetExternalDataSourcesWorkspaceQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
 }>;
 
 
-export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getExternalDataSourcesWorkspace: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> }> };
+export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getExternalDataSourcesWorkspace: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> }> };
 
 export type GetNotebookAliasesQueryVariables = Exact<{
   notebookId: Scalars['String']['input'];
@@ -1897,6 +1910,11 @@ export const ExternalDataSourceFragmentFragmentDoc = gql`
     createdAt
     expiresAt
     lastUsedAt
+  }
+  snapshots {
+    id
+    url
+    createdAt
   }
 }
     `;
@@ -3207,6 +3225,8 @@ export type GraphCacheKeysConfig = {
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
   CreditPricePlan?: (data: WithTypename<CreditPricePlan>) => null | string,
   CreditsPlan?: (data: WithTypename<CreditsPlan>) => null | string,
+  ExternalDataSnapshot?: (data: WithTypename<ExternalDataSnapshot>) => null | string,
+  ExternalDataSnapshots?: (data: WithTypename<ExternalDataSnapshots>) => null | string,
   ExternalDataSource?: (data: WithTypename<ExternalDataSource>) => null | string,
   ExternalKey?: (data: WithTypename<ExternalKey>) => null | string,
   KeyValue?: (data: WithTypename<KeyValue>) => null | string,
@@ -3339,6 +3359,14 @@ export type GraphCacheResolvers = {
     plans?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Array<WithTypename<CreditPricePlan> | string>>,
     title?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Scalars['String'] | string>
   },
+  ExternalDataSnapshot?: {
+    createdAt?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['DateTime'] | string>,
+    id?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['ID'] | string>,
+    url?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['String'] | string>
+  },
+  ExternalDataSnapshots?: {
+    id?: GraphCacheResolver<WithTypename<ExternalDataSnapshots>, Record<string, never>, Scalars['ID'] | string>
+  },
   ExternalDataSource?: {
     access?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, WithTypename<ResourceAccess> | string>,
     authUrl?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
@@ -3350,7 +3378,8 @@ export type GraphCacheResolvers = {
     name?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
     owner?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, ExternalDataSourceOwnership | string>,
     ownerId?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
-    provider?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, ExternalProvider | string>
+    provider?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, ExternalProvider | string>,
+    snapshots?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Array<WithTypename<ExternalDataSnapshot> | string>>
   },
   ExternalKey?: {
     access?: GraphCacheResolver<WithTypename<ExternalKey>, Record<string, never>, Scalars['String'] | string>,
@@ -3887,6 +3916,14 @@ export type GraphCacheUpdaters = {
     plans?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>,
     title?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>
   },
+  ExternalDataSnapshot?: {
+    createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>,
+    url?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>
+  },
+  ExternalDataSnapshots?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshots>>, Record<string, never>>
+  },
   ExternalDataSource?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
     authUrl?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
@@ -3898,7 +3935,8 @@ export type GraphCacheUpdaters = {
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
     owner?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
     ownerId?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
-    provider?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>
+    provider?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
+    snapshots?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>
   },
   ExternalKey?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalKey>>, Record<string, never>>,

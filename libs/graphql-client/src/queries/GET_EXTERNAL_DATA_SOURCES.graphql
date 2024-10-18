@@ -16,6 +16,11 @@ fragment ExternalDataSourceFragment on ExternalDataSource {
     expiresAt
     lastUsedAt
   }
+  snapshots {
+    id
+    url
+    createdAt
+  }
 }
 
 query GetExternalDataSources($notebookId: ID!) {

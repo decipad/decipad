@@ -212,6 +212,19 @@ enum ExternalDataSourceOwnership {
   WORKSPACE
 }
 
+type ExternalDataSnapshots {
+  id: ID!
+}
+
+# Very similar to backend type 'ExternalDataSourceSnapshotRecord'
+type ExternalDataSnapshot {
+  id: ID!
+  createdAt: DateTime!
+
+  # The URL where the data is actually stored.
+  url: String!
+}
+
 type ExternalDataSource {
   id: ID!
   name: String!
@@ -226,6 +239,8 @@ type ExternalDataSource {
 
   access: ResourceAccess!
   keys: [ExternalKey!]!
+
+  snapshots: [ExternalDataSnapshot!]!
 }
 
 extend type Query {
