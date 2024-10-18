@@ -42,11 +42,11 @@ const labelStyle = css(inputLabel, { marginBottom: 0, })
 
 
 export const Input: FC<InputProps> = (props) => {
-  const { variant = 'regular', label, placeholder = props.label } = props;
+  const { variant = 'regular', label } = props;
   const defaultId = `input-${useId()}`;
   const id = props.id ?? defaultId;
   return (<>
     {(label && <label htmlFor={id} css={labelStyle}>{label}</label>)}
-    <input css={variantStyles[variant]} {...props} placeholder={placeholder} id={id} />
+    <input css={variantStyles[variant]} {...props} id={id} />
   </>)
 }
