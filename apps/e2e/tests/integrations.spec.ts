@@ -33,16 +33,12 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByTestId('integration-modal-continue').click();
-
+    await page.getByText('Preview').click();
     await page
       .getByTestId('result-preview-input')
       .getByRole('textbox')
       .fill(String.fromCharCode(x + 65));
-
     await page.getByTestId('integration-modal-continue').click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     // Making a formula to test them
     await page
