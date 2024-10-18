@@ -1,15 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p14Medium } from '../../../primitives';
-import {
-  blockSelectionSelectors,
-} from '@udecode/plate-selection';
-import { Pencil } from '../../../icons/user-icons';
+import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
+
 
 export type NumberCatalogItemType = {
   name: string;
@@ -36,17 +34,25 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-
-  const [selectedItem, setSelectedItem] = useState<string | null>(null);
-
-  // blockSelectionSelectors is not changing
-  const [blockSelectedIds, setBlockSelectedIds] = useState<Set<string>>(new Set());
+  // TODO: NumberCatalogItem does not re-render when selectedIds change
+  const selectedIdsStore = useBlockSelectionSelectors().selectedIds() as Set<string>;
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(selectedIdsStore));
 
   useEffect(() => {
-    const newBlockSelectedIds = blockSelectionSelectors.selectedIds() as Set<string>;
-    setBlockSelectedIds(newBlockSelectedIds);
-    console.log("newBlockSelectedIds", Array.from(newBlockSelectedIds));
-  }, []);
+    setSelectedIds(new Set(selectedIdsStore));
+  }, [selectedIdsStore]);
+
+  const handleOnClick = (blockId: string) => {
+    const newSelectedIds = new Set(selectedIds);
+    if (newSelectedIds.has(blockId)) {
+      newSelectedIds.delete(blockId);
+    } else {
+      newSelectedIds.add(blockId);
+    }
+    blockSelectionStore.set.selectedIds(newSelectedIds);
+    setSelectedIds(newSelectedIds);
+    editVariable(blockId);
+  }
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -63,12 +69,9 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={() => {
-              editVariable(item.blockId);
-              setSelectedItem(item.blockId);
-            }}
+            onClick={() => handleOnClick(item.blockId)}
             isDataTab={item.dataTab}
-            isSelected={item.isSelected || blockSelectedIds.has(item.blockId) || item.blockId === selectedItem}
+            isSelected={item.isSelected || selectedIds.has(item.blockId)}
           />
         );
       default:
