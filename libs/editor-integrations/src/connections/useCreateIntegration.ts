@@ -46,10 +46,6 @@ export const useConcreteIntegration = (
   const [externalData, setExternalData] =
     useState<ConnectionProps['externalData']>(undefined);
 
-  const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
-  );
-
   const computer = useComputer();
 
   const [blockId] = useState(nanoid());
@@ -170,51 +166,37 @@ export const useConcreteIntegration = (
 
   const onBack = () => {
     if (type === 'create') {
-      if (stage === 'map' && existingDataset == null) {
-        setStage('connect');
-      } else {
-        onReset();
-      }
+      onReset();
     } else {
       throw new Error('Unreachable');
     }
   };
 
   const onContinue = () => {
-    if (
-      type === 'create' &&
-      stage === 'connect' &&
-      existingDataset == null &&
-      connectionType !== 'mysql' &&
-      connectionType !== 'codeconnection'
-    ) {
-      setStage('map');
-    } else {
-      shouldDelete.current = false;
+    shouldDelete.current = false;
 
-      const newTypes: TypeMap = {};
-      for (const [k, v] of Object.entries(runner.types)) {
-        newTypes[k] = v;
-      }
-
-      for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column] = { ...newTypes[column], isHidden: true };
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
-      }
-
-      for (const [k, v] of Object.entries(newTypes)) {
-        if (!hiddenColumns.includes(k) && v?.isHidden) {
-          newTypes[k] = { ...v, isHidden: false };
-        }
-      }
-
-      runner.setTypes(newTypes);
-
-      onCreateIntegration(connectionProps);
+    const newTypes: TypeMap = {};
+    for (const [k, v] of Object.entries(runner.types)) {
+      newTypes[k] = v;
     }
+
+    for (const column of hiddenColumns) {
+      if (column in newTypes) {
+        newTypes[column] = { ...newTypes[column], isHidden: true };
+      } else {
+        newTypes[column] = { isHidden: true };
+      }
+    }
+
+    for (const [k, v] of Object.entries(newTypes)) {
+      if (!hiddenColumns.includes(k) && v?.isHidden) {
+        newTypes[k] = { ...v, isHidden: false };
+      }
+    }
+
+    runner.setTypes(newTypes);
+
+    onCreateIntegration(connectionProps);
   };
 
   const connectionProps: ConnectionProps = {
@@ -231,8 +213,6 @@ export const useConcreteIntegration = (
 
     externalData,
     setExternalData,
-
-    stage,
 
     varName,
 
@@ -254,7 +234,6 @@ export const useConcreteIntegration = (
   };
 
   return {
-    stage,
     onClose: () => {
       setSidebar({ type: 'integrations' });
     },

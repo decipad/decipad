@@ -62,10 +62,6 @@ const ConnectionSidebar: FC<ConnectionProps> = (props) => {
 
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
-  if (props.stage !== 'connect') {
-    return null;
-  }
-
   return (
     <>
       <ConnectionSidebar {...props} />

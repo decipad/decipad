@@ -122,8 +122,7 @@ const Preview: FC<ConnectionProps> = (props) => {
       <SidebarPreviewActions {...props} />
       {createPortal(
         !(
-          (props.runner.type === 'code' || props.runner.type === 'mySql') &&
-          props.stage === 'connect'
+          (props.runner.type === 'code' || props.runner.type === 'mySql')
         ) && (
           <PortalledPreview
             {...props}
