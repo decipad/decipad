@@ -11,7 +11,15 @@ import { assertInstanceOf } from '@decipad/utils';
 import { LegacyRunner, varIdentifierRegex } from '../../runners/types';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 
-const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
+const SQL: Array<ExternalProvider> = [
+  'mysql',
+  'postgresql',
+  'bigquery',
+  'cockroachdb',
+  'oracledb',
+  'mariadb',
+  'mssql',
+];
 
 export const SQLConnection: FC<ConnectionProps> = ({
   runner,
