@@ -1,6 +1,8 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   Button,
+  ContentEditableInput,
+  LiveCode,
   S,
   SearchFieldWithDropdown,
   SelectIntegration,
@@ -122,7 +124,19 @@ const Preview: FC<ConnectionProps> = (props) => {
         !(
           (props.runner.type === 'code' || props.runner.type === 'mySql') &&
           props.stage === 'connect'
-        ) && <PortalledPreview {...props} varNameInput={<></>} />,
+        ) && (
+          <PortalledPreview
+            {...props}
+            varNameInput={
+              <LiveCode type="table" meta={[]}>
+                <ContentEditableInput
+                  value={props.varName}
+                  onChange={props.onChangeVarName}
+                />
+              </LiveCode>
+            }
+          />
+        ),
         document.getElementById('data-drawer-content')!
       )}
     </>
