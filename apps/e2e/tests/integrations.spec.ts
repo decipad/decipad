@@ -356,8 +356,6 @@ test('check sql integrations is working correctly', async ({ testUser }) => {
     ]);
   });
 
-  await testUser.page.getByTestId('integration-modal-continue').click();
-
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
 
   await expect(
