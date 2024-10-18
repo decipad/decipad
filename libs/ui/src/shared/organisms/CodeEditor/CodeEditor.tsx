@@ -104,10 +104,10 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
     basicSetup: isE2E
       ? false
       : {
-        autocompletion: false,
-        highlightActiveLineGutter: false,
-        highlightActiveLine: false,
-      },
+          autocompletion: false,
+          highlightActiveLineGutter: false,
+          highlightActiveLine: false,
+        },
   });
 
   useEffect(() => {
@@ -126,7 +126,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 const mainStyles = css(jsCode, {
   width: '100%',
 
-  height: "100%",
+  height: '100%',
 
   '> div:first-of-type': {
     height: '100%',

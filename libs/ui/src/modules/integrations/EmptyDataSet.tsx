@@ -40,6 +40,6 @@ const EmptyDataSetStyled = styled.div({
 
   'p:last-child': {
     color: cssVar('textSubdued'),
-    padding: "0 10%",
+    padding: '0 10%',
   },
 });

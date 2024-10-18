@@ -37,7 +37,13 @@ import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 import { PortalledPreview } from './ResultPreview';
 import { debounce } from 'lodash';
-import type { Code, Csv, GSheets, MySql, Notion } from 'libs/compute-backend-js/src/wasm/compute_backend';
+import type {
+  Code,
+  Csv,
+  GSheets,
+  MySql,
+  Notion,
+} from 'libs/compute-backend-js/src/wasm/compute_backend';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -82,36 +88,49 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
 
 type OptionUnion = Csv & MySql & Code & Notion & GSheets;
 const ImportKeyNames: { [K in keyof OptionUnion]: string } = {
-  isFirstHeaderRow: 'Use first row as header'
+  isFirstHeaderRow: 'Use first row as header',
 };
 
-const ImporterOptions: { [kind: string]: FC<{ conn: ConnectionProps, value: any, onChange: (val: any) => void, }> | undefined } = {
-  "boolean": ({ onChange, value }) => {
-    return <Toggle variant='small-toggle' active={value} onChange={onChange} />;
+const ImporterOptions: {
+  [kind: string]:
+    | FC<{ conn: ConnectionProps; value: any; onChange: (val: any) => void }>
+    | undefined;
+} = {
+  boolean: ({ onChange, value }) => {
+    return <Toggle variant="small-toggle" active={value} onChange={onChange} />;
   },
 } as const;
 
 const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   const [options, setOptions] = useState(conn.runner.options.importer);
 
-  const reload = useCallback(debounce(() => {
-    conn.onRun();
-  }, 500), [conn.runner, options]);
+  const reload = useCallback(
+    debounce(() => {
+      conn.onRun();
+    }, 500),
+    [conn.runner, options]
+  );
 
   return (
     <PreviewActionsWrapper>
       {Object.entries(options).map(([k, v]) => {
         const InputComponent = ImporterOptions[typeof v];
         if (!InputComponent) return <></>;
-        return (<li key={k}>
-          <p>{ImportKeyNames[k as (keyof typeof ImportKeyNames)] ?? k}</p>
-          <InputComponent conn={conn} value={v} onChange={(newVal) => {
-            const newOpts = { ...options, [k]: newVal };
-            setOptions(newOpts);
-            conn.runner.setOptions({ importer: newOpts });
-            reload();
-          }} />
-        </li>);
+        return (
+          <li key={k}>
+            <p>{ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k}</p>
+            <InputComponent
+              conn={conn}
+              value={v}
+              onChange={(newVal) => {
+                const newOpts = { ...options, [k]: newVal };
+                setOptions(newOpts);
+                conn.runner.setOptions({ importer: newOpts });
+                reload();
+              }}
+            />
+          </li>
+        );
       })}
     </PreviewActionsWrapper>
   );
@@ -128,9 +147,7 @@ const Preview: FC<ConnectionProps> = (props) => {
     <>
       <SidebarPreviewActions {...props} />
       {createPortal(
-        !(
-          (props.runner.type === 'code' || props.runner.type === 'mySql')
-        ) && (
+        !(props.runner.type === 'code' || props.runner.type === 'mySql') && (
           <PortalledPreview
             {...props}
             varNameInput={
@@ -261,10 +278,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>
