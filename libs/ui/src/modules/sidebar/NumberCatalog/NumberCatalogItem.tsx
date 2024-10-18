@@ -41,7 +41,7 @@ export const NumberCatalogItem = ({
   }
 
   const handleDelete = () => {
-    console.log("hi")
+    console.log('hi');
 
     const block = controller.findNodeEntryById(blockId);
     if (block == null) {
@@ -124,9 +124,11 @@ export const NumberCatalogItem = ({
           <span css={nameGroupStyles}>
             <span css={combinedStyles}>
               {name}
-              {!isSelected && <span css={pencilIconStyles}>
-                <Pencil />
-              </span>}
+              {!isSelected && (
+                <span css={pencilIconStyles}>
+                  <Pencil />
+                </span>
+              )}
             </span>
           </span>
           {isSelected ? (

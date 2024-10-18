@@ -6,8 +6,10 @@ import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p14Medium } from '../../../primitives';
-import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
-
+import {
+  blockSelectionStore,
+  useBlockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -34,8 +36,11 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const selectedIdsStore = useBlockSelectionSelectors().selectedIds() as Set<string>;
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(selectedIdsStore));
+  const selectedIdsStore =
+    useBlockSelectionSelectors().selectedIds() as Set<string>;
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(
+    new Set(selectedIdsStore)
+  );
 
   useEffect(() => {
     setSelectedIds(new Set(selectedIdsStore));
@@ -51,7 +56,7 @@ export const NumberCatalog = ({
     blockSelectionStore.set.selectedIds(newSelectedIds);
     setSelectedIds(newSelectedIds);
     editVariable(blockId);
-  }
+  };
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType

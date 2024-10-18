@@ -29,7 +29,10 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
-import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
+import {
+  blockSelectionStore,
+  useBlockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -89,9 +92,20 @@ export const DataDrawerComponent: FC<{
   title: string;
   isEditing: boolean;
   editingId: string | undefined;
-}> = ({ computer, controller, children, onClose, title, isEditing, editingId }) => {
-  const selectedIdsStore = useBlockSelectionSelectors().selectedIds() as Set<string>;
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(selectedIdsStore));
+}> = ({
+  computer,
+  controller,
+  children,
+  onClose,
+  title,
+  isEditing,
+  editingId,
+}) => {
+  const selectedIdsStore =
+    useBlockSelectionSelectors().selectedIds() as Set<string>;
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(
+    new Set(selectedIdsStore)
+  );
 
   useEffect(() => {
     setSelectedIds(new Set(selectedIdsStore));
@@ -106,7 +120,7 @@ export const DataDrawerComponent: FC<{
     }
     blockSelectionStore.set.selectedIds(newSelectedIds);
     setSelectedIds(newSelectedIds);
-  }
+  };
 
   const [height, setHeight] = useNotebookWithIdState(
     (s) => [s.height, s.setHeight] as const
@@ -170,7 +184,10 @@ export const DataDrawerComponent: FC<{
                         <Close />
                       </DataDrawerCloseButton>
                     ),
-                    onClick: () => { onClose(); editingId && updateSelectedIds(editingId) },
+                    onClick: () => {
+                      onClose();
+                      editingId && updateSelectedIds(editingId);
+                    },
                   },
                 ]}
               />
