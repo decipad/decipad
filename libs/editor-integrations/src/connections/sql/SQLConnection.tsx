@@ -8,10 +8,7 @@ import {
   ContentEditableInput,
   LiveCode,
   OptionsList,
-  TabsContent,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
+  SegmentButtons,
   TextAndIconButton,
 } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
@@ -22,8 +19,7 @@ import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
-import { PortalledPreview } from '../ResultPreview';
-import { css } from '@emotion/react';
+import { SplitPreview } from '../SplitPreview';
 
 const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
 
@@ -66,10 +62,6 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
     </div>
   );
 };
-const AVAILABLE_TABS = [
-  { id: 'code', label: 'Query' },
-  { id: 'preview', label: 'Preview' },
-] as const;
 
 export const SQLConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;
@@ -82,67 +74,58 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <SQLConnectionWrapper>
-      <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
-        <TabsList fullWidth>
-          {AVAILABLE_TABS.map((tab) => {
-            return (
-              <TabsTrigger
-                name={tab.id}
-                key={tab.id}
-                trigger={{ label: tab.label }}
-              />
-            );
-          })}
-        </TabsList>
-        <TabsContent name="code">
-          <CodeEditor
-            code={query}
-            setCode={(q) => {
-              const identifiers = q.matchAll(varIdentifierRegex);
-              setVarIdentifiers([...identifiers]);
-              runner.setOptions({ runner: { query: q } });
-              setQuery(q);
-            }}
-            lang="sql"
+      <header>
+        <LiveCode type="table" meta={[]}>
+          <ContentEditableInput
+            value={props.varName}
+            onChange={props.onChangeVarName}
           />
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={onRun}
-            disabled={queries.hasReachedLimit}
-          >
-            <Play />
-          </TextAndIconButton>
-        </TabsContent>
-        <TabsContent name="preview">
-          <PortalledPreview
-            {...props}
-            varNameInput={
-              props.type === 'create' && (
-                <LiveCode type="table" meta={[]}>
-                  <ContentEditableInput
-                    value={props.varName}
-                    onChange={props.onChangeVarName}
-                  />
-                </LiveCode>
-              )
-            }
-          />
-        </TabsContent>
-      </TabsRoot>
+        </LiveCode>
+        <span style={{ flexGrow: 1 }} />
+        <SegmentButtons
+          buttons={[
+            {
+              children: (
+                <TextAndIconButton
+                  text="Run"
+                  size="fit"
+                  color="default"
+                  iconPosition="left"
+                  disabled={queries.hasReachedLimit}
+                >
+                  <Play />
+                </TextAndIconButton>
+              ),
+              onClick: onRun,
+            },
+          ]}
+        />
+      </header>
+      <SplitPreview conn={props}>
+        <CodeEditor
+          code={query}
+          setCode={(q) => {
+            const identifiers = q.matchAll(varIdentifierRegex);
+            setVarIdentifiers([...identifiers]);
+            runner.setOptions({ runner: { query: q } });
+            setQuery(q);
+          }}
+          lang="sql"
+        />
+      </SplitPreview>
     </SQLConnectionWrapper>
   );
 };
 
 const SQLConnectionWrapper = styled.div({
-  height: '100%',
   width: '100%',
+  height: '100%',
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
-  '[role=tabpanel]': {
-    display: 'contents',
+  header: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
