@@ -19,7 +19,7 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <PanelGroup direction="horizontal">
-      <Panel css={PanelStyle}>
+      <Panel css={PanelStyle} minSize={10}>
         {children}
         <ExpandResult data-visible={collapsed ? '1' : '0'}>
           <Button
@@ -54,7 +54,7 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
 const ExpandResult = styled.div({
   position: 'absolute',
   top: 'calc(50%-16px)',
-  right: '-40px',
+  right: '-48px',
   margin: '8px',
   width: '32px',
   height: '32px',
