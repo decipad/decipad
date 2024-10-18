@@ -58,11 +58,11 @@ export const ChangeVariableTypeButton = styled.button(p12Medium, hideOnPrint, {
   },
 });
 
-export const PreviewActionsWrapper = styled.div({
+export const PreviewActionsWrapper = styled.ul({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
-  div: {
+  li: {
     display: 'flex',
     alignItems: 'center',
     width: '100%',

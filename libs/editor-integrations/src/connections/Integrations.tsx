@@ -10,7 +10,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
@@ -36,6 +36,8 @@ import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 import { PortalledPreview } from './ResultPreview';
+import { debounce } from 'lodash';
+import type { Code, Csv, GSheets, MySql, Notion } from 'libs/compute-backend-js/src/wasm/compute_backend';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -78,34 +80,39 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-const SidebarPreviewActions: FC<ConnectionProps> = ({
-  runner,
-  onRun,
-  stage,
-}) => {
-  if (stage !== 'map') {
-    return null;
-  }
+type OptionUnion = Csv & MySql & Code & Notion & GSheets;
+const ImportKeyNames: { [K in keyof OptionUnion]: string } = {
+  isFirstHeaderRow: 'Use first row as header'
+};
+
+const ImporterOptions: { [kind: string]: FC<{ conn: ConnectionProps, value: any, onChange: (val: any) => void, }> | undefined } = {
+  "boolean": ({ onChange, value }) => {
+    return <Toggle variant='small-toggle' active={value} onChange={onChange} />;
+  },
+} as const;
+
+const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
+  const [options, setOptions] = useState(conn.runner.options.importer);
+
+  const reload = useCallback(debounce(() => {
+    conn.onRun();
+  }, 500), [conn.runner, options]);
 
   return (
     <PreviewActionsWrapper>
-      {'isFirstHeaderRow' in runner.options.importer &&
-        typeof runner.options.importer.isFirstHeaderRow === 'boolean' && (
-          <div>
-            <p>Use first row as header</p>
-            <Toggle
-              variant="small-toggle"
-              active={runner.options.importer.isFirstHeaderRow}
-              onChange={(isFirstRowHeader) => {
-                if (!('isFirstHeaderRow' in runner.options.importer)) return;
-                runner.setOptions({
-                  importer: { isFirstHeaderRow: isFirstRowHeader },
-                });
-                onRun();
-              }}
-            />
-          </div>
-        )}
+      {Object.entries(options).map(([k, v]) => {
+        const InputComponent = ImporterOptions[typeof v];
+        if (!InputComponent) return <></>;
+        return (<li key={k}>
+          <p>{ImportKeyNames[k as (keyof typeof ImportKeyNames)] ?? k}</p>
+          <InputComponent conn={conn} value={v} onChange={(newVal) => {
+            const newOpts = { ...options, [k]: newVal };
+            setOptions(newOpts);
+            conn.runner.setOptions({ importer: newOpts });
+            reload();
+          }} />
+        </li>);
+      })}
     </PreviewActionsWrapper>
   );
 };
@@ -254,11 +261,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-            }MB`}
+            description={`Size: ${set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+              }MB`}
           />
         ))}
       </div>
