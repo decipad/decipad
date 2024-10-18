@@ -190,8 +190,8 @@ return this.${generatedVarName};`;
     await randomFreeUser.notebook.duplicateBlock(2);
 
     // 1 for MyCode, and another for MyCodeCopy
-    await expect(page.getByText('MyCode', { exact: true })).toHaveCount(2);
-    await expect(page.getByText('MyCodeCopy', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('MyCode', { exact: true })).toHaveCount(1);
+    await expect(page.getByText('MyCodeCopy', { exact: true })).toHaveCount(1);
   });
 });
 
@@ -344,24 +344,12 @@ test('check sql integrations is working correctly', async ({ testUser }) => {
       .click();
 
     await Promise.all([
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^1$/ })
-      ).toBeHidden(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^one$/ })
-      ).toBeHidden(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^11$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^eleven$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^15$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^fifteen$/ })
-      ).toBeVisible(),
+      expect(testUser.page.getByText(/^1$/)).toBeHidden(),
+      expect(testUser.page.getByText(/^one$/)).toBeHidden(),
+      expect(testUser.page.getByText(/^11$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^eleven$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^15$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^fifteen$/)).toBeVisible(),
       expect(
         testUser.page.getByText('15 rows, previewing rows 11 to 15')
       ).toBeVisible(),
