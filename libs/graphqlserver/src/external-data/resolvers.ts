@@ -169,14 +169,13 @@ const resolvers: Resolvers = {
 
     snapshots: async (externalDataSource) => {
       const externalDataRecords =
-        await externaldata.getSortedExternalDataSnapshotRecords(
-          externalDataSource.id,
-          undefined
+        await externaldata.getAllSortedExternalDataRecords(
+          externalDataSource.id
         );
 
       return externalDataRecords.map((record) => ({
         id: record.id,
-        url: record.resource_uri,
+        dataUrl: record.external_data_url,
         createdAt: record.createdAt!,
       }));
     },

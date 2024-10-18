@@ -18,7 +18,7 @@ fragment ExternalDataSourceFragment on ExternalDataSource {
   }
   snapshots {
     id
-    url
+    dataUrl
     createdAt
   }
 }

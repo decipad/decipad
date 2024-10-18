@@ -39,6 +39,7 @@ import {
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useIntegration } from '../hooks/useIntegration';
+import { IntegrationSnapshots } from './IntegrationSnapshots';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -153,6 +154,7 @@ export const IntegrationBlock: PlateComponent = ({
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
+      <IntegrationSnapshots integrationType={element.integrationType} />
       <UIIntegrationBlock
         meta={
           element.timeOfLastRun
@@ -212,3 +214,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+

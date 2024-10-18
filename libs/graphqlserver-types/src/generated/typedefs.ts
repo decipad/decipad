@@ -219,10 +219,11 @@ type ExternalDataSnapshots {
 # Very similar to backend type 'ExternalDataSourceSnapshotRecord'
 type ExternalDataSnapshot {
   id: ID!
-  createdAt: DateTime!
 
-  # The URL where the data is actually stored.
-  url: String!
+  # The specific URL requested from this data source.
+  # You can have multiple url's per data source.
+  dataUrl: String!
+  createdAt: DateTime!
 }
 
 type ExternalDataSource {

@@ -110,8 +110,8 @@ export type CreditsPlan = {
 export type ExternalDataSnapshot = {
   __typename?: 'ExternalDataSnapshot';
   createdAt: Scalars['DateTime']['output'];
+  dataUrl: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  url: Scalars['String']['output'];
 };
 
 export type ExternalDataSnapshots = {
@@ -1631,8 +1631,8 @@ export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversT
 
 export type ExternalDataSnapshotResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSnapshot'] = ResolversParentTypes['ExternalDataSnapshot']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  dataUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

@@ -100,7 +100,7 @@ async function getSortedExternalDataPublishedRecord(
  *
  * @see `getSortedExternalDataSnapshotRecords`, for a similar function.
  */
-async function getAllSortedExternalDataRecords(
+export async function getAllSortedExternalDataRecords(
   externalDataId: string
 ): Promise<Array<ExternalDataSourceSnapshotRecord>> {
   const data = await tables();

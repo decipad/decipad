@@ -111,8 +111,8 @@ export type CreditsPlan = {
 export type ExternalDataSnapshot = {
   __typename?: 'ExternalDataSnapshot';
   createdAt: Scalars['DateTime']['output'];
+  dataUrl: Scalars['String']['output'];
   id: Scalars['ID']['output'];
-  url: Scalars['String']['output'];
 };
 
 export type ExternalDataSnapshots = {
@@ -1392,7 +1392,7 @@ export type CreateExternalDataSourceMutationVariables = Exact<{
 }>;
 
 
-export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> } | null };
+export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, dataUrl: string, createdAt: any }> } | null };
 
 export type CreateLogsMutationVariables = Exact<{
   resource: Scalars['String']['input'];
@@ -1756,21 +1756,21 @@ export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, credits: number, isDefault?: boolean | null, promotionTag?: string | null, currency: string }> } | null };
 
-export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> };
+export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, dataUrl: string, createdAt: any }> };
 
 export type GetExternalDataSourcesQueryVariables = Exact<{
   notebookId: Scalars['ID']['input'];
 }>;
 
 
-export type GetExternalDataSourcesQuery = { __typename?: 'Query', getExternalDataSources: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> }> };
+export type GetExternalDataSourcesQuery = { __typename?: 'Query', getExternalDataSources: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, dataUrl: string, createdAt: any }> }> };
 
 export type GetExternalDataSourcesWorkspaceQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
 }>;
 
 
-export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getExternalDataSourcesWorkspace: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, url: string, createdAt: any }> }> };
+export type GetExternalDataSourcesWorkspaceQuery = { __typename?: 'Query', getExternalDataSourcesWorkspace: Array<{ __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, owner: ExternalDataSourceOwnership, ownerId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', id: string, access?: string | null, lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }>, snapshots: Array<{ __typename?: 'ExternalDataSnapshot', id: string, dataUrl: string, createdAt: any }> }> };
 
 export type GetNotebookAliasesQueryVariables = Exact<{
   notebookId: Scalars['String']['input'];
@@ -1913,7 +1913,7 @@ export const ExternalDataSourceFragmentFragmentDoc = gql`
   }
   snapshots {
     id
-    url
+    dataUrl
     createdAt
   }
 }
@@ -3361,8 +3361,8 @@ export type GraphCacheResolvers = {
   },
   ExternalDataSnapshot?: {
     createdAt?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['DateTime'] | string>,
-    id?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['ID'] | string>,
-    url?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['String'] | string>
+    dataUrl?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<ExternalDataSnapshot>, Record<string, never>, Scalars['ID'] | string>
   },
   ExternalDataSnapshots?: {
     id?: GraphCacheResolver<WithTypename<ExternalDataSnapshots>, Record<string, never>, Scalars['ID'] | string>
@@ -3918,8 +3918,8 @@ export type GraphCacheUpdaters = {
   },
   ExternalDataSnapshot?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>,
-    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>,
-    url?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>
+    dataUrl?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshot>>, Record<string, never>>
   },
   ExternalDataSnapshots?: {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSnapshots>>, Record<string, never>>
