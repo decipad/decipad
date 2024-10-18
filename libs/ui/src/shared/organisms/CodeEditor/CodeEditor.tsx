@@ -104,10 +104,10 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
     basicSetup: isE2E
       ? false
       : {
-          autocompletion: false,
-          highlightActiveLineGutter: false,
-          highlightActiveLine: false,
-        },
+        autocompletion: false,
+        highlightActiveLineGutter: false,
+        highlightActiveLine: false,
+      },
   });
 
   useEffect(() => {
@@ -126,21 +126,13 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 const mainStyles = css(jsCode, {
   width: '100%',
 
-  // cursed??? Sets the height to 100% and respects flex properties
-  height: 0,
-  flexGrow: 1,
+  height: "100%",
 
-  borderRadius: '0 0 12px 12px',
-  borderBottom: `1px solid ${cssVar('borderDefault')}`,
   '> div:first-of-type': {
     height: '100%',
   },
   '.cm-focused': {
     outline: 0,
-  },
-  '.cm-gutters, .cm-content': {
-    borderTopLeftRadius: '12px',
-    borderBottomLeftRadius: '12px',
   },
   '.cm-theme, .cm-editor,': {
     borderRadius: '12px',

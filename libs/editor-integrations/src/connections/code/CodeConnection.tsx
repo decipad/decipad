@@ -10,6 +10,8 @@ import {
   TabsTrigger,
   LiveCode,
   ContentEditableInput,
+  SegmentButtons,
+  cssVar,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
@@ -20,12 +22,12 @@ import { CodeRunner } from '../../runners';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { PortalledPreview } from '../ResultPreview';
 import { css } from '@emotion/react';
-
-const AVAILABLE_TABS = [
-  { id: 'code', label: 'Code' },
-  { id: 'preview', label: 'Preview' },
-] as const;
-
+import {
+  ImperativePanelHandle,
+  Panel,
+  PanelGroup,
+  PanelResizeHandle,
+} from "react-resizable-panels";
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;
   assertInstanceOf(runner, CodeRunner);
@@ -37,19 +39,29 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <CodeConnectionWrapper>
-      <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
-        <TabsList fullWidth>
-          {AVAILABLE_TABS.map((tab) => {
-            return (
-              <TabsTrigger
-                name={tab.id}
-                key={tab.id}
-                trigger={{ label: tab.label }}
-              />
-            );
-          })}
-        </TabsList>
-        <TabsContent name="code">
+      <header>
+        <LiveCode type="table" meta={[]}>
+          <ContentEditableInput
+            value={props.varName}
+            onChange={props.onChangeVarName}
+          />
+        </LiveCode>
+        <span style={{ flexGrow: 1 }} />
+        <SegmentButtons buttons={[
+          {
+            children: (
+              <TextAndIconButton
+                text="Run" size="fit" color="default" iconPosition="left"
+                disabled={queries.hasReachedLimit}
+              >
+                <Play />
+              </TextAndIconButton>),
+            onClick: onRun
+          }
+        ]} />
+      </header >
+      <PanelGroup direction="horizontal">
+        <Panel css={PanelStyle} >
           <CodeEditor
             lang="javascript"
             code={code}
@@ -58,36 +70,46 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
               setCode(newCode);
             }}
           />
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={onRun}
-            disabled={queries.hasReachedLimit}
-          >
-            <Play />
-          </TextAndIconButton>
-        </TabsContent>
-        <TabsContent name="preview">
+        </Panel>
+        <PanelResizeHandle css={PanelResizeHandleStyle} />
+        <Panel css={PanelStyle} collapsible minSize={20} >
           <PortalledPreview
             {...props}
-            varNameInput={
-              props.type === 'create' && (
-                <LiveCode type="table" meta={[]}>
-                  <ContentEditableInput
-                    value={props.varName}
-                    onChange={props.onChangeVarName}
-                  />
-                </LiveCode>
-              )
-            }
+            varNameInput={<></>}
           />
-        </TabsContent>
-      </TabsRoot>
-    </CodeConnectionWrapper>
+        </Panel>
+      </PanelGroup>
+    </CodeConnectionWrapper >
   );
 };
+
+const PanelResizeHandleStyle = css({
+  //width: '8px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  '::after': {
+    content: '" "',
+    display: 'inline-block',
+    maxHeight: '5em',
+    height: '100%',
+    width: '4px',
+    margin: '0 4px',
+    background: cssVar("borderDefault"),
+  }
+});
+
+const PanelStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '16px',
+  border: `1px solid ${cssVar("borderDefault")}`,
+  overflow: 'clip',
+  "&[data-panel-size=\"0.0\"]": {
+    border: "none",
+  }
+});
 
 const CodeConnectionWrapper = styled.div({
   width: '100%',
@@ -98,4 +120,8 @@ const CodeConnectionWrapper = styled.div({
   '[role=tabpanel]': {
     display: 'contents',
   },
+  header: {
+    display: 'flex',
+    flexDirection: 'row',
+  }
 });

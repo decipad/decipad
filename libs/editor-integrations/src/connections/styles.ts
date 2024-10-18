@@ -24,9 +24,9 @@ export const ResultPreviewTableWrapper = styled.div(
   {
     padding: 0,
     borderRadius: 0,
-    width: '100%',
+    maxWidth: '100%',
     flexDirection: 'column',
-    height: '100%',
+    maxHeight: '100%',
   }
 );
 
