@@ -1,5 +1,5 @@
 import { css, SerializedStyles } from "@emotion/react";
-import { cssVar, inputLabel, p13Medium, p14Regular } from "libs/ui/src/primitives";
+import { componentCssVars, cssVar, inputLabel, p13Medium, p14Regular } from "libs/ui/src/primitives";
 import { FC, HTMLProps, useId } from "react";
 
 
@@ -14,10 +14,15 @@ const commonStyles = css(p14Regular, {
 
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
+  transition: 'border-color 0.1s ease-in-out',
 
   color: cssVar('textDefault'),
   '::placeholder': {
     color: cssVar('textDisabled'),
+  },
+
+  '&:invalid': {
+    borderColor: componentCssVars("InputFieldDangerBorder"),
   },
 
   '&:disabled': {
