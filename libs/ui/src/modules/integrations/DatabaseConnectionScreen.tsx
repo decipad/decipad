@@ -127,6 +127,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
                 remove(externalData.id);
               }}
               onClick={() => {}}
+              key={`integration-action-item-${externalData.id}`}
             />
           );
         })}
@@ -288,6 +289,8 @@ function NewDataConnection({
       return;
     }
 
+    console.log('Protocol: ', protocol);
+
     let provider;
     if (connMethod === 'full-url') {
       provider = fullUrl.split('://')[0] as ImportElementSource;
@@ -372,6 +375,7 @@ function NewDataConnection({
                 label: 'SQL URL',
                 disabled: false,
               }}
+              key="full-url"
             />
             <TabsTrigger
               name="manual"
@@ -379,6 +383,7 @@ function NewDataConnection({
                 label: 'Advanced Configuration',
                 disabled: false,
               }}
+              key="manual"
             />
           </TabsList>
 
@@ -433,6 +438,7 @@ function NewDataConnection({
                     {Object.entries(placeholderList).map(([key, value]) => (
                       <MenuItem
                         onSelect={() => setProtocol(key as ImportElementSource)}
+                        key={`placeholder-list-${key}`}
                       >
                         <div css={{ minWidth: '136px' }}>{value}</div>
                       </MenuItem>
