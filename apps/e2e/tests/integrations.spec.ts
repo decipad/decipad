@@ -166,9 +166,8 @@ return this.${generatedVarName};`;
       .fill(code);
 
     await page.getByTestId('text-icon-button:Run').click();
-
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-
+    await page.getByText('Preview').click();
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
     await page.getByText('Preview').click();
@@ -328,24 +327,12 @@ test('check sql integrations is working correctly', async ({ testUser }) => {
 
   await test.step('check table data', async () => {
     await Promise.all([
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^1$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^one$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^10$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^ten$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^11$/ })
-      ).toBeHidden(),
-      expect(
-        testUser.page.locator('td').filter({ hasText: /^eleven$/ })
-      ).toBeHidden(),
+      expect(testUser.page.getByText(/^1$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^one$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^10$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^ten$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^11$/)).toBeHidden(),
+      expect(testUser.page.getByText(/^eleven$/)).toBeHidden(),
       expect(
         testUser.page.getByText('15 rows, previewing rows 1 to 10')
       ).toBeVisible(),
@@ -460,6 +447,10 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
     await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.chartsDelay);
+
     // Check if the file was written successfully
     if (fs.existsSync(tempFilePath)) {
       console.log('File created successfully');
