@@ -1,11 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p14Medium } from '../../../primitives';
+import {
+  blockSelectionSelectors,
+} from '@udecode/plate-selection';
+import { Pencil } from '../../../icons/user-icons';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -32,7 +36,17 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
+
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
+
+  // blockSelectionSelectors is not changing
+  const [blockSelectedIds, setBlockSelectedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const newBlockSelectedIds = blockSelectionSelectors.selectedIds() as Set<string>;
+    setBlockSelectedIds(newBlockSelectedIds);
+    console.log("newBlockSelectedIds", Array.from(newBlockSelectedIds));
+  }, []);
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -54,7 +68,7 @@ export const NumberCatalog = ({
               setSelectedItem(item.blockId);
             }}
             isDataTab={item.dataTab}
-            isSelected={item.isSelected || selectedItem === item.blockId}
+            isSelected={item.isSelected || blockSelectedIds.has(item.blockId) || item.blockId === selectedItem}
           />
         );
       default:

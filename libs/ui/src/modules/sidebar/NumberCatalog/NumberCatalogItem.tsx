@@ -11,9 +11,6 @@ import { useComputer } from '@decipad/editor-hooks';
 import { isTable } from '@decipad/computer-utils';
 import { Pencil } from '../../../icons/user-icons';
 import { useNotebookWithIdState } from '../../../../../notebook-state/src';
-import {
-  blockSelectionSelectors,
-} from '@udecode/plate-selection';
 
 interface NumberProps {
   name: string;
@@ -127,15 +124,13 @@ export const NumberCatalogItem = ({
           <span css={nameGroupStyles}>
             <span css={combinedStyles}>
               {name}
-              {!isSelected && (
-                <span css={pencilIconStyles}>
-                  <Pencil />
-                </span>
-              )}
+              <span css={pencilIconStyles}>
+                <Pencil />
+              </span>
             </span>
           </span>
           {isSelected ? (
-            <span css={trashIconStyles}>
+            <span css={trashIconStyles} onClick={handleDelete}>
               <Trash />
             </span>
           ) : (
@@ -182,19 +177,17 @@ const pencilIconStyles = css({
     width: '16px',
     height: '16px',
   },
-  transition: 'opacity 0.2s ease', // Smooth transition if you want
-  '&:hover': {
-    opacity: 1, // Ensures it appears without affecting layout
-  },
+  transition: 'opacity 0.2s ease',
 });
 
 const nameGroupStyles = css({
   display: 'flex',
   gap: '4px',
   alignItems: 'center',
-  '&:hover': {
+  '&:hover, &[aria-selected="true"]': {
     [`${pencilIconStyles}`]: {
-      display: 'flex', // Show icon on hover
+      display: 'flex',
+      opacity: 1,
     },
   },
 });
