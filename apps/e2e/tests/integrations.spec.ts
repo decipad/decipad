@@ -528,18 +528,10 @@ ORDER BY Day DESC
 
   await test.step('check table data', async () => {
     await Promise.all([
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Pete Rose$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Kris Kristofferson$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Alabama football$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Cowboys vs Giants$/ })
-      ).toBeVisible(),
+      expect(testUser.page.getByText(/^Pete Rose$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^Kris Kristofferson$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^Alabama football$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^Cowboys vs Giants$/)).toBeVisible(),
       expect(
         testUser.page.getByText('14 rows, previewing rows 1 to 10')
       ).toBeVisible(),
@@ -551,12 +543,8 @@ ORDER BY Day DESC
       .click();
 
     await Promise.all([
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Nebraska football$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Cowboys vs Giants$/ })
-      ).toBeHidden(),
+      expect(testUser.page.getByText(/^Nebraska football$/)).toBeVisible(),
+      expect(testUser.page.getByText(/^Cowboys vs Giants$/)).toBeHidden(),
       expect(
         testUser.page.getByText('14 rows, previewing rows 11 to 14')
       ).toBeVisible(),
