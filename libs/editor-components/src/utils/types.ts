@@ -3,6 +3,7 @@ import type {
   ElementKind,
   ELEMENT_H2,
   ELEMENT_H3,
+  ImportElementSource,
 } from '@decipad/editor-types';
 
 export type CatalogHeadingItem = {
@@ -24,7 +25,7 @@ export type CatalogItemVar = {
   isSelected?: boolean;
   blockType?: ElementKind;
   autocompleteGroup?: string;
-  integrationProvider?: string;
+  integrationProvider?: ImportElementSource;
 };
 
 export type CatalogItem = CatalogHeadingItem | CatalogItemVar;
