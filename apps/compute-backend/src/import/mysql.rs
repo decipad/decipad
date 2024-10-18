@@ -56,7 +56,7 @@ impl Import for MySql {
                             if let Some(&desired_type) =
                                 options.column_types.as_ref().and_then(|c| c.get(&name))
                             {
-                                log!("trying to coerce {name:?} -> {desired_type:?}");
+                                //log!("trying to coerce {name:?} -> {desired_type:?}");
                                 return res
                                     .try_coerce(desired_type)
                                     .unwrap_or(DeciResult::TypeError);
