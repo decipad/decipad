@@ -250,7 +250,7 @@ test('checks the ability to change the unit of a response', async ({
 
   await page.getByTestId('text-icon-button:Run').click();
   await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-  await page.getByTestId('integration-modal-continue').click();
+  await page.getByText('Preview').click();
 
   const generatedVarName = await page.evaluate(
     getClearText,
