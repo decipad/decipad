@@ -43,6 +43,7 @@ export const DataDrawer: FC = () => {
       onClose={closeDataDrawer}
       title={isAddingOrEditingVariable === 'create' ? 'Add data' : 'Edit data'}
       isEditing={isAddingOrEditingVariable === 'edit'}
+      editingId={editingId}
     >
       {isAddingOrEditingVariable === 'create' ? (
         <CreateVariableDataDrawer />

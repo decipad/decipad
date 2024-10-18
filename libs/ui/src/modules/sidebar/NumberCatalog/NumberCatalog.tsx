@@ -34,7 +34,6 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  // TODO: NumberCatalogItem does not re-render when selectedIds change
   const selectedIdsStore = useBlockSelectionSelectors().selectedIds() as Set<string>;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(selectedIdsStore));
 

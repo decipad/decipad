@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo, useEffect, useMemo } from 'react';
+import { FC, ReactNode, memo, useEffect, useMemo, useState } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -29,6 +29,7 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
+import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -87,7 +88,26 @@ export const DataDrawerComponent: FC<{
   onClose: () => void;
   title: string;
   isEditing: boolean;
-}> = ({ computer, controller, children, onClose, title, isEditing }) => {
+  editingId: string | undefined;
+}> = ({ computer, controller, children, onClose, title, isEditing, editingId }) => {
+  const selectedIdsStore = useBlockSelectionSelectors().selectedIds() as Set<string>;
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(selectedIdsStore));
+
+  useEffect(() => {
+    setSelectedIds(new Set(selectedIdsStore));
+  }, [selectedIdsStore]);
+
+  const updateSelectedIds = (blockId: string) => {
+    const newSelectedIds = new Set(selectedIds);
+    if (newSelectedIds.has(blockId)) {
+      newSelectedIds.delete(blockId);
+    } else {
+      newSelectedIds.add(blockId);
+    }
+    blockSelectionStore.set.selectedIds(newSelectedIds);
+    setSelectedIds(newSelectedIds);
+  }
+
   const [height, setHeight] = useNotebookWithIdState(
     (s) => [s.height, s.setHeight] as const
   );
@@ -150,7 +170,7 @@ export const DataDrawerComponent: FC<{
                         <Close />
                       </DataDrawerCloseButton>
                     ),
-                    onClick: onClose,
+                    onClick: () => { onClose(); editingId && updateSelectedIds(editingId) },
                   },
                 ]}
               />
