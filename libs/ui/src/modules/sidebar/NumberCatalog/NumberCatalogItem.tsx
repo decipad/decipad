@@ -124,9 +124,9 @@ export const NumberCatalogItem = ({
           <span css={nameGroupStyles}>
             <span css={combinedStyles}>
               {name}
-              <span css={pencilIconStyles}>
+              {!isSelected && <span css={pencilIconStyles}>
                 <Pencil />
-              </span>
+              </span>}
             </span>
           </span>
           {isSelected ? (
@@ -184,10 +184,11 @@ const nameGroupStyles = css({
   display: 'flex',
   gap: '4px',
   alignItems: 'center',
-  '&:hover, &[aria-selected="true"]': {
+  '&:hover, &[aria-selected="false"]': {
     [`${pencilIconStyles}`]: {
       display: 'flex',
       opacity: 1,
+      cursor: 'pointer',
     },
   },
 });
