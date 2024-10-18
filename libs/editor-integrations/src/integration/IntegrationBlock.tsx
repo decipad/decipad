@@ -161,6 +161,11 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const integrationTypeText =
+    element.integrationType.type === 'mysql' && element.integrationType.provider
+      ? element.integrationType.provider
+      : element.integrationType.type;
+
   return (
     <DraggableBlock
       {...attributes}
@@ -175,7 +180,7 @@ export const IntegrationBlock: PlateComponent = ({
             : []
         }
         error={undefined}
-        text={ImportElementSourcePretty[element.integrationType.type]}
+        text={ImportElementSourcePretty[integrationTypeText]}
         actionButtons={actionButtons}
         buttons={[
           {

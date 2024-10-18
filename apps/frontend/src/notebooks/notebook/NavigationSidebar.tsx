@@ -21,7 +21,10 @@ import { useNotebookState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { SQLBlockIntegration } from 'libs/editor-types/src/integrations';
+import {
+  SQLBlockIntegration,
+  IntegrationTypes,
+} from 'libs/editor-types/src/integrations';
 
 import { FC, useCallback, useMemo, useState } from 'react';
 
@@ -81,10 +84,16 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
             const elementFromBlockId = passedController.findNodeById(
               _item.blockId ?? ''
             );
-            if (elementFromBlockId) {
-              integrationProvider = (
-                elementFromBlockId.integrationType as SQLBlockIntegration
-              ).provider;
+            if (elementFromBlockId && elementFromBlockId.integrationType) {
+              const integType = (
+                elementFromBlockId.integrationType as IntegrationTypes
+              ).type;
+
+              if (integType === 'mysql') {
+                integrationProvider = (
+                  elementFromBlockId.integrationType as SQLBlockIntegration
+                ).provider;
+              }
             }
 
             return {
