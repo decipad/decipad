@@ -106,7 +106,9 @@ test('make sure our js code templates work', async ({ randomFreeUser }) => {
   });
 });
 
-test('more JS codeblock checks', async ({ randomFreeUser }) => {
+test('reuse variables in JS codeblock and duplicate integrations', async ({
+  randomFreeUser,
+}) => {
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
@@ -166,10 +168,10 @@ return this.${generatedVarName};`;
     await page.getByTestId('text-icon-button:Run').click();
 
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByTestId('integration-modal-continue').click();
 
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
+    await page.getByText('Preview').click();
     await page.getByTestId('result-preview-input').click();
     await page.keyboard.press(
       os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
@@ -177,6 +179,8 @@ return this.${generatedVarName};`;
     );
     await page.keyboard.press('Backspace', { delay: Timeouts.typing });
     await page.keyboard.type('MyCode', { delay: Timeouts.typing });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     await page.getByTestId('integration-modal-continue').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
@@ -187,8 +191,8 @@ return this.${generatedVarName};`;
     await randomFreeUser.notebook.duplicateBlock(2);
 
     // 1 for MyCode, and another for MyCodeCopy
-    await expect(page.getByText('MyCode')).toHaveCount(2);
-    await expect(page.getByText('MyCodeCopy')).toHaveCount(1);
+    await expect(page.getByText('MyCode', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('MyCodeCopy', { exact: true })).toHaveCount(2);
   });
 });
 
