@@ -359,7 +359,7 @@ test('check sql integrations is working correctly', async ({ testUser }) => {
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
 
   await expect(
-    testUser.page.getByText('15 rows, previewing rows 1 to 10')
+    testUser.page.getByText('15 rows, previewing rows 11 to 15')
   ).toBeVisible({ timeout: 90_000 });
 
   await testUser.page.getByRole('button', { name: 'Pivot view' }).click();
