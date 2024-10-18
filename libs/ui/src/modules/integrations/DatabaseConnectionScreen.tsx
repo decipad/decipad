@@ -289,8 +289,6 @@ function NewDataConnection({
       return;
     }
 
-    console.log('Protocol: ', protocol);
-
     let provider;
     if (connMethod === 'full-url') {
       provider = fullUrl.split('://')[0] as ImportElementSource;
