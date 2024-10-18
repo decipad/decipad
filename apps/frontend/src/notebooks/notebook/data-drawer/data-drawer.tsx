@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo, useEffect, useMemo, useState } from 'react';
+import { FC, ReactNode, memo, use, useEffect, useMemo, useState } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -101,105 +101,109 @@ export const DataDrawerComponent: FC<{
   isEditing,
   editingId,
 }) => {
-  const selectedIdsStore =
-    useBlockSelectionSelectors().selectedIds() as Set<string>;
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    new Set(selectedIdsStore)
-  );
+    const selectedIdsStore =
+      useBlockSelectionSelectors().selectedIds() as Set<string>;
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(
+      new Set(selectedIdsStore)
+    );
 
-  useEffect(() => {
-    setSelectedIds(new Set(selectedIdsStore));
-  }, [selectedIdsStore]);
+    useEffect(() => {
+      setSelectedIds(new Set(selectedIdsStore));
+    }, [selectedIdsStore]);
 
-  const updateSelectedIds = (blockId: string) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(blockId)) {
-      newSelectedIds.delete(blockId);
-    } else {
-      newSelectedIds.add(blockId);
+    const updateSelectedIds = (blockId: string) => {
+      const newSelectedIds = new Set(selectedIds);
+      if (newSelectedIds.has(blockId)) {
+        newSelectedIds.delete(blockId);
+      } else {
+        newSelectedIds.add(blockId);
+      }
+      blockSelectionStore.set.selectedIds(newSelectedIds);
+      setSelectedIds(newSelectedIds);
+    };
+
+    const [height, setHeight] = useNotebookWithIdState(
+      (s) => [s.height, s.setHeight] as const
+    );
+
+    const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
+      (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
+    );
+
+    if (selectedIdsStore.size === 0 || selectedIdsStore.size > 1) {
+      onClose();
     }
-    blockSelectionStore.set.selectedIds(newSelectedIds);
-    setSelectedIds(newSelectedIds);
-  };
 
-  const [height, setHeight] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight] as const
-  );
-
-  const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
-    (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
-  );
-
-  return (
-    <DataDrawerContext.Provider
-      value={useMemo(
-        () => ({ computer, controller, isEditing }),
-        [computer, controller, isEditing]
-      )}
-    >
-      <DataDrawerDragWrapper height={height}>
-        <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
-        <DataDrawerKeysWrapper>
-          <DataDrawerWrapper>
-            <div>
-              <p css={p14Medium}>{title}</p>
-              <DataDrawerFormulaHelperWrapper>
-                Functions Helper
-                <Toggle
-                  active={
-                    sidebarComponent.type === 'formula-helper'
-                    // typeof sidebarComponent !== 'string' &&
-                    // sidebarComponent.type === 'formula-helper'
-                  }
-                  onChange={(v) => {
-                    if (v) {
-                      pushSidebar({
-                        type: 'formula-helper',
-                        editor: undefined,
-                        selection: undefined,
-                      });
-                    } else {
-                      popSidebar();
+    return (
+      <DataDrawerContext.Provider
+        value={useMemo(
+          () => ({ computer, controller, isEditing }),
+          [computer, controller, isEditing]
+        )}
+      >
+        <DataDrawerDragWrapper height={height}>
+          <DataDrawerResizer height={height} onCommitNewHeigfht={setHeight} />
+          <DataDrawerKeysWrapper>
+            <DataDrawerWrapper>
+              <div>
+                <p css={p14Medium}>{title}</p>
+                <DataDrawerFormulaHelperWrapper>
+                  Functions Helper
+                  <Toggle
+                    active={
+                      sidebarComponent.type === 'formula-helper'
+                      // typeof sidebarComponent !== 'string' &&
+                      // sidebarComponent.type === 'formula-helper'
                     }
-                  }}
-                  variant="small-toggle"
-                />
-              </DataDrawerFormulaHelperWrapper>
-              <SegmentButtons
-                border
-                variant="default"
-                padding="skinny"
-                buttons={[
-                  // {
-                  //  children: (
-                  //    <DataDrawerCloseButton>
-                  //      <QuestionMark />
-                  //    </DataDrawerCloseButton>
-                  //  ),
-                  //  onClick: () => {},
-                  // },
-                  {
-                    children: (
-                      <DataDrawerCloseButton>
-                        <Close />
-                      </DataDrawerCloseButton>
-                    ),
-                    onClick: () => {
-                      onClose();
-                      editingId && updateSelectedIds(editingId);
+                    onChange={(v) => {
+                      if (v) {
+                        pushSidebar({
+                          type: 'formula-helper',
+                          editor: undefined,
+                          selection: undefined,
+                        });
+                      } else {
+                        popSidebar();
+                      }
+                    }}
+                    variant="small-toggle"
+                  />
+                </DataDrawerFormulaHelperWrapper>
+                <SegmentButtons
+                  border
+                  variant="default"
+                  padding="skinny"
+                  buttons={[
+                    // {
+                    //  children: (
+                    //    <DataDrawerCloseButton>
+                    //      <QuestionMark />
+                    //    </DataDrawerCloseButton>
+                    //  ),
+                    //  onClick: () => {},
+                    // },
+                    {
+                      children: (
+                        <DataDrawerCloseButton>
+                          <Close />
+                        </DataDrawerCloseButton>
+                      ),
+                      onClick: () => {
+                        onClose();
+                        editingId && updateSelectedIds(editingId);
+                      },
                     },
-                  },
-                ]}
-              />
-            </div>
-            {children}
-          </DataDrawerWrapper>
-          <HotKeys isEditing={isEditing} />
-        </DataDrawerKeysWrapper>
-      </DataDrawerDragWrapper>
-    </DataDrawerContext.Provider>
-  );
-};
+                  ]}
+                />
+              </div>
+              {children}
+            </DataDrawerWrapper>
+            <HotKeys isEditing={isEditing} />
+          </DataDrawerKeysWrapper>
+        </DataDrawerDragWrapper>
+      </DataDrawerContext.Provider>
+    );
+  };
 
 type EditVariableDataDrawerProps = {
   editingId: string;
