@@ -28,7 +28,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   }
 
   if (!webhookSecret) {
-    throw Boom.failedDependency('Missing webhook secret configuration');
+    throw Boom.internal('Missing webhook secret configuration');
   }
 
   // eslint-disable-next-line prefer-destructuring
