@@ -4,15 +4,24 @@ import type {
 } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Dataset, TExecution } from '@decipad/interfaces';
-import { Runner } from '../runners/runner';
+import {
+  ConcreteOptions,
+  ImporterTypes,
+  PartialOptions,
+  Runner,
+} from '../runners/runner';
+import { TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
 
-export interface ConnectionProps {
+export interface ConnectionProps<
+  T extends ImporterTypes = ImporterTypes,
+  O extends Record<string, any> = ConcreteOptions<T>
+> {
   workspaceId: string;
   notebookId: string;
 
   connectionType: ImportElementSource;
 
-  runner: Runner;
+  runner: Runner<T, O>;
   onRun: () => void;
 
   externalData?: ExternalDataSourceFragmentFragment;
@@ -31,7 +40,15 @@ export interface ConnectionProps {
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 
-  hiddenColumns: Array<string>;
+  columnTypes: TypeMap;
+  setColumnTypes: (types: TypeMap) => void;
+
+  setColumnType: (columnName: string, type: Partial<TypeObject>) => void;
+
+  setOptions: (
+    options: Partial<Pick<PartialOptions<T, O>, 'runner' | 'importer'>>
+  ) => void;
+
   onToggleHideColumn: (columnName: string) => void;
 }
 
@@ -55,10 +72,19 @@ export type UseConcreteIntegrationReturn = {
   onContinue: () => void;
   onBack: () => void;
 };
+export type IntegrationExtra =
+  | {
+      type: 'notion';
+      dbName: string;
+    }
+  | { type: 'gsheets'; spreadsheetName: string; sheetName: string }
+  | { type: string };
+export type ConcreteIntegrationProps<T extends ImporterTypes = ImporterTypes> =
+  IntegrationProps & {
+    onReset: () => void;
 
-export type ConcreteIntegrationProps = IntegrationProps & {
-  onReset: () => void;
+    extraOptions: Extract<IntegrationExtra, { type: T }>;
 
-  connectionType: ImportElementSource;
-  existingDataset: Dataset | undefined;
-};
+    connectionType: ImportElementSource;
+    existingDataset: Dataset | undefined;
+  };

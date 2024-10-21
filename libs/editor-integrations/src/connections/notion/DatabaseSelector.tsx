@@ -16,12 +16,13 @@ import { assertInstanceOf } from '@decipad/utils';
 
 const DATABASES_CACHE = new Map<string, Array<{ id: string; name: string }>>();
 
-const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
+const NotionPrivateDatabasesSelector: FC<ConnectionProps<"notion"> & { setResourceName: () => {} }> = ({
   externalData: _externalData,
   runner,
   onRun,
+  setOptions,
+  setResourceName,
 }) => {
-  assertInstanceOf(runner, NotionRunner);
   if (_externalData == null) {
     throw new Error('Checked in comp above');
   }
@@ -100,7 +101,7 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
           css={{ minWidth: '240px' }}
           onSelect={() => {
             runner.setResourceName(db.name);
-            runner.setOptions({
+            setOptions({
               runner: {
                 notionUrl: getExternalDataUrl(externalData.id, {
                   url: encodeURI(getNotionQueryDbLink(db.id)),
@@ -118,7 +119,7 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
   );
 };
 
-export const NotionPrivateDatabases: FC<ConnectionProps> = (props) => {
+export const NotionPrivateDatabases: FC<ConnectionProps<"notion">> = (props) => {
   if (props.externalData == null) {
     return null;
   }

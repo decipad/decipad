@@ -4,7 +4,7 @@ import { FC, useCallback, useMemo, useRef, useState } from 'react';
 import { ConnectionProps } from '../types';
 import { isRunnerOfType } from '../../runners';
 
-export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
+export const FromUrl: FC<ConnectionProps> = ({ runner, onRun, setOptions, }) => {
   const inputUrlRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState<string>('');
 
@@ -28,7 +28,7 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
     }
     const sanitizedUrl = sanitizeInput({ input: url, isURL: true });
 
-    runner.setOptions({ runner: { spreadsheetUrl: sanitizedUrl } });
+    setOptions({ runner: { spreadsheetUrl: sanitizedUrl } });
     onRun();
   };
 

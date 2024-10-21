@@ -133,35 +133,35 @@ export const PortalledPreview: FC<
 > = ({
   varName,
   id,
-  runner,
   onRun,
   onChangeColumnName,
   onToggleHideColumn,
-  hiddenColumns,
+  columnTypes,
+  setColumnType,
   varNameInput,
 }) => {
-  const computer = useComputer();
-  const res = computer.getBlockIdResult$.use(id);
+    const computer = useComputer();
+    const res = computer.getBlockIdResult$.use(id);
 
-  if (res == null || id == null) {
-    return <EmptyDataSet />;
-  }
-
-  return (
-    <ResultPreview
-      varNameInput={varNameInput}
-      id={id}
-      onChangeColumnType={(colName, t) => {
-        runner.setColumnType(colName, t);
-        onRun();
-      }}
-      hiddenColumns={hiddenColumns}
-      onToggleHideColumn={onToggleHideColumn}
-      onChangeColumnName={onChangeColumnName}
-      onChangeVariableType={(t) => {
-        runner.setColumnType(varName, t);
-        onRun();
-      }}
-    />
-  );
-};
+    if (res == null || id == null) {
+      return <EmptyDataSet />;
+    }
+    console.log(Object.entries(columnTypes).filter(([_, v]) => v?.isHidden).map(([k, _]) => k));
+    return (
+      <ResultPreview
+        varNameInput={varNameInput}
+        id={id}
+        onChangeColumnType={(colName, t) => {
+          setColumnType(colName, { type: t });
+          onRun();
+        }}
+        hiddenColumns={Object.entries(columnTypes).filter(([_, v]) => v?.isHidden).map(([k, v]) => v?.desiredName ?? k)}
+        onToggleHideColumn={onToggleHideColumn}
+        onChangeColumnName={onChangeColumnName}
+        onChangeVariableType={(t) => {
+          setColumnType(varName, { type: t });
+          onRun();
+        }}
+      />
+    );
+  };

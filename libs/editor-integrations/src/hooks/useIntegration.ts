@@ -1,12 +1,11 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate-common';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useResponsiveRunner } from '../runners';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { timeout } from '@decipad/utils';
 import { useResolved } from '@decipad/react-utils';
-import { useRenameIntegration } from './useRenameIntegration';
 
 const WAIT_FOR_RESULT_TO_LOAD = 3000;
 
@@ -46,9 +45,8 @@ export const useIntegration = (
     [element.children]
   );
 
-  const runner = useResponsiveRunner({
+  const runner = useRunner({
     id: element.id!,
-    name: varName,
     integration: element,
     types: element.typeMappings,
     notebookId,
@@ -56,17 +54,15 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
-  useRenameIntegration(runner, element);
-
   const onRefresh = useCallback(() => {
     setImportState({ type: 'loading-fetch' });
     runner
-      .import()
+      .import(varName)
       .then(() => setImportState({ type: 'loaded' }))
       .catch((err: Error) =>
         setImportState({ type: 'error', message: err.message })
       );
-  }, [runner]);
+  }, [runner, varName]);
 
   const isValidResult = useCallback(() => {
     const result = computer.getBlockIdResult(element.id!);

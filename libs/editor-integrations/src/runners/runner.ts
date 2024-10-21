@@ -3,20 +3,22 @@ import {
   DeciType,
   Importer,
 } from '@decipad/compute-backend-js';
-import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
+import { pushExtraData } from '@decipad/computer-utils';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { getNotebookStore } from '@decipad/notebook-state';
 import { astNode, hydrateType, Unknown } from '@decipad/remote-computer';
-import { assert } from '@decipad/utils';
-import {
-  IntegrationTypes,
-  TypeMap,
-  TypeObject,
-} from 'libs/editor-types/src/integrations';
+import { IntegrationTypes, TypeMap } from 'libs/editor-types/src/integrations';
 
-type ImporterTypes = Importer['type'];
-export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
-  name?: string;
+export type ConcreteOptions<T extends ImporterTypes> = Omit<
+  Extract<IntegrationTypes, { type: T }>,
+  'type'
+>;
+
+export type ImporterTypes = Importer['type'];
+export type Options<
+  T extends ImporterTypes,
+  O extends Record<string, any> = ConcreteOptions<T>
+> = {
   /** Options specific to the WASM-land importer */
   importer: Omit<GenericImportOptions<T>['importer'], 'type'>;
   /** Options specific to the JS-land runner */
@@ -30,8 +32,8 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
 };
 
 export type PartialOptions<
-  T extends ImporterTypes,
-  O extends Record<string, any>
+  T extends ImporterTypes = ImporterTypes,
+  O extends Record<string, any> = Record<string, any>
 > = Omit<Options<T, O>, 'runner'> & {
   runner: Partial<Options<T, O>['runner']>;
 };
@@ -52,8 +54,6 @@ export abstract class Runner<
   public abstract readonly type: T;
   protected _types: TypeMap = {};
 
-  public name: string | undefined;
-
   protected _id: string;
   public get id(): string {
     return this._id;
@@ -62,92 +62,34 @@ export abstract class Runner<
   protected padId: string;
   public options: Pick<PartialOptions<T, O>, 'runner' | 'importer'>;
 
-  private _nameToColumnId: Record<string, string | undefined> | undefined =
-    undefined;
-
   constructor(
     id: string,
-    { name, types, importer, padId, runner }: PartialOptions<T, O>
+    { types, importer, padId, runner }: PartialOptions<T, O>
   ) {
-    this.name = name;
     this._id = id;
 
     this.options = { importer, runner };
     this.padId = padId;
 
     if (types != null) {
-      this.setTypes(types);
+      this._types = types;
     }
   }
 
-  public setOptions(options: Partial<Runner<T, O>['options']>) {
-    this.options = {
-      runner: {
-        ...this.options.runner,
-        ...options.runner,
-      },
-      importer: {
-        ...this.options.importer,
-        ...options.importer,
-      },
-    };
-  }
+  //public setOptions(options: Partial<Runner<T, O>['options']>) {
+  //  this.options = {
+  //    runner: {
+  //      ...this.options.runner,
+  //      ...options.runner,
+  //    },
+  //    importer: {
+  //      ...this.options.importer,
+  //      ...options.importer,
+  //    },
+  //  };
+  //}
 
-  public get nameToColumnId() {
-    return this._nameToColumnId;
-  }
-
-  public async renameColumn(
-    currentColumnName: string,
-    desiredColumnName: string
-  ): Promise<void> {
-    assert(this._nameToColumnId != null);
-
-    const sanitizedColumnName = desiredColumnName.replaceAll(
-      /[^A-z0-9_-]/g,
-      ''
-    );
-
-    if (this.nameToColumnId == null) {
-      throw new Error(
-        'You cant call this function if no import has taken place'
-      );
-    }
-
-    const columnId = this.nameToColumnId[currentColumnName];
-    if (columnId == null) {
-      throw new Error('We are out of sync, something wrong :(');
-    }
-
-    const type = { ...(this._types[columnId] ?? {}) };
-    type.desiredName = sanitizedColumnName;
-
-    this.setTypeAt(columnId, type);
-
-    const computer = getNotebookStore(this.padId).getState().computer!;
-
-    await pushResultNameChange(computer, this.id, sanitizedColumnName, {
-      type: 'column',
-      originalColumnName: columnId,
-      tableId: this.id,
-      tableName: this.name!,
-    });
-
-    delete this._nameToColumnId[currentColumnName];
-    this._nameToColumnId[sanitizedColumnName] = columnId;
-  }
-
-  public setTypeAt(name: string, type: TypeObject): void {
-    // I hate this.
-    // React keeps freezing the objects and we get weird errors if we
-    // mutate....
-    const rebuiltTypes = structuredClone(this._types);
-    rebuiltTypes[name] = structuredClone(type);
-
-    this.setTypes(rebuiltTypes);
-  }
-
-  public setTypes(types: TypeMap): void {
+  protected hydrateTypes(types: TypeMap): TypeMap {
     const rebuiltTypes = structuredClone(types);
 
     for (const [columnName, columnType] of Object.entries(types)) {
@@ -163,29 +105,29 @@ export abstract class Runner<
       };
     }
 
-    this._types = rebuiltTypes;
+    return rebuiltTypes;
   }
 
-  public setColumnType(
-    name: string,
-    type: SimpleTableCellType | undefined
-  ): void {
-    const rebuiltTypes = { ...this._types };
-
-    const originalName =
-      Object.entries(rebuiltTypes).find(
-        ([_, t]) => t?.desiredName === name
-      )?.[0] ?? name;
-
-    const existingType = rebuiltTypes[originalName];
-
-    rebuiltTypes[originalName] = {
-      ...existingType,
-      type: type && (hydrateType(type) as SimpleTableCellType),
-    };
-
-    this._types = rebuiltTypes;
-  }
+  //public setColumnType(
+  //  name: string,
+  //  type: SimpleTableCellType | undefined
+  //): void {
+  //  const rebuiltTypes = { ...this._types };
+  //
+  //  const originalName =
+  //    Object.entries(rebuiltTypes).find(
+  //      ([_, t]) => t?.desiredName === name
+  //    )?.[0] ?? name;
+  //
+  //  const existingType = rebuiltTypes[originalName];
+  //
+  //  rebuiltTypes[originalName] = {
+  //    ...existingType,
+  //    type: type && (hydrateType(type) as SimpleTableCellType),
+  //  };
+  //
+  //  this._types = rebuiltTypes;
+  //}
 
   public get types(): TypeMap {
     return this._types;
@@ -196,10 +138,11 @@ export abstract class Runner<
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
 
-  public async import(): Promise<string> {
-    assert(!!this.name);
+  public async import(name: string, typesOverride?: TypeMap): Promise<string> {
     const options = this.assertedOptions();
     const computer = getNotebookStore(this.padId).getState().computer!;
+
+    const types = this.hydrateTypes(typesOverride ?? this._types);
 
     // TODO: Is this correct? I think we need more on program field.
     // Also clean up on errors.
@@ -215,7 +158,7 @@ export abstract class Runner<
               args: [
                 astNode(
                   'assign',
-                  astNode('def', this.name),
+                  astNode('def', name),
                   astNode('externalref', this._id)
                 ),
               ],
@@ -238,13 +181,13 @@ export abstract class Runner<
 
     const importedResult = await computer.importExternalData({
       data,
-      name: this.name,
+      name,
       id: this._id,
       importer: { type: this.type, ...options.importer } as Importer,
 
       importOptions: {
         column_types: Object.fromEntries(
-          Object.entries(this._types)
+          Object.entries(types)
             .map(([k, v]) => {
               if (!v || !v.type) return undefined;
               const { type: t } = v;
@@ -270,7 +213,7 @@ export abstract class Runner<
         ),
       },
       metaColumnOptions: Object.fromEntries(
-        Object.entries(this._types).map(([k, v]) => {
+        Object.entries(types).map(([k, v]) => {
           if (!v) return [k, undefined];
           const { type } = v;
           return [
@@ -306,25 +249,11 @@ export abstract class Runner<
     await pushExtraData(
       computer,
       this.id,
-      this.name,
+      name,
       Object.values(nonHiddenColumns),
       Object.keys(nonHiddenColumns)
     );
 
-    this._nameToColumnId = importedResult.columnNamesToId;
-
     return importedResult.id;
-  }
-
-  public async rename(newName: string): Promise<void> {
-    const computer = getNotebookStore(this.padId).getState().computer!;
-
-    return pushResultNameChange(computer, this.id, newName, {
-      type: 'table',
-      columnNameToIds: this.nameToColumnId ?? {},
-      columnsToHide: Object.entries(this._types)
-        .filter(([, v]) => v?.isHidden)
-        .map(([k]) => k),
-    });
   }
 }

@@ -5,18 +5,40 @@ import {
 } from './types';
 import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { nanoid } from 'nanoid';
 import { getExprRef } from '@decipad/computer';
-import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
+import { useRunner } from '../runners';
 import { useCreateIntegration } from '../hooks';
-import { assertInstanceOf } from '@decipad/utils';
-import { TypeMap } from 'libs/editor-types/src/integrations';
-import { pushDeleteExternalData } from '@decipad/computer-utils';
+import type { TypeObject } from 'libs/editor-types/src/integrations';
+import {
+  pushDeleteExternalData,
+  pushResultNameChange,
+} from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
+import { ImportElementSource, IntegrationTypes } from '@decipad/editor-types';
+
+const fromImportElementSource = (
+  src: ImportElementSource
+): IntegrationTypes.IntegrationBlock['integrationType']['type'] => {
+  switch (src) {
+    case 'csv':
+      return 'csv';
+    case 'mysql':
+      return 'mysql';
+    case 'gsheets':
+      return 'gsheets';
+    case 'notion':
+      return 'notion';
+    case 'codeconnection':
+      return 'codeconnection';
+    default:
+      throw new Error('NOT IMPLEMENTED');
+  }
+};
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -50,6 +72,10 @@ export const useConcreteIntegration = (
     props.type === 'create' && existingDataset == null ? 'connect' : 'map'
   );
 
+  const [extraOptions, setExtraOptions] = useState<
+    ConcreteIntegrationProps['extraOptions']
+  >(props.extraOptions);
+
   const computer = useComputer();
 
   const [blockId] = useState(nanoid());
@@ -63,31 +89,45 @@ export const useConcreteIntegration = (
     return getExprRef(nanoid());
   });
 
-  const [hiddenColumns, setHiddenColumns] = useState<Array<string>>(() => {
+  const [columnTypes, setColumnTypes] = useState(() => {
     if (props.integrationBlock == null) {
-      return [];
+      return {};
     }
-
-    return Object.entries(props.integrationBlock.typeMappings)
-      .filter(([_, v]) => v?.isHidden)
-      .map(([k]) => k);
+    return props.integrationBlock.typeMappings;
+  });
+  const [nameLookup, setNameLookup] = useState<
+    Record<string, string | undefined>
+  >(() => {
+    if (props.integrationBlock == null) {
+      return {};
+    }
+    return Object.fromEntries(
+      Object.entries(props.integrationBlock.typeMappings)
+        .filter(([_, v]) => v?.desiredName != null)
+        .map(([k, v]) => [v!.desiredName, k])
+    );
   });
 
-  const integration = useMemo(
-    () => (props.type === 'create' ? undefined : props.integrationBlock),
-    [props]
-  );
+  const [integration, setIntegration] = useState<
+    Partial<IntegrationTypes.IntegrationBlock>
+  >(() => (props.type === 'create' ? {} : props.integrationBlock));
+  console.log({
+    varName,
+    integration,
+    columnTypes,
+    connectionType: props.connectionType,
+  });
   const runner = useRunner({
     notebookId,
     computer,
-    name: varName,
     id: blockId,
     integration,
     integrationType:
-      props.type === 'create' ? (props.connectionType as any) : undefined,
-    types: {},
-    hiddenColumns: [],
-  } as RunnerFactoryParams);
+      props.type === 'create'
+        ? fromImportElementSource(props.connectionType)
+        : undefined,
+    types: columnTypes,
+  });
 
   const onCreateIntegration = useCreateIntegration(runner, props);
 
@@ -98,8 +138,19 @@ export const useConcreteIntegration = (
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
 
+    const types =
+      props.type === 'edit'
+        ? Object.fromEntries(
+            Object.entries(columnTypes).map(([k, v]) => [
+              k,
+              { ...v, isHidden: undefined },
+            ])
+          )
+        : columnTypes;
+
+    console.error({ types });
     runner
-      .import()
+      .import(varName, types)
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
         toast.success('Integration loaded successfully!');
@@ -109,45 +160,7 @@ export const useConcreteIntegration = (
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
         toast.error('Error importing integration!');
       });
-  }, [queries, runner, toast]);
-
-  useEffect(() => {
-    runner.name = varName;
-  }, [runner, varName]);
-
-  useEffect(() => {
-    if (existingDataset === undefined) {
-      return;
-    }
-
-    if (existingDataset.type !== 'attachment') {
-      return;
-    }
-
-    assertInstanceOf(runner, CSVRunner);
-    runner.options.runner.csvUrl = existingDataset.dataset.url;
-
-    run();
-  }, [run, existingDataset, runner]);
-
-  useEffect(() => {
-    if (type === 'edit') {
-      //
-      // Delete the hidden type from the types.
-      // Because on edit we want to show the user the columns that they hid.
-      //
-
-      const types: TypeMap = {};
-      for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
-      )) {
-        types[k] = { ...v, isHidden: false };
-      }
-
-      runner.setTypes(types);
-      runner.import();
-    }
-  }, [type, runner, props.integrationBlock]);
+  }, [queries, runner, toast, columnTypes]);
 
   //
   // If we are creating an integration and the user decides to
@@ -162,7 +175,7 @@ export const useConcreteIntegration = (
         return;
       }
 
-      pushDeleteExternalData(computer, blockId, runner.nameToColumnId ?? {});
+      pushDeleteExternalData(computer, blockId, nameLookup);
       computer.releaseExternalData(blockId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -192,38 +205,55 @@ export const useConcreteIntegration = (
     } else {
       shouldDelete.current = false;
 
-      const newTypes: TypeMap = {};
-      for (const [k, v] of Object.entries(runner.types)) {
-        newTypes[k] = v;
-      }
-
-      for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column] = { ...newTypes[column], isHidden: true };
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
-      }
-
-      for (const [k, v] of Object.entries(newTypes)) {
-        if (!hiddenColumns.includes(k) && v?.isHidden) {
-          newTypes[k] = { ...v, isHidden: false };
-        }
-      }
-
-      runner.setTypes(newTypes);
-
       onCreateIntegration(connectionProps);
     }
   };
 
+  const setColumnType = useCallback(
+    (
+      curColName: string,
+      columnType:
+        | Partial<TypeObject>
+        | ((existing: TypeObject) => Partial<TypeObject>)
+    ) => {
+      const id = nameLookup[curColName] ?? curColName;
+      const existing = columnTypes[id];
+      const newType =
+        typeof columnType === 'function' ? columnType(existing) : columnType;
+
+      // we are renaming
+      if (newType?.desiredName != undefined) {
+        const desiredName = newType.desiredName;
+        setNameLookup({ ...nameLookup, [desiredName]: id });
+        pushResultNameChange(computer, runner.id, desiredName, {
+          type: 'column',
+          originalColumnName: id,
+          tableId: blockId,
+          tableName: varName,
+        });
+      }
+
+      if (!existing) {
+        setColumnTypes({ ...columnTypes, [id]: newType });
+        return id;
+      }
+      setColumnTypes({
+        ...columnTypes,
+        [id]: { ...existing, ...newType },
+      });
+      return id;
+    },
+    [columnTypes, nameLookup]
+  );
   const connectionProps: ConnectionProps = {
     id: blockId,
     workspaceId,
     notebookId,
 
     connectionType,
-    hiddenColumns,
+    columnTypes,
+    setColumnTypes,
+    setColumnType,
 
     type,
     runner,
@@ -238,19 +268,35 @@ export const useConcreteIntegration = (
 
     info,
     onExecute,
-    onChangeVarName: setVarName,
+    onChangeVarName: async (newName: string) => {
+      await pushResultNameChange(computer, blockId, newName, {
+        type: 'table',
+        columnNameToIds: nameLookup,
+        columnsToHide: Object.entries(columnTypes)
+          .filter(([, v]) => v?.isHidden)
+          .map(([k]) => k),
+      });
 
-    onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
+      setVarName(newName);
+    },
+
+    onChangeColumnName(currentColumnName, desiredColumnName) {
+      const desiredName = desiredColumnName.replaceAll(/[^A-z0-9_-]/g, '');
+      setColumnType(currentColumnName, { desiredName });
     },
 
     onToggleHideColumn(columnName) {
-      if (hiddenColumns.some((c) => c === columnName)) {
-        setHiddenColumns(hiddenColumns.filter((c) => c !== columnName));
-      } else {
-        setHiddenColumns([...hiddenColumns, columnName]);
-      }
+      setColumnType(columnName, (col) => ({
+        isHidden: !(col?.isHidden ?? false),
+      }));
     },
+
+    setOptions(options) {
+      setIntegration((orig) => (orig && { ...orig, ...options }) ?? options);
+    },
+
+    extraOptions,
+    setExtraOptions,
   };
 
   return {
