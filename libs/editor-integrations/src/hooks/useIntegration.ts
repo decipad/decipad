@@ -1,11 +1,12 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate-common';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { timeout } from '@decipad/utils';
 import { useResolved } from '@decipad/react-utils';
+import { useRenameIntegration } from './useRenameIntegration';
 
 const WAIT_FOR_RESULT_TO_LOAD = 3000;
 
@@ -55,6 +56,8 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
+  useRenameIntegration(runner, element);
+
   const onRefresh = useCallback(() => {
     setImportState({ type: 'loading-fetch' });
     runner
@@ -74,12 +77,6 @@ export const useIntegration = (
       result.result.type.kind !== 'pending'
     );
   }, [computer, element.id]);
-
-  useEffect(() => {
-    if (isValidResult()) {
-      runner.rename(varName);
-    }
-  }, [isValidResult, runner, varName]);
 
   const isValidCacheResult = useResolved(
     useMemo(
@@ -105,4 +102,3 @@ export const useIntegration = (
     importState,
   };
 };
-
