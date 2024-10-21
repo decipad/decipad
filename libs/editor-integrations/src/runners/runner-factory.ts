@@ -99,8 +99,8 @@ export const useRunner = (opts: RunnerFactoryParams) => {
 
 const integrationWithoutChildren = (
   integration: RunnerFactoryParams['integration']
-): Omit<RunnerFactoryParams['integration'], 'children'> => {
-  return omit(integration, 'children');
+): Omit<RunnerFactoryParams['integration'], 'children' | 'hideResult'> => {
+  return omit(integration, ['children', 'hideResult']);
 };
 
 const useDeepEqualState = <TInput, TOutput>(
@@ -133,6 +133,8 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
   );
   const diffedTypes = useDeepEqualState(opts.types, identity);
 
+  console.log(diffedIntegration);
+
   return useMemo(() => {
     return getRunner({
       name: opts.name,
@@ -155,3 +157,4 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
     opts.notebookId,
   ]);
 };
+
