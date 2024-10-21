@@ -6,11 +6,13 @@ import { ConnectionProps } from '../types';
 import { useCustomScript } from '@decipad/react-utils';
 import { useRefreshKeyMutation } from '@decipad/graphql-client';
 import { env } from '@decipad/client-env';
-import { getExternalDataUrl } from '../../utils';
+import { getExternalDataUrl, getSheetRequestDataFromUrl } from '../../utils';
 import { ImportParams, getGsheetMeta } from '@decipad/import';
 import { useComputer } from '@decipad/editor-hooks';
 import { assert, assertInstanceOf } from '@decipad/utils';
 import { GSheetRunner } from '../../runners';
+import { thirdParty } from '@decipad/client-config';
+import { stringify } from 'querystring';
 
 const Styles = {
   Trigger: styled.div({
@@ -138,13 +140,31 @@ const ActualSheetSelector: FC<ConnectionProps> = ({
 
         assertInstanceOf(runner, GSheetRunner);
 
-        runner.setOptions({ runner: { spreadsheetUrl: picked.docs[0].url } });
+        const { googleSheets } = thirdParty();
+        const queryString = stringify({
+          majorDimension: 'COLUMNS',
+          valueRenderOption: 'UNFORMATTED_VALUE',
+          dateTimeRenderOption: 'FORMATTED_STRING',
+          key: googleSheets.apiKey,
+        });
+
+        const { sheetId } = getSheetRequestDataFromUrl(
+          new URL(picked.docs[0].url)
+        );
+
+        const encodedName = encodeURIComponent(mappedSubsheets[0].name);
+
+        const goodUrl = `https://content-sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodedName}?${queryString}`;
+
+        const spreadsheetUrl = getExternalDataUrl(externalData.id, {
+          url: goodUrl,
+        });
+
+        runner.setOptions({ runner: { spreadsheetUrl } });
         runner.setResourceName({
           sheet: picked.docs[0].name,
           subsheet: mappedSubsheets[0].name,
         });
-
-        runner.setExternalDataId(externalData.id);
 
         onRun();
 
@@ -202,3 +222,4 @@ export const SheetSelector: FC<ConnectionProps> = (props) => {
 
   return <ActualSheetSelector {...props} />;
 };
+
