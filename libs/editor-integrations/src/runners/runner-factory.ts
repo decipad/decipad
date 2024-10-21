@@ -133,8 +133,6 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
   );
   const diffedTypes = useDeepEqualState(opts.types, identity);
 
-  console.log(diffedIntegration);
-
   return useMemo(() => {
     return getRunner({
       name: opts.name,
@@ -157,4 +155,3 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
     opts.notebookId,
   ]);
 };
-

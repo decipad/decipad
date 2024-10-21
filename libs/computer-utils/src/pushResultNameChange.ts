@@ -43,6 +43,11 @@ export async function pushResultNameChange(
   switch (options.type) {
     case 'table': {
       // TODO: need to change all the columns too?
+
+      if (computer.getBlockIdResult(blockId) == null) {
+        break;
+      }
+
       const tableBlock: ProgramBlock = {
         type: 'identified-block',
         id: blockId,
@@ -69,6 +74,10 @@ export async function pushResultNameChange(
           blockId,
           options.columnNameToIds[columnName] ?? columnName
         );
+
+        if (computer.getBlockIdResult(columnId) == null) {
+          continue;
+        }
 
         const columnBlock: ProgramBlock = {
           type: 'identified-block',
@@ -99,7 +108,12 @@ export async function pushResultNameChange(
     case 'column': {
       const columnId = getColumnId(options.tableId, options.originalColumnName);
 
-      const columnResult = computer.getBlockIdResult(columnId)!;
+      const columnResult = computer.getBlockIdResult(columnId);
+
+      if (columnResult == null) {
+        break;
+      }
+
       if (columnResult.type === 'identified-error') {
         throw new Error('stub');
       }

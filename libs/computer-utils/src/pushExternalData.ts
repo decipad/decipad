@@ -141,6 +141,6 @@ export async function pushDeleteExternalData(
 
   return computer.pushComputeDelta({
     external: { remove: externalDataIds },
-    program: { remove: [blockId] },
+    program: { remove: externalDataIds },
   });
 }

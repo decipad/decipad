@@ -55,12 +55,7 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
-  useEffect(() => {
-    runner.rename(varName);
-  }, [runner, varName]);
-
   const onRefresh = useCallback(() => {
-    console.log('Refreshing!!!');
     setImportState({ type: 'loading-fetch' });
     runner
       .import()
@@ -79,6 +74,12 @@ export const useIntegration = (
       result.result.type.kind !== 'pending'
     );
   }, [computer, element.id]);
+
+  useEffect(() => {
+    if (isValidResult()) {
+      runner.rename(varName);
+    }
+  }, [isValidResult, runner, varName]);
 
   const isValidCacheResult = useResolved(
     useMemo(
@@ -104,4 +105,3 @@ export const useIntegration = (
     importState,
   };
 };
-
