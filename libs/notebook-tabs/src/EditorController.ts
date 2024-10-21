@@ -77,9 +77,7 @@ const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
 );
 
-const logsColor = `
-  color: green;
-`;
+const logsColor = 'color: green;';
 
 const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
 
