@@ -265,8 +265,8 @@ test('Basic Table', async ({ testUser }) => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.typing);
     await createTable(testUser.page);
-    await expect(
-      await testUser.page.getByTestId('code-line-warning').count(),
+    expect(
+      testUser.page.getByTestId('code-line-warning').count(),
       `calculation errors`
     ).toBe(0);
   });
