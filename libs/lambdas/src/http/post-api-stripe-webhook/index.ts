@@ -58,7 +58,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     }
   } catch (err) {
     console.error(err);
-    if (err instanceof Stripe.errors.StripeSignatureVerificationError) {
+    if (err instanceof stripe.errors.StripeSignatureVerificationError) {
       throw Boom.badRequest('Invalid signature');
     }
     throw err;
