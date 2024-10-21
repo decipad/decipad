@@ -24,9 +24,15 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
 
   const sig = event.headers['stripe-signature'];
 
+  // eslint-disable-next-line prefer-destructuring
+  let body: string | Buffer = event.body;
+  if (event.isBase64Encoded) {
+    body = Buffer.from(body, 'base64');
+  }
+
   try {
     const stripeEvent = stripe.webhooks.constructEvent(
-      event.body,
+      body,
       sig || '',
       webhookSecret || ''
     );
