@@ -23,6 +23,13 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   }
 
   const sig = event.headers['stripe-signature'];
+  if (!sig) {
+    throw Boom.notAcceptable('No stripe-signature header');
+  }
+
+  if (!webhookSecret) {
+    throw Boom.failedDependency('Missing webhook secret configuration');
+  }
 
   // eslint-disable-next-line prefer-destructuring
   let body: string | Buffer = event.body;
@@ -33,8 +40,8 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   try {
     const stripeEvent = stripe.webhooks.constructEvent(
       body,
-      sig || '',
-      webhookSecret || ''
+      sig,
+      webhookSecret
     );
 
     switch (stripeEvent.type) {
