@@ -23,10 +23,9 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   }
 
   const sig = event.headers['stripe-signature'];
-  let stripeEvent: Stripe.Event;
 
   try {
-    stripeEvent = stripe.webhooks.constructEvent(
+    const stripeEvent = stripe.webhooks.constructEvent(
       event.body,
       sig || '',
       webhookSecret || ''
@@ -44,7 +43,11 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
       default:
         throw Boom.teapot(`webhook ignored: ${stripeEvent.type}`);
     }
-  } catch (err: any) {
-    throw Boom.forbidden(`Webhook Error: ${err.message}`);
+  } catch (err) {
+    console.error(err);
+    if (err instanceof Stripe.errors.StripeSignatureVerificationError) {
+      throw Boom.badRequest('Invalid signature');
+    }
+    throw err;
   }
 });
