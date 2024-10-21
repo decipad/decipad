@@ -24,7 +24,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
 
   const sig = event.headers['stripe-signature'];
   if (!sig) {
-    throw Boom.notAcceptable('No stripe-signature header');
+    throw Boom.badRequest('Missing stripe-signature header');
   }
 
   if (!webhookSecret) {
