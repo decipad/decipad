@@ -5,6 +5,7 @@ import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { timeout } from '@decipad/utils';
+import { useResolved } from '@decipad/react-utils';
 
 const WAIT_FOR_RESULT_TO_LOAD = 3000;
 
@@ -15,7 +16,13 @@ type UseIntegraionReturn = {
 
 type State =
   | {
-      type: 'loading';
+      type: 'unloaded';
+    }
+  | {
+      type: 'loading-cache';
+    }
+  | {
+      type: 'loading-fetch';
     }
   | {
       type: 'loaded';
@@ -29,8 +36,8 @@ export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
   const computer = useComputer();
-  const [importState, setImportState] = useState<State>({ type: 'loaded' });
-  const hasTriedCache = useRef(false);
+  const [importState, setImportState] = useState<State>({ type: 'unloaded' });
+
   const { notebookId } = useNotebookRoute();
 
   const varName = useMemo(
@@ -53,7 +60,8 @@ export const useIntegration = (
   }, [runner, varName]);
 
   const onRefresh = useCallback(() => {
-    setImportState({ type: 'loading' });
+    console.log('Refreshing!!!');
+    setImportState({ type: 'loading-fetch' });
     runner
       .import()
       .then(() => setImportState({ type: 'loaded' }))
@@ -62,28 +70,34 @@ export const useIntegration = (
       );
   }, [runner]);
 
-  useEffect(() => {
-    if (!hasTriedCache.current) {
-      hasTriedCache.current = true;
-      computer
-        .waitForTriedCache()
-        .then(() => {
-          setImportState({ type: 'loaded' });
-          return timeout(WAIT_FOR_RESULT_TO_LOAD);
-        })
-        .then(() => {
-          if (computer.getBlockIdResult(element.id!) != null) {
-            return;
-          }
+  const isValidResult = useCallback(() => {
+    const result = computer.getBlockIdResult(element.id!);
 
-          // If we still have a null result after we tried from cache and
-          // waited for it to be loaded, then we should fetch a new result.
-          onRefresh();
-        });
-    } else {
-      onRefresh();
+    return (
+      result != null &&
+      result.type === 'computer-result' &&
+      result.result.type.kind !== 'pending'
+    );
+  }, [computer, element.id]);
+
+  const isValidCacheResult = useResolved(
+    useMemo(
+      () =>
+        computer
+          .waitForTriedCache()
+          .then(() => timeout(WAIT_FOR_RESULT_TO_LOAD))
+          .then(isValidResult),
+      [computer, isValidResult]
+    )
+  );
+
+  useEffect(() => {
+    if (isValidCacheResult == null || isValidCacheResult) {
+      return;
     }
-  }, [computer, runner, onRefresh]);
+
+    onRefresh();
+  }, [isValidCacheResult]);
 
   return {
     onRefresh,
