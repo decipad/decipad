@@ -138,7 +138,7 @@ test('more JS codeblock checks', async ({ randomFreeUser }) => {
       await page.getByTestId('codeline-varname').nth(0).innerHTML()
     );
 
-    await expect(
+    expect(
       await page.getByTestId('codeline-varname').nth(0).textContent()
     ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
@@ -463,7 +463,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
-    await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    fs.writeFileSync(tempFilePath, jsonString, 'utf8');
     // Check if the file was written successfully
     if (fs.existsSync(tempFilePath)) {
       console.log('File created successfully');
