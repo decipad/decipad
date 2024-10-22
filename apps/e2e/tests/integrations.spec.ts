@@ -10,7 +10,7 @@ import {
 } from '../utils/src';
 import os from 'node:os';
 import type { User } from './manager/test-users';
-import fs from 'fs';
+import { promises as fs } from 'fs';
 import path from 'path';
 
 const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
@@ -463,16 +463,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
-    fs.writeFileSync(tempFilePath, jsonString, 'utf8');
-    // Check if the file was written successfully
-    if (fs.existsSync(tempFilePath)) {
-      console.log('File created successfully');
-    } else {
-      console.error('File was not created');
-      return;
-    }
-    console.log('Decoded JSON String:', jsonString);
-    console.log('Temp file path:', tempFilePath);
+    await fs.writeFile(tempFilePath, jsonString, 'utf8');
 
     void (async () => {
       await testUser.page.locator('#upload-json-credentials').click();
@@ -480,8 +471,6 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       await testUser.page
         .locator('#upload-json-credentials')
         .setInputFiles(tempFilePath);
-
-      fs.unlinkSync(tempFilePath);
     })();
 
     await testUser.page.getByPlaceholder('SQL #').fill('Bigquery Intergration');
