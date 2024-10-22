@@ -266,10 +266,9 @@ test('Basic Table', async ({ testUser }) => {
     await testUser.page.waitForTimeout(Timeouts.typing);
     await createTable(testUser.page);
     await expect(async () => {
-      expect(
-        testUser.page.getByTestId('code-line-warning').count(),
-        `calculation errors`
-      ).toBe(0);
+      expect(await testUser.page.getByTestId('code-line-warning').count()).toBe(
+        0
+      );
     }).toPass();
   });
 
