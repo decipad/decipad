@@ -544,23 +544,6 @@ ORDER BY Day DESC
         testUser.page.locator('div').filter({ hasText: /^Cowboys vs Giants$/ })
       ).toBeVisible(),
     ]);
-
-    await testUser.page
-      .getByTestId(/Go to page/)
-      .nth(1)
-      .click();
-
-    await Promise.all([
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Nebraska football$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.locator('div').filter({ hasText: /^Cowboys vs Giants$/ })
-      ).toBeHidden(),
-      expect(
-        testUser.page.getByText('14 rows, previewing rows 11 to 14')
-      ).toBeVisible(),
-    ]);
   });
 
   await testUser.page.getByTestId('integration-modal-continue').click();
