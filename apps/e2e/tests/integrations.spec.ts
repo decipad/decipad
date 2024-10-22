@@ -12,6 +12,7 @@ import os from 'node:os';
 import type { User } from './manager/test-users';
 import fs from 'fs';
 import path from 'path';
+import { getDefined } from '@decipad/utils';
 
 const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -459,11 +460,14 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     await testUser.page.locator('#upload-json-credentials').click();
 
-    const base64Data = process.env.GOOGLE_BIGQUERY_CREDENTIALS as string;
+    const base64Data = getDefined(
+      process.env.GOOGLE_BIGQUERY_CREDENTIALS,
+      'missing env var GOOGLE_BIGQUERY_CREDENTIALS'
+    );
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
-    await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    fs.writeFileSync(tempFilePath, jsonString, 'utf8');
     expect(fs.existsSync(tempFilePath)).toBe(true);
     try {
       // Check if the file was written successfully
