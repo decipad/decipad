@@ -370,7 +370,9 @@ export interface MetricElement extends BaseElement {
   type: typeof ELEMENT_METRIC;
   children: [EmptyText];
   blockId: string;
+  aggregation?: string;
   comparisonBlockId: string;
+  comparisonAggregation?: string;
   color?: string;
 }
 

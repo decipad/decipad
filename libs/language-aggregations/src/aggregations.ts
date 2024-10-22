@@ -1,4 +1,5 @@
 import type { TableCellType } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/language-interfaces';
 import { once } from '@decipad/utils';
 
 export interface TotalAggregationExpressions {
@@ -162,9 +163,14 @@ const typeById = once(() => {
 });
 
 export const availableAggregations = (
-  type: TableCellType
+  typeOrKind: TableCellType | SerializedType | SerializedType['kind']
 ): AggregationType[] => {
-  const kind = type.kind === 'series' ? type.seriesType : type.kind;
+  const kind = (() => {
+    if (typeof typeOrKind === 'string') return typeOrKind;
+    return typeOrKind.kind === 'series'
+      ? typeOrKind.seriesType
+      : typeOrKind.kind;
+  })();
   return aggregationTypes[kind] ?? [];
 };
 
