@@ -480,8 +480,6 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       await testUser.page
         .locator('#upload-json-credentials')
         .setInputFiles(tempFilePath);
-
-      fs.unlinkSync(tempFilePath);
     })();
 
     await testUser.page.getByPlaceholder('SQL #').fill('Bigquery Intergration');
@@ -495,6 +493,8 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       testUser.page.getByText('Successfully added connection').first(),
       'Adding SQL connection success message didnt show up'
     ).toBeVisible();
+
+    fs.unlinkSync(tempFilePath);
   });
 
   await test.step('write query', async () => {
