@@ -464,14 +464,9 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
     await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    expect(fs.existsSync(tempFilePath)).toBe(true);
     try {
       // Check if the file was written successfully
-      if (fs.existsSync(tempFilePath)) {
-        console.log('File created successfully');
-      } else {
-        console.error('File was not created');
-        return;
-      }
       console.log('Decoded JSON String:', jsonString);
       console.log('Temp file path:', tempFilePath);
 
