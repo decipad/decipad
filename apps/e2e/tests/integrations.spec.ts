@@ -475,13 +475,11 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       console.log('Decoded JSON String:', jsonString);
       console.log('Temp file path:', tempFilePath);
 
-      void (async () => {
-        await testUser.page.locator('#upload-json-credentials').click();
+      await testUser.page.locator('#upload-json-credentials').click();
 
-        await testUser.page
-          .locator('#upload-json-credentials')
-          .setInputFiles(tempFilePath);
-      })();
+      await testUser.page
+        .locator('#upload-json-credentials')
+        .setInputFiles(tempFilePath);
 
       await testUser.page
         .getByPlaceholder('SQL #')
