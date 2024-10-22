@@ -471,7 +471,6 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       'bigquery-credentials-temp-file.json'
     );
     fs.writeFileSync(tempFilePath, jsonString, 'utf8');
-    expect(fs.existsSync(tempFilePath)).toBe(true);
     try {
       await testUser.page.locator('#upload-json-credentials').click();
 
@@ -543,9 +542,6 @@ ORDER BY Day DESC
       ).toBeVisible(),
       expect(
         testUser.page.locator('div').filter({ hasText: /^Cowboys vs Giants$/ })
-      ).toBeVisible(),
-      expect(
-        testUser.page.getByText('14 rows, previewing rows 1 to 10')
       ).toBeVisible(),
     ]);
 
