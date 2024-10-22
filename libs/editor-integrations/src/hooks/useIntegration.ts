@@ -6,8 +6,6 @@ import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { useRenameIntegration } from './useRenameIntegration';
 
-const WAIT_FOR_RESULT_TO_LOAD = 3000;
-
 type UseIntegraionReturn = {
   onRefresh: () => void;
   importState: State;
@@ -53,12 +51,10 @@ export const useIntegration = (
     computer,
     integrationType: undefined,
   });
-  console.log({ runner });
 
   useRenameIntegration(runner, element);
 
   const onRefresh = useCallback(() => {
-    console.log('REFRESHING');
     setImportState({ type: 'loading-fetch' });
     return runner
       .import()
@@ -91,12 +87,10 @@ export const useIntegration = (
     waiting.current = true;
     await computer.waitForTriedCache();
     if (isValidResult()) {
-      console.log('GOOD CACHE!!!');
       waiting.current = false;
       firstTime.current = false;
       return;
     }
-    console.log('BAD CACHE GET IN');
     firstTime.current = false;
     waiting.current = false;
     onRefresh();
