@@ -51,8 +51,6 @@ export const NumberCatalog = ({
             isSelected={item.isSelected}
           />
         );
-      default:
-        return null;
     }
   }
 

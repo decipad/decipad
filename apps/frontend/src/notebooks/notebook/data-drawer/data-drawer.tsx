@@ -23,7 +23,7 @@ import {
   HotKey,
 } from './styles';
 
-import { Close } from 'libs/ui/src/icons';
+import { Close, Home } from 'libs/ui/src/icons';
 import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -96,6 +96,15 @@ export const DataDrawerComponent: FC<{
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
 
+  //
+  // WIP:
+  //
+  // Just save the name of the variable and ignore clashes right now.
+  // In the future, we want the user to select a name specific to the
+  // workspace.
+  //
+  const onSaveToWorkspace = () => {};
+
   return (
     <DataDrawerContext.Provider
       value={useMemo(
@@ -112,11 +121,7 @@ export const DataDrawerComponent: FC<{
               <DataDrawerFormulaHelperWrapper>
                 Functions Helper
                 <Toggle
-                  active={
-                    sidebarComponent.type === 'formula-helper'
-                    // typeof sidebarComponent !== 'string' &&
-                    // sidebarComponent.type === 'formula-helper'
-                  }
+                  active={sidebarComponent.type === 'formula-helper'}
                   onChange={(v) => {
                     if (v) {
                       pushSidebar({
@@ -136,14 +141,16 @@ export const DataDrawerComponent: FC<{
                 variant="default"
                 padding="skinny"
                 buttons={[
-                  // {
-                  //  children: (
-                  //    <DataDrawerCloseButton>
-                  //      <QuestionMark />
-                  //    </DataDrawerCloseButton>
-                  //  ),
-                  //  onClick: () => {},
-                  // },
+                  {
+                    children: (
+                      <DataDrawerCloseButton>
+                        <Home />
+                      </DataDrawerCloseButton>
+                    ),
+                    onClick: () => {
+                      debugger;
+                    },
+                  },
                   {
                     children: (
                       <DataDrawerCloseButton>
@@ -232,3 +239,4 @@ export const UnmemoCreateVariableDataDrawer: FC = () => {
 
 export const EditVariableDataDrawer = memo(UnmemoEditVariableDataDrawer);
 export const CreateVariableDataDrawer = memo(UnmemoCreateVariableDataDrawer);
+
