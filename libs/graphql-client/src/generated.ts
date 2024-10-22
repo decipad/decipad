@@ -1791,6 +1791,14 @@ export type IncrementResourceUsageMutationVariables = Exact<{
 
 export type IncrementResourceUsageMutation = { __typename?: 'Mutation', incrementResourceUsage?: { __typename?: 'ResourceUsage', id: string, resourceType: ResourceTypes, consumption: number } | null };
 
+export type UpsertWorkspaceNumberMutationVariables = Exact<{
+  workspaceId: Scalars['ID']['input'];
+  workspaceNumber: WorkspaceNumberInput;
+}>;
+
+
+export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string } | null };
+
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -3015,6 +3023,22 @@ export const IncrementResourceUsageDocument = gql`
 
 export function useIncrementResourceUsageMutation() {
   return Urql.useMutation<IncrementResourceUsageMutation, IncrementResourceUsageMutationVariables>(IncrementResourceUsageDocument);
+};
+export const UpsertWorkspaceNumberDocument = gql`
+    mutation UpsertWorkspaceNumber($workspaceId: ID!, $workspaceNumber: WorkspaceNumberInput!) {
+  upsertWorkspaceNumber(
+    workspaceId: $workspaceId
+    workspaceNumber: $workspaceNumber
+  ) {
+    id
+    name
+    encoding
+  }
+}
+    `;
+
+export function useUpsertWorkspaceNumberMutation() {
+  return Urql.useMutation<UpsertWorkspaceNumberMutation, UpsertWorkspaceNumberMutationVariables>(UpsertWorkspaceNumberDocument);
 };
 export const GetCreditsPlansDocument = gql`
     query GetCreditsPlans {

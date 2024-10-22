@@ -29,6 +29,10 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
+import {
+  useGetNotebookByIdQuery,
+  useUpsertWorkspaceNumberMutation,
+} from '@decipad/graphql-client';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -88,13 +92,21 @@ export const DataDrawerComponent: FC<{
   title: string;
   isEditing: boolean;
 }> = ({ computer, controller, children, onClose, title, isEditing }) => {
-  const [height, setHeight] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight] as const
+  const [height, setHeight, notebookId] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight, s.notebookId] as const
   );
 
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
+
+  // TODO: this is probably not the best place for this.
+  const [{ data }] = useGetNotebookByIdQuery({
+    variables: { id: notebookId! },
+  });
+  const workspaceId = data?.getPadById?.workspace?.id;
+
+  const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
 
   //
   // WIP:
@@ -103,7 +115,9 @@ export const DataDrawerComponent: FC<{
   // In the future, we want the user to select a name specific to the
   // workspace.
   //
-  const onSaveToWorkspace = () => {};
+  const onSaveToWorkspace = () => {
+    upsertWorkspaceNumber.data;
+  };
 
   return (
     <DataDrawerContext.Provider
