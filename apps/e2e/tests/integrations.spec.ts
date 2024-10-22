@@ -10,7 +10,7 @@ import {
 } from '../utils/src';
 import os from 'node:os';
 import type { User } from './manager/test-users';
-import { promises as fs } from 'fs';
+import fs from 'fs';
 import path from 'path';
 
 const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
@@ -138,7 +138,7 @@ test('more JS codeblock checks', async ({ randomFreeUser }) => {
       await page.getByTestId('codeline-varname').nth(0).innerHTML()
     );
 
-    expect(
+    await expect(
       await page.getByTestId('codeline-varname').nth(0).textContent()
     ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
@@ -463,7 +463,16 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
-    await fs.writeFile(tempFilePath, jsonString, 'utf8');
+    await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
+    // Check if the file was written successfully
+    if (fs.existsSync(tempFilePath)) {
+      console.log('File created successfully');
+    } else {
+      console.error('File was not created');
+      return;
+    }
+    console.log('Decoded JSON String:', jsonString);
+    console.log('Temp file path:', tempFilePath);
 
     void (async () => {
       await testUser.page.locator('#upload-json-credentials').click();
@@ -471,6 +480,8 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
       await testUser.page
         .locator('#upload-json-credentials')
         .setInputFiles(tempFilePath);
+
+      fs.unlinkSync(tempFilePath);
     })();
 
     await testUser.page.getByPlaceholder('SQL #').fill('Bigquery Intergration');
