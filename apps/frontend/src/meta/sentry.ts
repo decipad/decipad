@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AnalyticsBrowser } from '@segment/analytics-next';
-import Sentry from '@sentry/react';
+import * as Sentry from '@sentry/react';
 import {
   createRoutesFromChildren,
   matchRoutes,
