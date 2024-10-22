@@ -1,10 +1,11 @@
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate-common';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
 import { useRenameIntegration } from './useRenameIntegration';
+import { debounce } from 'lodash';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
@@ -64,41 +65,21 @@ export const useIntegration = (
       );
   }, [runner]);
 
-  const isValidResult = useCallback(() => {
-    const result = computer.getBlockIdResult(element.id!);
-
-    return (
-      result != null &&
-      result.type === 'computer-result' &&
-      result.result.type.kind !== 'pending'
-    );
-  }, [computer, element.id]);
-
-  const firstTime = useRef(true);
-  const waiting = useRef(false);
-  const smartRefresh = useCallback(async () => {
-    if (waiting.current) {
-      return;
-    }
-    if (!firstTime.current) {
-      onRefresh();
-      return;
-    }
-    waiting.current = true;
-    await computer.waitForTriedCache();
-    if (isValidResult()) {
-      waiting.current = false;
-      firstTime.current = false;
-      return;
-    }
-    firstTime.current = false;
-    waiting.current = false;
-    onRefresh();
-  }, [onRefresh, computer, isValidResult]);
-
+  // this might be the worst pr ever
+  // cache is for future us
+  //
+  // const isValidResult = useCallback(() => {
+  //  const result = computer.getBlockIdResult(element.id!);
+  //
+  //  return (
+  //    result != null &&
+  //    result.type === 'computer-result' &&
+  //    result.result.type.kind !== 'pending'
+  //  );
+  // }, [computer, element.id]);
   useEffect(() => {
-    smartRefresh();
-  }, [smartRefresh]);
+    debounce(onRefresh, 3000)();
+  }, [onRefresh]);
 
   return {
     onRefresh,
