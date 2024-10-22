@@ -28,6 +28,7 @@ import {
   createLinkPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createMetricPlugin,
   createMigrateStructuredInputs,
   createMigrateTableDropdownToId,
   createNavigationPlugin,
@@ -39,7 +40,6 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
-  createOperationsBlackboxPlugin,
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPreventInvalidSelectionPlugin,
@@ -118,6 +118,7 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
+      createMetricPlugin(),
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
@@ -210,7 +211,6 @@ export const plugins = ({
 
       // error handling
       createEditorApplyErrorReporterPlugin(),
-      createOperationsBlackboxPlugin(),
 
       // deserializers
       createDeserializeDocxPlugin(),
