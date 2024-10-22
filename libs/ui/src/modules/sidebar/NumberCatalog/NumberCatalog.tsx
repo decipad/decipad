@@ -18,10 +18,9 @@ export type NumberCatalogItemType = {
 };
 
 interface NumberCatalogProps {
-  onDragStart?: SmartRefDragCallback;
-  onDragEnd?: (e: React.DragEvent) => void;
+  onDragStart: SmartRefDragCallback;
+  onDragEnd: (e: React.DragEvent) => void;
   items: Record<string, NumberCatalogItemType[]>;
-  alignment?: 'right' | 'left';
 
   editVariable: (id: string) => void;
 }
@@ -109,3 +108,4 @@ const groupHeadingStyles = css(p14Medium, {
   color: cssVar('textSubdued'),
   padding: '4px 8px',
 });
+

@@ -1,4 +1,3 @@
-import { DocSyncEditor } from '@decipad/docsync';
 import {
   catalogDebounceTimeMs,
   catalogItems,
@@ -9,34 +8,39 @@ import {
   useOnDragEnd,
 } from '@decipad/editor-components';
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
+import { MyEditor } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { AutocompleteName } from '@decipad/language-interfaces';
-import { useNotebookState } from '@decipad/notebook-state';
+import {
+  useNotebookState,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { ErrorBoundary } from '@sentry/react';
-
 import { FC, useCallback, useMemo, useState } from 'react';
 
-export interface NavigationSidebarProps {
-  readonly notebookId: string;
-  readonly workspaceId: string;
-  readonly docsync?: DocSyncEditor;
-  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
-  readonly actions: NotebookMetaActionsReturn;
-}
+type NavigationSidebarProps = {
+  notebookId: string;
+  workspaceId: string;
+  workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  actions: NotebookMetaActionsReturn;
+};
 
-const NavigationSidebar: FC<NavigationSidebarProps> = ({
+type DefinedNavigationSidebarProps = NavigationSidebarProps & {
+  controller: EditorController;
+  editor: MyEditor;
+};
+
+const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   notebookId,
   workspaceId,
-  docsync,
   workspaces,
   actions,
+  editor,
+  controller,
 }) => {
-  const editor = useActiveEditor();
-
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
     [editor]
@@ -51,18 +55,15 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
 
   const catalog = useMemo(
-    () =>
-      editor &&
-      docsync &&
-      catalogItems(editor, docsync as unknown as EditorController),
-    [editor, docsync]
+    () => catalogItems(editor, controller),
+    [editor, controller]
   );
 
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
     catalogDebounceTimeMs,
     useCallback(
       (_items: AutocompleteName[]) => {
-        return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
+        return catalog(selectCatalogNames(_items).map(toVar));
       },
       [catalog]
     )
@@ -83,31 +84,43 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     [filteredItems]
   );
 
-  if (editor == null || docsync == null) {
+  return (
+    <NavigationComponentSidebar
+      notebookId={notebookId}
+      workspaceId={workspaceId}
+      items={filteredItems}
+      search={search}
+      setSearch={setSearch}
+      workspaces={workspaces}
+      actions={actions}
+      toggleAddNewVariable={setAddVariable}
+    >
+      <UINumberCatalog
+        items={groupedItems}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        editVariable={setEditingVariable}
+      />
+    </NavigationComponentSidebar>
+  );
+};
+
+const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
+  const editor = useActiveEditor();
+  const controller = useNotebookWithIdState((s) => s.controller);
+
+  if (editor == null || controller == null) {
     return null;
   }
 
   return (
-    <ErrorBoundary fallback={<></>}>
-      <NavigationComponentSidebar
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        items={filteredItems}
-        search={search}
-        setSearch={setSearch}
-        workspaces={workspaces}
-        actions={actions}
-        toggleAddNewVariable={setAddVariable}
-      >
-        <UINumberCatalog
-          items={groupedItems}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          editVariable={setEditingVariable}
-        />
-      </NavigationComponentSidebar>
-    </ErrorBoundary>
+    <DefinedNavigationSidebar
+      {...props}
+      editor={editor}
+      controller={controller}
+    />
   );
 };
 
 export default NavigationSidebar;
+

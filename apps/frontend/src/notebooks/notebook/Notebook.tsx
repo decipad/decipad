@@ -146,11 +146,11 @@ export const Notebook: FC = () => {
             </Suspense>
           }
           leftSidebar={
-            isFlagEnabled('NAV_SIDEBAR') ? (
+            isFlagEnabled('NAV_SIDEBAR') && (
               <Suspense fallback={<NotebookListPlaceholder />}>
                 <NavigationSidebar {...props} />
               </Suspense>
-            ) : null
+            )
           }
           topbar={
             <Suspense fallback={<TopbarPlaceholder />}>
@@ -203,3 +203,4 @@ export const Notebook: FC = () => {
 };
 
 export default Notebook;
+
