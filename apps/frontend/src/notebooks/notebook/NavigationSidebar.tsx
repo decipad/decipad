@@ -10,7 +10,11 @@ import {
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
-import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import {
+  useGetNotebookByIdQuery,
+  WorkspaceNumber,
+  WorkspaceSwitcherWorkspaceFragment,
+} from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { AutocompleteName } from '@decipad/language-interfaces';
 import {
@@ -31,6 +35,8 @@ type NavigationSidebarProps = {
 type DefinedNavigationSidebarProps = NavigationSidebarProps & {
   controller: EditorController;
   editor: MyEditor;
+
+  workspaceNumbers: Array<WorkspaceNumber>;
 };
 
 const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
@@ -40,11 +46,13 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   actions,
   editor,
   controller,
+  workspaceNumbers,
 }) => {
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
     [editor]
   );
+
   const onDragEnd = useOnDragEnd();
 
   const computer = useComputer();
@@ -109,7 +117,18 @@ const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
   const editor = useActiveEditor();
   const controller = useNotebookWithIdState((s) => s.controller);
 
-  if (editor == null || controller == null) {
+  const [{ data }] = useGetNotebookByIdQuery({
+    variables: { id: props.notebookId },
+  });
+
+  const workspaceNumbers = data?.getPadById?.workspace?.workspaceNumbers;
+
+  if (
+    editor == null ||
+    controller == null ||
+    data == null ||
+    workspaceNumbers == null
+  ) {
     return null;
   }
 
@@ -118,6 +137,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
       {...props}
       editor={editor}
       controller={controller}
+      workspaceNumbers={workspaceNumbers}
     />
   );
 };

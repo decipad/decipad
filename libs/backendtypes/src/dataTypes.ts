@@ -437,6 +437,14 @@ export interface WorkspaceRecord extends TableRecordBase {
   plan?: SubscriptionPlansNames;
 }
 
+export interface WorkspaceNumberRecord extends TableRecordBase {
+  name: string;
+  workspace_id: ID;
+
+  /** Base64 encoded? TODO: Ask Pedro about this. */
+  encoding: string;
+}
+
 export interface TagRecord extends TableRecordBase {
   tag: string;
   resource_uri: string;
@@ -736,6 +744,7 @@ export interface EnhancedDataTables {
   userbackups: DataTable<UserBackup>;
   permissions: EnhancedDataTable<PermissionRecord>;
   workspaces: EnhancedDataTable<WorkspaceRecord>;
+  workspacenumbers: EnhancedDataTable<WorkspaceNumberRecord>;
   pads: EnhancedDataTable<PadRecord>;
   sections: EnhancedDataTable<SectionRecord>;
   workspaceroles: EnhancedDataTable<RoleRecord>;
@@ -963,3 +972,4 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
+

@@ -34,7 +34,11 @@ import type {
   Workspace,
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
-import type { PermissionRecord, WorkspaceRecord } from '@decipad/backendtypes';
+import type {
+  PermissionRecord,
+  WorkspaceNumberRecord,
+  WorkspaceRecord,
+} from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
 import { padResource } from '../pads/padResource';
 import Boom from '@hapi/boom';
@@ -43,6 +47,7 @@ import {
   getPlanInfoFromStripe,
   maybeThrowForbidden,
 } from './helpers';
+import { nanoid } from 'nanoid';
 
 const workspaces = resource('workspace');
 
@@ -360,6 +365,31 @@ const resolvers: Resolvers = {
 
       return true;
     },
+
+    async upsertWorkspaceNumber(_, { workspaceId, workspaceNumber }, context) {
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        recordId: workspaceId,
+        minimumPermissionType: 'ADMIN',
+      });
+
+      const data = await tables();
+
+      const workspaceNumberRecord: WorkspaceNumberRecord = {
+        id: nanoid(),
+        name: workspaceNumber.name,
+        encoding: workspaceNumber.encoding,
+        workspace_id: workspaceId,
+      };
+
+      await data.workspacenumbers.put(workspaceNumberRecord);
+
+      return {
+        id: workspaceNumberRecord.id,
+        name: workspaceNumberRecord.name,
+        encoding: workspaceNumberRecord.encoding,
+      };
+    },
   },
 
   Workspace: {
@@ -508,7 +538,26 @@ const resolvers: Resolvers = {
         items: pagedPadsItems,
       };
     },
+
+    async workspaceNumbers(workspace) {
+      const data = await tables();
+
+      const { Items: workspaceNumbers } = await data.workspacenumbers.query({
+        IndexName: 'byWorkspace',
+        KeyConditionExpression: 'workspace_id = :workspace_id',
+        ExpressionAttributeValues: {
+          ':workspace_id': workspace.id,
+        },
+      });
+
+      return workspaceNumbers.map((workspaceNumberRecord) => ({
+        id: workspaceNumberRecord.id,
+        name: workspaceNumberRecord.name,
+        encoding: workspaceNumberRecord.encoding,
+      }));
+    },
   },
 };
 
 export default resolvers;
+
