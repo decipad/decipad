@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookRoute } from '@decipad/routing';
-import { timeout } from '@decipad/utils';
-import { useResolved } from '@decipad/react-utils';
 import { useRenameIntegration } from './useRenameIntegration';
 
 const WAIT_FOR_RESULT_TO_LOAD = 3000;
@@ -55,12 +53,14 @@ export const useIntegration = (
     computer,
     integrationType: undefined,
   });
+  console.log({ runner });
 
   useRenameIntegration(runner, element);
 
   const onRefresh = useCallback(() => {
+    console.log('REFRESHING');
     setImportState({ type: 'loading-fetch' });
-    runner
+    return runner
       .import()
       .then(() => setImportState({ type: 'loaded' }))
       .catch((err: Error) =>
@@ -78,24 +78,33 @@ export const useIntegration = (
     );
   }, [computer, element.id]);
 
-  const isValidCacheResult = useResolved(
-    useMemo(
-      () =>
-        computer
-          .waitForTriedCache()
-          .then(() => timeout(WAIT_FOR_RESULT_TO_LOAD))
-          .then(isValidResult),
-      [computer, isValidResult]
-    )
-  );
-
-  useEffect(() => {
-    if (isValidCacheResult == null || isValidCacheResult) {
+  const firstTime = useRef(true);
+  const waiting = useRef(false);
+  const smartRefresh = useCallback(async () => {
+    if (waiting.current) {
       return;
     }
-
+    if (!firstTime.current) {
+      onRefresh();
+      return;
+    }
+    waiting.current = true;
+    await computer.waitForTriedCache();
+    if (isValidResult()) {
+      console.log('GOOD CACHE!!!');
+      waiting.current = false;
+      firstTime.current = false;
+      return;
+    }
+    console.log('BAD CACHE GET IN');
+    firstTime.current = false;
+    waiting.current = false;
     onRefresh();
-  }, [isValidCacheResult]);
+  }, [onRefresh, computer, isValidResult]);
+
+  useEffect(() => {
+    smartRefresh();
+  }, [smartRefresh]);
 
   return {
     onRefresh,
