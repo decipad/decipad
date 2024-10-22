@@ -464,37 +464,41 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
     const tempFilePath = path.join(__dirname, 'temp-file.json');
     await fs.writeFileSync(tempFilePath, jsonString, 'utf8');
-    // Check if the file was written successfully
-    if (fs.existsSync(tempFilePath)) {
-      console.log('File created successfully');
-    } else {
-      console.error('File was not created');
-      return;
-    }
-    console.log('Decoded JSON String:', jsonString);
-    console.log('Temp file path:', tempFilePath);
+    try {
+      // Check if the file was written successfully
+      if (fs.existsSync(tempFilePath)) {
+        console.log('File created successfully');
+      } else {
+        console.error('File was not created');
+        return;
+      }
+      console.log('Decoded JSON String:', jsonString);
+      console.log('Temp file path:', tempFilePath);
 
-    void (async () => {
-      await testUser.page.locator('#upload-json-credentials').click();
+      void (async () => {
+        await testUser.page.locator('#upload-json-credentials').click();
+
+        await testUser.page
+          .locator('#upload-json-credentials')
+          .setInputFiles(tempFilePath);
+      })();
 
       await testUser.page
-        .locator('#upload-json-credentials')
-        .setInputFiles(tempFilePath);
-    })();
+        .getByPlaceholder('SQL #')
+        .fill('Bigquery Intergration');
+      await testUser.page
+        .getByRole('button', { name: 'Test Connection' })
+        .click();
 
-    await testUser.page.getByPlaceholder('SQL #').fill('Bigquery Intergration');
-    await testUser.page
-      .getByRole('button', { name: 'Test Connection' })
-      .click();
-
-    await expect(testUser.page.getByText('Connection Worked')).toBeVisible();
-    await testUser.page.getByTestId('add-conn-button').click();
-    await expect(
-      testUser.page.getByText('Successfully added connection').first(),
-      'Adding SQL connection success message didnt show up'
-    ).toBeVisible();
-
-    fs.unlinkSync(tempFilePath);
+      await expect(testUser.page.getByText('Connection Worked')).toBeVisible();
+      await testUser.page.getByTestId('add-conn-button').click();
+      await expect(
+        testUser.page.getByText('Successfully added connection').first(),
+        'Adding SQL connection success message didnt show up'
+      ).toBeVisible();
+    } finally {
+      fs.unlinkSync(tempFilePath);
+    }
   });
 
   await test.step('write query', async () => {
