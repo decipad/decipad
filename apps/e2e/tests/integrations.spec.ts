@@ -466,14 +466,13 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     );
 
     const jsonString = Buffer.from(base64Data, 'base64').toString('utf-8');
-    const tempFilePath = path.join(__dirname, 'temp-file.json');
+    const tempFilePath = path.join(
+      os.tmpdir(),
+      'bigquery-credentials-temp-file.json'
+    );
     fs.writeFileSync(tempFilePath, jsonString, 'utf8');
     expect(fs.existsSync(tempFilePath)).toBe(true);
     try {
-      // Check if the file was written successfully
-      console.log('Decoded JSON String:', jsonString);
-      console.log('Temp file path:', tempFilePath);
-
       await testUser.page.locator('#upload-json-credentials').click();
 
       await testUser.page
