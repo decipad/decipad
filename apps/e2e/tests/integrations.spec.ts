@@ -480,7 +480,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
 
       await testUser.page
         .getByPlaceholder('SQL #')
-        .fill('Bigquery Integration');
+        .fill('BigQuery Integration');
       await testUser.page
         .getByRole('button', { name: 'Test Connection' })
         .click();
