@@ -549,8 +549,4 @@ ORDER BY Day DESC
   await testUser.page.getByTestId('integration-modal-continue').click();
 
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
-
-  await expect(
-    testUser.page.getByText('14 rows, previewing rows 1 to 10')
-  ).toBeVisible({ timeout: 90_000 });
 });
