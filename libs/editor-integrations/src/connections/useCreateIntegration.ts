@@ -92,13 +92,13 @@ export const useConcreteIntegration = (
   const onCreateIntegration = useCreateIntegration(runner, props);
 
   const toast = useToast();
-  const run = useCallback(() => {
+  const run = useCallback(async () => {
     if (queries.hasReachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
 
-    runner
+    await runner
       .import()
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
@@ -213,7 +213,9 @@ export const useConcreteIntegration = (
 
       runner.setTypes(newTypes);
 
-      onCreateIntegration(connectionProps);
+      run().then(() => {
+        onCreateIntegration(connectionProps);
+      });
     }
   };
 
