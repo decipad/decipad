@@ -1,4 +1,4 @@
-import Sentry from '@sentry/aws-serverless';
+import * as Sentry from '@sentry/aws-serverless';
 import {
   captureConsoleIntegration,
   contextLinesIntegration,

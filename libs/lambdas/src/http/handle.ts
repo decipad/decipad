@@ -10,7 +10,7 @@ import type {
   Handler,
 } from 'aws-lambda';
 import chalk from 'chalk';
-import Sentry from '@sentry/aws-serverless';
+import * as Sentry from '@sentry/aws-serverless';
 import { captureException, trace } from '@decipad/backend-trace';
 import { analyticsClient } from '@decipad/backend-analytics';
 import type { Handler as MyHandler } from '@decipad/backendtypes';
