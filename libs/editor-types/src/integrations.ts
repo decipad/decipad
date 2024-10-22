@@ -49,7 +49,7 @@ export type TypeObject =
     }
   | undefined;
 
-export type TypeMap = Record<string, TypeObject | undefined>;
+export type TypeMap = Record<string, TypeObject>;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']

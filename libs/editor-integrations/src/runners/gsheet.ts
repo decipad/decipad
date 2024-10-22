@@ -16,6 +16,8 @@ export class GSheetRunner extends Runner<T, O> {
   public type = 'gSheets' as const;
 
   public externalDataId: string | undefined = undefined;
+  public resourceName: { sheet: string; subsheet: string } | undefined =
+    undefined;
 
   public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
     assert(this.options.runner.spreadsheetUrl != null);
@@ -36,6 +38,14 @@ export class GSheetRunner extends Runner<T, O> {
 
   public setExternalDataId(externalDataId: string) {
     this.externalDataId = externalDataId;
+  }
+  public setResourceName(resourceName: Partial<GSheetRunner['resourceName']>) {
+    this.resourceName = {
+      sheet: '',
+      subsheet: '',
+      ...this.resourceName,
+      ...resourceName,
+    };
   }
 
   private getDataURL(

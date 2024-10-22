@@ -4,24 +4,15 @@ import type {
 } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Dataset, TExecution } from '@decipad/interfaces';
-import {
-  ConcreteOptions,
-  ImporterTypes,
-  PartialOptions,
-  Runner,
-} from '../runners/runner';
-import { TypeMap, TypeObject } from 'libs/editor-types/src/integrations';
+import { Runner } from '../runners/runner';
 
-export interface ConnectionProps<
-  T extends ImporterTypes = ImporterTypes,
-  O extends Record<string, any> = ConcreteOptions<T>
-> {
+export interface ConnectionProps {
   workspaceId: string;
   notebookId: string;
 
   connectionType: ImportElementSource;
 
-  runner: Runner<T, O>;
+  runner: Runner;
   onRun: () => void;
 
   externalData?: ExternalDataSourceFragmentFragment;
@@ -40,15 +31,7 @@ export interface ConnectionProps<
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 
-  columnTypes: TypeMap;
-  setColumnTypes: (types: TypeMap) => void;
-
-  setColumnType: (columnName: string, type: Partial<TypeObject>) => void;
-
-  setOptions: (
-    options: Partial<Pick<PartialOptions<T, O>, 'runner' | 'importer'>>
-  ) => void;
-
+  hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
 }
 
@@ -72,19 +55,10 @@ export type UseConcreteIntegrationReturn = {
   onContinue: () => void;
   onBack: () => void;
 };
-export type IntegrationExtra =
-  | {
-      type: 'notion';
-      dbName: string;
-    }
-  | { type: 'gsheets'; spreadsheetName: string; sheetName: string }
-  | { type: string };
-export type ConcreteIntegrationProps<T extends ImporterTypes = ImporterTypes> =
-  IntegrationProps & {
-    onReset: () => void;
 
-    extraOptions: Extract<IntegrationExtra, { type: T }>;
+export type ConcreteIntegrationProps = IntegrationProps & {
+  onReset: () => void;
 
-    connectionType: ImportElementSource;
-    existingDataset: Dataset | undefined;
-  };
+  connectionType: ImportElementSource;
+  existingDataset: Dataset | undefined;
+};

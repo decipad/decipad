@@ -9,7 +9,6 @@ import { importFromJSONAndCoercions } from '@decipad/import';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { Result, Unknown } from '@decipad/language-interfaces';
-import { TypeMap } from 'libs/editor-types/src/integrations';
 
 type T = 'code';
 type O = Omit<IntegrationTypes.CodeBlockIntegration, 'type'>;
@@ -83,19 +82,14 @@ export class CodeRunner extends Runner<T, O> {
 
     return resultMap;
   }
-  override async import(
-    name: string,
-    _typeOverride?: TypeMap
-  ): Promise<string> {
+  override async import(): Promise<string> {
+    assert(this.name !== undefined);
     const computer = getNotebookStore(this.padId).getState().computer!;
     const options = this.assertedOptions();
     const value = await this.worker.execute(
       options.runner.code,
       this.getComputerVariables(computer)
     );
-
-    // TODO: code runner type coersion
-    //const _types = this.hydrateTypes(typeOverride ?? this._types);
 
     if (value instanceof Error || value == null) {
       const errorResult: Result.Result = {
@@ -112,12 +106,12 @@ export class CodeRunner extends Runner<T, O> {
         value: Unknown,
       };
 
-      await pushResultToComputer(computer, this.id, name, errorResult);
+      await pushResultToComputer(computer, this.id, this.name, errorResult);
 
       return this.id;
     }
     const result = await importFromJSONAndCoercions(computer, value, []);
-    await pushResultToComputer(computer, this.id, name, result);
+    await pushResultToComputer(computer, this.id, this.name, result);
     return this.id;
   }
 }

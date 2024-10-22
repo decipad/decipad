@@ -81,7 +81,6 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
 const SidebarPreviewActions: FC<ConnectionProps> = ({
   runner,
   onRun,
-  setOptions,
   stage,
 }) => {
   if (stage !== 'map') {
@@ -99,7 +98,9 @@ const SidebarPreviewActions: FC<ConnectionProps> = ({
               active={runner.options.importer.isFirstHeaderRow}
               onChange={(isFirstRowHeader) => {
                 if (!('isFirstHeaderRow' in runner.options.importer)) return;
-                setOptions({ importer: { isFirstRowHeader } });
+                runner.setOptions({
+                  importer: { isFirstHeaderRow: isFirstRowHeader },
+                });
                 onRun();
               }}
             />
@@ -256,10 +257,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>
