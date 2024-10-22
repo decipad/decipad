@@ -503,7 +503,7 @@ test('checks bigquery sql integrations works', async ({ testUser }) => {
     await testUser.notebook.addBlock('open-integration');
     await testUser.page.getByTestId('select-integration:SQL').click();
     await testUser.page.getByText('Select SQL Connection').click();
-    await testUser.page.getByText('BigQuery Intergration').first().click();
+    await testUser.page.getByText('BigQuery Integration').first().click();
     await testUser.page.getByTestId('code-mirror').click();
 
     await testUser.page.keyboard.type(
