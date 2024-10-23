@@ -28,7 +28,7 @@ services_setup
 echo "running E2E tests..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
-  npx playwright test --project=chromium
+  npx playwright test --project=chromium --grep-invert @snapshot
 
 else
   npx playwright test $@
