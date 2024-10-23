@@ -8,7 +8,7 @@ import {
   EditVariableDataDrawer,
 } from './data-drawer';
 
-export const DataDrawer: FC = () => {
+export const DataDrawer: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const [
     isAddingOrEditingVariable,
     editingId,
@@ -38,11 +38,13 @@ export const DataDrawer: FC = () => {
 
   return (
     <DataDrawerComponent
+      workspaceId={workspaceId}
       computer={computer}
       controller={editor}
       onClose={closeDataDrawer}
       title={isAddingOrEditingVariable === 'create' ? 'Add data' : 'Edit data'}
       isEditing={isAddingOrEditingVariable === 'edit'}
+      editingId={editingId}
     >
       {isAddingOrEditingVariable === 'create' ? (
         <CreateVariableDataDrawer />
@@ -52,3 +54,4 @@ export const DataDrawer: FC = () => {
     </DataDrawerComponent>
   );
 };
+

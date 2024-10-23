@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo, useEffect, useMemo } from 'react';
+import { FC, ReactNode, memo, useCallback, useEffect, useMemo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -22,7 +22,6 @@ import {
   ErrorParagraph,
   HotKey,
 } from './styles';
-
 import { Close, Home } from 'libs/ui/src/icons';
 import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
@@ -33,6 +32,9 @@ import {
   useGetNotebookByIdQuery,
   useUpsertWorkspaceNumberMutation,
 } from '@decipad/graphql-client';
+import { assert } from '@decipad/utils';
+import { useToast } from '@decipad/toast';
+import { encodeResultToBuffer } from '@decipad/compute-backend-js';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -84,29 +86,39 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
   );
 };
 
-export const DataDrawerComponent: FC<{
+// TODO: this is no longer a very good interface.
+type DataDrawerComponentProps = {
+  workspaceId: string;
   computer: Computer;
   controller: EditorController;
   children: ReactNode;
   onClose: () => void;
   title: string;
   isEditing: boolean;
-}> = ({ computer, controller, children, onClose, title, isEditing }) => {
-  const [height, setHeight, notebookId] = useNotebookWithIdState(
-    (s) => [s.height, s.setHeight, s.notebookId] as const
+  editingId?: string;
+};
+
+export const DataDrawerComponent: FC<DataDrawerComponentProps> = ({
+  computer,
+  controller,
+  children,
+  onClose,
+  title,
+  isEditing,
+  editingId,
+  workspaceId,
+}) => {
+  const [height, setHeight] = useNotebookWithIdState(
+    (s) => [s.height, s.setHeight] as const
   );
 
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
 
-  // TODO: this is probably not the best place for this.
-  const [{ data }] = useGetNotebookByIdQuery({
-    variables: { id: notebookId! },
-  });
-  const workspaceId = data?.getPadById?.workspace?.id;
-
   const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
+
+  const toast = useToast();
 
   //
   // WIP:
@@ -115,8 +127,31 @@ export const DataDrawerComponent: FC<{
   // In the future, we want the user to select a name specific to the
   // workspace.
   //
-  const onSaveToWorkspace = () => {
-    upsertWorkspaceNumber.data;
+  const onSaveToWorkspace = async () => {
+    debugger;
+    assert(
+      editingId != null,
+      'editingID cannot be null when trying to save an existing number.'
+    );
+
+    const result = computer.getBlockIdResult(editingId);
+    const varName = computer.getSymbolDefinedInBlock(editingId);
+    assert(result != null && varName != null);
+
+    if (result.type === 'identified-error') {
+      toast.warning('Sorry, this result appears to have an error.');
+      return;
+    }
+
+    const resultBytes = await encodeResultToBuffer(result.result);
+    const base64Result = Buffer.from(resultBytes.buffer).toString('base64');
+
+    const res = await upsertWorkspaceNumber({
+      workspaceId,
+      workspaceNumber: { name: varName, encoding: base64Result },
+    });
+
+    console.log(res);
   };
 
   return (
@@ -161,9 +196,7 @@ export const DataDrawerComponent: FC<{
                         <Home />
                       </DataDrawerCloseButton>
                     ),
-                    onClick: () => {
-                      debugger;
-                    },
+                    onClick: onSaveToWorkspace,
                   },
                   {
                     children: (

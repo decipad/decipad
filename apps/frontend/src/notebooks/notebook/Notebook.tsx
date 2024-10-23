@@ -171,7 +171,11 @@ export const Notebook: FC = () => {
               />
             ) : null
           }
-          dataDrawer={<DataDrawer />}
+          dataDrawer={
+            workspaceInfo.id != null && (
+              <DataDrawer workspaceId={workspaceInfo.id} />
+            )
+          }
           isEmbed={isEmbed}
           isReadOnly={docsync?.isReadOnly}
           permission={notebookMetadaData?.getPadById?.myPermissionType}
