@@ -137,7 +137,7 @@ test('reuse variables in JS codeblock and duplicate integrations', async ({
       await page.getByTestId('codeline-varname').nth(0).innerHTML()
     );
 
-    await expect(
+    expect(
       await page.getByTestId('codeline-varname').nth(0).textContent()
     ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
