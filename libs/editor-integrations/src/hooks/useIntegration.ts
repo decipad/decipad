@@ -98,7 +98,9 @@ export const useIntegration = (
     if (
       !setCachedResult.current &&
       !calledOnRefreshAtLeastOnce.current &&
-      haveValidResult()
+      haveValidResult() &&
+      result?.type === 'computer-result' &&
+      result.fromCache
     ) {
       setCachedResult.current = true;
       pushResultToComputer(
