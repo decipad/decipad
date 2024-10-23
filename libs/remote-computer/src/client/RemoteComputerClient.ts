@@ -388,7 +388,6 @@ export const createRemoteComputerClientFromWorker = (
 
     #_pushComputeDelta = calling<'pushComputeDelta'>('pushComputeDelta');
     async pushComputeDelta(_req: ComputeDeltaRequest): Promise<void> {
-      console.log('pushComputeDelta', _req);
       const req = enrichComputeDelta(_req);
       this.#updateLatestProgram(req);
       return this.#_pushComputeDelta(req);

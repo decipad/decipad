@@ -6,11 +6,8 @@ import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
 import { useRenameIntegration } from './useRenameIntegration';
 import { useNotebookId } from '@decipad/react-contexts';
-
-type UseIntegraionReturn = {
-  onRefresh: () => void;
-  importState: State;
-};
+import { pushResultToComputer } from '@decipad/computer-utils';
+import { getDefined } from '@decipad/utils';
 
 type ImportState =
   | {
@@ -30,6 +27,11 @@ type ImportState =
       message: string;
     };
 
+type UseIntegraionReturn = {
+  onRefresh: () => void;
+  importState: ImportState;
+};
+
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
@@ -40,14 +42,9 @@ export const useIntegration = (
   const [triedCache, setTriedCache] = useState(false);
   const [waitedABitAfterTriedCache, setWaitedABitAfterTriedCache] =
     useState(false);
-
   const result = computer.getBlockIdResult(element.id!);
-
   const setCachedResult = useRef(false);
-
-
-  console.log('result:', result);
-
+  const calledOnRefreshAtLeastOnce = useRef(false);
   const notebookId = useNotebookId();
 
   const varName = useMemo(
@@ -83,24 +80,33 @@ export const useIntegration = (
       if (prev.type === newState.type) {
         return prev;
       }
-      console.log('%s => %s', prev.type, newState.type);
       return newState;
     });
   }, []);
 
   const onRefresh = useCallback(() => {
-    console.trace('onRefresh');
+    calledOnRefreshAtLeastOnce.current = true;
     // * -> loading-fetch
     setImportStateSafe({ type: 'loading-fetch' });
     runner.import();
   }, [runner, setImportStateSafe]);
 
   useEffect(() => {
-    if (importState.kind === 'loaded' && triedCache && !setCachedResult.current) {
+    // FIXME: HACK: push first cached result so that the computer can use it
+    if (
+      !setCachedResult.current &&
+      !calledOnRefreshAtLeastOnce.current &&
+      haveValidResult()
+    ) {
       setCachedResult.current = true;
-      computer.
+      pushResultToComputer(
+        computer,
+        getDefined(element.id),
+        varName,
+        getDefined(result).result
+      );
     }
-  }, [])
+  }, [computer, element.id, haveValidResult, varName, result]);
 
   useEffect(() => {
     // setTriedCache to true
@@ -149,9 +155,7 @@ export const useIntegration = (
       !waitedABitAfterTriedCache &&
       !haveValidResult()
     ) {
-      console.log('loading-cache -> wait a bit');
       setTimeout(() => {
-        console.log('loading-cache -> waited a bit');
         setWaitedABitAfterTriedCache(true);
       }, 3000);
     }
@@ -171,7 +175,6 @@ export const useIntegration = (
       waitedABitAfterTriedCache &&
       !haveValidResult()
     ) {
-      console.log('loading-cache -> onRefresh()');
       onRefresh();
     }
   }, [

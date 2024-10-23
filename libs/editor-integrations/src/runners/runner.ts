@@ -197,7 +197,6 @@ export abstract class Runner<
   public abstract intoIntegrationType(): IntegrationTypes;
 
   public async import(): Promise<string> {
-    console.log('RUNNER IMPORT');
     assert(!!this.name);
     const options = this.assertedOptions();
     const computer = getNotebookStore(this.padId).getState().computer!;
