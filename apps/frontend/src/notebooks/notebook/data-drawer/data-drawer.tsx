@@ -27,11 +27,17 @@ import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { useMyEditorRef } from '@decipad/editor-types';
+import {
+  DataTabWorkspaceResultElement,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+  useMyEditorRef,
+} from '@decipad/editor-types';
 import { useUpsertWorkspaceNumberMutation } from '@decipad/graphql-client';
 import { assert } from '@decipad/utils';
 import { useToast } from '@decipad/toast';
 import { encodeResultToBuffer } from '@decipad/compute-backend-js';
+import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
+import { nanoid } from 'nanoid';
 
 type DataDrawerResizerProps = {
   height: number;
@@ -148,7 +154,24 @@ export const DataDrawerComponent: FC<DataDrawerComponentProps> = ({
       workspaceNumber: { name: varName, encoding: base64Result },
     });
 
-    console.log(res);
+    // TODO: pass ID to graphql. Or have it return other stuff.
+    const workspaceNumber =
+      res.data?.upsertWorkspaceNumber?.workspaceNumbers.find(
+        (num) => num.name === varName
+      );
+
+    assert(workspaceNumber != null);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: nanoid(),
+        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+        workspaceResultId: workspaceNumber.id,
+        children: [{ text: '' }],
+      } satisfies DataTabWorkspaceResultElement,
+      path: [DATA_TAB_INDEX, 0],
+    });
   };
 
   return (

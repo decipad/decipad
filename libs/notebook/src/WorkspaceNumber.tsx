@@ -1,0 +1,69 @@
+import { decodeResultBuffer } from '@decipad/compute-backend-js';
+import { pushResultToComputer } from '@decipad/computer-utils';
+import { useComputer } from '@decipad/editor-hooks';
+import { DataTabWorkspaceResultElement } from '@decipad/editor-types';
+import { useGetNotebookByIdQuery } from '@decipad/graphql-client';
+import { useNotebookRoute } from '@decipad/routing';
+import { assert } from '@decipad/utils';
+import { FC, useEffect } from 'react';
+
+type WorkspaceNumberProps = {
+  workspaceNumber: DataTabWorkspaceResultElement;
+};
+
+const useWorkspaceNumber = ({
+  workspaceNumber,
+}: WorkspaceNumberProps): void => {
+  const { notebookId } = useNotebookRoute();
+  const [{ data }] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+
+  const workspaceNumbers = data?.getPadById?.workspace?.workspaceNumbers;
+
+  const computer = useComputer();
+
+  useEffect(() => {
+    if (workspaceNumbers == null) {
+      return;
+    }
+
+    const myWorkspaceNumber = workspaceNumbers.find(
+      (workspaceNumber) => workspaceNumber.id === workspaceNumber.id
+    );
+
+    // This can actually happen if you delete a workspace number.
+    // So we need some mutations to happen to the document
+    // BIG TODO.
+    assert(
+      myWorkspaceNumber != null,
+      'Graphql Workspace number and notebook workspace number are out of sync.'
+    );
+
+    decodeResultBuffer(
+      new Uint8Array(Buffer.from(myWorkspaceNumber.encoding, 'base64'))
+    ).then((result) => {
+      debugger;
+      pushResultToComputer(
+        computer,
+        workspaceNumber.id,
+        'Workspace_' + myWorkspaceNumber.name,
+        result
+      );
+    });
+
+    return () => {
+      pushResultToComputer(
+        computer,
+        workspaceNumber.id,
+        'Workspace_' + myWorkspaceNumber.name,
+        undefined
+      );
+    };
+  }, []);
+};
+
+export const WorkspaceNumber: FC<WorkspaceNumberProps> = (props) => {
+  useWorkspaceNumber(props);
+
+  return null;
+};
+

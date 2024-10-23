@@ -2,13 +2,16 @@ import type { FC } from 'react';
 import { useRef } from 'react';
 import { type DocSyncEditor } from '@decipad/docsync';
 import type {
+  DataTabElement,
   ElementKind,
   MyEditor,
   MyNode,
   PlateComponent,
   TabElement,
+  DataTabWorkspaceResultElement,
 } from '@decipad/editor-types';
 import {
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_INTEGRATION,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
@@ -19,6 +22,7 @@ import { css } from '@emotion/react';
 import type { PlateEditor } from '@udecode/plate-common';
 import { Plate, getPlugin, isElement } from '@udecode/plate-common';
 import { ErrorBoundary } from '@sentry/react';
+import { WorkspaceNumber } from './WorkspaceNumber';
 
 export interface OutsideTabHiddenLanguageElementsProps {
   editor: DocSyncEditor;
@@ -59,6 +63,21 @@ const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
   return null;
 };
 
+const DataTabElements: FC<{ dataTab: DataTabElement }> = ({ dataTab }) => {
+  return (
+    <>
+      {dataTab.children
+        .filter(
+          (dataTabChild): dataTabChild is DataTabWorkspaceResultElement =>
+            dataTabChild.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
+        )
+        .map((workspaceNumber) => (
+          <WorkspaceNumber workspaceNumber={workspaceNumber} />
+        ))}
+    </>
+  );
+};
+
 const TabElements: FC<{
   tab: TabElement;
   editor: MyEditor;
@@ -87,19 +106,24 @@ export const OutsideTabHiddenLanguageElements: FC<
   if (!tabId) {
     return null;
   }
+
   const otherTabs = editor.children.filter((c) => c.id !== tabId);
+  const dataTab = editor.children[1];
 
   return (
     <div css={outsideTabContainerStyles}>
-      {otherTabs.map((tab) =>
-        tab.type === ELEMENT_TAB ? (
-          <TabElements
-            key={tab.id}
-            editor={editor.getTabEditor(tabId)}
-            tab={tab}
-          />
-        ) : null
+      <DataTabElements dataTab={dataTab} />
+      {otherTabs.map(
+        (tab) =>
+          tab.type === ELEMENT_TAB && (
+            <TabElements
+              key={tab.id}
+              editor={editor.getTabEditor(tabId)}
+              tab={tab}
+            />
+          )
       )}
     </div>
   );
 };
+
