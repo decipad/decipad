@@ -1,5 +1,3 @@
-use conv::ApproxInto;
-
 use super::types::DeciResult;
 
 use std::cmp::{PartialEq, PartialOrd};
