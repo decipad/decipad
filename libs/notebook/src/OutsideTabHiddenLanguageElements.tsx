@@ -72,7 +72,10 @@ const DataTabElements: FC<{ dataTab: DataTabElement }> = ({ dataTab }) => {
             dataTabChild.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
         )
         .map((workspaceNumber) => (
-          <WorkspaceNumber workspaceNumber={workspaceNumber} />
+          <WorkspaceNumber
+            key={workspaceNumber.id}
+            workspaceNumberElement={workspaceNumber}
+          />
         ))}
     </>
   );
@@ -109,6 +112,8 @@ export const OutsideTabHiddenLanguageElements: FC<
 
   const otherTabs = editor.children.filter((c) => c.id !== tabId);
   const dataTab = editor.children[1];
+
+  console.log(dataTab);
 
   return (
     <div css={outsideTabContainerStyles}>

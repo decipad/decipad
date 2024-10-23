@@ -8,11 +8,11 @@ import { assert } from '@decipad/utils';
 import { FC, useEffect } from 'react';
 
 type WorkspaceNumberProps = {
-  workspaceNumber: DataTabWorkspaceResultElement;
+  workspaceNumberElement: DataTabWorkspaceResultElement;
 };
 
 const useWorkspaceNumber = ({
-  workspaceNumber,
+  workspaceNumberElement,
 }: WorkspaceNumberProps): void => {
   const { notebookId } = useNotebookRoute();
   const [{ data }] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
@@ -27,7 +27,8 @@ const useWorkspaceNumber = ({
     }
 
     const myWorkspaceNumber = workspaceNumbers.find(
-      (workspaceNumber) => workspaceNumber.id === workspaceNumber.id
+      (graphqlWorkspaceNumber) =>
+        graphqlWorkspaceNumber.id === workspaceNumberElement.workspaceResultId
     );
 
     // This can actually happen if you delete a workspace number.
@@ -44,7 +45,7 @@ const useWorkspaceNumber = ({
       debugger;
       pushResultToComputer(
         computer,
-        workspaceNumber.id,
+        workspaceNumberElement.id,
         'Workspace_' + myWorkspaceNumber.name,
         result
       );
@@ -53,12 +54,12 @@ const useWorkspaceNumber = ({
     return () => {
       pushResultToComputer(
         computer,
-        workspaceNumber.id,
+        workspaceNumberElement.id,
         'Workspace_' + myWorkspaceNumber.name,
         undefined
       );
     };
-  }, []);
+  }, [workspaceNumbers, workspaceNumberElement]);
 };
 
 export const WorkspaceNumber: FC<WorkspaceNumberProps> = (props) => {
