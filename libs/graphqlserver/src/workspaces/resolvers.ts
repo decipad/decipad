@@ -25,6 +25,7 @@ import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
 import type {
+  GraphqlContext,
   PermissionType,
   Resolvers,
   Role,
@@ -131,17 +132,18 @@ function isLocalOrDev(): boolean {
   );
 }
 
-const getWorkspaceById: NonNullable<
-  NonNullable<Resolvers['Query']>['getWorkspaceById']
-> = async (_, { id }, context) => {
+const dbGetWorkspaceById = async (
+  workspaceId: string,
+  context: GraphqlContext
+) => {
   await workspaces.expectAuthorizedForGraphql({
     context,
-    recordId: id,
+    recordId: workspaceId,
     minimumPermissionType: 'READ',
   });
 
   const data = await tables();
-  const dbWorkspaces = await data.workspaces.get({ id });
+  const dbWorkspaces = await data.workspaces.get({ id: workspaceId });
   if (dbWorkspaces == null) {
     return null;
   }
@@ -151,6 +153,10 @@ const getWorkspaceById: NonNullable<
   // in computed properties.
   return WorkspaceRecordToWorkspace(dbWorkspaces);
 };
+
+const getWorkspaceById: NonNullable<
+  NonNullable<Resolvers['Query']>['getWorkspaceById']
+> = async (_, { id }, context) => dbGetWorkspaceById(id, context);
 
 const resolvers: Resolvers = {
   Query: {
@@ -384,11 +390,7 @@ const resolvers: Resolvers = {
 
       await data.workspacenumbers.put(workspaceNumberRecord);
 
-      return {
-        id: workspaceNumberRecord.id,
-        name: workspaceNumberRecord.name,
-        encoding: workspaceNumberRecord.encoding,
-      };
+      return dbGetWorkspaceById(workspaceId, context);
     },
   },
 

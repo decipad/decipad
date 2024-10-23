@@ -5068,7 +5068,7 @@
             ],
             "type": {
               "kind": "OBJECT",
-              "name": "WorkspaceNumber",
+              "name": "Workspace",
               "ofType": null
             },
             "isDeprecated": false,

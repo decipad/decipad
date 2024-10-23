@@ -950,7 +950,7 @@ extend type Mutation {
   ): Workspace!
   unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
 
-  upsertWorkspaceNumber(workspaceId: ID!, workspaceNumber: WorkspaceNumberInput!): WorkspaceNumber
+  upsertWorkspaceNumber(workspaceId: ID!, workspaceNumber: WorkspaceNumberInput!): Workspace
 }
 
 extend type Subscription {

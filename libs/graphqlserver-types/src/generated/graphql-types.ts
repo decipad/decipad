@@ -274,7 +274,7 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
-  upsertWorkspaceNumber?: Maybe<WorkspaceNumber>;
+  upsertWorkspaceNumber?: Maybe<Workspace>;
 };
 
 
@@ -1765,7 +1765,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
-  upsertWorkspaceNumber?: Resolver<Maybe<ResolversTypes['WorkspaceNumber']>, ParentType, ContextType, RequireFields<MutationUpsertWorkspaceNumberArgs, 'workspaceId' | 'workspaceNumber'>>;
+  upsertWorkspaceNumber?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUpsertWorkspaceNumberArgs, 'workspaceId' | 'workspaceNumber'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {

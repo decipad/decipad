@@ -1,3 +1,4 @@
+import { decodeResultBuffer } from '@decipad/compute-backend-js';
 import {
   catalogDebounceTimeMs,
   catalogItems,
@@ -10,6 +11,7 @@ import {
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
 import { MyEditor } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { formatResultPreview } from '@decipad/format';
 import {
   useGetNotebookByIdQuery,
   WorkspaceNumber,
@@ -22,6 +24,7 @@ import {
   useNotebookWithIdState,
 } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
+import { useResolved } from '@decipad/react-utils';
 import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import { FC, useCallback, useMemo, useState } from 'react';
 
@@ -92,6 +95,29 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     [filteredItems]
   );
 
+  const encodingToFormattedString = (encoding: string): Promise<string> => {
+    const buffer = Buffer.from(encoding, 'base64');
+    const bytes = new Uint8Array(buffer.buffer);
+
+    return decodeResultBuffer(bytes).then((res) => formatResultPreview(res));
+  };
+
+  const toJsx = useResolved(
+    useMemo(() => {
+      return Promise.all(
+        workspaceNumbers.map(async (workspaceNumber) => {
+          return [
+            workspaceNumber.name,
+            await encodingToFormattedString(workspaceNumber.encoding),
+          ] as const;
+        })
+      );
+    }, [workspaceNumbers])
+  );
+
+  console.log(workspaceNumbers);
+  console.log(toJsx);
+
   return (
     <NavigationComponentSidebar
       notebookId={notebookId}
@@ -103,6 +129,15 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
       actions={actions}
       toggleAddNewVariable={setAddVariable}
     >
+      {toJsx && (
+        <ul css={{ display: 'flex', flexDirection: 'column' }}>
+          {toJsx.map(([name, preview]) => (
+            <li>
+              {name} {preview}
+            </li>
+          ))}
+        </ul>
+      )}
       <UINumberCatalog
         items={groupedItems}
         onDragStart={onDragStart}

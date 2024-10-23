@@ -275,7 +275,7 @@ export type Mutation = {
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
   updateWorkspace: Workspace;
-  upsertWorkspaceNumber?: Maybe<WorkspaceNumber>;
+  upsertWorkspaceNumber?: Maybe<Workspace>;
 };
 
 
@@ -1797,7 +1797,7 @@ export type UpsertWorkspaceNumberMutationVariables = Exact<{
 }>;
 
 
-export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string } | null };
+export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'Workspace', id: string, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string }> } | null };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3031,8 +3031,11 @@ export const UpsertWorkspaceNumberDocument = gql`
     workspaceNumber: $workspaceNumber
   ) {
     id
-    name
-    encoding
+    workspaceNumbers {
+      id
+      name
+      encoding
+    }
   }
 }
     `;
@@ -3838,7 +3841,7 @@ export type GraphCacheOptimisticUpdaters = {
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
   updateWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateWorkspaceArgs, WithTypename<Workspace>>,
-  upsertWorkspaceNumber?: GraphCacheOptimisticMutationResolver<MutationUpsertWorkspaceNumberArgs, Maybe<WithTypename<WorkspaceNumber>>>
+  upsertWorkspaceNumber?: GraphCacheOptimisticMutationResolver<MutationUpsertWorkspaceNumberArgs, Maybe<WithTypename<Workspace>>>
 };
 
 export type GraphCacheUpdaters = {
@@ -3939,7 +3942,7 @@ export type GraphCacheUpdaters = {
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,
     updateWorkspace?: GraphCacheUpdateResolver<{ updateWorkspace: WithTypename<Workspace> }, MutationUpdateWorkspaceArgs>,
-    upsertWorkspaceNumber?: GraphCacheUpdateResolver<{ upsertWorkspaceNumber: Maybe<WithTypename<WorkspaceNumber>> }, MutationUpsertWorkspaceNumberArgs>
+    upsertWorkspaceNumber?: GraphCacheUpdateResolver<{ upsertWorkspaceNumber: Maybe<WithTypename<Workspace>> }, MutationUpsertWorkspaceNumberArgs>
   },
   Subscription?: {
     hello?: GraphCacheUpdateResolver<{ hello: Maybe<Scalars['String']> }, Record<string, never>>,
