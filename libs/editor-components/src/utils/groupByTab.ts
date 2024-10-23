@@ -50,7 +50,7 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
     if (isFlagEnabled('NAV_SIDEBAR')) {
       // TODO: refactor this when the feature flag is enabled
       if (item.type === 'var') {
-        const groupName = find(catalogGroups, (cg) =>
+        const groupName = find(Object.values(catalogGroups), (cg) =>
           cg.validBlockTypes.includes(item.blockType ?? ELEMENT_VARIABLE_DEF)
         )?.name;
 
