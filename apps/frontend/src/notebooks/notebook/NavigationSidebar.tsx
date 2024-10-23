@@ -85,7 +85,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
             const elementFromBlockId = passedController.findNodeById(
               _item.blockId ?? ''
             );
-            if (elementFromBlockId && elementFromBlockId.integrationType) {
+            if (elementFromBlockId?.integrationType) {
               const integType = (
                 elementFromBlockId.integrationType as IntegrationTypes
               ).type;
@@ -113,7 +113,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
     )
     .filter((item) => itemsTypesForNumberCatalog.includes(item.type));
 
-  const sections = data?.workspaces.find(
+  const sections = data?.workspaces?.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
 
