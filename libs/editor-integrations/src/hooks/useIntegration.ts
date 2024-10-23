@@ -32,6 +32,8 @@ type UseIntegraionReturn = {
   importState: ImportState;
 };
 
+const WAIT_TIME_BEFORE_RETRY_MS = 3_000;
+
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
@@ -157,7 +159,7 @@ export const useIntegration = (
     ) {
       setTimeout(() => {
         setWaitedABitAfterTriedCache(true);
-      }, 3000);
+      }, WAIT_TIME_BEFORE_RETRY_MS);
     }
   }, [
     haveValidResult,
