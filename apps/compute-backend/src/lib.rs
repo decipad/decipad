@@ -1,6 +1,6 @@
 mod infer;
 mod parse;
-mod types;
+pub mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
@@ -18,7 +18,7 @@ use wasm_bindgen_test::wasm_bindgen_test_configure;
 pub mod deci_result;
 pub mod import;
 #[cfg(test)]
-pub mod tests;
+mod tests;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
