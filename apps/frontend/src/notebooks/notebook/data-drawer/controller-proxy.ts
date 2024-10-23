@@ -1,10 +1,11 @@
 import {
   DataTabChildrenElement,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_LAYOUT,
   TopLevelValue,
 } from '@decipad/editor-types';
 import { EditorController } from '@decipad/notebook-tabs';
-import { noop } from '@decipad/utils';
+import { assert, noop } from '@decipad/utils';
 import { isElement, TEditor, TOperation } from '@udecode/plate-common';
 import { Subscription } from 'rxjs';
 import { Path } from 'slate';
@@ -26,6 +27,11 @@ export const findTopLevelEntry = (
       }
 
       if (child.id === blockId) {
+        assert(
+          child.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+          'You shouuld not be editing these.'
+        );
+
         return [child, [index, childIndex]];
       }
     }
@@ -122,3 +128,4 @@ export const controllerReverseProxy = <T extends TEditor>(
     });
   });
 };
+

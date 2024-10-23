@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { EditorController } from '@decipad/notebook-tabs';
-import { FC, ReactNode, memo, useCallback, useEffect, useMemo } from 'react';
+import { FC, ReactNode, memo, useEffect, useMemo } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -28,10 +28,7 @@ import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
-import {
-  useGetNotebookByIdQuery,
-  useUpsertWorkspaceNumberMutation,
-} from '@decipad/graphql-client';
+import { useUpsertWorkspaceNumberMutation } from '@decipad/graphql-client';
 import { assert } from '@decipad/utils';
 import { useToast } from '@decipad/toast';
 import { encodeResultToBuffer } from '@decipad/compute-backend-js';
