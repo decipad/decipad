@@ -97,7 +97,7 @@ jobs:
           GOOGLE_BIGQUERY_CREDENTIALS: '${{secrets.GOOGLE_BIGQUERY_CREDENTIALS}}'
           DECI_VERBOSE: true
           TEST_DATABASE: '${{secrets.TEST_DATABASE}}'
-        run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
+        run: ./scripts/e2e-snapshot.sh ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload Blob Report to GitHub Actions Artifacts
         uses: actions/upload-artifact@v4
