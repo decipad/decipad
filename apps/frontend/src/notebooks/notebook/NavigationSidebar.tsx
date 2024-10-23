@@ -48,7 +48,8 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const { data, fetching } = result;
   const isFetching = fetching || !data;
   const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
-    variables: { workspaceId: workspaceId ?? '' },
+    variables: { workspaceId },
+    pause: !workspaceId,
   });
   const editor = useActiveEditor();
   const itemsTypesForNumberCatalog = ['var'];
@@ -115,7 +116,6 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const sections = data?.workspaces.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
-  const workspaceNotebooks = wsNotebookResult.data?.pads.items || [];
 
   const [search, setSearch] = useState('');
 
@@ -128,14 +128,11 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
 
   const filteredNotebooks = useMemo(() => {
-    if (search) {
-      return workspaceNotebooks?.filter((nb) =>
-        nb.name.toLowerCase().includes(search)
-      );
-    }
-
-    return workspaceNotebooks;
-  }, [search, workspaceNotebooks]);
+    const workspaceNotebooks = wsNotebookResult.data?.pads.items || [];
+    return workspaceNotebooks.filter((nb) =>
+      nb.name.toLowerCase().includes(search)
+    );
+  }, [search, wsNotebookResult.data?.pads.items]);
 
   const groupedItems = useMemo(
     () => groupByTab(filteredItems),

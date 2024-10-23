@@ -219,6 +219,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
                       return (
                         <NotebookNavigation
+                          key={notebook.id}
                           href={href}
                           notebook={notebook}
                           currentNotebookId={notebookId}

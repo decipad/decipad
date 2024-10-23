@@ -138,7 +138,7 @@ export const NotebookNavigation: FC<NotebookNavigationProps> = ({
   useEffect(() => {
     const img = getEmptyImage();
     img.setAttribute('hidden', 'true');
-    preview(getEmptyImage(), {
+    preview(img, {
       captureDraggingState: true,
     });
   }, [preview]);
