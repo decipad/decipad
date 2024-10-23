@@ -1,4 +1,8 @@
-import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import {
+  WorkspaceSwitcherWorkspaceFragment,
+  WorkspaceNotebookFragment,
+  WorkspaceSectionFragment,
+} from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import {
   NumberCatalogItemType,
@@ -18,10 +22,9 @@ interface NavigationSidebarProps {
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsReturn;
   readonly toggleAddNewVariable: () => void;
-  // TODO: fix this
   readonly isFetching?: boolean;
-  readonly sections: any;
-  readonly workspaceNotebooks: any;
+  readonly sections: Array<WorkspaceSectionFragment>;
+  readonly workspaceNotebooks: Array<WorkspaceNotebookFragment>;
 }
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({

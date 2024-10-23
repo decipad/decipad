@@ -115,7 +115,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const sections = data?.workspaces.find(
     (workspace) => workspace.id === workspaceId
   )?.sections;
-  const workspaceNotebooks = wsNotebookResult.data?.pads.items;
+  const workspaceNotebooks = wsNotebookResult.data?.pads.items || [];
 
   const [search, setSearch] = useState('');
 
