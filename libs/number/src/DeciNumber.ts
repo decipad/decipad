@@ -386,14 +386,14 @@ export class DeciNumber implements TDeciNumber {
     return Fraction.prototype.toFraction.call(this, excludeWhole);
   }
 
-  toContinued(): number[] {
+  toContinued(): (number | bigint)[] {
     if (isUndefined(this)) {
       return [];
     }
     if (isInfinite(this)) {
       return [Number(this.s) * Infinity, 1];
     }
-    return Fraction.prototype.toContinued.call(this).map((n) => Number(n));
+    return Fraction.prototype.toContinued.call(this);
   }
 
   clone(): TDeciNumber {
