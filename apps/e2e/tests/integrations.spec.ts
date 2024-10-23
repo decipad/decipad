@@ -34,7 +34,10 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByText('Preview').click();
+    await page.getByText('Preview').last().click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
+    await user.notebook.focusOnBody();
     await page
       .getByTestId('result-preview-input')
       .getByRole('textbox')
@@ -42,33 +45,8 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     await page.getByTestId('integration-modal-continue').click();
 
     // Making a formula to test them
-    await page
-      .locator('article')
-      .getByTestId('paragraph-content')
-      .last()
-      .click();
-    await page
-      .locator('article')
-      .getByTestId('paragraph-content')
-      .last()
-      .fill('/');
-    await page
-      .locator('article')
-      .getByTestId('menu-item-calculation-block')
-      .waitFor();
-    await page
-      .locator('article')
-      .getByTestId('menu-item-calculation-block')
-      .click();
-    await page
-      .getByTestId('code-line')
-      .last()
-      .fill(String.fromCharCode(x + 65));
-    await page
-      .getByTestId('auto-complete-variable-drawer')
-      .getByText(String.fromCharCode(x + 65), { exact: true })
-      .last()
-      .click();
+
+    await user.notebook.addAdvancedFormula(String.fromCharCode(x + 65));
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
@@ -168,10 +146,10 @@ return this.${generatedVarName};`;
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByText('Preview').click();
+    await page.getByText('Preview').last().click();
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
-    await page.getByText('Preview').click();
+    await page.getByText('Preview').last().click();
     await page.getByTestId('result-preview-input').click();
     await page.keyboard.press(
       os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
@@ -250,7 +228,7 @@ test('checks the ability to change the unit of a response', async ({
 
   await page.getByTestId('text-icon-button:Run').click();
   await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-  await page.getByText('Preview').click();
+  await page.getByText('Preview').last().click();
 
   const generatedVarName = await page.evaluate(
     getClearText,
