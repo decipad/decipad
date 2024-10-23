@@ -25,7 +25,8 @@ import {
 } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
-import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import { Button, NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import { assert } from '@decipad/utils';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 type NavigationSidebarProps = {
@@ -107,6 +108,7 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
       return Promise.all(
         workspaceNumbers.map(async (workspaceNumber) => {
           return [
+            workspaceNumber.id,
             workspaceNumber.name,
             await encodingToFormattedString(workspaceNumber.encoding),
           ] as const;
@@ -115,8 +117,12 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     }, [workspaceNumbers])
   );
 
-  console.log(workspaceNumbers);
-  console.log(toJsx);
+  const onUseNumber = (workspaceNumberId: string) => {
+    const number = workspaceNumbers.find(
+      (number) => number.id === workspaceNumberId
+    );
+    assert(number != null);
+  };
 
   return (
     <NavigationComponentSidebar
@@ -131,9 +137,10 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     >
       {toJsx && (
         <ul css={{ display: 'flex', flexDirection: 'column' }}>
-          {toJsx.map(([name, preview]) => (
+          {toJsx.map(([id, name, preview]) => (
             <li>
               {name} {preview}
+              <Button onClick={() => onUseNumber(id)}>Import</Button>
             </li>
           ))}
         </ul>
