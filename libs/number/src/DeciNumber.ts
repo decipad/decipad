@@ -393,7 +393,7 @@ export class DeciNumber implements TDeciNumber {
     if (isInfinite(this)) {
       return [Number(this.s) * Infinity, 1];
     }
-    return Fraction.prototype.toContinued.call(this);
+    return Fraction.prototype.toContinued.call(this) as bigint[];
   }
 
   clone(): TDeciNumber {
