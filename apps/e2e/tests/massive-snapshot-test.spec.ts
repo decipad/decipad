@@ -14,6 +14,7 @@ const waitForPageLoad = async (page: Page) =>
     await page.getByText('≈1,594.29 weeks').first().waitFor(),
   ]);
 
+test.use({ colorScheme: 'dark' });
 test('Loading and snapshot of big notebook darkmode @snapshot', async ({
   testUser,
 }) => {
@@ -21,7 +22,6 @@ test('Loading and snapshot of big notebook darkmode @snapshot', async ({
   let localStorageValue: string | null;
 
   test.slow();
-  test.use({ colorScheme: 'dark' });
 
   await test.step('setup notebook', async () => {
     notebookId = await testUser.importNotebook(
@@ -59,6 +59,7 @@ test('Loading and snapshot of big notebook darkmode @snapshot', async ({
   });
 });
 
+test.use({ colorScheme: 'light' });
 test('Loading and snapshot of big notebook @snapshot', async ({
   testUser,
   anotherRandomFreeUser,
@@ -68,7 +69,6 @@ test('Loading and snapshot of big notebook @snapshot', async ({
   let publishedNotebookURL: string;
   let localStorageValue: string | null;
   test.slow();
-  test.use({ colorScheme: 'light' });
 
   await test.step('setup notebook', async () => {
     notebookId = await testUser.importNotebook(
