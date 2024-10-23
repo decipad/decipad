@@ -1,18 +1,18 @@
+/* eslint-disable no-console */
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate-common';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useResponsiveRunner } from '../runners';
 import { useComputer } from '@decipad/editor-hooks';
-import { useNotebookRoute } from '@decipad/routing';
 import { useRenameIntegration } from './useRenameIntegration';
-import { debounce } from 'lodash';
+import { useNotebookId } from '@decipad/react-contexts';
 
 type UseIntegraionReturn = {
   onRefresh: () => void;
   importState: State;
 };
 
-type State =
+type ImportState =
   | {
       type: 'unloaded';
     }
@@ -34,9 +34,21 @@ export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
   const computer = useComputer();
-  const [importState, setImportState] = useState<State>({ type: 'unloaded' });
+  const [importState, setImportState] = useState<ImportState>({
+    type: 'unloaded',
+  });
+  const [triedCache, setTriedCache] = useState(false);
+  const [waitedABitAfterTriedCache, setWaitedABitAfterTriedCache] =
+    useState(false);
 
-  const { notebookId } = useNotebookRoute();
+  const result = computer.getBlockIdResult(element.id!);
+
+  const setCachedResult = useRef(false);
+
+
+  console.log('result:', result);
+
+  const notebookId = useNotebookId();
 
   const varName = useMemo(
     () => getNodeString(element.children[0]),
@@ -55,31 +67,120 @@ export const useIntegration = (
 
   useRenameIntegration(runner, element);
 
-  const onRefresh = useCallback(() => {
-    setImportState({ type: 'loading-fetch' });
-    return runner
-      .import()
-      .then(() => setImportState({ type: 'loaded' }))
-      .catch((err: Error) =>
-        setImportState({ type: 'error', message: err.message })
-      );
-  }, [runner]);
-
   // this might be the worst pr ever
   // cache is for future us
   //
-  // const isValidResult = useCallback(() => {
-  //  const result = computer.getBlockIdResult(element.id!);
-  //
-  //  return (
-  //    result != null &&
-  //    result.type === 'computer-result' &&
-  //    result.result.type.kind !== 'pending'
-  //  );
-  // }, [computer, element.id]);
+  const haveValidResult = useCallback(() => {
+    return (
+      result != null &&
+      result.type === 'computer-result' &&
+      result.result.type.kind !== 'pending'
+    );
+  }, [result]);
+
+  const setImportStateSafe = useCallback((newState: ImportState) => {
+    setImportState((prev) => {
+      if (prev.type === newState.type) {
+        return prev;
+      }
+      console.log('%s => %s', prev.type, newState.type);
+      return newState;
+    });
+  }, []);
+
+  const onRefresh = useCallback(() => {
+    console.trace('onRefresh');
+    // * -> loading-fetch
+    setImportStateSafe({ type: 'loading-fetch' });
+    runner.import();
+  }, [runner, setImportStateSafe]);
+
   useEffect(() => {
-    debounce(onRefresh, 3000)();
-  }, [onRefresh]);
+    if (importState.kind === 'loaded' && triedCache && !setCachedResult.current) {
+      setCachedResult.current = true;
+      computer.
+    }
+  }, [])
+
+  useEffect(() => {
+    // setTriedCache to true
+    computer.waitForTriedCache().then(() => {
+      setTriedCache(true);
+    });
+  }, [computer]);
+
+  useEffect(() => {
+    // unloaded -> loading-cache
+    if (importState.type === 'unloaded' && !triedCache && !haveValidResult()) {
+      setImportStateSafe({ type: 'loading-cache' });
+    }
+  }, [
+    computer,
+    haveValidResult,
+    importState.type,
+    setImportStateSafe,
+    triedCache,
+  ]);
+
+  useEffect(() => {
+    // * -> loaded
+    if (haveValidResult()) {
+      setImportStateSafe({ type: 'loaded' });
+    }
+  }, [haveValidResult, setImportStateSafe]);
+
+  useEffect(() => {
+    // * -> unloaded
+    if (
+      !haveValidResult() &&
+      importState.type !== 'loading-cache' &&
+      importState.type !== 'loading-fetch' &&
+      triedCache
+    ) {
+      setImportStateSafe({ type: 'unloaded' });
+    }
+  }, [haveValidResult, importState.type, setImportStateSafe, triedCache]);
+
+  useEffect(() => {
+    // loading-cache -> wait a bit
+    if (
+      importState.type === 'loading-cache' &&
+      triedCache &&
+      !waitedABitAfterTriedCache &&
+      !haveValidResult()
+    ) {
+      console.log('loading-cache -> wait a bit');
+      setTimeout(() => {
+        console.log('loading-cache -> waited a bit');
+        setWaitedABitAfterTriedCache(true);
+      }, 3000);
+    }
+  }, [
+    haveValidResult,
+    importState.type,
+    onRefresh,
+    triedCache,
+    waitedABitAfterTriedCache,
+  ]);
+
+  useEffect(() => {
+    // loading-cache -> onRefresh()
+    if (
+      importState.type === 'loading-cache' &&
+      triedCache &&
+      waitedABitAfterTriedCache &&
+      !haveValidResult()
+    ) {
+      console.log('loading-cache -> onRefresh()');
+      onRefresh();
+    }
+  }, [
+    haveValidResult,
+    importState.type,
+    onRefresh,
+    triedCache,
+    waitedABitAfterTriedCache,
+  ]);
 
   return {
     onRefresh,
