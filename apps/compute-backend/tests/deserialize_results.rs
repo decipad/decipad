@@ -6,7 +6,7 @@ use compute_backend::types::ast::{BasicNode, Node};
 use chrono::NaiveDateTime;
 use compute_backend::{
     deci_result::{deserialize_data_iter, SerializedResult},
-    types::types::{DateSpecificity, DeciResult},
+    types::types::{DateSpecificity, DeciDate, DeciResult},
 };
 use js_sys::{BigUint64Array, Uint8Array};
 use num::BigInt;
@@ -169,17 +169,20 @@ fn test_deserialize_date_with_value() {
     let result = deserialize_result_internal(serializde).unwrap();
     assert_eq!(
         result,
-        DeciResult::Date(
+        DeciResult::Date(DeciDate(
             Some(NaiveDateTime::from_timestamp(1721668184, 0)),
             DateSpecificity::Day
-        )
+        ))
     );
 }
 #[wasm_bindgen_test]
 fn test_deserialize_date_without_value() {
     let serialized = create_serialized_result(vec![4, 0, 1], vec![4]);
     let result = deserialize_result_internal(serialized).unwrap();
-    assert_eq!(result, DeciResult::Date(None, DateSpecificity::Day));
+    assert_eq!(
+        result,
+        DeciResult::Date(DeciDate(None, DateSpecificity::Day))
+    );
 }
 
 #[wasm_bindgen_test]
