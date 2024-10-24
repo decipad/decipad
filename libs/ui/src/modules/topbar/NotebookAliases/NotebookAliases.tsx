@@ -62,16 +62,33 @@ const itemStyles = css({
   gap: '8px',
 });
 
-const nameStyles = css(p14Regular, {
+const aliasContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
-  gap: '4px',
+  gap: '8px',
+  overflow: 'hidden',
+  flexGrow: 1,
+});
+
+const aliasStyles = css(p14Regular, {
   color: cssVar('textHeavy'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+});
+
+const copyButtonStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  padding: '4px',
+  borderRadius: '4px',
+  backgroundColor: 'transparent',
+  color: cssVar('textSubdued'),
+  cursor: 'pointer',
+  flexShrink: 0,
 
   '&:hover': {
+    backgroundColor: cssVar('backgroundDefault'),
     color: cssVar('textDefault'),
   },
 });
@@ -91,6 +108,7 @@ const actionContainerStyles = css({
 
 const insightContainerStyles = css({
   display: 'flex',
+  flexDirection: 'row-reverse',
   gap: 1,
   borderRadius: '6px',
   overflow: 'hidden',
@@ -199,19 +217,20 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
       {aliases.map(({ alias, id, canBeDuplicated, annotations, events }) => {
         const aliasHref = aliasUrl(alias);
         return (
-          <div
-            key={id}
-            css={itemStyles}
-            onClick={() => toast('Link copied', 'info')}
-          >
-            <CopyToClipboard text={link(id, aliasHref)}>
-              <button css={nameStyles}>
-                {alias}
-                <span css={copyIconStyles}>
-                  <Link />
-                </span>
-              </button>
-            </CopyToClipboard>
+          <div key={id} css={itemStyles}>
+            <div css={aliasContainerStyles}>
+              <span css={aliasStyles}>{alias}</span>
+              <CopyToClipboard text={link(id, aliasHref)}>
+                <button
+                  css={copyButtonStyles}
+                  onClick={() => toast('Link copied', 'info')}
+                >
+                  <span css={copyIconStyles}>
+                    <Link />
+                  </span>
+                </button>
+              </CopyToClipboard>
+            </div>
 
             <div css={actionContainerStyles}>
               <div css={insightContainerStyles}>

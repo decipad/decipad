@@ -367,7 +367,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                       onClick={() => setIsUpgradeWorkspaceModalOpen(true)}
                       type="primaryBrand"
                     >
-                      Upgrade to share a tracked link
+                      Upgrade to share a private link
                     </Button>
                   </S.ButtonFlexContainer>
                 )}

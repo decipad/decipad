@@ -1,10 +1,10 @@
 import { useGetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
-  Annotations as UIAnnotations,
   IN_EDITOR_SIDEBAR_ID,
+  Annotations as UIAnnotations,
 } from '@decipad/ui';
-import { FC, useEffect } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 type AnnotationsProps = {
@@ -20,6 +20,10 @@ const Annotations: FC<AnnotationsProps> = ({ notebookId }) => {
     variables: { notebookId },
   });
 
+  const [sidebarElement, setSidebarElement] = useState<HTMLElement | null>(
+    null
+  );
+
   useEffect(() => {
     const graphqlAnnotations = data?.getAnnotationsByPadId;
 
@@ -28,10 +32,21 @@ const Annotations: FC<AnnotationsProps> = ({ notebookId }) => {
     }
   }, [annotations, data?.getAnnotationsByPadId, setAnnotations]);
 
-  return createPortal(
-    <UIAnnotations />,
-    document.getElementById(IN_EDITOR_SIDEBAR_ID)!
-  );
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      const element = document.getElementById(IN_EDITOR_SIDEBAR_ID);
+      if (element) {
+        setSidebarElement(element);
+        clearInterval(intervalId);
+      }
+    }, 100);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
+  return sidebarElement
+    ? createPortal(<UIAnnotations />, sidebarElement)
+    : null;
 };
 
 export default Annotations;
