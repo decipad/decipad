@@ -56,7 +56,7 @@ test('Data connections', async ({ testUser }) => {
   });
 
   // TODO: Simao to have a look at this
-  await test.skip('Can add SQL Connection', async () => {
+  await test.step('Can add SQL Connection', async () => {
     const addConnButton = page.locator('text="Add a New Connection"');
     await addConnButton.click();
 
@@ -70,7 +70,7 @@ test('Data connections', async ({ testUser }) => {
       'text="SQL URL (Containing credentials, port and database host)"'
     );
     await sqlConnUrl.click();
-    await sqlConnUrl.fill('MyUrl');
+    await sqlConnUrl.fill('postgres://MyUrl');
 
     const submitConn = page.getByTestId('add-conn-button');
     await expect(submitConn).toBeVisible();
