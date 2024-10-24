@@ -1,7 +1,6 @@
 // #![cfg(target_arch = "wasm32")]
 extern crate wasm_bindgen_test;
 use crate::types::types::{DateSpecificity, DeciDate, Row, Table, Tree, TreeColumn};
-use crate::types::ast::{BasicNode, Node};
 use crate::DeciResult;
 use chrono::NaiveDateTime;
 use compute_backend_derive::suppress_derive_case_warnings;
@@ -386,31 +385,6 @@ pub fn serialize_result_iter(
     }
 
     Ok(())
-}
-
-// Just used for testing serialize_result_iter
-fn serialize_result_internal(result: impl Into<DeciResult>) -> Result<SerializedResult, ErrorKind> {
-    let result = result.into();
-    let mut type_array = Vec::new();
-    let mut data_array = Vec::new();
-    let mut data_length = 0;
-
-    serialize_result_iter(
-        &[Some(result)],
-        &mut type_array,
-        &mut data_array,
-        &mut data_length,
-    )?;
-
-    let type_array_js = BigUint64Array::new_with_length(type_array.len() as u32);
-    for (i, &value) in type_array.iter().enumerate() {
-        type_array_js.set_index(i as u32, value as u64);
-    }
-
-    let data_array_js = Uint8Array::new_with_length(data_array.len() as u32);
-    data_array_js.copy_from(&data_array);
-
-    Ok(SerializedResult::new(type_array_js, data_array_js))
 }
 
 pub fn serialize_result(result: DeciResult) -> Object {

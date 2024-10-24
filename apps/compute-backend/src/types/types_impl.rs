@@ -8,7 +8,7 @@ use num::{
     FromPrimitive,
 };
 
-use super::types::{DateSpecificity, DeciResult};
+use super::types::{DateSpecificity, DeciDate, DeciResult};
 
 ///
 /// This file contains the implementation functions for Rust primitives
