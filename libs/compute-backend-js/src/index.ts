@@ -47,7 +47,12 @@ export {
   decodeResultBuffer,
 };
 
-export type { DeciType, Importer, ResultType } from './wasm/compute_backend';
+export type {
+  DeciType,
+  Importer,
+  ImportOptions,
+  ResultType,
+} from './wasm/compute_backend';
 
 const assert_never = (a: never): never => {
   return a;
@@ -88,4 +93,3 @@ export const dateSpecificityFromWasm = (date: DateSpecificity): Specificity => {
       return date;
   }
 };
-
