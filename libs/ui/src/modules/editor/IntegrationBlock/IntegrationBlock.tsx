@@ -57,6 +57,9 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
 }) => {
   const readOnly = useIsEditorReadOnly();
 
+  // TODO match the table name to the filter name
+  console.log('resultPreview', resultPreview);
+
   return (
     <div
       className={'block-table'}

@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, useMemo } from 'react';
+import { FC, useContext, useMemo } from 'react';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { SimpleTableCellType } from '@decipad/editor-types';
@@ -9,6 +9,7 @@ import {
   getResultGenerator,
   isResultGenerator,
 } from '@decipad/remote-computer';
+import { Filter, FiltersContext } from '@decipad/integration-filters';
 import { all as allElements, count } from '@decipad/generator-utils';
 import { LoadingIndicator, PaginationControl } from '../../../shared';
 import { Table } from '../Table/Table';
@@ -93,6 +94,7 @@ export const TableResult: FC<TableResultProps> = ({
     [_value]
   );
 
+  console.log('_value', _value);
   const all = useMemo(
     () =>
       (isExpectedValueType
@@ -100,6 +102,9 @@ export const TableResult: FC<TableResultProps> = ({
         : []) as Result.ResultTable,
     [_value, isExpectedValueType]
   );
+  const { filters } = useContext(FiltersContext);
+  type.columnNames;
+  console.log('all', all);
 
   const tableLength =
     useResolved(
@@ -131,6 +136,7 @@ export const TableResult: FC<TableResultProps> = ({
       [valuesForPage]
     )
   );
+  console.log('materializedValuesForPage', materializedValuesForPage);
 
   return (
     <div

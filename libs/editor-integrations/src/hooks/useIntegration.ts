@@ -83,6 +83,7 @@ export const useIntegration = (
       setLoading(true);
       try {
         const res = await runner.import();
+        console.log('resulttt', res);
         if (typeof res === 'string') {
           setLoading(false);
           setError(undefined);

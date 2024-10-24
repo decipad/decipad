@@ -96,6 +96,9 @@ export const ELEMENT_DATA_TAB = 'data-tab';
 export const ELEMENT_DATA_TAB_CHILDREN = 'data-tab-children';
 export const ELEMENT_TITLE = 'title';
 
+// Filters
+export const ELEMENT_FILTER = 'filter';
+
 // Deprecation area.
 export const ELEMENT_FETCH = 'fetch-data';
 export const ELEMENT_IMPORT = 'import';
