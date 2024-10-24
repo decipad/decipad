@@ -32,7 +32,7 @@ type UseIntegraionReturn = {
   importState: ImportState;
 };
 
-const WAIT_TIME_BEFORE_RETRY_MS = 3_000;
+const WAIT_TIME_BEFORE_AUTO_FETCH_MS = 3_000;
 
 export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
@@ -63,8 +63,6 @@ export const useIntegration = (
     computer,
     integrationType: undefined,
   });
-
-  console.log('result', result);
 
   useRenameIntegration(runner, element);
 
@@ -165,7 +163,7 @@ export const useIntegration = (
     ) {
       setTimeout(() => {
         setWaitedABitAfterTriedCache(true);
-      }, WAIT_TIME_BEFORE_RETRY_MS);
+      }, WAIT_TIME_BEFORE_AUTO_FETCH_MS);
     }
   }, [
     haveValidResult,
