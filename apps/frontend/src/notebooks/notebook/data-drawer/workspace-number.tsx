@@ -1,13 +1,16 @@
+import { decodeResultBuffer } from '@decipad/compute-backend-js';
+import { formatResultPreview } from '@decipad/format';
 import {
   useGetNotebookByIdQuery,
   WorkspaceNumber as GraphqlWorkspaceNumber,
   useUpsertWorkspaceNumberMutation,
 } from '@decipad/graphql-client';
+import { useResolved } from '@decipad/react-utils';
 import { useNotebookRoute } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { Button } from '@decipad/ui';
 import { assert } from '@decipad/utils';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 
 type WorkspaceNumberProps = {
   workspaceId: string;
@@ -27,6 +30,12 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
   );
   const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
   const toast = useToast();
+
+  const result = useResolved(
+    decodeResultBuffer(
+      new Uint8Array(Buffer.from(workspaceNumber.encoding, 'base64'))
+    )
+  );
 
   const onSaveWorkspaceNumber = () => {
     if (workspaceNumberName.length === 0) {
@@ -54,6 +63,7 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
       />
 
       <Button onClick={onSaveWorkspaceNumber}>Save</Button>
+      {result && <>{formatResultPreview(result)}</>}
     </>
   );
 };
