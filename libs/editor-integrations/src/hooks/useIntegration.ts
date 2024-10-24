@@ -64,6 +64,8 @@ export const useIntegration = (
     integrationType: undefined,
   });
 
+  console.log('result', result);
+
   useRenameIntegration(runner, element);
 
   // this might be the worst pr ever
@@ -90,7 +92,9 @@ export const useIntegration = (
     calledOnRefreshAtLeastOnce.current = true;
     // * -> loading-fetch
     setImportStateSafe({ type: 'loading-fetch' });
-    runner.import();
+    runner.import().catch((err) => {
+      setImportStateSafe({ type: 'error', message: err.message });
+    });
   }, [runner, setImportStateSafe]);
 
   useEffect(() => {

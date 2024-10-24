@@ -52,7 +52,7 @@ export async function pushResultToComputer(
         type.columnNames,
         type.columnTypes
       ).entries()) {
-        const dataRef = `${blockId}--${index}`;
+        const dataRef = `${blockId}--${colName}`;
 
         // Table.Column = {Data}
         programBlocks.set(dataRef, [
