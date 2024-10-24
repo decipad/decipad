@@ -144,7 +144,7 @@ const NavigationSidebar: FC<NavigationSidebarProps> = ({
   }
 
   return (
-    <ErrorBoundary fallback={<></>}>
+    <ErrorBoundary fallback={<>Could not get notebook list</>}>
       <NavigationComponentSidebar
         notebookId={notebookId}
         workspaceId={workspaceId}

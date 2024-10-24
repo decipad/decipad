@@ -45,7 +45,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   }
 
   if (!sections) {
-    return <></>;
+    return <>Could not get folder information</>;
   }
 
   const onDuplicate = (wsId: string) => {
