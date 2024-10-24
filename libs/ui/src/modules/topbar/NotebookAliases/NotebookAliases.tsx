@@ -16,6 +16,7 @@ import {
 
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { Tooltip } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { format, fromUnixTime } from 'date-fns';
 import { aliasUrl } from 'libs/ui/src/utils/publishing';
@@ -219,50 +220,78 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
         return (
           <div key={id} css={itemStyles}>
             <div css={aliasContainerStyles}>
-              <span css={aliasStyles}>{alias}</span>
+              <span css={aliasStyles}>{alias}</span>{' '}
               <CopyToClipboard text={link(id, aliasHref)}>
-                <button
-                  css={copyButtonStyles}
-                  onClick={() => toast('Link copied', 'info')}
+                <Tooltip
+                  variant="small"
+                  trigger={
+                    <button
+                      css={copyButtonStyles}
+                      onClick={() => toast('Link copied', 'info')}
+                    >
+                      <span css={copyIconStyles}>
+                        <Link />
+                      </span>
+                    </button>
+                  }
                 >
-                  <span css={copyIconStyles}>
-                    <Link />
-                  </span>
-                </button>
+                  Copy link
+                </Tooltip>
               </CopyToClipboard>
             </div>
 
             <div css={actionContainerStyles}>
               <div css={insightContainerStyles}>
-                <div
-                  css={insightStyles}
-                  onClick={() =>
-                    sidebarData.toggleSidebar({ type: 'annotations' })
+                <Tooltip
+                  variant="small"
+                  trigger={
+                    <div
+                      css={insightStyles}
+                      onClick={() =>
+                        sidebarData.toggleSidebar({ type: 'annotations' })
+                      }
+                    >
+                      <span css={insightIconStyles}>
+                        <Chat />
+                      </span>
+                      <span>{annotations?.length || 0}</span>
+                    </div>
                   }
                 >
-                  <span css={insightIconStyles}>
-                    <Chat />
-                  </span>
-                  <span>{annotations?.length || 0}</span>
-                </div>
+                  Comments
+                </Tooltip>
 
                 {canBeDuplicated && (
-                  <div css={insightStyles} onClick={noop}>
-                    <span css={insightIconStyles}>
-                      <Duplicate />
-                    </span>
-                    <span>{annotations?.length || 0}</span>
-                  </div>
+                  <Tooltip
+                    variant="small"
+                    trigger={
+                      <div css={insightStyles} onClick={noop}>
+                        <span css={insightIconStyles}>
+                          <Duplicate />
+                        </span>
+                        <span>{annotations?.length || 0}</span>
+                      </div>
+                    }
+                  >
+                    Copies
+                  </Tooltip>
                 )}
 
                 <Popover.Root>
                   <Popover.Trigger>
-                    <div css={insightStyles}>
-                      <span css={insightIconStyles}>
-                        <LineChart />
-                      </span>
-                      <span>{events?.length || 0}</span>
-                    </div>
+                    <Tooltip
+                      variant="small"
+                      trigger={
+                        <div css={insightStyles}>
+                          <span css={insightIconStyles}>
+                            <LineChart />
+                          </span>
+                          <span>{events?.length || 0}</span>
+                        </div>
+                      }
+                    >
+                      Analytics
+                    </Tooltip>
                   </Popover.Trigger>
 
                   <Popover.Content
