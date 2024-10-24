@@ -19,6 +19,6 @@ export const DataDrawer: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     return null;
   }
 
-  return <DataDrawerContainer />;
+  return <DataDrawerContainer workspaceId={workspaceId} />;
 };
 

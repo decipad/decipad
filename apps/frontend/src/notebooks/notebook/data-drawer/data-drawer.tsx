@@ -17,23 +17,18 @@ import {
   HotKey,
   DataDrawerContentWrapper,
 } from './styles';
-import { Close, Home } from 'libs/ui/src/icons';
+import { Close } from 'libs/ui/src/icons';
 import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import {
-  DataTabWorkspaceResultElement,
-  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-  useMyEditorRef,
-} from '@decipad/editor-types';
+import { useMyEditorRef } from '@decipad/editor-types';
 import { useUpsertWorkspaceNumberMutation } from '@decipad/graphql-client';
 import { assert, assertDefined } from '@decipad/utils';
 import { useToast } from '@decipad/toast';
 import { encodeResultToBuffer } from '@decipad/compute-backend-js';
-import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
-import { nanoid } from 'nanoid';
 import { titles } from './title';
+import { WorkspaceNumber } from './workspace-number';
 
 type DataDrawerResizerProps = {
   parentRef: HTMLElement | null;
@@ -106,6 +101,11 @@ type DataDrawerType =
     }
   | {
       type: 'integration-preview';
+    }
+  | {
+      type: 'workspace-number';
+      workspaceId: string;
+      workspaceNumberId: string;
     };
 
 const DataDrawerVariableButtons: FC<
@@ -131,7 +131,8 @@ const DataDrawerVariableButtons: FC<
   // In the future, we want the user to select a name specific to the
   // workspace.
   //
-  // + The segment buttons should probably be their own component.
+  // + We want to do some loading state to prevent the user from trying this again.
+  // + We want to check if this number already exists?
   //
   const onSaveToWorkspace = async () => {
     assert(props.type === 'edit', 'Can only save to workspace in edit mode');
@@ -148,28 +149,9 @@ const DataDrawerVariableButtons: FC<
     const resultBytes = await encodeResultToBuffer(result.result);
     const base64Result = Buffer.from(resultBytes.buffer).toString('base64');
 
-    const res = await upsertWorkspaceNumber({
+    await upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
-      workspaceNumber: { name: varName, encoding: base64Result },
-    });
-
-    // TODO: pass ID to graphql. Or have it return other stuff.
-    const workspaceNumber =
-      res.data?.upsertWorkspaceNumber?.workspaceNumbers.find(
-        (num) => num.name === varName
-      );
-
-    assert(workspaceNumber != null);
-
-    controller.apply({
-      type: 'insert_node',
-      node: {
-        id: nanoid(),
-        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-        workspaceResultId: workspaceNumber.id,
-        children: [{ text: '' }],
-      } satisfies DataTabWorkspaceResultElement,
-      path: [DATA_TAB_INDEX, 0],
+      workspaceNumber: { name: `Copy${varName}`, encoding: base64Result },
     });
   };
 
@@ -199,11 +181,7 @@ const DataDrawerVariableButtons: FC<
         padding="skinny"
         buttons={[
           {
-            children: (
-              <DataDrawerCloseButton>
-                <Home />
-              </DataDrawerCloseButton>
-            ),
+            children: 'Save to Workspace',
             onClick: onSaveToWorkspace,
           },
           {
@@ -225,6 +203,7 @@ const DataDrawerButtons: FC<DataDrawerType> = (props) => {
     case 'create':
     case 'edit':
       return <DataDrawerVariableButtons {...props} />;
+    case 'workspace-number':
     case 'integration-preview':
       return null;
   }
@@ -236,6 +215,7 @@ const DataDrawerHotKeys: FC<DataDrawerType> = (props) => {
       return <HotKeys isEditing={false} />;
     case 'edit':
       return <HotKeys isEditing={true} />;
+    case 'workspace-number':
     case 'integration-preview':
       return null;
   }
@@ -247,6 +227,13 @@ const DataDrawerContent: FC<DataDrawerType> = (props) => {
       return <CreateVariableDataDrawer />;
     case 'edit':
       return <EditVariableDataDrawer editingId={props.variableId} />;
+    case 'workspace-number':
+      return (
+        <WorkspaceNumber
+          workspaceId={props.workspaceId}
+          workspaceNumberId={props.workspaceNumberId}
+        />
+      );
     case 'integration-preview':
       // We portal in.
       return null;
@@ -319,14 +306,18 @@ const CreateVariableDataDrawer: FC = () => {
   );
 };
 
-const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
+// TODO: hook to get workspace ID?
+
+const useDataDrawerTypeAndTitle = (
+  workspaceId: string
+): [DataDrawerType, string | undefined] => {
   const [mode, onCloseDataDrawer] = useNotebookWithIdState(
     (s) => [s.dataDrawerMode, s.closeDataDrawer] as const
   );
 
   const title = titles[mode.type];
 
-  const dataDrawerType = useMemo<DataDrawerType>(() => {
+  const dataDrawerType = useMemo((): DataDrawerType => {
     assert(mode.type !== 'closed', 'unreachable');
 
     switch (mode.type) {
@@ -340,6 +331,13 @@ const useDataDrawerTypeAndTitle = (): [DataDrawerType, string | undefined] => {
           type: 'edit',
           onClose: onCloseDataDrawer,
           variableId: mode.variableId,
+          workspaceId,
+        };
+      case 'workspace-number':
+        return {
+          type: 'workspace-number',
+          workspaceId,
+          workspaceNumberId: mode.workspaceNumberId,
         };
       case 'integration-preview':
         return {
@@ -367,8 +365,10 @@ const TitleAndButtons: FC<{
   );
 };
 
-const UnmemoedDataDrawerInnerContainer: FC = () => {
-  const [dataDrawerType, title] = useDataDrawerTypeAndTitle();
+const UnmemoedDataDrawerInnerContainer: FC<{ workspaceId: string }> = ({
+  workspaceId,
+}) => {
+  const [dataDrawerType, title] = useDataDrawerTypeAndTitle(workspaceId);
 
   return (
     <>
@@ -395,7 +395,9 @@ const UnmemoedDataDrawerInnerContainer: FC = () => {
  */
 const DataDrawerInnerContainer = memo(UnmemoedDataDrawerInnerContainer);
 
-export const DataDrawerContainer: FC = () => {
+export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
+  workspaceId,
+}) => {
   const [height, setHeight, setIsDataDrawerOpen] = useNotebookWithIdState(
     (s) => [s.height, s.setHeight, s.setIsDataDrawerOpen] as const
   );
@@ -417,7 +419,7 @@ export const DataDrawerContainer: FC = () => {
         onCommitNewHeight={setHeight}
       />
       <DataDrawerKeysWrapper maxHeight={height}>
-        <DataDrawerInnerContainer />
+        <DataDrawerInnerContainer workspaceId={workspaceId} />
       </DataDrawerKeysWrapper>
     </DataDrawerDragWrapper>
   );

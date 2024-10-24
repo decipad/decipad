@@ -46,7 +46,7 @@ const useWorkspaceNumber = ({
       pushResultToComputer(
         computer,
         workspaceNumberElement.id,
-        'Workspace_' + myWorkspaceNumber.name,
+        myWorkspaceNumber.name,
         result
       );
     });
@@ -55,7 +55,7 @@ const useWorkspaceNumber = ({
       pushResultToComputer(
         computer,
         workspaceNumberElement.id,
-        'Workspace_' + myWorkspaceNumber.name,
+        myWorkspaceNumber.name,
         undefined
       );
     };

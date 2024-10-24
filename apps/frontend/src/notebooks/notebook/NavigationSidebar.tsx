@@ -9,7 +9,11 @@ import {
   useOnDragEnd,
 } from '@decipad/editor-components';
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
-import { MyEditor } from '@decipad/editor-types';
+import {
+  DataTabWorkspaceResultElement,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+  MyEditor,
+} from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import {
@@ -25,8 +29,10 @@ import {
 } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
-import { Button, NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { assert } from '@decipad/utils';
+import { Button, cssVar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import { assert, noop } from '@decipad/utils';
+import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
+import { nanoid } from 'nanoid';
 import { FC, useCallback, useMemo, useState } from 'react';
 
 type NavigationSidebarProps = {
@@ -117,11 +123,35 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     }, [workspaceNumbers])
   );
 
+  const isNumberInNotebook = (workspaceNumberId: string): boolean => {
+    return controller.children[DATA_TAB_INDEX].children
+      .filter(
+        (c): c is DataTabWorkspaceResultElement =>
+          c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
+      )
+      .some((c) => c.workspaceResultId === workspaceNumberId);
+  };
+
+  const setWorkspaceNumber = useNotebookWithIdState(
+    (s) => s.setWorkspaceNumber
+  );
+
   const onUseNumber = (workspaceNumberId: string) => {
     const number = workspaceNumbers.find(
       (number) => number.id === workspaceNumberId
     );
     assert(number != null);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: nanoid(),
+        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+        workspaceResultId: number.id,
+        children: [{ text: '' }],
+      } satisfies DataTabWorkspaceResultElement,
+      path: [DATA_TAB_INDEX, 0],
+    });
   };
 
   return (
@@ -138,9 +168,22 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
       {toJsx && (
         <ul css={{ display: 'flex', flexDirection: 'column' }}>
           {toJsx.map(([id, name, preview]) => (
-            <li>
+            <li
+              css={{
+                backgroundColor: isNumberInNotebook(id)
+                  ? cssVar('themeBackgroundDefault')
+                  : 'unset',
+              }}
+              onClick={
+                isNumberInNotebook(id)
+                  ? () => setWorkspaceNumber(id)
+                  : undefined
+              }
+            >
               {name} {preview}
-              <Button onClick={() => onUseNumber(id)}>Import</Button>
+              {!isNumberInNotebook(id) && (
+                <Button onClick={() => onUseNumber(id)}>Import</Button>
+              )}
             </li>
           ))}
         </ul>

@@ -1,0 +1,77 @@
+import {
+  useGetNotebookByIdQuery,
+  WorkspaceNumber as GraphqlWorkspaceNumber,
+  useUpsertWorkspaceNumberMutation,
+} from '@decipad/graphql-client';
+import { useNotebookRoute } from '@decipad/routing';
+import { Button } from '@decipad/ui';
+import { assert } from '@decipad/utils';
+import { FC, useState } from 'react';
+
+type WorkspaceNumberProps = {
+  workspaceId: string;
+  workspaceNumberId: string;
+};
+
+type DefinedWorkspaceNumberProps = WorkspaceNumberProps & {
+  workspaceNumber: GraphqlWorkspaceNumber;
+};
+
+const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
+  workspaceId,
+  workspaceNumber,
+}) => {
+  const [workspaceNumberName, setWorkspaceNumberName] = useState(
+    workspaceNumber.name
+  );
+  const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
+
+  const onSaveWorkspaceNumber = () => {
+    // upsertWorkspaceNumber({ workspaceId, workspaceNumber: { encoding} })
+  };
+
+  return (
+    <>
+      <span>Workspace Number</span>
+      <input
+        value={workspaceNumberName}
+        onChange={(e) => setWorkspaceNumberName(e.target.value)}
+      />
+
+      <Button onClick={onSaveWorkspaceNumber}>Save</Button>
+    </>
+  );
+};
+
+export const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
+  workspaceNumberId,
+  workspaceId,
+}) => {
+  const { notebookId } = useNotebookRoute();
+
+  const [{ data }] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+
+  const workspaceNumbers = data?.getPadById?.workspace?.workspaceNumbers;
+
+  if (workspaceNumbers == null) {
+    return null;
+  }
+
+  const workspaceNumber = workspaceNumbers.find(
+    (workspaceNumber) => workspaceNumber.id === workspaceNumberId
+  );
+
+  assert(
+    workspaceNumber != null,
+    'You must have a valid workspace number at this point.'
+  );
+
+  return (
+    <DefinedWorkspaceNumber
+      workspaceId={workspaceId}
+      workspaceNumberId={workspaceNumberId}
+      workspaceNumber={workspaceNumber}
+    />
+  );
+};
+
