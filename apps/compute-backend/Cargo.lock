@@ -437,6 +437,7 @@ name = "compute-backend"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "compute-backend-derive",
  "console_error_panic_hook",
  "conv",
  "criterion",
@@ -444,6 +445,7 @@ dependencies = [
  "flamegraph",
  "fraction",
  "getrandom",
+ "indexmap",
  "js-sys",
  "lazy_static",
  "num",
@@ -460,6 +462,15 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-test",
  "web-sys",
+]
+
+[[package]]
+name = "compute-backend-derive"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
 ]
 
 [[package]]
@@ -983,6 +994,7 @@ checksum = "707907fe3c25f5424cce2cb7e1cbcafee6bdbe735ca90ef77c29e84591e5b9da"
 dependencies = [
  "equivalent",
  "hashbrown 0.15.0",
+ "serde",
 ]
 
 [[package]]
@@ -1769,6 +1781,7 @@ version = "1.0.128"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ff5456707a1de34e7e37f2a6fd3d3f808c318259cbd01ab6377795054b483d8"
 dependencies = [
+ "indexmap",
  "itoa",
  "memchr",
  "ryu",
