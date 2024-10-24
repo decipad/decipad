@@ -55,7 +55,6 @@ test('Data connections', async ({ testUser }) => {
     await expect(addConnButton).toBeVisible();
   });
 
-  // TODO: Simao to have a look at this
   await test.step('Can add SQL Connection', async () => {
     const addConnButton = page.locator('text="Add a New Connection"');
     await addConnButton.click();
