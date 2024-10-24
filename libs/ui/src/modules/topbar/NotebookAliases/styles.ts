@@ -48,13 +48,6 @@ export const insightIconStyles = css({
   width: '14px',
 });
 
-export const dataPopoverStyles = css({
-  padding: '8px',
-  backgroundColor: cssVar('backgroundMain'),
-  borderRadius: '6px',
-  color: cssVar('textHeavy'),
-});
-
 export const eventDataItemStyles = css({
   display: 'flex',
   flexDirection: 'column',

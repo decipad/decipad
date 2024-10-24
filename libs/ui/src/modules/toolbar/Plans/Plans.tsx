@@ -19,9 +19,19 @@ const subscriptionPlansNames = [
 export const Plans = () => {
   const [, unsafePlan] = useUnsafePlanMutation();
   const { notebookId } = useNotebookRoute();
-  const [data] = useGetNotebookByIdQuery({ variables: { id: notebookId } });
+  const [{ data, fetching, error }] = useGetNotebookByIdQuery({
+    variables: { id: notebookId },
+  });
 
-  const { plan: planType, id: workspaceId } = data.data!.getPadById!.workspace!;
+  if (fetching) return <div>Loading...</div>;
+  if (error) return <div>Error: {error.message}</div>;
+
+  const workspace = data?.getPadById?.workspace;
+  const planType = workspace?.plan ?? 'none';
+  const workspaceId = workspace?.id;
+
+  if (!workspaceId) return <div>No workspace found</div>;
+
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
@@ -34,26 +44,16 @@ export const Plans = () => {
               <Toggle
                 variant="checkbox"
                 active={
-                  (plan.key === 'none' && planType == null) ||
+                  (plan.key === 'none' && planType === 'none') ||
                   plan.key === planType
                 }
-                ariaRoleDescription={`Toggle ${plan}`}
+                ariaRoleDescription={`Toggle ${plan.name}`}
                 onChange={(value) => {
                   if (!value) return;
-                  switch (plan.key) {
-                    case 'none':
-                      unsafePlan({
-                        workspaceId,
-                        plan: null,
-                      });
-                      break;
-                    default:
-                      unsafePlan({
-                        workspaceId,
-                        plan: plan.key as any,
-                      });
-                      break;
-                  }
+                  unsafePlan({
+                    workspaceId,
+                    plan: plan.key === 'none' ? null : (plan.key as any),
+                  });
                 }}
               />
               {plan.name}

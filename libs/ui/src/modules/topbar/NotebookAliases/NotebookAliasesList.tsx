@@ -58,7 +58,9 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
                   trigger={
                     <button
                       css={S.copyButtonStyles}
-                      onClick={() => toast('Link copied', 'info')}
+                      onClick={() => {
+                        toast('Link copied', 'info');
+                      }}
                     >
                       <span css={S.copyIconStyles}>
                         <Link />
