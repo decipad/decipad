@@ -874,6 +874,7 @@ type WorkspaceAccess {
 }
 
 input WorkspaceNumberInput {
+  id: ID
   name: String!
 
   # Base64 encoded

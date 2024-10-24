@@ -1281,6 +1281,7 @@ export type WorkspaceNumber = {
 
 export type WorkspaceNumberInput = {
   encoding: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
 };
 

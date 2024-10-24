@@ -4,6 +4,7 @@ import {
   useUpsertWorkspaceNumberMutation,
 } from '@decipad/graphql-client';
 import { useNotebookRoute } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 import { Button } from '@decipad/ui';
 import { assert } from '@decipad/utils';
 import { FC, useState } from 'react';
@@ -25,9 +26,23 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
     workspaceNumber.name
   );
   const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
+  const toast = useToast();
 
   const onSaveWorkspaceNumber = () => {
-    // upsertWorkspaceNumber({ workspaceId, workspaceNumber: { encoding} })
+    if (workspaceNumberName.length === 0) {
+      toast.warning('Workspace number must have a name.');
+      return;
+    }
+
+    // TODO: Handle response.
+    upsertWorkspaceNumber({
+      workspaceId,
+      workspaceNumber: {
+        id: workspaceNumber.id,
+        encoding: workspaceNumber.encoding,
+        name: workspaceNumberName,
+      },
+    });
   };
 
   return (

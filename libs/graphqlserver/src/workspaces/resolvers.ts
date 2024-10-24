@@ -382,7 +382,7 @@ const resolvers: Resolvers = {
       const data = await tables();
 
       const workspaceNumberRecord: WorkspaceNumberRecord = {
-        id: nanoid(),
+        id: workspaceNumber.id ?? nanoid(),
         name: workspaceNumber.name,
         encoding: workspaceNumber.encoding,
         workspace_id: workspaceId,
