@@ -121,7 +121,7 @@ impl DeciResult {
                     .collect::<Vec<String>>()
                     .join(", ")
             ),
-            DeciResult::Date(date, specificity) => match specificity {
+            DeciResult::Date(DeciDate(date, specificity)) => match specificity {
                 DateSpecificity::None => date.unwrap().format("%Y-%m-%d %H:%M:%S.%f").to_string(),
                 DateSpecificity::Year => date.unwrap().format("%Y").to_string(),
                 DateSpecificity::Quarter => date.unwrap().format("%Y-%m").to_string(),
