@@ -743,6 +743,7 @@ export type Pad = {
   isTemplate?: Maybe<Scalars['Boolean']['output']>;
   myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String']['output'];
+  numberFormatting?: Maybe<Scalars['String']['output']>;
   padConnectionParams: PadConnectionParams;
   section?: Maybe<Section>;
   sectionId?: Maybe<Scalars['ID']['output']>;
@@ -792,6 +793,7 @@ export type PadInput = {
   icon?: InputMaybe<Scalars['String']['input']>;
   isTemplate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  numberFormatting?: InputMaybe<Scalars['String']['input']>;
   section_id?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<Scalars['String']['input']>;
   tags?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -1394,7 +1396,7 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping of union types */
 export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
-  AttachmentResource: ( Pad ) | ( Workspace );
+  AttachmentResource: ( Omit<Pad, 'access' | 'attachments' | 'section' | 'workspace'> & { access: _RefType['ResourceAccess'], attachments: Array<_RefType['Attachment']>, section?: Maybe<_RefType['Section']>, workspace?: Maybe<_RefType['Workspace']> } ) | ( Omit<Workspace, 'attachments' | 'pads' | 'roles' | 'secrets' | 'sections' | 'workspaceExecutedQuery' | 'workspaceSubscription'> & { attachments: Array<_RefType['Attachment']>, pads: _RefType['PagedPadResult'], roles?: Maybe<Array<_RefType['Role']>>, secrets: Array<_RefType['Secret']>, sections: Array<_RefType['Section']>, workspaceExecutedQuery?: Maybe<_RefType['WorkspaceExecutedQuery']>, workspaceSubscription?: Maybe<_RefType['WorkspaceSubscription']> } );
   Pageable: ( SharedResource );
 };
 
@@ -1413,7 +1415,7 @@ export type ResolversTypes = {
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
   CreditsPlan: ResolverTypeWrapper<CreditsPlan>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
-  ExternalDataSource: ResolverTypeWrapper<ExternalDataSource>;
+  ExternalDataSource: ResolverTypeWrapper<Omit<ExternalDataSource, 'access'> & { access: ResolversTypes['ResourceAccess'] }>;
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceOwnership: ExternalDataSourceOwnership;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
@@ -1431,33 +1433,33 @@ export type ResolversTypes = {
   Mutation: ResolverTypeWrapper<{}>;
   NewResourceQuotaLimit: ResolverTypeWrapper<NewResourceQuotaLimit>;
   PUBLISH_STATE: Publish_State;
-  Pad: ResolverTypeWrapper<Pad>;
+  Pad: ResolverTypeWrapper<Omit<Pad, 'access' | 'attachments' | 'section' | 'workspace'> & { access: ResolversTypes['ResourceAccess'], attachments: Array<ResolversTypes['Attachment']>, section?: Maybe<ResolversTypes['Section']>, workspace?: Maybe<ResolversTypes['Workspace']> }>;
   PadAlias: ResolverTypeWrapper<PadAlias>;
-  PadChanges: ResolverTypeWrapper<PadChanges>;
+  PadChanges: ResolverTypeWrapper<Omit<PadChanges, 'added' | 'updated'> & { added: Array<ResolversTypes['Pad']>, updated: Array<ResolversTypes['Pad']> }>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
   PadEvent: ResolverTypeWrapper<PadEvent>;
   PadInput: PadInput;
   PadSnapshot: ResolverTypeWrapper<PadSnapshot>;
   PageInput: PageInput;
   Pageable: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['Pageable']>;
-  PagedPadResult: ResolverTypeWrapper<PagedPadResult>;
+  PagedPadResult: ResolverTypeWrapper<Omit<PagedPadResult, 'items'> & { items: Array<ResolversTypes['Pad']> }>;
   PagedResult: ResolverTypeWrapper<Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }>;
   PagedTemplateSearchResult: ResolverTypeWrapper<PagedTemplateSearchResult>;
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
-  ResourceAccess: ResolverTypeWrapper<ResourceAccess>;
+  ResourceAccess: ResolverTypeWrapper<Omit<ResourceAccess, 'roles'> & { roles: Array<ResolversTypes['RoleAccess']> }>;
   ResourceTypes: ResourceTypes;
   ResourceUsage: ResolverTypeWrapper<ResourceUsage>;
-  Role: ResolverTypeWrapper<Role>;
-  RoleAccess: ResolverTypeWrapper<RoleAccess>;
+  Role: ResolverTypeWrapper<Omit<Role, 'workspace'> & { workspace: ResolversTypes['Workspace'] }>;
+  RoleAccess: ResolverTypeWrapper<Omit<RoleAccess, 'role'> & { role: ResolversTypes['Role'] }>;
   RoleInput: RoleInput;
-  RoleInvitation: ResolverTypeWrapper<RoleInvitation>;
-  Secret: ResolverTypeWrapper<Secret>;
+  RoleInvitation: ResolverTypeWrapper<Omit<RoleInvitation, 'role'> & { role: ResolversTypes['Role'] }>;
+  Secret: ResolverTypeWrapper<Omit<Secret, 'workspace'> & { workspace?: Maybe<ResolversTypes['Workspace']> }>;
   SecretAccess: ResolverTypeWrapper<SecretAccess>;
   SecretInput: SecretInput;
-  Section: ResolverTypeWrapper<Section>;
-  SectionChanges: ResolverTypeWrapper<SectionChanges>;
+  Section: ResolverTypeWrapper<Omit<Section, 'pads'> & { pads: Array<ResolversTypes['Pad']> }>;
+  SectionChanges: ResolverTypeWrapper<Omit<SectionChanges, 'added' | 'updated'> & { added: Array<ResolversTypes['Section']>, updated: Array<ResolversTypes['Section']> }>;
   SectionInput: SectionInput;
   ShareInvitation: ResolverTypeWrapper<ShareInvitation>;
   ShareWithEmailInput: ResolverTypeWrapper<ShareWithEmailInput>;
@@ -1465,8 +1467,8 @@ export type ResolversTypes = {
   ShareWithSecretInput: ResolverTypeWrapper<ShareWithSecretInput>;
   ShareWithUserInput: ResolverTypeWrapper<ShareWithUserInput>;
   SharedResource: ResolverTypeWrapper<SharedResource>;
-  SharedWith: ResolverTypeWrapper<SharedWith>;
-  SharedWithRole: ResolverTypeWrapper<SharedWithRole>;
+  SharedWith: ResolverTypeWrapper<Omit<SharedWith, 'roles'> & { roles: Array<ResolversTypes['SharedWithRole']> }>;
+  SharedWithRole: ResolverTypeWrapper<Omit<SharedWithRole, 'role'> & { role: ResolversTypes['Role'] }>;
   SharedWithUser: ResolverTypeWrapper<SharedWithUser>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   Subscription: ResolverTypeWrapper<{}>;
@@ -1484,12 +1486,12 @@ export type ResolversTypes = {
   UserAccess: ResolverTypeWrapper<UserAccess>;
   UserInput: UserInput;
   UsernameInput: UsernameInput;
-  Workspace: ResolverTypeWrapper<Workspace>;
-  WorkspaceAccess: ResolverTypeWrapper<WorkspaceAccess>;
-  WorkspaceExecutedQuery: ResolverTypeWrapper<WorkspaceExecutedQuery>;
+  Workspace: ResolverTypeWrapper<Omit<Workspace, 'attachments' | 'pads' | 'roles' | 'secrets' | 'sections' | 'workspaceExecutedQuery' | 'workspaceSubscription'> & { attachments: Array<ResolversTypes['Attachment']>, pads: ResolversTypes['PagedPadResult'], roles?: Maybe<Array<ResolversTypes['Role']>>, secrets: Array<ResolversTypes['Secret']>, sections: Array<ResolversTypes['Section']>, workspaceExecutedQuery?: Maybe<ResolversTypes['WorkspaceExecutedQuery']>, workspaceSubscription?: Maybe<ResolversTypes['WorkspaceSubscription']> }>;
+  WorkspaceAccess: ResolverTypeWrapper<Omit<WorkspaceAccess, 'roles'> & { roles?: Maybe<Array<ResolversTypes['RoleAccess']>> }>;
+  WorkspaceExecutedQuery: ResolverTypeWrapper<Omit<WorkspaceExecutedQuery, 'workspace'> & { workspace?: Maybe<ResolversTypes['Workspace']> }>;
   WorkspaceInput: WorkspaceInput;
-  WorkspaceSubscription: ResolverTypeWrapper<WorkspaceSubscription>;
-  WorkspacesChanges: ResolverTypeWrapper<WorkspacesChanges>;
+  WorkspaceSubscription: ResolverTypeWrapper<Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversTypes['Workspace']> }>;
+  WorkspacesChanges: ResolverTypeWrapper<Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversTypes['Workspace']>, updated: Array<ResolversTypes['Workspace']> }>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -1505,7 +1507,7 @@ export type ResolversParentTypes = {
   CreditPricePlan: CreditPricePlan;
   CreditsPlan: CreditsPlan;
   DateTime: Scalars['DateTime']['output'];
-  ExternalDataSource: ExternalDataSource;
+  ExternalDataSource: Omit<ExternalDataSource, 'access'> & { access: ResolversParentTypes['ResourceAccess'] };
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ExternalKey;
@@ -1518,31 +1520,31 @@ export type ResolversParentTypes = {
   LogInput: LogInput;
   Mutation: {};
   NewResourceQuotaLimit: NewResourceQuotaLimit;
-  Pad: Pad;
+  Pad: Omit<Pad, 'access' | 'attachments' | 'section' | 'workspace'> & { access: ResolversParentTypes['ResourceAccess'], attachments: Array<ResolversParentTypes['Attachment']>, section?: Maybe<ResolversParentTypes['Section']>, workspace?: Maybe<ResolversParentTypes['Workspace']> };
   PadAlias: PadAlias;
-  PadChanges: PadChanges;
+  PadChanges: Omit<PadChanges, 'added' | 'updated'> & { added: Array<ResolversParentTypes['Pad']>, updated: Array<ResolversParentTypes['Pad']> };
   PadConnectionParams: PadConnectionParams;
   PadEvent: PadEvent;
   PadInput: PadInput;
   PadSnapshot: PadSnapshot;
   PageInput: PageInput;
   Pageable: ResolversUnionTypes<ResolversParentTypes>['Pageable'];
-  PagedPadResult: PagedPadResult;
+  PagedPadResult: Omit<PagedPadResult, 'items'> & { items: Array<ResolversParentTypes['Pad']> };
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
   PagedTemplateSearchResult: PagedTemplateSearchResult;
   Permission: Permission;
   Query: {};
-  ResourceAccess: ResourceAccess;
+  ResourceAccess: Omit<ResourceAccess, 'roles'> & { roles: Array<ResolversParentTypes['RoleAccess']> };
   ResourceUsage: ResourceUsage;
-  Role: Role;
-  RoleAccess: RoleAccess;
+  Role: Omit<Role, 'workspace'> & { workspace: ResolversParentTypes['Workspace'] };
+  RoleAccess: Omit<RoleAccess, 'role'> & { role: ResolversParentTypes['Role'] };
   RoleInput: RoleInput;
-  RoleInvitation: RoleInvitation;
-  Secret: Secret;
+  RoleInvitation: Omit<RoleInvitation, 'role'> & { role: ResolversParentTypes['Role'] };
+  Secret: Omit<Secret, 'workspace'> & { workspace?: Maybe<ResolversParentTypes['Workspace']> };
   SecretAccess: SecretAccess;
   SecretInput: SecretInput;
-  Section: Section;
-  SectionChanges: SectionChanges;
+  Section: Omit<Section, 'pads'> & { pads: Array<ResolversParentTypes['Pad']> };
+  SectionChanges: Omit<SectionChanges, 'added' | 'updated'> & { added: Array<ResolversParentTypes['Section']>, updated: Array<ResolversParentTypes['Section']> };
   SectionInput: SectionInput;
   ShareInvitation: ShareInvitation;
   ShareWithEmailInput: ShareWithEmailInput;
@@ -1550,8 +1552,8 @@ export type ResolversParentTypes = {
   ShareWithSecretInput: ShareWithSecretInput;
   ShareWithUserInput: ShareWithUserInput;
   SharedResource: SharedResource;
-  SharedWith: SharedWith;
-  SharedWithRole: SharedWithRole;
+  SharedWith: Omit<SharedWith, 'roles'> & { roles: Array<ResolversParentTypes['SharedWithRole']> };
+  SharedWithRole: Omit<SharedWithRole, 'role'> & { role: ResolversParentTypes['Role'] };
   SharedWithUser: SharedWithUser;
   String: Scalars['String']['output'];
   Subscription: {};
@@ -1566,12 +1568,12 @@ export type ResolversParentTypes = {
   UserAccess: UserAccess;
   UserInput: UserInput;
   UsernameInput: UsernameInput;
-  Workspace: Workspace;
-  WorkspaceAccess: WorkspaceAccess;
-  WorkspaceExecutedQuery: WorkspaceExecutedQuery;
+  Workspace: Omit<Workspace, 'attachments' | 'pads' | 'roles' | 'secrets' | 'sections' | 'workspaceExecutedQuery' | 'workspaceSubscription'> & { attachments: Array<ResolversParentTypes['Attachment']>, pads: ResolversParentTypes['PagedPadResult'], roles?: Maybe<Array<ResolversParentTypes['Role']>>, secrets: Array<ResolversParentTypes['Secret']>, sections: Array<ResolversParentTypes['Section']>, workspaceExecutedQuery?: Maybe<ResolversParentTypes['WorkspaceExecutedQuery']>, workspaceSubscription?: Maybe<ResolversParentTypes['WorkspaceSubscription']> };
+  WorkspaceAccess: Omit<WorkspaceAccess, 'roles'> & { roles?: Maybe<Array<ResolversParentTypes['RoleAccess']>> };
+  WorkspaceExecutedQuery: Omit<WorkspaceExecutedQuery, 'workspace'> & { workspace?: Maybe<ResolversParentTypes['Workspace']> };
   WorkspaceInput: WorkspaceInput;
-  WorkspaceSubscription: WorkspaceSubscription;
-  WorkspacesChanges: WorkspacesChanges;
+  WorkspaceSubscription: Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversParentTypes['Workspace']> };
+  WorkspacesChanges: Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversParentTypes['Workspace']>, updated: Array<ResolversParentTypes['Workspace']> };
 };
 
 export type AnnotationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Annotation'] = ResolversParentTypes['Annotation']> = {
@@ -1784,6 +1786,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   isTemplate?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   myPermissionType?: Resolver<Maybe<ResolversTypes['PermissionType']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  numberFormatting?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   padConnectionParams?: Resolver<ResolversTypes['PadConnectionParams'], ParentType, ContextType>;
   section?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType>;
   sectionId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
