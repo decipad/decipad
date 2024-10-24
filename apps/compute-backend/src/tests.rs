@@ -1,12 +1,7 @@
 use crate::DeciResult;
 
 pub fn dcol_from_vec(input: impl IntoIterator<Item = i64>) -> DeciResult {
-    DeciResult::Column(
-        input
-            .into_iter()
-            .map(|x| DeciResult::from_float(x as f32))
-            .collect(),
-    )
+    DeciResult::col_from_floats(input.into_iter().map(|x| x as f32))
 }
 
 #[test]

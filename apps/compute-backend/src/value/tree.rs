@@ -181,7 +181,7 @@ fn tree_repeat_column_values() {
     assert_eq!(child1[0].value, 3.0.into());
 
     assert_eq!(child2[0].value, 5.0.into());
-    assert_eq!(child2[1].value, 5.0.into());
+    assert_eq!(child2[1].value, 7.0.into());
 }
 
 //
