@@ -32,7 +32,9 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
+  const [expandedHeadings, setExpandedHeadings] = useState<
+    Record<string, boolean>
+  >({});
 
   useEffect(() => {
     const newExpandedHeadings = Object.values(items)
