@@ -27,9 +27,13 @@ import { useMyEditorRef } from '@decipad/editor-types';
 import { useUpsertWorkspaceNumberMutation } from '@decipad/graphql-client';
 import { assert, assertDefined } from '@decipad/utils';
 import { useToast } from '@decipad/toast';
-import { encodeResultToBuffer } from '@decipad/compute-backend-js';
 import { titles } from './title';
 import { WorkspaceNumber } from './workspace-number';
+import {
+  encodeResult,
+  recursiveEncoders,
+} from '@decipad/remote-computer-codec';
+import { GrowableDataView } from 'libs/language-types/src/Value';
 
 type DataDrawerResizerProps = {
   parentRef: HTMLElement | null;
@@ -131,8 +135,10 @@ const DataDrawerVariableButtons: FC<
       return;
     }
 
-    const resultBytes = await encodeResultToBuffer(result.result);
-    const base64Result = Buffer.from(resultBytes.buffer).toString('base64');
+    const dataView = new GrowableDataView(new ArrayBuffer(1024));
+    await encodeResult(dataView, 0, result.result, recursiveEncoders);
+
+    const base64Result = Buffer.from(dataView.buffer).toString('base64');
 
     await upsertWorkspaceNumber({
       workspaceId: props.workspaceId,

@@ -1,4 +1,3 @@
-import { decodeResultBuffer } from '@decipad/compute-backend-js';
 import { formatResultPreview } from '@decipad/format';
 import {
   useGetNotebookByIdQuery,
@@ -8,7 +7,6 @@ import {
 import { useResolved, useWindowListener } from '@decipad/react-utils';
 import { useNotebookRoute } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { Button, CodeResult, cssVar } from '@decipad/ui';
 import { assert } from '@decipad/utils';
 import { FC, useEffect, useMemo, useState } from 'react';
 import {
@@ -17,6 +15,7 @@ import {
   DataDrawerNameWrapper,
 } from './styles';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 
 type WorkspaceNumberProps = {
   workspaceId: string;
@@ -45,13 +44,15 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
   const closeDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
 
   const result = useResolved(
-    useMemo(
-      () =>
-        decodeResultBuffer(
-          new Uint8Array(Buffer.from(workspaceNumber.encoding, 'base64'))
-        ),
-      [workspaceNumber.encoding]
-    )
+    useMemo(() => {
+      const workspaceNumberBuffer = Buffer.from(
+        workspaceNumber.encoding,
+        'base64'
+      );
+      const dataView = new DataView(workspaceNumberBuffer.buffer);
+
+      return decodeResult(dataView, 0, decoders).then(([res]) => res);
+    }, [workspaceNumber.encoding])
   );
 
   const onSaveWorkspaceNumber = () => {

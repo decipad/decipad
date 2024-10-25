@@ -1,8 +1,8 @@
-import { decodeResultBuffer } from '@decipad/compute-backend-js';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { useComputer } from '@decipad/editor-hooks';
 import { DataTabWorkspaceResultElement } from '@decipad/editor-types';
 import { useGetNotebookByIdQuery } from '@decipad/graphql-client';
+import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 import { useNotebookRoute } from '@decipad/routing';
 import { assert } from '@decipad/utils';
 import { FC, ReactNode, useEffect } from 'react';
@@ -40,9 +40,11 @@ const useWorkspaceNumber = ({
       'Graphql Workspace number and notebook workspace number are out of sync.'
     );
 
-    decodeResultBuffer(
-      new Uint8Array(Buffer.from(myWorkspaceNumber.encoding, 'base64'))
-    ).then((result) => {
+    const dataView = new DataView(
+      Buffer.from(myWorkspaceNumber.encoding, 'base64').buffer
+    );
+
+    decodeResult(dataView, 0, decoders).then(([result]) => {
       pushResultToComputer(
         computer,
         workspaceNumberElement.id,

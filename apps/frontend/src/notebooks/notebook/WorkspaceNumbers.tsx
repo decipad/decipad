@@ -15,6 +15,7 @@ import { FC, useMemo, useSyncExternalStore } from 'react';
 import { WorkspaceNumbersWrapper } from './styles';
 import { Add, Trash } from 'libs/ui/src/icons';
 import { filter } from 'rxjs';
+import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 
 type WorkspaceNumberProps = {
   controller: EditorController;
@@ -124,9 +125,10 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
 }) => {
   const encodingToFormattedString = (encoding: string): Promise<string> => {
     const buffer = Buffer.from(encoding, 'base64');
-    const bytes = new Uint8Array(buffer.buffer);
-
-    return decodeResultBuffer(bytes).then((res) => formatResultPreview(res));
+    const dataView = new DataView(buffer.buffer);
+    return decodeResult(dataView, 0, decoders).then(([res]) =>
+      formatResultPreview(res)
+    );
   };
 
   const toJsx = useResolved(
