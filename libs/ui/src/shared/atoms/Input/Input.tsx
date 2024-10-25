@@ -1,12 +1,18 @@
-import { css, SerializedStyles } from "@emotion/react";
-import { componentCssVars, cssVar, inputLabel, p13Medium, p14Regular } from "libs/ui/src/primitives";
-import { FC, HTMLProps, useId } from "react";
-
+/* eslint decipad/css-prop-named-variable: 0 */
+import { css, SerializedStyles } from '@emotion/react';
+import {
+  componentCssVars,
+  cssVar,
+  inputLabel,
+  p13Medium,
+  p14Regular,
+} from 'libs/ui/src/primitives';
+import { FC, HTMLProps, useId } from 'react';
 
 export interface InputProps extends HTMLProps<HTMLInputElement> {
-  variant?: 'small' | 'regular',
-  label?: string,
-};
+  variant?: 'small' | 'regular';
+  label?: string;
+}
 
 const commonStyles = css(p14Regular, {
   padding: '12px',
@@ -22,31 +28,38 @@ const commonStyles = css(p14Regular, {
   },
 
   '&:invalid': {
-    borderColor: componentCssVars("InputFieldDangerBorder"),
+    borderColor: componentCssVars('InputFieldDangerBorder'),
   },
 
   '&:disabled': {
     backgroundColor: cssVar('backgroundSubdued'),
     cursor: 'not-allowed',
-  }
+  },
 });
-const variantStyles: { [V in NonNullable<InputProps["variant"]>]: SerializedStyles } = {
-  'small': css(commonStyles, p13Medium, {
+const variantStyles: {
+  [V in NonNullable<InputProps['variant']>]: SerializedStyles;
+} = {
+  small: css(commonStyles, p13Medium, {
     height: '32px',
     padding: '10px 12px',
   }),
-  'regular': css(commonStyles),
+  regular: css(commonStyles),
 };
 
-const labelStyle = css(inputLabel, { marginBottom: 0, })
-
+const labelStyle = css(inputLabel, { marginBottom: 0 });
 
 export const Input: FC<InputProps> = (props) => {
   const { variant = 'regular', label } = props;
   const defaultId = `input-${useId()}`;
   const id = props.id ?? defaultId;
-  return (<>
-    {(label && <label htmlFor={id} css={labelStyle}>{label}</label>)}
-    <input css={variantStyles[variant]} {...props} id={id} />
-  </>)
-}
+  return (
+    <>
+      {label && (
+        <label htmlFor={id} css={labelStyle}>
+          {label}
+        </label>
+      )}
+      <input css={variantStyles[variant]} {...props} id={id} />
+    </>
+  );
+};

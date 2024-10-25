@@ -1,4 +1,4 @@
-import { FC, useCallback, useState } from 'react';
+import { FC } from 'react';
 import { ConnectionProps } from '../types';
 import { Divider, Input, UIGoogleSheetConnection } from '@decipad/ui';
 import { SheetSelector } from './Subsheets';
@@ -11,12 +11,11 @@ import { debounce } from 'lodash';
 
 export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
   assert(props.runner instanceof GSheetRunner);
-  const runner = props.runner;
+  const { runner } = props;
 
-  const run = useCallback(debounce(() => {
-    console.log("onRun");
+  const run = debounce(() => {
     props.onRun();
-  }, 600), [props.onRun]);
+  }, 600);
 
   return (
     <UIGoogleSheetConnection>
@@ -31,16 +30,20 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
       <Loading info={props.info} />
       <Divider />
       <InputsWrapper>
-        <Input label="Range" variant="small"
+        <Input
+          label="Range"
+          variant="small"
           pattern="([A-z]+\d+):([A-z]+\d+)"
           onChange={(v) => {
             const value = v.currentTarget.value.toUpperCase();
             const range = GSheetRunner.parseRange(value);
             if (!range) return;
-            console.log({ range });
-            runner.setOptions({ importer: { ...runner.options.importer, range: range } });
+            runner.setOptions({
+              importer: { ...runner.options.importer, range },
+            });
             run();
-          }} />
+          }}
+        />
       </InputsWrapper>
     </UIGoogleSheetConnection>
   );

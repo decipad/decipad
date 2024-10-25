@@ -127,7 +127,7 @@ export class GSheetRunner extends Runner<T, O> {
 const parseRange = (
   range?: string
 ): [[number, number], [number, number]] | undefined => {
-  if (!range || range.trim().length == 0) return undefined;
+  if (!range || range.trim().length === 0) return undefined;
 
   const parts = range.split(':');
   if (parts.length !== 2) return undefined;
@@ -142,7 +142,7 @@ const parseRange = (
       match[1]
         .split('')
         .reduce((acc, char) => acc * 26 + char.charCodeAt(0) - 64, 0) - 1;
-    const row = parseInt(match[2]) - 1;
+    const row = parseInt(match[2], 10) - 1;
     return [col, row];
   };
 
