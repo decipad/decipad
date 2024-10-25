@@ -6,6 +6,8 @@ on:
 
 jobs:
   removestacks:
+    name: Remove garbage stacks
+    timeout-minutes: 90
     runs-on: ubuntu-latest
     concurrency:
       group: collect-garbage-stacks
