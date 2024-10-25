@@ -1,4 +1,3 @@
-import { decodeResultBuffer } from '@decipad/compute-backend-js';
 import {
   catalogDebounceTimeMs,
   catalogItems,
@@ -9,13 +8,8 @@ import {
   useOnDragEnd,
 } from '@decipad/editor-components';
 import { useActiveEditor, useComputer } from '@decipad/editor-hooks';
-import {
-  DataTabWorkspaceResultElement,
-  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-  MyEditor,
-} from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
-import { formatResultPreview } from '@decipad/format';
 import {
   useGetNotebookByIdQuery,
   useGetWorkspaceNotebooksQuery,
@@ -30,17 +24,14 @@ import {
   useNotebookWithIdState,
 } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
-import { useResolved } from '@decipad/react-utils';
-import { assert } from '@decipad/utils';
-import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
-import { nanoid } from 'nanoid';
-import { Button, cssVar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
 import {
   SQLBlockIntegration,
   IntegrationTypes,
 } from 'libs/editor-types/src/integrations';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@sentry/react';
+import { WorkspaceNumbers } from './WorkspaceNumbers';
 
 type NavigationSidebarProps = {
   notebookId: string;
@@ -165,58 +156,6 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     [filteredItems]
   );
 
-  const encodingToFormattedString = (encoding: string): Promise<string> => {
-    const buffer = Buffer.from(encoding, 'base64');
-    const bytes = new Uint8Array(buffer.buffer);
-
-    return decodeResultBuffer(bytes).then((res) => formatResultPreview(res));
-  };
-
-  const toJsx = useResolved(
-    useMemo(() => {
-      return Promise.all(
-        workspaceNumbers.map(async (workspaceNumber) => {
-          return [
-            workspaceNumber.id,
-            workspaceNumber.name,
-            await encodingToFormattedString(workspaceNumber.encoding),
-          ] as const;
-        })
-      );
-    }, [workspaceNumbers])
-  );
-
-  const isNumberInNotebook = (workspaceNumberId: string): boolean => {
-    return controller.children[DATA_TAB_INDEX].children
-      .filter(
-        (c): c is DataTabWorkspaceResultElement =>
-          c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
-      )
-      .some((c) => c.workspaceResultId === workspaceNumberId);
-  };
-
-  const setWorkspaceNumber = useNotebookWithIdState(
-    (s) => s.setWorkspaceNumber
-  );
-
-  const onUseNumber = (workspaceNumberId: string) => {
-    const number = workspaceNumbers.find(
-      (number) => number.id === workspaceNumberId
-    );
-    assert(number != null);
-
-    controller.apply({
-      type: 'insert_node',
-      node: {
-        id: nanoid(),
-        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-        workspaceResultId: number.id,
-        children: [{ text: '' }],
-      } satisfies DataTabWorkspaceResultElement,
-      path: [DATA_TAB_INDEX, 0],
-    });
-  };
-
   return (
     <ErrorBoundary fallback={<>Could not get notebook list</>}>
       <NavigationComponentSidebar
@@ -232,35 +171,15 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
         sections={sections ?? []}
         workspaceNotebooks={filteredNotebooks}
       >
-        {toJsx && (
-          <ul css={{ display: 'flex', flexDirection: 'column' }}>
-            {toJsx.map(([id, name, preview]) => (
-              <li
-                key={id}
-                css={{
-                  backgroundColor: isNumberInNotebook(id)
-                    ? cssVar('themeBackgroundDefault')
-                    : 'unset',
-                }}
-                onClick={
-                  isNumberInNotebook(id)
-                    ? () => setWorkspaceNumber(id)
-                    : undefined
-                }
-              >
-                {name} {preview}
-                {!isNumberInNotebook(id) && (
-                  <Button onClick={() => onUseNumber(id)}>Import</Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
         <UINumberCatalog
           items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           editVariable={setEditingVariable}
+        />
+        <WorkspaceNumbers
+          controller={controller}
+          workspaceNumbers={workspaceNumbers}
         />
       </NavigationComponentSidebar>
     </ErrorBoundary>
