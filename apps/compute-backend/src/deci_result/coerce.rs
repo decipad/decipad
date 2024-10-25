@@ -1,6 +1,5 @@
 use crate::{
-    import::Kind,
-    parse::DateMemo,
+    parse::date::DateMemo,
     types::types::{DateSpecificity, DeciDate, DeciResult, DeciType},
 };
 use std::str::FromStr;
