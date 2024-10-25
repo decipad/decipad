@@ -10,7 +10,7 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { AvailableSwatchColor } from '../../../utils';
-import { ArrowUp2, ArrowDown2 } from 'libs/ui/src/icons';
+import { ArrowUp2, ArrowDown2, Settings2 } from 'libs/ui/src/icons';
 import {
   IdentifiedError,
   IdentifiedResult,
@@ -65,16 +65,47 @@ const wrapperStyles = css({
   // Bottom side color bar.
   boxShadow: `0px ${bottomBarSize}px ${cssVar('borderSubdued')}`,
   marginBottom: `${bottomBarSize}px`,
+
+  '--metric-hover': 0,
+
+  '&:hover': {
+    '--metric-hover': 1,
+  },
 });
 
 const selectedStyles = css({ backgroundColor: cssVar('backgroundAccent') });
 
+const headerStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  marginBottom: '8px',
+});
+
 const captionStyles = css([
   p13Medium,
   {
-    marginBottom: 8,
+    flexGrow: 1,
   },
 ]);
+
+const formatButtonStyles = css({
+  display: 'grid',
+  alignItems: 'start',
+  height: '20px',
+  width: '20px',
+  flexShrink: 0,
+  padding: '2px',
+  ':hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    borderRadius: '50%',
+  },
+  // Always visible on devices that cannot hover
+  '@media (hover: hover)': {
+    opacity: 'var(--metric-hover)',
+    transition: `opacity ${shortAnimationDuration}`,
+  },
+});
 
 const valueStyles = (height: number) =>
   css({
@@ -100,20 +131,24 @@ const hiddenChildrenStyles = css({
 
 interface MetricProps {
   readonly children?: ReactNode;
+  readonly readOnly?: boolean;
   readonly caption: string;
   readonly mainResult?: IdentifiedResult | IdentifiedError;
   readonly trendResult?: ResultType;
   // TODO: Do something with color
   readonly color?: AvailableSwatchColor;
   readonly fullHeight?: boolean;
+  readonly onClickEdit?: () => void;
 }
 
 export const Metric = ({
   children,
+  readOnly = false,
   caption,
   mainResult,
   trendResult,
   fullHeight,
+  onClickEdit,
 }: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
 
@@ -149,7 +184,14 @@ export const Metric = ({
         fullHeight && { height: '100%' },
       ]}
     >
-      <div css={captionStyles}>{caption || '\u00a0'}</div>
+      <div css={headerStyles}>
+        <div css={captionStyles}>{caption || '\u00a0'}</div>
+        {!readOnly && onClickEdit && (
+          <button type="button" css={formatButtonStyles} onClick={onClickEdit}>
+            <Settings2 />
+          </button>
+        )}
+      </div>
       <div>
         <div css={valueStyles(fullHeight ? height : 0)}>
           {mainResult?.result?.type.kind !== 'type-error' &&

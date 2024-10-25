@@ -6,8 +6,11 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
-import { useInsideLayoutContext } from '@decipad/react-contexts';
-import { useComputer } from '@decipad/editor-hooks';
+import {
+  useInsideLayoutContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { useComputer, useEditElement } from '@decipad/editor-hooks';
 import { useEffect, useState } from 'react';
 import { ResultType } from '@decipad/computer-interfaces';
 
@@ -16,6 +19,8 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
   const { id, blockId, comparisonBlockId, color } = element;
 
   const insideLayout = useInsideLayoutContext();
+  const readOnly = useIsEditorReadOnly();
+  const onEdit = useEditElement(element);
 
   const computer = useComputer();
   const mainResult = computer.getBlockIdResult$.use(blockId);
@@ -42,11 +47,13 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
         fullHeight={insideLayout}
       >
         <UIMetric
+          readOnly={readOnly}
           caption={element.caption}
           mainResult={mainResult}
           trendResult={trendResult ?? undefined}
           color={color as AvailableSwatchColor | undefined}
           fullHeight={insideLayout}
+          onClickEdit={onEdit}
         >
           {children}
         </UIMetric>
