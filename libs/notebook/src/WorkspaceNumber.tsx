@@ -5,10 +5,11 @@ import { DataTabWorkspaceResultElement } from '@decipad/editor-types';
 import { useGetNotebookByIdQuery } from '@decipad/graphql-client';
 import { useNotebookRoute } from '@decipad/routing';
 import { assert } from '@decipad/utils';
-import { FC, useEffect } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 
 type WorkspaceNumberProps = {
   workspaceNumberElement: DataTabWorkspaceResultElement;
+  children: ReactNode;
 };
 
 const useWorkspaceNumber = ({

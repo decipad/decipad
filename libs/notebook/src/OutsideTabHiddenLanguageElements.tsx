@@ -8,7 +8,6 @@ import type {
   TabElement,
   DataTabWorkspaceResultElement,
   DataTabValue,
-  DataTabElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
@@ -20,7 +19,12 @@ import {
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import type { PlateEditor } from '@udecode/plate-common';
-import { Plate, getPlugin, isElement } from '@udecode/plate-common';
+import {
+  Plate,
+  PlateContent,
+  getPlugin,
+  isElement,
+} from '@udecode/plate-common';
 import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumber } from './WorkspaceNumber';
 import { EditorController } from '@decipad/notebook-tabs';
@@ -68,18 +72,27 @@ const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
   dataTabEditor,
 }) => {
   return (
-    <Plate<DataTabValue> editor={dataTabEditor}>
-      {dataTabEditor.children
-        .filter(
-          (dataTabChild): dataTabChild is DataTabWorkspaceResultElement =>
-            dataTabChild.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
-        )
-        .map((workspaceNumber) => (
-          <WorkspaceNumber
-            key={workspaceNumber.id}
-            workspaceNumberElement={workspaceNumber}
-          />
-        ))}
+    <Plate<DataTabValue>
+      editor={dataTabEditor}
+      renderElement={({ element, attributes, children }) => {
+        if (element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
+          return <div {...attributes}>{children}</div>;
+        } else {
+          return (
+            <div {...attributes}>
+              <WorkspaceNumber
+                workspaceNumberElement={
+                  element as DataTabWorkspaceResultElement
+                }
+              >
+                {children}
+              </WorkspaceNumber>
+            </div>
+          );
+        }
+      }}
+    >
+      <PlateContent />
     </Plate>
   );
 };

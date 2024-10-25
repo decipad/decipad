@@ -47,7 +47,8 @@ const NOTEBOOK_VARIABLES = 'Notebook Variables';
 
 export const groupByTab = (items: CatalogItems): CatalogGroups => {
   return items.reduce((acc, item) => {
-    if (isFlagEnabled('NAV_SIDEBAR')) {
+    // TODO: remove the false
+    if (false && isFlagEnabled('NAV_SIDEBAR')) {
       // TODO: refactor this when the feature flag is enabled
       if (item.type === 'var') {
         const groupName = find(Object.values(catalogGroups), (cg) =>
@@ -64,6 +65,7 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
       }
       return sortGroup(acc);
     }
+
     if (item.type === 'var' && item.dataTab) {
       if (!acc[NOTEBOOK_VARIABLES]) {
         acc[NOTEBOOK_VARIABLES] = [];
@@ -83,3 +85,4 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
     return sortGroup(acc);
   }, {} as CatalogGroups);
 };
+
