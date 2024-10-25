@@ -42,6 +42,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
         fullHeight={insideLayout}
       >
         <UIMetric
+          caption={element.caption}
           mainResult={mainResult}
           trendResult={trendResult ?? undefined}
           color={color as AvailableSwatchColor | undefined}

@@ -12,6 +12,7 @@ import {
   ProxyColorDropdownField,
   ColorSwatchOrAuto,
   ProxyDropdownField,
+  ProxyStringField,
 } from '../proxy-fields';
 import { ProxyVariableDropdownField } from '../proxy-fields/ProxyVariableDropdownField';
 import { useComputer } from '@decipad/editor-hooks';
@@ -28,11 +29,14 @@ export const metricConfig = {
   match: { type: ELEMENT_METRIC },
   factory: createMultipleNodeProxyFactory({
     mapProperties: (node: MetricElement) => ({
+      caption: node.caption,
       blockId: node.blockId,
       aggregation: node.aggregation,
       color: (node.color ?? 'auto') as ColorSwatchOrAuto,
     }),
     actions: {
+      setCaption: (node: MetricElement, editor: MyEditor, caption: string) =>
+        setNodeProperty(editor, node, 'caption', caption),
       setBlockId: (node: MetricElement, editor: MyEditor, blockId: string) =>
         setNodeProperty(editor, node, 'blockId', blockId),
       setAggregation: (
@@ -124,6 +128,13 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
   return (
     <FormWrapper>
+      <ProxyStringField
+        editor={editor}
+        label="Label"
+        property={properties.caption}
+        onChange={actions.setCaption}
+      />
+
       <ProxyColorDropdownField
         editor={editor}
         label="Metric color"

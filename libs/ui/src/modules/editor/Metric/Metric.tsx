@@ -100,6 +100,7 @@ const hiddenChildrenStyles = css({
 
 interface MetricProps {
   readonly children?: ReactNode;
+  readonly caption: string;
   readonly mainResult?: IdentifiedResult | IdentifiedError;
   readonly trendResult?: ResultType;
   // TODO: Do something with color
@@ -109,6 +110,7 @@ interface MetricProps {
 
 export const Metric = ({
   children,
+  caption,
   mainResult,
   trendResult,
   fullHeight,
@@ -147,7 +149,7 @@ export const Metric = ({
         fullHeight && { height: '100%' },
       ]}
     >
-      <div css={captionStyles}>Revenue per pet</div>
+      <div css={captionStyles}>{caption || '\u00a0'}</div>
       <div>
         <div css={valueStyles(fullHeight ? height : 0)}>
           {mainResult?.result?.type.kind !== 'type-error' &&
