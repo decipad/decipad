@@ -1,14 +1,14 @@
 import type { FC } from 'react';
 import { useRef } from 'react';
-import { type DocSyncEditor } from '@decipad/docsync';
 import type {
-  DataTabElement,
   ElementKind,
   MyEditor,
   MyNode,
   PlateComponent,
   TabElement,
   DataTabWorkspaceResultElement,
+  DataTabValue,
+  DataTabElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
@@ -23,9 +23,10 @@ import type { PlateEditor } from '@udecode/plate-common';
 import { Plate, getPlugin, isElement } from '@udecode/plate-common';
 import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumber } from './WorkspaceNumber';
+import { EditorController } from '@decipad/notebook-tabs';
 
 export interface OutsideTabHiddenLanguageElementsProps {
-  editor: DocSyncEditor;
+  controller: EditorController;
   tabId?: string;
 }
 
@@ -63,10 +64,12 @@ const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
   return null;
 };
 
-const DataTabElements: FC<{ dataTab: DataTabElement }> = ({ dataTab }) => {
+const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
+  dataTabEditor,
+}) => {
   return (
-    <>
-      {dataTab.children
+    <Plate<DataTabValue> editor={dataTabEditor}>
+      {dataTabEditor.children
         .filter(
           (dataTabChild): dataTabChild is DataTabWorkspaceResultElement =>
             dataTabChild.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
@@ -77,7 +80,7 @@ const DataTabElements: FC<{ dataTab: DataTabElement }> = ({ dataTab }) => {
             workspaceNumberElement={workspaceNumber}
           />
         ))}
-    </>
+    </Plate>
   );
 };
 
@@ -104,26 +107,23 @@ const TabElements: FC<{
 
 export const OutsideTabHiddenLanguageElements: FC<
   OutsideTabHiddenLanguageElementsProps
-> = ({ editor, tabId: _tabId }) => {
-  const tabId = _tabId || editor.children[1]?.id;
+> = ({ controller, tabId: _tabId }) => {
+  const tabId = _tabId ?? controller.children[1]?.id;
   if (!tabId) {
     return null;
   }
 
-  const otherTabs = editor.children.filter((c) => c.id !== tabId);
-  const dataTab = editor.children[1];
-
-  console.log(dataTab);
+  const otherTabs = controller.children.filter((c) => c.id !== tabId);
 
   return (
     <div css={outsideTabContainerStyles}>
-      <DataTabElements dataTab={dataTab} />
+      <DataTabElements dataTabEditor={controller.dataTabEditor} />
       {otherTabs.map(
         (tab) =>
           tab.type === ELEMENT_TAB && (
             <TabElements
               key={tab.id}
-              editor={editor.getTabEditor(tabId)}
+              editor={controller.getTabEditor(tabId)}
               tab={tab}
             />
           )

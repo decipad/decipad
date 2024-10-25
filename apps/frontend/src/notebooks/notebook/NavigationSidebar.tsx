@@ -236,6 +236,7 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
           <ul css={{ display: 'flex', flexDirection: 'column' }}>
             {toJsx.map(([id, name, preview]) => (
               <li
+                key={id}
                 css={{
                   backgroundColor: isNumberInNotebook(id)
                     ? cssVar('themeBackgroundDefault')

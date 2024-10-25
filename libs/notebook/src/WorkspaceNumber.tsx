@@ -65,6 +65,6 @@ const useWorkspaceNumber = ({
 export const WorkspaceNumber: FC<WorkspaceNumberProps> = (props) => {
   useWorkspaceNumber(props);
 
-  return null;
+  return <div data-slate-node="element" />;
 };
 

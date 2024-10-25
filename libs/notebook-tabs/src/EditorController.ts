@@ -107,7 +107,8 @@ export class EditorController implements RootEditorController {
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
   private mirrorEditor: PlateEditor<NotebookValue>;
-  private dataTabEditor: PlateEditor<DataTabValue>;
+
+  public dataTabEditor: PlateEditor<DataTabValue>;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -1036,3 +1037,4 @@ export class EditorController implements RootEditorController {
     return undefined;
   }
 }
+
