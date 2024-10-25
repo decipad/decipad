@@ -43,7 +43,6 @@ const useWorkspaceNumber = ({
     decodeResultBuffer(
       new Uint8Array(Buffer.from(myWorkspaceNumber.encoding, 'base64'))
     ).then((result) => {
-      debugger;
       pushResultToComputer(
         computer,
         workspaceNumberElement.id,

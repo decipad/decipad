@@ -73,22 +73,6 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
   );
 };
 
-const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
-  if (isEditing) {
-    return (
-      <footer>
-        Press <HotKey>Esc</HotKey> to dismiss <HotKey>Del</HotKey> to delete
-      </footer>
-    );
-  }
-
-  return (
-    <footer>
-      Press <HotKey>Enter</HotKey> to save <HotKey>Escape</HotKey> to dismiss
-    </footer>
-  );
-};
-
 type DataDrawerType =
   | {
       type: 'edit';
@@ -213,10 +197,24 @@ const DataDrawerButtons: FC<DataDrawerType> = (props) => {
 const DataDrawerHotKeys: FC<DataDrawerType> = (props) => {
   switch (props.type) {
     case 'create':
-      return <HotKeys isEditing={false} />;
+      return (
+        <footer>
+          Press <HotKey>Enter</HotKey> to save <HotKey>Escape</HotKey> to
+          dismiss
+        </footer>
+      );
     case 'edit':
-      return <HotKeys isEditing={true} />;
+      return (
+        <footer>
+          Press <HotKey>Esc</HotKey> to dismiss <HotKey>Del</HotKey> to delete
+        </footer>
+      );
     case 'workspace-number':
+      return (
+        <footer>
+          Press <HotKey>Enter</HotKey> to save
+        </footer>
+      );
     case 'integration-preview':
       return null;
   }

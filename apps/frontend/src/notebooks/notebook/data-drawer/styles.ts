@@ -18,6 +18,17 @@ export const DataDrawerEditor = styled.div({
   color: cssVar('textTitle'),
 });
 
+export const DataDrawerInputWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+
+  paddingRight: '4px',
+  paddingLeft: '6px',
+
+  color: cssVar('iconColorHeavy'),
+});
+
 export const DataDrawerNameWrapper = styled.div(p14Regular, {
   borderRadius: '8px',
   border: `1px solid ${cssVar('borderDefault')}`,
@@ -39,17 +50,11 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     minWidth: '160px',
 
     whiteSpace: 'pre',
-  },
 
-  '> div:last-of-type': {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    paddingRight: '4px',
-    paddingLeft: '6px',
-
-    color: cssVar('iconColorHeavy'),
+    '> input': {
+      background: 'transparent',
+      border: 'none',
+    },
   },
 });
 
@@ -281,3 +286,4 @@ export const DataDrawerContentWrapper = styled.div({
 export const EditVariableContainer = styled.div({
   width: '100%',
 });
+

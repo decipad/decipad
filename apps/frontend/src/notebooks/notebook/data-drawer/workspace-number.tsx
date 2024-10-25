@@ -5,12 +5,18 @@ import {
   WorkspaceNumber as GraphqlWorkspaceNumber,
   useUpsertWorkspaceNumberMutation,
 } from '@decipad/graphql-client';
-import { useResolved } from '@decipad/react-utils';
+import { useResolved, useWindowListener } from '@decipad/react-utils';
 import { useNotebookRoute } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
-import { Button } from '@decipad/ui';
+import { Button, CodeResult, cssVar } from '@decipad/ui';
 import { assert } from '@decipad/utils';
 import { FC, useMemo, useState } from 'react';
+import {
+  DataDrawerCodeWrapper,
+  DataDrawerEditor,
+  DataDrawerNameWrapper,
+} from './styles';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 type WorkspaceNumberProps = {
   workspaceId: string;
@@ -28,12 +34,19 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
   const [workspaceNumberName, setWorkspaceNumberName] = useState(
     workspaceNumber.name
   );
+
   const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
   const toast = useToast();
 
+  const closeDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+
   const result = useResolved(
-    decodeResultBuffer(
-      new Uint8Array(Buffer.from(workspaceNumber.encoding, 'base64'))
+    useMemo(
+      () =>
+        decodeResultBuffer(
+          new Uint8Array(Buffer.from(workspaceNumber.encoding, 'base64'))
+        ),
+      [workspaceNumber.encoding]
     )
   );
 
@@ -54,17 +67,35 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
     });
   };
 
-  return (
-    <>
-      <span>Workspace Number</span>
-      <input
-        value={workspaceNumberName}
-        onChange={(e) => setWorkspaceNumberName(e.target.value)}
-      />
+  useWindowListener('keydown', (e) => {
+    switch (e.key) {
+      case 'Enter':
+        onSaveWorkspaceNumber();
+        break;
+      case 'Escape':
+        closeDataDrawer();
+        break;
+    }
+  });
 
-      <Button onClick={onSaveWorkspaceNumber}>Save</Button>
-      {result && <>{formatResultPreview(result)}</>}
-    </>
+  if (result == null) {
+    return null;
+  }
+
+  return (
+    <DataDrawerEditor spellCheck={false} data-testid="data-drawer-wrapper">
+      <DataDrawerNameWrapper>
+        <div>
+          <input
+            value={workspaceNumberName}
+            onChange={(e) => setWorkspaceNumberName(e.target.value)}
+          />
+        </div>
+      </DataDrawerNameWrapper>
+      <DataDrawerCodeWrapper>
+        <div data-testid="data-drawer">{formatResultPreview(result)}</div>
+      </DataDrawerCodeWrapper>
+    </DataDrawerEditor>
   );
 };
 
