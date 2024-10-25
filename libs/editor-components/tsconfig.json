@@ -64,9 +64,6 @@
     },
     {
       "path": "../language-interfaces"
-    },
-    {
-      "path": "../integration-filters"
     }
   ]
 }

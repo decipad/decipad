@@ -42,7 +42,6 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
-  ELEMENT_FILTER,
   TopLevelValue,
   ELEMENT_LAYOUT,
 } from '@decipad/editor-types';
@@ -793,29 +792,6 @@ export class EditorController implements RootEditorController {
         removeNodes(editor, { at: [0] });
       }
     });
-  }
-
-  // Filters
-  public insertFilter(filter: {
-    filterName: string;
-    column: string;
-    value: string;
-  }): string {
-    const id = nanoid();
-    console.log('mirror editor children', this.mirrorEditor.children);
-    // name: filter.filterName,
-    // column: filter.column,
-    // value: filter.value,
-    this.apply({
-      type: 'insert_node',
-      path: [this.mirrorEditor.children.length],
-      node: {
-        type: ELEMENT_FILTER,
-        id,
-        children: [],
-      },
-    });
-    return id;
   }
 
   // Tabs

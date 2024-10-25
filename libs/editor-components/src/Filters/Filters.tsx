@@ -1,6 +1,6 @@
-import { BlockResult } from '@decipad/computer-interfaces';
+import { BlockResult, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
-import { MyEditor, MyValue } from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION, MyEditor, MyValue } from '@decipad/editor-types';
 import {
   Button,
   cssVar,
@@ -14,17 +14,22 @@ import {
   useNotebookState,
   useNotebookWithIdState,
 } from '@decipad/notebook-state';
-import { FiltersContext, Filter } from '@decipad/integration-filters';
+import { IntegrationTypes } from '@decipad/editor-types';
 import { useNotebookId } from '@decipad/react-contexts';
 import { useEditorState } from '@udecode/plate-common';
 import { useContext, useState } from 'react';
 import { css } from '@emotion/react';
+import { Result, SerializedTypeKind } from '@decipad/language-interfaces';
+import { assert } from '@decipad/utils';
+import { omit } from 'lodash';
 
-const emptyFilter: Filter = {
-  filterName: '',
-  column: '',
-  value: '',
-};
+type DraftFilter = Partial<
+  IntegrationTypes.Filter & {
+    integrationId: string;
+    integrationName: string;
+    columnName: string;
+  }
+>;
 
 const titleStyles = css([
   p13Medium,
@@ -47,29 +52,32 @@ export const Filters = () => {
   const notebookId = useNotebookId();
   const editorState = useEditorState();
   // TODO remove empty filter
-  const [draftFilter, setDraftFilter] = useState<Filter | undefined>(
-    emptyFilter
-  );
-  const { filters, setFilters } = useContext(FiltersContext);
-
-  const controller = useNotebookWithIdState((s) => s.editor);
-
-  const integrationNodes = (editorState.value as MyValue).filter((node) => {
-    return node.type === 'integration-block';
-  });
+  const [draftFilter, setDraftFilter] = useState<DraftFilter>({});
+  const controller = useNotebookWithIdState((s) => s.controller!);
 
   const integrationResults = computer.results$.useWithSelector((results) => {
-    const integrationResults: [string, BlockResult][] = [];
-    Object.values(results.blockResults).forEach((block) => {
-      const integrationNode = integrationNodes.find(
-        ({ id }) => id === block.id
-      );
-      const integrationName = integrationNode?.children[0].text;
-      // Could just check for integrationName, but for clarity...
-      if (integrationNode && integrationName) {
-        integrationResults.push([integrationName, block]);
-      }
-    });
+    const integrationResults: {
+      varName: string;
+      id: string;
+      result: Result.Result<'table'>;
+    }[] = [];
+    Object.values(results.blockResults)
+      .filter((block: BlockResult): block is IdentifiedResult => {
+        return (
+          block.type === 'computer-result' && block.result.type.kind === 'table'
+        );
+      })
+      .forEach((block) => {
+        const integrationName = computer.getSymbolDefinedInBlock(block.id);
+        assert(integrationName != null);
+
+        // Could just check for integrationName, but for clarity...
+        integrationResults.push({
+          id: block.id,
+          varName: integrationName,
+          result: block.result as Result.Result<'table'>,
+        });
+      });
     return integrationResults;
   });
 
@@ -90,7 +98,7 @@ export const Filters = () => {
             placeholder="Name value"
             value={draftFilter.filterName}
             onChange={(text) =>
-              setDraftFilter((draftFilter = emptyFilter) => {
+              setDraftFilter((draftFilter = {}) => {
                 return {
                   ...draftFilter,
                   filterName: text,
@@ -102,28 +110,34 @@ export const Filters = () => {
           {/* TODO: do something with this select */}
           <DropdownField
             label="Column"
-            triggerText={draftFilter?.column || 'Select a column'}
+            triggerText={
+              draftFilter.integrationName && draftFilter.columnName
+                ? `${draftFilter.integrationName}.${draftFilter.columnName}`
+                : 'Select a column'
+            }
           >
-            {integrationResults.flatMap(([integrationName, result]) => {
-              if (result.result?.type.kind !== 'table') {
-                return [];
-              }
-              return result.result?.type?.columnNames.map((colName) => {
-                const columnKey = `${integrationName}.${colName}`;
+            {integrationResults.flatMap(({ varName, id, result }) => {
+              return result.type.columnNames.map((colName) => {
+                const key = `${varName}.${colName}`;
+                const columnId = computer.getVarBlockId(key);
+                assert(columnId != null);
                 return (
                   <MenuItem
-                    key={columnKey}
+                    key={key}
                     onSelect={() =>
-                      setDraftFilter((draftFilter = emptyFilter) => {
+                      setDraftFilter((draftFilter): DraftFilter => {
                         return {
                           ...draftFilter,
-                          column: columnKey,
+                          columnId,
+                          columnName: colName,
+                          integrationName: varName,
+                          integrationId: id,
                         };
                       })
                     }
-                    selected={draftFilter?.column === columnKey}
+                    selected={draftFilter?.columnId === key}
                   >
-                    {columnKey}
+                    {varName}.{colName}
                   </MenuItem>
                 );
               });
@@ -137,7 +151,7 @@ export const Filters = () => {
             placeholder="Filter value"
             value={draftFilter.value}
             onChange={(text) =>
-              setDraftFilter((draftFilter = emptyFilter) => {
+              setDraftFilter((draftFilter) => {
                 return {
                   ...draftFilter,
                   value: text,
@@ -149,10 +163,36 @@ export const Filters = () => {
           <Button
             type="primary"
             onClick={() => {
-              setFilters((filters) => {
-                return [...filters, draftFilter];
+              // TODO add filter to integration
+              const { filterName, columnId, integrationId, value } =
+                draftFilter;
+              // TODO fix this
+              assert(
+                columnId != null &&
+                  integrationId != null &&
+                  value != null &&
+                  filterName != null
+              );
+              const integrationEntry = controller.getEntryFromId(integrationId);
+
+              assert(integrationEntry != null);
+              const [integrationBlock, path] = integrationEntry;
+              assert(integrationBlock.type === ELEMENT_INTEGRATION);
+              const filters: IntegrationTypes.Filter[] = [
+                ...(integrationBlock.filters ?? []),
+                { columnId, filterName, value },
+              ];
+              controller.apply({
+                type: 'set_node',
+                path,
+                properties: omit(integrationBlock, 'children'),
+                // Warning: here be yolo types
+                newProperties: {
+                  ...omit(integrationBlock, 'children'),
+                  filters,
+                },
               });
-              // controller?.insertFilter(draftFilter);
+
               setTimeout(() => {
                 console.log(controller?.children);
               }, 500);

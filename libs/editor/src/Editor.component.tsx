@@ -24,8 +24,6 @@ import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { FiltersContext } from '@decipad/integration-filters';
-import { filter } from 'lodash';
 
 export interface EditorProps {
   notebookId: string;
@@ -134,8 +132,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
     window.dispatchEvent(new Event('hashchange'));
   }
 
-  const { filters } = useContext(FiltersContext);
-
   return (
     <EditorReadOnlyContext.Provider
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
@@ -146,14 +142,15 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
             <EditorLayout>
               {props.titleEditor}
               <div>
-                {filters.map((filter) => {
+                Please give me filters
+                {/* {filters.map((filter) => {
                   return (
                     <>
                       <span>{filter.filterName}</span>{' '}
                       <span>{filter.value}</span>
                     </>
                   );
-                })}
+                })} */}
               </div>
               <div ref={containerRef} className="relative">
                 <BlockLengthSynchronizationProvider editor={editor}>

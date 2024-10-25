@@ -1,6 +1,5 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { Filter, FiltersContext } from '@decipad/integration-filters';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
@@ -142,68 +141,64 @@ export const Notebook: FC = () => {
 
   const editorClientEvents = useEditorClientEvents(notebookId);
 
-  const [filters, setFilters] = useState<Filter[]>([]);
-
   return (
     <NotebookErrorBoundary>
-      <FiltersContext.Provider value={{ filters, setFilters }}>
-        <ClientEventsContext.Provider value={editorClientEvents}>
-          <NotebookPage
-            articleRef={articleRef}
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <Editor notebookId={notebookId} docsync={docsync} />
+      <ClientEventsContext.Provider value={editorClientEvents}>
+        <NotebookPage
+          articleRef={articleRef}
+          notebook={
+            <Suspense fallback={<EditorPlaceholder />}>
+              <Editor notebookId={notebookId} docsync={docsync} />
+            </Suspense>
+          }
+          leftSidebar={
+            isFlagEnabled('NAV_SIDEBAR') ? (
+              <Suspense fallback={<NotebookListPlaceholder />}>
+                <NavigationSidebar {...props} />
               </Suspense>
-            }
-            leftSidebar={
-              isFlagEnabled('NAV_SIDEBAR') ? (
-                <Suspense fallback={<NotebookListPlaceholder />}>
-                  <NavigationSidebar {...props} />
-                </Suspense>
-              ) : null
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <Topbar {...props} />
-              </Suspense>
-            }
-            sidebar={
-              <Suspense>
-                <Sidebar {...props} />
-              </Suspense>
-            }
-            tabs={
-              !isEmbed && docsync ? (
-                <Tabs
-                  notebookId={notebookId}
-                  controller={docsync}
-                  docsync={docsync}
-                />
-              ) : null
-            }
-            dataDrawer={<DataDrawer />}
-            isEmbed={isEmbed}
-            isReadOnly={docsync?.isReadOnly}
-            permission={notebookMetadaData?.getPadById?.myPermissionType}
-          />
-          <Suspense>
-            {isBuyCreditsModalOpen && (
-              <AddCreditsModal
-                closeAction={() => setIsBuyCreditsModalOpen(false)}
+            ) : null
+          }
+          topbar={
+            <Suspense fallback={<TopbarPlaceholder />}>
+              <Topbar {...props} />
+            </Suspense>
+          }
+          sidebar={
+            <Suspense>
+              <Sidebar {...props} />
+            </Suspense>
+          }
+          tabs={
+            !isEmbed && docsync ? (
+              <Tabs
+                notebookId={notebookId}
+                controller={docsync}
+                docsync={docsync}
               />
-            )}
-            {isUpgradeWorkspaceModalOpen && (
-              <PaywallModal
-                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-                workspaceId={workspaceInfo.id ?? ''}
-                hasFreeWorkspaceSlot={false}
-                currentPlan={workspaceInfo.plan ?? undefined}
-                isCreatingNewWorkspace={false}
-              />
-            )}
-          </Suspense>
-        </ClientEventsContext.Provider>
-      </FiltersContext.Provider>
+            ) : null
+          }
+          dataDrawer={<DataDrawer />}
+          isEmbed={isEmbed}
+          isReadOnly={docsync?.isReadOnly}
+          permission={notebookMetadaData?.getPadById?.myPermissionType}
+        />
+        <Suspense>
+          {isBuyCreditsModalOpen && (
+            <AddCreditsModal
+              closeAction={() => setIsBuyCreditsModalOpen(false)}
+            />
+          )}
+          {isUpgradeWorkspaceModalOpen && (
+            <PaywallModal
+              onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+              workspaceId={workspaceInfo.id ?? ''}
+              hasFreeWorkspaceSlot={false}
+              currentPlan={workspaceInfo.plan ?? undefined}
+              isCreatingNewWorkspace={false}
+            />
+          )}
+        </Suspense>
+      </ClientEventsContext.Provider>
       {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}
       {canUseDom &&

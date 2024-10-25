@@ -65,9 +65,6 @@
     },
     {
       "path": "../../libs/client-env"
-    },
-    {
-      "path": "../../libs/integration-filters"
     }
   ]
 }

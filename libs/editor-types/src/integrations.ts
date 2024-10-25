@@ -5,6 +5,12 @@ import type {
   ELEMENT_INTEGRATION,
 } from '.';
 
+export type Filter = {
+  filterName: string;
+  columnId: string;
+  value: string;
+};
+
 export interface CodeBlockIntegration {
   type: 'codeconnection';
   code: string;
@@ -71,4 +77,6 @@ export interface IntegrationBlock<
   integrationType: Extract<IntegrationTypes, { type: T }>;
 
   hideResult?: boolean;
+
+  filters?: Filter[];
 }
