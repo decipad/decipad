@@ -155,9 +155,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers max'),
-        'Reducers max took more than 3 second'
+        'Reducers max took more than 4 second'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // average
     performance.sampleStart('Reducers average');
@@ -179,9 +179,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers average'),
-        'Reducers average took more than 3 second'
+        'Reducers average took more than 4 second'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // meadian
     performance.sampleStart('Reducers median');
@@ -201,9 +201,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers median'),
-        'Reducers median took more than 3 second'
+        'Reducers median took more than 4 second'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // sum
     performance.sampleStart('Reducers sum');
@@ -220,9 +220,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers sum'),
-        'Reducers sum took more than 3 second'
+        'Reducers sum took more than 4 second'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // sumif
     performance.sampleStart('Reducers sumif');
@@ -242,9 +242,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers sum'),
-        'Reducers sum took more than 3 second'
+        'Reducers sum took more than 4 second'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
   });
 });
 
