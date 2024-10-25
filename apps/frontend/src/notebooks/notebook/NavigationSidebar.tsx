@@ -56,6 +56,16 @@ type DefinedNavigationSidebarProps = NavigationSidebarProps & {
   workspaceNumbers: Array<WorkspaceNumber>;
 };
 
+//
+// TODO:
+//
+// Lots of graphql requests here. They will waterfall.
+//  1. Merge them into one request that contains all the info we need.
+//  2. Seperate into seperate components with difference suspense barriers.
+//
+// Without this, we will get a very long cascading loading animation.
+//
+
 const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   notebookId,
   workspaceId,
@@ -68,10 +78,12 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   const [result] = useGetWorkspacesWithSharedNotebooksQuery();
   const { data, fetching } = result;
   const isFetching = fetching || !data;
+
   const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
     variables: { workspaceId },
     pause: !workspaceId,
   });
+
   const itemsTypesForNumberCatalog = ['var'];
 
   const onDragStart = useMemo(
