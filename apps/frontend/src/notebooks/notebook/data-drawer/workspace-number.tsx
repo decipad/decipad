@@ -10,7 +10,7 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import { Button, CodeResult, cssVar } from '@decipad/ui';
 import { assert } from '@decipad/utils';
-import { FC, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import {
   DataDrawerCodeWrapper,
   DataDrawerEditor,
@@ -34,6 +34,10 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
   const [workspaceNumberName, setWorkspaceNumberName] = useState(
     workspaceNumber.name
   );
+
+  useEffect(() => {
+    setWorkspaceNumberName(workspaceNumber.name);
+  }, [workspaceNumber.name]);
 
   const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
   const toast = useToast();

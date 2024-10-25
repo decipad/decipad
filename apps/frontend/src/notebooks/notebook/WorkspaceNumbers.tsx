@@ -35,9 +35,9 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
   name,
   formattedResult,
 }) => {
-  const setWorkspaceNumber = useNotebookWithIdState(
-    (s) => () => s.setWorkspaceNumber(id)
-  );
+  const setWorkspaceNumber = useNotebookWithIdState((s) => () => {
+    s.setWorkspaceNumber(id);
+  });
 
   const isNumberInNotebook = useSyncExternalStore(
     (listener) => () => {
@@ -49,15 +49,13 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
         sub.unsubscribe();
       };
     },
-    () => {
-      debugger;
-      return controller.children[DATA_TAB_INDEX].children
+    () =>
+      controller.children[DATA_TAB_INDEX].children
         .filter(
           (c): c is DataTabWorkspaceResultElement =>
             c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
         )
-        .some((c) => c.workspaceResultId === id);
-    }
+        .some((c) => c.workspaceResultId === id)
   );
 
   const onUseNumber = (): void => {
@@ -107,7 +105,7 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
     );
   } else {
     return (
-      <li>
+      <li onClick={setWorkspaceNumber}>
         <span>{name}</span>
         <span>
           <span>{formattedResult}</span>
