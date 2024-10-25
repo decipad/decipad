@@ -18,6 +18,8 @@ import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import {
   useGetNotebookByIdQuery,
+  useGetWorkspaceNotebooksQuery,
+  useGetWorkspacesWithSharedNotebooksQuery,
   WorkspaceNumber,
   WorkspaceSwitcherWorkspaceFragment,
 } from '@decipad/graphql-client';
@@ -29,11 +31,16 @@ import {
 } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
-import { Button, cssVar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { assert, noop } from '@decipad/utils';
+import { assert } from '@decipad/utils';
 import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import { nanoid } from 'nanoid';
+import { Button, cssVar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import {
+  SQLBlockIntegration,
+  IntegrationTypes,
+} from 'libs/editor-types/src/integrations';
 import { FC, useCallback, useMemo, useState } from 'react';
+import { ErrorBoundary } from '@sentry/react';
 
 type NavigationSidebarProps = {
   notebookId: string;
@@ -54,10 +61,19 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   workspaceId,
   workspaces,
   actions,
-  editor,
   controller,
+  editor,
   workspaceNumbers,
 }) => {
+  const [result] = useGetWorkspacesWithSharedNotebooksQuery();
+  const { data, fetching } = result;
+  const isFetching = fetching || !data;
+  const [wsNotebookResult] = useGetWorkspaceNotebooksQuery({
+    variables: { workspaceId },
+    pause: !workspaceId,
+  });
+  const itemsTypesForNumberCatalog = ['var'];
+
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
     [editor]
@@ -77,15 +93,43 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
     [editor, controller]
   );
 
-  const items = computer.getNamesDefined$.useWithSelectorDebounced(
-    catalogDebounceTimeMs,
-    useCallback(
-      (_items: AutocompleteName[]) => {
-        return catalog(selectCatalogNames(_items).map(toVar));
-      },
-      [catalog]
+  const items = computer.getNamesDefined$
+    .useWithSelectorDebounced(
+      catalogDebounceTimeMs,
+      useCallback(
+        (_items: AutocompleteName[]) => {
+          const mappedItems = _items.map((_item) => {
+            let integrationProvider;
+            const elementFromBlockId = controller.findNodeById(_item.blockId!);
+            if (elementFromBlockId?.integrationType) {
+              const integType = (
+                elementFromBlockId.integrationType as IntegrationTypes
+              ).type;
+
+              if (integType === 'mysql') {
+                integrationProvider = (
+                  elementFromBlockId.integrationType as SQLBlockIntegration
+                ).provider;
+              }
+            }
+
+            return {
+              ..._item,
+              blockType: elementFromBlockId?.type,
+              integrationProvider,
+            };
+          });
+
+          return catalog(selectCatalogNames(mappedItems).map(toVar));
+        },
+        [catalog, controller]
+      )
     )
-  );
+    .filter((item) => itemsTypesForNumberCatalog.includes(item.type));
+
+  const sections = data?.workspaces?.find(
+    (workspace) => workspace.id === workspaceId
+  )?.sections;
 
   const [search, setSearch] = useState('');
 
@@ -96,6 +140,13 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
       ),
     [items, search]
   );
+
+  const filteredNotebooks = useMemo(() => {
+    const workspaceNotebooks = wsNotebookResult.data?.pads.items || [];
+    return workspaceNotebooks.filter((nb) =>
+      nb.name.toLowerCase().includes(search)
+    );
+  }, [search, wsNotebookResult.data?.pads.items]);
 
   const groupedItems = useMemo(
     () => groupByTab(filteredItems),
@@ -155,46 +206,51 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   };
 
   return (
-    <NavigationComponentSidebar
-      notebookId={notebookId}
-      workspaceId={workspaceId}
-      items={filteredItems}
-      search={search}
-      setSearch={setSearch}
-      workspaces={workspaces}
-      actions={actions}
-      toggleAddNewVariable={setAddVariable}
-    >
-      {toJsx && (
-        <ul css={{ display: 'flex', flexDirection: 'column' }}>
-          {toJsx.map(([id, name, preview]) => (
-            <li
-              css={{
-                backgroundColor: isNumberInNotebook(id)
-                  ? cssVar('themeBackgroundDefault')
-                  : 'unset',
-              }}
-              onClick={
-                isNumberInNotebook(id)
-                  ? () => setWorkspaceNumber(id)
-                  : undefined
-              }
-            >
-              {name} {preview}
-              {!isNumberInNotebook(id) && (
-                <Button onClick={() => onUseNumber(id)}>Import</Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      <UINumberCatalog
-        items={groupedItems}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-        editVariable={setEditingVariable}
-      />
-    </NavigationComponentSidebar>
+    <ErrorBoundary fallback={<>Could not get notebook list</>}>
+      <NavigationComponentSidebar
+        notebookId={notebookId}
+        workspaceId={workspaceId}
+        items={filteredItems}
+        search={search}
+        setSearch={setSearch}
+        workspaces={workspaces}
+        actions={actions}
+        toggleAddNewVariable={setAddVariable}
+        isFetching={isFetching}
+        sections={sections ?? []}
+        workspaceNotebooks={filteredNotebooks}
+      >
+        {toJsx && (
+          <ul css={{ display: 'flex', flexDirection: 'column' }}>
+            {toJsx.map(([id, name, preview]) => (
+              <li
+                css={{
+                  backgroundColor: isNumberInNotebook(id)
+                    ? cssVar('themeBackgroundDefault')
+                    : 'unset',
+                }}
+                onClick={
+                  isNumberInNotebook(id)
+                    ? () => setWorkspaceNumber(id)
+                    : undefined
+                }
+              >
+                {name} {preview}
+                {!isNumberInNotebook(id) && (
+                  <Button onClick={() => onUseNumber(id)}>Import</Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <UINumberCatalog
+          items={groupedItems}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          editVariable={setEditingVariable}
+        />
+      </NavigationComponentSidebar>
+    </ErrorBoundary>
   );
 };
 
