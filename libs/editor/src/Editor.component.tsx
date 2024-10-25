@@ -24,6 +24,7 @@ import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { tdMaxWidth } from 'libs/ui/src/styles/table';
 
 export interface EditorProps {
   notebookId: string;
@@ -68,6 +69,55 @@ const InsidePlate = ({
   </>
 );
 
+const Filters = () => {
+  const controller = useNotebookWithIdState((s) => s.editor);
+  if (!controller) return <></>;
+  const [children, setChildren] = useState(controller.children);
+
+  // HACK replace this!
+  useEffect(() => {
+    setTimeout(() => {
+      setChildren(controller.children);
+    }, 100);
+  });
+
+  const filters = children.flatMap((child) => {
+    if (child.type !== 'tab') return [];
+    return child.children.flatMap((grandchild) => {
+      if (grandchild.type !== 'integration-block') return [];
+      return grandchild.filters || [];
+    });
+  });
+
+  // loop over tabs
+  return (
+    <div
+      style={{
+        maxWidth: 620,
+        margin: '0 auto',
+      }}
+    >
+      {filters.map((filter) => {
+        return (
+          <div
+            style={{
+              display: 'inline-block',
+              marginRight: '10px',
+              marginBottom: '10px',
+              background: 'red',
+            }}
+          >
+            <span style={{ display: 'inline-block', padding: 5 }}>
+              {filter.filterName}
+            </span>
+            <span style={{ background: 'blue' }}>{filter.value}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   const { editor, readOnly, workspaceId, notebookId, children } = props;
 
@@ -107,6 +157,10 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
     0
   );
 
+  useEffect(() => {
+    console.log('change happening');
+  }, [onChange]);
+
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
   const computer = useComputer();
@@ -142,15 +196,7 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
             <EditorLayout>
               {props.titleEditor}
               <div>
-                Please give me filters
-                {/* {filters.map((filter) => {
-                  return (
-                    <>
-                      <span>{filter.filterName}</span>{' '}
-                      <span>{filter.value}</span>
-                    </>
-                  );
-                })} */}
+                <Filters />
               </div>
               <div ref={containerRef} className="relative">
                 <BlockLengthSynchronizationProvider editor={editor}>

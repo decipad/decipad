@@ -75,7 +75,6 @@ export const IntegrationBlock: PlateComponent = ({
   const readOnly = useIsEditorReadOnly();
 
   const result = computer.getBlockIdResult$.use(element.id!)?.result;
-  console.log('computer.getBlockIdResult$.use(element.id!)?.result', result);
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -130,7 +129,6 @@ export const IntegrationBlock: PlateComponent = ({
   const track = useClientEvents();
   const { queries } = useResourceUsage();
 
-  console.log('element', element);
   const handleClick = async () => {
     if (queries.hasReachedLimit) return;
 
