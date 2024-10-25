@@ -4,21 +4,120 @@ import {
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from '@decipad/editor-types';
 import { formatResultPreview } from '@decipad/format';
-import { WorkspaceNumber } from '@decipad/graphql-client';
+import { WorkspaceNumber as GraphqlWorkspaceNumber } from '@decipad/graphql-client';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
-import { Button, cssVar } from '@decipad/ui';
-import { assert } from '@decipad/utils';
+import { cssVar } from '@decipad/ui';
 import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import { nanoid } from 'nanoid';
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useSyncExternalStore } from 'react';
 import { WorkspaceNumbersWrapper } from './styles';
 import { Add, Trash } from 'libs/ui/src/icons';
+import { filter } from 'rxjs';
+
+type WorkspaceNumberProps = {
+  controller: EditorController;
+
+  id: string;
+  name: string;
+  formattedResult: string;
+};
 
 type WorkspaceNumbersProps = {
   controller: EditorController;
-  workspaceNumbers: Array<WorkspaceNumber>;
+  workspaceNumbers: Array<GraphqlWorkspaceNumber>;
+};
+
+const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
+  controller,
+  id,
+  name,
+  formattedResult,
+}) => {
+  const setWorkspaceNumber = useNotebookWithIdState(
+    (s) => () => s.setWorkspaceNumber(id)
+  );
+
+  const isNumberInNotebook = useSyncExternalStore(
+    (listener) => () => {
+      const sub = controller.events
+        .pipe(filter((e) => e.type === 'data-tab-change'))
+        .subscribe(listener);
+
+      return () => {
+        sub.unsubscribe();
+      };
+    },
+    () => {
+      debugger;
+      return controller.children[DATA_TAB_INDEX].children
+        .filter(
+          (c): c is DataTabWorkspaceResultElement =>
+            c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
+        )
+        .some((c) => c.workspaceResultId === id);
+    }
+  );
+
+  const onUseNumber = (): void => {
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: nanoid(),
+        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+        workspaceResultId: id,
+        children: [{ text: '' }],
+      } satisfies DataTabWorkspaceResultElement,
+      path: [DATA_TAB_INDEX, 0],
+    });
+  };
+
+  const onRemoveNumber = (): void => {
+    const index = controller.children[DATA_TAB_INDEX].children
+      .filter(
+        (element): element is DataTabWorkspaceResultElement =>
+          element.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
+      )
+      .findIndex((element) => element.workspaceResultId === id);
+
+    controller.apply({
+      type: 'remove_node',
+      node: controller.children[DATA_TAB_INDEX].children[index],
+      path: [DATA_TAB_INDEX, index],
+    });
+  };
+
+  if (isNumberInNotebook) {
+    return (
+      <li
+        style={{
+          backgroundColor: cssVar('themeBackgroundDefault'),
+        }}
+        onClick={setWorkspaceNumber}
+      >
+        <span>{name}</span>
+        <span>
+          <span>{formattedResult}</span>
+          <span onClick={onRemoveNumber}>
+            <Trash />
+          </span>
+        </span>
+      </li>
+    );
+  } else {
+    return (
+      <li>
+        <span>{name}</span>
+        <span>
+          <span>{formattedResult}</span>
+          <span onClick={onUseNumber}>
+            <Add />
+          </span>
+        </span>
+      </li>
+    );
+  }
 };
 
 export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
@@ -46,52 +145,6 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     }, [workspaceNumbers])
   );
 
-  const isNumberInNotebook = (workspaceNumberId: string): boolean => {
-    return controller.children[DATA_TAB_INDEX].children
-      .filter(
-        (c): c is DataTabWorkspaceResultElement =>
-          c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
-      )
-      .some((c) => c.workspaceResultId === workspaceNumberId);
-  };
-
-  const setWorkspaceNumber = useNotebookWithIdState(
-    (s) => s.setWorkspaceNumber
-  );
-
-  const onUseNumber = (workspaceNumberId: string): void => {
-    const number = workspaceNumbers.find(
-      (number) => number.id === workspaceNumberId
-    );
-    assert(number != null);
-
-    controller.apply({
-      type: 'insert_node',
-      node: {
-        id: nanoid(),
-        type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-        workspaceResultId: number.id,
-        children: [{ text: '' }],
-      } satisfies DataTabWorkspaceResultElement,
-      path: [DATA_TAB_INDEX, 0],
-    });
-  };
-
-  const onRemoveNumber = (workspaceNumberId: string): void => {
-    const index = controller.children[DATA_TAB_INDEX].children
-      .filter(
-        (element): element is DataTabWorkspaceResultElement =>
-          element.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
-      )
-      .findIndex((element) => element.workspaceResultId === workspaceNumberId);
-
-    controller.apply({
-      type: 'remove_node',
-      node: controller.children[DATA_TAB_INDEX].children[index],
-      path: [DATA_TAB_INDEX, index],
-    });
-  };
-
   if (toJsx == null) {
     return null;
   }
@@ -101,29 +154,13 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
       <p>Workspace Numbers</p>
       <ul>
         {toJsx.map(([id, name, preview]) => (
-          <li
+          <WorkspaceNumber
             key={id}
-            style={{
-              backgroundColor: isNumberInNotebook(id)
-                ? cssVar('themeBackgroundDefault')
-                : 'unset',
-            }}
-            onClick={
-              isNumberInNotebook(id) ? () => setWorkspaceNumber(id) : undefined
-            }
-          >
-            <span>{name}</span>
-            <span>
-              <span>{preview}</span>
-              <span
-                onClick={() =>
-                  isNumberInNotebook(id) ? onUseNumber(id) : onRemoveNumber(id)
-                }
-              >
-                {isNumberInNotebook(id) ? <Trash /> : <Add />}
-              </span>
-            </span>
-          </li>
+            id={id}
+            name={name}
+            formattedResult={preview}
+            controller={controller}
+          />
         ))}
       </ul>
     </WorkspaceNumbersWrapper>

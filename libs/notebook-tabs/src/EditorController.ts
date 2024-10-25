@@ -238,6 +238,8 @@ export class EditorController implements RootEditorController {
         this.events.next({ type: 'any-change', op });
 
         apply(op);
+
+        this.events.next({ type: 'data-tab-change', op });
         return;
       }
 
