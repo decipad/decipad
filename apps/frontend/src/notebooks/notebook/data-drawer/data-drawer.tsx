@@ -1,4 +1,12 @@
-import { FC, memo, ReactNode, RefObject, useEffect, useMemo, useRef } from 'react';
+import {
+  FC,
+  memo,
+  ReactNode,
+  RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -83,17 +91,17 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
 
 type DataDrawerType =
   | {
-    type: 'edit';
-    onClose: () => void;
-    variableId: string;
-  }
+      type: 'edit';
+      onClose: () => void;
+      variableId: string;
+    }
   | {
-    type: 'create';
-    onClose: () => void;
-  }
+      type: 'create';
+      onClose: () => void;
+    }
   | {
-    type: 'integration-preview';
-  };
+      type: 'integration-preview';
+    };
 
 const DataDrawerVariableButtons: FC<
   Extract<DataDrawerType, { type: 'edit' | 'create' }>

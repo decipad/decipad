@@ -16,7 +16,13 @@ import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
-import { ArrowBack2, CaretDown, CaretRight, Close, MagnifyingGlass } from 'libs/ui/src/icons';
+import {
+  ArrowBack2,
+  CaretDown,
+  CaretRight,
+  Close,
+  MagnifyingGlass,
+} from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Connection } from './Connection';
@@ -246,9 +252,7 @@ const ActiveDataSets: FC<{
   dataSets: Dataset[];
   onSelectDataset: (_dataset: Dataset) => void;
 }> = ({ dataSets, onSelectDataset }) => {
-  const [open, setOpen] = useState(() =>
-    dataSets.length < 8
-  );
+  const [open, setOpen] = useState(() => dataSets.length < 8);
   return (
     <Collapsible.Root asChild open={open} onOpenChange={setOpen}>
       <ActiveDataSetsWrapper>
@@ -256,7 +260,6 @@ const ActiveDataSets: FC<{
           {open ? <CaretDown /> : <CaretRight />}
           <p>Active Datasets</p>
           <Badge styles={DatasetBadge}>{dataSets.length}</Badge>
-
         </Collapsible.CollapsibleTrigger>
         <Collapsible.Content>
           {dataSets.map((set) => (
@@ -270,10 +273,11 @@ const ActiveDataSets: FC<{
               }
               enabled={true}
               onExecute={() => onSelectDataset(set)}
-              description={`Size: ${set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-                }MB`}
+              description={`Size: ${
+                set.type === 'attachment'
+                  ? Math.round(set.dataset.fileSize / 100_000) / 10
+                  : '0'
+              }MB`}
             />
           ))}
         </Collapsible.Content>
