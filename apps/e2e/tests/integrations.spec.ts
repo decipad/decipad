@@ -519,7 +519,7 @@ test('Can add secrets to workspace', async ({ testUser }) => {
   });
 
   await test.step('Clicking code secrets shows the code secrets UI, and allows user to add.', async () => {
-    await page.getByText('API Secrets"').click();
+    await page.getByText('API Secrets').click();
     await page.getByTestId('input-secret-name').fill('MySecret');
     await page.getByTestId('input-secret-value').fill('123');
     await page.getByTestId('add-secret-button').click();
