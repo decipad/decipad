@@ -1,8 +1,13 @@
-import type { DeciNumberBase } from '@decipad/number';
+import type { DeciNumber, DeciNumberBase } from '@decipad/number';
 import { ONE } from '@decipad/number';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { Type, Value } from '@decipad/language-types';
+import {
+  getResultGenerator,
+  Type,
+  Value,
+  serializeType,
+} from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { coerceToFraction } from '../utils/coerceToFraction';
@@ -10,6 +15,11 @@ import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import type { FullBuiltinSpec } from '../types';
 import { binopBuiltin } from '../utils/binopBuiltin';
 import { binopFunctor } from '../utils/binopFunctor';
+import {
+  computeBackendSingleton,
+  serializeResult,
+  deserializeResult,
+} from '@decipad/compute-backend-js';
 
 const addPrimitive = async (
   n1: Result.OneResult,
@@ -22,11 +32,49 @@ const addPrimitive = async (
 
   return coerceToFraction(n1).add(coerceToFraction(n2));
 };
-
+/*
+(result) => {
+          return Value.LeanColumn.fromGeneratorAndType(getResultGenerator(result.value), result.type, result.meta)
+        },
+*/
 export const add: FullBuiltinSpec = overloadBuiltin(
   '+',
   2,
   [
+    {
+      argCount: 2,
+      argCardinalities: [[2, 2]],
+      functor: async ([a, b]) => {
+        return (await a.reducedToLowest()).sameAs(b.reducedToLowest());
+      },
+      fnValues: async ([a, b], [aType, bType]) => {
+        const newA = Value.getColumnLike(a);
+        const newB = Value.getColumnLike(b);
+
+        const aSer = await serializeResult({
+          type: serializeType(aType),
+          value: await newA.getData(),
+        });
+        const bSer = await serializeResult({
+          type: serializeType(bType),
+          value: await newB.getData(),
+        });
+
+        const addCol = computeBackendSingleton.computeBackend.add_results(
+          aSer,
+          bSer
+        );
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const deserializedResult = deserializeResult(addCol as any);
+
+        return Value.LeanColumn.fromGeneratorAndType(
+          getResultGenerator(deserializedResult.value),
+          deserializedResult.type,
+          deserializedResult.meta
+        );
+      },
+    },
     ...binopBuiltin('+', {
       primitiveFunctor: binopFunctor,
       primitiveReverseFunctor: binopFunctor,

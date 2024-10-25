@@ -310,6 +310,12 @@ impl ComputeBackend {
         serialize_result(s.median())
     }
 
+    pub fn add_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+        let a = deserialize_result(res_a).unwrap();
+        let b = deserialize_result(res_b).unwrap();
+        serialize_result(a + b)
+    }
+
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
         let res = deserialize_result(result);
         log(&format!("{:?}", res));
