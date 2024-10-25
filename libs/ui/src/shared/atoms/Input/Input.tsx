@@ -12,6 +12,7 @@ import { FC, HTMLProps, useId } from 'react';
 export interface InputProps extends HTMLProps<HTMLInputElement> {
   variant?: 'small' | 'regular';
   label?: string;
+  onChangeValue?: (value: string) => void,
 }
 
 const commonStyles = css(p14Regular, {
@@ -49,7 +50,7 @@ const variantStyles: {
 const labelStyle = css(inputLabel, { marginBottom: 0 });
 
 export const Input: FC<InputProps> = (props) => {
-  const { variant = 'regular', label } = props;
+  const { variant = 'regular', label, onChange, onChangeValue } = props;
   const defaultId = `input-${useId()}`;
   const id = props.id ?? defaultId;
   return (
@@ -59,7 +60,11 @@ export const Input: FC<InputProps> = (props) => {
           {label}
         </label>
       )}
-      <input css={variantStyles[variant]} {...props} id={id} />
+      <input css={variantStyles[variant]} {...props} onChange={(e) => {
+        onChange && onChange(e);
+        onChangeValue && onChangeValue(e.currentTarget.value);
+
+      }} id={id} />
     </>
   );
 };
