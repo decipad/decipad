@@ -55,6 +55,9 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
             const range = GSheetRunner.parseRange(value);
             if (!range) return;
             runner.setOptions({
+              runner: {
+                range: value,
+              },
               importer: { ...runner.options.importer, range },
             });
             run();
