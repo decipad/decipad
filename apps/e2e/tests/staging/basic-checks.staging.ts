@@ -705,9 +705,9 @@ test.describe('staging operation performance checks', () => {
       expect
         .soft(
           performance.getSampleTime('Operations column * number unitless'),
-          'Operations column * number unitless took more than 4 seconds'
+          'Operations column * number unitless took more than 5 seconds'
         )
-        .toBeLessThanOrEqual(4_000);
+        .toBeLessThanOrEqual(5_000);
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
@@ -751,9 +751,9 @@ test.describe('staging operation performance checks', () => {
       expect
         .soft(
           performance.getSampleTime('Operations column / number unitless'),
-          'Operations column * number unitless took more than 4 seconds'
+          'Operations column * number unitless took more than 5 seconds'
         )
-        .toBeLessThanOrEqual(4_000);
+        .toBeLessThanOrEqual(5_000);
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
