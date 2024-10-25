@@ -93,12 +93,6 @@ export const numberCatalogListStyles = css(p14Medium, {
   cursor: 'grab',
   minWidth: 0,
   minHeight: 0,
-  // '&:hover': {
-  //   'span:last-child span:last-child': {
-  //     opacity: 1,
-  //     cursor: 'pointer',
-  //   },
-  // },
 });
 
 export const showLinkArrowStyles = css({

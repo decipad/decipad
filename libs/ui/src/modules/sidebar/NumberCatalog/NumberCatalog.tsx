@@ -100,7 +100,7 @@ export const NumberCatalog = ({
           {Object.keys(items).map((tab) => (
             <div key={tab} css={groupStyles}>
               {Object.keys(items).length > 1 && (
-                <span css={groupHeadingStyles}>{tab}:</span>
+                <span css={groupHeadingStyles}>{tab}</span>
               )}
               {items[tab].map((item, index) => {
                 if (item.type === 'h2' || item.type === 'h3') {
