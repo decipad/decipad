@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { ConnectionProps } from '../types';
-import { Divider, Input, UIGoogleSheetConnection } from '@decipad/ui';
+import { Divider, Input, Link, UIGoogleSheetConnection } from '@decipad/ui';
 import { SheetSelector } from './Subsheets';
 import { Loading, OAuthConnections } from '../shared';
 import { FromUrl } from './FromUrl';
@@ -14,14 +14,29 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
   const { runner } = props;
 
   const run = debounce(() => {
+    try {
+      runner.assertedOptions();
+    } catch {
+      return;
+    }
     props.onRun();
   }, 600);
 
   return (
     <UIGoogleSheetConnection>
+      <p>
+        See our documentation for more information on connecting your data.
+        <Link
+          color="plain"
+          href="https://app.decipad.com/docs/integrations/google-sheets"
+        >
+          Check our docs
+        </Link>
+      </p>
+      <h3>Select connection</h3>
       <OAuthConnections
         {...props}
-        label="Select GSheet Connection"
+        label="Select Connection"
         provider="gsheets"
       />
       <SheetSelector {...props} />
@@ -31,7 +46,8 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
       <Divider />
       <InputsWrapper>
         <Input
-          label="Range"
+          label="Input cell range (optional)"
+          placeholder="e.g A1:D40"
           variant="small"
           pattern="([A-z]+\d+):([A-z]+\d+)"
           onChange={(v) => {
@@ -50,8 +66,10 @@ export const GoogleSheetConnection: FC<ConnectionProps> = (props) => {
 };
 
 const InputsWrapper = styled.section({
-  display: 'grid',
-  gridTemplateColumns: 'max-content 1fr',
-  alignItems: 'center',
+  // display: 'grid',
+  // gridTemplateColumns: 'max-content 1fr',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
   gap: '8px',
 });
