@@ -1,4 +1,4 @@
-import { cssVar, p12Medium, p14Medium } from '@decipad/ui';
+import { cssVar, cssVarHex, p12Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
@@ -102,6 +102,12 @@ export const DatasetCollapsibleTrigger = css(p14Medium, {
   '& > *:last-child': {
     marginLeft: '8px',
   },
+});
+export const DatasetBadge = css({
+  marginTop: '1px',
+  lineHeight: 'normal',
+  padding: '0.1em 0.4em',
+  backgroundColor: cssVar('backgroundHeavy'),
 });
 
 export const AllServicesWrapper = styled.div({

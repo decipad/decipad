@@ -30,6 +30,7 @@ import {
   ActiveDataSetsWrapper,
   AllServicesWrapper,
   DataDrawerButtonWrapper,
+  DatasetBadge,
   DatasetCollapsibleTrigger,
   PreviewActionsWrapper,
 } from './styles';
@@ -254,7 +255,7 @@ const ActiveDataSets: FC<{
         <Collapsible.CollapsibleTrigger css={DatasetCollapsibleTrigger}>
           {open ? <CaretDown /> : <CaretRight />}
           <p>Active Datasets</p>
-          <Badge>{dataSets.length}</Badge>
+          <Badge styles={DatasetBadge}>{dataSets.length}</Badge>
 
         </Collapsible.CollapsibleTrigger>
         <Collapsible.Content>
