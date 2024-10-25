@@ -472,10 +472,7 @@ export async function pasteHtmlIntoCell(
     Object.assign(event, {
       inputType: 'insertFromPaste',
       dataTransfer: {
-        getData: (type: string) => {
-          if (type === 'text/html') return html;
-          return '';
-        },
+        getData: (type: string) => (type === 'text/html' ? html : ''),
         types: ['text/plain', 'text/html'],
         constructor: { name: 'DataTransfer' },
       },
@@ -504,7 +501,7 @@ export async function pastePlainTextIntoCell(
 
     Object.assign(event, {
       clipboardData: {
-        getData: () => text,
+        getData: (type: string) => (type === 'text/plain' ? text : ''),
         types: ['text/plain'],
       },
     });
@@ -517,10 +514,12 @@ export async function pastePlainTextIntoCell(
 
 export async function downloadTableCSV(page: Page, tableName?: string) {
   await getTableOrPage(page, tableName).getByTestId('drag-handle').click();
-  const [, download] = await Promise.all([
-    page.getByText('Download as CSV').first().click(),
-    page.waitForEvent('download'),
-  ]);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByText('Download as CSV').first().click();
+
+  const download = await downloadPromise;
+
   await download.saveAs(download.suggestedFilename());
   return page.evaluate(async (url) => {
     const res = await fetch(url);

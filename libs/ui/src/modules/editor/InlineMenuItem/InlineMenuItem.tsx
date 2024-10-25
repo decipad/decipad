@@ -64,7 +64,7 @@ const inlineStyles = css({
 const titleStyles = css(p14Medium, { color: cssVar('textTitle') });
 const descriptionStyles = css(p12Regular);
 
-interface InlineMenuItemProps {
+export interface InlineMenuItemProps {
   readonly icon: ReactNode;
   readonly title: string;
   readonly description: string;
@@ -76,7 +76,7 @@ interface InlineMenuItemProps {
    */
   readonly focused?: boolean;
   readonly onExecute?: () => void;
-  readonly 'data-testid'?: string;
+  readonly testId?: string;
   readonly restrictToPlans?: string[];
 }
 export const InlineMenuItem = ({
@@ -87,7 +87,7 @@ export const InlineMenuItem = ({
   focused,
   restrictToPlans,
   onExecute = noop,
-  'data-testid': testId,
+  testId,
 }: InlineMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
 

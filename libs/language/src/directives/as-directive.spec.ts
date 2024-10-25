@@ -16,11 +16,12 @@ import {
   prop,
 } from '@decipad/language-utils';
 import { date } from '../date';
-import { getType, getValue } from './as-directive';
+import { as } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 import { ScopedRealm, makeInferContext, runASTAndGetContext } from '..';
 
 setupDeciNumberSnapshotSerializer();
+const { getType, getValue } = as;
 
 const year = u('years');
 
@@ -149,6 +150,7 @@ describe('getType', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "string",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -182,6 +184,7 @@ describe('getType', () => {
             "rowIndexName": null,
             "symbol": null,
             "tree": undefined,
+            "trendOf": undefined,
             "type": "number",
             "unit": null,
             Symbol(immer-draftable): true,
@@ -209,6 +212,7 @@ describe('getType', () => {
         "rowIndexName": null,
         "symbol": null,
         "tree": undefined,
+        "trendOf": undefined,
         "type": null,
         "unit": null,
         Symbol(immer-draftable): true,

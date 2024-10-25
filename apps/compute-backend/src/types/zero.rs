@@ -13,16 +13,15 @@ impl Zero for DeciResult {
             DeciResult::String(_) => false,
             DeciResult::ArbitraryFraction(n, d) => *n == BigInt::ZERO && *d != BigInt::ZERO,
             DeciResult::Fraction(n, d) => *n == 0 && *d != 0,
-            DeciResult::ArbitraryFraction(n, d) => *n == BigInt::zero() && *d != BigInt::zero(),
-            DeciResult::Float(a) => *a == 0.0,
             DeciResult::Column(_) => false,
-            DeciResult::Date(_, _) => false,
+            DeciResult::Date(_) => false,
             DeciResult::Table(_) => false,
             DeciResult::Range(_) => false,
             DeciResult::Row(_) => false,
             DeciResult::TypeError => false,
             DeciResult::Pending => false,
             DeciResult::Tree(_) => false,
+            DeciResult::Function { .. } => false,
         }
     }
 }

@@ -4,7 +4,6 @@ import { css } from '@emotion/react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { Modal, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 type EditDataConnectionsModalProps = {
   readonly onClose: () => void;
@@ -60,30 +59,31 @@ export const EditDataConnectionsModal: React.FC<
           }}
         >
           <TabsList>
-            {isFlagEnabled('NOTION_CONNECTIONS') && (
-              <>
-                <TabsTrigger
-                  name="integrations"
-                  trigger={{
-                    label: 'Integrations',
-                    disabled: false,
-                  }}
-                />
-                <TabsTrigger
-                  name="datasets"
-                  trigger={{
-                    label: 'Datasets',
-                    disabled: false,
-                  }}
-                />
-              </>
-            )}
+            <>
+              <TabsTrigger
+                name="integrations"
+                trigger={{
+                  label: 'Integrations',
+                  disabled: false,
+                }}
+                key="integrations"
+              />
+              <TabsTrigger
+                name="datasets"
+                trigger={{
+                  label: 'Datasets',
+                  disabled: false,
+                }}
+                key="datasets"
+              />
+            </>
             <TabsTrigger
               name="code-secrets"
               trigger={{
                 label: 'API Secrets',
                 disabled: false,
               }}
+              key="code-secrets"
             />
             <TabsTrigger
               name="webhooks"
@@ -91,6 +91,7 @@ export const EditDataConnectionsModal: React.FC<
                 label: 'Webhooks',
                 disabled: false,
               }}
+              key="webhooks"
             />
             <TabsTrigger
               name="sql-connections"

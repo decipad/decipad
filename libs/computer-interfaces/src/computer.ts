@@ -20,8 +20,33 @@ import type {
   SerializedType,
   Unit,
 } from '@decipad/language-interfaces';
-import { type ListenerHelper } from '@decipad/listener-helper';
+import type { Importer, ImportOptions } from '@decipad/compute-backend-js';
+import type { ListenerHelper } from '@decipad/listener-helper';
 import type { PromiseOrType } from '@decipad/utils';
+
+export type ComputerImportExternalDataOptions = {
+  name: string;
+  id: string;
+  data: Uint8Array;
+
+  importer: Importer;
+  importOptions: ImportOptions;
+
+  metaColumnOptions: {
+    [id: string]:
+      | {
+          desiredName?: string;
+          unit?: Unit[];
+          isHidden?: boolean;
+        }
+      | undefined;
+  };
+};
+
+export type ImportedExternalDataResult = {
+  id: string;
+  columnNamesToId: Record<string, string>;
+};
 
 export interface Computer {
   // --------------- results --------------//
@@ -57,7 +82,19 @@ export interface Computer {
   pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): Promise<void>;
   pushExtraProgramBlocksDelete(id: string[]): Promise<void>;
 
+  // ------------ external import ---------//
+  importExternalData(
+    options: ComputerImportExternalDataOptions
+  ): Promise<ImportedExternalDataResult>;
+  releaseExternalData(id: string): Promise<void>;
+
   // --------------- streams --------------//
+  // --- computing
+  computing$: ListenerHelper<
+    [_blockId?: string | null | undefined],
+    [blockId: string, computing: boolean] | undefined
+  >;
+
   // --- results
   results$: ListenerHelper<[], NotebookResults>;
   getBlockIdResult$: ListenerHelper<

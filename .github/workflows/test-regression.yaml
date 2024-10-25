@@ -17,6 +17,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
 
       - name: Uses wasm-pack
         uses: jetli/wasm-pack-action@v0.4.0
@@ -49,6 +50,7 @@ jobs:
           TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
           TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
           USER_AGENT_KEY: '${{secrets.USER_AGENT_KEY}}'
+          GOOGLE_BIGQUERY_CREDENTIALS: '${{secrets.GOOGLE_BIGQUERY_CREDENTIALS}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-regression.sh
 

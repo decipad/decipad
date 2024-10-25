@@ -152,6 +152,7 @@ export type ExternalKey = {
 };
 
 export type ExternalProvider =
+  | 'bigquery'
   | 'cockroachdb'
   | 'csv'
   | 'decipad'
@@ -227,7 +228,6 @@ export type Mutation = {
   getCreateAttachmentFormWorkspace: CreateAttachmentForm;
   importPad: Pad;
   incrementQueryCount: WorkspaceExecutedQuery;
-  incrementResourceUsage?: Maybe<ResourceUsage>;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
   recordPadEvent?: Maybe<Scalars['Boolean']['output']>;
@@ -414,13 +414,6 @@ export type MutationImportPadArgs = {
 
 export type MutationIncrementQueryCountArgs = {
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationIncrementResourceUsageArgs = {
-  amount: Scalars['Int']['input'];
-  resourceType: ResourceTypes;
-  workspaceId: Scalars['String']['input'];
 };
 
 
@@ -732,7 +725,7 @@ export type Pad = {
   snapshots: Array<PadSnapshot>;
   status?: Maybe<Scalars['String']['output']>;
   tags: Array<Scalars['String']['output']>;
-  userAllowsPublicHighlighting?: Maybe<Scalars['Boolean']['output']>;
+  userConsentToFeatureOnGallery?: Maybe<Scalars['Boolean']['output']>;
   workspace?: Maybe<Workspace>;
   workspaceId?: Maybe<Scalars['ID']['output']>;
 };
@@ -1692,7 +1685,6 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   getCreateAttachmentFormWorkspace?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormWorkspaceArgs, 'fileName' | 'fileType' | 'workspaceId'>>;
   importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
   incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
-  incrementResourceUsage?: Resolver<Maybe<ResolversTypes['ResourceUsage']>, ParentType, ContextType, RequireFields<MutationIncrementResourceUsageArgs, 'amount' | 'resourceType' | 'workspaceId'>>;
   inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
   movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
   recordPadEvent?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRecordPadEventArgs, 'aliasId' | 'name' | 'padId'>>;
@@ -1768,7 +1760,7 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   snapshots?: Resolver<Array<ResolversTypes['PadSnapshot']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  userAllowsPublicHighlighting?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  userConsentToFeatureOnGallery?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
   workspaceId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;

@@ -1,5 +1,6 @@
 use crate::types::types::DeciResult;
 
+#[allow(unused)]
 struct IndexedDeciResult<'a>(usize, &'a DeciResult);
 
 impl<'a> PartialEq for IndexedDeciResult<'a> {
@@ -17,6 +18,7 @@ pub struct SortedColumn {
     sorted_column: Option<DeciResult>,
 }
 
+#[allow(unused)]
 impl SortedColumn {
     pub fn sort_and_save(&mut self) {
         let binding = self.column.clone();
@@ -97,7 +99,7 @@ fn test_sort_col() {
 
 #[test]
 fn test_sort_map() {
-    let my_col = DeciResult::from_float(vec![1.0, 5.0, 3.0, 4.0]);
+    let my_col = DeciResult::col_from_floats([1.0, 5.0, 3.0, 4.0]);
 
     let sorted_column = SortedColumn::new(my_col);
 

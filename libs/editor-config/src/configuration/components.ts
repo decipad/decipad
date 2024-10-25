@@ -1,9 +1,9 @@
-import type { Computer } from '@decipad/computer-interfaces';
 import {
   Blockquote,
   Bold,
   Callout,
   Code,
+  CrashingLiveConnection,
   Display,
   Divider,
   Heading1,
@@ -21,6 +21,7 @@ import {
   Strikethrough,
   SubmitForm,
   Title,
+  Metric,
   Underline,
   UnorderedList,
 } from '@decipad/editor-components';
@@ -42,10 +43,12 @@ import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
+  ELEMENT_LIVE_CONNECTION,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
   ELEMENT_SUBMIT_FORM,
+  ELEMENT_METRIC,
   ELEMENT_UL,
   MARK_BOLD,
   MARK_CODE,
@@ -59,14 +62,14 @@ export type PlateComponents = Partial<
   Record<ElementKind | MarkKind, PlateComponent>
 >;
 
-export const components = (computer: Computer): PlateComponents => ({
+export const components = {
   // Headings
   [ELEMENT_H1]: Title,
   [ELEMENT_H2]: Heading1,
   [ELEMENT_H3]: Heading2,
 
   // Text blocks
-  [ELEMENT_PARAGRAPH]: InteractiveParagraph(computer),
+  [ELEMENT_PARAGRAPH]: InteractiveParagraph,
   [ELEMENT_BLOCKQUOTE]: Blockquote,
   [ELEMENT_CALLOUT]: Callout,
   [ELEMENT_HR]: Divider,
@@ -89,6 +92,10 @@ export const components = (computer: Computer): PlateComponents => ({
   [ELEMENT_LINK]: Link,
 
   [ELEMENT_DISPLAY]: Display,
+  [ELEMENT_METRIC]: Metric,
+
+  // Deprecated
+  [ELEMENT_LIVE_CONNECTION]: CrashingLiveConnection,
 
   // Marks
   [MARK_BOLD]: Bold,
@@ -97,4 +104,4 @@ export const components = (computer: Computer): PlateComponents => ({
   [MARK_ITALIC]: Italic,
   [MARK_CODE]: Code,
   [MARK_HIGHLIGHT]: Highlight,
-});
+};

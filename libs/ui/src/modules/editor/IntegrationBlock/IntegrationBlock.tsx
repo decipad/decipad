@@ -11,9 +11,9 @@ import {
   integrationBlockStyles,
 } from '../../../styles/editor-layout';
 import { Height } from '../../../styles/spacings';
-import { CodeResult } from '../CodeResult/CodeResult';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
+import styled from '@emotion/styled';
 
 type IntegrationButton =
   | {
@@ -30,10 +30,9 @@ type IntegrationButton =
 type IntegrationBlockProps = {
   readonly children: ReactNode;
   readonly actionButtons?: IntegrationButton[];
-  readonly displayResults: boolean;
   readonly error?: string;
   readonly result?: Result.Result;
-  readonly integrationChildren?: ReactNode;
+  readonly resultPreview: ReactNode;
 } & LiveCodePartialProps &
   SegmentButtonsProps;
 
@@ -54,8 +53,8 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   text,
   buttons,
   actionButtons = [],
-  displayResults,
   result,
+  resultPreview,
 }) => {
   const readOnly = useIsEditorReadOnly();
 
@@ -75,7 +74,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
           {children}
         </LiveCode>
 
-        <div contentEditable={false} css={controlStyles}>
+        <ControlButtonsDiv contentEditable={false}>
           {readOnly || actionButtons.length === 0 ? (
             <div css={{ visibility: 'hidden' }} />
           ) : (
@@ -104,24 +103,15 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
             padding="skinny"
             iconSize="integrations"
           />
-        </div>
+        </ControlButtonsDiv>
       </div>
 
-      <div contentEditable={false}>
-        {displayResults && result && (
-          <CodeResult
-            value={result.value}
-            type={result.type}
-            meta={result.meta}
-            isLiveResult
-          />
-        )}
-      </div>
+      <div contentEditable={false}>{resultPreview}</div>
     </div>
   );
 };
 
-const controlStyles = css(p12Medium, hideOnPrint, {
+const ControlButtonsDiv = styled.div(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
   marginLeft: 'auto',
   display: 'flex',

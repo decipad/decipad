@@ -14,6 +14,7 @@ import {
   functionPlaceholder,
   impossible,
   row,
+  trend,
 } from './Type';
 import { InferError } from '../InferError';
 
@@ -33,6 +34,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         indexedBy: type.indexedBy,
         cellCount: type.cellCount,
         cellType: serializeType(type.cellType),
+        atParentIndex: type.atParentIndex,
       };
     }
 
@@ -119,6 +121,12 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         ast: type.node,
       };
     }
+    if (type.trendOf) {
+      return {
+        kind: 'trend',
+        trendOf: serializeType(type.trendOf),
+      };
+    }
     if (type.errorCause) {
       return {
         kind: 'type-error',
@@ -140,7 +148,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
   }
 
   /* istanbul ignore next */
-  console.error(type);
+  console.error('panic: serializing invalid type', type);
   throw new Error(`panic: serializing invalid type ${type.type}`);
 }
 
@@ -166,7 +174,11 @@ export function deserializeType(type: Type | SerializedType): Type {
           return range(deserializeType(type.rangeOf));
         case 'column':
         case 'materialized-column':
-          return column(deserializeType(type.cellType), type.indexedBy);
+          return column(
+            deserializeType(type.cellType),
+            type.indexedBy,
+            type.atParentIndex
+          );
         case 'materialized-table':
         case 'table': {
           const { columnTypes, columnNames, delegatesIndexTo } = type;
@@ -181,6 +193,11 @@ export function deserializeType(type: Type | SerializedType): Type {
           return tree({
             columnTypes: columnTypes.map((t) => deserializeType(t)),
             columnNames,
+          });
+        }
+        case 'trend': {
+          return trend({
+            trendOf: deserializeType(getDefined(type.trendOf)),
           });
         }
         case 'row':

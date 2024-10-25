@@ -7,15 +7,12 @@ import { Suspense } from 'react';
 import Annotations from './Annotations';
 import AssistantChat from './AssistantChat';
 import EditorSidebar from './EditorSidebar';
-import IntegrationEditSidebar from './IntegrationEditSidebar';
 import IntegrationsSidebar from './IntegrationsSidebar';
 import Publishing from './Publishing';
 
 import type { SidebarComponentProps } from './types';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import FormulaHelper from './FormulaHelper';
-
-type SidebarPropsWithoutEditor = Omit<SidebarComponentProps, 'editor'>;
 
 const SidebarComponents: Record<
   SidebarComponentsWithoutClosed['type'],
@@ -26,7 +23,6 @@ const SidebarComponents: Record<
   publishing: Publishing,
   annotations: Annotations,
   integrations: IntegrationsSidebar,
-  'edit-integration': IntegrationEditSidebar,
   'formula-helper': FormulaHelper,
 };
 
@@ -34,17 +30,16 @@ const SidebarComponents: Record<
  * Renders the various components on the sidebar
  * Deciding which one to show to the user.
  */
-const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
+const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
   const [component, setSidebar] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
   ]);
 
-  const isAddingOrEditingVariable = useNotebookWithIdState(
-    (s) => s.isAddingOrEditingVariable
-  );
+  const dataDrawerMode = useNotebookWithIdState((s) => s.dataDrawerMode);
 
   const editor = useActiveEditor();
+
   if (
     component.type === 'closed' ||
     component.type === 'navigation-sidebar' ||
@@ -53,7 +48,11 @@ const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
     return null;
   }
 
-  if (component.type === 'formula-helper' && !isAddingOrEditingVariable) {
+  if (
+    component.type === 'formula-helper' &&
+    dataDrawerMode.type !== 'edit' &&
+    dataDrawerMode.type !== 'create'
+  ) {
     setSidebar({ type: 'closed' });
   }
 
