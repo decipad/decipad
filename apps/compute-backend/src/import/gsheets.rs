@@ -2,7 +2,6 @@ use std::{
     collections::VecDeque,
     convert::TryInto as _,
     mem::{self, transmute, MaybeUninit},
-    usize,
 };
 
 use compute_backend_derive::suppress_derive_case_warnings;
@@ -60,7 +59,16 @@ impl Import for GSheets {
 
         let (row_take, row_skip) = self
             .range
-            .map(|r| (r.1 .1 + 1, r.0 .1))
+            .map(|r| {
+                (
+                    r.1 .1 + 1,
+                    r.0 .1
+                        + match self.is_first_header_row {
+                            true => 1,
+                            false => 0,
+                        },
+                )
+            })
             .unwrap_or((minor_size, 0));
 
         let headers: Vec<String> = match self.is_first_header_row {
@@ -70,9 +78,13 @@ impl Import for GSheets {
                 .skip(col_skip)
                 .enumerate()
                 .map(|(i, rows)| {
-                    rows.get_mut(row_skip)
+                    rows.get_mut(row_skip - 1)
                         .map(|header| {
-                            let header = mem::replace(header, MaybeUninit::uninit());
+                            //let header = mem::replace(header, MaybeUninit::uninit());
+                            let header = mem::replace(
+                                header,
+                                MaybeUninit::new(serde_json::Value::String("NONONONONO".into())),
+                            );
                             // Safety: since we transmute a fully initialized VecDeque into
                             // MaybeUninit<_>, and since we have yet to modify that VecDeque,
                             // we can safely assume init here
@@ -98,26 +110,41 @@ impl Import for GSheets {
             .zip(headers)
             .map(|(col, name)| {
                 let col_len = col.len();
+                let mut col_type = None;
+                let values = col
+                    .into_iter()
+                    .take(row_take)
+                    .skip(row_skip)
+                    .map(|value| {
+                        // Safety: AS LONG AS the skip/take above is correct
+                        // (does not visit the headers we made uninit earlier):
+                        // it's safe to assume init here
+                        let value: Option<DeciResult> =
+                            unsafe { value.assume_init() }.try_into().ok();
+                        if let Some(kind) = value.as_ref().and_then(|v| v.deci_type()) {
+                            if let Some(existing) = col_type.replace(kind) {
+                                if existing != kind {
+                                    log!("non homogenous column {existing:?} / {kind:?}");
+                                    col_type.replace(crate::types::types::DeciType::String);
+                                }
+                            }
+                        }
+                        value
+                    })
+                    .collect::<Vec<_>>();
+
+                let col_type = col_type.unwrap_or(crate::types::types::DeciType::String);
+
+                log!("--");
                 ImportColumn {
-                    values: col
+                    values: values
                         .into_iter()
-                        .take(row_take)
-                        .skip(
-                            row_skip
-                                + match self.is_first_header_row {
-                                    true => 1,
-                                    false => 0,
-                                },
-                        )
-                        .map(|value| {
-                            // Safety: AS LONG AS the skip/take above is correct
-                            // (does not visit the headers we made uninit earlier):
-                            // it's safe to assume init here
-                            unsafe { value.assume_init() }
-                                .try_into()
-                                .unwrap_or(DeciResult::TypeError)
+                        .map(|r| {
+                            log!("{r:?} ->");
+                            r
                         })
                         .map(|result| {
+                            let result = result.unwrap_or_else(|| col_type.make_default());
                             match options
                                 .column_types
                                 .as_ref()
@@ -126,8 +153,14 @@ impl Import for GSheets {
                                 Some(&desired_type) => result
                                     .try_coerce(desired_type)
                                     .unwrap_or(DeciResult::TypeError),
-                                None => result,
+                                None => {
+                                    result.try_coerce(col_type).unwrap_or(DeciResult::TypeError)
+                                }
                             }
+                        })
+                        .map(|v| {
+                            log!("{v:?}\n");
+                            v
                         })
                         .chain(
                             (col_len..(row_take - row_skip))
