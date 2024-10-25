@@ -1,6 +1,6 @@
 import { Button, cssVar, Input, isValidURL, sanitizeInput } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { FC, useCallback, useMemo, useRef, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { ConnectionProps } from '../types';
 import { isRunnerOfType } from '../../runners';
 
