@@ -24,7 +24,12 @@ const trendSumEval: Evaluator = async ([values]) => {
   const trendGen = getResultGenerator(await getColumnLike(values).getData());
 
   const firstResult = await serializeResult({
-    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    type: {
+      kind: 'column',
+      cellType: { kind: 'number' },
+      indexedBy: null,
+      atParentIndex: null,
+    },
     value: (start = 0, end = Infinity) =>
       map(trendGen(start, end), (value) => getTrendValue(value)?.first ?? ZERO),
     meta: undefined,
@@ -40,7 +45,12 @@ const trendSumEval: Evaluator = async ([values]) => {
   );
 
   const lastResult = await serializeResult({
-    type: { kind: 'column', cellType: { kind: 'number' }, indexedBy: null },
+    type: {
+      kind: 'column',
+      cellType: { kind: 'number' },
+      indexedBy: null,
+      atParentIndex: null,
+    },
     value: (start = 0, end = Infinity) =>
       map(trendGen(start, end), (value) => getTrendValue(value)?.last ?? ZERO),
     meta: undefined,
@@ -97,6 +107,9 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     },
     async functor([type]) {
       const cellType = await (await type.isColumn()).reduced();
+      if (cellType.pending) {
+        return cellType;
+      }
       return Type.either(cellType.isScalar('number'), cellType.isTrend());
     },
     explanation: 'Adds all the elements of a column.`',

@@ -65,6 +65,7 @@ import { deserializeType } from '@decipad/language';
 import { linearizeType } from 'libs/language-types/src/Dimension';
 import zip from 'lodash.zip';
 import { getDeepLengths, isColumn } from '@decipad/computer-utils';
+import { resultsWithCachedIndicator } from '../utils/resultsWithCachedIndicator';
 
 const testing = !!(process.env.VITEST_WORKER_ID ?? process.env.VITEST);
 
@@ -426,6 +427,13 @@ export const createRemoteComputerClientFromWorker = (
       (args) => args.join(',')
     );
 
+    computing$ = remoteListenerHelper(
+      'computing$',
+      subscriptionCentral,
+      undefined,
+      (args) => args.join(',')
+    );
+
     results$ = listenerHelper(this.results, identity);
 
     getAllColumns$ = remoteListenerHelper(
@@ -631,7 +639,10 @@ export const createRemoteComputerClientFromWorker = (
         );
         if (!this.#gotFirstResults && remoteNotebookResults) {
           debug('Remote computer cache: fetched notebook cache, applying it');
-          this.results.next(remoteNotebookResults);
+          console.log(
+            'Remote computer cache: fetched notebook cache, applying it'
+          );
+          this.results.next(resultsWithCachedIndicator(remoteNotebookResults));
         } else if (!remoteNotebookResults) {
           console.warn(
             'Did not apply remote cache because of no remote results, which may mean that the cache has an outdated encoding',

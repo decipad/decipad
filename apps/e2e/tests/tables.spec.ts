@@ -265,10 +265,11 @@ test('Basic Table', async ({ testUser }) => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.typing);
     await createTable(testUser.page);
-    await expect(
-      await testUser.page.getByTestId('code-line-warning').count(),
-      `calculation errors`
-    ).toBe(0);
+    await expect(async () => {
+      expect(await testUser.page.getByTestId('code-line-warning').count()).toBe(
+        0
+      );
+    }).toPass();
   });
 
   await test.step('fills table', async () => {
@@ -320,7 +321,7 @@ test('Basic Table', async ({ testUser }) => {
   });
 });
 
-test('tests table date pickers', async ({ testUser }) => {
+test('tests table date pickers @snapshot', async ({ testUser }) => {
   let col;
   let line;
   const today = new Date();
@@ -680,6 +681,7 @@ test('Paste table from Wikipedia', async ({ randomFreeUser }) => {
         .locator('output')
         .filter({ hasText: 'Count true:' })
         .getByTestId('number-result:1')
+        .last()
     ).toBeVisible();
   });
 
@@ -873,23 +875,24 @@ test('table categories', async ({ testUser }) => {
     ).toBeVisible();
   }
 
-  // check new table with categories was added
-  await page.reload();
-  await notebook.waitForEditorToLoad();
-  await testUser.notebook.closeSidebar();
+  await expect(async () => {
+    // check new table with categories was added
+    await page.reload();
+    await notebook.waitForEditorToLoad();
+    await testUser.notebook.closeSidebar();
 
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.computerDelay);
-
-  // check both tables still have categories
-  for (const option of dropdownOptions) {
-    await expect(
-      table.getByRole('button', { name: new RegExp(option) }).first()
-    ).toBeVisible();
-    await expect(
-      tableCopy.getByRole('button', { name: new RegExp(option) }).first()
-    ).toBeVisible();
-  }
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+    // check both tables still have categories
+    for (const option of dropdownOptions) {
+      await expect(
+        table.getByRole('button', { name: new RegExp(option) }).first()
+      ).toBeVisible();
+      await expect(
+        tableCopy.getByRole('button', { name: new RegExp(option) }).first()
+      ).toBeVisible();
+    }
+  }).toPass();
 });
 
 test('table smart row', async ({ testUser }) => {

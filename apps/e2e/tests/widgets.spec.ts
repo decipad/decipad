@@ -248,11 +248,14 @@ test('dropdown widget', async ({ randomFreeUser }) => {
     await writeInTable(page, 'Three', 3, 0);
 
     await page.locator('[aria-roledescription="dropdown-open"]').click();
-    expect(await notebook.getDropdownOptions()).toEqual([
-      'Table.Column1',
-      'Table.Column2',
-      'Table.Column3',
-    ]);
+
+    await expect(async () => {
+      expect(await notebook.getDropdownOptions()).toEqual([
+        'Table.Column1',
+        'Table.Column2',
+        'Table.Column3',
+      ]);
+    }).toPass();
 
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=0')
@@ -337,7 +340,7 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('shows correct result of a variable', async () => {
     await notebook.selectDropdownOption('Bye');
-    await expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
+    expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
   });
 
   await test.step('updates the result when calculation changes', async () => {
@@ -346,7 +349,7 @@ test('result widget', async ({ testUser }) => {
     await page.keyboard.type(' + 4');
 
     await expect(async () => {
-      await expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
+      expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
     }).toPass();
   });
 

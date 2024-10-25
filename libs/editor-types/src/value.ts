@@ -81,6 +81,7 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_METRIC,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -97,6 +98,12 @@ import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 
 export type SeriesType = 'date' | 'number';
+
+export type NumberFormatting =
+  | 'automatic'
+  | 'precise'
+  | 'financial'
+  | 'scientific';
 
 /**
  * Used throughout the table header menu
@@ -344,17 +351,11 @@ export interface ExpressionElement extends BaseElement {
  * Display Element is what we call the Result widget.
  * It can display variables and calculations defined in the document
  */
-export type ResultFormatting =
-  | 'automatic'
-  | 'precise'
-  | 'financial'
-  | 'scientific';
-
 export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   /** blockId of the calculation/widget it is displaying */
   blockId: string;
-  formatting?: ResultFormatting;
+  formatting?: NumberFormatting;
   /**
     varName the last known variable name of the result, this is here
     because calculating it is expensive, so we need to cache it.
@@ -362,6 +363,14 @@ export interface DisplayElement extends BaseElement {
   varName?: string;
   children: [EmptyText];
   icon?: string;
+  color?: string;
+}
+
+export interface MetricElement extends BaseElement {
+  type: typeof ELEMENT_METRIC;
+  children: [EmptyText];
+  blockId: string;
+  comparisonBlockId: string;
   color?: string;
 }
 
@@ -455,6 +464,7 @@ export type InteractiveElement =
   | PlotElement
   | MathElement
   | DisplayElement
+  | MetricElement
   | DeprecatedInputElement
   | ExpressionElement
   | VariableDefinitionElement
@@ -706,6 +716,7 @@ export type BlockElement =
   | TableCellElement
   | ExpressionElement
   | DisplayElement
+  | MetricElement
   | CaptionElement
   | SliderElement
   | DataViewElement
@@ -838,6 +849,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DRAW,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
+  ELEMENT_METRIC,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,

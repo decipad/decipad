@@ -1,17 +1,13 @@
 {
-  "affected": { "defaultBase": "main" },
+  "affected": {
+    "defaultBase": "main"
+  },
   "npmScope": "decipad",
   "tasksRunnerOptions": {
     "default": {
-      "runner": "nx-cloud",
+      "runner": "nx/tasks-runners/default",
       "options": {
-        "cacheableOperations": [
-          "lint",
-          "test",
-          "e2e",
-          "build-storybook",
-          "depcheck"
-        ],
+        "cacheableOperations": ["lint", "depcheck"],
         "runtimeCacheInputs": [
           "node -v",
           "echo DEPLOY_NAME=$DEPLOY_NAME",
@@ -62,15 +58,18 @@
           "echo WORKSPACE_FREE_PLAN=$WORKSPACE_FREE_PLAN",
           "echo WORKSPACE_PRO_PLAN=$WORKSPACE_PRO_PLAN"
         ],
-        "parallel": 12,
-        "accessToken": "ODYzMjhhZjAtMTNiZS00YWVjLWE3M2ItN2VmYjZkNTc3MTFlfHJlYWQtd3JpdGU="
+        "parallel": 12
       }
     }
   },
   "defaultProject": "frontend",
   "targetDefaults": {
-    "lint": { "inputs": ["default"] },
-    "build": { "inputs": ["production", "^production"] },
+    "lint": {
+      "inputs": ["default"]
+    },
+    "build": {
+      "inputs": ["production", "^production"]
+    },
     "test": {
       "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"]
     },
@@ -85,7 +84,12 @@
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals", "projectSpecificFiles"],
+    "default": [
+      "{workspaceRoot}/package.json",
+      "{projectRoot}/**/*",
+      "sharedGlobals",
+      "projectSpecificFiles"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/workspace.json",
       "{workspaceRoot}/tsconfig.json",

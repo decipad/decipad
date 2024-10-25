@@ -42,6 +42,8 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  TopLevelValue,
+  ELEMENT_LAYOUT,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -76,6 +78,8 @@ import { applyToMirrorAsRoot } from './controller-functions';
 const isTesting = !!(
   process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
 );
+
+const logsColor = 'color: green;';
 
 const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
 
@@ -180,6 +184,8 @@ export class EditorController implements RootEditorController {
     );
 
     const tryApplyingOpToMirror = (op: TOperation) => {
+      // eslint-disable-next-line no-console
+      console.debug(`%c${op.type}`, logsColor, op);
       try {
         apply(op);
       } catch (err) {
@@ -391,7 +397,7 @@ export class EditorController implements RootEditorController {
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
     }
-    if (isElement(base)) {
+    if (isElement(base) || base instanceof EditorController) {
       for (const child of base.children) {
         if (isElement(child)) {
           const hasMatch = this.findNode(match, child);
@@ -1002,5 +1008,31 @@ export class EditorController implements RootEditorController {
     this.isMoving = true;
     callback();
     this.isMoving = false;
+  }
+
+  public getEntryFromId(
+    blockId: string
+  ):
+    | [NotebookValue[number] | DataTabValue[number] | TopLevelValue, Path]
+    | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 }
