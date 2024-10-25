@@ -43,8 +43,6 @@ impl Import for GSheets {
         let mut values: Vec<VecDeque<MaybeUninit<serde_json::Value>>> =
             unsafe { transmute(data.values) };
 
-        log!("RANGE: {:?}", self.range);
-
         let major_size = values.len();
         let minor_size = values
             .iter()
@@ -80,11 +78,7 @@ impl Import for GSheets {
                 .map(|(i, rows)| {
                     rows.get_mut(row_skip - 1)
                         .map(|header| {
-                            //let header = mem::replace(header, MaybeUninit::uninit());
-                            let header = mem::replace(
-                                header,
-                                MaybeUninit::new(serde_json::Value::String("NONONONONO".into())),
-                            );
+                            let header = mem::replace(header, MaybeUninit::uninit());
                             // Safety: since we transmute a fully initialized VecDeque into
                             // MaybeUninit<_>, and since we have yet to modify that VecDeque,
                             // we can safely assume init here
@@ -124,7 +118,7 @@ impl Import for GSheets {
                         if let Some(kind) = value.as_ref().and_then(|v| v.deci_type()) {
                             if let Some(existing) = col_type.replace(kind) {
                                 if existing != kind {
-                                    log!("non homogenous column {existing:?} / {kind:?}");
+                                    //log!("non homogenous column {existing:?} / {kind:?}");
                                     col_type.replace(crate::types::types::DeciType::String);
                                 }
                             }
@@ -135,14 +129,9 @@ impl Import for GSheets {
 
                 let col_type = col_type.unwrap_or(crate::types::types::DeciType::String);
 
-                log!("--");
                 ImportColumn {
                     values: values
                         .into_iter()
-                        .map(|r| {
-                            log!("{r:?} ->");
-                            r
-                        })
                         .map(|result| {
                             let result = result.unwrap_or_else(|| col_type.make_default());
                             match options
@@ -157,10 +146,6 @@ impl Import for GSheets {
                                     result.try_coerce(col_type).unwrap_or(DeciResult::TypeError)
                                 }
                             }
-                        })
-                        .map(|v| {
-                            log!("{v:?}\n");
-                            v
                         })
                         .chain(
                             (col_len..(row_take - row_skip))
