@@ -146,6 +146,11 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const integrationTypeText =
+    element.integrationType.type === 'mysql' && element.integrationType.provider
+      ? element.integrationType.provider
+      : element.integrationType.type;
+
   return (
     <DraggableBlock
       {...attributes}
@@ -159,14 +164,17 @@ export const IntegrationBlock: PlateComponent = ({
             ? [{ label: 'Last run', value: element.timeOfLastRun }]
             : []
         }
-        text={ImportElementSourcePretty[element.integrationType.type]}
+        text={ImportElementSourcePretty[integrationTypeText]}
         actionButtons={actionButtons}
         buttons={[
           {
             children: (
               <AnimatedIcon
                 icon={<icons.Refresh />}
-                animated={importState.type === 'loading'}
+                animated={
+                  importState.type === 'loading-cache' ||
+                  importState.type === 'loading-fetch'
+                }
               />
             ),
             onClick: handleClick,

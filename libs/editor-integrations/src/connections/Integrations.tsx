@@ -128,12 +128,14 @@ const Preview: FC<ConnectionProps> = (props) => {
           <PortalledPreview
             {...props}
             varNameInput={
-              <LiveCode type="table" meta={[]}>
-                <ContentEditableInput
-                  value={props.varName}
-                  onChange={props.onChangeVarName}
-                />
-              </LiveCode>
+              props.type === 'create' && (
+                <LiveCode type="table" meta={[]}>
+                  <ContentEditableInput
+                    value={props.varName}
+                    onChange={props.onChangeVarName}
+                  />
+                </LiveCode>
+              )
             }
           />
         ),

@@ -99,8 +99,8 @@ export const useRunner = (opts: RunnerFactoryParams) => {
 
 const integrationWithoutChildren = (
   integration: RunnerFactoryParams['integration']
-): Omit<RunnerFactoryParams['integration'], 'children'> => {
-  return omit(integration, 'children');
+): Omit<RunnerFactoryParams['integration'], 'children' | 'hideResult'> => {
+  return omit(integration, ['children', 'hideResult']);
 };
 
 const useDeepEqualState = <TInput, TOutput>(

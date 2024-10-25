@@ -24,6 +24,7 @@ pub struct GSheets {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct GSheetsData {
     values: Vec<VecDeque<serde_json::Value>>,
     major_dimension: String,
@@ -34,7 +35,7 @@ impl Import for GSheets {
     type From = [u8];
 
     fn import(&self, from: &Self::From, options: &ImportOptions) -> ImportResult {
-        let data: GSheetsData = serde_json::from_slice(from).map_err(|e| {
+        let mut data: GSheetsData = serde_json::from_slice(from).map_err(|e| {
             log!("failed to parse gsheets json - {e:?}");
             ComputeErrors::InferError
         })?;
@@ -87,54 +88,39 @@ impl Import for GSheets {
                         .unwrap_or_else(|| idx_to_alphabetic(i))
                 })
                 .collect(),
-            false => (0..values.len()).map(idx_to_alphabetic).collect(),
+            false => (0..data.values.len())
+                .into_iter()
+                .map(idx_to_alphabetic)
+                .collect(),
         };
 
-        Ok(values
+        if headers.len() != data.values.len() {
+            log!("not enough headers");
+            return Err(ComputeErrors::InferError);
+        }
+
+        Ok(data
+            .values
             .into_iter()
-            .take(col_take)
-            .skip(col_skip)
-            .zip(headers)
-            .map(|(col, name)| {
-                let col_len = col.len();
-                ImportColumn {
-                    values: col
-                        .into_iter()
-                        .take(row_take)
-                        .skip(
-                            row_skip
-                                + match self.is_first_header_row {
-                                    true => 1,
-                                    false => 0,
-                                },
-                        )
-                        .map(|value| {
-                            // Safety: AS LONG AS the skip/take above is correct
-                            // (does not visit the headers we made uninit earlier):
-                            // it's safe to assume init here
-                            unsafe { value.assume_init() }
-                                .try_into()
-                                .unwrap_or(DeciResult::TypeError)
-                        })
-                        .map(|result| {
-                            match options
-                                .column_types
-                                .as_ref()
-                                .and_then(|types| types.get(&name))
-                            {
-                                Some(&desired_type) => result
-                                    .try_coerce(desired_type)
-                                    .unwrap_or(DeciResult::TypeError),
-                                None => result,
-                            }
-                        })
-                        .chain(
-                            (col_len..(row_take - row_skip))
-                                .map(|_| DeciResult::String(String::new())),
-                        )
-                        .collect(),
-                    name,
-                }
+            .zip(headers.into_iter())
+            .map(|(col, name)| ImportColumn {
+                values: col
+                    .into_iter()
+                    .map(|value| value.try_into().unwrap_or(DeciResult::TypeError))
+                    .map(|result| {
+                        match options
+                            .column_types
+                            .as_ref()
+                            .and_then(|types| types.get(&name))
+                        {
+                            Some(&desired_type) => result
+                                .try_coerce(desired_type)
+                                .unwrap_or(DeciResult::TypeError),
+                            None => result,
+                        }
+                    })
+                    .collect(),
+                name,
             })
             .collect::<Vec<_>>())
     }

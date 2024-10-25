@@ -5,7 +5,7 @@ import {
 } from './types';
 import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
@@ -92,13 +92,13 @@ export const useConcreteIntegration = (
   const onCreateIntegration = useCreateIntegration(runner, props);
 
   const toast = useToast();
-  const run = useCallback(() => {
+  const run = useCallback(async () => {
     if (queries.hasReachedLimit) return;
 
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
 
-    runner
+    await runner
       .import()
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
@@ -149,8 +149,19 @@ export const useConcreteIntegration = (
     }
   }, [type, runner, props.integrationBlock]);
 
+  //
+  // If we are creating an integration and the user decides to
+  // add it to the notebook. We don't want to clean up the computer result,
+  // as this would lead to a double import.
+  //
+  const shouldDelete = useRef(true);
+
   useEffect(() => {
     return () => {
+      if (!shouldDelete.current) {
+        return;
+      }
+
       pushDeleteExternalData(computer, blockId, runner.nameToColumnId ?? {});
       computer.releaseExternalData(blockId);
     };
@@ -179,6 +190,8 @@ export const useConcreteIntegration = (
     ) {
       setStage('map');
     } else {
+      shouldDelete.current = false;
+
       const newTypes: TypeMap = {};
       for (const [k, v] of Object.entries(runner.types)) {
         newTypes[k] = v;
@@ -200,7 +213,9 @@ export const useConcreteIntegration = (
 
       runner.setTypes(newTypes);
 
-      onCreateIntegration(connectionProps);
+      run().then(() => {
+        onCreateIntegration(connectionProps);
+      });
     }
   };
 
