@@ -46,7 +46,6 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         [2, 2],
         [2, 1],
         [1, 2],
-        [1, 1],
       ],
       functor: async ([a, b]) => {
         return (
@@ -54,6 +53,8 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy));
       },
       fnValues: async ([a, b], [aType, bType]) => {
+        console.log(a);
+        console.log(b);
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
@@ -70,9 +71,10 @@ export const add: FullBuiltinSpec = overloadBuiltin(
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const deserializedResult = deserializeResult(addCol as any);
-
+        console.log('Deserialized result: ');
+        console.log(deserializedResult);
         return Value.LeanColumn.fromGeneratorAndType(
-          getResultGenerator(deserializedResult.value),
+          deserializedResult.value as Result.ResultGenerator,
           deserializedResult.type,
           deserializedResult.meta
         );
