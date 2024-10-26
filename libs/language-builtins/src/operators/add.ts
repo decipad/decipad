@@ -1,5 +1,5 @@
 import type { DeciNumberBase } from '@decipad/number';
-import { ONE } from '@decipad/number';
+import { ONE, DeciNumber } from '@decipad/number';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -76,6 +76,33 @@ export const add: FullBuiltinSpec = overloadBuiltin(
           deserializedResult.type,
           deserializedResult.meta
         );
+      },
+    },
+    {
+      argCount: 2,
+      argCardinalities: [[1, 1]],
+      functor: async ([a, b]) => {
+        return await (await a.reducedToLowest()).sameAs(b.reducedToLowest());
+      },
+      fnValues: async ([a, b], [aType, bType]) => {
+        const aSer = await serializeResult({
+          type: serializeType(aType),
+          value: await a.getData(),
+        });
+        const bSer = await serializeResult({
+          type: serializeType(bType),
+          value: await b.getData(),
+        });
+
+        const addRes = computeBackendSingleton.computeBackend.add_results(
+          aSer,
+          bSer
+        );
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const deserializedResult = deserializeResult(addRes as any);
+
+        return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
       },
     },
     {
