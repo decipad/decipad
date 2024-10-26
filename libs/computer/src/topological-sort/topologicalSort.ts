@@ -244,84 +244,42 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
   }
 
-  // const nodeIsTable = (node: Node): [string[], Node[]] | undefined => {
-  //   for (const entity of node.entities) {
-  //     const tableColumns = tables[entity];
-  //     if (tableColumns) {
-  //       return [Array.from(node.entities), tableColumns];
-  //     }
-  //   }
-  //   return undefined;
-  // };
+  const nodeIsTable = (node: Node): [string[], Node[]] | undefined => {
+    for (const entity of node.entities) {
+      const tableColumns = tables[entity];
+      if (tableColumns) {
+        return [Array.from(node.entities), tableColumns];
+      }
+    }
+    return undefined;
+  };
 
-  // const nodeIsTableColumn = (node: Node): [string[], Node[]] | undefined => {
-  //   if (node.value.definesTableColumn) {
-  //     const [tableName] = node.value.definesTableColumn;
-  //     const tableNodes = identifiersToNode.get(tableName);
-  //     if (tableNodes) {
-  //       const tableEntities = tableNodes.flatMap((tableNode) =>
-  //         Array.from(tableNode.entities)
-  //       );
-  //       const tableColumnNodes = tableEntities.flatMap(
-  //         (tableNodeEntity) => tables[tableNodeEntity] ?? []
-  //       );
-  //       if (tableColumnNodes) {
-  //         return [tableEntities, tableColumnNodes];
-  //       }
-  //     }
-  //   }
-  //   return undefined;
-  // };
-
-  // const nodeIsTableOrTableColumn = (
-  //   node: Node,
-  //   tryTableColumns: boolean
-  // ): [string[], Node[]] | undefined => {
-  //   return (
-  //     nodeIsTable(node) ??
-  //     (tryTableColumns ? nodeIsTableColumn(node) : undefined)
-  //   );
-  // };
-
-  // // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as deps
-  // for (const node of nodes) {
-  //   if (!node.edges) {
-  //     continue;
-  //   }
-  //   for (const edge of node.edges) {
-  //     const pointsToTable = nodeIsTableOrTableColumn(
-  //       edge,
-  //       // skip table columns if node defines a table
-  //       // column. This allows different tables to
-  //       // depend on each other.
-  //       !node.value.definesTableColumn
-  //     );
-  //     if (!pointsToTable) {
-  //       continue;
-  //     }
-  //     console.log('pointsToTable', node, pointsToTable);
-  //     const [tables, columns] = pointsToTable;
-  //     const tableOrColumnEntities: Set<string> = new Set([
-  //       ...tables,
-  //       ...columns.flatMap((n) => Array.from(n.entities)),
-  //     ]);
-  //     if (
-  //       !Array.from(node.entities).some((nodeEnt) =>
-  //         tableOrColumnEntities.has(nodeEnt)
-  //       )
-  //     ) {
-  //       console.log('NODE ENTITIES', node.entities, tableOrColumnEntities);
-  //       console.log(
-  //         'adding edges',
-  //         node.value.id,
-  //         columns.map((c) => c.value.id)
-  //       );
-  //       for (const col of columns) {
-  //         node.edges.add(col);
-  //       }
-  //     }
-  //   }
-  // }
+  // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as deps
+  for (const node of nodes) {
+    if (!node.edges) {
+      continue;
+    }
+    for (const edge of node.edges) {
+      const pointsToTable = nodeIsTable(edge);
+      if (!pointsToTable) {
+        continue;
+      }
+      const [tables, columns] = pointsToTable;
+      const tableOrColumnEntities: Set<string> = new Set([
+        ...tables,
+        ...columns.flatMap((n) => Array.from(n.entities)),
+      ]);
+      if (
+        !Array.from(node.entities).some((nodeEnt) =>
+          tableOrColumnEntities.has(nodeEnt)
+        )
+      ) {
+        for (const col of columns) {
+          node.edges.add(col);
+        }
+      }
+    }
+  }
 
   // Useful for debugging
   for (const node of nodes) {
