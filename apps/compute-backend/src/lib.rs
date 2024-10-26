@@ -334,9 +334,7 @@ impl ComputeBackend {
 
     pub fn add_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
         let a = deserialize_result(res_a).unwrap();
-        log!("{}", a.get_string());
         let b = deserialize_result(res_b).unwrap();
-        log!("{}", b.get_string());
         serialize_result(a + b)
     }
 
