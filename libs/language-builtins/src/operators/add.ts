@@ -2,13 +2,7 @@ import type { DeciNumberBase } from '@decipad/number';
 import { ONE, DeciNumber } from '@decipad/number';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import {
-  getResultGenerator,
-  Type,
-  Value,
-  serializeType,
-  buildType,
-} from '@decipad/language-types';
+import { Type, Value, serializeType, buildType } from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { coerceToFraction } from '../utils/coerceToFraction';
@@ -42,19 +36,48 @@ export const add: FullBuiltinSpec = overloadBuiltin(
   [
     {
       argCount: 2,
+      argCardinalities: [[1, 1]],
+      functorNoAutomap: async ([a, b]) => {
+        return (await a.isScalar('number')).sameAs(b.isScalar('number'));
+      },
+      fnValuesNoAutomap: async ([a, b], [aType, bType]) => {
+        const aSer = await serializeResult({
+          type: serializeType(aType),
+          value: await a.getData(),
+        });
+        const bSer = await serializeResult({
+          type: serializeType(bType),
+          value: await b.getData(),
+        });
+
+        const addRes = computeBackendSingleton.computeBackend.add_results(
+          aSer,
+          bSer
+        );
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const deserializedResult = deserializeResult(addRes as any);
+
+        return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
+      },
+    },
+    {
+      argCount: 2,
       argCardinalities: [
         [2, 2],
         [2, 1],
         [1, 2],
       ],
-      functor: async ([a, b]) => {
-        return (
-          await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
-        ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy));
-      },
+      functor: async ([a, b]) =>
+        Type.either(
+          a.isColumn(),
+          b.isColumn(),
+          (
+            await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
+          ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy))
+        ),
       fnValues: async ([a, b], [aType, bType]) => {
-        console.log(a);
-        console.log(b);
+        console.log('Add fnValues', a, b);
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
@@ -80,33 +103,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         );
       },
     },
-    {
-      argCount: 2,
-      argCardinalities: [[1, 1]],
-      functor: async ([a, b]) => {
-        return await (await a.reducedToLowest()).sameAs(b.reducedToLowest());
-      },
-      fnValues: async ([a, b], [aType, bType]) => {
-        const aSer = await serializeResult({
-          type: serializeType(aType),
-          value: await a.getData(),
-        });
-        const bSer = await serializeResult({
-          type: serializeType(bType),
-          value: await b.getData(),
-        });
 
-        const addRes = computeBackendSingleton.computeBackend.add_results(
-          aSer,
-          bSer
-        );
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const deserializedResult = deserializeResult(addRes as any);
-
-        return Value.Scalar.fromValue(deserializedResult.value as DeciNumber);
-      },
-    },
     {
       argCount: 2,
       argCardinalities: [[1, 1]],
