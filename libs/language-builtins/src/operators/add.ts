@@ -14,8 +14,6 @@ import { dateOverloads } from '../dateOverloads';
 import { coerceToFraction } from '../utils/coerceToFraction';
 import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
 import type { FullBuiltinSpec } from '../types';
-import { binopBuiltin } from '../utils/binopBuiltin';
-import { binopFunctor } from '../utils/binopFunctor';
 import {
   computeBackendSingleton,
   serializeResult,
@@ -44,7 +42,12 @@ export const add: FullBuiltinSpec = overloadBuiltin(
   [
     {
       argCount: 2,
-      argCardinalities: [[2, 2]],
+      argCardinalities: [
+        [2, 2],
+        [2, 1],
+        [1, 2],
+        [1, 1],
+      ],
       functor: async ([a, b]) => {
         return (
           await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
@@ -75,12 +78,6 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         );
       },
     },
-    ...binopBuiltin('+', {
-      primitiveFunctor: binopFunctor,
-      primitiveReverseFunctor: binopFunctor,
-      primitiveEval: addPrimitive,
-      primitiveReverseEval: addPrimitive,
-    }),
     {
       argCount: 2,
       argCardinalities: [[1, 1]],
