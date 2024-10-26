@@ -69,7 +69,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         [1, 2],
       ],
       functor: async ([a, b]) =>
-        Type.combine(
+        Type.either(
           a.isColumn(),
           b.isColumn(),
           (
