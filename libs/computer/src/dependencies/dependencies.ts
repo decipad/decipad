@@ -21,9 +21,6 @@ export const dependencies = (
     const deps = unique(
       initialNode.args.flatMap((node) => dependencies(node, namespaces))
     );
-    if (initialNode.id === 'Vi6MQMKZpRCLG5oQay0lL') {
-      console.log();
-    }
     return deps;
   }
 
