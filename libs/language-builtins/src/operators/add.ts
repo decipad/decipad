@@ -51,16 +51,13 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy));
       },
       fnValues: async ([a, b], [aType, bType]) => {
-        const newA = Value.getColumnLike(a);
-        const newB = Value.getColumnLike(b);
-
         const aSer = await serializeResult({
           type: serializeType(aType),
-          value: await newA.getData(),
+          value: await a.getData(),
         });
         const bSer = await serializeResult({
           type: serializeType(bType),
-          value: await newB.getData(),
+          value: await b.getData(),
         });
 
         const addCol = computeBackendSingleton.computeBackend.add_results(
