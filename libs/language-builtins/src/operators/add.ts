@@ -1,4 +1,4 @@
-import type { DeciNumber, DeciNumberBase } from '@decipad/number';
+import type { DeciNumberBase } from '@decipad/number';
 import { ONE } from '@decipad/number';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
@@ -7,6 +7,7 @@ import {
   Type,
   Value,
   serializeType,
+  buildType,
 } from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
@@ -45,7 +46,9 @@ export const add: FullBuiltinSpec = overloadBuiltin(
       argCount: 2,
       argCardinalities: [[2, 2]],
       functor: async ([a, b]) => {
-        return (await a.reducedToLowest()).sameAs(b.reducedToLowest());
+        return (
+          await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
+        ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy));
       },
       fnValues: async ([a, b], [aType, bType]) => {
         const newA = Value.getColumnLike(a);
