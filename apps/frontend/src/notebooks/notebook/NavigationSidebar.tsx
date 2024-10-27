@@ -216,4 +216,3 @@ const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
 };
 
 export default NavigationSidebar;
-

@@ -1,4 +1,3 @@
-import { decodeResultBuffer } from '@decipad/compute-backend-js';
 import {
   DataTabWorkspaceResultElement,
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
@@ -104,19 +103,18 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
         </span>
       </li>
     );
-  } else {
-    return (
-      <li onClick={setWorkspaceNumber}>
-        <span>{name}</span>
-        <span>
-          <span>{formattedResult}</span>
-          <span onClick={onUseNumber}>
-            <Add />
-          </span>
-        </span>
-      </li>
-    );
   }
+  return (
+    <li onClick={setWorkspaceNumber}>
+      <span>{name}</span>
+      <span>
+        <span>{formattedResult}</span>
+        <span onClick={onUseNumber}>
+          <Add />
+        </span>
+      </span>
+    </li>
+  );
 };
 
 export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
@@ -166,4 +164,3 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     </WorkspaceNumbersWrapper>
   );
 };
-

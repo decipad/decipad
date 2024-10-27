@@ -286,4 +286,3 @@ export const DataDrawerContentWrapper = styled.div({
 export const EditVariableContainer = styled.div({
   width: '100%',
 });
-

@@ -12,4 +12,3 @@ export const titles: Record<
   'integration-preview': undefined,
   closed: undefined,
 };
-

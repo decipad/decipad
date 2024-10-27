@@ -36,4 +36,3 @@ export const WorkspaceNumbersWrapper = styled.div({
 
   '> p': p14Medium,
 });
-

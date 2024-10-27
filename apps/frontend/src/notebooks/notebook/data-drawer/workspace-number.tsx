@@ -119,7 +119,7 @@ export const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
   }
 
   const workspaceNumber = workspaceNumbers.find(
-    (workspaceNumber) => workspaceNumber.id === workspaceNumberId
+    (wsn) => wsn.id === workspaceNumberId
   );
 
   assert(
@@ -135,4 +135,3 @@ export const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
     />
   );
 };
-

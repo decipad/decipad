@@ -43,7 +43,6 @@ import {
 } from '@decipad/remote-computer-codec';
 import { GrowableDataView } from 'libs/language-types/src/Value';
 import { notebooks } from '@decipad/routing';
-import { useNotebookId } from '@decipad/editor-hooks';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -130,7 +129,6 @@ const DataDrawerVariableButtons: FC<
   // + We want to check if this number already exists?
   //
   const onSaveToWorkspace = async () => {
-    console.log('save to workspace', props);
     assert(props.type === 'edit', 'Can only save to workspace in edit mode');
 
     const result = computer.getBlockIdResult(props.variableId);
@@ -372,7 +370,7 @@ const useDataDrawerTypeAndTitle = (
           type: 'integration-preview',
         };
     }
-  }, [mode, onCloseDataDrawer]);
+  }, [mode, onCloseDataDrawer, workspaceId]);
 
   return [dataDrawerType, title];
 };
