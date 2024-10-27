@@ -48,7 +48,6 @@ import {
   getPlanInfoFromStripe,
   maybeThrowForbidden,
 } from './helpers';
-import { nanoid } from 'nanoid';
 
 const workspaces = resource('workspace');
 
@@ -385,8 +384,14 @@ const resolvers: Resolvers = {
 
       const data = await tables();
 
+      if (!workspaceNumber.name) {
+        throw Boom.badRequest('Needs workspace number name');
+      }
+
+      const id = `${workspaceId}/${workspaceNumber.name}`;
+
       const workspaceNumberRecord: WorkspaceNumberRecord = {
-        id: workspaceNumber.id ?? nanoid(),
+        id,
         name: workspaceNumber.name,
         encoding: workspaceNumber.encoding,
         workspace_id: workspaceId,
@@ -557,10 +562,13 @@ const resolvers: Resolvers = {
         },
       });
 
+      console.log('workspace numbers:', workspaceNumbers);
+
       return workspaceNumbers.map((workspaceNumberRecord) => ({
         id: workspaceNumberRecord.id,
         name: workspaceNumberRecord.name,
         encoding: workspaceNumberRecord.encoding,
+        origin: workspaceNumberRecord.origin ?? '',
       }));
     },
   },

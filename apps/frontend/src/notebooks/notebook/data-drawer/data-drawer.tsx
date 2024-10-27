@@ -152,7 +152,7 @@ const DataDrawerVariableButtons: FC<
 
     const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
-    const name = `Copy${varName}`;
+    const name = varName;
     upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
       workspaceNumber: {
@@ -162,7 +162,7 @@ const DataDrawerVariableButtons: FC<
       },
     })
       .then(() => {
-        toast.info(`Number with name ${name} added to workspace`);
+        toast.success(`Number with name ${name} added to workspace`);
       })
       .catch((err) => {
         toast.error(`Error creating workspace number: ${err.message}`);
