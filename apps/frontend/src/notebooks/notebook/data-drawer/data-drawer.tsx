@@ -43,6 +43,7 @@ import {
 } from '@decipad/remote-computer-codec';
 import { GrowableDataView } from 'libs/language-types/src/Value';
 import { notebooks } from '@decipad/routing';
+import { useNotebookId } from '@decipad/editor-hooks';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -115,6 +116,7 @@ const DataDrawerVariableButtons: FC<
   const [computer, controller] = useNotebookWithIdState(
     (s) => [s.computer, s.controller] as const
   );
+  const notebookId = useNotebookId();
 
   assert(
     computer != null && controller != null,
@@ -157,12 +159,21 @@ const DataDrawerVariableButtons: FC<
     const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
     const name = varName;
+    const origin = `${
+      notebooks({}).notebook({
+        notebook: {
+          id: notebookId,
+          name: '',
+        },
+      }).$
+    }#${props.variableId}`;
+
     upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
       workspaceNumber: {
         name,
         encoding: base64Result,
-        origin: notebooks({ notebook: controller.id }).$,
+        origin,
       },
     })
       .then(() => {

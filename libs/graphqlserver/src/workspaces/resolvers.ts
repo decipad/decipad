@@ -371,11 +371,7 @@ const resolvers: Resolvers = {
       return true;
     },
 
-    async upsertWorkspaceNumber(
-      _,
-      { workspaceId, workspaceNumber, origin },
-      context
-    ) {
+    async upsertWorkspaceNumber(_, { workspaceId, workspaceNumber }, context) {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: workspaceId,
@@ -394,8 +390,8 @@ const resolvers: Resolvers = {
         id,
         name: workspaceNumber.name,
         encoding: workspaceNumber.encoding,
+        origin: workspaceNumber.origin,
         workspace_id: workspaceId,
-        origin,
       };
 
       await data.workspacenumbers.put(workspaceNumberRecord);
@@ -561,8 +557,6 @@ const resolvers: Resolvers = {
           ':workspace_id': workspace.id,
         },
       });
-
-      console.log('workspace numbers:', workspaceNumbers);
 
       return workspaceNumbers.map((workspaceNumberRecord) => ({
         id: workspaceNumberRecord.id,
