@@ -103,7 +103,9 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
         (_items: AutocompleteName[]) => {
           const mappedItems = _items.map((_item) => {
             let integrationProvider;
-            const elementFromBlockId = controller.findNodeById(_item.blockId!);
+            const elementFromBlockId = _item.blockId
+              ? controller.findNodeById(_item.blockId)
+              : undefined;
             if (elementFromBlockId?.integrationType) {
               const integType = (
                 elementFromBlockId.integrationType as IntegrationTypes

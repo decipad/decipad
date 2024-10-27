@@ -29,7 +29,7 @@ export const findTopLevelEntry = (
       if (child.id === blockId) {
         assert(
           child.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-          'You shouuld not be editing these.'
+          'You should not be editing these.'
         );
 
         return [child, [index, childIndex]];
