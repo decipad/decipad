@@ -1,4 +1,12 @@
-import { FC, memo, ReactNode, useEffect, useMemo, useRef } from 'react';
+import {
+  FC,
+  memo,
+  ReactNode,
+  RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
   useCreatingDataDrawer,
@@ -25,7 +33,7 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { useUpsertWorkspaceNumberMutation } from '@decipad/graphql-client';
-import { assert, assertDefined } from '@decipad/utils';
+import { assert } from '@decipad/utils';
 import { useToast } from '@decipad/toast';
 import { titles } from './title';
 import { WorkspaceNumber } from './workspace-number';
@@ -36,7 +44,7 @@ import {
 import { GrowableDataView } from 'libs/language-types/src/Value';
 
 type DataDrawerResizerProps = {
-  parentRef: HTMLElement | null;
+  parentRef: RefObject<HTMLElement>;
   onCommitNewHeight: (_height: number) => void;
 };
 
@@ -44,19 +52,15 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
   parentRef,
   onCommitNewHeight,
 }) => {
-  if (parentRef == null) {
-    return null;
-  }
-
   return (
     <DragPill
       onMouseDown={(e) => {
-        assertDefined(parentRef);
+        if (!parentRef.current) return;
 
         const startY = e.clientY;
-        const startHeight = parentRef.clientHeight;
+        const startHeight = parentRef.current.clientHeight;
 
-        onCommitNewHeight(parentRef.clientHeight);
+        onCommitNewHeight(parentRef.current.clientHeight);
 
         const onMouseMove = (moveEvent: MouseEvent) => {
           const newHeight = startHeight - (moveEvent.clientY - startY);
@@ -420,7 +424,7 @@ export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
   return (
     <DataDrawerDragWrapper ref={dataDrawerRef} height={height}>
       <DataDrawerResizer
-        parentRef={dataDrawerRef.current}
+        parentRef={dataDrawerRef}
         onCommitNewHeight={setHeight}
       />
       <DataDrawerKeysWrapper maxHeight={height}>
@@ -429,4 +433,3 @@ export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
     </DataDrawerDragWrapper>
   );
 };
-
