@@ -1276,12 +1276,14 @@ export type WorkspaceNumber = {
   encoding: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  origin: Scalars['String']['output'];
 };
 
 export type WorkspaceNumberInput = {
   encoding: Scalars['String']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
+  origin: Scalars['String']['input'];
 };
 
 export type WorkspaceSubscription = {
@@ -2133,6 +2135,7 @@ export type WorkspaceNumberResolvers<ContextType = GraphqlContext, ParentType ex
   encoding?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  origin?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

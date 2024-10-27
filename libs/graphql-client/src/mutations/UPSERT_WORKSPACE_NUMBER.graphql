@@ -11,6 +11,7 @@ mutation UpsertWorkspaceNumber(
       id
       name
       encoding
+      origin
     }
   }
 }

@@ -443,6 +443,7 @@ export interface WorkspaceNumberRecord extends TableRecordBase {
 
   /** Base64 encoded? TODO: Ask Pedro about this. */
   encoding: string;
+  origin: string;
 }
 
 export interface TagRecord extends TableRecordBase {
@@ -972,4 +973,3 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
-

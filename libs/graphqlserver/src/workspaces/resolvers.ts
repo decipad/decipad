@@ -372,7 +372,11 @@ const resolvers: Resolvers = {
       return true;
     },
 
-    async upsertWorkspaceNumber(_, { workspaceId, workspaceNumber }, context) {
+    async upsertWorkspaceNumber(
+      _,
+      { workspaceId, workspaceNumber, origin },
+      context
+    ) {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: workspaceId,
@@ -386,6 +390,7 @@ const resolvers: Resolvers = {
         name: workspaceNumber.name,
         encoding: workspaceNumber.encoding,
         workspace_id: workspaceId,
+        origin,
       };
 
       await data.workspacenumbers.put(workspaceNumberRecord);
@@ -562,4 +567,3 @@ const resolvers: Resolvers = {
 };
 
 export default resolvers;
-

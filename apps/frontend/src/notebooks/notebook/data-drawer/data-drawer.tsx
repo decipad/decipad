@@ -42,6 +42,8 @@ import {
   recursiveEncoders,
 } from '@decipad/remote-computer-codec';
 import { GrowableDataView } from 'libs/language-types/src/Value';
+import { notebooks } from '@decipad/routing';
+import { useNotebookId } from '@decipad/editor-hooks';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -128,6 +130,7 @@ const DataDrawerVariableButtons: FC<
   // + We want to check if this number already exists?
   //
   const onSaveToWorkspace = async () => {
+    console.log('save to workspace', props);
     assert(props.type === 'edit', 'Can only save to workspace in edit mode');
 
     const result = computer.getBlockIdResult(props.variableId);
@@ -140,14 +143,30 @@ const DataDrawerVariableButtons: FC<
     }
 
     const dataView = new GrowableDataView(new ArrayBuffer(1024));
-    await encodeResult(dataView, 0, result.result, recursiveEncoders);
+    const offset = await encodeResult(
+      dataView,
+      0,
+      result.result,
+      recursiveEncoders
+    );
 
-    const base64Result = Buffer.from(dataView.buffer).toString('base64');
+    const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
-    await upsertWorkspaceNumber({
+    const name = `Copy${varName}`;
+    upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
-      workspaceNumber: { name: `Copy${varName}`, encoding: base64Result },
-    });
+      workspaceNumber: {
+        name,
+        encoding: base64Result,
+        origin: notebooks({ notebook: controller.id }).$,
+      },
+    })
+      .then(() => {
+        toast.info(`Number with name ${name} added to workspace`);
+      })
+      .catch((err) => {
+        toast.error(`Error creating workspace number: ${err.message}`);
+      });
   };
 
   return (

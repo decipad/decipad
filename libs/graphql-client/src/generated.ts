@@ -1277,12 +1277,14 @@ export type WorkspaceNumber = {
   encoding: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   name: Scalars['String']['output'];
+  origin: Scalars['String']['output'];
 };
 
 export type WorkspaceNumberInput = {
   encoding: Scalars['String']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
   name: Scalars['String']['input'];
+  origin: Scalars['String']['input'];
 };
 
 export type WorkspaceSubscription = {
@@ -1765,7 +1767,7 @@ export type UpsertWorkspaceNumberMutationVariables = Exact<{
 }>;
 
 
-export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'Workspace', id: string, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string }> } | null };
+export type UpsertWorkspaceNumberMutation = { __typename?: 'Mutation', upsertWorkspaceNumber?: { __typename?: 'Workspace', id: string, workspaceNumbers: Array<{ __typename?: 'WorkspaceNumber', id: string, name: string, encoding: string, origin: string }> } | null };
 
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2986,6 +2988,7 @@ export const UpsertWorkspaceNumberDocument = gql`
       id
       name
       encoding
+      origin
     }
   }
 }
@@ -3690,7 +3693,8 @@ export type GraphCacheResolvers = {
   WorkspaceNumber?: {
     encoding?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['ID'] | string>,
-    name?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>
+    name?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>,
+    origin?: GraphCacheResolver<WithTypename<WorkspaceNumber>, Record<string, never>, Scalars['String'] | string>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['Int'] | string>,
@@ -4246,7 +4250,8 @@ export type GraphCacheUpdaters = {
   WorkspaceNumber?: {
     encoding?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>,
-    name?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>,
+    origin?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceNumber>>, Record<string, never>>
   },
   WorkspaceSubscription?: {
     credits?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,

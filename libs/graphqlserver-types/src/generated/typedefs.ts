@@ -926,6 +926,7 @@ input WorkspaceNumberInput {
 
   # Base64 encoded
   encoding: String!
+  origin: String!
 }
 
 type WorkspaceNumber {
@@ -934,6 +935,7 @@ type WorkspaceNumber {
 
   # Base64 encoded
   encoding: String!
+  origin: String!
 }
 
 type Workspace {
@@ -977,7 +979,10 @@ extend type Mutation {
   ): Workspace!
   unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
 
-  upsertWorkspaceNumber(workspaceId: ID!, workspaceNumber: WorkspaceNumberInput!): Workspace
+  upsertWorkspaceNumber(
+    workspaceId: ID!
+    workspaceNumber: WorkspaceNumberInput!
+  ): Workspace
 }
 
 extend type Subscription {
