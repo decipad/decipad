@@ -1,6 +1,11 @@
 import { BlockResult, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
-import { ELEMENT_INTEGRATION, MyEditor, MyValue } from '@decipad/editor-types';
+import {
+  ELEMENT_INTEGRATION,
+  Filter,
+  MyEditor,
+  MyValue,
+} from '@decipad/editor-types';
 import {
   Button,
   cssVar,
@@ -22,6 +27,7 @@ import { css } from '@emotion/react';
 import { Result, SerializedTypeKind } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import { omit } from 'lodash';
+import { elementFilters } from '@decipad/editor-utils';
 
 type DraftFilter = Partial<
   IntegrationTypes.Filter & {
@@ -176,19 +182,19 @@ export const Filters = () => {
               const integrationEntry = controller.getEntryFromId(integrationId);
 
               assert(integrationEntry != null);
-              const [integrationBlock, path] = integrationEntry;
-              assert(integrationBlock.type === ELEMENT_INTEGRATION);
-              const filters: IntegrationTypes.Filter[] = [
-                ...(integrationBlock.filters ?? []),
+              const [block, path] = integrationEntry;
+
+              const filters: Filter[] = [
+                ...elementFilters(block),
                 { columnId, filterName, value },
               ];
               controller.apply({
                 type: 'set_node',
                 path,
-                properties: omit(integrationBlock, 'children'),
+                properties: omit(block, 'children'),
                 // Warning: here be yolo types
                 newProperties: {
-                  ...omit(integrationBlock, 'children'),
+                  ...omit(block, 'children'),
                   filters,
                 },
               });

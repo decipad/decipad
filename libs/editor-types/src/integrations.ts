@@ -4,13 +4,8 @@ import type {
   SimpleTableCellType,
   ELEMENT_INTEGRATION,
   ImportElementSource,
+  Filter,
 } from '.';
-
-export type Filter = {
-  filterName: string;
-  columnId: string;
-  value: string;
-};
 
 export interface CodeBlockIntegration {
   type: 'codeconnection';
