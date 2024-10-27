@@ -116,7 +116,10 @@ const DataDrawerVariableButtons: FC<
     (s) => [s.computer, s.controller] as const
   );
 
-  assert(computer != null && controller != null);
+  assert(
+    computer != null && controller != null,
+    'Computer or controller is not defined'
+  );
 
   //
   // WIP:
@@ -129,7 +132,10 @@ const DataDrawerVariableButtons: FC<
   // + We want to check if this number already exists?
   //
   const onSaveToWorkspace = async () => {
-    assert(props.type === 'edit', 'Can only save to workspace in edit mode');
+    if (props.type === 'create' || !computer || !controller) {
+      toast.error('Could not save number to workspace.');
+      return;
+    }
 
     const result = computer.getBlockIdResult(props.variableId);
     const varName = computer.getSymbolDefinedInBlock(props.variableId);
