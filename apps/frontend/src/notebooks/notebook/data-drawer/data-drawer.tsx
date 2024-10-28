@@ -34,10 +34,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { titles } from './title';
-import {
-  blockSelectionStore,
-  useBlockSelectionSelectors,
-} from '@udecode/plate-selection';
+import { blockSelectionStore } from '@udecode/plate-selection';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
