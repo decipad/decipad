@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import SplitPane, { SplitPaneProps } from 'react-split-pane';
 import {
   cssVar,
   easingTiming,
@@ -246,28 +245,6 @@ export const DragDropTitle = styled.span({
   alignItems: 'center',
   justifyContent: 'center',
   color: cssVar('textTitle'),
-});
-
-export const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
-  // to override react-split-pane styles...
-  top: '36px !important',
-
-  '.Resizer': {
-    marginLeft: '10px',
-    backgroundColor: cssVar('backgroundHeavy'),
-    height: '2px',
-    // this weirdness is to prevent the divider to disappear when the second section is expanded
-    paddingBottom: '4px',
-    paddingTop: '4px',
-    marginTop: '15px',
-    cursor: 'row-resize',
-
-    '&:hover': {
-      // paddingBottom: '3px',
-      // paddingTop: '3px',
-      boxShadow: `0 0 0 4px ${cssVar('backgroundHeavy')}`,
-    },
-  },
 });
 
 export const SectionWrapper = styled.div(deciOverflowYStyles, {

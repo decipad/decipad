@@ -22,8 +22,7 @@ import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
 import { useNavigate } from 'react-router-dom';
 import { NotebookNavigation } from './NotebookNavigation';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
-import SplitPane, { SplitPaneProps } from 'react-split-pane';
+import SplitPane from 'react-split-pane';
 import styled from '@emotion/styled';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
@@ -135,6 +134,14 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     </Styled.AddButtonWrapper>
   );
 
+  // There is a problem with SplitPaneProps and Node18 so we need to wrap it into a new component
+  type SplitPaneProps = {
+    allowResize?: boolean;
+    className?: string;
+    primary?: 'first' | 'second';
+    children: React.ReactNode[];
+  };
+
   const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
     // to override react-split-pane styles...
     top: '36px !important',
@@ -144,12 +151,13 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
       backgroundColor: cssVar('backgroundHeavy'),
       // this weirdness is to prevent the divider to disappear when the second section is expanded
       paddingBottom: '1px',
-      paddingT1op: '1px',
+      paddingTop: '1px',
       marginTop: '15px',
       cursor: 'row-resize',
 
       '&:hover': {
-        backgroundColor: cssVar('backgroundHeavier'),
+        paddingBottom: '2px',
+        paddingTop: '2px',
       },
     },
   });
