@@ -11,7 +11,7 @@ import { EditorLayout, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import type { FC, PropsWithChildren, ReactNode, RefObject } from 'react';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BaseEditor } from 'slate';
 import { Editor as SlateEditor, Scrubber } from 'slate';
 import type { ReactEditor } from 'slate-react';
@@ -24,7 +24,6 @@ import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { tdMaxWidth } from 'libs/ui/src/styles/table';
 
 export interface EditorProps {
   notebookId: string;
@@ -71,23 +70,24 @@ const InsidePlate = ({
 
 const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.editor);
-  if (!controller) return <></>;
-  const [children, setChildren] = useState(controller.children);
+  const [children, setChildren] = useState(controller?.children);
 
   // HACK replace this!
   useEffect(() => {
     setTimeout(() => {
-      setChildren(controller.children);
+      setChildren(controller?.children);
     }, 100);
   });
 
-  const filters = children.flatMap((child) => {
+  const filters = children?.flatMap((child) => {
     if (child.type !== 'tab') return [];
     return child.children.flatMap((grandchild) => {
       if (grandchild.type !== 'integration-block') return [];
       return grandchild.filters || [];
     });
   });
+
+  if (!controller) return <></>;
 
   // loop over tabs
   return (
@@ -97,7 +97,7 @@ const Filters = () => {
         margin: '0 auto',
       }}
     >
-      {filters.map((filter) => {
+      {filters?.map((filter) => {
         return (
           <div
             style={{
@@ -158,6 +158,7 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line no-console
     console.log('change happening');
   }, [onChange]);
 

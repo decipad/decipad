@@ -1,11 +1,6 @@
 import { BlockResult, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
-import {
-  ELEMENT_INTEGRATION,
-  Filter,
-  MyEditor,
-  MyValue,
-} from '@decipad/editor-types';
+import { type Filter } from '@decipad/editor-types';
 import {
   Button,
   cssVar,
@@ -14,23 +9,16 @@ import {
   MenuItem,
   p13Medium,
 } from '@decipad/ui';
-import {
-  useEditorController,
-  useNotebookState,
-  useNotebookWithIdState,
-} from '@decipad/notebook-state';
-import { IntegrationTypes } from '@decipad/editor-types';
-import { useNotebookId } from '@decipad/react-contexts';
-import { useEditorState } from '@udecode/plate-common';
-import { useContext, useState } from 'react';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { useState } from 'react';
 import { css } from '@emotion/react';
-import { Result, SerializedTypeKind } from '@decipad/language-interfaces';
+import { Result } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import { omit } from 'lodash';
 import { elementFilters } from '@decipad/editor-utils';
 
 type DraftFilter = Partial<
-  IntegrationTypes.Filter & {
+  Filter & {
     integrationId: string;
     integrationName: string;
     columnName: string;
@@ -55,13 +43,11 @@ const filtersContainer = css({
 
 export const Filters = () => {
   const computer = useComputer();
-  const notebookId = useNotebookId();
-  const editorState = useEditorState();
   // TODO remove empty filter
   const [draftFilter, setDraftFilter] = useState<DraftFilter>({});
   const controller = useNotebookWithIdState((s) => s.controller!);
 
-  const integrationResults = computer.results$.useWithSelector((results) => {
+  const tableResults = computer.results$.useWithSelector((results) => {
     const integrationResults: {
       varName: string;
       id: string;
@@ -74,15 +60,19 @@ export const Filters = () => {
         );
       })
       .forEach((block) => {
+        const resultKind = block.result.type.kind;
         const integrationName = computer.getSymbolDefinedInBlock(block.id);
-        assert(integrationName != null);
-
-        // Could just check for integrationName, but for clarity...
-        integrationResults.push({
-          id: block.id,
-          varName: integrationName,
-          result: block.result as Result.Result<'table'>,
-        });
+        if (
+          integrationName &&
+          (resultKind === 'table' || resultKind === 'materialized-table')
+        ) {
+          // Could just check for integrationName, but for clarity...
+          integrationResults.push({
+            id: block.id,
+            varName: integrationName,
+            result: block.result as Result.Result<'table'>,
+          });
+        }
       });
     return integrationResults;
   });
@@ -104,9 +94,9 @@ export const Filters = () => {
             placeholder="Name value"
             value={draftFilter.filterName}
             onChange={(text) =>
-              setDraftFilter((draftFilter = {}) => {
+              setDraftFilter((dFilter = {}) => {
                 return {
-                  ...draftFilter,
+                  ...dFilter,
                   filterName: text,
                 };
               })
@@ -122,7 +112,7 @@ export const Filters = () => {
                 : 'Select a column'
             }
           >
-            {integrationResults.flatMap(({ varName, id, result }) => {
+            {tableResults.flatMap(({ varName, id, result }) => {
               return result.type.columnNames.map((colName) => {
                 const key = `${varName}.${colName}`;
                 const columnId = computer.getVarBlockId(key);
@@ -131,9 +121,9 @@ export const Filters = () => {
                   <MenuItem
                     key={key}
                     onSelect={() =>
-                      setDraftFilter((draftFilter): DraftFilter => {
+                      setDraftFilter((dFilter): DraftFilter => {
                         return {
-                          ...draftFilter,
+                          ...dFilter,
                           columnId,
                           columnName: colName,
                           integrationName: varName,
@@ -157,9 +147,9 @@ export const Filters = () => {
             placeholder="Filter value"
             value={draftFilter.value}
             onChange={(text) =>
-              setDraftFilter((draftFilter) => {
+              setDraftFilter((dFilter) => {
                 return {
-                  ...draftFilter,
+                  ...dFilter,
                   value: text,
                 };
               })
@@ -200,6 +190,7 @@ export const Filters = () => {
               });
 
               setTimeout(() => {
+                // eslint-disable-next-line no-console
                 console.log(controller?.children);
               }, 500);
             }}
