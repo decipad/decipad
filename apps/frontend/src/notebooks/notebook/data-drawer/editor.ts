@@ -46,6 +46,7 @@ import { resetChanges } from './reset-changes';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { PlateEditorWithSelectionHelpers } from '@decipad/interfaces';
 import { assert, noop } from '@decipad/utils';
+import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
 
 const isSingleLeafChild = (
   children: unknown
@@ -303,6 +304,13 @@ export const useEditingDataDrawer = (
   const isResetting = useRef(false);
 
   const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+
+  const selectedIdsStore =
+    useBlockSelectionSelectors().selectedIds() as Set<string>;
+
+  if (selectedIdsStore.size === 0 || selectedIdsStore.size > 1) {
+    onCloseDataDrawer();
+  }
 
   useWindowListener('keyup', (e) => {
     switch (e.key) {
