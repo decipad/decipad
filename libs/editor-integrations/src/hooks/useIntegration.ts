@@ -62,6 +62,7 @@ export const useIntegration = (
     notebookId,
     computer,
     integrationType: undefined,
+    filters: element.filters ?? [],
   });
 
   useRenameIntegration(runner, element);

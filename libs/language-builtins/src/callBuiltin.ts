@@ -139,6 +139,8 @@ export const callBuiltin: CallBuiltin = async (
 ) => {
   const op = getDefined(_op, `panic: builtin not found: ${funcName}`);
 
+  console.log('op', op);
+
   let stage = 0;
   try {
     const autoConvert =

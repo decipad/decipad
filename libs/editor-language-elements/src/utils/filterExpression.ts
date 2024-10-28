@@ -1,22 +1,26 @@
-import { Filter } from '@decipad/editor-types';
 import { AST } from '@decipad/language-interfaces';
 
-export const applyFilters = (
-  expression: AST.Expression,
-  filters: Filter[]
-): AST.Expression => {
+interface Filter {
+  columnId: string;
+  value: string;
+}
+
+export const filterExpression = (filters: Filter[]): AST.Expression => {
   const filterExpressions = filters.map((filter): AST.Expression => {
     return {
       type: 'function-call',
       args: [
         {
           type: 'funcref',
-          args: ['eq'],
+          args: ['=='],
         },
         {
           type: 'argument-list',
           args: [
-            expression,
+            {
+              type: 'externalref',
+              args: [filter.columnId],
+            },
             {
               type: 'literal',
               args: ['string', filter.value],
@@ -27,7 +31,7 @@ export const applyFilters = (
     };
   });
 
-  const composed = filterExpressions.reduce((exp, filter): AST.Expression => {
+  return filterExpressions.reduce((exp, filter): AST.Expression => {
     return {
       type: 'function-call',
       args: [
@@ -42,18 +46,4 @@ export const applyFilters = (
       ],
     };
   });
-
-  return {
-    type: 'function-call',
-    args: [
-      {
-        type: 'funcref',
-        args: ['filter'],
-      },
-      {
-        type: 'argument-list',
-        args: [expression, composed],
-      },
-    ],
-  };
 };
