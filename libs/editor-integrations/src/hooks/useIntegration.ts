@@ -8,6 +8,7 @@ import { useRenameIntegration } from './useRenameIntegration';
 import { useNotebookId } from '@decipad/react-contexts';
 import { pushResultToComputer } from '@decipad/computer-utils';
 import { getDefined } from '@decipad/utils';
+import { formatError } from '@decipad/format';
 
 type ImportState =
   | {
@@ -95,6 +96,16 @@ export const useIntegration = (
       setImportStateSafe({ type: 'error', message: err.message });
     });
   }, [runner, setImportStateSafe]);
+
+  useEffect(() => {
+    // result has type error -> error
+    if (result?.result?.type.kind === 'type-error') {
+      setImportStateSafe({
+        type: 'error',
+        message: formatError('en_US', result.result.type.errorCause),
+      });
+    }
+  }, [result, setImportStateSafe]);
 
   useEffect(() => {
     // FIXME: HACK: push first cached result so that the computer can use it
