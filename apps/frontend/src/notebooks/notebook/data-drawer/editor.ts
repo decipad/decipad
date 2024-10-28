@@ -311,7 +311,7 @@ export const useEditingDataDrawer = (
   const selectedIdsStore =
     useBlockSelectionSelectors().selectedIds() as Set<string>;
 
-  if (selectedIdsStore.size === 0 || selectedIdsStore.size > 1) {
+  if (selectedIdsStore.size > 1) {
     onCloseDataDrawer();
   }
 
