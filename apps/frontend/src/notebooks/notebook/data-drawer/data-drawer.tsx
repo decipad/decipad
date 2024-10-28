@@ -6,7 +6,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
@@ -115,6 +114,10 @@ const DataDrawerVariableButtons: FC<
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
 
+  const handleOnClose = () => {
+    blockSelectionStore.set.selectedIds(new Set());
+  };
+
   return (
     <>
       <DataDrawerFormulaHelperWrapper>
@@ -142,7 +145,7 @@ const DataDrawerVariableButtons: FC<
         buttons={[
           {
             children: (
-              <DataDrawerCloseButton>
+              <DataDrawerCloseButton onClick={handleOnClose}>
                 <Close />
               </DataDrawerCloseButton>
             ),

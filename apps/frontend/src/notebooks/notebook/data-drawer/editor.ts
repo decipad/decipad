@@ -330,10 +330,12 @@ export const useEditingDataDrawer = (
         });
 
         onCloseDataDrawer();
+        blockSelectionStore.set.selectedIds(new Set());
         break;
       }
       case 'Escape': {
         onCloseDataDrawer();
+        blockSelectionStore.set.selectedIds(new Set());
         isResetting.current = true;
 
         break;
