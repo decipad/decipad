@@ -46,7 +46,10 @@ import { resetChanges } from './reset-changes';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { PlateEditorWithSelectionHelpers } from '@decipad/interfaces';
 import { assert, noop } from '@decipad/utils';
-import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
+import {
+  blockSelectionStore,
+  useBlockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 const isSingleLeafChild = (
   children: unknown
