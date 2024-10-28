@@ -24,6 +24,7 @@ import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { Filters } from './Filters.component';
 
 export interface EditorProps {
   notebookId: string;
@@ -67,56 +68,6 @@ const InsidePlate = ({
     {children}
   </>
 );
-
-const Filters = () => {
-  const controller = useNotebookWithIdState((s) => s.editor);
-  const [children, setChildren] = useState(controller?.children);
-
-  // HACK replace this!
-  useEffect(() => {
-    setTimeout(() => {
-      setChildren(controller?.children);
-    }, 100);
-  });
-
-  const filters = children?.flatMap((child) => {
-    if (child.type !== 'tab') return [];
-    return child.children.flatMap((grandchild) => {
-      if (grandchild.type !== 'integration-block') return [];
-      return grandchild.filters || [];
-    });
-  });
-
-  if (!controller) return <></>;
-
-  // loop over tabs
-  return (
-    <div
-      style={{
-        maxWidth: 620,
-        margin: '0 auto',
-      }}
-    >
-      {filters?.map((filter) => {
-        return (
-          <div
-            style={{
-              display: 'inline-block',
-              marginRight: '10px',
-              marginBottom: '10px',
-              background: 'red',
-            }}
-          >
-            <span style={{ display: 'inline-block', padding: 5 }}>
-              {filter.filterName}
-            </span>
-            <span style={{ background: 'blue' }}>{filter.value}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
 
 export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
   const { editor, readOnly, workspaceId, notebookId, children } = props;
