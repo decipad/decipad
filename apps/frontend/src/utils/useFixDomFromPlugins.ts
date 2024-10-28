@@ -12,7 +12,7 @@ export const useFixDomFromPlugins = () => {
           if (!alerted.current) {
             // eslint-disable-next-line no-alert
             alert(
-              "It looks like you're running a plugin that changes this app...\nWe're going to try to fix this, but some plugins can break the Decipad app..."
+              "It looks like you're running a plugin that changes this app...\nWe're going to try to fix this, but some plugins can break Decipad..."
             );
             alerted.current = true;
           }
