@@ -112,7 +112,7 @@ export const NumberCatalog = ({
                     .slice(0, index)
                     .reverse()
                     .find((i) => i.type === 'h3' || i.type === 'h2');
-                  if (prevItem && expandedHeadings[prevItem.blockId]) {
+                  if (!prevItem || expandedHeadings[prevItem.blockId]) {
                     return getNumberCatalogItemComponent(item);
                   }
                 }
