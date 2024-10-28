@@ -1,12 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p14Medium } from '../../../primitives';
 import { ImportElementSource } from '@decipad/editor-types';
+import {
+  blockSelectionStore,
+  useBlockSelectionSelectors,
+} from '@udecode/plate-selection';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -33,6 +37,28 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
+  const selectedIdsStore =
+    useBlockSelectionSelectors().selectedIds() as Set<string>;
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(
+    new Set(selectedIdsStore)
+  );
+
+  useEffect(() => {
+    setSelectedIds(new Set(selectedIdsStore));
+  }, [selectedIdsStore]);
+
+  const handleOnClick = (blockId: string) => {
+    const newSelectedIds = new Set(selectedIds);
+    if (newSelectedIds.has(blockId)) {
+      newSelectedIds.delete(blockId);
+    } else {
+      newSelectedIds.add(blockId);
+    }
+    blockSelectionStore.set.selectedIds(newSelectedIds);
+    setSelectedIds(newSelectedIds);
+    editVariable(blockId);
+  };
+
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
   ): ReactNode {
@@ -48,9 +74,9 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={() => editVariable(item.blockId)}
+            onClick={() => handleOnClick(item.blockId)}
             isDataTab={item.dataTab}
-            isSelected={item.isSelected}
+            isSelected={item.isSelected || selectedIds.has(item.blockId)}
             integrationProvider={item.integrationProvider}
           />
         );

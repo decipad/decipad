@@ -382,17 +382,19 @@ export class EditorController implements RootEditorController {
   getNode(path: Path): ENode<NotebookValue> | null {
     return getNode(this as unknown as TEditor, path);
   }
+
   findNodeById(id: string) {
     return this.findNode((node) => isElement(node) && node.id === id);
   }
+
   findNode(
     match: (node: ENode<NotebookValue>) => boolean,
     base: RootEditorController | EElement<NotebookValue> = this
   ): AnyElement | null {
     const matchingChild = isElement(base)
       ? (base.children as ENode<NotebookValue>[]).find((child) =>
-          match(child as ENode<NotebookValue>)
-        )
+        match(child as ENode<NotebookValue>)
+      )
       : null;
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
@@ -408,6 +410,28 @@ export class EditorController implements RootEditorController {
       }
     }
     return null;
+  }
+
+  public findNodeEntryById(blockId: string): [AnyElement, Path] | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 
   // ======== Slate Editor Stubs ========
@@ -718,7 +742,7 @@ export class EditorController implements RootEditorController {
 
     this.events.next({ type: 'root-any-change', op });
 
-    let cleanUp = () => {};
+    let cleanUp = () => { };
 
     const isTopLevel = this.unsafePerformTopLevelOps(op);
     if (!isTopLevel) {
@@ -807,12 +831,12 @@ export class EditorController implements RootEditorController {
         children: _skipParagraph
           ? []
           : [
-              {
-                type: ELEMENT_PARAGRAPH,
-                id: nanoid(),
-                children: [{ text: '' }],
-              },
-            ],
+            {
+              type: ELEMENT_PARAGRAPH,
+              id: nanoid(),
+              children: [{ text: '' }],
+            },
+          ],
       },
     });
     return id;

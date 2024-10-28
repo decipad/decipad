@@ -6,6 +6,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState
 } from 'react';
 import {
   CREATING_VARIABLE_INITIAL_VALUE,
@@ -34,6 +35,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { titles } from './title';
+import { blockSelectionStore, useBlockSelectionSelectors } from '@udecode/plate-selection';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -91,17 +93,17 @@ const HotKeys: FC<{ isEditing: boolean }> = ({ isEditing }) => {
 
 type DataDrawerType =
   | {
-      type: 'edit';
-      onClose: () => void;
-      variableId: string;
-    }
+    type: 'edit';
+    onClose: () => void;
+    variableId: string;
+  }
   | {
-      type: 'create';
-      onClose: () => void;
-    }
+    type: 'create';
+    onClose: () => void;
+  }
   | {
-      type: 'integration-preview';
-    };
+    type: 'integration-preview';
+  };
 
 const DataDrawerVariableButtons: FC<
   Extract<DataDrawerType, { type: 'edit' | 'create' }>
