@@ -14,6 +14,7 @@ import {
 } from '../../utils';
 import { cssVar } from '../../primitives';
 import { css } from '@emotion/react';
+import SplitPane from 'react-split-pane';
 
 interface DropResult {
   id: string;

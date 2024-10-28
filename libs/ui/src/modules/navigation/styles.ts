@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import SplitPane, { SplitPaneProps } from 'react-split-pane';
 import {
   cssVar,
   easingTiming,
@@ -90,7 +91,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     justifyItems: 'flex-start',
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
-    padding: '8px 6px',
+    padding: '6px',
     gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
 
@@ -198,6 +199,7 @@ export const NavigationTitleWrapper = styled.div({
   justifyContent: 'space-between',
   marginBottom: '8px',
   alignItems: 'center',
+  marginTop: '8px',
 });
 
 export const NavigationTitle = styled.p([
@@ -213,12 +215,11 @@ export const EllipsisWrapper = styled.div({
   display: 'flex',
   alignItems: 'center',
   // to center vertically the ellipsis
-  height: '40px',
+  height: '36px',
 });
 
 export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
   width: '100%',
-  maxHeight: '220px',
 });
 
 // Drag and Drop
@@ -245,4 +246,30 @@ export const DragDropTitle = styled.span({
   alignItems: 'center',
   justifyContent: 'center',
   color: cssVar('textTitle'),
+});
+
+export const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
+  // to override react-split-pane styles...
+  top: '36px !important',
+
+  '.Resizer': {
+    marginLeft: '10px',
+    backgroundColor: cssVar('backgroundHeavy'),
+    height: '2px',
+    // this weirdness is to prevent the divider to disappear when the second section is expanded
+    paddingBottom: '4px',
+    paddingTop: '4px',
+    marginTop: '15px',
+    cursor: 'row-resize',
+
+    '&:hover': {
+      // paddingBottom: '3px',
+      // paddingTop: '3px',
+      boxShadow: `0 0 0 4px ${cssVar('backgroundHeavy')}`,
+    },
+  },
+});
+
+export const SectionWrapper = styled.div(deciOverflowYStyles, {
+  width: '100%',
 });
