@@ -97,23 +97,7 @@ export const NumberCatalog = ({
                 </span>
               )}
               {expandedHeadings[tab] &&
-                items[tab].map((item, index) => {
-                  if (item.type === 'h2' || item.type === 'h3') {
-                    return getNumberCatalogItemComponent(item);
-                  }
-
-                  if (item.type === 'var') {
-                    const prevItem = items[tab]
-                      .slice(0, index)
-                      .reverse()
-                      .find((i) => i.type === 'h3' || i.type === 'h2');
-                    if (!prevItem || expandedHeadings[prevItem.blockId]) {
-                      return getNumberCatalogItemComponent(item);
-                    }
-                  }
-
-                  return null;
-                })}
+                items[tab].map((item) => getNumberCatalogItemComponent(item))}
             </div>
           ))}
         </div>
