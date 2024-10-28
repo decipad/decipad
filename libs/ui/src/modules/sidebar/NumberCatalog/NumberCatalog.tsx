@@ -85,10 +85,11 @@ export const NumberCatalog = ({
           {Object.keys(items).map((tab) => (
             <div key={tab} css={groupStyles}>
               {Object.keys(items).length > 1 && (
-                <span css={groupHeadingStyles}>
-                  <Styled.IconOuterWrapper
-                    onClick={() => setIsHeadingExpanded(tab)}
-                  >
+                <span
+                  css={groupHeadingStyles}
+                  onClick={() => setIsHeadingExpanded(tab)}
+                >
+                  <Styled.IconOuterWrapper>
                     <Styled.IconWrapper>
                       {expandedHeadings[tab] ? <CaretDown /> : <CaretRight />}
                     </Styled.IconWrapper>
@@ -130,10 +131,6 @@ const groupStyles = css({
   flexDirection: 'column',
   gap: 4,
   padding: '4px 0',
-
-  '&:not(:last-child)': {
-    borderBottom: `1px solid ${cssVar('borderSubdued')}`,
-  },
 });
 
 const groupHeadingStyles = css(p14Medium, {
@@ -142,4 +139,5 @@ const groupHeadingStyles = css(p14Medium, {
   display: 'flex',
   alignItems: 'center',
   gap: 4,
+  cursor: 'pointer',
 });
