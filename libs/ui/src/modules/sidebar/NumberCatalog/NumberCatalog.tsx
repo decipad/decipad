@@ -11,6 +11,8 @@ import {
   blockSelectionStore,
   useBlockSelectionSelectors,
 } from '@udecode/plate-selection';
+import * as Styled from './styles';
+import { CaretDown, CaretRight } from '../../../icons';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -59,6 +61,23 @@ export const NumberCatalog = ({
     editVariable(blockId);
   };
 
+  const [expandedHeadings, setExpandedHeadings] = useState<
+    Record<string, boolean>
+  >({});
+
+  const setIsHeadingExpanded = (tab: string) => {
+    setExpandedHeadings((prev) => ({ ...prev, [tab]: !prev[tab] }));
+  };
+
+  useEffect(() => {
+    const allTabs = Object.keys(items);
+    const expandedTabs = allTabs.reduce((acc, tab) => {
+      acc[tab] = true;
+      return acc;
+    }, {} as Record<string, boolean>);
+    setExpandedHeadings(expandedTabs);
+  }, [items]);
+
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
   ): ReactNode {
@@ -92,9 +111,19 @@ export const NumberCatalog = ({
           {Object.keys(items).map((tab) => (
             <div key={tab} css={groupStyles}>
               {Object.keys(items).length > 1 && (
-                <span css={groupHeadingStyles}>{tab}:</span>
+                <span css={groupHeadingStyles}>
+                  <Styled.IconOuterWrapper
+                    onClick={() => setIsHeadingExpanded(tab)}
+                  >
+                    <Styled.IconWrapper>
+                      {expandedHeadings[tab] ? <CaretDown /> : <CaretRight />}
+                    </Styled.IconWrapper>
+                  </Styled.IconOuterWrapper>
+                  {tab}
+                </span>
               )}
-              {items[tab].map((item) => getNumberCatalogItemComponent(item))}
+              {expandedHeadings[tab] &&
+                items[tab].map((item) => getNumberCatalogItemComponent(item))}
             </div>
           ))}
         </div>
@@ -135,5 +164,8 @@ const groupStyles = css({
 
 const groupHeadingStyles = css(p14Medium, {
   color: cssVar('textSubdued'),
-  padding: '4px 8px',
+  padding: '4px 0',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
 });
