@@ -5,7 +5,12 @@ interface Filter {
   value: string;
 }
 
-export const filterExpression = (filters: Filter[]): AST.Expression => {
+export const filterExpression = (
+  filters: Filter[]
+): AST.Expression | undefined => {
+  if (!filters.length) {
+    return undefined;
+  }
   const filterExpressions = filters.map((filter): AST.Expression => {
     return {
       type: 'function-call',

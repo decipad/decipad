@@ -22,7 +22,7 @@ export async function pushExtraData(
   variableName: string,
   columnIds: string[],
   columnNames: string[],
-  filterExpression: AST.Expression
+  filterExpression?: AST.Expression
 ): Promise<void> {
   const programBlocks: ProgramBlock[] = [];
 
@@ -57,15 +57,17 @@ export async function pushExtraData(
             'table-column-assign',
             astNode('tablepartialdef', variableName),
             astNode('coldef', columnName),
-            astNode(
-              'function-call',
-              astNode('funcref', 'filter'),
-              astNode(
-                'argument-list',
-                astNode('externalref', columnId),
-                filterExpression
-              )
-            )
+            filterExpression
+              ? astNode(
+                  'function-call',
+                  astNode('funcref', 'filter'),
+                  astNode(
+                    'argument-list',
+                    astNode('externalref', columnId),
+                    filterExpression
+                  )
+                )
+              : astNode('externalref', columnId)
           ),
         ],
       },
