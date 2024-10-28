@@ -35,13 +35,14 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
+  const [expandedHeadings, setExpandedHeadings] = useState<
+    Record<string, boolean>
+  >({});
 
   const setIsHeadingExpanded = (tab: string) => {
     setExpandedHeadings((prev) => ({ ...prev, [tab]: !prev[tab] }));
   };
 
-  // useEffect to get all the tabs expanded
   useEffect(() => {
     const allTabs = Object.keys(items);
     const expandedTabs = allTabs.reduce((acc, tab) => {
@@ -85,7 +86,9 @@ export const NumberCatalog = ({
             <div key={tab} css={groupStyles}>
               {Object.keys(items).length > 1 && (
                 <span css={groupHeadingStyles}>
-                  <Styled.IconOuterWrapper onClick={() => setIsHeadingExpanded(tab)}>
+                  <Styled.IconOuterWrapper
+                    onClick={() => setIsHeadingExpanded(tab)}
+                  >
                     <Styled.IconWrapper>
                       {expandedHeadings[tab] ? <CaretDown /> : <CaretRight />}
                     </Styled.IconWrapper>
@@ -93,23 +96,24 @@ export const NumberCatalog = ({
                   {tab}
                 </span>
               )}
-              {expandedHeadings[tab] && items[tab].map((item, index) => {
-                if (item.type === 'h2' || item.type === 'h3') {
-                  return getNumberCatalogItemComponent(item);
-                }
-
-                if (item.type === 'var') {
-                  const prevItem = items[tab]
-                    .slice(0, index)
-                    .reverse()
-                    .find((i) => i.type === 'h3' || i.type === 'h2');
-                  if (!prevItem || expandedHeadings[prevItem.blockId]) {
+              {expandedHeadings[tab] &&
+                items[tab].map((item, index) => {
+                  if (item.type === 'h2' || item.type === 'h3') {
                     return getNumberCatalogItemComponent(item);
                   }
-                }
 
-                return null;
-              })}
+                  if (item.type === 'var') {
+                    const prevItem = items[tab]
+                      .slice(0, index)
+                      .reverse()
+                      .find((i) => i.type === 'h3' || i.type === 'h2');
+                    if (!prevItem || expandedHeadings[prevItem.blockId]) {
+                      return getNumberCatalogItemComponent(item);
+                    }
+                  }
+
+                  return null;
+                })}
             </div>
           ))}
         </div>
