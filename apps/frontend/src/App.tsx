@@ -15,6 +15,7 @@ import { RequireOnboard } from './Onboard/RequireOnboard';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
 import Notebooks from './notebooks/Notebooks';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
+import { useFixDomFromPlugins } from './utils/useFixDomFromPlugins';
 
 export const loadWorkspaces = () =>
   import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
@@ -44,6 +45,8 @@ const NavigateToWorkspaces: FC = () => {
 
 export const App: FC = () => {
   useGAPageTracking();
+
+  useFixDomFromPlugins();
 
   return (
     <Routes>
