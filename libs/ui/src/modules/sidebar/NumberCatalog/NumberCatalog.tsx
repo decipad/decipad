@@ -7,6 +7,8 @@ import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 import { cssVar, p14Medium } from '../../../primitives';
 import { ImportElementSource } from '@decipad/editor-types';
+import * as Styled from './styles';
+import { CaretDown, CaretRight } from '../../../icons';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -33,29 +35,21 @@ export const NumberCatalog = ({
   items = {},
   editVariable,
 }: NumberCatalogProps) => {
-  const [expandedHeadings, setExpandedHeadings] = useState<
-    Record<string, boolean>
-  >({});
+  const [expandedHeadings, setExpandedHeadings] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    const newExpandedHeadings = Object.values(items)
-      .flat()
-      .reduce((acc, item) => {
-        if (item.type === 'h2' || item.type === 'h3') {
-          acc[item.blockId] = true;
-        }
-        return acc;
-      }, {} as Record<string, boolean>);
-
-    setExpandedHeadings(newExpandedHeadings);
-  }, [items]);
-
-  const setIsHeadingExpanded = (blockId: string) => {
-    setExpandedHeadings((prev) => ({
-      ...prev,
-      [blockId]: !prev[blockId],
-    }));
+  const setIsHeadingExpanded = (tab: string) => {
+    setExpandedHeadings((prev) => ({ ...prev, [tab]: !prev[tab] }));
   };
+
+  // useEffect to get all the tabs expanded
+  useEffect(() => {
+    const allTabs = Object.keys(items);
+    const expandedTabs = allTabs.reduce((acc, tab) => {
+      acc[tab] = true;
+      return acc;
+    }, {} as Record<string, boolean>);
+    setExpandedHeadings(expandedTabs);
+  }, [items]);
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -63,17 +57,7 @@ export const NumberCatalog = ({
     switch (item.type) {
       case 'h2':
       case 'h3':
-        return (
-          <div key={item.blockId}>
-            <NumberCatalogHeading
-              isHeadingExpanded={!!expandedHeadings[item.blockId]}
-              setIsHeadingExpanded={() => setIsHeadingExpanded(item.blockId)}
-              key={item.blockId}
-              {...item}
-            />
-          </div>
-        );
-
+        return <NumberCatalogHeading key={item.blockId} {...item} />;
       case 'var':
         return (
           <NumberCatalogItem
@@ -100,9 +84,16 @@ export const NumberCatalog = ({
           {Object.keys(items).map((tab) => (
             <div key={tab} css={groupStyles}>
               {Object.keys(items).length > 1 && (
-                <span css={groupHeadingStyles}>{tab}</span>
+                <span css={groupHeadingStyles}>
+                  <Styled.IconOuterWrapper onClick={() => setIsHeadingExpanded(tab)}>
+                    <Styled.IconWrapper>
+                      {expandedHeadings[tab] ? <CaretDown /> : <CaretRight />}
+                    </Styled.IconWrapper>
+                  </Styled.IconOuterWrapper>
+                  {tab}
+                </span>
               )}
-              {items[tab].map((item, index) => {
+              {expandedHeadings[tab] && items[tab].map((item, index) => {
                 if (item.type === 'h2' || item.type === 'h3') {
                   return getNumberCatalogItemComponent(item);
                 }
@@ -159,5 +150,8 @@ const groupStyles = css({
 
 const groupHeadingStyles = css(p14Medium, {
   color: cssVar('textSubdued'),
-  padding: '4px 8px',
+  padding: '4px 0',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
 });
