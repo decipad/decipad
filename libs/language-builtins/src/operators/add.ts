@@ -1,35 +1,16 @@
-import type { DeciNumberBase } from '@decipad/number';
-import { ONE, DeciNumber } from '@decipad/number';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { Type, Value, serializeType, buildType } from '@decipad/language-types';
-import { overloadBuiltin } from '../overloadBuiltin';
-import { dateOverloads } from '../dateOverloads';
-import { coerceToFraction } from '../utils/coerceToFraction';
-import { secondArgIsPercentage } from '../utils/secondArgIsPercentage';
-import type { FullBuiltinSpec } from '../types';
 import {
   computeBackendSingleton,
   serializeResult,
   deserializeResult,
 } from '@decipad/compute-backend-js';
+import DeciNumber from '@decipad/number';
+import { overloadBuiltin } from '../overloadBuiltin';
+import { dateOverloads } from '../dateOverloads';
+import type { FullBuiltinSpec } from '../types';
 
-const addPrimitive = async (
-  n1: Result.OneResult,
-  n2: Result.OneResult,
-  types: Type[]
-): Promise<DeciNumberBase> => {
-  if (secondArgIsPercentage(types)) {
-    return coerceToFraction(n1).mul(coerceToFraction(n2).add(ONE));
-  }
-
-  return coerceToFraction(n1).add(coerceToFraction(n2));
-};
-/*
-(result) => {
-          return Value.LeanColumn.fromGeneratorAndType(getResultGenerator(result.value), result.type, result.meta)
-        },
-*/
 export const add: FullBuiltinSpec = overloadBuiltin(
   '+',
   2,
@@ -41,7 +22,6 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         return (await a.isScalar('number')).sameAs(b.isScalar('number'));
       },
       fnValuesNoAutomap: async ([a, b], [aType, bType]) => {
-        console.log(aType);
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
@@ -69,7 +49,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         [2, 1],
         [1, 2],
       ],
-      functor: async ([a, b]) =>
+      functorNoAutomap: async ([a, b]) =>
         Type.either(
           a.isColumn(),
           b.isColumn(),
@@ -77,7 +57,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
             await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
           ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy))
         ),
-      fnValues: async ([a, b], [aType, bType]) => {
+      fnValuesNoAutomap: async ([a, b], [aType, bType]) => {
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
