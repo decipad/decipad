@@ -1,12 +1,13 @@
 import { MyEditor, ELEMENT_METRIC, MetricElement } from '@decipad/editor-types';
 import {
+  MultipleNodeProxyProperty,
   createMultipleNodeProxyFactory,
   ifVaries,
   mapProperty,
 } from '../proxy';
 import { setNodeProperty } from './utils';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { FormWrapper } from '../FormWrapper';
 import {
   ProxyColorDropdownField,
@@ -16,11 +17,12 @@ import {
 } from '../proxy-fields';
 import { ProxyVariableDropdownField } from '../proxy-fields/ProxyVariableDropdownField';
 import { useComputer } from '@decipad/editor-hooks';
-import { Computer } from '@decipad/computer-interfaces';
 import { SerializedType } from '@decipad/language-interfaces';
 import { css } from '@emotion/react';
 import {
+  AggregationType,
   availableAggregations,
+  getAggregationById,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
 
@@ -32,6 +34,8 @@ export const metricConfig = {
       caption: node.caption,
       blockId: node.blockId,
       aggregation: node.aggregation,
+      comparisonBlockId: node.comparisonBlockId,
+      comparisonAggregation: node.comparisonAggregation,
       color: (node.color ?? 'auto') as ColorSwatchOrAuto,
     }),
     actions: {
@@ -44,6 +48,16 @@ export const metricConfig = {
         editor: MyEditor,
         aggregation: string
       ) => setNodeProperty(editor, node, 'aggregation', aggregation),
+      setComparisonBlockId: (
+        node: MetricElement,
+        editor: MyEditor,
+        blockId: string
+      ) => setNodeProperty(editor, node, 'comparisonBlockId', blockId),
+      setComparisonAggregation: (
+        node: MetricElement,
+        editor: MyEditor,
+        aggregation: string
+      ) => setNodeProperty(editor, node, 'comparisonAggregation', aggregation),
       setColor: (
         node: MetricElement,
         editor: MyEditor,
@@ -80,13 +94,61 @@ const filterMetricType = (serializedType: SerializedType) => {
   return false;
 };
 
-const useResultType = (
-  computer: Computer,
-  blockId: string
-): SerializedType | null => {
+const useResultType = (blockId: string): SerializedType | null => {
+  const computer = useComputer();
   const result = computer.getBlockIdResult$.use(blockId);
   if (result?.type !== 'computer-result') return null;
   return result.result.type;
+};
+
+interface UseMetricValueOptions {
+  blockId: string;
+  aggregationId?: string;
+}
+
+const useMetricValue = ({ blockId, aggregationId }: UseMetricValueOptions) => {
+  const valueType = useResultType(blockId);
+  const columnType =
+    valueType?.kind === 'column' || valueType?.kind === 'materialized-column'
+      ? valueType.cellType
+      : null;
+
+  const aggregationOptions = useMemo(
+    () => (columnType ? availableAggregations(columnType) : []),
+    [columnType]
+  );
+
+  const safeAggregationId = useMemo(() => {
+    if (aggregationOptions.length === 0) return null;
+
+    // Make sure the selected option is available
+    if (aggregationOptions.find(({ id }) => id === aggregationId)) {
+      return aggregationId!;
+    }
+
+    // Default to first option
+    return aggregationOptions[0].id;
+  }, [aggregationOptions, aggregationId]);
+
+  const aggregationResultType = useMemo(() => {
+    if (!safeAggregationId || !columnType) return null;
+
+    const aggregation = getAggregationById(safeAggregationId);
+    if (!aggregation) return null;
+
+    const { getResultType } = aggregation;
+    if (!getResultType) return null;
+
+    return getResultType(columnType);
+  }, [safeAggregationId, columnType]);
+
+  const resultType = aggregationResultType ?? valueType;
+
+  return {
+    safeAggregationId,
+    aggregationOptions,
+    resultType,
+  };
 };
 
 // Visible only to screen-readers but still takes up space
@@ -97,34 +159,87 @@ const invisibleText = css({
   whiteSpace: 'nowrap',
 });
 
+interface MetricValueFieldProps {
+  editor: MyEditor;
+  label: string;
+  blockIdProperty: MultipleNodeProxyProperty<string>;
+  aggregationIdProperty: MultipleNodeProxyProperty<string>;
+  aggregationOptions: AggregationType[];
+  onSetBlockId: (editor: MyEditor, blockId: string) => void;
+  onSetAggregationId: (editor: MyEditor, aggregationId: string) => void;
+}
+
+const MetricValueField = ({
+  editor,
+  label,
+  blockIdProperty,
+  aggregationIdProperty,
+  aggregationOptions,
+  onSetBlockId,
+  onSetAggregationId,
+}: MetricValueFieldProps) => {
+  return (
+    <div
+      css={{
+        display: 'flex',
+        gap: 4,
+      }}
+    >
+      <div css={{ flexGrow: 1 }}>
+        <ProxyVariableDropdownField
+          editor={editor}
+          filterType={filterMetricType}
+          label={label}
+          placeholder="Choose value..."
+          property={blockIdProperty}
+          onChange={onSetBlockId}
+        />
+      </div>
+
+      {aggregationOptions.length > 0 && (
+        <div css={{ width: 95 }}>
+          <ProxyDropdownField
+            editor={editor}
+            label={<span css={invisibleText}>Aggregation</span>}
+            property={aggregationIdProperty}
+            onChange={onSetAggregationId}
+            options={aggregationOptions.map(({ id }) => id)}
+            labelForValue={(id) => getAggregationShortName(id) ?? ''}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
   editor,
   proxy: { properties, actions },
 }) => {
-  const computer = useComputer();
+  const { safeAggregationId, aggregationOptions, resultType } = useMetricValue({
+    blockId: ifVaries(properties.blockId, ''),
+    aggregationId: ifVaries(properties.aggregation, undefined),
+  });
 
-  const valueType = useResultType(computer, ifVaries(properties.blockId, ''));
-  const columnType =
-    valueType?.kind === 'column' || valueType?.kind === 'materialized-column'
-      ? valueType.cellType
-      : null;
+  const aggregationIdProperty = mapProperty(
+    properties.aggregation,
+    () => safeAggregationId!
+  );
 
-  const aggregationOptions = columnType
-    ? availableAggregations(columnType)
-    : [];
-  const hasAggregationOptions = aggregationOptions.length > 0;
+  const comparable = resultType?.kind === 'number';
 
-  const aggregationIdProperty = hasAggregationOptions
-    ? mapProperty(properties.aggregation, (aggregationId) => {
-        // Make sure the selected option is available
-        if (aggregationOptions.find(({ id }) => id === aggregationId)) {
-          return aggregationId!;
-        }
+  const {
+    safeAggregationId: safeComparisonAggregationId,
+    aggregationOptions: comparisonAggregationOptions,
+  } = useMetricValue({
+    blockId: ifVaries(properties.comparisonBlockId, ''),
+    aggregationId: ifVaries(properties.comparisonAggregation, undefined),
+  });
 
-        // Default to first option
-        return aggregationOptions[0].id;
-      })
-    : null;
+  const comparisonAggregationIdProperty = mapProperty(
+    properties.comparisonAggregation,
+    () => safeComparisonAggregationId!
+  );
 
   return (
     <FormWrapper>
@@ -142,36 +257,27 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
         onChange={actions.setColor}
       />
 
-      <div
-        css={{
-          display: 'flex',
-          gap: 4,
-        }}
-      >
-        <div css={{ flexGrow: 1 }}>
-          <ProxyVariableDropdownField
-            editor={editor}
-            filterType={filterMetricType}
-            label="Value"
-            placeholder="Choose value..."
-            property={properties.blockId}
-            onChange={actions.setBlockId}
-          />
-        </div>
+      <MetricValueField
+        editor={editor}
+        label="Value"
+        blockIdProperty={properties.blockId}
+        aggregationIdProperty={aggregationIdProperty}
+        aggregationOptions={aggregationOptions}
+        onSetBlockId={actions.setBlockId}
+        onSetAggregationId={actions.setAggregation}
+      />
 
-        {columnType && hasAggregationOptions && (
-          <div css={{ width: 95 }}>
-            <ProxyDropdownField
-              editor={editor}
-              label={<span css={invisibleText}>Aggregation</span>}
-              property={aggregationIdProperty!}
-              onChange={actions.setAggregation}
-              options={aggregationOptions.map(({ id }) => id)}
-              labelForValue={(id) => getAggregationShortName(id) ?? ''}
-            />
-          </div>
-        )}
-      </div>
+      {comparable && (
+        <MetricValueField
+          editor={editor}
+          label="Comparison value"
+          blockIdProperty={properties.comparisonBlockId}
+          aggregationIdProperty={comparisonAggregationIdProperty}
+          aggregationOptions={comparisonAggregationOptions}
+          onSetBlockId={actions.setComparisonBlockId}
+          onSetAggregationId={actions.setComparisonAggregation}
+        />
+      )}
     </FormWrapper>
   );
 };
