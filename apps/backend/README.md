@@ -16,7 +16,7 @@ But Architect is Javascript and we like TypeScript.
 
 So we do our Typescript development inside the `/libs/*` folders (mainly the `services`, `lambdas` and `graphql` libs), which we compile and bundle into the `apps/backend/src` folder, where Architect can use it.
 
-We don't rely in Architect's bundler (which zips each lambda an it's dependencies into an archive and deploys it). Instead, we bundle ech lambda's typescript source and bundle it using [esbuild](https://esbuild.github.io).
+We don't rely in Architect's bundler (which zips each lambda an it's dependencies into an archive and deploys it). Instead, we bundle each lambda's typescript source and bundle it using [esbuild](https://esbuild.github.io).
 
 To change, remove or add a lambda or some of the functions, you should bundle it using, from the root folder:
 
