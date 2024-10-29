@@ -145,6 +145,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
     // to override react-split-pane styles...
     top: '36px !important',
+    height: 'calc(100% - 80px) !important',
+    minHeight: 'calc(100% - 80px) !important',
 
     '.Resizer': {
       marginLeft: '10px',
