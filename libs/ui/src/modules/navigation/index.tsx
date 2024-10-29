@@ -24,6 +24,7 @@ import { useNavigate } from 'react-router-dom';
 import { NotebookNavigation } from './NotebookNavigation';
 import SplitPane from 'react-split-pane';
 import styled from '@emotion/styled';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
@@ -147,7 +148,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     top: '36px !important',
     height: 'calc(100% - 80px) !important',
     minHeight: 'calc(100% - 80px) !important',
-
+    '.Pane': {
+      ...deciOverflowYStyles,
+    },
     '.Resizer': {
       marginLeft: '10px',
       backgroundColor: cssVar('backgroundHeavy'),
@@ -166,7 +169,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   return (
     <>
-      <div css={{ marginBottom: '8px' }}>
+      <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
         <SearchFieldWithDropdown
           searchTerm={search}
           onSearchChange={(newValue) => {
