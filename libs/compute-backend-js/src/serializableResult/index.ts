@@ -790,7 +790,7 @@ const deserializeResultIter = (
         ) {
           for (
             let i = dataTypeOffset + start;
-            i < end && i < dataTypeOffset + dataTypeLength;
+            i <= end && i < dataTypeOffset + dataTypeLength;
             i++
           ) {
             yield (deserializeResultIter(data, typeDescription, i) as AnyResult)
@@ -804,7 +804,7 @@ const deserializeResultIter = (
         ) {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
-          for (let i = start; i < end && i < itemCount; i++) {
+          for (let i = start; i <= end && i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
             typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
