@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
@@ -13,6 +13,7 @@ import {
 } from '@udecode/plate-selection';
 import * as Styled from './styles';
 import { CaretDown, CaretRight } from '../../../icons';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export type NumberCatalogItemType = {
   name: string;
@@ -49,17 +50,29 @@ export const NumberCatalog = ({
     setSelectedIds(new Set(selectedIdsStore));
   }, [selectedIdsStore]);
 
-  const handleOnClick = (blockId: string) => {
-    const newSelectedIds = new Set(selectedIds);
-    if (newSelectedIds.has(blockId)) {
-      newSelectedIds.delete(blockId);
-    } else {
-      newSelectedIds.add(blockId);
-    }
-    blockSelectionStore.set.selectedIds(newSelectedIds);
-    setSelectedIds(newSelectedIds);
-    editVariable(blockId);
-  };
+  const closeDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+  const handleOnClick = useCallback(
+    (blockId: string) => {
+      const newSelectedIds = new Set(selectedIds);
+      if (newSelectedIds.has(blockId)) {
+        newSelectedIds.delete(blockId);
+      } else {
+        newSelectedIds.add(blockId);
+      }
+
+      // if we are now selecting nothing, or >1, we don't want data drawer
+      if (newSelectedIds.size !== 1) {
+        closeDataDrawer();
+      } else {
+        // otherwise we want to have the data drawer editing the only selected value
+        editVariable(newSelectedIds.values().next().value);
+      }
+
+      blockSelectionStore.set.selectedIds(newSelectedIds);
+      setSelectedIds(newSelectedIds);
+    },
+    [selectedIds, closeDataDrawer, editVariable]
+  );
 
   const [expandedHeadings, setExpandedHeadings] = useState<
     Record<string, boolean>
