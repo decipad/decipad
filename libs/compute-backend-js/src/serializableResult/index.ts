@@ -1,3 +1,5 @@
+/* eslint-disable no-use-before-define */
+/* eslint-disable no-restricted-imports */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-bitwise */
@@ -782,10 +784,13 @@ const deserializeResultIter = (
 
       let generator: ResultGenerator;
       if (!isCompressed) {
-        generator = async function* () {
+        generator = async function* generateUncompressed(
+          start = 0,
+          end = Infinity
+        ) {
           for (
-            let i = dataTypeOffset;
-            i < dataTypeOffset + dataTypeLength;
+            let i = dataTypeOffset + start;
+            i < end && i < dataTypeOffset + dataTypeLength;
             i++
           ) {
             yield (deserializeResultIter(data, typeDescription, i) as AnyResult)
@@ -793,10 +798,13 @@ const deserializeResultIter = (
           }
         };
       } else {
-        generator = async function* () {
+        generator = async function* generateCompressed(
+          start = 0,
+          end = Infinity
+        ) {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
-          for (let i = 0; i < itemCount; i++) {
+          for (let i = start; i < end && i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
             typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
@@ -988,7 +996,7 @@ const deserializeResultIter = (
       }
 
       let i = 0;
-      let columns: TreeColumn[] = [];
+      const columns: TreeColumn[] = [];
       const l = Number(columnLength.value.n);
       while (i < l) {
         tdp += 1;
@@ -1003,13 +1011,13 @@ const deserializeResultIter = (
         }
 
         tdp += 1;
-        let aggregation = deserializeResultIter(data, typeDescription, tdp);
-        columns.push({ name: columnName.value, aggregation: aggregation });
+        const aggregation = deserializeResultIter(data, typeDescription, tdp);
+        columns.push({ name: columnName.value, aggregation });
         i += 1;
       }
 
       tdp += 1;
-      let childCountDeciNum = deserializeResultIter(
+      const childCountDeciNum = deserializeResultIter(
         data,
         typeDescription,
         tdp
@@ -1236,4 +1244,3 @@ export const deserializeResult = (val: {
   }
   return result;
 };
-

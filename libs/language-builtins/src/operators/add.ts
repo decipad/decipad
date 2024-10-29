@@ -11,6 +11,18 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import type { FullBuiltinSpec } from '../types';
 
+const numberColumnFunctor: FullBuiltinSpec['functorNoAutomap'] = async ([
+  a,
+  b,
+]) =>
+  Type.either(
+    a.isColumn(),
+    b.isColumn(),
+    (await (await a.reducedToLowest()).sameAs(b.reducedToLowest())).mapType(
+      (t) => buildType.column(t, a.indexedBy ?? b.indexedBy)
+    )
+  );
+
 export const add: FullBuiltinSpec = overloadBuiltin(
   '+',
   2,
@@ -49,15 +61,8 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         [2, 1],
         [1, 2],
       ],
-      functorNoAutomap: async ([a, b]) =>
-        Type.either(
-          a.isColumn(),
-          b.isColumn(),
-          (
-            await (await a.reducedToLowest()).sameAs(b.reducedToLowest())
-          ).mapType((t) => buildType.column(t, a.indexedBy ?? b.indexedBy))
-        ),
-      fnValuesNoAutomap: async ([a, b], [aType, bType]) => {
+      functorNoAutomap: numberColumnFunctor,
+      fnValuesNoAutomap: async ([a, b], [aType, bType], utils) => {
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
@@ -72,11 +77,13 @@ export const add: FullBuiltinSpec = overloadBuiltin(
           bSer
         );
 
+        const returnType = await numberColumnFunctor([aType, bType], [], utils);
+
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const deserializedResult = deserializeResult(addCol as any);
         return Value.LeanColumn.fromGeneratorAndType(
           deserializedResult.value as Result.ResultGenerator,
-          deserializedResult.type,
+          serializeType(await returnType.reducedToLowest()),
           deserializedResult.meta
         );
       },

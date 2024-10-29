@@ -32,8 +32,7 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
     );
     if (
       (hasUnit(typeA) && !hasUnit(typeB)) ||
-      (hasUnit(typeB) && !hasUnit(typeA)) ||
-      Unit.matchUnitArrays(typeA.unit, typeB.unit)
+      (hasUnit(typeB) && !hasUnit(typeA))
     ) {
       return false;
     }
