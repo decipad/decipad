@@ -374,6 +374,7 @@ export interface MetricElement extends BaseElement {
   aggregation?: string;
   comparisonBlockId: string;
   comparisonAggregation?: string;
+  comparisonDescription: string;
   color?: string;
 }
 

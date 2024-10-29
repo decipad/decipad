@@ -36,6 +36,7 @@ export const metricConfig = {
       aggregation: node.aggregation,
       comparisonBlockId: node.comparisonBlockId,
       comparisonAggregation: node.comparisonAggregation,
+      comparisonDescription: node.comparisonDescription,
       color: (node.color ?? 'auto') as ColorSwatchOrAuto,
     }),
     actions: {
@@ -58,6 +59,17 @@ export const metricConfig = {
         editor: MyEditor,
         aggregation: string
       ) => setNodeProperty(editor, node, 'comparisonAggregation', aggregation),
+      setComparisonDescription: (
+        node: MetricElement,
+        editor: MyEditor,
+        comparisonDescription: string
+      ) =>
+        setNodeProperty(
+          editor,
+          node,
+          'comparisonDescription',
+          comparisonDescription
+        ),
       setColor: (
         node: MetricElement,
         editor: MyEditor,
@@ -250,13 +262,6 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
         onChange={actions.setCaption}
       />
 
-      <ProxyColorDropdownField
-        editor={editor}
-        label="Metric color"
-        property={properties.color}
-        onChange={actions.setColor}
-      />
-
       <MetricValueField
         editor={editor}
         label="Value"
@@ -268,16 +273,32 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
       />
 
       {comparable && (
-        <MetricValueField
-          editor={editor}
-          label="Comparison value"
-          blockIdProperty={properties.comparisonBlockId}
-          aggregationIdProperty={comparisonAggregationIdProperty}
-          aggregationOptions={comparisonAggregationOptions}
-          onSetBlockId={actions.setComparisonBlockId}
-          onSetAggregationId={actions.setComparisonAggregation}
-        />
+        <>
+          <MetricValueField
+            editor={editor}
+            label="Comparison value"
+            blockIdProperty={properties.comparisonBlockId}
+            aggregationIdProperty={comparisonAggregationIdProperty}
+            aggregationOptions={comparisonAggregationOptions}
+            onSetBlockId={actions.setComparisonBlockId}
+            onSetAggregationId={actions.setComparisonAggregation}
+          />
+
+          <ProxyStringField
+            editor={editor}
+            label="Comparison description"
+            property={properties.comparisonDescription}
+            onChange={actions.setComparisonDescription}
+          />
+        </>
       )}
+
+      <ProxyColorDropdownField
+        editor={editor}
+        label="Metric color"
+        property={properties.color}
+        onChange={actions.setColor}
+      />
     </FormWrapper>
   );
 };

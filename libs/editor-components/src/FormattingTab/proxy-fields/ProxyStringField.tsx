@@ -98,7 +98,7 @@ export const ProxyStringField = ({
       label={label}
       value={value}
       error={error}
-      placeholder={ifVaries(property, 'Multiple')}
+      placeholder={property === 'varies' ? 'Multiple' : undefined}
       disabled={disabled}
       onChange={(newValue) => setValue(normalizeValue(newValue))}
       onFocus={onFocus}

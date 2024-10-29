@@ -175,6 +175,7 @@ const getMetricElement = (): MetricElement => {
     caption: 'Metric',
     blockId: '',
     comparisonBlockId: '',
+    comparisonDescription: '',
     type: ELEMENT_METRIC,
     children: [{ text: '' }],
   };

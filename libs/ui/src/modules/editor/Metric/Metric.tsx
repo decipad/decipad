@@ -135,6 +135,7 @@ interface MetricProps {
   readonly caption: string;
   readonly mainResult?: IdentifiedResult | IdentifiedError;
   readonly trendResult?: ResultType;
+  readonly comparisonDescription?: string;
   // TODO: Do something with color
   readonly color?: AvailableSwatchColor;
   readonly fullHeight?: boolean;
@@ -147,6 +148,7 @@ export const Metric = ({
   caption,
   mainResult,
   trendResult,
+  comparisonDescription,
   fullHeight,
   onClickEdit,
 }: MetricProps): ReturnType<FC> => {
@@ -203,7 +205,10 @@ export const Metric = ({
         </div>
         {/* TODO: Handle case error case */}
         {trendResult?.type.kind === 'trend' && (
-          <MetricComparison trendResult={trendResult as any} />
+          <MetricComparison
+            trendResult={trendResult as any}
+            comparisonDescription={comparisonDescription}
+          />
         )}
       </div>
 
@@ -214,9 +219,13 @@ export const Metric = ({
 
 interface MetricComparisonProps {
   readonly trendResult: Result.Result<'trend'>;
+  readonly comparisonDescription?: string;
 }
 
-const MetricComparison = ({ trendResult }: MetricComparisonProps) => {
+const MetricComparison = ({
+  trendResult,
+  comparisonDescription,
+}: MetricComparisonProps) => {
   const { first, diff } = trendResult.value;
   if (!first || !diff) return null;
 
@@ -233,7 +242,8 @@ const MetricComparison = ({ trendResult }: MetricComparisonProps) => {
       <span css={{ color: trendColor, width: 16, height: 16 }}>
         <Icon />
       </span>
-      <span css={{ color: trendColor }}>{percentageChange}%</span> vs last week
+      <span css={{ color: trendColor }}>{percentageChange}%</span>
+      {comparisonDescription && ` ${comparisonDescription.trim()}`}
     </div>
   );
 };

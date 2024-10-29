@@ -31,6 +31,7 @@ export const createMetricPlugin = createMyPluginFactory({
         type: ELEMENT_METRIC,
         blockId: '',
         comparisonBlockId: '',
+        comparisonDescription: '',
         children: [{ text: '' }],
       };
     },
