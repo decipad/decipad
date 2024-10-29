@@ -5,6 +5,7 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { useToast } from '@decipad/toast';
 import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
 import { Chat, Duplicate, LineChart, Link, Trash } from 'libs/ui/src/icons';
 import { Tooltip } from 'libs/ui/src/shared/atoms';
 import { aliasUrl } from 'libs/ui/src/utils/publishing';
@@ -112,10 +113,13 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
 
                 <Tooltip
                   variant="small"
+                  wrapperStyles={css({ cursor: 'pointer' })}
                   trigger={
                     <div
                       css={S.insightStyles}
-                      onClick={() => setOpenLinkAlias(aliasMeta)}
+                      onClick={() =>
+                        setOpenLinkAlias({ ...aliasMeta, tab: 'analytics' })
+                      }
                     >
                       <span css={S.insightIconStyles}>
                         <LineChart />

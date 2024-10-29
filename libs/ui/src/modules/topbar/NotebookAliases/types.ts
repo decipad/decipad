@@ -23,7 +23,9 @@ export type NotebookAliasesDetailProps = {
 
 export type AliasInfo = NonNullable<
   GetNotebookMetaQuery['getPadById']
->['aliases'][number];
+>['aliases'][number] & {
+  tab?: 'analytics';
+};
 
 export type NotebookAliasesListProps = {
   notebookId: string;

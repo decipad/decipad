@@ -1,5 +1,5 @@
 import { ThumbnailIcon } from './ThumbnailIcon';
-import { ThumbnailChatLight, ThumbnailChatDark } from './themed';
+import { ThumbnailChatDark, ThumbnailChatLight } from './themed';
 
 export const ThumbnailChat = () => (
   <ThumbnailIcon light={<ThumbnailChatLight />} dark={<ThumbnailChatDark />} />

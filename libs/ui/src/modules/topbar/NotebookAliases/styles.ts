@@ -1,7 +1,9 @@
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 import {
   cssVar,
   p12Medium,
+  p13Medium,
   p13Regular,
   p14Medium,
   p14Regular,
@@ -143,4 +145,50 @@ export const deleteButtonStyles = css({
   '&:hover': {
     color: cssVar('textDefault'),
   },
+});
+
+export const Placeholder = styled.div({
+  width: '100%',
+  textAlign: 'center',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 4,
+  borderRadius: 16,
+  padding: '32px 48px',
+});
+
+export const PlaceholderIcon = styled.div({
+  width: 40,
+  height: 40,
+  borderRadius: 8,
+  backgroundColor: cssVar('backgroundDefault'),
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginBottom: 8,
+
+  '& > svg': {
+    height: '100%',
+    width: '100%',
+  },
+});
+
+export const HelperTitle = styled.p(p14Medium, {
+  color: cssVar('textHeavy'),
+});
+
+export const HelperText = styled.p(p13Medium, {
+  color: cssVar('textSubdued'),
+});
+
+export const HelperIcon = styled.span({
+  display: 'inline-block',
+  width: 12,
+  height: 12,
+  verticalAlign: '-10%',
+  backgroundColor: cssVar('backgroundHeavy'),
+  color: cssVar('textDefault'),
+  borderRadius: 4,
 });
