@@ -67,7 +67,13 @@ impl Import for GSheets {
                         },
                 )
             })
-            .unwrap_or((minor_size, 0));
+            .unwrap_or((
+                minor_size,
+                match self.is_first_header_row {
+                    true => 1,
+                    false => 0,
+                },
+            ));
 
         let headers: Vec<String> = match self.is_first_header_row {
             true => values
