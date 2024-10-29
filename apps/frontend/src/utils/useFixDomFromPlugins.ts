@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+const sanctionedAttributes = ['data-radix-popper-content-wrapper'];
+
 export const useFixDomFromPlugins = () => {
   const alerted = useRef(false);
 
@@ -8,7 +10,14 @@ export const useFixDomFromPlugins = () => {
       const allRootDivs = document.querySelectorAll('body > div');
       for (const rootDiv of allRootDivs) {
         if (rootDiv.attributes.getNamedItem('id')?.value !== 'root') {
-          rootDiv.parentNode?.removeChild(rootDiv);
+          if (sanctionedAttributes.some((attr) => rootDiv.hasAttribute(attr))) {
+            continue;
+          }
+          // eslint-disable-next-line no-console
+          console.warn(
+            'useFixDomFromPlugins: removing root div',
+            rootDiv.outerHTML
+          );
           if (!alerted.current) {
             // eslint-disable-next-line no-alert
             alert(
@@ -16,6 +25,7 @@ export const useFixDomFromPlugins = () => {
             );
             alerted.current = true;
           }
+          rootDiv.parentNode?.removeChild(rootDiv);
         }
       }
     }, 2000);
