@@ -9,7 +9,14 @@ import {
   MenuItem,
 } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { useCallback, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Result } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import { omit } from 'lodash';
@@ -18,7 +25,7 @@ import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
 import { buttonContainerStyles } from './Filters';
 
-type DraftFilter = Partial<
+export type DraftFilter = Partial<
   Filter & {
     integrationId: string;
     integrationName: string;
@@ -45,11 +52,11 @@ const newFilterStyles = css({
 });
 
 export const DraftFilter = ({
-  initialFilter,
-  setEditingFilterId,
+  filter,
+  setDraftFilter,
 }: {
-  initialFilter: DraftFilter;
-  setEditingFilterId: (id?: string | NewFilterSymbol) => void;
+  filter: DraftFilter;
+  setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller!);
@@ -86,25 +93,34 @@ export const DraftFilter = ({
       return integrationResults;
     }
   );
-  const columnKeys = tableResults.flatMap(({ varName, result }) => {
-    return result.type.columnNames.map((colName) => {
-      return `${varName}.${colName}`;
+
+  // If the ref changes, we need to recompute columnName and integrationName
+  const filterIdRef = useRef(filter.id);
+  useEffect(() => {
+    if (filterIdRef.current === filter.id) {
+      return;
+    }
+    const columnKeys = tableResults.flatMap(({ varName, result }) => {
+      return result.type.columnNames.map((colName) => {
+        return `${varName}.${colName}`;
+      });
     });
-  });
 
-  const selectedKey = columnKeys.find(
-    (key) => computer.getVarBlockId(key) === initialFilter.columnId
-  );
-  const [integrationName, columnName] = selectedKey?.split('.') ?? [];
+    const selectedKey = columnKeys.find(
+      (key) => computer.getVarBlockId(key) === filter.columnId
+    );
+    const [integrationName, columnName] = selectedKey?.split('.') ?? [];
+    setDraftFilter((filter) => ({
+      ...filter,
+      columnName,
+      integrationName,
+    }));
 
-  const [draftFilter, setDraftFilter] = useState<DraftFilter>({
-    ...initialFilter,
-    columnName,
-    integrationName,
-  });
+    filterIdRef.current = filter.id;
+  }, [filter]);
 
   const handleSave = useCallback(() => {
-    const { filterName, columnId, integrationId, value } = draftFilter;
+    const { filterName, columnId, integrationId, value } = filter;
     assert(
       columnId != null &&
         integrationId != null &&
@@ -117,20 +133,22 @@ export const DraftFilter = ({
     const [block, path] = integrationEntry;
 
     const newFilter = {
-      id: draftFilter.id ?? nanoid(),
+      id: filter.id ?? nanoid(),
       columnId,
       filterName,
       value,
     };
 
-    const filters: Filter[] = draftFilter.id
-      ? elementFilters(block).map((filter) => {
-          return filter.id === draftFilter.id
-            ? {
-                ...filter,
-                value,
-              }
-            : filter;
+    const filters: Filter[] = filter.id
+      ? elementFilters(block).map((f): Filter => {
+          return f.id === filter.id
+            ? ({
+                id: filter.id,
+                filterName: filter.filterName,
+                columnId: filter.columnId,
+                value: filter.value,
+              } as Filter)
+            : f;
         })
       : [...elementFilters(block), newFilter];
 
@@ -145,8 +163,8 @@ export const DraftFilter = ({
       },
     });
 
-    setEditingFilterId(undefined);
-  }, [draftFilter, setEditingFilterId]);
+    setDraftFilter(undefined);
+  }, [filter, setDraftFilter]);
 
   return (
     <div css={newFilterStyles}>
@@ -157,9 +175,10 @@ export const DraftFilter = ({
         label="Filter Name"
         name="filter-name"
         placeholder="Name value"
-        value={draftFilter.filterName}
+        value={filter.filterName}
         onChange={(text) =>
           setDraftFilter((dFilter = {}) => {
+            console.log('changing', text);
             return {
               ...dFilter,
               filterName: text,
@@ -171,8 +190,8 @@ export const DraftFilter = ({
       <DropdownField
         label="Column"
         triggerText={
-          draftFilter.integrationName && draftFilter.columnName
-            ? `${draftFilter.integrationName}.${draftFilter.columnName}`
+          filter.integrationName && filter.columnName
+            ? `${filter.integrationName}.${filter.columnName}`
             : 'Select a column'
         }
       >
@@ -195,7 +214,7 @@ export const DraftFilter = ({
                     };
                   })
                 }
-                selected={draftFilter?.columnId === key}
+                selected={filter?.columnId === key}
               >
                 {varName}.{colName}
               </MenuItem>
@@ -209,7 +228,7 @@ export const DraftFilter = ({
         label="Value"
         name="filter-value"
         placeholder="Filter value"
-        value={draftFilter.value}
+        value={filter.value}
         onChange={(text) =>
           setDraftFilter((dFilter) => {
             return {
@@ -224,7 +243,7 @@ export const DraftFilter = ({
         <Button type="text" onClick={handleSave}>
           Save filter
         </Button>
-        <Button type="text" onClick={() => setEditingFilterId(undefined)}>
+        <Button type="text" onClick={() => setDraftFilter(undefined)}>
           Cancel
         </Button>
       </div>

@@ -1,7 +1,7 @@
 import { EditableFilter, useFilters } from '@decipad/editor-hooks';
 import { Button, cssVar, MenuItem, MenuList, p13Medium } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { useCallback, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import {
   Add,
@@ -12,6 +12,8 @@ import {
   Filter as FilterIcon,
 } from 'libs/ui/src/icons';
 import { DraftFilter, newFilterSymbol, NewFilterSymbol } from './DraftFiler';
+import { Filter } from '@decipad/editor-types';
+import { omit } from 'lodash';
 
 const titleStyles = css([
   p13Medium,
@@ -70,13 +72,13 @@ const filterNameStyles = css(p13Medium, {
 const FilterListItem = ({
   filter,
   deleteFilter,
-  editingFilterId,
-  setEditingFilterId,
+  draftFilter,
+  setDraftFilter,
 }: {
   filter: EditableFilter;
   deleteFilter: (filter: EditableFilter) => void;
-  editingFilterId?: string | NewFilterSymbol;
-  setEditingFilterId: (id?: string | NewFilterSymbol) => void;
+  draftFilter?: DraftFilter;
+  setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = (
@@ -85,16 +87,17 @@ const FilterListItem = ({
     </div>
   );
 
-  const isBeingEdited = editingFilterId === filter.id;
+  const isBeingEdited = draftFilter?.id === filter.id;
   const handleEdit = useCallback(() => {
-    setEditingFilterId(filter.id);
-  }, []);
+    setDraftFilter(filter);
+  }, [filter, setDraftFilter]);
+
+  const handleDuplicate = useCallback(() => {
+    setDraftFilter(omit(filter, 'id'));
+  }, [filter, setDraftFilter]);
 
   return isBeingEdited ? (
-    <DraftFilter
-      initialFilter={filter}
-      setEditingFilterId={setEditingFilterId}
-    />
+    <DraftFilter filter={draftFilter} setDraftFilter={setDraftFilter} />
   ) : (
     <div css={filterListItemStyles}>
       <FilterIcon css={filterIconStyles} />
@@ -113,12 +116,7 @@ const FilterListItem = ({
           <MenuItem icon={<Edit />} onClick={handleEdit}>
             Edit
           </MenuItem>
-          <MenuItem
-            icon={<Duplicate />}
-            onClick={() => {
-              // TODO add a filter that copies this one?
-            }}
-          >
+          <MenuItem icon={<Duplicate />} onClick={handleDuplicate}>
             Duplicate
           </MenuItem>
           <MenuItem icon={<Trash />} onClick={() => deleteFilter(filter)}>
@@ -133,13 +131,13 @@ const FilterListItem = ({
 const FilterList = ({
   filters,
   deleteFilter,
-  editingFilterId,
-  setEditingFilterId,
+  draftFilter,
+  setDraftFilter,
 }: {
   filters: EditableFilter[];
   deleteFilter: (filter: EditableFilter) => void;
-  editingFilterId?: string | NewFilterSymbol;
-  setEditingFilterId: (id?: string | NewFilterSymbol) => void;
+  draftFilter?: DraftFilter;
+  setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
   return (
     <div css={filterListStyles}>
@@ -149,8 +147,8 @@ const FilterList = ({
             key={i}
             filter={filter}
             deleteFilter={deleteFilter}
-            editingFilterId={editingFilterId}
-            setEditingFilterId={setEditingFilterId}
+            draftFilter={draftFilter}
+            setDraftFilter={setDraftFilter}
           />
         );
       })}
@@ -161,9 +159,7 @@ const FilterList = ({
 export const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.controller!);
   // TODO remove empty filter
-  const [editingFilterId, setEditingFilterId] = useState<
-    string | NewFilterSymbol
-  >();
+  const [draftFilter, setDraftFilter] = useState<DraftFilter>();
   const { filters, deleteFilter } = useFilters(controller);
 
   // TODO give filter a name
@@ -173,19 +169,16 @@ export const Filters = () => {
       <FilterList
         filters={filters}
         deleteFilter={deleteFilter}
-        editingFilterId={editingFilterId}
-        setEditingFilterId={setEditingFilterId}
+        draftFilter={draftFilter}
+        setDraftFilter={setDraftFilter}
       />
-      {editingFilterId === newFilterSymbol ? (
-        <DraftFilter
-          initialFilter={{}}
-          setEditingFilterId={setEditingFilterId}
-        />
+      {draftFilter && draftFilter.id === undefined ? (
+        <DraftFilter filter={draftFilter} setDraftFilter={setDraftFilter} />
       ) : (
         <div css={addButtonContainerStyles}>
           <Button
             type="text"
-            onClick={() => setEditingFilterId(newFilterSymbol)}
+            onClick={() => setDraftFilter({})}
             testId="add-filter"
           >
             <Add /> Add Filter
