@@ -41,6 +41,7 @@ export const add: FullBuiltinSpec = overloadBuiltin(
         return (await a.isScalar('number')).sameAs(b.isScalar('number'));
       },
       fnValuesNoAutomap: async ([a, b], [aType, bType]) => {
+        console.log(aType);
         const aSer = await serializeResult({
           type: serializeType(aType),
           value: await a.getData(),
