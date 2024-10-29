@@ -1,4 +1,5 @@
 /* eslint-disable decipad/css-prop-named-variable */
+import { ClientEventsContext } from '@decipad/client-events';
 import { useActiveTabId } from '@decipad/editor-hooks';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
@@ -9,7 +10,7 @@ import { css } from '@emotion/react';
 import { Chat, Duplicate, LineChart, Link, Trash } from 'libs/ui/src/icons';
 import { Tooltip } from 'libs/ui/src/shared/atoms';
 import { aliasUrl } from 'libs/ui/src/utils/publishing';
-import { FC } from 'react';
+import { FC, useContext } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import * as S from './styles';
 import { NotebookAliasesListProps } from './types';
@@ -23,6 +24,7 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
 }) => {
   const activeTabId = useActiveTabId();
   const toast = useToast();
+  const clientEvent = useContext(ClientEventsContext);
 
   const sidebarData = useNotebookMetaData((state) => ({
     toggleSidebar: state.toggleSidebar,
@@ -49,29 +51,41 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
       {aliases.map((aliasMeta) => {
         const { alias, id, canBeDuplicated, annotations, events } = aliasMeta;
         const aliasHref = aliasUrl(alias);
+
         return (
           <div key={id} css={S.itemStyles}>
             <div css={S.aliasContainerStyles}>
               <span css={S.aliasStyles}>{alias}</span>{' '}
-              <CopyToClipboard text={link(id, aliasHref)}>
-                <Tooltip
-                  variant="small"
-                  trigger={
-                    <button
-                      css={S.copyButtonStyles}
-                      onClick={() => {
-                        toast('Link copied', 'info');
-                      }}
-                    >
+              <Tooltip
+                variant="small"
+                trigger={
+                  <CopyToClipboard
+                    text={link(id, aliasHref)}
+                    onCopy={() => {
+                      toast('Link copied to clipboard', 'info');
+                      clientEvent({
+                        segmentEvent: {
+                          type: 'action',
+                          action: 'Notebook Private Share Link Copied',
+                          props: {
+                            notebook_id: notebookId,
+                            analytics_source: 'frontend',
+                          },
+                        },
+                      });
+                    }}
+                    options={{ format: 'text/plain' }}
+                  >
+                    <div css={S.copyButtonStyles}>
                       <span css={S.copyIconStyles}>
                         <Link />
                       </span>
-                    </button>
-                  }
-                >
-                  Copy link
-                </Tooltip>
-              </CopyToClipboard>
+                    </div>
+                  </CopyToClipboard>
+                }
+              >
+                Copy link
+              </Tooltip>
             </div>
 
             <div css={S.actionContainerStyles}>
