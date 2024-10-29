@@ -1,6 +1,4 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { assert } from '@decipad/utils';
-import { omit } from 'lodash';
 import { css } from '@emotion/react';
 import { cssVar } from '@decipad/ui';
 import { Close } from 'libs/ui/src/icons';
@@ -42,7 +40,7 @@ const filterDelete = css(filterChild, {
 
 export const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.controller!);
-  const filters = useFilters(controller);
+  const { filters, deleteFilter } = useFilters(controller);
 
   return (
     <div css={filtersContainer}>
@@ -51,29 +49,7 @@ export const Filters = () => {
           <div css={filterWrapper}>
             <span css={filterName}>{filter.filterName}</span>
             <span css={filterValue}>{filter.value}</span>
-            <button
-              css={filterDelete}
-              onClick={() => {
-                filter;
-                const integrationEntry = controller.getEntryFromId(
-                  filter.integrationId
-                );
-                assert(integrationEntry != null);
-                const [block, path] = integrationEntry;
-
-                controller.apply({
-                  type: 'set_node',
-                  path,
-                  properties: omit(block, 'children'),
-                  newProperties: {
-                    ...omit(block, 'children'),
-                    filters: filters.filter((_, index) => {
-                      return !(index === filter.filterIndex);
-                    }),
-                  },
-                });
-              }}
-            >
+            <button css={filterDelete} onClick={() => deleteFilter(filter)}>
               <Close />
             </button>
           </div>

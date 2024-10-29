@@ -99,6 +99,7 @@ import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 
 export type Filter = {
+  id: string;
   filterName: string;
   columnId: string;
   value: string;

@@ -1,8 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { assert } from '@decipad/utils';
 import { EditorController } from 'libs/notebook-tabs/src/EditorController';
+import { Filter } from '@decipad/editor-types';
+import { omit } from 'lodash';
 
-export const useFilters = (controller: EditorController) => {
+export type EditableFilter = Filter & {
+  integrationId: string;
+  filterIndex: number;
+};
+
+export const useFilters = (
+  controller: EditorController
+): {
+  filters: EditableFilter[];
+  deleteFilter: (filter: EditableFilter) => void;
+} => {
   const [children, setChildren] = useState(controller?.children);
 
   // TODO use this to subscribe to changes!
@@ -31,5 +43,28 @@ export const useFilters = (controller: EditorController) => {
     });
   });
 
-  return filters;
+  const deleteFilter = useCallback(
+    (filter: EditableFilter) => {
+      const integrationEntry = controller.getEntryFromId(filter.integrationId);
+      assert(integrationEntry != null);
+      const [block, path] = integrationEntry;
+      console.log('filters', filters);
+      console.log('filter', filter);
+
+      controller.apply({
+        type: 'set_node',
+        path,
+        properties: omit(block, 'children'),
+        newProperties: {
+          ...omit(block, 'children'),
+          filters: filters.filter(({ id }) => {
+            return id !== filter.id;
+          }),
+        },
+      });
+    },
+    [filters, controller]
+  );
+
+  return { filters, deleteFilter };
 };
