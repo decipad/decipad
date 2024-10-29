@@ -50,7 +50,9 @@ export const NumberCatalog = ({
     setSelectedIds(new Set(selectedIdsStore));
   }, [selectedIdsStore]);
 
-  const closeDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+  const [closeDataDrawer, dataDrawerMode] = useNotebookWithIdState(
+    (s) => [s.closeDataDrawer, s.dataDrawerMode] as const
+  );
   const handleOnClick = useCallback(
     (blockId: string) => {
       const newSelectedIds = new Set(selectedIds);
@@ -73,6 +75,22 @@ export const NumberCatalog = ({
     },
     [selectedIds, closeDataDrawer, editVariable]
   );
+
+  // Sync selection state with external changes to data-drawer
+  useEffect(() => {
+    if (dataDrawerMode.type !== 'edit') return;
+    // If our selected state is not what's currently being edited,
+    // we derive our selection state from the data-drawer
+    //
+    // This does not cause issues - since when we change selection above,
+    // selection state and data-drawer state are kept in sync
+    if (
+      selectedIds.size > 1 ||
+      selectedIds.values().next().value !== dataDrawerMode.variableId
+    ) {
+      setSelectedIds(new Set([dataDrawerMode.variableId]));
+    }
+  }, [dataDrawerMode, selectedIds]);
 
   const [expandedHeadings, setExpandedHeadings] = useState<
     Record<string, boolean>
