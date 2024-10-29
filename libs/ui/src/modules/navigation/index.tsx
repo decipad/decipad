@@ -177,7 +177,12 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           hasGreyBackGround={true}
         />
       </div>
-      <StyledSplitPane split="horizontal" minSize={100} defaultSize="50%">
+      <StyledSplitPane
+        split="horizontal"
+        minSize="20%"
+        defaultSize="50%"
+        maxSize="80%"
+      >
         <Styled.SectionWrapper>
           <Styled.NavigationTitleWrapper>
             <Styled.NavigationTitleInnerWrapper
