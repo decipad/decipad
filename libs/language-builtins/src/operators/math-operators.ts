@@ -50,7 +50,7 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
         throw err;
       }
     }
-    return (await binopFunctor([a, removeUnit(b)])).mapType(
+    return (await binopFunctor([a, removeUnit(b)], values, utils)).mapType(
       produce((arg1) => {
         for (const unit of arg1.unit ?? []) {
           unit.exp = (unit.exp || N(1)).mul(u);
@@ -58,7 +58,7 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
       })
     );
   } else {
-    return binopFunctor([a, removeUnit(b)]);
+    return binopFunctor([a, removeUnit(b)], values, utils);
   }
 };
 
