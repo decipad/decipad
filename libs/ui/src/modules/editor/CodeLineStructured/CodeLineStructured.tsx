@@ -56,7 +56,6 @@ export const CodeLineStructured = ({
   onDragEnd,
   variableNameChild,
   codeChild,
-  unitPicker,
   readOnly = false,
   insideLayout = false,
   showResult = false,
