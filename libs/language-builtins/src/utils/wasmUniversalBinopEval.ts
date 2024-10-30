@@ -27,9 +27,17 @@ export const wasmUniversalBinopEval =
       value: b,
     });
     if ((await bType.reducedToLowest()).numberFormat === 'percentage') {
-      return resultToValue(
-        deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, true)))
-      );
+      if ((await aType.reducedToLowest()).numberFormat === 'percentage') {
+        return resultToValue(
+          deserializeResult(
+            getDeserializeResultArg(evaluate(aSer, bSer, false))
+          )
+        );
+      } else {
+        return resultToValue(
+          deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, true)))
+        );
+      }
     } else {
       return resultToValue(
         deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, false)))
