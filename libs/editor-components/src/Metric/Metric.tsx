@@ -13,6 +13,7 @@ import {
 import { useComputer, useEditElement } from '@decipad/editor-hooks';
 import { useEffect, useState } from 'react';
 import { ResultType } from '@decipad/computer-interfaces';
+import { getExprRef } from '@decipad/computer';
 
 export const Metric: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_METRIC);
@@ -28,7 +29,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
 
   useEffect(() => {
     const observable = computer.expressionResultFromText$(
-      `trend([exprRef_${comparisonBlockId}, exprRef_${blockId}])`
+      `trend([${getExprRef(comparisonBlockId)}, ${getExprRef(blockId)}])`
     );
     const sub = observable.subscribe(setTrendResult);
     return () => sub.unsubscribe();
