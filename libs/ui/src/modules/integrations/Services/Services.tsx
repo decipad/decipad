@@ -132,6 +132,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
               icon={IconMap[externalDataSource.provider]}
               title={externalDataSource.name}
               description={''}
+              variant="modal"
               onClick={() => {}}
               onEdit={() => {
                 OnAuth(externalDataSource);
