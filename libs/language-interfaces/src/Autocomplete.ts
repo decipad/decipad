@@ -18,7 +18,7 @@ export type FormulaGroup =
 export interface AutocompleteName<
   Kind extends SerializedType['kind'] = SerializedType['kind']
 > {
-  autocompleteGroup: 'function' | 'variable' | 'column';
+  autocompleteGroup: 'function' | 'variable' | 'column' | 'calculation';
   syntax?: string;
   example?: string;
   formulaGroup?: FormulaGroup;
