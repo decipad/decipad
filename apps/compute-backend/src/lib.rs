@@ -4,7 +4,6 @@ pub mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
-use indexmap::map::serde_seq::deserialize;
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use rand::rngs::OsRng;
