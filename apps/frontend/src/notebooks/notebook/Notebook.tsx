@@ -146,7 +146,7 @@ export const Notebook: FC = () => {
             </Suspense>
           }
           leftSidebar={
-            isFlagEnabled('NAV_SIDEBAR') ? (
+            isFlagEnabled('NAV_SIDEBAR') && !isReadOnly ? (
               <Suspense fallback={<NotebookListPlaceholder />}>
                 <NavigationSidebar {...props} />
               </Suspense>
