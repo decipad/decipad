@@ -8,10 +8,8 @@ import { binOpBuiltinForUniversalEval } from '../utils/binopBuiltinForUniversalE
 import { computeBackendSingleton } from '@decipad/compute-backend-js';
 import { wasmUniversalBinopEval } from '../utils/wasmUniversalBinopEval';
 
-const addUniversalEval = wasmUniversalBinopEval(
-  computeBackendSingleton.computeBackend.add_results.bind(
-    computeBackendSingleton.computeBackend
-  )
+const addUniversalEval = wasmUniversalBinopEval((...args) =>
+  computeBackendSingleton.computeBackend.add_results(...args)
 );
 
 export const add: FullBuiltinSpec = overloadBuiltin(
