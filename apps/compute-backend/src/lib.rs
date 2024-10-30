@@ -355,7 +355,7 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        second_pct: bool,
+        _second_pct: bool,
     ) -> Object {
         serialize_result(deserialize_result(res_a).unwrap() - deserialize_result(res_b).unwrap())
     }
@@ -364,7 +364,7 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        second_pct: bool,
+        _second_pct: bool,
     ) -> Object {
         let mul = deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap();
         log(&("rust side multiplication result: ".to_owned() + &mul.get_string()));
@@ -375,7 +375,7 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        second_pct: bool,
+        _second_pct: bool,
     ) -> Object {
         serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
     }
