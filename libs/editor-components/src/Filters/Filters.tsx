@@ -11,8 +11,7 @@ import {
   Trash,
   Filter as FilterIcon,
 } from 'libs/ui/src/icons';
-import { DraftFilter, newFilterSymbol, NewFilterSymbol } from './DraftFiler';
-import { Filter } from '@decipad/editor-types';
+import { DraftFilter } from './DraftFiler';
 import { omit } from 'lodash';
 
 const titleStyles = css([

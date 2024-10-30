@@ -19,7 +19,7 @@ import {
 } from 'react';
 import { Result } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
-import { omit } from 'lodash';
+import { isEmpty, omit } from 'lodash';
 import { elementFilters } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
@@ -51,6 +51,12 @@ const newFilterStyles = css({
   borderRadius: '8px',
 });
 
+type Errors = Partial<{
+  filterName: string;
+  column: string;
+  value: string;
+}>;
+
 export const DraftFilter = ({
   filter,
   setDraftFilter,
@@ -60,6 +66,7 @@ export const DraftFilter = ({
 }) => {
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller!);
+  const [errors, setErrors] = useState<Errors>({});
 
   const tableResults: TableResult[] = computer.results$.useWithSelector(
     (results) => {
@@ -94,39 +101,67 @@ export const DraftFilter = ({
     }
   );
 
+  useEffect(() => {
+    if (filter.columnName && filter.integrationName) {
+      return;
+    }
+    if (!filter.columnId || !filter.integrationId) {
+      return;
+    }
+  }, [filter, tableResults]);
+
   // If the ref changes, we need to recompute columnName and integrationName
   const filterIdRef = useRef(filter.id);
   useEffect(() => {
-    if (filterIdRef.current === filter.id) {
-      return;
-    }
-    const columnKeys = tableResults.flatMap(({ varName, result }) => {
-      return result.type.columnNames.map((colName) => {
-        return `${varName}.${colName}`;
+    const hasNames = filter.columnName && filter.integrationName;
+    const hasSelectedColumn = filter.columnId && filter.integrationId;
+    if ((hasSelectedColumn && !hasNames) || filterIdRef.current !== filter.id) {
+      const columnKeys = tableResults.flatMap(({ varName, result }) => {
+        return result.type.columnNames.map((colName) => {
+          return `${varName}.${colName}`;
+        });
       });
-    });
 
-    const selectedKey = columnKeys.find(
-      (key) => computer.getVarBlockId(key) === filter.columnId
-    );
-    const [integrationName, columnName] = selectedKey?.split('.') ?? [];
-    setDraftFilter((filter) => ({
-      ...filter,
-      columnName,
-      integrationName,
-    }));
+      const selectedKey = columnKeys.find(
+        (key) => computer.getVarBlockId(key) === filter.columnId
+      );
+      const [integrationName, columnName] = selectedKey?.split('.') ?? [];
+      setDraftFilter((filter) => ({
+        ...filter,
+        columnName,
+        integrationName,
+      }));
 
-    filterIdRef.current = filter.id;
-  }, [filter]);
+      filterIdRef.current = filter.id;
+    }
+  }, [filter, tableResults, filterIdRef]);
 
   const handleSave = useCallback(() => {
     const { filterName, columnId, integrationId, value } = filter;
+
+    const errors: Errors = {};
+    if (!filterName || filterName?.trim() == '') {
+      errors.filterName = 'Filter name is required';
+    }
+    if (columnId == null || integrationId == null) {
+      errors.column = 'Column is required';
+    }
+    if (!value || value?.trim() == '') {
+      errors.value = 'Value is required';
+    }
+
+    if (!isEmpty(errors)) {
+      setErrors(errors);
+      return;
+    }
     assert(
-      columnId != null &&
+      filterName != null &&
+        columnId != null &&
         integrationId != null &&
         value != null &&
-        filterName != null
+        integrationId != null
     );
+
     const integrationEntry = controller.getEntryFromId(integrationId);
 
     assert(integrationEntry != null);
@@ -171,6 +206,7 @@ export const DraftFilter = ({
       <InputField
         autoFocus
         required
+        error={errors.filterName}
         size="small"
         label="Filter Name"
         name="filter-name"
@@ -178,7 +214,6 @@ export const DraftFilter = ({
         value={filter.filterName}
         onChange={(text) =>
           setDraftFilter((dFilter = {}) => {
-            console.log('changing', text);
             return {
               ...dFilter,
               filterName: text,
@@ -189,6 +224,7 @@ export const DraftFilter = ({
       />
       <DropdownField
         label="Column"
+        error={errors.column}
         triggerText={
           filter.integrationName && filter.columnName
             ? `${filter.integrationName}.${filter.columnName}`
@@ -225,6 +261,7 @@ export const DraftFilter = ({
       <InputField
         required
         size="small"
+        error={errors.value}
         label="Value"
         name="filter-value"
         placeholder="Filter value"
