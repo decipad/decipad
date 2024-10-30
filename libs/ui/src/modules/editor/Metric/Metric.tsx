@@ -233,18 +233,22 @@ const MetricComparison = ({
   if (!first || !diff) return null;
 
   const percentageChange = diff.abs().div(first).mul(N(100)).round().toString();
+  const zero = diff.isZero();
   const positive = diff.compare(ZERO) > 0;
 
-  const trendColor = componentCssVars(
-    positive ? 'TrendUpGreenColor' : 'TrendDownRedColor'
-  );
+  const trendColor = zero
+    ? cssVar('textSubdued')
+    : componentCssVars(positive ? 'TrendUpGreenColor' : 'TrendDownRedColor');
+
   const Icon = positive ? ArrowUp2 : ArrowDown2;
 
   return (
     <div css={comparisonStyles}>
-      <span css={{ color: trendColor, width: 16, height: 16 }}>
-        <Icon />
-      </span>
+      {!zero && (
+        <span css={{ color: trendColor, width: 16, height: 16 }}>
+          <Icon />
+        </span>
+      )}
       <span css={{ color: trendColor }}>{percentageChange}%</span>
       {comparisonDescription && ` ${comparisonDescription.trim()}`}
     </div>
