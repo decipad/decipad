@@ -13,7 +13,7 @@ export const withDefault = <T>(
 ): MultipleNodeProxyProperty<T> =>
   mapProperty(property, (value) => value ?? defaultValue);
 
-export const ifVaries = <T>(
+export const ifVaries = <T, U = T>(
   property: MultipleNodeProxyProperty<T>,
-  valueIfVaries: T
-): T => (property === 'varies' ? valueIfVaries : property.value);
+  valueIfVaries: U
+): T | U => (property === 'varies' ? valueIfVaries : property.value);

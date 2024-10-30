@@ -25,6 +25,8 @@ import {
   getAggregationById,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
+import { Button } from '@decipad/ui';
+import { Trash } from 'libs/ui/src/icons';
 
 export const metricConfig = {
   key: 'metric' as const,
@@ -185,7 +187,7 @@ interface MetricValueFieldProps {
 const MetricValueField = ({
   editor,
   label,
-  showNoneOption,
+  showNoneOption = false,
   blockIdProperty,
   aggregationIdProperty,
   aggregationOptions,
@@ -204,7 +206,6 @@ const MetricValueField = ({
           editor={editor}
           filterType={filterMetricType}
           label={label}
-          showNoneOption={showNoneOption}
           placeholder="Choose value..."
           property={blockIdProperty}
           onChange={onSetBlockId}
@@ -221,6 +222,20 @@ const MetricValueField = ({
             options={aggregationOptions.map(({ id }) => id)}
             labelForValue={(id) => getAggregationShortName(id) ?? ''}
           />
+        </div>
+      )}
+
+      {showNoneOption && ifVaries(blockIdProperty, true) && (
+        <div css={{ alignSelf: 'end' }}>
+          <Button
+            size="square"
+            type="ghost"
+            onClick={() => onSetBlockId(editor, '')}
+          >
+            <div css={{ width: 16, height: 16, display: 'grid' }}>
+              <Trash />
+            </div>
+          </Button>
         </div>
       )}
     </div>
