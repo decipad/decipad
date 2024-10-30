@@ -19,6 +19,7 @@ import {
 import { CodeResult } from '../CodeResult/CodeResult';
 import { Result } from '@decipad/language-interfaces';
 import { N, ZERO } from '@decipad/number';
+import { NumberFormatting } from '@decipad/editor-types';
 
 const bottomBarSize = 2;
 
@@ -136,6 +137,7 @@ interface MetricProps {
   readonly mainResult?: IdentifiedResult | IdentifiedError;
   readonly trendResult?: ResultType;
   readonly comparisonDescription?: string;
+  readonly formatting?: NumberFormatting;
   // TODO: Do something with color
   readonly color?: AvailableSwatchColor;
   readonly fullHeight?: boolean;
@@ -149,6 +151,7 @@ export const Metric = ({
   mainResult,
   trendResult,
   comparisonDescription,
+  formatting,
   fullHeight,
   onClickEdit,
 }: MetricProps): ReturnType<FC> => {
@@ -198,7 +201,7 @@ export const Metric = ({
         <div css={valueStyles(fullHeight ? height : 0)}>
           {mainResult?.result?.type.kind !== 'type-error' &&
           mainResult?.result ? (
-            <CodeResult {...mainResult.result} />
+            <CodeResult {...mainResult.result} formatting={formatting} />
           ) : (
             '0'
           )}

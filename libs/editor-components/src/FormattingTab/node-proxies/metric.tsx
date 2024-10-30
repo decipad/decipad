@@ -1,9 +1,15 @@
-import { MyEditor, ELEMENT_METRIC, MetricElement } from '@decipad/editor-types';
+import {
+  MyEditor,
+  ELEMENT_METRIC,
+  MetricElement,
+  NumberFormatting,
+} from '@decipad/editor-types';
 import {
   MultipleNodeProxyProperty,
   createMultipleNodeProxyFactory,
   ifVaries,
   mapProperty,
+  withDefault,
 } from '../proxy';
 import { setNodeProperty } from './utils';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
@@ -27,6 +33,7 @@ import {
 } from '@decipad/language-aggregations';
 import { Button } from '@decipad/ui';
 import { Trash } from 'libs/ui/src/icons';
+import { capitalize } from 'lodash';
 
 export const metricConfig = {
   key: 'metric' as const,
@@ -39,6 +46,7 @@ export const metricConfig = {
       comparisonBlockId: node.comparisonBlockId,
       comparisonAggregation: node.comparisonAggregation,
       comparisonDescription: node.comparisonDescription,
+      formatting: node.formatting,
       color: (node.color ?? 'auto') as ColorSwatchOrAuto,
     }),
     actions: {
@@ -72,6 +80,8 @@ export const metricConfig = {
           'comparisonDescription',
           comparisonDescription
         ),
+      setFormatting: (node, editor: MyEditor, formatting: NumberFormatting) =>
+        setNodeProperty(editor, node, 'formatting', formatting),
       setColor: (
         node: MetricElement,
         editor: MyEditor,
@@ -311,6 +321,15 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
           />
         </>
       )}
+
+      <ProxyDropdownField<NumberFormatting>
+        editor={editor}
+        label="Number format"
+        property={withDefault(properties.formatting, 'automatic')}
+        onChange={actions.setFormatting}
+        options={['automatic', 'precise', 'financial', 'scientific']}
+        labelForValue={capitalize}
+      />
 
       <ProxyColorDropdownField
         editor={editor}
