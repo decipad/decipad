@@ -11,12 +11,11 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
   setOpenLinkAlias,
 }) => {
   const { alias, tab, events } = aliasMeta;
-
   const hasEvents =
-    aliasMeta.events &&
-    Array.isArray(aliasMeta.events) &&
-    typeof aliasMeta.events.map === 'function' &&
-    aliasMeta.events.length > 0;
+    events &&
+    Array.isArray(events) &&
+    typeof events.map === 'function' &&
+    events.length > 0;
   let icon;
   let count;
 
@@ -53,19 +52,17 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
       {!hasEvents ? (
         <EmptyPlaceholder />
       ) : (
-        aliasMeta.events?.map(
-          ({ name, created_at: createdAt, meta, id: eventId }) => (
-            <div css={S.eventDataItemStyles} key={eventId}>
-              <p css={S.eventDataItemTitleStyles}>
-                <span>{name}</span>
-                <span css={S.eventDataItemDateStyles}>
-                  {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-                </span>
-              </p>
-              <p css={S.eventDataItemMetaStyles}>{meta}</p>
-            </div>
-          )
-        )
+        events.map(({ name, created_at: createdAt, meta, id: eventId }) => (
+          <div css={S.eventDataItemStyles} key={eventId}>
+            <p css={S.eventDataItemTitleStyles}>
+              <span>{name}</span>
+              <span css={S.eventDataItemDateStyles}>
+                {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+              </span>
+            </p>
+            <p css={S.eventDataItemMetaStyles}>{meta}</p>
+          </div>
+        ))
       )}
     </div>
   );
