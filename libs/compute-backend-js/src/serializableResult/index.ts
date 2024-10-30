@@ -1232,10 +1232,27 @@ const deserializeResultIter = (
   }
 };
 
-export const deserializeResult = (val: {
+export interface DeserializeResultArg {
   type: BigUint64Array;
   data: Uint8Array;
-}): Result => {
+}
+
+export const isDeserializeResultArg = (o: unknown): o is DeserializeResultArg =>
+  o != null &&
+  typeof o === 'object' &&
+  'type' in o &&
+  'data' in o &&
+  o.type instanceof BigUint64Array &&
+  o.data instanceof Uint8Array;
+
+export const getDeserializeResultArg = (o: unknown): DeserializeResultArg => {
+  if (!isDeserializeResultArg(o)) {
+    throw new TypeError('Expected deserialize result arg');
+  }
+  return o;
+};
+
+export const deserializeResult = (val: DeserializeResultArg): Result => {
   const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
   const result = deserializeResultIter(val.data, typeDescription);
   // should never be undefined at the top level

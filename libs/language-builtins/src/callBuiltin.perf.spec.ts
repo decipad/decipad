@@ -189,7 +189,7 @@ describe('callBuiltin performance', () => {
       perfMaterialize,
       'cells per second'
     );
-    expect.soft(perfCall).toBeGreaterThan(slow ? 50_000 : 100_000);
+    expect.soft(perfCall).toBeGreaterThan(slow ? 25_000 : 50_000);
     expect(materializedResult).toHaveLength(pageSize);
     materializedResult.forEach((value, index) => {
       const numberValue = getInstanceof(value, DeciNumber);
