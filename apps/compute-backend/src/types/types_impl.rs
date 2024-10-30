@@ -331,6 +331,7 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                     .map(|(a, b)| a + b)
                     .collect(),
             ),
+            (DeciResult::String(a), DeciResult::String(b)) => DeciResult::String(a.to_owned() + b),
             _ => panic!("Cannot add these types"),
         }
     }
