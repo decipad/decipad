@@ -18,6 +18,7 @@ type IntegrationItemProps = Readonly<{
   icon: ReactNode;
   title: string;
   description: string;
+  variant?: 'sidebar' | 'modal';
 
   onClick: () => void;
   isOperationInprogress?: boolean;
@@ -30,12 +31,26 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
   description,
   onClick,
   testId,
+  variant = 'sidebar',
 }) => {
   return (
-    <div css={IntegrationItemStyled} data-testid={testId} onClick={onClick}>
+    <div
+      data-variant={variant}
+      css={IntegrationItemStyled}
+      data-testid={variant === 'sidebar' && testId}
+      onClick={() => {
+        if (variant !== 'sidebar') return;
+        onClick();
+      }}
+    >
       <div css={IntegrationItemIconWrapper}>{icon}</div>
       <h2 css={p14Medium}>{title}</h2>
       {description.length > 0 && <p css={p12Regular}>{description}</p>}
+      {variant === 'modal' && (
+        <Button type="secondary" onClick={onClick} testId={testId}>
+          Connect
+        </Button>
+      )}
     </div>
   );
 };

@@ -8,10 +8,12 @@ export const IntegrationItemStyled = css({
   gap: '0 12px',
   // height: '56px',
 
-  gridTemplateColumns: '40px 1fr',
+  gridTemplateColumns: '40px 1fr min-content',
   gridTemplateRows: 'min-content 1fr',
 
-  cursor: 'pointer',
+  '&[data-variant=sidebar]': {
+    cursor: 'pointer',
+  },
 
   borderRadius: '8px',
   // border: `1px solid ${cssVar('borderSubdued')}`,
@@ -19,6 +21,10 @@ export const IntegrationItemStyled = css({
   'h2, p': {
     gridColumn: '2/3',
     // lineHeight: '0.8rem',
+  },
+
+  button: {
+    gridArea: '3/4/1/3',
   },
 });
 
