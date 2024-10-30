@@ -7,7 +7,7 @@ import {
   getDeserializeResultArg,
 } from '@decipad/compute-backend-js';
 
-export type WasmEvaluate = (a: object, b: object) => unknown;
+export type WasmEvaluate = (a: object, b: object, c: boolean) => unknown;
 
 export type TargetEval = (
   a: Result.OneResult,
@@ -26,8 +26,13 @@ export const wasmUniversalBinopEval =
       type: serializeType(bType),
       value: b,
     });
-
-    return resultToValue(
-      deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer)))
-    );
+    if (bType.numberFormat === 'percentage') {
+      return resultToValue(
+        deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, true)))
+      );
+    } else {
+      return resultToValue(
+        deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, false)))
+      );
+    }
   };

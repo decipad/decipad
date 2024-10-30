@@ -4,7 +4,8 @@ pub mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
-use js_sys::{self, BigUint64Array, Uint8Array};
+use indexmap::map::serde_seq::{deserialize, serialize};
+use js_sys::{self, BigUint64Array, Boolean, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use rand::rngs::OsRng;
 use rand_unique::{RandomSequence, RandomSequenceBuilder};
@@ -332,21 +333,50 @@ impl ComputeBackend {
         serialize_result(s.median())
     }
 
-    pub fn add_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
-        serialize_result(deserialize_result(res_a).unwrap() + deserialize_result(res_b).unwrap())
+    pub fn add_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_pct: bool,
+    ) -> Object {
+        if second_pct {
+            serialize_result(
+                deserialize_result(res_a).unwrap()
+                    * (deserialize_result(res_b).unwrap() + DeciResult::Fraction(1, 1)),
+            )
+        } else {
+            serialize_result(
+                deserialize_result(res_a).unwrap() + deserialize_result(res_b).unwrap(),
+            )
+        }
     }
 
-    pub fn subtract_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+    pub fn subtract_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_pct: bool,
+    ) -> Object {
         serialize_result(deserialize_result(res_a).unwrap() - deserialize_result(res_b).unwrap())
     }
 
-    pub fn multiply_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+    pub fn multiply_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_pct: bool,
+    ) -> Object {
         let mul = deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap();
         log(&("rust side multiplication result: ".to_owned() + &mul.get_string()));
         serialize_result(mul)
     }
 
-    pub fn divide_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+    pub fn divide_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_pct: bool,
+    ) -> Object {
         serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
     }
 
