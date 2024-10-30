@@ -174,6 +174,7 @@ const invisibleText = css({
 interface MetricValueFieldProps {
   editor: MyEditor;
   label: string;
+  showNoneOption?: boolean;
   blockIdProperty: MultipleNodeProxyProperty<string>;
   aggregationIdProperty: MultipleNodeProxyProperty<string>;
   aggregationOptions: AggregationType[];
@@ -184,6 +185,7 @@ interface MetricValueFieldProps {
 const MetricValueField = ({
   editor,
   label,
+  showNoneOption,
   blockIdProperty,
   aggregationIdProperty,
   aggregationOptions,
@@ -202,6 +204,7 @@ const MetricValueField = ({
           editor={editor}
           filterType={filterMetricType}
           label={label}
+          showNoneOption={showNoneOption}
           placeholder="Choose value..."
           property={blockIdProperty}
           onChange={onSetBlockId}
@@ -277,6 +280,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
           <MetricValueField
             editor={editor}
             label="Comparison value"
+            showNoneOption
             blockIdProperty={properties.comparisonBlockId}
             aggregationIdProperty={comparisonAggregationIdProperty}
             aggregationOptions={comparisonAggregationOptions}

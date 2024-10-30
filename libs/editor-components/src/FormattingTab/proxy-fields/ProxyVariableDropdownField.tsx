@@ -7,15 +7,18 @@ import {
   DropdownFieldLabel,
   DropdownFieldTrigger,
 } from '@decipad/ui';
+import { Trash } from 'libs/ui/src/icons';
 
 export const ProxyVariableDropdownField = ({
   editor,
   label,
+  showNoneOption = false,
   property,
   onChange,
   placeholder,
   filterType,
 }: ProxyFieldProps<string> & {
+  showNoneOption?: boolean;
   placeholder: string;
   filterType: UseResultsOptions['filterType'];
 }) => {
@@ -34,12 +37,22 @@ export const ProxyVariableDropdownField = ({
 
   const onExecute = useCallback(
     (item: SelectItems) => {
-      if (!item.blockId) return;
-      onChange(editor, item.blockId);
+      onChange(editor, item.blockId ?? '');
       setOpen(false);
     },
     [editor, onChange]
   );
+
+  const groups = useMemo((): SelectItems[] => {
+    if (!showNoneOption || !result) return allResults;
+    return [
+      {
+        item: 'Remove value',
+        icon: <Trash />,
+      },
+      ...allResults,
+    ];
+  }, [allResults, showNoneOption, result]);
 
   return (
     <div>
@@ -48,8 +61,8 @@ export const ProxyVariableDropdownField = ({
         open={open}
         setOpen={setOpen}
         onExecute={onExecute}
-        groups={allResults}
-        selectedIndex={result ? allResults.indexOf(result) : undefined}
+        groups={groups}
+        selectedIndex={result?.index}
         renderEmpty="No variables"
       >
         <DropdownFieldTrigger id={id} icon={result?.icon}>
