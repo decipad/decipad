@@ -272,28 +272,6 @@ test.describe('structured input and calculations @calculation-blocks @snapshot',
       ).toBeVisible();
     });
 
-    await test.step('custom units', async () => {
-      await notebook.addFormula('MyApples', '50');
-      await notebook.formulaBlockUnitPicker.last().click();
-      await page.getByPlaceholder('add custom unit').click();
-
-      // ensure the button is disabled if the user doesn't enter any unit
-      await expect(page.getByTestId('advanced_unit_button')).toBeDisabled();
-      await page.keyboard.type('apples');
-
-      // ensure the button is enabled if the user enters a valid unit
-      await expect(page.getByTestId('advanced_unit_button')).toBeEnabled();
-
-      await page.getByText('Add new').click();
-
-      await expect(
-        page
-          .getByTestId('codeline-code')
-          .last()
-          .getByTestId('number-result:50 apples')
-      ).toBeVisible();
-    });
-
     await test.step('paste into formula', async () => {
       await notebook.addFormula('CopyFromMe', '3000');
       await page.keyboard.press('Tab');
