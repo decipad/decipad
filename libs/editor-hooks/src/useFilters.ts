@@ -25,7 +25,7 @@ export const useFilters = (
         setChildren(controller?.children);
       }, 0);
     });
-  }, []);
+  }, [controller?.children, controller?.events]);
 
   const filters = children?.flatMap((child) => {
     if (child.type !== 'tab') return [];
@@ -48,8 +48,6 @@ export const useFilters = (
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
       assert(integrationEntry != null);
       const [block, path] = integrationEntry;
-      console.log('filters', filters);
-      console.log('filter', filter);
 
       controller.apply({
         type: 'set_node',

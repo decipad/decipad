@@ -11,7 +11,7 @@ import {
   Trash,
   Filter as FilterIcon,
 } from 'libs/ui/src/icons';
-import { DraftFilter } from './DraftFiler';
+import { DraftFilterForm, DraftFilter } from './DraftFiler';
 import { omit } from 'lodash';
 
 const titleStyles = css([
@@ -96,7 +96,7 @@ const FilterListItem = ({
   }, [filter, setDraftFilter]);
 
   return isBeingEdited ? (
-    <DraftFilter filter={draftFilter} setDraftFilter={setDraftFilter} />
+    <DraftFilterForm filter={draftFilter} setDraftFilter={setDraftFilter} />
   ) : (
     <div css={filterListItemStyles}>
       <FilterIcon css={filterIconStyles} />
@@ -172,7 +172,7 @@ export const Filters = () => {
         setDraftFilter={setDraftFilter}
       />
       {draftFilter && draftFilter.id === undefined ? (
-        <DraftFilter filter={draftFilter} setDraftFilter={setDraftFilter} />
+        <DraftFilterForm filter={draftFilter} setDraftFilter={setDraftFilter} />
       ) : (
         <div css={addButtonContainerStyles}>
           <Button

@@ -57,7 +57,7 @@ type Errors = Partial<{
   value: string;
 }>;
 
-export const DraftFilter = ({
+export const DraftFilterForm = ({
   filter,
   setDraftFilter,
 }: {
@@ -101,15 +101,6 @@ export const DraftFilter = ({
     }
   );
 
-  useEffect(() => {
-    if (filter.columnName && filter.integrationName) {
-      return;
-    }
-    if (!filter.columnId || !filter.integrationId) {
-      return;
-    }
-  }, [filter, tableResults]);
-
   // If the ref changes, we need to recompute columnName and integrationName
   const filterIdRef = useRef(filter.id);
   useEffect(() => {
@@ -126,32 +117,32 @@ export const DraftFilter = ({
         (key) => computer.getVarBlockId(key) === filter.columnId
       );
       const [integrationName, columnName] = selectedKey?.split('.') ?? [];
-      setDraftFilter((filter) => ({
-        ...filter,
+      setDraftFilter((f) => ({
+        ...f,
         columnName,
         integrationName,
       }));
 
       filterIdRef.current = filter.id;
     }
-  }, [filter, tableResults, filterIdRef]);
+  }, [filter, tableResults, filterIdRef, computer, setDraftFilter]);
 
   const handleSave = useCallback(() => {
     const { filterName, columnId, integrationId, value } = filter;
 
-    const errors: Errors = {};
-    if (!filterName || filterName?.trim() == '') {
-      errors.filterName = 'Filter name is required';
+    const validationErrors: Errors = {};
+    if (!filterName || filterName?.trim() === '') {
+      validationErrors.filterName = 'Filter name is required';
     }
     if (columnId == null || integrationId == null) {
-      errors.column = 'Column is required';
+      validationErrors.column = 'Column is required';
     }
-    if (!value || value?.trim() == '') {
-      errors.value = 'Value is required';
+    if (!value || value?.trim() === '') {
+      validationErrors.value = 'Value is required';
     }
 
-    if (!isEmpty(errors)) {
-      setErrors(errors);
+    if (!isEmpty(validationErrors)) {
+      setErrors(validationErrors);
       return;
     }
     assert(
@@ -199,7 +190,7 @@ export const DraftFilter = ({
     });
 
     setDraftFilter(undefined);
-  }, [filter, setDraftFilter]);
+  }, [filter, setDraftFilter, controller]);
 
   return (
     <div css={newFilterStyles}>
