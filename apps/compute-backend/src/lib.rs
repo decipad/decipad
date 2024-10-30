@@ -4,6 +4,7 @@ pub mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
+use indexmap::map::serde_seq::deserialize;
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use rand::rngs::OsRng;
@@ -333,9 +334,21 @@ impl ComputeBackend {
     }
 
     pub fn add_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
-        let a = deserialize_result(res_a).unwrap();
-        let b = deserialize_result(res_b).unwrap();
-        serialize_result(a + b)
+        serialize_result(deserialize_result(res_a).unwrap() + deserialize_result(res_b).unwrap())
+    }
+
+    pub fn subtract_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+        serialize_result(deserialize_result(res_a).unwrap() - deserialize_result(res_b).unwrap())
+    }
+
+    pub fn multiply_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+        let mul = deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap();
+        log(&("rust side multiplication result: ".to_owned() + &mul.get_string()));
+        serialize_result(mul)
+    }
+
+    pub fn divide_results(&self, res_a: js_sys::Object, res_b: js_sys::Object) -> Object {
+        serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
