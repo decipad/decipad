@@ -18,8 +18,11 @@ import {
 } from './Type';
 import { InferError } from '../InferError';
 
+const isSerializedType = (t: unknown): t is SerializedType =>
+  t != null && typeof t === 'object' && 'kind' in t;
+
 export function serializeType(type: Type | SerializedType): SerializedType {
-  if (!(type instanceof Type)) {
+  if (isSerializedType(type)) {
     // Already serialized
     return type;
   }
@@ -34,6 +37,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         indexedBy: type.indexedBy,
         cellCount: type.cellCount,
         cellType: serializeType(type.cellType),
+        atParentIndex: type.atParentIndex,
       };
     }
 
@@ -173,7 +177,11 @@ export function deserializeType(type: Type | SerializedType): Type {
           return range(deserializeType(type.rangeOf));
         case 'column':
         case 'materialized-column':
-          return column(deserializeType(type.cellType), type.indexedBy);
+          return column(
+            deserializeType(type.cellType),
+            type.indexedBy,
+            type.atParentIndex
+          );
         case 'materialized-table':
         case 'table': {
           const { columnTypes, columnNames, delegatesIndexTo } = type;

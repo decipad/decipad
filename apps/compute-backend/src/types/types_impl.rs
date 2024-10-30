@@ -1,4 +1,3 @@
-use js_sys::Math::round;
 use num_bigint::BigInt;
 use std::ops::{Add, Div, Mul, Sub};
 
@@ -6,12 +5,10 @@ use std::ops::{Add, Div, Mul, Sub};
 use num::{
     abs,
     integer::{gcd, lcm},
-    FromPrimitive, ToPrimitive,
+    FromPrimitive,
 };
 
-use conv::ApproxInto;
-
-use super::types::{DateSpecificity, DeciResult};
+use super::types::{DateSpecificity, DeciDate, DeciResult};
 
 ///
 /// This file contains the implementation functions for Rust primitives
@@ -124,7 +121,7 @@ impl DeciResult {
                     .collect::<Vec<String>>()
                     .join(", ")
             ),
-            DeciResult::Date(date, specificity) => match specificity {
+            DeciResult::Date(DeciDate(date, specificity)) => match specificity {
                 DateSpecificity::None => date.unwrap().format("%Y-%m-%d %H:%M:%S.%f").to_string(),
                 DateSpecificity::Year => date.unwrap().format("%Y").to_string(),
                 DateSpecificity::Quarter => date.unwrap().format("%Y-%m").to_string(),
