@@ -11,7 +11,7 @@ import { reverseFunctor } from './reverseFunctor';
 export type BinopUniveralEval = (
   n1: Result.OneResult,
   n2: Result.OneResult,
-  types: [Type, Type]
+  types: Type[]
 ) => PromiseOrType<ValueTypes.Value>;
 
 interface BinopNumericBuiltinProps {
