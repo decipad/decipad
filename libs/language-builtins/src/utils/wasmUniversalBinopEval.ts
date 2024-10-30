@@ -26,7 +26,7 @@ export const wasmUniversalBinopEval =
       type: serializeType(bType),
       value: b,
     });
-    if (bType.numberFormat === 'percentage') {
+    if ((await bType.reducedToLowest()).numberFormat === 'percentage') {
       return resultToValue(
         deserializeResult(getDeserializeResultArg(evaluate(aSer, bSer, true)))
       );
