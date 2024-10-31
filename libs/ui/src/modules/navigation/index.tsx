@@ -22,11 +22,17 @@ import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
 import { useNavigate } from 'react-router-dom';
 import { NotebookNavigation } from './NotebookNavigation';
-import SplitPane, {
-  SplitPaneProps as SplitPaneOriginalProps,
-} from 'react-split-pane';
+// import SplitPane, {
+//   SplitPaneProps as SplitPaneOriginalProps,
+// } from 'react-split-pane';
 import styled from '@emotion/styled';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import {
+  Panel,
+  PanelGroup,
+  PanelResizeHandle,
+  PanelGroupProps,
+} from 'react-resizable-panels';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
@@ -137,58 +143,37 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
     </Styled.AddButtonWrapper>
   );
 
-  // There is a problem with SplitPaneProps and Node18 so we need to wrap it into a new component
-  type SplitPaneProps = SplitPaneOriginalProps & {
-    allowResize?: boolean;
-    className?: string;
-    primary?: 'first' | 'second';
-    children: React.ReactNode;
-  };
+  const StyledSplitPane = styled(PanelGroup)<PanelGroupProps>({
+    height: 'calc(100% - 80px)',
+  });
 
-  const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
-    // to override react-split-pane styles...
-    top: '36px !important',
-    height: 'calc(100% - 80px) !important',
-    minHeight: 'calc(100% - 80px) !important',
-    '.Pane': {
-      ...deciOverflowYStyles,
-    },
-    '.Resizer': {
-      marginLeft: '10px',
-      backgroundColor: cssVar('backgroundHeavy'),
-      // this weirdness is to prevent the divider to disappear when the second section is expanded
-      paddingBottom: '1px',
-      paddingTop: '1px',
-      marginTop: '15px',
-      cursor: 'row-resize',
+  const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
+    width: '100%',
+    // Panel component sets an overflow: hidden internally...
+    overflow: 'auto !important',
+  });
 
-      '&:hover': {
-        paddingBottom: '2px',
-        paddingTop: '2px',
-      },
-    },
+  const ResizableDivider = styled(PanelResizeHandle)({
+    backgroundColor: cssVar('backgroundHeavy'),
+    height: '2px',
+    margin: '15px 0 15px 12px',
   });
 
   return (
     <>
-      <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
-        <SearchFieldWithDropdown
-          searchTerm={search}
-          onSearchChange={(newValue) => {
-            setSearch(newValue.toLocaleLowerCase());
-          }}
-          placeholder="Search"
-          icon={<MagnifyingGlass />}
-          hasGreyBackGround={true}
-        />
-      </div>
-      <StyledSplitPane
-        split="horizontal"
-        minSize="20%"
-        defaultSize="50%"
-        maxSize="80%"
-      >
-        <Styled.SectionWrapper>
+      <StyledSplitPane direction="vertical" autoSaveId="leftSideBar">
+        <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
+          <SearchFieldWithDropdown
+            searchTerm={search}
+            onSearchChange={(newValue) => {
+              setSearch(newValue.toLocaleLowerCase());
+            }}
+            placeholder="Search"
+            icon={<MagnifyingGlass />}
+            hasGreyBackGround={true}
+          />
+        </div>
+        <SectionWrapper minSize={20}>
           <Styled.NavigationTitleWrapper>
             <Styled.NavigationTitleInnerWrapper
               onClick={() => setIsNavigationExpanded(!isNavigationExpanded)}
@@ -301,8 +286,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
               </Styled.UnsectionedNotebooksWrapper>
             </NavigationList>
           )}
-        </Styled.SectionWrapper>
-        <Styled.SectionWrapper>
+        </SectionWrapper>
+        <ResizableDivider />
+        <SectionWrapper minSize={20}>
           <Styled.NavigationTitleWrapper>
             <Styled.NavigationTitleInnerWrapper
               onClick={() => setIsNotebookDataExpanded(!isNotebookDataExpanded)}
@@ -320,7 +306,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             </Tooltip>
           </Styled.NavigationTitleWrapper>
           {isNotebookDataExpanded && numberCatalog}
-        </Styled.SectionWrapper>
+        </SectionWrapper>
       </StyledSplitPane>
     </>
   );
