@@ -14,6 +14,7 @@ import {
 import { DraftFilterForm, DraftFilter } from './DraftFilter';
 import { omit } from 'lodash';
 import { ErrorBoundary } from '@sentry/react';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const titleStyles = css([
   p13Medium,
@@ -170,6 +171,8 @@ export const Filters = () => {
   // TODO remove empty filter
   const [draftFilter, setDraftFilter] = useState<DraftFilter>();
   const { filters, deleteFilter } = useFilters(controller);
+
+  if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
 
   // TODO give filter a name
   return (

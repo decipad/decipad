@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { cssVar } from '@decipad/ui';
 import { Close } from 'libs/ui/src/icons';
 import { useFilters } from '@decipad/editor-hooks';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const filtersContainer = css({
   maxWidth: '620px',
@@ -50,6 +51,7 @@ const filterDelete = css(filterChild, {
 export const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.controller!);
   const { filters, deleteFilter } = useFilters(controller);
+  if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
 
   return (
     <div css={filtersContainer}>
