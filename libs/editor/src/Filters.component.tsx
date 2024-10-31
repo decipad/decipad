@@ -1,6 +1,6 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
-import { cssVar } from '@decipad/ui';
+import { cssVar, p13Medium } from '@decipad/ui';
 import { Add, Close } from 'libs/ui/src/icons';
 import { useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -13,13 +13,11 @@ const filtersContainer = css({
   paddingBottom: '26px',
 });
 
-const filterWrapper = css({
+const filterWrapper = css(p13Medium, {
   display: 'inline-flex',
   gap: '1px',
   marginRight: '10px',
   color: cssVar('textDefault'),
-  fontWeight: 500,
-  fontSize: '0.85rem',
 });
 
 const borderRadius = 5;
@@ -49,8 +47,9 @@ const filterDelete = css(filterChild, {
   },
 });
 
-const addFilterStyles = css({
+const addFilterStyles = css(p13Medium, {
   display: 'flex',
+  alignItems: 'center',
   background: cssVar('backgroundDefault'),
   gap: 2,
   borderRadius,
