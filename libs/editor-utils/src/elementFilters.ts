@@ -7,11 +7,9 @@ import {
 } from '@decipad/editor-types';
 import { ELEMENT_CODE_BLOCK } from '@udecode/plate-code-block';
 
-const typesWithFilters = Object.freeze(new Set([
-  ELEMENT_TABLE,
-  ELEMENT_CODE_BLOCK,
-  ELEMENT_INTEGRATION,
-]));
+const typesWithFilters = Object.freeze(
+  new Set([ELEMENT_TABLE, ELEMENT_CODE_BLOCK, ELEMENT_INTEGRATION])
+);
 
 const isFilterableElement = (
   element: AnyElement

@@ -1,9 +1,10 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
 import { cssVar } from '@decipad/ui';
-import { Close } from 'libs/ui/src/icons';
+import { Add, Close } from 'libs/ui/src/icons';
 import { useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 const filtersContainer = css({
   maxWidth: '620px',
@@ -48,13 +49,37 @@ const filterDelete = css(filterChild, {
   },
 });
 
+const addFilterStyles = css({
+  display: 'flex',
+  background: cssVar('backgroundDefault'),
+  gap: 2,
+  borderRadius,
+  padding: '4px 8px 4px 4px',
+  svg: {
+    width: 16,
+  },
+  '&:hover': {
+    background: cssVar('backgroundHeavy'),
+  },
+});
+
 export const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.controller!);
+  // eslint-disable-next-line no-shadow
+  const { addFilter } = useNotebookMetaData(({ addFilter }) => {
+    return { addFilter };
+  });
   const { filters, deleteFilter } = useFilters(controller);
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
 
   return (
     <div css={filtersContainer}>
+      {filters?.length === 0 && (
+        <button css={addFilterStyles} onClick={addFilter}>
+          <Add />
+          <span>Add filter</span>
+        </button>
+      )}
       {filters?.map((filter) => {
         return (
           <div

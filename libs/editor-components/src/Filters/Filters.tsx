@@ -1,7 +1,14 @@
 import { EditableFilter, useFilters } from '@decipad/editor-hooks';
 import { Button, cssVar, MenuItem, MenuList, p13Medium } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { Dispatch, SetStateAction, useCallback, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { css } from '@emotion/react';
 import {
   Add,
@@ -15,6 +22,7 @@ import { DraftFilterForm, DraftFilter } from './DraftFilter';
 import { omit } from 'lodash';
 import { ErrorBoundary } from '@sentry/react';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 const titleStyles = css([
   p13Medium,
@@ -171,6 +179,25 @@ export const Filters = () => {
   // TODO remove empty filter
   const [draftFilter, setDraftFilter] = useState<DraftFilter>();
   const { filters, deleteFilter } = useFilters(controller);
+
+  const { addFilterSymbol, resetAddFilterSymbol } = useNotebookMetaData((s) => {
+    return {
+      addFilterSymbol: s.addFilterSymbol,
+      resetAddFilterSymbol: s.resetAddFilterSymbol,
+    };
+  });
+
+  const lastAddFilterSymbol = useRef<Symbol>();
+  useEffect(() => {
+    if (lastAddFilterSymbol.current !== addFilterSymbol) {
+      lastAddFilterSymbol.current = addFilterSymbol;
+      setDraftFilter({});
+    }
+
+    return () => {
+      resetAddFilterSymbol();
+    };
+  }, [addFilterSymbol, lastAddFilterSymbol, resetAddFilterSymbol]);
 
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
 
