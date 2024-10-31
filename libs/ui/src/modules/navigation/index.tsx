@@ -22,7 +22,9 @@ import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
 import { useNavigate } from 'react-router-dom';
 import { NotebookNavigation } from './NotebookNavigation';
-import SplitPane from 'react-split-pane';
+import SplitPane, {
+  SplitPaneProps as SplitPaneOriginalProps,
+} from 'react-split-pane';
 import styled from '@emotion/styled';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
@@ -136,11 +138,11 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
 
   // There is a problem with SplitPaneProps and Node18 so we need to wrap it into a new component
-  type SplitPaneProps = {
+  type SplitPaneProps = SplitPaneOriginalProps & {
     allowResize?: boolean;
     className?: string;
     primary?: 'first' | 'second';
-    children: React.ReactNode[];
+    children: React.ReactNode;
   };
 
   const StyledSplitPane = styled(SplitPane)<SplitPaneProps>({
@@ -284,6 +286,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     }).$;
                     return (
                       <NotebookNavigation
+                        key={notebook.id}
                         href={href}
                         onDuplicate={onDuplicate}
                         notebook={notebook}
