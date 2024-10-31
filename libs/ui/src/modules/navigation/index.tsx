@@ -141,7 +141,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   );
 
   const StyledSplitPane = styled(PanelGroup)<PanelGroupProps>({
-    height: 'calc(100% - 80px)',
+    // Panel component sets a height: 100% internally...
+    height: 'calc(100% - 80px) !important',
   });
 
   const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
