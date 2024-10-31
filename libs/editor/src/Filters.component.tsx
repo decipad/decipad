@@ -16,7 +16,7 @@ const filterWrapper = css({
   gap: '1px',
   marginRight: '10px',
   color: cssVar('textDefault'),
-  weight: 500,
+  fontWeight: 500,
   fontSize: '0.85rem',
 });
 
@@ -31,11 +31,20 @@ const filterName = css(filterChild, {
   borderTopLeftRadius: borderRadius,
 });
 const filterValue = css(filterChild, {});
+
 const filterDelete = css(filterChild, {
   borderTopRightRadius: borderRadius,
   borderBottomRightRadius: borderRadius,
   padding: '4px',
   width: '24px',
+  cursor: 'pointer',
+  '&:hover': {
+    background: cssVar('backgroundHeavy'),
+  },
+  '&:focus': {
+    outline: `2px solid ${cssVar('backgroundHeavy')}`,
+    outlineOffset: '-2px',
+  },
 });
 
 export const Filters = () => {
@@ -46,7 +55,10 @@ export const Filters = () => {
     <div css={filtersContainer}>
       {filters?.map((filter) => {
         return (
-          <div css={filterWrapper}>
+          <div
+            key={`${filter.filterName}-${filter.columnId}`}
+            css={filterWrapper}
+          >
             <span css={filterName}>{filter.filterName}</span>
             <span css={filterValue}>{filter.value}</span>
             <button css={filterDelete} onClick={() => deleteFilter(filter)}>

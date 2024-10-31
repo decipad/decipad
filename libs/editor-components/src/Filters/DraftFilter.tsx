@@ -23,7 +23,6 @@ import { isEmpty, omit } from 'lodash';
 import { elementFilters } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
-import { buttonContainerStyles } from './Filters';
 
 export type DraftFilter = Partial<
   Filter & {
@@ -41,6 +40,15 @@ type TableResult = {
 
 export const newFilterSymbol = Symbol('newFilter');
 export type NewFilterSymbol = typeof newFilterSymbol;
+
+export const buttonContainerStyles = css({
+  display: 'flex',
+  justifyContent: 'flex-start',
+  gap: '8px',
+  '> button': {
+    flex: '0 0 auto',
+  },
+});
 
 const newFilterStyles = css({
   display: 'flex',

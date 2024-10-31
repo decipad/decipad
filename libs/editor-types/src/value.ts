@@ -82,7 +82,6 @@ import {
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_METRIC,
-  ELEMENT_FILTER,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -751,13 +750,6 @@ export interface TabElement extends BaseElement {
   name: string;
   icon?: UserIconKey;
   isHidden?: boolean;
-  children: MyValue;
-}
-
-export interface FitlerElement extends BaseElement {
-  type: typeof ELEMENT_FILTER;
-  id: string;
-  name: string;
   children: MyValue;
 }
 

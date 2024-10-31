@@ -108,11 +108,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
     0
   );
 
-  useEffect(() => {
-    // eslint-disable-next-line no-console
-    console.log('change happening');
-  }, [onChange]);
-
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
   const computer = useComputer();
