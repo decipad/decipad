@@ -1,6 +1,7 @@
-import { AST } from '@decipad/language-interfaces';
-import DeciNumber, {
-  DeciNumberInput,
+import { type AST } from '@decipad/language-interfaces';
+import {
+  type DeciNumberInput,
+  fromNumber,
   isDeciNumberInput,
 } from '@decipad/number';
 
@@ -20,11 +21,68 @@ const getLiteral = (value: string | DeciNumberInput): AST.Literal => {
   if (isDeciNumberInput(value)) {
     return {
       type: 'literal',
-      args: ['number', new DeciNumber(value)],
+      args: ['number', fromNumber(value)],
     };
   }
   throw new Error(
     `Could not get literal for value of type ${typeof value}: ${String(value)}`
+  );
+};
+
+const getComparisonArguments = (filter: Filter): AST.ArgList => {
+  if (typeof filter.value === 'string') {
+    return {
+      type: 'argument-list',
+      args: [
+        {
+          type: 'externalref',
+          args: [filter.columnId],
+        },
+        getLiteral(filter.value),
+      ],
+    };
+  }
+  if (isDeciNumberInput(filter.value)) {
+    return {
+      type: 'argument-list',
+      args: [
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['lowercase'],
+            },
+            {
+              type: 'argument-list',
+              args: [
+                {
+                  type: 'externalref',
+                  args: [filter.columnId],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          type: 'function-call',
+          args: [
+            {
+              type: 'funcref',
+              args: ['lowercase'],
+            },
+            {
+              type: 'argument-list',
+              args: [getLiteral(filter.value)],
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  throw new Error(
+    `Could not get comparison arguments for filter value of type ${typeof filter}`
   );
 };
 
@@ -42,16 +100,7 @@ export const filterExpression = (
           type: 'funcref',
           args: ['=='],
         },
-        {
-          type: 'argument-list',
-          args: [
-            {
-              type: 'externalref',
-              args: [filter.columnId],
-            },
-            getLiteral(filter.value),
-          ],
-        },
+        getComparisonArguments(filter),
       ],
     };
   });
