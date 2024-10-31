@@ -1,9 +1,32 @@
 import { AST } from '@decipad/language-interfaces';
+import DeciNumber, {
+  DeciNumberInput,
+  isDeciNumberInput,
+} from '@decipad/number';
 
 interface Filter {
   columnId: string;
-  value: string;
+  value: string | DeciNumberInput;
 }
+
+const getLiteral = (value: string | DeciNumberInput): AST.Literal => {
+  if (typeof value === 'string') {
+    return {
+      type: 'literal',
+      args: ['string', value],
+    };
+  }
+
+  if (isDeciNumberInput(value)) {
+    return {
+      type: 'literal',
+      args: ['number', new DeciNumber(value)],
+    };
+  }
+  throw new Error(
+    `Could not get literal for value of type ${typeof value}: ${String(value)}`
+  );
+};
 
 export const filterExpression = (
   filters: Filter[]
@@ -26,10 +49,7 @@ export const filterExpression = (
               type: 'externalref',
               args: [filter.columnId],
             },
-            {
-              type: 'literal',
-              args: ['string', filter.value],
-            },
+            getLiteral(filter.value),
           ],
         },
       ],
