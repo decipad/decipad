@@ -11,7 +11,7 @@ import {
   Trash,
   Filter as FilterIcon,
 } from 'libs/ui/src/icons';
-import { DraftFilterForm, DraftFilter } from './DraftFiler';
+import { DraftFilterForm, DraftFilter } from './DraftFilter';
 import { omit } from 'lodash';
 
 const titleStyles = css([
