@@ -13,9 +13,15 @@ const typesWithFilters = Object.freeze(new Set([
   ELEMENT_INTEGRATION,
 ]));
 
+const isFilterableElement = (
+  element: AnyElement
+): element is FilterableElement => {
+  return typesWithFilters.has(element.type);
+};
+
 export const elementFilters = (element: AnyElement | undefined): Filter[] => {
-  if (element != null && typesWithFilters.has(element.type)) {
-    return (element as FilterableElement).filters ?? [];
+  if (element != null && isFilterableElement(element)) {
+    return element.filters ?? [];
   }
   return [];
 };

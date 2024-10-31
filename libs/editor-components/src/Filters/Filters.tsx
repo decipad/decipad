@@ -13,6 +13,7 @@ import {
 } from 'libs/ui/src/icons';
 import { DraftFilterForm, DraftFilter } from './DraftFilter';
 import { omit } from 'lodash';
+import { ErrorBoundary } from '@sentry/react';
 
 const titleStyles = css([
   p13Medium,
@@ -56,6 +57,10 @@ const filterMenuHandleStyles = css({
   width: 32,
   height: 32,
   padding: 8,
+  borderRadius: '8px',
+  '&:hover': {
+    background: cssVar('backgroundHeavy'),
+  },
 });
 
 const filterIconStyles = css({
@@ -81,9 +86,14 @@ const FilterListItem = ({
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = (
-    <div css={filterMenuHandleStyles} onClick={() => setMenuOpen((x) => !x)}>
+    <button
+      css={filterMenuHandleStyles}
+      onClick={() => setMenuOpen((x) => !x)}
+      aria-label="Filter options"
+      type="button"
+    >
       <Ellipsis />
-    </div>
+    </button>
   );
 
   const isBeingEdited = draftFilter?.id === filter.id;
@@ -140,10 +150,10 @@ const FilterList = ({
 }) => {
   return (
     <div css={filterListStyles}>
-      {filters.map((filter, i) => {
+      {filters.map((filter) => {
         return (
           <FilterListItem
-            key={i}
+            key={filter.id}
             filter={filter}
             deleteFilter={deleteFilter}
             draftFilter={draftFilter}
@@ -163,27 +173,32 @@ export const Filters = () => {
 
   // TODO give filter a name
   return (
-    <>
-      <div css={titleStyles}>Filters</div>
-      <FilterList
-        filters={filters}
-        deleteFilter={deleteFilter}
-        draftFilter={draftFilter}
-        setDraftFilter={setDraftFilter}
-      />
-      {draftFilter && draftFilter.id === undefined ? (
-        <DraftFilterForm filter={draftFilter} setDraftFilter={setDraftFilter} />
-      ) : (
-        <div css={addButtonContainerStyles}>
-          <Button
-            type="text"
-            onClick={() => setDraftFilter({})}
-            testId="add-filter"
-          >
-            <Add /> Add Filter
-          </Button>
-        </div>
-      )}
-    </>
+    <ErrorBoundary fallback={<div>Failed to load filters</div>}>
+      <>
+        <div css={titleStyles}>Filters</div>
+        <FilterList
+          filters={filters}
+          deleteFilter={deleteFilter}
+          draftFilter={draftFilter}
+          setDraftFilter={setDraftFilter}
+        />
+        {draftFilter && draftFilter.id === undefined ? (
+          <DraftFilterForm
+            filter={draftFilter}
+            setDraftFilter={setDraftFilter}
+          />
+        ) : (
+          <div css={addButtonContainerStyles}>
+            <Button
+              type="text"
+              onClick={() => setDraftFilter({})}
+              testId="add-filter"
+            >
+              <Add /> Add Filter
+            </Button>
+          </div>
+        )}
+      </>
+    </ErrorBoundary>
   );
 };
