@@ -149,8 +149,7 @@ export const DraftFilterForm = ({
       filterName != null &&
         columnId != null &&
         integrationId != null &&
-        value != null &&
-        integrationId != null
+        value != null
     );
 
     const integrationEntry = controller.getEntryFromId(integrationId);
