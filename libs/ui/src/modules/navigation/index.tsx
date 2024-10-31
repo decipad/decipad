@@ -22,9 +22,6 @@ import * as Styled from './styles';
 import type { NavigationSidebarProps } from './types';
 import { useNavigate } from 'react-router-dom';
 import { NotebookNavigation } from './NotebookNavigation';
-// import SplitPane, {
-//   SplitPaneProps as SplitPaneOriginalProps,
-// } from 'react-split-pane';
 import styled from '@emotion/styled';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import {
