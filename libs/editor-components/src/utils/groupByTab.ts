@@ -35,7 +35,7 @@ export const catalogGroups: Record<
     validBlockTypes: [ELEMENT_VARIABLE_DEF, ELEMENT_METRIC],
   },
   queries: {
-    name: 'Queries',
+    name: 'Datasets',
     validBlockTypes: [ELEMENT_INTEGRATION],
   },
 };
@@ -59,7 +59,6 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
     if (isFlagEnabled('NAV_SIDEBAR')) {
       // TODO: refactor this when the feature flag is enabled
       if (item.type === 'var') {
-        console.log('item: ', item);
         const groupName = find(Object.values(catalogGroups), (cg) =>
           cg.validBlockTypes.includes(item.blockType ?? ELEMENT_VARIABLE_DEF)
         )?.name;
