@@ -129,7 +129,6 @@ const menuBodyStyles = css({
 const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: 4,
   padding: '4px 0',
 });
 
