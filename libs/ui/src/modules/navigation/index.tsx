@@ -157,19 +157,19 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   });
 
   return (
-    <>
+    <div>
+      <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
+        <SearchFieldWithDropdown
+          searchTerm={search}
+          onSearchChange={(newValue) => {
+            setSearch(newValue.toLocaleLowerCase());
+          }}
+          placeholder="Search"
+          icon={<MagnifyingGlass />}
+          hasGreyBackGround={true}
+        />
+      </div>
       <StyledSplitPane direction="vertical" autoSaveId="leftSideBar">
-        <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
-          <SearchFieldWithDropdown
-            searchTerm={search}
-            onSearchChange={(newValue) => {
-              setSearch(newValue.toLocaleLowerCase());
-            }}
-            placeholder="Search"
-            icon={<MagnifyingGlass />}
-            hasGreyBackGround={true}
-          />
-        </div>
         <SectionWrapper minSize={20}>
           <Styled.NavigationTitleWrapper>
             <Styled.NavigationTitleInnerWrapper
@@ -301,6 +301,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           {isNotebookDataExpanded && numberCatalog}
         </SectionWrapper>
       </StyledSplitPane>
-    </>
+    </div>
   );
 };
