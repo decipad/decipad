@@ -30,7 +30,7 @@ const getLiteral = (value: string | DeciNumberInput): AST.Literal => {
 };
 
 const getComparisonArguments = (filter: Filter): AST.ArgList => {
-  if (typeof filter.value === 'string') {
+  if (isDeciNumberInput(filter.value)) {
     return {
       type: 'argument-list',
       args: [
@@ -42,7 +42,7 @@ const getComparisonArguments = (filter: Filter): AST.ArgList => {
       ],
     };
   }
-  if (isDeciNumberInput(filter.value)) {
+  if (typeof filter.value === 'string') {
     return {
       type: 'argument-list',
       args: [
