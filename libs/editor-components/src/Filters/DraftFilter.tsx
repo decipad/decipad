@@ -230,31 +230,34 @@ export const DraftFilterForm = ({
         }
       >
         {tableResults.flatMap(({ varName, id, result }) => {
-          return result.type.columnNames.map((colName) => {
-            const key = `${varName}.${colName}`;
-            const columnId = computer.getVarBlockId(key);
-            console.log('key and columnid', key, columnId);
-            assert(columnId != null);
-            return (
-              <MenuItem
-                key={key}
-                onSelect={() =>
-                  setDraftFilter((dFilter): DraftFilter => {
-                    return {
-                      ...dFilter,
-                      columnId,
-                      columnName: colName,
-                      integrationName: varName,
-                      integrationId: id,
-                    };
-                  })
-                }
-                selected={filter?.columnId === key}
-              >
-                {varName}.{colName}
-              </MenuItem>
-            );
-          });
+          return result.type.columnNames
+            .map((colName) => {
+              const key = `${varName}.${colName}`;
+              const columnId = computer.getVarBlockId(key);
+              return [columnId, key, colName];
+            })
+            .filter(([columnId]) => columnId)
+            .map(([columnId, key, colName]) => {
+              return (
+                <MenuItem
+                  key={key}
+                  onSelect={() =>
+                    setDraftFilter((dFilter): DraftFilter => {
+                      return {
+                        ...dFilter,
+                        columnId,
+                        columnName: colName,
+                        integrationName: varName,
+                        integrationId: id,
+                      };
+                    })
+                  }
+                  selected={filter?.columnId === key}
+                >
+                  {varName}.{colName}
+                </MenuItem>
+              );
+            });
         })}
       </DropdownField>
       <InputField
