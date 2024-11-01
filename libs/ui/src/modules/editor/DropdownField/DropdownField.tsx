@@ -53,10 +53,10 @@ const menuStyles = css({
 });
 
 interface DropdownFieldProps {
-  readonly label?: string;
+  readonly label?: ReactNode;
   readonly icon?: ReactNode;
   readonly squareIcon?: boolean;
-  readonly triggerText: string;
+  readonly triggerText: ReactNode;
   readonly children: ReactNode;
   readonly error?: string;
 }
@@ -64,38 +64,31 @@ interface DropdownFieldProps {
 export const DropdownField = ({
   label,
   icon,
-  squareIcon = true,
+  squareIcon,
   triggerText,
   children,
   error,
 }: DropdownFieldProps) => {
   const id = `dropdown-${useId()}`;
-
-  const labelEl = label && (
-    <label htmlFor={id} css={[inputLabel, { gridArea: 'label' }]}>
-      {label}
-    </label>
-  );
-
   const errorEl = error ? <span css={errorStyles}>{error}</span> : null;
 
   return (
     <div css={containerStyles}>
-      {labelEl}
+      {label && <DropdownFieldLabel id={id}>{label}</DropdownFieldLabel>}
       {errorEl}
       <div css={css({ gridArea: 'input' })}>
         <MenuList
           root
           dropdown
           trigger={
-            <button id={id} type="button" css={triggerStyles}>
-              {icon && <span css={iconWrapperStyles(squareIcon)}>{icon}</span>}
-              {triggerText}
-              <CaretDown css={{ width: '12px', marginLeft: 'auto' }} />
-            </button>
+            <div>
+              <DropdownFieldTrigger id={id} icon={icon} squareIcon={squareIcon}>
+                {triggerText}
+              </DropdownFieldTrigger>
+            </div>
           }
           sideOffset={4}
-          styles={menuStyles}
+          styles={css({ width: 'var(--radix-popper-anchor-width)' })}
         >
           {children}
         </MenuList>
@@ -103,3 +96,37 @@ export const DropdownField = ({
     </div>
   );
 };
+
+export interface DropdownFieldLabelProps {
+  readonly id: string;
+  readonly children: ReactNode;
+}
+
+export const DropdownFieldLabel = ({
+  id,
+  children,
+}: DropdownFieldLabelProps) => (
+  <label htmlFor={id} css={[inputLabel, { display: 'block' }]}>
+    {children}
+  </label>
+);
+
+export interface DropdownFieldTriggerProps {
+  readonly id: string;
+  readonly icon?: ReactNode;
+  readonly squareIcon?: boolean;
+  readonly children: ReactNode;
+}
+
+export const DropdownFieldTrigger = ({
+  id,
+  icon,
+  squareIcon = true,
+  children,
+}: DropdownFieldTriggerProps) => (
+  <button id={id} type="button" css={triggerStyles}>
+    {icon && <span css={iconWrapperStyles(squareIcon)}>{icon}</span>}
+    {children}
+    <CaretDown css={{ width: '12px', marginLeft: 'auto' }} />
+  </button>
+);
