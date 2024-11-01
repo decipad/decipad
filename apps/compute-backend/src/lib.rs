@@ -375,7 +375,6 @@ impl ComputeBackend {
         _second_pct: bool,
     ) -> Object {
         let mul = deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap();
-        log(&("rust side multiplication result: ".to_owned() + &mul.get_string()));
         serialize_result(mul)
     }
 
