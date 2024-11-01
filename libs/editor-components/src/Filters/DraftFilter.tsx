@@ -72,6 +72,7 @@ export const DraftFilterForm = ({
   filter: DraftFilter;
   setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
+  console.log('filter', filter);
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller!);
   const [errors, setErrors] = useState<Errors>({});
@@ -145,8 +146,14 @@ export const DraftFilterForm = ({
     if (columnId == null || integrationId == null) {
       validationErrors.column = 'Column is required';
     }
-    if (!value || value?.trim() === '') {
-      validationErrors.value = 'Value is required';
+    switch (typeof value) {
+      case 'string':
+        if (value.trim() === '') {
+          validationErrors.value = 'Value is required';
+        }
+        break;
+      case 'undefined':
+        validationErrors.value = 'Value is required';
     }
 
     if (!isEmpty(validationErrors)) {
@@ -199,6 +206,32 @@ export const DraftFilterForm = ({
     setDraftFilter(undefined);
   }, [filter, setDraftFilter, controller]);
 
+  const types = Object.fromEntries(
+    tableResults.flatMap(({ varName, id, result }) => {
+      return result.type.columnNames.map((colName) => {
+        const key = `${varName}.${colName}`;
+        const varResult = computer.getVarResult$.use(key);
+
+        const type = varResult?.result?.type;
+        const colType = type?.kind === 'column' ? type.cellType : undefined;
+
+        return [key, colType?.kind] as const;
+      });
+    })
+  );
+
+  let inputFieldType: Parameters<typeof InputField>[0]['type'];
+  switch (types[`${filter.integrationName}.${filter.columnName}`]) {
+    case 'date':
+      inputFieldType = 'date';
+      break;
+    case 'number':
+      inputFieldType = 'number';
+      break;
+    default:
+      inputFieldType = 'text';
+  }
+
   return (
     <div css={newFilterStyles}>
       <InputField
@@ -220,6 +253,7 @@ export const DraftFilterForm = ({
         }
         testId="draft-filter-name"
       />
+
       <DropdownField
         label="Column"
         error={errors.column}
@@ -260,24 +294,27 @@ export const DraftFilterForm = ({
             });
         })}
       </DropdownField>
+
       <InputField
         required
         size="small"
+        type={inputFieldType}
         error={errors.value}
         label="Value"
         name="filter-value"
         placeholder="Filter value"
         value={filter.value}
-        onChange={(text) =>
-          setDraftFilter((dFilter) => {
+        onChange={(text) => {
+          return setDraftFilter((dFilter) => {
             return {
               ...dFilter,
-              value: text,
+              value: inputFieldType === 'number' ? Number(text) : text,
             };
-          })
-        }
+          });
+        }}
         testId="draft-filter-value"
       />
+
       <div css={buttonContainerStyles}>
         <Button type="text" onClick={handleSave}>
           Save filter

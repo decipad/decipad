@@ -63,6 +63,7 @@ type FieldType =
   | 'tel'
   | 'url'
   | 'password'
+  | 'number'
   | 'date';
 export type InputFieldProps = {
   readonly type?: FieldType;

@@ -101,7 +101,7 @@ export type Filter = {
   id: string;
   filterName: string;
   columnId: string;
-  value: string;
+  value: string | number;
 };
 
 export type SeriesType = 'date' | 'number';
