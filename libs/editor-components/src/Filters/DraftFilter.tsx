@@ -233,6 +233,7 @@ export const DraftFilterForm = ({
           return result.type.columnNames.map((colName) => {
             const key = `${varName}.${colName}`;
             const columnId = computer.getVarBlockId(key);
+            console.log('key and columnid', key, columnId);
             assert(columnId != null);
             return (
               <MenuItem
