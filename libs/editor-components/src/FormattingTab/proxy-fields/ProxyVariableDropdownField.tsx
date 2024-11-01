@@ -24,6 +24,8 @@ export const ProxyVariableDropdownField = ({
   const [open, setOpen] = useState(false);
   const allResults = useResults({ enabled: true });
 
+  const hasBlockId = property !== 'varies' && property.value !== '';
+
   const filteredResults = useMemo(
     () =>
       allResults.filter(({ blockType }) => blockType && filterType(blockType)),
@@ -34,6 +36,13 @@ export const ProxyVariableDropdownField = ({
     if (property === 'varies') return null;
     return allResults.find((r) => r.blockId === property.value) ?? null;
   }, [allResults, property]);
+
+  const triggerText = useMemo(() => {
+    if (property === 'varies') return 'Multiple';
+    if (!hasBlockId) return placeholder;
+    if (!result) return 'Missing variable';
+    return result.item;
+  }, [property, result, hasBlockId, placeholder]);
 
   const onExecute = useCallback(
     (item: SelectItems) => {
@@ -55,7 +64,7 @@ export const ProxyVariableDropdownField = ({
         renderEmpty="No variables"
       >
         <DropdownFieldTrigger id={id} icon={result?.icon}>
-          {property === 'varies' ? 'Multiple' : result?.item ?? placeholder}
+          {triggerText}
         </DropdownFieldTrigger>
       </DropdownMenu>
     </div>
