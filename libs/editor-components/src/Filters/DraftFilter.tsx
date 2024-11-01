@@ -72,7 +72,6 @@ export const DraftFilterForm = ({
   filter: DraftFilter;
   setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
-  console.log('filter', filter);
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller!);
   const [errors, setErrors] = useState<Errors>({});
@@ -207,7 +206,7 @@ export const DraftFilterForm = ({
   }, [filter, setDraftFilter, controller]);
 
   const types = Object.fromEntries(
-    tableResults.flatMap(({ varName, id, result }) => {
+    tableResults.flatMap(({ varName, result }) => {
       return result.type.columnNames.map((colName) => {
         const key = `${varName}.${colName}`;
         const varResult = computer.getVarResult$.use(key);
@@ -303,7 +302,7 @@ export const DraftFilterForm = ({
         label="Value"
         name="filter-value"
         placeholder="Filter value"
-        value={filter.value}
+        value={filter.value?.toString()}
         onChange={(text) => {
           return setDraftFilter((dFilter) => {
             return {

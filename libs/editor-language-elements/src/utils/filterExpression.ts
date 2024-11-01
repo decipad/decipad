@@ -7,7 +7,7 @@ import {
 
 interface Filter {
   columnId: string;
-  value: string | DeciNumberInput;
+  value: string | number | DeciNumberInput;
 }
 
 const getLiteral = (value: string | DeciNumberInput): AST.Literal => {

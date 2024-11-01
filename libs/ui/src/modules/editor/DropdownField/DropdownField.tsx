@@ -48,10 +48,6 @@ const containerStyles = css({
   `,
 });
 
-const menuStyles = css({
-  width: 'var(--radix-popper-anchor-width)',
-});
-
 interface DropdownFieldProps {
   readonly label?: ReactNode;
   readonly icon?: ReactNode;
