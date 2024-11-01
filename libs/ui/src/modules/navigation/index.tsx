@@ -153,8 +153,12 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
 
   const ResizableDivider = styled(PanelResizeHandle)({
     backgroundColor: cssVar('backgroundHeavy'),
-    height: '2px',
-    margin: '15px 0 15px 12px',
+    height: '1px',
+    margin: '8px 0 8px 12px',
+    ':hover': {
+      height: '3px',
+      margin: '7px 0 7px 12px',
+    },
   });
 
   return (
