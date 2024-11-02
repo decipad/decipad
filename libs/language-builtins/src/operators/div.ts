@@ -1,14 +1,14 @@
 // eslint-disable-next-line no-restricted-imports
 import { Type, Value, buildType } from '@decipad/language-types';
-import { coerceToFraction } from '../utils/coerceToFraction';
-import { binopBuiltin } from '../utils/binopBuiltin';
 import { overloadBuiltin } from '../overloadBuiltin';
 import type { Functor } from '../types';
-import { reverseFunctor } from '../utils/reverseFunctor';
 import { getDefined } from '@decipad/utils';
 import { Result, Value as ValueTypes } from '@decipad/language-interfaces';
+import { wasmUniversalBinopEval } from '../utils/wasmUniversalBinopEval';
+import { computeBackendSingleton } from '@decipad/compute-backend-js';
+import { binOpBuiltinForUniversalEval } from '../utils/binopBuiltinForUniversalEval';
 
-const divFunctor: Functor = async ([a, b]) => {
+const divFunctorNums: Functor = async ([a, b]) => {
   return Type.either(
     (await Type.combine(a.isTrend(), b.isTrend())).mapType(async () => {
       return buildType.trend({
@@ -26,6 +26,71 @@ const divFunctor: Functor = async ([a, b]) => {
     )
   );
 };
+const divUniversalEval = async (
+  a: Result.OneResult,
+  b: Result.OneResult,
+  [aType, bType]: Type[]
+): Promise<ValueTypes.Value> => {
+  if (Value.isTrendValue(a)) {
+    return primitiveTrendEval(a, b);
+  } else {
+    return divNumEval(a, b, [aType, bType]);
+  }
+};
+
+const divNumEval = wasmUniversalBinopEval((...args) =>
+  computeBackendSingleton.computeBackend.divide_results(...args)
+);
+
+const divFunctorLCol: Functor = async ([a, b]) => {
+  const aRed = await a.reducedToLowest();
+  const bRed = await b.reducedToLowest();
+  const divRes = await Type.either(
+    (
+      await Type.combine(aRed.isTrend(), bRed.isTrend())
+    ).mapType(async () => {
+      return buildType.trend({
+        trendOf: await (
+          await getDefined(aRed.trendOf, 'not a trend (1)').sharePercentage(
+            getDefined(bRed.trendOf, 'not a trend(2)')
+          )
+        ).divideUnit(getDefined(bRed.trendOf).unit),
+      });
+    }),
+    Type.combine(
+      aRed.isScalar('number'),
+      bRed.isScalar('number'),
+      (await aRed.sharePercentage(bRed)).divideUnit(bRed.unit)
+    )
+  );
+
+  return divRes.mapType(async (t) => buildType.column(t, a.indexedBy));
+};
+
+const divFunctorRCol: Functor = async ([a, b]) => {
+  const aRed = await a.reducedToLowest();
+  const bRed = await b.reducedToLowest();
+  const divRes = await Type.either(
+    (
+      await Type.combine(aRed.isTrend(), bRed.isTrend())
+    ).mapType(async () => {
+      return buildType.trend({
+        trendOf: await (
+          await getDefined(bRed.trendOf, 'not a trend (1)').sharePercentage(
+            getDefined(aRed.trendOf, 'not a trend(2)')
+          )
+        ).divideUnit(getDefined(aRed.trendOf).unit),
+      });
+    }),
+    Type.combine(
+      aRed.isScalar('number'),
+      bRed.isScalar('number'),
+      (await bRed.sharePercentage(aRed)).divideUnit(aRed.unit)
+    )
+  );
+
+  return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
+};
 
 const primitiveTrendEval = (
   n1: Result.OneResult,
@@ -39,18 +104,22 @@ const primitiveTrendEval = (
   );
 };
 
+const divBinopPrimitiveFunctor: Functor = async (...args) =>
+  Type.either(
+    divFunctorNums(...args),
+    divFunctorLCol(...args),
+    divFunctorRCol(...args)
+  );
+
 export const div = overloadBuiltin(
   '/',
   2,
-  binopBuiltin('/', {
-    primitiveEval: (n1, n2) =>
-      Value.isTrendValue(n1)
-        ? primitiveTrendEval(n1, n2)
-        : coerceToFraction(n1).div(coerceToFraction(n2)),
-    primitiveReverseEval: (n1, n2) =>
-      coerceToFraction(n2).div(coerceToFraction(n1)),
-    primitiveFunctor: divFunctor,
-    primitiveReverseFunctor: reverseFunctor(divFunctor),
-  }),
+  [
+    ...binOpBuiltinForUniversalEval({
+      primitiveFunctor: divBinopPrimitiveFunctor,
+      primitiveReverseFunctor: divBinopPrimitiveFunctor,
+      universalEval: divUniversalEval,
+    }),
+  ],
   'infix'
 );
