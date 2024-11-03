@@ -22,7 +22,7 @@ interface NumberProps {
   blockId: string;
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent) => void;
   isDataTab?: boolean;
 
   isSelected?: boolean;

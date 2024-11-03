@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useState } from 'react';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
@@ -54,16 +54,17 @@ export const NumberCatalog = ({
     (s) => [s.closeDataDrawer, s.dataDrawerMode] as const
   );
   const handleOnClick = useCallback(
-    (blockId: string) => {
+    (event: React.MouseEvent, blockId: string) => {
       const newSelectedIds = new Set(selectedIds);
       if (newSelectedIds.has(blockId)) {
         newSelectedIds.delete(blockId);
       } else {
-        // Remove this clear line to allow multiple selection
-        newSelectedIds.clear();
+        // If shift is not pressed, enforce single selection, otherwise add to selection
+        if (!event.shiftKey) {
+          newSelectedIds.clear();
+        }
         newSelectedIds.add(blockId);
       }
-
       // if we are now selecting nothing, or >1, we don't want data drawer
       if (newSelectedIds.size !== 1) {
         closeDataDrawer();
@@ -126,7 +127,7 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={() => handleOnClick(item.blockId)}
+            onClick={(event: React.MouseEvent) => handleOnClick(event, item.blockId)}
             isDataTab={item.dataTab}
             isSelected={item.isSelected || selectedIds.has(item.blockId)}
             integrationProvider={item.integrationProvider}
