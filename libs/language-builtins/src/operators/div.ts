@@ -8,7 +8,7 @@ import { wasmUniversalBinopEval } from '../utils/wasmUniversalBinopEval';
 import { computeBackendSingleton } from '@decipad/compute-backend-js';
 import { binOpBuiltinForUniversalEval } from '../utils/binopBuiltinForUniversalEval';
 
-const divFunctorNums: Functor = async ([a, b]) => {
+const singleDivFunctor = async ([a, b]: Type[]) => {
   return Type.either(
     (await Type.combine(a.isTrend(), b.isTrend())).mapType(async () => {
       return buildType.trend({
@@ -27,23 +27,12 @@ const divFunctorNums: Functor = async ([a, b]) => {
   );
 };
 
+const divFunctorNums: Functor = async ([a, b]) => {
+  return singleDivFunctor([a, b]);
+};
+
 const divFunctorNumsReverse: Functor = async ([b, a]) => {
-  return Type.either(
-    (await Type.combine(a.isTrend(), b.isTrend())).mapType(async () => {
-      return buildType.trend({
-        trendOf: await (
-          await getDefined(a.trendOf, 'not a trend (1)').sharePercentage(
-            getDefined(b.trendOf, 'not a trend (2)')
-          )
-        ).divideUnit(getDefined(b.trendOf).unit),
-      });
-    }),
-    Type.combine(
-      a.isScalar('number'),
-      b.isScalar('number'),
-      (await a.sharePercentage(b)).divideUnit(b.unit)
-    )
-  );
+  return singleDivFunctor([b, a]);
 };
 
 const divUniversalEval = async (
@@ -65,24 +54,7 @@ const divNumEval = wasmUniversalBinopEval((...args) =>
 const divFunctorCols: Functor = async ([a, b]) => {
   const aRed = await a.reducedToLowest();
   const bRed = await b.reducedToLowest();
-  const divRes = await Type.either(
-    (
-      await Type.combine(aRed.isTrend(), bRed.isTrend())
-    ).mapType(async () => {
-      return buildType.trend({
-        trendOf: await (
-          await getDefined(aRed.trendOf, 'not a trend (1)').sharePercentage(
-            getDefined(bRed.trendOf, 'not a trend(2)')
-          )
-        ).divideUnit(getDefined(bRed.trendOf).unit),
-      });
-    }),
-    Type.combine(
-      aRed.isScalar('number'),
-      bRed.isScalar('number'),
-      (await aRed.sharePercentage(bRed)).divideUnit(bRed.unit)
-    )
-  );
+  const divRes = await singleDivFunctor([aRed, bRed]);
 
   return divRes.mapType(async (t) => buildType.column(t, a.indexedBy));
 };
@@ -90,24 +62,7 @@ const divFunctorCols: Functor = async ([a, b]) => {
 const divFunctorColsReverse: Functor = async ([a, b]) => {
   const aRed = await a.reducedToLowest();
   const bRed = await b.reducedToLowest();
-  const divRes = await Type.either(
-    (
-      await Type.combine(aRed.isTrend(), bRed.isTrend())
-    ).mapType(async () => {
-      return buildType.trend({
-        trendOf: await (
-          await getDefined(bRed.trendOf, 'not a trend (1)').sharePercentage(
-            getDefined(aRed.trendOf, 'not a trend(2)')
-          )
-        ).divideUnit(getDefined(aRed.trendOf).unit),
-      });
-    }),
-    Type.combine(
-      aRed.isScalar('number'),
-      bRed.isScalar('number'),
-      (await bRed.sharePercentage(aRed)).divideUnit(aRed.unit)
-    )
-  );
+  const divRes = await singleDivFunctor([bRed, aRed]);
 
   return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
 };
