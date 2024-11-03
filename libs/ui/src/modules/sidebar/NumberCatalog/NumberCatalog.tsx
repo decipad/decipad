@@ -59,6 +59,8 @@ export const NumberCatalog = ({
       if (newSelectedIds.has(blockId)) {
         newSelectedIds.delete(blockId);
       } else {
+        // Remove this clear line to allow multiple selection
+        newSelectedIds.clear();
         newSelectedIds.add(blockId);
       }
 
