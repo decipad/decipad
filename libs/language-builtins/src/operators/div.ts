@@ -26,6 +26,26 @@ const divFunctorNums: Functor = async ([a, b]) => {
     )
   );
 };
+
+const divFunctorNumsReverse: Functor = async ([b, a]) => {
+  return Type.either(
+    (await Type.combine(a.isTrend(), b.isTrend())).mapType(async () => {
+      return buildType.trend({
+        trendOf: await (
+          await getDefined(a.trendOf, 'not a trend (1)').sharePercentage(
+            getDefined(b.trendOf, 'not a trend (2)')
+          )
+        ).divideUnit(getDefined(b.trendOf).unit),
+      });
+    }),
+    Type.combine(
+      a.isScalar('number'),
+      b.isScalar('number'),
+      (await a.sharePercentage(b)).divideUnit(b.unit)
+    )
+  );
+};
+
 const divUniversalEval = async (
   a: Result.OneResult,
   b: Result.OneResult,
@@ -67,6 +87,31 @@ const divFunctorCols: Functor = async ([a, b]) => {
   return divRes.mapType(async (t) => buildType.column(t, a.indexedBy));
 };
 
+const divFunctorColsReverse: Functor = async ([a, b]) => {
+  const aRed = await a.reducedToLowest();
+  const bRed = await b.reducedToLowest();
+  const divRes = await Type.either(
+    (
+      await Type.combine(aRed.isTrend(), bRed.isTrend())
+    ).mapType(async () => {
+      return buildType.trend({
+        trendOf: await (
+          await getDefined(bRed.trendOf, 'not a trend (1)').sharePercentage(
+            getDefined(aRed.trendOf, 'not a trend(2)')
+          )
+        ).divideUnit(getDefined(aRed.trendOf).unit),
+      });
+    }),
+    Type.combine(
+      aRed.isScalar('number'),
+      bRed.isScalar('number'),
+      (await bRed.sharePercentage(aRed)).divideUnit(aRed.unit)
+    )
+  );
+
+  return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
+};
+
 const primitiveTrendEval = (
   n1: Result.OneResult,
   n2: Result.OneResult
@@ -82,13 +127,16 @@ const primitiveTrendEval = (
 const divBinopPrimitiveFunctor: Functor = async (...args) =>
   Type.either(divFunctorNums(...args), divFunctorCols(...args));
 
+const divBinopPrimitiveFunctorReverse: Functor = async (...args) =>
+  Type.either(divFunctorNumsReverse(...args), divFunctorColsReverse(...args));
+
 export const div = overloadBuiltin(
   '/',
   2,
   [
     ...binOpBuiltinForUniversalEval({
       primitiveFunctor: divBinopPrimitiveFunctor,
-      primitiveReverseFunctor: divBinopPrimitiveFunctor,
+      primitiveReverseFunctor: divBinopPrimitiveFunctorReverse,
       universalEval: divUniversalEval,
     }),
   ],
