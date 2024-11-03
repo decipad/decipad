@@ -42,7 +42,7 @@ const divNumEval = wasmUniversalBinopEval((...args) =>
   computeBackendSingleton.computeBackend.divide_results(...args)
 );
 
-const divFunctorLCol: Functor = async ([a, b]) => {
+const divFunctorCols: Functor = async ([a, b]) => {
   const aRed = await a.reducedToLowest();
   const bRed = await b.reducedToLowest();
   const divRes = await Type.either(
@@ -67,31 +67,6 @@ const divFunctorLCol: Functor = async ([a, b]) => {
   return divRes.mapType(async (t) => buildType.column(t, a.indexedBy));
 };
 
-const divFunctorRCol: Functor = async ([a, b]) => {
-  const aRed = await a.reducedToLowest();
-  const bRed = await b.reducedToLowest();
-  const divRes = await Type.either(
-    (
-      await Type.combine(aRed.isTrend(), bRed.isTrend())
-    ).mapType(async () => {
-      return buildType.trend({
-        trendOf: await (
-          await getDefined(bRed.trendOf, 'not a trend (1)').sharePercentage(
-            getDefined(aRed.trendOf, 'not a trend(2)')
-          )
-        ).divideUnit(getDefined(aRed.trendOf).unit),
-      });
-    }),
-    Type.combine(
-      aRed.isScalar('number'),
-      bRed.isScalar('number'),
-      (await bRed.sharePercentage(aRed)).divideUnit(aRed.unit)
-    )
-  );
-
-  return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
-};
-
 const primitiveTrendEval = (
   n1: Result.OneResult,
   n2: Result.OneResult
@@ -105,11 +80,7 @@ const primitiveTrendEval = (
 };
 
 const divBinopPrimitiveFunctor: Functor = async (...args) =>
-  Type.either(
-    divFunctorNums(...args),
-    divFunctorLCol(...args),
-    divFunctorRCol(...args)
-  );
+  Type.either(divFunctorNums(...args), divFunctorCols(...args));
 
 export const div = overloadBuiltin(
   '/',
