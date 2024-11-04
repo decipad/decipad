@@ -61,7 +61,7 @@ const useWorkspaceNumber = ({
         undefined
       );
     };
-  }, [workspaceNumbers, workspaceNumberElement]);
+  }, [computer, workspaceNumbers, workspaceNumberElement]);
 };
 
 export const WorkspaceNumber: FC<WorkspaceNumberProps> = (props) => {

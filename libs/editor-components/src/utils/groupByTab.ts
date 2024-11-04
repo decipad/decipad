@@ -47,9 +47,7 @@ const NOTEBOOK_VARIABLES = 'Notebook Variables';
 
 export const groupByTab = (items: CatalogItems): CatalogGroups => {
   return items.reduce((acc, item) => {
-    // TODO: remove the false
-    if (false && isFlagEnabled('NAV_SIDEBAR')) {
-      // TODO: refactor this when the feature flag is enabled
+    if (isFlagEnabled('NAV_SIDEBAR')) {
       if (item.type === 'var') {
         const groupName = find(Object.values(catalogGroups), (cg) =>
           cg.validBlockTypes.includes(item.blockType ?? ELEMENT_VARIABLE_DEF)

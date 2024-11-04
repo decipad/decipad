@@ -77,19 +77,16 @@ const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
       renderElement={({ element, attributes, children }) => {
         if (element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
           return <div {...attributes}>{children}</div>;
-        } else {
-          return (
-            <div {...attributes}>
-              <WorkspaceNumber
-                workspaceNumberElement={
-                  element as DataTabWorkspaceResultElement
-                }
-              >
-                {children}
-              </WorkspaceNumber>
-            </div>
-          );
         }
+        return (
+          <div {...attributes}>
+            <WorkspaceNumber
+              workspaceNumberElement={element as DataTabWorkspaceResultElement}
+            >
+              {children}
+            </WorkspaceNumber>
+          </div>
+        );
       }}
     >
       <PlateContent />
