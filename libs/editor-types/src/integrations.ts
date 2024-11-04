@@ -4,6 +4,7 @@ import type {
   SimpleTableCellType,
   ELEMENT_INTEGRATION,
   ImportElementSource,
+  Filter,
 } from '.';
 
 export interface CodeBlockIntegration {
@@ -27,6 +28,7 @@ export interface NotionBlockIntegration {
 export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
+  range?: string;
 }
 
 export interface CSVIntegration {
@@ -72,4 +74,6 @@ export interface IntegrationBlock<
   integrationType: Extract<IntegrationTypes, { type: T }>;
 
   hideResult?: boolean;
+
+  filters?: Filter[];
 }
