@@ -182,4 +182,3 @@ export type MyElementOrText = EElementOrText<MyValue>;
 export type MyDescendant = EDescendant<MyValue>;
 export type MyMarks = EMarks<MyValue>;
 export type MyMark = keyof MyMarks;
-

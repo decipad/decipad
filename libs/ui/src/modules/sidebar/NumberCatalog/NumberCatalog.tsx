@@ -140,4 +140,3 @@ const groupHeadingStyles = css(p14Medium, {
   alignItems: 'center',
   gap: 4,
 });
-

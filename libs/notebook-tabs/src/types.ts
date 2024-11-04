@@ -109,4 +109,3 @@ export type RootEditorController = Pick<
   'selection' | 'children' | 'onChange' | 'apply' | 'id' | 'destroy'
 > &
   RootEditorExtensions;
-

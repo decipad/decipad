@@ -103,4 +103,3 @@ export const ELEMENT_IMPORT = 'import';
 export const ELEMENT_LIVE_QUERY = 'live-query';
 export const ELEMENT_LIVE_QUERY_VARIABLE_NAME = 'live-query-var-name';
 export const ELEMENT_LIVE_QUERY_QUERY = 'live-query-query';
-

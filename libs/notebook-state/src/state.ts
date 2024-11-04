@@ -111,4 +111,3 @@ export type EditorState = {
 };
 
 export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
-
