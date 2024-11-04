@@ -143,7 +143,7 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     }, [workspaceNumbers])
   );
 
-  if (toJsx == null) {
+  if (toJsx == null || workspaceNumbers.length === 0) {
     return null;
   }
 
@@ -164,3 +164,4 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     </WorkspaceNumbersWrapper>
   );
 };
+
