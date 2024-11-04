@@ -143,7 +143,7 @@ export const NumberCatalogItem = ({
               <Trash />
             </span>
           ) : (
-            <span>{displayResultType(result.result)}</span>
+            <span className='result'>{displayResultType(result.result)}</span>
           )}
         </span>
       </div>
@@ -224,7 +224,7 @@ export const numberCatalogListItemStyles = css(p14Medium, {
       opacity: 1,
     },
 
-    'span:last-child > span:last-child': {
+    'span.result:last-child > span:last-child': {
       mixBlendMode: 'initial',
       color: cssVar('themeTextSubdued'),
     },
