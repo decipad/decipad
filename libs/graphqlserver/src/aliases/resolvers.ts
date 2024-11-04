@@ -148,7 +148,7 @@ const recordPadEvent: MutationResolvers['recordPadEvent'] = async (
     pad_id: padId,
     alias_id: aliasId,
     name,
-    meta: meta ?? '',
+    meta: meta ?? '{}',
     created_at: new Date().getTime(),
   });
 

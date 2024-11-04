@@ -1,4 +1,5 @@
 import { resource } from '@decipad/backend-resources';
+import { AnnotationRecord } from '@decipad/backendtypes';
 import type { Annotation, Resolvers } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import md5 from 'md5';
@@ -6,7 +7,7 @@ import { nanoid } from 'nanoid';
 
 const notebooks = resource('notebook');
 
-const isValidAnnotation = (annotation: Annotation): boolean =>
+const isValidAnnotation = (annotation: AnnotationRecord): boolean =>
   annotation.type != null;
 
 const resolvers: Resolvers = {
@@ -43,10 +44,9 @@ const resolvers: Resolvers = {
         type,
         pad_id: padId,
         alias_id: aliasId,
-
         content,
         block_id: blockId,
-        meta: meta ?? '',
+        meta: meta ?? '{}',
         user_id: user?.id ?? '',
         dateCreated: new Date().getTime(),
       };

@@ -88,14 +88,13 @@ export const Notebook: FC = () => {
     [notebookId, recordPadEvent, aliasId]
   );
 
-  // TODO: fix all this stuffs
   useEffect(() => {
     const onRecordReaderLoadPad = async () => {
-      const meta = (await getAnonUserMetadata()).join(', ');
+      const metadata = JSON.stringify(await getAnonUserMetadata());
       if (isReadOnly) {
         return;
       }
-      await onRecordPadEvent('notebook_load', meta);
+      await onRecordPadEvent('notebook_load', metadata);
     };
 
     onRecordReaderLoadPad();

@@ -27,5 +27,6 @@ mutation CreateAnnotation(
       username
       avatar
     }
+    meta
   }
 }

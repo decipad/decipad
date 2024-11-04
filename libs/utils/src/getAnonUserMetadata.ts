@@ -1,7 +1,10 @@
-export const getAnonUserMetadata = async (): Promise<
-  | { city: string; device: string; browser: string; stableIdentifier: string }
-  | {}
-> => {
+export const getAnonUserMetadata = async (): Promise<{
+  city: string;
+  device: string;
+  browser: string;
+  stableIdentifier: string;
+  language: string;
+}> => {
   const doNotTrackEnabled = navigator.doNotTrack === '1';
 
   // If tracking is not allowed, return an empty object
@@ -14,6 +17,7 @@ export const getAnonUserMetadata = async (): Promise<
     city: 'Unknown',
     device: 'Unknown',
     browser: 'Unknown',
+    language: 'Unknown',
     stableIdentifier: 'Unknown',
   };
 
@@ -44,33 +48,21 @@ export const getAnonUserMetadata = async (): Promise<
     ? 'Tablet'
     : 'Desktop';
 
-  // Attempt to retrieve location via browser geolocation permissions, falling back to IP if denied
-  const getLocation = async (): Promise<void> => {
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          // If geolocation succeeds, set city and resolve without fallback
-          metadata.city = `${position.coords.latitude.toFixed(
-            2
-          )}, ${position.coords.longitude.toFixed(2)}`;
-          resolve();
-        },
-        async () => {
-          // Only if geolocation fails, fall back to IP-based location
-          try {
-            const response = await fetch('https://ip-api.com/json/');
-            const data = await response.json();
-            metadata.city = data.city || 'Unknown';
-          } catch (error) {
-            metadata.city = 'Unknown';
-          }
-          resolve();
-        }
-      );
-    });
+  const getCountryFromLanguage = (): string => {
+    const lang = navigator.languages[0] || 'Unknown-Unknown';
+    const countryCode = lang.split('-')[1];
+    return countryCode ? countryCode.toUpperCase() : 'Unknown';
   };
 
-  await getLocation();
+  metadata.language = getCountryFromLanguage();
+
+  try {
+    const response = await fetch('https://ip-api.com/json/');
+    const data = await response.json();
+    metadata.city = data.city || 'Unknown';
+  } catch (error) {
+    metadata.city = 'Unknown';
+  }
 
   // Generate or retrieve a persistent stable identifier
   const getStableIdentifier = (): string => {
@@ -82,9 +74,15 @@ export const getAnonUserMetadata = async (): Promise<
     return storedIdentifier;
   };
 
-  const hash = btoa(`${metadata.device}_${metadata.browser}`);
+  const encodeBase64 = (str: string): string => {
+    if (typeof window !== 'undefined') {
+      return window.btoa(encodeURIComponent(str));
+    }
+    return Buffer.from(str).toString('base64');
+  };
+
+  const hash = encodeBase64(`${metadata.device}_${metadata.browser}`);
   metadata.stableIdentifier = `${hash}_${getStableIdentifier()}`;
 
-  console.log(metadata);
   return metadata;
 };
