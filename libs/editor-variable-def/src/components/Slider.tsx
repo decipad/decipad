@@ -37,6 +37,7 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     if (isFlagEnabled('PRIVATE_LINK_ANALYTICS')) {
       assertElementType(parentElement, ELEMENT_VARIABLE_DEF);
 
+      // add user information too if reader, but not in org
       const meta = JSON.stringify(await getAnonUserMetadata());
       if (parentElement && isReadOnly && aliasId) {
         await recordPadEvent({

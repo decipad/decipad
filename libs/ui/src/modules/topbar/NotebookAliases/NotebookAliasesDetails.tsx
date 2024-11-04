@@ -1,6 +1,6 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { format, fromUnixTime } from 'date-fns';
-import { Close, LineChart } from 'libs/ui/src/icons';
+import { CaretDown, Close, LineChart } from 'libs/ui/src/icons';
 import { FC } from 'react';
 import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
@@ -19,12 +19,32 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
   let icon;
   let count;
 
+  // Group events by stableIdentifier
+  const groupedEvents = hasEvents
+    ? events.reduce((acc, event) => {
+        let parsedMeta: { stableIdentifier?: string } = {};
+        try {
+          parsedMeta = JSON.parse(event.meta || '{}');
+        } catch (e) {
+          console.error('Failed to parse meta:', e);
+        }
+
+        const identifier = parsedMeta.stableIdentifier || 'unknown';
+        if (!acc[identifier]) {
+          acc[identifier] = [];
+        }
+        acc[identifier].push({ ...event, parsedMeta });
+        return acc;
+      }, {} as Record<string, Array<any>>)
+    : {};
+
   switch (tab) {
     case 'analytics':
       icon = <LineChart />;
       count = events?.length || 0;
       break;
   }
+
   return (
     <div>
       <div css={S.itemStyles}>
@@ -49,43 +69,51 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
           </button>
         </div>
       </div>
+
       {!hasEvents ? (
         <EmptyPlaceholder />
       ) : (
-        events.map(({ name, created_at: createdAt, meta, id: eventId }) => {
-          let parsedMeta:
-            | {
-                country: string;
-                device: string;
-                browser: string;
-                stableIdentifier: string;
-                language: string;
-              }
-            | Record<string, never> = {};
+        <S.StyledAccordion type="single" collapsible>
+          {Object.entries(groupedEvents).map(([identifier, userEvents]) => (
+            <S.StyledItem key={identifier} value={identifier}>
+              <S.StyledHeader>
+                <S.StyledTrigger>
+                  {/* identifier */}
+                  User ({userEvents.length} events)
+                  <S.AccordionChevron>
+                    <CaretDown />
+                  </S.AccordionChevron>
+                </S.StyledTrigger>
+              </S.StyledHeader>
 
-          try {
-            parsedMeta = JSON.parse(meta || '{}');
-          } catch (e) {
-            console.error('Failed to parse meta:', e);
-          }
-
-          return (
-            <div css={S.eventDataItemStyles} key={eventId}>
-              <p css={S.eventDataItemTitleStyles}>
-                <span>{name}</span>
-                <span css={S.eventDataItemDateStyles}>
-                  {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-                </span>
-              </p>
-              <p css={S.eventDataItemMetaStyles}>
-                {parsedMeta.browser && `${parsedMeta.browser} • `}
-                {parsedMeta.device && `${parsedMeta.device} • `}
-                {parsedMeta.language && `${parsedMeta.language} • `}
-                {parsedMeta.country || 'Unknown'}
-              </p>
-            </div>
-          );
-        })
+              <S.StyledContent>
+                {userEvents.map(
+                  ({
+                    name,
+                    created_at: createdAt,
+                    parsedMeta,
+                    id: eventId,
+                  }) => (
+                    <div css={S.eventDataItemStyles} key={eventId}>
+                      <p css={S.eventDataItemTitleStyles}>
+                        <span>{name}</span>
+                        <span css={S.eventDataItemDateStyles}>
+                          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+                        </span>
+                      </p>
+                      <p css={S.eventDataItemMetaStyles}>
+                        {parsedMeta.browser && `${parsedMeta.browser} • `}
+                        {parsedMeta.device && `${parsedMeta.device} • `}
+                        {parsedMeta.language && `${parsedMeta.language} • `}
+                        {parsedMeta.country || 'Unknown'}
+                      </p>
+                    </div>
+                  )
+                )}
+              </S.StyledContent>
+            </S.StyledItem>
+          ))}
+        </S.StyledAccordion>
       )}
     </div>
   );

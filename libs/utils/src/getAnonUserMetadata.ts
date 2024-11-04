@@ -73,20 +73,14 @@ export const getAnonUserMetadata = async (): Promise<
   const getStableIdentifier = (): string => {
     let storedIdentifier = localStorage.getItem('stableIdentifier');
     if (!storedIdentifier) {
-      storedIdentifier = crypto.randomUUID();
+      // eslint-disable-next-line no-bitwise
+      storedIdentifier = (~~(Math.random() * 1e9)).toString(36);
       localStorage.setItem('stableIdentifier', storedIdentifier);
     }
     return storedIdentifier;
   };
 
-  const encodeBase64 = (str: string): string => {
-    if (typeof window !== 'undefined') {
-      return window.btoa(encodeURIComponent(str));
-    }
-    return Buffer.from(str).toString('base64');
-  };
-
-  const hash = encodeBase64(`${metadata.device}_${metadata.browser}`);
+  const hash = `${metadata.device}_${metadata.browser}_${metadata.language}`;
   metadata.stableIdentifier = `${hash}_${getStableIdentifier()}`;
 
   return metadata;

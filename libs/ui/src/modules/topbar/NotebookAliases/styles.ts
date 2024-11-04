@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import * as Accordion from '@radix-ui/react-accordion';
 import {
   cssVar,
   p12Medium,
@@ -86,6 +87,8 @@ export const itemStyles = css({
   alignItems: 'center',
   gap: '8px',
 });
+
+export const eventGroupHeaderStyles = css({});
 
 export const aliasContainerStyles = css({
   display: 'flex',
@@ -198,4 +201,84 @@ export const HelperIcon = styled.span({
   backgroundColor: cssVar('backgroundHeavy'),
   color: cssVar('textDefault'),
   borderRadius: 4,
+});
+
+export const StyledAccordion = styled(Accordion.Root)({
+  width: '100%',
+});
+
+export const StyledItem = styled(Accordion.Item)({
+  marginTop: 1,
+
+  '&:first-child': {
+    marginTop: 0,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+
+  '&:last-child': {
+    borderBottomLeftRadius: 4,
+    borderBottomRightRadius: 4,
+  },
+});
+
+export const StyledHeader = styled(Accordion.Header)({
+  all: 'unset',
+  display: 'flex',
+});
+
+export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {
+  all: 'unset',
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  padding: '12px 16px',
+  backgroundColor: cssVar('backgroundDefault'),
+  borderRadius: 6,
+  justifyContent: 'space-between',
+  gap: '8px',
+
+  '& > span': {
+    flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+
+  '&:hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
+
+  '&[data-state="open"]': {
+    backgroundColor: cssVar('backgroundHeavy'),
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+});
+
+export const StyledContent = styled(Accordion.Content)({
+  overflow: 'hidden',
+  backgroundColor: cssVar('backgroundDefault'),
+  borderBottomLeftRadius: 6,
+  borderBottomRightRadius: 6,
+
+  '&[data-state="open"]': {
+    animation: 'slideDown 200ms cubic-bezier(0.87, 0, 0.13, 1)',
+  },
+
+  '&[data-state="closed"]': {
+    animation: 'slideUp 200ms cubic-bezier(0.87, 0, 0.13, 1)',
+  },
+});
+
+export const AccordionChevron = styled.div({
+  display: 'grid',
+  height: '14px',
+  width: '14px',
+  flexShrink: 0,
+  transition: 'transform 200ms',
+  '[data-state=open] &': {
+    transform: 'rotate(-90deg)',
+  },
 });
