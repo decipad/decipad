@@ -305,7 +305,8 @@ export const useEditingDataDrawer = (
 
   const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
 
-  const resetBlockSelectionStore = () => blockSelectionStore.set.selectedIds(new Set());
+  const resetBlockSelectionStore = () =>
+    blockSelectionStore.set.selectedIds(new Set());
 
   useWindowListener('keyup', (e) => {
     switch (e.key) {
