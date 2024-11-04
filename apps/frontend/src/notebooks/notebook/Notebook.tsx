@@ -24,6 +24,7 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
+import { useIsReadOnlyPermission } from '@decipad/editor-hooks';
 import type { FC } from 'react';
 import { Suspense, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -34,7 +35,6 @@ import {
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
-import { useIsReadOnlyPermission } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,

@@ -4,7 +4,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -39,6 +39,7 @@ import {
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useIntegration } from '../hooks/useIntegration';
+import { isEqual } from 'lodash';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -145,6 +146,17 @@ export const IntegrationBlock: PlateComponent = ({
       },
     });
   };
+
+  const prevFiltersRef = useRef(element.filters ?? []);
+  useEffect(() => {
+    console.log('yo', prevFiltersRef.current, element.filters ?? []);
+    if (!isEqual(prevFiltersRef.current, element.filters ?? [])) {
+      // setTimeout(() => {
+      handleClick();
+      // }, 1000);
+      prevFiltersRef.current = element.filters ?? [];
+    }
+  }, [prevFiltersRef, element.filters]);
 
   const integrationTypeText =
     element.integrationType.type === 'mysql' && element.integrationType.provider

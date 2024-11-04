@@ -64,6 +64,9 @@
       "path": "../../libs/editor-ai-assistant"
     },
     {
+      "path": "../../libs/editor-hooks"
+    },
+    {
       "path": "../../libs/client-env"
     }
   ]

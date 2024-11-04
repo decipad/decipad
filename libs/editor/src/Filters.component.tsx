@@ -2,7 +2,7 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '@decipad/ui';
 import { Add, Close } from 'libs/ui/src/icons';
-import { useFilters } from '@decipad/editor-hooks';
+import { useFilters, useIsReadOnlyPermission } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 
@@ -70,10 +70,11 @@ export const Filters = () => {
   });
   const { filters, deleteFilter } = useFilters(controller);
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
+  const isReadOnly = useIsReadOnlyPermission();
 
   return (
     <div css={filtersContainer}>
-      {filters?.length === 0 && (
+      {filters?.length === 0 && !isReadOnly && (
         <button css={addFilterStyles} onClick={addFilter}>
           <Add />
           <span>Add filter</span>
@@ -87,9 +88,11 @@ export const Filters = () => {
           >
             <span css={filterName}>{filter.filterName}</span>
             <span css={filterValue}>{filter.value}</span>
-            <button css={filterDelete} onClick={() => deleteFilter(filter)}>
-              <Close />
-            </button>
+            {!isReadOnly && (
+              <button css={filterDelete} onClick={() => deleteFilter(filter)}>
+                <Close />
+              </button>
+            )}
           </div>
         );
       })}
