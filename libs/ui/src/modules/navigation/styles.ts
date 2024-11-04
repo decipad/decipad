@@ -84,7 +84,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     justifyItems: 'flex-start',
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
-    padding: '6px',
+    padding: '4px',
     gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
 
