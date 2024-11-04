@@ -8,16 +8,23 @@ import {
   p14Medium,
   p14Regular,
 } from 'libs/ui/src/primitives';
+import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
 
-export const wrapperStyles = css({
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
-  backgroundColor: cssVar('backgroundMain'),
-  borderRadius: '16px',
-  padding: '16px',
-});
+export const aliasesWrapperStyles = css(
+  {
+    width: '100%',
+    height: 'fit-content',
+    maxHeight: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '12px',
+    backgroundColor: cssVar('backgroundMain'),
+    borderRadius: '16px',
+    padding: '16px',
+    transition: 'max-height 0.2s ease-out',
+  },
+  deciOverflowXStyles
+);
 
 export const headerStyles = css({
   width: '100%',

@@ -1,11 +1,15 @@
-export const getAnonUserMetadata = async (): Promise<{
-  city: string;
-  device: string;
-  browser: string;
-  stableIdentifier: string;
-  language: string;
-}> => {
-  const doNotTrackEnabled = navigator.doNotTrack === '1';
+export const getAnonUserMetadata = async (): Promise<
+  | {
+      country: string;
+      device: string;
+      browser: string;
+      stableIdentifier: string;
+      language: string;
+    }
+  | Record<string, never>
+> => {
+  // TODO: Enable before merging, I have do not track which prevents me from testing
+  const doNotTrackEnabled = false; // navigator.doNotTrack === '1';
 
   // If tracking is not allowed, return an empty object
   if (doNotTrackEnabled) {
@@ -14,7 +18,7 @@ export const getAnonUserMetadata = async (): Promise<{
 
   // Initialize metadata object with default values
   const metadata = {
-    city: 'Unknown',
+    country: 'Unknown',
     device: 'Unknown',
     browser: 'Unknown',
     language: 'Unknown',
@@ -57,11 +61,12 @@ export const getAnonUserMetadata = async (): Promise<{
   metadata.language = getCountryFromLanguage();
 
   try {
-    const response = await fetch('https://ip-api.com/json/');
-    const data = await response.json();
-    metadata.city = data.city || 'Unknown';
+    // TODO: Pay for this service before launch and merging
+    const response = await fetch('http://ip-api.com/json/');
+    const data = (await response.json()) as { country?: string };
+    metadata.country = data.country || 'Unknown';
   } catch (error) {
-    metadata.city = 'Unknown';
+    metadata.country = 'Unknown';
   }
 
   // Generate or retrieve a persistent stable identifier

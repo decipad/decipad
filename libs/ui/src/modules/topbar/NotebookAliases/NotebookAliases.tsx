@@ -19,7 +19,7 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
   }
 
   return (
-    <div css={S.wrapperStyles}>
+    <div css={S.aliasesWrapperStyles}>
       {openLinkAlias ? (
         <NotebookAliasesDetail
           aliasMeta={openLinkAlias}

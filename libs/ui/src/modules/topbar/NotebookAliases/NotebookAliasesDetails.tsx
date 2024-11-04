@@ -52,17 +52,40 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
       {!hasEvents ? (
         <EmptyPlaceholder />
       ) : (
-        events.map(({ name, created_at: createdAt, meta, id: eventId }) => (
-          <div css={S.eventDataItemStyles} key={eventId}>
-            <p css={S.eventDataItemTitleStyles}>
-              <span>{name}</span>
-              <span css={S.eventDataItemDateStyles}>
-                {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-              </span>
-            </p>
-            <p css={S.eventDataItemMetaStyles}>{meta}</p>
-          </div>
-        ))
+        events.map(({ name, created_at: createdAt, meta, id: eventId }) => {
+          let parsedMeta:
+            | {
+                country: string;
+                device: string;
+                browser: string;
+                stableIdentifier: string;
+                language: string;
+              }
+            | Record<string, never> = {};
+
+          try {
+            parsedMeta = JSON.parse(meta || '{}');
+          } catch (e) {
+            console.error('Failed to parse meta:', e);
+          }
+
+          return (
+            <div css={S.eventDataItemStyles} key={eventId}>
+              <p css={S.eventDataItemTitleStyles}>
+                <span>{name}</span>
+                <span css={S.eventDataItemDateStyles}>
+                  {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+                </span>
+              </p>
+              <p css={S.eventDataItemMetaStyles}>
+                {parsedMeta.browser && `${parsedMeta.browser} • `}
+                {parsedMeta.device && `${parsedMeta.device} • `}
+                {parsedMeta.language && `${parsedMeta.language} • `}
+                {parsedMeta.country || 'Unknown'}
+              </p>
+            </div>
+          );
+        })
       )}
     </div>
   );
