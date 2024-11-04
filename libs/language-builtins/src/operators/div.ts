@@ -52,17 +52,19 @@ const divNumEval = wasmUniversalBinopEval((...args) =>
 );
 
 const divFunctorCols: Functor = async ([a, b]) => {
-  const aRed = await a.reducedToLowest();
-  const bRed = await b.reducedToLowest();
-  const divRes = await singleDivFunctor([aRed, bRed]);
+  const divRes = await singleDivFunctor([
+    await a.reducedToLowest(),
+    await b.reducedToLowest(),
+  ]);
 
   return divRes.mapType(async (t) => buildType.column(t, a.indexedBy));
 };
 
 const divFunctorColsReverse: Functor = async ([a, b]) => {
-  const aRed = await a.reducedToLowest();
-  const bRed = await b.reducedToLowest();
-  const divRes = await singleDivFunctor([bRed, aRed]);
+  const divRes = await singleDivFunctor([
+    await b.reducedToLowest(),
+    await a.reducedToLowest(),
+  ]);
 
   return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
 };
