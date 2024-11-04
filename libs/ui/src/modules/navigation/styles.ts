@@ -190,10 +190,13 @@ export const NavigationTitleInnerWrapper = styled.div({
 export const NavigationTitleWrapper = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
-  marginBottom: '8px',
+  paddingTop: '8px',
+  paddingBottom: '8px',
   alignItems: 'center',
-  marginTop: '8px',
   backgroundColor: cssVar('backgroundDefault'),
+  position: 'fixed',
+  width: '225px',
+  zIndex: '2',
 });
 
 export const NavigationTitle = styled.p([
@@ -211,10 +214,6 @@ export const EllipsisWrapper = styled.div({
   // to center vertically the ellipsis
   height: '36px',
 });
-
-// export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
-//   width: '100%',
-// });
 
 export const SectionListWrapper = styled.div(deciOverflowYStyles, {
   overflow: 'auto !important',
@@ -244,4 +243,8 @@ export const DragDropTitle = styled.span({
   alignItems: 'center',
   justifyContent: 'center',
   color: cssVar('textTitle'),
+});
+
+export const ListWrapper = styled.div({
+  marginTop: '40px',
 });

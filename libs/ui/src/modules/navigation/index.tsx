@@ -193,7 +193,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             </Tooltip>
           </Styled.NavigationTitleWrapper>
           {isNavigationExpanded && (
-            <div>
+            <Styled.ListWrapper>
               <NavigationList>
                 {sections.map((section) => {
                   const notebooksPerSection =
@@ -282,7 +282,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                   );
                 })}
               </NavigationList>
-            </div>
+            </Styled.ListWrapper>
           )}
         </SectionWrapper>
         <ResizableDivider />
@@ -303,7 +303,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
               <Styled.TooltipText>New Variable</Styled.TooltipText>
             </Tooltip>
           </Styled.NavigationTitleWrapper>
-          {isNotebookDataExpanded && numberCatalog}
+          <Styled.ListWrapper>
+            {isNotebookDataExpanded && numberCatalog}
+          </Styled.ListWrapper>
         </SectionWrapper>
       </StyledSplitPane>
     </Styled.NavigationSidebarWrapperStyles>
