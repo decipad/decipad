@@ -11,6 +11,7 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
+  useComputer,
   useEditElement,
   useExpressionResult,
   useMetricAggregation,
@@ -28,6 +29,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
     color,
   } = element;
 
+  const computer = useComputer();
   const insideLayout = useInsideLayoutContext();
   const readOnly = useIsEditorReadOnly();
   const onEdit = useEditElement(element);
@@ -46,7 +48,20 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
     comparisonAggregation?.expression(comparisonBlockRef, { sum: '' }) ??
     comparisonBlockRef;
 
-  const mainResult = useExpressionResult(expression);
+  /**
+   * Optimization: `computer.getBlockIdResult$` produces a result much faster
+   * than `useExpressionResult` does. Use it instead if the main value does not
+   * use an aggregation.
+   */
+  const unaggregatedMainResult =
+    computer.getBlockIdResult$.use(blockId)?.result;
+  const aggregatedMainResult = useExpressionResult(expression, {
+    enabled: !!aggregation,
+  });
+  const mainResult = aggregation
+    ? aggregatedMainResult
+    : unaggregatedMainResult;
+
   const trendResult = useExpressionResult(
     `trend([${comparisonExpresison}, ${expression}])`
   );
