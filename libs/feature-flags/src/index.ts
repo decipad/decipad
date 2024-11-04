@@ -126,4 +126,3 @@ export const enable = (flag: Flag): void => {
 export const reset = (): void => {
   overrides = {};
 };
-
