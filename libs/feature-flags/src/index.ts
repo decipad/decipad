@@ -30,6 +30,8 @@ export const availableFlags = [
   'NAV_SIDEBAR',
 
   'METRIC_BLOCK',
+
+  'WORKSPACE_NUMBERS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -124,3 +126,4 @@ export const enable = (flag: Flag): void => {
 export const reset = (): void => {
   overrides = {};
 };
+

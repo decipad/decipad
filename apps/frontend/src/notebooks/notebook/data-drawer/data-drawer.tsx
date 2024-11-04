@@ -44,6 +44,7 @@ import {
 import { GrowableDataView } from 'libs/language-types/src/Value';
 import { notebooks } from '@decipad/routing';
 import { useNotebookId } from '@decipad/editor-hooks';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -209,10 +210,14 @@ const DataDrawerVariableButtons: FC<
         variant="default"
         padding="skinny"
         buttons={[
-          {
-            children: 'Save to Workspace',
-            onClick: onSaveToWorkspace,
-          },
+          ...(isFlagEnabled('WORKSPACE_NUMBERS')
+            ? [
+                {
+                  children: 'Save to Workspace',
+                  onClick: onSaveToWorkspace,
+                },
+              ]
+            : []),
           {
             children: (
               <DataDrawerCloseButton>
@@ -467,3 +472,4 @@ export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
     </DataDrawerDragWrapper>
   );
 };
+

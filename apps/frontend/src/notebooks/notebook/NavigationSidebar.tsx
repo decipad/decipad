@@ -32,6 +32,7 @@ import {
 import { FC, useCallback, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumbers } from './WorkspaceNumbers';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type NavigationSidebarProps = {
   notebookId: string;
@@ -179,10 +180,12 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
           onDragEnd={onDragEnd}
           editVariable={setEditingVariable}
         />
-        <WorkspaceNumbers
-          controller={controller}
-          workspaceNumbers={workspaceNumbers}
-        />
+        {isFlagEnabled('WORKSPACE_NUMBERS') && (
+          <WorkspaceNumbers
+            controller={controller}
+            workspaceNumbers={workspaceNumbers}
+          />
+        )}
       </NavigationComponentSidebar>
     </ErrorBoundary>
   );
@@ -218,3 +221,4 @@ const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
 };
 
 export default NavigationSidebar;
+
