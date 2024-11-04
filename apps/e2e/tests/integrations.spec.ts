@@ -257,7 +257,9 @@ test('checks the ability to change the unit of a response', async ({
 });
 
 // eslint-disable-next-line playwright/no-skipped-test
-test.skip('check sql integrations are working correctly', async ({ testUser }) => {
+test.skip('check sql integrations are working correctly', async ({
+  testUser,
+}) => {
   test.slow();
   let notebookURL: string;
 
