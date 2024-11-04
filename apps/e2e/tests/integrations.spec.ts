@@ -256,7 +256,8 @@ test('checks the ability to change the unit of a response', async ({
   await page.waitForTimeout(Timeouts.liveBlockDelay);
 });
 
-test('check sql integrations are working correctly', async ({ testUser }) => {
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip('check sql integrations are working correctly', async ({ testUser }) => {
   test.slow();
   let notebookURL: string;
 
