@@ -66,6 +66,7 @@ const DefinedWorkspaceNumber: FC<DefinedWorkspaceNumberProps> = ({
       workspaceId,
       workspaceNumber: {
         id: workspaceNumber.id,
+        origin: workspaceNumber.origin,
         encoding: workspaceNumber.encoding,
         name: workspaceNumberName,
       },
@@ -135,3 +136,4 @@ export const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
     />
   );
 };
+
