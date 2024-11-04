@@ -28,10 +28,16 @@ import { ErrorBoundary } from '@sentry/react';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 
+const containerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
+
 const titleStyles = css([
   p13Medium,
   {
-    color: cssVar('textHeavy'),
+    color: cssVar('textSubdued'),
   },
 ]);
 
@@ -47,10 +53,11 @@ export const buttonContainerStyles = css({
 const addButtonContainerStyles = css(buttonContainerStyles, {
   button: {
     paddingLeft: 0,
+    padding: '4px 0',
+    gap: '4px',
   },
   svg: {
-    width: 32,
-    padding: 8,
+    height: 16,
   },
 });
 
@@ -210,14 +217,16 @@ export const Filters = () => {
   // TODO give filter a name
   return (
     <ErrorBoundary fallback={<div>Failed to load filters</div>}>
-      <>
+      <div css={containerStyles}>
         <div css={titleStyles}>Filters</div>
-        <FilterList
-          filters={filters}
-          deleteFilter={deleteFilter}
-          draftFilter={draftFilter}
-          setDraftFilter={setDraftFilter}
-        />
+        {filters.length > 0 && (
+          <FilterList
+            filters={filters}
+            deleteFilter={deleteFilter}
+            draftFilter={draftFilter}
+            setDraftFilter={setDraftFilter}
+          />
+        )}
         {draftFilter && draftFilter.id === undefined ? (
           <DraftFilterForm
             filter={draftFilter}
@@ -234,7 +243,7 @@ export const Filters = () => {
             </Button>
           </div>
         )}
-      </>
+      </div>
     </ErrorBoundary>
   );
 };

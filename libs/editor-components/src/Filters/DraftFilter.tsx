@@ -44,16 +44,19 @@ export type NewFilterSymbol = typeof newFilterSymbol;
 export const buttonContainerStyles = css({
   display: 'flex',
   justifyContent: 'flex-start',
-  gap: '8px',
+  gap: '16px',
+  paddingLeft: 4,
   '> button': {
     flex: '0 0 auto',
+    padding: 0,
+    fontWeigh: 400,
   },
 });
 
 const newFilterStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '16px',
   background: cssVar('backgroundDefault'),
   padding: '12px 8px',
   borderRadius: '8px',
