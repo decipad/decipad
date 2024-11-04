@@ -920,4 +920,3 @@ it('can get table/column data by block id', async () => {
     computer.getSymbolOrTableDotColumn$.get('block-0', 'block-1')
   ).toMatchInlineSnapshot(`"Table.Xs"`);
 });
-
