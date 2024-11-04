@@ -98,6 +98,13 @@ import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 
+export type Filter = {
+  id: string;
+  filterName: string;
+  columnId: string;
+  value: string | number;
+};
+
 export type SeriesType = 'date' | 'number';
 
 export type NumberFormatting =
@@ -208,6 +215,7 @@ export interface TableElement extends BaseElement {
   isCollapsed?: boolean;
   hideFormulas?: boolean;
   hideCellFormulas?: boolean;
+  filters?: Filter[];
 }
 
 // legacy
@@ -370,8 +378,13 @@ export interface DisplayElement extends BaseElement {
 export interface MetricElement extends BaseElement {
   type: typeof ELEMENT_METRIC;
   children: [EmptyText];
+  caption: string;
   blockId: string;
+  aggregation?: string;
   comparisonBlockId: string;
+  comparisonAggregation?: string;
+  comparisonDescription: string;
+  formatting?: NumberFormatting;
   color?: string;
 }
 
@@ -573,6 +586,7 @@ export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
+  filters?: Filter[];
 }
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;
@@ -835,6 +849,11 @@ export type AnyElement =
   | StructuredVarnameElement
   | DataViewCaptionElement
   | DataViewNameElement;
+
+export type FilterableElement =
+  | TableElement
+  | IntegrationBlock
+  | CodeLineV2Element;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,

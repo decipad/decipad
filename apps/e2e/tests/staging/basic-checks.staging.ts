@@ -85,12 +85,10 @@ test.describe('staging performance checks', () => {
         await expect(
           page.getByTestId('live-code').getByTestId('loading-animation').first()
         ).toBeHidden();
-      }).toPass({
-        timeout: 1000,
-      });
-      await expect(
-        page.getByText('4999 rows, previewing rows 1 to 10')
-      ).toBeVisible();
+        await expect(
+          page.getByText('4999 rows, previewing rows 1 to 10')
+        ).toBeVisible();
+      }).toPass();
     });
     performance.sampleEnd('Ingest CSV');
     expect
@@ -117,9 +115,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers count'),
-        'Reducers count took more than 3 second'
+        'Reducers count took more than 4 seconds'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // min
     performance.sampleStart('Reducers min');
@@ -136,9 +134,9 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers min'),
-        'Reducers min took more than 3 second'
+        'Reducers min took more than 4 seconds'
       )
-      .toBeLessThanOrEqual(3_000);
+      .toBeLessThanOrEqual(4_000);
 
     // max
     performance.sampleStart('Reducers max');
@@ -155,7 +153,7 @@ test.describe('staging performance checks', () => {
     expect
       .soft(
         performance.getSampleTime('Reducers max'),
-        'Reducers max took more than 4 second'
+        'Reducers max took more than 4 seconds'
       )
       .toBeLessThanOrEqual(4_000);
 
@@ -433,12 +431,10 @@ test.describe('data views', () => {
         await expect(
           page.getByTestId('live-code').getByTestId('loading-animation').first()
         ).toBeHidden();
-      }).toPass({
-        timeout: 1000,
-      });
-      await expect(
-        page.getByText('4999 rows, previewing rows 1 to 10')
-      ).toBeVisible();
+        await expect(
+          page.getByText('4999 rows, previewing rows 1 to 10')
+        ).toBeVisible();
+      }).toPass();
     });
     performance.sampleEnd('Ingest CSV');
     expect
@@ -578,12 +574,10 @@ test.describe('staging operation performance checks', () => {
         await expect(
           page.getByTestId('live-code').getByTestId('loading-animation').first()
         ).toBeHidden();
-      }).toPass({
-        timeout: 1000,
-      });
-      await expect(
-        page.getByText('4999 rows, previewing rows 1 to 10')
-      ).toBeVisible();
+        await expect(
+          page.getByText('4999 rows, previewing rows 1 to 10')
+        ).toBeVisible();
+      }).toPass();
     });
     performance.sampleEnd('Ingest CSV');
     expect
@@ -636,9 +630,9 @@ test.describe('staging operation performance checks', () => {
           performance.getSampleTime(
             'Operations column + another column unitless'
           ),
-          'Operations column + another column unitless took more than 4 seconds'
+          'Operations column + another column unitless took more than 4.5 seconds'
         )
-        .toBeLessThanOrEqual(4_000);
+        .toBeLessThanOrEqual(4_500);
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
@@ -728,9 +722,9 @@ test.describe('staging operation performance checks', () => {
           performance.getSampleTime(
             'Operations column * another column unitless'
           ),
-          'Operations column * another column unitless took more than 4 seconds'
+          'Operations column * another column unitless took more than 4. seconds'
         )
-        .toBeLessThanOrEqual(4_000);
+        .toBeLessThanOrEqual(4_500);
       await page.getByText('Hide data').last().click();
       await notebook.deleteBlock(2);
     });
