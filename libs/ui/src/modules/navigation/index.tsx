@@ -162,8 +162,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   });
 
   return (
-    <div>
-      <div css={{ marginBottom: '8px', marginLeft: '10px' }}>
+    <Styled.NavigationSidebarWrapperStyles>
+      <div css={{ marginBottom: '8px' }}>
         <SearchFieldWithDropdown
           searchTerm={search}
           onSearchChange={(newValue) => {
@@ -193,76 +193,76 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
             </Tooltip>
           </Styled.NavigationTitleWrapper>
           {isNavigationExpanded && (
-            <NavigationList>
-              {sections.map((section) => {
-                const notebooksPerSection =
-                  notebooks?.filter(
-                    (notebook) =>
-                      notebook.sectionId === section.id && !notebook.archived
-                  ) || [];
-                return (
-                  <SectionItem
-                    ident={0}
-                    dndInfo={{
-                      target: DNDItemTypes.ICON,
-                      id: section.id,
-                    }}
-                    hasChildren={true}
-                    isActive={false}
-                    color={
-                      hexToOpaqueColor(section.color) ||
-                      colorSwatches.Catskill.base
-                    }
-                    key={`section-item-${section.id}`}
-                    MenuComponent={undefined}
-                  >
-                    <Styled.ItemWrapper
-                      onMouseEnter={() => setSectionHovered(section.id)}
-                      onMouseLeave={() => setSectionHovered(undefined)}
-                      isSelected={section.id === sectionHovered}
-                      onClick={() => {
-                        setSelectedSection(
-                          section.id !== selectedSection
-                            ? section.id
-                            : undefined
-                        );
+            <div>
+              <NavigationList>
+                {sections.map((section) => {
+                  const notebooksPerSection =
+                    notebooks?.filter(
+                      (notebook) =>
+                        notebook.sectionId === section.id && !notebook.archived
+                    ) || [];
+                  return (
+                    <SectionItem
+                      ident={0}
+                      dndInfo={{
+                        target: DNDItemTypes.ICON,
+                        id: section.id,
                       }}
-                      role="button"
+                      hasChildren={true}
+                      isActive={false}
+                      color={
+                        hexToOpaqueColor(section.color) ||
+                        colorSwatches.Catskill.base
+                      }
+                      key={`section-item-${section.id}`}
+                      MenuComponent={undefined}
                     >
-                      <Styled.IconWrapper color={section.color}>
-                        {section.id !== selectedSection &&
-                          section.id !== sectionHovered && <Folder />}
-                        {(section.id === selectedSection ||
-                          section.id === sectionHovered) && <FolderOpen />}
-                      </Styled.IconWrapper>
-                      <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
-                    </Styled.ItemWrapper>
-                    {section.id === selectedSection && [
-                      notebooksPerSection.map((notebook) => {
-                        const { id, name } = notebook;
-                        const href = notebooksRouting({}).notebook({
-                          notebook: { id, name },
-                        }).$;
+                      <Styled.ItemWrapper
+                        onMouseEnter={() => setSectionHovered(section.id)}
+                        onMouseLeave={() => setSectionHovered(undefined)}
+                        isSelected={section.id === sectionHovered}
+                        onClick={() => {
+                          setSelectedSection(
+                            section.id !== selectedSection
+                              ? section.id
+                              : undefined
+                          );
+                        }}
+                        role="button"
+                      >
+                        <Styled.IconWrapper color={section.color}>
+                          {section.id !== selectedSection &&
+                            section.id !== sectionHovered && <Folder />}
+                          {(section.id === selectedSection ||
+                            section.id === sectionHovered) && <FolderOpen />}
+                        </Styled.IconWrapper>
+                        <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
+                      </Styled.ItemWrapper>
+                      {section.id === selectedSection && [
+                        notebooksPerSection.map((notebook) => {
+                          const { id, name } = notebook;
+                          const href = notebooksRouting({}).notebook({
+                            notebook: { id, name },
+                          }).$;
 
-                        return (
-                          <NotebookNavigation
-                            key={notebook.id}
-                            href={href}
-                            notebook={notebook}
-                            currentNotebookId={notebookId}
-                            actions={actions}
-                            sections={sections}
-                            workspaces={workspaces}
-                            workspaceId={workspaceId}
-                            onDuplicate={onDuplicate}
-                          />
-                        );
-                      }),
-                    ]}
-                  </SectionItem>
-                );
-              })}
-              <Styled.UnsectionedNotebooksWrapper>
+                          return (
+                            <NotebookNavigation
+                              key={notebook.id}
+                              href={href}
+                              notebook={notebook}
+                              currentNotebookId={notebookId}
+                              actions={actions}
+                              sections={sections}
+                              workspaces={workspaces}
+                              workspaceId={workspaceId}
+                              onDuplicate={onDuplicate}
+                            />
+                          );
+                        }),
+                      ]}
+                    </SectionItem>
+                  );
+                })}
                 {noSectionNotebooks.map((notebook) => {
                   const { id, name } = notebook;
                   const href = notebooksRouting({}).notebook({
@@ -281,8 +281,8 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                     />
                   );
                 })}
-              </Styled.UnsectionedNotebooksWrapper>
-            </NavigationList>
+              </NavigationList>
+            </div>
           )}
         </SectionWrapper>
         <ResizableDivider />
@@ -306,6 +306,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           {isNotebookDataExpanded && numberCatalog}
         </SectionWrapper>
       </StyledSplitPane>
-    </div>
+    </Styled.NavigationSidebarWrapperStyles>
   );
 };

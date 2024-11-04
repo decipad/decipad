@@ -34,11 +34,6 @@ type TextWrapperProps = {
 
 export const NavigationSidebarWrapperStyles = styled.div(
   {
-    position: 'relative',
-    overflowX: 'hidden',
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
     marginLeft: '16px',
     // small hack to avoid the marginRight: 24px coming from parent components.
     // TODO: unify all margins and sidebars
@@ -217,8 +212,12 @@ export const EllipsisWrapper = styled.div({
   height: '36px',
 });
 
-export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
-  width: '100%',
+// export const UnsectionedNotebooksWrapper = styled.div(deciOverflowYStyles, {
+//   width: '100%',
+// });
+
+export const SectionListWrapper = styled.div(deciOverflowYStyles, {
+  overflow: 'auto !important',
 });
 
 // Drag and Drop
@@ -245,8 +244,4 @@ export const DragDropTitle = styled.span({
   alignItems: 'center',
   justifyContent: 'center',
   color: cssVar('textTitle'),
-});
-
-export const SectionWrapper = styled.div(deciOverflowYStyles, {
-  width: '100%',
 });
