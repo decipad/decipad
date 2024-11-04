@@ -127,7 +127,9 @@ export const NumberCatalog = ({
             blockId={item.blockId}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
-            onClick={(event: React.MouseEvent) => handleOnClick(event, item.blockId)}
+            onClick={(event: React.MouseEvent) =>
+              handleOnClick(event, item.blockId)
+            }
             isDataTab={item.dataTab}
             isSelected={item.isSelected || selectedIds.has(item.blockId)}
             integrationProvider={item.integrationProvider}

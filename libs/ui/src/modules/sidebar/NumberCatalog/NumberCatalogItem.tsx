@@ -143,7 +143,7 @@ export const NumberCatalogItem = ({
               <Trash />
             </span>
           ) : (
-            <span className='result'>{displayResultType(result.result)}</span>
+            <span className="result">{displayResultType(result.result)}</span>
           )}
         </span>
       </div>
