@@ -34,7 +34,6 @@ type TextWrapperProps = {
 
 export const NavigationSidebarWrapperStyles = styled.div(
   {
-    marginLeft: '16px',
     // small hack to avoid the marginRight: 24px coming from parent components.
     // TODO: unify all margins and sidebars
     marginRight: '-8px',
@@ -194,6 +193,7 @@ export const NavigationTitleWrapper = styled.div({
   marginBottom: '8px',
   alignItems: 'center',
   marginTop: '8px',
+  backgroundColor: cssVar('backgroundDefault'),
 });
 
 export const NavigationTitle = styled.p([

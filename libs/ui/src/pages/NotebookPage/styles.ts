@@ -250,7 +250,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     zIndex: 40,
     overflow: 'visible',
     // this is needed to fix the left side bar for reader mode (hidden)
-    marginRight: '-8px',
+    marginLeft: '-8px',
 
     '& > :first-child': {
       width: ComponentWidths[sidebarComponent.type].default,
