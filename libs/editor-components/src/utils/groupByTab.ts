@@ -3,6 +3,7 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_INTEGRATION,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_CODE_LINE_V2,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import find from 'lodash/find';
@@ -19,7 +20,7 @@ export const catalogGroups: Record<
 > = {
   variables: {
     name: 'Variables',
-    validBlockTypes: [ELEMENT_DATA_TAB_CHILDREN],
+    validBlockTypes: [ELEMENT_DATA_TAB_CHILDREN, ELEMENT_CODE_LINE_V2],
   },
   widgets: {
     name: 'Widgets',
@@ -46,7 +47,7 @@ const sortGroup = (obj: CatalogGroups): CatalogGroups => {
 const NOTEBOOK_VARIABLES = 'Notebook Variables';
 
 export const groupByTab = (items: CatalogItems): CatalogGroups => {
-  return items.reduce((acc, item) => {
+  return items.reduce<CatalogGroups>((acc, item) => {
     if (isFlagEnabled('NAV_SIDEBAR')) {
       if (item.type === 'var') {
         const groupName = find(Object.values(catalogGroups), (cg) =>
@@ -81,5 +82,6 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
     }
     acc[tab].push(item);
     return sortGroup(acc);
-  }, {} as CatalogGroups);
+  }, {});
 };
+
