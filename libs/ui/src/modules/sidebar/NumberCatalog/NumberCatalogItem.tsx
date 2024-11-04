@@ -229,6 +229,10 @@ export const numberCatalogListItemStyles = css(p14Medium, {
       color: cssVar('themeTextSubdued'),
     },
   },
+
+  '&[aria-selected="true"]': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
 });
 
 const contentWrapper = css(p14Medium, {
