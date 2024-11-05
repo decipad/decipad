@@ -4,6 +4,7 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import find from 'lodash/find';
@@ -20,7 +21,11 @@ export const catalogGroups: Record<
 > = {
   variables: {
     name: 'Variables',
-    validBlockTypes: [ELEMENT_DATA_TAB_CHILDREN, ELEMENT_CODE_LINE_V2],
+    validBlockTypes: [
+      ELEMENT_DATA_TAB_CHILDREN,
+      ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+      ELEMENT_CODE_LINE_V2,
+    ],
   },
   widgets: {
     name: 'Widgets',

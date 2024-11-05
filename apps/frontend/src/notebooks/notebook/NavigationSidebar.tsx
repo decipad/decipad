@@ -104,9 +104,11 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
         (_items: AutocompleteName[]) => {
           const mappedItems = _items.map((_item) => {
             let integrationProvider;
+
             const elementFromBlockId = _item.blockId
               ? controller.findNodeById(_item.blockId)
               : undefined;
+
             if (elementFromBlockId?.integrationType) {
               const integType = (
                 elementFromBlockId.integrationType as IntegrationTypes
@@ -148,7 +150,7 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
   );
 
   const filteredNotebooks = useMemo(() => {
-    const workspaceNotebooks = wsNotebookResult.data?.pads.items || [];
+    const workspaceNotebooks = wsNotebookResult.data?.pads.items ?? [];
     return workspaceNotebooks.filter((nb) =>
       nb.name.toLowerCase().includes(search)
     );
@@ -221,3 +223,4 @@ const NavigationSidebar: FC<NavigationSidebarProps> = (props) => {
 };
 
 export default NavigationSidebar;
+

@@ -160,7 +160,7 @@ const DataDrawerVariableButtons: FC<
 
     const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
-    const name = `Copy ${varName}`;
+    const name = varName;
     const origin = `${
       notebooks({}).notebook({
         notebook: {
