@@ -71,7 +71,6 @@ export const Filters = () => {
   const { filters, deleteFilter } = useFilters(controller);
   const isReadOnly = useIsReadOnlyPermission();
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
-  console.log('isReadOnly', isReadOnly);
 
   return (
     <div css={filtersContainer}>
