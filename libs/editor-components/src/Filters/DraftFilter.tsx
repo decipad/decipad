@@ -234,6 +234,8 @@ export const DraftFilterForm = ({
       inputFieldType = 'text';
   }
 
+  const noValueSelected = !filter.integrationName || !filter.columnName;
+
   return (
     <div css={newFilterStyles}>
       <InputField
@@ -264,6 +266,7 @@ export const DraftFilterForm = ({
             ? `${filter.integrationName}.${filter.columnName}`
             : 'Select a column'
         }
+        noValueSelected={noValueSelected}
       >
         {tableResults.flatMap(({ varName, id, result }) => {
           return result.type.columnNames
