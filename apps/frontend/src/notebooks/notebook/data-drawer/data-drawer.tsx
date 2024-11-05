@@ -27,7 +27,7 @@ import {
   EditVariableContainer,
 } from './styles';
 import { Close } from 'libs/ui/src/icons';
-import { p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
+import { p12Regular, p14Medium, SegmentButtons, Toggle } from '@decipad/ui';
 import { Plate, PlateContent, focusEditorEdge } from '@udecode/plate-common';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -45,6 +45,7 @@ import { GrowableDataView } from 'libs/language-types/src/Value';
 import { notebooks } from '@decipad/routing';
 import { useNotebookId } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { PinTack } from 'libs/ui/src/icons/user-icons';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -207,13 +208,28 @@ const DataDrawerVariableButtons: FC<
       </DataDrawerFormulaHelperWrapper>
       <SegmentButtons
         border
-        variant="default"
+        variant="transparent"
         padding="skinny"
         buttons={[
           ...(isFlagEnabled('WORKSPACE_NUMBERS')
             ? [
                 {
-                  children: 'Save to Workspace',
+                  children: (
+                    <div
+                      css={{
+                        ...p12Regular,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        svg: {
+                          width: '16px',
+                          height: '16px',
+                        },
+                      }}
+                    >
+                      <PinTack /> Save to Workspace
+                    </div>
+                  ),
                   onClick: onSaveToWorkspace,
                 },
               ]
@@ -472,3 +488,4 @@ export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
     </DataDrawerDragWrapper>
   );
 };
+

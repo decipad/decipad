@@ -56,6 +56,7 @@ export { Photo } from './Photo';
 export { PiggyBank } from './PiggyBank';
 export { PinOnMap } from './PinOnMap';
 export { Pin } from './Pin';
+export { PinTack } from './PinTack';
 export { Plane } from './Plane';
 export { Polaroids } from './Polaroids';
 export { Receipt } from './Receipt';
@@ -83,3 +84,4 @@ export { Virus } from './Virus';
 export { Wallet } from './Wallet';
 export { Wheat } from './Wheat';
 export { World } from './World';
+
