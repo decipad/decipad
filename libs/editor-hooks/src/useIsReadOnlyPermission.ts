@@ -9,5 +9,5 @@ export const useIsReadOnlyPermission = (): boolean => {
   });
 
   const myPermissionType = notebookMetadaData?.getPadById?.myPermissionType;
-  return myPermissionType === 'READ' || myPermissionType === null;
+  return !(myPermissionType === 'WRITE' || myPermissionType === 'ADMIN');
 };
