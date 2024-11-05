@@ -526,7 +526,7 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
 
     controller.apply({
       type: 'insert_node',
-      path: [1, controller.children[1].children.length],
+      path: [1, 0],
       node: {
         id: newVariableId,
         type: ELEMENT_DATA_TAB_CHILDREN,
@@ -588,3 +588,4 @@ export const CREATING_VARIABLE_INITIAL_VALUE: DataDrawerEditorValue = [
     ],
   },
 ];
+

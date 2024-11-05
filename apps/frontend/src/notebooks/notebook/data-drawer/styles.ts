@@ -15,7 +15,7 @@ export const DataDrawerEditor = styled.div({
   width: '100%',
   height: '32px',
 
-  color: cssVar('textTitle'),
+  color: cssVar('stateOkBackground'),
 });
 
 export const DataDrawerInputWrapper = styled.div({
@@ -286,3 +286,4 @@ export const DataDrawerContentWrapper = styled.div({
 export const EditVariableContainer = styled.div({
   width: '100%',
 });
+

@@ -7,21 +7,18 @@ import { WorkspaceNumber as GraphqlWorkspaceNumber } from '@decipad/graphql-clie
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
-import { cssVar } from '@decipad/ui';
 import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import { nanoid } from 'nanoid';
 import { FC, useMemo, useSyncExternalStore } from 'react';
 import { WorkspaceNumbersWrapper } from './styles';
-import { Add, Trash } from 'libs/ui/src/icons';
 import { filter } from 'rxjs';
 import { decodeResult, decoders } from '@decipad/remote-computer-codec';
+import { NumberCatalogItemStyled } from 'libs/ui/src/modules/sidebar/NumberCatalog/NumberCatalogItem';
+import { Result } from '@decipad/language-interfaces';
+import { ShowMore } from 'libs/ui/src/icons';
 
-type WorkspaceNumberProps = {
+type WorkspaceNumberProps = GraphqlWorkspaceNumber & {
   controller: EditorController;
-
-  id: string;
-  name: string;
-  formattedResult: string;
 };
 
 type WorkspaceNumbersProps = {
@@ -29,11 +26,19 @@ type WorkspaceNumbersProps = {
   workspaceNumbers: Array<GraphqlWorkspaceNumber>;
 };
 
+const encodingToFormattedString = (
+  encoding: string
+): Promise<Result.Result> => {
+  const buffer = Buffer.from(encoding, 'base64');
+  const dataView = new DataView(buffer.buffer);
+  return decodeResult(dataView, 0, decoders).then(([result]) => result);
+};
+
 const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
   controller,
   id,
   name,
-  formattedResult,
+  encoding,
 }) => {
   const setWorkspaceNumber = useNotebookWithIdState((s) => () => {
     s.setWorkspaceNumber(id);
@@ -86,34 +91,18 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
     });
   };
 
-  if (isNumberInNotebook) {
-    return (
-      <li
-        style={{
-          backgroundColor: cssVar('themeBackgroundDefault'),
-        }}
-        onClick={setWorkspaceNumber}
-      >
-        <span>{name}</span>
-        <span>
-          <span>{formattedResult}</span>
-          <span onClick={onRemoveNumber}>
-            <Trash />
-          </span>
-        </span>
-      </li>
-    );
+  const result = useResolved(
+    useMemo(() => encodingToFormattedString(encoding), [encoding])
+  );
+
+  if (result == null) {
+    return null;
   }
+
   return (
-    <li onClick={setWorkspaceNumber}>
-      <span>{name}</span>
-      <span>
-        <span>{formattedResult}</span>
-        <span onClick={onUseNumber}>
-          <Add />
-        </span>
-      </span>
-    </li>
+    <NumberCatalogItemStyled variant="static" variableName={name}>
+      <ShowMore onClick={onUseNumber} />
+    </NumberCatalogItemStyled>
   );
 };
 
@@ -151,14 +140,8 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     <WorkspaceNumbersWrapper>
       <p>Workspace Numbers</p>
       <ul>
-        {toJsx.map(([id, name, preview]) => (
-          <WorkspaceNumber
-            key={id}
-            id={id}
-            name={name}
-            formattedResult={preview}
-            controller={controller}
-          />
+        {workspaceNumbers.map((props) => (
+          <WorkspaceNumber {...props} controller={controller} />
         ))}
       </ul>
     </WorkspaceNumbersWrapper>

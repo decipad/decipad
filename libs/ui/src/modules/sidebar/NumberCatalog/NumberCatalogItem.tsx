@@ -14,8 +14,9 @@ import {
   ImportElementSource,
   ImportElementSourcePretty,
 } from '@decipad/editor-types';
+import { FC, HTMLProps, ReactNode } from 'react';
 
-interface NumberProps {
+type NumberProps = {
   name: string;
   blockId: string;
   onDragStart?: SmartRefDragCallback;
@@ -25,30 +26,58 @@ interface NumberProps {
 
   isSelected?: boolean;
   integrationProvider?: ImportElementSource;
-}
+};
 
-export const NumberCatalogItem = ({
+type NumberCatalogItemWithResultProps = NumberProps & { result: Result.Result };
+
+type NumberCatalogItemStyledProps = HTMLProps<HTMLDivElement> & {
+  variableName: string;
+  variant: 'draggable' | 'static';
+  children?: ReactNode;
+};
+
+export const NumberCatalogItemStyled: FC<NumberCatalogItemStyledProps> = ({
+  variableName,
+  children,
+  variant,
+  ...props
+}) => {
+  switch (variant) {
+    case 'draggable':
+      return (
+        <div {...props} css={numberCatalogDraggableItemStyles}>
+          <span data-drag-handle css={dragHandleStyles}>
+            <DragHandle />
+          </span>
+          <span css={contentWrapperDraggable}>
+            <span>{variableName}</span>
+            {children}
+          </span>
+        </div>
+      );
+    case 'static':
+      return (
+        <div {...props} css={numberCatalogNonDraggableItemStyles}>
+          <span css={contentWrapperStatic}>
+            <span>{variableName}</span>
+            {children}
+          </span>
+        </div>
+      );
+  }
+};
+
+const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
   name,
   blockId,
+  result,
   onDragStart,
   onDragEnd,
   onClick,
   integrationProvider,
   isSelected = false,
-}: NumberProps) => {
-  const computer = useComputer();
-  const undebouncedResult = computer.getBlockIdResult$.use(blockId);
-
-  const result = useDelayedValue(
-    undebouncedResult,
-    undebouncedResult?.result == null
-  );
-
-  if (!result?.result) {
-    return null;
-  }
-
-  const { type } = result.result;
+}) => {
+  const { type } = result;
   const { kind } = type;
 
   // only display supported types
@@ -65,7 +94,7 @@ export const NumberCatalogItem = ({
     return null;
   }
 
-  const asText = formatResultPreview(result.result);
+  const asText = formatResultPreview(result);
 
   const displayResultType = (res: Result.Result) => {
     if (isTable(res.type)) {
@@ -87,32 +116,42 @@ export const NumberCatalogItem = ({
   };
 
   return (
-    <div onClick={onClick}>
-      <div
-        draggable
-        onDragStart={
-          onDragStart &&
-          onDragStart({
-            blockId,
-            asText,
-            result: result.result,
-          })
-        }
-        aria-selected={isSelected}
-        onDragEnd={onDragEnd}
-        css={numberCatalogListItemStyles}
-        data-testid={`number-catalogue-${name}`}
-      >
-        <span data-drag-handle css={dragHandleStyles}>
-          <DragHandle />
-        </span>
-        <span css={contentWrapper}>
-          <span>{name}</span>
-          <span>{displayResultType(result.result)}</span>
-        </span>
-      </div>
-    </div>
+    <NumberCatalogItemStyled
+      variant="draggable"
+      onClick={onClick}
+      variableName={name}
+      draggable
+      onDragStart={
+        onDragStart &&
+        onDragStart({
+          blockId,
+          asText,
+          result,
+        })
+      }
+      aria-selected={isSelected}
+      onDragEnd={onDragEnd}
+      data-testid={`number-catalogue-${name}`}
+    >
+      <span>{displayResultType(result)}</span>
+    </NumberCatalogItemStyled>
   );
+};
+
+export const NumberCatalogItem: FC<NumberProps> = (props) => {
+  const computer = useComputer();
+  const undebouncedResult = computer.getBlockIdResult$.use(props.blockId);
+
+  const result = useDelayedValue(
+    undebouncedResult,
+    undebouncedResult?.result == null
+  );
+
+  if (result?.result == null) {
+    return null;
+  }
+
+  return <NumberCatalogItemWithResult {...props} result={result.result} />;
 };
 
 const dragHandleStyles = css({
@@ -129,15 +168,20 @@ const dragHandleStyles = css({
   },
 });
 
-export const numberCatalogListItemStyles = css(p14Medium, {
+const numberCatalogItemStyles = css({
   padding: '4px 8px 4px 0px',
   borderRadius: '6px',
   display: 'grid',
-  gridTemplateColumns: '28px minmax(0, 1fr)',
   alignItems: 'center',
-  cursor: 'grab',
   minWidth: 0,
   minHeight: 0,
+});
+
+const numberCatalogDraggableItemStyles = css(numberCatalogItemStyles, {
+  cursor: 'grab',
+
+  // 28px is for the drag handle.
+  gridTemplateColumns: '28px minmax(0, 1fr)',
 
   '&:hover, &[aria-selected="true"]': {
     backgroundColor: cssVar('backgroundDefault'),
@@ -149,6 +193,19 @@ export const numberCatalogListItemStyles = css(p14Medium, {
       mixBlendMode: 'initial',
       color: cssVar('themeTextSubdued'),
     },
+  },
+});
+
+const numberCatalogNonDraggableItemStyles = css(numberCatalogItemStyles, {
+  // This would be made up by the drag handle in the "draggable" variant.
+  // But we don't want to create a weird visual difference where,
+  // one variant has a gap to the left and the other doesnt.
+  marginLeft: '28px',
+
+  gridTemplateColumns: 'minmax(0, 1fr)',
+
+  '> span:first-of-type': {
+    width: '100%',
   },
 });
 
@@ -168,8 +225,18 @@ const contentWrapper = css(p14Medium, {
     overflow: 'hidden',
     display: 'inline-block',
   },
+});
 
+const contentWrapperStatic = css(contentWrapper, {
+  '> svg': {
+    cursor: 'pointer',
+    alignSelf: 'center',
+  },
+});
+
+const contentWrapperDraggable = css(contentWrapper, {
   '> span:last-of-type': {
     color: cssVar('textSubdued'),
   },
 });
+
