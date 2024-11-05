@@ -365,7 +365,7 @@ impl ComputeBackend {
         res_b: js_sys::Object,
         _second_arg_percentage: bool,
     ) -> Object {
-        serialize_result(deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwra())
+        serialize_result(deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap())
     }
 
     pub fn divide_results(
