@@ -8,6 +8,5 @@ export const useIsReadOnlyPermission = (): boolean => {
     variables: { id: notebookId },
   });
 
-  const myPermissionType = notebookMetadaData?.getPadById?.myPermissionType;
-  return myPermissionType === 'READ' || myPermissionType === null;
+  return notebookMetadaData?.getPadById?.myPermissionType === 'READ';
 };

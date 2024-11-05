@@ -24,4 +24,3 @@ export * from './useLiveConnectionWorker';
 export * from './usePersistentVariableName';
 export * from './useIsBeingComputed';
 export * from './useFilters';
-export * from './useIsReadOnlyPermission';

@@ -1,8 +1,4 @@
-import {
-  EditableFilter,
-  useFilters,
-  useIsReadOnlyPermission,
-} from '@decipad/editor-hooks';
+import { EditableFilter, useFilters } from '@decipad/editor-hooks';
 import { Button, cssVar, MenuItem, MenuList, p13Medium } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
@@ -222,9 +218,7 @@ export const Filters = () => {
     };
   }, [addFilterSymbol, lastAddFilterSymbol, resetAddFilterSymbol]);
 
-  const isReadOnly = useIsReadOnlyPermission();
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
-  if (isReadOnly) return null;
 
   // TODO give filter a name
   return (
