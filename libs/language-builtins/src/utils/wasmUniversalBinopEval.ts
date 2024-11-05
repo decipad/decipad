@@ -12,7 +12,7 @@ export type WasmEvaluate = (a: object, b: object, c: boolean) => unknown;
 export type TargetEval = (
   a: Result.OneResult,
   b: Result.OneResult,
-  [aType, bType]: Type[]
+  [aType, bType]: [Type, Type]
 ) => Promise<Value.Value>;
 
 export const wasmUniversalBinopEval =
