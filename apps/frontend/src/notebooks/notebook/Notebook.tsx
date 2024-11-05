@@ -13,6 +13,7 @@ import {
 } from '@decipad/react-contexts';
 import { useCanUseDom } from '@decipad/react-utils';
 import { useNotebookRoute } from '@decipad/routing';
+import { useIsReadOnlyPermission } from '@decipad/editor-hooks';
 import {
   AddCreditsModal,
   EditorPlaceholder,
@@ -34,7 +35,6 @@ import {
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
-import { useIsReadOnlyPermission } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,
