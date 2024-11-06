@@ -207,7 +207,18 @@ export const StyledAccordion = styled(Accordion.Root)({
   width: '100%',
 });
 
-export const StyledItem = styled(Accordion.Item)({});
+export const StyledItem = styled(Accordion.Item)({
+  borderRadius: 6,
+  marginBottom: '8px',
+
+  '&:last-child': {
+    marginBottom: 0,
+  },
+
+  '&[data-state="open"]': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
+});
 
 export const StyledHeaderContainer = styled.div({
   display: 'flex',
@@ -216,7 +227,6 @@ export const StyledHeaderContainer = styled.div({
   gap: '8px',
   width: '100%',
   padding: '12px 16px',
-  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 6,
   justifyContent: 'space-between',
   userSelect: 'none',
@@ -233,8 +243,7 @@ export const StyledHeaderContainer = styled.div({
     backgroundColor: cssVar('backgroundHeavy'),
   },
 
-  '&[data-state="open"]': {
-    backgroundColor: cssVar('backgroundHeavy'),
+  '[data-state="open"] &': {
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
   },
@@ -256,9 +265,9 @@ export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {
 
 export const StyledContent = styled(Accordion.Content)({
   overflow: 'hidden',
-  backgroundColor: cssVar('backgroundDefault'),
   borderBottomLeftRadius: 6,
   borderBottomRightRadius: 6,
+  padding: '0 16px',
 
   '&[data-state="open"]': {
     animation: 'slideDown 200ms cubic-bezier(0.87, 0, 0.13, 1)',
