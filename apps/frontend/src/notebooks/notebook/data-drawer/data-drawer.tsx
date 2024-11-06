@@ -46,6 +46,7 @@ import { notebooks } from '@decipad/routing';
 import { useNotebookId } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { PinTack } from 'libs/ui/src/icons/user-icons';
+import { blockSelectionStore } from '@udecode/plate-selection';
 
 type DataDrawerResizerProps = {
   parentRef: RefObject<HTMLElement>;
@@ -184,6 +185,8 @@ const DataDrawerVariableButtons: FC<
       .catch((err) => {
         toast.error(`Error creating workspace number: ${err.message}`);
       });
+  const handleOnClose = () => {
+    blockSelectionStore.set.selectedIds(new Set());
   };
 
   return (
@@ -236,7 +239,7 @@ const DataDrawerVariableButtons: FC<
             : []),
           {
             children: (
-              <DataDrawerCloseButton>
+              <DataDrawerCloseButton onClick={handleOnClose}>
                 <Close />
               </DataDrawerCloseButton>
             ),

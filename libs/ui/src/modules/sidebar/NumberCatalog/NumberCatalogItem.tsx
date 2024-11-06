@@ -4,24 +4,27 @@ import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { DragHandle } from '../../../icons';
+import { DragHandle, Trash } from '../../../icons';
 import { cssVar, p14Medium } from '../../../primitives';
 import { CodeResult } from '../../editor';
 import { useComputer } from '@decipad/editor-hooks';
 import { isTable } from '@decipad/computer-utils';
+import { Pencil } from '../../../icons/user-icons';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   ImportElementSource,
   ImportElementSourcePretty,
 } from '@decipad/editor-types';
 import { FC, HTMLProps, ReactNode } from 'react';
+import { assert } from '@decipad/utils';
 
 type NumberProps = {
   name: string;
   blockId: string;
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent) => void;
   isDataTab?: boolean;
 
   isSelected?: boolean;
@@ -49,10 +52,7 @@ export const NumberCatalogItemStyled: FC<NumberCatalogItemStyledProps> = ({
           <span data-drag-handle css={dragHandleStyles}>
             <DragHandle />
           </span>
-          <span css={contentWrapperDraggable}>
-            <span>{variableName}</span>
-            {children}
-          </span>
+          <span css={contentWrapperDraggable}>{children}</span>
         </div>
       );
     case 'static':
@@ -77,8 +77,28 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
   integrationProvider,
   isSelected = false,
 }) => {
-  const { type } = result;
-  const { kind } = type;
+  const controller = useNotebookWithIdState((s) => s.controller);
+  assert(controller != null, 'unreachable');
+
+  const handleDelete = () => {
+    const block = controller.findNodeEntryById(blockId);
+    if (block == null) {
+      throw new Error('Block is null');
+    }
+
+    const [node, path] = block;
+    controller.apply({
+      type: 'remove_node',
+      path,
+      node,
+    });
+  };
+
+  if (!result) {
+    return null;
+  }
+
+  const { kind } = result.type;
 
   // only display supported types
   if (
@@ -133,7 +153,23 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
       onDragEnd={onDragEnd}
       data-testid={`number-catalogue-${name}`}
     >
-      <span>{displayResultType(result)}</span>
+      <span css={nameGroupStyles}>
+        <span css={combinedStyles}>
+          {name}
+          {!isSelected && (
+            <span css={pencilIconStyles}>
+              <Pencil />
+            </span>
+          )}
+        </span>
+      </span>
+      {isSelected ? (
+        <span css={trashIconStyles} onClick={handleDelete}>
+          <Trash />
+        </span>
+      ) : (
+        <span className="result">{displayResultType(result)}</span>
+      )}
     </NumberCatalogItemStyled>
   );
 };
@@ -154,6 +190,49 @@ export const NumberCatalogItem: FC<NumberProps> = (props) => {
   return <NumberCatalogItemWithResult {...props} result={result.result} />;
 };
 
+const trashIconStyles = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textHeavy'),
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
+
+const pencilIconStyles = css({
+  opacity: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textHeavy'),
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+  transition: 'opacity 0.2s ease',
+});
+
+const nameGroupStyles = css({
+  display: 'flex',
+  gap: '4px',
+  alignItems: 'center',
+  '&:hover, &[aria-selected="false"]': {
+    [`${pencilIconStyles}`]: {
+      display: 'flex',
+      opacity: 1,
+      cursor: 'pointer',
+    },
+  },
+});
+
+const combinedStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+});
+
 const dragHandleStyles = css({
   opacity: 0,
   height: '28px',
@@ -169,7 +248,7 @@ const dragHandleStyles = css({
 });
 
 const numberCatalogItemStyles = css({
-  padding: '4px 8px 4px 0px',
+  padding: '2px 8px 2px 0px',
   borderRadius: '6px',
   display: 'grid',
   alignItems: 'center',
@@ -189,10 +268,14 @@ const numberCatalogDraggableItemStyles = css(numberCatalogItemStyles, {
       opacity: 1,
     },
 
-    'span:last-child > span:last-child': {
+    'span.result:last-child > span:last-child': {
       mixBlendMode: 'initial',
       color: cssVar('themeTextSubdued'),
     },
+  },
+
+  '&[aria-selected="true"]': {
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
@@ -210,13 +293,13 @@ const numberCatalogNonDraggableItemStyles = css(numberCatalogItemStyles, {
 });
 
 const contentWrapper = css(p14Medium, {
+  display: 'flex',
+  alignItems: 'center',
   position: 'relative',
   whiteSpace: 'nowrap',
   textOverflow: 'ellipsis',
   overflow: 'hidden',
   minWidth: 0,
-  display: 'inline-flex',
-  alignItems: 'baseline',
   justifyContent: 'space-between',
 
   '> span:first-of-type': {

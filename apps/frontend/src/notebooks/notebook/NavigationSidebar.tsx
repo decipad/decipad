@@ -118,6 +118,8 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = ({
                 integrationProvider = (
                   elementFromBlockId.integrationType as SQLBlockIntegration
                 ).provider;
+              } else {
+                integrationProvider = integType;
               }
             }
 

@@ -1,10 +1,13 @@
 import {
   ElementKind,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_INTEGRATION,
   ELEMENT_VARIABLE_DEF,
-  ELEMENT_CODE_LINE_V2,
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+  ELEMENT_TABLE,
+  ELEMENT_METRIC,
 } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import find from 'lodash/find';
@@ -25,14 +28,17 @@ export const catalogGroups: Record<
       ELEMENT_DATA_TAB_CHILDREN,
       ELEMENT_DATA_TAB_WORKSPACE_RESULT,
       ELEMENT_CODE_LINE_V2,
+      ELEMENT_CODE_LINE_V2,
+      ELEMENT_CODE_LINE,
+      ELEMENT_TABLE,
     ],
   },
   widgets: {
     name: 'Widgets',
-    validBlockTypes: [ELEMENT_VARIABLE_DEF],
+    validBlockTypes: [ELEMENT_VARIABLE_DEF, ELEMENT_METRIC],
   },
   queries: {
-    name: 'Queries',
+    name: 'Datasets',
     validBlockTypes: [ELEMENT_INTEGRATION],
   },
 };
