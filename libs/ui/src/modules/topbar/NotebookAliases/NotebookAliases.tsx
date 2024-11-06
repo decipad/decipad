@@ -19,7 +19,7 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
   }
 
   return (
-    <div css={S.aliasesWrapperStyles}>
+    <S.AliasesWrapper>
       {openLinkAlias ? (
         <NotebookAliasesDetail
           aliasMeta={openLinkAlias}
@@ -27,13 +27,13 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
         />
       ) : (
         <>
-          <div css={S.headerStyles}>
-            <p css={S.titleStyles}>Link analytics</p>
-            <p css={S.bodyStyles}>
+          <S.Header>
+            <S.Title>Link analytics</S.Title>
+            <S.Body>
               Manage your created links, keep an eye on the interactions and
               insights generated from them.
-            </p>
-          </div>
+            </S.Body>
+          </S.Header>
           <NotebookAliasesList
             notebookId={notebookId}
             notebookName={notebookName}
@@ -43,6 +43,6 @@ export const NotebookAliases: FC<NotebookAliasesProps> = ({
           />
         </>
       )}
-    </div>
+    </S.AliasesWrapper>
   );
 };

@@ -1,4 +1,3 @@
-import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import * as Accordion from '@radix-ui/react-accordion';
 import {
@@ -11,7 +10,7 @@ import {
 } from 'libs/ui/src/primitives';
 import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
 
-export const aliasesWrapperStyles = css(
+export const AliasesWrapper = styled.div(
   {
     width: '100%',
     height: 'fit-content',
@@ -27,63 +26,22 @@ export const aliasesWrapperStyles = css(
   deciOverflowXStyles
 );
 
-export const headerStyles = css({
+export const Header = styled.div({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
 });
 
-export const titleStyles = css(p14Medium, {
+export const Title = styled.p(p14Medium, {
   color: cssVar('textHeavy'),
 });
 
-export const bodyStyles = css(p13Regular, {
+export const Body = styled.p(p13Regular, {
   color: cssVar('textSubdued'),
 });
 
-export const insightStyles = css(p12Medium, {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 4,
-  padding: '5px 8px',
-  backgroundColor: cssVar('backgroundDefault'),
-  color: cssVar('textHeavy'),
-  cursor: 'pointer',
-});
-
-export const insightIconStyles = css({
-  display: 'grid',
-  height: '14px',
-  width: '14px',
-});
-
-export const itemStyles = css({
-  width: '100%',
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  gap: '8px',
-});
-
-export const eventGroupHeaderStyles = css({});
-
-export const aliasContainerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  overflow: 'hidden',
-  flexGrow: 1,
-});
-
-export const aliasStyles = css(p14Regular, {
-  color: cssVar('textHeavy'),
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-export const copyButtonStyles = css({
+export const CopyButton = styled.div({
   display: 'flex',
   alignItems: 'center',
   padding: '4px',
@@ -95,42 +53,6 @@ export const copyButtonStyles = css({
 
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
-    color: cssVar('textDefault'),
-  },
-});
-
-export const copyIconStyles = css({
-  display: 'grid',
-  height: '14px',
-  width: '14px',
-  color: cssVar('textSubdued'),
-});
-
-export const actionContainerStyles = css({
-  display: 'flex',
-  gap: 4,
-  alignItems: 'center',
-});
-
-export const insightContainerStyles = css({
-  display: 'flex',
-  flexDirection: 'row-reverse',
-  gap: 1,
-  borderRadius: '6px',
-  overflow: 'hidden',
-});
-
-export const deleteButtonStyles = css({
-  display: 'grid',
-  height: '24px',
-  width: '24px',
-  padding: '5px',
-  borderRadius: '6px',
-  backgroundColor: cssVar('backgroundDefault'),
-  color: cssVar('textHeavy'),
-  cursor: 'pointer',
-
-  '&:hover': {
     color: cssVar('textDefault'),
   },
 });
@@ -293,4 +215,73 @@ export const EventDataDate = styled.span(p14Regular, {
 
 export const EventDataMeta = styled.p(p14Medium, {
   color: cssVar('textSubdued'),
+});
+
+export const Item = styled.div({
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '8px',
+});
+
+export const AliasContainer = styled.div({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  overflow: 'hidden',
+  flexGrow: 1,
+});
+
+export const Alias = styled.span(p14Regular, {
+  color: cssVar('textHeavy'),
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+export const ActionContainer = styled.div({
+  display: 'flex',
+  gap: 4,
+  alignItems: 'center',
+});
+
+export const InsightContainer = styled.div({
+  display: 'flex',
+  flexDirection: 'row-reverse',
+  gap: 1,
+  borderRadius: '6px',
+  overflow: 'hidden',
+});
+
+export const Insight = styled.div(p12Medium, {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  padding: '5px 8px',
+  backgroundColor: cssVar('backgroundDefault'),
+  color: cssVar('textHeavy'),
+  cursor: 'pointer',
+});
+
+export const InsightIcon = styled.span({
+  display: 'grid',
+  height: '14px',
+  width: '14px',
+});
+
+export const DeleteButton = styled.button({
+  display: 'grid',
+  height: '24px',
+  width: '24px',
+  padding: '5px',
+  borderRadius: '6px',
+  backgroundColor: cssVar('backgroundDefault'),
+  color: cssVar('textHeavy'),
+  cursor: 'pointer',
+  border: 'none',
+
+  '&:hover': {
+    color: cssVar('textDefault'),
+  },
 });

@@ -53,9 +53,9 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
         const aliasHref = aliasUrl(alias);
 
         return (
-          <div key={id} css={S.itemStyles}>
-            <div css={S.aliasContainerStyles}>
-              <span css={S.aliasStyles}>{alias}</span>{' '}
+          <S.Item key={id}>
+            <S.AliasContainer>
+              <S.Alias>{alias}</S.Alias>
               <Tooltip
                 variant="small"
                 trigger={
@@ -76,34 +76,33 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
                     }}
                     options={{ format: 'text/plain' }}
                   >
-                    <div css={S.copyButtonStyles}>
-                      <span css={S.copyIconStyles}>
+                    <S.CopyButton>
+                      <S.InsightIcon>
                         <Link />
-                      </span>
-                    </div>
+                      </S.InsightIcon>
+                    </S.CopyButton>
                   </CopyToClipboard>
                 }
               >
                 Copy link
               </Tooltip>
-            </div>
+            </S.AliasContainer>
 
-            <div css={S.actionContainerStyles}>
-              <div css={S.insightContainerStyles}>
+            <S.ActionContainer>
+              <S.InsightContainer>
                 <Tooltip
                   variant="small"
                   trigger={
-                    <div
-                      css={S.insightStyles}
+                    <S.Insight
                       onClick={() =>
                         sidebarData.toggleSidebar({ type: 'annotations' })
                       }
                     >
-                      <span css={S.insightIconStyles}>
+                      <S.InsightIcon>
                         <Chat />
-                      </span>
+                      </S.InsightIcon>
                       <span>{annotations?.length || 0}</span>
-                    </div>
+                    </S.Insight>
                   }
                 >
                   Comments
@@ -113,12 +112,12 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
                   <Tooltip
                     variant="small"
                     trigger={
-                      <div css={S.insightStyles} onClick={noop}>
-                        <span css={S.insightIconStyles}>
+                      <S.Insight onClick={noop}>
+                        <S.InsightIcon>
                           <Duplicate />
-                        </span>
+                        </S.InsightIcon>
                         <span>{annotations?.length || 0}</span>
-                      </div>
+                      </S.Insight>
                     }
                   >
                     Duplicates
@@ -129,30 +128,26 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
                   variant="small"
                   wrapperStyles={css({ cursor: 'pointer' })}
                   trigger={
-                    <div
-                      css={S.insightStyles}
+                    <S.Insight
                       onClick={() =>
                         setOpenLinkAlias({ ...aliasMeta, tab: 'analytics' })
                       }
                     >
-                      <span css={S.insightIconStyles}>
+                      <S.InsightIcon>
                         <LineChart />
-                      </span>
+                      </S.InsightIcon>
                       <span>{events?.length || 0}</span>
-                    </div>
+                    </S.Insight>
                   }
                 >
                   Analytics
                 </Tooltip>
-              </div>
-              <button
-                css={S.deleteButtonStyles}
-                onClick={() => onRemoveAlias(id)}
-              >
+              </S.InsightContainer>
+              <S.DeleteButton onClick={() => onRemoveAlias(id)}>
                 <Trash />
-              </button>
-            </div>
-          </div>
+              </S.DeleteButton>
+            </S.ActionContainer>
+          </S.Item>
         );
       })}
     </>

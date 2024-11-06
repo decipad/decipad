@@ -48,28 +48,25 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
 
   return (
     <div>
-      <div css={S.itemStyles}>
-        <div css={S.aliasContainerStyles}>
-          <span css={S.aliasStyles}>{alias}</span>
-        </div>
+      <S.Item>
+        <S.AliasContainer>
+          <S.Alias>{alias}</S.Alias>
+        </S.AliasContainer>
 
-        <div css={S.actionContainerStyles}>
+        <S.ActionContainer>
           {tab && icon && (
-            <div css={S.insightContainerStyles}>
-              <div css={S.insightStyles}>
-                <span css={S.insightIconStyles}>{icon}</span>
+            <S.InsightContainer>
+              <S.Insight>
+                <S.InsightIcon>{icon}</S.InsightIcon>
                 <span>{count || 0}</span>
-              </div>
-            </div>
+              </S.Insight>
+            </S.InsightContainer>
           )}
-          <button
-            css={S.deleteButtonStyles}
-            onClick={() => setOpenLinkAlias(null)}
-          >
+          <S.DeleteButton onClick={() => setOpenLinkAlias(null)}>
             <Close />
-          </button>
-        </div>
-      </div>
+          </S.DeleteButton>
+        </S.ActionContainer>
+      </S.Item>
 
       {!hasEvents ? (
         <EmptyPlaceholder />
