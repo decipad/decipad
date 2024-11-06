@@ -7,8 +7,10 @@ import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
 import type { TEditor } from '@udecode/plate-common';
 import {
   DataTabElement,
+  DataTabWorkspaceResultElement,
   ELEMENT_DATA_TAB,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   MARK_MAGICNUMBER,
@@ -55,6 +57,10 @@ const EXPECTED_NOTEBOOK = [
 describe('Normalize editor plugins', () => {
   const editor = createEditor() as TEditor;
   editor.normalize = normalizeCurried(editor, normalizers(editor as TEditor));
+
+  beforeEach(() => {
+    editor.children = [];
+  });
 
   it('normalizes empty notebook', () => {
     editor.children = [];
@@ -557,6 +563,44 @@ describe('Normalize editor plugins', () => {
         id: '1',
         text: 'more calculations',
         type: 'data-tab-children',
+      },
+    ]);
+  });
+
+  it('removes duplicate workspace numbers from data tab', () => {
+    editor.children = [
+      {
+        type: ELEMENT_DATA_TAB,
+        id: 'first-one',
+        children: [
+          {
+            id: 'block-id-1',
+            type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+            workspaceResultId: 'same-id',
+            children: [{ text: '' }],
+          } satisfies DataTabWorkspaceResultElement,
+          {
+            id: 'block-id-2',
+            type: ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+            workspaceResultId: 'same-id',
+            children: [{ text: '' }],
+          } satisfies DataTabWorkspaceResultElement,
+        ],
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children[DATA_TAB_INDEX].children).toMatchObject([
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: 'block-id-1',
+        type: 'data-tab-workspace-result',
+        workspaceResultId: 'same-id',
       },
     ]);
   });

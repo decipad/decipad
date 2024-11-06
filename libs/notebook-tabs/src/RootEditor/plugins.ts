@@ -23,9 +23,10 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+  DataTabWorkspaceResultElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { IsTab, IsTitle } from '../utils';
+import { IsDataTab, IsTab, IsTitle } from '../utils';
 import {
   type TNodeEntry,
   type TEditor,
@@ -574,6 +575,37 @@ const migrateInlineNumbers: CurriedNormalizerPluginWithIdGenerator =
     return true;
   };
 
+const preventDuplicateWorkspaceNumber: CurriedNormalizePlugin =
+  (editor) => (entry) => {
+    const [node] = entry;
+
+    if (!IsDataTab(node)) {
+      return false;
+    }
+
+    const workspaceNumbers = node.children.filter(
+      (c): c is DataTabWorkspaceResultElement =>
+        c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
+    );
+    const existingIds = new Set<string>();
+
+    for (const [index, workspaceNumber] of workspaceNumbers.entries()) {
+      if (existingIds.has(workspaceNumber.workspaceResultId)) {
+        editor.apply({
+          type: 'remove_node',
+          path: [DATA_TAB_INDEX, index],
+          node,
+        });
+
+        return true;
+      }
+
+      existingIds.add(workspaceNumber.workspaceResultId);
+    }
+
+    return false;
+  };
+
 export const normalizers = <T extends Value = Value>(
   editor: TEditor<T>,
   idGenerator: () => string = nanoid
@@ -587,5 +619,6 @@ export const normalizers = <T extends Value = Value>(
   removeExtraTitles(editor),
   normalizeDataTab(editor),
   migrateInlineNumbers(editor, idGenerator),
+  preventDuplicateWorkspaceNumber(editor),
 ];
 
