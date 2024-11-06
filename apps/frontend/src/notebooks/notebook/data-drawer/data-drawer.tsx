@@ -185,6 +185,8 @@ const DataDrawerVariableButtons: FC<
       .catch((err) => {
         toast.error(`Error creating workspace number: ${err.message}`);
       });
+  };
+
   const handleOnClose = () => {
     blockSelectionStore.set.selectedIds(new Set());
   };
