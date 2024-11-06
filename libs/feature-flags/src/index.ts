@@ -30,11 +30,14 @@ export const availableFlags = [
   'DATA_DRAWER',
 
   'NAV_SIDEBAR',
+  'GOOGLE_SHEETS_INTEGRATION',
 
   'ANONYMOUS_COMMENTING',
   'AUTO_PUBLISHING',
   'TRACK_PUBLIC_NOTEBOOKS',
   'METRIC_BLOCK',
+
+  'INTEGRATION_FILTERS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
