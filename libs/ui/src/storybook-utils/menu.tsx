@@ -14,4 +14,3 @@ export const inMenu: Decorator = (story: StoryFn, context) => (
     </div>
   </RadixDropdown.Root>
 );
-

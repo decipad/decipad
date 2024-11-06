@@ -12,4 +12,3 @@ export default {
 export const Normal = ({ menuOpen }: AccountAvatarProps) => (
   <AccountAvatar name="John Doe" menuOpen={menuOpen} />
 );
-

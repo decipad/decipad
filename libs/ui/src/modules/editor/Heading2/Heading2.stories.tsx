@@ -12,4 +12,3 @@ export default {
 export const Normal = (props: Heading2Props) => <Heading2 {...props} />;
 
 export const Active = (props: Heading2Props) => <Heading2 {...props} />;
-

@@ -54,4 +54,3 @@ export const Warning = (props: ToastButtonProps) => {
     </ToastDisplay>
   );
 };
-

@@ -23,4 +23,3 @@ export const Placeholder = (args: ParagraphProps) => (
   <Paragraph {...args}>{null}</Paragraph>
 );
 Placeholder.args = { placeholder: 'Press "/" for options' };
-

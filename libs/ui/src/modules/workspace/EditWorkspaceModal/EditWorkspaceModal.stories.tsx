@@ -19,4 +19,3 @@ export default {
 export const Normal = (props: EditWorkspaceModalProps) => (
   <EditWorkspaceModal {...props} onClose={noop} membersHref="" />
 );
-

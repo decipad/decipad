@@ -17,4 +17,3 @@ export const Normal = (args: NotebookListHeaderProps) => (
 );
 
 export const Loading: StoryFn = () => <NotebookListHeader Heading="h1" />;
-

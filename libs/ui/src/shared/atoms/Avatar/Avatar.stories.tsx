@@ -13,4 +13,3 @@ export default {
 } as Meta;
 
 export const Initial = (props: AvatarProps) => <Avatar {...props} />;
-

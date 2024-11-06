@@ -20,4 +20,3 @@ export const Error500 = (props: ErrorPageProps) => (
 export const Unknown = (props: ErrorPageProps) => (
   <ErrorPage {...props} Heading="h1" />
 );
-

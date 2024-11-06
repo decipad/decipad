@@ -22,4 +22,3 @@ export default {
 export const Normal = (props: EditorBlockProps) => (
   <EditorBlock {...props}>content</EditorBlock>
 );
-

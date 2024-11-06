@@ -34,4 +34,3 @@ export const DragHoveringBelow = (props: DraggableBlockProps) => (
     block
   </DraggableBlock>
 );
-

@@ -18,4 +18,3 @@ export default {
 export const Normal = (props: InlineMenuItemProps) => (
   <InlineMenuItem {...props} icon={circleIcon} />
 );
-

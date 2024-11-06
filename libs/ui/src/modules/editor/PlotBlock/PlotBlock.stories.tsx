@@ -37,4 +37,3 @@ export const WithErrorMessage = (extraProps: PlotBlockProps) => (
   <PlotBlock {...props} {...extraProps} />
 );
 WithErrorMessage.args = withMessageArgs;
-

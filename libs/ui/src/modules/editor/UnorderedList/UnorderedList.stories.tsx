@@ -41,4 +41,3 @@ export const Nested: StoryFn<typeof nestedArgs> = (
   </UnorderedList>
 );
 Nested.args = nestedArgs;
-
