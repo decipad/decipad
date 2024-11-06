@@ -49,7 +49,7 @@ export const buttonContainerStyles = css({
   '> button': {
     flex: '0 0 auto',
     padding: 0,
-    fontWeigh: 400,
+    fontWeight: 400,
   },
 });
 

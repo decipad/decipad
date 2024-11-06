@@ -57,7 +57,7 @@ interface DropdownFieldProps {
   readonly triggerText: ReactNode;
   readonly children: ReactNode;
   readonly error?: string;
-  noValueSelected?: boolean;
+  readonly noValueSelected?: boolean;
 }
 
 export const DropdownField = ({
