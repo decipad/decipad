@@ -1,6 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { format, fromUnixTime } from 'date-fns';
 import { CaretDown, Close, LineChart } from 'libs/ui/src/icons';
+import { Avatar } from 'libs/ui/src/shared';
 import { FC } from 'react';
 import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
@@ -76,15 +77,24 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
         <S.StyledAccordion type="single" collapsible>
           {Object.entries(groupedEvents).map(([identifier, userEvents]) => (
             <S.StyledItem key={identifier} value={identifier}>
-              <S.StyledHeader>
-                <S.StyledTrigger>
-                  {/* identifier */}
+              <S.StyledHeaderContainer>
+                <S.AvatarContainer>
+                  <Avatar
+                    name={'hello'}
+                    imageHash={'sss'}
+                    useSecondLetter={true}
+                  />
+                </S.AvatarContainer>
+                <S.StyledHeader>
+                  {/* Display user identifier and event count */}
                   User ({userEvents.length} events)
+                </S.StyledHeader>
+                <S.StyledTrigger>
                   <S.AccordionChevron>
                     <CaretDown />
                   </S.AccordionChevron>
                 </S.StyledTrigger>
-              </S.StyledHeader>
+              </S.StyledHeaderContainer>
 
               <S.StyledContent>
                 {userEvents.map(

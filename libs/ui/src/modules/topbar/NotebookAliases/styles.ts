@@ -63,7 +63,6 @@ export const eventDataItemStyles = css({
   flexDirection: 'column',
   gap: 4,
   padding: '8px 0',
-  borderBottom: `1px solid ${cssVar('borderSubdued')}`,
 });
 
 export const eventDataItemTitleStyles = css(p14Medium, {
@@ -204,39 +203,23 @@ export const HelperIcon = styled.span({
 });
 
 export const StyledAccordion = styled(Accordion.Root)({
+  padding: '8px 0',
   width: '100%',
 });
 
-export const StyledItem = styled(Accordion.Item)({
-  marginTop: 1,
+export const StyledItem = styled(Accordion.Item)({});
 
-  '&:first-child': {
-    marginTop: 0,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-  },
-
-  '&:last-child': {
-    borderBottomLeftRadius: 4,
-    borderBottomRightRadius: 4,
-  },
-});
-
-export const StyledHeader = styled(Accordion.Header)({
-  all: 'unset',
+export const StyledHeaderContainer = styled.div({
   display: 'flex',
-});
-
-export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {
-  all: 'unset',
-  width: '100%',
-  display: 'flex',
+  flexDirection: 'row',
   alignItems: 'center',
+  gap: '8px',
+  width: '100%',
   padding: '12px 16px',
   backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 6,
   justifyContent: 'space-between',
-  gap: '8px',
+  userSelect: 'none',
 
   '& > span': {
     flex: 1,
@@ -255,6 +238,20 @@ export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
   },
+});
+
+export const StyledHeader = styled(Accordion.Header)({
+  all: 'unset',
+  display: 'flex',
+});
+
+export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {
+  display: 'inline-flex',
+  padding: 0,
+  margin: 0,
+  background: 'none',
+  border: 'none',
+  cursor: 'pointer',
 });
 
 export const StyledContent = styled(Accordion.Content)({
@@ -277,8 +274,14 @@ export const AccordionChevron = styled.div({
   height: '14px',
   width: '14px',
   flexShrink: 0,
+  minWidth: 'fit-content',
   transition: 'transform 200ms',
   '[data-state=open] &': {
     transform: 'rotate(-90deg)',
   },
+});
+
+export const AvatarContainer = styled.div({
+  width: '28px',
+  height: '28px',
 });
