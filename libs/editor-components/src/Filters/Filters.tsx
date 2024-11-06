@@ -182,12 +182,12 @@ export const Filters = () => {
   const [draftFilter, setDraftFilter] = useState<DraftFilter>();
   const { filters, deleteFilter } = useFilters(controller);
   const { notebookId } = useNotebookRoute();
-  const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
   const isReadOnly = !(
-    notebookMetadaData?.getPadById?.myPermissionType === 'WRITE' ||
-    notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN'
+    notebookMetaData?.getPadById?.myPermissionType === 'WRITE' ||
+    notebookMetaData?.getPadById?.myPermissionType === 'ADMIN'
   );
 
   const { addFilterSymbol, resetAddFilterSymbol } = useNotebookMetaData((s) => {

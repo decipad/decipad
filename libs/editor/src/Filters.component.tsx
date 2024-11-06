@@ -72,12 +72,12 @@ export const Filters = () => {
   });
   const { filters, deleteFilter } = useFilters(controller);
   const { notebookId } = useNotebookRoute();
-  const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
   const isReadOnly = !(
-    notebookMetadaData?.getPadById?.myPermissionType === 'WRITE' ||
-    notebookMetadaData?.getPadById?.myPermissionType === 'ADMIN'
+    notebookMetaData?.getPadById?.myPermissionType === 'WRITE' ||
+    notebookMetaData?.getPadById?.myPermissionType === 'ADMIN'
   );
 
   if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
