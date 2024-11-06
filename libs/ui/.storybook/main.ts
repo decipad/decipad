@@ -42,4 +42,3 @@ const viteStoryBookConfig: StorybookConfig = {
 };
 
 export default viteStoryBookConfig;
-
