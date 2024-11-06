@@ -104,20 +104,20 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
                     parsedMeta,
                     id: eventId,
                   }) => (
-                    <div css={S.eventDataItemStyles} key={eventId}>
-                      <p css={S.eventDataItemTitleStyles}>
+                    <S.EventDataItem key={eventId}>
+                      <S.EventDataTitle>
                         <span>{name}</span>
-                        <span css={S.eventDataItemDateStyles}>
+                        <S.EventDataDate>
                           {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-                        </span>
-                      </p>
-                      <p css={S.eventDataItemMetaStyles}>
+                        </S.EventDataDate>
+                      </S.EventDataTitle>
+                      <S.EventDataMeta>
                         {parsedMeta.browser && `${parsedMeta.browser} • `}
                         {parsedMeta.device && `${parsedMeta.device} • `}
                         {parsedMeta.language && `${parsedMeta.language} • `}
                         {parsedMeta.country || 'Unknown'}
-                      </p>
-                    </div>
+                      </S.EventDataMeta>
+                    </S.EventDataItem>
                   )
                 )}
               </S.StyledContent>

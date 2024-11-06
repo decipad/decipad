@@ -58,27 +58,6 @@ export const insightIconStyles = css({
   width: '14px',
 });
 
-export const eventDataItemStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
-  padding: '8px 0',
-});
-
-export const eventDataItemTitleStyles = css(p14Medium, {
-  color: cssVar('textHeavy'),
-  display: 'flex',
-  gap: 4,
-});
-
-export const eventDataItemDateStyles = css(p14Regular, {
-  color: cssVar('textSubdued'),
-});
-
-export const eventDataItemMetaStyles = css(p14Medium, {
-  color: cssVar('textSubdued'),
-});
-
 export const itemStyles = css({
   width: '100%',
   display: 'flex',
@@ -293,4 +272,25 @@ export const AccordionChevron = styled.div({
 export const AvatarContainer = styled.div({
   width: '28px',
   height: '28px',
+});
+
+export const EventDataItem = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  padding: '8px 0',
+});
+
+export const EventDataTitle = styled.p(p14Medium, {
+  color: cssVar('textHeavy'),
+  display: 'flex',
+  gap: 4,
+});
+
+export const EventDataDate = styled.span(p14Regular, {
+  color: cssVar('textSubdued'),
+});
+
+export const EventDataMeta = styled.p(p14Medium, {
+  color: cssVar('textSubdued'),
 });
