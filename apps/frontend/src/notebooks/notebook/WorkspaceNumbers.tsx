@@ -9,7 +9,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { useResolved } from '@decipad/react-utils';
 import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import { nanoid } from 'nanoid';
-import { FC, useMemo, useSyncExternalStore } from 'react';
+import { FC, MouseEventHandler, useMemo, useSyncExternalStore } from 'react';
 import { WorkspaceNumbersWrapper } from './styles';
 import { filter } from 'rxjs';
 import { decodeResult, decoders } from '@decipad/remote-computer-codec';
@@ -19,6 +19,9 @@ import { ShowMore } from 'libs/ui/src/icons';
 import { NavigationList } from 'libs/ui/src/modules/workspace/NavigationList/NavigationList';
 import { ItemAnchor } from 'libs/ui/src/modules/workspace/NavigationItem/styles';
 import { groupHeadingStyles } from '@decipad/ui';
+import { isElement } from '@udecode/plate-common';
+import { useToast } from '@decipad/toast';
+import { useComputer } from '@decipad/editor-hooks';
 
 type WorkspaceNumberProps = GraphqlWorkspaceNumber & {
   controller: EditorController;
@@ -43,6 +46,9 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
   name,
   encoding,
 }) => {
+  const toast = useToast();
+  const computer = useComputer();
+
   const setWorkspaceNumber = useNotebookWithIdState((s) => () => {
     s.setWorkspaceNumber(id);
   });
@@ -66,7 +72,19 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
         .some((c) => c.workspaceResultId === id)
   );
 
-  const onUseNumber = (): void => {
+  const onUseNumber: MouseEventHandler = (e): void => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const doesVariableNameExist = computer.getVarBlockId(name) != null;
+
+    if (doesVariableNameExist) {
+      toast.warning(
+        'A variable with this name already exists in the notebook.'
+      );
+      return;
+    }
+
     controller.apply({
       type: 'insert_node',
       node: {
@@ -152,3 +170,4 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     </WorkspaceNumbersWrapper>
   );
 };
+
