@@ -11,8 +11,9 @@ import {
 } from '../../primitives';
 import { viewportClampCalc } from '../../utils';
 import styled from '@emotion/styled';
+import { env } from '@decipad/client-env';
 
-const isDev = import.meta.env.DEV;
+const isDev = env.DEV;
 
 const styles = css({
   padding: viewportClampCalc(smallestMobile, 16, largestDesktop, 66, 'px'),
