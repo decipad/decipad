@@ -1,10 +1,11 @@
-import { p14Medium } from '@decipad/ui';
 import styled from '@emotion/styled';
 
 export const WorkspaceNumbersWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
+  paddingTop: 8,
+  paddingLeft: 8,
 
   svg: {
     width: '16px',
@@ -33,6 +34,4 @@ export const WorkspaceNumbersWrapper = styled.div({
       gap: '4px',
     },
   },
-
-  '> p': p14Medium,
 });

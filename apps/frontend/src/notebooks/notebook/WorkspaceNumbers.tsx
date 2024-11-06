@@ -18,6 +18,7 @@ import { Result } from '@decipad/language-interfaces';
 import { ShowMore } from 'libs/ui/src/icons';
 import { NavigationList } from 'libs/ui/src/modules/workspace/NavigationList/NavigationList';
 import { ItemAnchor } from 'libs/ui/src/modules/workspace/NavigationItem/styles';
+import { groupHeadingStyles } from '@decipad/ui';
 
 type WorkspaceNumberProps = GraphqlWorkspaceNumber & {
   controller: EditorController;
@@ -142,7 +143,7 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
 
   return (
     <WorkspaceNumbersWrapper>
-      <p>Workspace Data</p>
+      <p css={groupHeadingStyles}>Workspace Data</p>
       <NavigationList>
         {workspaceNumbers.map((props) => (
           <WorkspaceNumber {...props} controller={controller} />

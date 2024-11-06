@@ -191,7 +191,7 @@ const groupStyles = css({
   padding: '4px 0',
 });
 
-const groupHeadingStyles = css(p14Medium, {
+export const groupHeadingStyles = css(p14Medium, {
   color: cssVar('textSubdued'),
   padding: '4px 0',
   display: 'flex',
