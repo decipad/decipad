@@ -493,4 +493,3 @@ export const DataDrawerContainer: FC<{ workspaceId: string }> = ({
     </DataDrawerDragWrapper>
   );
 };
-

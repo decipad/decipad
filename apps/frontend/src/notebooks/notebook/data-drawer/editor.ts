@@ -10,6 +10,7 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_DATA_VIEW,
   ELEMENT_INTEGRATION,
   ELEMENT_SMART_REF,
@@ -295,7 +296,7 @@ export const useEditingDataDrawer = (
   }, [setSidebar, sidebar, codeEditor]);
 
   const block = useMemo(
-    () => findTopLevelEntry(controller, editingId),
+    () => controller.findNodeEntryById(editingId),
     [controller, editingId]
   );
 
@@ -303,7 +304,9 @@ export const useEditingDataDrawer = (
 
   const isResetting = useRef(false);
 
-  const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+  const [onCloseDataDrawer, onSetWorkspaceNumber] = useNotebookWithIdState(
+    (s) => [s.closeDataDrawer, s.setWorkspaceNumber] as const
+  );
 
   const resetBlockSelectionStore = () =>
     blockSelectionStore.set.selectedIds(new Set());
@@ -365,6 +368,9 @@ export const useEditingDataDrawer = (
       }
 
       htmlElement.scrollIntoView();
+    } else if (node.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
+      onSetWorkspaceNumber(node.workspaceResultId);
+      return;
     } else if (node.type === ELEMENT_INTEGRATION) {
       setSidebar({ type: 'integrations', blockId: node.id });
       return;
@@ -594,4 +600,3 @@ export const CREATING_VARIABLE_INITIAL_VALUE: DataDrawerEditorValue = [
     ],
   },
 ];
-

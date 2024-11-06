@@ -1,44 +1,38 @@
-import {
-  DataTabChildrenElement,
-  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-  ELEMENT_LAYOUT,
-  TopLevelValue,
-} from '@decipad/editor-types';
 import { EditorController } from '@decipad/notebook-tabs';
-import { assert, noop } from '@decipad/utils';
-import { isElement, TEditor, TOperation } from '@udecode/plate-common';
+import { noop } from '@decipad/utils';
+import { TEditor, TOperation } from '@udecode/plate-common';
 import { Subscription } from 'rxjs';
 import { Path } from 'slate';
 
-export const findTopLevelEntry = (
-  controller: EditorController,
-  blockId: string
-): [TopLevelValue | DataTabChildrenElement, Path] | undefined => {
-  for (const [index, topLevel] of controller.children.entries()) {
-    for (const [childIndex, child] of topLevel.children.entries()) {
-      if (!isElement(child)) continue;
+// export const findTopLevelEntry = (
+//   controller: EditorController,
+//   blockId: string
+// ): [TopLevelValue | DataTabChildrenElement, Path] | undefined => {
+//   for (const [index, topLevel] of controller.children.entries()) {
+//     for (const [childIndex, child] of topLevel.children.entries()) {
+//       if (!isElement(child)) continue;
 
-      if (child.type === ELEMENT_LAYOUT) {
-        for (const [colIndex, layoutChild] of child.children.entries()) {
-          if (layoutChild.id === blockId) {
-            return [layoutChild, [index, childIndex, colIndex]];
-          }
-        }
-      }
+//       if (child.type === ELEMENT_LAYOUT) {
+//         for (const [colIndex, layoutChild] of child.children.entries()) {
+//           if (layoutChild.id === blockId) {
+//             return [layoutChild, [index, childIndex, colIndex]];
+//           }
+//         }
+//       }
 
-      if (child.id === blockId) {
-        assert(
-          child.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT,
-          'You should not be editing these.'
-        );
+//       if (child.id === blockId) {
+//         assert(
+//           child.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT,
+//           'You should not be editing these.'
+//         );
 
-        return [child, [index, childIndex]];
-      }
-    }
-  }
+//         return [child, [index, childIndex]];
+//       }
+//     }
+//   }
 
-  return undefined;
-};
+//   return undefined;
+// };
 
 export const controllerProxy = (
   controller: EditorController,
@@ -53,7 +47,7 @@ export const controllerProxy = (
     // We must find it each time, because it could happen that the editor blocks,
     // have shifted around, and therefore wouldn't catch this
     //
-    const entry = findTopLevelEntry(controller, blockId);
+    const entry = controller.findNodeEntryById(blockId);
     if (entry == null) {
       return;
     }
@@ -84,7 +78,7 @@ export const controllerReverseProxy = <T extends TEditor>(
       return;
     }
 
-    const entry = findTopLevelEntry(controller, blockId);
+    const entry = controller.findNodeEntryById(blockId);
     if (entry == null) {
       return;
     }

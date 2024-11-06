@@ -16,6 +16,8 @@ import { decodeResult, decoders } from '@decipad/remote-computer-codec';
 import { NumberCatalogItemStyled } from 'libs/ui/src/modules/sidebar/NumberCatalog/NumberCatalogItem';
 import { Result } from '@decipad/language-interfaces';
 import { ShowMore } from 'libs/ui/src/icons';
+import { NavigationList } from 'libs/ui/src/modules/workspace/NavigationList/NavigationList';
+import { ItemAnchor } from 'libs/ui/src/modules/workspace/NavigationItem/styles';
 
 type WorkspaceNumberProps = GraphqlWorkspaceNumber & {
   controller: EditorController;
@@ -100,9 +102,11 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
   }
 
   return (
-    <NumberCatalogItemStyled variant="static" variableName={name}>
-      <ShowMore onClick={onUseNumber} />
-    </NumberCatalogItemStyled>
+    <ItemAnchor href="#" onClick={setWorkspaceNumber} level={0}>
+      <NumberCatalogItemStyled variant="static" variableName={name}>
+        <ShowMore onClick={onUseNumber} />
+      </NumberCatalogItemStyled>
+    </ItemAnchor>
   );
 };
 
@@ -138,13 +142,12 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
 
   return (
     <WorkspaceNumbersWrapper>
-      <p>Workspace Numbers</p>
-      <ul>
+      <p>Workspace Data</p>
+      <NavigationList>
         {workspaceNumbers.map((props) => (
           <WorkspaceNumber {...props} controller={controller} />
         ))}
-      </ul>
+      </NavigationList>
     </WorkspaceNumbersWrapper>
   );
 };
-

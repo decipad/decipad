@@ -284,8 +284,11 @@ const numberCatalogNonDraggableItemStyles = css(numberCatalogItemStyles, {
   // But we don't want to create a weird visual difference where,
   // one variant has a gap to the left and the other doesnt.
   marginLeft: '28px',
+  cursor: 'pointer',
 
   gridTemplateColumns: 'minmax(0, 1fr)',
+  paddingTop: 8,
+  paddingBottom: 8,
 
   '> span:first-of-type': {
     width: '100%',
@@ -322,4 +325,3 @@ const contentWrapperDraggable = css(contentWrapper, {
     color: cssVar('textSubdued'),
   },
 });
-
