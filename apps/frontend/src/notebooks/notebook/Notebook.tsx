@@ -156,6 +156,11 @@ export const Notebook: FC = () => {
               <Editor notebookId={notebookId} docsync={docsync} />
             </Suspense>
           }
+          /* even if this logic seems redundant please
+           * do not remove it because otherwise this will
+           * break newly created notebooks
+           */
+          shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
             <Suspense fallback={<NotebookListPlaceholder />}>
               {shouldRenderNavigationSidebar ? (
