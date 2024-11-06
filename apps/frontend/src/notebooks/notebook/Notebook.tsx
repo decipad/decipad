@@ -144,10 +144,7 @@ export const Notebook: FC = () => {
             </Suspense>
           }
           leftSidebar={
-            isFlagEnabled('NAV_SIDEBAR') &&
-            ['ADMIN', 'WRITE'].includes(
-              notebookMetaData?.getPadById?.myPermissionType || ''
-            ) ? (
+            isFlagEnabled('NAV_SIDEBAR') ? (
               <Suspense fallback={<NotebookListPlaceholder />}>
                 <NavigationSidebar {...props} />
               </Suspense>
