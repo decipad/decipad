@@ -24,8 +24,7 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { FC, useMemo } from 'react';
-import { Suspense, useCallback, useEffect } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   useInitializeResourceUsage,
