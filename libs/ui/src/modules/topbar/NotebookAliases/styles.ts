@@ -8,7 +8,10 @@ import {
   p14Medium,
   p14Regular,
 } from 'libs/ui/src/primitives';
-import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
+import {
+  deciOverflowXStyles,
+  defaultScrollbarWidth,
+} from 'libs/ui/src/styles/scrollbars';
 
 export const AliasesWrapper = styled.div(
   {
@@ -20,8 +23,9 @@ export const AliasesWrapper = styled.div(
     gap: '12px',
     backgroundColor: cssVar('backgroundMain'),
     borderRadius: '16px',
-    padding: '16px',
+    padding: `16px calc(16px - ${defaultScrollbarWidth}px) 16px 16px `,
     transition: 'max-height 0.2s ease-out',
+    scrollbarGutter: 'stable',
   },
   deciOverflowXStyles
 );
@@ -176,6 +180,7 @@ export const StyledContent = styled(Accordion.Content)({
 
   '&[data-state="closed"]': {
     animation: 'slideUp 200ms cubic-bezier(0.87, 0, 0.13, 1)',
+    display: 'none',
   },
 });
 
