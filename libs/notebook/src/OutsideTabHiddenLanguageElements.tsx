@@ -7,7 +7,6 @@ import type {
   PlateComponent,
   TabElement,
   DataTabWorkspaceResultElement,
-  DataTabValue,
 } from '@decipad/editor-types';
 import {
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
@@ -19,16 +18,12 @@ import {
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import type { PlateEditor } from '@udecode/plate-common';
-import {
-  Plate,
-  PlateContent,
-  getPlugin,
-  isElement,
-} from '@udecode/plate-common';
+import { Plate, getPlugin, isElement } from '@udecode/plate-common';
 import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumber } from './WorkspaceNumber';
 import { EditorController } from '@decipad/notebook-tabs';
-import { Editable, Slate } from 'slate-react';
+import { Editable, ReactEditor, Slate } from 'slate-react';
+import { BaseEditor } from 'slate';
 
 export interface OutsideTabHiddenLanguageElementsProps {
   controller: EditorController;
@@ -69,29 +64,32 @@ const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
   return null;
 };
 
-const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
-  dataTabEditor,
-}) => {
+const DataTabElements: FC<{
+  dataTabEditor: EditorController['dataTabEditor'];
+}> = ({ dataTabEditor }) => {
   return (
-    <Slate
-      initialValue={[]}
-      editor={dataTabEditor}
-      renderElement={({ element, attributes, children }) => {
-        if (element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
-          return <div {...attributes}>{children}</div>;
-        }
-        return (
-          <div {...attributes}>
-            <WorkspaceNumber
-              workspaceNumberElement={element as DataTabWorkspaceResultElement}
-            >
-              {children}
-            </WorkspaceNumber>
-          </div>
-        );
-      }}
-    >
-      <Editable />
+    <Slate initialValue={[]} editor={dataTabEditor as BaseEditor & ReactEditor}>
+      <Editable
+        renderElement={({ element, attributes, children }) => {
+          if (
+            'type' in element &&
+            element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT
+          ) {
+            return <div {...attributes}>{children}</div>;
+          }
+          return (
+            <div {...attributes}>
+              <WorkspaceNumber
+                workspaceNumberElement={
+                  element as DataTabWorkspaceResultElement
+                }
+              >
+                {children}
+              </WorkspaceNumber>
+            </div>
+          );
+        }}
+      />
     </Slate>
   );
 };

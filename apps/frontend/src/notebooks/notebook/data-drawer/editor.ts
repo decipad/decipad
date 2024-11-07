@@ -435,6 +435,7 @@ export const useEditingDataDrawer = (
     };
   }, [
     setSidebar,
+    onSetWorkspaceNumber,
     codeEditor,
     controller,
     block,
