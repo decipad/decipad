@@ -143,4 +143,3 @@ export const OutsideTabHiddenLanguageElements: FC<
     </div>
   );
 };
-

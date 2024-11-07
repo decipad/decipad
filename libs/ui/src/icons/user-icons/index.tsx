@@ -84,4 +84,3 @@ export { Virus } from './Virus';
 export { Wallet } from './Wallet';
 export { Wheat } from './Wheat';
 export { World } from './World';
-

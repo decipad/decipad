@@ -170,4 +170,3 @@ export const WorkspaceNumbers: FC<WorkspaceNumbersProps> = ({
     </WorkspaceNumbersWrapper>
   );
 };
-

@@ -106,4 +106,3 @@ export const normalizeCurried =
 
     editor.setNormalizing(true);
   };
-

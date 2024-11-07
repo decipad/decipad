@@ -95,4 +95,3 @@ export const groupByTab = (items: CatalogItems): CatalogGroups => {
     return sortGroup(acc);
   }, {});
 };
-

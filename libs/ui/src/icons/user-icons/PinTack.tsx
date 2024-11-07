@@ -17,4 +17,3 @@ export const PinTack = (props: SVGProps<SVGSVGElement>) => {
     </svg>
   );
 };
-

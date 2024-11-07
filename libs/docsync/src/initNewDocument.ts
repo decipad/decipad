@@ -79,4 +79,3 @@ function getTabContent(): MyValue {
   }
   return [{ type: 'p', id: nanoid(), children: [{ text: '' }] }];
 }
-

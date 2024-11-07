@@ -223,4 +223,3 @@ export const Notebook: FC = () => {
 };
 
 export default Notebook;
-

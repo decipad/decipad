@@ -8,4 +8,3 @@ ${Array.from(envVars)
 };`;
   return `${processString}\n\n${js}`;
 };
-
