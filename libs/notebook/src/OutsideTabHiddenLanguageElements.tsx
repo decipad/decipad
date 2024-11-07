@@ -28,6 +28,7 @@ import {
 import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumber } from './WorkspaceNumber';
 import { EditorController } from '@decipad/notebook-tabs';
+import { Editable, Slate } from 'slate-react';
 
 export interface OutsideTabHiddenLanguageElementsProps {
   controller: EditorController;
@@ -72,7 +73,8 @@ const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
   dataTabEditor,
 }) => {
   return (
-    <Plate<DataTabValue>
+    <Slate
+      initialValue={[]}
       editor={dataTabEditor}
       renderElement={({ element, attributes, children }) => {
         if (element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
@@ -89,8 +91,8 @@ const DataTabElements: FC<{ dataTabEditor: PlateEditor<DataTabValue> }> = ({
         );
       }}
     >
-      <PlateContent />
-    </Plate>
+      <Editable />
+    </Slate>
   );
 };
 
@@ -141,3 +143,4 @@ export const OutsideTabHiddenLanguageElements: FC<
     </div>
   );
 };
+
