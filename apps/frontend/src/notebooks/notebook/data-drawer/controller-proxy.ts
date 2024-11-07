@@ -120,4 +120,3 @@ export const controllerReverseProxy = <T extends TEditor>(
     });
   });
 };
-
