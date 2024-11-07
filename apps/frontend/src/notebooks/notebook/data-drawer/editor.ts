@@ -3,7 +3,9 @@ import {
   createAutoCompleteMenuPlugin,
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
+import { Path } from 'slate';
 import {
+  AnyElement,
   CodeLineV2Element,
   DataTabChildrenElement,
   ELEMENT_CODE_LINE,
@@ -35,11 +37,7 @@ import { DataDrawerEditingComponent } from './editor-components';
 import { DataDrawerEditorValue } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { RefObject, useEffect, useState, useMemo, useRef } from 'react';
-import {
-  controllerProxy,
-  controllerReverseProxy,
-  findTopLevelEntry,
-} from './controller-proxy';
+import { controllerProxy, controllerReverseProxy } from './controller-proxy';
 import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
@@ -214,7 +212,7 @@ export const createDataDrawerEditor = (
 
 const insertEditingBlock = (
   codeEditor: PlateEditor<DataDrawerEditorValue>,
-  block: ReturnType<typeof findTopLevelEntry>,
+  block: [AnyElement, Path],
   apply: (op: TOperation) => void
 ): Error | undefined => {
   if (block == null) {
