@@ -38,8 +38,8 @@ import {
   icons,
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
+import { dequal } from '@decipad/utils';
 import { useIntegration } from '../hooks/useIntegration';
-import { isEqual } from 'lodash';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -67,7 +67,7 @@ export const IntegrationBlock: PlateComponent = ({
       return;
     }
     onRefreshRef.current = onRefresh;
-    if (isEqual(filtersRef.current, element.filters)) {
+    if (dequal(filtersRef.current, element.filters)) {
       return;
     }
     filtersRef.current = element.filters;
