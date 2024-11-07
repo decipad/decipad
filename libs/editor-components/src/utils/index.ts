@@ -14,4 +14,3 @@ export * from './toVar';
 export * from './useDnd';
 export * from './validateItemAndGetFile';
 export const catalogDebounceTimeMs = 1_000;
-

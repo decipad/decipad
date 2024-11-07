@@ -162,7 +162,6 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      {...turnIntoProps}
       {...attributes}
       dependencyId={lineId}
       isCentered={true}
@@ -329,4 +328,3 @@ export const CodeLineV2Code: PlateComponent = ({
     </span>
   );
 };
-

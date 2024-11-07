@@ -44,4 +44,3 @@ export const Callout: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-

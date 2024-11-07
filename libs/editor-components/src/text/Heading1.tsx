@@ -14,4 +14,3 @@ export const Heading1: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-

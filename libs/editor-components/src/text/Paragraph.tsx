@@ -88,7 +88,6 @@ export const Paragraph: PlateComponent = ({
         visible: showAiPanel,
         toggle: toggleAiPanel,
       }}
-      {...turnIntoProps}
       {...attributes}
     >
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
@@ -122,4 +121,3 @@ export const Paragraph: PlateComponent = ({
     </DraggableBlock>
   );
 };
-
