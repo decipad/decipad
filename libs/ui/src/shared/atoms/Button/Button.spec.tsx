@@ -116,4 +116,3 @@ describe('with an href', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '');
   });
 });
-
