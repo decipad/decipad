@@ -102,7 +102,7 @@ export const HelperIcon = styled.span({
   width: 12,
   height: 12,
   verticalAlign: '-10%',
-  backgroundColor: cssVar('backgroundHeavy'),
+  backgroundColor: cssVar('backgroundDefault'),
   color: cssVar('textDefault'),
   borderRadius: 4,
 });
@@ -121,7 +121,7 @@ export const StyledItem = styled(Accordion.Item)({
   },
 
   '&[data-state="open"]': {
-    backgroundColor: cssVar('backgroundHeavy'),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 
@@ -131,7 +131,7 @@ export const StyledHeaderContainer = styled.div({
   alignItems: 'center',
   gap: '8px',
   width: '100%',
-  padding: '12px 16px',
+  padding: '4px',
   borderRadius: 6,
   justifyContent: 'space-between',
   userSelect: 'none',
@@ -145,7 +145,7 @@ export const StyledHeaderContainer = styled.div({
   },
 
   '&:hover': {
-    backgroundColor: cssVar('backgroundHeavy'),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 
   '[data-state="open"] &': {
@@ -197,8 +197,8 @@ export const AccordionChevron = styled.div({
 });
 
 export const AvatarContainer = styled.div({
-  width: '28px',
-  height: '28px',
+  width: '20px',
+  height: '20px',
 });
 
 export const EventDataItem = styled.div({
