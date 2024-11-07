@@ -23,6 +23,7 @@ import {
 } from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import * as Styled from './styles';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface ServicesProps {
   readonly workspaceId: string;
@@ -100,6 +101,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         icon={<ThumbnailNotion />}
         title="Notion"
         description="Work with Notion Databases at the speed of thought!"
+        variant="modal"
         onClick={() => {
           track({
             segmentEvent: {
@@ -114,14 +116,17 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           OnConnectIntegration('notion');
         }}
       />
-      <IntegrationItem
-        icon={<ThumbnailGoogleSheet />}
-        title="Google Sheets"
-        description="Effortlessly use your spreadsheet inside Decipad!"
-        onClick={() => {
-          OnConnectIntegration('gsheets');
-        }}
-      />
+      {isFlagEnabled('GOOGLE_SHEETS_INTEGRATION') && (
+        <IntegrationItem
+          icon={<ThumbnailGoogleSheet />}
+          title="Google Sheets"
+          description="Effortlessly use your spreadsheet inside Decipad!"
+          variant="modal"
+          onClick={() => {
+            OnConnectIntegration('gsheets');
+          }}
+        />
+      )}
       {filteredDataSources.length > 0 && (
         <>
           <Styled.Title>Existing connections</Styled.Title>
@@ -130,6 +135,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
               icon={IconMap[externalDataSource.provider]}
               title={externalDataSource.name}
               description={''}
+              variant="modal"
               onClick={() => {}}
               onEdit={() => {
                 OnAuth(externalDataSource);
