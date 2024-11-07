@@ -70,7 +70,6 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
-import { useTurnIntoProps } from './useTurnIntoProps';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -126,8 +125,6 @@ export const CodeLineV2: PlateComponent = ({
           }),
     [editor, element, isReadOnly, lineResult]
   );
-
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
 
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
@@ -332,3 +329,4 @@ export const CodeLineV2Code: PlateComponent = ({
     </span>
   );
 };
+
