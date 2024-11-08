@@ -74,7 +74,6 @@ const DataTabElements: FC<{
     >
       <Editable
         renderElement={({ element, attributes, children }) => {
-          debugger;
           if (
             'type' in element &&
             element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT
@@ -145,4 +144,3 @@ export const OutsideTabHiddenLanguageElements: FC<
     </div>
   );
 };
-
