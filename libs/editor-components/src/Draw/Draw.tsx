@@ -6,7 +6,7 @@ import type {
 import { ELEMENT_DRAW, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { Draw as UIDraw } from '../../editor-components/src/plate-ui/draw';
+import { Draw as UIDraw } from '../plate-ui/draw';
 import cloneDeep from 'lodash/cloneDeep';
 import type { MutableRefObject } from 'react';
 import { useCallback, useRef, useState } from 'react';
@@ -72,3 +72,4 @@ export const Draw: PlateComponent = ({ element, attributes, className }) => {
     />
   );
 };
+

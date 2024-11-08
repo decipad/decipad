@@ -16,9 +16,11 @@ export * from './InteractiveParagraph';
 export * from './Layout';
 export * from './Media/Image';
 export * from './Media/MediaEmbed';
+export * from './Draw';
 export * from './Metric';
 export * from './NavigationSidebar';
 export * from './plate-ui';
 export * from './SubmitForm/SubmitForm';
 export * from './text';
 export * from './utils';
+
