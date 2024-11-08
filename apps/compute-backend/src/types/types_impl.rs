@@ -226,6 +226,18 @@ impl DeciResult {
     }
 }
 
+impl std::iter::Sum for DeciResult {
+    fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(DeciResult::Fraction(0, 1), |a, b| a + b)
+    }
+}
+
+impl<'a> std::iter::Sum<&'a DeciResult> for DeciResult {
+    fn sum<I: Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(DeciResult::Fraction(0, 1), |a, b| &a + b)
+    }
+}
+
 impl Add for DeciResult {
     type Output = DeciResult;
     fn add(self, other: DeciResult) -> DeciResult {
