@@ -25,11 +25,11 @@ import {
   useDropColumn,
   useTableActions,
 } from '.';
-import { DRAG_ITEM_COLUMN } from '../contexts/TableDndContext';
 import { sanitizeColumnDropDirection } from '../utils';
 import { useDragColumn } from './useDragColumn';
 import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
 import { useNormalizeTableHeaderAggregation } from './useNormalizeTableHeaderAggregation';
+import { DRAG_ITEM_COLUMN } from '@decipad/editor-utils';
 
 export interface UseTableHeaderCellResult {
   readOnly: boolean;
@@ -137,3 +137,4 @@ export const useTableHeaderCell = (
     100
   )[0];
 };
+

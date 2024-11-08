@@ -1,10 +1,14 @@
 import { useContext } from 'react';
 import { useDrop } from 'react-dnd';
-import type { MyEditor, MyElement } from '@decipad/editor-types';
+import type {
+  ColumnDndDirection,
+  DragColumnItem,
+  MyEditor,
+  MyElement,
+} from '@decipad/editor-types';
 
-import { getHoverDirection } from '../utils';
-import type { ColumnDndDirection, DragColumnItem } from '../types';
-import { DRAG_ITEM_COLUMN, TableDndContext } from '../contexts/TableDndContext';
+import { DRAG_ITEM_COLUMN, getHoverDirection } from '@decipad/editor-utils';
+import { TableDndContext } from '@decipad/react-contexts';
 
 interface CollectedProps {
   isOver: boolean;

@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { useMyEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartCell } from './onDragStartSmartCell';
 import type { SmartProps } from '../../types';
-import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
+import { useOnDragEnd } from '../../../utils/useDnd';
 import { useComputer } from '@decipad/editor-hooks';
 
 const emptyCellStyles = css({
@@ -55,3 +55,4 @@ export const SmartCell: FC<SmartProps> = ({
     />
   );
 };
+

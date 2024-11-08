@@ -1,9 +1,13 @@
-import type { MyReactEditor, TableHeaderElement } from '@decipad/editor-types';
+import type {
+  ColumnDndDirection,
+  DragColumnItem,
+  MyReactEditor,
+  TableHeaderElement,
+} from '@decipad/editor-types';
 import type { DropTargetMonitor } from 'react-dnd';
 import type { TElement } from '@udecode/plate-common';
 import { toDOMNode } from '@udecode/plate-common';
 import type { MutableRefObject } from 'react';
-import type { ColumnDndDirection, DragColumnItem } from '../types';
 
 export interface GetHoverDirectionOptions {
   dragItem?: DragColumnItem | TableHeaderElement;
@@ -56,3 +60,4 @@ export const getHoverDirection = (
 
   return undefined;
 };
+

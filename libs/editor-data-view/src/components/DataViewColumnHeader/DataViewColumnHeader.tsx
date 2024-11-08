@@ -1,27 +1,34 @@
 import {
   useComputer,
+  useDragColumn,
   useNodePath,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
-import { isCellAlignRight } from '@decipad/editor-table';
 import type {
   DataViewElement,
   PlateComponent,
   TableCellType,
 } from '@decipad/editor-types';
-import { ELEMENT_DATA_VIEW_TH, useMyEditorRef } from '@decipad/editor-types';
-import { assertElementType, getNodeEntrySafe } from '@decipad/editor-utils';
+import {
+  DRAG_ITEM_DATAVIEW_COLUMN,
+  ELEMENT_DATA_VIEW_TH,
+  useMyEditorRef,
+} from '@decipad/editor-types';
+import {
+  assertElementType,
+  getNodeEntrySafe,
+  isCellAlignRight,
+} from '@decipad/editor-utils';
 import { availableAggregations as getAvailableAggregations } from '@decipad/language-aggregations';
 import { useDeepMemo } from '@decipad/react-utils';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
-import { DRAG_ITEM_DATAVIEW_COLUMN } from 'libs/editor-table/src/contexts/TableDndContext';
-import { useDragColumn } from 'libs/editor-table/src/hooks/useDragColumn';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useContext, useMemo, useRef } from 'react';
 import { Path } from 'slate';
 import { useDataViewActions, useDropColumn } from '../../hooks';
 import { useDataViewNormalizeColumnHeader } from '../../hooks/useDataViewNormalizeColumnHeader';
 import { useDataViewContext } from '../DataViewContext';
 import { availableRoundings } from './availableRoundings';
+import { TableDndContext } from '@decipad/react-contexts';
 
 export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   attributes,
@@ -36,11 +43,16 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   const path = useNodePath(element);
 
   const { columns } = useDataViewContext();
+
+  const tableDnd = useContext(TableDndContext);
+
   const { dragSource, dragPreview } = useDragColumn(
     editor,
     element,
-    DRAG_ITEM_DATAVIEW_COLUMN
+    DRAG_ITEM_DATAVIEW_COLUMN,
+    tableDnd.onCellDragEnd
   );
+
   const actualPath = overridePath ?? path;
   const dataView: DataViewElement | undefined = useMemo(() => {
     const dataViewPath = actualPath && Path.parent(Path.parent(actualPath));
@@ -143,3 +155,4 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     </UIDataViewColumnHeader>
   );
 };
+

@@ -1,5 +1,4 @@
 import { type FC } from 'react';
-import { isCellAlignRight } from 'libs/editor-table/src/components';
 import type { Result } from '@decipad/language-interfaces';
 import type {
   AggregationKind,
@@ -8,6 +7,7 @@ import type {
   SmartProps,
 } from '../../types';
 import type { Element as GroupElement } from '../../utils/types';
+import { isCellAlignRight } from '@decipad/editor-utils';
 
 interface DataViewDataGroupElementProps {
   element: GroupElement<DataGroup>;
@@ -76,3 +76,4 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
     />
   );
 };
+

@@ -1,12 +1,12 @@
-import type { ColumnDndDirection, DragColumnItem } from '@decipad/editor-table';
-import { findSwappableColumns, getHoverDirection } from '@decipad/editor-table';
-import type {
-  DataViewElement,
-  MyEditor,
-  MyElement,
+import {
+  DRAG_ITEM_DATAVIEW_COLUMN,
+  type ColumnDndDirection,
+  type DataViewElement,
+  type DragColumnItem,
+  type GoodToDragColumns,
+  type MyEditor,
+  type MyElement,
 } from '@decipad/editor-types';
-import type { GoodToDragColumns } from 'libs/editor-table/src/contexts/TableDndContext';
-import { DRAG_ITEM_DATAVIEW_COLUMN } from 'libs/editor-table/src/contexts/TableDndContext';
 import type { MutableRefObject } from 'react';
 import { useState, useMemo } from 'react';
 import type { ConnectDropTarget } from 'react-dnd';
@@ -14,6 +14,7 @@ import { useDrop } from 'react-dnd';
 import { dndStore } from '@udecode/plate-dnd';
 import { findNodePath } from '@udecode/plate-common';
 import { useDataViewActions } from './useDataViewActions';
+import { findSwappableColumns, getHoverDirection } from '@decipad/editor-utils';
 
 interface CollectedProps {
   isOver: boolean;
@@ -28,11 +29,10 @@ export const useDropColumn = (
   column: MyElement,
   columnHeaderRef: MutableRefObject<HTMLTableCellElement | null>,
   columnType: GoodToDragColumns = DRAG_ITEM_DATAVIEW_COLUMN
-): [CollectedProps, ConnectDropTarget, 'left' | 'right' | undefined] => {
+): [CollectedProps, ConnectDropTarget, ColumnDndDirection] => {
   const { onMoveColumn } = useDataViewActions(editor, table);
-  const [hoverDirection, setHoverDirection] = useState<
-    'left' | 'right' | undefined
-  >(undefined);
+  const [hoverDirection, setHoverDirection] =
+    useState<ColumnDndDirection>(undefined);
 
   const tablePath = useMemo(
     () => table && findNodePath(editor, table),

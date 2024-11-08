@@ -1,9 +1,8 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Result } from '@decipad/language-interfaces';
-import type { MyEditor } from '@decipad/editor-types';
+import { DRAG_SMART_CELL, type MyEditor } from '@decipad/editor-types';
 import { setSlateFragment } from '@decipad/editor-utils';
 import type { DragEvent } from 'react';
-import { DRAG_SMART_CELL } from '@decipad/editor-plugins';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import { formatResult } from '@decipad/format';
 
@@ -35,3 +34,4 @@ export const onDragStartSmartCell =
 
     e.dataTransfer.dropEffect = 'copy';
   };
+

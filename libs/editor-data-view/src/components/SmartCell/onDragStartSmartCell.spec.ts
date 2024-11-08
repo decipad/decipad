@@ -2,8 +2,8 @@ import { beforeEach, expect, describe, it, vi } from 'vitest';
 import type React from 'react';
 import { DeciNumber } from '@decipad/number';
 import { dndPreviewActions } from '@decipad/react-contexts';
-import { DRAG_SMART_CELL } from '@decipad/editor-plugins';
 import { onDragStartSmartCell } from './onDragStartSmartCell';
+import { DRAG_SMART_CELL } from '@decipad/editor-types';
 
 vi.mock('@udecode/plate-common', async (requireActual) => ({
   ...((await requireActual()) as object),
@@ -61,3 +61,4 @@ describe('onDragStartSmartCell', () => {
     expect(dndPreviewActions.previewText).toHaveBeenCalledWith('2');
   });
 });
+

@@ -9,3 +9,4 @@ export function getEmptyImage(): HTMLImageElement {
 
   return emptyImage;
 }
+

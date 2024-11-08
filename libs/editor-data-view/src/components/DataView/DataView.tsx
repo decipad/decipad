@@ -1,4 +1,3 @@
-import { DraggableBlock } from '@decipad/editor-components';
 import {
   useComputer,
   useIsBeingComputed,
@@ -25,6 +24,7 @@ import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
 import { DataViewContextProvider } from '../DataViewContext';
 import { DataViewData } from '../DataViewData';
+import { DraggableBlock } from '../../../block-management';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -184,3 +184,4 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     </DraggableBlock>
   );
 };
+

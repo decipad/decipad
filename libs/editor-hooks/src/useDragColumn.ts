@@ -1,26 +1,24 @@
 import type {
   DataViewHeader,
+  GoodToDragColumns,
   MyEditor,
   TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { useDragNode } from '@udecode/plate-dnd';
-import { getEmptyImage } from '@decipad/ui';
-import { useContext, useMemo } from 'react';
-import type { GoodToDragColumns } from '../contexts/TableDndContext';
-import { TableDndContext } from '../contexts/TableDndContext';
+import { UseDragNodeOptions, useDragNode } from '@udecode/plate-dnd';
+import { useMemo } from 'react';
+import { getEmptyImage } from '@decipad/editor-utils';
 
 export const useDragColumn = (
   editor: MyEditor,
   element: TableHeaderElement | TableCellElement | DataViewHeader,
-  elementType: GoodToDragColumns
+  elementType: GoodToDragColumns,
+  onCellDragEnd: UseDragNodeOptions['end']
 ) => {
-  const tableDnd = useContext(TableDndContext);
-
   const [{ isDragging }, dragSource, dragPreview] = useDragNode(editor, {
     id: element.id ?? '',
     type: elementType,
-    end: tableDnd.onCellDragEnd,
+    end: onCellDragEnd,
   });
 
   dragPreview(getEmptyImage(), { captureDraggingState: true });
@@ -30,3 +28,4 @@ export const useDragColumn = (
     [isDragging, dragSource, dragPreview]
   );
 };
+

@@ -22,5 +22,6 @@ export * from './NavigationSidebar';
 export * from './plate-ui';
 export * from './SubmitForm/SubmitForm';
 export * from './Widgets';
+export * from './DataView';
 export * from './text';
 export * from './utils';

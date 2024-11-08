@@ -21,6 +21,7 @@ export * from './slashCommands';
 export * from './subscription-plans';
 export * from './utils';
 export * from './value';
+export * from './dndTypes';
 export type { BasePlotProps } from './value';
 export { markKinds };
 
@@ -52,3 +53,4 @@ export type AvailableSwatchColor =
   | 'Malibu';
 
 export type EditorSidebarTab = 'variable' | 'block' | 'format';
+
