@@ -93,7 +93,7 @@ impl PartialOrd for DeciDate {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub enum DeciResult {
     Boolean(bool),
     String(String),
@@ -106,6 +106,7 @@ pub enum DeciResult {
     Range(Vec<DeciResult>),
     Row(Row),
     TypeError,
+    #[default]
     Pending,
     Function {
         name: String,
@@ -134,6 +135,16 @@ impl DeciResult {
         })
     }
 }
+
+//impl DeciResult {
+//    pub fn as_f64(&self) -> Option<f64> {
+//        Some(match self {
+//            DeciResult::Fraction(n, d) => (*n as f64) / (*d as f64),
+//            DeciResult::ArbitraryFraction(n, d) => {}
+//            _ => return None,
+//        })
+//    }
+//}
 
 impl Into<DeciResult> for DeciDate {
     fn into(self) -> DeciResult {
