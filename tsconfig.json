@@ -87,7 +87,6 @@
       "@decipad/editor-table": ["libs/editor-table/src/index.ts"],
       "@decipad/editor-types": ["libs/editor-types/src/index.ts"],
       "@decipad/editor-utils": ["libs/editor-utils/src/index.ts"],
-      "@decipad/editor-variable-def": ["libs/editor-variable-def/src/index.ts"],
       "@decipad/email-templates": ["emails/src/index.tsx"],
       "@decipad/emails": ["libs/emails/src/index.ts"],
       "@decipad/eslint-config-decipad": ["libs/eslint-config-decipad/index.js"],

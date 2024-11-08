@@ -72,4 +72,3 @@ export const Draw: PlateComponent = ({ element, attributes, className }) => {
     />
   );
 };
-
