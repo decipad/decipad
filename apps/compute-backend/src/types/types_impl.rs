@@ -343,7 +343,7 @@ impl<'a, 'b> Add<&'b DeciResult> for &'a DeciResult {
                     .map(|(a, b)| a + b)
                     .collect(),
             ),
-            _ => panic!("Cannot add these types"),
+            (a, b) => panic!("Cannot add these types - ({:?} & {:?})", a, b),
         }
     }
 }
