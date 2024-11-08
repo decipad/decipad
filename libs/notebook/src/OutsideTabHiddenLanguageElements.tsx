@@ -65,12 +65,16 @@ const RenderElement: FC<{ element: MyNode; editor: MyEditor }> = ({
 };
 
 const DataTabElements: FC<{
-  dataTabEditor: EditorController['dataTabEditor'];
-}> = ({ dataTabEditor }) => {
+  controller: EditorController;
+}> = ({ controller }) => {
   return (
-    <Slate initialValue={[]} editor={dataTabEditor as BaseEditor & ReactEditor}>
+    <Slate
+      initialValue={controller.dataTabEditor.children}
+      editor={controller.dataTabEditor as BaseEditor & ReactEditor}
+    >
       <Editable
         renderElement={({ element, attributes, children }) => {
+          debugger;
           if (
             'type' in element &&
             element.type !== ELEMENT_DATA_TAB_WORKSPACE_RESULT
@@ -127,7 +131,7 @@ export const OutsideTabHiddenLanguageElements: FC<
 
   return (
     <div css={outsideTabContainerStyles}>
-      <DataTabElements dataTabEditor={controller.dataTabEditor} />
+      <DataTabElements controller={controller} />
       {otherTabs.map(
         (tab) =>
           tab.type === ELEMENT_TAB && (
@@ -141,3 +145,4 @@ export const OutsideTabHiddenLanguageElements: FC<
     </div>
   );
 };
+
