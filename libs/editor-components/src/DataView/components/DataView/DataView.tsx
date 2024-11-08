@@ -184,4 +184,3 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     </DraggableBlock>
   );
 };
-

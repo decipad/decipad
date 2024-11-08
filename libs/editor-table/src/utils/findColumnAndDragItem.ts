@@ -23,4 +23,3 @@ export const findColumnAndDragItem = (
 
   return { column, dragItem, swapCtx };
 };
-

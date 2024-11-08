@@ -9,4 +9,3 @@ export const createDrawPlugin = createMyPluginFactory({
   isVoid: true,
   component: LazyDraw,
 });
-

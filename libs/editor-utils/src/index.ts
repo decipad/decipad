@@ -72,4 +72,3 @@ export * from './getHoverDirection';
 export * from './findSwappableColumns';
 export * from './isCellAlignRight';
 export * from './getEmptyImage';
-

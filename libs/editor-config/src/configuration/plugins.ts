@@ -245,4 +245,3 @@ export const plugins = ({
       components,
     }
   );
-

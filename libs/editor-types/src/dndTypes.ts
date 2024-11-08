@@ -11,4 +11,3 @@ export const DRAG_ITEM_COLUMN = 'column';
 export const DRAG_ITEM_DATAVIEW_COLUMN = 'DataViewColumn';
 
 export const DRAG_SMART_CELL = 'smart-cell';
-

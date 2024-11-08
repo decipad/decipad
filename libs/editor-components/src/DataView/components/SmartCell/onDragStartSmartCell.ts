@@ -34,4 +34,3 @@ export const onDragStartSmartCell =
 
     e.dataTransfer.dropEffect = 'copy';
   };
-

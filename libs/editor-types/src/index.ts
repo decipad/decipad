@@ -53,4 +53,3 @@ export type AvailableSwatchColor =
   | 'Malibu';
 
 export type EditorSidebarTab = 'variable' | 'block' | 'format';
-

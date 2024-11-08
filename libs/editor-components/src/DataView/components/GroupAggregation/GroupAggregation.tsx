@@ -45,4 +45,3 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
     />
   ) : null;
 };
-

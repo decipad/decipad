@@ -61,4 +61,3 @@ describe('onDragStartSmartCell', () => {
     expect(dndPreviewActions.previewText).toHaveBeenCalledWith('2');
   });
 });
-

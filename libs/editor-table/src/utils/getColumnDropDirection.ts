@@ -19,4 +19,3 @@ export const getColumnDropDirection = (
 
   return dropLine.direction;
 };
-

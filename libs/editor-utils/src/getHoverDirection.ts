@@ -60,4 +60,3 @@ export const getHoverDirection = (
 
   return undefined;
 };
-

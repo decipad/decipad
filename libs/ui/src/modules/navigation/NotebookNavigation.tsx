@@ -186,4 +186,3 @@ export const NotebookNavigation: FC<NotebookNavigationProps> = ({
     </>
   );
 };
-

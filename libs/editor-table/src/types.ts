@@ -25,4 +25,3 @@ export interface TableInfo {
   headers: TableHeaderElement[];
   rowCount: number;
 }
-

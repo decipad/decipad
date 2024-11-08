@@ -9,7 +9,7 @@ import {
   DRAG_ITEM_COLUMN,
   DRAG_ITEM_DATAVIEW_COLUMN,
   DragColumnItem,
-} from '@decipad/editor-utils';
+} from '@decipad/editor-types';
 
 export const DndPreview = () => {
   const editor = useEditorRef();
@@ -68,4 +68,3 @@ export const DndPreview = () => {
     </>
   );
 };
-

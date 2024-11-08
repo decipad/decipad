@@ -31,4 +31,3 @@ export const TableDndContext = createContext<TableDndContextValue>({
   onCellDragEnd() {},
   columnDropLine: null,
 });
-

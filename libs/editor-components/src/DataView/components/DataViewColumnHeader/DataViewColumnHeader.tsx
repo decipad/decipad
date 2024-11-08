@@ -155,4 +155,3 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     </UIDataViewColumnHeader>
   );
 };
-

@@ -311,4 +311,3 @@ function getDragLayerStyles(
     zIndex: '10',
   });
 }
-
