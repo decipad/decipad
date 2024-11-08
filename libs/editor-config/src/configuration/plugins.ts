@@ -1,6 +1,5 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import { ClientEventContextType } from '@decipad/client-events';
-import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
   createCrossBlockSelection,
@@ -60,6 +59,7 @@ import {
   createCodeLineCodeTextPlugin,
   createAutoFormatCodeLinePlugin,
   createCrashingBlock,
+  createDataViewPlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -245,3 +245,4 @@ export const plugins = ({
       components,
     }
   );
+

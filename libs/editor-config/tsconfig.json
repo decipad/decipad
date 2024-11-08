@@ -38,9 +38,6 @@
       "path": "../editor-utils"
     },
     {
-      "path": "../editor-data-view"
-    },
-    {
       "path": "../editor-integrations"
     }
   ]

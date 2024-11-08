@@ -1,4 +1,4 @@
-import { createMigrateDataviewPlugin } from '@decipad/editor-plugins';
+import { createMigrateDataviewPlugin } from '../../Migrations';
 import { createEventInterceptorPluginFactory } from '@decipad/editor-plugin-factories';
 import {
   ELEMENT_DATA_VIEW,
@@ -12,9 +12,9 @@ import {
   DataViewCaption,
   DataViewColumnHeader,
   DataViewColumnHeaderRow,
-} from '../components';
-import { createNormalizeDataViewHeaderAggregationPlugin } from './createNormalizeDataViewHeaderAggregationPlugin';
+} from '@decipad/editor-components';
 import { createNormalizeDataViewPlugin } from './createNormalizeDataViewPlugin';
+import { createNormalizeDataViewHeaderAggregationPlugin } from './createNormalizeDataViewHeaderAggregationPlugin';
 
 export const createDataViewPlugin = createPluginFactory({
   key: ELEMENT_DATA_VIEW,
@@ -47,3 +47,4 @@ export const createDataViewPlugin = createPluginFactory({
     createMigrateDataviewPlugin(),
   ],
 });
+

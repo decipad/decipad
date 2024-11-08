@@ -13,9 +13,9 @@ import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { SmartCell } from '../SmartCell';
-import { getAggregationShortName } from '../../../../language-aggregations/src/aggregations';
 import { DataViewTableHeader } from '../DataViewTableHeader/DataViewTableHeader';
 import { Unknown } from '@decipad/language-interfaces';
+import { getAggregationShortName } from '@decipad/language-aggregations';
 
 export interface DataViewLayoutProps {
   element: DataViewElement;
@@ -171,3 +171,4 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     </>
   );
 };
+
