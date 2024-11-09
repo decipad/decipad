@@ -9,7 +9,7 @@
   },
   "api": {
     "type": "openapi",
-    "url": "http://localhost/openapi.yaml"
+    "url": "http://localhost:3000/openapi.yaml"
   },
   "logo_url": "https://s.gravatar.com/avatar/564a22726378045a4453d1f7c803b581?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fte.png",
   "contact_email": "support@decipad.com",
