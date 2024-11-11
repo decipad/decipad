@@ -10,8 +10,16 @@ import {
   DeciType,
   Kind,
 } from './wasm/compute_backend';
-import { serializeResult, deserializeResult } from './serializableResult';
+import {
+  serializeResult,
+  deserializeResult,
+  getDeserializeResultArg,
+} from './serializableResult';
 import { Specificity } from 'libs/language-interfaces/src/Time';
+import {
+  encodeResultToBuffer,
+  decodeResultBuffer,
+} from './serializableResult/full-binary-encoding';
 
 if (typeof window !== 'undefined') {
   // JS's runtime woes,
@@ -42,6 +50,9 @@ export {
   serializeResult,
   deserializeResult,
   build_tree,
+  encodeResultToBuffer,
+  decodeResultBuffer,
+  getDeserializeResultArg,
 };
 
 export type {

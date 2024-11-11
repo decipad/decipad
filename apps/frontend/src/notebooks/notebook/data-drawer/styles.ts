@@ -5,8 +5,26 @@ import {
   p13Medium,
   p14Regular,
   red400,
+  tabletScreenQuery,
 } from '@decipad/ui';
 import styled from '@emotion/styled';
+import { ANNOTATIONS_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
+
+export const DataDrawerNotebookPageWrapper = styled.div<{
+  isInEditorSidebar: boolean;
+}>((props) => ({
+  position: 'relative',
+  zIndex: 50, // Above `dropzoneDetector`
+
+  width: props.isInEditorSidebar
+    ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
+    : '100%',
+  borderRadius: '16px',
+
+  [tabletScreenQuery]: {
+    width: '100%',
+  },
+}));
 
 export const DataDrawerEditor = styled.div({
   display: 'flex',
@@ -15,7 +33,18 @@ export const DataDrawerEditor = styled.div({
   width: '100%',
   height: '32px',
 
-  color: cssVar('textTitle'),
+  color: cssVar('stateOkBackground'),
+});
+
+export const DataDrawerInputWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+
+  paddingRight: '4px',
+  paddingLeft: '6px',
+
+  color: cssVar('iconColorHeavy'),
 });
 
 export const DataDrawerNameWrapper = styled.div(p14Regular, {
@@ -39,17 +68,11 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     minWidth: '160px',
 
     whiteSpace: 'pre',
-  },
 
-  '> div:last-of-type': {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    paddingRight: '4px',
-    paddingLeft: '6px',
-
-    color: cssVar('iconColorHeavy'),
+    '> input': {
+      background: 'transparent',
+      border: 'none',
+    },
   },
 });
 

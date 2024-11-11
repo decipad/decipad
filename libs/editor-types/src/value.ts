@@ -82,6 +82,7 @@ import {
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_METRIC,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -96,12 +97,13 @@ import {
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
+import DeciNumber from '@decipad/number';
 
 export type Filter = {
   id: string;
   filterName: string;
   columnId: string;
-  value: string | number;
+  value: string | DeciNumber;
 };
 
 export type SeriesType = 'date' | 'number';
@@ -522,7 +524,8 @@ export interface DrawElement extends BaseElement {
 
 export interface BaseElement extends TElement {
   type: ElementKind;
-  id?: string;
+  id: string;
+
   isHidden?: boolean;
   endpointUrlSecretName?: string;
 }
@@ -563,14 +566,17 @@ export interface DividerElement extends BaseElement {
 
 // Media Blocks
 export interface ImageElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IMAGE;
   children: [EmptyText];
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_MEDIA_EMBED;
   children: [EmptyText];
 }
 export interface IframeEmbedElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IFRAME;
   url: string;
   children: [EmptyText];
@@ -773,7 +779,14 @@ export interface DataTabChildrenElement extends BaseElement {
 export interface DataTabElement extends BaseElement {
   type: typeof ELEMENT_DATA_TAB;
   id: string;
-  children: Array<DataTabChildrenElement>;
+  children: DataTabValue;
+}
+
+export interface DataTabWorkspaceResultElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_WORKSPACE_RESULT;
+  id: string;
+  workspaceResultId: string;
+  children: [{ text: string }];
 }
 
 export type TopLevelValue =
@@ -808,7 +821,9 @@ export type NotebookValue = [
   ...Array<TabElement>
 ];
 
-export type DataTabValue = Array<DataTabChildrenElement>;
+export type DataTabValue = Array<
+  DataTabChildrenElement | DataTabWorkspaceResultElement
+>;
 
 export type TitleValue = [TitleElement];
 
@@ -832,6 +847,7 @@ export type AnyElement =
   | TabElement
   | DataTabElement
   | DataTabChildrenElement
+  | DataTabWorkspaceResultElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
