@@ -124,7 +124,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
-          {shouldRenderComponent(dataDrawer) && (
+          {dataDrawer != null && (
             <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
               {dataDrawer}
             </S.DataDrawer>
