@@ -199,7 +199,7 @@ const typeById = once(() => {
 
 export const availableAggregations = (
   typeOrKind: TableCellType | SerializedType | SerializedType['kind']
-): AggregationType[] => {
+): readonly AggregationType[] => {
   const kind = (() => {
     if (typeof typeOrKind === 'string') return typeOrKind;
     return typeOrKind.kind === 'series'
@@ -207,7 +207,7 @@ export const availableAggregations = (
       : typeOrKind.kind;
   })();
   // TODO: not a fan of this type assertion, but it was working beforehand
-  return (aggregationTypes as any)[kind] ?? [];
+  return aggregationTypes[kind as keyof typeof aggregationTypes] ?? [];
 };
 
 export const hasAggregationId = (id: string): boolean =>
