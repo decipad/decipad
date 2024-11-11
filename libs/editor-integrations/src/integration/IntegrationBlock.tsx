@@ -72,11 +72,9 @@ export const IntegrationBlock: PlateComponent = ({
   assertElementType(element, ELEMENT_INTEGRATION);
 
   const { onRefresh, importState } = useIntegration(element);
-<<<<<<< HEAD
   const isLoading =
     importState.type === 'loading-cache' ||
     importState.type === 'loading-fetch';
-=======
   const onRefreshRef = useRef(onRefresh);
   const filtersRef = useRef(element.filters);
   useEffect(() => {
@@ -92,7 +90,6 @@ export const IntegrationBlock: PlateComponent = ({
     filtersRef.current = element.filters;
     onRefresh();
   }, [element.filters, onRefresh]);
->>>>>>> main
 
   // error handling
   const toast = useToast();
