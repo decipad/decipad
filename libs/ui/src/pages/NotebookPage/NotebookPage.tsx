@@ -91,7 +91,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
       >
         {leftSidebar && (
           <SidebarExtra
-            isDataDrawerOpen={dataDrawer != null}
+            isDataDrawerOpen={!!dataDrawer}
             showSidebar={shouldRenderNavigationSidebar}
             sidebarComponent={{ type: 'navigation-sidebar' }}
             position="left"
@@ -123,7 +123,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
-          {dataDrawer != null && (
+          {!!dataDrawer && (
             <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
               {dataDrawer}
             </S.DataDrawer>
@@ -132,7 +132,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         <SidebarExtra
           showSidebar={showSidebar}
           sidebarComponent={sidebarComponent}
-          isDataDrawerOpen={dataDrawer != null}
+          isDataDrawerOpen={!!dataDrawer}
         >
           {sidebar}
         </SidebarExtra>
@@ -172,3 +172,4 @@ const SidebarExtra: FC<{
     </S.AsideWrapper>
   );
 };
+
