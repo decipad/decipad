@@ -238,7 +238,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "copy-to-clipboard": "^3.3.3",
-    "core-js": "3.38.1",
+    "core-js": "3.39.0",
     "cross-fetch": "^4.0.0",
     "date-fns": "4.1.0",
     "deepmerge": "^4.3.1",
