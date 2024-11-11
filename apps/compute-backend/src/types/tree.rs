@@ -4,9 +4,12 @@ use anyhow::bail;
 use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::wasm_bindgen;
 
-use crate::{deci_result::deserialize_result, log};
+use crate::{
+    deci_result::{deserialize_result, serialize_result},
+    log,
+};
 
-use super::types::{DeciResult, Table, Tree};
+use super::types::{self, DeciResult, Table, Tree, TreeColumn};
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
 
@@ -14,12 +17,14 @@ use tsify_next::Tsify;
 #[derive(PartialEq, Eq, Debug, Clone, Copy, Hash, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
-#[serde(tag = "type")]
 pub enum Aggregations {
     Count,
     CountUnique,
 
+    #[serde(rename = "number:sum")]
     Sum,
+    #[serde(rename = "number:max")]
+    Max,
 }
 
 impl Aggregations {
@@ -36,6 +41,11 @@ impl Aggregations {
             // TODO: nicer Into impl here
             Aggregations::Count => (values.map(|v| v.size).sum::<usize>() as f64).into(),
             Aggregations::CountUnique => (values.len() as f64).into(),
+            Aggregations::Max => values
+                .filter_map(|v| v.value)
+                .max()
+                .cloned()
+                .unwrap_or(DeciResult::Pending),
         }
     }
 }
@@ -75,11 +85,51 @@ impl<'a> LayerTree<'a> {
         self.layer_mut(height).and_then(|l| l.get_mut(idx))
     }
 
-    pub fn layers(&self) -> impl Iterator<Item = &[FlatNode]> {
+    pub fn layers(&self) -> impl ExactSizeIterator<Item = &[FlatNode]> {
         self.layers.iter().map(|l| l.as_slice())
     }
-    pub fn layers_mut(&mut self) -> impl Iterator<Item = &mut [FlatNode<'a>]> {
+    pub fn layers_mut(&mut self) -> impl ExactSizeIterator<Item = &mut [FlatNode<'a>]> {
         self.layers.iter_mut().map(|l| l.as_mut_slice())
+    }
+
+    fn to_recursive_inner(layers: &[Vec<FlatNode>], node_pos: (usize, usize)) -> Tree {
+        let node = &layers[node_pos.0][node_pos.1];
+        Tree {
+            root_aggregation: None,
+            root: node.value.cloned().unwrap_or_default().into(),
+            original_cardinality: node.size as _,
+            children: node
+                .children
+                .map(|children| {
+                    (children.0..=children.1)
+                        .map(|i| Self::to_recursive_inner(layers, (node_pos.0 + 1, i)))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            columns: node
+                .aggregations
+                .iter()
+                .map(|agg| TreeColumn {
+                    name: "fixme".into(),
+                    aggregation: agg.clone(),
+                })
+                .collect(),
+        }
+    }
+    pub fn as_recursive(&self, root_aggregation: Vec<TreeColumn>) -> Tree {
+        let layers = &self.layers;
+
+        let children = (0..layers[0].len())
+            .map(|i| Self::to_recursive_inner(layers, (0, i)))
+            .collect();
+
+        Tree {
+            root_aggregation: None,
+            root: DeciResult::Pending.into(),
+            original_cardinality: 1,
+            children,
+            columns: root_aggregation,
+        }
     }
 
     fn recurse(&mut self, node: Node<'a>, height: usize) -> usize {
@@ -143,13 +193,6 @@ impl Tree {
 
         let mut root = Node::default();
 
-        let aggs: Vec<Option<Aggregations>> = vec![
-            None,
-            Some(Aggregations::Count),
-            Some(Aggregations::Sum),
-            Some(Aggregations::Sum),
-        ];
-
         for y in 0..height {
             let mut cur = &mut root;
             for x in 0..table.columns.len() {
@@ -181,15 +224,15 @@ impl Tree {
                 continue;
             };
 
-            let mut aggregated = Vec::with_capacity(aggs.len());
+            let mut aggregated = Vec::with_capacity(aggregations.len());
             for i in 0..layer_size {
                 let node = tree.node(height, i).unwrap();
                 let Some(mut last_range) = node.children else {
                     continue;
                 };
                 log!("====== node {i}@{height}: \n- {node:#?}");
-                for i in height + 1..aggs.len() {
-                    let agg = aggs.get(i).copied().flatten();
+                for i in height + 1..aggregations.len() {
+                    let agg = aggregations.get(i).copied().flatten();
                     log!("== aggregation {i} - {agg:?}");
                     let Some(layer) = tree.layer(i) else {
                         continue;
@@ -227,14 +270,22 @@ impl Tree {
             }
         }
 
-        log!("tree:\n{tree:#?}");
-        Ok(Self {
-            root: DeciResult::Pending.into(),
-            root_aggregation: None,
-            original_cardinality: 1,
-            children: vec![],
-            columns: vec![],
-        })
+        let root_aggregation = tree
+            .layers()
+            .zip(aggregations.iter())
+            .map(|(layer, agg)| agg.map(|agg| agg.aggregate(layer)))
+            .enumerate()
+            .map(|(i, agg)| TreeColumn {
+                name: table.column_names[i].clone(),
+                aggregation: agg,
+            })
+            .collect();
+        log!("layers: {}", tree.layers().len());
+        log!("aggs: {}", aggregations.len());
+        log!("root_agg:\n{root_aggregation:#?}");
+        let final_tree = tree.as_recursive(root_aggregation);
+        log!("tree:\n{final_tree:#?}");
+        Ok(final_tree)
     }
 }
 
@@ -265,9 +316,11 @@ pub struct TreeInput {
 
 use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
-pub fn build_tree(table: js_sys::Object, input: TreeInput) {
+pub fn build_tree(table: js_sys::Object, input: TreeInput) -> Result<js_sys::Object, JsError> {
     let DeciResult::Table(table) = deserialize_result(table).unwrap() else {
-        return;
+        return Err(JsError::new("input to tree is not a table!"));
     };
-    Tree::new(table, input.aggregations).unwrap();
+    Ok(serialize_result(DeciResult::Tree(
+        Tree::new(table, input.aggregations).unwrap(),
+    )))
 }
