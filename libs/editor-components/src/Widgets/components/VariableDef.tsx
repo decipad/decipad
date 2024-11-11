@@ -1,7 +1,4 @@
-import {
-  DraggableBlock,
-  useTextTypeInference,
-} from '@decipad/editor-components';
+import { DraggableBlock } from '../../block-management';
 import type { PlateComponent } from '@decipad/editor-types';
 import { ELEMENT_VARIABLE_DEF, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType, mutateText } from '@decipad/editor-utils';
@@ -16,6 +13,7 @@ import type { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { useCallback } from 'react';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useEditElement } from '@decipad/editor-hooks';
+import { useTextTypeInference } from '../../hooks';
 
 export const VariableDef: PlateComponent = ({
   attributes,

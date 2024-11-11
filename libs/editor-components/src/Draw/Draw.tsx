@@ -11,7 +11,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import type { MutableRefObject } from 'react';
 import { useCallback, useRef, useState } from 'react';
 import type { ExcalidrawRef as TExcalidrawRef } from '@decipad/editor-components';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock } from '../block-management';
 import { dequal } from '@decipad/utils';
 import { unfixElements } from './fixElement';
 import type { ExcalidrawImperativeAPI, ExcalidrawRef } from './types';
