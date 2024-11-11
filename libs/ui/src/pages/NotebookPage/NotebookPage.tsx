@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import { shouldRenderComponent } from '@decipad/react-utils';
 import React, { FC, ReactNode } from 'react';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
