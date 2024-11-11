@@ -43,6 +43,7 @@ export type {
   Importer,
   ImportOptions,
   ResultType,
+  Aggregations,
 } from './wasm/compute_backend';
 
 const assert_never = (a: never): never => {
