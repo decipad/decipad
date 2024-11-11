@@ -9,7 +9,7 @@ use crate::{
     log,
 };
 
-use super::types::{self, DeciResult, Table, Tree, TreeColumn};
+use super::types::{DeciResult, Table, Tree, TreeColumn};
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
 
@@ -78,6 +78,7 @@ impl<'a> LayerTree<'a> {
         self.layers.get_mut(height)
     }
 
+    #[allow(unused)]
     pub fn node(&self, height: usize, idx: usize) -> Option<&FlatNode<'a>> {
         self.layer(height).and_then(|l| l.get(idx))
     }
@@ -88,6 +89,7 @@ impl<'a> LayerTree<'a> {
     pub fn layers(&self) -> impl ExactSizeIterator<Item = &[FlatNode]> {
         self.layers.iter().map(|l| l.as_slice())
     }
+    #[allow(unused)]
     pub fn layers_mut(&mut self) -> impl ExactSizeIterator<Item = &mut [FlatNode<'a>]> {
         self.layers.iter_mut().map(|l| l.as_mut_slice())
     }
@@ -185,7 +187,7 @@ impl<'a> LayerTree<'a> {
 
 type AggList = Vec<Option<Aggregations>>;
 impl Tree {
-    pub fn new(table: Table, aggregations: Vec<Option<Aggregations>>) -> anyhow::Result<Self> {
+    pub fn new(table: Table, aggregations: AggList) -> anyhow::Result<Self> {
         if table.columns.is_empty() {
             bail!("table has no columns");
         }
@@ -311,7 +313,7 @@ impl Tree {
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
 pub struct TreeInput {
-    pub aggregations: Vec<Option<Aggregations>>,
+    pub aggregations: AggList,
 }
 
 use wasm_bindgen::prelude::*;
