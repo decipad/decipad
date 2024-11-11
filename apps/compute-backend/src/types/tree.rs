@@ -47,7 +47,7 @@ impl Aggregations {
         >,
     {
         let values = values.into_iter();
-        let value_len = values.len();
+        //let value_len = values.len();
         match self {
             Aggregations::Sum => values
                 .filter_map(|child| child.value.map(|v| v * child.size))
