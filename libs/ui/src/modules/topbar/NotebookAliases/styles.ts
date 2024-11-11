@@ -290,3 +290,13 @@ export const DeleteButton = styled.button({
     color: cssVar('textDefault'),
   },
 });
+
+export const RoundedIcon = styled.div({
+  width: '16px',
+  height: '16px',
+
+  '& > svg': {
+    width: '100%',
+    height: '100%',
+  },
+});

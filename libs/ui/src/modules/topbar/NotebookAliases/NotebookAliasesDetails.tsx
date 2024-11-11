@@ -1,11 +1,24 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { format, fromUnixTime } from 'date-fns';
-import { CaretDown, Close, LineChart } from 'libs/ui/src/icons';
-import { Avatar } from 'libs/ui/src/shared';
+import { CaretDown, Close, Desktop, LineChart } from 'libs/ui/src/icons';
 import { FC } from 'react';
 import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
 import { NotebookAliasesDetailProps } from './types';
+
+const getMostFrequentDevice = (events: any[]) => {
+  const deviceCount = events.reduce((acc, { parsedMeta }) => {
+    const device = parsedMeta.device || 'unknown';
+    acc[device] = (acc[device] || 0) + 1;
+    return acc;
+  }, {});
+
+  return Object.entries(deviceCount).reduce(
+    (previousMax, [device, count]) =>
+      count > previousMax.count ? { device, count } : previousMax,
+    { device: 'unknown', count: 0 }
+  );
+};
 
 export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
   aliasMeta,
@@ -76,11 +89,22 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
             <S.StyledItem key={identifier} value={identifier}>
               <S.StyledHeaderContainer>
                 <S.AvatarContainer>
-                  <Avatar
-                    name={'hello'}
-                    imageHash={'sss'}
-                    useSecondLetter={true}
-                  />
+                  <S.RoundedIcon>
+                    {/* Determine the most frequent device */}
+                    {(() => {
+                      const mostFrequentDevice =
+                        getMostFrequentDevice(userEvents);
+                      return (
+                        <span title={mostFrequentDevice}>
+                          {mostFrequentDevice === 'unknown' ? (
+                            <Desktop />
+                          ) : (
+                            mostFrequentDevice
+                          )}
+                        </span>
+                      );
+                    })()}
+                  </S.RoundedIcon>
                 </S.AvatarContainer>
                 <S.StyledHeader>
                   {/* Display user identifier and event count */}
