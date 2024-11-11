@@ -441,7 +441,7 @@ export interface WorkspaceNumberRecord extends TableRecordBase {
   name: string;
   workspace_id: ID;
 
-  /** Base64 encoded? TODO: Ask Pedro about this. */
+  /** Base64 encoded */
   encoding: string;
   origin: string;
 }

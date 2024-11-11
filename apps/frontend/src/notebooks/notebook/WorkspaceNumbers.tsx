@@ -50,25 +50,6 @@ const WorkspaceNumber: FC<WorkspaceNumberProps> = ({
     s.setWorkspaceNumber(id);
   });
 
-  // const isNumberInNotebook = useSyncExternalStore(
-  //   (listener) => () => {
-  //     const sub = controller.events
-  //       .pipe(filter((e) => e.type === 'data-tab-change'))
-  //       .subscribe(listener);
-
-  //     return () => {
-  //       sub.unsubscribe();
-  //     };
-  //   },
-  //   () =>
-  //     controller.children[DATA_TAB_INDEX].children
-  //       .filter(
-  //         (c): c is DataTabWorkspaceResultElement =>
-  //           c.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT
-  //       )
-  //       .some((c) => c.workspaceResultId === id)
-  // );
-
   const onUseNumber: MouseEventHandler = (e): void => {
     e.preventDefault();
     e.stopPropagation();
