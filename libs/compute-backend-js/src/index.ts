@@ -9,7 +9,11 @@ import {
   DeciType,
   Kind,
 } from './wasm/compute_backend';
-import { serializeResult, deserializeResult } from './serializableResult';
+import {
+  serializeResult,
+  deserializeResult,
+  getDeserializeResultArg,
+} from './serializableResult';
 import { Specificity } from 'libs/language-interfaces/src/Time';
 import {
   encodeResultToBuffer,
@@ -46,6 +50,7 @@ export {
   deserializeResult,
   encodeResultToBuffer,
   decodeResultBuffer,
+  getDeserializeResultArg,
 };
 
 export type {
