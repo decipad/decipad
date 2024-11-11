@@ -24,7 +24,7 @@ const getResultTypeNumber = (): SerializedType => ({
   unit: null,
 });
 
-const aggregationTypes: { [type: string]: AggregationType[] } = {
+const aggregationTypes = {
   boolean: [
     {
       id: 'boolean:count-true',
@@ -52,7 +52,7 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
         `countif(${colRef} == false) / count(${colRef}) in %`,
       getResultType: getResultTypeNumber,
     },
-  ],
+  ] as const satisfies AggregationType[],
 
   date: [
     {
@@ -74,7 +74,7 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       expression: (colRef) => `max(${colRef}) - min(${colRef})`,
       getResultType: null,
     },
-  ],
+  ] as const satisfies AggregationType[],
   number: [
     {
       id: 'number:sum',
@@ -144,7 +144,7 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       requiresSum: true,
       getResultType: getResultTypeNumber,
     },
-  ],
+  ] as const satisfies AggregationType[],
   string: [
     {
       id: 'string:count-unique',
@@ -160,7 +160,7 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       expression: (colRef) => `count(${colRef})`,
       getResultType: getResultTypeNumber,
     },
-  ],
+  ] as const satisfies AggregationType[],
   trend: [
     {
       id: 'number:sum',
@@ -183,8 +183,11 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       expression: (colRef) => `avg(${colRef})`,
       getResultType: identity,
     },
-  ],
-};
+  ] as const satisfies AggregationType[],
+} as const;
+
+export type AggregationIds =
+  typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];
 
 const typeById = once(() => {
   const types: { [id: string]: AggregationType } = {};
@@ -197,12 +200,13 @@ const typeById = once(() => {
 export const availableAggregations = (
   typeOrKind: TableCellType | SerializedType | SerializedType['kind']
 ): AggregationType[] => {
+  // TODO: not a fan of this type assertion, but it was working beforehand
   const kind = (() => {
     if (typeof typeOrKind === 'string') return typeOrKind;
     return typeOrKind.kind === 'series'
       ? typeOrKind.seriesType
       : typeOrKind.kind;
-  })();
+  })() as keyof typeof aggregationTypes;
   return aggregationTypes[kind] ?? [];
 };
 
