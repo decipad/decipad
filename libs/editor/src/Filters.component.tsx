@@ -7,6 +7,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import DeciNumber from '@decipad/number';
 
 const filtersContainer = css({
   maxWidth: '620px',
@@ -93,13 +94,14 @@ export const Filters = () => {
         </button>
       )}
       {filters?.map((filter) => {
+        console.log('value', filter.value);
         return (
           <div
             key={`${filter.filterName}-${filter.columnId}`}
             css={filterWrapper}
           >
             <span css={filterName}>{filter.filterName}</span>
-            <span css={filterValue}>{filter.value}</span>
+            <span css={filterValue}>{filter.value.toString()}</span>
             {!isReadOnly && (
               <button css={filterDelete} onClick={() => deleteFilter(filter)}>
                 <Close />
