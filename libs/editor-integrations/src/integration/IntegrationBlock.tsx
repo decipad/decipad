@@ -1,13 +1,5 @@
-<<<<<<< HEAD
-=======
-import {
-  getNodeString,
-  getPreviousNode,
-  setNodes,
-} from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
->>>>>>> main
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -41,18 +33,12 @@ import {
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
-<<<<<<< HEAD
 import {
   getNodeString,
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import type { ComponentProps } from 'react';
-import { useCallback, useEffect } from 'react';
-=======
-import { useToast } from '@decipad/toast';
 import { dequal } from '@decipad/utils';
->>>>>>> main
 import { useIntegration } from '../hooks/useIntegration';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
