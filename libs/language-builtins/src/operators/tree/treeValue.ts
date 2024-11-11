@@ -11,10 +11,10 @@ import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import type { AggregationIds } from '@decipad/language-aggregations';
 import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
-import { build_tree } from 'libs/compute-backend-js/src/wasm/compute_backend';
 import {
   deserializeResult,
   serializeResult,
+  build_tree,
   type Aggregations,
 } from '@decipad/compute-backend-js';
 

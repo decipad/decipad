@@ -5,6 +5,7 @@
 import {
   ComputeBackend,
   console_hook,
+  build_tree,
   DateSpecificity,
   DeciType,
   Kind,
@@ -36,7 +37,12 @@ class ComputeBackendSingleton {
 
 const computeBackendSingleton = new ComputeBackendSingleton();
 
-export { computeBackendSingleton, serializeResult, deserializeResult };
+export {
+  computeBackendSingleton,
+  serializeResult,
+  deserializeResult,
+  build_tree,
+};
 
 export type {
   DeciType,
