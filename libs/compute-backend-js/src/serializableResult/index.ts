@@ -19,7 +19,6 @@ import {
 import { Specificity } from 'libs/language-interfaces/src/Time';
 import { columnToMeta } from './columnToMeta';
 import { oneResultToResult } from './oneResultToResult';
-import { ResultGenerator } from 'libs/language-interfaces/src/Result';
 
 const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
@@ -784,9 +783,9 @@ const deserializeResultIter = (
       const dataTypeOffset = offset;
       const dataTypeLength = length;
 
-      let generator: ResultGenerator;
-      if (!isCompressed) {
-        generator = async function* () {
+      let generator: Result.ResultGenerator;
+      if (!isCompressed2) {
+        generator = async function* generateUncompressed() {
           for (
             let i = dataTypeOffset;
             i < dataTypeOffset + dataTypeLength;
@@ -802,13 +801,10 @@ const deserializeResultIter = (
           }
         };
       } else {
-        generator = async function* generateCompressed(
-          start = 0,
-          end = Infinity
-        ) {
+        generator = async function* generateUncompressed() {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
-          for (let i = start; i <= end && i < itemCount; i++) {
+          for (let i = 0; i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
             typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
