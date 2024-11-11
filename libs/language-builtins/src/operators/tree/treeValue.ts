@@ -1,40 +1,102 @@
 // eslint-disable-next-line no-restricted-imports
-import { type Type, Value } from '@decipad/language-types';
+import {
+  buildResult,
+  materializeOneResult,
+  serializeType,
+  type Type,
+  Value,
+} from '@decipad/language-types';
 import { getInstanceof } from '@decipad/utils';
 import type { Result } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
+import type { AggregationIds } from '@decipad/language-aggregations';
 import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
-import { applyTableFilters } from './applyTableFilters';
-import { applyTableFunctions } from './applyTableFunctions';
-import { makeRecursiveTreeValue } from './makeRecursiveTreeValue';
+import { build_tree } from 'libs/compute-backend-js/src/wasm/compute_backend';
+import {
+  deserializeResult,
+  serializeResult,
+  type Aggregations,
+} from '@decipad/compute-backend-js';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
   root: Result.OneResult,
   rootAggregation: Result.Result | undefined,
-  _table: Value.Table,
+  table: Value.Table,
   tableType: Type,
-  filters: Type | undefined,
-  roundings: Type | undefined,
-  aggregations?: Type
+  filters: Value.Table | undefined,
+  roundings: Value.Table | undefined,
+  aggregations?: Value.Table
 ): Promise<Value.Tree> => {
-  let table = filters ? await applyTableFilters(ctx, _table, filters) : _table;
-  table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
-  return makeRecursiveTreeValue(
-    table,
-    root,
-    rootAggregation,
-    1,
-    table,
-    tableType,
-    aggregations,
-    ctx
+  // let table = filters ? await applyTableFilters(ctx, _table, filters) : _table;
+  // table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
+  console.log('Hello');
+  console.log('table:', table);
+  console.log('typeof root: ', typeof root);
+  console.log('root:', root);
+  console.log('aggregations:');
+  console.log({ tableType, ctx });
+  // const tree = await makeRecursiveTreeValue(
+  //  table,
+  //  root,
+  //  rootAggregation,
+  //  1,
+  //  table,
+  //  tableType,
+  //  aggregations,
+  //  ctx
+  // );
+  const aggValues =
+    aggregations &&
+    ((await materializeOneResult(
+      aggregations.getData()
+    )) as Result.ResultMaterializedTable);
+
+  const aggTable: Record<string, any> = {};
+  if (aggValues) {
+    let i = 0;
+    for (const col of aggregations.columnNames) {
+      aggTable[col] = aggValues[i][0];
+      i++;
+    }
+  }
+
+  const aggs = table.columnNames.map((col) => aggToWasm(aggTable[col]));
+
+  console.log({ aggTable, aggs });
+  console.log({ colNames: table.columnNames });
+
+  const wasm_tree = build_tree(
+    await serializeResult(
+      buildResult(serializeType(tableType), await table.getData())
+    ),
+    {
+      aggregations: aggs,
+    }
   );
+  const tree = deserializeResult(wasm_tree as any);
+  console.log({ tree });
+  if (tree.type.kind !== 'tree') throw new Error('return type is not tree');
+  const newTree = tree.value as Result.ResultTree;
+  return newTree;
+};
+
+const aggToWasm = (agg: AggregationIds): Aggregations | undefined => {
+  switch (agg) {
+    case 'number:sum':
+      return 'number:sum';
+    case 'number:max':
+      return 'number:max';
+    case 'string:count':
+      return 'count';
+    default:
+      return undefined;
+  }
 };
 
 export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
-  [table],
-  [tableType, filters, roundings, aggregations],
+  [table, filters, roundings, aggregations],
+  [tableType],
   ctx
 ) => {
   const treeValue = await makeTreeValue(
@@ -43,9 +105,9 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     undefined,
     getInstanceof(table, Value.Table),
     tableType,
-    filters,
-    roundings,
-    aggregations
+    filters && getInstanceof(filters, Value.Table),
+    roundings && getInstanceof(roundings, Value.Table),
+    getInstanceof(aggregations, Value.Table)
   );
 
   return treeValue;
