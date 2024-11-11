@@ -84,11 +84,16 @@ const makeTreeValue = async (
 const aggToWasm = (agg: AggregationIds): Aggregations | undefined => {
   switch (agg) {
     case 'number:sum':
-      return 'number:sum';
     case 'number:max':
-      return 'number:max';
+    case 'number:max':
+    case 'number:min':
+    case 'number:span':
+    case 'number:average':
     case 'string:count':
-      return 'count';
+      return agg;
+    case 'string:count-unique':
+    case 'number:count-unique':
+      return 'count-unique';
     default:
       return undefined;
   }

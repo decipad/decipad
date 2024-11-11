@@ -356,6 +356,31 @@ impl Sub for DeciResult {
     }
 }
 
+impl Mul<usize> for DeciResult {
+    type Output = DeciResult;
+    fn mul(self, rhs: usize) -> Self::Output {
+        match self {
+            DeciResult::Fraction(num, den) => DeciResult::Fraction(num * rhs as i64, den),
+            DeciResult::ArbitraryFraction(num, den) => {
+                DeciResult::ArbitraryFraction(num * rhs, den)
+            }
+            _ => panic!("Cannot multiply these types"),
+        }
+    }
+}
+impl Mul<usize> for &DeciResult {
+    type Output = DeciResult;
+    fn mul(self, rhs: usize) -> Self::Output {
+        match self {
+            DeciResult::Fraction(num, den) => DeciResult::Fraction(num * rhs as i64, *den),
+            DeciResult::ArbitraryFraction(num, den) => {
+                DeciResult::ArbitraryFraction(num * rhs, den.clone())
+            }
+            _ => panic!("Cannot multiply these types"),
+        }
+    }
+}
+
 impl Mul for DeciResult {
     type Output = DeciResult;
     fn mul(self, other: DeciResult) -> DeciResult {

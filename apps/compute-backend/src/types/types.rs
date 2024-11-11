@@ -1,6 +1,7 @@
 use crate::types::ast::Node;
 use chrono::NaiveDateTime;
 use compute_backend_derive::suppress_derive_case_warnings;
+use conv::TryInto;
 use num_bigint::BigInt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -136,15 +137,28 @@ impl DeciResult {
     }
 }
 
-//impl DeciResult {
-//    pub fn as_f64(&self) -> Option<f64> {
-//        Some(match self {
-//            DeciResult::Fraction(n, d) => (*n as f64) / (*d as f64),
-//            DeciResult::ArbitraryFraction(n, d) => {}
-//            _ => return None,
-//        })
-//    }
-//}
+impl DeciResult {
+    pub fn as_f64(&self) -> Option<f64> {
+        use fraction::ToPrimitive as _;
+        Some(match self {
+            DeciResult::Fraction(n, d) => (*n as f64) / (*d as f64),
+            DeciResult::ArbitraryFraction(n, d) => {
+                let (num_s, num) = n.clone().into_parts();
+                let (den_s, den) = d.clone().into_parts();
+                let is_neg = matches!(num_s, num_bigint::Sign::Minus)
+                    ^ matches!(den_s, num_bigint::Sign::Minus);
+                return Some(
+                    fraction::BigFraction::new(num, den).to_f64()?
+                        * match is_neg {
+                            true => -1.0,
+                            false => 1.0,
+                        },
+                );
+            }
+            _ => return None,
+        })
+    }
+}
 
 impl Into<DeciResult> for DeciDate {
     fn into(self) -> DeciResult {

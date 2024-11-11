@@ -18,13 +18,24 @@ use tsify_next::Tsify;
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
 pub enum Aggregations {
+    #[serde(rename = "string:count")]
     Count,
+    #[serde(rename = "count-unique")]
     CountUnique,
 
     #[serde(rename = "number:sum")]
     Sum,
     #[serde(rename = "number:max")]
     Max,
+    #[serde(rename = "number:min")]
+    Min,
+    #[serde(rename = "number:span")]
+    Span,
+    #[serde(rename = "number:average")]
+    Average,
+
+    #[serde(other)]
+    Unknown,
 }
 
 impl Aggregations {
@@ -32,12 +43,15 @@ impl Aggregations {
     where
         I: IntoIterator<
             Item = &'a FlatNode<'a>,
-            IntoIter: Iterator<Item = I::Item> + ExactSizeIterator,
+            IntoIter: Iterator<Item = I::Item> + ExactSizeIterator + Clone,
         >,
     {
         let values = values.into_iter();
+        let value_len = values.len();
         match self {
-            Aggregations::Sum => values.filter_map(|child| child.value).sum(),
+            Aggregations::Sum => values
+                .filter_map(|child| child.value.map(|v| v * child.size))
+                .sum(),
             // TODO: nicer Into impl here
             Aggregations::Count => (values.map(|v| v.size).sum::<usize>() as f64).into(),
             Aggregations::CountUnique => (values.len() as f64).into(),
@@ -45,7 +59,34 @@ impl Aggregations {
                 .filter_map(|v| v.value)
                 .max()
                 .cloned()
-                .unwrap_or(DeciResult::Pending),
+                .unwrap_or(DeciResult::TypeError),
+            Aggregations::Min => values
+                .filter_map(|v| v.value)
+                .min()
+                .cloned()
+                .unwrap_or(DeciResult::TypeError),
+            Aggregations::Average => values
+                .clone()
+                .filter_map(|child| child.value.map(|v| v * child.size))
+                .sum::<DeciResult>()
+                .as_f64()
+                .map(|sum| (sum / (values.map(|v| v.size).sum::<usize>() as f64)).into())
+                .unwrap_or(DeciResult::TypeError),
+            Aggregations::Span => {
+                let max = values
+                    .clone()
+                    .filter_map(|v| v.value)
+                    .cloned()
+                    .max()
+                    .unwrap_or(DeciResult::TypeError);
+                let min = values
+                    .filter_map(|v| v.value)
+                    .min()
+                    .cloned()
+                    .unwrap_or(DeciResult::TypeError);
+                max - min
+            }
+            Aggregations::Unknown => DeciResult::TypeError,
         }
     }
 }
