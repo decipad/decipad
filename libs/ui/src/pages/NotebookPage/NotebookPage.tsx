@@ -172,4 +172,3 @@ const SidebarExtra: FC<{
     </S.AsideWrapper>
   );
 };
-
