@@ -80,4 +80,3 @@ export const decodeResultBuffer = async (
 
   return deserializeResult({ type: typeArray, data });
 };
-
