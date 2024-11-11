@@ -354,4 +354,3 @@ export const SubmitForm: PlateComponent<{}> = ({ ...props }) => {
     </div>
   );
 };
-
