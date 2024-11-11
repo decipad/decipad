@@ -1,3 +1,13 @@
+<<<<<<< HEAD
+=======
+import {
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
+import type { ComponentProps } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+>>>>>>> main
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -31,6 +41,7 @@ import {
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
+<<<<<<< HEAD
 import {
   getNodeString,
   getPreviousNode,
@@ -38,6 +49,10 @@ import {
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
 import { useCallback, useEffect } from 'react';
+=======
+import { useToast } from '@decipad/toast';
+import { dequal } from '@decipad/utils';
+>>>>>>> main
 import { useIntegration } from '../hooks/useIntegration';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
@@ -57,9 +72,27 @@ export const IntegrationBlock: PlateComponent = ({
   assertElementType(element, ELEMENT_INTEGRATION);
 
   const { onRefresh, importState } = useIntegration(element);
+<<<<<<< HEAD
   const isLoading =
     importState.type === 'loading-cache' ||
     importState.type === 'loading-fetch';
+=======
+  const onRefreshRef = useRef(onRefresh);
+  const filtersRef = useRef(element.filters);
+  useEffect(() => {
+    // HACK don't like this one bit, but if we don't do it, we always get a
+    // stale onRefresh that only sees old filters value
+    if (onRefreshRef.current === onRefresh) {
+      return;
+    }
+    onRefreshRef.current = onRefresh;
+    if (dequal(filtersRef.current, element.filters)) {
+      return;
+    }
+    filtersRef.current = element.filters;
+    onRefresh();
+  }, [element.filters, onRefresh]);
+>>>>>>> main
 
   // error handling
   const toast = useToast();
