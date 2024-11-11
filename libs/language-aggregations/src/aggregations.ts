@@ -6,18 +6,18 @@ export interface TotalAggregationExpressions {
   sum: string;
 }
 
-export interface AggregationType {
-  id: string;
-  name: string;
-  shortName?: string;
-  expression: (
+export type AggregationType = {
+  readonly id: string;
+  readonly name: string;
+  readonly shortName?: string;
+  readonly expression: (
     colRef: string,
     totalAggregationExpressions: TotalAggregationExpressions
   ) => string;
-  requiresSum?: boolean;
+  readonly requiresSum?: boolean;
   // Use null only when the result type cannot be predicted
-  getResultType: ((cellType: SerializedType) => SerializedType) | null;
-}
+  readonly getResultType: ((cellType: SerializedType) => SerializedType) | null;
+};
 
 const getResultTypeNumber = (): SerializedType => ({
   kind: 'number',
@@ -52,7 +52,7 @@ const aggregationTypes = {
         `countif(${colRef} == false) / count(${colRef}) in %`,
       getResultType: getResultTypeNumber,
     },
-  ] as const satisfies AggregationType[],
+  ] as const satisfies readonly AggregationType[],
 
   date: [
     {
@@ -74,7 +74,7 @@ const aggregationTypes = {
       expression: (colRef) => `max(${colRef}) - min(${colRef})`,
       getResultType: null,
     },
-  ] as const satisfies AggregationType[],
+  ] as const satisfies readonly AggregationType[],
   number: [
     {
       id: 'number:sum',
@@ -144,7 +144,7 @@ const aggregationTypes = {
       requiresSum: true,
       getResultType: getResultTypeNumber,
     },
-  ] as const satisfies AggregationType[],
+  ] as const satisfies readonly AggregationType[],
   string: [
     {
       id: 'string:count-unique',
@@ -160,7 +160,7 @@ const aggregationTypes = {
       expression: (colRef) => `count(${colRef})`,
       getResultType: getResultTypeNumber,
     },
-  ] as const satisfies AggregationType[],
+  ] as const satisfies readonly AggregationType[],
   trend: [
     {
       id: 'number:sum',
@@ -183,7 +183,7 @@ const aggregationTypes = {
       expression: (colRef) => `avg(${colRef})`,
       getResultType: identity,
     },
-  ] as const satisfies AggregationType[],
+  ] as const satisfies readonly AggregationType[],
 } as const;
 
 export type AggregationIds =
@@ -200,14 +200,14 @@ const typeById = once(() => {
 export const availableAggregations = (
   typeOrKind: TableCellType | SerializedType | SerializedType['kind']
 ): AggregationType[] => {
-  // TODO: not a fan of this type assertion, but it was working beforehand
   const kind = (() => {
     if (typeof typeOrKind === 'string') return typeOrKind;
     return typeOrKind.kind === 'series'
       ? typeOrKind.seriesType
       : typeOrKind.kind;
-  })() as keyof typeof aggregationTypes;
-  return aggregationTypes[kind] ?? [];
+  })();
+  // TODO: not a fan of this type assertion, but it was working beforehand
+  return (aggregationTypes as any)[kind] ?? [];
 };
 
 export const hasAggregationId = (id: string): boolean =>
