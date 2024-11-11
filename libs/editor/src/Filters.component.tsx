@@ -94,7 +94,6 @@ export const Filters = () => {
         </button>
       )}
       {filters?.map((filter) => {
-        console.log('value', filter.value);
         return (
           <div
             key={`${filter.filterName}-${filter.columnId}`}
