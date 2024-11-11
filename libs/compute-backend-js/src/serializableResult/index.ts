@@ -23,6 +23,7 @@ const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
 
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+// eslint-disable-next-line no-shadow
 enum ResultType {
   Boolean = 0,
   Fraction = 1,
@@ -35,6 +36,7 @@ enum ResultType {
   TypeError = 8,
   Pending = 9,
   BigFraction = 10,
+  // eslint-disable-next-line no-shadow
   Tree = 11,
   Function = 12,
   Undefined = 13,
@@ -454,8 +456,7 @@ export const serializeResultIter = async <T extends Result>(
           rangeResult.value[0] instanceof DeciNumber &&
           rangeResult.value[1] instanceof DeciNumber
         ) {
-          startDeciNumber = rangeResult.value[0];
-          endDeciNumber = rangeResult.value[1];
+          [startDeciNumber, endDeciNumber] = rangeResult.value;
         } else {
           throw new Error('Invalid range value');
         }
@@ -774,7 +775,7 @@ const deserializeResultIter = (
 
     case ResultType.Column: {
       const resultTypeNumber = typeDescription[3];
-      const isCompressed =
+      const isCompressed2 =
         resultTypeNumber !== undefined
           ? decodeNumber(resultTypeNumber)[0]
           : false;
@@ -783,7 +784,7 @@ const deserializeResultIter = (
       const dataTypeLength = length;
 
       let generator: ResultGenerator;
-      if (!isCompressed) {
+      if (!isCompressed2) {
         generator = async function* generateUncompressed(
           start = 0,
           end = Infinity
@@ -850,19 +851,18 @@ const deserializeResultIter = (
     }
 
     case ResultType.Range: {
-      deserializeUint8ArrayToBigInt;
       const bigints: bigint[] = [];
 
       let ptr = offset;
       for (let i = 0; i < 4; i++) {
-        const length =
+        const length2 =
           data[ptr] |
           (data[ptr + 1] << 8) |
           (data[ptr + 2] << 16) |
           (data[ptr + 3] << 24);
         ptr += 4;
-        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length));
-        ptr += length;
+        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length2));
+        ptr += length2;
       }
 
       const start = new DeciNumber({
