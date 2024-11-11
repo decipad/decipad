@@ -189,7 +189,8 @@ export const Notebook: FC = () => {
               </Suspense>
             ) : null
           }
-          dataDrawer={isDataDrawerOpen && <DataDrawer />}
+          dataDrawer={<DataDrawer />}
+          isDataDrawerOpen={isDataDrawerOpen}
           isEmbed={isEmbed}
           isReadOnly={docsync?.isReadOnly}
           permission={notebookMetaData?.getPadById?.myPermissionType}
