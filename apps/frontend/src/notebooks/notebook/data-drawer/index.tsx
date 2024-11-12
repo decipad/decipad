@@ -31,4 +31,3 @@ export const DataDrawer: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     </DataDrawerNotebookPageWrapper>
   );
 };
-
