@@ -1,4 +1,4 @@
-use crate::DeciResult;
+use crate::{types::types::DeciType, DeciResult};
 use compute_backend_derive::suppress_derive_case_warnings;
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
@@ -92,29 +92,44 @@ impl Aggregations {
                 let mut effective_idx = 0;
                 let mut sum = None;
 
-                for node in n {
-                    effective_idx += node.size;
+                let mut items = n
+                    .map(|n| {
+                        (
+                            n.size,
+                            n.value
+                                .cloned()
+                                .and_then(|v| v.try_coerce(DeciType::Number))
+                                .unwrap_or_else(|| DeciType::Number.make_default()),
+                        )
+                    })
+                    .collect::<Vec<_>>();
+                items.sort_by(|(_, value), (_, value2)| value2.cmp(value));
+
+                for (size, value) in items {
+                    effective_idx += size;
                     match sum {
                         None => {
                             if effective_idx > median_a && sum.is_none() {
-                                sum.replace(
-                                    node.value
-                                        .cloned()
-                                        .unwrap_or_else(|| DeciResult::new_frac(0, 1)),
-                                );
+                                sum.replace(value);
+                                if !is_even {
+                                    break;
+                                }
                             }
                         }
                         Some(ref mut sum) => {
                             if effective_idx > median_b {
-                                if let Some(value) = node.value {
-                                    *sum += value.clone();
-                                }
+                                *sum += value.clone();
+                                break;
                             }
                         }
                     }
                 }
 
-                todo!()
+                sum.map(|sum| match is_even {
+                    true => sum / 2.0.into(),
+                    false => sum,
+                })
+                .unwrap_or(DeciResult::TypeError)
             }
             Aggregations::StdDev => todo!(),
             Aggregations::Span => {
