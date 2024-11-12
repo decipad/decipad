@@ -257,22 +257,22 @@ impl Tree {
     }
 }
 
-/** Single child optimisation for aggregations
-* 0  1  2  3
-*          sum
-* ----------
-* a        |
-* -> b     |
-*    -> c  |
-*       -> d
-*       -> e
-*       -> f
-*
-* the aggregation of col 3 from a's POV is the same as
-* the aggregation of col 3 from b's POV is the same as
-* etc. etc.
-*
-*/
+// Single child optimisation for aggregations
+//  0  1  2  3
+//           sum
+//  ----------
+//  a        |
+//  -> b     |
+//     -> c  |
+//        -> d
+//        -> e
+//        -> f
+//
+//  the aggregation of col 3 from a's POV is the same as
+//  the aggregation of col 3 from b's POV is the same as
+//  etc. etc.
+//
+//
 
 #[suppress_derive_case_warnings]
 #[derive(PartialEq, Eq, Debug, Clone, Hash, Serialize, Deserialize, Tsify)]
