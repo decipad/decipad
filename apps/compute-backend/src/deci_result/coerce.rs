@@ -120,6 +120,9 @@ impl Into<DeciResult> for String {
 }
 
 impl DeciResult {
+    pub fn try_coerce_or_default(self, to: DeciType) -> DeciResult {
+        self.try_coerce(to).unwrap_or_else(|| to.make_default())
+    }
     pub fn try_coerce(self, to: DeciType) -> Option<DeciResult> {
         if self.deci_type() == Some(to) {
             // just in case we miss self -> self cases further down
