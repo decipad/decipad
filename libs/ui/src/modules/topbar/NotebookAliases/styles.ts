@@ -131,10 +131,15 @@ export const StyledHeaderContainer = styled.div({
   alignItems: 'center',
   gap: '8px',
   width: '100%',
-  padding: '4px',
+  padding: '8px',
   borderRadius: 6,
   justifyContent: 'space-between',
   userSelect: 'none',
+
+  '& > *': {
+    display: 'flex',
+    alignItems: 'center',
+  },
 
   '& > span': {
     flex: 1,
@@ -154,9 +159,10 @@ export const StyledHeaderContainer = styled.div({
   },
 });
 
-export const StyledHeader = styled(Accordion.Header)({
-  all: 'unset',
+export const StyledHeader = styled(Accordion.Header)(p12Medium, {
   display: 'flex',
+  alignItems: 'center',
+  flex: 1,
 });
 
 export const StyledTrigger = styled(Accordion.Trigger)(p14Medium, {

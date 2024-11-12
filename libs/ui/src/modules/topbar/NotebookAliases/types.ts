@@ -34,3 +34,21 @@ export type NotebookAliasesListProps = {
   setOpenLinkAlias: Dispatch<SetStateAction<AliasInfo | null>>;
   onRemoveAlias: NotebookMetaActionsReturn['onRemoveAlias'];
 };
+
+export type DeviceCount = {
+  readonly Desktop?: number;
+  readonly Mobile?: number;
+  readonly Tablet?: number;
+};
+
+export type ParsedEventMeta = {
+  device?: string;
+  browser?: string;
+  language?: string;
+  country?: string;
+  stableIdentifier?: string;
+};
+
+export type EventWithParsedMeta = Event & {
+  parsedMeta: ParsedEventMeta;
+};
