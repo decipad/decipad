@@ -72,9 +72,9 @@ impl DeciResult {
                 for item in items {
                     match item {
                         DeciResult::Column(_) => {
-                            sum = &sum + &item.sum_frac();
+                            sum += item.sum_frac();
                         }
-                        _ => sum = &sum + item,
+                        _ => sum += item.clone(),
                     }
                 }
                 sum
@@ -86,7 +86,7 @@ impl DeciResult {
     pub fn len(&self) -> usize {
         match self {
             DeciResult::Column(items) => items.len(),
-            _ => 1 as usize,
+            _ => 1,
         }
     }
 
