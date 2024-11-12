@@ -13,93 +13,18 @@ use super::types::{DeciResult, Table, Tree, TreeColumn};
 use serde::{Deserialize, Serialize};
 use tsify_next::Tsify;
 
-#[suppress_derive_case_warnings]
-#[derive(PartialEq, Eq, Debug, Clone, Copy, Hash, Serialize, Deserialize, Tsify)]
-#[tsify(into_wasm_abi, from_wasm_abi)]
-#[serde(rename_all = "camelCase")]
-pub enum Aggregations {
-    #[serde(rename = "string:count")]
-    Count,
-    #[serde(rename = "count-unique")]
-    CountUnique,
-
-    #[serde(rename = "number:sum")]
-    Sum,
-    #[serde(rename = "number:max")]
-    Max,
-    #[serde(rename = "number:min")]
-    Min,
-    #[serde(rename = "number:span")]
-    Span,
-    #[serde(rename = "number:average")]
-    Average,
-
-    #[serde(other)]
-    Unknown,
-}
-
-impl Aggregations {
-    pub fn aggregate<'a, I>(&self, values: I) -> DeciResult
-    where
-        I: IntoIterator<
-            Item = &'a FlatNode<'a>,
-            IntoIter: Iterator<Item = I::Item> + ExactSizeIterator + Clone,
-        >,
-    {
-        let values = values.into_iter();
-        //let value_len = values.len();
-        match self {
-            Aggregations::Sum => values
-                .filter_map(|child| child.value.map(|v| v * child.size))
-                .sum(),
-            // TODO: nicer Into impl here
-            Aggregations::Count => (values.map(|v| v.size).sum::<usize>() as f64).into(),
-            Aggregations::CountUnique => (values.len() as f64).into(),
-            Aggregations::Max => values
-                .filter_map(|v| v.value)
-                .max()
-                .cloned()
-                .unwrap_or(DeciResult::TypeError),
-            Aggregations::Min => values
-                .filter_map(|v| v.value)
-                .min()
-                .cloned()
-                .unwrap_or(DeciResult::TypeError),
-            Aggregations::Average => values
-                .clone()
-                .filter_map(|child| child.value.map(|v| v * child.size))
-                .sum::<DeciResult>()
-                .as_f64()
-                .map(|sum| (sum / (values.map(|v| v.size).sum::<usize>() as f64)).into())
-                .unwrap_or(DeciResult::TypeError),
-            Aggregations::Span => {
-                let max = values
-                    .clone()
-                    .filter_map(|v| v.value)
-                    .cloned()
-                    .max()
-                    .unwrap_or(DeciResult::TypeError);
-                let min = values
-                    .filter_map(|v| v.value)
-                    .min()
-                    .cloned()
-                    .unwrap_or(DeciResult::TypeError);
-                max - min
-            }
-            Aggregations::Unknown => DeciResult::TypeError,
-        }
-    }
-}
+mod aggregations;
+pub use aggregations::*;
 
 #[derive(Default, Debug)]
-struct Node<'a> {
+pub(super) struct Node<'a> {
     value: Option<&'a DeciResult>,
     size: usize,
     children: BTreeMap<String, Node<'a>>,
 }
 
 #[derive(Default, Clone, Debug)]
-struct LayerTree<'a> {
+pub(super) struct LayerTree<'a> {
     layers: Vec<Vec<FlatNode<'a>>>,
 }
 
