@@ -57,8 +57,10 @@ impl Aggregations {
     {
         let n = nodes.into_iter();
 
-        let values = |nodes: I::IntoIter| nodes.filter_map(|n| n.value);
-        let count = |nodes: I::IntoIter| nodes.map(|v| v.size).sum::<usize>();
+        let values = |n: I::IntoIter| n.filter_map(|n| n.value);
+        let count = |n: I::IntoIter| n.map(|v| v.size).sum::<usize>();
+        let sum = |n: I::IntoIter| n.filter_map(|child| Some(child.value? * child.size)).sum();
+        let mean = |n: I::IntoIter| sum(n.clone()) / (n.map(|v| v.size).sum::<usize>()).into();
 
         //let value_len = values.len();
         match self {
@@ -70,16 +72,10 @@ impl Aggregations {
             Aggregations::CountUnique => (n.len() as f64).into(),
 
             // number aggregations
-            Aggregations::Sum => n.filter_map(|child| Some(child.value? * child.size)).sum(),
+            Aggregations::Sum => sum(n),
             Aggregations::Max => values(n).max().cloned().unwrap_or(DeciResult::TypeError),
             Aggregations::Min => values(n).min().cloned().unwrap_or(DeciResult::TypeError),
-            Aggregations::Average => n
-                .clone()
-                .filter_map(|child| Some(child.value? * child.size))
-                .sum::<DeciResult>()
-                .as_f64()
-                .map(|sum| (sum / (n.map(|v| v.size).sum::<usize>() as f64)).into())
-                .unwrap_or(DeciResult::TypeError),
+            Aggregations::Average => mean(n),
             Aggregations::Median => {
                 let count = count(n.clone());
                 let is_even = count % 2 == 0;
@@ -131,7 +127,33 @@ impl Aggregations {
                 })
                 .unwrap_or(DeciResult::TypeError)
             }
-            Aggregations::StdDev => todo!(),
+            Aggregations::StdDev => {
+                let mean = mean(n.clone());
+                let count = count(n.clone());
+
+                let variance = n
+                    .map(|n| {
+                        (
+                            n.size,
+                            n.value
+                                .cloned()
+                                .and_then(|v| v.try_coerce(DeciType::Number))
+                                .unwrap_or_else(|| DeciType::Number.make_default()),
+                        )
+                    })
+                    .map(|(count, val)| {
+                        let diff = mean.clone() - val;
+                        (diff.clone() * diff) * count
+                    })
+                    .sum::<DeciResult>()
+                    / count.into();
+
+                // TODO: impl sqrt on fraction types
+                variance
+                    .as_f64()
+                    .map(|v| v.sqrt().into())
+                    .unwrap_or(DeciResult::TypeError)
+            }
             Aggregations::Span => {
                 let max = values(n.clone())
                     .max()
