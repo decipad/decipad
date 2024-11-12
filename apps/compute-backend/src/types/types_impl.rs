@@ -247,16 +247,21 @@ impl AddAssign<DeciResult> for DeciResult {
                     let n = n1.checked_add(n2);
                     break 'arm match n {
                         Some(num) => DeciResult::Fraction(num, d1),
-                        None => DeciResult::ArbitraryFraction(
-                            BigInt::from_i64(n1).unwrap() + BigInt::from_i64(n2).unwrap(),
-                            BigInt::from_i64(d1).unwrap() + BigInt::from_i64(d2).unwrap(),
-                        ),
+                        None => {
+                            DeciResult::ArbitraryFraction(
+                                BigInt::from_i64(n1).unwrap(),
+                                BigInt::from_i64(d1).unwrap(),
+                            ) + DeciResult::ArbitraryFraction(
+                                BigInt::from_i64(n2).unwrap(),
+                                BigInt::from_i64(d2).unwrap(),
+                            )
+                        }
                     };
                 }
 
-                let mylcm = lcm(d1, d2);
-                let n_left = n1.checked_mul(mylcm / d1);
-                let n_right = n2.checked_mul(mylcm / d2);
+                let lcm = lcm(d1, d2);
+                let n_left = n1.checked_mul(lcm / d1);
+                let n_right = n2.checked_mul(lcm / d2);
                 let n = match n_left.zip(n_right) {
                     Some((l, r)) => (l).checked_add(r),
                     _ => {
@@ -267,19 +272,24 @@ impl AddAssign<DeciResult> for DeciResult {
                                 DeciResult::Fraction(n1 / g1, d1 / g1)
                                     + DeciResult::Fraction(n2 / g2, d2 / g2)
                             }
-                            false => DeciResult::ArbitraryFraction(
-                                BigInt::from_i64(n1).unwrap() + BigInt::from_i64(n2).unwrap(),
-                                BigInt::from_i64(d1).unwrap() + BigInt::from_i64(d2).unwrap(),
-                            ),
+                            false => {
+                                DeciResult::ArbitraryFraction(
+                                    BigInt::from_i64(n1).unwrap(),
+                                    BigInt::from_i64(d1).unwrap(),
+                                ) + DeciResult::ArbitraryFraction(
+                                    BigInt::from_i64(n2).unwrap(),
+                                    BigInt::from_i64(d2).unwrap(),
+                                )
+                            }
                         };
                     }
                 };
 
-                let den = mylcm;
+                let den = lcm;
                 match n {
-                    Some(a) => {
-                        let gcd = gcd(a, den);
-                        DeciResult::Fraction(a / gcd, den / gcd)
+                    Some(n) => {
+                        let gcd = gcd(n, den);
+                        DeciResult::Fraction(n / gcd, den / gcd)
                     }
                     None => {
                         let g1 = gcd(n1, d1);
@@ -289,20 +299,26 @@ impl AddAssign<DeciResult> for DeciResult {
                                 DeciResult::Fraction(n1 / g1, d1 / g1)
                                     + DeciResult::Fraction(n2 / g2, d2 / g2)
                             }
-                            false => DeciResult::ArbitraryFraction(
-                                BigInt::from_i64(n1).unwrap() + BigInt::from_i64(n2).unwrap(),
-                                BigInt::from_i64(d1).unwrap() + BigInt::from_i64(d2).unwrap(),
-                            ),
+                            false => {
+                                DeciResult::ArbitraryFraction(
+                                    BigInt::from_i64(n1).unwrap(),
+                                    BigInt::from_i64(d1).unwrap(),
+                                ) + DeciResult::ArbitraryFraction(
+                                    BigInt::from_i64(n2).unwrap(),
+                                    BigInt::from_i64(d2).unwrap(),
+                                )
+                            }
                         }
                     }
                 }
             }
             (DeciResult::ArbitraryFraction(n1, d1), DeciResult::Fraction(n2, d2))
             | (DeciResult::Fraction(n2, d2), DeciResult::ArbitraryFraction(n1, d1)) => {
-                DeciResult::ArbitraryFraction(
-                    n1 + BigInt::from_i64(n2).unwrap(),
-                    d1 + BigInt::from_i64(d2).unwrap(),
-                )
+                DeciResult::ArbitraryFraction(n1, d1)
+                    + DeciResult::ArbitraryFraction(
+                        BigInt::from_i64(n2).unwrap(),
+                        BigInt::from_i64(d2).unwrap(),
+                    )
             }
 
             (
