@@ -235,7 +235,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       }
     }, [element.id, element.type]);
 
-    const { onDelete, onMoveTab, onDuplicate, onShowHide } = useBlockActions({
+    const { onDelete, onDuplicate, onShowHide } = useBlockActions({
       editor,
       element,
     });
@@ -601,3 +601,4 @@ const openSlashMenu = (editor: MyEditor, element: MyElement) => {
     focusEditor(editor);
   }
 };
+
