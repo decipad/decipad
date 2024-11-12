@@ -6,7 +6,7 @@ import { DataDrawerContainer } from './data-drawer';
 import { DataDrawerNotebookPageWrapper } from './styles';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 
-export const DataDrawer: FC = () => {
+export const DataDrawer: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const [mode, computer, editor] = useNotebookWithIdState(
     (state) => [state.dataDrawerMode, state.computer, state.editor] as const
   );
@@ -27,7 +27,8 @@ export const DataDrawer: FC = () => {
 
   return (
     <DataDrawerNotebookPageWrapper isInEditorSidebar={isInEditorSidebar}>
-      <DataDrawerContainer />
+      <DataDrawerContainer workspaceId={workspaceId} />
     </DataDrawerNotebookPageWrapper>
   );
 };
+

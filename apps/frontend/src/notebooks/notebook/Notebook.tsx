@@ -163,9 +163,9 @@ export const Notebook: FC = () => {
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
             <Suspense fallback={<NotebookListPlaceholder />}>
-              {shouldRenderNavigationSidebar ? (
+              {shouldRenderNavigationSidebar && (
                 <NavigationSidebar {...props} />
-              ) : null}
+              )}
             </Suspense>
           }
           topbar={
@@ -189,7 +189,11 @@ export const Notebook: FC = () => {
               </Suspense>
             ) : null
           }
-          dataDrawer={<DataDrawer />}
+          dataDrawer={
+            workspaceInfo.id != null && (
+              <DataDrawer workspaceId={workspaceInfo.id} />
+            )
+          }
           isDataDrawerOpen={isDataDrawerOpen}
           isEmbed={isEmbed}
           isReadOnly={docsync?.isReadOnly}
@@ -222,3 +226,4 @@ export const Notebook: FC = () => {
 };
 
 export default Notebook;
+
