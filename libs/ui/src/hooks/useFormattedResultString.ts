@@ -1,10 +1,10 @@
+import { NumberFormatting } from '@decipad/editor-types';
 import { DeciNumberRep } from '@decipad/format';
-import { ResultFormatting } from '../types';
 import { useCallback, useMemo } from 'react';
 
 export const useFormattedResultString = (
   value: DeciNumberRep,
-  formatting: ResultFormatting
+  formatting: NumberFormatting
 ) => {
   const unit = useMemo(
     () => value.partsOf.find((part) => part.type === 'unit')?.value || '',
@@ -17,7 +17,7 @@ export const useFormattedResultString = (
   );
 
   const buildString = useCallback(
-    (p: string) => `${currency}${p} ${unit}`,
+    (p: string) => `${currency}${p}${unit ? ` ${unit}` : ''}`,
     [currency, unit]
   );
 
@@ -62,11 +62,5 @@ export const useFormattedResultString = (
     [getFormattedResultString, formatting, formatOptions, automaticString]
   );
 
-  return [
-    resultString,
-    automaticString,
-    preciseString,
-    financialString,
-    scientificString,
-  ] as const;
+  return resultString;
 };

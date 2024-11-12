@@ -2,6 +2,7 @@ import {
   useComputer,
   useEnsureValidVariableName,
   useGeneratedName,
+  useIsBeingComputed,
   useNodePath,
   useNodeText,
   usePathMutatorCallback,
@@ -69,7 +70,6 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
-import { useTurnIntoProps } from './useTurnIntoProps';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -83,6 +83,7 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
+  const computing = useIsBeingComputed(element.id ?? '');
   const editor = useMyEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
 
@@ -125,8 +126,6 @@ export const CodeLineV2: PlateComponent = ({
     [editor, element, isReadOnly, lineResult]
   );
 
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
-
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
     throw new Error('panic: expected only 2 children');
@@ -163,7 +162,6 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      {...turnIntoProps}
       {...attributes}
       dependencyId={lineId}
       isCentered={true}
@@ -171,6 +169,7 @@ export const CodeLineV2: PlateComponent = ({
     >
       <CodeLineStructured
         highlight={selected}
+        computing={computing}
         result={lineResult?.result}
         syntaxError={syntaxError}
         onDragStartInlineResult={handleDragStartInlineResult}

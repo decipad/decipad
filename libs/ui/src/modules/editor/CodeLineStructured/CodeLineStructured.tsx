@@ -1,9 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useDelayedValue } from '@decipad/react-utils';
 import type { Result } from '@decipad/language-interfaces';
+import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 
+import { css } from '@emotion/react';
 import { grey400 } from '../../../primitives';
+import { Loading } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { CodeResultProps } from '../../../types';
 import { CodeError } from '../CodeError/CodeError';
@@ -20,7 +22,14 @@ import {
   variableNameContainerStyles,
 } from './styles';
 
-interface CodeLineStructuredProps {
+export const loadingIconStyles = css({
+  minHeight: '19px',
+  margin: 'auto',
+  display: 'grid',
+  '> svg': { height: '16px', display: 'block', margin: '0 auto' },
+});
+
+export interface CodeLineStructuredProps {
   readonly highlight?: boolean;
   readonly result?: Result.Result;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
@@ -34,18 +43,19 @@ interface CodeLineStructuredProps {
   readonly unitPicker: ReactNode;
   readonly readOnly?: boolean;
   readonly insideLayout?: boolean;
+  readonly computing?: boolean;
 }
 
 export const CodeLineStructured = ({
   highlight = false,
   result,
+  computing = false,
   syntaxError,
   onDragStartInlineResult,
   onDragStartCell,
   onDragEnd,
   variableNameChild,
   codeChild,
-  unitPicker,
   readOnly = false,
   insideLayout = false,
   showResult = false,
@@ -89,6 +99,12 @@ export const CodeLineStructured = ({
       </div>
     );
   };
+
+  const loading = computing ? (
+    <div css={loadingIconStyles}>
+      <Loading />
+    </div>
+  ) : null;
 
   return (
     <StructuredInputLines highlight={highlight} fadeLines={!insideLayout}>
@@ -145,6 +161,7 @@ export const CodeLineStructured = ({
               setGrabbing(false);
             }}
           >
+            {loading}
             {inline}
           </div>
           <div
@@ -152,7 +169,6 @@ export const CodeLineStructured = ({
             data-testid="code-line-expression"
           >
             {codeChild}
-            {unitPicker}
           </div>
         </code>
       </div>

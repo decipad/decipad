@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { SidebarComponent } from '@decipad/react-contexts';
 import styled from '@emotion/styled';
 import {
@@ -15,8 +14,9 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 export const ANNOTATIONS_WIDTH = 320;
 export const SIDEBAR_WIDTH = '320px';
+const NAVIGATION_SIDEBAR_WIDTH = '222px';
 const ASSISTANT_WIDTH = '640px';
-const INTEGRATIONS_WIDTH = '600px';
+const INTEGRATIONS_WIDTH = '320px';
 const HEADER_HEIGHT = '64px';
 
 /**
@@ -75,9 +75,7 @@ export const MainWrapper = styled.main<{
   display: 'flex',
   justifyContent: 'flex-end',
 
-  padding: props.isInEditorSidebar
-    ? `0px 0px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`
-    : `0px 24px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`,
+  padding: props.isInEditorSidebar ? `0px 0px 16px` : `0px 24px 16px`,
 
   gap: '24px',
   [tabletScreenQuery]: {
@@ -109,8 +107,7 @@ const ComponentWidths: Record<
   closed: { default: '0px' },
   annotations: { default: '0px', tablet: '0px' },
   integrations: { default: INTEGRATIONS_WIDTH },
-  'edit-integration': { default: INTEGRATIONS_WIDTH },
-  'navigation-sidebar': { default: SIDEBAR_WIDTH },
+  'navigation-sidebar': { default: NAVIGATION_SIDEBAR_WIDTH },
   'formula-helper': { default: SIDEBAR_WIDTH },
 };
 
@@ -252,6 +249,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
+    // this is needed to fix the left side bar for reader mode (hidden)
+    marginLeft: '-8px',
 
     '& > :first-child': {
       width: ComponentWidths[sidebarComponent.type].default,
@@ -265,7 +264,9 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
           sidebarComponent.type === 'publishing'
             ? undefined
             : isDataDrawerOpen
-            ? `calc(100vh - 80px - ${cssVar('dataDrawerHeight')})`
+            ? `max(calc(100vh - 80px - ${cssVar('dataDrawerHeight')}), ${
+                MIN_DATA_DRAWER_HEIGHT * 2
+              }px)`
             : 'calc(100vh - 80px)',
       },
     },

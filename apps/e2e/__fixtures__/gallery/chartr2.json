@@ -14,31 +14,133 @@
 				{
 					"children": [
 						{
+							"children": [
+								{
+									"text": "Mango"
+								}
+							],
+							"id": "ggE6oz6HpYacId-Cwq_GW",
+							"type": "structured_varname"
+						},
+						{
+							"children": [
+								{
+									"text": "Cost"
+								}
+							],
+							"id": "rGd2N7ML2H9bZCHtnY8WA",
+							"type": "code_line_v2_code"
+						}
+					],
+					"type": "data-tab-children",
+					"id": "AtzjMeg6tBU1U9Twy8NEn"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Seal"
+								}
+							],
+							"id": "_733z0aYG1zCqkvzBNb1H",
+							"type": "structured_varname"
+						},
+						{
+							"children": [
+								{
+									"text": "Package"
+								}
+							],
+							"id": "6B5PE5MBoOPy5XMlSDklH",
+							"type": "code_line_v2_code"
+						}
+					],
+					"type": "data-tab-children",
+					"id": "x6ke9gnu5JDhLS7A-_-K3"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "GoodPeach"
+								}
+							],
+							"id": "3TqyIBHZZFGnU3XuE9SE1",
+							"type": "structured_varname"
+						},
+						{
+							"children": [
+								{
+									"text": "Date"
+								}
+							],
+							"id": "olBJR244R2j3Iwok89E08",
+							"type": "code_line_v2_code"
+						}
+					],
+					"type": "data-tab-children",
+					"id": "5K_ZhPAXlQFs74hi2woSH"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Mulberry"
+								}
+							],
+							"id": "aWku0nEssb2lCTi0eR6MY",
+							"type": "structured_varname"
+						},
+						{
+							"children": [
+								{
+									"text": "Brand"
+								}
+							],
+							"id": "ff6dppXyavrzSr66A5_tk",
+							"type": "code_line_v2_code"
+						}
+					],
+					"type": "data-tab-children",
+					"id": "ZVYlExyyHcpOrShDWj_Md"
+				}
+			],
+			"type": "data-tab",
+			"id": "Yi_Y6Ry1wvvaEAnqJQWXi"
+		},
+		{
+			"children": [
+				{
+					"children": [
+						{
 							"text": "Brand: "
 						},
 						{
-							"text": "Brand",
+							"text": "exprRef_ZVYlExyyHcpOrShDWj_Md",
 							"magicnumberz": true
 						},
 						{
 							"text": " \nSponsor Date: "
 						},
 						{
-							"text": "Date",
+							"text": "exprRef_5K_ZhPAXlQFs74hi2woSH",
 							"magicnumberz": true
 						},
 						{
 							"text": " \nPackage: "
 						},
 						{
-							"text": "Package",
+							"text": "exprRef_x6ke9gnu5JDhLS7A___K3",
 							"magicnumberz": true
 						},
 						{
 							"text": "\nPrice:  "
 						},
 						{
-							"text": "Cost",
+							"text": "exprRef_AtzjMeg6tBU1U9Twy8NEn",
 							"magicnumberz": true
 						},
 						{
@@ -131,8 +233,7 @@
 									"type": "slider",
 									"max": "100",
 									"min": "0",
-									"step": "1",
-									"value": "45"
+									"step": "1"
 								}
 							],
 							"id": "E4yFuRLW11lbb7jzYIERK",
@@ -349,7 +450,8 @@
 						}
 					],
 					"id": "MmQJi5Tg7dvpYyFzV3Lp4",
-					"type": "code_line_v2"
+					"type": "code_line_v2",
+					"showResult": false
 				},
 				{
 					"children": [
@@ -674,14 +776,19 @@
 					],
 					"id": "NrAPOIWle1gWY-TzaoxID",
 					"type": "integration-block",
-					"typeMappings": [
-						{
+					"typeMappings": {
+						"0": {
 							"kind": "date",
-							"date": "day"
+							"date": "day",
+							"isHidden": false
 						},
-						null,
-						null,
-						{
+						"1": {
+							"isHidden": false
+						},
+						"2": {
+							"isHidden": false
+						},
+						"3": {
 							"kind": "number",
 							"unit": [
 								{
@@ -702,16 +809,65 @@
 									"baseSuperQuantity": "currency",
 									"baseQuantity": "usdollar"
 								}
-							]
+							],
+							"isHidden": false
+						},
+						"$ Price": {
+							"type": {
+								"kind": "number",
+								"unit": [
+									{
+										"exp": {
+											"n": "1",
+											"d": "1",
+											"s": "1",
+											"infinite": false
+										},
+										"multiplier": {
+											"n": "1",
+											"d": "1",
+											"s": "1",
+											"infinite": false
+										},
+										"known": true,
+										"unit": "usdollar",
+										"baseSuperQuantity": "currency",
+										"baseQuantity": "usdollar"
+									}
+								]
+							},
+							"isHidden": false,
+							"desiredName": "Price"
+						},
+						"Date": {
+							"type": {
+								"kind": "date",
+								"date": "day"
+							},
+							"isHidden": false
+						},
+						"Unique clicks": {
+							"desiredName": "UniqueClicks",
+							"isHidden": false
 						}
-					],
+					},
 					"latestResult": "",
 					"columnsToHide": [],
 					"isFirstRowHeader": true,
 					"integrationType": {
 						"type": "gsheets",
 						"spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1u4iMqeHpxjLzRlo1sutp9PwNZn-H6Drp-zDTYqnrmcU/edit?usp=sharing"
-					}
+					},
+					"hideResult": false
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						}
+					],
+					"id": "4SQaISjat-VTH7ZTGgh51",
+					"type": "p"
 				},
 				{
 					"children": [
@@ -730,7 +886,23 @@
 					"sizeColumnName": "",
 					"colorColumnName": "",
 					"y2ColumnName": "UniqueClicks",
-					"colorScheme": "multicolor_yellow"
+					"colorScheme": "multicolor_yellow",
+					"yColumnNames": [
+						"Date",
+						"UniqueClicks"
+					],
+					"orientation": "horizontal",
+					"grid": true,
+					"startFromZero": true,
+					"mirrorYAxis": false,
+					"flipTable": false,
+					"groupByX": true,
+					"showDataLabel": false,
+					"barVariant": "grouped",
+					"lineVariant": "simple",
+					"arcVariant": "simple",
+					"yColumnChartTypes": [],
+					"schema": "jun-2024"
 				},
 				{
 					"children": [
@@ -774,7 +946,7 @@
 											"text": ""
 										}
 									],
-									"id": "sJ7h146eha-bSnQ4nSxmC",
+									"id": "2Yg1gmTOB4TBc3eE807yz",
 									"type": "smart-ref",
 									"blockId": "NrAPOIWle1gWY-TzaoxID",
 									"columnId": null,
@@ -789,10 +961,10 @@
 											"text": ""
 										}
 									],
-									"id": "Y6wenUxTn1j0v8rMHhVql",
+									"id": "zf0527yifFKJeG-rCUkdE",
 									"type": "smart-ref",
 									"blockId": "NrAPOIWle1gWY-TzaoxID",
-									"columnId": "NrAPOIWle1gWY-TzaoxID--0",
+									"columnId": "NrAPOIWle1gWY-TzaoxID--Date",
 									"lastSeenVariableName": "Table.Date"
 								},
 								{

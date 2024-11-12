@@ -3,6 +3,8 @@ import type {
   PlainText,
   SimpleTableCellType,
   ELEMENT_INTEGRATION,
+  ImportElementSource,
+  Filter,
 } from '.';
 
 export interface CodeBlockIntegration {
@@ -12,9 +14,9 @@ export interface CodeBlockIntegration {
 
 export interface SQLBlockIntegration {
   type: 'mysql';
-
-  query: string;
+  provider?: ImportElementSource;
   url: string;
+  query: string;
 }
 
 export interface NotionBlockIntegration {
@@ -26,6 +28,7 @@ export interface NotionBlockIntegration {
 export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
+  range?: string;
 }
 
 export interface CSVIntegration {
@@ -34,12 +37,22 @@ export interface CSVIntegration {
   csvUrl: string;
 }
 
-type IntegrationTypes =
+export type IntegrationTypes =
   | CodeBlockIntegration
   | SQLBlockIntegration
   | NotionBlockIntegration
   | GoogleSheetIntegration
   | CSVIntegration;
+
+export type TypeObject =
+  | {
+      type?: SimpleTableCellType | undefined;
+      desiredName?: string | undefined;
+      isHidden?: boolean;
+    }
+  | undefined;
+
+export type TypeMap = Record<string, TypeObject>;
 
 export interface IntegrationBlock<
   T extends IntegrationTypes['type'] = IntegrationTypes['type']
@@ -48,10 +61,10 @@ export interface IntegrationBlock<
   children: [PlainText];
 
   // Keeps the users desired result mappings.
-  typeMappings: Array<SimpleTableCellType | undefined>;
+  // THIS NEEDS TO BE MIGRATED.
+  // typeMappings: Array<SimpleTableCellType | undefined>;
 
-  // TODO: ADD MIGRATION TO EXISTING INTEGRATIONS, OTHERWISE KABOOM.
-  columnsToHide: Array<string>;
+  typeMappings: TypeMap;
 
   // TODO: migration to make this present everytime.
   isFirstRowHeader: boolean;
@@ -59,4 +72,8 @@ export interface IntegrationBlock<
   timeOfLastRun: string | undefined | null;
 
   integrationType: Extract<IntegrationTypes, { type: T }>;
+
+  hideResult?: boolean;
+
+  filters?: Filter[];
 }

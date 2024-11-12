@@ -21,7 +21,6 @@ export class Notebook {
   readonly notebookPlusBlockCommand: Locator;
   readonly formulaBlock: Locator;
   readonly advancedFomulaBlock: Locator;
-  readonly formulaBlockUnitPicker: Locator;
   readonly formulaBlockCode: Locator;
   readonly notebookActions: Locator;
   readonly notebookStatus: Locator;
@@ -50,7 +49,6 @@ export class Notebook {
     this.notebookPlusBlockCommand = page.getByTestId('plus-block-button');
     this.formulaBlock = page.getByTestId('codeline-varname');
     this.advancedFomulaBlock = page.getByTestId('code-line');
-    this.formulaBlockUnitPicker = page.getByTestId('unit-picker-button');
     this.formulaBlockCode = page.getByTestId('codeline-code');
     this.notebookActions = page.getByTestId('notebook-actions');
     this.notebookStatus = page.getByTestId('notebook-status');
@@ -667,7 +665,7 @@ export class Notebook {
     const checkIncremented = await this.page.getByTestId('code-line').count();
     await this.addBlock('calculation-block');
     await expect(async () => {
-      await expect(await this.page.getByTestId('code-line').count()).toBe(
+      expect(await this.page.getByTestId('code-line').count()).toBe(
         checkIncremented + 1
       );
     }).toPass();
@@ -1161,7 +1159,7 @@ export class Notebook {
         await test.step('Importing csv through file explorer', async () => {
           const fileChooserPromise = this.page.waitForEvent('filechooser');
 
-          await this.page.getByText('Add CSV').click();
+          await this.page.getByTestId('add-csv').click();
           await this.page.getByText('Upload file').click();
 
           const fileChooser = await fileChooserPromise;
@@ -1170,7 +1168,7 @@ export class Notebook {
         break;
       case 'link':
         await test.step('Importing csv via link', async () => {
-          await this.page.getByText('Add CSV').click();
+          await this.page.getByTestId('add-csv').click();
           await this.page.getByText('Import from link').click();
 
           await this.page.getByTestId('csv-link').fill(option.link);
@@ -1187,7 +1185,7 @@ export class Notebook {
     // uploading the file
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(5_000);
-    await this.page.getByText('Continue').click();
+    await this.page.getByTestId('integration-modal-continue').click();
 
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
 
@@ -1210,7 +1208,7 @@ export class Notebook {
     // A request is made before creating the integration. Which has to be waited for
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(2_000);
-    await this.page.getByText('Continue').click();
+    await this.page.getByTestId('integration-modal-continue').click();
   }
 
   /**

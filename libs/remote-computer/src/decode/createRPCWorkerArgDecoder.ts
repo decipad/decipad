@@ -7,6 +7,9 @@ import type {
 import { decodeComputeDeltaRequest } from './decodeComputeDeltaRequest';
 import { decodeAST } from './decodeAST';
 
+// eslint-disable-next-line no-restricted-imports
+import { hydrateUnit } from '@decipad/computer';
+
 const noChangeArgEncoder = <Args extends Array<unknown>>(
   _store: RemoteValueStore,
   args: Args
@@ -29,6 +32,18 @@ export const argDecoders: TRPCArgDecoders = {
   getUnitFromText: noChangeArgEncoder,
   flush: noChangeArgEncoder,
   terminate: noChangeArgEncoder,
+  importExternalData: (_store, [options]) => {
+    for (const k of Object.keys(options.metaColumnOptions)) {
+      const t = options.metaColumnOptions[k];
+      // eslint-disable-next-line no-param-reassign
+      options.metaColumnOptions[k] = t && {
+        ...t,
+        unit: t.unit && t.unit.map(hydrateUnit),
+      };
+    }
+    return [options];
+  },
+  releaseExternalData: noChangeArgEncoder,
   waitForTriedCache: noChangeArgEncoder,
   setTriedCache: noChangeArgEncoder,
 };

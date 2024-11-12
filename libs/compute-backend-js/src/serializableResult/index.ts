@@ -1,3 +1,5 @@
+/* eslint-disable no-use-before-define */
+/* eslint-disable no-restricted-imports */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-bitwise */
@@ -13,34 +15,35 @@ import { columnToMeta } from './columnToMeta';
 import { oneResultToResult } from './oneResultToResult';
 import { getResultGenerator } from '@decipad/language-types';
 import { all } from '@decipad/generator-utils';
-import { SerializedType } from '@decipad/language-interfaces';
-import { TreeColumn } from 'libs/language-interfaces/src/Value';
+import { AST, SerializedType } from '@decipad/language-interfaces';
+import { FunctionValue, TreeColumn } from 'libs/language-interfaces/src/Value';
 import { Tree } from 'libs/language-types/src/Value';
 
 const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
 
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+// eslint-disable-next-line no-shadow
 enum ResultType {
   Boolean = 0,
   Fraction = 1,
-  Float = 2,
-  String = 3,
-  Column = 4, // All columns are materialized in Rust, so this is a materialized column too
-  Date = 5,
-  Table = 6,
-  Range = 7,
-  Row = 8,
-  TypeError = 9,
-  Pending = 10,
-  BigFraction = 11,
-  Tree = 12,
+  String = 2,
+  Column = 3, // All columns are materialized in Rust, so this is a materialized column too
+  Date = 4,
+  Table = 5,
+  Range = 6,
+  Row = 7,
+  TypeError = 8,
+  Pending = 9,
+  BigFraction = 10,
+  // eslint-disable-next-line no-shadow
+  Tree = 11,
+  Function = 12,
   Undefined = 13,
 }
 
 const fixedLengths = {
   [ResultType.Fraction]: 16,
-  [ResultType.Float]: 8,
   [ResultType.Boolean]: 1,
   [ResultType.TypeError]: 0,
   [ResultType.Pending]: 0,
@@ -156,6 +159,7 @@ const nullColumn: Result<'materialized-column'> = {
     kind: 'materialized-column',
     cellType: { kind: 'anything' },
     indexedBy: null,
+    atParentIndex: null,
   },
   value: [],
 };
@@ -297,6 +301,7 @@ export const serializeResultIter = async <T extends Result>(
               kind: 'column',
               cellType,
               indexedBy: 'number',
+              atParentIndex: childCount,
             },
             meta: tableResult.meta?.bind(tableResult),
           });
@@ -426,6 +431,7 @@ export const serializeResultIter = async <T extends Result>(
               kind: 'materialized-column',
               cellType,
               indexedBy: 'number',
+              atParentIndex: i,
             },
             meta: columnToMeta(value),
           });
@@ -450,8 +456,7 @@ export const serializeResultIter = async <T extends Result>(
           rangeResult.value[0] instanceof DeciNumber &&
           rangeResult.value[1] instanceof DeciNumber
         ) {
-          startDeciNumber = rangeResult.value[0];
-          endDeciNumber = rangeResult.value[1];
+          [startDeciNumber, endDeciNumber] = rangeResult.value;
         } else {
           throw new Error('Invalid range value');
         }
@@ -520,6 +525,31 @@ export const serializeResultIter = async <T extends Result>(
         typeArray.push(0);
         break;
       }
+      case 'function': {
+        const functionResult = result as Result<'function'>;
+        typeArray.push(ResultType.Function);
+        typeArray.push(-1); // Placeholder value; fixed after loop.
+        typeArray.push(functionResult.value.argumentNames.length);
+
+        nextResults.push({
+          value: functionResult.type.name,
+          type: { kind: 'string' },
+        });
+
+        // push argument names
+        for (const argName of functionResult.value.argumentNames) {
+          nextResults.push({
+            value: argName,
+            type: { kind: 'string' },
+          });
+        }
+
+        // push stringified body
+        nextResults.push({
+          type: { kind: 'string' },
+          value: JSON.stringify(functionResult.value.body),
+        });
+      }
     }
   }
 
@@ -530,7 +560,8 @@ export const serializeResultIter = async <T extends Result>(
       typeArray[i] !== ResultType.Column &&
       typeArray[i] !== ResultType.Table &&
       typeArray[i] !== ResultType.Row &&
-      typeArray[i] !== ResultType.Tree
+      typeArray[i] !== ResultType.Tree &&
+      typeArray[i] !== ResultType.Function
     ) {
       continue;
     }
@@ -586,37 +617,37 @@ function decodeNumber(number: bigint): [boolean, ResultType] {
       result = ResultType.Fraction;
       break;
     case 2:
-      result = ResultType.Float;
-      break;
-    case 3:
       result = ResultType.String;
       break;
-    case 4:
+    case 3:
       result = ResultType.Column;
       break;
-    case 5:
+    case 4:
       result = ResultType.Date;
       break;
-    case 6:
+    case 5:
       result = ResultType.Table;
       break;
-    case 7:
+    case 6:
       result = ResultType.Range;
       break;
-    case 8:
+    case 7:
       result = ResultType.Row;
       break;
-    case 9:
+    case 8:
       result = ResultType.TypeError;
       break;
-    case 10:
+    case 9:
       result = ResultType.Pending;
       break;
-    case 11:
+    case 10:
       result = ResultType.BigFraction;
       break;
-    case 12:
+    case 11:
       result = ResultType.Tree;
+      break;
+    case 12:
+      result = ResultType.Function;
       break;
     case 13:
       result = ResultType.Undefined;
@@ -742,13 +773,9 @@ const deserializeResultIter = (
       return { type: { kind: 'string' }, value, meta: undefined };
     }
 
-    case ResultType.Float: {
-      throw new Error('Floats are not supported yet');
-    }
-
     case ResultType.Column: {
       const resultTypeNumber = typeDescription[3];
-      const isCompressed =
+      const isCompressed2 =
         resultTypeNumber !== undefined
           ? decodeNumber(resultTypeNumber)[0]
           : false;
@@ -757,11 +784,14 @@ const deserializeResultIter = (
       const dataTypeLength = length;
 
       let generator: ResultGenerator;
-      if (!isCompressed) {
-        generator = async function* () {
+      if (!isCompressed2) {
+        generator = async function* generateUncompressed(
+          start = 0,
+          end = Infinity
+        ) {
           for (
-            let i = dataTypeOffset;
-            i < dataTypeOffset + dataTypeLength;
+            let i = dataTypeOffset + start;
+            i <= end && i < dataTypeOffset + dataTypeLength;
             i++
           ) {
             yield (deserializeResultIter(data, typeDescription, i) as AnyResult)
@@ -769,10 +799,13 @@ const deserializeResultIter = (
           }
         };
       } else {
-        generator = async function* () {
+        generator = async function* generateCompressed(
+          start = 0,
+          end = Infinity
+        ) {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
-          for (let i = 0; i < itemCount; i++) {
+          for (let i = start; i <= end && i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
             typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
@@ -810,6 +843,7 @@ const deserializeResultIter = (
           kind: 'column',
           cellType,
           indexedBy: 'number',
+          atParentIndex: null,
         },
         value: generator,
         meta: columnToMeta(generator),
@@ -817,19 +851,18 @@ const deserializeResultIter = (
     }
 
     case ResultType.Range: {
-      deserializeUint8ArrayToBigInt;
       const bigints: bigint[] = [];
 
       let ptr = offset;
       for (let i = 0; i < 4; i++) {
-        const length =
+        const length2 =
           data[ptr] |
           (data[ptr + 1] << 8) |
           (data[ptr + 2] << 16) |
           (data[ptr + 3] << 24);
         ptr += 4;
-        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length));
-        ptr += length;
+        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length2));
+        ptr += length2;
       }
 
       const start = new DeciNumber({
@@ -963,7 +996,7 @@ const deserializeResultIter = (
       }
 
       let i = 0;
-      let columns: TreeColumn[] = [];
+      const columns: TreeColumn[] = [];
       const l = Number(columnLength.value.n);
       while (i < l) {
         tdp += 1;
@@ -978,13 +1011,13 @@ const deserializeResultIter = (
         }
 
         tdp += 1;
-        let aggregation = deserializeResultIter(data, typeDescription, tdp);
-        columns.push({ name: columnName.value, aggregation: aggregation });
+        const aggregation = deserializeResultIter(data, typeDescription, tdp);
+        columns.push({ name: columnName.value, aggregation });
         i += 1;
       }
 
       tdp += 1;
-      let childCountDeciNum = deserializeResultIter(
+      const childCountDeciNum = deserializeResultIter(
         data,
         typeDescription,
         tdp
@@ -1079,6 +1112,64 @@ const deserializeResultIter = (
       };
     }
 
+    case ResultType.Function: {
+      const argCount = Number(typeDescription[3 * typeDescriptionPointer + 2]);
+
+      // get function name
+      const nameResult = deserializeResultIter(
+        data,
+        typeDescription,
+        typeDescriptionPointer + 1
+      );
+      if (nameResult?.type.kind !== 'string') {
+        throw new Error('Function name is not a string');
+      }
+      const fnName = (nameResult as Result<'string'>).value;
+
+      // get function arguments
+      const argNames: string[] = [];
+      const argsOffset = typeDescriptionPointer + 2;
+      for (let i = 0; i < argCount; i++) {
+        const argResult = deserializeResultIter(
+          data,
+          typeDescription,
+          argsOffset + i
+        );
+        if (argResult?.type.kind !== 'string') {
+          throw new Error('function argument name is not a string.');
+        }
+        argNames.push((argResult as Result<'string'>).value);
+      }
+
+      // get function body and deserialize
+      const fnBodyResult = deserializeResultIter(
+        data,
+        typeDescription,
+        typeDescriptionPointer + 2 + argCount
+      );
+      if (nameResult?.type.kind !== 'string') {
+        throw new Error('Function body is not a string');
+      }
+      const fnBodyString = (fnBodyResult as Result<'string'>).value;
+      let fnBody: AST.Block;
+      try {
+        fnBody = JSON.parse(fnBodyString);
+      } catch (e) {
+        throw new Error('Function body string is not valid JSON.');
+      }
+
+      return {
+        type: { kind: 'function', name: fnName },
+        value: {
+          argumentNames: argNames,
+          body: fnBody,
+          async getData() {
+            return this as FunctionValue;
+          },
+        },
+      };
+    }
+
     case ResultType.BigFraction: {
       const numeratorLength =
         data[offset] |
@@ -1141,10 +1232,27 @@ const deserializeResultIter = (
   }
 };
 
-export const deserializeResult = (val: {
+export interface DeserializeResultArg {
   type: BigUint64Array;
   data: Uint8Array;
-}): Result => {
+}
+
+export const isDeserializeResultArg = (o: unknown): o is DeserializeResultArg =>
+  o != null &&
+  typeof o === 'object' &&
+  'type' in o &&
+  'data' in o &&
+  o.type instanceof BigUint64Array &&
+  o.data instanceof Uint8Array;
+
+export const getDeserializeResultArg = (o: unknown): DeserializeResultArg => {
+  if (!isDeserializeResultArg(o)) {
+    throw new TypeError('Expected deserialize result arg');
+  }
+  return o;
+};
+
+export const deserializeResult = (val: DeserializeResultArg): Result => {
   const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
   const result = deserializeResultIter(val.data, typeDescription);
   // should never be undefined at the top level

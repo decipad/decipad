@@ -4,7 +4,9 @@ import { snapshot, Timeouts } from '../utils/src';
 import notebookSource from '../__fixtures__/013-new-welcome.json';
 import { doubleClickCell } from '../utils/page/Table';
 
-test('import image via upload @imports @images', async ({ testUser }) => {
+test('import image via upload @imports @images @snapshot', async ({
+  testUser,
+}) => {
   const { page, notebook } = testUser;
 
   await test.step('Importing image through file explorer', async () => {
@@ -104,13 +106,13 @@ test('import CSVs via link @imports @csv', async ({ testUser }) => {
     });
 
     await expect(
-      page.getByText('7109 rows, previewing rows 1 to 10')
+      page.getByText('7108 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
   await test.step('delete csvs', async () => {
     await expect(async () => {
-      await page.locator(`[data-testid="drag-handle"] >> nth=1`).click();
+      await page.getByTestId('drag-handle').nth(0).click();
       await page.getByRole('menuitem', { name: /Delete/ }).click();
       await expect(page.getByTestId('integration-block')).toBeHidden();
     }, "Wasn't able to delete all CSV tables").toPass();
@@ -190,9 +192,13 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       varName: 'TableImported',
     });
 
-    await expect(
-      page.getByText('20 rows, previewing rows 1 to 10')
-    ).toBeVisible();
+    await expect(async () => {
+      await expect(
+        page
+          .getByTestId('integration-block')
+          .getByText('20 rows, previewing rows 1 to 10')
+      ).toBeVisible();
+    }, 'Integration no added to the notebook').toPass();
   });
 
   await test.step('add formula that uses the integration table', async () => {
@@ -209,8 +215,8 @@ test('check calculations from CSVs imported with link work across tabs @imports 
   await test.step('separate calculation and source table into different tabs', async () => {
     await notebook.createTab('Another Tab');
     await notebook.selectTab('New Tab');
-    await notebook.moveToTab(1, 'Another Tab');
-    await notebook.selectTab('nother Tab');
+    await notebook.moveToTab(0, 'Another Tab');
+    await notebook.selectTab('Another Tab');
 
     await expect(
       page.getByText('20 rows, previewing rows 1 to 10')
@@ -230,7 +236,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await notebook.selectTab('Another Tab');
     await notebook.selectTab('New Tab');
     await expect(
-      page.getByTestId('number-result:20'),
+      page.getByTestId('number-result:20').last(),
       'Formula that uses integration from another tab has a calculation error or never loads'
     ).toBeVisible();
     notebookLink = testUser.page.url();
@@ -282,7 +288,7 @@ test('csv integrations work when duplicating a notebook', async ({
     });
 
     await expect(
-      page.getByText('7109 rows, previewing rows 1 to 10')
+      page.getByText('7108 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
@@ -299,7 +305,7 @@ test('csv integrations work when duplicating a notebook', async ({
     await anotherRandomFreeUser.page.goto(page.url());
 
     await expect(
-      page.getByText('7109 rows, previewing rows 1 to 10')
+      page.getByText('7108 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 
@@ -308,12 +314,12 @@ test('csv integrations work when duplicating a notebook', async ({
     await expect(anotherRandomFreeUser.notebook.notebookActions).toBeVisible();
 
     await expect(
-      page.getByText('7109 rows, previewing rows 1 to 10')
+      page.getByText('7108 rows, previewing rows 1 to 10')
     ).toBeVisible();
   });
 });
 
-test('csv calculations propagate @csv', async ({
+test('csv calculations propagate @csv @snapshot', async ({
   testUser,
   randomFreeUser,
 }) => {

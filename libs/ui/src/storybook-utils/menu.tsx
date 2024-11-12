@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import * as RadixDropdown from '@radix-ui/react-dropdown-menu';
-import { Decorator } from '@storybook/react';
+import { Decorator, StoryFn } from '@storybook/react';
 
-export const inMenu: Decorator = (story) => (
+export const inMenu: Decorator = (story: StoryFn, context) => (
   <RadixDropdown.Root open modal={false}>
     <RadixDropdown.Trigger asChild>
       <div css={{ display: 'none' }} />
@@ -10,7 +10,7 @@ export const inMenu: Decorator = (story) => (
     <div
       css={{ '>[data-radix-popper-content-wrapper]': { display: 'contents' } }}
     >
-      <RadixDropdown.Content>{story()}</RadixDropdown.Content>
+      <RadixDropdown.Content>{story({}, context)}</RadixDropdown.Content>
     </div>
   </RadixDropdown.Root>
 );

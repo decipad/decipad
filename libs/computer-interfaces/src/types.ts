@@ -42,6 +42,7 @@ export type IdentifiedError =
       errorKind: 'dependency-cycle';
       source?: undefined;
       error?: undefined;
+      explanation: string[];
     });
 
 /** Contains the result */
@@ -55,6 +56,7 @@ export interface IdentifiedResult {
   usedNames?: (readonly [string, string])[];
   // So we can use it interchangeably with IdentifiedError
   error?: undefined;
+  fromCache?: boolean;
 }
 
 export type ProgramBlock = IdentifiedBlock | IdentifiedError;
@@ -159,6 +161,7 @@ export type ResultType = Result.Result<
   | 'table'
   | 'materialized-table'
   | 'tree'
+  | 'trend'
   | 'row'
   | 'date'
   | 'range'

@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import { shouldRenderComponent } from '@decipad/react-utils';
 import React, { FC, ReactNode } from 'react';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
@@ -20,6 +19,7 @@ interface NotebookPageProps {
   readonly isReadOnly: boolean | undefined;
   readonly permission?: PermissionType | null | undefined;
   readonly articleRef: React.RefObject<HTMLElement>;
+  readonly shouldRenderNavigationSidebar?: boolean;
 }
 
 const ALLOWED_READER_SIDEBAR_COMPONENTS: SidebarComponent['type'][] = [
@@ -61,6 +61,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     isEmbed = false,
     articleRef,
     dataDrawer,
+    shouldRenderNavigationSidebar = false,
   } = props;
 
   const sidebarComponent = useNotebookMetaData(
@@ -90,8 +91,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
       >
         {leftSidebar && (
           <SidebarExtra
-            isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
-            showSidebar={!!leftSidebar}
+            isDataDrawerOpen={dataDrawer != null}
+            showSidebar={shouldRenderNavigationSidebar}
             sidebarComponent={{ type: 'navigation-sidebar' }}
             position="left"
           >
@@ -122,7 +123,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
-          {shouldRenderComponent(dataDrawer) && (
+          {dataDrawer != null && (
             <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
               {dataDrawer}
             </S.DataDrawer>
@@ -131,7 +132,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
         <SidebarExtra
           showSidebar={showSidebar}
           sidebarComponent={sidebarComponent}
-          isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
+          isDataDrawerOpen={dataDrawer != null}
         >
           {sidebar}
         </SidebarExtra>

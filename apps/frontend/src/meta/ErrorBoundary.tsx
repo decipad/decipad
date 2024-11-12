@@ -1,7 +1,10 @@
 import * as Sentry from '@sentry/react';
 import type { ErrorInfo, FC, ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
-import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
+import {
+  ErrorBoundary as ReactErrorBoundary,
+  FallbackProps,
+} from 'react-error-boundary';
 import { ErrorPage } from './ErrorPage';
 import { isExpectableServerSideError } from '../utils/isExpectableServerSideError';
 
@@ -24,14 +27,21 @@ const ErrorRender: FC<{
   errorCount: number;
   error: Error;
   resetErrorBoundary: () => void;
-}> = ({ errorCount, resetErrorBoundary }) => {
+}> = ({ errorCount, error, resetErrorBoundary }) => {
   useEffect(() => {
     if (errorCount < 1) {
       resetErrorBoundary();
     }
   }, [errorCount, resetErrorBoundary]);
 
-  return <ErrorPage Heading="h1" wellKnown="508" retry={resetErrorBoundary} />;
+  return (
+    <ErrorPage
+      Heading="h1"
+      wellKnown="508"
+      retry={resetErrorBoundary}
+      error={error}
+    />
+  );
 };
 
 export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
@@ -72,7 +82,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
     <ReactErrorBoundary
       onError={onError}
       fallbackRender={useCallback(
-        (props) => (
+        (props: FallbackProps) => (
           <ErrorRender {...props} errorCount={errorCount} />
         ),
         [errorCount]

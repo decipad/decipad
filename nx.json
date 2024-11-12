@@ -5,16 +5,9 @@
   "npmScope": "decipad",
   "tasksRunnerOptions": {
     "default": {
-      "runner": "nx-cloud",
+      "runner": "nx/tasks-runners/default",
       "options": {
-        "cacheableOperations": [
-          "lint",
-          "test",
-          "e2e",
-          "build-storybook",
-          "deploy",
-          "depcheck"
-        ],
+        "cacheableOperations": ["lint", "depcheck"],
         "runtimeCacheInputs": [
           "node -v",
           "echo DEPLOY_NAME=$DEPLOY_NAME",
@@ -91,7 +84,12 @@
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals", "projectSpecificFiles"],
+    "default": [
+      "{workspaceRoot}/package.json",
+      "{projectRoot}/**/*",
+      "sharedGlobals",
+      "projectSpecificFiles"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/workspace.json",
       "{workspaceRoot}/tsconfig.json",

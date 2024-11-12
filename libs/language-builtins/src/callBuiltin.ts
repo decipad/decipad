@@ -19,11 +19,10 @@ import {
   type CallBuiltin,
 } from './types';
 
+const hasUnit = (type: Type): boolean =>
+  type.unit != null && type.unit.length > 0;
+
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
-  // console.log(
-  //   'shouldAutoconvert units',
-  //   types.map((t) => [t.unit, t.cellType?.unit?.map((u) => u.unit)])
-  // );
   if (types.length === 1) {
     return false;
   }
@@ -31,8 +30,10 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
     const [typeA, typeB] = await Promise.all(
       types.map(async (t) => t.reducedToLowest())
     );
-    // console.log({ typeA, typeB });
-    if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
+    if (
+      (hasUnit(typeA) && !hasUnit(typeB)) ||
+      (hasUnit(typeB) && !hasUnit(typeA))
+    ) {
       return false;
     }
   }
@@ -48,7 +49,8 @@ const createLowerDimFn =
   ): Promise<ValueTypes.Value> => {
     if (
       !builtin.likesUnknowns &&
-      argsLowerDims.some((d) => d === Value.UnknownValue)
+      (typesLowerDims.some((t) => t.pending) ||
+        argsLowerDims.some((d) => d === Value.UnknownValue))
     ) {
       return Value.UnknownValue;
     }

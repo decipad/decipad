@@ -1,6 +1,10 @@
-import { getNodeString, getPreviousNode } from '@udecode/plate-common';
+import {
+  getNodeString,
+  getPreviousNode,
+  setNodes,
+} from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -21,12 +25,10 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import {
-  useCurrentWorkspaceStore,
   useIsEditorReadOnly,
   useNotebookMetaData,
   useResourceUsage,
 } from '@decipad/react-contexts';
-import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
@@ -36,6 +38,7 @@ import {
   icons,
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
+import { dequal } from '@decipad/utils';
 import { useIntegration } from '../hooks/useIntegration';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
@@ -54,29 +57,40 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const [showData, setShowData] = useState(true);
-  const { onRefresh, loading, result, error } = useIntegration(element);
+  const { onRefresh, importState } = useIntegration(element);
+  const onRefreshRef = useRef(onRefresh);
+  const filtersRef = useRef(element.filters);
+  useEffect(() => {
+    // HACK don't like this one bit, but if we don't do it, we always get a
+    // stale onRefresh that only sees old filters value
+    if (onRefreshRef.current === onRefresh) {
+      return;
+    }
+    onRefreshRef.current = onRefresh;
+    if (dequal(filtersRef.current, element.filters)) {
+      return;
+    }
+    filtersRef.current = element.filters;
+    onRefresh();
+  }, [element.filters, onRefresh]);
 
   // error handling
   const toast = useToast();
   useEffect(() => {
-    if (error) {
-      toast.error(`Error in integration: ${error.message}`);
+    if (importState.type === 'error') {
+      toast.error(`Error in integration: ${importState.message}`);
     }
-  }, [error, toast]);
+  }, [importState, toast]);
 
-  const workspaceId = useCurrentWorkspaceStore((w) => w.workspaceInfo.id);
-
-  const [setSidebar, setIntegrationBlockId] = useNotebookMetaData((s) => [
-    s.setSidebar,
-    s.setIntegrationBlockId,
-  ]);
+  const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
+
+  const result = computer.getBlockIdResult$.use(element.id!)?.result;
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -108,8 +122,7 @@ export const IntegrationBlock: PlateComponent = ({
       type: 'button',
       text: 'Edit',
       onClick: () => {
-        setSidebar({ type: 'edit-integration' });
-        setIntegrationBlockId(element.id ?? '');
+        setSidebar({ type: 'integrations', blockId: element.id ?? '' });
       },
       icon: <icons.Edit />,
     },
@@ -135,14 +148,6 @@ export const IntegrationBlock: PlateComponent = ({
   const handleClick = async () => {
     if (queries.hasReachedLimit) return;
 
-    if (workspaceId) {
-      //
-      // Potentially undefined because we could be in the Playground
-      // And there we don't want to increment usage.
-      //
-      queries.incrementUsageWithBackend(workspaceId);
-    }
-
     onRefresh();
 
     track({
@@ -157,6 +162,11 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const integrationTypeText =
+    element.integrationType.type === 'mysql' && element.integrationType.provider
+      ? element.integrationType.provider
+      : element.integrationType.type;
+
   return (
     <DraggableBlock
       {...attributes}
@@ -170,13 +180,18 @@ export const IntegrationBlock: PlateComponent = ({
             ? [{ label: 'Last run', value: element.timeOfLastRun }]
             : []
         }
-        error={undefined}
-        text={ImportElementSourcePretty[element.integrationType.type]}
+        text={ImportElementSourcePretty[integrationTypeText]}
         actionButtons={actionButtons}
         buttons={[
           {
             children: (
-              <AnimatedIcon icon={<icons.Refresh />} animated={loading} />
+              <AnimatedIcon
+                icon={<icons.Refresh />}
+                animated={
+                  importState.type === 'loading-cache' ||
+                  importState.type === 'loading-fetch'
+                }
+              />
             ),
             onClick: handleClick,
             tooltip: (
@@ -191,22 +206,33 @@ export const IntegrationBlock: PlateComponent = ({
             disabled: queries.hasReachedLimit,
           },
           {
-            children: showData ? <icons.Hide /> : <icons.Show />,
-            onClick: () => {
-              setShowData(!showData);
-              removeFocusFromAllBecauseSlate();
+            children: element.hideResult ? <icons.Show /> : <icons.Hide />,
+            onClick: (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              if (path) {
+                setNodes(
+                  editor,
+                  { hideResult: !element.hideResult },
+                  { at: path }
+                );
+              }
             },
-            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+            tooltip: `${element.hideResult ? 'Show' : 'Hide'} table`,
           },
         ]}
         result={result}
         resultPreview={
-          result != null ? <CodeResult {...result} isLiveResult /> : null
+          result != null && !element.hideResult ? (
+            <CodeResult {...result} isLiveResult />
+          ) : null
         }
       >
         {children}
       </UIIntegrationBlock>
-      {error ? <CodeError message={error.message} /> : null}
+      {importState.type === 'error' && (
+        <CodeError message={importState.message} />
+      )}
     </DraggableBlock>
   );
 };

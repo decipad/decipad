@@ -4,6 +4,7 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
+import { Subject, filter } from 'rxjs';
 import type {
   EElement,
   ENode,
@@ -23,6 +24,7 @@ import {
   isEditorNormalizing,
   isElement,
   removeNodes,
+  replaceNodeChildren,
 } from '@udecode/plate-common';
 import {
   AnyElement,
@@ -40,6 +42,8 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  TopLevelValue,
+  ELEMENT_LAYOUT,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -55,6 +59,7 @@ import {
   isNormalizing,
   type Path,
   setNormalizing,
+  BaseOperation,
 } from 'slate';
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
@@ -64,16 +69,31 @@ import {
   SUB_EDITOR_OFFSET,
   TITLE_INDEX,
 } from './constants';
+import { useSyncExternalStore } from 'react';
 import type { RootEditorController } from './types';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
-import { Subject } from 'rxjs';
 import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
 import { applyToMirrorAsRoot } from './controller-functions';
+import { ReactEditor, withReact } from 'slate-react';
 
-const isTesting = !!(
-  process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
-);
+type ExtendedOperation = TOperation & {
+  FROM_ROOT?: boolean;
+  IS_LOCAL?: boolean;
+  FROM_MIRROR?: boolean;
+};
+
+type DataTabEditor = BaseEditor &
+  ReactEditor & {
+    id: string;
+    children: DataTabValue;
+    apply: (op: ExtendedOperation) => void;
+  };
+
+const isTesting =
+  !!(process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID) || true;
+
+const logsColor = 'color: green;';
 
 const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
 
@@ -101,7 +121,8 @@ export class EditorController implements RootEditorController {
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
   private mirrorEditor: PlateEditor<NotebookValue>;
-  private dataTabEditor: PlateEditor<DataTabValue>;
+
+  public dataTabEditor: DataTabEditor;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -149,6 +170,7 @@ export class EditorController implements RootEditorController {
     titleEditor.apply = (_op) => {
       const op = _op as TOperation;
       if (op.FROM_ROOT) {
+        this.events.next({ type: 'title-change' });
         this.events.next({ type: 'any-change' });
         apply(op);
         return;
@@ -168,7 +190,7 @@ export class EditorController implements RootEditorController {
   private createMirrorEditor(): PlateEditor<NotebookValue> {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: [],
-    }) as PlateEditor<NotebookValue>;
+    });
     const { apply, onChange } = mirrorEditor;
 
     mirrorEditor.normalize = normalizeCurried(
@@ -177,6 +199,8 @@ export class EditorController implements RootEditorController {
     );
 
     const tryApplyingOpToMirror = (op: TOperation) => {
+      // eslint-disable-next-line no-console
+      console.debug(`%c${op.type}`, logsColor, op);
       try {
         apply(op);
       } catch (err) {
@@ -209,25 +233,27 @@ export class EditorController implements RootEditorController {
     return mirrorEditor;
   }
 
-  private createDataTabEditor(): PlateEditor<DataTabValue> {
-    const dataTabEditor = createPlateEditor<DataTabValue>({
-      plugins: [],
-    });
+  private createDataTabEditor(): DataTabEditor {
+    const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
     dataTabEditor.normalize = normalizeCurried(dataTabEditor, []);
 
     const { apply, onChange } = dataTabEditor;
 
-    dataTabEditor.apply = (op) => {
+    dataTabEditor.apply = (_op: BaseOperation) => {
+      const op = _op as TOperation;
+
       // Cancel any selection events.
       if (op.type === 'set_selection') {
         return;
       }
 
       if (op.FROM_ROOT) {
-        this.events.next({ type: 'any-change', op });
+        this.events.next({ type: 'any-change', op: op as TOperation });
 
         apply(op);
+
+        this.events.next({ type: 'data-tab-change', op: op as TOperation });
         return;
       }
 
@@ -284,6 +310,27 @@ export class EditorController implements RootEditorController {
     }
 
     return title.children[0].text;
+  }
+
+  public useTitle(): string | undefined {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useSyncExternalStore(
+      (listener) => {
+        const sub = this.events
+          .pipe(filter((e) => e.type === 'title-change'))
+          .subscribe(listener);
+
+        return () => sub.unsubscribe();
+      },
+      () => this.getTitle()
+    );
+  }
+
+  public setTitle(title: string) {
+    replaceNodeChildren(this.titleEditor as any, {
+      at: [0],
+      nodes: [{ text: title }],
+    });
   }
 
   // TEditor methods
@@ -352,9 +399,11 @@ export class EditorController implements RootEditorController {
   getNode(path: Path): ENode<NotebookValue> | null {
     return getNode(this as unknown as TEditor, path);
   }
+
   findNodeById(id: string) {
     return this.findNode((node) => isElement(node) && node.id === id);
   }
+
   findNode(
     match: (node: ENode<NotebookValue>) => boolean,
     base: RootEditorController | EElement<NotebookValue> = this
@@ -367,7 +416,7 @@ export class EditorController implements RootEditorController {
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
     }
-    if (isElement(base)) {
+    if (isElement(base) || base instanceof EditorController) {
       for (const child of base.children) {
         if (isElement(child)) {
           const hasMatch = this.findNode(match, child);
@@ -378,6 +427,28 @@ export class EditorController implements RootEditorController {
       }
     }
     return null;
+  }
+
+  public findNodeEntryById(blockId: string): [AnyElement, Path] | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 
   // ======== Slate Editor Stubs ========
@@ -408,7 +479,7 @@ export class EditorController implements RootEditorController {
       [
         this.mirrorEditor,
         this.dataTabEditor,
-        this.titleEditor as unknown as TEditor,
+        this.titleEditor,
         ...this.tabEditors,
       ],
       cb
@@ -978,5 +1049,31 @@ export class EditorController implements RootEditorController {
     this.isMoving = true;
     callback();
     this.isMoving = false;
+  }
+
+  public getEntryFromId(
+    blockId: string
+  ):
+    | [NotebookValue[number] | DataTabValue[number] | TopLevelValue, Path]
+    | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 }

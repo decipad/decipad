@@ -95,8 +95,8 @@ test('date widget + date widget read mode', async ({
 });
 
 test('slider Widget', async ({ testUser }) => {
-  const { page } = testUser;
-  await createSliderBelow(page, 'Input3', '$5 per hotdog');
+  const { page, notebook } = testUser;
+  await createSliderBelow(page, notebook, 'Input3', '$5 per hotdog');
   await page.getByRole('slider').click();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('widget-input')).toContainText('$6 per hotdog');
@@ -238,8 +238,9 @@ test('dropdown widget', async ({ randomFreeUser }) => {
   });
 
   await test.step('Load Drop down with values from table column', async () => {
-    await page.getByRole('button', { name: 'Ellipsis' }).click();
-    await page.getByRole('menuitem', { name: 'Change type' }).click();
+    await notebook.openSidebar();
+    await page.getByTestId('sidebar-Format').click();
+    await page.getByLabel('Dropdown type').click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
     await writeInTable(page, 'One', 1, 0);
@@ -247,11 +248,14 @@ test('dropdown widget', async ({ randomFreeUser }) => {
     await writeInTable(page, 'Three', 3, 0);
 
     await page.locator('[aria-roledescription="dropdown-open"]').click();
-    expect(await notebook.getDropdownOptions()).toEqual([
-      'Table.Column1',
-      'Table.Column2',
-      'Table.Column3',
-    ]);
+
+    await expect(async () => {
+      expect(await notebook.getDropdownOptions()).toEqual([
+        'Table.Column1',
+        'Table.Column2',
+        'Table.Column3',
+      ]);
+    }).toPass();
 
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=0')
@@ -336,7 +340,7 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('shows correct result of a variable', async () => {
     await notebook.selectDropdownOption('Bye');
-    await expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
+    expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
   });
 
   await test.step('updates the result when calculation changes', async () => {
@@ -345,7 +349,7 @@ test('result widget', async ({ testUser }) => {
     await page.keyboard.type(' + 4');
 
     await expect(async () => {
-      await expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
+      expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
     }).toPass();
   });
 

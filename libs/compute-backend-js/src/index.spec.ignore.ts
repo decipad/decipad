@@ -9,6 +9,7 @@ it('should sum first 10,000 ints', async () => {
       kind: 'column',
       indexedBy: 'number',
       cellType: { kind: 'number' },
+      atParentIndex: null,
     },
     async *value() {
       for (let i = 1; i <= 10000; i++) {

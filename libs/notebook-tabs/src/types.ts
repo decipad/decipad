@@ -19,6 +19,9 @@ export interface ObservableRootEditorAnyChangeEvent {
   type: 'any-change';
   op?: TOperation;
 }
+export interface ObservableRootEditorTitleChangeEvent {
+  type: 'title-change';
+}
 export interface ObservableRootEditorRemoveTabEvent {
   type: 'remove-tab';
 }
@@ -36,15 +39,21 @@ export interface ObservableRootEditorRootEvent {
   type: 'root-any-change';
   op: TOperation;
 }
+export interface ObservableDataTabChangeEvent {
+  type: 'data-tab-change';
+  op: TOperation;
+}
 
 export type ObservableRootEditorEvent =
   | ObservableRootEditorNewTabEvent
   | ObservableRootEditorAnyChangeEvent
+  | ObservableRootEditorTitleChangeEvent
   | ObservableRootEditorRemoveTabEvent
   | ObservableRootEditorUndoEvent
   | ObservableRootEditorRedoEvent
   | ObservableRootEditorNewTabEditorEvent
-  | ObservableRootEditorRootEvent;
+  | ObservableRootEditorRootEvent
+  | ObservableDataTabChangeEvent;
 
 export interface ObservableRootEditor {
   events: Subject<ObservableRootEditorEvent>;

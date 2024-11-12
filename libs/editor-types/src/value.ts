@@ -81,6 +81,8 @@ import {
   ELEMENT_INTEGRATION,
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_METRIC,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -96,7 +98,20 @@ import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 
+export type Filter = {
+  id: string;
+  filterName: string;
+  columnId: string;
+  value: string | number;
+};
+
 export type SeriesType = 'date' | 'number';
+
+export type NumberFormatting =
+  | 'automatic'
+  | 'precise'
+  | 'financial'
+  | 'scientific';
 
 /**
  * Used throughout the table header menu
@@ -200,6 +215,7 @@ export interface TableElement extends BaseElement {
   isCollapsed?: boolean;
   hideFormulas?: boolean;
   hideCellFormulas?: boolean;
+  filters?: Filter[];
 }
 
 // legacy
@@ -348,12 +364,28 @@ export interface DisplayElement extends BaseElement {
   type: typeof ELEMENT_DISPLAY;
   /** blockId of the calculation/widget it is displaying */
   blockId: string;
+  formatting?: NumberFormatting;
   /**
     varName the last known variable name of the result, this is here
     because calculating it is expensive, so we need to cache it.
   */
   varName?: string;
   children: [EmptyText];
+  icon?: string;
+  color?: string;
+}
+
+export interface MetricElement extends BaseElement {
+  type: typeof ELEMENT_METRIC;
+  children: [EmptyText];
+  caption: string;
+  blockId: string;
+  aggregation?: string;
+  comparisonBlockId: string;
+  comparisonAggregation?: string;
+  comparisonDescription: string;
+  formatting?: NumberFormatting;
+  color?: string;
 }
 
 /**
@@ -386,7 +418,6 @@ export interface SliderElement extends BaseElement {
   max: string;
   min: string;
   step: string;
-  value: string;
   children: [EmptyText];
 }
 
@@ -447,6 +478,7 @@ export type InteractiveElement =
   | PlotElement
   | MathElement
   | DisplayElement
+  | MetricElement
   | DeprecatedInputElement
   | ExpressionElement
   | VariableDefinitionElement
@@ -554,6 +586,7 @@ export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
+  filters?: Filter[];
 }
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;
@@ -698,6 +731,7 @@ export type BlockElement =
   | TableCellElement
   | ExpressionElement
   | DisplayElement
+  | MetricElement
   | CaptionElement
   | SliderElement
   | DataViewElement
@@ -740,7 +774,14 @@ export interface DataTabChildrenElement extends BaseElement {
 export interface DataTabElement extends BaseElement {
   type: typeof ELEMENT_DATA_TAB;
   id: string;
-  children: Array<DataTabChildrenElement>;
+  children: DataTabValue;
+}
+
+export interface DataTabWorkspaceResultElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_WORKSPACE_RESULT;
+  id: string;
+  workspaceResultId: string;
+  children: [{ text: string }];
 }
 
 export type TopLevelValue =
@@ -775,7 +816,9 @@ export type NotebookValue = [
   ...Array<TabElement>
 ];
 
-export type DataTabValue = Array<DataTabChildrenElement>;
+export type DataTabValue = Array<
+  DataTabChildrenElement | DataTabWorkspaceResultElement
+>;
 
 export type TitleValue = [TitleElement];
 
@@ -799,12 +842,18 @@ export type AnyElement =
   | TabElement
   | DataTabElement
   | DataTabChildrenElement
+  | DataTabWorkspaceResultElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
   | StructuredVarnameElement
   | DataViewCaptionElement
   | DataViewNameElement;
+
+export type FilterableElement =
+  | TableElement
+  | IntegrationBlock
+  | CodeLineV2Element;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -830,6 +879,7 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DRAW,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
+  ELEMENT_METRIC,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
   ELEMENT_SUBMIT_FORM,

@@ -34,6 +34,7 @@ export const oneResultToResult = (oneResult: OneResult): Result => {
         kind: 'column',
         indexedBy: 'number',
         cellType: { kind: 'anything' },
+        atParentIndex: null,
       },
       value: oneResult,
     };
@@ -58,6 +59,7 @@ export const oneResultToResult = (oneResult: OneResult): Result => {
         kind: 'column',
         indexedBy: 'number',
         cellType: { kind: 'anything' },
+        atParentIndex: null,
       },
       value: oneResult,
     };
@@ -83,8 +85,8 @@ export const oneResultToResult = (oneResult: OneResult): Result => {
   }
   if (
     typeof oneResult === 'object' &&
-    oneResult.hasOwnProperty('argumentNames') &&
-    oneResult.hasOwnProperty('body')
+    Object.hasOwn(oneResult, 'argumentNames') &&
+    Object.hasOwn(oneResult, 'body')
   ) {
     return {
       type: {

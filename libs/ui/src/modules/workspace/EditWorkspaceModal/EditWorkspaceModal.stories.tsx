@@ -1,5 +1,8 @@
-import { Meta, StoryFn } from '@storybook/react';
-import { EditWorkspaceModal } from './EditWorkspaceModal';
+import { Meta } from '@storybook/react';
+import {
+  EditWorkspaceModal,
+  EditWorkspaceModalProps,
+} from './EditWorkspaceModal';
 import { noop } from '@decipad/utils';
 
 const args = {
@@ -13,6 +16,6 @@ export default {
   args,
 } as Meta;
 
-export const Normal: StoryFn<typeof args> = (props) => (
+export const Normal = (props: EditWorkspaceModalProps) => (
   <EditWorkspaceModal {...props} onClose={noop} membersHref="" />
 );

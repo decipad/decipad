@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     name: 📋 Lint & Typecheck
-    timeout-minutes: 45
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     concurrency:
       group: lint-typecheck-${{ github.head_ref }}
@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
       - uses: nrwl/nx-set-shas@v4
 
       - name: Cache Yarn dependencies and Node modules
@@ -62,20 +63,21 @@ jobs:
         if: steps.cache-check.outputs.restored != 'true'
 
       - name: Lint
-        run:
-          npx nx affected --target=lint --parallel=2 --skip-nx-cache
-          # Runs command only for nx tasks on affected files based on file changes:
-          # npx nx run-many --target=lint --parallel=2 --skip-nx-cache
+        env:
+          NX_CLOUD_AUTH_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
+        run: npx nx affected --target=lint --parallel=2
 
       - name: Typecheck
         run: yarn typecheck
         env:
+          NX_CLOUD_AUTH_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
 
       - name: Depcheck
-        run: yarn depcheck
         env:
+          NX_CLOUD_AUTH_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
           NODE_OPTIONS: '--max_old_space_size=32768'
+        run: npx nx affected --target=depcheck --parallel=2
 
   notify:
     name: Discord Notification

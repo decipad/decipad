@@ -29,6 +29,7 @@ fragment EditorNotebook on Pad {
   name
   myPermissionType
   icon
+  numberFormatting
   status
   isPublic
   createdAt
@@ -42,6 +43,12 @@ fragment EditorNotebook on Pad {
     plan
     workspaceSubscription {
       ...WorkspaceSubscriptionData
+    }
+    workspaceNumbers {
+      id
+      name
+      encoding
+      origin
     }
   }
   padConnectionParams {

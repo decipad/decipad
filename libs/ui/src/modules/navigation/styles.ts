@@ -2,7 +2,6 @@ import styled from '@emotion/styled';
 import {
   cssVar,
   easingTiming,
-  p14Bold,
   p14Medium,
   p12Medium,
   transparencyHex,
@@ -20,15 +19,24 @@ type ItemWrapperProps = {
   isSelected?: boolean;
 };
 
+type IconWrapperProps = {
+  color?: string;
+};
+
+type IconOuterWrapperProps = {
+  highlightBackgroundOnHover?: boolean;
+};
+
+type TextWrapperProps = {
+  isSelected?: boolean;
+  isNested?: boolean;
+};
+
 export const NavigationSidebarWrapperStyles = styled.div(
   {
-    position: 'relative',
-    overflowX: 'hidden',
-    width: 320,
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    marginLeft: 24,
+    // small hack to avoid the marginRight: 24px coming from parent components.
+    // TODO: unify all margins and sidebars
+    marginRight: '-8px',
   },
   deciOverflowYStyles
 );
@@ -49,6 +57,7 @@ export const NotebookOptionsWrapper = styled.div({
   '& svg': {
     width: '16px',
   },
+  paddingRight: '6px',
 });
 
 export const NotebookWrapper = styled.div<NotebookWrapperProps>((props) => [
@@ -75,7 +84,7 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
     justifyItems: 'flex-start',
     alignItems: 'center',
     gridTemplateColumns: '24px auto',
-    padding: 6,
+    padding: '4px',
     gap: 4,
     color: props.isButton ? cssVar('textSubdued') : 'inherit',
 
@@ -93,10 +102,6 @@ export const ItemWrapper = styled.div<ItemWrapperProps>((props) => [
   },
 ]);
 
-type IconWrapperProps = {
-  color?: string;
-};
-
 export const AddButtonWrapper = styled.div({
   '& > [role="button"]:hover': {
     backgroundColor: cssVar('backgroundHeavy'),
@@ -104,14 +109,28 @@ export const AddButtonWrapper = styled.div({
   },
 });
 
+export const IconOuterWrapper = styled.div<IconOuterWrapperProps>((props) => [
+  {
+    color: cssVar('textDisabled'),
+    ':hover': {
+      color: cssVar('textHeavy'),
+    },
+  },
+  props.highlightBackgroundOnHover && {
+    ':hover': {
+      backgroundColor: cssVar('backgroundHeavy'),
+      borderRadius: '6px',
+    },
+  },
+]);
+
 export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 24,
-    height: 24,
-    padding: 3,
+    height: '24px',
+    width: '24px',
 
     '& svg': {
       width: 16,
@@ -134,45 +153,57 @@ export const IconWrapper = styled.div<IconWrapperProps>((props) => [
   },
 ]);
 
-export const TextWrapper = styled.p(p14Medium, {
-  lineHeight: 1,
-  display: 'inline-block',
-  alignItems: 'center',
-  justifyContent: 'flex-start',
-  gap: 4,
-  color: 'inherit',
-  // some things about our font are just weird, you can't fix that
-  paddingTop: 0.5,
-  textOverflow: 'ellipsis',
-  // this is needed to make the text overflow work
-  maxWidth: '164px',
-  whiteSpace: 'nowrap',
-  // just in case...
-  overflow: 'hidden',
+export const TextWrapper = styled.p<TextWrapperProps>((props) => [
+  p14Medium,
+  {
+    lineHeight: 1,
+    display: 'inline-block',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 4,
+    color: 'inherit',
+    // some things about our font are just weird, you can't fix that
+    paddingTop: 0.5,
+    textOverflow: 'ellipsis',
+    // this is needed to make the text overflow work
+    maxWidth: props.isNested ? '110px' : '130px',
+    whiteSpace: 'nowrap',
+    // just in case...
+    overflow: 'hidden',
 
-  '& > svg': {
-    width: 16,
-    height: 16,
-    color: cssVar('textSubdued'),
+    '& > svg': {
+      width: 16,
+      height: 16,
+      color: cssVar('textSubdued'),
+    },
   },
-});
+  props.isSelected && {
+    color: cssVar('textTitle'),
+  },
+]);
 
 export const NavigationTitleInnerWrapper = styled.div({
   display: 'flex',
+  cursor: 'pointer',
 });
 
 export const NavigationTitleWrapper = styled.div({
   display: 'flex',
   justifyContent: 'space-between',
+  paddingTop: '8px',
+  paddingBottom: '8px',
+  alignItems: 'center',
+  backgroundColor: cssVar('backgroundAccent'),
+  position: 'fixed',
+  width: '225px',
+  zIndex: '2',
 });
 
 export const NavigationTitle = styled.p([
-  p14Bold,
+  p14Medium,
   {
-    color: cssVar('textHeavy'),
-    lineHeight: '30px',
+    lineHeight: '24px',
     flexShrink: 0,
-    paddingBottom: 8,
     display: 'inline',
   },
 ]);
@@ -184,8 +215,36 @@ export const EllipsisWrapper = styled.div({
   height: '36px',
 });
 
-export const UnsectionedNotebooksWrapper = styled.div({
-  width: '100%',
-  overflowY: 'auto',
-  maxHeight: '220px',
+export const SectionListWrapper = styled.div(deciOverflowYStyles, {
+  overflow: 'auto !important',
+});
+
+// Drag and Drop
+export const DragDropWrapper = styled.div({
+  backgroundColor: cssVar('backgroundDefault'),
+  opacity: 1,
+  color: cssVar('textDefault'),
+  padding: 6,
+  borderRadius: 6,
+  display: 'inline-flex',
+  gap: 4,
+  zIndex: 1000,
+  transform: 'rotate(3deg)',
+});
+
+export const DragDropIcon = styled.span({
+  height: 16,
+  width: 16,
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+export const DragDropTitle = styled.span({
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: cssVar('textTitle'),
+});
+
+export const ListWrapper = styled.div({
+  marginTop: '40px',
 });

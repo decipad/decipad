@@ -3,13 +3,16 @@ import {
   createAutoCompleteMenuPlugin,
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
+import { Path } from 'slate';
 import {
+  AnyElement,
   CodeLineV2Element,
   DataTabChildrenElement,
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_DATA_VIEW,
   ELEMENT_INTEGRATION,
   ELEMENT_SMART_REF,
@@ -31,21 +34,18 @@ import {
   nanoid,
 } from '@udecode/plate-common';
 import { DataDrawerEditingComponent } from './editor-components';
-import { DataDrawerEditorValue, useDataDrawerContext } from './types';
+import { DataDrawerEditorValue } from './types';
 import { createCodeLineV2Normalizers } from '@decipad/editor-plugin-factories';
 import { RefObject, useEffect, useState, useMemo, useRef } from 'react';
-import {
-  controllerProxy,
-  controllerReverseProxy,
-  findTopLevelEntry,
-} from './controller-proxy';
+import { controllerProxy, controllerReverseProxy } from './controller-proxy';
 import { useActiveElement, useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { resetChanges } from './reset-changes';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { PlateEditorWithSelectionHelpers } from '@decipad/interfaces';
-import { noop } from '@decipad/utils';
+import { assert, noop } from '@decipad/utils';
+import { blockSelectionStore } from '@udecode/plate-selection';
 
 const isSingleLeafChild = (
   children: unknown
@@ -212,7 +212,7 @@ export const createDataDrawerEditor = (
 
 const insertEditingBlock = (
   codeEditor: PlateEditor<DataDrawerEditorValue>,
-  block: ReturnType<typeof findTopLevelEntry>,
+  block: [AnyElement, Path],
   apply: (op: TOperation) => void
 ): Error | undefined => {
   if (block == null) {
@@ -271,12 +271,18 @@ type UseEditorDataDrawerReturn = {
 export const useEditingDataDrawer = (
   editingId: string
 ): UseEditorDataDrawerReturn => {
-  const { computer, controller } = useDataDrawerContext();
-
   const [sidebar, setSidebar] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
   ]);
+
+  const [computer, controller] = useNotebookWithIdState(
+    (s) => [s.computer, s.controller] as const
+  );
+  assert(
+    computer != null && controller != null,
+    'unreachable: these cannot be null here'
+  );
 
   const [codeEditor] = useState(() => createDataDrawerEditor(computer));
 
@@ -288,7 +294,7 @@ export const useEditingDataDrawer = (
   }, [setSidebar, sidebar, codeEditor]);
 
   const block = useMemo(
-    () => findTopLevelEntry(controller, editingId),
+    () => controller.findNodeEntryById(editingId),
     [controller, editingId]
   );
 
@@ -296,7 +302,12 @@ export const useEditingDataDrawer = (
 
   const isResetting = useRef(false);
 
-  const onCloseDataDrawer = useNotebookWithIdState((s) => s.closeDataDrawer);
+  const [onCloseDataDrawer, onSetWorkspaceNumber] = useNotebookWithIdState(
+    (s) => [s.closeDataDrawer, s.setWorkspaceNumber] as const
+  );
+
+  const resetBlockSelectionStore = () =>
+    blockSelectionStore.set.selectedIds(new Set());
 
   useWindowListener('keyup', (e) => {
     switch (e.key) {
@@ -313,10 +324,12 @@ export const useEditingDataDrawer = (
         });
 
         onCloseDataDrawer();
+        resetBlockSelectionStore();
         break;
       }
       case 'Escape': {
         onCloseDataDrawer();
+        resetBlockSelectionStore();
         isResetting.current = true;
 
         break;
@@ -338,8 +351,7 @@ export const useEditingDataDrawer = (
     if (
       node.type === ELEMENT_CODE_LINE ||
       node.type === ELEMENT_TABLE ||
-      node.type === ELEMENT_DATA_VIEW ||
-      node.type === ELEMENT_INTEGRATION
+      node.type === ELEMENT_DATA_VIEW
     ) {
       onCloseDataDrawer();
 
@@ -354,6 +366,12 @@ export const useEditingDataDrawer = (
       }
 
       htmlElement.scrollIntoView();
+    } else if (node.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
+      onSetWorkspaceNumber(node.workspaceResultId);
+      return;
+    } else if (node.type === ELEMENT_INTEGRATION) {
+      setSidebar({ type: 'integrations', blockId: node.id });
+      return;
     }
 
     const { apply, normalize } = codeEditor;
@@ -413,7 +431,16 @@ export const useEditingDataDrawer = (
       resetChanges(controller, block as any, [codeEditor.children[0], [0]]);
       isResetting.current = false;
     };
-  }, [codeEditor, controller, block, editingId, toast, onCloseDataDrawer]);
+  }, [
+    setSidebar,
+    onSetWorkspaceNumber,
+    codeEditor,
+    controller,
+    block,
+    editingId,
+    toast,
+    onCloseDataDrawer,
+  ]);
 
   const ref = useActiveElement(() => {
     codeEditor.deselect();
@@ -435,16 +462,27 @@ type UseCreatingDataDrawerReturn = {
 };
 
 export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
-  const [onEditVariable, onCloseDataDrawer] = useNotebookWithIdState(
-    (state) => [state.setEditingVariable, state.closeDataDrawer] as const
-  );
-
   const [sidebar, setSidebar] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
   ]);
 
-  const { computer, controller } = useDataDrawerContext();
+  const [onEditVariable, onCloseDataDrawer, computer, controller] =
+    useNotebookWithIdState(
+      (s) =>
+        [
+          s.setEditingVariable,
+          s.closeDataDrawer,
+          s.computer,
+          s.controller,
+        ] as const
+    );
+
+  assert(
+    computer != null && controller != null,
+    'unreachable: these cannot be null here'
+  );
+
   const toast = useToast();
 
   const [error, setError] =
@@ -478,6 +516,11 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
   // making it more of a burden.
   //
   function onSubmit() {
+    assert(
+      computer != null && controller != null,
+      'unreachable: these cannot be null here'
+    );
+
     const varName = getNodeString(codeEditor.children[0].children[0]).trim();
     if (varName.length === 0) {
       setError('empty-name');
@@ -494,7 +537,7 @@ export const useCreatingDataDrawer = (): UseCreatingDataDrawerReturn => {
 
     controller.apply({
       type: 'insert_node',
-      path: [1, controller.children[1].children.length],
+      path: [1, 0],
       node: {
         id: newVariableId,
         type: ELEMENT_DATA_TAB_CHILDREN,

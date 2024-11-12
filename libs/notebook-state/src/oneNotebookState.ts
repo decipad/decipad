@@ -1,5 +1,5 @@
 /* eslint-disable no-labels */
-import { getComputer, getExprRef } from '@decipad/computer';
+import { getExprRef } from '@decipad/computer';
 import { type Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
@@ -25,7 +25,6 @@ import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import debounce from 'lodash/debounce';
 import { nanoid } from 'nanoid';
 import { Subject, take } from 'rxjs';
-import { UAParser } from 'ua-parser-js';
 import { createStore } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { cursorAwareness } from './cursors';
@@ -61,6 +60,10 @@ const initialState = (): Omit<
   | 'height'
   | 'setHeight'
   | 'isClosing'
+  | 'setIntegration'
+  | 'setWorkspaceNumber'
+  | 'isDataDrawerOpen'
+  | 'setIsDataDrawerOpen'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -91,41 +94,23 @@ const initialState = (): Omit<
     liveConnectionWorker: once(() => createLiveConnectWorker()),
     editorChanges: new Subject(),
     interactionsSubscription: undefined,
-
     blockActions: {
       onDelete: unreachable,
       onMoveToTab: unreachable,
-      getEntryFromId: unreachable,
+    },
+    dataDrawerMode: {
+      type: 'closed',
     },
   };
 };
 
-const supportsRemoteComputer = () => {
-  if (typeof navigator !== 'undefined') {
-    const { browser, device } = UAParser(navigator.userAgent);
-    if (browser.name?.includes('Safari') && device.type === 'mobile') {
-      return false;
+const createComputer = (notebookId: string): Computer =>
+  createRemoteComputerClient(notebookId, (err) => {
+    if (err) {
+      console.error('notebook store: Error in remote computer client', err);
+      captureException(err);
     }
-  }
-  if (typeof globalThis.location !== 'undefined') {
-    if (globalThis.location.pathname.startsWith('/docs')) {
-      return false;
-    }
-  }
-  return true;
-};
-
-const createComputer = (notebookId: string): Computer => {
-  if (supportsRemoteComputer()) {
-    return createRemoteComputerClient(notebookId, (err) => {
-      if (err) {
-        console.error('notebook store: Error in remote computer client', err);
-        captureException(err);
-      }
-    });
-  }
-  return getComputer();
-};
+  });
 
 export const createNotebookStore = (
   notebookId: string,
@@ -182,7 +167,10 @@ export const createNotebookStore = (
 
           controller.apply({
             type: 'insert_node',
-            path: [1, controller.children[DATA_TAB_INDEX].children.length],
+            path: [
+              DATA_TAB_INDEX,
+              controller.children[DATA_TAB_INDEX].children.length,
+            ],
             node: {
               type: ELEMENT_DATA_TAB_CHILDREN,
               id: dataTabVarId,
@@ -394,22 +382,36 @@ export const createNotebookStore = (
 
       setAddVariable() {
         set(() => ({
-          isAddingOrEditingVariable: 'create',
-          editingVariableId: undefined,
+          dataDrawerMode: {
+            type: 'create',
+          },
         }));
       },
 
       setEditingVariable(id) {
         set(() => ({
-          isAddingOrEditingVariable: 'edit',
-          editingVariableId: id,
+          dataDrawerMode: {
+            type: 'edit',
+            variableId: id,
+          },
         }));
+      },
+
+      setIntegration() {
+        set(() => ({ dataDrawerMode: { type: 'integration-preview' } }));
       },
 
       closeDataDrawer() {
         set(() => ({
-          isAddingOrEditingVariable: undefined,
-          editingVariableId: undefined,
+          dataDrawerMode: {
+            type: 'closed',
+          },
+        }));
+      },
+
+      setWorkspaceNumber(workspaceNumberId) {
+        set(() => ({
+          dataDrawerMode: { type: 'workspace-number', workspaceNumberId },
         }));
       },
 
@@ -429,6 +431,13 @@ export const createNotebookStore = (
 
       setAnnotations(annotations) {
         set(() => ({ annotations }));
+      },
+
+      isDataDrawerOpen: false,
+      setIsDataDrawerOpen(isDataDrawerOpen) {
+        set(() => ({
+          isDataDrawerOpen,
+        }));
       },
 
       isClosing: false,
@@ -461,6 +470,7 @@ export const createNotebookStore = (
         }
 
         let height = h;
+
         if (height < MIN_DATA_DRAWER_HEIGHT) {
           height = MIN_DATA_DRAWER_HEIGHT;
         }
@@ -472,3 +482,4 @@ export const createNotebookStore = (
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
+

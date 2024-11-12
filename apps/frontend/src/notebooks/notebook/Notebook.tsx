@@ -24,8 +24,7 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import type { FC } from 'react';
-import { Suspense, useCallback, useEffect } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   useInitializeResourceUsage,
@@ -60,15 +59,13 @@ export const Notebook: FC = () => {
 
   const setPermission = useNotebookWithIdState((s) => s.setPermission);
 
-  const [{ data: notebookMetadaData }] = useGetNotebookMetaQuery({
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
 
   useEffect(() => {
-    setPermission(
-      notebookMetadaData?.getPadById?.myPermissionType ?? undefined
-    );
-  }, [notebookMetadaData?.getPadById?.myPermissionType, setPermission]);
+    setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
+  }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
 
   const isReadOnly = useIsReadOnlyPermission();
 
@@ -101,13 +98,13 @@ export const Notebook: FC = () => {
     onRecordReaderLoadPad();
   }, [isReadOnly, onRecordPadEvent]);
 
-  useInitializeResourceUsage(notebookMetadaData?.getPadById?.workspace);
+  useInitializeResourceUsage(notebookMetaData?.getPadById?.workspace);
 
   useEffect(() => {
-    setWorkspacePlan(notebookMetadaData?.getPadById?.workspace?.plan || 'free');
+    setWorkspacePlan(notebookMetaData?.getPadById?.workspace?.plan || 'free');
   }, [
     notebookId,
-    notebookMetadaData?.getPadById?.workspace?.plan,
+    notebookMetaData?.getPadById?.workspace?.plan,
     setWorkspacePlan,
   ]);
 
@@ -129,11 +126,23 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
     workspaceId: workspaceInfo.id ?? '',
-    workspaces: notebookMetadaData?.workspaces ?? [],
+    workspaces: notebookMetaData?.workspaces ?? [],
     actions,
   };
 
   const editorClientEvents = useEditorClientEvents(notebookId);
+
+  const shouldRenderNavigationSidebar = useMemo(() => {
+    if (!notebookMetaData?.getPadById) {
+      return false;
+    }
+    return (
+      isFlagEnabled('NAV_SIDEBAR') &&
+      ['ADMIN', 'WRITE'].includes(
+        notebookMetaData.getPadById.myPermissionType || ''
+      )
+    );
+  }, [notebookMetaData]);
 
   return (
     <NotebookErrorBoundary>
@@ -145,12 +154,17 @@ export const Notebook: FC = () => {
               <Editor notebookId={notebookId} docsync={docsync} />
             </Suspense>
           }
+          /* even if this logic seems redundant please
+           * do not remove it because otherwise this will
+           * break newly created notebooks
+           */
+          shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
-            isFlagEnabled('NAV_SIDEBAR') ? (
-              <Suspense fallback={<NotebookListPlaceholder />}>
+            <Suspense fallback={<NotebookListPlaceholder />}>
+              {shouldRenderNavigationSidebar && (
                 <NavigationSidebar {...props} />
-              </Suspense>
-            ) : null
+              )}
+            </Suspense>
           }
           topbar={
             <Suspense fallback={<TopbarPlaceholder />}>
@@ -164,17 +178,23 @@ export const Notebook: FC = () => {
           }
           tabs={
             !isEmbed && docsync ? (
-              <Tabs
-                notebookId={notebookId}
-                controller={docsync}
-                docsync={docsync}
-              />
+              <Suspense fallback={<></>}>
+                <Tabs
+                  notebookId={notebookId}
+                  controller={docsync}
+                  docsync={docsync}
+                />
+              </Suspense>
             ) : null
           }
-          dataDrawer={<DataDrawer />}
+          dataDrawer={
+            workspaceInfo.id != null && (
+              <DataDrawer workspaceId={workspaceInfo.id} />
+            )
+          }
           isEmbed={isEmbed}
           isReadOnly={docsync?.isReadOnly}
-          permission={notebookMetadaData?.getPadById?.myPermissionType}
+          permission={notebookMetaData?.getPadById?.myPermissionType}
         />
         <Suspense>
           {isBuyCreditsModalOpen && (

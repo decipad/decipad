@@ -1,10 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { DraggableBlock } from '../block-management/DraggableBlock';
-import { useUnnamedResults } from '../hooks/useUnnamedResults';
 import {
   useNodePath,
   usePathMutatorCallback,
   useComputer,
+  useEditElement,
 } from '@decipad/editor-hooks';
 import type {
   PlateComponent,
@@ -20,11 +20,19 @@ import {
 } from '@decipad/react-contexts';
 import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Number } from 'libs/ui/src/icons';
-import type { ResultFormatting } from 'libs/ui/src/types';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { useResults } from '../hooks';
+import { SerializedType } from '@decipad/language-interfaces';
 
-const displayDebounceNamesDefinedMs = 500;
+const allowedKinds: SerializedType['kind'][] = [
+  'number',
+  'string',
+  'boolean',
+  'trend',
+];
+
+const filterDisplayResults = ({ blockType }: SelectItems) =>
+  blockType && allowedKinds.includes(blockType.kind);
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DISPLAY);
@@ -39,29 +47,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
+  const onEdit = useEditElement(element);
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(
-    editor,
-    path,
-    'icon' as keyof MyNode,
-    'Display'
-  );
-  const saveColor = usePathMutatorCallback(
-    editor,
-    path,
-    'color' as keyof MyNode,
-    'Display'
-  );
-
-  const changeFormatting = usePathMutatorCallback(
-    editor,
-    path,
-    'formatting' as keyof MyNode,
-    'Display'
-  );
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
 
   const changeBlockId = usePathMutatorCallback(
     editor,
@@ -79,58 +71,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const computer = useComputer();
   const res = computer.getBlockIdResult$.use(element.blockId);
 
-  // Results from computer are NOT calculated until the menu is actually open.
-  // Saving a lot of CPU when the editor is re-rendering when the user is busy
-  // doing other work.
-  const namesDefined = computer.getNamesDefined$
-    .useWithSelectorDebounced(
-      displayDebounceNamesDefinedMs,
-      useCallback(
-        (names) =>
-          Object.values(names).map((name, i): SelectItems | undefined => {
-            if (!openMenu && loaded) return undefined;
-            const { kind } = name;
-            if (
-              !(
-                kind === 'string' ||
-                kind === 'number' ||
-                kind === 'boolean' ||
-                kind === 'type-error'
-              ) ||
-              name.autocompleteGroup !== 'variable'
-            ) {
-              return undefined;
-            }
-            return {
-              index: i,
-              item: name.name,
-              blockId: name.blockId || '',
-              group: 'Variables',
-            };
-          }),
-        [loaded, openMenu]
-      )
-    )
-    .filter((n): n is SelectItems => n !== undefined)
-    .map((name) => ({ ...name, icon: <Number /> }));
-
-  // Decilang codelines do not need to have a name defining them.
-  // But we still want to add them.
-  const unnamedResults = useUnnamedResults();
-
-  const allResults = useMemo(
-    (): SelectItems[] => [
-      ...namesDefined,
-      ...unnamedResults.map((r, i) => ({
-        index: i + namesDefined.length,
-        item: r.sourceCode,
-        blockId: r.blockId,
-        group: 'Calculations',
-        icon: <Number />,
-      })),
-    ],
-    [namesDefined, unnamedResults]
-  );
+  const allResults = useResults({
+    enabled: openMenu || !loaded,
+  }).filter(filterDisplayResults);
 
   // Performance improvement: Because results are only calculated when
   // menu is open, we no longer have access to them all the time. So we
@@ -184,25 +127,23 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
         <VariableEditor
-          onChangeFormatting={changeFormatting}
           variant="display"
-          readOnly={readOnly}
           color={color as AvailableSwatchColor}
-          lineResult={res}
-          formatting={element.formatting as ResultFormatting}
+          readOnly={readOnly}
           insideLayout={insideLayout}
+          onClickEdit={onEdit}
         >
           <DisplayWidget
             openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
             allResults={allResults}
-            formatting={element.formatting as ResultFormatting}
+            formatting={element.formatting}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}
             color={color as AvailableSwatchColor}
-            icon={element.icon as UserIconKey}
+            icon={element.icon as UserIconKey | undefined}
             saveIcon={saveIcon}
             saveColor={saveColor}
           >

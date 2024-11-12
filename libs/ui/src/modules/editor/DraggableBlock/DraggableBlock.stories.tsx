@@ -1,6 +1,6 @@
-import { ArgTypes, Meta, StoryFn } from '@storybook/react';
+import { ArgTypes, Meta } from '@storybook/react';
 import { blockAlignment } from '../../../styles';
-import { DraggableBlock } from './DraggableBlock';
+import { DraggableBlock, DraggableBlockProps } from './DraggableBlock';
 
 const argTypes: ArgTypes = {
   blockKind: {
@@ -9,7 +9,6 @@ const argTypes: ArgTypes = {
     defaultValue: 'paragraph',
   },
 };
-type Args = { blockKind: keyof typeof blockAlignment };
 
 export default {
   title: 'Organisms / Editor / Drag / Block',
@@ -17,20 +16,20 @@ export default {
   argTypes,
 } as Meta;
 
-export const Normal: StoryFn<Args> = (props) => (
+export const Normal = (props: DraggableBlockProps) => (
   <DraggableBlock {...props}>block</DraggableBlock>
 );
-export const BeingDragged: StoryFn<Args> = (props) => (
+export const BeingDragged = (props: DraggableBlockProps) => (
   <DraggableBlock {...props} isBeingDragged>
     block
   </DraggableBlock>
 );
-export const DragHoveringAbove: StoryFn<Args> = (props) => (
+export const DragHoveringAbove = (props: DraggableBlockProps) => (
   <DraggableBlock {...props} dropLine="top">
     block
   </DraggableBlock>
 );
-export const DragHoveringBelow: StoryFn<Args> = (props) => (
+export const DragHoveringBelow = (props: DraggableBlockProps) => (
   <DraggableBlock {...props} dropLine="bottom">
     block
   </DraggableBlock>

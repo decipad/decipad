@@ -15,7 +15,18 @@ export const DataDrawerEditor = styled.div({
   width: '100%',
   height: '32px',
 
-  color: cssVar('textTitle'),
+  color: cssVar('stateOkBackground'),
+});
+
+export const DataDrawerInputWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+
+  paddingRight: '4px',
+  paddingLeft: '6px',
+
+  color: cssVar('iconColorHeavy'),
 });
 
 export const DataDrawerNameWrapper = styled.div(p14Regular, {
@@ -39,17 +50,11 @@ export const DataDrawerNameWrapper = styled.div(p14Regular, {
     minWidth: '160px',
 
     whiteSpace: 'pre',
-  },
 
-  '> div:last-of-type': {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    paddingRight: '4px',
-    paddingLeft: '6px',
-
-    color: cssVar('iconColorHeavy'),
+    '> input': {
+      background: 'transparent',
+      border: 'none',
+    },
   },
 });
 
@@ -108,6 +113,8 @@ export const FormulaUnitDrawer = styled.span(p13Medium, {
 
 export const DataDrawerDragWrapper = styled.div<{ height: number }>(
   (props) => ({
+    // 400px = notebook height
+    maxHeight: 'calc(100svh - 400px)',
     height: props.height,
     overflow: 'hidden',
 
@@ -144,34 +151,38 @@ export const DragPill = styled.div({
   },
 });
 
-export const DataDrawerKeysWrapper = styled.div({
-  width: '100%',
-  height: '100%',
+export const DataDrawerKeysWrapper = styled.div<{ maxHeight: number }>(
+  (props) => ({
+    width: '100%',
+    height: '100%',
 
-  display: 'flex',
-  flexDirection: 'column',
-
-  background: cssVar('backgroundMain'),
-  borderRadius: '16px',
-
-  '> footer': {
-    ...p12Regular,
-    color: cssVar('textDefault'),
+    maxHeight: props.maxHeight - DRAG_PILL_HEIGHT,
 
     display: 'flex',
-    justifyContent: 'end',
-    alignItems: 'center',
+    flexDirection: 'column',
 
-    height: '48px',
+    background: cssVar('backgroundMain'),
+    borderRadius: '16px',
 
-    backgroundColor: cssVar('backgroundHeavy'),
+    '> footer': {
+      ...p12Regular,
+      color: cssVar('textDefault'),
 
-    borderBottomLeftRadius: '16px',
-    borderBottomRightRadius: '16px',
+      display: 'flex',
+      justifyContent: 'end',
+      alignItems: 'center',
 
-    padding: '0px 16px',
-  },
-});
+      height: '48px',
+
+      backgroundColor: cssVar('backgroundHeavy'),
+
+      borderBottomLeftRadius: '16px',
+      borderBottomRightRadius: '16px',
+
+      padding: '0px 16px',
+    },
+  })
+);
 
 export const DataDrawerWrapper = styled.div({
   padding: '16px',
@@ -186,7 +197,7 @@ export const DataDrawerWrapper = styled.div({
     width: '100%',
 
     display: 'flex',
-    alignItems: 'center',
+    // alignItems: 'center',
     gap: '8px',
   },
 
@@ -251,6 +262,7 @@ export const DataDrawerCloseButton = styled.div({
 export const PaddingDiv = styled.div({ width: '8px', visibility: 'hidden' });
 
 export const CreateVariableWrapper = styled.div({
+  width: '100%',
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
@@ -258,4 +270,19 @@ export const CreateVariableWrapper = styled.div({
 
 export const ErrorParagraph = styled.p(p13Bold, {
   color: red400.rgb,
+});
+
+export const StyledIntegrationPortal = styled.div({
+  height: '100%',
+});
+
+export const DataDrawerContentWrapper = styled.div({
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'start',
+});
+
+export const EditVariableContainer = styled.div({
+  width: '100%',
 });
