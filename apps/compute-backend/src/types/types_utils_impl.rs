@@ -33,6 +33,13 @@ impl Into<DeciResult> for f64 {
         f.into()
     }
 }
+
+impl Into<DeciResult> for usize {
+    fn into(self) -> DeciResult {
+        DeciResult::Fraction(self as _, 1)
+    }
+}
+
 impl Into<DeciResult> for bool {
     fn into(self) -> DeciResult {
         DeciResult::Boolean(self)
