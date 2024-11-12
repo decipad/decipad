@@ -1,6 +1,5 @@
 import html2canvas from 'html2canvas';
-import { poweredBy } from 'libs/ui/src/images';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
+import { poweredBy, slimBlockWidth } from '@decipad/ui';
 
 export const handleExportSVGUsingHtml2Canvas = (elementId: string) => () => {
   const element = document.getElementById(elementId);
@@ -56,3 +55,4 @@ export const handleExportSVGUsingHtml2Canvas = (elementId: string) => () => {
     document.body.removeChild(container);
   });
 };
+

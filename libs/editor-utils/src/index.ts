@@ -68,3 +68,5 @@ export * from './valuesToMarkdown';
 export * from './withPath';
 export * from './withoutNormalizingAsync';
 export * from './generateBlockNames';
+export * from './openSlashCommands';
+

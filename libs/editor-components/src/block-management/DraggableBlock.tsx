@@ -79,6 +79,8 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { useBlockActions, useFancyBlockActions } from './hooks';
+import { BlockDragHandle } from 'libs/ui/src/modules/editor/BlockDragHandle/BlockDragHandle';
+import { DragHandle } from './DragHandle';
 
 const DraggableBlockStyled = styled.div<{
   blockHighlighted: boolean;
@@ -303,16 +305,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const handleMakeFullWidth = useCallback(() => {
       if (!path) return;
       wrapIntoLayout(editor, path, 'full');
-      event({
-        segmentEvent: {
-          type: 'action',
-          action: 'Toggle Width Button Clicked',
-          props: {
-            analytics_source: 'frontend',
-            button_location: 'block menu',
-          },
-        },
-      });
     }, [editor, event, path]);
 
     const handleDownloadChart = useCallback(() => {
@@ -492,6 +484,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           hasPadding={hasPadding}
           fullWidth={fullWidth}
           fullHeight={fullHeight}
+          DragHandle={<DragHandle element={element} />}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}
