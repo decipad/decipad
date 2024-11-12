@@ -6,7 +6,7 @@ import type {
   ImportElementSource,
 } from '.';
 
-export type FilterInternal = {
+export type SerializedFilter = {
   id: string;
   filterName: string;
   columnId: string;
@@ -81,5 +81,5 @@ export interface IntegrationBlock<
 
   hideResult?: boolean;
 
-  filters?: FilterInternal[];
+  filters?: SerializedFilter[];
 }

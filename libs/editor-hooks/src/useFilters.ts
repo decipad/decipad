@@ -53,16 +53,16 @@ export const useFilters = (
               integrationId: grandchild.id as string,
               filterIndex: i,
             };
-          } else if (typeof filter.value === 'object') {
+          }
+          if (typeof filter.value === 'object') {
             return {
               ...filter,
               value: new DeciNumber(filter.value),
               integrationId: grandchild.id as string,
               filterIndex: i,
             };
-          } else {
-            throw new Error('Invalid filter value');
           }
+          throw new Error('Invalid filter value');
         }) || []
       );
     });

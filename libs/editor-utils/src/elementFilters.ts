@@ -11,14 +11,14 @@ export const elementFilters = (element: IntegrationBlock): Filter[] => {
         ...filter,
         value: filter.value,
       };
-    } else if (typeof filter.value === 'object') {
+    }
+    if (typeof filter.value === 'object') {
       const value = new DeciNumber(filter.value);
       return {
         ...filter,
         value,
       };
-    } else {
-      throw new Error('Invalid filter value');
     }
+    throw new Error('Invalid filter');
   });
 };
