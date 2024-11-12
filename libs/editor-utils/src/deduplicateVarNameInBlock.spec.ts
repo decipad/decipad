@@ -1,6 +1,5 @@
 import { it, expect, beforeEach, describe, vi } from 'vitest';
 import type {
-  DropdownElement,
   TableElement,
   VariableDropdownElement,
 } from '@decipad/editor-types';
