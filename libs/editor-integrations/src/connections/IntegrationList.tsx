@@ -37,7 +37,7 @@ export const IntegrationList: ComponentProps<
     title: 'Google Sheets',
     description: 'Import and analyze data from Google Sheets',
     type: 'gsheets',
-    enabled: isFlagEnabled('GOOGLE_SHEETS_INTEGRATION'),
+    enabled: true,
   },
   {
     icon: <ThumbnailGoogleSheet />,

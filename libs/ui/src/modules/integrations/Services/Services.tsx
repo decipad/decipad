@@ -116,17 +116,15 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
           OnConnectIntegration('notion');
         }}
       />
-      {isFlagEnabled('GOOGLE_SHEETS_INTEGRATION') && (
-        <IntegrationItem
-          icon={<ThumbnailGoogleSheet />}
-          title="Google Sheets"
-          description="Effortlessly use your spreadsheet inside Decipad!"
-          variant="modal"
-          onClick={() => {
-            OnConnectIntegration('gsheets');
-          }}
-        />
-      )}
+      <IntegrationItem
+        icon={<ThumbnailGoogleSheet />}
+        title="Google Sheets"
+        description="Effortlessly use your spreadsheet inside Decipad!"
+        variant="modal"
+        onClick={() => {
+          OnConnectIntegration('gsheets');
+        }}
+      />
       {filteredDataSources.length > 0 && (
         <>
           <Styled.Title>Existing connections</Styled.Title>
