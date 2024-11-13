@@ -39,7 +39,6 @@ type IframeEmbedComponent = PlateComponent<{
 
 export const IframeEmbed: IframeEmbedComponent = ({
   draggableBlock: Draggable,
-  onDrop,
   ...props
 }) => {
   const { children, element } = props;

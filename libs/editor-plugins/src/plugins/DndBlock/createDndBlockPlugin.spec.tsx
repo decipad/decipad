@@ -117,3 +117,4 @@ it('can move the block', async () => {
 
   expect(editor.children).toMatchObject([second, first]);
 });
+

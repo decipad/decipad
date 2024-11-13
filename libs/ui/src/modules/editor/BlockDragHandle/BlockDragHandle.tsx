@@ -1,3 +1,4 @@
+/* eslint-disable decipad/css-prop-named-variable */
 import { assert, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';

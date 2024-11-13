@@ -193,9 +193,12 @@ const ShowHideButton = ({ element }: DragHandleProps) => {
 
 type BasicDeleteButtonProps = { onDelete: () => void };
 
-type DeleteButtonWithDeps = DragHandleProps & BasicDeleteButtonProps;
+type DeleteButtonWithDepsProps = DragHandleProps & BasicDeleteButtonProps;
 
-const DeleteButtonWithDeps = ({ element, onDelete }: DeleteButtonWithDeps) => {
+const DeleteButtonWithDeps = ({
+  element,
+  onDelete,
+}: DeleteButtonWithDepsProps) => {
   assert(isCalculationType(element));
 
   const computer = useComputer();
