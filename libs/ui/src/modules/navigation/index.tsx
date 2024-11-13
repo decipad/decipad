@@ -30,6 +30,7 @@ import {
   PanelResizeHandle,
   PanelGroupProps,
 } from 'react-resizable-panels';
+import { SectionContent } from './SectionContent';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
@@ -49,9 +50,9 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
   )?.sectionId;
-  const [sectionHovered, setSectionHovered] = useState<string | undefined>(
-    undefined
-  );
+  // const [sectionHovered, setSectionHovered] = useState<string | undefined>(
+  //   undefined
+  // );
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [isNavigationExpanded, setIsNavigationExpanded] = useState(true);
   const [isNotebookDataExpanded, setIsNotebookDataExpanded] = useState(true);
@@ -217,7 +218,19 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                       key={`section-item-${section.id}`}
                       MenuComponent={undefined}
                     >
-                      <Styled.ItemWrapper
+                      <SectionContent
+                        section={section}
+                        notebooks={notebooksPerSection}
+                        selectedSection={selectedSection}
+                        setSelectedSection={setSelectedSection}
+                        onDuplicate={onDuplicate}
+                        workspaceId={workspaceId}
+                        notebookId={notebookId}
+                        sections={sections}
+                        workspaces={workspaces}
+                        actions={actions} 
+                      />
+                      {/* <Styled.ItemWrapper
                         onMouseEnter={() => setSectionHovered(section.id)}
                         onMouseLeave={() => setSectionHovered(undefined)}
                         isSelected={section.id === sectionHovered}
@@ -259,7 +272,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                             />
                           );
                         }),
-                      ]}
+                      ]} */}
                     </SectionItem>
                   );
                 })}

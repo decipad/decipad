@@ -27,3 +27,16 @@ export type NotebookNavigationProps = Readonly<{
   readonly href: string;
   readonly sections?: Section[];
 }>;
+
+export type SectionContentProps = Readonly<{
+  readonly section: Section;
+  readonly notebooks: Notebook[];
+  readonly selectedSection?: string;
+  readonly setSelectedSection: (_: string | undefined) => void;
+  readonly onDuplicate: (_: string) => void;
+  readonly workspaceId?: string;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  readonly actions: NotebookMetaActionsReturn;
+  readonly notebookId: string;
+  readonly sections: Section[];
+}>;
