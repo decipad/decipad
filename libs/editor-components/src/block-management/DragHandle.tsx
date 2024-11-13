@@ -66,11 +66,7 @@ import { useState } from 'react';
 import { Path } from 'slate';
 import { useFancyBlockActions } from './hooks';
 import copyToClipboard from 'copy-to-clipboard';
-import {
-  BlockDependents,
-  Computer,
-  IdentifiedResult,
-} from '@decipad/computer-interfaces';
+import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useToast } from '@decipad/toast';
 import { materializeResult, Result } from '@decipad/remote-computer';
 import { exportCsv } from '@decipad/export';

@@ -1,4 +1,3 @@
-import { getAnalytics } from '@decipad/client-events';
 import {
   useEditorChange,
   useNodePath,
