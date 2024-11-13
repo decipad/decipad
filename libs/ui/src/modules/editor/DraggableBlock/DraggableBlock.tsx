@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css, SerializedStyles } from '@emotion/react';
-import { ComponentProps, FC, HTMLProps, ReactNode, Ref } from 'react';
+import { ComponentProps, FC, ReactNode, Ref } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
@@ -92,11 +92,11 @@ export const DraggableBlock = ({
 
   return (
     <EditorBlock
+      ref={blockRef}
       isHidden={isHidden}
       blockKind={blockKind}
       fullWidth={fullWidth}
       fullHeight={fullHeight}
-      ref={blockRef}
     >
       <div
         data-element-id={elementId}

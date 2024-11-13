@@ -81,11 +81,6 @@ export interface EditorBlockProps {
   readonly isHidden?: boolean;
   readonly fullWidth?: boolean;
   readonly fullHeight?: boolean;
-  // This component is one of the main points of contact when integrating between editor and UI. As
-  // such, we'll allow it to receive an arbitrary amount of props in order to facilitate said
-  // integration.
-  readonly [prop: string]: unknown;
-  readonly onAnnotation?: () => void;
 }
 
 const editorBlockOffset = 30;
@@ -110,32 +105,31 @@ const fullWidthStyles = css({
   )`,
 });
 
-export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
-  HTMLDivElement,
-  EditorBlockProps
->(({ blockKind, children, isHidden, fullWidth, fullHeight, ...props }, ref) => {
-  const readOnly = useIsEditorReadOnly();
+export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
+  ({ blockKind, children, isHidden, fullWidth, fullHeight }, ref) => {
+    const readOnly = useIsEditorReadOnly();
 
-  return (
-    <div
-      {...props}
-      css={[
-        readOnly && isHidden && isHiddenStyles,
-        isHidden && hideOnPrint,
-        {
-          position: 'relative',
-          marginLeft: -editorBlockOffset,
-          paddingLeft: editorBlockOffset,
-          transition: 'all 0.2s ease-out',
-        },
-        spacingStyles,
-        fullWidth && fullWidthStyles,
-        fullHeight && { height: '100%' },
-      ]}
-      data-type={blockKind}
-      ref={ref}
-    >
-      {children}
-    </div>
-  );
-});
+    return (
+      <div
+        css={[
+          readOnly && isHidden && isHiddenStyles,
+          isHidden && hideOnPrint,
+          {
+            position: 'relative',
+            marginLeft: -editorBlockOffset,
+            paddingLeft: editorBlockOffset,
+            transition: 'all 0.2s ease-out',
+          },
+          spacingStyles,
+          fullWidth && fullWidthStyles,
+          fullHeight && { height: '100%' },
+        ]}
+        data-type={blockKind}
+        ref={ref}
+      >
+        {children}
+      </div>
+    );
+  }
+);
+
