@@ -57,7 +57,9 @@ export const Notebook: FC = () => {
   const canUseDom = useCanUseDom();
   const actions = useNotebookMetaActions();
 
-  const setPermission = useNotebookWithIdState((s) => s.setPermission);
+  const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
+    (s) => [s.setPermission, s.isDataDrawerOpen] as const
+  );
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId, aliasId },
@@ -165,9 +167,9 @@ export const Notebook: FC = () => {
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
             <Suspense fallback={<NotebookListPlaceholder />}>
-              {shouldRenderNavigationSidebar ? (
+              {shouldRenderNavigationSidebar && (
                 <NavigationSidebar {...props} />
-              ) : null}
+              )}
             </Suspense>
           }
           topbar={
@@ -191,7 +193,12 @@ export const Notebook: FC = () => {
               </Suspense>
             ) : null
           }
-          dataDrawer={<DataDrawer />}
+          dataDrawer={
+            workspaceInfo.id != null && (
+              <DataDrawer workspaceId={workspaceInfo.id} />
+            )
+          }
+          isDataDrawerOpen={isDataDrawerOpen}
           isEmbed={isEmbed}
           isReadOnly={docsync?.isReadOnly}
           permission={notebookMetaData?.getPadById?.myPermissionType}

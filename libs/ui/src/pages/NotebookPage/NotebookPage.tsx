@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
-import { shouldRenderComponent } from '@decipad/react-utils';
 import React, { FC, ReactNode } from 'react';
 import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
@@ -14,7 +13,9 @@ interface NotebookPageProps {
   readonly sidebar: ReactNode;
   readonly leftSidebar?: ReactNode;
   readonly tabs: ReactNode;
+
   readonly dataDrawer: ReactNode;
+  readonly isDataDrawerOpen: boolean;
 
   readonly isEmbed: boolean;
   readonly isReadOnly: boolean | undefined;
@@ -63,6 +64,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     articleRef,
     dataDrawer,
     shouldRenderNavigationSidebar = false,
+    isDataDrawerOpen,
   } = props;
 
   const sidebarComponent = useNotebookMetaData(
@@ -84,15 +86,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   return (
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
-      <S.MainWrapper
-        isEmbed={isEmbed}
-        hasTabs={!!tabs}
-        ref={scrollToRef}
-        isInEditorSidebar={isInEditorSidebar}
-      >
+      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         {leftSidebar && (
           <SidebarExtra
-            isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
+            isDataDrawerOpen={isDataDrawerOpen}
             showSidebar={shouldRenderNavigationSidebar}
             sidebarComponent={{ type: 'navigation-sidebar' }}
             position="left"
@@ -124,16 +121,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
               </S.TabWrapper>
             )}
           </S.EditorAndTabWrapper>
-          {shouldRenderComponent(dataDrawer) && (
-            <S.DataDrawer isInEditorSidebar={isInEditorSidebar}>
-              {dataDrawer}
-            </S.DataDrawer>
-          )}
+          {dataDrawer}
         </S.ArticleWrapper>
         <SidebarExtra
           showSidebar={showSidebar}
           sidebarComponent={sidebarComponent}
-          isDataDrawerOpen={shouldRenderComponent(dataDrawer)}
+          isDataDrawerOpen={isDataDrawerOpen}
         >
           {sidebar}
         </SidebarExtra>

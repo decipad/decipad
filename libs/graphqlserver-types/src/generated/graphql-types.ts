@@ -274,6 +274,7 @@ export type Mutation = {
   updateSelf: User;
   updateWorkspace: Workspace;
   upsertAlias: PadAlias;
+  upsertWorkspaceNumber?: Maybe<Workspace>;
 };
 
 
@@ -699,6 +700,12 @@ export type MutationUpsertAliasArgs = {
   canBeDuplicated: Scalars['Boolean']['input'];
   id?: InputMaybe<Scalars['ID']['input']>;
   padId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpsertWorkspaceNumberArgs = {
+  workspaceId: Scalars['ID']['input'];
+  workspaceNumber: WorkspaceNumberInput;
 };
 
 export type NewResourceQuotaLimit = {
@@ -1263,6 +1270,7 @@ export type Workspace = {
   roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
   sections: Array<Section>;
+  workspaceNumbers: Array<WorkspaceNumber>;
   workspaceSubscription?: Maybe<WorkspaceSubscription>;
 };
 
@@ -1280,6 +1288,21 @@ export type WorkspaceAccess = {
 
 export type WorkspaceInput = {
   name: Scalars['String']['input'];
+};
+
+export type WorkspaceNumber = {
+  __typename?: 'WorkspaceNumber';
+  encoding: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  origin: Scalars['String']['output'];
+};
+
+export type WorkspaceNumberInput = {
+  encoding: Scalars['String']['input'];
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name: Scalars['String']['input'];
+  origin: Scalars['String']['input'];
 };
 
 export type WorkspaceSubscription = {
@@ -1465,6 +1488,8 @@ export type ResolversTypes = {
   Workspace: ResolverTypeWrapper<Omit<Workspace, 'attachments' | 'pads' | 'roles' | 'secrets' | 'sections' | 'workspaceSubscription'> & { attachments: Array<ResolversTypes['Attachment']>, pads: ResolversTypes['PagedPadResult'], roles?: Maybe<Array<ResolversTypes['Role']>>, secrets: Array<ResolversTypes['Secret']>, sections: Array<ResolversTypes['Section']>, workspaceSubscription?: Maybe<ResolversTypes['WorkspaceSubscription']> }>;
   WorkspaceAccess: ResolverTypeWrapper<Omit<WorkspaceAccess, 'roles'> & { roles?: Maybe<Array<ResolversTypes['RoleAccess']>> }>;
   WorkspaceInput: WorkspaceInput;
+  WorkspaceNumber: ResolverTypeWrapper<WorkspaceNumber>;
+  WorkspaceNumberInput: WorkspaceNumberInput;
   WorkspaceSubscription: ResolverTypeWrapper<Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversTypes['Workspace']> }>;
   WorkspacesChanges: ResolverTypeWrapper<Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversTypes['Workspace']>, updated: Array<ResolversTypes['Workspace']> }>;
 };
@@ -1546,6 +1571,8 @@ export type ResolversParentTypes = {
   Workspace: Omit<Workspace, 'attachments' | 'pads' | 'roles' | 'secrets' | 'sections' | 'workspaceSubscription'> & { attachments: Array<ResolversParentTypes['Attachment']>, pads: ResolversParentTypes['PagedPadResult'], roles?: Maybe<Array<ResolversParentTypes['Role']>>, secrets: Array<ResolversParentTypes['Secret']>, sections: Array<ResolversParentTypes['Section']>, workspaceSubscription?: Maybe<ResolversParentTypes['WorkspaceSubscription']> };
   WorkspaceAccess: Omit<WorkspaceAccess, 'roles'> & { roles?: Maybe<Array<ResolversParentTypes['RoleAccess']>> };
   WorkspaceInput: WorkspaceInput;
+  WorkspaceNumber: WorkspaceNumber;
+  WorkspaceNumberInput: WorkspaceNumberInput;
   WorkspaceSubscription: Omit<WorkspaceSubscription, 'workspace'> & { workspace?: Maybe<ResolversParentTypes['Workspace']> };
   WorkspacesChanges: Omit<WorkspacesChanges, 'added' | 'updated'> & { added: Array<ResolversParentTypes['Workspace']>, updated: Array<ResolversParentTypes['Workspace']> };
 };
@@ -1734,6 +1761,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
   updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
   upsertAlias?: Resolver<ResolversTypes['PadAlias'], ParentType, ContextType, RequireFields<MutationUpsertAliasArgs, 'alias' | 'canBeDuplicated' | 'padId'>>;
+  upsertWorkspaceNumber?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUpsertWorkspaceNumberArgs, 'workspaceId' | 'workspaceNumber'>>;
 };
 
 export type NewResourceQuotaLimitResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['NewResourceQuotaLimit'] = ResolversParentTypes['NewResourceQuotaLimit']> = {
@@ -2113,6 +2141,7 @@ export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends 
   roles?: Resolver<Maybe<Array<ResolversTypes['Role']>>, ParentType, ContextType>;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
+  workspaceNumbers?: Resolver<Array<ResolversTypes['WorkspaceNumber']>, ParentType, ContextType>;
   workspaceSubscription?: Resolver<Maybe<ResolversTypes['WorkspaceSubscription']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -2121,6 +2150,14 @@ export type WorkspaceAccessResolvers<ContextType = GraphqlContext, ParentType ex
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   roles?: Resolver<Maybe<Array<ResolversTypes['RoleAccess']>>, ParentType, ContextType>;
   users?: Resolver<Maybe<Array<ResolversTypes['UserAccess']>>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type WorkspaceNumberResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceNumber'] = ResolversParentTypes['WorkspaceNumber']> = {
+  encoding?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  origin?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -2202,6 +2239,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   UserAccess?: UserAccessResolvers<ContextType>;
   Workspace?: WorkspaceResolvers<ContextType>;
   WorkspaceAccess?: WorkspaceAccessResolvers<ContextType>;
+  WorkspaceNumber?: WorkspaceNumberResolvers<ContextType>;
   WorkspaceSubscription?: WorkspaceSubscriptionResolvers<ContextType>;
   WorkspacesChanges?: WorkspacesChangesResolvers<ContextType>;
 };
