@@ -354,9 +354,9 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        _second_arg_percentage: bool,
+        second_arg_percentage: bool,
     ) -> Object {
-        if second_pct {
+        if second_arg_percentage {
             serialize_result(
                 deserialize_result(res_a).unwrap()
                     * (DeciResult::Fraction(1, 1) - deserialize_result(res_b).unwrap()),
