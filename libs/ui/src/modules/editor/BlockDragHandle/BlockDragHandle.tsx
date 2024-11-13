@@ -1,6 +1,6 @@
-import { noop } from '@decipad/utils';
+import { assert, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { Children, FC, ReactNode } from 'react';
 import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
 import { MenuItem, MenuList, Tooltip } from '../../../shared';
 import { editorLayout } from '../../../styles';
@@ -73,6 +73,12 @@ export const BlockDragHandle = ({
 
   onChangeMenuOpen = noop,
 }: BlockDragHandleProps): ReturnType<FC> => {
+  const childrenArray = Children.toArray(children);
+  assert(childrenArray.length > 0, 'Must have at least one child.');
+
+  const menuItems = childrenArray.slice(0, childrenArray.length - 1);
+  const lastMenuItem = childrenArray[childrenArray.length - 1];
+
   const menuButton = (
     <div
       data-testid="drag-handle"
@@ -96,10 +102,11 @@ export const BlockDragHandle = ({
         dropdown
         side="left"
       >
-        {children}
+        {menuItems}
         <MenuItem disabled>
           <hr css={{ color: cssVar('backgroundDefault') }} />
         </MenuItem>
+        {lastMenuItem}
       </MenuList>
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>

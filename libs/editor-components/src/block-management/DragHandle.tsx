@@ -327,27 +327,31 @@ const MoveToTabButton = ({ element }: DragHandleProps) => {
     });
   };
 
-  return (
-    <MenuList
-      itemTrigger={
-        <TriggerMenuItem icon={<Move />}>Move to tab</TriggerMenuItem>
-      }
-    >
-      {tabs.map((t, i) => {
-        const TabIcon = UserIcons[t.icon ?? 'FileText'];
-        return (
-          <MenuItem
-            key={t.id}
-            icon={<TabIcon />}
-            onSelect={() => onMoveToTab(t.id)}
-            testid={`move-to-tab-${i}`}
-          >
-            <div style={{ minWidth: '132px' }}>{t.name}</div>
-          </MenuItem>
-        );
-      })}
-    </MenuList>
-  );
+  if (tabs.length >= 2) {
+    return (
+      <MenuList
+        itemTrigger={
+          <TriggerMenuItem icon={<Move />}>Move to tab</TriggerMenuItem>
+        }
+      >
+        {tabs.map((t, i) => {
+          const TabIcon = UserIcons[t.icon ?? 'FileText'];
+          return (
+            <MenuItem
+              key={t.id}
+              icon={<TabIcon />}
+              onSelect={() => onMoveToTab(t.id)}
+              testid={`move-to-tab-${i}`}
+            >
+              <div style={{ minWidth: '132px' }}>{t.name}</div>
+            </MenuItem>
+          );
+        })}
+      </MenuList>
+    );
+  } else {
+    return null;
+  }
 };
 
 const MakeFullScreenButton = ({ element }: DragHandleProps) => {
@@ -553,14 +557,14 @@ export const DragHandle = ({ element }: DragHandleProps) => {
       onChangeMenuOpen={setIsOpen}
     >
       <ShowHideButton element={element} />
-      <DeleteButton element={element} />
-      <AnnotationButton element={element} />
       <DuplicateButton element={element} />
+      <CopyHrefButton element={element} />
+      <AnnotationButton element={element} />
       <MoveToTabButton element={element} />
       <MakeFullScreenButton element={element} />
-      <CopyHrefButton element={element} />
       <DownloadCsv element={element} />
       <DownloadChart element={element} />
+      <DeleteButton element={element} />
     </BlockDragHandle>
   );
 };
