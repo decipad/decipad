@@ -336,9 +336,9 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        second_pct: bool,
+        second_arg_percentage: bool,
     ) -> Object {
-        if second_pct {
+        if second_arg_percentage {
             serialize_result(
                 deserialize_result(res_a).unwrap()
                     * (deserialize_result(res_b).unwrap() + DeciResult::Fraction(1, 1)),
@@ -354,7 +354,7 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        second_pct: bool,
+        _second_arg_percentage: bool,
     ) -> Object {
         if second_pct {
             serialize_result(
@@ -372,17 +372,16 @@ impl ComputeBackend {
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        _second_pct: bool,
+        _second_arg_percentage: bool,
     ) -> Object {
-        let mul = deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap();
-        serialize_result(mul)
+        serialize_result(deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap())
     }
 
     pub fn divide_results(
         &self,
         res_a: js_sys::Object,
         res_b: js_sys::Object,
-        _second_pct: bool,
+        _second_arg_percentage: bool,
     ) -> Object {
         serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
     }
