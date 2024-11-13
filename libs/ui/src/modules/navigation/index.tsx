@@ -50,9 +50,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   const sectionFromCurrentNotebook = notebooks?.find(
     (nb) => nb.id === notebookId
   )?.sectionId;
-  // const [sectionHovered, setSectionHovered] = useState<string | undefined>(
-  //   undefined
-  // );
   const [isCreatingNotebook, setIsCreatingNotebook] = useState(false);
   const [isNavigationExpanded, setIsNavigationExpanded] = useState(true);
   const [isNotebookDataExpanded, setIsNotebookDataExpanded] = useState(true);
@@ -230,49 +227,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                         workspaces={workspaces}
                         actions={actions} 
                       />
-                      {/* <Styled.ItemWrapper
-                        onMouseEnter={() => setSectionHovered(section.id)}
-                        onMouseLeave={() => setSectionHovered(undefined)}
-                        isSelected={section.id === sectionHovered}
-                        onClick={() => {
-                          setSelectedSection(
-                            section.id !== selectedSection
-                              ? section.id
-                              : undefined
-                          );
-                        }}
-                        role="button"
-                      >
-                        <Styled.IconWrapper color={section.color}>
-                          {section.id !== selectedSection &&
-                            section.id !== sectionHovered && <Folder />}
-                          {(section.id === selectedSection ||
-                            section.id === sectionHovered) && <FolderOpen />}
-                        </Styled.IconWrapper>
-                        <Styled.TextWrapper>{section.name}</Styled.TextWrapper>
-                      </Styled.ItemWrapper>
-                      {section.id === selectedSection && [
-                        notebooksPerSection.map((notebook) => {
-                          const { id, name } = notebook;
-                          const href = notebooksRouting({}).notebook({
-                            notebook: { id, name },
-                          }).$;
-
-                          return (
-                            <NotebookNavigation
-                              key={notebook.id}
-                              href={href}
-                              notebook={notebook}
-                              currentNotebookId={notebookId}
-                              actions={actions}
-                              sections={sections}
-                              workspaces={workspaces}
-                              workspaceId={workspaceId}
-                              onDuplicate={onDuplicate}
-                            />
-                          );
-                        }),
-                      ]} */}
                     </SectionItem>
                   );
                 })}
