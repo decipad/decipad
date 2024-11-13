@@ -24,7 +24,7 @@ export const getDataRangeUrlFromSheetAndIslands = (
   });
 
   const subSheet =
-    sheetMeta.sheets.find(
+    sheetMeta.sheets?.find(
       (sheet) =>
         sheet.properties.sheetId === gid ||
         sheet.properties.sheetId === Number(gid)
