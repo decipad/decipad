@@ -9,6 +9,8 @@ import type {
   SmartRefElement,
 } from '@decipad/editor-types';
 import {
+  ELEMENT_H2,
+  ELEMENT_H3,
   ELEMENT_MATH,
   ELEMENT_METRIC,
   ELEMENT_PARAGRAPH,
@@ -38,6 +40,12 @@ export const DRAG_EXPRESSION_CONTENT_TYPE = 'text/x-expression';
 
 export const DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT =
   'deprecated-expression-fragment';
+
+const magicNumberAllowedTypes = [
+  ...RICH_TEXT_BLOCK_TYPES,
+  ELEMENT_H2,
+  ELEMENT_H3,
+];
 
 export type InsertSmartRefOptions = {
   computer: Computer;
@@ -150,7 +158,7 @@ export const insertSmartRef = (
   }
 
   // Inserting into non-empty rich-text
-  if (RICH_TEXT_BLOCK_TYPES.includes(blockAbove.type)) {
+  if (magicNumberAllowedTypes.includes(blockAbove.type)) {
     insertNodes(
       editor,
       [
