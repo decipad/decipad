@@ -215,4 +215,3 @@ const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
     },
     fullHeight && { height: '100%' },
   ]);
-

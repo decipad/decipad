@@ -48,4 +48,3 @@ it('changes opacity when being dragged', () => {
   )?.opacity;
   expect(beingDraggedOpacity).not.toEqual(normalOpacity);
 });
-

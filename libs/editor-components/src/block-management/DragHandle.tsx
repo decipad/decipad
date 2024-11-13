@@ -596,4 +596,3 @@ export const DragHandle = ({ element }: DragHandleProps) => {
     </BlockDragHandle>
   );
 };
-

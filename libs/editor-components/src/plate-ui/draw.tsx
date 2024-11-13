@@ -161,4 +161,3 @@ export const Draw: DrawComponent = ({
     </Draggable>
   );
 };
-

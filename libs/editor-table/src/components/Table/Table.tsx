@@ -116,4 +116,3 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-

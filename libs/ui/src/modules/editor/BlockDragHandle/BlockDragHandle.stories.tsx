@@ -18,4 +18,3 @@ export const MenuClosed = (props: BlockDragHandleProps) => (
 export const MenuOpen = (props: BlockDragHandleProps) => (
   <BlockDragHandle {...props} />
 );
-

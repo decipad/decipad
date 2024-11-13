@@ -160,4 +160,3 @@ describe('Clone proxy', () => {
     });
   });
 });
-

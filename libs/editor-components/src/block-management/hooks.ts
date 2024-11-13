@@ -200,4 +200,3 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
 
 export const useFancyBlockActions = () =>
   useNotebookWithIdState((s) => s.blockActions);
-

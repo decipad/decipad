@@ -55,4 +55,3 @@ export const handleExportSVGUsingHtml2Canvas = (elementId: string) => () => {
     document.body.removeChild(container);
   });
 };
-

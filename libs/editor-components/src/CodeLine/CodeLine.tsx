@@ -135,4 +135,3 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-

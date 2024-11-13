@@ -34,4 +34,3 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
     </>
   );
 };
-

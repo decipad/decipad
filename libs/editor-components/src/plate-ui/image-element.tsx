@@ -160,4 +160,3 @@ export const ImageElement: ImageComponent = withHOC(
     );
   }
 );
-

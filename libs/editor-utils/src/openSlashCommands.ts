@@ -58,4 +58,3 @@ export const openSlashMenu = (editor: MyEditor, element: MyElement) => {
     focusEditor(editor);
   }
 };
-

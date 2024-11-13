@@ -579,4 +579,3 @@ export const useTableActions = (
     onSaveColor,
   };
 };
-

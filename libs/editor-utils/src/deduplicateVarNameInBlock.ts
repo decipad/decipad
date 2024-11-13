@@ -118,4 +118,3 @@ export const deduplicateVarNameInBlock = <T extends AnyElement>(
   }
   return el;
 };
-
