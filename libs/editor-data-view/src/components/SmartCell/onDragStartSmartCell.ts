@@ -1,9 +1,11 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Result } from '@decipad/language-interfaces';
 import type { MyEditor } from '@decipad/editor-types';
-import { setSlateFragment } from '@decipad/editor-utils';
+import {
+  DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT,
+  setSlateFragment,
+} from '@decipad/editor-utils';
 import type { DragEvent } from 'react';
-import { DRAG_SMART_CELL } from '@decipad/editor-plugins';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import { formatResult } from '@decipad/format';
 
@@ -19,7 +21,7 @@ export const onDragStartSmartCell =
   }) =>
   (e: DragEvent) => {
     // eslint-disable-next-line no-param-reassign
-    editor.dragging = DRAG_SMART_CELL;
+    editor.dragging = DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT;
 
     setSlateFragment(e.dataTransfer, [expression]);
 
