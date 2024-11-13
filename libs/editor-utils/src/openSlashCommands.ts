@@ -1,7 +1,22 @@
+import { ELEMENT_PARAGRAPH, MyEditor, MyElement } from '@decipad/editor-types';
+import {
+  findNodePath,
+  focusEditor,
+  getEndPoint,
+  getNextNode,
+  getNodeString,
+  insertNodes,
+  insertText,
+  nanoid,
+  select,
+} from '@udecode/plate-common';
+
 export const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const currentLine = getNodeString(element);
+
   let currentPath = findNodePath(editor, element);
   if (!currentPath) return;
+
   const nextNode = getNextNode(editor, { at: currentPath.slice(0, 1) });
   const [nextElement, nextPath] = nextNode || [];
   if (currentLine === '/') return;

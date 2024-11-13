@@ -1,16 +1,16 @@
 import { it, expect } from 'vitest';
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { DraggableBlock } from './DraggableBlock';
 import { Plate } from '@udecode/plate-common';
+import { DragHandle } from 'libs/ui/src/icons';
 
 const props: ComponentProps<typeof DraggableBlock> = {
   blockKind: 'paragraph',
   children: <p>block</p>,
-  onDelete: noop,
+  DragHandle: <DragHandle />,
 };
 
 it('opens the menu when clicking the drag handle', async () => {
@@ -48,3 +48,4 @@ it('changes opacity when being dragged', () => {
   )?.opacity;
   expect(beingDraggedOpacity).not.toEqual(normalOpacity);
 });
+

@@ -9,6 +9,7 @@ import styled from '@emotion/styled';
 import { sanitizeInput } from 'libs/ui/src/utils';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
+import { DragHandle } from 'libs/ui/src/icons';
 
 const draggableStyles = css({
   paddingTop: 8,
@@ -51,7 +52,7 @@ export const IframeEmbed: IframeEmbedComponent = ({
       blockKind="media"
       element={element as IframeEmbedElement}
       draggableCss={draggableStyles}
-      onDrop={onDrop}
+      DragHandle={<DragHandle />}
     >
       <IFrameContainerDiv>
         <ResponsiveIFrame
@@ -84,3 +85,4 @@ const ResponsiveIFrame = styled.iframe({
   width: '100%',
   height: '100%',
 });
+
