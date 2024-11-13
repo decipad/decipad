@@ -1,10 +1,7 @@
 import {
   count,
   firstOrUndefined,
-  from,
   fromGeneratorPromise,
-  memoizing,
-  slice,
   trace,
 } from '@decipad/generator-utils';
 import { isColumnLike } from './ColumnLike';
@@ -12,7 +9,7 @@ import type { ValueGeneratorFunction } from './ValueGenerator';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
-import { getDefined, once } from '@decipad/utils';
+import { once } from '@decipad/utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { lowLowLevelGet } from './lowLowLevelGet';
 import { ColumnBase } from './ColumnBase';
@@ -21,12 +18,8 @@ import { ResultMetadataColumn } from 'libs/language-interfaces/src/Result';
 
 type TGeneratorColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
-const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
-
 export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   private gen: PromiseOrType<ValueGeneratorFunction>;
-  private memo: undefined | Array<Value.Value>;
-  private partialMemo: undefined | boolean;
   private desc: string;
 
   public meta: undefined | (() => undefined | ResultMetadataColumn);
@@ -70,15 +63,9 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   }
 
   async atIndex(i: number): Promise<Value.Value | undefined> {
-    if (this.memo && i < this.memo.length) {
-      return this.memo[i];
-    }
     return firstOrUndefined(this.values(i, i + 1));
   }
   async getRowCount(): Promise<number> {
-    if (this.memo) {
-      return this.memo.length;
-    }
     return count(this.values());
   }
 
@@ -87,27 +74,7 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   }
 
   private async asyncValues(start = 0, end = Infinity) {
-    if (
-      this.memo != null &&
-      (end < this.memo.length || !getDefined(this.partialMemo))
-    ) {
-      return trace(slice(from(this.memo), start, end), this.desc);
-    }
-    return trace(
-      slice(
-        memoizing(
-          (await this.gen)(),
-          (all, partial) => {
-            this.memo = all;
-            this.partialMemo = partial;
-          },
-          MAX_GENERATOR_MEMO_ELEMENTS
-        ),
-        start,
-        end
-      ),
-      this.desc
-    );
+    return trace((await this.gen)(start, end), this.desc);
   }
 
   static fromGenerator(
