@@ -11,6 +11,8 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { Result, Unknown } from '@decipad/language-interfaces';
 import { Subject } from 'rxjs';
 
+const MAX_WORKER_RETURN_LENGTH = 1_000_000_000;
+
 type T = 'code';
 type O = Omit<IntegrationTypes.CodeBlockIntegration, 'type'>;
 export class CodeRunner extends Runner<T, O> {
@@ -49,6 +51,10 @@ export class CodeRunner extends Runner<T, O> {
       (m) => {
         this.logs.next(m);
       },
+      {
+        fetchProxyUrl: BackendUrl.fetchProxy(this.padId).toString(),
+        maxWorkerReturn: MAX_WORKER_RETURN_LENGTH,
+      }
     );
   }
 
