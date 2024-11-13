@@ -6,7 +6,6 @@ import {
   ThumbnailNotion,
   ThumbnailSql,
 } from '@decipad/ui/src/icons/thumbnail-icons';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const IntegrationList: ComponentProps<
   typeof SelectIntegration
