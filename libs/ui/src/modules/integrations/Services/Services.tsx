@@ -23,7 +23,6 @@ import {
 } from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import * as Styled from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface ServicesProps {
   readonly workspaceId: string;
