@@ -26,6 +26,7 @@ import {
 import {
   componentCssVars,
   cssVar,
+  DeleteWithDepsMenuItem,
   MenuItem,
   MenuList,
   p12Medium,
@@ -65,7 +66,11 @@ import { useState } from 'react';
 import { Path } from 'slate';
 import { useFancyBlockActions } from './hooks';
 import copyToClipboard from 'copy-to-clipboard';
-import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
+import {
+  BlockDependents,
+  Computer,
+  IdentifiedResult,
+} from '@decipad/computer-interfaces';
 import { useToast } from '@decipad/toast';
 import { materializeResult, Result } from '@decipad/remote-computer';
 import { exportCsv } from '@decipad/export';
@@ -190,6 +195,33 @@ const ShowHideButton = ({ element }: DragHandleProps) => {
   }
 };
 
+type BasicDeleteButtonProps = { onDelete: () => void };
+
+type DeleteButtonWithDeps = DragHandleProps & BasicDeleteButtonProps;
+
+const DeleteButtonWithDeps = ({ element, onDelete }: DeleteButtonWithDeps) => {
+  assert(isCalculationType(element));
+
+  const computer = useComputer();
+  const blocksInUse = computer.blocksInUse$.use(element.id!);
+
+  if (blocksInUse.length === 0) {
+    return <BasicDeleteButton onDelete={onDelete} />;
+  } else {
+    return (
+      <DeleteWithDepsMenuItem onSelect={onDelete} blockInfo={blocksInUse[0]} />
+    );
+  }
+};
+
+const BasicDeleteButton = ({ onDelete }: BasicDeleteButtonProps) => {
+  return (
+    <MenuItem icon={<Trash />} onSelect={onDelete}>
+      Delete
+    </MenuItem>
+  );
+};
+
 const DeleteButton = ({ element }: DragHandleProps) => {
   const event = useClientEvents();
   const editor = useMyEditorRef();
@@ -206,11 +238,11 @@ const DeleteButton = ({ element }: DragHandleProps) => {
     removeNodes(editor, { at: path });
   });
 
-  return (
-    <MenuItem icon={<Trash />} onSelect={onDelete}>
-      Delete
-    </MenuItem>
-  );
+  if (isCalculationType(element)) {
+    return <DeleteButtonWithDeps element={element} onDelete={onDelete} />;
+  } else {
+    return <BasicDeleteButton onDelete={onDelete} />;
+  }
 };
 
 const AnnotationButton = ({ element }: DragHandleProps) => {
