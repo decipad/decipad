@@ -48,7 +48,7 @@ pub enum Aggregations {
 }
 
 impl Aggregations {
-    pub fn aggregate<'a, I>(&self, nodes: I) -> DeciResult
+    pub fn aggregate<'a, I>(&self, nodes: I, parent: Option<I>) -> DeciResult
     where
         I: IntoIterator<
             Item = &'a FlatNode<'a>,
@@ -162,7 +162,16 @@ impl Aggregations {
                 let min = values(n).min().cloned().unwrap_or(DeciResult::TypeError);
                 max - min
             }
-            Aggregations::PercentOfTotal => todo!(),
+            Aggregations::PercentOfTotal => 'arm: {
+                let Some(parent) = parent else {
+                    break 'arm DeciResult::TypeError;
+                };
+                let cur_sum = sum(n);
+                let parent_sum = sum(parent.into_iter());
+
+                cur_sum / parent_sum
+                //DeciResult::String(format!(""))
+            }
 
             // boolean aggregations
             Aggregations::CountTrue => todo!(),

@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use anyhow::bail;
 use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::wasm_bindgen;
+use num::Saturating;
 
 use crate::{
     deci_result::{deserialize_result, serialize_result},
@@ -33,6 +34,7 @@ pub struct FlatNode<'a> {
     value: Option<&'a DeciResult>,
     size: usize,
     aggregations: Vec<Option<DeciResult>>,
+    parent: Option<usize>,
     children: Option<(usize, usize)>,
 }
 
@@ -60,7 +62,11 @@ impl<'a> LayerTree<'a> {
         self.layers.iter_mut().map(|l| l.as_mut_slice())
     }
 
-    fn to_recursive_inner(layers: &[Vec<FlatNode>], node_pos: (usize, usize)) -> Tree {
+    fn to_recursive_inner(
+        table: &Table,
+        layers: &[Vec<FlatNode>],
+        node_pos: (usize, usize),
+    ) -> Tree {
         let node = &layers[node_pos.0][node_pos.1];
         Tree {
             root_aggregation: None,
@@ -70,25 +76,26 @@ impl<'a> LayerTree<'a> {
                 .children
                 .map(|children| {
                     (children.0..=children.1)
-                        .map(|i| Self::to_recursive_inner(layers, (node_pos.0 + 1, i)))
+                        .map(|i| Self::to_recursive_inner(table, layers, (node_pos.0 + 1, i)))
                         .collect()
                 })
                 .unwrap_or_default(),
             columns: node
                 .aggregations
                 .iter()
-                .map(|agg| TreeColumn {
-                    name: "fixme".into(),
+                .enumerate()
+                .map(|(i, agg)| TreeColumn {
+                    name: table.column_names[node_pos.0 + 1 + i].clone(),
                     aggregation: agg.clone(),
                 })
                 .collect(),
         }
     }
-    pub fn as_recursive(&self, root_aggregation: Vec<TreeColumn>) -> Tree {
+    pub fn as_recursive(&self, table: &Table, root_aggregation: Vec<TreeColumn>) -> Tree {
         let layers = &self.layers;
 
         let children = (0..layers[0].len())
-            .map(|i| Self::to_recursive_inner(layers, (0, i)))
+            .map(|i| Self::to_recursive_inner(table, layers, (0, i)))
             .collect();
 
         Tree {
@@ -100,11 +107,13 @@ impl<'a> LayerTree<'a> {
         }
     }
 
-    fn recurse(&mut self, node: Node<'a>, height: usize) -> usize {
+    fn recurse(&mut self, node: Node<'a>, height: usize, parent: Option<usize>) -> usize {
+        let node_id = self.layer(height - 1).map(|l| l.len()).unwrap_or(0);
+
         let children = node
             .children
             .into_values()
-            .map(|c| self.recurse(c, height + 1))
+            .map(|c| self.recurse(c, height + 1, Some(node_id)))
             .collect::<Vec<_>>();
 
         let mut last = None;
@@ -137,6 +146,7 @@ impl<'a> LayerTree<'a> {
                 value: node.value,
                 size: node.size,
                 aggregations: Vec::new(),
+                parent,
                 children,
             });
             return layer.len() - 1;
@@ -146,7 +156,7 @@ impl<'a> LayerTree<'a> {
 
     pub fn from_recursive(root: Node<'a>) -> Self {
         let mut tree = Self { layers: vec![] };
-        tree.recurse(root, 0);
+        tree.recurse(root, 0, None);
         tree
     }
 }
@@ -193,12 +203,12 @@ impl Tree {
             };
 
             let mut aggregated = Vec::with_capacity(aggregations.len());
-            for i in 0..layer_size {
-                let node = tree.node(height, i).unwrap();
-                let Some(mut last_range) = node.children else {
+            for node_idx in 0..layer_size {
+                let node = tree.node(height, node_idx).unwrap();
+                let Some(mut next_range) = node.children else {
                     continue;
                 };
-                log!("====== node {i}@{height}: \n- {node:#?}");
+                log!("====== node {node_idx}@{height}: \n- {node:#?}");
                 for i in height + 1..aggregations.len() {
                     let agg = aggregations.get(i).copied().flatten();
                     log!("== aggregation {i} - {agg:?}");
@@ -206,22 +216,55 @@ impl Tree {
                         continue;
                     };
 
-                    let range = last_range;
+                    let parent = node.parent.and_then(|parent| {
+                        let layer = height.checked_sub(1)?;
+                        let mut range = tree
+                            .layer(layer)
+                            .and_then(|layer| layer.get(parent))?
+                            .children?;
+                        log!("finding column from parent's pov");
+                        for i in layer..i {
+                            log!("{parent} @ {i}");
+                            let layer = tree.layer(i)?;
+                            log!("({}..{})", range.0, range.1);
+                            range.0 = layer
+                                .get(range.0)
+                                .and_then(|n| n.children)
+                                .map(|c| c.0)
+                                .unwrap_or(range.0);
+                            range.1 = layer
+                                .get(range.1)
+                                .and_then(|n| n.children)
+                                .map(|c| c.1)
+                                .unwrap_or(range.1);
+                            log!("  --> ({}..{})", range.0, range.1);
+                        }
+                        Some(range)
+                    });
 
-                    last_range.0 = layer
-                        .get(last_range.0)
+                    let range = next_range;
+
+                    next_range.0 = layer
+                        .get(next_range.0)
                         .and_then(|n| n.children)
                         .map(|c| c.0)
-                        .unwrap_or(last_range.0);
-                    last_range.1 = layer
-                        .get(last_range.1)
+                        .unwrap_or(next_range.0);
+                    next_range.1 = layer
+                        .get(next_range.1)
                         .and_then(|n| n.children)
                         .map(|c| c.1)
-                        .unwrap_or(last_range.1);
+                        .unwrap_or(next_range.1);
                     log!(" layer: {:#?}", tree.layer(i));
                     aggregated.push(agg.map(|agg| {
-                        let agg = agg.aggregate(&layer[range.0..=range.1]);
-                        log!("({}..{}): {agg:?}\n", range.0, range.1,);
+                        let agg = agg.aggregate(
+                            &layer[range.0..=range.1],
+                            parent.map(|r| &layer[r.0..=r.1]).or(Some(layer)),
+                        );
+                        log!(
+                            "({}..{}): {agg:?} / parent: {parent:#?} \n",
+                            range.0,
+                            range.1,
+                        );
                         agg
                     }));
 
@@ -229,11 +272,11 @@ impl Tree {
                         "new range: ({}..{}) -> ({}..{})",
                         range.0,
                         range.1,
-                        last_range.0,
-                        last_range.1
+                        next_range.0,
+                        next_range.1
                     )
                 }
-                let node = tree.node_mut(height, i).unwrap();
+                let node = tree.node_mut(height, node_idx).unwrap();
                 node.aggregations.append(&mut aggregated);
             }
         }
@@ -241,7 +284,7 @@ impl Tree {
         let root_aggregation = tree
             .layers()
             .zip(aggregations.iter())
-            .map(|(layer, agg)| agg.map(|agg| agg.aggregate(layer)))
+            .map(|(layer, agg)| agg.map(|agg| agg.aggregate(layer, Some(layer))))
             .enumerate()
             .map(|(i, agg)| TreeColumn {
                 name: table.column_names[i].clone(),
@@ -251,7 +294,7 @@ impl Tree {
         log!("layers: {}", tree.layers().len());
         log!("aggs: {}", aggregations.len());
         log!("root_agg:\n{root_aggregation:#?}");
-        let final_tree = tree.as_recursive(root_aggregation);
+        let final_tree = tree.as_recursive(&table, root_aggregation);
         log!("tree:\n{final_tree:#?}");
         Ok(final_tree)
     }
