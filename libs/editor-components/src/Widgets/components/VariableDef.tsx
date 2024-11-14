@@ -15,11 +15,7 @@ import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useEditElement } from '@decipad/editor-hooks';
 import { useTextTypeInference } from '../../hooks';
 
-export const VariableDef: PlateComponent = ({
-  attributes,
-  element,
-  children,
-}) => {
+export const VariableDef: PlateComponent = ({ element, children }) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
 
   const editor = useMyEditorRef();
@@ -50,15 +46,7 @@ export const VariableDef: PlateComponent = ({
   const { color = defaultColor } = element.children[0];
 
   return (
-    <DraggableBlock
-      blockKind="interactive"
-      element={element}
-      contentEditable={true}
-      suppressContentEditableWarning
-      id={element.id}
-      dependencyId={element.id}
-      {...attributes}
-    >
+    <DraggableBlock blockKind="interactive" element={element}>
       <VariableEditorContextProvider
         value={{
           color: color as AvailableSwatchColor,
@@ -80,3 +68,4 @@ export const VariableDef: PlateComponent = ({
     </DraggableBlock>
   );
 };
+
