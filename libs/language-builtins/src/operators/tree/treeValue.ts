@@ -17,6 +17,8 @@ import {
   build_tree,
 } from '@decipad/compute-backend-js';
 import { fromNumber } from '@decipad/number';
+import { applyTableFunctions } from './applyTableFunctions';
+import { applyTableFilters } from './applyTableFilters';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
@@ -24,12 +26,10 @@ const makeTreeValue = async (
   rootAggregation: Result.Result | undefined,
   table: Value.Table,
   tableType: Type,
-  filters: Value.Table | undefined,
-  roundings: Value.Table | undefined,
+  filters: Type | undefined,
+  roundings: Type | undefined,
   aggregations?: Value.Table
 ): Promise<Value.Tree> => {
-  // let table = filters ? await applyTableFilters(ctx, _table, filters) : _table;
-  // table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
   console.log('Hello');
   console.log('table:', table);
   console.log('typeof root: ', typeof root);
@@ -66,6 +66,8 @@ const makeTreeValue = async (
   console.log({ aggTable, aggs });
   console.log({ colNames: table.columnNames });
 
+  table = filters ? await applyTableFilters(ctx, table, filters) : table;
+  table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
   const wasm_tree = build_tree(
     await serializeResult(
       buildResult(serializeType(tableType), await table.getData())
@@ -140,8 +142,8 @@ const unitFixup = (
 };
 
 export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
-  [table, filters, roundings, aggregations],
-  [tableType],
+  [table, _f, _r, aggregations],
+  [tableType, filters, roundings],
   ctx
 ) => {
   const treeValue = await makeTreeValue(
@@ -150,8 +152,8 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     undefined,
     getInstanceof(table, Value.Table),
     tableType,
-    filters && getInstanceof(filters, Value.Table),
-    roundings && getInstanceof(roundings, Value.Table),
+    filters,
+    roundings,
     getInstanceof(aggregations, Value.Table)
   );
 
