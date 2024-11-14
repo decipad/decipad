@@ -1,17 +1,4 @@
 use super::types::DeciResult;
-use std::cmp::Ordering;
-
-impl Ord for DeciResult {
-    fn cmp(&self, other: &Self) -> Ordering {
-        if self == other {
-            Ordering::Equal
-        } else if self > other {
-            Ordering::Greater
-        } else {
-            Ordering::Less
-        }
-    }
-}
 
 // TODO: macro this or something (or use numeric traits if possible)
 impl From<f32> for DeciResult {
@@ -33,7 +20,11 @@ impl From<f64> for DeciResult {
         f.into()
     }
 }
-
+impl From<i64> for DeciResult {
+    fn from(value: i64) -> Self {
+        Self::Fraction(value, 1)
+    }
+}
 impl From<usize> for DeciResult {
     fn from(value: usize) -> Self {
         Self::Fraction(value as _, 1)
