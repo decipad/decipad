@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use anyhow::bail;
 use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::wasm_bindgen;
-use num::Saturating;
 
 use crate::{
     deci_result::{deserialize_result, serialize_result},
@@ -33,6 +32,7 @@ pub(super) struct LayerTree<'a> {
 pub struct FlatNode<'a> {
     value: Option<&'a DeciResult>,
     size: usize,
+    root_aggregation: Option<DeciResult>,
     aggregations: Vec<Option<DeciResult>>,
     parent: Option<usize>,
     children: Option<(usize, usize)>,
@@ -69,7 +69,7 @@ impl<'a> LayerTree<'a> {
     ) -> Tree {
         let node = &layers[node_pos.0][node_pos.1];
         Tree {
-            root_aggregation: None,
+            root_aggregation: node.root_aggregation.clone().map(|a| a.into()),
             root: node.value.cloned().unwrap_or_default().into(),
             original_cardinality: node.size as _,
             children: node
@@ -100,6 +100,7 @@ impl<'a> LayerTree<'a> {
 
         Tree {
             root_aggregation: None,
+            // TODO: need Symbol('unknown') / undefined equivalent in DeciResult
             root: DeciResult::Pending.into(),
             original_cardinality: 1,
             children,
@@ -146,6 +147,7 @@ impl<'a> LayerTree<'a> {
                 value: node.value,
                 size: node.size,
                 aggregations: Vec::new(),
+                root_aggregation: None,
                 parent,
                 children,
             });
@@ -204,7 +206,22 @@ impl Tree {
 
             let mut aggregated = Vec::with_capacity(aggregations.len());
             for node_idx in 0..layer_size {
+                if let Some(Some(agg)) = aggregations.get(height) {
+                    let layer = tree.layer(height).unwrap();
+                    let node = tree.node(height, node_idx).unwrap();
+                    let parent = node
+                        .parent
+                        .and_then(|p| tree.node(height.checked_sub(1)?, p)?.children)
+                        .map(|range| &layer[range.0..=range.1])
+                        .or(Some(layer));
+
+                    let root_aggregation = agg.aggregate(&layer[node_idx..=node_idx], parent);
+                    let node = tree.node_mut(height, node_idx).unwrap();
+                    node.root_aggregation.replace(root_aggregation);
+                }
+
                 let node = tree.node(height, node_idx).unwrap();
+
                 let Some(mut next_range) = node.children else {
                     continue;
                 };
