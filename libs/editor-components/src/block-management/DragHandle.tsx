@@ -349,16 +349,16 @@ const MoveToTabButton = ({ element }: DragHandleProps) => {
 
   const { onMoveToTab: moveToTab } = useFancyBlockActions();
 
-  const onMoveToTab = (tabId: string) => {
-    return withMultipleSelectionAction(editor, element, (path) => {
+  const onMoveToTab = (tabId: string) =>
+    withMultipleSelectionAction(editor, element, (path) => {
+      debugger;
       const elementToMove = getNode<MyElement>(editor, path);
       assert(elementToMove != null, 'elementToMove cannot be null here.');
 
       moveToTab(elementToMove.id!, tabId);
     });
-  };
 
-  if (tabs.length >= 2) {
+  if (tabs.length >= 1) {
     return (
       <MenuList
         itemTrigger={
@@ -371,7 +371,7 @@ const MoveToTabButton = ({ element }: DragHandleProps) => {
             <MenuItem
               key={t.id}
               icon={<TabIcon />}
-              onSelect={() => onMoveToTab(t.id)}
+              onSelect={() => onMoveToTab(t.id)()}
               testid={`move-to-tab-${i}`}
             >
               <div style={{ minWidth: '132px' }}>{t.name}</div>
@@ -599,3 +599,4 @@ export const DragHandle = ({ element }: DragHandleProps) => {
     </BlockDragHandle>
   );
 };
+
