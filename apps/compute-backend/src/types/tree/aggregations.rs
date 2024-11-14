@@ -181,7 +181,7 @@ impl Aggregations {
                     .sum::<usize>()
                     .into()
             }
-            Aggregations::PercentTrue | Aggregations::PercentFalse => 'arm: {
+            Aggregations::PercentTrue | Aggregations::PercentFalse => {
                 let falsey = matches!(self, Aggregations::CountFalse);
                 DeciResult::from(
                     n.clone()
