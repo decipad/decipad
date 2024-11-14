@@ -15,7 +15,11 @@ import { VariableEditorContextProvider } from './VariableEditorContext';
 import { useEditElement } from '@decipad/editor-hooks';
 import { useTextTypeInference } from '../../hooks';
 
-export const VariableDef: PlateComponent = ({ element, children }) => {
+export const VariableDef: PlateComponent = ({
+  attributes,
+  element,
+  children,
+}) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
 
   const editor = useMyEditorRef();
