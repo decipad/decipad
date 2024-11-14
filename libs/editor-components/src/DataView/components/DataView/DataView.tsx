@@ -153,7 +153,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     <DraggableBlock
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-      {...attributes}
+      spreadableProps={attributes}
     >
       <DataViewContextProvider columns={availableColumns}>
         <UIDataView
@@ -184,3 +184,4 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     </DraggableBlock>
   );
 };
+

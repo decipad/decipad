@@ -76,7 +76,11 @@ export const Paragraph: PlateComponent = ({
   const [showAiPanel] = useState(false);
 
   return (
-    <DraggableBlock blockKind="paragraph" element={element} {...attributes}>
+    <DraggableBlock
+      blockKind="paragraph"
+      element={element}
+      spreadableProps={attributes}
+    >
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
       {showAiPanel && (
         <ParagraphAIPanel
@@ -108,3 +112,4 @@ export const Paragraph: PlateComponent = ({
     </DraggableBlock>
   );
 };
+

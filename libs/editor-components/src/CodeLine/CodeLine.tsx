@@ -113,7 +113,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       blockKind="codeLine"
       element={element}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
-      {...attributes}
+      spreadableProps={attributes}
     >
       <UICodeLine
         highlight={selected}
@@ -135,3 +135,4 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
+

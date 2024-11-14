@@ -8,9 +8,14 @@ export const Divider: PlateComponent = ({ attributes, element, children }) => {
   }
 
   return (
-    <DraggableBlock blockKind="divider" element={element} {...attributes}>
+    <DraggableBlock
+      blockKind="divider"
+      element={element}
+      spreadableProps={attributes}
+    >
       {children}
       <UIDivider />
     </DraggableBlock>
   );
 };
+

@@ -169,10 +169,10 @@ export const IntegrationBlock: PlateComponent = ({
 
   return (
     <DraggableBlock
-      {...attributes}
       element={element}
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      spreadableProps={attributes}
     >
       <UIIntegrationBlock
         meta={
@@ -236,3 +236,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+

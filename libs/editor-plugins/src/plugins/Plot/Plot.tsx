@@ -96,7 +96,11 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   }, [columnNameOptions, columnTypeOptions, plot.plotParams]);
 
   return (
-    <DraggableBlock element={element} blockKind="plot" {...attributes}>
+    <DraggableBlock
+      element={element}
+      blockKind="plot"
+      spreadableProps={attributes}
+    >
       {plot != null && (
         <PlotBlock
           readOnly={readOnly}
@@ -114,3 +118,4 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 };
 
 export default Plot;
+

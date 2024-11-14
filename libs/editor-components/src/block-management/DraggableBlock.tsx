@@ -56,19 +56,6 @@ const DraggableBlockStyled = styled.div<{
     position: 'relative',
     borderRadius: 8,
     height: fullHeight ? '100%' : undefined,
-    // comment this out for now, because it's causing issues
-    // ...(blockHighlighted
-    //   ? {
-    //       '&:before': {
-    //         content: '""',
-    //         position: 'absolute',
-    //         width: 4,
-    //         height: '100%',
-    //         left: -16,
-    //         background: componentCssVars('ButtonPrimaryDefaultBackground'),
-    //       },
-    //     }
-    //   : {}),
   },
 }));
 
@@ -80,7 +67,7 @@ type DraggableBlockProps = {
   readonly isCommentable?: boolean;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
-  'blockKind' | 'isCentered' | 'fullWidth' | 'fullHeight'
+  'blockKind' | 'isCentered' | 'fullWidth' | 'fullHeight' | 'spreadableProps'
 >;
 
 const PLACEHOLDERS = {
@@ -108,6 +95,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       fullHeight = false,
       contextualActions: contextualActionsProp = [],
       blockKind,
+      spreadableProps,
     },
     forwardedRef
   ) => {
@@ -200,6 +188,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           isHidden={element.isHidden}
           fullWidth={fullWidth}
           fullHeight={fullHeight}
+          spreadableProps={spreadableProps}
         >
           <BlockContextualActions
             contextualActions={contextualActions}
@@ -255,6 +244,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           fullWidth={fullWidth}
           fullHeight={fullHeight}
           DragHandle={<DragHandle element={element} />}
+          spreadableProps={spreadableProps}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}
@@ -319,3 +309,4 @@ const insertSameNodeType = (
       };
   }
 };
+

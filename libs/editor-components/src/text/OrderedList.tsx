@@ -12,8 +12,13 @@ export const OrderedList: PlateComponent = ({
   }
 
   return (
-    <DraggableBlock blockKind="list" element={element} {...attributes}>
+    <DraggableBlock
+      blockKind="list"
+      element={element}
+      spreadableProps={attributes}
+    >
       <UIOrderedList>{children}</UIOrderedList>
     </DraggableBlock>
   );
 };
+

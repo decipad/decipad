@@ -68,7 +68,11 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
   }, [editor, element]);
 
   return (
-    <DraggableBlock element={element} blockKind="math" {...attributes}>
+    <DraggableBlock
+      element={element}
+      blockKind="math"
+      spreadableProps={attributes}
+    >
       <UIMathBlock
         readOnly={readOnly}
         onReference={onScrollToRef}
@@ -83,3 +87,4 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
 
 // Default export so we can use React.lazy
 export default Math;
+

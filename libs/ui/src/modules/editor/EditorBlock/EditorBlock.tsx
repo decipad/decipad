@@ -75,13 +75,21 @@ const isHiddenStyles = css({
   display: 'none',
 });
 
-export interface EditorBlockProps {
-  readonly blockKind: keyof typeof blockAlignment;
-  readonly children: ReactNode;
-  readonly isHidden?: boolean;
-  readonly fullWidth?: boolean;
-  readonly fullHeight?: boolean;
-}
+export type EditorBlockProps = {
+  blockKind: keyof typeof blockAlignment;
+  children: ReactNode;
+  isHidden?: boolean;
+  fullWidth?: boolean;
+  fullHeight?: boolean;
+
+  'data-testId'?: string;
+
+  /**
+   * Any props that will be spread across to the HTML div.
+   * This is mostly used by Slate to place attributes on the HTML.
+   */
+  spreadableProps?: { [key: string]: any };
+};
 
 const editorBlockOffset = 30;
 const fullWidthPadding = 60;
@@ -106,8 +114,24 @@ const fullWidthStyles = css({
 });
 
 export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
-  ({ blockKind, children, isHidden, fullWidth, fullHeight }, ref) => {
+  (
+    {
+      blockKind,
+      children,
+      isHidden,
+      fullWidth,
+      fullHeight,
+      'data-testId': dataTestId,
+      spreadableProps = {},
+    },
+    ref
+  ) => {
     const readOnly = useIsEditorReadOnly();
+
+    const additionalHtmlProps: { [key: string]: string } = spreadableProps;
+    if (dataTestId != null) {
+      additionalHtmlProps['data-testid'] = dataTestId;
+    }
 
     return (
       <div
@@ -126,9 +150,11 @@ export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
         ]}
         data-type={blockKind}
         ref={ref}
+        {...additionalHtmlProps}
       >
         {children}
       </div>
     );
   }
 );
+

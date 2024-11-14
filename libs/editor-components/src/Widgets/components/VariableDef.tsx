@@ -46,7 +46,11 @@ export const VariableDef: PlateComponent = ({ element, children }) => {
   const { color = defaultColor } = element.children[0];
 
   return (
-    <DraggableBlock blockKind="interactive" element={element}>
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      spreadableProps={attributes}
+    >
       <VariableEditorContextProvider
         value={{
           color: color as AvailableSwatchColor,

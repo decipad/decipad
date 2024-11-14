@@ -162,7 +162,7 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      {...attributes}
+      spreadableProps={attributes}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
@@ -327,3 +327,4 @@ export const CodeLineV2Code: PlateComponent = ({
     </span>
   );
 };
+

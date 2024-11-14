@@ -73,6 +73,7 @@ export const DraggableBlock = ({
   onAdd,
   showLine,
   hasPreviousSibling,
+  spreadableProps,
 }: DraggableBlockProps): ReturnType<FC> => {
   const { typography } = blockAlignment[blockKind];
 
@@ -97,6 +98,7 @@ export const DraggableBlock = ({
       blockKind={blockKind}
       fullWidth={fullWidth}
       fullHeight={fullHeight}
+      spreadableProps={spreadableProps}
     >
       <div
         data-element-id={elementId}
@@ -215,3 +217,4 @@ const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
     },
     fullHeight && { height: '100%' },
   ]);
+

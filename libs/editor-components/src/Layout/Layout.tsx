@@ -211,7 +211,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
             ]
       }
       isCommentable={false}
-      {...attributes}
+      spreadableProps={attributes}
     >
       <InsideLayoutContext.Provider value={true}>
         <UILayout ref={ref} insufficientWidth={!hasSufficientWidth}>
@@ -243,3 +243,4 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
+
