@@ -1,7 +1,10 @@
 import {
   count,
   firstOrUndefined,
+  from,
   fromGeneratorPromise,
+  memoizing,
+  slice,
   trace,
 } from '@decipad/generator-utils';
 import { isColumnLike } from './ColumnLike';
@@ -18,8 +21,11 @@ import { ResultMetadataColumn } from 'libs/language-interfaces/src/Result';
 
 type TGeneratorColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
 
+const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
+
 export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   private gen: PromiseOrType<ValueGeneratorFunction>;
+  private memo: undefined | Array<Value.Value>;
   private desc: string;
 
   public meta: undefined | (() => undefined | ResultMetadataColumn);
@@ -63,9 +69,15 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   }
 
   async atIndex(i: number): Promise<Value.Value | undefined> {
+    if (this.memo && i < this.memo.length) {
+      return this.memo[i];
+    }
     return firstOrUndefined(this.values(i, i + 1));
   }
   async getRowCount(): Promise<number> {
+    if (this.memo) {
+      return this.memo.length;
+    }
     return count(this.values());
   }
 
@@ -74,7 +86,23 @@ export class GeneratorColumn extends ColumnBase implements TGeneratorColumn {
   }
 
   private async asyncValues(start = 0, end = Infinity) {
-    return trace((await this.gen)(start, end), this.desc);
+    if (this.memo != null && end <= this.memo.length) {
+      return trace(slice(from(this.memo), start, end), this.desc);
+    }
+    return trace(
+      slice(
+        memoizing(
+          (await this.gen)(),
+          (all) => {
+            this.memo = all;
+          },
+          MAX_GENERATOR_MEMO_ELEMENTS
+        ),
+        start,
+        end
+      ),
+      this.desc
+    );
   }
 
   static fromGenerator(
