@@ -1,4 +1,6 @@
-export const getAnonUserMetadata = async (): Promise<
+export const getAnonUserMetadata = async (
+  stableIdentifierFromSession?: string
+): Promise<
   | {
       country: string;
       device: string;
@@ -80,8 +82,12 @@ export const getAnonUserMetadata = async (): Promise<
     return storedIdentifier;
   };
 
-  const hash = `${metadata.device}_${metadata.browser}_${metadata.language}`;
-  metadata.stableIdentifier = `${hash}_${getStableIdentifier()}`;
+  if (stableIdentifierFromSession) {
+    metadata.stableIdentifier = `session:${stableIdentifierFromSession}`;
+  } else {
+    const hash = `incognito:${metadata.device}_${metadata.browser}_${metadata.language}`;
+    metadata.stableIdentifier = `${hash}_${getStableIdentifier()}`;
+  }
 
   return metadata;
 };

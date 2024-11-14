@@ -15,6 +15,7 @@ import {
   TabsRoot,
   TabsTrigger,
   Tooltip,
+  Input,
 } from '../../../shared';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
@@ -290,7 +291,7 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                     {privateSharingUiState === 'link-created' && (
                       <S.LabelAndInputContainer>
                         <S.Label>Link Name</S.Label>
-                        <input
+                        <Input
                           type="text"
                           css={aliasInputStyles}
                           value={aliasName}
