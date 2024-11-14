@@ -174,10 +174,22 @@ impl Aggregations {
             }
 
             // boolean aggregations
-            Aggregations::CountTrue => todo!(),
-            Aggregations::CountFalse => todo!(),
-            Aggregations::PercentTrue => todo!(),
-            Aggregations::PercentFalse => todo!(),
+            Aggregations::CountTrue | Aggregations::CountFalse => {
+                let falsey = matches!(self, Aggregations::CountFalse);
+                n.filter(|n| matches!(n.value, Some(DeciResult::Boolean(true))) ^ falsey)
+                    .map(|n| n.size)
+                    .sum::<usize>()
+                    .into()
+            }
+            Aggregations::PercentTrue | Aggregations::PercentFalse => 'arm: {
+                let falsey = matches!(self, Aggregations::CountFalse);
+                DeciResult::from(
+                    n.clone()
+                        .filter(|n| matches!(n.value, Some(DeciResult::Boolean(true))) ^ falsey)
+                        .map(|n| n.size)
+                        .sum::<usize>(),
+                ) / count(n).into()
+            }
         }
     }
 }
