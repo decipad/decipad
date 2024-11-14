@@ -336,14 +336,14 @@ impl AddAssign<DeciResult> for DeciResult {
                 DeciResult::ArbitraryFraction(num, denlcm)
             }
 
-            (DeciResult::Fraction(_n, _d), DeciResult::Column(items))
-            | (DeciResult::Column(items), DeciResult::Fraction(_n, _d)) => {
-                DeciResult::Column(items.into_iter().map(|item| self.clone() + item).collect())
+            (frac @ DeciResult::Fraction(_, _), DeciResult::Column(items))
+            | (DeciResult::Column(items), frac @ DeciResult::Fraction(_, _)) => {
+                DeciResult::Column(items.into_iter().map(|item| frac.clone() + item).collect())
             }
 
-            (DeciResult::ArbitraryFraction(_n, _d), DeciResult::Column(items))
-            | (DeciResult::Column(items), DeciResult::ArbitraryFraction(_n, _d)) => {
-                DeciResult::Column(items.into_iter().map(|item| self.clone() + item).collect())
+            (frac @ DeciResult::ArbitraryFraction(_, _), DeciResult::Column(items))
+            | (DeciResult::Column(items), frac @ DeciResult::ArbitraryFraction(_, _)) => {
+                DeciResult::Column(items.into_iter().map(|item| frac.clone() + item).collect())
             }
             (DeciResult::Column(items1), DeciResult::Column(items2)) => {
                 DeciResult::Column(items1.into_iter().zip(items2).map(|(a, b)| a + b).collect())
