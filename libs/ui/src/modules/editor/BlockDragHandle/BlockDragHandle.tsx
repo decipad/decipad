@@ -84,7 +84,10 @@ export const BlockDragHandle = ({
     <div css={[gridStyles, hideOnPrint]}>
       {LeftButton}
 
-      <Tooltip
+      <MenuList
+        root
+        open={menuOpen}
+        onChangeOpen={onChangeMenuOpen}
         trigger={
           <div
             data-testid="drag-handle"
@@ -92,27 +95,20 @@ export const BlockDragHandle = ({
             css={handleStyle}
             tabIndex={-1}
           >
-            {
-              <MenuList
-                root
-                open={menuOpen}
-                onChangeOpen={onChangeMenuOpen}
-                trigger={<span>{MainButton}</span>}
-                dropdown
-                side="left"
-              >
-                {menuItems}
-                <MenuItem disabled>
-                  <hr css={{ color: cssVar('backgroundDefault') }} />
-                </MenuItem>
-                {lastMenuItem}
-              </MenuList>
-            }
+            {MainButton}
           </div>
         }
-        side="bottom"
-        hoverOnly
+        dropdown
+        side="left"
       >
+        {menuItems}
+        <MenuItem disabled>
+          <hr css={{ color: cssVar('backgroundDefault') }} />
+        </MenuItem>
+        {lastMenuItem}
+      </MenuList>
+
+      <Tooltip trigger={MainButton} side="bottom" hoverOnly>
         <span
           css={css([
             p12Medium,
