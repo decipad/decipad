@@ -185,7 +185,14 @@ impl DeciResult {
                 _ => return None,
             }),
             DeciResult::Column(_) => None,
-            DeciResult::Date(_date) => None,
+            DeciResult::Date(date) => Some(match to {
+                DeciType::String => date
+                    .0
+                    .map(|date| date.to_string())
+                    .unwrap_or_default()
+                    .into(),
+                _ => return None,
+            }),
             DeciResult::Range(_) => None,
             DeciResult::Row(_) => None,
             _ => None,
