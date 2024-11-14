@@ -7,7 +7,7 @@ import {
   Value,
 } from '@decipad/language-types';
 import { getInstanceof } from '@decipad/utils';
-import type { Result } from '@decipad/language-interfaces';
+import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { Unknown } from '@decipad/language-interfaces';
 import type { AggregationIds } from '@decipad/language-aggregations';
 import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
@@ -15,8 +15,8 @@ import {
   deserializeResult,
   serializeResult,
   build_tree,
-  type Aggregations,
 } from '@decipad/compute-backend-js';
+import { fromNumber } from '@decipad/number';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
@@ -61,7 +61,7 @@ const makeTreeValue = async (
     }
   }
 
-  const aggs = table.columnNames.map((col) => aggToWasm(aggTable[col]));
+  const aggs = table.columnNames.map((col) => aggTable[col]);
 
   console.log({ aggTable, aggs });
   console.log({ colNames: table.columnNames });
@@ -77,26 +77,66 @@ const makeTreeValue = async (
   const tree = deserializeResult(wasm_tree as any);
   console.log({ tree });
   if (tree.type.kind !== 'tree') throw new Error('return type is not tree');
-  const newTree = tree.value as Result.ResultTree;
+  const newTree = unitFixup(aggs, tree.value as Result.ResultTree);
+  console.log({ postFixup: newTree });
   return newTree;
 };
+const unitHacks: {
+  [id in AggregationIds]?: SerializedType | undefined;
+} = {
+  'date:span': {
+    kind: 'number',
+    unit: [
+      {
+        unit: 'day',
+        known: true,
+        exp: fromNumber(1, 1),
+        multiplier: fromNumber(1, 1),
+      },
+    ],
+  },
+  'boolean:percent-true': {
+    kind: 'number',
+    numberFormat: 'percentage',
+  },
+  'boolean:percent-false': {
+    kind: 'number',
+    numberFormat: 'percentage',
+  },
+  'number:percent-of-total': {
+    kind: 'number',
+    numberFormat: 'percentage',
+  },
+};
 
-const aggToWasm = (agg: AggregationIds): Aggregations | undefined => {
-  switch (agg) {
-    case 'number:sum':
-    case 'number:max':
-    case 'number:max':
-    case 'number:min':
-    case 'number:span':
-    case 'number:average':
-    case 'string:count':
-      return agg;
-    case 'string:count-unique':
-    case 'number:count-unique':
-      return 'count-unique';
-    default:
-      return undefined;
+/**
+ * Incredibly hacky recursive traversal to fix units/number formats for aggregations we know have specific types (e.g date span + % of x)
+ * TODO: remove me once we have unit/numberFormat support in WASM
+ */
+const unitFixup = (
+  aggs: AggregationIds[],
+  node: Value.Tree,
+  height = -1
+): Value.Tree => {
+  if (height >= 0) {
+    const root_type = aggs[height] && unitHacks[aggs[height]];
+    if (root_type && node.rootAggregation)
+      node.rootAggregation.type = root_type;
   }
+  for (let i = 0; i < node.columns.length; i++) {
+    const agg = aggs[height + i + 1];
+    const unit = agg && unitHacks[agg];
+    const col = node.columns[i];
+    if (unit && !!col.aggregation) {
+      col.aggregation.type = unit;
+    }
+    node.columns[i] = col;
+  }
+
+  for (let i = 0; i < node.children.length; i++) {
+    node.children[i] = unitFixup(aggs, node.children[i], height + 1);
+  }
+  return node;
 };
 
 export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
