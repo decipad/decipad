@@ -378,9 +378,14 @@ impl<'a> Add<&'a DeciResult> for DeciResult {
 impl Sub for DeciResult {
     type Output = DeciResult;
 
-    #[allow(clippy::suspicious_arithmetic_impl)]
     fn sub(self, other: DeciResult) -> DeciResult {
-        self + &other.negate()
+        match (self, other) {
+            (DeciResult::Date(date_a), DeciResult::Date(date_b)) => match (date_a.0, date_b.0) {
+                (a, None) | (None, a) => DeciDate(a, date_a.1).into(),
+                (Some(a), Some(b)) => (a - b).num_days().into(),
+            },
+            (a, b) => a + &b.negate(),
+        }
     }
 }
 
