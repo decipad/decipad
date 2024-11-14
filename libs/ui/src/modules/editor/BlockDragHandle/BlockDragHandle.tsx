@@ -80,37 +80,39 @@ export const BlockDragHandle = ({
   const menuItems = childrenArray.slice(0, childrenArray.length - 1);
   const lastMenuItem = childrenArray[childrenArray.length - 1];
 
-  const menuButton = (
-    <div
-      data-testid="drag-handle"
-      onClick={() => onChangeMenuOpen(!menuOpen)}
-      css={handleStyle}
-      tabIndex={-1}
-    >
-      {MainButton}
-    </div>
-  );
-
   return (
     <div css={[gridStyles, hideOnPrint]}>
       {LeftButton}
 
-      <MenuList
-        root
-        open={menuOpen}
-        onChangeOpen={onChangeMenuOpen}
-        trigger={menuButton}
-        dropdown
-        side="left"
+      <Tooltip
+        trigger={
+          <div
+            data-testid="drag-handle"
+            onClick={() => onChangeMenuOpen(!menuOpen)}
+            css={handleStyle}
+            tabIndex={-1}
+          >
+            {
+              <MenuList
+                root
+                open={menuOpen}
+                onChangeOpen={onChangeMenuOpen}
+                trigger={<span>{MainButton}</span>}
+                dropdown
+                side="left"
+              >
+                {menuItems}
+                <MenuItem disabled>
+                  <hr css={{ color: cssVar('backgroundDefault') }} />
+                </MenuItem>
+                {lastMenuItem}
+              </MenuList>
+            }
+          </div>
+        }
+        side="bottom"
+        hoverOnly
       >
-        {menuItems}
-        <MenuItem disabled>
-          <hr css={{ color: cssVar('backgroundDefault') }} />
-        </MenuItem>
-        {lastMenuItem}
-      </MenuList>
-
-      <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
           css={css([
             p12Medium,
@@ -132,3 +134,4 @@ export const BlockDragHandle = ({
     </div>
   );
 };
+
