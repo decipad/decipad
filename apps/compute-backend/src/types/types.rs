@@ -3,7 +3,7 @@ use chrono::NaiveDateTime;
 use compute_backend_derive::suppress_derive_case_warnings;
 use num_bigint::BigInt;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Sub};
 use tsify_next::Tsify;
 use wasm_bindgen::prelude::*;
 
@@ -66,7 +66,7 @@ pub struct Tree {
 }
 
 #[suppress_derive_case_warnings]
-#[derive(PartialEq, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
+#[derive(PartialEq, Eq, PartialOrd, Ord, Debug, Clone, Copy, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
 pub enum DateSpecificity {
@@ -81,15 +81,16 @@ pub enum DateSpecificity {
     Millisecond,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DeciDate(pub Option<NaiveDateTime>, pub DateSpecificity);
-
 impl PartialOrd for DeciDate {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        match (self.0, other.0) {
-            (Some(a), Some(b)) => a.partial_cmp(&b),
-            _ => None,
-        }
+        Some(self.0.cmp(&other.0))
+    }
+}
+impl Ord for DeciDate {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.0.cmp(&other.0)
     }
 }
 
