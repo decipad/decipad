@@ -20,8 +20,10 @@ pub enum Aggregations {
     #[serde(rename = "number:sum")]
     Sum,
     #[serde(rename = "number:max")]
+    #[serde(alias = "date:latest")]
     Max,
     #[serde(rename = "number:min")]
+    #[serde(alias = "date:earliest")]
     Min,
     #[serde(rename = "number:average")]
     Average,
@@ -30,6 +32,7 @@ pub enum Aggregations {
     #[serde(rename = "number:stddev")]
     StdDev,
     #[serde(rename = "number:span")]
+    #[serde(alias = "date:span")]
     Span,
     #[serde(rename = "number:percent-of-total")]
     PercentOfTotal,
@@ -170,7 +173,6 @@ impl Aggregations {
                 let parent_sum = sum(parent.into_iter());
 
                 cur_sum / parent_sum
-                //DeciResult::String(format!(""))
             }
 
             // boolean aggregations
