@@ -87,4 +87,3 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
 
 // Default export so we can use React.lazy
 export default Math;
-

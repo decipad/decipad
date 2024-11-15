@@ -154,4 +154,3 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     </div>
   );
 };
-

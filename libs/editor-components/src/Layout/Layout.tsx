@@ -243,4 +243,3 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
     </DraggableBlock>
   );
 };
-

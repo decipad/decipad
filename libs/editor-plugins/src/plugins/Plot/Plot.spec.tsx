@@ -234,4 +234,3 @@ describe.sequential.skip('Plot', () => {
     expect(lines.length).toBeGreaterThan(0);
   });
 });
-

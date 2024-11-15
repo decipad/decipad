@@ -18,4 +18,3 @@ export const SubmitForm: PlateComponent = (props) => {
     </DraggableBlock>
   );
 };
-

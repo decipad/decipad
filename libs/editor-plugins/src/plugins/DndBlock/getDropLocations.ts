@@ -238,4 +238,3 @@ const getDropAreas = (
     },
   ];
 };
-

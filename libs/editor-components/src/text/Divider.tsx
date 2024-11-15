@@ -18,4 +18,3 @@ export const Divider: PlateComponent = ({ attributes, element, children }) => {
     </DraggableBlock>
   );
 };
-

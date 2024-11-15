@@ -197,4 +197,3 @@ export const useBlockActions = ({ editor, element }: BlockActionParams) => {
 
   return { onDelete, onMoveTab, onDuplicate, onShowHide };
 };
-

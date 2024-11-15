@@ -323,4 +323,3 @@ export const CodeLineV2Code: PlateComponent = ({
     </span>
   );
 };
-

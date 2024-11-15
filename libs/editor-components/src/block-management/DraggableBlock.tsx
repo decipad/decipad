@@ -320,4 +320,3 @@ const insertSameNodeType = (
       };
   }
 };
-

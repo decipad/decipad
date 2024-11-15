@@ -21,4 +21,3 @@ export const OrderedList: PlateComponent = ({
     </DraggableBlock>
   );
 };
-

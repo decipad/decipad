@@ -29,4 +29,3 @@ export const Import: PlateComponent = ({ attributes, element }) => {
     </DraggableBlock>
   );
 };
-

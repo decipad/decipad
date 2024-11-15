@@ -112,4 +112,3 @@ export const Paragraph: PlateComponent = ({
     </DraggableBlock>
   );
 };
-

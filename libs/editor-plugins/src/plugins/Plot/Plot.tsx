@@ -118,4 +118,3 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 };
 
 export default Plot;
-

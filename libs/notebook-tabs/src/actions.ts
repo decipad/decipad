@@ -39,4 +39,3 @@ export const onMoveToTab = (
     newPath: [tabIndex + FIRST_TAB_INDEX, editor.children.length - 1],
   });
 };
-

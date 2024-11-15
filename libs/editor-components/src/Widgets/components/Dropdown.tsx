@@ -54,4 +54,3 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     </div>
   );
 };
-
