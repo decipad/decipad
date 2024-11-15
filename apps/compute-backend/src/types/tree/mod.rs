@@ -167,7 +167,13 @@ type AggList = Vec<Option<Aggregations>>;
 impl Tree {
     pub fn new(table: Table, aggregations: AggList) -> anyhow::Result<Self> {
         if table.columns.is_empty() {
-            bail!("table has no columns");
+            return Ok(Self {
+                columns: vec![],
+                root: DeciResult::Pending.into(),
+                children: vec![],
+                root_aggregation: None,
+                original_cardinality: 0,
+            });
         }
         let height = table.columns[0].len();
 
