@@ -1,4 +1,3 @@
-/* eslint-disable decipad/css-prop-named-variable */
 import { assert, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
@@ -7,7 +6,7 @@ import { MenuItem, MenuList, Tooltip } from '../../../shared';
 import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
-const gridStyles = css({
+const gridStyles = css(hideOnPrint, {
   display: 'grid',
   gridTemplateAreas: `
       ". plus handle"
@@ -34,7 +33,6 @@ const handleButtonStyle = css({
 });
 
 export const handleStyle = css(handleButtonStyle, {
-  gridArea: 'handle',
   cursor: 'grab',
   height: '20px',
   width: '20px',
@@ -45,6 +43,34 @@ export const handleStyle = css(handleButtonStyle, {
   '> svg': {
     height: '100%',
   },
+});
+
+const eyeLabelStyles = css(handleButtonStyle, {
+  height: '20px',
+  width: '20px',
+  padding: '2px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gridArea: 'plus',
+
+  '> svg': {
+    height: '100%',
+  },
+});
+
+const handleSpanWrapper = css({
+  gridArea: 'handle',
+});
+
+const tooltipTextStyles = css(p12Medium, {
+  color: componentCssVars('TooltipText'),
+  whiteSpace: 'nowrap',
+  textAlign: 'center',
+});
+
+const menuDividerStyles = css({
+  color: cssVar('backgroundDefault'),
 });
 
 export interface BlockDragHandleProps {
@@ -80,54 +106,76 @@ export const BlockDragHandle = ({
   const menuItems = childrenArray.slice(0, childrenArray.length - 1);
   const lastMenuItem = childrenArray[childrenArray.length - 1];
 
-  return (
-    <div css={[gridStyles, hideOnPrint]}>
-      {LeftButton}
+  /**
+   * Radix has issues combining components (Tooltip + DropdownMenu)
+   * So we have to be clever.
+   *
+   * If the menu is open we don't render the tooltip,
+   * this is because if we do, the tooltip will remain open if the user's mouse
+   * is inside the menu (which is very annoying).
+   *
+   * Otherwise, we render the tooltip and the trigger.
+   *
+   */
+  if (menuOpen) {
+    return (
+      <div css={gridStyles}>
+        <div css={eyeLabelStyles}>{LeftButton}</div>
 
-      <MenuList
-        root
-        open={menuOpen}
-        onChangeOpen={onChangeMenuOpen}
-        trigger={
-          <div
-            data-testid="drag-handle"
-            onClick={() => onChangeMenuOpen(!menuOpen)}
-            css={handleStyle}
-            tabIndex={-1}
-          >
-            {MainButton}
-          </div>
-        }
-        dropdown
-        side="left"
-      >
-        {menuItems}
-        <MenuItem disabled>
-          <hr css={{ color: cssVar('backgroundDefault') }} />
-        </MenuItem>
-        {lastMenuItem}
-      </MenuList>
-
-      <Tooltip trigger={MainButton} side="bottom" hoverOnly>
-        <span
-          css={css([
-            p12Medium,
-            { color: componentCssVars('TooltipText') },
-            { whiteSpace: 'nowrap', textAlign: 'center' },
-          ])}
+        <MenuList
+          root
+          open={menuOpen}
+          onChangeOpen={onChangeMenuOpen}
+          trigger={
+            <button
+              data-testid="drag-handle"
+              onClick={() => onChangeMenuOpen(!menuOpen)}
+              css={handleStyle}
+              tabIndex={-1}
+            >
+              {MainButton}
+            </button>
+          }
+          dropdown
+          side="left"
         >
-          <strong css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
-            Drag
-          </strong>{' '}
-          to move
-          <br />
-          <strong css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
-            Click
-          </strong>{' '}
-          for options
-        </span>
-      </Tooltip>
-    </div>
-  );
+          {menuItems}
+          <MenuItem disabled>
+            <hr css={menuDividerStyles} />
+          </MenuItem>
+          {lastMenuItem}
+        </MenuList>
+      </div>
+    );
+  } else {
+    return (
+      <div css={gridStyles}>
+        <div css={eyeLabelStyles}>{LeftButton}</div>
+
+        <Tooltip
+          trigger={
+            <span css={handleSpanWrapper}>
+              <button
+                data-testid="drag-handle"
+                onClick={() => onChangeMenuOpen(!menuOpen)}
+                css={handleStyle}
+                tabIndex={-1}
+              >
+                {MainButton}
+              </button>
+            </span>
+          }
+          side="bottom"
+          hoverOnly
+        >
+          <span css={tooltipTextStyles}>
+            <strong>Drag</strong> to move
+            <br />
+            <strong>Click</strong> for options
+          </span>
+        </Tooltip>
+      </div>
+    );
+  }
 };
 

@@ -99,19 +99,6 @@ const plusButtonTextStyle = css({
   textAlign: 'center',
 });
 
-const eyeLabelStyles = css(handleButtonStyle, {
-  height: '20px',
-  width: '20px',
-  padding: '2px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-
-  '> svg': {
-    height: '100%',
-  },
-});
-
 const toolTipTitle = css(p12Medium, {
   textAlign: 'center',
   color: componentCssVars('TooltipText'),
@@ -567,11 +554,7 @@ const DragHandleButton = ({ element, isMenuOpen }: DragHandleButtonProps) => {
   const showEyeLabel = Boolean(element.isHidden) && !isMenuOpen;
 
   if (showEyeLabel) {
-    return (
-      <div css={eyeLabelStyles} contentEditable={false}>
-        <Hide />
-      </div>
-    );
+    return <Hide />;
   } else {
     return <UIDragHandle />;
   }
