@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import {
   buildResult,
+  buildType,
   materializeOneResult,
   serializeType,
   type Type,
@@ -30,11 +31,11 @@ const makeTreeValue = async (
   roundings: Type | undefined,
   aggregations?: Value.Table
 ): Promise<Value.Tree> => {
-  console.log('Hello');
-  console.log('table:', table);
-  console.log('typeof root: ', typeof root);
-  console.log('root:', root);
-  console.log('aggregations:');
+  //console.log('Hello');
+  //console.log('table:', table);
+  //console.log('typeof root: ', typeof root);
+  //console.log('root:', root);
+  //console.log('aggregations:');
   console.log({ tableType, ctx });
   // const tree = await makeRecursiveTreeValue(
   //  table,
@@ -63,15 +64,17 @@ const makeTreeValue = async (
 
   const aggs = table.columnNames.map((col) => aggTable[col]);
 
-  console.log({ aggTable, aggs });
-  console.log({ colNames: table.columnNames });
+  //console.log({ aggTable, aggs });
+  //console.log({ colNames: table.columnNames });
 
   table = filters ? await applyTableFilters(ctx, table, filters) : table;
   table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
+  const tableData = await table.getData();
+  const realTableType = tableType
+    ? serializeType(tableType)
+    : buildType.table({ columnTypes: [], columnNames: [] });
   const wasm_tree = build_tree(
-    await serializeResult(
-      buildResult(serializeType(tableType), await table.getData())
-    ),
+    await serializeResult(buildResult(serializeType(realTableType), tableData)),
     {
       aggregations: aggs,
     }
@@ -154,7 +157,7 @@ export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
     tableType,
     filters,
     roundings,
-    getInstanceof(aggregations, Value.Table)
+    aggregations && getInstanceof(aggregations, Value.Table)
   );
 
   return treeValue;
