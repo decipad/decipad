@@ -91,6 +91,8 @@ export type EditorBlockProps = {
   spreadableProps?: { [key: string]: any };
 
   layoutDirection?: 'rows' | 'columns';
+
+  contentEditable?: boolean;
 };
 
 const editorBlockOffset = 30;
@@ -125,15 +127,20 @@ export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
       fullHeight,
       'data-testId': dataTestId,
       layoutDirection,
+      contentEditable,
       spreadableProps = {},
     },
     ref
   ) => {
     const readOnly = useIsEditorReadOnly();
 
-    const additionalHtmlProps: { [key: string]: string } = spreadableProps;
+    const additionalHtmlProps: { [key: string]: any } = spreadableProps;
     if (dataTestId != null) {
       additionalHtmlProps['data-testid'] = dataTestId;
+    }
+
+    if (contentEditable != null) {
+      additionalHtmlProps.contentEditable = contentEditable;
     }
 
     return (

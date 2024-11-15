@@ -77,7 +77,7 @@ vi.mock('./getDropLocationForMonitor', () => ({
 }));
 
 // TODO: investigate this one
-it.skip('can move the block', async () => {
+it('can move the block', async () => {
   const first = {
     type: ELEMENT_PARAGRAPH,
     id: '0',

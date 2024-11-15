@@ -5,6 +5,7 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_PARAGRAPH,
+  alwaysWritableElementTypes,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -35,7 +36,7 @@ import { getPreviousNode, select } from '@udecode/plate-common';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { Chat } from 'libs/ui/src/icons';
 import { nanoid } from 'nanoid';
-import type { ComponentProps, FC, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
@@ -195,6 +196,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           fullWidth={fullWidth}
           fullHeight={fullHeight}
           spreadableProps={spreadableProps}
+          contentEditable={
+            !readOnly || alwaysWritableElementTypes.includes(element.type)
+          }
         >
           <BlockContextualActions
             contextualActions={contextualActions}

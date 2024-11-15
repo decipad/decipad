@@ -175,3 +175,4 @@ export function withYjs<TEditor extends MinimalRootEditor>(
 
   return editor as TYjsEditor<TEditor>;
 }
+

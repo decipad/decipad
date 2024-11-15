@@ -18,7 +18,11 @@ import {
   requirePathBelowBlock,
   wrapIntoLayout,
 } from '@decipad/editor-utils';
-import { useAnnotations } from '@decipad/notebook-state';
+import {
+  useAnnotations,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
+import { onMoveToTab as moveToTab } from '@decipad/notebook-tabs';
 import {
   useInsideLayoutContext,
   useNotebookMetaData,
@@ -64,7 +68,6 @@ import {
 import { BlockDragHandle } from 'libs/ui/src/modules/editor/BlockDragHandle/BlockDragHandle';
 import { useState } from 'react';
 import { Path } from 'slate';
-import { useFancyBlockActions } from './hooks';
 import copyToClipboard from 'copy-to-clipboard';
 import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useToast } from '@decipad/toast';
@@ -333,16 +336,16 @@ const PlusButton = ({ element }: DragHandleProps) => {
 const MoveToTabButton = ({ element }: DragHandleProps) => {
   const tabs = useFilteredTabs();
   const editor = useMyEditorRef();
-
-  const { onMoveToTab: moveToTab } = useFancyBlockActions();
+  const controller = useNotebookWithIdState((s) => s.controller);
 
   const onMoveToTab = (tabId: string) =>
     withMultipleSelectionAction(editor, element, (path) => {
-      debugger;
+      assert(controller != null);
+
       const elementToMove = getNode<MyElement>(editor, path);
       assert(elementToMove != null, 'elementToMove cannot be null here.');
 
-      moveToTab(elementToMove.id!, tabId);
+      moveToTab(controller, elementToMove.id!, tabId);
     });
 
   if (tabs.length >= 1) {

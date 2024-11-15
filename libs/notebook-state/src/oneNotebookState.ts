@@ -11,11 +11,7 @@ import {
   MARK_MAGICNUMBER,
 } from '@decipad/editor-types';
 import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
-import {
-  BlockProcessor,
-  EditorController,
-  controllerActionsFactory,
-} from '@decipad/notebook-tabs';
+import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import { createRemoteComputerClient } from '@decipad/remote-computer';
 import { isServerSideRendering } from '@decipad/support';
 import { once } from '@decipad/utils';
@@ -35,10 +31,6 @@ import type { EnhancedPromise, NotebookState } from './state';
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const COMPUTER_DEBOUNCE = 1000;
-
-const unreachable = () => {
-  throw new Error('unreachable');
-};
 
 const initialState = (): Omit<
   NotebookState,
@@ -94,10 +86,6 @@ const initialState = (): Omit<
     liveConnectionWorker: once(() => createLiveConnectWorker()),
     editorChanges: new Subject(),
     interactionsSubscription: undefined,
-    blockActions: {
-      onDelete: unreachable,
-      onMoveToTab: unreachable,
-    },
     dataDrawerMode: {
       type: 'closed',
     },
@@ -351,7 +339,6 @@ export const createNotebookStore = (
           isNewNotebook: newNotebook,
           blockProcessor,
           interactionsSubscription,
-          blockActions: controllerActionsFactory(controller),
         });
       },
       setInitialFocusDone: () => {
@@ -482,3 +469,4 @@ export const createNotebookStore = (
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
+
