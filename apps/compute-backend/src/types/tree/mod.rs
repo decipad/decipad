@@ -1,6 +1,5 @@
 use std::collections::BTreeMap;
 
-use anyhow::bail;
 use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::wasm_bindgen;
 
