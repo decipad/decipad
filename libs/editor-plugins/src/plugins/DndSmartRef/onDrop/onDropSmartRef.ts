@@ -1,11 +1,13 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import type { MyEditor } from '@decipad/editor-types';
 import {
+  MyEditor,
   DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT,
   DRAG_BLOCK_ID,
   DRAG_BLOCK_ID_CONTENT_TYPE,
   DRAG_EXPRESSION,
   DRAG_EXPRESSION_CONTENT_TYPE,
+} from '@decipad/editor-types';
+import {
   getCollapsedSelection,
   getSlateFragment,
   selectEventRange,

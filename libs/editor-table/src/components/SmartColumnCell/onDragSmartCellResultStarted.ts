@@ -1,12 +1,12 @@
-import type { MyEditor } from '@decipad/editor-types';
 import type { DragEvent } from 'react';
 import type { Result } from '@decipad/language-interfaces';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import { formatResult } from '@decipad/format';
 import {
+  type MyEditor,
   DRAG_EXPRESSION,
   DRAG_EXPRESSION_CONTENT_TYPE,
-} from '@decipad/editor-utils';
+} from '@decipad/editor-types';
 
 export const onDragSmartCellResultStarted =
   (editor: MyEditor) =>

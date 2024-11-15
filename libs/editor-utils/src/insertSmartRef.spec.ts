@@ -45,7 +45,7 @@ describe('insertSmartRef', () => {
         type: ELEMENT_PARAGRAPH,
         children: [{ text: 'helloworld' }],
       },
-    ];
+    ] as any;
   });
 
   describe('when inserting into a code line', () => {

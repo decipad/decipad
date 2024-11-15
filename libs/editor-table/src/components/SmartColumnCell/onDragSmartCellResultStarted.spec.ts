@@ -3,7 +3,7 @@ import type React from 'react';
 import { DeciNumber } from '@decipad/number';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
-import { DRAG_EXPRESSION } from '@decipad/editor-utils';
+import { DRAG_EXPRESSION } from '@decipad/editor-types';
 
 vi.mock('@udecode/plate-common', async (requireActual) => ({
   ...((await requireActual()) as object),

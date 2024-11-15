@@ -32,15 +32,6 @@ import { convertExpressionToSmartRef as actualConvertExpressionToSmartRef } from
 import { CODE_BLOCK_TYPES, RICH_TEXT_BLOCK_TYPES } from './block';
 import { insertNodes } from './insertNodes';
 
-export const DRAG_BLOCK_ID = 'block-id';
-export const DRAG_BLOCK_ID_CONTENT_TYPE = 'text/x-block-id';
-
-export const DRAG_EXPRESSION = 'expression';
-export const DRAG_EXPRESSION_CONTENT_TYPE = 'text/x-expression';
-
-export const DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT =
-  'deprecated-expression-fragment';
-
 const magicNumberAllowedTypes = [
   ...RICH_TEXT_BLOCK_TYPES,
   ELEMENT_H2,

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { N } from '@decipad/number';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import { onDragStartSmartRef } from './onDragStartSmartRef';
-import { DRAG_BLOCK_ID } from './insertSmartRef';
+import { DRAG_BLOCK_ID } from '@decipad/editor-types';
 
 vi.mock('@udecode/plate-common', async (importOriginal) => ({
   ...((await importOriginal()) as object),

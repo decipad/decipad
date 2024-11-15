@@ -1,12 +1,13 @@
-import type {
+import {
   CodeLineElement,
   CodeLineV2Element,
   MyEditor,
+  DRAG_BLOCK_ID,
+  DRAG_BLOCK_ID_CONTENT_TYPE,
 } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import { dndPreviewActions } from '@decipad/react-contexts';
 import type { Result } from '@decipad/language-interfaces';
-import { DRAG_BLOCK_ID, DRAG_BLOCK_ID_CONTENT_TYPE } from './insertSmartRef';
 
 export type SmartRefDragCallback = (opts: {
   blockId?: string;
