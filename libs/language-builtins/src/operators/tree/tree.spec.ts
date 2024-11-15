@@ -41,7 +41,7 @@ describe('tree', () => {
       ),
       Value.Tree
     );
-    expect(treeValue.root).toEqual(Unknown);
+    expect(treeValue.root).toEqual(undefined);
     expect(treeValue.columns).toHaveLength(0);
     expect(treeValue.children).toHaveLength(0);
   });
@@ -68,7 +68,7 @@ describe('tree', () => {
       ),
       Value.Tree
     );
-    await expect(treeValue.root).toEqual(Unknown);
+    expect(treeValue.root).toEqual(undefined);
     expect(treeValue.columns).toMatchInlineSnapshot(`
       [
         {
@@ -108,7 +108,7 @@ describe('tree', () => {
       ),
       Value.Tree
     );
-    await expect(treeValue.root).toEqual(Unknown);
+    expect(treeValue.root).toEqual(undefined);
     expect(treeValue.columns).toMatchInlineSnapshot(`
       [
         {
@@ -152,7 +152,7 @@ describe('tree', () => {
       ),
       Value.Tree
     );
-    await expect(treeValue.root).toEqual(Unknown);
+    expect(treeValue.root).toEqual(undefined);
     expect(treeValue.columns).toMatchInlineSnapshot(`
       [
         {
@@ -221,7 +221,7 @@ describe('tree', () => {
       ),
       Value.Tree
     );
-    await expect(treeValue.root).toEqual(Unknown);
+    expect(treeValue.root).toEqual(undefined);
     expect(treeValue.columns).toMatchInlineSnapshot(`
       [
         {
