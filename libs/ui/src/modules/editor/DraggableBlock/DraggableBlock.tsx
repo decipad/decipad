@@ -74,6 +74,7 @@ export const DraggableBlock = ({
   showLine,
   hasPreviousSibling,
   spreadableProps,
+  layoutDirection,
 }: DraggableBlockProps): ReturnType<FC> => {
   const { typography } = blockAlignment[blockKind];
 
@@ -99,6 +100,7 @@ export const DraggableBlock = ({
       fullWidth={fullWidth}
       fullHeight={fullHeight}
       spreadableProps={spreadableProps}
+      layoutDirection={layoutDirection}
     >
       <div
         data-element-id={elementId}

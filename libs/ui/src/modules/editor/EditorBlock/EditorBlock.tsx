@@ -89,6 +89,8 @@ export type EditorBlockProps = {
    * This is mostly used by Slate to place attributes on the HTML.
    */
   spreadableProps?: { [key: string]: any };
+
+  layoutDirection?: 'rows' | 'columns';
 };
 
 const editorBlockOffset = 30;
@@ -122,6 +124,7 @@ export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
       fullWidth,
       fullHeight,
       'data-testId': dataTestId,
+      layoutDirection,
       spreadableProps = {},
     },
     ref
@@ -151,6 +154,7 @@ export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
         data-type={blockKind}
         ref={ref}
         {...additionalHtmlProps}
+        data-layout={layoutDirection}
       >
         {children}
       </div>

@@ -188,7 +188,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
       blockKind="layout"
       element={element}
       fullWidth={element.width === 'full'}
-      data-layout={hasSufficientWidth ? 'columns' : 'rows'}
+      layoutDirection={hasSufficientWidth ? 'columns' : 'rows'}
       contextualActions={
         readOnly
           ? []

@@ -35,7 +35,7 @@ import { getPreviousNode, select } from '@udecode/plate-common';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { Chat } from 'libs/ui/src/icons';
 import { nanoid } from 'nanoid';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, FC, ReactNode } from 'react';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
@@ -67,7 +67,12 @@ type DraggableBlockProps = {
   readonly isCommentable?: boolean;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
-  'blockKind' | 'isCentered' | 'fullWidth' | 'fullHeight' | 'spreadableProps'
+  | 'blockKind'
+  | 'isCentered'
+  | 'fullWidth'
+  | 'fullHeight'
+  | 'spreadableProps'
+  | 'layoutDirection'
 >;
 
 const PLACEHOLDERS = {
@@ -96,6 +101,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       contextualActions: contextualActionsProp = [],
       blockKind,
       spreadableProps,
+      layoutDirection,
     },
     forwardedRef
   ) => {
@@ -245,6 +251,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           fullHeight={fullHeight}
           DragHandle={<DragHandle element={element} />}
           spreadableProps={spreadableProps}
+          layoutDirection={layoutDirection}
         >
           <DraggableBlockStyled
             blockHighlighted={blockHighlighted}
