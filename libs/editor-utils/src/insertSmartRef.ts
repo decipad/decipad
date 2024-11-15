@@ -4,7 +4,6 @@ import type {
   MetricElement,
   MyEditor,
   MyElement,
-  MyNode,
   MyTabEditor,
   SmartRefElement,
 } from '@decipad/editor-types';
@@ -19,7 +18,7 @@ import {
 } from '@decipad/editor-types';
 import { assert, last } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { Path, Point } from 'slate';
+import { Point } from 'slate';
 import {
   getBlockAbove,
   getNodeString,
@@ -31,6 +30,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { convertExpressionToSmartRef as actualConvertExpressionToSmartRef } from './convertExpressionToSmartRef';
 import { CODE_BLOCK_TYPES, RICH_TEXT_BLOCK_TYPES } from './block';
 import { insertNodes } from './insertNodes';
+import { findTextBeforeAndAfterPointInCodeLine } from './findTextBeforeAndAfterPointInCodeLine';
 
 const magicNumberAllowedTypes = [
   ...RICH_TEXT_BLOCK_TYPES,
@@ -67,7 +67,8 @@ export const insertSmartRef = (
   // Inserting into code context
   if (CODE_BLOCK_TYPES.includes(blockAbove.type)) {
     const { textBefore: precedingText = '', textAfter: followingText = '' } =
-      findTextBeforeAndAfterPoint(blockAbove, blockAbovePath, at) ?? {};
+      findTextBeforeAndAfterPointInCodeLine(blockAbove, blockAbovePath, at) ??
+      {};
 
     const { textBefore, textAfter } = surroundWithPlusSigns(
       precedingText,
@@ -161,41 +162,6 @@ export const insertSmartRef = (
       { at }
     );
   }
-};
-
-export const findTextBeforeAndAfterPoint = (
-  blockAbove: MyElement,
-  blockAbovePath: Path,
-  { path, offset }: Point
-) => {
-  const [myBlockIndex] = Path.relative(path, blockAbovePath);
-  if (myBlockIndex == null) {
-    return;
-  }
-
-  const blocksBefore = blockAbove.children.slice(0, myBlockIndex);
-  const blocksAfter = blockAbove.children.slice(myBlockIndex + 1);
-  const blockItself = blockAbove.children[myBlockIndex];
-
-  if (blockItself == null) {
-    return;
-  }
-
-  const getText = (blocks: MyNode[]): string =>
-    blocks.reduce(
-      (acc, item) =>
-        acc +
-        (isElement(item) && item.type === ELEMENT_SMART_REF
-          ? 'smartrefplaceholder'
-          : getNodeString(item)),
-      ''
-    );
-
-  const textBefore =
-    getText(blocksBefore) + getText([blockItself]).slice(0, offset);
-  const textAfter = getText([blockItself]).slice(offset) + getText(blocksAfter);
-
-  return { textBefore, textAfter };
 };
 
 /**
