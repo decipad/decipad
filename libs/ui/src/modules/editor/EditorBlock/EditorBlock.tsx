@@ -168,4 +168,3 @@ export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
     );
   }
 );
-

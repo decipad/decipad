@@ -32,7 +32,6 @@ export const onMoveToTab = (
 
   const [, path] = entry;
 
-  debugger;
   controller.apply({
     type: 'move_node',
     path,

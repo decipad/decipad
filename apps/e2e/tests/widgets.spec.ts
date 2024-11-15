@@ -387,4 +387,3 @@ test('check editor doesnt crash widgets', async ({ testUser }) => {
   );
   await notebook.checkCalculationErrors();
 });
-
