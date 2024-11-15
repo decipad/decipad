@@ -49,7 +49,7 @@ export {
   computeBackendSingleton,
   serializeResult,
   deserializeResult,
-  build_tree,
+  build_tree as buildTree,
   encodeResultToBuffer,
   decodeResultBuffer,
   getDeserializeResultArg,

@@ -15,11 +15,12 @@ import { type FullBuiltinSpec, type BuiltinContextUtils } from '../../types';
 import {
   deserializeResult,
   serializeResult,
-  build_tree,
+  buildTree,
 } from '@decipad/compute-backend-js';
 import { fromNumber } from '@decipad/number';
 import { applyTableFunctions } from './applyTableFunctions';
 import { applyTableFilters } from './applyTableFilters';
+import { DeserializeResultArg } from 'libs/compute-backend-js/src/serializableResult';
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
@@ -31,11 +32,11 @@ const makeTreeValue = async (
   roundings: Type | undefined,
   aggregations?: Value.Table
 ): Promise<Value.Tree> => {
-  //console.log('Hello');
-  //console.log('table:', table);
-  //console.log('typeof root: ', typeof root);
-  //console.log('root:', root);
-  //console.log('aggregations:');
+  // console.log('Hello');
+  // console.log('table:', table);
+  // console.log('typeof root: ', typeof root);
+  // console.log('root:', root);
+  // console.log('aggregations:');
   console.log({ tableType, ctx });
   // const tree = await makeRecursiveTreeValue(
   //  table,
@@ -53,19 +54,19 @@ const makeTreeValue = async (
       aggregations.getData()
     )) as Result.ResultMaterializedTable);
 
-  const aggTable: Record<string, any> = {};
+  const aggTable: Record<string, AggregationIds> = {};
   if (aggValues) {
     let i = 0;
     for (const col of aggregations.columnNames) {
-      aggTable[col] = aggValues[i][0];
+      aggTable[col] = aggValues[i][0] as AggregationIds;
       i++;
     }
   }
 
   const aggs = table.columnNames.map((col) => aggTable[col]);
 
-  //console.log({ aggTable, aggs });
-  //console.log({ colNames: table.columnNames });
+  // console.log({ aggTable, aggs });
+  // console.log({ colNames: table.columnNames });
 
   table = filters ? await applyTableFilters(ctx, table, filters) : table;
   table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
@@ -73,13 +74,13 @@ const makeTreeValue = async (
   const realTableType = tableType
     ? serializeType(tableType)
     : buildType.table({ columnTypes: [], columnNames: [] });
-  const wasm_tree = build_tree(
+  const wasmTree = buildTree(
     await serializeResult(buildResult(serializeType(realTableType), tableData)),
     {
       aggregations: aggs,
     }
   );
-  const tree = deserializeResult(wasm_tree as any);
+  const tree = deserializeResult(wasmTree as DeserializeResultArg);
   console.log({ tree });
   if (tree.type.kind !== 'tree') throw new Error('return type is not tree');
   const newTree = unitFixup(aggs, tree.value as Result.ResultTree);
@@ -124,9 +125,8 @@ const unitFixup = (
   height = -1
 ): Value.Tree => {
   if (height >= 0) {
-    const root_type = aggs[height] && unitHacks[aggs[height]];
-    if (root_type && node.rootAggregation)
-      node.rootAggregation.type = root_type;
+    const rootType = aggs[height] && unitHacks[aggs[height]];
+    if (rootType && node.rootAggregation) node.rootAggregation.type = rootType;
   }
   for (let i = 0; i < node.columns.length; i++) {
     const agg = aggs[height + i + 1];
@@ -145,6 +145,7 @@ const unitFixup = (
 };
 
 export const treeValue: FullBuiltinSpec['fnValuesNoAutomap'] = async (
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   [table, _f, _r, aggregations],
   [tableType, filters, roundings],
   ctx
