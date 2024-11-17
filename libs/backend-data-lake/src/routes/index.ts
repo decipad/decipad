@@ -1,7 +1,9 @@
 import express from 'express';
 import bodyParser from 'body-parser';
 import { z } from 'zod';
-import { authenticate } from '@decipad/services/authentication';
+import { unauthorized } from '@hapi/boom';
+import { getAuthenticatedUser } from '@decipad/services/authentication';
+import { expectAuthorized } from '@decipad/services/authorization';
 
 export const routes = (mountPoint: string): express.Application => {
   const app = express();
@@ -21,7 +23,17 @@ export const routes = (mountPoint: string): express.Application => {
     const createRequest = putBody.parse(req.body);
     console.log(createRequest);
 
-    await authenticate(req);
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      throw unauthorized('Unauthorized');
+    }
+
+    await expectAuthorized({
+      resource: `/workspaces/${createRequest.workspaceId}`,
+      user,
+      minimumPermissionType: 'ADMIN',
+    });
+
     res.send('ok');
   });
 
