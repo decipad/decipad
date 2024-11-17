@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["src", "src/*/__fixtures__/*.json", "scripts"],
+  "compilerOptions": {
+    "lib": ["esnext"]
+  },
+  "references": [{ "path": "../backendtypes" }, { "path": "../services" }]
+}
