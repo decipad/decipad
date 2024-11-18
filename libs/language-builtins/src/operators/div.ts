@@ -32,7 +32,7 @@ const divFunctorNums: Functor = async ([a, b]) => {
 };
 
 const divFunctorNumsReverse: Functor = async ([b, a]) => {
-  return singleDivFunctor([b, a]);
+  return singleDivFunctor([a, b]);
 };
 
 const divUniversalEval = async (
@@ -62,8 +62,8 @@ const divFunctorCols: Functor = async ([a, b]) => {
 
 const divFunctorColsReverse: Functor = async ([a, b]) => {
   const divRes = await singleDivFunctor([
-    await b.reducedToLowest(),
     await a.reducedToLowest(),
+    await b.reducedToLowest(),
   ]);
 
   return divRes.mapType(async (t) => buildType.column(t, b.indexedBy));
