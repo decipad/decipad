@@ -154,7 +154,7 @@ describe('layoutPowerData', () => {
     });
     const tree = getDefined(
       results?.blockResults['block-3']?.result,
-      'no result for block-4'
+      'no result for block-3'
     ) as Result.Result<'tree'>;
     expect(tree).toMatchInlineSnapshot(`
       {
