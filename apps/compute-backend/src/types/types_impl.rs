@@ -1,3 +1,4 @@
+use chrono::Datelike;
 use num_bigint::BigInt;
 use std::{
     mem,
@@ -382,8 +383,31 @@ impl Sub for DeciResult {
         match (self, other) {
             (DeciResult::Date(date_a), DeciResult::Date(date_b)) => match (date_a.0, date_b.0) {
                 (a, None) | (None, a) => DeciDate(a, date_a.1).into(),
-                (Some(a), Some(b)) => (a - b).num_days().into(),
+                (Some(a), Some(b)) => {
+                    let diff = a - b;
+                    match date_a.1.max(date_b.1) {
+                        spec @ (DateSpecificity::Year
+                        | DateSpecificity::Quarter
+                        | DateSpecificity::Month) => {
+                            let month_diff = ((a.year() * 12) + a.month() as i32)
+                                - ((b.year() * 12) + b.month() as i32);
+                            match spec {
+                                DateSpecificity::Year => (month_diff as f64 / 12.0).into(),
+                                DateSpecificity::Quarter => (month_diff as f64 / 3.0).into(),
+                                DateSpecificity::Month => (month_diff as usize).into(),
+                                _ => unreachable!("by outer match arm"),
+                            }
+                        }
+                        DateSpecificity::None => diff.num_days().into(),
+                        DateSpecificity::Day => diff.num_days().into(),
+                        DateSpecificity::Hour => diff.num_hours().into(),
+                        DateSpecificity::Minute => diff.num_minutes().into(),
+                        DateSpecificity::Second => diff.num_seconds().into(),
+                        DateSpecificity::Millisecond => diff.num_milliseconds().into(),
+                    }
+                }
             },
+
             (a, b) => a + &b.negate(),
         }
     }
