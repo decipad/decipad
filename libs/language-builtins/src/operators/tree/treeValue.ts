@@ -119,7 +119,6 @@ const unitFixup = (
     const rootType =
       aggs[height] &&
       resolveUnitHack(aggs[height], table.columnTypes?.[height]);
-    console.log({ cols: table.columnTypes });
     if (rootType && node.rootAggregation) node.rootAggregation.type = rootType;
   }
   for (let i = 0; i < node.columns.length; i++) {
