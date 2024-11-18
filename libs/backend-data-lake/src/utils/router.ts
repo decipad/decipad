@@ -11,7 +11,7 @@ export interface Route {
     req: APIGatewayProxyEvent,
     user: User | undefined,
     params: Record<string, string | string[] | undefined>
-  ) => Promise<object>;
+  ) => Promise<object | null>;
 }
 
 export const router = (routes: Route[]): Handler => {

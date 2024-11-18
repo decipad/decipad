@@ -4,13 +4,13 @@ import { cssVar } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 
 type DataLakeModalProps = {
-  dataLake: null | {};
+  dataLake: null | { state: string };
   closeAction: () => void;
-  createDataLake: () => Promise<void>;
+  createDataLakeAction: () => Promise<void>;
 };
 
-const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLake'>> = ({
-  createDataLake,
+const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
+  createDataLakeAction,
 }) => {
   const [creating, setCreating] = useState(false);
   return (
@@ -21,11 +21,11 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLake'>> = ({
         onClick={useCallback(async () => {
           setCreating(true);
           try {
-            await createDataLake();
+            await createDataLakeAction();
           } finally {
             setCreating(false);
           }
-        }, [createDataLake])}
+        }, [createDataLakeAction])}
       >
         {creating ? 'Creating...' : 'Create Data Lake'}
       </Button>
@@ -36,15 +36,15 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLake'>> = ({
 export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   dataLake,
   closeAction,
-  createDataLake,
+  createDataLakeAction,
 }) => {
   return (
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
       <ModalWrapper>
         {dataLake ? (
-          <div>DataLake</div>
+          <div>state: {dataLake.state}</div>
         ) : (
-          <CreateDataLake createDataLake={createDataLake} />
+          <CreateDataLake createDataLakeAction={createDataLakeAction} />
         )}
       </ModalWrapper>
     </Modal>

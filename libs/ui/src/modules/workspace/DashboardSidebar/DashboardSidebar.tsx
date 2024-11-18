@@ -142,6 +142,7 @@ export const DashboardSidebar = ({
                   activeWorkspace={activeWorkspace}
                   showAdminSettings={showAdminSettings}
                   showArchive={showArchive}
+                  showDataLakeSettings={showAdminSettings}
                 />
                 <Styled.Separator />
                 <WorkspaceAccount />
@@ -175,6 +176,7 @@ export const DashboardSidebar = ({
         activeWorkspace={activeWorkspace}
         showAdminSettings={showAdminSettings}
         showArchive={showArchive}
+        showDataLakeSettings={showAdminSettings}
       />
       <Styled.Separator />
       <WorkspaceAccount />
