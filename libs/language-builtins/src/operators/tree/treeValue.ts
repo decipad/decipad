@@ -24,30 +24,14 @@ import { DeserializeResultArg } from 'libs/compute-backend-js/src/serializableRe
 
 const makeTreeValue = async (
   ctx: BuiltinContextUtils,
-  root: Result.OneResult,
-  rootAggregation: Result.Result | undefined,
+  _root: Result.OneResult,
+  _rootAggregation: Result.Result | undefined,
   table: Value.Table,
   tableType: Type,
   filters: Type | undefined,
   roundings: Type | undefined,
   aggregations?: Value.Table
 ): Promise<Value.Tree> => {
-  // console.log('Hello');
-  // console.log('table:', table);
-  // console.log('typeof root: ', typeof root);
-  // console.log('root:', root);
-  // console.log('aggregations:');
-  console.log({ tableType, ctx });
-  // const tree = await makeRecursiveTreeValue(
-  //  table,
-  //  root,
-  //  rootAggregation,
-  //  1,
-  //  table,
-  //  tableType,
-  //  aggregations,
-  //  ctx
-  // );
   const aggValues =
     aggregations &&
     ((await materializeOneResult(
@@ -65,15 +49,11 @@ const makeTreeValue = async (
 
   const aggs = table.columnNames.map((col) => aggTable[col]);
 
-  // console.log({ aggTable, aggs });
-  // console.log({ colNames: table.columnNames });
-
   table = filters ? await applyTableFilters(ctx, table, filters) : table;
   table = roundings ? await applyTableFunctions(ctx, table, roundings) : table;
   const tableData = await table.getData();
-  const realTableType = tableType
-    ? tableType
-    : buildType.table({ columnTypes: [], columnNames: [] });
+  const realTableType =
+    tableType || buildType.table({ columnTypes: [], columnNames: [] });
   const wasmTree = buildTree(
     await serializeResult(buildResult(serializeType(realTableType), tableData)),
     {
@@ -81,14 +61,12 @@ const makeTreeValue = async (
     }
   );
   const tree = deserializeResult(wasmTree as DeserializeResultArg);
-  console.log({ tree });
   if (tree.type.kind !== 'tree') throw new Error('return type is not tree');
   const newTree = unitFixup(
     realTableType,
     aggs,
     tree.value as Result.ResultTree
   );
-  console.log({ postFixup: newTree });
   return newTree;
 };
 const unitHacks: {
