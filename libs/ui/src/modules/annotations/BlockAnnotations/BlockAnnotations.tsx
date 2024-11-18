@@ -208,4 +208,3 @@ export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
 
   return null;
 };
-

@@ -160,4 +160,3 @@ export const EditorBlock: FC<EditorBlockProps> = ({
     </div>
   );
 };
-
