@@ -19,10 +19,10 @@ export const routes = (mountPoint: string): express.Application => {
 
   router.post('/datalakes', async (req, res) => {
     // creates a data lake
-    // checks for permissions
     const createRequest = putBody.parse(req.body);
     console.log(createRequest);
 
+    // checks for permissions
     const user = await getAuthenticatedUser(req);
     if (!user) {
       throw unauthorized('Unauthorized');
