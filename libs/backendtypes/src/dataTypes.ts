@@ -699,6 +699,10 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+export interface DatalakeRecord extends TableRecordBase {
+  state: 'pending' | 'ready' | 'inactive';
+}
+
 type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
 type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
 
@@ -780,6 +784,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  datalakes: DataTable<DatalakeRecord>;
 }
 
 export type ConcreteRecord =
@@ -805,7 +810,8 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | ResourceUsageRecord;
+  | ResourceUsageRecord
+  | DatalakeRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 

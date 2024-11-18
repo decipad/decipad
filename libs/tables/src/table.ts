@@ -23,6 +23,7 @@ const enhancedTables: Set<keyof DataTables> = new Set([
   'resourceusages',
   'externaldatasnapshots',
   'workspacenumbers',
+  'datalakes',
 ]);
 
 const observedTables: Set<keyof DataTables> = new Set([
@@ -59,4 +60,3 @@ export const tablesProp = <T extends keyof DataTables>(
   }
   return target;
 };
-

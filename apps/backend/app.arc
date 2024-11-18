@@ -355,6 +355,12 @@ resourceusages
 resourceusagehistory
   id *String
 
+datalakes
+  # Composite key: /workspaces/:workspace_id
+  id *String
+  createdAt Number
+  state String
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
