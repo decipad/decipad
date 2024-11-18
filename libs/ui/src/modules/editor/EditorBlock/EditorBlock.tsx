@@ -2,7 +2,7 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, Ref } from 'react';
 import { cssVar, p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
@@ -88,6 +88,7 @@ export type EditorBlockProps = {
   layoutDirection?: 'rows' | 'columns';
   contentEditable?: boolean;
   slateAttributes?: ElementAttributes;
+  blockRef?: Ref<HTMLDivElement>;
 };
 
 const editorBlockOffset = 30;
@@ -122,6 +123,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   layoutDirection,
   contentEditable,
   slateAttributes,
+  blockRef,
 }) => {
   const readOnly = useIsEditorReadOnly();
 
@@ -152,8 +154,10 @@ export const EditorBlock: FC<EditorBlockProps> = ({
       ]}
       data-type={blockKind}
       data-layout={layoutDirection}
+      ref={blockRef ?? slateAttributes?.ref}
     >
       {children}
     </div>
   );
 };
+

@@ -73,6 +73,7 @@ export const DraggableBlock = ({
   hasPreviousSibling,
   layoutDirection,
   slateAttributes,
+  blockRef,
 }: DraggableBlockProps): ReturnType<FC> => {
   const { typography } = blockAlignment[blockKind];
 
@@ -98,6 +99,7 @@ export const DraggableBlock = ({
       fullHeight={fullHeight}
       layoutDirection={layoutDirection}
       slateAttributes={slateAttributes}
+      blockRef={blockRef}
     >
       <div
         data-element-id={elementId}
@@ -216,3 +218,4 @@ const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
     },
     fullHeight && { height: '100%' },
   ]);
+

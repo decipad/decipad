@@ -155,6 +155,7 @@ const NewBlockAnnotations: FC<BlockAnnotationsProps> = ({
 };
 
 export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
+  console.log(props);
   const { annotations, expandedBlockId } = useAnnotations();
   const { scenarioId } = useNotebookRoute();
 
@@ -207,3 +208,4 @@ export const BlockAnnotations: FC<BlockAnnotationsProps> = (props) => {
 
   return null;
 };
+

@@ -77,11 +77,6 @@ const PLACEHOLDERS = {
   formula: '14 * 3',
 };
 
-/**
- * FIXME: This component is pushing the limit of acceptable complexity as per
- * the `complexity` eslint rule.
- */
-
 export const DraggableBlock: FC<DraggableBlockProps> = ({
   children,
   element,
@@ -121,18 +116,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
       editor.children.length === 2 && editor.children[1].children[0].text === ''
     );
 
-  //
-  // We need to do this because `Annotations`, need to have
-  // a ref that always points to a DOM element.
-  //
-  // And we can't always rely on the Slate ref to do this.
-  //
   const blockRef = useRef<HTMLDivElement>(null);
-  const ref = useMergedRef(blockRef, slateAttributes?.ref);
-  if (slateAttributes != null) {
-    // eslint-disable-next-line no-param-reassign
-    slateAttributes.ref = ref;
-  }
+  const ref = useMergedRef(slateAttributes?.ref, blockRef);
 
   const { dragRef, isDragging } = useDnd({ element });
 
@@ -191,6 +176,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         contentEditable={
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
+        blockRef={ref}
       >
         <BlockContextualActions
           contextualActions={contextualActions}
@@ -204,7 +190,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           createPortal(
             <BlockAnnotations
               blockId={element.id}
-              blockRef={slateAttributes!.ref}
+              blockRef={blockRef}
               setBlockHighlighted={setBlockHighlighted}
             />,
             document.getElementById('annotations-container')!
@@ -245,6 +231,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         DragHandle={<DragHandle element={element} />}
         slateAttributes={slateAttributes}
         layoutDirection={layoutDirection}
+        blockRef={ref}
       >
         <DraggableBlockStyled
           blockHighlighted={blockHighlighted}
@@ -264,11 +251,10 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         </DraggableBlockStyled>
 
         {document.getElementById('annotations-container') &&
-          slateAttributes?.ref &&
           createPortal(
             <BlockAnnotations
               blockId={element.id}
-              blockRef={slateAttributes.ref}
+              blockRef={blockRef}
               setBlockHighlighted={setBlockHighlighted}
             />,
             document.getElementById('annotations-container')!
@@ -309,3 +295,4 @@ const insertSameNodeType = (
       };
   }
 };
+
