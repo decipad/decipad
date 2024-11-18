@@ -23,7 +23,6 @@ import {
   Dashboard,
   DashboardSidebar,
   DashboardSidebarPlaceholder,
-  DataLakeModal,
   EditMembersModal,
   EditUserModal,
   EditWorkspaceModal,
@@ -56,6 +55,7 @@ import { initNewDocument } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
+import { DataLakeModal } from './DataLakeModal';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();

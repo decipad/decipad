@@ -4,5 +4,10 @@
   "compilerOptions": {
     "lib": ["esnext"]
   },
-  "references": [{ "path": "../backendtypes" }, { "path": "../services" }]
+  "references": [
+    { "path": "../backendtypes" },
+    { "path": "../services" },
+    { "path": "../backend-resources" },
+    { "path": "../backend-utils" }
+  ]
 }

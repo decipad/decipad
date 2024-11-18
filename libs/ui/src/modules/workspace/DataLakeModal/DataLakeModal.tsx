@@ -1,41 +1,55 @@
-import { useMemo } from 'react';
 import styled from '@emotion/styled';
-import { Elements } from '@stripe/react-stripe-js';
-import {
-  useGetCreditsPlansQuery,
-  useGetNotebookMetaQuery,
-} from '@decipad/graphql-client';
-import { useNotebookRoute } from '@decipad/routing';
-import { env } from '@decipad/client-env';
-import { Modal } from '../../../shared';
-import { cssVar, p14Regular, p18Medium } from '../../../primitives';
-import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
+import { Button, Modal } from '../../../shared';
+import { cssVar } from '../../../primitives';
+import { FC, useCallback, useState } from 'react';
 
 type DataLakeModalProps = {
+  dataLake: null | {};
   closeAction: () => void;
-  credits?: number;
-  workspaceId?: string;
+  createDataLake: () => Promise<void>;
+};
+
+const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLake'>> = ({
+  createDataLake,
+}) => {
+  const [creating, setCreating] = useState(false);
+  return (
+    <div>
+      <p>You don't have a data lake in this workspace.</p>
+      <Button
+        disabled={creating}
+        onClick={useCallback(async () => {
+          setCreating(true);
+          try {
+            await createDataLake();
+          } finally {
+            setCreating(false);
+          }
+        }, [createDataLake])}
+      >
+        {creating ? 'Creating...' : 'Create Data Lake'}
+      </Button>
+    </div>
+  );
 };
 
 export const DataLakeModal: React.FC<DataLakeModalProps> = ({
+  dataLake,
   closeAction,
-  workspaceId,
+  createDataLake,
 }) => {
   return (
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
       <ModalWrapper>
-        <ModalSubtitle>Hey</ModalSubtitle>
-        <p css={p14Regular}>Yo</p>
+        {dataLake ? (
+          <div>DataLake</div>
+        ) : (
+          <CreateDataLake createDataLake={createDataLake} />
+        )}
       </ModalWrapper>
     </Modal>
   );
 };
-
-const ModalSubtitle = styled.div(p18Medium, {
-  display: 'flex',
-  justifyContent: 'space-between',
-  marginBottom: '8px',
-});
 
 const ModalWrapper = styled.div({
   borderRadius: '12px',

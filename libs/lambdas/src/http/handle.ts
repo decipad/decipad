@@ -33,76 +33,64 @@ type HttpHandler<
   TRes extends APIGatewayProxyResultV2 = APIGatewayProxyResultV2
 > = Handler<TReq, TRes>;
 
-const wrapMyHandler = (
+const wrapHandler = (
   handler: MyHandler,
   options: HandlerOptions = {}
-): HttpHandler =>
-  wrapHandler(
+): HttpHandler => {
+  return trace(
     async (
       _req: APIGatewayProxyEvent | ScheduledEvent
     ): Promise<APIGatewayProxyResultV2> => {
       debug('request', _req);
       const req = _req as APIGatewayProxyEvent;
-      if ('detail-type' in _req && _req['detail-type'] === 'Scheduled Event') {
-        return {
-          statusCode: 200,
-          headers: { 'content-type': 'application/json; charset=utf-8' },
-          body: '',
-        };
-      }
-
-      const user = await getAuthenticatedUser(req);
-      if (user) {
-        SentryAWSLambda.setUser({
-          id: user.id,
-          email: user.email ?? undefined,
-        });
-      }
-
-      let body = await handler(req, user);
-      if (isFullReturnObject(body)) {
-        debug('response', body);
-        return body;
-      }
-
-      let statusCode = okStatusCodeFor(req);
-      const headers = {
-        'content-type': 'application/json; charset=utf-8',
-      };
-      if (body == null) {
-        statusCode = 404;
-      } else if (typeof body !== 'string') {
-        body = stringify(body);
-      }
-
-      const response = {
-        statusCode,
-        body: body ?? '',
-        headers,
-      };
-      debug('response', response);
-
-      return response;
-    },
-    options
-  );
-
-export const wrapHandler = (
-  handler: Handler,
-  options: HandlerOptions = {}
-): HttpHandler => {
-  return trace(
-    async (
-      req: APIGatewayProxyEvent | ScheduledEvent,
-      ...rest
-    ): Promise<APIGatewayProxyResultV2> => {
       try {
-        debug('request', req);
-        return handler(req, ...rest);
+        if (
+          'detail-type' in _req &&
+          _req['detail-type'] === 'Scheduled Event'
+        ) {
+          return {
+            statusCode: 200,
+            headers: { 'content-type': 'application/json; charset=utf-8' },
+            body: '',
+          };
+        }
+
+        const user = await getAuthenticatedUser(req);
+        if (user) {
+          SentryAWSLambda.setUser({
+            id: user.id,
+            email: user.email ?? undefined,
+          });
+        }
+
+        let body = await handler(req, user);
+        if (isFullReturnObject(body)) {
+          debug('response', body);
+          return body;
+        }
+
+        let statusCode = okStatusCodeFor(req);
+        const headers = {
+          'content-type': 'application/json; charset=utf-8',
+        };
+        if (body == null) {
+          statusCode = 404;
+        } else if (typeof body !== 'string') {
+          body = stringify(body);
+        }
+
+        const response = {
+          statusCode,
+          body: body ?? '',
+          headers,
+        };
+        debug('response', response);
+
+        return response;
       } catch (_err) {
         const err = boomify(_err as Error);
         if (err.isServer) {
-          console.error('Error caught while processing request', req);
+          console.error('Error caught while processing request', _req);
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
@@ -111,7 +99,7 @@ export const wrapHandler = (
           console.error(
             chalk.yellow(
               `User error caught while processing request:\n${inspect(
-                req
+                _req
               )}\nErr:\n${inspect(err)}`
             )
           );
@@ -182,7 +170,7 @@ const handle = (
   handler: MyHandler,
   options: HandlerOptions = {}
 ): HttpHandler => {
-  return trackingUtmAndReferer(wrapMyHandler(handler, options));
+  return trackingUtmAndReferer(wrapHandler(handler, options));
 };
 
 export default handle;

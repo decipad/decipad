@@ -1,45 +1,65 @@
-import express from 'express';
-import bodyParser from 'body-parser';
-import { z } from 'zod';
-import { unauthorized } from '@hapi/boom';
-import { getAuthenticatedUser } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
+import { badRequest, notFound, unauthorized } from '@hapi/boom';
+import { resource } from '@decipad/backend-resources';
+import type { PermissionType, User } from '@decipad/backendtypes';
+import { parseBody } from '@decipad/backend-utils';
+import type { Route } from '../utils/router';
+import { getDataLake } from '../services/getDataLake';
 import { createDataLake } from '../services/createDataLake';
 
-export const routes = (mountPoint: string): express.Application => {
-  const app = express();
+const workspaces = resource('workspace');
 
-  const router = express.Router();
-  app.use(bodyParser.json());
-  app.use(mountPoint, router);
-
-  const putBody = z.object({
-    workspaceId: z.string(),
+const protectWorkspace = async (
+  user: User | undefined,
+  workspaceId: string,
+  minimumPermissionType: PermissionType = 'READ'
+) => {
+  if (!user) {
+    throw unauthorized('Unauthorized');
+  }
+  await workspaces.expectAuthorized({
+    recordId: workspaceId,
+    minimumPermissionType,
+    user,
   });
-
-  router.post('/datalakes', async (req, res) => {
-    // creates a data lake
-    const createRequest = putBody.parse(req.body);
-    console.log(createRequest);
-
-    // checks for permissions
-    const user = await getAuthenticatedUser(req);
-    if (!user) {
-      throw unauthorized('Unauthorized');
-    }
-
-    await expectAuthorized({
-      resource: `/workspaces/${createRequest.workspaceId}`,
-      user,
-      minimumPermissionType: 'ADMIN',
-    });
-
-    await createDataLake({
-      workspaceId: createRequest.workspaceId,
-    });
-
-    res.send('ok');
-  });
-
-  return app;
 };
+
+export const routes = (): Route[] => [
+  {
+    method: 'GET',
+    path: '/api/datalakes/:workspaceId',
+    handler: async (req, user, params) => {
+      console.error(req, user, params);
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId);
+
+      const dataLake = await getDataLake(workspaceId);
+      if (!dataLake) {
+        throw notFound('Data lake not found');
+      }
+      return dataLake;
+    },
+  },
+  {
+    method: 'POST',
+    path: '/api/datalakes/create',
+    handler: async (req, user) => {
+      console.error(req, user);
+      // // creates a data lake
+      const { workspaceId } = await parseBody(req);
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+
+      await protectWorkspace(user, workspaceId, 'ADMIN');
+
+      await createDataLake({
+        workspaceId,
+      });
+
+      return { ok: true };
+    },
+  },
+];

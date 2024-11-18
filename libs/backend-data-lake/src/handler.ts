@@ -1,6 +1,4 @@
-import serverlessExpress from '@codegenie/serverless-express';
 import { routes } from './routes';
+import { router } from './utils/router';
 
-const app = routes('/api/');
-
-export const handler = serverlessExpress({ app });
+export const handler = router(routes());

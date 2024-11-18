@@ -57,6 +57,8 @@ export async function authenticate(event: AuthRequest): Promise<AuthResult[]> {
   );
 }
 
+/** Hey */
+
 export async function authenticateOneToken({
   token,
   gotFromSecProtocolHeader = false,
@@ -115,6 +117,7 @@ export async function authenticateOneToken({
 function authenticatedAuthResultFromAuthResult(
   result: AuthResult
 ): AuthenticatedAuthResult {
+  console.log('authenticatedAuthResultFromAuthResult', result);
   return {
     ...result,
     user: getDefined(result.user),
@@ -219,7 +222,9 @@ function parseCookies(cookies: string[] | string): ParsedCookies {
 
 function getSessionTokens(event: AuthRequest): SessionTokenResult[] {
   const tokens: SessionTokenResult[] = [];
-  const cookies = parseCookies(event.headers?.Cookie || event.cookies || []);
+  const cookies = parseCookies(
+    event.headers?.Cookie || event.headers?.cookie || event.cookies || []
+  );
   for (const cookieName of TOKEN_COOKIE_NAMES) {
     if (cookies[cookieName]) {
       tokens.push({ token: cookies[cookieName] });
