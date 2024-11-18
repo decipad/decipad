@@ -2,9 +2,10 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
-import { forwardRef, ReactNode } from 'react';
+import { FC, forwardRef, ReactNode } from 'react';
 import { cssVar, p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
+import { ElementAttributes } from '@decipad/editor-types';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -84,15 +85,9 @@ export type EditorBlockProps = {
 
   'data-testId'?: string;
 
-  /**
-   * Any props that will be spread across to the HTML div.
-   * This is mostly used by Slate to place attributes on the HTML.
-   */
-  spreadableProps?: { [key: string]: any };
-
   layoutDirection?: 'rows' | 'columns';
-
   contentEditable?: boolean;
+  slateAttributes?: ElementAttributes;
 };
 
 const editorBlockOffset = 30;
@@ -117,54 +112,49 @@ const fullWidthStyles = css({
   )`,
 });
 
-export const EditorBlock = forwardRef<HTMLDivElement, EditorBlockProps>(
-  (
-    {
-      blockKind,
-      children,
-      isHidden,
-      fullWidth,
-      fullHeight,
-      'data-testId': dataTestId,
-      layoutDirection,
-      contentEditable,
-      spreadableProps = {},
-    },
-    ref
-  ) => {
-    const readOnly = useIsEditorReadOnly();
+export const EditorBlock: FC<EditorBlockProps> = ({
+  blockKind,
+  children,
+  isHidden,
+  fullWidth,
+  fullHeight,
+  'data-testId': dataTestId,
+  layoutDirection,
+  contentEditable,
+  slateAttributes,
+}) => {
+  const readOnly = useIsEditorReadOnly();
 
-    const additionalHtmlProps: { [key: string]: any } = spreadableProps;
-    if (dataTestId != null) {
-      additionalHtmlProps['data-testid'] = dataTestId;
-    }
-
-    if (contentEditable != null) {
-      additionalHtmlProps.contentEditable = contentEditable;
-    }
-
-    return (
-      <div
-        css={[
-          readOnly && isHidden && isHiddenStyles,
-          isHidden && hideOnPrint,
-          {
-            position: 'relative',
-            marginLeft: -editorBlockOffset,
-            paddingLeft: editorBlockOffset,
-            transition: 'all 0.2s ease-out',
-          },
-          spacingStyles,
-          fullWidth && fullWidthStyles,
-          fullHeight && { height: '100%' },
-        ]}
-        data-type={blockKind}
-        ref={ref}
-        {...additionalHtmlProps}
-        data-layout={layoutDirection}
-      >
-        {children}
-      </div>
-    );
+  const additionalHtmlProps: { [key: string]: any } = slateAttributes ?? {};
+  if (dataTestId != null) {
+    additionalHtmlProps['data-testid'] = dataTestId;
   }
-);
+
+  if (contentEditable != null) {
+    additionalHtmlProps.contentEditable = contentEditable;
+  }
+
+  return (
+    <div
+      {...additionalHtmlProps}
+      css={[
+        readOnly && isHidden && isHiddenStyles,
+        isHidden && hideOnPrint,
+        {
+          position: 'relative',
+          marginLeft: -editorBlockOffset,
+          paddingLeft: editorBlockOffset,
+          transition: 'all 0.2s ease-out',
+        },
+        spacingStyles,
+        fullWidth && fullWidthStyles,
+        fullHeight && { height: '100%' },
+      ]}
+      data-type={blockKind}
+      data-layout={layoutDirection}
+    >
+      {children}
+    </div>
+  );
+};
+

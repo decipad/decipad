@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css, SerializedStyles } from '@emotion/react';
-import { ComponentProps, FC, ReactNode, Ref } from 'react';
+import { ComponentProps, FC, ReactNode } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
@@ -32,7 +32,6 @@ export interface DraggableBlockProps
   readonly isHidden?: boolean;
   readonly isBeingDragged?: boolean;
   readonly dragSource?: ConnectDragSource;
-  readonly blockRef?: Ref<HTMLDivElement>;
   readonly draggableCss?: SerializedStyles;
   readonly onAdd?: () => void;
   readonly showLine?: boolean;
@@ -65,7 +64,6 @@ export const DraggableBlock = ({
   isHidden,
   fullWidth,
   fullHeight,
-  blockRef,
   elementId,
   isBeingDragged,
   dragSource,
@@ -73,10 +71,11 @@ export const DraggableBlock = ({
   onAdd,
   showLine,
   hasPreviousSibling,
-  spreadableProps,
   layoutDirection,
+  slateAttributes,
 }: DraggableBlockProps): ReturnType<FC> => {
   const { typography } = blockAlignment[blockKind];
+  console.log(slateAttributes);
 
   const handleInset = typography
     ? // Align with first line of text in addition to paddingTop
@@ -94,13 +93,12 @@ export const DraggableBlock = ({
 
   return (
     <EditorBlock
-      ref={blockRef}
       isHidden={isHidden}
       blockKind={blockKind}
       fullWidth={fullWidth}
       fullHeight={fullHeight}
-      spreadableProps={spreadableProps}
       layoutDirection={layoutDirection}
+      slateAttributes={slateAttributes}
     >
       <div
         data-element-id={elementId}
@@ -219,3 +217,4 @@ const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
     },
     fullHeight && { height: '100%' },
   ]);
+

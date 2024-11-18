@@ -36,8 +36,8 @@ import { getPreviousNode, select } from '@udecode/plate-common';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { Chat } from 'libs/ui/src/icons';
 import { nanoid } from 'nanoid';
-import type { ComponentProps, ReactNode } from 'react';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import type { ComponentProps, FC, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
 import { useSelected } from 'slate-react';
@@ -68,13 +68,9 @@ type DraggableBlockProps = {
   readonly isCommentable?: boolean;
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
-  | 'blockKind'
-  | 'isCentered'
-  | 'fullWidth'
-  | 'fullHeight'
-  | 'spreadableProps'
-  | 'layoutDirection'
->;
+  'blockKind' | 'isCentered' | 'fullWidth' | 'fullHeight' | 'slateAttributes'
+> &
+  Partial<Pick<ComponentProps<typeof UIDraggableBlock>, 'layoutDirection'>>;
 
 const PLACEHOLDERS = {
   input: '100$',
@@ -86,208 +82,200 @@ const PLACEHOLDERS = {
  * the `complexity` eslint rule.
  */
 
-export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
-  HTMLDivElement,
-  DraggableBlockProps
->(
-  (
-    {
-      children,
-      element,
-      hasPreviousSibling,
-      isCentered,
-      isCommentable: isCommentableProp = true,
-      fullWidth = false,
-      fullHeight = false,
-      contextualActions: contextualActionsProp = [],
-      blockKind,
-      spreadableProps,
-      layoutDirection,
-    },
-    forwardedRef
-  ) => {
-    const editor = useMyEditorRef();
-    const readOnly = useIsEditorReadOnly();
-    const computer = useComputer();
-    const insideLayout = useInsideLayoutContext();
+export const DraggableBlock: FC<DraggableBlockProps> = ({
+  children,
+  element,
+  hasPreviousSibling,
+  isCentered,
+  isCommentable: isCommentableProp = true,
+  fullWidth = false,
+  fullHeight = false,
+  contextualActions: contextualActionsProp = [],
+  blockKind,
+  slateAttributes,
+  layoutDirection = 'rows',
+}) => {
+  const editor = useMyEditorRef();
+  const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
+  const insideLayout = useInsideLayoutContext();
 
-    const hasPadding = insideLayout && showColumnBorder(element.type as any);
+  const hasPadding = insideLayout && showColumnBorder(element.type as any);
 
-    const setSidebar = useNotebookMetaData((s) => s.setSidebar);
+  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
-    const { handleExpandedBlockId, permission } = useAnnotations();
+  const { handleExpandedBlockId, permission } = useAnnotations();
 
-    const blockSelectedIds =
-      blockSelectionSelectors.selectedIds() as Set<string>;
-    const isMultipleSelection = blockSelectedIds.size > 1;
+  const blockSelectedIds = blockSelectionSelectors.selectedIds() as Set<string>;
+  const isMultipleSelection = blockSelectedIds.size > 1;
 
-    const selected = useSelected();
-    const path = useNodePath(element);
+  const selected = useSelected();
+  const path = useNodePath(element);
 
-    // Only show the Blue line to add element on these conditions.
-    // If its a nested element (Such as a list, don't show it in between).
-    const showLine =
-      path &&
-      path.length === 1 &&
-      !(
-        editor.children.length === 2 &&
-        editor.children[1].children[0].text === ''
-      );
+  // Only show the Blue line to add element on these conditions.
+  // If its a nested element (Such as a list, don't show it in between).
+  const showLine =
+    path &&
+    path.length === 1 &&
+    !(
+      editor.children.length === 2 && editor.children[1].children[0].text === ''
+    );
 
-    const blockRef = useRef<HTMLDivElement>(null);
+  //
+  // We need to do this because `Annotations`, need to have
+  // a ref that always points to a DOM element.
+  //
+  // And we can't always rely on the Slate ref to do this.
+  //
+  const blockRef = useRef<HTMLDivElement>(null);
+  const ref = useMergedRef(blockRef, slateAttributes?.ref);
+  if (slateAttributes != null) {
+    slateAttributes.ref = ref;
+  }
 
-    const ref = useMergedRef(blockRef, forwardedRef);
+  const { dragRef, isDragging } = useDnd({ element });
 
-    const { dragRef, isDragging } = useDnd({ element });
+  const draggingIds = dndStore.use.draggingIds();
 
-    const draggingIds = dndStore.use.draggingIds();
+  const previewHtmlRef = useRef<HTMLDivElement>(null);
 
-    const previewHtmlRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isDragging) {
+      dndPreviewActions.draggingId('');
+    }
+  }, [isDragging]);
 
-    useEffect(() => {
-      if (!isDragging) {
-        dndPreviewActions.draggingId('');
-      }
-    }, [isDragging]);
+  const canComment = isCommentableProp && !!permission && !insideLayout;
 
-    const canComment = isCommentableProp && !!permission && !insideLayout;
-
-    const handleAnnotation = useCallback(() => {
-      if (element.id == null) {
-        return;
-      }
-
-      setSidebar({ type: 'annotations' });
-      handleExpandedBlockId(element.id);
-    }, [element.id, handleExpandedBlockId, setSidebar]);
-
-    const onAdd = useCallback(() => {
-      if (path == null) return;
-      const entry = getPreviousNode(editor, {
-        at: path,
-      });
-      const [prevNode] = entry || [];
-      insertNodes(
-        editor,
-        [insertSameNodeType(prevNode as MyElement, computer)],
-        {
-          at: path,
-        }
-      );
-      select(editor, path);
-    }, [path, editor, computer]);
-
-    const [blockHighlighted, setBlockHighlighted] = useState(false);
-
-    const contextualActions = [...contextualActionsProp];
-    if (canComment) {
-      contextualActions.unshift({
-        id: 'comment',
-        icon: <Chat />,
-        onClick: handleAnnotation,
-      });
+  const handleAnnotation = useCallback(() => {
+    if (element.id == null) {
+      return;
     }
 
-    if (readOnly) {
-      return (
-        <EditorBlock
-          blockKind={blockKind}
-          isHidden={element.isHidden}
-          fullWidth={fullWidth}
-          fullHeight={fullHeight}
-          spreadableProps={spreadableProps}
-          contentEditable={
-            !readOnly || alwaysWritableElementTypes.includes(element.type)
-          }
-        >
-          <BlockContextualActions
-            contextualActions={contextualActions}
-            fullHeight={fullHeight}
-          >
-            <BlockErrorBoundary element={element}>
-              {children}
-            </BlockErrorBoundary>
-          </BlockContextualActions>
+    setSidebar({ type: 'annotations' });
+    handleExpandedBlockId(element.id);
+  }, [element.id, handleExpandedBlockId, setSidebar]);
 
-          {'getElementById' in document &&
-            document.getElementById('annotations-container') &&
-            createPortal(
-              <BlockAnnotations
-                blockId={element.id}
-                blockRef={blockRef}
-                setBlockHighlighted={setBlockHighlighted}
-              />,
-              document.getElementById('annotations-container')!
-            )}
-        </EditorBlock>
-      );
-    }
+  const onAdd = useCallback(() => {
+    if (path == null) return;
+    const entry = getPreviousNode(editor, {
+      at: path,
+    });
+    const [prevNode] = entry || [];
+    insertNodes(editor, [insertSameNodeType(prevNode as MyElement, computer)], {
+      at: path,
+    });
+    select(editor, path);
+  }, [path, editor, computer]);
 
-    const isBeingDragged = isDragging || draggingIds.has(element.id);
+  const [blockHighlighted, setBlockHighlighted] = useState(false);
 
+  const contextualActions = [...contextualActionsProp];
+  if (canComment) {
+    contextualActions.unshift({
+      id: 'comment',
+      icon: <Chat />,
+      onClick: handleAnnotation,
+    });
+  }
+
+  if (readOnly) {
     return (
-      <>
-        {isBeingDragged && (
-          <Portal>
-            <DraggableBlockOverlay
-              element={element}
-              previewHtmlRef={previewHtmlRef}
-            />
-          </Portal>
-        )}
-
-        <UIDraggableBlock
-          blockKind={blockKind}
-          elementId={element.id}
-          isHidden={element.isHidden}
-          isMultipleSelection={isMultipleSelection}
-          isSelected={selected}
-          dragSource={dragRef}
-          blockRef={ref}
-          isBeingDragged={isBeingDragged}
-          onAdd={onAdd}
-          showLine={showLine}
-          isCentered={isCentered}
-          hasPreviousSibling={hasPreviousSibling}
-          insideLayout={insideLayout}
-          hasPadding={hasPadding}
-          fullWidth={fullWidth}
+      <EditorBlock
+        blockKind={blockKind}
+        isHidden={element.isHidden}
+        fullWidth={fullWidth}
+        fullHeight={fullHeight}
+        slateAttributes={slateAttributes}
+        contentEditable={
+          !readOnly || alwaysWritableElementTypes.includes(element.type)
+        }
+      >
+        <BlockContextualActions
+          contextualActions={contextualActions}
           fullHeight={fullHeight}
-          DragHandle={<DragHandle element={element} />}
-          spreadableProps={spreadableProps}
-          layoutDirection={layoutDirection}
         >
-          <DraggableBlockStyled
-            blockHighlighted={blockHighlighted}
-            data-testid="draggable-block"
-            fullHeight={fullHeight}
-          >
-            <BlockSelectable element={element}>
-              <BlockContextualActions
-                contextualActions={contextualActions}
-                fullHeight={fullHeight}
-              >
-                <BlockErrorBoundary element={element}>
-                  <div ref={previewHtmlRef}>{children}</div>
-                </BlockErrorBoundary>
-              </BlockContextualActions>
-            </BlockSelectable>
-          </DraggableBlockStyled>
+          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
+        </BlockContextualActions>
 
-          {document.getElementById('annotations-container') &&
-            createPortal(
-              <BlockAnnotations
-                blockId={element.id}
-                blockRef={blockRef}
-                setBlockHighlighted={setBlockHighlighted}
-              />,
-              document.getElementById('annotations-container')!
-            )}
-        </UIDraggableBlock>
-      </>
+        {'getElementById' in document &&
+          document.getElementById('annotations-container') &&
+          createPortal(
+            <BlockAnnotations
+              blockId={element.id}
+              blockRef={slateAttributes!.ref}
+              setBlockHighlighted={setBlockHighlighted}
+            />,
+            document.getElementById('annotations-container')!
+          )}
+      </EditorBlock>
     );
   }
-);
+
+  const isBeingDragged = isDragging || draggingIds.has(element.id);
+
+  return (
+    <>
+      {isBeingDragged && (
+        <Portal>
+          <DraggableBlockOverlay
+            element={element}
+            previewHtmlRef={previewHtmlRef}
+          />
+        </Portal>
+      )}
+
+      <UIDraggableBlock
+        blockKind={blockKind}
+        elementId={element.id}
+        isHidden={element.isHidden}
+        isMultipleSelection={isMultipleSelection}
+        isSelected={selected}
+        dragSource={dragRef}
+        isBeingDragged={isBeingDragged}
+        onAdd={onAdd}
+        showLine={showLine}
+        isCentered={isCentered}
+        hasPreviousSibling={hasPreviousSibling}
+        insideLayout={insideLayout}
+        hasPadding={hasPadding}
+        fullWidth={fullWidth}
+        fullHeight={fullHeight}
+        DragHandle={<DragHandle element={element} />}
+        slateAttributes={slateAttributes}
+        layoutDirection={layoutDirection}
+      >
+        <DraggableBlockStyled
+          blockHighlighted={blockHighlighted}
+          data-testid="draggable-block"
+          fullHeight={fullHeight}
+        >
+          <BlockSelectable element={element}>
+            <BlockContextualActions
+              contextualActions={contextualActions}
+              fullHeight={fullHeight}
+            >
+              <BlockErrorBoundary element={element}>
+                <div ref={previewHtmlRef}>{children}</div>
+              </BlockErrorBoundary>
+            </BlockContextualActions>
+          </BlockSelectable>
+        </DraggableBlockStyled>
+
+        {document.getElementById('annotations-container') &&
+          slateAttributes?.ref &&
+          createPortal(
+            <BlockAnnotations
+              blockId={element.id}
+              blockRef={slateAttributes.ref}
+              setBlockHighlighted={setBlockHighlighted}
+            />,
+            document.getElementById('annotations-container')!
+          )}
+      </UIDraggableBlock>
+    </>
+  );
+};
 
 const insertSameNodeType = (
   prevNode: MyElement | undefined,
@@ -320,3 +308,4 @@ const insertSameNodeType = (
       };
   }
 };
+
