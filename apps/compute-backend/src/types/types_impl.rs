@@ -417,7 +417,16 @@ impl Mul<usize> for DeciResult {
     type Output = DeciResult;
     fn mul(self, rhs: usize) -> Self::Output {
         match self {
-            DeciResult::Fraction(num, den) => DeciResult::Fraction(num * rhs as i64, den),
+            DeciResult::Fraction(num, den) => {
+                if let Some(new_num) = num.checked_mul(rhs as i64) {
+                    DeciResult::Fraction(new_num, den)
+                } else {
+                    DeciResult::ArbitraryFraction(
+                        BigInt::from_i64(num).unwrap() * rhs,
+                        BigInt::from_i64(den).unwrap()
+                    )
+                }
+            }
             DeciResult::ArbitraryFraction(num, den) => {
                 DeciResult::ArbitraryFraction(num * rhs, den)
             }
