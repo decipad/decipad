@@ -2,7 +2,7 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
-import { FC, forwardRef, ReactNode } from 'react';
+import { FC, ReactNode } from 'react';
 import { cssVar, p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
@@ -157,4 +157,3 @@ export const EditorBlock: FC<EditorBlockProps> = ({
     </div>
   );
 };
-

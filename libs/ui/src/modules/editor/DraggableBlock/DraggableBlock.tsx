@@ -75,7 +75,6 @@ export const DraggableBlock = ({
   slateAttributes,
 }: DraggableBlockProps): ReturnType<FC> => {
   const { typography } = blockAlignment[blockKind];
-  console.log(slateAttributes);
 
   const handleInset = typography
     ? // Align with first line of text in addition to paddingTop
@@ -217,4 +216,3 @@ const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
     },
     fullHeight && { height: '100%' },
   ]);
-

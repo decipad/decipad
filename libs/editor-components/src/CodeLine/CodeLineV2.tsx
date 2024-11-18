@@ -162,7 +162,7 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >

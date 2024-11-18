@@ -19,7 +19,7 @@ export const Import: PlateComponent = ({ attributes, element }) => {
     <DraggableBlock
       blockKind="paragraph"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <ErrorBoundary FallbackComponent={ErrorAdapter}>
         <Suspense fallback={<Spinner />}>

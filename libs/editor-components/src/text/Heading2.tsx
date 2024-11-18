@@ -12,7 +12,7 @@ export const Heading2: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       blockKind="heading2"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UIHeading2 id={element.id}>{children}</UIHeading2>
     </DraggableBlock>

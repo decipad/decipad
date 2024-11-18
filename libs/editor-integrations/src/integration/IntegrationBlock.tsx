@@ -171,7 +171,7 @@ export const IntegrationBlock: PlateComponent = ({
       element={element}
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UIIntegrationBlock
         meta={

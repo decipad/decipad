@@ -35,7 +35,7 @@ export const Callout: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       blockKind="callout"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UICallout
         icon={element.icon as UserIconKey}

@@ -14,7 +14,7 @@ export const Blockquote: PlateComponent = ({
     <DraggableBlock
       blockKind="blockquote"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UIBlockquote>{children}</UIBlockquote>
     </DraggableBlock>

@@ -11,7 +11,7 @@ export const SubmitForm: PlateComponent = (props) => {
     <DraggableBlock
       blockKind="codeLine"
       element={props.element}
-      spreadableProps={props.attributes}
+      slateAttributes={props.attributes}
     >
       <SubmitFormComponent {...props} />
       <div style={{ display: 'none' }}>{props.children}</div>

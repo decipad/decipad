@@ -113,7 +113,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       blockKind="codeLine"
       element={element}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UICodeLine
         highlight={selected}

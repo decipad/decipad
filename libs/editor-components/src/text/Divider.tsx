@@ -11,7 +11,7 @@ export const Divider: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       blockKind="divider"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       {children}
       <UIDivider />

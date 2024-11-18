@@ -73,7 +73,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <EditorTableContext.Provider value={contextValue}>
         <EditorTableResultContext.Provider

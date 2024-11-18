@@ -53,7 +53,7 @@ export const VariableDef: PlateComponent = ({
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <VariableEditorContextProvider
         value={{

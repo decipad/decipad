@@ -15,7 +15,7 @@ export const OrderedList: PlateComponent = ({
     <DraggableBlock
       blockKind="list"
       element={element}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UIOrderedList>{children}</UIOrderedList>
     </DraggableBlock>

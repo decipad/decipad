@@ -71,7 +71,7 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       element={element}
       blockKind="math"
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <UIMathBlock
         readOnly={readOnly}

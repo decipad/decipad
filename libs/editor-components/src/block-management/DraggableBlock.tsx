@@ -130,6 +130,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
   const blockRef = useRef<HTMLDivElement>(null);
   const ref = useMergedRef(blockRef, slateAttributes?.ref);
   if (slateAttributes != null) {
+    // eslint-disable-next-line no-param-reassign
     slateAttributes.ref = ref;
   }
 
@@ -308,4 +309,3 @@ const insertSameNodeType = (
       };
   }
 };
-

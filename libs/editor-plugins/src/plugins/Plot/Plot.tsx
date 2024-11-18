@@ -99,7 +99,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       element={element}
       blockKind="plot"
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       {plot != null && (
         <PlotBlock

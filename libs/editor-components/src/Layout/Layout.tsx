@@ -211,7 +211,7 @@ export const Layout: PlateComponent = ({ attributes, children, element }) => {
             ]
       }
       isCommentable={false}
-      spreadableProps={attributes}
+      slateAttributes={attributes}
     >
       <InsideLayoutContext.Provider value={true}>
         <UILayout ref={ref} insufficientWidth={!hasSufficientWidth}>
