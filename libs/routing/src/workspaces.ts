@@ -31,6 +31,8 @@ export const connections = route(
   }
 );
 
+const dataLake = route('/datalake', {}, {});
+
 const section = route('/section/:sectionId', { sectionId: stringParser }, {});
 
 const workspace = route(
@@ -45,6 +47,7 @@ const workspace = route(
     shared,
     section,
     addcredits,
+    dataLake,
   }
 );
 

@@ -23,6 +23,7 @@ import {
   Dashboard,
   DashboardSidebar,
   DashboardSidebarPlaceholder,
+  DataLakeModal,
   EditMembersModal,
   EditUserModal,
   EditWorkspaceModal,
@@ -428,7 +429,20 @@ const Workspace: FC = () => {
               </LazyRoute>
             }
           />
+
+          <Route
+            path={currentWorkspaceRoute.dataLake.template}
+            element={
+              <LazyRoute>
+                <DataLakeModal
+                  closeAction={() => navigate(currentWorkspaceRoute.$)}
+                  workspaceId={currentWorkspace.id}
+                ></DataLakeModal>
+              </LazyRoute>
+            }
+          />
         </Route>
+
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
       <LazyRoute>

@@ -338,8 +338,8 @@ resourceusages
 resourceusagehistory
   id *String
 
+# Composite key: /workspaces/:workspace_id
 datalakes
-  # Composite key: /workspaces/:workspace_id
   id *String
   createdAt Number
   state String
