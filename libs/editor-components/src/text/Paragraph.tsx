@@ -104,8 +104,6 @@ export const Paragraph: PlateComponent = ({
                 }
               );
             }
-
-            // toggleAiPanel();
           }}
         />
       )}
