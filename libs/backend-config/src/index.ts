@@ -1,7 +1,9 @@
+import { z } from 'zod';
 import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import { Buffer } from 'buffer';
 import type { SupportedEnvKey } from './default';
 import { defaultEnv } from './default';
+import { once } from 'ramda';
 
 export { defaultEnv };
 
@@ -156,6 +158,12 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
     case 'MAILERSEND_API_KEY':
       return valueOrDefault(name, process.env.MAILERSEND_API_KEY);
+
+    case 'DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS':
+      return valueOrDefault(
+        name,
+        process.env.DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS
+      );
   }
 }
 
@@ -400,4 +408,39 @@ export function discord() {
     publicKey: Buffer.from(env('DISCORD_PUBLIC_KEY'), 'hex'),
     appId: env('DISCORD_APP_ID'),
   };
+}
+
+const createGoogleServiceAccountCredentialsParser = once(() =>
+  z.object({
+    type: z.string(),
+    project_id: z.string(),
+    private_key_id: z.string(),
+    private_key: z.string(),
+    client_email: z.string(),
+    client_id: z.string(),
+    auth_uri: z.string(),
+    token_uri: z.string(),
+    auth_provider_x509_cert_url: z.string(),
+    client_x509_cert_url: z.string(),
+    universe_domain: z.string(),
+  })
+);
+
+export function datalake() {
+  const encodedCredentials = env('DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS');
+  if (!encodedCredentials) {
+    throw new Error(
+      'To use data lake you need to have the DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS env var configured'
+    );
+  }
+  try {
+    const rootCredentials = createGoogleServiceAccountCredentialsParser().parse(
+      JSON.parse(encodedCredentials)
+    );
+    return {
+      rootCredentials,
+    };
+  } catch (err) {
+    throw new Error('Invalid DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS');
+  }
 }

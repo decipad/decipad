@@ -701,6 +701,7 @@ export interface LogRecord extends TableRecordBase {
 
 export interface DatalakeRecord extends TableRecordBase {
   state: 'pending' | 'ready' | 'inactive';
+  credentials?: string;
 }
 
 type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
