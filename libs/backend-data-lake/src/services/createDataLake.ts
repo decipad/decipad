@@ -1,12 +1,11 @@
 import tables from '@decipad/tables';
 import { notFound } from '@hapi/boom';
+import { dataLakeId } from '../utils/dataLakeId';
 
 export const createDataLake = async ({
   workspaceId,
-  name,
 }: {
   workspaceId: string;
-  name: string;
 }) => {
   // check if the workspace exists
   const data = await tables();
@@ -14,4 +13,10 @@ export const createDataLake = async ({
   if (!workspace) {
     throw notFound('Workspace not found');
   }
+
+  // create the data lake
+  await data.datalakes.put({
+    id: dataLakeId(workspaceId),
+    state: 'pending',
+  });
 };

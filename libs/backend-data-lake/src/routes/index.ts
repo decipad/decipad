@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { unauthorized } from '@hapi/boom';
 import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
+import { createDataLake } from '../services/createDataLake';
 
 export const routes = (mountPoint: string): express.Application => {
   const app = express();
@@ -14,7 +15,6 @@ export const routes = (mountPoint: string): express.Application => {
 
   const putBody = z.object({
     workspaceId: z.string(),
-    name: z.string(),
   });
 
   router.post('/datalakes', async (req, res) => {
@@ -32,6 +32,10 @@ export const routes = (mountPoint: string): express.Application => {
       resource: `/workspaces/${createRequest.workspaceId}`,
       user,
       minimumPermissionType: 'ADMIN',
+    });
+
+    await createDataLake({
+      workspaceId: createRequest.workspaceId,
     });
 
     res.send('ok');

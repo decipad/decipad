@@ -88,6 +88,8 @@ const defaultEnvValues = {
   WORKSPACE_FREE_PLAN_NAME: 'Free',
   OPENAI_DECIPAD_GPT_BEARER_KEY: '',
   MAILERSEND_API_KEY: '',
+  DATALAKE_GOOGLE_ROOT_SERVICE_ACCOUNT_ID: '',
+  DATALAKE_GOOGLE_ROOT_SERVICE_ACCOUNT_PRIVATE_KEY: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;
