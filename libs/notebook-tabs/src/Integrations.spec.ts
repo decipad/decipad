@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
-import { createIntegrationManager } from './Integrations';
 import { getComputer } from '@decipad/computer';
+import { createIntegrationManager } from './integrations';
 
 const computer = getComputer();
 

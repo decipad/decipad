@@ -12,6 +12,9 @@
     { "path": "../routing" },
     { "path": "../editor-language-elements" },
     { "path": "../computer-interfaces" },
-    { "path": "../editor-integrations" }
+    { "path": "../language-interfaces" },
+    { "path": "../utils" },
+    { "path": "../number" },
+    { "path": "../import" }
   ]
 }

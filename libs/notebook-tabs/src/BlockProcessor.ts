@@ -23,7 +23,7 @@ import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
   withComputerCacheIntegration,
-} from './Integrations';
+} from './integrations';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -154,10 +154,7 @@ export class BlockProcessor {
         return;
       }
 
-      debugger;
-      const dirtyOnes = [
-        ...this.DirtyBlocksSet.values(),
-      ] as Iterable<AnyElement>;
+      const dirtyOnes = [...this.DirtyBlocksSet.values()];
       this.DirtyBlocksSet.clear();
 
       const removedOnes = [...this.RemovedNodes];
@@ -165,11 +162,11 @@ export class BlockProcessor {
 
       const changedProgram = await editorToProgram(
         this.rootEditor,
-        dirtyOnes,
+        dirtyOnes as Iterable<AnyElement>,
         this.Computer
       );
 
-      this.processSpecial(Array.from(dirtyOnes));
+      this.processSpecial(dirtyOnes);
 
       await this.Computer.pushComputeDelta({
         program: {

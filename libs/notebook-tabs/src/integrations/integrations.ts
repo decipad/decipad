@@ -1,7 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { IntegrationTypes } from '@decipad/editor-types';
-// TODO: move files to here.
-import { getRunner } from '@decipad/editor-integrations';
+import { getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { timeout } from '@decipad/utils';
 
@@ -44,7 +43,7 @@ export const withComputerCacheIntegration = (computer: Computer) => {
       filters: [], // TODO
     });
 
-    runner.import();
+    runner.import(computer);
   };
 };
 
