@@ -4,7 +4,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -33,14 +33,11 @@ import {
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
-  CodeError,
   CodeResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
-import { useToast } from '@decipad/toast';
-import { assert, dequal } from '@decipad/utils';
-import { useIntegration } from '../hooks/useIntegration';
+import { assert } from '@decipad/utils';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -57,32 +54,6 @@ export const IntegrationBlock: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
-
-  // const { onRefresh, importState } = useIntegration(element);
-  // const onRefreshRef = useRef(onRefresh);
-  //   const filtersRef = useRef(element.filters);
-  //   useEffect(() => {
-  //     // HACK don't like this one bit, but if we don't do it, we always get a
-  //     // stale onRefresh that only sees old filters value
-  //     if (onRefreshRef.current === onRefresh) {
-  //       return;
-  //     }
-  //     onRefreshRef.current = onRefresh;
-  //     if (dequal(filtersRef.current, element.filters)) {
-  //       return;
-  //     }
-  //     filtersRef.current = element.filters;
-  //     onRefresh();
-  //   }, [element.filters, onRefresh]);
-  //
-  //   // error handling
-  //   const toast = useToast();
-  //   useEffect(() => {
-  //     if (importState.type === 'error') {
-  //       toast.error(`Error in integration: ${importState.message}`);
-  //     }
-  //   }, [importState, toast]);
-  //
 
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
