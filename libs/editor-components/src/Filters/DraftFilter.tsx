@@ -149,7 +149,6 @@ export const DraftFilterForm = ({
       return result.type.columnNames.map((colName) => {
         const key = `${varName}.${colName}`;
         const varResult = computer.getVarResult$.use(key);
-        varResult?.id;
 
         const type = varResult?.result?.type;
         const colType = type?.kind === 'column' ? type.cellType : undefined;
@@ -285,7 +284,7 @@ export const DraftFilterForm = ({
     });
 
     setDraftFilter(undefined);
-  }, [filter, setDraftFilter, controller]);
+  }, [filter, setDraftFilter, controller, computer.getVarResult$]);
 
   switch (types[`${filter.integrationName}.${filter.columnName}`]?.kind) {
     case 'date':
