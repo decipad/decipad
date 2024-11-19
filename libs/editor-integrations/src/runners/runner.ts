@@ -309,6 +309,9 @@ export abstract class Runner<
       nonHiddenColumns[k] = v;
     }
 
+    const fe = filterExpression(this.filters);
+    console.log('filter expression', fe);
+    const _x = 'a4mzS5K-zqrxybme4OvMo--birth_date';
     await pushExtraData(
       computer,
       this.id,

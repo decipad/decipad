@@ -64,6 +64,14 @@ const addFilterStyles = css(p13Medium, {
   },
 });
 
+const formatDate = (time: number) => {
+  const date = new Date(time);
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const Filters = () => {
   const controller = useNotebookWithIdState((s) => s.controller!);
   // eslint-disable-next-line no-shadow
@@ -93,13 +101,17 @@ export const Filters = () => {
         </button>
       )}
       {filters?.map((filter) => {
+        const filterString =
+          filter.type === 'date'
+            ? formatDate(filter.value.time)
+            : filter.value.toString();
         return (
           <div
             key={`${filter.filterName}-${filter.columnId}`}
             css={filterWrapper}
           >
             <span css={filterName}>{filter.filterName}</span>
-            <span css={filterValue}>{filter.value.toString()}</span>
+            <span css={filterValue}>{filterString}</span>
             {!isReadOnly && (
               <button css={filterDelete} onClick={() => deleteFilter(filter)}>
                 <Close />
