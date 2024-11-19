@@ -145,7 +145,7 @@ export const Notebook: FC = () => {
       ) &&
       !isEmbed
     );
-  }, [notebookMetaData]);
+  }, [isEmbed, notebookMetaData]);
 
   return (
     <NotebookErrorBoundary>
