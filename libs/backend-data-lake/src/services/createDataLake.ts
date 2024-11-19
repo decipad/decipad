@@ -4,12 +4,14 @@ import { notFound } from '@hapi/boom';
 import { dataLakeId } from '../utils/dataLakeId';
 import { googleBigQueryRootClient } from './googleBigQueryRootClient';
 import { googleIamRootClient } from './googleIamClient';
+import { getDefined } from '@decipad/utils';
 
 export const createDataLake = async ({
   workspaceId,
 }: {
   workspaceId: string;
 }) => {
+  console.log('createDataLake', { workspaceId });
   // check if the workspace exists
   const data = await tables();
   const workspace = await data.workspaces.get({ id: workspaceId });
@@ -18,6 +20,7 @@ export const createDataLake = async ({
   }
 
   const dataSetId = dataLakeId(workspaceId);
+  console.warn('dataSetId', dataSetId);
 
   // create the data lake
   await data.datalakes.put({
@@ -25,25 +28,53 @@ export const createDataLake = async ({
     state: 'pending',
   });
 
+  console.warn('created data lake', dataSetId);
+
   // create data set for data lake
   const bqClient = googleBigQueryRootClient();
-  await bqClient.createDataset(dataSetId);
+  try {
+    await bqClient.createDataset(dataSetId);
+  } catch (err) {
+    if (
+      !(
+        err instanceof Error &&
+        err.message.toLowerCase().includes('already exists')
+      )
+    ) {
+      throw err;
+    }
+    console.warn('dataset already exists', dataSetId);
+  }
+
+  console.warn('created dataset in BQ', dataSetId);
 
   // create Google Cloud service account
   const iamClient = googleIamRootClient();
   const iamServiceAcount = await iamClient.createServiceAccount(workspaceId);
+  console.warn('created service account', iamServiceAcount);
+
+  // create policy and binding for service account
   await iamClient.createServiceAccountPolicyAndBinding(
     iamServiceAcount,
     dataSetId
   );
+  console.warn('created policy and binding for service account');
 
   // create access key for service account
   const key = await iamClient.createServiceAccountKey(iamServiceAcount);
-  console.log('created key:', key);
+  console.warn('created key:', key);
 
-  await data.datalakes.put({
-    id: dataSetId,
-    state: 'ready',
-    credentials: key.privateKeyData,
-  });
+  if ('privateKeyData' in key) {
+    await data.datalakes.put({
+      id: dataSetId,
+      state: 'ready',
+      credentials: key.privateKeyData,
+    });
+  } else {
+    const dl = getDefined(await data.datalakes.get({ id: dataSetId }));
+    await data.datalakes.put({
+      ...dl,
+      state: 'ready',
+    });
+  }
 };

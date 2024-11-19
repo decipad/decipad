@@ -1,9 +1,10 @@
-import { badRequest, unauthorized } from '@hapi/boom';
+import { badRequest, notFound, unauthorized } from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
 import type { PermissionType, User } from '@decipad/backendtypes';
 import { parseBody } from '@decipad/backend-utils';
 import type { Route } from '../utils/router';
 import { createDataLake } from '../services/createDataLake';
+import { getDataLake } from '../services/getDataLake';
 
 const workspaces = resource('workspace');
 
@@ -27,26 +28,26 @@ export const routes = (): Route[] => [
     method: 'GET',
     path: '/api/datalakes/:workspaceId',
     handler: async (req, user, params) => {
-      console.error(req, user, params);
-      return null;
-      // const { workspaceId } = params;
-      // if (typeof workspaceId !== 'string') {
-      //   throw badRequest('Invalid workspaceId');
-      // }
-      // await protectWorkspace(user, workspaceId);
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId);
 
-      // const dataLake = await getDataLake(workspaceId);
-      // if (!dataLake) {
-      //   throw notFound('Data lake not found');
-      // }
-      // return dataLake;
+      const dataLake = await getDataLake(workspaceId);
+      if (!dataLake) {
+        throw notFound('Data lake not found');
+      }
+      if (dataLake.state === 'pending') {
+        throw notFound('Data lake not ready');
+      }
+      return dataLake;
     },
   },
   {
     method: 'POST',
     path: '/api/datalakes/create',
     handler: async (req, user) => {
-      console.error(req, user);
       // // creates a data lake
       const { workspaceId } = await parseBody(req);
       if (typeof workspaceId !== 'string') {

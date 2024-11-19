@@ -426,7 +426,7 @@ const createGoogleServiceAccountCredentialsParser = once(() =>
   })
 );
 
-export function datalake() {
+export const datalake = once(() => {
   const encodedCredentials = env('DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS');
   if (!encodedCredentials) {
     throw new Error(
@@ -435,12 +435,15 @@ export function datalake() {
   }
   try {
     const rootCredentials = createGoogleServiceAccountCredentialsParser().parse(
-      JSON.parse(encodedCredentials)
+      JSON.parse(Buffer.from(encodedCredentials, 'base64').toString())
     );
+    console.warn('rootCredential ', rootCredentials);
     return {
       rootCredentials,
     };
   } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
     throw new Error('Invalid DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS');
   }
-}
+});

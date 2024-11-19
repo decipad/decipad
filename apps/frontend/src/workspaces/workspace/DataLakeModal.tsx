@@ -1,5 +1,5 @@
 import { FC, useCallback, useEffect } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DataLakeModal as DataLakeModalUI, Loading } from '@decipad/ui';
 import { fetch } from '@decipad/fetch';
 import { useToast } from '@decipad/toast';
@@ -37,7 +37,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
     },
   });
 
-  console.log('dataLake', dataLake);
+  const queryClient = useQueryClient();
 
   const { mutateAsync: createDataLake, error: createDataLakeError } =
     useMutation({
@@ -55,6 +55,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
           const response = (await result.json()) as Boom;
           throw new Error(`Failed to create data lake: ${response.message}`);
         }
+        queryClient.invalidateQueries({ queryKey: ['data-lake', workspaceId] });
       },
     });
 
@@ -62,7 +63,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
 
   useEffect(() => {
     if (error || createDataLakeError) {
-      console.log('error', error, createDataLakeError);
+      console.error('error', error, createDataLakeError);
       toast.error((error || createDataLakeError)?.message ?? 'Unknown error');
     }
   }, [createDataLakeError, error, toast]);

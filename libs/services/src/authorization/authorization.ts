@@ -37,7 +37,6 @@ export const isAuthorized = async ({
   const resources = (
     typeof _resource === 'string' ? [_resource, ..._resources] : _resources
   ).map(canonizeResource);
-  console.error('isAuthorized 2', { resources, user, minimumPermissionType });
   const data = await tables();
   const userPermissions: PermissionRecord[] = user
     ? (
@@ -109,13 +108,6 @@ export const expectAuthorized = async ({
   secret,
   minimumPermissionType,
 }: IsAuthorizedParams): Promise<PermissionType> => {
-  console.error('expectAuthorized', {
-    resource,
-    resources,
-    user,
-    secret,
-    minimumPermissionType,
-  });
   const permissionType = await isAuthorized({
     resource,
     resources,

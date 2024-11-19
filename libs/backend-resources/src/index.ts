@@ -37,7 +37,6 @@ export const resource = <TData extends ConcreteRecord>(
           };
         }
       }
-      console.log('expectAuthorized', { resourceIds, minimumPermissionType });
       try {
         return {
           permissionType: await expectAuthorized({

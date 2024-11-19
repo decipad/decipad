@@ -1,1 +1,1 @@
-export const dataLakeId = (workspaceId: string) => `/workspaces/${workspaceId}`;
+export const dataLakeId = (workspaceId: string) => `workspaces_${workspaceId}`;

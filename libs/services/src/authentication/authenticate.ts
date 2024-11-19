@@ -117,7 +117,6 @@ export async function authenticateOneToken({
 function authenticatedAuthResultFromAuthResult(
   result: AuthResult
 ): AuthenticatedAuthResult {
-  console.log('authenticatedAuthResultFromAuthResult', result);
   return {
     ...result,
     user: getDefined(result.user),
