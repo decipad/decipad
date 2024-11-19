@@ -27,7 +27,7 @@ export const routes = (): Route[] => [
   {
     method: 'GET',
     path: '/api/datalakes/:workspaceId',
-    handler: async (req, user, params) => {
+    handler: async (_, user, params) => {
       const { workspaceId } = params;
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
