@@ -72,6 +72,7 @@ const envVarNames = [
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
+  'DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS',
 ];
 
 function getEnvVar(name) {
