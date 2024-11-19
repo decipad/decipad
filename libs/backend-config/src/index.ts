@@ -437,7 +437,6 @@ export const datalake = once(() => {
     const rootCredentials = createGoogleServiceAccountCredentialsParser().parse(
       JSON.parse(Buffer.from(encodedCredentials, 'base64').toString())
     );
-    console.warn('rootCredential ', rootCredentials);
     return {
       rootCredentials,
     };
