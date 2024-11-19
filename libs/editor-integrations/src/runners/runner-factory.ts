@@ -32,7 +32,7 @@ export type RunnerFactoryParams = {
     }
 );
 
-function getRunner(options: RunnerFactoryParams): Runner {
+export function getRunner(options: RunnerFactoryParams): Runner {
   const integrationType = options.integration
     ? options.integration?.integrationType
     : ({ type: options.integrationType } as Partial<
@@ -170,3 +170,4 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
     opts.notebookId,
   ]);
 };
+

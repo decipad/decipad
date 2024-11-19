@@ -57,30 +57,30 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const { onRefresh, importState } = useIntegration(element);
-  const onRefreshRef = useRef(onRefresh);
-  const filtersRef = useRef(element.filters);
-  useEffect(() => {
-    // HACK don't like this one bit, but if we don't do it, we always get a
-    // stale onRefresh that only sees old filters value
-    if (onRefreshRef.current === onRefresh) {
-      return;
-    }
-    onRefreshRef.current = onRefresh;
-    if (dequal(filtersRef.current, element.filters)) {
-      return;
-    }
-    filtersRef.current = element.filters;
-    onRefresh();
-  }, [element.filters, onRefresh]);
-
-  // error handling
-  const toast = useToast();
-  useEffect(() => {
-    if (importState.type === 'error') {
-      toast.error(`Error in integration: ${importState.message}`);
-    }
-  }, [importState, toast]);
+  // const { onRefresh, importState } = useIntegration(element);
+  // const onRefreshRef = useRef(onRefresh);
+  //   const filtersRef = useRef(element.filters);
+  //   useEffect(() => {
+  //     // HACK don't like this one bit, but if we don't do it, we always get a
+  //     // stale onRefresh that only sees old filters value
+  //     if (onRefreshRef.current === onRefresh) {
+  //       return;
+  //     }
+  //     onRefreshRef.current = onRefresh;
+  //     if (dequal(filtersRef.current, element.filters)) {
+  //       return;
+  //     }
+  //     filtersRef.current = element.filters;
+  //     onRefresh();
+  //   }, [element.filters, onRefresh]);
+  //
+  //   // error handling
+  //   const toast = useToast();
+  //   useEffect(() => {
+  //     if (importState.type === 'error') {
+  //       toast.error(`Error in integration: ${importState.message}`);
+  //     }
+  //   }, [importState, toast]);
 
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
@@ -90,7 +90,7 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
-  const result = computer.getBlockIdResult$.use(element.id!)?.result;
+  const result = computer.getBlockIdResult$.use(element.id)?.result;
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -147,7 +147,7 @@ export const IntegrationBlock: PlateComponent = ({
   const handleClick = async () => {
     if (queries.hasReachedLimit) return;
 
-    onRefresh();
+    // onRefresh();
 
     track({
       segmentEvent: {
@@ -184,13 +184,7 @@ export const IntegrationBlock: PlateComponent = ({
         buttons={[
           {
             children: (
-              <AnimatedIcon
-                icon={<icons.Refresh />}
-                animated={
-                  importState.type === 'loading-cache' ||
-                  importState.type === 'loading-fetch'
-                }
-              />
+              <AnimatedIcon icon={<icons.Refresh />} animated={false} />
             ),
             onClick: handleClick,
             tooltip: (
@@ -229,9 +223,7 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
-      {importState.type === 'error' && (
-        <CodeError message={importState.message} />
-      )}
     </DraggableBlock>
   );
 };
+

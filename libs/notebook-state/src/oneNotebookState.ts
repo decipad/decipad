@@ -143,6 +143,7 @@ export const createNotebookStore = (
         const blockProcessor = new BlockProcessor(
           controller,
           computer,
+          notebookId,
           COMPUTER_DEBOUNCE
         );
 
@@ -469,3 +470,4 @@ export const createNotebookStore = (
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
+

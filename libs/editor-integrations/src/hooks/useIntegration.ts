@@ -46,7 +46,7 @@ export const useIntegration = (
   const [triedCache, setTriedCache] = useState(false);
   const [waitedABitAfterTriedCache, setWaitedABitAfterTriedCache] =
     useState(false);
-  const result = computer.getBlockIdResult(element.id!);
+  const result = computer.getBlockIdResult(element.id);
   const setCachedResult = useRef(false);
   const calledOnRefreshAtLeastOnce = useRef(false);
   const notebookId = useNotebookId();
@@ -250,3 +250,4 @@ export const useIntegration = (
     importState,
   };
 };
+

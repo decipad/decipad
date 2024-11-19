@@ -12,12 +12,15 @@ import {
   type AnyElement,
   ELEMENT_TAB,
   ELEMENT_DATA_TAB,
+  IntegrationTypes,
+  ELEMENT_INTEGRATION,
 } from '@decipad/editor-types';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { fnQueue } from '@decipad/fnqueue';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
+import { processIntegration } from './Integrations';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -28,17 +31,20 @@ export class BlockProcessor {
   public DebouncedComputeCompute: () => void;
 
   private isFirst: boolean;
+  private notebookId: string;
 
   private sendQueue = fnQueue();
 
   constructor(
     rootEditor: RootEditorController,
     computer: Computer,
+    notebookId: string,
     debounceEditorChangesMs: number
   ) {
     this.isFirst = true;
     this.rootEditor = rootEditor;
     this.Computer = computer;
+    this.notebookId = notebookId;
 
     this.DirtyBlocksSet = new Map();
 
@@ -102,6 +108,7 @@ export class BlockProcessor {
     );
 
     await this.Computer.pushComputeDelta({ program: { upsert: wholeProgram } });
+    this.processSpecial(Array.from(this.DirtyBlocksSet.values()));
 
     this.DirtyBlocksSet.clear();
   }
@@ -119,6 +126,17 @@ export class BlockProcessor {
     }
   }
 
+  private processSpecial(blocks: Array<EElement<NotebookValue>>): void {
+    const integrationBlocks = blocks.filter(
+      (block): block is IntegrationTypes.IntegrationBlock =>
+        block.type === ELEMENT_INTEGRATION
+    );
+
+    for (const block of integrationBlocks) {
+      processIntegration(this.notebookId, this.Computer, block);
+    }
+  }
+
   private async PushCompute() {
     return this.sendQueue.push(async () => {
       if (this.isFirst) {
@@ -131,6 +149,7 @@ export class BlockProcessor {
         ...this.DirtyBlocksSet.values(),
       ] as Iterable<AnyElement>;
       this.DirtyBlocksSet.clear();
+
       const removedOnes = [...this.RemovedNodes];
       this.RemovedNodes = [];
 
@@ -139,6 +158,8 @@ export class BlockProcessor {
         dirtyOnes,
         this.Computer
       );
+
+      this.processSpecial(Array.from(dirtyOnes));
 
       await this.Computer.pushComputeDelta({
         program: {
@@ -259,3 +280,4 @@ export class BlockProcessor {
     }
   }
 }
+
