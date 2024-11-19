@@ -20,7 +20,7 @@ import { fnQueue } from '@decipad/fnqueue';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
-import { processIntegration } from './Integrations';
+import { createIntegrationManager, processIntegration } from './Integrations';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -31,9 +31,12 @@ export class BlockProcessor {
   public DebouncedComputeCompute: () => void;
 
   private isFirst: boolean;
-  private notebookId: string;
 
   private sendQueue = fnQueue();
+
+  private integrationProcessor: (
+    block: IntegrationTypes.IntegrationBlock
+  ) => void;
 
   constructor(
     rootEditor: RootEditorController,
@@ -44,9 +47,14 @@ export class BlockProcessor {
     this.isFirst = true;
     this.rootEditor = rootEditor;
     this.Computer = computer;
-    this.notebookId = notebookId;
 
     this.DirtyBlocksSet = new Map();
+
+    this.integrationProcessor = createIntegrationManager(
+      notebookId,
+      computer,
+      processIntegration
+    );
 
     this.DebouncedComputeCompute = debounce(
       this.PushCompute.bind(this),
@@ -127,14 +135,12 @@ export class BlockProcessor {
   }
 
   private processSpecial(blocks: Array<EElement<NotebookValue>>): void {
-    const integrationBlocks = blocks.filter(
-      (block): block is IntegrationTypes.IntegrationBlock =>
-        block.type === ELEMENT_INTEGRATION
-    );
-
-    for (const block of integrationBlocks) {
-      processIntegration(this.notebookId, this.Computer, block);
-    }
+    blocks
+      .filter(
+        (block): block is IntegrationTypes.IntegrationBlock =>
+          block.type === ELEMENT_INTEGRATION
+      )
+      .forEach(this.integrationProcessor);
   }
 
   private async PushCompute() {

@@ -94,6 +94,7 @@ export class CodeRunner extends Runner<T, O> {
 
     return resultMap;
   }
+
   override async import(): Promise<string> {
     assert(this.name !== undefined);
     const computer = getNotebookStore(this.padId).getState().computer!;
@@ -126,4 +127,9 @@ export class CodeRunner extends Runner<T, O> {
     await pushResultToComputer(computer, this.id, this.name, result);
     return this.id;
   }
+
+  override clean() {
+    this.worker.kill();
+  }
 }
+

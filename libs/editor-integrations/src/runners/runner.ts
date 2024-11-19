@@ -334,4 +334,9 @@ export abstract class Runner<
         .map(([k]) => k),
     });
   }
+
+  public clean() {
+    // Clean any resources used by specific runners.
+  }
 }
+
