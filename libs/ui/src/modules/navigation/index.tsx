@@ -5,14 +5,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useCreateNotebookMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { initNewDocument } from '@decipad/docsync';
-import {
-  Folder,
-  Add,
-  CaretDown,
-  CaretRight,
-  FolderOpen,
-  MagnifyingGlass,
-} from '../../icons';
+import { Add, CaretDown, CaretRight, MagnifyingGlass } from '../../icons';
 import { cssVar, hexToOpaqueColor } from '../../primitives';
 import { SearchFieldWithDropdown, Spinner, Tooltip } from '../../shared';
 import { colorSwatches, DNDItemTypes } from '../../utils';
@@ -225,7 +218,7 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
                         notebookId={notebookId}
                         sections={sections}
                         workspaces={workspaces}
-                        actions={actions} 
+                        actions={actions}
                       />
                     </SectionItem>
                   );

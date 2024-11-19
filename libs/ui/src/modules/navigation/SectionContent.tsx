@@ -15,7 +15,7 @@ export const SectionContent: FC<SectionContentProps> = ({
   workspaces,
   actions,
   notebookId,
-  sections
+  sections,
 }) => {
   const [sectionHovered, setSectionHovered] = useState<string | undefined>(
     undefined
