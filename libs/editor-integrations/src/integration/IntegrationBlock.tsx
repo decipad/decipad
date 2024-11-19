@@ -14,6 +14,7 @@ import {
 } from '@decipad/editor-components';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
+  IntegrationTypes,
   MarkType,
   MyElement,
   PlateComponent,
@@ -38,7 +39,7 @@ import {
   icons,
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
-import { dequal } from '@decipad/utils';
+import { assert, dequal } from '@decipad/utils';
 import { useIntegration } from '../hooks/useIntegration';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
@@ -81,6 +82,7 @@ export const IntegrationBlock: PlateComponent = ({
   //       toast.error(`Error in integration: ${importState.message}`);
   //     }
   //   }, [importState, toast]);
+  //
 
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
@@ -89,6 +91,18 @@ export const IntegrationBlock: PlateComponent = ({
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
+
+  const onRefresh = () => {
+    assert(path != null);
+
+    setNodes(
+      editor,
+      {
+        timeOfLastRun: Date.now().toString(),
+      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      { at: path }
+    );
+  };
 
   const result = computer.getBlockIdResult$.use(element.id)?.result;
 
@@ -147,7 +161,7 @@ export const IntegrationBlock: PlateComponent = ({
   const handleClick = async () => {
     if (queries.hasReachedLimit) return;
 
-    // onRefresh();
+    onRefresh();
 
     track({
       segmentEvent: {

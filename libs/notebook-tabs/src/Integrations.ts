@@ -7,38 +7,45 @@ import { timeout } from '@decipad/utils';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
-export const processIntegration = (
-  notebookId: string,
-  computer: Computer,
-  integrationBlock: IntegrationTypes.IntegrationBlock
-): void => {
-  const variableName = getNodeString(integrationBlock.children[0]);
-  const { id, typeMappings } = integrationBlock;
-
-  const runner = getRunner({
-    id,
-    computer,
-    notebookId,
-    integration: integrationBlock,
-    integrationType: undefined,
-    name: variableName,
-    types: typeMappings,
-    filters: [], // TODO
-  });
+export const withComputerCacheIntegration = (computer: Computer) => {
+  let hasTriedCache = false;
 
   computer
     .waitForTriedCache()
     .then(() => timeout(WAIT_BEFORE_CHECKING_RESULT))
-    .then(() => {
-      const result = computer.getBlockIdResult(id);
-      if (result != null && result.type === 'computer-result') {
-        // Computer already has value
-        return;
-      }
+    .finally(() => {
+      hasTriedCache = true;
+    });
 
-      return runner.import();
-    })
-    .finally(() => runner.clean());
+  return (
+    notebookId: string,
+    computer: Computer,
+    integrationBlock: IntegrationTypes.IntegrationBlock
+  ) => {
+    debugger;
+    const result = computer.getBlockIdResult(integrationBlock.id);
+
+    if (!hasTriedCache && result != null && result.type === 'computer-result') {
+      // Computer either hasn't tried cache, or we have a correct result.
+      return;
+    }
+
+    const variableName = getNodeString(integrationBlock.children[0]);
+    const { id, typeMappings } = integrationBlock;
+
+    const runner = getRunner({
+      id,
+      computer,
+      notebookId,
+      integration: integrationBlock,
+      integrationType: undefined,
+      name: variableName,
+      types: typeMappings,
+      filters: [], // TODO
+    });
+
+    runner.import();
+  };
 };
 
 export const createIntegrationManager = (

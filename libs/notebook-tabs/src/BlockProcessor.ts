@@ -20,7 +20,10 @@ import { fnQueue } from '@decipad/fnqueue';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
-import { createIntegrationManager, processIntegration } from './Integrations';
+import {
+  createIntegrationManager,
+  withComputerCacheIntegration,
+} from './Integrations';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -53,7 +56,7 @@ export class BlockProcessor {
     this.integrationProcessor = createIntegrationManager(
       notebookId,
       computer,
-      processIntegration
+      withComputerCacheIntegration(computer)
     );
 
     this.DebouncedComputeCompute = debounce(
@@ -151,6 +154,7 @@ export class BlockProcessor {
         return;
       }
 
+      debugger;
       const dirtyOnes = [
         ...this.DirtyBlocksSet.values(),
       ] as Iterable<AnyElement>;
