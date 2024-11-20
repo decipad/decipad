@@ -3,6 +3,8 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { timeout } from '@decipad/utils';
+import { IntegrationBlock } from 'libs/editor-types/src/integrations';
+import { pushResultToComputer } from '@decipad/computer-utils';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -35,6 +37,12 @@ const pushIntegration = (
   runner.clean();
 };
 
+export const removeFromComputer =
+  (computer: Computer) => (block: IntegrationTypes.IntegrationBlock) => {
+    const variableName = getNodeString(block.children[0]);
+    pushResultToComputer(computer, block.id, variableName, undefined);
+  };
+
 export const withComputerCacheIntegration = (
   notebookId: string,
   computer: Computer
@@ -60,11 +68,7 @@ export const withComputerCacheIntegration = (
       hasTriedCache = true;
     });
 
-  return (
-    notebookId: string,
-    computer: Computer,
-    block: IntegrationTypes.IntegrationBlock
-  ) => {
+  return (block: IntegrationTypes.IntegrationBlock) => {
     if (!hasTriedCache) {
       blocksToProcess.set(block.id, block);
       return;
@@ -75,31 +79,38 @@ export const withComputerCacheIntegration = (
   };
 };
 
+type IntegrationManagerReturn = {
+  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+};
+
 export const createIntegrationManager = (
-  notebookId: string,
-  computer: Computer,
-  processIntegration: (
-    notebookId: string,
-    computer: Computer,
-    block: IntegrationTypes.IntegrationBlock
-  ) => void
-) => {
+  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
+  deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
+): IntegrationManagerReturn => {
   const integrationIdToLastRanTime = new Map<string, string>();
 
-  return (block: IntegrationTypes.IntegrationBlock) => {
-    if (block.timeOfLastRun == null) {
-      // This isn't the place to set a time. We leave that up to normalizers.
-      return;
-    }
+  return {
+    insertIntegration(block: IntegrationTypes.IntegrationBlock) {
+      if (block.timeOfLastRun == null) {
+        // This isn't the place to set a time. We leave that up to normalizers.
+        return;
+      }
 
-    const lastRanTime = integrationIdToLastRanTime.get(block.id);
-    if (lastRanTime === block.timeOfLastRun) {
-      return;
-    }
+      const lastRanTime = integrationIdToLastRanTime.get(block.id);
+      if (lastRanTime === block.timeOfLastRun) {
+        return;
+      }
 
-    integrationIdToLastRanTime.set(block.id, block.timeOfLastRun);
+      integrationIdToLastRanTime.set(block.id, block.timeOfLastRun);
 
-    processIntegration(notebookId, computer, block);
+      insertIntegration(block);
+    },
+    removeIntegration(block) {
+      integrationIdToLastRanTime.delete(block.id);
+
+      deleteIntegration(block);
+    },
   };
 };
 

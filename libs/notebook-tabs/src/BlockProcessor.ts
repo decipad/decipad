@@ -22,6 +22,7 @@ import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
+  removeFromComputer,
   withComputerCacheIntegration,
 } from './integrations';
 
@@ -37,9 +38,8 @@ export class BlockProcessor {
 
   private sendQueue = fnQueue();
 
-  private integrationProcessor: (
-    block: IntegrationTypes.IntegrationBlock
-  ) => void;
+  private insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  private removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
 
   constructor(
     rootEditor: RootEditorController,
@@ -53,11 +53,13 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    this.integrationProcessor = createIntegrationManager(
-      notebookId,
-      computer,
-      withComputerCacheIntegration(notebookId, computer)
+    const { insertIntegration, removeIntegration } = createIntegrationManager(
+      withComputerCacheIntegration(notebookId, computer),
+      removeFromComputer(computer)
     );
+
+    this.insertIntegration = insertIntegration;
+    this.removeIntegration = removeIntegration;
 
     this.DebouncedComputeCompute = debounce(
       this.PushCompute.bind(this),
@@ -119,7 +121,7 @@ export class BlockProcessor {
     );
 
     await this.Computer.pushComputeDelta({ program: { upsert: wholeProgram } });
-    this.processSpecial(Array.from(this.DirtyBlocksSet.values()));
+    this.processSpecial(Array.from(this.DirtyBlocksSet.values()), []);
 
     this.DirtyBlocksSet.clear();
   }
@@ -137,13 +139,27 @@ export class BlockProcessor {
     }
   }
 
-  private processSpecial(blocks: Array<EElement<NotebookValue>>): void {
-    blocks
+  private processSpecial(
+    blocksToProcess: Array<EElement<NotebookValue>>,
+    blocksToRemoveIds: Array<string>
+  ): void {
+    blocksToProcess
       .filter(
         (block): block is IntegrationTypes.IntegrationBlock =>
           block.type === ELEMENT_INTEGRATION
       )
-      .forEach(this.integrationProcessor);
+      .forEach(this.insertIntegration);
+
+    const blocksToRemove = blocksToRemoveIds
+      .map((id) => this.rootEditor.findNodeById(id))
+      .filter((block): block is EElement<NotebookValue> => block != null);
+
+    blocksToRemove
+      .filter(
+        (block): block is IntegrationTypes.IntegrationBlock =>
+          block.type === ELEMENT_INTEGRATION
+      )
+      .forEach(this.removeIntegration);
   }
 
   private async PushCompute() {
@@ -166,7 +182,7 @@ export class BlockProcessor {
         this.Computer
       );
 
-      this.processSpecial(dirtyOnes);
+      this.processSpecial(dirtyOnes, removedOnes);
 
       await this.Computer.pushComputeDelta({
         program: {
