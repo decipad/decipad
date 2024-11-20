@@ -75,9 +75,11 @@ type Errors = Partial<{
 export const DraftFilterForm = ({
   filter,
   setDraftFilter,
+  closeForm,
 }: {
   filter: DraftFilter;
-  setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
+  setDraftFilter: Dispatch<SetStateAction<DraftFilter>>;
+  closeForm: () => void;
 }) => {
   const computer = useComputer();
   const controller = useNotebookWithIdState((s) => s.controller!);
@@ -283,7 +285,7 @@ export const DraftFilterForm = ({
       },
     });
 
-    setDraftFilter(undefined);
+    closeForm();
   }, [filter, setDraftFilter, controller, computer.getVarResult$]);
 
   switch (types[`${filter.integrationName}.${filter.columnName}`]?.kind) {
@@ -373,10 +375,23 @@ export const DraftFilterForm = ({
         placeholder="Filter value"
         value={filter.value?.toString()}
         onChange={(text) => {
-          return setDraftFilter((dFilter) => {
+          setDraftFilter((dFilter: DraftFilter) => {
+            let type: DraftFilter['type'];
+            switch (inputFieldType) {
+              case 'number':
+              case 'date':
+                type = inputFieldType;
+                break;
+              case 'text':
+                type = 'string';
+                break;
+              default: {
+                throw new Error('Invalid input field type');
+              }
+            }
             return {
               ...dFilter,
-              type: inputFieldType === 'text' ? 'string' : inputFieldType,
+              type,
               value: text,
             };
           });
@@ -388,7 +403,7 @@ export const DraftFilterForm = ({
         <Button type="text" onClick={handleSave}>
           Save filter
         </Button>
-        <Button type="text" onClick={() => setDraftFilter(undefined)}>
+        <Button type="text" onClick={closeForm}>
           Cancel
         </Button>
       </div>
