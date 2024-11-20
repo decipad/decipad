@@ -1,6 +1,9 @@
 use std::{borrow::Cow, convert::TryFrom as _};
 
-use chrono::{format::Parsed, Month, NaiveDate, NaiveDateTime};
+use chrono::{
+    format::{Fixed, Parsed},
+    FixedOffset, Month, NaiveDate, NaiveDateTime, Utc,
+};
 
 mod month;
 
@@ -39,28 +42,16 @@ lazy_static! {
         combine(&DateSpecificity::DAY_FMTS, &DateSpecificity::MINUTE_FMTS)
             .map(|s| s.into())
             .collect()
-        //DateSpecificity::DAY_FMTS
-        //    .iter()
-        //    .flat_map(|fmt| {
-        //        DateSpecificity::MINUTE_FMTS
-        //            .iter()
-        //            .flat_map(move |minute| [format!("{fmt}-{minute}"), format!("{minute}-{fmt}")])
-        //    })
-        //    .map(|s| s.into())
-        //    .collect()
     };
     static ref BAKED_SECOND_FMTS: Vec<Cow<'static, str>> = {
-        combine(&DateSpecificity::DAY_FMTS,&                DateSpecificity::SECOND_FMTS)
-
+        combine(&DateSpecificity::DAY_FMTS, &DateSpecificity::SECOND_FMTS)
             .map(|s| s.into())
             .collect()
     };
     static ref BAKED_MILLI_FMTS: Vec<Cow<'static, str>> = {
-combine(&DateSpecificity::DAY_FMTS,&                DateSpecificity::MILLI_FMTS)
-
+        combine(&DateSpecificity::DAY_FMTS, &DateSpecificity::MILLI_FMTS)
             .map(|s| s.into())
             .collect()
-
     };
 }
 
@@ -83,15 +74,40 @@ impl<'a> DateMemo<'a> {
         }
     }
 }
-impl<'a> Into<DateMemo<'a>> for usize {
-    fn into(self) -> DateMemo<'a> {
-        DateMemo::Simple(self)
+impl<'a> From<usize> for DateMemo<'a> {
+    fn from(val: usize) -> Self {
+        DateMemo::Simple(val)
     }
 }
-impl<'a> Into<DateMemo<'a>> for &'a Cow<'a, str> {
-    fn into(self) -> DateMemo<'a> {
-        DateMemo::Complex(self)
+impl<'a> From<&'a Cow<'a, str>> for DateMemo<'a> {
+    fn from(val: &'a Cow<'a, str>) -> Self {
+        DateMemo::Complex(val)
     }
+}
+fn parse_tz(a: &str) -> Option<i32> {
+    let (sign, rest) = a.split_at_checked(1)?;
+    dbg!(sign);
+    let negative = match sign {
+        "+" => false,
+        "-" => true,
+        "Z" if rest.is_empty() => return Some(0),
+        _ => return None,
+    };
+    let parts = rest.split(":");
+    let mut sum = 0;
+    for (i, part) in parts.enumerate() {
+        if i > 2 {
+            return None;
+        }
+        let mult = 60_u32.pow(2 - i as u32);
+        let amt: u32 = part.parse().ok()?;
+        sum += amt * mult;
+        dbg!(i, part, mult, amt);
+    }
+    Some(match negative {
+        true => -(sum as i32),
+        false => sum as _,
+    })
 }
 
 impl DateSpecificity {
@@ -126,10 +142,10 @@ impl DateSpecificity {
         "%I%M%S%.f-%P",
         "%l%m%S%.f-%P", // 12 hr
     ];
-    pub fn parse_str<'a, S: AsRef<str>>(
+    pub fn parse_str<S: AsRef<str>>(
         &self,
         str: S,
-        memo: &mut Option<DateMemo<'a>>,
+        memo: &mut Option<DateMemo<'_>>,
     ) -> Result<NaiveDateTime, DateParseError> {
         let str = str.as_ref().trim();
         match self {
@@ -138,7 +154,7 @@ impl DateSpecificity {
                 let str = normalize(str).collect::<Vec<_>>().join("-");
                 dbg!(&str);
                 if let Some(fmt) = memo.and_then(|fmt| fmt.simple(Self::DAY_FMTS.as_slice())) {
-                    if let Ok(date) = NaiveDate::parse_from_str(&str, &fmt) {
+                    if let Ok(date) = NaiveDate::parse_from_str(&str, fmt) {
                         return Ok(date.into());
                     }
                 }
@@ -151,7 +167,7 @@ impl DateSpecificity {
                             d.into()
                         })
                     })
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, None))
+                    .ok_or(DateParseError::InvalidInput(*self, None))
             }
             DateSpecificity::Hour => {
                 let time = str
@@ -159,16 +175,20 @@ impl DateSpecificity {
                     .map(normalize)
                     .map(|it| it.collect::<Vec<_>>())
                     .collect::<Vec<_>>();
-                if time.len() > 2 {
-                    return Err(DateParseError::InvalidInput(
-                        *self,
-                        Some("ambiguous time! (too many 'T's)"),
-                    ));
-                } else if time.len() < 2 {
-                    return Err(DateParseError::InvalidInput(
-                        *self,
-                        Some("could not find hour! (must be preceeded by 'T')"),
-                    ));
+                match time.len() {
+                    2 => {}
+                    ..2 => {
+                        return Err(DateParseError::InvalidInput(
+                            *self,
+                            Some("could not find hour! (must be preceeded by 'T')"),
+                        ));
+                    }
+                    _ => {
+                        return Err(DateParseError::InvalidInput(
+                            *self,
+                            Some("ambiguous time! (too many 'T's)"),
+                        ));
+                    }
                 }
 
                 dbg!(&time);
@@ -177,7 +197,7 @@ impl DateSpecificity {
                 for (i, time) in time.iter().enumerate() {
                     let time = match i {
                         1 => &time[1..],
-                        _ => &time,
+                        _ => time,
                     };
                     if time.len() >= 3 {
                         date_attempts.push(time[..3].join("-"));
@@ -186,12 +206,12 @@ impl DateSpecificity {
                 }
                 dbg!(&date_attempts);
 
-                let is_pm = time[1].iter().find(|s| s.to_lowercase() == "pm").is_some();
+                let is_pm = time[1].iter().any(|s| s.to_lowercase() == "pm");
 
                 let hour = time[1]
                     .first()
                     .map(|hour| {
-                        u32::from_str_radix(hour, 10)
+                        hour.parse::<u32>()
                             .map(|hour| match is_pm {
                                 true => hour + 12,
                                 false => hour,
@@ -203,9 +223,10 @@ impl DateSpecificity {
                                 )
                             })
                     })
-                    .ok_or_else(|| {
-                        DateParseError::InvalidInput(*self, Some("could not find hour"))
-                    })?;
+                    .ok_or(DateParseError::InvalidInput(
+                        *self,
+                        Some("could not find hour"),
+                    ))?;
 
                 dbg!(&hour);
 
@@ -216,21 +237,20 @@ impl DateSpecificity {
                     None => Self::DAY_FMTS.as_slice(),
                 };
 
-                let (ts, new_memo) = fmts
+                let ((ts, remaining), new_memo) = fmts
                     .iter()
                     .enumerate()
                     .find_map(|(i, fmt)| {
                         dbg!(&fmt);
-                        for j in 0..=1 {
-                            let src = &date_attempts[j];
+                        for src in date_attempts.iter().take(1) {
                             dbg!(src);
-                            if let Ok(res) = NaiveDate::parse_from_str(src, &fmt) {
+                            if let Ok(res) = NaiveDate::parse_and_remainder(src, fmt) {
                                 return Some((res, Some(DateMemo::Simple(i))));
                             }
                         }
                         None
                     })
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, None))?;
+                    .ok_or(DateParseError::InvalidInput(*self, None))?;
 
                 if let Some(new_memo) = new_memo {
                     if memo.is_none() {
@@ -238,31 +258,52 @@ impl DateSpecificity {
                     }
                 }
 
-                let ts = ts
+                let mut ts = ts
                     .and_hms_opt(hour?, 0, 0)
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, Some("invalid hour!")))?;
+                    .ok_or(DateParseError::InvalidInput(*self, Some("invalid hour!")))?;
+
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                    ts = ts
+                        .checked_sub_offset(tz)
+                        .ok_or(DateParseError::InvalidInput(
+                            *self,
+                            Some("invalid timezone offset!"),
+                        ))?;
+                }
+
                 Ok(ts)
             }
             DateSpecificity::Minute => {
                 let str = normalize(str).collect::<Vec<_>>().join("-");
                 dbg!(&str);
 
-                if let Some(memo) = memo.and_then(|memo| memo.simple(BAKED_MINUTE_FMTS.as_slice()))
-                {
-                    return NaiveDateTime::parse_from_str(&str, memo)
-                        .map_err(|_e| DateParseError::InvalidInput(*self, None));
+                let (mut ts, remaining) =
+                    match memo.and_then(|memo| memo.simple(BAKED_MINUTE_FMTS.as_slice())) {
+                        Some(memo) => NaiveDateTime::parse_and_remainder(&str, memo)
+                            .map_err(|_e| DateParseError::InvalidInput(*self, None)),
+                        None => BAKED_MINUTE_FMTS
+                            .iter()
+                            .enumerate()
+                            .find_map(|(i, fmt)| {
+                                NaiveDateTime::parse_and_remainder(&str, fmt)
+                                    .ok()
+                                    .inspect(|_| {
+                                        memo.replace(DateMemo::Simple(i));
+                                    })
+                            })
+                            .ok_or(DateParseError::InvalidInput(*self, None)),
+                    }?;
+
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                    ts = ts
+                        .checked_sub_offset(tz)
+                        .ok_or(DateParseError::InvalidInput(
+                            *self,
+                            Some("invalid timezone offset!"),
+                        ))?;
                 }
 
-                BAKED_MINUTE_FMTS
-                    .iter()
-                    .enumerate()
-                    .find_map(|(i, fmt)| {
-                        NaiveDateTime::parse_from_str(&str, &fmt).ok().map(|ts| {
-                            memo.replace(DateMemo::Simple(i));
-                            ts
-                        })
-                    })
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, None))
+                Ok(ts)
             }
             DateSpecificity::Second => {
                 let str = normalize(str).collect::<Vec<_>>().join("-");
@@ -274,16 +315,28 @@ impl DateSpecificity {
                         .map_err(|_e| DateParseError::InvalidInput(*self, None));
                 }
 
-                BAKED_SECOND_FMTS
+                let (mut ts, remaining) = BAKED_SECOND_FMTS
                     .iter()
                     .enumerate()
                     .find_map(|(i, fmt)| {
-                        NaiveDateTime::parse_from_str(&str, &fmt).ok().map(|ts| {
-                            memo.replace(DateMemo::Simple(i));
-                            ts
-                        })
+                        NaiveDateTime::parse_and_remainder(&str, fmt)
+                            .ok()
+                            .inspect(|_| {
+                                memo.replace(DateMemo::Simple(i));
+                            })
                     })
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, None))
+                    .ok_or(DateParseError::InvalidInput(*self, None))?;
+
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                    ts = ts
+                        .checked_sub_offset(tz)
+                        .ok_or(DateParseError::InvalidInput(
+                            *self,
+                            Some("invalid timezone offset!"),
+                        ))?;
+                }
+
+                Ok(ts)
             }
             DateSpecificity::Millisecond => {
                 let str = normalize(str).collect::<Vec<_>>().join("-");
@@ -294,17 +347,15 @@ impl DateSpecificity {
                         .map_err(|_e| DateParseError::InvalidInput(*self, None));
                 }
 
-                // FIXME: this needs urgent lazy_static'ing
                 BAKED_MILLI_FMTS
                     .iter()
                     .enumerate()
                     .find_map(|(i, fmt)| {
-                        NaiveDateTime::parse_from_str(&str, &fmt).ok().map(|ts| {
+                        NaiveDateTime::parse_from_str(&str, fmt).ok().inspect(|_| {
                             memo.replace(DateMemo::Simple(i));
-                            ts
                         })
                     })
-                    .ok_or_else(|| DateParseError::InvalidInput(*self, None))
+                    .ok_or(DateParseError::InvalidInput(*self, None))
             }
             _ => Err(DateParseError::InvalidInput(*self, Some("unsupported"))),
         }
@@ -319,7 +370,7 @@ mod tests {
     #[test]
     fn test_month_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01).unwrap()];
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1).unwrap()];
             let fmts = ["%m-%Y", "%B %Y", "%B/%Y", "%b-%Y", "%Y    %m"];
             for date in dates {
                 for fmt in fmts {
@@ -342,7 +393,7 @@ mod tests {
     #[test]
     fn test_day_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01).unwrap()];
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1).unwrap()];
             let fmts = [
                 "%m-%d-%Y",
                 "%B %d %Y",
@@ -371,7 +422,7 @@ mod tests {
     #[test]
     fn test_hour_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
                 .unwrap()
                 .and_hms_opt(15, 00, 00)
                 .unwrap()];
@@ -386,10 +437,7 @@ mod tests {
                 for fmt in fmts {
                     let str = date.format(fmt).to_string();
                     dbg!(&str);
-                    assert_eq!(
-                        DateSpecificity::Hour.parse_str(&str, &mut None)?,
-                        date.into()
-                    );
+                    assert_eq!(DateSpecificity::Hour.parse_str(&str, &mut None)?, date);
                 }
             }
             Ok::<_, DateParseError>(())
@@ -403,7 +451,7 @@ mod tests {
     #[test]
     fn test_minute_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
                 .unwrap()
                 .and_hms_opt(15, 30, 00)
                 .unwrap()];
@@ -418,10 +466,7 @@ mod tests {
                 for fmt in fmts {
                     let str = date.format(fmt).to_string();
                     dbg!(&str);
-                    assert_eq!(
-                        DateSpecificity::Minute.parse_str(&str, &mut None)?,
-                        date.into()
-                    );
+                    assert_eq!(DateSpecificity::Minute.parse_str(&str, &mut None)?, date);
                 }
             }
             Ok::<_, DateParseError>(())
@@ -435,7 +480,7 @@ mod tests {
     #[test]
     fn test_second_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
                 .unwrap()
                 .and_hms_milli_opt(15, 30, 59, 0)
                 .unwrap()];
@@ -450,10 +495,7 @@ mod tests {
                 for fmt in fmts {
                     let str = date.format(fmt).to_string();
                     dbg!(&str);
-                    assert_eq!(
-                        DateSpecificity::Second.parse_str(&str, &mut None)?,
-                        date.into()
-                    );
+                    assert_eq!(DateSpecificity::Second.parse_str(&str, &mut None)?, date);
                 }
             }
             Ok::<_, DateParseError>(())
@@ -467,7 +509,7 @@ mod tests {
     #[test]
     fn test_millisecond_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 07, 01)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
                 .unwrap()
                 .and_hms_milli_opt(15, 30, 59, 500)
                 .unwrap()];
@@ -484,7 +526,7 @@ mod tests {
                     dbg!(&str);
                     assert_eq!(
                         DateSpecificity::Millisecond.parse_str(&str, &mut None)?,
-                        date.into()
+                        date
                     );
                 }
             }
