@@ -169,19 +169,5 @@ describe('Interaction with EditorController', () => {
       'newTimeOfLastRun'
     );
   });
-
-  it('doesnt set anything if callback returns null', () => {
-    const callback = withControllerSideEffects(controller, () => undefined);
-
-    expect(controller.children[FIRST_TAB_INDEX].children[0].timeOfLastRun).toBe(
-      'oldTimeOfLastRun'
-    );
-
-    callback(integrationBlock);
-
-    expect(controller.children[FIRST_TAB_INDEX].children[0].timeOfLastRun).toBe(
-      'oldTimeOfLastRun'
-    );
-  });
 });
 

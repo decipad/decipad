@@ -87,23 +87,19 @@ export const renameResultInComputer =
 
 export const withControllerSideEffects = (
   controller: EditorController,
-  callback: (block: IntegrationTypes.IntegrationBlock) => string | undefined
-): ((block: IntegrationTypes.IntegrationBlock) => string | undefined) => {
+  callback: (block: IntegrationTypes.IntegrationBlock) => string
+): ((block: IntegrationTypes.IntegrationBlock) => string) => {
   return (block) => {
     const timeOfLastRun = callback(block);
 
-    if (timeOfLastRun == null) {
-      return;
+    if (timeOfLastRun === block.timeOfLastRun) {
+      return timeOfLastRun;
     }
 
     const entry = controller.findNodeEntryById(block.id);
     assert(entry != null, 'dont expect entry to be null.');
 
     const [, path] = entry;
-
-    if (timeOfLastRun === block.timeOfLastRun) {
-      return timeOfLastRun;
-    }
 
     controller.apply({
       type: 'set_node',
@@ -119,7 +115,7 @@ export const withControllerSideEffects = (
 export const withComputerCacheIntegration = (
   notebookId: string,
   computer: Computer
-): ((block: IntegrationTypes.IntegrationBlock) => string | undefined) => {
+): ((block: IntegrationTypes.IntegrationBlock) => string) => {
   let hasTriedCache = false;
 
   const blocksToProcess = new Map<string, IntegrationTypes.IntegrationBlock>();
@@ -142,7 +138,7 @@ export const withComputerCacheIntegration = (
   return (block: IntegrationTypes.IntegrationBlock) => {
     if (!hasTriedCache) {
       blocksToProcess.set(block.id, block);
-      return block.timeOfLastRun ?? undefined;
+      return block.timeOfLastRun ?? Date.now().toString();
     }
 
     if (block.timeOfLastRun == null && hasValidResult(computer, block.id)) {
@@ -150,7 +146,7 @@ export const withComputerCacheIntegration = (
       // Let's check if we have a valid result. If so, we
       // shouldn't re-import.
 
-      return;
+      return Date.now().toString();
     }
 
     pushIntegration(notebookId, computer, block);
@@ -165,9 +161,7 @@ type IntegrationManagerReturn = {
 };
 
 export const createIntegrationManager = (
-  insertIntegration: (
-    block: IntegrationTypes.IntegrationBlock
-  ) => string | undefined,
+  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => string,
   renameIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
   deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
 ): IntegrationManagerReturn => {
@@ -190,11 +184,9 @@ export const createIntegrationManager = (
         return;
       }
 
-      if (lastRanTime !== block.timeOfLastRun) {
+      if (lastRanTime !== block.timeOfLastRun || block.timeOfLastRun == null) {
         const timeOfLastRun = insertIntegration(block);
-        if (timeOfLastRun != null) {
-          integrationIdToLastRanTime.set(block.id, timeOfLastRun);
-        }
+        integrationIdToLastRanTime.set(block.id, timeOfLastRun);
 
         if (lastSeenName !== blockName) {
           integrationIdToName.set(block.id, blockName);
