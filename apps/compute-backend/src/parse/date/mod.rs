@@ -83,7 +83,6 @@ impl<'a> From<&'a Cow<'a, str>> for DateMemo<'a> {
 }
 fn parse_tz(a: &str) -> Option<i32> {
     let (sign, rest) = a.split_at_checked(1)?;
-    dbg!(sign);
     let negative = match sign {
         "+" => false,
         "-" => true,
@@ -99,7 +98,6 @@ fn parse_tz(a: &str) -> Option<i32> {
         let mult = 60_u32.pow(2 - i as u32);
         let amt: u32 = part.parse().ok()?;
         sum += amt * mult;
-        dbg!(i, part, mult, amt);
     }
     Some(match negative {
         true => -(sum as i32),
