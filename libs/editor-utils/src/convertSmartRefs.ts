@@ -97,6 +97,7 @@ const handleSmartRefNode = (
   idsToNames: [VarAndCol, VarAndCol][]
 ) => {
   const curName = find(idsToNames, node.blockId, node.columnId ?? undefined);
+  console.log('curName', curName);
   if (
     !curName ||
     node.columnId ===

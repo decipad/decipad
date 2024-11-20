@@ -1,0 +1,16 @@
+@top Program { statement* }
+
+statement {
+  Identifier "=" Expression ";"
+}
+
+Expression {
+  Number | Identifier
+}
+
+@tokens {
+  Identifier { std.asciiLetter std.digit+ }
+  Number { std.digit+ }
+  "=" "="
+  ";" ";"
+}

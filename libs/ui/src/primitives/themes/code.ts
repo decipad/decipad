@@ -74,15 +74,15 @@ export const deciDarkThemeInit = deciCodeThemeInit;
 export const deciCodeTheme = deciCodeThemeInit();
 
 export const defaultMaterialLight: CreateThemeOptions['settings'] = {
-  background: '#FAFAFA',
+  background: 'transparent',
   foreground: '#90A4AE',
   caret: '#272727',
   selection: '#80CBC440',
-  selectionMatch: '#FAFAFA',
+  selectionMatch: '#FAFAFA50',
   gutterBackground: '#FAFAFA',
   gutterForeground: '#90A4AE',
   gutterBorder: 'transparent',
-  lineHighlight: '#CCD7DA50',
+  lineHighlight: '#CCD7DA20',
 };
 
 export const deciLightThemeInit = (options?: Partial<CreateThemeOptions>) => {

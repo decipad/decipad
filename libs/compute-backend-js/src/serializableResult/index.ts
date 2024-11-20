@@ -132,7 +132,7 @@ const deserializeUint8ArrayToBigInt = (
   return value;
 };
 
-const serializeDeciNumber = (
+export const serializeDeciNumber = (
   deciNumber: DeciNumber
 ): [Uint8Array, Uint8Array] => {
   const { s, n = 1n, d = 1n, infinite = false } = deciNumber;

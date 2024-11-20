@@ -94,6 +94,7 @@ import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
 import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
 import { createVariableDefPlugin } from '@decipad/editor-components';
+import { createCodeBlockPlugin } from '@udecode/plate-code-block';
 
 interface PluginOptions {
   computer: Computer;
@@ -111,6 +112,7 @@ export const plugins = ({
       // basic blocks
       createParagraphPlugin(),
       createBlockquotePlugin(),
+      createCodeBlockPlugin(),
       createHeadingPlugin({ options: { levels: 3 } }),
       createListPlugin(),
 

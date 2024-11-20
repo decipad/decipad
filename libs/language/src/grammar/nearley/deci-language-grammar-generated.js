@@ -7,7 +7,7 @@ function id(x) {
 /* eslint-disable */
 import { tokenizer } from '../tokenizer';
 
-const initialReservedWords = new Set([
+export const initialReservedWords = new Set([
   'in',
   'as',
   'to',
@@ -38,7 +38,7 @@ const initialReservedWords = new Set([
   'smooth',
 ]);
 
-const monthStrings = new Set([
+export const monthStrings = new Set([
   'Jan',
   'January',
   'Feb',
