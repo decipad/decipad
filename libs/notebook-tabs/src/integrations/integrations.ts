@@ -32,6 +32,7 @@ const pushIntegration = (
   });
 
   runner.import(computer);
+  runner.clean();
 };
 
 export const withComputerCacheIntegration = (
