@@ -286,7 +286,7 @@ export const DraftFilterForm = ({
     });
 
     closeForm();
-  }, [filter, setDraftFilter, controller, computer.getVarResult$]);
+  }, [filter, controller, computer.getVarResult$, closeForm]);
 
   switch (types[`${filter.integrationName}.${filter.columnName}`]?.kind) {
     case 'date':

@@ -118,7 +118,6 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
         value: filter.value.toString(),
       };
     case 'date':
-      filter.value;
       return {
         filterName: filter.filterName,
         columnId: filter.columnId,
