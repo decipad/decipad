@@ -101,6 +101,10 @@ export const withControllerSideEffects = (
 
     const [, path] = entry;
 
+    if (timeOfLastRun === block.timeOfLastRun) {
+      return timeOfLastRun;
+    }
+
     controller.apply({
       type: 'set_node',
       properties: omit(block, 'children'),
@@ -138,7 +142,7 @@ export const withComputerCacheIntegration = (
   return (block: IntegrationTypes.IntegrationBlock) => {
     if (!hasTriedCache) {
       blocksToProcess.set(block.id, block);
-      return;
+      return block.timeOfLastRun ?? undefined;
     }
 
     if (block.timeOfLastRun == null && hasValidResult(computer, block.id)) {
@@ -175,7 +179,7 @@ export const createIntegrationManager = (
       debugger;
 
       const lastRanTime = integrationIdToLastRanTime.get(block.id);
-      const lastSeenName = integrationIdToLastRanTime.get(block.id);
+      const lastSeenName = integrationIdToName.get(block.id);
 
       const blockName = getNodeString(block.children[0]);
 
