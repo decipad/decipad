@@ -3,12 +3,12 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { assert, timeout } from '@decipad/utils';
-import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 import {
   pushResultNameChange,
   pushResultToComputer,
 } from '@decipad/computer-utils';
-import { Result } from '@decipad/language-interfaces';
+import { omit } from 'lodash';
+import { EditorController } from '../EditorController';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -85,10 +85,37 @@ export const renameResultInComputer =
     });
   };
 
+export const withControllerSideEffects = (
+  controller: EditorController,
+  callback: (block: IntegrationTypes.IntegrationBlock) => string | undefined
+): ((block: IntegrationTypes.IntegrationBlock) => string | undefined) => {
+  return (block) => {
+    const timeOfLastRun = callback(block);
+
+    if (timeOfLastRun == null) {
+      return;
+    }
+
+    const entry = controller.findNodeEntryById(block.id);
+    assert(entry != null, 'dont expect entry to be null.');
+
+    const [, path] = entry;
+
+    controller.apply({
+      type: 'set_node',
+      properties: omit(block, 'children'),
+      newProperties: { ...omit(block, 'children'), timeOfLastRun },
+      path,
+    });
+
+    return timeOfLastRun;
+  };
+};
+
 export const withComputerCacheIntegration = (
   notebookId: string,
   computer: Computer
-) => {
+): ((block: IntegrationTypes.IntegrationBlock) => string | undefined) => {
   let hasTriedCache = false;
 
   const blocksToProcess = new Map<string, IntegrationTypes.IntegrationBlock>();
@@ -99,11 +126,9 @@ export const withComputerCacheIntegration = (
     .finally(() => {
       for (const block of blocksToProcess.values()) {
         if (hasValidResult(computer, block.id)) {
-          console.log('skipping integration');
           continue;
         }
 
-        console.log('push integration after cache');
         pushIntegration(notebookId, computer, block);
       }
 
@@ -116,8 +141,17 @@ export const withComputerCacheIntegration = (
       return;
     }
 
-    console.log('new integration!');
+    if (block.timeOfLastRun == null && hasValidResult(computer, block.id)) {
+      // This is the first time the block has been inserted.
+      // Let's check if we have a valid result. If so, we
+      // shouldn't re-import.
+
+      return;
+    }
+
     pushIntegration(notebookId, computer, block);
+
+    return Date.now().toString();
   };
 };
 
@@ -127,29 +161,50 @@ type IntegrationManagerReturn = {
 };
 
 export const createIntegrationManager = (
-  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
+  insertIntegration: (
+    block: IntegrationTypes.IntegrationBlock
+  ) => string | undefined,
   renameIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
   deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
 ): IntegrationManagerReturn => {
   const integrationIdToLastRanTime = new Map<string, string>();
+  const integrationIdToName = new Map<string, string>();
 
   return {
     insertIntegration(block: IntegrationTypes.IntegrationBlock) {
-      if (block.timeOfLastRun == null) {
-        // This isn't the place to set a time. We leave that up to normalizers.
-        return;
-      }
+      debugger;
 
       const lastRanTime = integrationIdToLastRanTime.get(block.id);
-      if (lastRanTime === block.timeOfLastRun) {
-        renameIntegration(block);
+      const lastSeenName = integrationIdToLastRanTime.get(block.id);
+
+      const blockName = getNodeString(block.children[0]);
+
+      if (
+        lastRanTime === block.timeOfLastRun &&
+        lastSeenName === getNodeString(block.children[0])
+      ) {
         return;
       }
 
-      integrationIdToLastRanTime.set(block.id, block.timeOfLastRun);
+      if (lastRanTime !== block.timeOfLastRun) {
+        const timeOfLastRun = insertIntegration(block);
+        if (timeOfLastRun != null) {
+          integrationIdToLastRanTime.set(block.id, timeOfLastRun);
+        }
 
-      insertIntegration(block);
+        if (lastSeenName !== blockName) {
+          integrationIdToName.set(block.id, blockName);
+        }
+
+        return;
+      }
+
+      if (lastSeenName !== blockName) {
+        renameIntegration(block);
+        integrationIdToName.set(block.id, blockName);
+      }
     },
+
     removeIntegration(block) {
       integrationIdToLastRanTime.delete(block.id);
 

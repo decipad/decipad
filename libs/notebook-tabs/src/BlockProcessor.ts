@@ -25,7 +25,9 @@ import {
   removeFromComputer,
   renameResultInComputer,
   withComputerCacheIntegration,
+  withControllerSideEffects,
 } from './integrations';
+import { EditorController } from './EditorController';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -55,7 +57,10 @@ export class BlockProcessor {
     this.DirtyBlocksSet = new Map();
 
     const { insertIntegration, removeIntegration } = createIntegrationManager(
-      withComputerCacheIntegration(notebookId, computer),
+      withControllerSideEffects(
+        rootEditor as EditorController,
+        withComputerCacheIntegration(notebookId, computer)
+      ),
       renameResultInComputer(notebookId, computer),
       removeFromComputer(computer)
     );
