@@ -23,6 +23,7 @@ import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
   removeFromComputer,
+  renameResultInComputer,
   withComputerCacheIntegration,
 } from './integrations';
 
@@ -55,6 +56,7 @@ export class BlockProcessor {
 
     const { insertIntegration, removeIntegration } = createIntegrationManager(
       withComputerCacheIntegration(notebookId, computer),
+      renameResultInComputer(notebookId, computer),
       removeFromComputer(computer)
     );
 

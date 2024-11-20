@@ -9,12 +9,14 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         blockIds.push(block.id);
       },
+      () => {},
       () => {}
     );
 
     insertIntegration({
       id: 'my-block-id',
       timeOfLastRun: Date.now().toString(),
+      children: [{ text: 'name' }],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
@@ -27,6 +29,7 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         blockIds.push(block.id);
       },
+      () => {},
       () => {}
     );
 
@@ -37,12 +40,14 @@ describe('Inserting / Updating intergrations', () => {
     insertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
+      children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
 
     insertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
+      children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
   });
@@ -54,6 +59,7 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         blockIds.push(block.id);
       },
+      () => {},
       () => {}
     );
 
@@ -71,9 +77,46 @@ describe('Inserting / Updating intergrations', () => {
     insertIntegration({
       id: 'my-block-id',
       timeOfLastRun: newDate.toString(),
+      children: [{ text: 'name' }],
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id', 'my-block-id']);
+  });
+
+  it('can rename the integration', () => {
+    const blockIds: Array<string> = [];
+    const renamingBlockIds: Array<string> = [];
+
+    const { insertIntegration } = createIntegrationManager(
+      (block) => {
+        blockIds.push(block.id);
+      },
+      (block) => {
+        renamingBlockIds.push(block.id);
+      },
+      () => {}
+    );
+
+    // Run it once to get the Map inside `createIntegrationManager` up to date.
+    const date = Date.now();
+
+    insertIntegration({
+      id: 'my-block-id',
+      timeOfLastRun: date.toString(),
+      children: [{ text: 'name' }],
+    } as any);
+
+    expect(renamingBlockIds).toMatchObject([]);
+    expect(blockIds).toMatchObject(['my-block-id']);
+
+    insertIntegration({
+      id: 'my-block-id',
+      timeOfLastRun: date.toString(),
+      children: [{ text: 'new-name' }],
+    } as any);
+
+    expect(blockIds).toMatchObject(['my-block-id']);
+    expect(renamingBlockIds).toMatchObject(['my-block-id']);
   });
 });
 
