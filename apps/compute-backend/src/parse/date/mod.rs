@@ -1,9 +1,6 @@
-use std::{borrow::Cow, convert::TryFrom as _};
+use std::borrow::Cow;
 
-use chrono::{
-    format::{Fixed, Parsed},
-    FixedOffset, Month, NaiveDate, NaiveDateTime, Utc,
-};
+use chrono::{FixedOffset, NaiveDate, NaiveDateTime};
 
 mod month;
 

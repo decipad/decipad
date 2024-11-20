@@ -1,3 +1,7 @@
+use std::convert::TryFrom as _;
+
+use chrono::{format::Parsed, Month};
+
 use super::*;
 
 impl DateSpecificity {
@@ -22,7 +26,7 @@ impl DateSpecificity {
             .iter()
             .enumerate()
             .filter(|(_, s)| s.len() == 4)
-            .find_map(|(i, part)| i32::from_str_radix(part, 10).ok().map(|year| (i, year)))
+            .find_map(|(i, part)| part.parse::<i32>().ok().map(|year| (i, year)))
         else {
             return Err(DateParseError::InvalidInput(
                 *self,
@@ -48,23 +52,20 @@ impl DateSpecificity {
             ))?;
         dbg!(month);
 
-        let month = u8::from_str_radix(month, 10)
+        let month = month
+            .parse::<u8>()
             // first we try parse the month as a number
             .map(|m| {
                 dbg!("got month u8", m);
                 Month::try_from(m).map_err(|e| e.into())
             })
             // otherwise we try parse it as a month string ("June", etc.)
-            .unwrap_or_else(|_| {
-                month
-                    .parse::<Month>()
-                    .map_err(|e| Into::<DateParseError>::into(e))
-            })?;
+            .unwrap_or_else(|_| month.parse::<Month>().map_err(Into::<DateParseError>::into))?;
         // then we check that the final month/year is possible
         let mut parsed = Parsed::new();
         parsed.set_day(1)?;
         parsed.set_year(year as _)?;
         parsed.set_month(month.number_from_month() as _)?;
-        return Ok(parsed.to_naive_date()?.into());
+        Ok(parsed.to_naive_date()?.into())
     }
 }
