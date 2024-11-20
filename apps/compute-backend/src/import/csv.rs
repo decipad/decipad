@@ -105,10 +105,7 @@ impl Csv {
                                 let out = specificity
                                     .parse_str(value, &mut memo)
                                     .map(|date| (DeciDate(Some(date), specificity).into()))
-                                    .unwrap_or_else(|e| {
-                                        log!("failed to parse date: {e:?}");
-                                        DeciResult::TypeError
-                                    });
+                                    .unwrap_or_else(|_| DeciResult::TypeError);
                                 out
                             })
                             .collect(),
