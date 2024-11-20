@@ -56,7 +56,7 @@ export class BlockProcessor {
     this.integrationProcessor = createIntegrationManager(
       notebookId,
       computer,
-      withComputerCacheIntegration(computer)
+      withComputerCacheIntegration(notebookId, computer)
     );
 
     this.DebouncedComputeCompute = debounce(

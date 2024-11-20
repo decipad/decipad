@@ -6,44 +6,71 @@ import { timeout } from '@decipad/utils';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
-export const withComputerCacheIntegration = (computer: Computer) => {
+const hasValidResult = (computer: Computer, resultId: string): boolean => {
+  const result = computer.getBlockIdResult(resultId);
+
+  return result != null && result.type === 'computer-result';
+};
+
+const pushIntegration = (
+  notebookId: string,
+  computer: Computer,
+  block: IntegrationTypes.IntegrationBlock
+): void => {
+  const variableName = getNodeString(block.children[0]);
+  const { id, typeMappings } = block;
+
+  const runner = getRunner({
+    id,
+    computer,
+    notebookId,
+    integration: block,
+    integrationType: undefined,
+    name: variableName,
+    types: typeMappings,
+    filters: [], // TODO
+  });
+
+  runner.import(computer);
+};
+
+export const withComputerCacheIntegration = (
+  notebookId: string,
+  computer: Computer
+) => {
   let hasTriedCache = false;
+
+  const blocksToProcess = new Map<string, IntegrationTypes.IntegrationBlock>();
 
   computer
     .waitForTriedCache()
     .then(() => timeout(WAIT_BEFORE_CHECKING_RESULT))
     .finally(() => {
+      for (const block of blocksToProcess.values()) {
+        if (hasValidResult(computer, block.id)) {
+          console.log('skipping integration');
+          continue;
+        }
+
+        console.log('push integration after cache');
+        pushIntegration(notebookId, computer, block);
+      }
+
       hasTriedCache = true;
     });
 
   return (
     notebookId: string,
     computer: Computer,
-    integrationBlock: IntegrationTypes.IntegrationBlock
+    block: IntegrationTypes.IntegrationBlock
   ) => {
-    debugger;
-    const result = computer.getBlockIdResult(integrationBlock.id);
-
-    if (!hasTriedCache && result != null && result.type === 'computer-result') {
-      // Computer either hasn't tried cache, or we have a correct result.
+    if (!hasTriedCache) {
+      blocksToProcess.set(block.id, block);
       return;
     }
 
-    const variableName = getNodeString(integrationBlock.children[0]);
-    const { id, typeMappings } = integrationBlock;
-
-    const runner = getRunner({
-      id,
-      computer,
-      notebookId,
-      integration: integrationBlock,
-      integrationType: undefined,
-      name: variableName,
-      types: typeMappings,
-      filters: [], // TODO
-    });
-
-    runner.import(computer);
+    console.log('new integration!');
+    pushIntegration(notebookId, computer, block);
   };
 };
 

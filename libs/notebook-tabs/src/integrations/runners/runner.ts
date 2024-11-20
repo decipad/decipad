@@ -7,7 +7,8 @@ import { Computer } from '@decipad/computer-interfaces';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { filterExpression } from '@decipad/editor-language-elements';
 import { Filter, SimpleTableCellType } from '@decipad/editor-types';
-import { astNode, hydrateType, Unknown } from '@decipad/remote-computer';
+import { astNode, hydrateType } from '@decipad/remote-computer';
+import { Unknown } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import {
   IntegrationTypes,
