@@ -8,7 +8,6 @@ import { Subject, filter } from 'rxjs';
 import type {
   EElement,
   ENode,
-  PlateEditor,
   TDescendant,
   TEditor,
   TInsertNodeOperation,
@@ -44,6 +43,7 @@ import {
   ELEMENT_TITLE,
   TopLevelValue,
   ELEMENT_LAYOUT,
+  RootEditor,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -120,7 +120,7 @@ export class EditorController implements RootEditorController {
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
-  private mirrorEditor: PlateEditor<NotebookValue>;
+  private mirrorEditor: RootEditor;
 
   public dataTabEditor: DataTabEditor;
 
@@ -187,7 +187,7 @@ export class EditorController implements RootEditorController {
     return titleEditor;
   }
 
-  private createMirrorEditor(): PlateEditor<NotebookValue> {
+  private createMirrorEditor(): RootEditor {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: [],
     });
@@ -524,7 +524,10 @@ export class EditorController implements RootEditorController {
       // @note the title editor doesn't need to be translated down. Hence
       // the ternary for this check.
       //
-      this.apply({
+      // @note we use `unguardedApply` so we don't send out duplicate operations
+      // to docsync
+      //
+      this.unguardedApply({
         type: 'insert_node',
         path: op.newPath,
         node: nodeToMove as TDescendant,
@@ -532,7 +535,7 @@ export class EditorController implements RootEditorController {
         FROM_MIRROR: true,
       });
 
-      this.apply({
+      this.unguardedApply({
         type: 'remove_node',
         path: op.path,
         node: nodeToMove as TDescendant,
@@ -1031,6 +1034,7 @@ export class EditorController implements RootEditorController {
     editor.tabName = tabName;
     editor.icon = tabIcon;
     editor.isHidden = tabIsHidden;
+    editor.rootEditor = this.mirrorEditor;
 
     return editor as MyTabEditor;
   }
