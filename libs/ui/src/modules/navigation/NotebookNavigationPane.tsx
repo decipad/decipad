@@ -16,7 +16,7 @@ import { useCreateNotebookMutation } from '@decipad/graphql-client';
 import { NotebookNavigationPaneProps } from './types';
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
-import { initNewDocument } from '../../../../docsync/src';
+import { initNewDocument } from '@decipad/docsync';
 
 export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
   sections,
