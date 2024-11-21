@@ -1,5 +1,5 @@
 import { Computer } from '@decipad/computer-interfaces';
-import { IntegrationTypes } from '@decipad/editor-types';
+import { Filter, IntegrationTypes } from '@decipad/editor-types';
 import { getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { assert, timeout } from '@decipad/utils';
@@ -9,6 +9,7 @@ import {
 } from '@decipad/computer-utils';
 import { omit } from 'lodash';
 import { EditorController } from '../EditorController';
+import DeciNumber from '@decipad/number';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -24,7 +25,14 @@ const pushIntegration = (
   block: IntegrationTypes.IntegrationBlock
 ): void => {
   const variableName = getNodeString(block.children[0]);
-  const { id, typeMappings } = block;
+  const { id, typeMappings, filters } = block;
+
+  const hydratedFilters = (filters ?? []).map((filter): Filter => {
+    if (filter.type === 'number') {
+      return { ...filter, value: new DeciNumber(filter.value) };
+    }
+    return filter;
+  });
 
   const runner = getRunner({
     id,
@@ -34,7 +42,7 @@ const pushIntegration = (
     integrationType: undefined,
     name: variableName,
     types: typeMappings,
-    filters: [], // TODO
+    filters: hydratedFilters,
   });
 
   runner.import(computer);
@@ -170,8 +178,6 @@ export const createIntegrationManager = (
 
   return {
     insertIntegration(block: IntegrationTypes.IntegrationBlock) {
-      debugger;
-
       const lastRanTime = integrationIdToLastRanTime.get(block.id);
       const lastSeenName = integrationIdToName.get(block.id);
 
