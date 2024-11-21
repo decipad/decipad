@@ -59,4 +59,3 @@ const Wrapper = styled.div({
     border: `1px solid ${cssVar('borderDefault')}`,
   },
 });
-

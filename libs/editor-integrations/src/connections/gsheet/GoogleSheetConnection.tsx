@@ -74,4 +74,3 @@ const InputsWrapper = styled.section({
   alignItems: 'stretch',
   gap: '8px',
 });
-

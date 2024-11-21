@@ -62,4 +62,3 @@ export type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
-

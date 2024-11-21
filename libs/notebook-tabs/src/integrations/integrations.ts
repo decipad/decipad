@@ -210,6 +210,7 @@ export const createIntegrationManager = (
 
     removeIntegration(block) {
       integrationIdToLastRanTime.delete(block.id);
+      integrationIdToName.delete(block.id);
 
       deleteIntegration(block);
     },

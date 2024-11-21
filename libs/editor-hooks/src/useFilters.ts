@@ -103,4 +103,3 @@ export const useFilters = (
 
   return { hasIntegrations, filters, deleteFilter };
 };
-

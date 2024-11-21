@@ -124,4 +124,3 @@ export const NotionPrivateDatabases: FC<ConnectionProps> = (props) => {
 
   return <NotionPrivateDatabasesSelector {...props} />;
 };
-

@@ -138,4 +138,3 @@ describe('Integrations between BlockProcessor and EditorController', () => {
     });
   });
 });
-

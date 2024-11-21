@@ -169,4 +169,3 @@ export const useResponsiveRunner = (opts: RunnerFactoryParams) => {
     opts.notebookId,
   ]);
 };
-

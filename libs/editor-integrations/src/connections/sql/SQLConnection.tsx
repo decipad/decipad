@@ -156,4 +156,3 @@ const SQLConnectionWrapper = styled.div({
     display: 'contents',
   },
 });
-

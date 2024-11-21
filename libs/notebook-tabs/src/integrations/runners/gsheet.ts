@@ -154,4 +154,3 @@ const parseRange = (
 
   return [startCoords, endCoords];
 };
-

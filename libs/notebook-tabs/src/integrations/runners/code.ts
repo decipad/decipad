@@ -130,4 +130,3 @@ export class CodeRunner extends Runner<T, O> {
     this.worker.kill();
   }
 }
-
