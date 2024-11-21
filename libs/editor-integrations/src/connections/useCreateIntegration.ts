@@ -137,7 +137,7 @@ export const useConcreteIntegration = (
 
         logSub.unsubscribe();
       });
-  }, [queries, runner, toast, externalData]);
+  }, [queries, runner, toast, externalData, computer]);
 
   useEffect(() => {
     runner.name = varName;
@@ -175,7 +175,7 @@ export const useConcreteIntegration = (
       runner.setTypes(types);
       runner.import(computer);
     }
-  }, [type, runner, props.integrationBlock]);
+  }, [type, runner, props.integrationBlock, computer]);
 
   //
   // If we are creating an integration and the user decides to
