@@ -151,19 +151,18 @@ export class BlockProcessor {
     blocksToRemoveIds: Array<string>
   ): void {
     blocksToProcess
+      .filter(isElement)
       .filter(
         (block): block is IntegrationTypes.IntegrationBlock =>
-          (block as any).type === ELEMENT_INTEGRATION
+          block.type === ELEMENT_INTEGRATION
       )
       .forEach(this.insertIntegration);
 
     const blocksToRemove = blocksToRemoveIds
-      .filter(isElement)
       .map((id) => this.rootEditor.findNodeById(id))
       .filter((block): block is EElement<NotebookValue> => block != null);
 
     blocksToRemove
-      .filter(isElement)
       .filter(
         (block): block is IntegrationTypes.IntegrationBlock =>
           block.type === ELEMENT_INTEGRATION

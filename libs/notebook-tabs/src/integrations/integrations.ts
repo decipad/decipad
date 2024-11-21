@@ -88,7 +88,7 @@ export const renameResultInComputer =
               : ([t.desiredName, name] as const)
           )
           .filter((i): i is [string, string] => i != null)
-          .filter(([name, id]) => ({ [name]: id }))
+          .map(([name, id]) => [{ [name]: id }])
       ),
     });
   };
