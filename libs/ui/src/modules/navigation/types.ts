@@ -41,7 +41,6 @@ export type SectionContentProps = Readonly<{
   readonly sections: Section[];
 }>;
 
-
 export type NumberCatalogPaneProps = Readonly<{
   readonly numberCatalog: ReactNode;
   readonly toggleAddNewVariable: () => void;

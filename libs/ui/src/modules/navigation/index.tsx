@@ -58,9 +58,20 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         />
       </div>
       <StyledSplitPane direction="vertical" autoSaveId="leftSideBar">
-        <NotebookNavigationPane sections={sections} workspaceId={workspaceId} notebooks={notebooks} notebookId={notebookId} workspaces={workspaces} actions={actions} onDuplicate={onDuplicate} />
+        <NotebookNavigationPane
+          sections={sections}
+          workspaceId={workspaceId}
+          notebooks={notebooks}
+          notebookId={notebookId}
+          workspaces={workspaces}
+          actions={actions}
+          onDuplicate={onDuplicate}
+        />
         <ResizableDivider />
-        <NumberCatalogPane numberCatalog={numberCatalog} toggleAddNewVariable={toggleAddNewVariable} />
+        <NumberCatalogPane
+          numberCatalog={numberCatalog}
+          toggleAddNewVariable={toggleAddNewVariable}
+        />
       </StyledSplitPane>
     </Styled.NavigationSidebarWrapperStyles>
   );

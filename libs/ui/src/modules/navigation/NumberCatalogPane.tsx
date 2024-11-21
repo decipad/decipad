@@ -4,9 +4,7 @@ import { Tooltip } from '../../shared';
 import { ClientEventsContext } from '@decipad/client-events';
 import * as Styled from './styles';
 import styled from '@emotion/styled';
-import {
-  Panel
-} from 'react-resizable-panels';
+import { Panel } from 'react-resizable-panels';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { FC, useContext, useState } from 'react';
 import { NumberCatalogPaneProps } from './types';
@@ -56,8 +54,7 @@ export const NumberCatalogPane: FC<NumberCatalogPaneProps> = ({
         >
           <Styled.IconOuterWrapper>
             <Styled.IconWrapper>
-              {isNotebookDataExpanded && <CaretDown />}
-              {!isNotebookDataExpanded && <CaretRight />}
+              {isNotebookDataExpanded ? <CaretDown /> : <CaretRight />}
             </Styled.IconWrapper>
           </Styled.IconOuterWrapper>
           <Styled.NavigationTitle>Notebook Data</Styled.NavigationTitle>
@@ -71,4 +68,4 @@ export const NumberCatalogPane: FC<NumberCatalogPaneProps> = ({
       </Styled.ListWrapper>
     </SectionWrapper>
   );
-}
+};

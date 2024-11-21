@@ -10,9 +10,7 @@ import { NotebookNavigation } from './NotebookNavigation';
 import { SectionContent } from './SectionContent';
 import styled from '@emotion/styled';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
-import {
-  Panel
-} from 'react-resizable-panels';
+import { Panel } from 'react-resizable-panels';
 import { FC, useState } from 'react';
 import { useCreateNotebookMutation } from '@decipad/graphql-client';
 import { NotebookNavigationPaneProps } from './types';
@@ -110,8 +108,7 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
         >
           <Styled.IconOuterWrapper>
             <Styled.IconWrapper>
-              {isNavigationExpanded && <CaretDown />}
-              {!isNavigationExpanded && <CaretRight />}
+              {isNavigationExpanded ? <CaretDown /> : <CaretRight />}
             </Styled.IconWrapper>
           </Styled.IconOuterWrapper>
           <Styled.NavigationTitle>Navigation</Styled.NavigationTitle>
@@ -182,5 +179,5 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
         </Styled.ListWrapper>
       )}
     </SectionWrapper>
-  )
-}
+  );
+};
