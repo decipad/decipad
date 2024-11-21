@@ -100,7 +100,7 @@ describe('Inserting / Updating intergrations', () => {
     const { insertIntegration } = createIntegrationManager(
       (block) => {
         blockIds.push(block.id);
-        return Date.now().toString();
+        return block.timeOfLastRun!;
       },
       (block) => {
         renamingBlockIds.push(block.id);
@@ -109,7 +109,7 @@ describe('Inserting / Updating intergrations', () => {
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
-    const date = Date.now();
+    const date = Date.now() - 1000;
 
     insertIntegration({
       id: 'my-block-id',
