@@ -140,6 +140,7 @@ export const withComputerCacheIntegration = (
         pushIntegration(notebookId, computer, block);
       }
 
+      blocksToProcess.clear();
       hasTriedCache = true;
     });
 
