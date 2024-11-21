@@ -154,9 +154,10 @@ export const Notebook: FC = memo(() => {
       isFlagEnabled('NAV_SIDEBAR') &&
       ['ADMIN', 'WRITE'].includes(
         notebookMetaData.getPadById.myPermissionType || ''
-      )
+      ) &&
+      !isEmbed
     );
-  }, [notebookMetaData]);
+  }, [isEmbed, notebookMetaData]);
 
   return (
     <NotebookErrorBoundary>
