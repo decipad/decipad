@@ -40,3 +40,19 @@ export type SectionContentProps = Readonly<{
   readonly notebookId: string;
   readonly sections: Section[];
 }>;
+
+
+export type NumberCatalogPaneProps = Readonly<{
+  readonly numberCatalog: ReactNode;
+  readonly toggleAddNewVariable: () => void;
+}>;
+
+export type NotebookNavigationPaneProps = Readonly<{
+  readonly sections: Section[];
+  readonly workspaceId?: string;
+  readonly notebooks?: Notebook[] | null;
+  readonly notebookId: string;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  readonly actions: NotebookMetaActionsReturn;
+  readonly onDuplicate: (_: string) => void;
+}>;
