@@ -165,7 +165,7 @@ export class BlockProcessor {
     blocksToRemove
       .filter(
         (block): block is IntegrationTypes.IntegrationBlock =>
-          block.type === ELEMENT_INTEGRATION
+          (block as any).type === ELEMENT_INTEGRATION
       )
       .forEach(this.removeIntegration);
   }
