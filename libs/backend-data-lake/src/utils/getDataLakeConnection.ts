@@ -3,8 +3,8 @@ import tables from '@decipad/tables';
 import { BigQuery } from '@google-cloud/bigquery';
 import { datalake as datalakeConfig } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
-import { dataLakeId } from '../utils/dataLakeId';
-import { parseBigQueryCredentials } from '../utils/parseBigQueryCredentials';
+import { dataLakeId } from './dataLakeId';
+import { parseBigQueryCredentials } from './parseBigQueryCredentials';
 
 export const getDataLakeConnection = async (workspaceId: string) => {
   const data = await tables();
@@ -17,7 +17,7 @@ export const getDataLakeConnection = async (workspaceId: string) => {
     throw notAcceptable(`Data lake for workspace ${workspaceId} is not ready`);
   }
   return new BigQuery({
-    credentials: parseBigQueryCredentials(getDefined(lake.credentials)),
+    credentials: parseBigQueryCredentials(getDefined(lake.credentials), true),
     projectId: datalakeConfig().rootCredentials.project_id,
   });
 };

@@ -2,27 +2,24 @@
 import { z } from 'zod';
 import { parseConnectionName } from '../utils/parseConnectionName';
 import { ensureNormalizedDestinations } from '../transforms/ensureNormalizedDestinations';
+import { parsing } from '../utils/parsing';
 
-const webhookSuccessfulSyncDataParser = z.object({
-  data: z.object({
-    connection: z.object({
-      id: z.string(),
-      name: z.string(),
-      url: z.string().url(),
+const webhookSuccessfulSyncDataParser = parsing(
+  z.object({
+    data: z.object({
+      connection: z.object({
+        name: z.string(),
+      }),
     }),
-  }),
-});
-
-export type WebhookSuccessfulSyncData = z.infer<
-  typeof webhookSuccessfulSyncDataParser
->;
+  })
+);
 
 export const processSuccessfulSyncNotification = async (
   body: Record<string, unknown>
 ) => {
   const {
     data: { connection },
-  } = webhookSuccessfulSyncDataParser.parse(body);
+  } = webhookSuccessfulSyncDataParser(body);
 
   console.warn('processSuccessfulSyncNotification', connection);
 
