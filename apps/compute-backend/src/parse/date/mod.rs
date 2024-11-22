@@ -108,34 +108,37 @@ fn parse_tz(a: &str) -> Option<i32> {
 impl DateSpecificity {
     // this is awful, we need notebook/csv level localization so we don't need to make assumptions
     // in ambiguous situations (01/04/1999 vs 04/01/1999)
+    //
+    // fmt strings also need to be in descending order of length,
+    // since it will eagerly try and match fmts in order, ignoring any remainder
     const DAY_FMTS: [&'static str; 12] = [
-        "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
-        "%m-%d-%Y", "%m-%e-%Y", "%B-%d-%Y", "%B-%e-%Y", // m/d/y
         "%d-%m-%Y", "%e-%m-%Y", "%d-%B-%Y", "%e-%B-%Y", // d/m/y
+        "%m-%d-%Y", "%m-%e-%Y", "%B-%d-%Y", "%B-%e-%Y", // m/d/y
+        "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
     ];
     const MINUTE_FMTS: [&'static str; 8] = [
-        "%H:%M", "%k:%m", "%H%M", "%k%m", // 24 hr
         "%I:%M-%P", "%l:%m-%P", "%I%M-%P", "%l%m-%P", // 12 hr
+        "%H:%M", "%k:%m", "%H%M", "%k%m", // 24 hr
     ];
     const SECOND_FMTS: [&'static str; 8] = [
-        "%H:%M:%S",
-        "%k:%m:%S",
-        "%H%M%S",
-        "%k%m%S", // 24 hr
         "%I:%M:%S-%P",
         "%l:%m:%S-%P",
         "%I%M%S-%P",
         "%l%m%S-%P", // 12 hr
+        "%H:%M:%S",
+        "%k:%m:%S",
+        "%H%M%S",
+        "%k%m%S", // 24 hr
     ];
     const MILLI_FMTS: [&'static str; 8] = [
-        "%H:%M:%S%.f",
-        "%k:%m:%S%.f",
-        "%H%M%S%.f",
-        "%k%m%S%.f", // 24 hr
         "%I:%M:%S%.f-%P",
         "%l:%m:%S%.f-%P",
         "%I%M%S%.f-%P",
         "%l%m%S%.f-%P", // 12 hr
+        "%H:%M:%S%.f",
+        "%k:%m:%S%.f",
+        "%H%M%S%.f",
+        "%k%m%S%.f", // 24 hr
     ];
     pub fn parse_str<S: AsRef<str>>(
         &self,
@@ -257,7 +260,7 @@ impl DateSpecificity {
                     .and_hms_opt(hour?, 0, 0)
                     .ok_or(DateParseError::InvalidInput(*self, Some("invalid hour!")))?;
 
-                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::east_opt) {
                     ts = ts
                         .checked_sub_offset(tz)
                         .ok_or(DateParseError::InvalidInput(
@@ -289,7 +292,7 @@ impl DateSpecificity {
                             .ok_or(DateParseError::InvalidInput(*self, None)),
                     }?;
 
-                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::east_opt) {
                     ts = ts
                         .checked_sub_offset(tz)
                         .ok_or(DateParseError::InvalidInput(
@@ -322,7 +325,7 @@ impl DateSpecificity {
                     })
                     .ok_or(DateParseError::InvalidInput(*self, None))?;
 
-                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::west_opt) {
+                if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::east_opt) {
                     ts = ts
                         .checked_sub_offset(tz)
                         .ok_or(DateParseError::InvalidInput(
@@ -388,7 +391,7 @@ mod tests {
     #[test]
     fn test_day_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1).unwrap()];
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 21).unwrap()];
             let fmts = [
                 "%m-%d-%Y",
                 "%B %d %Y",
@@ -417,16 +420,16 @@ mod tests {
     #[test]
     fn test_hour_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 21)
                 .unwrap()
                 .and_hms_opt(15, 00, 00)
                 .unwrap()];
             let fmts = [
                 "%m-%d-%YT%H",
                 "%B %d %Y T %I %P",
-                "T%H %d %B/%Y",
-                "T%k %b-%d/%Y",
-                "T%I %p       %Y %m   %d",
+                "%d %B/%YT%H ",
+                "%b-%d/%YT%k ",
+                "     %Y %m   %dT%I %p  ",
             ];
             for date in dates {
                 for fmt in fmts {
@@ -446,7 +449,7 @@ mod tests {
     #[test]
     fn test_minute_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 21)
                 .unwrap()
                 .and_hms_opt(15, 30, 00)
                 .unwrap()];
@@ -473,9 +476,46 @@ mod tests {
         res.unwrap();
     }
     #[test]
+    fn test_minute_specific_parsing_with_timezone() {
+        let act = || {
+            let dates = [(
+                NaiveDate::from_ymd_opt(2001, 7, 21)
+                    .unwrap()
+                    .and_hms_opt(15, 30, 00)
+                    .unwrap(),
+                FixedOffset::east_opt((60 * 60) + (60 * 5)).unwrap(), // 1 hr 5 mins
+            )];
+            // AM/PM currently don't work
+            let fmts = [
+                "%m-%d-%Y %H:%M{TZ}",
+                // time before date w/ timezone also doesn't work currently
+                //"%H%M{TZ} %d %B/%Y",
+                //"%k:%M{TZ} %b-%d/%Y",
+            ];
+            for (date, tz) in dates {
+                for fmt in fmts {
+                    let str = date
+                        .format(&fmt.replace("{TZ}", &tz.to_string()))
+                        .to_string();
+                    dbg!(&str);
+                    assert_eq!(
+                        DateSpecificity::Minute.parse_str(&str, &mut None)?,
+                        date.checked_sub_offset(tz).expect("valid tz testcase")
+                    );
+                }
+            }
+            Ok::<_, DateParseError>(())
+        };
+        let res = act();
+        if let Err(ref act) = res {
+            eprintln!("\n{act}\n");
+        }
+        res.unwrap();
+    }
+    #[test]
     fn test_second_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 21)
                 .unwrap()
                 .and_hms_milli_opt(15, 30, 59, 0)
                 .unwrap()];
@@ -504,7 +544,7 @@ mod tests {
     #[test]
     fn test_millisecond_specific_parsing() {
         let act = || {
-            let dates = [NaiveDate::from_ymd_opt(2001, 7, 1)
+            let dates = [NaiveDate::from_ymd_opt(2001, 7, 21)
                 .unwrap()
                 .and_hms_milli_opt(15, 30, 59, 500)
                 .unwrap()];
