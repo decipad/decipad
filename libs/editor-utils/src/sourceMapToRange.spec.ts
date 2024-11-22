@@ -136,5 +136,94 @@ describe('Turns text + SmartRefs into ranges', () => {
       ]
     `);
   });
+
+  it('returns correct map with smart ref', () => {
+    expect(
+      sourceMapToRange([{ text: 'Foo=' }, smartRef('A'), { text: '+1' }])
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "anchor": {
+            "offset": 0,
+            "path": [
+              0,
+            ],
+          },
+          "focus": {
+            "offset": 3,
+            "path": [
+              0,
+            ],
+          },
+          "nodeType": "def",
+          "parentNodeType": "assign",
+        },
+        {
+          "anchor": {
+            "offset": 3,
+            "path": [
+              0,
+            ],
+          },
+          "focus": {
+            "offset": 4,
+            "path": [
+              0,
+            ],
+          },
+          "nodeType": "assign",
+          "parentNodeType": "assign",
+        },
+        {
+          "anchor": {
+            "offset": 0,
+            "path": [
+              1,
+            ],
+          },
+          "focus": {
+            "offset": 1,
+            "path": [
+              1,
+            ],
+          },
+          "nodeType": "ref",
+          "parentNodeType": "argument-list",
+        },
+        {
+          "anchor": {
+            "offset": 0,
+            "path": [
+              2,
+            ],
+          },
+          "focus": {
+            "offset": 1,
+            "path": [
+              2,
+            ],
+          },
+          "nodeType": "argument-list",
+          "parentNodeType": "function-call",
+        },
+        {
+          "anchor": {
+            "offset": 1,
+            "path": [
+              2,
+            ],
+          },
+          "focus": {
+            "offset": 2,
+            "path": [
+              2,
+            ],
+          },
+          "nodeType": "literal",
+          "parentNodeType": "argument-list",
+        },
+      ]
+    `);
+  });
 });
 
