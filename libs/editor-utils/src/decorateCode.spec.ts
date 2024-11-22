@@ -265,3 +265,10 @@ describe('decorateCode', () => {
     );
   });
 });
+
+// Foo = Ref + 1
+// 0123456789012 = 13 length
+// 0_2 4 6_8 0 1 = 5 tokens
+// ^0    ^1 ^2   = 3 length
+// 0123450120123 = lengths * 3
+//   6    3   4  = tokens lengths

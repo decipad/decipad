@@ -29,7 +29,12 @@ import {
 } from '@decipad/editor-types';
 import type { BasePoint } from 'slate';
 import { Path, Range } from 'slate';
-import { parseStatement } from '@decipad/remote-computer';
+import {
+  parseBlock,
+  parseBlockOrThrow,
+  parseStatement,
+  tokenize,
+} from '@decipad/remote-computer';
 import { isExprRef } from 'libs/computer/src/exprRefs';
 import { getVariableRanges } from './getVariableRanges';
 import type { RangeWithVariableInfo } from './getVariableRanges';
@@ -40,6 +45,7 @@ import { getCodeLineSource } from './getCodeLineSource';
 import { memoizeDecorateWithSelection } from './memoizeDecorate';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
 import { getTypeErrorRanges } from './getTypeErrorRanges';
+import { Block } from 'libs/language-interfaces/src/AST';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
@@ -48,6 +54,36 @@ interface SubNode {
   start: number;
   path: number[];
   length: number;
+}
+
+function findAstNodeTypeForToken(token: Token, astNode: Block) {
+  const tokenStart = token.offset;
+  const tokenEnd = token.offset + token.value.length - 1;
+
+  function traverse(
+    node: Block,
+    parent: Block | null = null
+  ): { node: Block | null; parent: Block | null } {
+    const nodeStart = node.start?.char;
+    const nodeEnd = node.end?.char;
+
+    // Check if the token is within the current node's range
+    if (tokenStart >= nodeStart && tokenEnd <= nodeEnd) {
+      // If the node has children, check them recursively
+      if (node.args && Array.isArray(node.args)) {
+        for (const child of node.args) {
+          const result = traverse(child, node);
+          if (result.node) return result;
+        }
+      }
+      // Return the current node and its parent
+      return { node, parent };
+    }
+    // Return null if the token is not within the node's range
+    return { node: null, parent: null };
+  }
+
+  return traverse(astNode);
 }
 
 const simpleRangeToSubNodeRange = (range: Range, subNodes: SubNode[]) => {
@@ -221,16 +257,82 @@ export const decorateCode = <
 
         const subNodes = subNodeCoords(entry as TNodeEntry<TElement>);
 
+        const fullSourceStrings = node.children.map((c) =>
+          isElementOfType(c, ELEMENT_SMART_REF)
+            ? String(c.lastSeenVariableName ?? '')
+            : getNodeString(c)
+        );
+        const fullSourceStringsOffsets = fullSourceStrings.reduce<number[]>(
+          (acc, s, i) => [...acc, (acc[i] ?? 0) + s.length],
+          []
+        );
+        console.log('fullSourceStringsOffsets :', fullSourceStringsOffsets);
+        console.log('fullSourceStrings.join() :', fullSourceStrings.join(''));
+
+        const fullSourceString = fullSourceStrings.join('');
+
+        const tokens = tokenize(fullSourceString);
+
+        let tokenWithAstNode: { node: Block | null; parent: Block | null }[] =
+          [];
+
+        try {
+          const ast = parseBlockOrThrow(fullSourceString);
+          console.log('ast :', ast);
+
+          tokenWithAstNode = tokens.map((token) =>
+            findAstNodeTypeForToken(token, ast)
+          );
+        } catch (e) {
+          console.log('error', e);
+        }
+
+        console.log('tokenWithAstNode :', tokenWithAstNode);
+
+        const getTokens = () => {
+          return tokenWithAstNode
+            .map((astNodeAndParent, i) => {
+              if (!astNodeAndParent) return;
+              const { node: astNode, parent } = astNodeAndParent;
+
+              if (!astNode) {
+                return null;
+              }
+
+              const pathIndex = fullSourceStringsOffsets.findIndex(
+                (offset) => astNode.end!.char <= offset
+              );
+
+              const range: BaseRange = {
+                anchor: {
+                  path: [...path, pathIndex],
+                  offset: fullSourceStrings[pathIndex - 1],
+                },
+                focus: {
+                  path: [...path, pathIndex],
+                  offset: fullSourceString.indexOf('avg') + 3,
+                },
+                token: true,
+                // tokenName: ,
+              };
+              return range;
+            })
+            .filter(Boolean);
+
+          return [];
+        };
+
         const decorations: TRange[] = [
           ...syntaxErrorDecorations(entry, sourceString).map((range) =>
             simpleRangeToSubNodeRange(range, subNodes)
           ),
           ...typeErrorDecorations(entry as TNodeEntry<TElement>),
-          ...variableDecorations(variableRanges),
+          // ...variableDecorations(variableRanges),
           ...autoCompleteMenuDecoration(
             entry as TNodeEntry<TElement>,
             variableRanges
           ),
+          ...getTokens(),
         ];
 
         return decorations;

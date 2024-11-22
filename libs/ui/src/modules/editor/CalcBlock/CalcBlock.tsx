@@ -1,6 +1,6 @@
-import React, { FC, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
-import { deciCodeThemeLight } from 'libs/ui/src/primitives';
+import { cssVar, deciCodeThemeLight } from 'libs/ui/src/primitives';
 import ReactCodeMirror, { EditorView } from '@uiw/react-codemirror';
 
 import { deciLang } from 'codemirror-lang-deci-lang';
@@ -61,43 +61,43 @@ const completions = [
   //   label: word,
   //   type: 'keyword',
   // })),
-  ...Object.entries(operators).map(([key, value]) => ({
-    type: 'function',
-    label: key,
-    displayLabel: value.syntax,
-    apply: (view: EditorView, completion, from: number, to: number) => {
-      const text = completion.displayLabel || completion.label;
-      const parenIndex = text.indexOf('(');
-      if (parenIndex === -1) {
-        view.dispatch({
-          changes: { from, to, insert: text },
-        });
-      } else {
-        view.dispatch({
-          changes: { from, to, insert: text },
-          selection: { anchor: from + parenIndex + 1 },
-        });
-      }
-    },
-    // detail: `${value.explanation}`,
-    // info: `${value.syntax}\n${value.example}`,
-    // detail: () => {
-    //   const ul = document.createElement('ul');
-    //   const syntaxLi = document.createElement('li');
-    //   syntaxLi.textContent = value.syntax;
-    //   const exampleLi = document.createElement('li');
-    //   exampleLi.textContent = value.example;
-    //   const explanationLi = document.createElement('li');
-    //   explanationLi.textContent = value.explanation;
-    //   ul.appendChild(syntaxLi);
-    //   ul.appendChild(exampleLi);
-    //   ul.appendChild(explanationLi);
-    //   return `${value.explanation}`;
-    // },
-  })),
+  // ...Object.entries(operators).map(([key, value]) => ({
+  //   type: 'function',
+  //   label: key,
+  //   displayLabel: value.syntax,
+  //   apply: (view: EditorView, completion, from: number, to: number) => {
+  //     const text = completion.displayLabel || completion.label;
+  //     const parenIndex = text.indexOf('(');
+  //     if (parenIndex === -1) {
+  //       view.dispatch({
+  //         changes: { from, to, insert: text },
+  //       });
+  //     } else {
+  //       view.dispatch({
+  //         changes: { from, to, insert: text },
+  //         selection: { anchor: from + parenIndex + 1 },
+  //       });
+  //     }
+  //   },
+  //   // detail: `${value.explanation}`,
+  //   // info: `${value.syntax}\n${value.example}`,
+  //   // detail: () => {
+  //   //   const ul = document.createElement('ul');
+  //   //   const syntaxLi = document.createElement('li');
+  //   //   syntaxLi.textContent = value.syntax;
+  //   //   const exampleLi = document.createElement('li');
+  //   //   exampleLi.textContent = value.example;
+  //   //   const explanationLi = document.createElement('li');
+  //   //   explanationLi.textContent = value.explanation;
+  //   //   ul.appendChild(syntaxLi);
+  //   //   ul.appendChild(exampleLi);
+  //   //   ul.appendChild(explanationLi);
+  //   //   return `${value.explanation}`;
+  //   // },
+  // })),
 ];
 
-function myCompletions(context) {
+function deciLangCompletions(context) {
   let before = context.matchBefore(/\w+/);
   // If completion wasn't explicitly started and there
   // is no word before the cursor, don't open completions.
@@ -107,36 +107,6 @@ function myCompletions(context) {
     options: completions,
     validFor: /^\w*$/,
   };
-}
-
-function findAstNodeTypeForToken(token: Token, astNode: Block) {
-  const tokenStart = token.offset;
-  const tokenEnd = token.offset + token.value.length - 1;
-
-  function traverse(
-    node: Block,
-    parent: Block | null = null
-  ): { node: Block | null; parent: Block | null } {
-    const nodeStart = node.start?.char;
-    const nodeEnd = node.end?.char;
-
-    // Check if the token is within the current node's range
-    if (tokenStart >= nodeStart && tokenEnd <= nodeEnd) {
-      // If the node has children, check them recursively
-      if (node.args && Array.isArray(node.args)) {
-        for (const child of node.args) {
-          const result = traverse(child, node);
-          if (result.node) return result;
-        }
-      }
-      // Return the current node and its parent
-      return { node, parent };
-    }
-    // Return null if the token is not within the node's range
-    return { node: null, parent: null };
-  }
-
-  return traverse(astNode);
 }
 
 interface AstNode {
@@ -150,6 +120,13 @@ export const CalcBlock: FC<CalcBlockProps> = ({ children, placeholder }) => {
   const [tokens, setTokens] = useState<Token[]>([]);
   const [ast, setAst] = useState<Block>();
 
+  useEffect(() => {
+    if (children) {
+      setTokens(tokenize(children));
+      setAst(parseBlockOrThrow(children));
+    }
+  }, [children]);
+
   return (
     <div css={calcBlockStyles}>
       <ReactCodeMirror
@@ -162,9 +139,9 @@ export const CalcBlock: FC<CalcBlockProps> = ({ children, placeholder }) => {
           lineNumbers: false,
           foldGutter: false,
           indentOnInput: true,
+          autocompletion: true,
         }}
         value={children}
-        onClick={console.log}
         onChange={async (value) => {
           const t = tokenize(value);
           setTokens(t);
@@ -175,7 +152,10 @@ export const CalcBlock: FC<CalcBlockProps> = ({ children, placeholder }) => {
           console.log('r', r);
           console.log('t', t);
         }}
-        extensions={[deciLang(), autocompletion({ override: [myCompletions] })]}
+        extensions={[
+          deciLang(),
+          autocompletion({ override: [deciLangCompletions] }),
+        ]}
       ></ReactCodeMirror>
       <pre
         id="overlay"
@@ -216,9 +196,6 @@ export const CalcBlock: FC<CalcBlockProps> = ({ children, placeholder }) => {
 
             return (
               <span
-                style={{
-                  pointerEvents: 'all',
-                }}
                 key={`${t.type} ${t.line} ${t.offset} ${t.col}`}
                 data-token-type={t.type}
                 data-type={t && ast && foundNode?.node?.type}
@@ -277,13 +254,12 @@ const syntaxHighlighter = css({
       position: 'relative',
       zIndex: 1,
       color: '#000',
-      cursor: 'pointer',
       '::before': {
         position: 'absolute',
         inset: '-1px -2px',
         content: '""',
         display: 'inline-block',
-        background: '#00000020',
+        background: '#00000010',
         padding: '0 4px',
         borderRadius: 8,
         zIndex: -1,
@@ -308,13 +284,15 @@ const syntaxHighlighter = css({
   '[data-type$="def"]': {
     position: 'relative',
     zIndex: 1,
-    color: '#0000ff',
+    color: '#142962',
+    pointerEvents: 'all',
+    cursor: 'grab',
     '::before': {
       position: 'absolute',
       inset: '-1px -2px',
       content: '""',
       display: 'inline-block',
-      background: '#029cfd96',
+      background: 'rgba(166, 189, 255, 0.4)',
       padding: '0 4px',
       borderRadius: 8,
       zIndex: -1,
@@ -326,16 +304,9 @@ const syntaxHighlighter = css({
     },
   },
   '[data-type="coldef"]': {
-    color: '#0000ff',
+    // color: 'rgba(166, 189, 255, 1)',
     '::before': {
-      position: 'absolute',
-      inset: '-1px -2px',
-      content: '""',
-      display: 'inline-block',
-      background: '#029cfd16',
-      padding: '0 4px',
-      borderRadius: 8,
-      zIndex: -1,
+      background: 'rgba(166, 189, 255, 0.1)',
     },
   },
 });

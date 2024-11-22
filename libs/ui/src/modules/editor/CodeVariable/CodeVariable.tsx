@@ -81,10 +81,10 @@ export const CodeVariable = ({
       }
     >
       {isColumn || isCell ? (
-        <span css={{ marginLeft: -4, whiteSpace: 'nowrap' }}>
+        <span css={{ margin: '0 -4px', whiteSpace: 'nowrap' }}>
           <span css={isColumn && labelStyles} contentEditable={false}>
-            <span css={iconStyles}>{injectErrorChildren || <List />}</span>
-            {isColumn && <span css={liveSpanStyles}>{tableName} |</span>}
+            {/* <span css={iconStyles}>{injectErrorChildren || <List />}</span> */}
+            {isColumn && <span css={liveSpanStyles}>{tableName}.</span>}
           </span>
           {lazyChildren}
         </span>
@@ -122,13 +122,9 @@ const labelStyles = css({
   marginBottom: -8,
   paddingBottom: 8,
   padding: 'auto',
-  marginRight: 4,
-  paddingRight: 4,
 });
 
-const liveSpanStyles = css({
-  paddingLeft: 4,
-});
+const liveSpanStyles = css({});
 
 const localVarStyles = css({
   color: cssVar('textSubdued'),

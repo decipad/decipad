@@ -9,3 +9,11 @@ export const createCodeVariableHighlightPlugin = createMyPluginFactory({
 
   component: CodeVariable,
 });
+
+export const createCodeVariableAVGPlugin = createMyPluginFactory({
+  key: 'avg',
+  isLeaf: true,
+  // isElement: true,
+
+  component: ({ children }) => <span data-token-type="avg">{children}</span>,
+});

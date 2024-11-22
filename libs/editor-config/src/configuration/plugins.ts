@@ -60,6 +60,7 @@ import {
   createAutoFormatCodeLinePlugin,
   createCrashingBlock,
   createDataViewPlugin,
+  createCodeVariableAVGPlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -185,6 +186,7 @@ export const plugins = ({
 
       // code editing
       createCodeVariableHighlightPlugin(),
+      createCodeVariableAVGPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
       createTypeErrorHighlightPlugin(),

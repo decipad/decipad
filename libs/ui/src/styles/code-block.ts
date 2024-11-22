@@ -12,7 +12,7 @@ export const variableStyles: CSSObject = {
 };
 
 export const varStyles = css(variableStyles, {
-  padding: '4px 8px',
+  padding: '4px 2px',
   borderRadius: '6px',
   fontSize: '13px',
   maxWidth: 'min(30vw, 174px)',
@@ -29,7 +29,7 @@ export const structuredVariableStyles: CSSObject = {
 };
 
 export const pAdvCalcStyles = css(structuredVariableStyles, {
-  padding: '4px 8px',
+  padding: '4px 2px',
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',

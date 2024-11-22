@@ -131,7 +131,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         insideLayout={insideLayout}
         element={element}
       >
-        {children}
+        <div className="foo">{children}</div>
       </UICodeLine>
     </DraggableBlock>
   );
