@@ -22,10 +22,12 @@ import type {
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  DECORATE_CODE_VARIABLE,
+  DECORATE_CODE,
   ELEMENT_TABLE_COLUMN_FORMULA,
   DECORATE_AUTO_COMPLETE_MENU,
   ELEMENT_SMART_REF,
+  ELEMENT_INLINE_NUMBER,
+  ELEMENT_TEXT,
 } from '@decipad/editor-types';
 import type { BasePoint } from 'slate';
 import { Path, Range } from 'slate';
@@ -40,6 +42,7 @@ import { getCodeLineSource } from './getCodeLineSource';
 import { memoizeDecorateWithSelection } from './memoizeDecorate';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
 import { getTypeErrorRanges } from './getTypeErrorRanges';
+import { sourceMapToRange } from './sourceMapToRange';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
@@ -133,7 +136,7 @@ export const decorateCode = <
         return variableRanges
           .map((range) => ({
             ...range,
-            [DECORATE_CODE_VARIABLE]: true,
+            [DECORATE_CODE]: true,
           }))
           .filter(isNotExpreRef);
       };
@@ -187,6 +190,9 @@ export const decorateCode = <
           | ParagraphElement;
         const entry = _entry as ENodeEntry<TV>;
 
+        const tokenRanges = sourceMapToRange(node.children);
+        console.log('tokenRanges :', tokenRanges);
+
         const nodeId = getRootNodeId<TV, TE>(editor as TE, entry);
         const sourceString = getCodeLineSource(node);
 
@@ -226,7 +232,8 @@ export const decorateCode = <
             simpleRangeToSubNodeRange(range, subNodes)
           ),
           ...typeErrorDecorations(entry as TNodeEntry<TElement>),
-          ...variableDecorations(variableRanges),
+          // ...variableDecorations(variableRanges),
+          ...tokenRanges.map((x) => ({ ...x, [DECORATE_CODE]: true })),
           ...autoCompleteMenuDecoration(
             entry as TNodeEntry<TElement>,
             variableRanges

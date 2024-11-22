@@ -1,8 +1,4 @@
-import {
-  CodeLineV2Element,
-  PlainText,
-  SmartRefElement,
-} from '@decipad/editor-types';
+import { PlainText, SmartRefElement } from '@decipad/editor-types';
 import { Token, parseBlockOrThrow, tokenize, walkAst } from '@decipad/language';
 import { BaseRange } from 'slate';
 import { isElement } from './isElement';
@@ -13,7 +9,7 @@ import { assert } from '@decipad/utils';
 const nodesToText = (nodes: Array<PlainText | SmartRefElement>): string => {
   return nodes.reduce((source, next) => {
     if (isElement(next)) {
-      return source + next.lastSeenVariableName ?? '';
+      return source + (next.lastSeenVariableName ?? '');
     } else {
       return source + getNodeString(next);
     }
@@ -25,10 +21,12 @@ export const findAstNodeTypeForToken = (
   astNode: AST.Node
 ): {
   nodeType: AST.Node['type'];
+  tokenType: Token['type'];
   parentNodeType: AST.Node['type'];
   tokenStart: number;
   tokenEnd: number;
 } => {
+  const tokenType = token.type;
   const tokenStart = token.offset;
   const tokenEnd = token.offset + token.value.length - 1;
 
@@ -38,6 +36,10 @@ export const findAstNodeTypeForToken = (
   walkAst(astNode, (node, path) => {
     const nodeStart = node.start?.char;
     const nodeEnd = node.end?.char;
+
+    if (tokenType === 'ws') {
+      return;
+    }
 
     if (
       nodeStart == null ||
@@ -62,6 +64,7 @@ export const findAstNodeTypeForToken = (
   }
 
   return {
+    tokenType,
     nodeType: realNode.type,
     parentNodeType: parentNode.type,
     tokenStart: token.col - 1,
@@ -94,19 +97,13 @@ export const nodesToOffsetMap = (
 type BaseRangeWithNodeInfo = BaseRange & {
   nodeType: AST.Node['type'];
   parentNodeType: AST.Node['type'];
+  tokenType: Token['type'];
 };
 
 export const sourceMapToRange = (
   nodes: Array<PlainText | SmartRefElement>
 ): Array<BaseRangeWithNodeInfo> => {
-  debugger;
   const fullText = nodesToText(nodes);
-
-  //
-  // Tokens are incremental,
-  // we dont need to do a full linear search.
-  //
-
   const offsetMaps = nodesToOffsetMap(nodes);
 
   const block = parseBlockOrThrow(fullText);
@@ -126,6 +123,8 @@ export const sourceMapToRange = (
     tokenStart,
     tokenEnd,
   } of tokenParents) {
+    // Tokens are incremental,
+    // @TODO we don't need to do a full search.
     const nodeIndex = offsetMaps.findIndex(([, end]) => tokenEnd - 1 <= end);
     assert(nodeIndex !== -1);
 
@@ -151,4 +150,3 @@ export const sourceMapToRange = (
 
   return ranges;
 };
-
