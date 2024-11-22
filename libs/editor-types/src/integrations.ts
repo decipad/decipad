@@ -1,9 +1,30 @@
+import { Time } from '@decipad/language-interfaces';
 import type {
   BaseElement,
   PlainText,
   SimpleTableCellType,
   ELEMENT_INTEGRATION,
+  ImportElementSource,
 } from '.';
+
+export type SerializedFilter = {
+  id: string;
+  filterName: string;
+  columnId: string;
+} & (
+  | {
+      type: 'string';
+      value: string;
+    }
+  | {
+      type: 'number';
+      value: { n: bigint; d: bigint; s: bigint; infinite: boolean };
+    }
+  | {
+      type: 'date';
+      value: { time: number; specificity: Time.Specificity };
+    }
+);
 
 export interface CodeBlockIntegration {
   type: 'codeconnection';
@@ -12,9 +33,9 @@ export interface CodeBlockIntegration {
 
 export interface SQLBlockIntegration {
   type: 'mysql';
-
-  query: string;
+  provider?: ImportElementSource;
   url: string;
+  query: string;
 }
 
 export interface NotionBlockIntegration {
@@ -26,6 +47,7 @@ export interface NotionBlockIntegration {
 export interface GoogleSheetIntegration {
   type: 'gsheets';
   spreadsheetUrl: string;
+  range?: string;
 }
 
 export interface CSVIntegration {
@@ -71,4 +93,6 @@ export interface IntegrationBlock<
   integrationType: Extract<IntegrationTypes, { type: T }>;
 
   hideResult?: boolean;
+
+  filters?: SerializedFilter[];
 }

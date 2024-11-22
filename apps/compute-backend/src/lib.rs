@@ -1,23 +1,22 @@
 mod infer;
 mod parse;
-mod types;
+pub mod types;
 mod value;
 
 use deci_result::{deserialize_result, serialize_result};
-use import::{Csv, ImportOptions, Importer};
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use rand::rngs::OsRng;
 use rand_unique::{RandomSequence, RandomSequenceBuilder};
 use std::collections::HashMap;
-use types::types::{DeciResult, DeciType};
+use types::types::DeciResult;
 use value::sorted_column::SortedColumn;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_test::wasm_bindgen_test_configure;
 pub mod deci_result;
 pub mod import;
 #[cfg(test)]
-pub mod tests;
+mod tests;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -331,6 +330,60 @@ impl ComputeBackend {
         let mut s = SortedColumn::new(res);
         s.sort_and_save();
         serialize_result(s.median())
+    }
+
+    pub fn add_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_arg_percentage: bool,
+    ) -> Object {
+        if second_arg_percentage {
+            serialize_result(
+                deserialize_result(res_a).unwrap()
+                    * (deserialize_result(res_b).unwrap() + DeciResult::Fraction(1, 1)),
+            )
+        } else {
+            serialize_result(
+                deserialize_result(res_a).unwrap() + deserialize_result(res_b).unwrap(),
+            )
+        }
+    }
+
+    pub fn subtract_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        second_arg_percentage: bool,
+    ) -> Object {
+        if second_arg_percentage {
+            serialize_result(
+                deserialize_result(res_a).unwrap()
+                    * (DeciResult::Fraction(1, 1) - deserialize_result(res_b).unwrap()),
+            )
+        } else {
+            serialize_result(
+                deserialize_result(res_a).unwrap() - deserialize_result(res_b).unwrap(),
+            )
+        }
+    }
+
+    pub fn multiply_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        _second_arg_percentage: bool,
+    ) -> Object {
+        serialize_result(deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap())
+    }
+
+    pub fn divide_results(
+        &self,
+        res_a: js_sys::Object,
+        res_b: js_sys::Object,
+        _second_arg_percentage: bool,
+    ) -> Object {
+        serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {

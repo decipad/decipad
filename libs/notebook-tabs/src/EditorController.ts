@@ -8,7 +8,6 @@ import { Subject, filter } from 'rxjs';
 import type {
   EElement,
   ENode,
-  PlateEditor,
   TDescendant,
   TEditor,
   TInsertNodeOperation,
@@ -44,6 +43,7 @@ import {
   ELEMENT_TITLE,
   TopLevelValue,
   ELEMENT_LAYOUT,
+  RootEditor,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -59,6 +59,7 @@ import {
   isNormalizing,
   type Path,
   setNormalizing,
+  BaseOperation,
 } from 'slate';
 import { normalizeCurried } from './RootEditor/normalizeNode';
 import { normalizers } from './RootEditor/plugins';
@@ -74,10 +75,23 @@ import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
 import { applyToMirrorAsRoot } from './controller-functions';
+import { ReactEditor, withReact } from 'slate-react';
 
-const isTesting = !!(
-  process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID
-);
+type ExtendedOperation = TOperation & {
+  FROM_ROOT?: boolean;
+  IS_LOCAL?: boolean;
+  FROM_MIRROR?: boolean;
+};
+
+type DataTabEditor = BaseEditor &
+  ReactEditor & {
+    id: string;
+    children: DataTabValue;
+    apply: (op: ExtendedOperation) => void;
+  };
+
+const isTesting =
+  !!(process.env.JEST_WORKER_ID || process.env.VITEST_WORKER_ID) || true;
 
 const logsColor = 'color: green;';
 
@@ -106,8 +120,9 @@ export class EditorController implements RootEditorController {
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
-  private mirrorEditor: PlateEditor<NotebookValue>;
-  private dataTabEditor: PlateEditor<DataTabValue>;
+  private mirrorEditor: RootEditor;
+
+  public dataTabEditor: DataTabEditor;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -172,10 +187,10 @@ export class EditorController implements RootEditorController {
     return titleEditor;
   }
 
-  private createMirrorEditor(): PlateEditor<NotebookValue> {
+  private createMirrorEditor(): RootEditor {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: [],
-    }) as PlateEditor<NotebookValue>;
+    });
     const { apply, onChange } = mirrorEditor;
 
     mirrorEditor.normalize = normalizeCurried(
@@ -218,25 +233,27 @@ export class EditorController implements RootEditorController {
     return mirrorEditor;
   }
 
-  private createDataTabEditor(): PlateEditor<DataTabValue> {
-    const dataTabEditor = createPlateEditor<DataTabValue>({
-      plugins: [],
-    });
+  private createDataTabEditor(): DataTabEditor {
+    const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
     dataTabEditor.normalize = normalizeCurried(dataTabEditor, []);
 
     const { apply, onChange } = dataTabEditor;
 
-    dataTabEditor.apply = (op) => {
+    dataTabEditor.apply = (_op: BaseOperation) => {
+      const op = _op as TOperation;
+
       // Cancel any selection events.
       if (op.type === 'set_selection') {
         return;
       }
 
       if (op.FROM_ROOT) {
-        this.events.next({ type: 'any-change', op });
+        this.events.next({ type: 'any-change', op: op as TOperation });
 
         apply(op);
+
+        this.events.next({ type: 'data-tab-change', op: op as TOperation });
         return;
       }
 
@@ -382,9 +399,11 @@ export class EditorController implements RootEditorController {
   getNode(path: Path): ENode<NotebookValue> | null {
     return getNode(this as unknown as TEditor, path);
   }
+
   findNodeById(id: string) {
     return this.findNode((node) => isElement(node) && node.id === id);
   }
+
   findNode(
     match: (node: ENode<NotebookValue>) => boolean,
     base: RootEditorController | EElement<NotebookValue> = this
@@ -397,7 +416,7 @@ export class EditorController implements RootEditorController {
     if (matchingChild && isElement(matchingChild)) {
       return matchingChild as AnyElement;
     }
-    if (isElement(base)) {
+    if (isElement(base) || base instanceof EditorController) {
       for (const child of base.children) {
         if (isElement(child)) {
           const hasMatch = this.findNode(match, child);
@@ -408,6 +427,28 @@ export class EditorController implements RootEditorController {
       }
     }
     return null;
+  }
+
+  public findNodeEntryById(blockId: string): [AnyElement, Path] | undefined {
+    for (const [index, topLevel] of this.children.entries()) {
+      for (const [childIndex, child] of topLevel.children.entries()) {
+        if (!isElement(child)) continue;
+
+        if (child.type === ELEMENT_LAYOUT) {
+          for (const [colIndex, layoutChild] of child.children.entries()) {
+            if (layoutChild.id === blockId) {
+              return [layoutChild, [index, childIndex, colIndex]];
+            }
+          }
+        }
+
+        if (child.id === blockId) {
+          return [child, [index, childIndex]];
+        }
+      }
+    }
+
+    return undefined;
   }
 
   // ======== Slate Editor Stubs ========
@@ -438,7 +479,7 @@ export class EditorController implements RootEditorController {
       [
         this.mirrorEditor,
         this.dataTabEditor,
-        this.titleEditor as unknown as TEditor,
+        this.titleEditor,
         ...this.tabEditors,
       ],
       cb
@@ -483,7 +524,10 @@ export class EditorController implements RootEditorController {
       // @note the title editor doesn't need to be translated down. Hence
       // the ternary for this check.
       //
-      this.apply({
+      // @note we use `unguardedApply` so we don't send out duplicate operations
+      // to docsync
+      //
+      this.unguardedApply({
         type: 'insert_node',
         path: op.newPath,
         node: nodeToMove as TDescendant,
@@ -491,7 +535,7 @@ export class EditorController implements RootEditorController {
         FROM_MIRROR: true,
       });
 
-      this.apply({
+      this.unguardedApply({
         type: 'remove_node',
         path: op.path,
         node: nodeToMove as TDescendant,
@@ -990,6 +1034,7 @@ export class EditorController implements RootEditorController {
     editor.tabName = tabName;
     editor.icon = tabIcon;
     editor.isHidden = tabIsHidden;
+    editor.rootEditor = this.mirrorEditor;
 
     return editor as MyTabEditor;
   }

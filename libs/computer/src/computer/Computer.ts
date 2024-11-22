@@ -292,7 +292,7 @@ export class Computer implements ComputerInterface {
                   : metaColumnOptions[col.name]?.desiredName ?? col.name
               )
               .filter((name): name is string => name != null),
-            indexName: tableResult[0].name,
+            indexName: tableResult[0]?.name,
           },
           value: tableResult
             .map((col) => {
@@ -893,6 +893,7 @@ export class Computer implements ComputerInterface {
 
   expressionResultFromText$(decilang: string) {
     const exp = parseExpressionOrThrow(decilang, true);
+    delete exp.cacheKey;
 
     return this.results.pipe(
       switchMap(async () => this.expressionResult(exp)),

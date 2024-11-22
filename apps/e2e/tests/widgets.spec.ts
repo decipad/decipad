@@ -112,7 +112,7 @@ test('dropdown widget', async ({ randomFreeUser }) => {
     await randomFreeUser.notebook.closeSidebar();
     await notebook.focusOnBody();
     await notebook.addDropdownWidget('Dropdown');
-    expect(await page.getByText('Dropdown').count()).toBe(1);
+    expect(await page.getByTestId('dropdown-widget').count()).toBe(1);
   });
 
   await test.step('Open dropdown and view box to add option', async () => {
@@ -324,7 +324,7 @@ test('result widget', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('creates an empty result widget', async () => {
     await createResultBelow(page);
-    await expect(page.getByText('Result')).toHaveCount(1);
+    await expect(page.getByTestId('result-widget')).toHaveCount(1);
   });
 
   await test.step('shows the available calculations', async () => {
@@ -340,7 +340,7 @@ test('result widget', async ({ testUser }) => {
 
   await test.step('shows correct result of a variable', async () => {
     await notebook.selectDropdownOption('Bye');
-    await expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
+    expect(await notebook.getResultWidgetValue('Bye')).toBe('$8');
   });
 
   await test.step('updates the result when calculation changes', async () => {
@@ -349,7 +349,7 @@ test('result widget', async ({ testUser }) => {
     await page.keyboard.type(' + 4');
 
     await expect(async () => {
-      await expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
+      expect(await notebook.getResultWidgetValue('Bye')).toBe('$12');
     }).toPass();
   });
 

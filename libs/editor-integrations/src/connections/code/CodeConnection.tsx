@@ -7,6 +7,13 @@ import {
   LiveCode,
   ContentEditableInput,
   SegmentButtons,
+  TabsContent,
+  TabsRoot,
+  TextAndIconButton,
+  TabsList,
+  TabsTrigger,
+  LiveCode,
+  ContentEditableInput,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';

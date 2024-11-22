@@ -30,6 +30,9 @@ export const availableFlags = [
   'NAV_SIDEBAR',
 
   'METRIC_BLOCK',
+
+  'WORKSPACE_NUMBERS',
+  'INTEGRATION_FILTERS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

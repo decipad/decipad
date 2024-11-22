@@ -21,7 +21,15 @@ import styled from '@emotion/styled';
 import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
 import { SplitPreview } from '../SplitPreview';
 
-const SQL: Array<ExternalProvider> = ['mysql', 'postgresql'];
+const SQL: Array<ExternalProvider> = [
+  'mysql',
+  'postgresql',
+  'bigquery',
+  'cockroachdb',
+  'oracledb',
+  'mariadb',
+  'mssql',
+];
 
 export const SQLConnectionPicker: FC<ConnectionProps> = ({
   externalData,
@@ -44,7 +52,9 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
           name: c.dataSourceName ?? '',
         }))}
         onSelect={(c) => {
-          runner.setOptions({ runner: { url: c.dataUrl! } });
+          runner.setOptions({
+            runner: { url: c.dataUrl!, provider: c.provider },
+          });
           setExternalData(c);
         }}
         extraOption={{

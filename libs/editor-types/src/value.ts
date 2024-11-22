@@ -2,6 +2,7 @@ import type {
   Constant,
   SerializedType,
   SerializedTypes,
+  Time,
   Unit,
 } from '@decipad/language-interfaces';
 import type { TElement } from '@udecode/plate-common';
@@ -82,6 +83,7 @@ import {
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_METRIC,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -96,6 +98,29 @@ import {
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
+import DeciNumber from '@decipad/number';
+
+export type Filter = {
+  id: string;
+  filterName: string;
+  columnId: string;
+} & (
+  | {
+      type: 'string';
+      value: string;
+    }
+  | {
+      type: 'number';
+      value: DeciNumber;
+    }
+  | {
+      type: 'date';
+      value: {
+        time: number;
+        specificity: Time.Specificity;
+      };
+    }
+);
 
 export type SeriesType = 'date' | 'number';
 
@@ -207,6 +232,7 @@ export interface TableElement extends BaseElement {
   isCollapsed?: boolean;
   hideFormulas?: boolean;
   hideCellFormulas?: boolean;
+  filters?: Filter[];
 }
 
 // legacy
@@ -369,6 +395,13 @@ export interface DisplayElement extends BaseElement {
 export interface MetricElement extends BaseElement {
   type: typeof ELEMENT_METRIC;
   children: [EmptyText];
+  caption: string;
+  blockId: string;
+  aggregation?: string;
+  comparisonBlockId: string;
+  comparisonAggregation?: string;
+  comparisonDescription: string;
+  formatting?: NumberFormatting;
   color?: string;
 }
 
@@ -507,7 +540,8 @@ export interface DrawElement extends BaseElement {
 
 export interface BaseElement extends TElement {
   type: ElementKind;
-  id?: string;
+  id: string;
+
   isHidden?: boolean;
   endpointUrlSecretName?: string;
 }
@@ -548,14 +582,17 @@ export interface DividerElement extends BaseElement {
 
 // Media Blocks
 export interface ImageElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IMAGE;
   children: [EmptyText];
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_MEDIA_EMBED;
   children: [EmptyText];
 }
 export interface IframeEmbedElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IFRAME;
   url: string;
   children: [EmptyText];
@@ -570,6 +607,7 @@ export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
+  filters?: Filter[];
 }
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;
@@ -757,7 +795,14 @@ export interface DataTabChildrenElement extends BaseElement {
 export interface DataTabElement extends BaseElement {
   type: typeof ELEMENT_DATA_TAB;
   id: string;
-  children: Array<DataTabChildrenElement>;
+  children: DataTabValue;
+}
+
+export interface DataTabWorkspaceResultElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_WORKSPACE_RESULT;
+  id: string;
+  workspaceResultId: string;
+  children: [{ text: string }];
 }
 
 export type TopLevelValue =
@@ -786,13 +831,19 @@ export type TopLevelValue =
   | SubmitForm
   | IntegrationBlock;
 
+export const TITLE_INDEX = 0;
+export const DATA_TAB_INDEX = 1;
+export const FIRST_TAB_INDEX = 2;
+
 export type NotebookValue = [
   TitleElement,
   DataTabElement,
   ...Array<TabElement>
 ];
 
-export type DataTabValue = Array<DataTabChildrenElement>;
+export type DataTabValue = Array<
+  DataTabChildrenElement | DataTabWorkspaceResultElement
+>;
 
 export type TitleValue = [TitleElement];
 
@@ -816,12 +867,18 @@ export type AnyElement =
   | TabElement
   | DataTabElement
   | DataTabChildrenElement
+  | DataTabWorkspaceResultElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
   | StructuredVarnameElement
   | DataViewCaptionElement
   | DataViewNameElement;
+
+export type FilterableElement =
+  | TableElement
+  | IntegrationBlock
+  | CodeLineV2Element;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,

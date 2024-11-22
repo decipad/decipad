@@ -4,7 +4,7 @@ import {
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -14,6 +14,7 @@ import {
 } from '@decipad/editor-components';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
+  IntegrationTypes,
   MarkType,
   MyElement,
   PlateComponent,
@@ -32,13 +33,11 @@ import {
 import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
-  CodeError,
   CodeResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
-import { useToast } from '@decipad/toast';
-import { useIntegration } from '../hooks/useIntegration';
+import { assert } from '@decipad/utils';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -56,16 +55,6 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  const { onRefresh, importState } = useIntegration(element);
-
-  // error handling
-  const toast = useToast();
-  useEffect(() => {
-    if (importState.type === 'error') {
-      toast.error(`Error in integration: ${importState.message}`);
-    }
-  }, [importState, toast]);
-
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const editor = useMyEditorRef();
@@ -74,7 +63,19 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
-  const result = computer.getBlockIdResult$.use(element.id!)?.result;
+  const onRefresh = () => {
+    assert(path != null);
+
+    setNodes(
+      editor,
+      {
+        timeOfLastRun: Date.now().toString(),
+      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      { at: path }
+    );
+  };
+
+  const result = computer.getBlockIdResult$.use(element.id)?.result;
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -92,8 +93,7 @@ export const IntegrationBlock: PlateComponent = ({
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {
       return (
-        path &&
-        insertPlotBelow(editor, path, markType, getExprRef(element.id ?? ''))
+        path && insertPlotBelow(editor, path, markType, getExprRef(element.id))
       );
     },
     [editor, element.id, path]
@@ -102,13 +102,11 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-      {
-        type: 'button',
-        text: 'Edit',
-        onClick: () => {
-          setSidebar({ type: 'integrations', blockId: element.id ?? '' });
-        },
-        icon: <icons.Edit />,
+    {
+      type: 'button',
+      text: 'Edit',
+      onClick: () => {
+        setSidebar({ type: 'integrations', blockId: element.id });
       },
       ...(!canBePlotted(result)
         ? []
@@ -146,12 +144,17 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const integrationTypeText =
+    element.integrationType.type === 'mysql' && element.integrationType.provider
+      ? element.integrationType.provider
+      : element.integrationType.type;
+
   return (
     <DraggableBlock
-      {...attributes}
       element={element}
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      slateAttributes={attributes}
     >
       <UIIntegrationBlock
         meta={
@@ -159,15 +162,12 @@ export const IntegrationBlock: PlateComponent = ({
             ? [{ label: 'Last run', value: element.timeOfLastRun }]
             : []
         }
-        text={ImportElementSourcePretty[element.integrationType.type]}
+        text={ImportElementSourcePretty[integrationTypeText]}
         actionButtons={actionButtons}
         buttons={[
           {
             children: (
-              <AnimatedIcon
-                icon={<icons.Refresh />}
-                animated={importState.type === 'loading-cache' || importState.type === 'loading-fetch'}
-              />
+              <AnimatedIcon icon={<icons.Refresh />} animated={false} />
             ),
             onClick: handleClick,
             tooltip: (
@@ -206,9 +206,6 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
-      {importState.type === 'error' && (
-        <CodeError message={importState.message} />
-      )}
     </DraggableBlock>
   );
 };

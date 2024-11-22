@@ -1,5 +1,6 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
+  Badge,
   Button,
   ContentEditableInput,
   LiveCode,
@@ -15,7 +16,13 @@ import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
-import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
+import {
+  ArrowBack2,
+  CaretDown,
+  CaretRight,
+  Close,
+  MagnifyingGlass,
+} from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Connection } from './Connection';
@@ -29,6 +36,8 @@ import {
   ActiveDataSetsWrapper,
   AllServicesWrapper,
   DataDrawerButtonWrapper,
+  DatasetBadge,
+  DatasetCollapsibleTrigger,
   PreviewActionsWrapper,
 } from './styles';
 import { Dataset } from '@decipad/interfaces';
@@ -44,6 +53,7 @@ import type {
   MySql,
   Notion,
 } from 'libs/compute-backend-js/src/wasm/compute_backend';
+import * as Collapsible from '@radix-ui/react-collapsible';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';

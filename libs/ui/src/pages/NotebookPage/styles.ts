@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { SidebarComponent } from '@decipad/react-contexts';
 import styled from '@emotion/styled';
 import {
@@ -66,7 +65,6 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
 export const MainWrapper = styled.main<{
   isEmbed: boolean;
   hasTabs: boolean;
-  isInEditorSidebar: boolean;
 }>((props) => ({
   // min-height: 0 is very important
   // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
@@ -76,9 +74,7 @@ export const MainWrapper = styled.main<{
   display: 'flex',
   justifyContent: 'flex-end',
 
-  padding: props.isInEditorSidebar
-    ? `0px 0px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`
-    : `0px 24px 16px ${!isFlagEnabled('NAV_SIDEBAR') ? '24' : '0'}px`,
+  padding: '0px 24px 16px',
 
   gap: '24px',
   [tabletScreenQuery]: {
@@ -164,22 +160,6 @@ export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
   })
 );
 
-export const DataDrawer = styled.div<{ isInEditorSidebar: boolean }>(
-  (props) => ({
-    position: 'relative',
-    zIndex: 50, // Above `dropzoneDetector`
-
-    width: props.isInEditorSidebar
-      ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
-      : '100%',
-    borderRadius: '16px',
-
-    [tabletScreenQuery]: {
-      width: '100%',
-    },
-  })
-);
-
 export const NotebookSpacingWrapper = styled.div([
   deciOverflowYStyles,
   {
@@ -252,6 +232,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     borderRadius: '16px',
     zIndex: 40,
     overflow: 'visible',
+    // this is needed to fix the left side bar for reader mode (hidden)
+    marginLeft: '-8px',
 
     '& > :first-child': {
       width: ComponentWidths[sidebarComponent.type].default,

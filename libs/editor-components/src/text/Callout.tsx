@@ -10,7 +10,6 @@ import { useEditorStylesContext } from '@decipad/react-contexts';
 import { Callout as UICallout } from '@decipad/ui';
 import type { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { DraggableBlock } from '../block-management';
-import { useTurnIntoProps } from '../utils';
 
 export const Callout: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CALLOUT);
@@ -32,14 +31,11 @@ export const Callout: PlateComponent = ({ attributes, children, element }) => {
   );
   const { color: defaultColor } = useEditorStylesContext();
 
-  const turnIntoProps = useTurnIntoProps(element);
-
   return (
     <DraggableBlock
       blockKind="callout"
       element={element}
-      {...turnIntoProps}
-      {...attributes}
+      slateAttributes={attributes}
     >
       <UICallout
         icon={element.icon as UserIconKey}
