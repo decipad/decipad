@@ -1,19 +1,17 @@
 import { PlateComponent } from '@decipad/editor-types';
-import { cx } from 'class-variance-authority';
 
 export const CodeToken: PlateComponent<{
   leaf: {
     parentNodeType: string;
     nodeType: string;
+    tokenType: string;
   };
 }> = ({ children, leaf }) => {
   return (
     <span
-      className={cx(
-        `parentType-${leaf.parentNodeType}`,
-        `nodeType-${leaf.nodeType}`
-      )}
-      data-token-type="code"
+      data-parent-type={leaf.parentNodeType}
+      data-node-type={leaf.nodeType}
+      data-token-type={leaf.tokenType}
     >
       {children}
     </span>

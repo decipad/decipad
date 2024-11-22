@@ -94,7 +94,7 @@ export const nodesToOffsetMap = (
   return nodeOffsets;
 };
 
-type BaseRangeWithNodeInfo = BaseRange & {
+export type BaseRangeWithNodeInfo = BaseRange & {
   nodeType: AST.Node['type'];
   parentNodeType: AST.Node['type'];
   tokenType: Token['type'];
@@ -107,12 +107,12 @@ export const sourceMapToRange = (
   const offsetMaps = nodesToOffsetMap(nodes);
 
   const block = parseBlockOrThrow(fullText);
-  assert(block.args.length === 1);
+  // assert(block.args.length === 1);
 
   const tokens = tokenize(fullText);
 
   const tokenParents = tokens.map((token) =>
-    findAstNodeTypeForToken(token, block.args[0])
+    findAstNodeTypeForToken(token, block)
   );
 
   const ranges: Array<BaseRangeWithNodeInfo> = [];
@@ -122,6 +122,7 @@ export const sourceMapToRange = (
     parentNodeType,
     tokenStart,
     tokenEnd,
+    tokenType,
   } of tokenParents) {
     // Tokens are incremental,
     // @TODO we don't need to do a full search.
@@ -136,7 +137,7 @@ export const sourceMapToRange = (
     ranges.push({
       nodeType,
       parentNodeType,
-
+      tokenType,
       anchor: {
         path: [nodeIndex],
         offset,

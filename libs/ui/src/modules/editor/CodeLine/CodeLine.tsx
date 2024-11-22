@@ -157,6 +157,7 @@ const inlineResultStyles = (bubble: boolean) =>
 
     textOverflow: 'ellipsis',
     padding: '2px 8px',
+    whiteSpace: 'nowrap',
 
     ...(!bubble && {
       paddingTop: '4px',
@@ -274,9 +275,10 @@ export const CodeLine: FC<CodeLineProps> = ({
 
   return (
     <div
-      className={'block-code'}
+      className="block-code"
       css={[
         codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
+        syntaxHighlighter,
         variant === 'table' && highlight && formulaDrawerHighlightLineStyles,
         highlight && {
           backgroundColor: transparency(backgroundColor, 0.16).rgba,
@@ -392,3 +394,89 @@ export function useResultInfo({
     errored: result.type.kind === 'type-error',
   };
 }
+
+const syntaxHighlighter = css({
+  // position: 'absolute',
+  // left: 0,
+  // top: 0,
+  // paddingTop: 20,
+  // paddingLeft: 22,
+  // zIndex: 1,
+  // pointerEvents: 'none',
+  // fontFamily: 'monospace',
+  lineHeight: 1.4,
+  '[data-token-type$="keyword"], [data-token-type="beginDate"], [data-token-type="endDate"]':
+    {
+      color: '#3266F5',
+    },
+  '[data-token-type="number"], [data-token-type="digits"], [data-token-type="monthName"], [data-token-type="punc"], [data-token-type="twoDots"], [data-token-type="string"], [data-token-type="true keyword"], [data-token-type="false keyword"]':
+    {
+      color: '#CC7014',
+    },
+  // Function call
+  '[data-parent-type="function-call"][data-node-type="funcref"]': {
+    color: '#3266F5',
+  },
+  '[data-node-type="funcref"][data-token-type="identifier"], [data-node-type="argument-list"]':
+    {
+      color: '#3266F5',
+    },
+  '[data-node-type="colref"][data-token-type="identifier"], [data-node-type="ref"][data-token-type="identifier"], [data-node-type="property-access"]':
+    {
+      position: 'relative',
+      zIndex: 1,
+      color: '#000',
+      '::before': {
+        position: 'absolute',
+        inset: '-1px -2px',
+        content: '""',
+        display: 'inline-block',
+        background: '#00000010',
+        padding: '0 4px',
+        borderRadius: 8,
+        zIndex: -1,
+      },
+      '&[data-parent-type="property-access"]:has(+ [data-node-type="property-access"])::before':
+        {
+          borderRadius: '8px 0 0 8px',
+        },
+    },
+  '[data-node-type="colref"][data-token-type="identifier"]::before': {
+    borderRadius: '0 8px 8px 0',
+    left: 0,
+  },
+  '[data-node-type="property-access"]': {
+    position: 'relative',
+    zIndex: 0,
+    '::before': {
+      borderRadius: 0,
+      inset: '-1px 2px',
+    },
+  },
+  '[data-node-type$="def"]': {
+    position: 'relative',
+    zIndex: 1,
+    color: '#142962',
+    cursor: 'grab',
+    '::before': {
+      position: 'absolute',
+      inset: '-1px -2px',
+      content: '""',
+      display: 'inline-block',
+      background: 'rgba(166, 189, 255, 0.4)',
+      padding: '0 4px',
+      borderRadius: 8,
+      zIndex: -1,
+    },
+  },
+  '[data-parent-type="argument-names"]': {
+    '::before': {
+      background: '#029cfd36',
+    },
+  },
+  '[data-node-type="coldef"]': {
+    '::before': {
+      background: 'rgba(166, 189, 255, 0.1)',
+    },
+  },
+});

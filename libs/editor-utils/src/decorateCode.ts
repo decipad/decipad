@@ -42,7 +42,7 @@ import { getCodeLineSource } from './getCodeLineSource';
 import { memoizeDecorateWithSelection } from './memoizeDecorate';
 import { getAboveNodeSafe } from './getAboveNodeSafe';
 import { getTypeErrorRanges } from './getTypeErrorRanges';
-import { sourceMapToRange } from './sourceMapToRange';
+import { BaseRangeWithNodeInfo, sourceMapToRange } from './sourceMapToRange';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
@@ -190,8 +190,12 @@ export const decorateCode = <
           | ParagraphElement;
         const entry = _entry as ENodeEntry<TV>;
 
-        const tokenRanges = sourceMapToRange(node.children);
-        console.log('tokenRanges :', tokenRanges);
+        let tokenRanges: BaseRangeWithNodeInfo[] = [];
+        try {
+          tokenRanges = sourceMapToRange(node.children);
+        } catch (error) {
+          console.warn('Error parsing token for syntax highlighting:', error);
+        }
 
         const nodeId = getRootNodeId<TV, TE>(editor as TE, entry);
         const sourceString = getCodeLineSource(node);
