@@ -164,6 +164,9 @@ function env(name: SupportedEnvKey): string {
         name,
         process.env.DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS
       );
+
+    case 'DATALAKE_WEBHOOK_SECRET':
+      return valueOrDefault(name, process.env.DATALAKE_WEBHOOK_SECRET);
   }
 }
 
@@ -439,6 +442,7 @@ export const datalake = once(() => {
     );
     return {
       rootCredentials,
+      webhookSecret: env('DATALAKE_WEBHOOK_SECRET'),
     };
   } catch (err) {
     // eslint-disable-next-line no-console

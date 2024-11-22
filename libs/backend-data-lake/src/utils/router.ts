@@ -17,12 +17,13 @@ export interface Route {
 export const router = (routes: Route[]): Handler => {
   const matchRoutes = routes.map((r) => match(r.path));
   return async (req, user) => {
+    console.warn('req', req);
     let routeIndex = -1;
     for (const route of routes) {
+      routeIndex += 1;
       if (route.method !== req.requestContext.http.method) {
         continue;
       }
-      routeIndex += 1;
       const matchRoute = matchRoutes[routeIndex];
       const result = matchRoute(req.rawPath);
       if (result) {

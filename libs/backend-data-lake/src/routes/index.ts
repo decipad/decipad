@@ -5,6 +5,8 @@ import { parseBody } from '@decipad/backend-utils';
 import type { Route } from '../utils/router';
 import { createDataLake } from '../services/createDataLake';
 import { getDataLake } from '../services/getDataLake';
+import { datalake } from '@decipad/backend-config';
+import { processSuccessfulSyncNotification } from '../services/processSuccessfulSyncNotification';
 
 const workspaces = resource('workspace');
 
@@ -60,6 +62,26 @@ export const routes = (): Route[] => [
         workspaceId,
       });
 
+      return { ok: true };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/api/datalakes/webhooks/successful-sync',
+    handler: async (req) => {
+      const { secret } = req.queryStringParameters ?? {};
+      if (typeof secret !== 'string') {
+        // we throw an internal error so that we get notified, because this would signal a problem with the webhook configuration
+        throw new Error('Invalid secret');
+      }
+
+      // validate if the secret is correct
+      if (secret !== datalake().webhookSecret) {
+        throw new Error('Invalid secret');
+      }
+
+      const body = await parseBody(req);
+      await processSuccessfulSyncNotification(body);
       return { ok: true };
     },
   },

@@ -1,5 +1,5 @@
 export interface GoogleServiceAccountCredentials {
-  type: 'service_account';
+  type: string;
   project_id: string;
   private_key_id: string;
   private_key: string;
@@ -11,3 +11,15 @@ export interface GoogleServiceAccountCredentials {
   client_x509_cert_url: string;
   universe_domain: string;
 }
+
+export type DataRealm = 'crm'; // add others as needed
+export type DataSource = 'hubspot'; // add others as needed
+
+export const getRealm = (realm: string): DataRealm => {
+  switch (realm) {
+    case 'crm':
+      return 'crm';
+  }
+
+  throw new Error(`Unknown realm: ${realm}`);
+};

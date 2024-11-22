@@ -233,15 +233,18 @@ class IAMRootClient extends Service {
   }
 
   createServiceAccountKey(
-    serviceAccount: ServiceAccount
+    serviceAccount: ServiceAccount,
+    forceCreation = false
   ): Promise<CreateKeyResponse | ServiceAccountKey> {
     // eslint-disable-next-line no-async-promise-executor
     return new Promise(async (resolve, reject) => {
-      const existingKey = await this.getServiceAccountKey(serviceAccount);
-      if (existingKey) {
-        console.warn('Already has a key');
-        resolve(existingKey);
-        return;
+      if (!forceCreation) {
+        const existingKey = await this.getServiceAccountKey(serviceAccount);
+        if (existingKey) {
+          console.warn('Already has a key');
+          resolve(existingKey);
+          return;
+        }
       }
       console.warn('Creating key');
       this.request(

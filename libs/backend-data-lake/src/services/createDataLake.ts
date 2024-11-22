@@ -2,9 +2,10 @@
 import tables from '@decipad/tables';
 import { notFound } from '@hapi/boom';
 import { dataLakeId } from '../utils/dataLakeId';
-import { googleBigQueryRootClient } from './googleBigQueryRootClient';
-import { googleIamRootClient } from './googleIamClient';
-import { getDefined } from '@decipad/utils';
+import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
+import { googleIamRootClient } from '../utils/googleIamClient';
+import { parseBigQueryCredentials } from '../utils/parseBigQueryCredentials';
+import { encodeBigQueryCredentials } from '../utils/encodeBigQueryCredentials';
 
 export const createDataLake = async ({
   workspaceId,
@@ -61,20 +62,23 @@ export const createDataLake = async ({
   console.warn('created policy and binding for service account');
 
   // create access key for service account
-  const key = await iamClient.createServiceAccountKey(iamServiceAcount);
+  const dl = await data.datalakes.get({ id: dataSetId });
+  const key = await iamClient.createServiceAccountKey(
+    iamServiceAcount,
+    dl?.credentials == null
+  );
   console.warn('created key:', key);
 
-  if ('privateKeyData' in key) {
-    await data.datalakes.put({
-      id: dataSetId,
-      state: 'ready',
-      credentials: key.privateKeyData,
-    });
-  } else {
-    const dl = getDefined(await data.datalakes.get({ id: dataSetId }));
-    await data.datalakes.put({
-      ...dl,
-      state: 'ready',
-    });
-  }
+  await data.datalakes.put({
+    ...dl,
+    id: dataSetId,
+    state: 'ready',
+    ...('privateKeyData' in key
+      ? {
+          credentials: encodeBigQueryCredentials(
+            parseBigQueryCredentials(key.privateKeyData, true)
+          ),
+        }
+      : {}),
+  });
 };
