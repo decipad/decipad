@@ -42,7 +42,11 @@ export interface NotebookOptionsProps {
   readonly popupAlign?: 'center' | 'end' | 'start';
 
   // Custom onDuplicate for redirecting purposes.
-  readonly onDuplicate: (workspaceId: string) => void;
+  readonly onDuplicate: (
+    _workspaceId: string,
+    _notebookId: string,
+    _isRedirect?: boolean
+  ) => Promise<boolean>;
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */
@@ -111,7 +115,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 <MenuItem
                   key={workspace.id}
                   onSelect={() => {
-                    onDuplicate(workspace.id);
+                    onDuplicate(workspace.id, id, false);
                     setIsOpen(false);
                   }}
                 >
@@ -123,7 +127,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuItem
               icon={<Duplicate />}
               onSelect={() => {
-                onDuplicate(workspaceForDuplicate ?? workspaceId);
+                onDuplicate(workspaceForDuplicate ?? workspaceId, id, false);
                 setIsOpen(false);
               }}
             >

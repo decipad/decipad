@@ -88,8 +88,10 @@ export const NotebookList: FC<NotebookListProps> = ({
               actions={actions}
               notebookId={n.id}
               workspaceId={workspaceId}
-              onDuplicate={(workspace: string) => {
-                actions.onDuplicateNotebook(n.id, workspace, false);
+              onDuplicate={() => {
+                return Promise.resolve(
+                  actions.onDuplicateNotebook(n.id, workspaceId, false)
+                );
               }}
             />
           </li>

@@ -40,7 +40,8 @@ const props: ComponentProps<typeof NotebookListItem> = {
   isArchived: false,
   workspaces: [],
   workspaceId: '456',
-  onDuplicate: () => {},
+  onDuplicate: (_workspaceId, _notebookId, _isRedirect) =>
+    Promise.resolve(true),
 };
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (

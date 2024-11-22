@@ -26,7 +26,9 @@ const args: ComponentProps<typeof NotebookTopbar> = {
       permissionType="ADMIN"
       isArchived={false}
       workspaces={[]}
-      onDuplicate={() => {}}
+      onDuplicate={(_workspaceId, _notebookId, _isRedirect) =>
+        Promise.resolve(true)
+      }
       trigger={
         <div
           // eslint-disable-next-line decipad/css-prop-named-variable
