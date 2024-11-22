@@ -4,7 +4,7 @@ import type {
 } from '@decipad/editor-types';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { Dataset, TExecution } from '@decipad/interfaces';
-import { Runner } from '@decipad/notebook-tabs';
+import { Runner } from '../runners/runner';
 
 export interface ConnectionProps {
   workspaceId: string;

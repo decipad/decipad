@@ -11,10 +11,6 @@
     { "path": "../editor-plugin-factories" },
     { "path": "../routing" },
     { "path": "../editor-language-elements" },
-    { "path": "../computer-interfaces" },
-    { "path": "../language-interfaces" },
-    { "path": "../utils" },
-    { "path": "../number" },
-    { "path": "../import" }
+    { "path": "../computer-interfaces" }
   ]
 }
