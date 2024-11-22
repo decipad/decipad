@@ -7,22 +7,15 @@ import {
   LiveCode,
   ContentEditableInput,
   SegmentButtons,
-  TabsContent,
-  TabsRoot,
-  TextAndIconButton,
-  TabsList,
-  TabsTrigger,
-  LiveCode,
-  ContentEditableInput,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
 import { assertInstanceOf } from '@decipad/utils';
 import { ConnectionProps } from '../types';
 import styled from '@emotion/styled';
-import { CodeRunner } from '../../runners';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { SplitPreview } from '../SplitPreview';
+import { CodeRunner } from '@decipad/notebook-tabs';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;

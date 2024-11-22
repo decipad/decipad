@@ -6,7 +6,6 @@ import { Styles } from './styles';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { importDatabases } from '@decipad/import';
-import { NotionRunner } from '../../runners';
 import { assertInstanceOf } from '@decipad/utils';
 import {
   NotionRunner,

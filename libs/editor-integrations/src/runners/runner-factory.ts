@@ -62,6 +62,7 @@ function getRunner(options: RunnerFactoryParams): Runner {
         runner: { spreadsheetUrl: integrationType.spreadsheetUrl },
         importer: {
           isFirstHeaderRow: options.integration?.isFirstRowHeader ?? true,
+          range: undefined,
         },
         types: options.types,
         padId: options.notebookId,

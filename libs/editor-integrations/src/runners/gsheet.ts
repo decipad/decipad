@@ -3,11 +3,8 @@ import { Options, Runner } from './runner';
 import { assert } from '@decipad/utils';
 import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
-import {
-  SheetMeta,
-  getExternalDataUrl,
-  getSheetRequestDataFromUrl,
-} from '../utils';
+import { SheetMeta, getSheetRequestDataFromUrl } from '../utils';
+import { getExternalDataUrl } from '@decipad/notebook-tabs';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;

@@ -3,7 +3,7 @@ import { Options, Runner } from './runner';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import { getNotebookStore } from '@decipad/notebook-state';
-import { applyToTemplate } from '../utils/applyToTemplate';
+import { applyToTemplate } from '@decipad/notebook-tabs';
 
 /** Matches on `{{var_name}}` etc. */
 export const varIdentifierRegex = /{{\s*([_$a-z][_$a-z0-9]*)\s*}}/gi;

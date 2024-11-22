@@ -92,67 +92,36 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
 
 type DataDrawerType =
   | {
-      type: 'edit';
-      onClose: () => void;
-      variableId: string;
-      workspaceId: string;
-    }
+    type: 'edit';
+    onClose: () => void;
+    variableId: string;
+    workspaceId: string;
+  }
   | {
-      type: 'create';
-      onClose: () => void;
-    }
+    type: 'create';
+    onClose: () => void;
+  }
   | {
-      type: 'integration-preview';
-    }
+    type: 'integration-preview';
+  }
   | {
-      type: 'workspace-number';
-      workspaceId: string;
-      workspaceNumberId: string;
-    };
+    type: 'workspace-number';
+    workspaceId: string;
+    workspaceNumberId: string;
+  };
 
 const DataDrawerVariableButtons: FC<
   Extract<DataDrawerType, { type: 'edit' | 'create' }>
-> = ({ onClose }) => {
+> = (props) => {
   const [sidebarComponent, pushSidebar, popSidebar] = useNotebookMetaData(
     (s) => [s.sidebarComponent, s.pushSidebar, s.popSidebar]
   );
 
-  return (
-    <>
-      <DataDrawerFormulaHelperWrapper>
-        Formula Helper
-        <Toggle
-          active={sidebarComponent.type === 'formula-helper'}
-          onChange={(v) => {
-            if (v) {
-              pushSidebar({
-                type: 'formula-helper',
-                editor: undefined,
-                selection: undefined,
-              });
-            } else {
-              popSidebar();
-            }
-          }}
-          variant="small-toggle"
-        />
-      </DataDrawerFormulaHelperWrapper>
-      <SegmentButtons
-        border
-        variant="default"
-        padding="skinny"
-        buttons={[
-          {
-            children: (
-              <DataDrawerCloseButton>
-                <Close />
-              </DataDrawerCloseButton>
-            ),
-            onClick: onClose,
-          },
-        ]}
-      />
-    </>
+  const [, upsertWorkspaceNumber] = useUpsertWorkspaceNumberMutation();
+
+  const toast = useToast();
+  const [computer, controller] = useNotebookWithIdState(
+    (s) => [s.computer, s.controller] as const
   );
   const notebookId = useNotebookId();
 
@@ -197,14 +166,13 @@ const DataDrawerVariableButtons: FC<
     const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
     const name = varName;
-    const origin = `${
-      notebooks({}).notebook({
-        notebook: {
-          id: notebookId,
-          name: '',
-        },
-      }).$
-    }#${props.variableId}`;
+    const origin = `${notebooks({}).notebook({
+      notebook: {
+        id: notebookId,
+        name: '',
+      },
+    }).$
+      }#${props.variableId}`;
 
     upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
@@ -253,26 +221,26 @@ const DataDrawerVariableButtons: FC<
         buttons={[
           ...(isFlagEnabled('WORKSPACE_NUMBERS')
             ? [
-                {
-                  children: (
-                    <div
-                      css={{
-                        ...p12Regular,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        svg: {
-                          width: '16px',
-                          height: '16px',
-                        },
-                      }}
-                    >
-                      <PinTack /> Save to Workspace
-                    </div>
-                  ),
-                  onClick: onSaveToWorkspace,
-                },
-              ]
+              {
+                children: (
+                  <div
+                    css={{
+                      ...p12Regular,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      svg: {
+                        width: '16px',
+                        height: '16px',
+                      },
+                    }}
+                  >
+                    <PinTack /> Save to Workspace
+                  </div>
+                ),
+                onClick: onSaveToWorkspace,
+              },
+            ]
             : []),
           {
             children: (
@@ -338,39 +306,6 @@ const DataDrawerContent: FC<DataDrawerType> = (props) => {
           workspaceNumberId={props.workspaceNumberId}
         />
       );
-    case 'integration-preview':
-      // We portal in.
-      return null;
-  }
-};
-
-const DataDrawerButtons: FC<DataDrawerType> = (props) => {
-  switch (props.type) {
-    case 'create':
-    case 'edit':
-      return <DataDrawerVariableButtons {...props} />;
-    case 'integration-preview':
-      return null;
-  }
-};
-
-const DataDrawerHotKeys: FC<DataDrawerType> = (props) => {
-  switch (props.type) {
-    case 'create':
-      return <HotKeys isEditing={false} />;
-    case 'edit':
-      return <HotKeys isEditing={true} />;
-    case 'integration-preview':
-      return null;
-  }
-};
-
-const DataDrawerContent: FC<DataDrawerType> = (props) => {
-  switch (props.type) {
-    case 'create':
-      return <CreateVariableDataDrawer />;
-    case 'edit':
-      return <EditVariableDataDrawer editingId={props.variableId} />;
     case 'integration-preview':
       // We portal in.
       return null;

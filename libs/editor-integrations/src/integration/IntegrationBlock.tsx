@@ -102,26 +102,27 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-    {
-      type: 'button',
-      text: 'Edit',
-      onClick: () => {
-        setSidebar({ type: 'integrations', blockId: element.id });
-      },
-      ...(!canBePlotted(result)
-        ? []
-        : [
-          {
-            type: 'button' as const,
-            text: 'Pivot view',
-            onClick: onAddDataViewButtonPress,
-            icon: <icons.TableSmall />,
-          },
-          {
-            type: 'chart' as const,
-            onClick: onAddChartViewButtonPress,
-          },
-        ]),
+      {
+        type: 'button',
+        text: 'Edit',
+        onClick: () => {
+          setSidebar({ type: 'integrations', blockId: element.id });
+        },
+        ...(!canBePlotted(result)
+          ? []
+          : [
+            {
+              type: 'button' as const,
+              text: 'Pivot view',
+              onClick: onAddDataViewButtonPress,
+              icon: <icons.TableSmall />,
+            },
+            {
+              type: 'chart' as const,
+              onClick: onAddChartViewButtonPress,
+            },
+          ]),
+      }
     ];
 
   const track = useClientEvents();
