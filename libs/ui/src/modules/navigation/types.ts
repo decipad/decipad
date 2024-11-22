@@ -65,5 +65,9 @@ export type NotebookNavigationPaneProps = Readonly<{
   readonly notebookId: string;
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsReturn;
-  readonly onDuplicate: (_: string) => void;
+  readonly onDuplicate: (
+    _workspaceId: string,
+    _notebookId: string,
+    _isRedirect?: boolean
+  ) => Promise<boolean>;
 }>;
