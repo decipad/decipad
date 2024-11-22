@@ -40,8 +40,6 @@ export const useIntegration = (
   element: IntegrationTypes.IntegrationBlock
 ): UseIntegraionReturn => {
   const computer = useComputer();
-  const blocks = [...computer.blocks];
-  console.log('blocks', blocks);
   const [importState, setImportState] = useState<ImportState>({
     type: 'unloaded',
   });
@@ -59,7 +57,7 @@ export const useIntegration = (
   );
 
   const filters = (element.filters ?? []).map((filter): Filter => {
-    if (filter.type === 'number') {
+    if (typeof filter.value === 'object') {
       return { ...filter, value: new DeciNumber(filter.value) };
     }
     return filter as Filter;

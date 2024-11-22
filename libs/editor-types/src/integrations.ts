@@ -1,4 +1,3 @@
-import { Time } from '@decipad/language-interfaces';
 import type {
   BaseElement,
   PlainText,
@@ -11,20 +10,8 @@ export type SerializedFilter = {
   id: string;
   filterName: string;
   columnId: string;
-} & (
-  | {
-      type: 'string';
-      value: string;
-    }
-  | {
-      type: 'number';
-      value: { n: bigint; d: bigint; s: bigint; infinite: boolean };
-    }
-  | {
-      type: 'date';
-      value: { time: number; specificity: Time.Specificity };
-    }
-);
+  value: string | { n: bigint; d: bigint; s: bigint; infinite: boolean };
+};
 
 export interface CodeBlockIntegration {
   type: 'codeconnection';
