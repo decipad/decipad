@@ -16,6 +16,21 @@ import { NotebookNavigationPane } from './NotebookNavigationPane';
 
 export const minWidthForItemStyles = { minWidth: '132px' };
 
+const StyledSplitPane = styled(PanelGroup)<PanelGroupProps>({
+  // Panel component sets a height: 100% internally...
+  height: 'calc(100% - 80px) !important',
+});
+
+const ResizableDivider = styled(PanelResizeHandle)({
+  backgroundColor: cssVar('backgroundHeavy'),
+  height: '1px',
+  margin: '8px 0 8px 12px',
+  ':hover': {
+    height: '3px',
+    margin: '7px 0 7px 12px',
+  },
+});
+
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   sections,
   numberCatalog,
@@ -29,21 +44,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   search,
   setSearch,
 }) => {
-  const StyledSplitPane = styled(PanelGroup)<PanelGroupProps>({
-    // Panel component sets a height: 100% internally...
-    height: 'calc(100% - 80px) !important',
-  });
-
-  const ResizableDivider = styled(PanelResizeHandle)({
-    backgroundColor: cssVar('backgroundHeavy'),
-    height: '1px',
-    margin: '8px 0 8px 12px',
-    ':hover': {
-      height: '3px',
-      margin: '7px 0 7px 12px',
-    },
-  });
-
   return (
     <Styled.NavigationSidebarWrapperStyles>
       <div css={{ marginBottom: '8px' }}>

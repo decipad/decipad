@@ -9,18 +9,18 @@ import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { FC, useContext, useState } from 'react';
 import { NumberCatalogPaneProps } from './types';
 
+const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
+  width: '100%',
+  // Panel component sets an overflow: hidden internally...
+  overflow: 'auto !important',
+});
+
 export const NumberCatalogPane: FC<NumberCatalogPaneProps> = ({
   numberCatalog,
   toggleAddNewVariable,
 }) => {
   const [isNotebookDataExpanded, setIsNotebookDataExpanded] = useState(true);
   const event = useContext(ClientEventsContext);
-
-  const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
-    width: '100%',
-    // Panel component sets an overflow: hidden internally...
-    overflow: 'auto !important',
-  });
 
   const handleCreateVariable = () => {
     toggleAddNewVariable();

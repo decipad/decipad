@@ -18,6 +18,12 @@ import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { initNewDocument } from '@decipad/docsync';
 
+const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
+  width: '100%',
+  // Panel component sets an overflow: hidden internally...
+  overflow: 'auto !important',
+});
+
 export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
   sections,
   workspaceId,
@@ -88,12 +94,6 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
       </Styled.IconOuterWrapper>
     </Styled.AddButtonWrapper>
   );
-
-  const SectionWrapper = styled(Panel)(deciOverflowYStyles, {
-    width: '100%',
-    // Panel component sets an overflow: hidden internally...
-    overflow: 'auto !important',
-  });
 
   const noSectionNotebooks =
     notebooks?.filter(
