@@ -3,9 +3,9 @@ import { BigQuery } from '@google-cloud/bigquery';
 import type { DataRealm, DataSource } from '../types';
 import { getSourceTableName } from '../utils/getSourceTableName';
 import { getTargetTableName } from '../utils/getTargetTableName';
-import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { getSourceTransform } from './sources/getSourceTransform';
 import { applyToTemplate } from '../utils/applyToTemplate';
+import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
 
 const createNormalizedTable = async (
   connection: BigQuery,
@@ -48,7 +48,7 @@ export const ensureNormalizedDestinationTable = async (
   source: DataSource,
   entityName: string
 ) => {
-  const connection = await getDataLakeConnection(workspaceId);
+  const connection = await googleBigQueryRootClient();
   const targetTableName = getTargetTableName(workspaceId, realm, entityName);
 
   let exists = false;

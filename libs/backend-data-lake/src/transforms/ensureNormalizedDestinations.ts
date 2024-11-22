@@ -4,10 +4,10 @@ import { dataLakeId } from '../utils/dataLakeId';
 import { notFound } from '@hapi/boom';
 import { getSourceTransform } from './sources/getSourceTransform';
 import { getTargetTableName } from '../utils/getTargetTableName';
-import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { getBigQueryTableNamePrefix } from '../utils/getBigQueryTableNamePrefix';
 import { ensureNormalizedDestinationTable } from './ensureNormalizedDestinationTable';
 import { getRealm } from '../types';
+import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
 
 /* eslint-disable no-console */
 export const ensureNormalizedDestinations = async (
@@ -25,7 +25,7 @@ export const ensureNormalizedDestinations = async (
 
   const sourceTransform = getSourceTransform(provider);
 
-  const client = await getDataLakeConnection(workspaceId);
+  const client = await googleBigQueryRootClient();
 
   for (const targetTable of sourceTransform.targetTables) {
     const fullTargetTableName = getTargetTableName(

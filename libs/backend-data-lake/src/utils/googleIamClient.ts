@@ -154,22 +154,26 @@ class IAMRootClient extends Service {
 
     console.warn('currentPolicy:', currentPolicy);
 
-    const expectedBinding = {
-      role: `roles/bigquery.dataOwner`,
-      members: [`serviceAccount:${serviceAccount.email}`],
-      condition: {
-        title: 'Dataset',
-        description: `Grants access to ${dataSetId} to the service account ${serviceAccount.email}`,
-        expression: `resource.name.startsWith("projects/${this.__projectId}/datasets/${dataSetId}")`,
-        location: '',
+    const expectedBindings = [
+      {
+        role: `roles/bigquery.admin`,
+        members: [`serviceAccount:${serviceAccount.email}`],
+        condition: {
+          title: 'Dataset',
+          description: `Grants access to ${dataSetId} to the service account ${serviceAccount.email}`,
+          expression: `resource.name.startsWith("projects/${this.__projectId}/datasets/${dataSetId}")`,
+          location: '',
+        },
       },
-    };
+    ];
 
-    const hasExpectedBinding = currentPolicy?.bindings?.some((binding) =>
-      dequal(expectedBinding, binding)
+    const hasExpectedBindings = currentPolicy?.bindings?.filter((binding) =>
+      expectedBindings.some((expectedBinding) =>
+        dequal(binding, expectedBinding)
+      )
     );
 
-    if (hasExpectedBinding) {
+    if (hasExpectedBindings?.length === expectedBindings.length) {
       console.warn('binding already exists');
       return getDefined(currentPolicy);
     }
@@ -179,8 +183,7 @@ class IAMRootClient extends Service {
     const policy = {
       ...currentPolicy,
       version: 3,
-      name: `projects/${this.__projectId}/serviceAccounts/${serviceAccount.email}`,
-      bindings: [...(currentPolicy?.bindings ?? []), expectedBinding],
+      bindings: [...(currentPolicy?.bindings ?? []), ...expectedBindings],
     };
 
     const manager = new ProjectsClient({
