@@ -4278,3 +4278,4 @@ export type GraphCacheConfig = Parameters<typeof cacheExchange>[0] & {
   keys?: GraphCacheKeysConfig,
   optimistic?: GraphCacheOptimisticUpdaters,
   resolvers?: GraphCacheResolvers,
+};
