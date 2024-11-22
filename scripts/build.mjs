@@ -151,7 +151,7 @@ async function esBuildOptions(env) {
       '.svg': 'file',
       '.png': 'file',
       '.wasm': 'file',
-      '.sql': 'file',
+      '.sql': 'text',
     },
     treeShaking: true,
     plugins: [
