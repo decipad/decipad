@@ -1,0 +1,55 @@
+import { airbyteClient } from './airByteClient';
+
+const findConnection = async (expectedConnectionName: string) => {
+  const client = airbyteClient();
+  let finished = false;
+  let offset = 0;
+  while (!finished) {
+    // eslint-disable-next-line no-await-in-loop
+    const connections = await client.listConnections(offset, 100);
+    if (connections.data.length === 0) {
+      finished = true;
+      break;
+    }
+    const source = connections.data.find(
+      (s) => s.name === expectedConnectionName
+    );
+    if (source) {
+      return source;
+    }
+    offset += 100;
+  }
+  return undefined;
+};
+
+const createConnection = async (
+  expectedConnectionName: string,
+  sourceId: string,
+  destinationId: string
+) => {
+  const client = airbyteClient();
+  return client.createConnection({
+    name: expectedConnectionName,
+    sourceId,
+    destinationId,
+  });
+};
+
+export const ensureConnection = async (
+  workspaceId: string,
+  sourceId: string,
+  sourceName: string,
+  destinationId: string
+) => {
+  const expectedConnectionName = `c_${workspaceId}_${sourceName}`;
+  let connection = await findConnection(expectedConnectionName);
+  if (!connection) {
+    connection = await createConnection(
+      expectedConnectionName,
+      sourceId,
+      destinationId
+    );
+  }
+
+  return connection;
+};

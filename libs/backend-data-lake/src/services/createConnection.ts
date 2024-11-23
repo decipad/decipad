@@ -1,14 +1,17 @@
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
 import { badRequest, notFound } from '@hapi/boom';
-import { ensureExtractSource } from '../extract-load/ensureExtractSource';
 import { getSource } from '../types';
+import { ensureExtractSource } from '../extract-load/ensureExtractSource';
+import { ensureLoadDestination } from '../extract-load/ensureLoadDestination';
+import { ensureConnection } from '../extract-load/ensureConnection';
 
 export const createConnection = async (
   workspaceId: string,
-  source: string,
-  credentials: unknown
+  _sourceName: string,
+  configuration: Record<string, unknown>
 ) => {
+  const sourceName = getSource(_sourceName);
   const data = await tables();
   const lake = await data.datalakes.get({ id: dataLakeId(workspaceId) });
   if (!lake) {
@@ -17,7 +20,11 @@ export const createConnection = async (
   if (lake.state !== 'ready') {
     throw badRequest('Data lake not ready');
   }
-  const sourceId = await ensureExtractSource(workspaceId, getSource(source));
+  const sourceId = await ensureExtractSource(
+    workspaceId,
+    sourceName,
+    configuration
+  );
   const destinationId = await ensureLoadDestination(workspaceId);
-  await ensureConnection(workspaceId, sourceId, destinationId);
+  return ensureConnection(workspaceId, sourceId, sourceName, destinationId);
 };

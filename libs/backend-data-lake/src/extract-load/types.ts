@@ -1,5 +1,11 @@
-export interface AirbyteConnection {
+export interface AirbyteConnectionCreation {
   name: string;
+  sourceId: string;
+  destinationId: string;
+}
+
+export interface AirbyteConnection extends AirbyteConnectionCreation {
+  connectionId: string;
 }
 
 export interface AirbyteSourceCreation {
@@ -12,17 +18,35 @@ export interface AirbyteSource extends AirbyteSourceCreation {
   sourceId: string;
 }
 
-export interface AirbyteDestination {
+export interface AirbyteDestinationCreation {
   name: string;
+  destinationType: string;
+  configuration: Record<string, unknown>;
+}
+
+export interface AirbyteDestination extends AirbyteDestinationCreation {
+  destinationId: string;
 }
 
 export interface IAirbyteClient {
   getWorkspaceId: () => Promise<string>;
-  createConnection: (connection: AirbyteConnection) => Promise<void>;
+  createConnection: (
+    connection: AirbyteConnectionCreation
+  ) => Promise<AirbyteConnection>;
   createSource: (source: AirbyteSourceCreation) => Promise<AirbyteSource>;
-  createDestination: (destination: AirbyteDestination) => Promise<void>;
+  createDestination: (
+    destination: AirbyteDestinationCreation
+  ) => Promise<AirbyteDestination>;
   listSources: (
     offset: number,
     limit: number
   ) => Promise<{ data: AirbyteSource[] }>;
+  listDestinations: (
+    offset: number,
+    limit: number
+  ) => Promise<{ data: AirbyteDestination[] }>;
+  listConnections: (
+    offset: number,
+    limit: number
+  ) => Promise<{ data: AirbyteConnection[] }>;
 }

@@ -44,7 +44,7 @@ export const ensureExtractSource = async (
 ): Promise<string> => {
   // check if source exists
   // if not, create it
-  const expectedSourceName = `${workspaceId}_${sourceType}`;
+  const expectedSourceName = `s_${workspaceId}_${sourceType}`;
   const sourceId = await findExtractSource(expectedSourceName);
   if (sourceId) {
     return sourceId;

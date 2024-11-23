@@ -1,7 +1,7 @@
 import { datalake as datalakeConfig } from '@decipad/backend-config';
 import type {
-  AirbyteConnection,
-  AirbyteDestination,
+  AirbyteConnectionCreation,
+  AirbyteDestinationCreation,
   AirbyteSourceCreation,
   IAirbyteClient,
 } from './types';
@@ -47,12 +47,26 @@ class AirbyteClient implements IAirbyteClient {
     return response.json();
   }
 
-  async createConnection(connection: AirbyteConnection) {
-    await this.request('POST', '/api/v1/connections', connection);
+  async createConnection(connection: AirbyteConnectionCreation) {
+    return this.request('POST', '/api/v1/connections', connection);
   }
 
   async listSources(offset = 0, limit = 100) {
     return this.request('GET', '/api/v1/sources', {
+      offset,
+      limit,
+    });
+  }
+
+  async listDestinations(offset = 0, limit = 100) {
+    return this.request('GET', '/api/v1/destinations', {
+      offset,
+      limit,
+    });
+  }
+
+  async listConnections(offset = 0, limit = 100) {
+    return this.request('GET', '/api/v1/connections', {
       offset,
       limit,
     });
@@ -73,8 +87,8 @@ class AirbyteClient implements IAirbyteClient {
     return this.request('POST', '/api/v1/sources', source);
   }
 
-  async createDestination(destination: AirbyteDestination) {
-    await this.request('POST', '/api/v1/destinations', destination);
+  async createDestination(destination: AirbyteDestinationCreation) {
+    return this.request('POST', '/api/v1/destinations', destination);
   }
 }
 
