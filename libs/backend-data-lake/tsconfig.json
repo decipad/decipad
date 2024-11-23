@@ -1,6 +1,12 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src", "src/*/__fixtures__/*.json", "scripts", "src/**/*.sql"],
+  "include": [
+    "src",
+    "src/*/__fixtures__/*.json",
+    "scripts",
+    "src/**/*.sql",
+    "src/**/*.json"
+  ],
   "compilerOptions": {
     "lib": ["esnext"]
   },

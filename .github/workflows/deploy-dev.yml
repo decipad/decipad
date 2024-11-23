@@ -124,6 +124,9 @@ jobs:
           DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS: '${{secrets.DEV_DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistant,@decipad/backend-code-assistant'
           DECI_MAX_ATTACHMENT_SIZE: '${{vars.DECI_MAX_ATTACHMENT_SIZE}}'
+          DATALAKE_WEBHOOK_SECRET: '${{secrets.DEV_DATALAKE_WEBHOOK_SECRET}}'
+          DATALAKE_AIRBYTE_CLIENT_ID: '${{secrets.DEV_DATALAKE_AIRBYTE_CLIENT_ID}}'
+          DATALAKE_AIRBYTE_CLIENT_SECRET: '${{secrets.DEV_DATALAKE_AIRBYTE_CLIENT_SECRET}}'
         run: |
           export SAM_BUCKET=decipad-backend-sam
           export SAM_LOCATION="s3://decipad-backend-sam/dev.decipad.com"

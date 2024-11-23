@@ -90,6 +90,9 @@ const defaultEnvValues = {
   MAILERSEND_API_KEY: '',
   DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS: '',
   DATALAKE_WEBHOOK_SECRET: 'psd5tjs6da8a8j6d8s29dksdqwpgvv2uf02bc',
+  DATALAKE_AIRBYTE_CLIENT_ID: '',
+  DATALAKE_AIRBYTE_CLIENT_SECRET: '',
+  DATALAKE_AIRBYTE_URL: 'http://localhost:8000',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

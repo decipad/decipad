@@ -7,22 +7,29 @@ import { createDataLake } from '../services/createDataLake';
 import { getDataLake } from '../services/getDataLake';
 import { datalake } from '@decipad/backend-config';
 import { processSuccessfulSyncNotification } from '../services/processSuccessfulSyncNotification';
+import { createConnection } from '../services/createConnection';
+import { getSource } from '../types';
 
 const workspaces = resource('workspace');
 
 const protectWorkspace = async (
   user: User | undefined,
-  workspaceId: string,
+  workspaceId: unknown,
   minimumPermissionType: PermissionType = 'READ'
-) => {
+): Promise<string> => {
   if (!user) {
     throw unauthorized('Unauthorized');
+  }
+  if (typeof workspaceId !== 'string') {
+    throw badRequest('Invalid workspaceId');
   }
   await workspaces.expectAuthorized({
     recordId: workspaceId,
     minimumPermissionType,
     user,
   });
+
+  return workspaceId;
 };
 
 export const routes = (): Route[] => [
@@ -52,15 +59,26 @@ export const routes = (): Route[] => [
     handler: async (req, user) => {
       // // creates a data lake
       const { workspaceId } = await parseBody(req);
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
-      }
-
       await protectWorkspace(user, workspaceId, 'ADMIN');
 
       await createDataLake({
         workspaceId,
       });
+
+      return { ok: true };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/api/datalakes/create-connection',
+    handler: async (req, user) => {
+      const { workspaceId, source, credentials } = await parseBody(req);
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId, 'ADMIN');
+
+      await createConnection(workspaceId, getSource(source), credentials);
 
       return { ok: true };
     },

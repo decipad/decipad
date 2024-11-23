@@ -167,6 +167,12 @@ function env(name: SupportedEnvKey): string {
 
     case 'DATALAKE_WEBHOOK_SECRET':
       return valueOrDefault(name, process.env.DATALAKE_WEBHOOK_SECRET);
+    case 'DATALAKE_AIRBYTE_CLIENT_ID':
+      return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_CLIENT_ID);
+    case 'DATALAKE_AIRBYTE_CLIENT_SECRET':
+      return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_CLIENT_SECRET);
+    case 'DATALAKE_AIRBYTE_URL':
+      return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_URL);
   }
 }
 
@@ -443,6 +449,9 @@ export const datalake = once(() => {
     return {
       rootCredentials,
       webhookSecret: env('DATALAKE_WEBHOOK_SECRET'),
+      airbyteClientId: env('DATALAKE_AIRBYTE_CLIENT_ID'),
+      airbyteClientSecret: env('DATALAKE_AIRBYTE_CLIENT_SECRET'),
+      airbyteUrl: env('DATALAKE_AIRBYTE_URL'),
     };
   } catch (err) {
     // eslint-disable-next-line no-console

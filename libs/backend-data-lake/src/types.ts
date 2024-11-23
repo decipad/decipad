@@ -23,3 +23,11 @@ export const getRealm = (realm: string): DataRealm => {
 
   throw new Error(`Unknown realm: ${realm}`);
 };
+
+export const getSource = (source: unknown): DataSource => {
+  switch (source) {
+    case 'hubspot':
+      return 'hubspot';
+  }
+  throw new Error(`Unknown source: ${source}`);
+};
