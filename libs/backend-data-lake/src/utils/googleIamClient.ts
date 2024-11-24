@@ -132,12 +132,12 @@ class IAMRootClient extends Service {
     });
   }
 
-  async getProjectPolicy() {
+  async getDatasetPolicy(datasetId: string) {
     const manager = new ProjectsClient({
       credentials: datalake().rootCredentials,
     });
     const [policy] = await manager.getIamPolicy({
-      resource: `projects/${this.__projectId}`,
+      resource: `projects/${this.__projectId}/datasets/${datasetId}`,
       options: {
         requestedPolicyVersion: 3,
       },
@@ -150,7 +150,7 @@ class IAMRootClient extends Service {
     dataSetId: string
   ) {
     // eslint-disable-next-line no-async-promise-executor
-    const currentPolicy = await this.getProjectPolicy();
+    const currentPolicy = await this.getDatasetPolicy(dataSetId);
 
     console.warn('currentPolicy:', currentPolicy);
 
@@ -192,7 +192,7 @@ class IAMRootClient extends Service {
 
     await manager.setIamPolicy({
       policy,
-      resource: `projects/${this.__projectId}`,
+      resource: `projects/${this.__projectId}/datasets/${dataSetId}`,
     });
 
     return policy;
