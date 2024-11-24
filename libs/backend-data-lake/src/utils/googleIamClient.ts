@@ -158,22 +158,22 @@ class IAMRootClient extends Service {
       {
         role: `roles/bigquery.admin`,
         members: [`serviceAccount:${serviceAccount.email}`],
-        condition: {
-          title: 'Dataset',
-          description: `Grants access to ${dataSetId} to the service account ${serviceAccount.email}`,
-          expression: `resource.name.startsWith("projects/${this.__projectId}/datasets/${dataSetId}")`,
-          location: '',
-        },
+        // condition: {
+        //   title: 'Dataset',
+        //   description: `Grants access to ${dataSetId} to the service account ${serviceAccount.email}`,
+        //   expression: `resource.name.startsWith("projects/${this.__projectId}/datasets/${dataSetId}")`,
+        //   location: '',
+        // },
       },
     ];
 
-    const hasExpectedBindings = currentPolicy?.bindings?.filter((binding) =>
-      expectedBindings.some((expectedBinding) =>
+    const hasExpectedBindings = expectedBindings.every((expectedBinding) =>
+      currentPolicy?.bindings?.some((binding) =>
         dequal(binding, expectedBinding)
       )
     );
 
-    if (hasExpectedBindings?.length === expectedBindings.length) {
+    if (hasExpectedBindings) {
       console.warn('binding already exists');
       return getDefined(currentPolicy);
     }
