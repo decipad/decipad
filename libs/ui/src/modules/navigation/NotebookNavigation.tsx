@@ -102,7 +102,6 @@ export const NotebookNavigation: FC<NotebookNavigationProps> = ({
   workspaces,
   actions,
   notebook,
-  onDuplicate,
   href,
   sections,
 }) => {

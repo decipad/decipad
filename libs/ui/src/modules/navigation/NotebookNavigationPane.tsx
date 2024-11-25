@@ -31,7 +31,6 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
   notebookId,
   workspaces,
   actions,
-  onDuplicate,
 }) => {
   const toast = useToast();
   const navigate = useNavigate();
@@ -147,7 +146,6 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
                     notebooks={notebooksPerSection}
                     selectedSection={selectedSection}
                     setSelectedSection={setSelectedSection}
-                    onDuplicate={onDuplicate}
                     workspaceId={workspaceId}
                     notebookId={notebookId}
                     sections={sections}
@@ -166,7 +164,6 @@ export const NotebookNavigationPane: FC<NotebookNavigationPaneProps> = ({
                 <NotebookNavigation
                   key={notebook.id}
                   href={href}
-                  onDuplicate={onDuplicate}
                   notebook={notebook}
                   workspaces={workspaces}
                   workspaceId={workspaceId}

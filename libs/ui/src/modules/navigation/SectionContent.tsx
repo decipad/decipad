@@ -10,7 +10,6 @@ export const SectionContent: FC<SectionContentProps> = ({
   notebooks,
   selectedSection,
   setSelectedSection,
-  onDuplicate,
   workspaceId,
   workspaces,
   actions,
@@ -59,7 +58,6 @@ export const SectionContent: FC<SectionContentProps> = ({
               sections={sections}
               workspaces={workspaces}
               workspaceId={workspaceId}
-              onDuplicate={onDuplicate}
             />
           );
         }),

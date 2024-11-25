@@ -34,8 +34,6 @@ const args: ComponentProps<typeof NotebookListItem> = {
   isArchived: false,
   workspaces: [],
   workspaceId: '456',
-  onDuplicate: (_workspaceId, _notebookId, _isRedirect) =>
-    Promise.resolve(true),
 };
 
 export default {

@@ -25,11 +25,6 @@ interface NavigationSidebarProps {
   readonly sections: Array<WorkspaceSectionFragment>;
   readonly workspaceNotebooks: Array<WorkspaceNotebookFragment>;
   readonly actions: NotebookMetaActionsReturn;
-  readonly onDuplicate: (
-    _notebookId: string,
-    _workspaceId: string,
-    _navigateToNotebook?: boolean
-  ) => Promise<boolean>;
 }
 
 export const NavigationSidebar: FC<NavigationSidebarProps> = ({
@@ -44,7 +39,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   sections,
   workspaceNotebooks,
   actions,
-  onDuplicate,
 }) => {
   if (isFetching) {
     return <Spinner />;
@@ -67,7 +61,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
         search={search}
         setSearch={setSearch}
         actions={actions}
-        onDuplicate={onDuplicate}
       />
     </ErrorBoundary>
   );

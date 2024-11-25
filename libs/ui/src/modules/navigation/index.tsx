@@ -39,7 +39,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
   notebookId,
   workspaces,
   actions,
-  onDuplicate,
   toggleAddNewVariable,
   search,
   setSearch,
@@ -65,7 +64,6 @@ export const NavigationSidebar: FC<NavigationSidebarProps> = ({
           notebookId={notebookId}
           workspaces={workspaces}
           actions={actions}
-          onDuplicate={onDuplicate}
         />
         <ResizableDivider />
         <NumberCatalogPane

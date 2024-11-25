@@ -178,9 +178,6 @@ const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = memo(
           sections={sections ?? []}
           workspaceNotebooks={filteredNotebooks}
           actions={actions}
-          onDuplicate={() =>
-            actions.onDuplicateNotebook(notebookId, workspaceId)
-          }
         >
           <UINumberCatalog
             items={groupedItems}
