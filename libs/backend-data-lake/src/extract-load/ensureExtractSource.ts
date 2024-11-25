@@ -25,7 +25,7 @@ const findExtractSource = async (expectedSourceName: string) => {
 const createExtractSource = async (
   expectedSourceName: string,
   sourceType: DataSource,
-  configuration: Record<string, unknown>
+  configuration: object
 ): Promise<string> => {
   const client = airbyteClient();
   const sourceDef = getExtractSourceDef(sourceType);
@@ -40,7 +40,7 @@ const createExtractSource = async (
 export const ensureExtractSource = async (
   workspaceId: string,
   sourceType: DataSource,
-  configuration: Record<string, unknown>
+  configuration: object
 ): Promise<string> => {
   // check if source exists
   // if not, create it

@@ -9,6 +9,7 @@ import { datalake } from '@decipad/backend-config';
 import { processSuccessfulSyncNotification } from '../services/processSuccessfulSyncNotification';
 import { createConnection } from '../services/createConnection';
 import { getSource } from '../types';
+import { getConnectionConfig } from '../utils/getConnectionConfig';
 
 const workspaces = resource('workspace');
 
@@ -58,8 +59,8 @@ export const routes = (): Route[] => [
     path: '/api/datalakes/create',
     handler: async (req, user) => {
       // // creates a data lake
-      const { workspaceId } = await parseBody(req);
-      await protectWorkspace(user, workspaceId, 'ADMIN');
+      const { workspaceId: _workspaceId } = await parseBody(req);
+      const workspaceId = await protectWorkspace(user, _workspaceId, 'ADMIN');
 
       await createDataLake({
         workspaceId,
@@ -72,13 +73,17 @@ export const routes = (): Route[] => [
     method: 'POST',
     path: '/api/datalakes/create-connection',
     handler: async (req, user) => {
-      const { workspaceId, source, credentials } = await parseBody(req);
+      const { workspaceId, source, connectionConfig } = await parseBody(req);
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
       }
       await protectWorkspace(user, workspaceId, 'ADMIN');
 
-      await createConnection(workspaceId, getSource(source), credentials);
+      await createConnection(
+        workspaceId,
+        getSource(source),
+        getConnectionConfig(connectionConfig)
+      );
 
       return { ok: true };
     },

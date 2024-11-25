@@ -11,7 +11,7 @@ export interface AirbyteConnection extends AirbyteConnectionCreation {
 export interface AirbyteSourceCreation {
   name: string;
   sourceType: string;
-  configuration: Record<string, unknown>;
+  configuration: object;
 }
 
 export interface AirbyteSource extends AirbyteSourceCreation {
@@ -21,7 +21,7 @@ export interface AirbyteSource extends AirbyteSourceCreation {
 export interface AirbyteDestinationCreation {
   name: string;
   destinationType: string;
-  configuration: Record<string, unknown>;
+  configuration: object;
 }
 
 export interface AirbyteDestination extends AirbyteDestinationCreation {

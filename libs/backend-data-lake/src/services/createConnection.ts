@@ -9,7 +9,7 @@ import { ensureConnection } from '../extract-load/ensureConnection';
 export const createConnection = async (
   workspaceId: string,
   _sourceName: string,
-  configuration: Record<string, unknown>
+  configuration: object
 ) => {
   const sourceName = getSource(_sourceName);
   const data = await tables();

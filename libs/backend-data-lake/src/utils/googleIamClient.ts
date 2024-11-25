@@ -1,9 +1,12 @@
 /* eslint-disable no-console */
 import { z } from 'zod';
 import { Service, ServiceConfig } from '@google-cloud/common';
-import { ProjectsClient } from '@google-cloud/resource-manager';
 import { datalake } from '@decipad/backend-config';
 import { dequal, getDefined, once } from '@decipad/utils';
+import {
+  DataSetWithAccess,
+  googleBigQueryAdminClient,
+} from './googleBigQueryAdminClient';
 
 const createServiceAccountParser = once(() =>
   z.object({
@@ -133,16 +136,17 @@ class IAMRootClient extends Service {
   }
 
   async getDatasetPolicy(datasetId: string) {
-    const manager = new ProjectsClient({
-      credentials: datalake().rootCredentials,
-    });
-    const [policy] = await manager.getIamPolicy({
-      resource: `projects/${this.__projectId}/datasets/${datasetId}`,
-      options: {
-        requestedPolicyVersion: 3,
-      },
-    });
-    return policy;
+    console.log('getDatasetPolicy', { datasetId });
+    const manager = googleBigQueryAdminClient();
+    return manager.getDatasetAccessPolicy(datasetId);
+  }
+
+  async setDataSetPolicy(
+    datasetId: string,
+    policy: DataSetWithAccess['access']
+  ) {
+    const manager = googleBigQueryAdminClient();
+    return manager.setDatasetAccessPolicy(datasetId, policy);
   }
 
   async createServiceAccountPolicyAndBinding(
@@ -158,19 +162,11 @@ class IAMRootClient extends Service {
       {
         role: `roles/bigquery.admin`,
         members: [`serviceAccount:${serviceAccount.email}`],
-        // condition: {
-        //   title: 'Dataset',
-        //   description: `Grants access to ${dataSetId} to the service account ${serviceAccount.email}`,
-        //   expression: `resource.name.startsWith("projects/${this.__projectId}/datasets/${dataSetId}")`,
-        //   location: '',
-        // },
       },
     ];
 
     const hasExpectedBindings = expectedBindings.every((expectedBinding) =>
-      currentPolicy?.bindings?.some((binding) =>
-        dequal(binding, expectedBinding)
-      )
+      currentPolicy.some((binding) => dequal(binding, expectedBinding))
     );
 
     if (hasExpectedBindings) {
@@ -182,19 +178,10 @@ class IAMRootClient extends Service {
 
     const policy = {
       ...currentPolicy,
-      version: 3,
-      bindings: [...(currentPolicy?.bindings ?? []), ...expectedBindings],
+      ...expectedBindings,
     };
 
-    const manager = new ProjectsClient({
-      credentials: datalake().rootCredentials,
-    });
-
-    await manager.setIamPolicy({
-      policy,
-      resource: `projects/${this.__projectId}/datasets/${dataSetId}`,
-    });
-
+    this.setDataSetPolicy(dataSetId, policy);
     return policy;
   }
 
