@@ -108,7 +108,7 @@ export const normalizeElement = <T extends AnyElement>(
       };
     }
 
-    for (; i < defaultElement.children.length; i++) {
+    if (i < defaultElement.children.length) {
       return {
         type: 'insert_node',
         path: [...path, i],
@@ -116,7 +116,7 @@ export const normalizeElement = <T extends AnyElement>(
       };
     }
 
-    for (; i < node.children.length; i++) {
+    if (i < node.children.length) {
       return {
         type: 'remove_node',
         path: [...path, i],
