@@ -1,9 +1,10 @@
 import { FC, useCallback, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DataLakeModal as DataLakeModalUI, Loading } from '@decipad/ui';
 import { fetch } from '@decipad/fetch';
 import { useToast } from '@decipad/toast';
 import { Boom } from '@hapi/boom';
+import { useDataLake } from './hooks/useDataLake';
 
 interface DataLakeModalProps {
   closeAction: () => void;
@@ -14,29 +15,8 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
 }) => {
-  const {
-    isLoading,
-    data: dataLake,
-    error,
-    isError,
-  } = useQuery({
-    queryKey: ['data-lake', workspaceId],
-    queryFn: async () => {
-      const result = await fetch(`/api/datalakes/${workspaceId}`, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!result.ok) {
-        if (result.status === 404) {
-          return null;
-        }
-        throw new Error('Failed to fetch data lake');
-      }
-      return result.json();
-    },
-  });
-
+  const { dataLake, isLoading, isError, error, queryKey } =
+    useDataLake(workspaceId);
   const queryClient = useQueryClient();
 
   const { mutateAsync: createDataLake, error: createDataLakeError } =
@@ -55,7 +35,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
           const response = (await result.json()) as Boom;
           throw new Error(`Failed to create data lake: ${response.message}`);
         }
-        queryClient.invalidateQueries({ queryKey: ['data-lake', workspaceId] });
+        queryClient.invalidateQueries({ queryKey });
       },
     });
 

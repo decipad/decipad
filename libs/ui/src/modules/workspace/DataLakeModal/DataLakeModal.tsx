@@ -2,9 +2,10 @@ import styled from '@emotion/styled';
 import { Button, Modal } from '../../../shared';
 import { cssVar } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
+import { DataLake, DataLakeProps } from './DataLake';
 
 type DataLakeModalProps = {
-  dataLake: null | { state: string };
+  dataLake: DataLakeProps;
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
 };
@@ -42,7 +43,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
       <ModalWrapper>
         {dataLake ? (
-          <div>state: {dataLake.state}</div>
+          <DataLake {...dataLake} />
         ) : (
           <CreateDataLake createDataLakeAction={createDataLakeAction} />
         )}
