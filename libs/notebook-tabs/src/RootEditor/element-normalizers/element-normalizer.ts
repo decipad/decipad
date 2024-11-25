@@ -1,25 +1,17 @@
 import {
-  NormalizerReturnValue,
-  createNormalizerPlugin,
-} from '@decipad/editor-plugin-factories';
-import {
   AnyElement,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
-  MyNodeEntry,
-  MyValue,
-  NotebookValue,
 } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import {
-  ENodeEntry,
   TEditor,
+  TNodeEntry,
   TOperation,
   isElement,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
-import { NodeEntry } from 'slate';
 
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
   [K in T['type']]: T extends { type: K } ? () => T : never;
@@ -61,7 +53,7 @@ export const elementKindsToDefaults: Partial<ElementKindToElement> =
 
 export const normalizeElement = <T extends AnyElement>(
   type: T['type']
-): ((entry: MyNodeEntry) => TOperation | undefined) => {
+): ((entry: TNodeEntry) => TOperation | undefined) => {
   const defaultElement = elementKindsToDefaults[type];
   if (defaultElement == null) {
     return () => {
@@ -144,7 +136,7 @@ export const createNormalizer = <
 ) => {
   const normalizer = normalizeElement(type);
 
-  return (editor: K) => (entry: MyNodeEntry) => {
+  return (editor: K) => (entry: TNodeEntry) => {
     const [node] = entry;
 
     if (!isElement(node) || node.type !== type) {

@@ -76,6 +76,7 @@ import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
 import { applyToMirrorAsRoot } from './controller-functions';
 import { ReactEditor, withReact } from 'slate-react';
+import { elementNormalizersDataTab } from './RootEditor/element-normalizers';
 
 type ExtendedOperation = TOperation & {
   FROM_ROOT?: boolean;
@@ -236,7 +237,10 @@ export class EditorController implements RootEditorController {
   private createDataTabEditor(): DataTabEditor {
     const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
-    dataTabEditor.normalize = normalizeCurried(dataTabEditor, []);
+    dataTabEditor.normalize = normalizeCurried(
+      dataTabEditor,
+      elementNormalizersDataTab(dataTabEditor as unknown as TEditor)
+    );
 
     const { apply, onChange } = dataTabEditor;
 
@@ -1081,3 +1085,4 @@ export class EditorController implements RootEditorController {
     return undefined;
   }
 }
+

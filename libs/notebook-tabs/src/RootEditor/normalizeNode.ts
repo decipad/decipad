@@ -89,6 +89,7 @@ export const normalizeCurried =
 
         for (let i = 0; i < editor.children.length; i++) {
           const entry: NodeEntry = [editor.children[i], [i]];
+          console.log(entry);
           const pluginNormalized = plugin(entry as MyNodeEntry);
           if (pluginNormalized) {
             continue topLoop;
@@ -106,3 +107,4 @@ export const normalizeCurried =
 
     editor.setNormalizing(true);
   };
+

@@ -1,19 +1,17 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import {
-  createNormalizeElement,
-  createNormalizer,
-  elementKindsToDefaults,
-  normalizeElement,
-} from './element-normalizer';
-import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
-import { TEditor, createPlateEditor } from '@udecode/plate-common';
-import { createNormalizerPlugin } from '@decipad/editor-plugin-factories';
+import { TEditor } from '@udecode/plate-common';
 import { createEditor } from 'slate';
-import { normalizeCurried } from './normalizeNode';
+import {
+  createNormalizer,
+  elementKindsToDefaults,
+  normalizeElement,
+} from './element-normalizer';
+import { normalizeCurried } from '../normalizeNode';
 
 vi.mock('nanoid', () => {
   return {

@@ -37,6 +37,7 @@ import { assert } from '@decipad/utils';
 import { isFirstOfOldNodes } from './utils';
 import { DATA_TAB_INDEX, FIRST_TAB_INDEX } from '../constants';
 import { convertExpressionToSmartRef } from '@decipad/editor-utils';
+import { elementNormalizers } from './element-normalizers';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = <T extends Value = Value>(
@@ -605,3 +606,4 @@ export const normalizers = <T extends Value = Value>(
   migrateInlineNumbers(editor, idGenerator),
   preventDuplicateWorkspaceNumber(editor),
 ];
+
