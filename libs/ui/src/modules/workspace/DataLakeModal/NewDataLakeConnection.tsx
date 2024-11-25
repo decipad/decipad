@@ -6,7 +6,7 @@ export interface NewDataLakeConnectionProps {
   connection: DataLakePossibleDataConnection;
   newConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType']
-  ) => Promise<void>;
+  ) => Promise<unknown>;
 }
 
 export const NewDataLakeConnection: FC<NewDataLakeConnectionProps> = ({

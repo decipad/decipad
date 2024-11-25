@@ -1,9 +1,9 @@
 import { FC, useCallback, useEffect, useMemo } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { DataLakeModal as DataLakeModalUI, Loading } from '@decipad/ui';
-import { fetch } from '@decipad/fetch';
+import {
+  DataLakeNewConnectionModal as DataLakeNewConnectionModalUI,
+  Loading,
+} from '@decipad/ui';
 import { useToast } from '@decipad/toast';
-import { Boom } from '@hapi/boom';
 import { useDataLake } from '../hooks/useDataLake';
 
 interface DataLakeModalProps {
@@ -23,7 +23,9 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
     useDataLake(workspaceId);
 
   const conn = useMemo(() => {
-    return dataLake?.availableConnections.find((c) => c.sourceType === connType);
+    return dataLake?.availableConnections.find(
+      (c) => c.sourceType === connType
+    );
   }, [dataLake, connType]);
 
   const toast = useToast();
@@ -31,29 +33,32 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   useEffect(() => {
     if (error) {
       console.error('error', error);
-      toast.error((error.message ?? 'Unknown error');
+      toast.error(error.message ?? 'Unknown error');
     }
   }, [error, toast]);
 
-  const createDataLakeAction = useCallback(async (type: string, config: object) => {
-    try {
-      await createDataLakeConnection(type, config);
-      createdNewConnectionAction(type);
-    } catch (err) {
-      console.error('error', err);
-      toast.error((err as Error).message ?? 'Unknown error');
-    }
-  }, [toast]);
+  const createNewConnectionAction = useCallback(
+    async (type: string, config: unknown) => {
+      try {
+        await createDataLakeConnection(type, config);
+        createdNewConnectionAction(type);
+      } catch (err) {
+        console.error('error', err);
+        toast.error((err as Error).message ?? 'Unknown error');
+      }
+    },
+    [createDataLakeConnection, createdNewConnectionAction, toast]
+  );
 
-  if (isLoading || isError) {
+  if (isLoading || isError || !conn) {
     return <Loading />;
   }
 
   return (
     <DataLakeNewConnectionModalUI
-      conn={conn}
+      connection={conn}
       closeAction={closeAction}
-      createDataLakeAction={createDataLakeAction}
+      createNewConnectionAction={createNewConnectionAction}
     />
   );
 };

@@ -26,7 +26,7 @@ export interface ActiveDataLakeProps {
   };
   newConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType']
-  ) => unknown;
+  ) => Promise<unknown>;
 }
 
 export const ActiveDataLake: FC<ActiveDataLakeProps> = ({

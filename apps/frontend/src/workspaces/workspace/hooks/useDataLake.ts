@@ -69,9 +69,12 @@ export const useDataLake = (workspaceId: string) => {
   const client = useQueryClient();
 
   const createDataLakeConnection = useCallback(
-    async (type: string, config: object) => {
+    async (type: string, config: unknown) => {
       const result = await fetch(`/api/datalakes/${workspaceId}/connections`, {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+        },
         body: JSON.stringify({
           source: type,
           connectionConfig: config,
@@ -83,8 +86,9 @@ export const useDataLake = (workspaceId: string) => {
           `Failed to create data lake connection: ${response.message}`
         );
       }
+      const data = await result.json();
       client.invalidateQueries({ queryKey });
-      return result.json();
+      return data;
     },
     [workspaceId, client, queryKey]
   );

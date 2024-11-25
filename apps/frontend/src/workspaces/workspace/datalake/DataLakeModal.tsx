@@ -9,7 +9,7 @@ import { useDataLake } from '../hooks/useDataLake';
 interface DataLakeModalProps {
   closeAction: () => void;
   workspaceId: string;
-  newConnectionAction: (connection: string) => unknown;
+  newConnectionAction: (connection: string) => Promise<unknown>;
 }
 
 export const DataLakeModal: FC<DataLakeModalProps> = ({

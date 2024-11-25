@@ -56,6 +56,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
 import { DataLakeModal } from './datalake/DataLakeModal';
+import { NewDataLakeConnectionModal } from './datalake/NewDataLakeConnectionModal';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -437,7 +438,7 @@ const Workspace: FC = () => {
                 <DataLakeModal
                   closeAction={() => navigate(currentWorkspaceRoute.$)}
                   workspaceId={currentWorkspace.id}
-                  newConnectionAction={(connType: string) =>
+                  newConnectionAction={async (connType: string) =>
                     navigate(
                       currentWorkspaceRoute
                         .dataLake({})
@@ -452,7 +453,16 @@ const Workspace: FC = () => {
               path={currentWorkspaceRoute.dataLake({}).newDataLake.template}
               element={
                 <LazyRoute>
-                  <NewDataLakeConnectionModal />
+                  <NewDataLakeConnectionModal
+                    closeAction={() =>
+                      navigate(currentWorkspaceRoute.dataLake({}).$)
+                    }
+                    workspaceId={currentWorkspace.id}
+                    connType={connType}
+                    createdNewConnectionAction={async () =>
+                      navigate(currentWorkspaceRoute.dataLake({}).$)
+                    }
+                  />
                 </LazyRoute>
               }
             />

@@ -8,7 +8,7 @@ type DataLakeModalProps = {
   dataLake?: DataLakeProps['dataLake'];
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
-  newConnectionAction: (connection: string) => unknown;
+  newConnectionAction: (connection: string) => Promise<unknown>;
 };
 
 const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
