@@ -1,3 +1,13 @@
 {
-  "sourceType": "hubspot"
+  "sourceType": "hubspot",
+  "displayName": "Hubspot",
+  "description": "Hubspot is a CRM platform that allows you to manage your customer relationships and sales pipeline.",
+  "icon": "hubspot.svg",
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "apiKey": { "type": "string" }
+    }
+  },
+  "configInstructionsMarkdown": "To connect to Hubspot, you need to provide an API key. You can get this from the Hubspot API settings page."
 }

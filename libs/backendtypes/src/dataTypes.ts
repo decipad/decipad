@@ -703,6 +703,9 @@ export interface DataLakeCrmDataConnection {
   realm: 'crm'; // add others as needed
   source: 'hubspot'; // add others as needed
   state: 'pending' | 'ready' | 'inactive';
+  syncState: 'syncing' | 'synced' | 'error';
+  lastSyncedAt?: number;
+  lastSyncError?: string;
 }
 
 export type DataLakeDataConnection = DataLakeCrmDataConnection; // add others as needed

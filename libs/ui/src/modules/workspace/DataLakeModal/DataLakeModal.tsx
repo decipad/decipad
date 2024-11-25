@@ -5,7 +5,7 @@ import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 
 type DataLakeModalProps = {
-  dataLake: DataLakeProps;
+  dataLake?: DataLakeProps;
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
 };

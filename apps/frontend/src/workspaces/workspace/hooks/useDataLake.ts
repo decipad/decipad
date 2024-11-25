@@ -1,5 +1,35 @@
+import { once } from '@decipad/utils';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { z } from 'zod';
+
+const createDataLakeParser = once(() =>
+  z.object({
+    state: z.enum(['pending', 'ready', 'inactive']),
+    connections: z.array(
+      z.object({
+        realm: z.string(),
+        source: z.string(),
+        state: z.enum(['pending', 'ready', 'inactive']),
+        syncState: z.enum(['syncing', 'synced', 'error']),
+        lastSyncedAt: z.number().optional(),
+        lastSyncError: z.string().optional(),
+      })
+    ),
+    possibleConnections: z.array(
+      z.object({
+        realm: z.string(),
+        source: z.string(),
+        configSchema: z.object({
+          // schema for a JSON schema document
+          type: z.enum(['object']),
+          required: z.array(z.string()),
+          properties: z.record(z.string(), z.any()),
+        }),
+      })
+    ),
+  })
+);
 
 export const useDataLake = (workspaceId: string) => {
   const queryKey = useMemo(() => ['data-lake', workspaceId], [workspaceId]);
@@ -13,21 +43,22 @@ export const useDataLake = (workspaceId: string) => {
     queryFn: async () => {
       const result = await fetch(`/api/datalakes/${workspaceId}`, {
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json; charset=utf-8',
         },
       });
       if (!result.ok) {
         if (result.status === 404) {
           return null;
         }
+        console.error('Failed to fetch data lake', result);
         throw new Error('Failed to fetch data lake');
       }
-      return result.json();
+      return createDataLakeParser().parse(await result.json());
     },
   });
 
   return {
-    dataLake,
+    dataLake: dataLake ?? undefined,
     isLoading,
     isError,
     error,

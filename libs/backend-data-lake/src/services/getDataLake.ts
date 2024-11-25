@@ -1,6 +1,7 @@
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
 import { DatalakeRecord } from '@decipad/backendtypes';
+import { possibleConnections } from '../extract-load/possibleConnections';
 
 export const getDataLake = async (workspaceId: string) => {
   const data = await tables();
@@ -19,5 +20,6 @@ export const getDataLake = async (workspaceId: string) => {
   return {
     state: lake.state,
     connections: lake.connections,
+    possibleConnections: possibleConnections({ exclude: lake.connections }),
   };
 };

@@ -2,17 +2,26 @@ import { z } from 'zod';
 import { DataSource } from '../../types';
 import hubspotSource from './hubspot/hubspotSource.json';
 import { ExtractSourceDefinition } from './types';
+import { once } from '@decipad/utils';
 
-const sourceDefParser = z.object({
-  sourceType: z.string(),
-});
+const sourceDefParser = once(() =>
+  z.object({
+    sourceType: z.string(),
+    displayName: z.string(),
+    description: z.string(),
+    icon: z.string(),
+    configInstructionsMarkdown: z.string(),
+    configSchema: z.object({
+      type: z.enum(['object']),
+      properties: z.record(z.string(), z.any()),
+    }),
+  })
+);
+
+const sourceDefs: Record<DataSource, unknown> = {
+  hubspot: hubspotSource,
+};
 
 export const getExtractSourceDef = (
   sourceType: DataSource
-): ExtractSourceDefinition => {
-  switch (sourceType) {
-    case 'hubspot': {
-      return sourceDefParser.parse(hubspotSource);
-    }
-  }
-};
+): ExtractSourceDefinition => sourceDefParser().parse(sourceDefs[sourceType]);
