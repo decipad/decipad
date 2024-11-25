@@ -146,9 +146,6 @@ const Topbar: FC<TopbarProps> = memo(({ notebookId, docsync }) => {
           creationDate={new Date(data?.createdAt)}
           workspaceId={data?.workspace?.id ?? ''}
           workspaceForDuplicate={workspaceForDuplicate}
-          onDuplicate={(workspaceId) =>
-            actions.onDuplicateNotebook(notebookId, workspaceId, true)
-          }
         />
       }
       UndoButtons={

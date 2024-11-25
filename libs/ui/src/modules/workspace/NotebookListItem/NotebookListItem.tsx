@@ -206,7 +206,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
             />
             <NotebookOptions
               permissionType={permissionType}
-              onDuplicate={onDuplicate}
               trigger={
                 <div css={mainIconWrapper} data-testid="list-notebook-options">
                   <Ellipsis />

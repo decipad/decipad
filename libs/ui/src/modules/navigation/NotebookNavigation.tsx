@@ -167,7 +167,6 @@ export const NotebookNavigation: FC<NotebookNavigationProps> = ({
           {id === currentNotebookId && (
             <NotebookOptions
               permissionType={myPermissionType as PermissionType}
-              onDuplicate={onDuplicate}
               trigger={
                 <Styled.EllipsisWrapper data-testid="list-notebook-options">
                   <Ellipsis />
