@@ -26,6 +26,7 @@ export const createDataLake = async ({
   // create the data lake
   await data.datalakes.put({
     id: dataSetId,
+    _version: 0,
     state: 'pending',
   });
 
@@ -69,9 +70,10 @@ export const createDataLake = async ({
   );
   console.warn('created key:', key);
 
-  await data.datalakes.put({
-    ...dl,
+  await data.datalakes.withLock(dataSetId, (rec) => ({
+    ...rec,
     id: dataSetId,
+    _version: (rec?._version ?? -1) + 1,
     state: 'ready',
     ...('privateKeyData' in key
       ? {
@@ -80,5 +82,5 @@ export const createDataLake = async ({
           ),
         }
       : {}),
-  });
+  }));
 };

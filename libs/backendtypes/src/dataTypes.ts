@@ -700,6 +700,7 @@ export interface LogRecord extends TableRecordBase {
 }
 
 export interface DatalakeRecord extends TableRecordBase {
+  _version: number;
   state: 'pending' | 'ready' | 'inactive';
   credentials?: string;
 }
@@ -781,11 +782,11 @@ export interface DataTables extends EnhancedDataTables {
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
+  datalakes: VersionedDataTable<DatalakeRecord>;
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
-  datalakes: DataTable<DatalakeRecord>;
 }
 
 export type ConcreteRecord =
@@ -938,6 +939,7 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
 
 export interface VersionedDataTables {
   docsync: VersionedDataTable<DocSyncRecord>;
+  datalakes: VersionedDataTable<DatalakeRecord>;
 }
 
 /* Lambda */
