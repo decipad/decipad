@@ -57,9 +57,8 @@ class GoogleBigQueryAdminClient extends Service {
             reject(err);
             return;
           }
-          const [dataset] = resp;
           try {
-            return resolve(createDataSetParser().parse(dataset).access);
+            return resolve(createDataSetParser().parse(resp).access);
           } catch (err2) {
             reject(err2);
           }
