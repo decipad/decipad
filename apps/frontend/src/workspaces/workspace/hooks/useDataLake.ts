@@ -6,30 +6,36 @@ import { z } from 'zod';
 const createDataLakeParser = once(() =>
   z.object({
     state: z.enum(['pending', 'ready', 'inactive']),
-    connections: z.array(
-      z.object({
-        realm: z.string(),
-        source: z.string(),
-        state: z.enum(['pending', 'ready', 'inactive']),
-        syncState: z.enum(['syncing', 'synced', 'error']),
-        lastSyncedAt: z.number().optional(),
-        lastSyncError: z.string().optional(),
-      })
-    ),
+    connections: z
+      .array(
+        z.object({
+          realm: z.string(),
+          source: z.string(),
+          state: z.enum(['pending', 'ready', 'inactive']),
+          syncState: z.enum(['syncing', 'synced', 'error']),
+          lastSyncedAt: z.number().optional(),
+          lastSyncError: z.string().optional(),
+        })
+      )
+      .optional(),
     possibleConnections: z.array(
       z.object({
-        realm: z.string(),
-        source: z.string(),
+        sourceType: z.string(),
+        displayName: z.string(),
+        description: z.string(),
+        icon: z.string(),
         configSchema: z.object({
           // schema for a JSON schema document
           type: z.enum(['object']),
-          required: z.array(z.string()),
+          required: z.array(z.string()).optional(),
           properties: z.record(z.string(), z.any()),
         }),
       })
     ),
   })
 );
+
+const REFETCH_TIME_MS = 1000 * 5; // 5 seconds
 
 export const useDataLake = (workspaceId: string) => {
   const queryKey = useMemo(() => ['data-lake', workspaceId], [workspaceId]);
@@ -55,6 +61,7 @@ export const useDataLake = (workspaceId: string) => {
       }
       return createDataLakeParser().parse(await result.json());
     },
+    staleTime: REFETCH_TIME_MS,
   });
 
   return {
