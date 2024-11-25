@@ -1,12 +1,23 @@
 import {
+  NormalizerReturnValue,
+  createNormalizerPlugin,
+} from '@decipad/editor-plugin-factories';
+import {
   AnyElement,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
   MyNodeEntry,
+  MyValue,
+  NotebookValue,
 } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
-import { TOperation, isElement } from '@udecode/plate-common';
+import {
+  ENodeEntry,
+  TEditor,
+  TOperation,
+  isElement,
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 
@@ -50,7 +61,7 @@ export const elementKindsToDefaults: Partial<ElementKindToElement> =
 
 export const normalizeElement = <T extends AnyElement>(
   type: T['type']
-): ((entry: NodeEntry<T>) => TOperation | undefined) => {
+): ((entry: MyNodeEntry) => TOperation | undefined) => {
   const defaultElement = elementKindsToDefaults[type];
   if (defaultElement == null) {
     return () => {
@@ -58,7 +69,11 @@ export const normalizeElement = <T extends AnyElement>(
     };
   }
 
-  return ([node, path]: NodeEntry<T>): TOperation => {
+  return ([node, path]) => {
+    if (!isElement(node)) {
+      return undefined;
+    }
+
     let i = 0;
     for (
       i = 0;
@@ -93,6 +108,12 @@ export const normalizeElement = <T extends AnyElement>(
           node: elementKindsToDefaultsGenerator[type]!().children[i],
         };
       }
+
+      return {
+        type: 'move_node',
+        path: [...path, correctNodeIndex],
+        newPath: [...path, i],
+      };
     }
 
     for (; i < defaultElement.children.length; i++) {
@@ -111,7 +132,33 @@ export const normalizeElement = <T extends AnyElement>(
       };
     }
 
-    throw new Error('unimplemented');
+    return undefined;
+  };
+};
+
+export const createNormalizer = <
+  T extends AnyElement = AnyElement,
+  K extends TEditor = TEditor
+>(
+  type: T['type']
+) => {
+  const normalizer = normalizeElement(type);
+
+  return (editor: K) => (entry: MyNodeEntry) => {
+    const [node] = entry;
+
+    if (!isElement(node) || node.type !== type) {
+      return false;
+    }
+
+    const operation = normalizer(entry);
+
+    if (operation == null) {
+      return false;
+    }
+
+    editor.apply(operation);
+    return true;
   };
 };
 
