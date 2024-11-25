@@ -5,7 +5,7 @@ export interface PossibleConnectionOptions {
   exclude?: DataLakeDataConnection[];
 }
 
-export const possibleConnections = ({
+export const availableConnections = ({
   exclude = [],
 }: PossibleConnectionOptions) =>
   getAllExtractSourceDefinitions().filter(

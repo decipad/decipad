@@ -55,7 +55,7 @@ import { initNewDocument } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
-import { DataLakeModal } from './DataLakeModal';
+import { DataLakeModal } from './datalake/DataLakeModal';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -437,10 +437,26 @@ const Workspace: FC = () => {
                 <DataLakeModal
                   closeAction={() => navigate(currentWorkspaceRoute.$)}
                   workspaceId={currentWorkspace.id}
-                ></DataLakeModal>
+                  newConnectionAction={(connType: string) =>
+                    navigate(
+                      currentWorkspaceRoute
+                        .dataLake({})
+                        .newDataLake({ connType }).$
+                    )
+                  }
+                />
               </LazyRoute>
             }
-          />
+          >
+            <Route
+              path={currentWorkspaceRoute.dataLake({}).newDataLake.template}
+              element={
+                <LazyRoute>
+                  <NewDataLakeConnectionModal />
+                </LazyRoute>
+              }
+            />
+          </Route>
         </Route>
 
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />

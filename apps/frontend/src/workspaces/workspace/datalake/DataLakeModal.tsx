@@ -4,16 +4,18 @@ import { DataLakeModal as DataLakeModalUI, Loading } from '@decipad/ui';
 import { fetch } from '@decipad/fetch';
 import { useToast } from '@decipad/toast';
 import { Boom } from '@hapi/boom';
-import { useDataLake } from './hooks/useDataLake';
+import { useDataLake } from '../hooks/useDataLake';
 
 interface DataLakeModalProps {
   closeAction: () => void;
   workspaceId: string;
+  newConnectionAction: (connection: string) => unknown;
 }
 
 export const DataLakeModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
+  newConnectionAction,
 }) => {
   const { dataLake, isLoading, isError, error, queryKey } =
     useDataLake(workspaceId);
@@ -64,6 +66,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
   return (
     <DataLakeModalUI
       closeAction={closeAction}
+      newConnectionAction={newConnectionAction}
       createDataLakeAction={createDataLakeAction}
       dataLake={dataLake}
     />

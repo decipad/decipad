@@ -3,15 +3,13 @@ import { FC } from 'react';
 import { ActiveDataLake, ActiveDataLakeProps } from './ActiveDataLake';
 import { Loading } from 'libs/ui/src/shared';
 
-export interface DataLakeProps extends ActiveDataLakeProps {
-  state: 'pending' | 'ready' | 'inactive';
-}
+export interface DataLakeProps extends ActiveDataLakeProps {}
 
-export const DataLake: FC<DataLakeProps> = ({ state, ...rest }) => {
-  if (state === 'ready') {
-    return <ActiveDataLake {...rest} />;
+export const DataLake: FC<ActiveDataLakeProps> = (props) => {
+  if (props.dataLake.state === 'ready') {
+    return <ActiveDataLake {...props} />;
   }
-  if (state === 'pending') {
+  if (props.dataLake.state === 'pending') {
     return <Loading />;
   }
   return (

@@ -1,6 +1,6 @@
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
-import { possibleConnections } from '../extract-load/possibleConnections';
+import { availableConnections } from '../extract-load/availableConnections';
 
 export const getDataLake = async (workspaceId: string) => {
   const data = await tables();
@@ -18,6 +18,6 @@ export const getDataLake = async (workspaceId: string) => {
   return {
     state: lake.state,
     connections: lake.connections,
-    possibleConnections: possibleConnections({ exclude: lake.connections }),
+    availableConnections: availableConnections({ exclude: lake.connections }),
   };
 };

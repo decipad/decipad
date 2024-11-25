@@ -71,9 +71,13 @@ export const routes = (): Route[] => [
   },
   {
     method: 'POST',
-    path: '/api/datalakes/create-connection',
-    handler: async (req, user) => {
-      const { workspaceId, source, connectionConfig } = await parseBody(req);
+    path: '/api/datalakes/:workspaceId/connections',
+    handler: async (req, user, params) => {
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      const { source, connectionConfig } = await parseBody(req);
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
       }

@@ -1,6 +1,7 @@
 import { once } from '@decipad/utils';
-import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import type { Boom } from '@hapi/boom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 import { z } from 'zod';
 
 const createDataLakeParser = once(() =>
@@ -18,7 +19,7 @@ const createDataLakeParser = once(() =>
         })
       )
       .optional(),
-    possibleConnections: z.array(
+    availableConnections: z.array(
       z.object({
         sourceType: z.string(),
         displayName: z.string(),
@@ -30,6 +31,7 @@ const createDataLakeParser = once(() =>
           required: z.array(z.string()).optional(),
           properties: z.record(z.string(), z.any()),
         }),
+        configInstructionsMarkdown: z.string(),
       })
     ),
   })
@@ -64,11 +66,35 @@ export const useDataLake = (workspaceId: string) => {
     staleTime: REFETCH_TIME_MS,
   });
 
+  const client = useQueryClient();
+
+  const createDataLakeConnection = useCallback(
+    async (type: string, config: object) => {
+      const result = await fetch(`/api/datalakes/${workspaceId}/connections`, {
+        method: 'POST',
+        body: JSON.stringify({
+          source: type,
+          connectionConfig: config,
+        }),
+      });
+      if (!result.ok) {
+        const response = (await result.json()) as Boom;
+        throw new Error(
+          `Failed to create data lake connection: ${response.message}`
+        );
+      }
+      client.invalidateQueries({ queryKey });
+      return result.json();
+    },
+    [workspaceId, client, queryKey]
+  );
+
   return {
     dataLake: dataLake ?? undefined,
     isLoading,
     isError,
     error,
     queryKey,
+    createDataLakeConnection,
   };
 };

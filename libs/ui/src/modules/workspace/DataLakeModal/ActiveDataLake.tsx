@@ -10,19 +10,30 @@ export interface DataLakeDataConnection {
 }
 
 export interface DataLakePossibleDataConnection {
-  realm: string;
-  teaser: string;
+  sourceType: string;
+  displayName: string;
+  description: string;
+  icon: string;
+  configSchema: Record<string, unknown>;
+  configInstructionsMarkdown: string;
 }
 
 export interface ActiveDataLakeProps {
-  connections?: DataLakeDataConnection[];
-  availableConnections?: DataLakePossibleDataConnection[];
+  dataLake: {
+    state: 'pending' | 'ready' | 'inactive';
+    connections?: DataLakeDataConnection[];
+    availableConnections?: DataLakePossibleDataConnection[];
+  };
+  newConnectionAction: (
+    connection: DataLakePossibleDataConnection['sourceType']
+  ) => unknown;
 }
 
 export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
-  connections,
-  availableConnections,
+  dataLake: { connections, availableConnections },
+  newConnectionAction,
 }) => {
+  console.log('ActiveDataLake', { connections, availableConnections });
   return (
     <>
       {connections ? (
@@ -38,7 +49,11 @@ export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
         <>
           <ModalTitle>Add a connection</ModalTitle>
           {availableConnections?.map((conn) => (
-            <NewDataLakeConnection {...conn} key={conn.realm} />
+            <NewDataLakeConnection
+              key={conn.sourceType}
+              connection={conn}
+              newConnectionAction={newConnectionAction}
+            />
           ))}
         </>
       ) : null}

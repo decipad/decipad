@@ -5,9 +5,10 @@ import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 
 type DataLakeModalProps = {
-  dataLake?: DataLakeProps;
+  dataLake?: DataLakeProps['dataLake'];
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
+  newConnectionAction: (connection: string) => unknown;
 };
 
 const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
@@ -38,12 +39,16 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   dataLake,
   closeAction,
   createDataLakeAction,
+  newConnectionAction,
 }) => {
   return (
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
       <ModalWrapper>
         {dataLake ? (
-          <DataLake {...dataLake} />
+          <DataLake
+            dataLake={dataLake}
+            newConnectionAction={newConnectionAction}
+          />
         ) : (
           <CreateDataLake createDataLakeAction={createDataLakeAction} />
         )}
