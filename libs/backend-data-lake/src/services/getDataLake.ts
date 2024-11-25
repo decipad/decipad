@@ -18,5 +18,6 @@ export const getDataLake = async (workspaceId: string) => {
   }
   return {
     state: lake.state,
+    connections: lake.connections,
   };
 };

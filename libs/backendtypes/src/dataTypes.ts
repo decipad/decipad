@@ -699,10 +699,19 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+export interface DataLakeCrmDataConnection {
+  realm: 'crm'; // add others as needed
+  source: 'hubspot'; // add others as needed
+  state: 'pending' | 'ready' | 'inactive';
+}
+
+export type DataLakeDataConnection = DataLakeCrmDataConnection; // add others as needed
+
 export interface DatalakeRecord extends TableRecordBase {
   _version: number;
   state: 'pending' | 'ready' | 'inactive';
   credentials?: string;
+  connections?: DataLakeDataConnection[];
 }
 
 type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
