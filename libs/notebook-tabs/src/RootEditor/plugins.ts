@@ -606,4 +606,3 @@ export const normalizers = <T extends Value = Value>(
   migrateInlineNumbers(editor, idGenerator),
   preventDuplicateWorkspaceNumber(editor),
 ];
-
