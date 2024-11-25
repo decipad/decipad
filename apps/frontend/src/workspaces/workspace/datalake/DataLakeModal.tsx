@@ -17,6 +17,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
   workspaceId,
   newConnectionAction,
 }) => {
+  console.log('DataLakeModal');
   const { dataLake, isLoading, isError, error, queryKey } =
     useDataLake(workspaceId);
   const queryClient = useQueryClient();

@@ -5,20 +5,21 @@ import {
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useDataLake } from '../hooks/useDataLake';
+import { useParams } from 'react-router-dom';
 
 interface DataLakeModalProps {
   closeAction: () => void;
   workspaceId: string;
-  connType: string;
   createdNewConnectionAction: (type: string) => unknown;
 }
 
 export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
-  connType,
   createdNewConnectionAction,
 }) => {
+  console.log('NewDataLakeConnectionModal');
+  const { connType } = useParams();
   const { dataLake, isLoading, isError, error, createDataLakeConnection } =
     useDataLake(workspaceId);
 
@@ -49,6 +50,8 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
     },
     [createDataLakeConnection, createdNewConnectionAction, toast]
   );
+
+  console.log('connType', connType);
 
   if (isLoading || isError || !conn) {
     return <Loading />;
