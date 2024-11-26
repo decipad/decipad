@@ -1,12 +1,14 @@
 import { FC, useCallback, useState } from 'react';
 import { Remark } from 'react-remark';
 import { css } from '@emotion/react';
+import { z } from 'zod';
 import { useToast } from '@decipad/toast';
 import type { DataLakePossibleDataConnection } from '../DataLakeModal/ActiveDataLake';
 import { Modal } from '../../../shared/molecules/Modal/Modal';
 import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSchemaForm';
 import { Button } from '../../../shared/atoms/Button/Button';
 import { cssVar } from '../../../primitives';
+import { once } from '@decipad/utils';
 
 export interface NewDataLakeConnectionProps {
   connection: DataLakePossibleDataConnection;
@@ -17,12 +19,12 @@ export interface NewDataLakeConnectionProps {
   ) => Promise<void>;
 }
 
-const getFormData = (data: unknown): object => {
-  if (typeof data === 'object' && data !== null && 'formData' in data) {
-    return data.formData;
-  }
-  throw new Error('No form data found');
-};
+const getFormDataParser = once(() =>
+  z.object({ formData: z.record(z.string(), z.any()) })
+);
+
+const getFormData = (data: unknown): object =>
+  getFormDataParser().parse(data).formData;
 
 const errorStyles = css({
   marginTop: '1rem',
