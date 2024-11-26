@@ -44,6 +44,7 @@ import {
   TopLevelValue,
   ELEMENT_LAYOUT,
   RootEditor,
+  MyNodeEntry,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -76,7 +77,6 @@ import stringify from 'json-stringify-safe';
 import { nanoid } from 'nanoid';
 import { applyToMirrorAsRoot } from './controller-functions';
 import { ReactEditor, withReact } from 'slate-react';
-import { elementNormalizersDataTab } from './RootEditor/element-normalizers';
 
 type ExtendedOperation = TOperation & {
   FROM_ROOT?: boolean;
@@ -129,7 +129,13 @@ export class EditorController implements RootEditorController {
    * Constructor initalizes a basic slate text editor, and
    * adds the first children element, linked to the title element.
    */
-  constructor(id: string, editorPlugins: Array<MyPlatePlugin> = []) {
+  constructor(
+    id: string,
+    editorPlugins: Array<MyPlatePlugin> = [],
+    dataTabPlugins: Array<
+      (editor: TEditor) => (entry: MyNodeEntry) => boolean
+    > = []
+  ) {
     this.id = id;
     this.isMoving = false;
 
@@ -137,7 +143,7 @@ export class EditorController implements RootEditorController {
     this.events = new Subject();
     this.titleEditor = this.createTitleEditor();
     this.mirrorEditor = this.createMirrorEditor();
-    this.dataTabEditor = this.createDataTabEditor();
+    this.dataTabEditor = this.createDataTabEditor(dataTabPlugins);
 
     this.activeEditorIndex = -1;
   }
@@ -234,12 +240,14 @@ export class EditorController implements RootEditorController {
     return mirrorEditor;
   }
 
-  private createDataTabEditor(): DataTabEditor {
+  private createDataTabEditor(
+    plugins: Array<(editor: TEditor) => (entry: MyNodeEntry) => boolean> = []
+  ): DataTabEditor {
     const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
     dataTabEditor.normalize = normalizeCurried(
       dataTabEditor,
-      elementNormalizersDataTab(dataTabEditor as unknown as TEditor)
+      plugins.map((plugin) => plugin(dataTabEditor as unknown as TEditor))
     );
 
     const { apply, onChange } = dataTabEditor;
