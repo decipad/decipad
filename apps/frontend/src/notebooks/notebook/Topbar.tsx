@@ -119,6 +119,7 @@ const Topbar: FC<TopbarProps> = memo(({ notebookId, docsync }) => {
 
   return (
     <NotebookTopbar
+      workspaceName={data?.workspace?.name}
       notebookName={notebookName}
       NotebookOptions={
         <NotebookOptions
@@ -245,11 +246,6 @@ const Topbar: FC<TopbarProps> = memo(({ notebookId, docsync }) => {
           data?.myPermissionType === 'ADMIN',
       }}
       isEmbed={isEmbed}
-      status={
-        data?.archived
-          ? 'Archived'
-          : (data?.status as TColorStatus) ?? ('Draft' as TColorStatus)
-      }
     />
   );
 });

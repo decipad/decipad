@@ -48,5 +48,6 @@ export type TopbarGenericProps = {
 
   readonly isEmbed: boolean;
 
-  readonly status: TColorStatus | 'Archived';
+  readonly status?: TColorStatus | 'Archived';
+  readonly workspaceName?: string | null;
 };

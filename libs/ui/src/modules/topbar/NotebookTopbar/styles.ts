@@ -4,9 +4,11 @@ import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import {
   componentCssVars,
   cssVar,
+  p10Bold,
   p12Bold,
   p12Regular,
   p13Medium,
+  p14Medium,
   smallScreenQuery,
   tinyPhone,
 } from '../../../primitives';
@@ -365,4 +367,48 @@ export const ReadOnlyWritingWrapper = styled.div({
     ...p12Regular,
     color: componentCssVars('TooltipText'),
   },
+});
+
+export const LeftSidebarContainer = styled.div({
+  display: 'flex',
+  width: '228px',
+});
+
+export const WorkspaceNameContainer = styled.p(p14Medium, {
+  color: cssVar('textDefault'),
+});
+
+export const WorkspaceMembersContainer = styled.p(p12Regular, {
+  display: 'inline-flex',
+});
+
+type BadgeProps = {
+  isPremium: boolean;
+};
+
+export const Badge = styled.span<BadgeProps>((props) => [
+  p10Bold,
+  {
+    display: 'inline-block',
+    padding: '2px 4px',
+    borderRadius: 4,
+    marginLeft: 4,
+    lineHeight: 1,
+    fontWeight: 500,
+    textTransform: 'uppercase',
+    color: props.isPremium
+      ? componentCssVars('ButtonPrimaryDefaultText')
+      : cssVar('textDefault'),
+    backgroundColor: props.isPremium
+      ? componentCssVars('ButtonPrimaryDefaultBackground')
+      : cssVar('backgroundHeavy'),
+  },
+]);
+
+export const Avatar = styled.div({
+  width: 32,
+  height: 32,
+  borderRadius: 8,
+  marginRight: 8,
+  overflow: 'hidden',
 });

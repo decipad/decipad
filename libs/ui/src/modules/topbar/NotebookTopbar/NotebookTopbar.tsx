@@ -1,5 +1,5 @@
 import { docs } from '@decipad/routing';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { Chat, Deci, Home, Show, Sidebar, Templates } from '../../../icons';
 import {
   Button,
@@ -7,9 +7,12 @@ import {
   Link,
   SegmentButtons,
   Tooltip,
+  Avatar,
 } from '../../../shared';
 
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { getStripePlanTitle, useStripePlans } from '@decipad/react-utils';
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
@@ -352,37 +355,65 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   access,
   actions,
   authors,
-  status,
   notebookName,
+  workspaceName,
 }) => {
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const plans = useStripePlans();
+  const planTitle = useMemo(
+    () =>
+      getStripePlanTitle(plans, workspaceInfo.plan, workspaceInfo.isPremium),
+    [plans, workspaceInfo.isPremium, workspaceInfo.plan]
+  );
+
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
+          <Styled.LeftSidebarContainer>
+            <Styled.Avatar>
+              <Avatar
+                roundedSquare
+                useSecondLetter={false}
+                name={workspaceName ?? ''}
+              />
+            </Styled.Avatar>
+            <div>
+              <Styled.WorkspaceNameContainer>
+                {workspaceName}
+              </Styled.WorkspaceNameContainer>
+              <div>
+                <Styled.WorkspaceMembersContainer>{`${
+                  workspaceInfo.membersCount
+                } member${
+                  Number(workspaceInfo.membersCount) > 1 ? 's' : ''
+                }`}</Styled.WorkspaceMembersContainer>
+                <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
+                  {planTitle}
+                </Styled.Badge>
+              </div>
+            </div>
+          </Styled.LeftSidebarContainer>
           <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>
             <div data-testId="notebook-name-topbar">
               <NotebookPath concatName notebookName={notebookName} />
             </div>
-
-            <Styled.Status data-testid="notebook-status">
-              {status}
-            </Styled.Status>
           </Styled.TitleContainer>
           {UndoButtons}
-          <Styled.HiddenFromSmallScreens>
-            <Styled.AiContainer>{AiModeSwitch}</Styled.AiContainer>
-          </Styled.HiddenFromSmallScreens>
           <Styled.EllipsisButtonContainer>
             {NotebookOptions}
           </Styled.EllipsisButtonContainer>
+          <Styled.HiddenFromSmallScreens>
+            <Styled.AiContainer>{AiModeSwitch}</Styled.AiContainer>
+          </Styled.HiddenFromSmallScreens>
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <Help />
           {isFlagEnabled('ENABLE_COMMENTS') && (
             <AnnotationsToggle {...actions} />
           )}
           <TemplatesLink {...actions} />
-          <Help />
           <SidebarToggle {...actions} />
           <NotebookAuthors {...authors} />
 
