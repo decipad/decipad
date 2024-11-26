@@ -64,7 +64,8 @@ export const PreviewActionsWrapper = styled.ul({
   gap: '8px',
   li: {
     display: 'flex',
-    alignItems: 'center',
+    flexDirection: 'column',
+    gap: '4px',
     width: '100%',
     justifyContent: 'space-between',
   },
