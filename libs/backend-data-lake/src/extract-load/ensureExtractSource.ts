@@ -1,6 +1,6 @@
+import { getDefined } from '@decipad/utils';
 import { DataSource } from '../types';
 import { airbyteClient } from './airByteClient';
-import { getExtractSourceDef } from './sources/getExtractSourceDef';
 
 const findExtractSource = async (expectedSourceName: string) => {
   const client = airbyteClient();
@@ -10,13 +10,40 @@ const findExtractSource = async (expectedSourceName: string) => {
     // eslint-disable-next-line no-await-in-loop
     const sources = await client.listSources(offset, 100);
     console.warn('sources', sources);
-    if (sources.length === 0 || sources.length < 100) {
-      finished = true;
-      break;
-    }
     const source = sources.find((s) => s.name === expectedSourceName);
     if (source) {
       return source.sourceId;
+    }
+    if (sources.length === 0 || sources.length !== 100) {
+      finished = true;
+      break;
+    }
+    offset += 100;
+  }
+  return undefined;
+};
+
+const findExtractSourceDefinition = async (sourceType: DataSource) => {
+  const client = airbyteClient();
+  let finished = false;
+  let offset = 0;
+
+  while (!finished) {
+    // eslint-disable-next-line no-await-in-loop
+    const sourceDefs = await client.listSourceDefinitions(offset, 100);
+    console.warn(
+      'sourceDefs',
+      sourceDefs.filter((d) => d.name.toLowerCase().startsWith(sourceType))
+    );
+    const sourceDef = sourceDefs.find(
+      (d) => d.name.toLowerCase() === sourceType
+    );
+    if (sourceDef) {
+      return sourceDef.sourceDefinitionId;
+    }
+    if (sourceDefs.length === 0 || sourceDefs.length !== 100) {
+      finished = true;
+      break;
     }
     offset += 100;
   }
@@ -26,14 +53,17 @@ const findExtractSource = async (expectedSourceName: string) => {
 const createExtractSource = async (
   expectedSourceName: string,
   sourceType: DataSource,
-  configuration: object
+  connectionConfiguration: object
 ): Promise<string> => {
   const client = airbyteClient();
-  const sourceDef = getExtractSourceDef(sourceType);
   const source = await client.createSource({
-    sourceType: sourceDef.sourceType,
+    workspaceId: client.getWorkspaceId(),
+    sourceDefinitionId: getDefined(
+      await findExtractSourceDefinition(sourceType),
+      `Could not find source definition for source of type ${sourceType}`
+    ),
     name: expectedSourceName,
-    configuration,
+    connectionConfiguration,
   });
   return source.sourceId;
 };

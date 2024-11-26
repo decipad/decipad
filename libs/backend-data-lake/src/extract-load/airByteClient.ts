@@ -105,12 +105,23 @@ class AirbyteClient implements IAirbyteClient {
     ).connections;
   }
 
+  async listSourceDefinitions(offset = 0, limit = 100) {
+    const workspaceId = this.getWorkspaceId();
+    return (
+      await this.request('POST', 'source_definitions/list', {
+        workspaceId,
+        offset,
+        limit,
+      })
+    ).sourceDefinitions;
+  }
+
   getWorkspaceId() {
     return '93f0b27d-38bb-4375-b505-56df98931944';
   }
 
   async createSource(source: AirbyteSourceCreation) {
-    return this.request('POST', 'sources', source);
+    return this.request('POST', 'sources/create', source);
   }
 
   async createDestination(destination: AirbyteDestinationCreation) {

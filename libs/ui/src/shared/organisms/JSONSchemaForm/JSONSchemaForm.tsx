@@ -18,6 +18,12 @@ const formStyles = css({
     flexDirection: 'column',
     gap: '1rem',
     marginTop: '1rem',
+    '.form-group': {
+      marginBottom: '0.5rem',
+      label: {
+        fontWeight: 'bold',
+      },
+    },
   },
 });
 

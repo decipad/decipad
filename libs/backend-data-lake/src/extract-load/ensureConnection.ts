@@ -7,13 +7,13 @@ const findConnection = async (expectedConnectionName: string) => {
   while (!finished) {
     // eslint-disable-next-line no-await-in-loop
     const connections = await client.listConnections(offset, 100);
-    if (connections.length === 0 || connections.length < 100) {
-      finished = true;
-      break;
-    }
     const source = connections.find((s) => s.name === expectedConnectionName);
     if (source) {
       return source;
+    }
+    if (connections.length === 0 || connections.length !== 100) {
+      finished = true;
+      break;
     }
     offset += 100;
   }

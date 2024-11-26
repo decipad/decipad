@@ -10,8 +10,9 @@ export interface AirbyteConnection extends AirbyteConnectionCreation {
 
 export interface AirbyteSourceCreation {
   name: string;
-  sourceType: string;
-  configuration: object;
+  sourceDefinitionId: string;
+  workspaceId: string;
+  connectionConfiguration: object;
 }
 
 export interface AirbyteSource extends AirbyteSourceCreation {
@@ -26,6 +27,11 @@ export interface AirbyteDestinationCreation {
 
 export interface AirbyteDestination extends AirbyteDestinationCreation {
   destinationId: string;
+}
+
+export interface AirbyteSourceDefinition {
+  sourceDefinitionId: string;
+  name: string;
 }
 
 export interface IAirbyteClient {
@@ -46,4 +52,8 @@ export interface IAirbyteClient {
     offset: number,
     limit: number
   ) => Promise<AirbyteConnection[]>;
+  listSourceDefinitions: (
+    offset: number,
+    limit: number
+  ) => Promise<AirbyteSourceDefinition[]>;
 }
