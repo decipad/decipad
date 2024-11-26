@@ -20,7 +20,6 @@ class AirbyteClient implements IAirbyteClient {
       client_secret: airbyteClientSecret,
       grant_type: 'client_credentials',
     });
-    console.warn('tokenRequestBody', tokenRequestBody);
     // get api token
     const response = await fetch(`${airbyteUrl}/api/v1/applications/token`, {
       method: 'POST',
@@ -69,7 +68,9 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createConnection(connection: AirbyteConnectionCreation) {
-    return this.request('POST', 'connections/create', connection);
+    const result = await this.request('POST', 'connections/create', connection);
+    console.warn('created connection', result);
+    return result;
   }
 
   async listSources(offset = 0, limit = 100) {

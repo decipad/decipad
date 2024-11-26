@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { DataSource } from '../../types';
 import hubspotSource from './hubspot/hubspotSource.json';
-import { ExtractSourceDefinition } from './types';
 import { once } from '@decipad/utils';
 
 const sourceDefParser = once(() =>
@@ -17,6 +16,10 @@ const sourceDefParser = once(() =>
     }),
   })
 );
+
+export type ExtractSourceDefinition = z.infer<
+  ReturnType<typeof sourceDefParser>
+>;
 
 const sourceDefs: Record<DataSource, unknown> = {
   hubspot: hubspotSource,

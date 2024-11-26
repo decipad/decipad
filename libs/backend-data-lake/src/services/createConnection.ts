@@ -26,5 +26,11 @@ export const createConnection = async (
     configuration
   );
   const destinationId = await ensureLoadDestination(workspaceId);
-  return ensureConnection(workspaceId, sourceId, sourceName, destinationId);
+  return ensureConnection(
+    workspaceId,
+    sourceName,
+    sourceId,
+    sourceName,
+    destinationId
+  );
 };

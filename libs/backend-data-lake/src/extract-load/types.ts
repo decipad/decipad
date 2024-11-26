@@ -2,6 +2,7 @@ export interface AirbyteConnectionCreation {
   name: string;
   sourceId: string;
   destinationId: string;
+  status: string;
 }
 
 export interface AirbyteConnection extends AirbyteConnectionCreation {

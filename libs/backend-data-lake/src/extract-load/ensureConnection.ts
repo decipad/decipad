@@ -1,4 +1,6 @@
+import { DataSource } from '../types';
 import { airbyteClient } from './airByteClient';
+import { getConnectionDef } from './sources/getConnectionDef';
 
 const findConnection = async (expectedConnectionName: string) => {
   const client = airbyteClient();
@@ -21,6 +23,7 @@ const findConnection = async (expectedConnectionName: string) => {
 };
 
 const createConnection = async (
+  sourceType: DataSource,
   expectedConnectionName: string,
   sourceId: string,
   destinationId: string
@@ -30,11 +33,14 @@ const createConnection = async (
     name: expectedConnectionName,
     sourceId,
     destinationId,
+    status: 'active',
+    ...getConnectionDef(sourceType),
   });
 };
 
 export const ensureConnection = async (
   workspaceId: string,
+  sourceType: DataSource,
   sourceId: string,
   sourceName: string,
   destinationId: string
@@ -43,6 +49,7 @@ export const ensureConnection = async (
   let connection = await findConnection(expectedConnectionName);
   if (!connection) {
     connection = await createConnection(
+      sourceType,
       expectedConnectionName,
       sourceId,
       destinationId
