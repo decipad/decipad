@@ -14,29 +14,31 @@
             "type": "object",
             "title": "OAuth Credentials",
             "required": [
-              "credentialsTitle",
-              "clientId",
-              "clientSecret",
-              "refreshToken"
+              "credentials_title",
+              "client_id",
+              "client_secret",
+              "refresh_token"
             ],
             "properties": {
-              "credentialsTitle": {
+              "credentials_title": {
+                "title": "Type of credentials",
                 "enum": ["OAuth Credentials"]
               },
-              "clientId": { "type": "string", "title": "Client ID" },
-              "clientSecret": { "type": "string", "title": "Client Secret" },
-              "refreshToken": { "type": "string", "title": "Refresh Token" }
+              "client_id": { "type": "string", "title": "Client ID" },
+              "client_secret": { "type": "string", "title": "Client Secret" },
+              "refresh_token": { "type": "string", "title": "Refresh Token" }
             }
           },
           {
             "type": "object",
             "title": "Private App Credentials",
-            "required": ["accessToken", "credentialsTitle"],
+            "required": ["access_token", "credentials_title"],
             "properties": {
-              "credentialsTitle": {
+              "credentials_title": {
+                "title": "Type of credentials",
                 "enum": ["Private App Credentials"]
               },
-              "accessToken": { "type": "string", "title": "Access Token" }
+              "access_token": { "type": "string", "title": "Access Token" }
             }
           }
         ]
