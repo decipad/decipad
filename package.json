@@ -240,6 +240,7 @@
     "axios": "^1.7.4",
     "basex-encoder": "^0.0.10",
     "body-parser": "^1.20.3",
+    "bootstrap": "^5.3.3",
     "bowser": "^2.11.0",
     "buffer": "^6.0.3",
     "caniuse-lite": "1.0.30001414",

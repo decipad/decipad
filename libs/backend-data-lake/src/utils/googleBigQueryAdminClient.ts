@@ -79,6 +79,7 @@ class GoogleBigQueryAdminClient extends Service {
           json: {
             access: policy,
           },
+          maxRetries: 3,
         },
         (err) => {
           if (err) {

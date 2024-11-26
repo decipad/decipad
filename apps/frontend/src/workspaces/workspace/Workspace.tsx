@@ -432,6 +432,25 @@ const Workspace: FC = () => {
           />
 
           <Route
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).newDataLake.template
+            }`}
+            element={
+              <LazyRoute>
+                <NewDataLakeConnectionModal
+                  closeAction={() =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                  workspaceId={currentWorkspace.id}
+                  createdNewConnectionAction={async () =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                />
+              </LazyRoute>
+            }
+          />
+
+          <Route
             path={currentWorkspaceRoute.dataLake.template}
             element={
               <LazyRoute>
@@ -448,24 +467,7 @@ const Workspace: FC = () => {
                 />
               </LazyRoute>
             }
-          >
-            <Route
-              path={currentWorkspaceRoute.dataLake({}).newDataLake.template}
-              element={
-                <LazyRoute>
-                  <NewDataLakeConnectionModal
-                    closeAction={() =>
-                      navigate(currentWorkspaceRoute.dataLake({}).$)
-                    }
-                    workspaceId={currentWorkspace.id}
-                    createdNewConnectionAction={async () =>
-                      navigate(currentWorkspaceRoute.dataLake({}).$)
-                    }
-                  />
-                </LazyRoute>
-              }
-            />
-          </Route>
+          ></Route>
         </Route>
 
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />

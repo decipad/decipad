@@ -14,11 +14,19 @@ export interface NewDataLakeConnectionProps {
   ) => Promise<void>;
 }
 
+const getFormData = (data: unknown) => {
+  if (typeof data === 'object' && data !== null && 'formData' in data) {
+    return data.formData;
+  }
+  throw new Error('No form data found');
+};
+
 export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   connection,
   closeAction,
   createNewConnectionAction,
 }) => {
+  console.log('DataLakeNewConnectionModal', connection);
   const toast = useToast();
   return (
     <Modal
@@ -39,7 +47,10 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
         )}
         onSubmit={useCallback(
           (data) => {
-            return createNewConnectionAction(connection.sourceType, data);
+            return createNewConnectionAction(
+              connection.sourceType,
+              getFormData(data)
+            );
           },
           [connection.sourceType, createNewConnectionAction]
         )}
