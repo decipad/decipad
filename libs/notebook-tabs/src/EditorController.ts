@@ -133,9 +133,7 @@ export class EditorController implements RootEditorController {
   constructor(
     id: string,
     editorPlugins: Array<MyPlatePlugin> = [],
-    dataTabPlugins: Array<
-      (editor: TEditor) => (entry: MyNodeEntry) => boolean
-    > = []
+    dataTabPlugins: Array<(_: TEditor) => (_: MyNodeEntry) => boolean> = []
   ) {
     this.id = id;
     this.isMoving = false;
@@ -242,7 +240,7 @@ export class EditorController implements RootEditorController {
   }
 
   private createDataTabEditor(
-    plugins: Array<(editor: TEditor) => (entry: MyNodeEntry) => boolean> = []
+    plugins: Array<(_: TEditor) => (_: MyNodeEntry) => boolean> = []
   ): DataTabEditor {
     const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
