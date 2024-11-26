@@ -10,11 +10,14 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { nanoid } from 'nanoid';
-import { getExprRef } from '@decipad/computer';
+import { buildResult, getExprRef } from '@decipad/computer';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
-import { pushDeleteExternalData } from '@decipad/computer-utils';
+import {
+  pushDeleteExternalData,
+  pushResultToComputer,
+} from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 import {
   CSVRunner,
@@ -23,6 +26,7 @@ import {
   RunnerFactoryParams,
   useRunner,
 } from '@decipad/notebook-tabs';
+import { getNodeString } from '@udecode/plate-common';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -200,7 +204,7 @@ export const useConcreteIntegration = (
     }
   };
 
-  const onContinue = () => {
+  const onContinue = async () => {
     shouldDelete.current = false;
 
     const newTypes: TypeMap = {};
@@ -225,6 +229,28 @@ export const useConcreteIntegration = (
     runner.setTypes(newTypes);
 
     onCreateIntegration(connectionProps);
+    const result = computer.getBlockIdResult(blockId);
+    if (
+      type === 'create' ||
+      result === undefined ||
+      result.type === 'identified-error' ||
+      result.result.type.kind === 'pending' ||
+      result.result.type.kind === 'type-error'
+    ) {
+      return;
+    }
+    await pushResultToComputer(
+      computer,
+      props.integrationBlock.id,
+      getNodeString(props.integrationBlock.children[0]),
+      { type: { kind: 'pending' }, value: undefined }
+    );
+    pushResultToComputer(
+      computer,
+      props.integrationBlock.id,
+      getNodeString(props.integrationBlock.children[0]),
+      result.result
+    );
   };
 
   const connectionProps: ConnectionProps = {
