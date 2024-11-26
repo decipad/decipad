@@ -240,5 +240,83 @@ describe('Pushing to computer', () => {
       },
     });
   });
+
+  it('Can hide a column', async () => {
+    // Just for tests, we can override this return.
+    // @ts-ignore
+    runner.fetchData = async () =>
+      new TextEncoder().encode(
+        JSON.stringify(
+          getGsheetResponse([
+            ['Hello', 1, 2],
+            ['World', 3, 4],
+          ])
+        )
+      );
+
+    runner.setTypes({
+      Hello: {
+        isHidden: true,
+      },
+    });
+
+    await runner.import(computer);
+    expect(computer.getBlockIdResult(ID)?.result).toMatchObject({
+      type: {
+        columnNames: ['World'],
+        columnTypes: [
+          {
+            kind: 'number',
+            unit: null,
+          },
+        ],
+        delegatesIndexTo: 'exprRef_id',
+        indexName: 'exprRef_id',
+        kind: 'table',
+        rowCount: undefined,
+      },
+    });
+  });
+
+  it('Can rename a column', async () => {
+    // Just for tests, we can override this return.
+    // @ts-ignore
+    runner.fetchData = async () =>
+      new TextEncoder().encode(
+        JSON.stringify(
+          getGsheetResponse([
+            ['Hello', 1, 2],
+            ['World', 3, 4],
+          ])
+        )
+      );
+
+    runner.setTypes({
+      Hello: {
+        desiredName: 'Oh, Hello',
+      },
+    });
+
+    await runner.import(computer);
+    expect(computer.getBlockIdResult(ID)?.result).toMatchObject({
+      type: {
+        columnNames: ['Oh, Hello', 'World'],
+        columnTypes: [
+          {
+            kind: 'number',
+            unit: null,
+          },
+          {
+            kind: 'number',
+            unit: null,
+          },
+        ],
+        delegatesIndexTo: 'exprRef_id',
+        indexName: 'exprRef_id',
+        kind: 'table',
+        rowCount: undefined,
+      },
+    });
+  });
 });
 
