@@ -137,13 +137,15 @@ export class DynamodbPersistence extends Observable<string> {
       try {
         await this.whenSynced;
         const data = await tables();
+        const updateData = Buffer.from(update).toString('base64');
+        console.warn('storeUpdate', updateData.length);
         await data.docsyncupdates.put(
           {
             id: this.name,
             seq: `${Date.now()}:${Math.floor(
               Math.random() * 10000
             )}:${nanoid()}`,
-            data: Buffer.from(update).toString('base64'),
+            data: updateData,
           },
           skipNotif ? false : 0.1
         );
