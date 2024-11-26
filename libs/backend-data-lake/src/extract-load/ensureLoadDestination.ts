@@ -14,11 +14,11 @@ const findWorkspaceLoadDestination = async (
   while (!finished) {
     // eslint-disable-next-line no-await-in-loop
     const destinations = await client.listDestinations(offset, 100);
-    if (destinations.data.length === 0) {
+    if (destinations.length === 0 || destinations.length < 100) {
       finished = true;
       break;
     }
-    const destination = destinations.data.find(
+    const destination = destinations.find(
       (s) => s.name === expectedDestinationName
     );
     if (destination) {

@@ -31,6 +31,7 @@ export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
       <Form
         schema={schema}
         validator={validator}
+        liveValidate
         onSubmit={onSubmit}
         onError={onError}
       >

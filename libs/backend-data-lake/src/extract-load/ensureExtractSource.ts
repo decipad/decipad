@@ -9,11 +9,12 @@ const findExtractSource = async (expectedSourceName: string) => {
   while (!finished) {
     // eslint-disable-next-line no-await-in-loop
     const sources = await client.listSources(offset, 100);
-    if (sources.data.length === 0) {
+    console.warn('sources', sources);
+    if (sources.length === 0 || sources.length < 100) {
       finished = true;
       break;
     }
-    const source = sources.data.find((s) => s.name === expectedSourceName);
+    const source = sources.find((s) => s.name === expectedSourceName);
     if (source) {
       return source.sourceId;
     }
@@ -30,7 +31,7 @@ const createExtractSource = async (
   const client = airbyteClient();
   const sourceDef = getExtractSourceDef(sourceType);
   const source = await client.createSource({
-    ...sourceDef,
+    sourceType: sourceDef.sourceType,
     name: expectedSourceName,
     configuration,
   });

@@ -2,12 +2,37 @@
   "sourceType": "hubspot",
   "displayName": "Hubspot",
   "description": "Hubspot is a CRM platform that allows you to manage your customer relationships and sales pipeline.",
-  "icon": "hubspot.svg",
+  "icon": "https://connectors.airbyte.com/files/metadata/airbyte/source-hubspot/latest/icon.svg'",
   "configSchema": {
     "type": "object",
     "required": ["apiKey"],
     "properties": {
-      "apiKey": { "type": "string" }
+      "credentials": {
+        "anyOf": [
+          {
+            "type": "object",
+            "title": "OAuth Credentials",
+            "properties": {
+              "credentialsTitle": {
+                "enum": ["OAuth Credentials"]
+              },
+              "clientId": { "type": "string" },
+              "clientSecret": { "type": "string" },
+              "refreshToken": { "type": "string" }
+            }
+          },
+          {
+            "type": "object",
+            "title": "Private App Credentials",
+            "properties": {
+              "credentialsTitle": {
+                "enum": ["Private App Credentials"]
+              },
+              "accessToken": { "type": "string" }
+            }
+          }
+        ]
+      }
     }
   },
   "configInstructionsMarkdown": "To connect to Hubspot, you need to provide an API key. You can get this from the Hubspot API settings page."

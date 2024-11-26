@@ -1,3 +1,6 @@
+/* eslint-disable no-console */
+// eslint-disable-next-line import/no-extraneous-dependencies
+import qs from 'qs';
 import { datalake as datalakeConfig } from '@decipad/backend-config';
 import type {
   AirbyteConnectionCreation,
@@ -12,35 +15,53 @@ class AirbyteClient implements IAirbyteClient {
   private async getToken() {
     const { airbyteClientId, airbyteClientSecret, airbyteUrl } =
       datalakeConfig();
+    const tokenRequestBody = JSON.stringify({
+      client_id: airbyteClientId,
+      client_secret: airbyteClientSecret,
+      grant_type: 'client_credentials',
+    });
+    console.warn('tokenRequestBody', tokenRequestBody);
     // get api token
-    const response = await fetch(`${airbyteUrl}/api/v1/token`, {
+    const response = await fetch(`${airbyteUrl}/api/v1/applications/token`, {
       method: 'POST',
-      body: JSON.stringify({
-        client_id: airbyteClientId,
-        client_secret: airbyteClientSecret,
-      }),
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        Accept: 'application/json',
+      },
+      body: tokenRequestBody,
     });
 
     if (!response.ok) {
       throw new Error(`Failed to get token: ${response.statusText}`);
     }
 
-    return response.json();
+    return ((await response.json()) as { access_token: string }).access_token;
   }
 
   private async request(method: string, path: string, body?: object) {
     const token = await this.getToken();
+    console.warn('token', token);
     const { airbyteUrl } = datalakeConfig();
-    const response = await fetch(`${airbyteUrl}/api/v1/${path}`, {
+    const encodedBody =
+      (method !== 'GET' && body && JSON.stringify(body)) || undefined;
+    console.warn('encodedBody', encodedBody);
+    const encodedPath =
+      method === 'GET' && body ? `${path}?${qs.stringify(body)}` : path;
+    const fullPath = `${airbyteUrl}/api/v1/${encodedPath}`;
+    console.warn('fullPath', fullPath);
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      Authorization: `Bearer ${token}`,
+    };
+    console.warn('headers', headers);
+    const response = await fetch(fullPath, {
       method,
-      body: body && JSON.stringify(body),
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        Accept: 'application/json; charset=utf-8',
-        Authorization: `Bearer ${token}`,
-      },
+      body: encodedBody,
+      headers,
     });
     if (!response.ok) {
+      const responseBody = await response.text();
+      console.warn('responseBody', responseBody);
       throw new Error(`Failed to ${method} ${path}: ${response.statusText}`);
     }
 
@@ -48,47 +69,52 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createConnection(connection: AirbyteConnectionCreation) {
-    return this.request('POST', '/api/v1/connections', connection);
+    return this.request('PUT', 'connections', connection);
   }
 
   async listSources(offset = 0, limit = 100) {
-    return this.request('GET', '/api/v1/sources', {
-      offset,
-      limit,
-    });
+    const workspaceId = this.getWorkspaceId();
+    return (
+      await this.request('POST', 'sources/list', {
+        offset,
+        limit,
+        workspaceId,
+      })
+    ).sources;
   }
 
   async listDestinations(offset = 0, limit = 100) {
-    return this.request('GET', '/api/v1/destinations', {
-      offset,
-      limit,
-    });
+    const workspaceId = this.getWorkspaceId();
+    return (
+      await this.request('POST', 'destinations/list', {
+        offset,
+        limit,
+        workspaceId,
+      })
+    ).destinations;
   }
 
   async listConnections(offset = 0, limit = 100) {
-    return this.request('GET', '/api/v1/connections', {
-      offset,
-      limit,
-    });
+    const workspaceId = this.getWorkspaceId();
+    return (
+      await this.request('POST', 'connections/list', {
+        offset,
+        limit,
+        workspaceId,
+      })
+    ).connections;
   }
 
-  async getWorkspaceId() {
-    const { data: workspaces } = await this.request(
-      'GET',
-      `/api/v1/workspaces`
-    );
-    if (workspaces.length !== 1) {
-      throw new Error('Expected exactly one workspace');
-    }
-    return workspaces[0].workspaceId;
+  getWorkspaceId() {
+    return '93f0b27d-38bb-4375-b505-56df98931944';
   }
 
   async createSource(source: AirbyteSourceCreation) {
-    return this.request('POST', '/api/v1/sources', source);
+    return this.request('POST', 'sources', source);
   }
 
   async createDestination(destination: AirbyteDestinationCreation) {
-    return this.request('POST', '/api/v1/destinations', destination);
+    return this.request('PUT', 'destinations', destination);
   }
 }
 
