@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { Filter, IntegrationTypes } from '@decipad/editor-types';
-import { getRunner } from './runners';
+import { Runner, getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { assert, timeout } from '@decipad/utils';
 import {
@@ -19,11 +19,11 @@ const hasValidResult = (computer: Computer, resultId: string): boolean => {
   return result != null && result.type === 'computer-result';
 };
 
-const pushIntegration = (
+export const pushIntegration = async (
   notebookId: string,
   computer: Computer,
   block: IntegrationTypes.IntegrationBlock
-): void => {
+): Promise<void> => {
   const variableName = getNodeString(block.children[0]);
   const { id, typeMappings, filters } = block;
 
@@ -45,8 +45,9 @@ const pushIntegration = (
     filters: hydratedFilters,
   });
 
-  runner.import(computer);
-  runner.clean();
+  await runner.import(computer);
+
+  return runner.clean();
 };
 
 export const removeFromComputer =
@@ -215,3 +216,18 @@ export const createIntegrationManager = (
     },
   };
 };
+
+export const createFullIntegrationManager = (
+  notebookId: string,
+  controller: EditorController,
+  computer: Computer
+) =>
+  createIntegrationManager(
+    withControllerSideEffects(
+      controller,
+      withComputerCacheIntegration(notebookId, computer)
+    ),
+    renameResultInComputer(notebookId, computer),
+    removeFromComputer(computer)
+  );
+

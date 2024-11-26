@@ -1,11 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  createFullIntegrationManager,
   createIntegrationManager,
+  pushIntegration,
+  withComputerCacheIntegration,
   withControllerSideEffects,
 } from './integrations';
 import { EditorController } from '../EditorController';
 import { FIRST_TAB_INDEX } from '../constants';
 import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
+import { getComputer } from '@decipad/computer';
+import { TestRunner } from './runners/test-runner';
+import { GSheetRunner } from './runners';
 
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
@@ -170,3 +176,69 @@ describe('Interaction with EditorController', () => {
     );
   });
 });
+
+describe('Pushing to computer', () => {
+  const ID = 'id';
+
+  const getGsheetResponse = (values: Array<Array<any>>) => ({
+    range: 'Sheet1!A1:Z1000',
+    majorDimension: 'COLUMNS',
+    values,
+  });
+
+  let computer = getComputer();
+  let runner = new GSheetRunner(ID, {
+    padId: 'padId',
+    importer: { isFirstHeaderRow: true, range: undefined },
+    runner: { spreadsheetUrl: 'some_url' },
+    name: 'varname',
+    filters: [],
+  });
+
+  beforeEach(() => {
+    computer = getComputer();
+    runner = new GSheetRunner(ID, {
+      padId: 'padId',
+      importer: { isFirstHeaderRow: true, range: undefined },
+      runner: { spreadsheetUrl: 'some_url' },
+      name: 'varname',
+      filters: [],
+    });
+  });
+
+  it('Can insert a simple result', async () => {
+    // Just for tests, we can override this return.
+    // @ts-ignore
+    runner.fetchData = async () =>
+      new TextEncoder().encode(
+        JSON.stringify(
+          getGsheetResponse([
+            ['Hello', 1, 2],
+            ['World', 3, 4],
+          ])
+        )
+      );
+
+    await runner.import(computer);
+    expect(computer.getBlockIdResult(ID)?.result).toMatchObject({
+      type: {
+        columnNames: ['Hello', 'World'],
+        columnTypes: [
+          {
+            kind: 'number',
+            unit: null,
+          },
+          {
+            kind: 'number',
+            unit: null,
+          },
+        ],
+        delegatesIndexTo: 'exprRef_id',
+        indexName: 'exprRef_id',
+        kind: 'table',
+        rowCount: undefined,
+      },
+    });
+  });
+});
+

@@ -21,6 +21,7 @@ import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
+  createFullIntegrationManager,
   createIntegrationManager,
   removeFromComputer,
   renameResultInComputer,
@@ -56,14 +57,12 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    const { insertIntegration, removeIntegration } = createIntegrationManager(
-      withControllerSideEffects(
+    const { insertIntegration, removeIntegration } =
+      createFullIntegrationManager(
+        notebookId,
         rootEditor as EditorController,
-        withComputerCacheIntegration(notebookId, computer)
-      ),
-      renameResultInComputer(notebookId, computer),
-      removeFromComputer(computer)
-    );
+        computer
+      );
 
     this.insertIntegration = insertIntegration;
     this.removeIntegration = removeIntegration;
@@ -311,3 +310,4 @@ export class BlockProcessor {
     }
   }
 }
+
