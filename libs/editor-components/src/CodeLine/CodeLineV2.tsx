@@ -83,7 +83,7 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
-  const computing = useIsBeingComputed(element.id ?? '');
+  const computing = useIsBeingComputed(element.id);
   const editor = useMyEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
 
@@ -162,8 +162,7 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      {...attributes}
-      dependencyId={lineId}
+      slateAttributes={attributes}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
@@ -250,11 +249,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const onEditorChange = useCallback(() => {
     const shouldReset =
       isElement(props.element) &&
-      shouldResetContentEditable(
-        editor,
-        props.element.id ?? '',
-        contentEditable
-      );
+      shouldResetContentEditable(editor, props.element.id, contentEditable);
     if (shouldReset !== null) {
       setContentEditable(shouldReset);
     }

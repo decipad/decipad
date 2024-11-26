@@ -11,17 +11,18 @@ import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { nanoid } from 'nanoid';
 import { getExprRef } from '@decipad/computer';
-import {
-  CSVRunner,
-  GSheetRunner,
-  RunnerFactoryParams,
-  useRunner,
-} from '../runners';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
 import { pushDeleteExternalData } from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
+import {
+  CSVRunner,
+  CodeRunner,
+  GSheetRunner,
+  RunnerFactoryParams,
+  useRunner,
+} from '@decipad/notebook-tabs';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -101,6 +102,16 @@ export const useConcreteIntegration = (
   const run = useCallback(async () => {
     if (queries.hasReachedLimit) return;
 
+    const logSub =
+      runner instanceof CodeRunner
+        ? runner.logs.subscribe((m) => {
+            onExecute((v) => [
+              ...v,
+              ...m.logs.map((log) => ({ status: 'log' as const, log })),
+            ]);
+          })
+        : undefined;
+
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
 
@@ -109,7 +120,7 @@ export const useConcreteIntegration = (
     }
 
     await runner
-      .import()
+      .import(computer)
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
         toast.success('Integration loaded successfully!');
@@ -118,8 +129,15 @@ export const useConcreteIntegration = (
         console.error('error importing:', err);
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
         toast.error('Error importing integration!');
+      })
+      .finally(() => {
+        if (logSub == null) {
+          return;
+        }
+
+        logSub.unsubscribe();
       });
-  }, [queries, runner, toast, externalData]);
+  }, [queries, runner, toast, externalData, computer]);
 
   useEffect(() => {
     runner.name = varName;
@@ -155,9 +173,9 @@ export const useConcreteIntegration = (
       }
 
       runner.setTypes(types);
-      runner.import();
+      runner.import(computer);
     }
-  }, [type, runner, props.integrationBlock]);
+  }, [type, runner, props.integrationBlock, computer]);
 
   //
   // If we are creating an integration and the user decides to
@@ -253,7 +271,7 @@ export const useConcreteIntegration = (
     onChangeVarName: setVarName,
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
+      runner.renameColumn(computer, originalColumnName, desiredColumnName);
     },
 
     onToggleHideColumn(columnName) {

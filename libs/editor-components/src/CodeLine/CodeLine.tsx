@@ -75,7 +75,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       const newDisplayElement: DisplayElement = {
         id: nanoid(),
         type: ELEMENT_DISPLAY,
-        blockId: element.id ?? '',
+        blockId: element.id,
         children: [{ text: '' }],
       };
 
@@ -112,9 +112,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       blockKind="codeLine"
       element={element}
-      {...attributes}
-      dependencyId={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      slateAttributes={attributes}
     >
       <UICodeLine
         highlight={selected}

@@ -1,5 +1,3 @@
-import type { ComponentProps } from 'react';
-import { useCallback, useEffect, useRef } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -9,6 +7,7 @@ import {
 } from '@decipad/editor-components';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
+  IntegrationTypes,
   MarkType,
   MyElement,
   PlateComponent,
@@ -25,21 +24,20 @@ import {
   useResourceUsage,
 } from '@decipad/react-contexts';
 import { Result, getExprRef } from '@decipad/remote-computer';
-import { useToast } from '@decipad/toast';
 import {
-  CodeError,
   CodeResult,
   Spinner,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
+import { assert } from '@decipad/utils';
 import {
   getNodeString,
   getPreviousNode,
   setNodes,
 } from '@udecode/plate-common';
-import { dequal } from '@decipad/utils';
-import { useIntegration } from '../hooks/useIntegration';
+import type { ComponentProps } from 'react';
+import { useCallback, useMemo } from 'react';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -56,35 +54,6 @@ export const IntegrationBlock: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
-
-  const { onRefresh, importState } = useIntegration(element);
-  const isLoading =
-    importState.type === 'loading-cache' ||
-    importState.type === 'loading-fetch';
-  const onRefreshRef = useRef(onRefresh);
-  const filtersRef = useRef(element.filters);
-  useEffect(() => {
-    // HACK don't like this one bit, but if we don't do it, we always get a
-    // stale onRefresh that only sees old filters value
-    if (onRefreshRef.current === onRefresh) {
-      return;
-    }
-    onRefreshRef.current = onRefresh;
-    if (dequal(filtersRef.current, element.filters)) {
-      return;
-    }
-    filtersRef.current = element.filters;
-    onRefresh();
-  }, [element.filters, onRefresh]);
-
-  // error handling
-  const toast = useToast();
-  useEffect(() => {
-    if (importState.type === 'error') {
-      toast.error(`Error in integration: ${importState.message}`);
-    }
-  }, [importState, toast]);
-
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
   const editor = useMyEditorRef();
@@ -93,7 +62,20 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
-  const result = computer.getBlockIdResult$.use(element.id!)?.result;
+  const onRefresh = () => {
+    assert(path != null);
+
+    setNodes(
+      editor,
+      {
+        timeOfLastRun: Date.now().toString(),
+      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      { at: path }
+    );
+  };
+
+  const result = computer.getBlockIdResult$.use(element.id)?.result;
+  const isLoading = useMemo(() => result?.type.kind === 'pending', [result]);
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
@@ -111,8 +93,7 @@ export const IntegrationBlock: PlateComponent = ({
   const onAddChartViewButtonPress = useCallback(
     (markType: MarkType) => {
       return (
-        path &&
-        insertPlotBelow(editor, path, markType, getExprRef(element.id ?? ''))
+        path && insertPlotBelow(editor, path, markType, getExprRef(element.id))
       );
     },
     [editor, element.id, path]
@@ -125,7 +106,7 @@ export const IntegrationBlock: PlateComponent = ({
       type: 'button',
       text: 'Edit',
       onClick: () => {
-        setSidebar({ type: 'integrations', blockId: element.id ?? '' });
+        setSidebar({ type: 'integrations', blockId: element.id });
       },
       icon: <icons.Edit />,
     },
@@ -172,10 +153,10 @@ export const IntegrationBlock: PlateComponent = ({
 
   return (
     <DraggableBlock
-      {...attributes}
       element={element}
       blockKind="live"
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      slateAttributes={attributes}
     >
       <UIIntegrationBlock
         meta={
@@ -225,9 +206,6 @@ export const IntegrationBlock: PlateComponent = ({
       >
         {children}
       </UIIntegrationBlock>
-      {importState.type === 'error' && (
-        <CodeError message={importState.message} />
-      )}
     </DraggableBlock>
   );
 };

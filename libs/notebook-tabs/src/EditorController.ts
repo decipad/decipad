@@ -8,7 +8,6 @@ import { Subject, filter } from 'rxjs';
 import type {
   EElement,
   ENode,
-  PlateEditor,
   TDescendant,
   TEditor,
   TInsertNodeOperation,
@@ -44,6 +43,8 @@ import {
   ELEMENT_TITLE,
   TopLevelValue,
   ELEMENT_LAYOUT,
+  RootEditor,
+  MyNodeEntry,
 } from '@decipad/editor-types';
 import { assert, assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -108,6 +109,7 @@ const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
  *
  * Important, the `children` object is shared between the controller and the sub editors.
  * This means its shared state (but should not be changed by this class).
+ *
  */
 export class EditorController implements RootEditorController {
   public id: string;
@@ -120,7 +122,7 @@ export class EditorController implements RootEditorController {
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
-  private mirrorEditor: PlateEditor<NotebookValue>;
+  private mirrorEditor: RootEditor;
 
   public dataTabEditor: DataTabEditor;
 
@@ -128,7 +130,11 @@ export class EditorController implements RootEditorController {
    * Constructor initalizes a basic slate text editor, and
    * adds the first children element, linked to the title element.
    */
-  constructor(id: string, editorPlugins: Array<MyPlatePlugin> = []) {
+  constructor(
+    id: string,
+    editorPlugins: Array<MyPlatePlugin> = [],
+    dataTabPlugins: Array<(_: TEditor) => (__: MyNodeEntry) => boolean> = []
+  ) {
     this.id = id;
     this.isMoving = false;
 
@@ -136,7 +142,7 @@ export class EditorController implements RootEditorController {
     this.events = new Subject();
     this.titleEditor = this.createTitleEditor();
     this.mirrorEditor = this.createMirrorEditor();
-    this.dataTabEditor = this.createDataTabEditor();
+    this.dataTabEditor = this.createDataTabEditor(dataTabPlugins);
 
     this.activeEditorIndex = -1;
   }
@@ -187,7 +193,7 @@ export class EditorController implements RootEditorController {
     return titleEditor;
   }
 
-  private createMirrorEditor(): PlateEditor<NotebookValue> {
+  private createMirrorEditor(): RootEditor {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: [],
     });
@@ -233,10 +239,15 @@ export class EditorController implements RootEditorController {
     return mirrorEditor;
   }
 
-  private createDataTabEditor(): DataTabEditor {
+  private createDataTabEditor(
+    plugins: Array<(_: TEditor) => (__: MyNodeEntry) => boolean> = []
+  ): DataTabEditor {
     const dataTabEditor = withReact(createEditor()) as DataTabEditor;
 
-    dataTabEditor.normalize = normalizeCurried(dataTabEditor, []);
+    dataTabEditor.normalize = normalizeCurried(
+      dataTabEditor,
+      plugins.map((plugin) => plugin(dataTabEditor as unknown as TEditor))
+    );
 
     const { apply, onChange } = dataTabEditor;
 
@@ -524,7 +535,10 @@ export class EditorController implements RootEditorController {
       // @note the title editor doesn't need to be translated down. Hence
       // the ternary for this check.
       //
-      this.apply({
+      // @note we use `unguardedApply` so we don't send out duplicate operations
+      // to docsync
+      //
+      this.unguardedApply({
         type: 'insert_node',
         path: op.newPath,
         node: nodeToMove as TDescendant,
@@ -532,7 +546,7 @@ export class EditorController implements RootEditorController {
         FROM_MIRROR: true,
       });
 
-      this.apply({
+      this.unguardedApply({
         type: 'remove_node',
         path: op.path,
         node: nodeToMove as TDescendant,
@@ -1031,6 +1045,7 @@ export class EditorController implements RootEditorController {
     editor.tabName = tabName;
     editor.icon = tabIcon;
     editor.isHidden = tabIsHidden;
+    editor.rootEditor = this.mirrorEditor;
 
     return editor as MyTabEditor;
   }
