@@ -229,28 +229,30 @@ export const useConcreteIntegration = (
     runner.setTypes(newTypes);
 
     onCreateIntegration(connectionProps);
-    const result = computer.getBlockIdResult(blockId);
-    if (
-      type === 'create' ||
-      result === undefined ||
-      result.type === 'identified-error' ||
-      result.result.type.kind === 'pending' ||
-      result.result.type.kind === 'type-error'
-    ) {
-      return;
-    }
-    await pushResultToComputer(
-      computer,
-      props.integrationBlock.id,
-      getNodeString(props.integrationBlock.children[0]),
-      { type: { kind: 'pending' }, value: undefined }
-    );
-    pushResultToComputer(
-      computer,
-      props.integrationBlock.id,
-      getNodeString(props.integrationBlock.children[0]),
-      result.result
-    );
+
+    // TODO: for some reason this is merging columns with the last result we had??
+    //const result = computer.getBlockIdResult(blockId);
+    //if (
+    //  type === 'create' ||
+    //  result === undefined ||
+    //  result.type === 'identified-error' ||
+    //  result.result.type.kind === 'pending' ||
+    //  result.result.type.kind === 'type-error'
+    //) {
+    //  return;
+    //}
+    //await pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  { type: { kind: 'pending' }, value: undefined }
+    //);
+    //pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  result.result
+    //);
   };
 
   const connectionProps: ConnectionProps = {
