@@ -1,7 +1,7 @@
-import { type FC } from 'react';
+import type { FC } from 'react';
 import styled from '@emotion/styled';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
-import { type ConnectionProps } from '../types';
+import type { ConnectionProps } from '../types';
 import { UploadCSV, OptionsList } from '@decipad/ui';
 import { assertInstanceOf } from '@decipad/utils';
 import { Loading } from '../shared';
