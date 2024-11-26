@@ -109,6 +109,7 @@ const getOffsetIndex = (index: number) => index - SUB_EDITOR_OFFSET;
  *
  * Important, the `children` object is shared between the controller and the sub editors.
  * This means its shared state (but should not be changed by this class).
+ *
  */
 export class EditorController implements RootEditorController {
   public id: string;
