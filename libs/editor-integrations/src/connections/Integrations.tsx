@@ -89,6 +89,7 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
           <Button
             type="primary"
             onClick={onContinue}
+            disabled={!(canContinue ?? true)}
             testId="integration-modal-continue"
           >
             Save
@@ -153,7 +154,7 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
     debounce(() => {
       conn.onRun();
     }, 500),
-    [conn.runner, options]
+    [conn.runner, conn.onRun, options]
   );
 
   const computer = useComputer();
