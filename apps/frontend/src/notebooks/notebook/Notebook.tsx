@@ -5,6 +5,7 @@ import {
   useGetNotebookMetaQuery,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
+import { NotebookEventName } from '@decipad/interfaces';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
   useAiCreditsStore,
@@ -70,7 +71,7 @@ export const Notebook: FC = memo(() => {
   const [, recordPadEvent] = useRecordPadEventMutation();
 
   const onRecordPadEvent = useCallback(
-    async (name: string, meta: string) => {
+    async (name: NotebookEventName, meta: string) => {
       if (aliasId) {
         await recordPadEvent({
           padId: notebookId,

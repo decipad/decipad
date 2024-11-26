@@ -35,13 +35,13 @@ export const getAnonUserMetadata = async (
 
   // Helper function to determine the browser name
   const getBrowserName = (ua: string): string => {
-    if (ua.includes('Firefox')) return 'Mozilla Firefox';
-    if (ua.includes('SamsungBrowser')) return 'Samsung Internet';
+    if (ua.includes('Firefox')) return 'Firefox';
+    if (ua.includes('SamsungBrowser')) return 'Samsung';
     if (ua.includes('Opera') || ua.includes('OPR')) return 'Opera';
-    if (ua.includes('Edge')) return 'Microsoft Edge (Legacy)';
-    if (ua.includes('Edg')) return 'Microsoft Edge';
-    if (ua.includes('Chrome')) return 'Google Chrome';
-    if (ua.includes('Safari')) return 'Apple Safari';
+    if (ua.includes('Edge')) return 'Edge';
+    if (ua.includes('Edg')) return 'Edge';
+    if (ua.includes('Chrome')) return 'Chrome';
+    if (ua.includes('Safari')) return 'Safari';
     return 'Unknown';
   };
 

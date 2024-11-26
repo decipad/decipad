@@ -1,5 +1,8 @@
 import { GetNotebookMetaQuery } from '@decipad/graphql-client';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import {
+  NotebookEventName,
+  NotebookMetaActionsReturn,
+} from '@decipad/interfaces';
 import { Dispatch, SetStateAction } from 'react';
 
 export type NotebookAliasesProps = {
@@ -25,6 +28,7 @@ export type AliasInfo = NonNullable<
   GetNotebookMetaQuery['getPadById']
 >['aliases'][number] & {
   tab?: 'analytics';
+  events?: Array<{ name: NotebookEventName } & Omit<Event, 'name'>>;
 };
 
 export type NotebookAliasesListProps = {
