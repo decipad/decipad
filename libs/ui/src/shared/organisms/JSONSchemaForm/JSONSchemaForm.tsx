@@ -7,6 +7,7 @@ import { FC, PropsWithChildren } from 'react';
 
 export interface JSONSchemaFormProps {
   readonly schema: object;
+  readonly initialData?: object;
   readonly onSubmit: (data: unknown) => void;
   readonly onError: (errors: Array<RJSFValidationError>) => void;
 }
@@ -22,6 +23,7 @@ const formStyles = css({
 
 export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
   schema,
+  initialData,
   onSubmit,
   onError,
   children,
@@ -30,8 +32,8 @@ export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
     <div css={formStyles}>
       <Form
         schema={schema}
+        formData={initialData}
         validator={validator}
-        liveValidate
         onSubmit={onSubmit}
         onError={onError}
       >

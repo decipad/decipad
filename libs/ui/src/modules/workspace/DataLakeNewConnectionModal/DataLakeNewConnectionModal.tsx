@@ -17,7 +17,7 @@ export interface NewDataLakeConnectionProps {
   ) => Promise<void>;
 }
 
-const getFormData = (data: unknown) => {
+const getFormData = (data: unknown): object => {
   if (typeof data === 'object' && data !== null && 'formData' in data) {
     return data.formData;
   }
@@ -40,6 +40,7 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   console.log('DataLakeNewConnectionModal', connection);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState<object | undefined>(undefined);
   const toast = useToast();
   return (
     <Modal
@@ -51,6 +52,7 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
       {error && <p css={errorStyles}>{error}</p>}
       <JSONSchemaForm
         schema={connection.configSchema}
+        initialData={formData}
         onError={useCallback(
           (errors) => {
             for (const err of errors) {
@@ -64,10 +66,12 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
           async (data) => {
             setError(null);
             setIsSubmitting(true);
+            const newFormData = getFormData(data);
+            setFormData(newFormData);
             try {
               return await createNewConnectionAction(
                 connection.sourceType,
-                getFormData(data)
+                newFormData
               );
             } catch (err) {
               toast.error((err as Error).message ?? 'Unknown error');

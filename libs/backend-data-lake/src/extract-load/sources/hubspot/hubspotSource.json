@@ -8,27 +8,35 @@
     "required": ["apiKey"],
     "properties": {
       "credentials": {
+        "title": "Type of credentials",
         "anyOf": [
           {
             "type": "object",
             "title": "OAuth Credentials",
+            "required": [
+              "credentialsTitle",
+              "clientId",
+              "clientSecret",
+              "refreshToken"
+            ],
             "properties": {
               "credentialsTitle": {
                 "enum": ["OAuth Credentials"]
               },
-              "clientId": { "type": "string" },
-              "clientSecret": { "type": "string" },
-              "refreshToken": { "type": "string" }
+              "clientId": { "type": "string", "title": "Client ID" },
+              "clientSecret": { "type": "string", "title": "Client Secret" },
+              "refreshToken": { "type": "string", "title": "Refresh Token" }
             }
           },
           {
             "type": "object",
             "title": "Private App Credentials",
+            "required": ["accessToken", "credentialsTitle"],
             "properties": {
               "credentialsTitle": {
                 "enum": ["Private App Credentials"]
               },
-              "accessToken": { "type": "string" }
+              "accessToken": { "type": "string", "title": "Access Token" }
             }
           }
         ]
