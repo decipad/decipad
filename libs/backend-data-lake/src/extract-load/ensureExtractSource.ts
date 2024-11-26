@@ -31,10 +31,6 @@ const findExtractSourceDefinition = async (sourceType: DataSource) => {
   while (!finished) {
     // eslint-disable-next-line no-await-in-loop
     const sourceDefs = await client.listSourceDefinitions(offset, 100);
-    console.warn(
-      'sourceDefs',
-      sourceDefs.filter((d) => d.name.toLowerCase().startsWith(sourceType))
-    );
     const sourceDef = sourceDefs.find(
       (d) => d.name.toLowerCase() === sourceType
     );

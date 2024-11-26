@@ -69,7 +69,7 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createConnection(connection: AirbyteConnectionCreation) {
-    return this.request('PUT', 'connections', connection);
+    return this.request('POST', 'connections/create', connection);
   }
 
   async listSources(offset = 0, limit = 100) {
@@ -116,6 +116,17 @@ class AirbyteClient implements IAirbyteClient {
     ).sourceDefinitions;
   }
 
+  async listDestinationDefinitions(offset = 0, limit = 100) {
+    const workspaceId = this.getWorkspaceId();
+    return (
+      await this.request('POST', 'destination_definitions/list', {
+        workspaceId,
+        offset,
+        limit,
+      })
+    ).destinationDefinitions;
+  }
+
   getWorkspaceId() {
     return '93f0b27d-38bb-4375-b505-56df98931944';
   }
@@ -125,7 +136,7 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createDestination(destination: AirbyteDestinationCreation) {
-    return this.request('PUT', 'destinations', destination);
+    return this.request('POST', 'destinations/create', destination);
   }
 }
 
