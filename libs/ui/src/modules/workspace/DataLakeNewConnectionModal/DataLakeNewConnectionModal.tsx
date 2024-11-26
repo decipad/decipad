@@ -1,9 +1,12 @@
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { Remark } from 'react-remark';
+import { css } from '@emotion/react';
 import { useToast } from '@decipad/toast';
 import type { DataLakePossibleDataConnection } from '../DataLakeModal/ActiveDataLake';
 import { Modal } from '../../../shared/molecules/Modal/Modal';
 import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSchemaForm';
+import { Button } from '../../../shared/atoms/Button/Button';
+import { cssVar } from '../../../primitives';
 
 export interface NewDataLakeConnectionProps {
   connection: DataLakePossibleDataConnection;
@@ -21,12 +24,22 @@ const getFormData = (data: unknown) => {
   throw new Error('No form data found');
 };
 
+const errorStyles = css({
+  marginTop: '1rem',
+  backgroundColor: cssVar('stateDangerBackground'),
+  color: cssVar('stateDangerText'),
+  padding: '1rem',
+  borderRadius: '0.5rem',
+});
+
 export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   connection,
   closeAction,
   createNewConnectionAction,
 }) => {
   console.log('DataLakeNewConnectionModal', connection);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const toast = useToast();
   return (
     <Modal
@@ -35,26 +48,41 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
       onClose={closeAction}
     >
       <Remark>{connection.configInstructionsMarkdown}</Remark>
+      {error && <p css={errorStyles}>{error}</p>}
       <JSONSchemaForm
         schema={connection.configSchema}
         onError={useCallback(
           (errors) => {
-            for (const error of errors) {
-              toast.error(error.message ?? 'Unknown error');
+            for (const err of errors) {
+              toast.error(err.message ?? 'Unknown error');
             }
+            setError(errors[0].message ?? 'Unknown error');
           },
           [toast]
         )}
         onSubmit={useCallback(
-          (data) => {
-            return createNewConnectionAction(
-              connection.sourceType,
-              getFormData(data)
-            );
+          async (data) => {
+            setError(null);
+            setIsSubmitting(true);
+            try {
+              return await createNewConnectionAction(
+                connection.sourceType,
+                getFormData(data)
+              );
+            } catch (err) {
+              toast.error((err as Error).message ?? 'Unknown error');
+              setError((err as Error).message ?? 'Unknown error');
+            } finally {
+              setIsSubmitting(false);
+            }
           },
-          [connection.sourceType, createNewConnectionAction]
+          [connection.sourceType, createNewConnectionAction, toast]
         )}
-      />
+      >
+        <Button disabled={isSubmitting} submit>
+          Create {connection.displayName} connection
+        </Button>
+      </JSONSchemaForm>
     </Modal>
   );
 };

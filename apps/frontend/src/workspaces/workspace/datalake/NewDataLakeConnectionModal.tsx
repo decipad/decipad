@@ -40,15 +40,10 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
 
   const createNewConnectionAction = useCallback(
     async (type: string, config: unknown) => {
-      try {
-        await createDataLakeConnection(type, config);
-        createdNewConnectionAction(type);
-      } catch (err) {
-        console.error('error', err);
-        toast.error((err as Error).message ?? 'Unknown error');
-      }
+      await createDataLakeConnection(type, config);
+      createdNewConnectionAction(type);
     },
-    [createDataLakeConnection, createdNewConnectionAction, toast]
+    [createDataLakeConnection, createdNewConnectionAction]
   );
 
   console.log('connType', connType);

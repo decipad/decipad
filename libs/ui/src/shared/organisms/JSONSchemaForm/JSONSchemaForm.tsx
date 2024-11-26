@@ -3,6 +3,7 @@ import Form from '@rjsf/core';
 import { RJSFValidationError } from '@rjsf/utils';
 import validator from '@rjsf/validator-ajv8';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { FC, PropsWithChildren } from 'react';
 
 export interface JSONSchemaFormProps {
   readonly schema: object;
@@ -15,14 +16,16 @@ const formStyles = css({
     display: 'flex',
     flexDirection: 'column',
     gap: '1rem',
+    marginTop: '1rem',
   },
 });
 
-export const JSONSchemaForm = ({
+export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
   schema,
   onSubmit,
   onError,
-}: JSONSchemaFormProps) => {
+  children,
+}) => {
   return (
     <div css={formStyles}>
       <Form
@@ -30,7 +33,9 @@ export const JSONSchemaForm = ({
         validator={validator}
         onSubmit={onSubmit}
         onError={onError}
-      />
+      >
+        {children}
+      </Form>
     </div>
   );
 };
