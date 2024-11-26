@@ -3,6 +3,8 @@ import {
   Badge,
   Button,
   ContentEditableInput,
+  Input,
+  Label,
   LiveCode,
   S,
   SearchFieldWithDropdown,
@@ -36,8 +38,6 @@ import {
   ActiveDataSetsWrapper,
   AllServicesWrapper,
   DataDrawerButtonWrapper,
-  DatasetBadge,
-  DatasetCollapsibleTrigger,
   PreviewActionsWrapper,
 } from './styles';
 import { Dataset } from '@decipad/interfaces';
@@ -46,6 +46,7 @@ import { useConcreteIntegration } from './useCreateIntegration';
 import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
 import { PortalledPreview } from './ResultPreview';
 import { debounce } from 'lodash';
+
 import type {
   Code,
   Csv,
@@ -53,7 +54,8 @@ import type {
   MySql,
   Notion,
 } from 'libs/compute-backend-js/src/wasm/compute_backend';
-import * as Collapsible from '@radix-ui/react-collapsible';
+import { Loading } from './shared';
+import { GSheetRunner } from '@decipad/notebook-tabs';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -96,20 +98,53 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-type OptionUnion = Csv & MySql & Code & Notion & GSheets;
-const ImportKeyNames: { [K in keyof OptionUnion]: string } = {
-  isFirstHeaderRow: 'Use first row as header',
-};
-
 const ImporterOptions: {
   [kind: string]:
-    | FC<{ conn: ConnectionProps; value: any; onChange: (val: any) => void }>
-    | undefined;
+  | FC<{
+    conn: ConnectionProps;
+    value: any;
+    label: string;
+    placeholder?: string;
+    onChange: (val: any, newRunnerOptions?: Record<string, any>) => void
+  }>
+  | undefined;
 } = {
-  boolean: ({ onChange, value }) => {
-    return <Toggle variant="small-toggle" active={value} onChange={onChange} />;
+  boolean: ({ onChange, value, label }) => {
+    return (
+      <Toggle variant="small-toggle" active={value} label={label} onChange={onChange} />
+    );
+  },
+  string: ({ onChange, value, label, placeholder }) => {
+    return (
+      <Input variant="small" value={value} label={label} placeholder={placeholder} onChange={onChange} />
+    );
+  },
+  range: ({ onChange, conn, label, placeholder }) => {
+    return (
+      <Input
+        variant="small"
+        value={conn.runner.options.runner.range} label={label} placeholder={placeholder}
+        pattern="([A-z]+\d+):([A-z]+\d+)"
+        onChange={(v) => {
+          const value = v.currentTarget.value.toUpperCase();
+          const range = GSheetRunner.parseRange(value);
+          if (!range) return;
+          onChange(range, { range: value });
+        }}
+      />
+    );
   },
 } as const;
+
+type OptionUnion = Csv & MySql & Code & Notion & GSheets;
+const ImportKeyNames: { [K in keyof OptionUnion]: string | { label: string, placeholder: string } } = {
+  isFirstHeaderRow: 'Use first row as header',
+  range: { label: 'Input cell range (optional)', placeholder: 'e.g. A1:D40' },
+};
+const ImportKeyTypes: { [K in keyof OptionUnion]: string } = {
+  isFirstHeaderRow: 'boolean',
+  range: 'range',
+};
 
 const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   const [options, setOptions] = useState(conn.runner.options.importer);
@@ -121,21 +156,36 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
     [conn.runner, options]
   );
 
+  const computer = useComputer();
+  const result = computer.getBlockIdResult$.use(conn.id);
+  if (
+    result?.type !== 'computer-result'
+  ) {
+    return <></>;
+  }
+
   return (
     <PreviewActionsWrapper>
       {Object.entries(options).map(([k, v]) => {
-        const InputComponent = ImporterOptions[typeof v];
+        const InputComponent = ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
         if (!InputComponent) return <></>;
+        const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
+        const label = typeof txt === "string" ? txt : txt.label;
+        const placeholder = typeof txt === "string" ? undefined : txt.placeholder;
         return (
           <li key={k}>
-            <p>{ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k}</p>
             <InputComponent
               conn={conn}
+              label={label}
+              placeholder={placeholder}
               value={v}
-              onChange={(newVal) => {
-                const newOpts = { ...options, [k]: newVal };
-                setOptions(newOpts);
-                conn.runner.setOptions({ importer: newOpts });
+              onChange={(importerVal, runnerVal) => {
+                const newImporter = { ...options, [k]: importerVal };
+                setOptions(newImporter);
+                conn.runner.setOptions({
+                  importer: newImporter,
+                  runner: runnerVal && { ...conn.runner.options.runner, ...runnerVal }
+                });
                 reload();
               }}
             />
@@ -156,6 +206,8 @@ const Preview: FC<ConnectionProps> = (props) => {
   return (
     <>
       <SidebarPreviewActions {...props} />
+      <span style={{ "flexGrow": "1" }} />
+      <Loading info={props.info} />
       {createPortal(
         !(props.runner.type === 'code' || props.runner.type === 'mySql') && (
           <PortalledPreview
@@ -201,7 +253,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
     >
       <Connection {...connectionProps} />
       <Preview {...connectionProps} />
-      <span />
       <DataDrawerButtons
         canContinue={
           lastLog?.status !== 'run' &&
@@ -288,11 +339,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-            }MB`}
+            description={`Size: ${set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+              }MB`}
           />
         ))}
       </div>

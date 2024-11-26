@@ -18,8 +18,8 @@ import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
-import { SQLRunner, varIdentifierRegex } from '../../runners/mysql';
 import { SplitPreview } from '../SplitPreview';
+import { SQLRunner, varIdentifierRegex } from '@decipad/notebook-tabs';
 
 const SQL: Array<ExternalProvider> = [
   'mysql',
