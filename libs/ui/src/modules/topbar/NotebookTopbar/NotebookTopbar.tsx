@@ -1,6 +1,15 @@
 import { docs } from '@decipad/routing';
 import { FC, useMemo } from 'react';
-import { Chat, Deci, Home, Show, Sidebar, Templates } from '../../../icons';
+import {
+  Chat,
+  Deci,
+  Home,
+  Show,
+  Sidebar,
+  Templates,
+  ChevronLeft,
+  ChevronRight,
+} from '../../../icons';
 import {
   Button,
   HelpMenu,
@@ -357,6 +366,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   authors,
   notebookName,
   workspaceName,
+  toggleNavBarVisibility,
+  isNavBarVisible = true,
 }) => {
   const { workspaceInfo } = useCurrentWorkspaceStore();
   const plans = useStripePlans();
@@ -393,6 +404,13 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
                 </Styled.Badge>
               </div>
             </div>
+            <Styled.CollapseExpandIconContainer
+              role="button"
+              onClick={toggleNavBarVisibility}
+            >
+              {' '}
+              {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
+            </Styled.CollapseExpandIconContainer>
           </Styled.LeftSidebarContainer>
           <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>

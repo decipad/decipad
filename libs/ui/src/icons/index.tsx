@@ -43,6 +43,8 @@ export { Check } from './Check';
 export { CheckboxSelected } from './CheckboxSelected';
 export { CheckboxUnselected } from './CheckboxUnselected';
 export { ChemicalTube } from './ChemicalTube';
+export { ChevronLeft } from './ChevronLeft';
+export { ChevronRight } from './ChevronRight';
 export { Close } from './Close';
 export { Cloud } from './Cloud';
 export { Cluster } from './Cluster';

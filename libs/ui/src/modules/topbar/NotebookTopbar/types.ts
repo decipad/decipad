@@ -50,4 +50,6 @@ export type TopbarGenericProps = {
 
   readonly status?: TColorStatus | 'Archived';
   readonly workspaceName?: string | null;
+  readonly toggleNavBarVisibility?: () => void;
+  readonly isNavBarVisible?: boolean;
 };

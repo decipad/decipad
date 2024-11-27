@@ -372,6 +372,7 @@ export const ReadOnlyWritingWrapper = styled.div({
 export const LeftSidebarContainer = styled.div({
   display: 'flex',
   width: '228px',
+  alignItems: 'center',
 });
 
 export const WorkspaceNameContainer = styled.p(p14Medium, {
@@ -411,4 +412,12 @@ export const Avatar = styled.div({
   borderRadius: 8,
   marginRight: 8,
   overflow: 'hidden',
+});
+
+export const CollapseExpandIconContainer = styled.div({
+  color: cssVar('textDisabled'),
+  height: '16px',
+  width: '16px',
+  marginLeft: 'auto',
+  marginRight: '6px',
 });

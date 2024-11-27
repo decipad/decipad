@@ -24,7 +24,15 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { FC, memo, Suspense, useCallback, useEffect, useMemo } from 'react';
+import {
+  FC,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useInitializeResourceUsage } from '../../hooks';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
@@ -52,6 +60,7 @@ export const Notebook: FC = memo(() => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
   const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
     (s) => [s.setPermission, s.isDataDrawerOpen] as const
@@ -141,8 +150,10 @@ export const Notebook: FC = memo(() => {
     return {
       notebookId,
       docsync,
+      isNavBarVisible,
+      toggleNavBarVisibility: () => setIsNavBarVisible((v) => !v),
     };
-  }, [notebookId, docsync]);
+  }, [notebookId, docsync, isNavBarVisible]);
 
   const editorClientEvents = useEditorClientEvents(notebookId);
 
@@ -155,9 +166,10 @@ export const Notebook: FC = memo(() => {
       ['ADMIN', 'WRITE'].includes(
         notebookMetaData.getPadById.myPermissionType || ''
       ) &&
+      isNavBarVisible &&
       !isEmbed
     );
-  }, [isEmbed, notebookMetaData]);
+  }, [isEmbed, notebookMetaData, isNavBarVisible]);
 
   return (
     <NotebookErrorBoundary>
