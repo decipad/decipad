@@ -1,6 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { ClientEventsContext } from '@decipad/client-events';
 import { useActiveTabId } from '@decipad/editor-hooks';
+import { NotebookEventName, VALID_NOTEBOOK_EVENTS } from '@decipad/interfaces';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -51,6 +52,14 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
       {aliases.map((aliasMeta) => {
         const { alias, id, canBeDuplicated, annotations, events } = aliasMeta;
         const aliasHref = aliasUrl(alias);
+
+        const _events =
+          aliasMeta.events?.map((event) => ({
+            ...event,
+            ...(VALID_NOTEBOOK_EVENTS.includes(event.name as NotebookEventName)
+              ? {}
+              : { unsupportedEvent: true as const }),
+          })) || [];
 
         return (
           <S.Item key={id}>
@@ -129,9 +138,13 @@ export const NotebookAliasesList: FC<NotebookAliasesListProps> = ({
                   wrapperStyles={css({ cursor: 'pointer' })}
                   trigger={
                     <S.Insight
-                      onClick={() =>
-                        setOpenLinkAlias({ ...aliasMeta, tab: 'analytics' })
-                      }
+                      onClick={() => {
+                        setOpenLinkAlias({
+                          ...aliasMeta,
+                          events: _events,
+                          tab: 'analytics',
+                        });
+                      }}
                     >
                       <S.InsightIcon>
                         <LineChart />

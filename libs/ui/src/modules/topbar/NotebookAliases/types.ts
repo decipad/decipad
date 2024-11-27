@@ -15,7 +15,7 @@ export type NotebookAliasesProps = {
 export type Event = {
   name: string;
   created_at: number;
-  meta: string;
+  meta?: string | null;
   id: string;
 };
 
@@ -28,7 +28,10 @@ export type AliasInfo = NonNullable<
   GetNotebookMetaQuery['getPadById']
 >['aliases'][number] & {
   tab?: 'analytics';
-  events?: Array<{ name: NotebookEventName } & Omit<Event, 'name'>>;
+  events?: Array<
+    | ({ name: NotebookEventName } & Omit<Event, 'name'>)
+    | ({ name: string } & Omit<Event, 'name'> & { unsupportedEvent?: true })
+  >;
 };
 
 export type NotebookAliasesListProps = {
@@ -40,9 +43,9 @@ export type NotebookAliasesListProps = {
 };
 
 export type DeviceCount = {
-  readonly Desktop?: number;
-  readonly Mobile?: number;
-  readonly Tablet?: number;
+  Desktop?: number;
+  Mobile?: number;
+  Tablet?: number;
 };
 
 export type ParsedEventMeta = {
@@ -54,5 +57,9 @@ export type ParsedEventMeta = {
 };
 
 export type EventWithParsedMeta = Event & {
+  parsedMeta: ParsedEventMeta;
+};
+
+export type EventType = NonNullable<AliasInfo['events']>[number] & {
   parsedMeta: ParsedEventMeta;
 };

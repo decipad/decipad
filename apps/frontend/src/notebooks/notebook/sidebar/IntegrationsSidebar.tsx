@@ -6,7 +6,7 @@ import { type FC } from 'react';
 import IntegrationEditSidebar from './IntegrationEditSidebar';
 import { SidebarComponentProps } from './types';
 
-const IntegrationsSidebar: FC<SidebarComponentProps> = ({ props }) => {
+const IntegrationsSidebar: FC<SidebarComponentProps> = (props) => {
   const { notebookId, aliasId } = props;
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId, aliasId },
@@ -20,8 +20,10 @@ const IntegrationsSidebar: FC<SidebarComponentProps> = ({ props }) => {
     return <>Sorry, you cannot use integrations right now.</>;
   }
 
-  if (sidebar.blockId)
+  if (sidebar.blockId) {
     return <IntegrationEditSidebar {...props} workspaceId={workspaceId} />;
+  }
+
   return <Integrations workspaceId={workspaceId} type="create" />;
 };
 

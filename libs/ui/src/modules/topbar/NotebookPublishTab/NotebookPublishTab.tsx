@@ -8,6 +8,7 @@ import { Globe, Link, Lock, Refresh, Trash } from '../../../icons';
 import {
   Button,
   Dot,
+  Input,
   SidebarIcon,
   Spinner,
   TabsContent,
@@ -15,7 +16,6 @@ import {
   TabsRoot,
   TabsTrigger,
   Tooltip,
-  Input,
 } from '../../../shared';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
@@ -296,7 +296,8 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                           css={aliasInputStyles}
                           value={aliasName}
                           onChange={(e) => {
-                            const newAlias = e.target.value;
+                            const newAlias = (e.target as HTMLInputElement)
+                              .value;
                             setAliasName(newAlias);
                           }}
                           disabled={updating}

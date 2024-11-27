@@ -1,4 +1,5 @@
 /* eslint-disable decipad/css-prop-named-variable */
+import { NotebookEventName, VALID_NOTEBOOK_EVENTS } from '@decipad/interfaces';
 import { format, fromUnixTime } from 'date-fns';
 import {
   CaretDown,
@@ -13,21 +14,27 @@ import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
 import {
   DeviceCount,
+  EventType,
   EventWithParsedMeta,
   NotebookAliasesDetailProps,
 } from './types';
 
 const getMostFrequentDevice = (events: EventWithParsedMeta[]) => {
   const deviceCount = events.reduce((acc, { parsedMeta }) => {
-    const device = parsedMeta.device || 'unknown';
-    acc[device] = (acc[device] || 0) + 1;
+    const { device } = parsedMeta;
+    if (
+      device &&
+      (device === 'Desktop' || device === 'Mobile' || device === 'Tablet')
+    ) {
+      acc[device] = (acc[device] || 0) + 1;
+    }
     return acc;
   }, {} as DeviceCount);
 
   return Object.entries(deviceCount).reduce(
     (previousMax, [device, count]) =>
       count > previousMax.count ? { device, count } : previousMax,
-    { device: 'unknown', count: 0 }
+    { device: 'Desktop', count: 0 }
   );
 };
 
@@ -42,6 +49,57 @@ const getDeviceIcon = (device: string) => {
     default:
       return <Desktop />;
   }
+};
+
+const renderEvent = (event: EventType) => {
+  if (isNotebookEventName(event.name)) {
+    return <KnownEventDisplay event={event} />;
+  }
+  return <GenericEventDisplay event={event} />;
+};
+
+function isNotebookEventName(name: string): name is NotebookEventName {
+  return VALID_NOTEBOOK_EVENTS.includes(name as NotebookEventName);
+}
+
+const KnownEventDisplay: FC<{ event: EventType }> = ({ event }) => {
+  const { name, created_at: createdAt, parsedMeta } = event;
+  return (
+    <S.EventDataItem>
+      <S.EventDataTitle>
+        <span>{name} 📊</span>
+        <S.EventDataDate>
+          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+        </S.EventDataDate>
+      </S.EventDataTitle>
+      <S.EventDataMeta>
+        {parsedMeta.browser && `${parsedMeta.browser} • `}
+        {parsedMeta.device && `${parsedMeta.device} • `}
+        {parsedMeta.language && `${parsedMeta.language} • `}
+        {parsedMeta.country || 'Unknown'}
+      </S.EventDataMeta>
+    </S.EventDataItem>
+  );
+};
+
+const GenericEventDisplay: FC<{ event: EventType }> = ({ event }) => {
+  const { name, created_at: createdAt, parsedMeta } = event;
+  return (
+    <S.EventDataItem>
+      <S.EventDataTitle>
+        <span>{name} lol</span>
+        <S.EventDataDate>
+          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+        </S.EventDataDate>
+      </S.EventDataTitle>
+      <S.EventDataMeta>
+        {parsedMeta.browser && `${parsedMeta.browser} • `}
+        {parsedMeta.device && `${parsedMeta.device} • `}
+        {parsedMeta.language && `${parsedMeta.language} • `}
+        {parsedMeta.country || 'Unknown'}
+      </S.EventDataMeta>
+    </S.EventDataItem>
+  );
 };
 
 export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
@@ -141,29 +199,9 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
               </S.StyledHeaderContainer>
 
               <S.StyledContent>
-                {userEvents.map(
-                  ({
-                    name,
-                    created_at: createdAt,
-                    parsedMeta,
-                    id: eventId,
-                  }) => (
-                    <S.EventDataItem key={eventId}>
-                      <S.EventDataTitle>
-                        <span>{name}</span>
-                        <S.EventDataDate>
-                          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-                        </S.EventDataDate>
-                      </S.EventDataTitle>
-                      <S.EventDataMeta>
-                        {parsedMeta.browser && `${parsedMeta.browser} • `}
-                        {parsedMeta.device && `${parsedMeta.device} • `}
-                        {parsedMeta.language && `${parsedMeta.language} • `}
-                        {parsedMeta.country || 'Unknown'}
-                      </S.EventDataMeta>
-                    </S.EventDataItem>
-                  )
-                )}
+                {userEvents.map((event) => (
+                  <div key={event.id}>{renderEvent(event)}</div>
+                ))}
               </S.StyledContent>
             </S.StyledItem>
           ))}
