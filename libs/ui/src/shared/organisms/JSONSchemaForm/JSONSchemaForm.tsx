@@ -9,7 +9,7 @@ export interface JSONSchemaFormProps {
   readonly schema: object;
   readonly initialData?: object;
   readonly onSubmit: (data: unknown) => void;
-  readonly onError: (errors: Array<RJSFValidationError>) => void;
+  readonly onError?: (errors: Array<RJSFValidationError>) => void;
 }
 
 const formStyles = css({

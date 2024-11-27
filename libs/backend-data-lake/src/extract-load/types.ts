@@ -47,6 +47,10 @@ export interface IAirbyteClient {
     connection: AirbyteConnectionCreation
   ) => Promise<AirbyteConnection>;
   createSource: (source: AirbyteSourceCreation) => Promise<AirbyteSource>;
+  updateSource: (
+    sourceId: string,
+    source: AirbyteSourceCreation
+  ) => Promise<void>;
   createDestination: (
     destination: AirbyteDestinationCreation
   ) => Promise<AirbyteDestination>;
@@ -67,4 +71,5 @@ export interface IAirbyteClient {
     offset: number,
     limit: number
   ) => Promise<AirbyteDestinationDefinition[]>;
+  checkConnectionHealth: (connectionId: AirbyteConnection) => Promise<void>;
 }

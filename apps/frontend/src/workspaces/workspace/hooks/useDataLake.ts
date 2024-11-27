@@ -1,7 +1,7 @@
 import { once } from '@decipad/utils';
-import type { Boom } from '@hapi/boom';
+import { Boom } from '@hapi/boom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { z } from 'zod';
 
 const createDataLakeParser = once(() =>
@@ -39,13 +39,22 @@ const createDataLakeParser = once(() =>
 
 const REFETCH_TIME_MS = 1000 * 5; // 5 seconds
 
+const getErrorFromResponse = async (response: Response) => {
+  const responseBody = await response.json();
+  console.error('responseBody', responseBody);
+  const error = new Boom(responseBody.message, responseBody);
+  console.log('ERROR MESSAGE', error.message);
+  return error;
+};
+
 export const useDataLake = (workspaceId: string) => {
   const queryKey = useMemo(() => ['data-lake', workspaceId], [workspaceId]);
+
+  // fetch the data lake
   const {
     isLoading,
     data: dataLake,
-    error,
-    isError,
+    error: fetchDataLakeError,
   } = useQuery({
     queryKey,
     queryFn: async () => {
@@ -68,37 +77,78 @@ export const useDataLake = (workspaceId: string) => {
 
   const client = useQueryClient();
 
+  // create data lake connection
+  const [createDataLakeError, setCreateDataLakeError] = useState<
+    Error | undefined
+  >(undefined);
+
   const createDataLakeConnection = useCallback(
     async (type: string, config: unknown) => {
-      const result = await fetch(`/api/datalakes/${workspaceId}/connections`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-        },
-        body: JSON.stringify({
-          source: type,
-          connectionConfig: config,
-        }),
-      });
-      if (!result.ok) {
-        const response = (await result.json()) as Boom;
-        throw new Error(
-          `Failed to create data lake connection: ${response.message}`
+      try {
+        setCreateDataLakeError(undefined);
+        const result = await fetch(
+          `/api/datalakes/${workspaceId}/connections`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+            },
+            body: JSON.stringify({
+              source: type,
+              connectionConfig: config,
+            }),
+          }
         );
+        if (!result.ok) {
+          const response = await getErrorFromResponse(result);
+          setCreateDataLakeError(response);
+          throw response;
+        }
+        const data = await result.json();
+        client.invalidateQueries({ queryKey });
+        return data;
+      } catch (err) {
+        setCreateDataLakeError(err as Error);
+        throw err;
       }
-      const data = await result.json();
-      client.invalidateQueries({ queryKey });
-      return data;
     },
     [workspaceId, client, queryKey]
+  );
+
+  // check data lake connection
+  const [checkDataLakeConnectionError, setCheckDataLakeConnectionError] =
+    useState<Error | undefined>(undefined);
+
+  const checkConnection = useCallback(
+    async (type: string) => {
+      try {
+        setCheckDataLakeConnectionError(undefined);
+        const result = await fetch(
+          `/api/datalakes/${workspaceId}/connections/${type}/health`,
+          {
+            method: 'GET',
+          }
+        );
+        if (!result.ok) {
+          const response = await getErrorFromResponse(result);
+          setCheckDataLakeConnectionError(response);
+          throw response;
+        }
+      } catch (err) {
+        setCheckDataLakeConnectionError(err as Error);
+        throw err;
+      }
+    },
+    [workspaceId]
   );
 
   return {
     dataLake: dataLake ?? undefined,
     isLoading,
-    isError,
-    error,
+    error:
+      fetchDataLakeError ?? createDataLakeError ?? checkDataLakeConnectionError,
     queryKey,
     createDataLakeConnection,
+    checkConnection,
   };
 };

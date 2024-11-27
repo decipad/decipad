@@ -10,6 +10,7 @@ import { processSuccessfulSyncNotification } from '../services/processSuccessful
 import { createConnection } from '../services/createConnection';
 import { getSource } from '../types';
 import { getConnectionConfig } from '../utils/getConnectionConfig';
+import { checkConnection } from '../services/checkConnection';
 
 const workspaces = resource('workspace');
 
@@ -88,6 +89,24 @@ export const routes = (): Route[] => [
         getSource(source),
         getConnectionConfig(connectionConfig)
       );
+
+      return { ok: true };
+    },
+  },
+  {
+    method: 'GET',
+    path: '/api/datalakes/:workspaceId/connections/:sourceType/health',
+    handler: async (_, user, params) => {
+      const { workspaceId, sourceType } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId, 'ADMIN');
+
+      await checkConnection(workspaceId, getSource(sourceType));
 
       return { ok: true };
     },

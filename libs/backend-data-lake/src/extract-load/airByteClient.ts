@@ -1,17 +1,32 @@
 /* eslint-disable no-console */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import qs from 'qs';
+import { z } from 'zod';
 import { datalake as datalakeConfig } from '@decipad/backend-config';
+import { once } from '@decipad/utils';
 import type {
+  AirbyteConnection,
   AirbyteConnectionCreation,
   AirbyteDestinationCreation,
   AirbyteSourceCreation,
   IAirbyteClient,
 } from './types';
+import { expectationFailed } from '@hapi/boom';
+
+const createConnectionHealthResponseParser = once(() =>
+  z.object({
+    status: z.string(),
+    message: z.string().optional(),
+  })
+);
 
 // Unfortunately, there is no official Airbyte SDK for Node.js, so we need to use the REST API directly.
 // This is a simple client that can be used to manage connections, sources, and destinations.
 class AirbyteClient implements IAirbyteClient {
+  updateSourceConfiguration: (
+    sourceId: string,
+    configuration: object
+  ) => Promise<void>;
   private async getToken() {
     const { airbyteClientId, airbyteClientSecret, airbyteUrl } =
       datalakeConfig();
@@ -136,8 +151,52 @@ class AirbyteClient implements IAirbyteClient {
     return this.request('POST', 'sources/create', source);
   }
 
+  async updateSource(sourceId: string, source: AirbyteSourceCreation) {
+    return this.request('POST', `sources/update`, {
+      sourceId,
+      ...source,
+    });
+  }
+
   async createDestination(destination: AirbyteDestinationCreation) {
     return this.request('POST', 'destinations/create', destination);
+  }
+
+  async checkSourceConnectionHealth(connection: AirbyteConnection) {
+    const response = await this.request('POST', `sources/check_connection`, {
+      sourceId: connection.sourceId,
+    });
+    console.warn('response', response);
+    const parsedResponse =
+      createConnectionHealthResponseParser().parse(response);
+    if (parsedResponse.status !== 'succeeded') {
+      throw expectationFailed(
+        `Source connection failed: ${parsedResponse.message}`
+      );
+    }
+  }
+
+  async checkDestinationConnectionHealth(connection: AirbyteConnection) {
+    const response = await this.request(
+      'POST',
+      `destinations/check_connection`,
+      {
+        destinationId: connection.destinationId,
+      }
+    );
+    console.warn('response', response);
+    const parsedResponse =
+      createConnectionHealthResponseParser().parse(response);
+    if (parsedResponse.status !== 'succeeded') {
+      throw expectationFailed(
+        `Destination connection failed: ${parsedResponse.message}`
+      );
+    }
+  }
+
+  async checkConnectionHealth(connection: AirbyteConnection) {
+    await this.checkSourceConnectionHealth(connection);
+    await this.checkDestinationConnectionHealth(connection);
   }
 }
 

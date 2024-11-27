@@ -8,10 +8,10 @@ import { ensureConnection } from '../extract-load/ensureConnection';
 
 export const createConnection = async (
   workspaceId: string,
-  _sourceName: string,
+  _sourceType: string,
   configuration: object
 ) => {
-  const sourceName = getSource(_sourceName);
+  const sourceType = getSource(_sourceType);
   const data = await tables();
   const lake = await data.datalakes.get({ id: dataLakeId(workspaceId) });
   if (!lake) {
@@ -22,15 +22,9 @@ export const createConnection = async (
   }
   const sourceId = await ensureExtractSource(
     workspaceId,
-    sourceName,
+    sourceType,
     configuration
   );
   const destinationId = await ensureLoadDestination(workspaceId);
-  return ensureConnection(
-    workspaceId,
-    sourceName,
-    sourceId,
-    sourceName,
-    destinationId
-  );
+  return ensureConnection(workspaceId, sourceType, sourceId, destinationId);
 };

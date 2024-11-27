@@ -17,6 +17,8 @@ export interface NewDataLakeConnectionProps {
     connection: DataLakePossibleDataConnection['sourceType'],
     config: unknown
   ) => Promise<void>;
+  error?: string | null;
+  state: 'error' | 'idle' | 'creating' | 'checking' | 'checked';
 }
 
 const getFormDataParser = once(() =>
@@ -38,12 +40,10 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   connection,
   closeAction,
   createNewConnectionAction,
+  error,
+  state,
 }) => {
-  console.log('DataLakeNewConnectionModal', connection);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState<object | undefined>(undefined);
-  const toast = useToast();
   return (
     <Modal
       title={`Create new ${connection.displayName} connection`}
@@ -55,38 +55,26 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
       <JSONSchemaForm
         schema={connection.configSchema}
         initialData={formData}
-        onError={useCallback(
-          (errors) => {
-            for (const err of errors) {
-              toast.error(err.message ?? 'Unknown error');
-            }
-            setError(errors[0].message ?? 'Unknown error');
-          },
-          [toast]
-        )}
         onSubmit={useCallback(
           async (data) => {
-            setError(null);
-            setIsSubmitting(true);
             const newFormData = getFormData(data);
             setFormData(newFormData);
-            try {
-              return await createNewConnectionAction(
-                connection.sourceType,
-                newFormData
-              );
-            } catch (err) {
-              toast.error((err as Error).message ?? 'Unknown error');
-              setError((err as Error).message ?? 'Unknown error');
-            } finally {
-              setIsSubmitting(false);
-            }
+            return createNewConnectionAction(
+              connection.sourceType,
+              newFormData
+            );
           },
-          [connection.sourceType, createNewConnectionAction, toast]
+          [connection.sourceType, createNewConnectionAction]
         )}
       >
-        <Button disabled={isSubmitting} submit>
-          Create {connection.displayName} connection
+        <Button disabled={state !== 'idle' && state !== 'error'} submit>
+          {state === 'idle' || state === 'error'
+            ? `Create ${connection.displayName} connection`
+            : state === 'creating'
+            ? `Creating ${connection.displayName} connection...`
+            : state === 'checking'
+            ? `Checking ${connection.displayName} connection...`
+            : `Checked: Your ${connection.displayName} connection is working`}
         </Button>
       </JSONSchemaForm>
     </Modal>

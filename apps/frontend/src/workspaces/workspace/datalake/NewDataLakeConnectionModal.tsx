@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DataLakeNewConnectionModal as DataLakeNewConnectionModalUI,
   Loading,
@@ -13,6 +13,8 @@ interface DataLakeModalProps {
   createdNewConnectionAction: (type: string) => unknown;
 }
 
+type ConnectionState = 'idle' | 'creating' | 'checking' | 'checked';
+
 export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
@@ -20,8 +22,14 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
 }) => {
   console.log('NewDataLakeConnectionModal');
   const { connType } = useParams();
-  const { dataLake, isLoading, isError, error, createDataLakeConnection } =
-    useDataLake(workspaceId);
+  const {
+    dataLake,
+    isLoading,
+    error,
+    createDataLakeConnection,
+    checkConnection,
+  } = useDataLake(workspaceId);
+  const [state, setState] = useState<ConnectionState>('idle');
 
   const conn = useMemo(() => {
     return dataLake?.availableConnections.find(
@@ -40,15 +48,18 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
 
   const createNewConnectionAction = useCallback(
     async (type: string, config: unknown) => {
+      setState('creating');
       await createDataLakeConnection(type, config);
+      setState('checking');
+      await checkConnection(type);
+      setState('checked');
       createdNewConnectionAction(type);
+      setState('idle');
     },
-    [createDataLakeConnection, createdNewConnectionAction]
+    [checkConnection, createDataLakeConnection, createdNewConnectionAction]
   );
 
-  console.log('connType', connType);
-
-  if (isLoading || isError || !conn) {
+  if (isLoading || !conn) {
     return <Loading />;
   }
 
@@ -56,6 +67,8 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
     <DataLakeNewConnectionModalUI
       connection={conn}
       closeAction={closeAction}
+      state={error ? 'error' : state}
+      error={error?.message}
       createNewConnectionAction={createNewConnectionAction}
     />
   );
