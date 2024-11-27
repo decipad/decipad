@@ -173,4 +173,3 @@ export interface Computer {
 
   getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }
-
