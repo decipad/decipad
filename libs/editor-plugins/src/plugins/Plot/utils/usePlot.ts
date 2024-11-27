@@ -308,4 +308,3 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     [plotParams, resolvedResult?.data, resolvedResult?.unfiltered]
   );
 };
-

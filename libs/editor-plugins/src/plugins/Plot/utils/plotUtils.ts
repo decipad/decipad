@@ -135,4 +135,3 @@ export async function resultToPlotResultData(
     data: { table: makeWide(returnValue) },
   };
 }
-
