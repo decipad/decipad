@@ -21,16 +21,15 @@ export const createDataLake = async ({
   }
 
   const dataSetId = dataLakeId(workspaceId);
-  console.warn('dataSetId', dataSetId);
-
-  // create the data lake
-  await data.datalakes.put({
-    id: dataSetId,
-    _version: 0,
-    state: 'pending',
-  });
-
-  console.warn('created data lake', dataSetId);
+  const dataLakeRecord = await data.datalakes.get({ id: dataSetId });
+  if (!dataLakeRecord) {
+    // create the data lake
+    await data.datalakes.put({
+      id: dataSetId,
+      _version: 0,
+      state: 'pending',
+    });
+  }
 
   // create data set for data lake
   const bqClient = googleBigQueryRootClient();
@@ -56,24 +55,22 @@ export const createDataLake = async ({
   console.warn('created service account', iamServiceAcount);
 
   // create policy and binding for service account
-  await iamClient.createServiceAccountPolicyAndBinding(
+  await iamClient.createServiceAccountPoliciesAndBindings(
     iamServiceAcount,
     dataSetId
   );
   console.warn('created policy and binding for service account');
 
   // create access key for service account
-  const dl = await data.datalakes.get({ id: dataSetId });
   const key = await iamClient.createServiceAccountKey(
     iamServiceAcount,
-    dl?.credentials == null
+    dataLakeRecord?.credentials == null
   );
-  console.warn('created key:', key);
+  console.warn('key:', key);
 
-  await data.datalakes.withLock(dataSetId, (rec) => ({
+  const newDataLake = await data.datalakes.withLock(dataSetId, (rec) => ({
     ...rec,
     id: dataSetId,
-    _version: (rec?._version ?? -1) + 1,
     state: 'ready',
     ...('privateKeyData' in key
       ? {
@@ -83,4 +80,5 @@ export const createDataLake = async ({
         }
       : {}),
   }));
+  console.warn('updated data lake record', newDataLake);
 };

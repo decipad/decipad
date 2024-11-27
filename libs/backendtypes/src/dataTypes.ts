@@ -945,7 +945,7 @@ export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (
       id: string,
-      fn: (record: T | undefined) => PromiseOrType<T>
+      fn: (record: T | undefined) => PromiseOrType<Omit<T, '_version'>>
     ) => Promise<T>;
   };
 

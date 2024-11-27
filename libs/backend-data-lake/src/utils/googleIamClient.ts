@@ -62,6 +62,9 @@ type ServiceAccountKey = z.infer<
   ReturnType<typeof createServiceAccountKeyParser>
 >;
 
+const getServiceAccountId = (workspaceId: string) =>
+  `ws${workspaceId.replaceAll('-', '').replaceAll('_', '')}`;
+
 class IAMRootClient extends Service {
   constructor() {
     const config: ServiceConfig = {
@@ -87,7 +90,9 @@ class IAMRootClient extends Service {
       this.request(
         {
           method: 'GET',
-          uri: `/serviceAccounts/ws${workspaceId}@${this.__projectId}.iam.gserviceaccount.com`,
+          uri: `/serviceAccounts/${getServiceAccountId(workspaceId)}@${
+            this.__projectId
+          }.iam.gserviceaccount.com`,
         },
         (err, response) => {
           if (err) {
@@ -111,7 +116,7 @@ class IAMRootClient extends Service {
           method: 'POST',
           uri: `/serviceAccounts`,
           json: {
-            accountId: `ws${workspaceId}`, // just the workspace id because a service account id must be between 6 and 30 characters
+            accountId: getServiceAccountId(workspaceId), // just the workspace id because a service account id must be between 6 and 30 characters
             serviceAccount: {
               displayName: `Workspace ${workspaceId} serviceaccount`,
               description: `Workspace ${workspaceId} serviceaccount`,
@@ -149,7 +154,7 @@ class IAMRootClient extends Service {
     return manager.setDatasetAccessPolicy(datasetId, policy);
   }
 
-  async createServiceAccountPolicyAndBinding(
+  async createServiceAccountPoliciesAndBindings(
     serviceAccount: ServiceAccount,
     dataSetId: string
   ) {
@@ -160,8 +165,8 @@ class IAMRootClient extends Service {
 
     const expectedBindings = [
       {
-        role: `roles/bigquery.admin`,
-        members: [`serviceAccount:${serviceAccount.email}`],
+        role: `OWNER`,
+        userByEmail: `${serviceAccount.email}`,
       },
     ];
 
@@ -176,12 +181,11 @@ class IAMRootClient extends Service {
 
     console.warn('creating binding');
 
-    const policy = {
-      ...currentPolicy,
-      ...expectedBindings,
-    };
+    const policy = [...currentPolicy, ...expectedBindings];
 
+    console.warn('setting policy for data set', dataSetId, policy);
     this.setDataSetPolicy(dataSetId, policy);
+    console.warn('SUCCESS insetting policy for data set', dataSetId, policy);
     return policy;
   }
 
@@ -215,6 +219,7 @@ class IAMRootClient extends Service {
     serviceAccount: ServiceAccount
   ): Promise<ServiceAccountKey | undefined> {
     const keys = await this.getServiceAccountKeys(serviceAccount);
+    console.warn('service account keys', keys);
     return keys.find(
       (key) =>
         key.keyType === 'USER_MANAGED' &&
