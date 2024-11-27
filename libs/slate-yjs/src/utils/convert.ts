@@ -1,3 +1,4 @@
+/* eslint-disable no-use-before-define */
 import type {
   BlockElement,
   MyElement,
@@ -58,19 +59,35 @@ export function toSlateDoc(doc: SharedType): MyValue {
   return doc.map(toSlateNode) as MyValue;
 }
 
+const MAX_DEPTH_SEPARATION = 1;
+
 /**
  * Converts a slate node to a sync element
  *
  * @param node
  */
-export const toSyncElement = (node: TElement | TDescendant): SyncElement => {
-  const element: SyncElement = new Y.Map();
-
+export const toSyncElement = (
+  node: TElement | TDescendant,
+  _element?: Y.Map<unknown>,
+  depth = 0
+): SyncElement => {
+  if (!_element && depth <= MAX_DEPTH_SEPARATION) {
+    throw new Error(`Element not provided at depth ${depth}`);
+  }
+  const element = _element ?? new Y.Map();
   if (isElement(node)) {
-    const childElements = node.children.map(toSyncElement);
-    const childContainer = new Y.Array();
-    childContainer.insert(0, childElements);
-    element.set('children', childContainer);
+    if (depth > MAX_DEPTH_SEPARATION) {
+      const childElements = node.children.map((child) =>
+        toSyncElement(child, undefined, depth + 1)
+      );
+      const childContainer = new Y.Array();
+      childContainer.insert(0, childElements);
+      element.set('children', childContainer);
+    } else {
+      const childContainer = new Y.Array();
+      element.set('children', childContainer);
+      toSharedType(childContainer as SharedType, node.children, depth + 1);
+    }
   }
 
   if (isText(node)) {
@@ -94,20 +111,14 @@ export const toSyncElement = (node: TElement | TDescendant): SyncElement => {
  * @param sharedType
  * @param doc
  */
-export function toSharedType(sharedType: SharedType, doc: MyElement[]): void {
-  sharedType.insert(0, doc.map(toSyncElement));
-}
-
-/**
- * Same as toShareType but takes in a singular element instead,
- * to avoid DynamoDBs size limit.
- */
-export const toSharedTypeSingular = <V extends Value = MyValue>(
+export const toSharedType = <V extends Value = MyValue>(
   sharedType: SharedType,
-  doc: EElement<V>,
-  pos: number
+  doc: EElement<V>[],
+  depth = 0
 ): void => {
-  sharedType.insert(pos, [toSyncElement(doc)]);
+  const syncElements = doc.map(() => new Y.Map());
+  sharedType.insert(0, syncElements);
+  doc.map((node, i) => toSyncElement(node, syncElements[i], depth + 1));
 };
 
 /**
