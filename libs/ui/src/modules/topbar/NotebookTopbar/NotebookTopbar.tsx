@@ -381,37 +381,44 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          <Styled.LeftSidebarContainer>
-            <Styled.Avatar>
-              <Avatar
-                roundedSquare
-                useSecondLetter={false}
-                name={workspaceName ?? ''}
-              />
-            </Styled.Avatar>
-            <div>
-              <Styled.WorkspaceNameContainer>
-                {workspaceName}
-              </Styled.WorkspaceNameContainer>
+          {isNavBarVisible && (
+            <Styled.LeftSidebarContainer>
+              <Styled.DeciLogo>
+                <Deci />
+              </Styled.DeciLogo>
               <div>
-                <Styled.WorkspaceMembersContainer>{`${
-                  workspaceInfo.membersCount
-                } member${
-                  Number(workspaceInfo.membersCount) > 1 ? 's' : ''
-                }`}</Styled.WorkspaceMembersContainer>
-                <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
-                  {planTitle}
-                </Styled.Badge>
+                <Styled.WorkspaceNameContainer>
+                  {workspaceName}
+                </Styled.WorkspaceNameContainer>
+                <div>
+                  <Styled.WorkspaceMembersContainer>{`${
+                    workspaceInfo.membersCount
+                  } member${
+                    Number(workspaceInfo.membersCount) > 1 ? 's' : ''
+                  }`}</Styled.WorkspaceMembersContainer>
+                  <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
+                    {planTitle}
+                  </Styled.Badge>
+                </div>
               </div>
-            </div>
+              <Styled.CollapseExpandIconContainer
+                isNavBarVisible={isNavBarVisible}
+                role="button"
+                onClick={toggleNavBarVisibility}
+              >
+                {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
+              </Styled.CollapseExpandIconContainer>
+            </Styled.LeftSidebarContainer>
+          )}
+          {!isNavBarVisible && (
             <Styled.CollapseExpandIconContainer
+              isNavBarVisible={isNavBarVisible}
               role="button"
               onClick={toggleNavBarVisibility}
             >
-              {' '}
               {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
             </Styled.CollapseExpandIconContainer>
-          </Styled.LeftSidebarContainer>
+          )}
           <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>
             <div data-testId="notebook-name-topbar">

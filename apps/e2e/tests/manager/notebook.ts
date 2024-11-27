@@ -23,7 +23,6 @@ export class Notebook {
   readonly advancedFomulaBlock: Locator;
   readonly formulaBlockCode: Locator;
   readonly notebookActions: Locator;
-  readonly notebookStatus: Locator;
   readonly notebookIconButton: Locator;
   readonly notebookHelpButton: Locator;
   readonly archiveNotebook: Locator;
@@ -51,7 +50,6 @@ export class Notebook {
     this.advancedFomulaBlock = page.getByTestId('code-line');
     this.formulaBlockCode = page.getByTestId('codeline-code');
     this.notebookActions = page.getByTestId('notebook-actions');
-    this.notebookStatus = page.getByTestId('notebook-status');
     this.notebookIconButton = page.getByTestId('notebook-icon');
     this.notebookHelpButton = page.getByTestId(
       'segment-button-trigger-top-bar-help'

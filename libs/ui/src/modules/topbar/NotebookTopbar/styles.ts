@@ -387,6 +387,10 @@ type BadgeProps = {
   isPremium: boolean;
 };
 
+type CoolapseExpandIconProps = {
+  isNavBarVisible: boolean;
+};
+
 export const Badge = styled.span<BadgeProps>((props) => [
   p10Bold,
   {
@@ -406,18 +410,34 @@ export const Badge = styled.span<BadgeProps>((props) => [
   },
 ]);
 
-export const Avatar = styled.div({
+export const DeciLogo = styled.div({
   width: 32,
   height: 32,
   borderRadius: 8,
   marginRight: 8,
   overflow: 'hidden',
+  backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
 });
 
-export const CollapseExpandIconContainer = styled.div({
-  color: cssVar('textDisabled'),
-  height: '16px',
-  width: '16px',
-  marginLeft: 'auto',
-  marginRight: '6px',
-});
+export const CollapseExpandIconContainer = styled.div<CoolapseExpandIconProps>(
+  (props) => [
+    {
+      color: cssVar('textDisabled'),
+      height: '32px',
+      width: '32px',
+      marginLeft: 'auto',
+      marginRight: '6px',
+      padding: '6px',
+      ':hover': {
+        backgroundColor: cssVar('backgroundHeavy'),
+        color: cssVar('textDefault'),
+        borderRadius: '6px',
+      },
+    },
+    !props.isNavBarVisible && {
+      backgroundColor: cssVar('backgroundHeavy'),
+      color: cssVar('textDefault'),
+      borderRadius: '6px',
+    },
+  ]
+);
