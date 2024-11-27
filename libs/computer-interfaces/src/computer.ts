@@ -46,6 +46,7 @@ export type ComputerImportExternalDataOptions = {
 export type ImportedExternalDataResult = {
   id: string;
   columnNamesToId: Record<string, string>;
+  rowCount?: number;
 };
 
 export interface Computer {
@@ -172,3 +173,4 @@ export interface Computer {
 
   getExtraProgramBlocks(): Promise<Map<string, ProgramBlock[]>>;
 }
+
