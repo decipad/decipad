@@ -4,6 +4,7 @@ import type { PermissionType, User } from '@decipad/backendtypes';
 import { parseBody } from '@decipad/backend-utils';
 import type { Route } from '../utils/router';
 import { createDataLake } from '../services/createDataLake';
+import { getDataLake } from '../services/getDataLake';
 import { datalake } from '@decipad/backend-config';
 import { processSuccessfulSyncNotification } from '../services/processSuccessfulSyncNotification';
 import { createConnection } from '../services/createConnection';
@@ -38,21 +39,20 @@ export const routes = (): Route[] => [
     method: 'GET',
     path: '/api/datalakes/:workspaceId',
     handler: async (_, user, params) => {
-      throw notFound('Not found');
-      // const { workspaceId } = params;
-      // if (typeof workspaceId !== 'string') {
-      //   throw badRequest('Invalid workspaceId');
-      // }
-      // await protectWorkspace(user, workspaceId);
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId);
 
-      // const dataLake = await getDataLake(workspaceId);
-      // if (!dataLake) {
-      //   throw notFound('Data lake not found');
-      // }
-      // if (dataLake.state === 'pending') {
-      //   throw notFound('Data lake not ready');
-      // }
-      // return dataLake;
+      const dataLake = await getDataLake(workspaceId);
+      if (!dataLake) {
+        throw notFound('Data lake not found');
+      }
+      if (dataLake.state === 'pending') {
+        throw notFound('Data lake not ready');
+      }
+      return dataLake;
     },
   },
   {

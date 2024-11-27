@@ -7,6 +7,7 @@ import {
   DataSetWithAccess,
   googleBigQueryAdminClient,
 } from './googleBigQueryAdminClient';
+import { cloudResourceManagerClient } from './cloudResourceManagerClient';
 
 const createServiceAccountParser = once(() =>
   z.object({
@@ -154,14 +155,10 @@ class IAMRootClient extends Service {
     return manager.setDatasetAccessPolicy(datasetId, policy);
   }
 
-  async createServiceAccountPoliciesAndBindings(
-    serviceAccount: ServiceAccount,
-    dataSetId: string
-  ) {
-    // eslint-disable-next-line no-async-promise-executor
+  async ensureDataSetPolicy(serviceAccount: ServiceAccount, dataSetId: string) {
     const currentPolicy = await this.getDatasetPolicy(dataSetId);
 
-    console.warn('currentPolicy:', currentPolicy);
+    console.warn('current data set policy:', currentPolicy);
 
     const expectedBindings = [
       {
@@ -187,6 +184,52 @@ class IAMRootClient extends Service {
     this.setDataSetPolicy(dataSetId, policy);
     console.warn('SUCCESS insetting policy for data set', dataSetId, policy);
     return policy;
+  }
+
+  async ensureJobCreationAccessPolicy(serviceAccount: ServiceAccount) {
+    console.warn('serviceAccount:', serviceAccount);
+    const client = cloudResourceManagerClient();
+    const currentPolicy = await client.getProjectPolicy();
+    console.warn(
+      'current project policy:',
+      JSON.stringify(currentPolicy, null, 2)
+    );
+
+    const expectedBinding = {
+      role: `roles/bigquery.jobUser`,
+      members: [`serviceAccount:${serviceAccount.email}`],
+    };
+    // find if the binding already exists
+    const existingBinding = currentPolicy.bindings.find((binding) =>
+      dequal(binding, expectedBinding)
+    );
+
+    if (existingBinding) {
+      console.warn('project policy binding already exists');
+      return;
+    }
+
+    console.warn('creating  project policy binding');
+    const policy = {
+      ...currentPolicy,
+      version: 3,
+      bindings: [
+        ...currentPolicy.bindings.filter((b) => Object.keys(b).length > 0),
+        expectedBinding,
+      ],
+    };
+    console.warn('updating project policy', JSON.stringify(policy, null, 2));
+    await client.updateProjectPolicy(policy);
+    console.warn('SUCCESS in creating project policy binding');
+  }
+
+  async createServiceAccountPoliciesAndBindings(
+    serviceAccount: ServiceAccount,
+    dataSetId: string
+  ) {
+    // eslint-disable-next-line no-async-promise-executor
+    await this.ensureDataSetPolicy(serviceAccount, dataSetId);
+    await this.ensureJobCreationAccessPolicy(serviceAccount);
   }
 
   getServiceAccountKeys(
