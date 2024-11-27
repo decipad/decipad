@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Button, Modal } from '../../../shared';
-import { cssVar, p8Regular } from '../../../primitives';
+import { cssVar, p12Regular, p8Regular } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 
@@ -18,7 +18,7 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
   const [creating, setCreating] = useState(false);
   return (
     <div>
-      <p css={p8Regular}>You don't have a data lake in this workspace.</p>
+      <p css={p12Regular}>You don't have a data lake in this workspace.</p>
       <Button
         disabled={creating}
         onClick={useCallback(async () => {
