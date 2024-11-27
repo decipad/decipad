@@ -2,7 +2,6 @@ import { FC, useCallback, useState } from 'react';
 import { Remark } from 'react-remark';
 import { css } from '@emotion/react';
 import { z } from 'zod';
-import { useToast } from '@decipad/toast';
 import type { DataLakePossibleDataConnection } from '../DataLakeModal/ActiveDataLake';
 import { Modal } from '../../../shared/molecules/Modal/Modal';
 import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSchemaForm';

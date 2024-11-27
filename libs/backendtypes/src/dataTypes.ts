@@ -703,7 +703,7 @@ export interface DataLakeCrmDataConnection {
   realm: 'crm'; // add others as needed
   source: 'hubspot'; // add others as needed
   state: 'pending' | 'ready' | 'inactive';
-  syncState: 'syncing' | 'synced' | 'error';
+  syncState: 'idle' | 'syncing' | 'synced' | 'error';
   lastSyncedAt?: number;
   lastSyncError?: string;
 }

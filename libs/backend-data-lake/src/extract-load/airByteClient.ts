@@ -23,10 +23,6 @@ const createConnectionHealthResponseParser = once(() =>
 // Unfortunately, there is no official Airbyte SDK for Node.js, so we need to use the REST API directly.
 // This is a simple client that can be used to manage connections, sources, and destinations.
 class AirbyteClient implements IAirbyteClient {
-  updateSourceConfiguration: (
-    sourceId: string,
-    configuration: object
-  ) => Promise<void>;
   private async getToken() {
     const { airbyteClientId, airbyteClientSecret, airbyteUrl } =
       datalakeConfig();

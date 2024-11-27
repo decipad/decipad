@@ -57,7 +57,7 @@ import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
 import { DataLakeModal } from './datalake/DataLakeModal';
 import { NewDataLakeConnectionModal } from './datalake/NewDataLakeConnectionModal';
-
+import { EditDataLakeConnectionModal } from './datalake/EditDataLakeConnectionModal';
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
 
@@ -451,6 +451,25 @@ const Workspace: FC = () => {
           />
 
           <Route
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).editDataLake.template
+            }`}
+            element={
+              <LazyRoute>
+                <EditDataLakeConnectionModal
+                  closeAction={() =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                  workspaceId={currentWorkspace.id}
+                  editedNewConnectionAction={async () =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                />
+              </LazyRoute>
+            }
+          />
+
+          <Route
             path={currentWorkspaceRoute.dataLake.template}
             element={
               <LazyRoute>
@@ -462,6 +481,13 @@ const Workspace: FC = () => {
                       currentWorkspaceRoute
                         .dataLake({})
                         .newDataLake({ connType }).$
+                    )
+                  }
+                  editConnectionAction={async (connection: string) =>
+                    navigate(
+                      currentWorkspaceRoute
+                        .dataLake({})
+                        .editDataLake({ connType: connection }).$
                     )
                   }
                 />

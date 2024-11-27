@@ -1,7 +1,8 @@
 import { FC } from 'react';
 
 import { ActiveDataLake, ActiveDataLakeProps } from './ActiveDataLake';
-import { Loading } from 'libs/ui/src/shared';
+import { Loading } from '../../../shared';
+import { p8Regular } from '../../../primitives';
 
 export interface DataLakeProps extends ActiveDataLakeProps {}
 
@@ -13,9 +14,9 @@ export const DataLake: FC<ActiveDataLakeProps> = (props) => {
     return <Loading />;
   }
   return (
-    <div>
+    <p css={p8Regular}>
       Your data lake is inactive. Please contact support if you need to activate
       it.
-    </div>
+    </p>
   );
 };

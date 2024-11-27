@@ -13,7 +13,7 @@ const createDataLakeParser = once(() =>
           realm: z.string(),
           source: z.string(),
           state: z.enum(['pending', 'ready', 'inactive']),
-          syncState: z.enum(['syncing', 'synced', 'error']),
+          syncState: z.enum(['idle', 'syncing', 'synced', 'error']),
           lastSyncedAt: z.number().optional(),
           lastSyncError: z.string().optional(),
         })
@@ -41,10 +41,7 @@ const REFETCH_TIME_MS = 1000 * 5; // 5 seconds
 
 const getErrorFromResponse = async (response: Response) => {
   const responseBody = await response.json();
-  console.error('responseBody', responseBody);
-  const error = new Boom(responseBody.message, responseBody);
-  console.log('ERROR MESSAGE', error.message);
-  return error;
+  return new Boom(responseBody.message, responseBody);
 };
 
 export const useDataLake = (workspaceId: string) => {
@@ -82,7 +79,7 @@ export const useDataLake = (workspaceId: string) => {
     Error | undefined
   >(undefined);
 
-  const createDataLakeConnection = useCallback(
+  const upsertDataLakeConnection = useCallback(
     async (type: string, config: unknown) => {
       try {
         setCreateDataLakeError(undefined);
@@ -148,7 +145,8 @@ export const useDataLake = (workspaceId: string) => {
     error:
       fetchDataLakeError ?? createDataLakeError ?? checkDataLakeConnectionError,
     queryKey,
-    createDataLakeConnection,
+    createDataLakeConnection: upsertDataLakeConnection,
+    updateDataLakeConnection: upsertDataLakeConnection,
     checkConnection,
   };
 };

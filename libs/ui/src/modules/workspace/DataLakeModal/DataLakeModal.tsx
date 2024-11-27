@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Button, Modal } from '../../../shared';
-import { cssVar } from '../../../primitives';
+import { cssVar, p8Regular } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 
@@ -9,6 +9,7 @@ type DataLakeModalProps = {
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
   newConnectionAction: (connection: string) => Promise<unknown>;
+  editConnectionAction: (connection: string) => Promise<unknown>;
 };
 
 const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
@@ -17,7 +18,7 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
   const [creating, setCreating] = useState(false);
   return (
     <div>
-      <p>You don't have a data lake in this workspace.</p>
+      <p css={p8Regular}>You don't have a data lake in this workspace.</p>
       <Button
         disabled={creating}
         onClick={useCallback(async () => {
@@ -40,6 +41,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   closeAction,
   createDataLakeAction,
   newConnectionAction,
+  editConnectionAction,
 }) => {
   return (
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
@@ -48,6 +50,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
           <DataLake
             dataLake={dataLake}
             newConnectionAction={newConnectionAction}
+            editConnectionAction={editConnectionAction}
           />
         ) : (
           <CreateDataLake createDataLakeAction={createDataLakeAction} />

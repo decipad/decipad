@@ -10,16 +10,17 @@ interface DataLakeModalProps {
   closeAction: () => void;
   workspaceId: string;
   newConnectionAction: (connection: string) => Promise<unknown>;
+  editConnectionAction: (connection: string) => Promise<unknown>;
 }
 
 export const DataLakeModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
   newConnectionAction,
+  editConnectionAction,
 }) => {
   console.log('DataLakeModal');
-  const { dataLake, isLoading, isError, error, queryKey } =
-    useDataLake(workspaceId);
+  const { dataLake, isLoading, error, queryKey } = useDataLake(workspaceId);
   const queryClient = useQueryClient();
 
   const { mutateAsync: createDataLake, error: createDataLakeError } =
@@ -60,7 +61,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
     }
   }, [createDataLake, toast]);
 
-  if (isLoading || isError) {
+  if (isLoading) {
     return <Loading />;
   }
 
@@ -69,6 +70,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
       closeAction={closeAction}
       newConnectionAction={newConnectionAction}
       createDataLakeAction={createDataLakeAction}
+      editConnectionAction={editConnectionAction}
       dataLake={dataLake}
     />
   );

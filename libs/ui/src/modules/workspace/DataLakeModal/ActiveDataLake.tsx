@@ -27,25 +27,33 @@ export interface ActiveDataLakeProps {
   newConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType']
   ) => Promise<unknown>;
+  editConnectionAction: (
+    connection: DataLakeDataConnection['realm']
+  ) => Promise<unknown>;
 }
 
 export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
   dataLake: { connections, availableConnections },
   newConnectionAction,
+  editConnectionAction,
 }) => {
   console.log('ActiveDataLake', { connections, availableConnections });
   return (
     <>
-      {connections ? (
+      {connections?.length ? (
         <>
           <ModalTitle>Connections</ModalTitle>
           {connections?.map((conn) => (
-            <DataLakeConnection {...conn} key={conn.realm} />
+            <DataLakeConnection
+              editAction={() => editConnectionAction(conn.realm)}
+              connection={conn}
+              key={conn.realm}
+            />
           ))}
         </>
       ) : null}
 
-      {availableConnections ? (
+      {availableConnections?.length ? (
         <>
           <ModalTitle>Add a connection</ModalTitle>
           {availableConnections?.map((conn) => (

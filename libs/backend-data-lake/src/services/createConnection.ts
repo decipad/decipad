@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
 import { badRequest, notFound } from '@hapi/boom';
@@ -13,7 +14,8 @@ export const createConnection = async (
 ) => {
   const sourceType = getSource(_sourceType);
   const data = await tables();
-  const lake = await data.datalakes.get({ id: dataLakeId(workspaceId) });
+  const lakeId = dataLakeId(workspaceId);
+  const lake = await data.datalakes.get({ id: lakeId });
   if (!lake) {
     throw notFound('Data lake not found');
   }
@@ -26,5 +28,27 @@ export const createConnection = async (
     configuration
   );
   const destinationId = await ensureLoadDestination(workspaceId);
-  return ensureConnection(workspaceId, sourceType, sourceId, destinationId);
+  ensureConnection(workspaceId, sourceType, sourceId, destinationId);
+  data.datalakes.withLock(lakeId, (dataLake) => {
+    if (!dataLake) {
+      throw notFound('Data lake not found');
+    }
+    if (!dataLake.connections) {
+      dataLake.connections = [];
+    }
+    const connection = dataLake.connections.find(
+      (c) => c.source === sourceType
+    );
+    if (connection) {
+      connection.state = 'ready';
+    } else {
+      dataLake.connections.push({
+        realm: 'crm', // TODO: add others as needed
+        source: sourceType,
+        state: 'ready',
+        syncState: 'idle',
+      });
+    }
+    return dataLake;
+  });
 };

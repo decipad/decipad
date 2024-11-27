@@ -13,7 +13,7 @@ interface DataLakeModalProps {
   createdNewConnectionAction: (type: string) => unknown;
 }
 
-type ConnectionState = 'idle' | 'creating' | 'checking' | 'checked';
+type ConnectionState = 'idle' | 'error' | 'creating' | 'checking' | 'checked';
 
 export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   closeAction,

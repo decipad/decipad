@@ -32,8 +32,8 @@ export const connections = route(
 );
 
 const newDataLake = route('new/:connType', { connType: stringParser }, {});
-
-const dataLake = route('datalake', {}, { newDataLake });
+const editDataLake = route('edit/:connType', { connType: stringParser }, {});
+const dataLake = route('datalake', {}, { newDataLake, editDataLake });
 
 const section = route('/section/:sectionId', { sectionId: stringParser }, {});
 
