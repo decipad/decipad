@@ -433,7 +433,7 @@ const Workspace: FC = () => {
 
           <Route
             path={`${currentWorkspaceRoute.dataLake.template}/${
-              currentWorkspaceRoute.dataLake({}).newDataLake.template
+              currentWorkspaceRoute.dataLake({}).newConnection.template
             }`}
             element={
               <LazyRoute>
@@ -452,7 +452,7 @@ const Workspace: FC = () => {
 
           <Route
             path={`${currentWorkspaceRoute.dataLake.template}/${
-              currentWorkspaceRoute.dataLake({}).editDataLake.template
+              currentWorkspaceRoute.dataLake({}).editConnection.template
             }`}
             element={
               <LazyRoute>
@@ -480,14 +480,14 @@ const Workspace: FC = () => {
                     navigate(
                       currentWorkspaceRoute
                         .dataLake({})
-                        .newDataLake({ connType }).$
+                        .newConnection({ connType }).$
                     )
                   }
                   editConnectionAction={async (connection: string) =>
                     navigate(
                       currentWorkspaceRoute
                         .dataLake({})
-                        .editDataLake({ connType: connection }).$
+                        .editConnection({ connType: connection }).$
                     )
                   }
                 />

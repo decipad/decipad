@@ -21,6 +21,7 @@ export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   editedNewConnectionAction,
 }) => {
   const { connType } = useParams();
+  console.log('connType', connType);
   const {
     dataLake,
     isLoading,
@@ -31,9 +32,7 @@ export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   const [state, setState] = useState<ConnectionState>('idle');
 
   const conn = useMemo(() => {
-    return dataLake?.availableConnections.find(
-      (c) => c.sourceType === connType
-    );
+    return dataLake?.connections?.find((c) => c.realm === connType);
   }, [dataLake, connType]);
 
   const toast = useToast();
@@ -65,6 +64,7 @@ export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   return (
     <DataLakeEditConnectionModalUI
       connection={conn}
+      initialData={conn?.config}
       closeAction={closeAction}
       state={error ? 'error' : state}
       error={error?.message}

@@ -20,7 +20,6 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   workspaceId,
   createdNewConnectionAction,
 }) => {
-  console.log('NewDataLakeConnectionModal');
   const { connType } = useParams();
   const {
     dataLake,

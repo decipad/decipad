@@ -16,6 +16,16 @@ const createDataLakeParser = once(() =>
           syncState: z.enum(['idle', 'syncing', 'synced', 'error']),
           lastSyncedAt: z.number().optional(),
           lastSyncError: z.string().optional(),
+          sourceType: z.string(),
+          displayName: z.string(),
+          description: z.string(),
+          icon: z.string(),
+          configInstructionsMarkdown: z.string(),
+          configSchema: z.object({
+            type: z.enum(['object']),
+            properties: z.record(z.string(), z.any()),
+          }),
+          config: z.any().optional(),
         })
       )
       .optional(),

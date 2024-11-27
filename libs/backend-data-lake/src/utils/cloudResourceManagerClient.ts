@@ -7,7 +7,7 @@ const createProjectPolicyParser = once(() =>
   z.object({
     version: z.number(),
     etag: z.string(),
-    bindings: z.array(z.object({})),
+    bindings: z.array(z.any()),
   })
 );
 
@@ -43,7 +43,7 @@ class CloudResourceManagerClient extends Service {
       this.request(
         {
           method: 'POST',
-          uri: `/:getIamPolicy`,
+          uri: `:getIamPolicy`,
           json: {
             options: {
               requestedPolicyVersion: 3,
@@ -68,7 +68,7 @@ class CloudResourceManagerClient extends Service {
       this.request(
         {
           method: 'POST',
-          uri: `/:setIamPolicy`,
+          uri: `:setIamPolicy`,
           json: {
             policy,
           },

@@ -49,6 +49,9 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
       defaultOpen={true}
       onClose={closeAction}
     >
+      <span>
+        <img alt={connection.displayName} src={connection.icon} />
+      </span>
       <Remark>{connection.configInstructionsMarkdown}</Remark>
       {error && <p css={errorStyles}>{error}</p>}
       <JSONSchemaForm

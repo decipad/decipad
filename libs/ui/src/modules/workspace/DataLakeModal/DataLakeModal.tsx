@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Button, Modal } from '../../../shared';
-import { cssVar, p12Regular, p8Regular } from '../../../primitives';
+import { cssVar, p12Regular } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 

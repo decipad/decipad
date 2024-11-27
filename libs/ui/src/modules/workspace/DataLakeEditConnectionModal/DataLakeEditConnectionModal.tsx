@@ -11,6 +11,7 @@ import { once } from '@decipad/utils';
 
 export interface EditDataLakeConnectionProps {
   connection: DataLakePossibleDataConnection;
+  initialData: object | undefined;
   closeAction: () => void;
   updateConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType'],
@@ -37,12 +38,13 @@ const errorStyles = css({
 
 export const DataLakeEditConnectionModal: FC<EditDataLakeConnectionProps> = ({
   connection,
+  initialData,
   closeAction,
   updateConnectionAction,
   error,
   state,
 }) => {
-  const [formData, setFormData] = useState<object | undefined>(undefined);
+  const [formData, setFormData] = useState<object | undefined>(initialData);
   return (
     <Modal
       title={`Create new ${connection.displayName} connection`}
