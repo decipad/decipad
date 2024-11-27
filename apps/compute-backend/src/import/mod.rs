@@ -121,7 +121,7 @@ impl ComputeBackend {
             unreachable!("FIXME: error handling");
         });
 
-        let row_count = if result.len() == 0 {
+        let row_count = if result.is_empty() {
             None
         } else {
             Some(result[0].values.len())
