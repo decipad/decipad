@@ -16,7 +16,6 @@ import {
   Link,
   SegmentButtons,
   Tooltip,
-  Avatar,
 } from '../../../shared';
 
 import { isFlagEnabled } from '@decipad/feature-flags';
