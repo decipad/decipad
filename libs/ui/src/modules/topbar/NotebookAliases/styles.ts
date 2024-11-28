@@ -220,11 +220,23 @@ export const EventDataItem = styled.div({
 export const EventDataTitle = styled.p(p14Medium, {
   color: cssVar('textHeavy'),
   display: 'flex',
-  gap: 8,
+  alignItems: 'center',
+  width: '100%',
+  gap: '4px',
+
+  '& > span:first-of-type': {
+    flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
 });
 
 export const EventDataDate = styled.span(p14Regular, {
   color: cssVar('textSubdued'),
+  whiteSpace: 'nowrap',
+  marginLeft: '8px',
 });
 
 export const EventDataMeta = styled.p(p14Medium, {
@@ -316,10 +328,14 @@ export const eventTitleContainerStyles = css({
 
 export const infoIconStyles = css({
   display: 'inline-flex',
-  width: '16px',
-  height: '16px',
+  alignItems: 'center',
+  justifyContent: 'center',
   color: cssVar('textSubdued'),
   cursor: 'help',
+  '& > svg': {
+    width: '100%',
+    height: '100%',
+  },
   '&:hover': {
     color: cssVar('textDefault'),
   },
