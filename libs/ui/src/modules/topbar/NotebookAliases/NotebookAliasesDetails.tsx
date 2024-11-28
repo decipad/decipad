@@ -13,30 +13,10 @@ import { FC } from 'react';
 import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
 import {
-  DeviceCount,
   EventType,
   EventWithParsedMeta,
   NotebookAliasesDetailProps,
 } from './types';
-
-const getMostFrequentDevice = (events: EventWithParsedMeta[]) => {
-  const deviceCount = events.reduce((acc, { parsedMeta }) => {
-    const { device } = parsedMeta;
-    if (
-      device &&
-      (device === 'Desktop' || device === 'Mobile' || device === 'Tablet')
-    ) {
-      acc[device] = (acc[device] || 0) + 1;
-    }
-    return acc;
-  }, {} as DeviceCount);
-
-  return Object.entries(deviceCount).reduce(
-    (previousMax, [device, count]) =>
-      count > previousMax.count ? { device, count } : previousMax,
-    { device: 'Desktop', count: 0 }
-  );
-};
 
 const getDeviceIcon = (device: string) => {
   switch (device) {
@@ -64,19 +44,38 @@ function isNotebookEventName(name: string): name is NotebookEventName {
 
 const KnownEventDisplay: FC<{ event: EventType }> = ({ event }) => {
   const { name, created_at: createdAt, parsedMeta } = event;
+  const { name: varName, value: varValue } = parsedMeta;
+
+  const getEventDescription = (eventName: string) => {
+    switch (eventName) {
+      case 'value_change':
+        return `${varName || 'Value'} changed${
+          varValue ? ` to: ${varValue}` : ''
+        }`;
+      case 'notebook_load':
+        return 'Opened notebook';
+      default:
+        return eventName;
+    }
+  };
+
   return (
     <S.EventDataItem>
       <S.EventDataTitle>
-        <span>{name} 📊</span>
+        <span>{getEventDescription(name)}</span>
         <S.EventDataDate>
-          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
+          {format(fromUnixTime(createdAt / 1000), 'MMM do, h:mm a')}
         </S.EventDataDate>
       </S.EventDataTitle>
-      <S.EventDataMeta>
-        {parsedMeta.browser && `${parsedMeta.browser} • `}
-        {parsedMeta.device && `${parsedMeta.device} • `}
-        {parsedMeta.language && `${parsedMeta.language} • `}
-        {parsedMeta.country || 'Unknown'}
+      <S.EventDataMeta style={{ fontSize: '0.85em', opacity: 0.7 }}>
+        {[
+          parsedMeta.browser,
+          parsedMeta.device,
+          parsedMeta.language,
+          parsedMeta.country || 'Unknown',
+        ]
+          .filter(Boolean)
+          .join(' • ')}
       </S.EventDataMeta>
     </S.EventDataItem>
   );
@@ -115,7 +114,6 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
   let icon;
   let count;
 
-  // Group events by stableIdentifier
   const groupedEvents = hasEvents
     ? events.reduce((acc, event) => {
         let parsedMeta: { stableIdentifier?: string } = {};
@@ -167,44 +165,58 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
         <EmptyPlaceholder />
       ) : (
         <S.StyledAccordion type="single" collapsible>
-          {Object.entries(groupedEvents).map(([identifier, userEvents]) => (
-            <S.StyledItem key={identifier} value={identifier}>
-              <S.StyledHeaderContainer>
-                {(() => {
-                  const mostFrequentDevice = getMostFrequentDevice(userEvents);
-                  const latestEvent = userEvents[0];
-                  const browser = latestEvent.parsedMeta.browser || 'Unknown';
-                  const country = latestEvent.parsedMeta.country || 'Unknown';
+          {Object.entries(groupedEvents).map(([identifier, userEvents]) => {
+            const sortedEvents = [...userEvents].sort(
+              (a, b) => b.created_at - a.created_at
+            );
 
-                  return (
-                    <>
-                      <S.AvatarContainer>
-                        <S.RoundedIcon>
-                          <span title={mostFrequentDevice.device}>
-                            {getDeviceIcon(mostFrequentDevice.device)}
-                          </span>
-                        </S.RoundedIcon>
-                      </S.AvatarContainer>
-                      <S.StyledHeader>
-                        {`${browser} • ${country}`}
-                      </S.StyledHeader>
-                    </>
-                  );
-                })()}
-                <S.StyledTrigger>
-                  <S.AccordionChevron>
-                    <CaretDown />
-                  </S.AccordionChevron>
-                </S.StyledTrigger>
-              </S.StyledHeaderContainer>
+            return (
+              <S.StyledItem key={identifier} value={identifier}>
+                <S.StyledHeaderContainer>
+                  {(() => {
+                    const firstCronologicalEvent =
+                      sortedEvents[sortedEvents.length - 1];
+                    const latestEvent = sortedEvents[0];
+                    const browser = latestEvent.parsedMeta.browser || 'Unknown';
+                    const country = latestEvent.parsedMeta.country || 'Unknown';
 
-              <S.StyledContent>
-                {userEvents.map((event) => (
-                  <div key={event.id}>{renderEvent(event)}</div>
-                ))}
-              </S.StyledContent>
-            </S.StyledItem>
-          ))}
+                    return (
+                      <>
+                        <S.AvatarContainer>
+                          <S.RoundedIcon>
+                            <span
+                              title={
+                                firstCronologicalEvent.parsedMeta.device ||
+                                'Unknown'
+                              }
+                            >
+                              {getDeviceIcon(
+                                firstCronologicalEvent.parsedMeta.device
+                              )}
+                            </span>
+                          </S.RoundedIcon>
+                        </S.AvatarContainer>
+                        <S.StyledHeader>
+                          {`${browser} • ${country}`}
+                        </S.StyledHeader>
+                      </>
+                    );
+                  })()}
+                  <S.StyledTrigger>
+                    <S.AccordionChevron>
+                      <CaretDown />
+                    </S.AccordionChevron>
+                  </S.StyledTrigger>
+                </S.StyledHeaderContainer>
+
+                <S.StyledContent>
+                  {sortedEvents.map((event) => (
+                    <div key={event.id}>{renderEvent(event)}</div>
+                  ))}
+                </S.StyledContent>
+              </S.StyledItem>
+            );
+          })}
         </S.StyledAccordion>
       )}
     </div>

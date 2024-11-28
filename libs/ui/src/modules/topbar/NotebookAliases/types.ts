@@ -54,6 +54,8 @@ export type ParsedEventMeta = {
   language?: string;
   country?: string;
   stableIdentifier?: string;
+  name?: string;
+  value?: string;
 };
 
 export type EventWithParsedMeta = Event & {

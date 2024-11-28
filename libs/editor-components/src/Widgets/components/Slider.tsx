@@ -38,7 +38,6 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     if (parentElement && isReadOnly && aliasId) {
       const metadata = {
         ...(await getAnonUserMetadata()),
-        smartReference: parentElement.smartReference,
         name: parentElement.children[0].children[0].text,
         value,
       };
