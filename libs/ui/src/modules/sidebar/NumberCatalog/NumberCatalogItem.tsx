@@ -308,7 +308,7 @@ const contentWrapper = css(p14Medium, {
   justifyContent: 'space-between',
 
   '#name': {
-    maxWidth: '100px',
+    maxWidth: '95px',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     display: 'inline-block',
