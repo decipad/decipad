@@ -17,8 +17,6 @@ const storeUpdateAsFile = async (
   const Bucket = buckets.pads;
   const s3 = new S3Client(config);
 
-  console.log('storing update as file', { path, update });
-
   const command = new PutObjectCommand({
     Bucket,
     Key: path,
@@ -28,6 +26,7 @@ const storeUpdateAsFile = async (
   try {
     await s3.send(command);
   } catch (error) {
+    // eslint-disable-next-line no-console
     console.error('error storing update as file', error);
     throw error;
   }
