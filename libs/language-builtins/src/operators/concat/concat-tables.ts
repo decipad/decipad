@@ -12,18 +12,17 @@ export const concatTablesFunctor: Functor = async ([tab1, _tab2]) =>
       return t.impossible('Incompatible tables');
     }
 
-    const names1 = getDefined(tab1.columnNames);
-    const names2 = getDefined(_tab2.columnNames);
-    const cols2 = getDefined(_tab2.columnTypes);
-    const tab2NamesAndTypes = zip(names2, cols2).sort((a, b) => {
-      const aIndex = names1.indexOf(a[0]);
-      const bIndex = names1.indexOf(b[0]);
-      if (aIndex < bIndex) return -1;
-      if (aIndex > bIndex) return 1;
-      return 0;
-    });
-
     const tab2 = produce(_tab2, (draft) => {
+      const names1 = getDefined(tab1.columnNames);
+      const names2 = getDefined(_tab2.columnNames);
+      const cols2 = getDefined(_tab2.columnTypes);
+      const tab2NamesAndTypes = zip(names2, cols2).sort((a, b) => {
+        const aIndex = names1.indexOf(a[0]);
+        const bIndex = names1.indexOf(b[0]);
+        if (aIndex < bIndex) return -1;
+        if (aIndex > bIndex) return 1;
+        return 0;
+      });
       draft.columnNames = tab2NamesAndTypes.map((x) => x[0]);
       draft.columnTypes = tab2NamesAndTypes.map((x) => x[1]);
     });
