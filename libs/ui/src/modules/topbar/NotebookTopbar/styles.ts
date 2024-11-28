@@ -387,7 +387,7 @@ type BadgeProps = {
   isPremium: boolean;
 };
 
-type CoolapseExpandIconProps = {
+type CollapseExpandIconProps = {
   isNavBarVisible: boolean;
 };
 
@@ -419,7 +419,7 @@ export const DeciLogo = styled.div({
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
 });
 
-export const CollapseExpandIconContainer = styled.div<CoolapseExpandIconProps>(
+export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
   (props) => [
     {
       color: cssVar('textDisabled'),
