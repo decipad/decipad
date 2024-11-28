@@ -82,7 +82,6 @@ export const createConcatenatedColumn = async (
   column1: Value.ColumnLikeValue,
   column2: Value.ColumnLikeValue
 ): Promise<Value.ColumnLikeValue> => {
-  console.log('createConcatenatedColumn', column1, column2);
   const [firstDim, ...restDims] = await column1.dimensions();
   const concatenatedDim = {
     dimensionLength: once(
