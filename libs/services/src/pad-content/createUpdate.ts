@@ -52,7 +52,7 @@ export const createUpdate = async (
     {
       id: padId,
       seq: `${Date.now()}:${Math.floor(Math.random() * 10000)}:${nanoid()}`,
-      ...(encoded.length <= MAX_RECORD_SIZE_BYTES
+      ...(inlineData
         ? {
             data: encoded,
           }
