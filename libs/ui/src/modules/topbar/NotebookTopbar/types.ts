@@ -52,4 +52,5 @@ export type TopbarGenericProps = {
   readonly workspaceName?: string | null;
   readonly toggleNavBarVisibility?: () => void;
   readonly isNavBarVisible?: boolean;
+  readonly shouldRenderNavigationSidebar?: boolean;
 };

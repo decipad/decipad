@@ -35,8 +35,9 @@ import {
 export interface TopbarProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
-  readonly isNavBarVisible: boolean;
+  readonly isNavBarVisible?: boolean;
   readonly toggleNavBarVisibility: () => void;
+  readonly shouldRenderNavigationSidebar?: boolean;
 }
 
 export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
@@ -59,7 +60,13 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  * Responsible for loading topbar dependencies, and all its elements.
  */
 const Topbar: FC<TopbarProps> = memo(
-  ({ notebookId, docsync, isNavBarVisible, toggleNavBarVisibility }) => {
+  ({
+    notebookId,
+    docsync,
+    isNavBarVisible,
+    toggleNavBarVisibility,
+    shouldRenderNavigationSidebar,
+  }) => {
     const actions = useNotebookMetaActions();
 
     const sidebarData = useNotebookMetaData((state) => ({
@@ -123,6 +130,7 @@ const Topbar: FC<TopbarProps> = memo(
     return (
       <NotebookTopbar
         isNavBarVisible={isNavBarVisible}
+        shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
         toggleNavBarVisibility={toggleNavBarVisibility}
         workspaceName={data?.workspace?.name}
         notebookName={notebookName}

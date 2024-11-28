@@ -1,5 +1,5 @@
 import { docs } from '@decipad/routing';
-import { FC, useMemo } from 'react';
+import { FC, memo, useMemo } from 'react';
 import {
   Chat,
   Deci,
@@ -367,6 +367,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
   workspaceName,
   toggleNavBarVisibility,
   isNavBarVisible = true,
+  shouldRenderNavigationSidebar = true,
 }) => {
   const { workspaceInfo } = useCurrentWorkspaceStore();
   const plans = useStripePlans();
@@ -380,7 +381,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          {isNavBarVisible && (
+          {isNavBarVisible && shouldRenderNavigationSidebar && (
             <Styled.LeftSidebarContainer>
               <Styled.DeciLogo>
                 <Deci />
@@ -409,7 +410,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
               </Styled.CollapseExpandIconContainer>
             </Styled.LeftSidebarContainer>
           )}
-          {!isNavBarVisible && (
+          {!isNavBarVisible && shouldRenderNavigationSidebar && (
             <Styled.CollapseExpandIconContainer
               isNavBarVisible={isNavBarVisible}
               role="button"
@@ -474,7 +475,7 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
   );
 };
 
-export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
+export const NotebookTopbar: FC<TopbarGenericProps> = memo((props) => {
   if (props.access.isGPTGenerated) {
     return <AiGeneratedTopbar {...props} />;
   }
@@ -495,4 +496,4 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
     case 'ADMIN':
       return <WriterTopbar {...props} />;
   }
-};
+});

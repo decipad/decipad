@@ -70,6 +70,11 @@ export const Notebook: FC = memo(() => {
     variables: { id: notebookId },
   });
 
+  const isNavigationSidebarEnabled = useMemo(
+    () => isFlagEnabled('NAV_SIDEBAR'),
+    []
+  );
+
   useEffect(() => {
     setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
   }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
@@ -146,30 +151,41 @@ export const Notebook: FC = memo(() => {
     };
   }, [workspaceInfo.id, notebookMetaData?.workspaces, notebookId]);
 
-  const topBarProps = useMemo(() => {
-    return {
-      notebookId,
-      docsync,
-      isNavBarVisible,
-      toggleNavBarVisibility: () => setIsNavBarVisible((v) => !v),
-    };
-  }, [notebookId, docsync, isNavBarVisible]);
-
-  const editorClientEvents = useEditorClientEvents(notebookId);
-
   const shouldRenderNavigationSidebar = useMemo(() => {
     if (!notebookMetaData?.getPadById) {
       return false;
     }
     return (
-      isFlagEnabled('NAV_SIDEBAR') &&
+      isNavigationSidebarEnabled &&
       ['ADMIN', 'WRITE'].includes(
         notebookMetaData.getPadById.myPermissionType || ''
       ) &&
       isNavBarVisible &&
       !isEmbed
     );
-  }, [isEmbed, notebookMetaData, isNavBarVisible]);
+  }, [isEmbed, notebookMetaData, isNavBarVisible, isNavigationSidebarEnabled]);
+  const toggleNavBarVisibility = useCallback(
+    () => setIsNavBarVisible((v) => !v),
+    []
+  );
+
+  const topBarProps = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      isNavBarVisible,
+      shouldRenderNavigationSidebar: isNavigationSidebarEnabled,
+      toggleNavBarVisibility,
+    };
+  }, [
+    notebookId,
+    docsync,
+    isNavBarVisible,
+    isNavigationSidebarEnabled,
+    toggleNavBarVisibility,
+  ]);
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   return (
     <NotebookErrorBoundary>
