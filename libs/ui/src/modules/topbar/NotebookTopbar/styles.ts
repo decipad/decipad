@@ -415,6 +415,7 @@ export const DeciLogo = styled.div({
   height: 32,
   borderRadius: 8,
   marginRight: 8,
+  padding: '4px',
   overflow: 'hidden',
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
 });
