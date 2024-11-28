@@ -6,6 +6,7 @@ import {
 import { useToast } from '@decipad/toast';
 import { useDataLake } from '../hooks/useDataLake';
 import { useParams } from 'react-router-dom';
+import { timeout } from '@decipad/utils';
 
 interface DataLakeModalProps {
   closeAction: () => void;
@@ -50,6 +51,7 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
       setState('creating');
       await createDataLakeConnection(type, config);
       setState('checking');
+      await timeout(1000);
       await checkConnection(type);
       setState('checked');
       createdNewConnectionAction(type);

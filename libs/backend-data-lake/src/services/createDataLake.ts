@@ -6,6 +6,7 @@ import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
 import { googleIamRootClient } from '../utils/googleIamClient';
 import { parseBigQueryCredentials } from '../utils/parseBigQueryCredentials';
 import { encodeBigQueryCredentials } from '../utils/encodeBigQueryCredentials';
+import { timeout } from '@decipad/utils';
 
 export const createDataLake = async ({
   workspaceId,
@@ -53,6 +54,8 @@ export const createDataLake = async ({
   const iamClient = googleIamRootClient();
   const iamServiceAcount = await iamClient.createServiceAccount(workspaceId);
   console.warn('created service account', iamServiceAcount);
+
+  await timeout(2000);
 
   // create policy and binding for service account
   await iamClient.createServiceAccountPoliciesAndBindings(
