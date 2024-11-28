@@ -5,7 +5,7 @@ import {
   Deci,
   Home,
   Show,
-  Sidebar,
+  SidebarRight,
   Templates,
   ChevronLeft,
   ChevronRight,
@@ -72,7 +72,7 @@ const SidebarToggle: FC<TopbarActions> = ({
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <Sidebar />
+              <SidebarRight />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,

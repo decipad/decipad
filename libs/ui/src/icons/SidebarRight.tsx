@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-export const Sidebar = (props: SVGProps<SVGSVGElement>) => {
+export const SidebarRight = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -9,20 +9,20 @@ export const Sidebar = (props: SVGProps<SVGSVGElement>) => {
       role="img"
       {...props}
     >
-      <title>Sidebar</title>
+      <title>SidebarRight</title>
       <path
         fill="currentColor"
         fillOpacity={0.1}
         stroke="currentColor"
         strokeWidth={1.2}
-        d="M3 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+        d="M13 5L13 11C13 12.1046 12.1046 13 11 13L5 13C3.89543 13 3 12.1046 3 11L3 5C3 3.89543 3.89543 3 5 3L11 3C12.1046 3 13 3.89543 13 5Z"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M6 10.5v-5"
+        d="M10 5.5L10 10.5"
       />
     </svg>
   );

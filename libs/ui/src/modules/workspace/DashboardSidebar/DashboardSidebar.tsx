@@ -18,7 +18,7 @@ import {
   useStripePlans,
 } from '@decipad/react-utils';
 import { workspaces as workspaceRouting } from '@decipad/routing';
-import { Sidebar } from 'libs/ui/src/icons';
+import { SidebarLeft } from 'libs/ui/src/icons';
 import { SectionRecord } from 'libs/ui/src/types/workspaces';
 import { useLocation } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -115,7 +115,7 @@ export const DashboardSidebar = ({
       >
         <Drawer.Trigger asChild>
           <Styled.ToggleButton>
-            <Sidebar />
+            <SidebarLeft />
           </Styled.ToggleButton>
         </Drawer.Trigger>
         <Drawer.Portal>
