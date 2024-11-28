@@ -7,8 +7,8 @@ import tables from '@decipad/tables';
 import type { NotebookValue, RootDocument } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import type { DocSyncSnapshotRecord } from '@decipad/backendtypes';
-import { getAllUpdates } from '../pad-content';
 import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
+import { getAllUpdates } from '../pad-content/updates';
 
 export const snapshot = async (
   notebookId: string,

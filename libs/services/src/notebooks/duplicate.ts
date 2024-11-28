@@ -6,7 +6,8 @@ import {
   applyUpdate,
 } from 'yjs';
 import { getDefined, noop } from '@decipad/utils';
-import { createUpdate, getAllUpdates } from '../pad-content';
+import { getAllUpdates } from '../pad-content/updates';
+import { createUpdate } from '../pad-content/createUpdate';
 
 function setTitle(doc: YDoc, newTitle: string): void {
   if (!doc.getArray().get(0)) {
