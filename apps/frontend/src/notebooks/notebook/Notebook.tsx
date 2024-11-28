@@ -25,13 +25,20 @@ import {
   useSetCssVarWidth,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { FC, memo, Suspense, useCallback, useEffect, useMemo } from 'react';
+import {
+  FC,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useInitializeResourceUsage } from '../../hooks';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
-import { useIsReadOnlyPermission } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,
@@ -61,13 +68,13 @@ export const Notebook: FC = memo(() => {
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId, aliasId },
   });
+  const myPermissionType = notebookMetaData?.getPadById?.myPermissionType;
 
   useEffect(() => {
-    setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
-  }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
+    setPermission(myPermissionType ?? undefined);
+  }, [myPermissionType, setPermission]);
 
-  const isReadOnly = useIsReadOnlyPermission();
-
+  const isReadOnly = !myPermissionType || myPermissionType === 'READ';
   const [, recordPadEvent] = useRecordPadEventMutation();
 
   const onRecordPadEvent = useCallback(
@@ -84,13 +91,17 @@ export const Notebook: FC = memo(() => {
     [notebookId, recordPadEvent, aliasId]
   );
 
+  const hasRecordedLoad = useRef(false);
+
   useEffect(() => {
     const onRecordReaderLoadPad = async () => {
-      const metadata = JSON.stringify(await getAnonUserMetadata());
-      if (isReadOnly) {
+      if (hasRecordedLoad.current || !isReadOnly) {
         return;
       }
+
+      const metadata = JSON.stringify(await getAnonUserMetadata());
       await onRecordPadEvent('notebook_load', metadata);
+      hasRecordedLoad.current = true;
     };
 
     onRecordReaderLoadPad();
@@ -148,17 +159,15 @@ export const Notebook: FC = memo(() => {
   const editorClientEvents = useEditorClientEvents(notebookId);
 
   const shouldRenderNavigationSidebar = useMemo(() => {
-    if (!notebookMetaData?.getPadById) {
+    if (!myPermissionType) {
       return false;
     }
     return (
       isFlagEnabled('NAV_SIDEBAR') &&
-      ['ADMIN', 'WRITE'].includes(
-        notebookMetaData.getPadById.myPermissionType || ''
-      ) &&
+      ['ADMIN', 'WRITE'].includes(myPermissionType || '') &&
       !isEmbed
     );
-  }, [isEmbed, notebookMetaData]);
+  }, [isEmbed, myPermissionType]);
 
   return (
     <NotebookErrorBoundary>
