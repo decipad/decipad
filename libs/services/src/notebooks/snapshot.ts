@@ -15,7 +15,7 @@ export const snapshot = async (
   remoteState?: string
 ): Promise<{ data: Buffer; version: string; value: RootDocument }> => {
   const updates: Uint8Array[] = remoteState
-    ? [Buffer.from(remoteState, 'base64') as unknown as Uint8Array]
+    ? [new Uint8Array(Buffer.from(remoteState, 'base64'))]
     : [];
   const resource = `/pads/${notebookId}`;
   updates.push(...(await getAllUpdates(resource)));
@@ -61,7 +61,7 @@ export const snapshotFromDbSnapshot = async (
     return undefined;
   }
   const doc = new Doc();
-  applyUpdate(doc, data as unknown as Uint8Array);
+  applyUpdate(doc, new Uint8Array(data));
 
   return {
     name: snapshotRec.snapshotName,

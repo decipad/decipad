@@ -60,20 +60,15 @@ export const getAllUpdateRecords = async (
         updates.push({
           id: docsyncUpdate.id,
           seq: docsyncUpdate.seq,
-          data: Buffer.from(
-            docsyncUpdate.data,
-            'base64'
-          ) as unknown as Uint8Array,
+          data: new Uint8Array(Buffer.from(docsyncUpdate.data, 'base64')),
         });
       } else if (docsyncUpdate.data_file_path) {
         updates.push({
           id: docsyncUpdate.id,
           seq: docsyncUpdate.seq,
           data_file_path: docsyncUpdate.data_file_path,
-          data: getDefined(
-            (await getUpdateFromFile(
-              docsyncUpdate.data_file_path
-            )) as unknown as Uint8Array
+          data: new Uint8Array(
+            getDefined(await getUpdateFromFile(docsyncUpdate.data_file_path))
           ),
         });
       }
