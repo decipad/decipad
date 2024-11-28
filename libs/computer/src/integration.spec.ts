@@ -495,7 +495,7 @@ describe('expressionResultFromText$', () => {
   });
 });
 
-describe.only('concat', () => {
+describe('concat', () => {
   it('can concatenate tables', async () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks(
