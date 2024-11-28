@@ -1,8 +1,11 @@
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import * as Accordion from '@radix-ui/react-accordion';
 import {
+  componentCssVars,
   cssVar,
   p12Medium,
+  p12Regular,
   p13Medium,
   p13Regular,
   p14Medium,
@@ -217,7 +220,7 @@ export const EventDataItem = styled.div({
 export const EventDataTitle = styled.p(p14Medium, {
   color: cssVar('textHeavy'),
   display: 'flex',
-  gap: 4,
+  gap: 8,
 });
 
 export const EventDataDate = styled.span(p14Regular, {
@@ -305,4 +308,31 @@ export const RoundedIcon = styled.div({
     width: '100%',
     height: '100%',
   },
+});
+
+export const eventTitleContainerStyles = css({
+  display: 'flex',
+});
+
+export const infoIconStyles = css({
+  display: 'inline-flex',
+  width: '16px',
+  height: '16px',
+  color: cssVar('textSubdued'),
+  cursor: 'help',
+  '&:hover': {
+    color: cssVar('textDefault'),
+  },
+});
+
+export const tooltipTitleStyles = css(p13Medium, {
+  color: componentCssVars('TooltipText'),
+  marginBottom: '4px',
+});
+
+export const tooltipContentStyles = css(p12Regular, {
+  color: componentCssVars('TooltipTextSecondary'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
 });

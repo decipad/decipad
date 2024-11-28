@@ -5,13 +5,20 @@ import {
   CaretDown,
   Close,
   Desktop,
+  Info,
   LineChart,
   Mobile,
   Tablet,
 } from 'libs/ui/src/icons';
+import { Tooltip } from 'libs/ui/src/shared';
 import { FC } from 'react';
 import { EmptyPlaceholder } from './EmptyPlaceholder';
 import * as S from './styles';
+import {
+  infoIconStyles,
+  tooltipContentStyles,
+  tooltipTitleStyles,
+} from './styles';
 import {
   EventType,
   EventWithParsedMeta,
@@ -59,46 +66,49 @@ const KnownEventDisplay: FC<{ event: EventType }> = ({ event }) => {
     }
   };
 
+  const tooltipContent = (
+    <>
+      <div css={tooltipTitleStyles}>Event Details</div>
+      <div css={tooltipContentStyles}>
+        <div>Event: {name}</div>
+        <div>
+          Time: {format(fromUnixTime(createdAt / 1000), 'MMM do, h:mm a')}
+        </div>
+        {parsedMeta && (
+          <>
+            {parsedMeta.browser && <div>Browser: {parsedMeta.browser}</div>}
+            {parsedMeta.device && <div>Device: {parsedMeta.device}</div>}
+            {parsedMeta.language && <div>Language: {parsedMeta.language}</div>}
+            {parsedMeta.country && <div>Country: {parsedMeta.country}</div>}
+          </>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <S.EventDataItem>
       <S.EventDataTitle>
-        <span>{getEventDescription(name)}</span>
+        {getEventDescription(name)}
+        <Tooltip
+          trigger={
+            <span css={infoIconStyles}>
+              <Info />
+            </span>
+          }
+        >
+          {tooltipContent}
+        </Tooltip>
         <S.EventDataDate>
           {format(fromUnixTime(createdAt / 1000), 'MMM do, h:mm a')}
         </S.EventDataDate>
       </S.EventDataTitle>
-      <S.EventDataMeta style={{ fontSize: '0.85em', opacity: 0.7 }}>
-        {[
-          parsedMeta.browser,
-          parsedMeta.device,
-          parsedMeta.language,
-          parsedMeta.country || 'Unknown',
-        ]
-          .filter(Boolean)
-          .join(' • ')}
-      </S.EventDataMeta>
     </S.EventDataItem>
   );
 };
 
 const GenericEventDisplay: FC<{ event: EventType }> = ({ event }) => {
-  const { name, created_at: createdAt, parsedMeta } = event;
-  return (
-    <S.EventDataItem>
-      <S.EventDataTitle>
-        <span>{name} lol</span>
-        <S.EventDataDate>
-          {format(fromUnixTime(createdAt / 1000), `MMM do`)}
-        </S.EventDataDate>
-      </S.EventDataTitle>
-      <S.EventDataMeta>
-        {parsedMeta.browser && `${parsedMeta.browser} • `}
-        {parsedMeta.device && `${parsedMeta.device} • `}
-        {parsedMeta.language && `${parsedMeta.language} • `}
-        {parsedMeta.country || 'Unknown'}
-      </S.EventDataMeta>
-    </S.EventDataItem>
-  );
+  return <KnownEventDisplay event={event} />;
 };
 
 export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
@@ -191,13 +201,19 @@ export const NotebookAliasesDetail: FC<NotebookAliasesDetailProps> = ({
                               }
                             >
                               {getDeviceIcon(
-                                firstCronologicalEvent.parsedMeta.device
+                                firstCronologicalEvent.parsedMeta.device ||
+                                  'Unknown'
                               )}
                             </span>
                           </S.RoundedIcon>
                         </S.AvatarContainer>
                         <S.StyledHeader>
-                          {`${browser} • ${country}`}
+                          {browser &&
+                          browser !== 'Unknown' &&
+                          country &&
+                          country !== 'Unknown'
+                            ? `${country} • ${browser}`
+                            : 'Incognito'}
                         </S.StyledHeader>
                       </>
                     );
