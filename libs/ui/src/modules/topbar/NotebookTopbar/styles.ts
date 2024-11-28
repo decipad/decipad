@@ -436,9 +436,10 @@ export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
       },
     },
     !props.isNavBarVisible && {
-      backgroundColor: cssVar('backgroundHeavy'),
+      backgroundColor: cssVar('backgroundHeavier'),
       color: cssVar('textDefault'),
       borderRadius: '6px',
+      marginRight: '0px',
     },
   ]
 );
