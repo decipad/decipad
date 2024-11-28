@@ -4665,7 +4665,7 @@ describe('filter on columns', () => {
   });
 });
 
-describe.only('concat', () => {
+describe('concat', () => {
   it('can concatenate tables', async () => {
     expect(
       await runCode(`

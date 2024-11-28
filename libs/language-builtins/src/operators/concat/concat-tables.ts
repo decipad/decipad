@@ -1,4 +1,4 @@
-import { dequal, getDefined, zip } from '@decipad/utils';
+import { dequal, getDefined, produce, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t, Value } from '@decipad/language-types';
 import type { Evaluator, Functor } from '../../types';
@@ -29,7 +29,26 @@ export const concatTablesFunctor: Functor = async ([tab1, tab2]) =>
       }
     }
 
-    return tab1;
+    return produce(tab1, (draft) => {
+      draft.rowCount =
+        tab2.rowCount != null && tab1.rowCount != null
+          ? tab1.rowCount + tab2.rowCount
+          : undefined;
+
+      draft.columnTypes =
+        draft.columnTypes?.map((tab1Coltype, index) =>
+          produce(tab1Coltype, (tab1Coltype) => {
+            const tab2ColType = tab2.columnTypes?.[index];
+
+            tab1Coltype.cellCount =
+              tab1Coltype?.cellCount != null && tab2ColType?.cellCount != null
+                ? tab1Coltype.cellCount + tab2ColType.cellCount
+                : undefined;
+
+            return tab1Coltype;
+          })
+        ) ?? null;
+    });
   });
 
 export const concatTablesValues: Evaluator = async (tables) => {
