@@ -1,7 +1,6 @@
 export * from './all';
 export * from './concat';
 export * from './count';
-export * from './countTo';
 export * from './empty';
 export * from './filter';
 export * from './findIndex';
@@ -11,6 +10,7 @@ export * from './from';
 export * from './fromGeneratorPromise';
 export * from './generate';
 export * from './generatorOfPromisesToGenerator';
+export * from './isLonger';
 export * from './map';
 export * from './maxOf';
 export * from './memoizing';
@@ -25,3 +25,4 @@ export * from './unzip';
 export * from './skip';
 export * from './slice';
 export * from './zip';
+

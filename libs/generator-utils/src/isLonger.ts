@@ -1,12 +1,12 @@
 /* eslint-disable no-underscore-dangle */
 import { WithFromArray } from './types';
 
-export const countTo = async <T>(
+export const isLonger = async <T>(
   gen: WithFromArray<T> & AsyncGenerator<T>,
   max: number
-): Promise<number> => {
+): Promise<boolean> => {
   if (gen.__fromArray) {
-    return Math.min((await gen.__fromArray).length, max);
+    return (await gen.__fromArray).length >= max;
   }
 
   let counter = 0;
@@ -15,9 +15,10 @@ export const countTo = async <T>(
     counter += 1;
 
     if (counter === max) {
-      return max;
+      return true;
     }
   }
 
-  return counter;
+  return false;
 };
+
