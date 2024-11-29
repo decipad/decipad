@@ -47,7 +47,7 @@ export const DataLakeEditConnectionModal: FC<EditDataLakeConnectionProps> = ({
   const [formData, setFormData] = useState<object | undefined>(initialData);
   return (
     <Modal
-      title={`Create new ${connection.displayName} connection`}
+      title={`Edit ${connection.displayName} connection`}
       defaultOpen={true}
       onClose={closeAction}
     >

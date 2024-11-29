@@ -2,10 +2,20 @@
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
 import { badRequest, notFound } from '@hapi/boom';
-import { getSource } from '../types';
+import { DataRealm, DataSource, getSource } from '../types';
 import { ensureExtractSource } from '../extract-load/ensureExtractSource';
 import { ensureLoadDestination } from '../extract-load/ensureLoadDestination';
 import { ensureConnection } from '../extract-load/ensureConnection';
+import { DataLakeDataConnection } from '@decipad/backendtypes';
+
+const sourceTypeToRealm = (sourceType: DataSource): DataRealm => {
+  switch (sourceType) {
+    case 'harvest':
+      return 'timetracking';
+    case 'hubspot':
+      return 'crm';
+  }
+};
 
 export const createConnection = async (
   workspaceId: string,
@@ -22,6 +32,13 @@ export const createConnection = async (
   if (lake.state !== 'ready') {
     throw badRequest('Data lake not ready');
   }
+
+  const realm = sourceTypeToRealm(sourceType);
+
+  if (lake.connections?.find((c) => c.source === sourceType)) {
+    throw badRequest(`Connection for type ${realm} already exists`);
+  }
+
   const sourceId = await ensureExtractSource(
     workspaceId,
     sourceType,
@@ -43,11 +60,11 @@ export const createConnection = async (
       connection.state = 'ready';
     } else {
       dataLake.connections.push({
-        realm: 'crm', // TODO: add others as needed
+        realm,
         source: sourceType,
         state: 'ready',
         syncState: 'idle',
-      });
+      } as DataLakeDataConnection);
     }
     return dataLake;
   });

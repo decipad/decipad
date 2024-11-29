@@ -699,16 +699,27 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
-export interface DataLakeCrmDataConnection {
-  realm: 'crm' | 'time-tracking'; // add others as needed
-  source: 'hubspot' | 'harvest'; // add others as needed
+export interface DataLakeDataConnectionBase {
   state: 'pending' | 'ready' | 'inactive';
   syncState: 'idle' | 'syncing' | 'synced' | 'error';
   lastSyncedAt?: number;
   lastSyncError?: string;
 }
 
-export type DataLakeDataConnection = DataLakeCrmDataConnection; // add others as needed
+export interface DataLakeCrmDataConnection extends DataLakeDataConnectionBase {
+  realm: 'crm';
+  source: 'hubspot';
+}
+
+export interface DataLakeTimeTrackingDataConnection
+  extends DataLakeDataConnectionBase {
+  realm: 'timetracking';
+  source: 'harvest';
+}
+
+export type DataLakeDataConnection =
+  | DataLakeCrmDataConnection
+  | DataLakeTimeTrackingDataConnection; // add others as needed
 
 export interface DatalakeRecord extends TableRecordBase {
   _version: number;
