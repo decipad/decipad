@@ -65,4 +65,3 @@ it('uses array length if that is smaller than the max', () => {
 
   expect(isLonger(gen, 10)).resolves.toBeFalsy();
 });
-

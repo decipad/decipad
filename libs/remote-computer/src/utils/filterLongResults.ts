@@ -38,4 +38,3 @@ export const filterLongResult =
 
     return filteredResults;
   };
-

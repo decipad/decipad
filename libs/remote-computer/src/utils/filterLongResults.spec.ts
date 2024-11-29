@@ -144,4 +144,3 @@ it('filters out longer columns, marginal test', () => {
 
   expect(filterResults(smallResults)).resolves.toEqual(filteredResult);
 });
-
