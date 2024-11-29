@@ -1,6 +1,11 @@
 import { FC, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { DataLakeModal as DataLakeModalUI, Loading } from '@decipad/ui';
+import {
+  DataLakeModal as DataLakeModalUI,
+  ErrorBlock,
+  ErrorMessage,
+  Loading,
+} from '@decipad/ui';
 import { fetch } from '@decipad/fetch';
 import { useToast } from '@decipad/toast';
 import { Boom } from '@hapi/boom';
@@ -66,6 +71,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
 
   return (
     <DataLakeModalUI
+      error={error}
       closeAction={closeAction}
       newConnectionAction={newConnectionAction}
       createDataLakeAction={createDataLakeAction}

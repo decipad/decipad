@@ -41,6 +41,18 @@ export interface AirbyteSourceDefinition {
   name: string;
 }
 
+export interface AirbyteSyncStatus {
+  status: string;
+  schedule: unknown;
+  lastSyncStartedAt: number;
+  failure?: {
+    failedAt: number;
+    failureOrigin: string;
+    failureType: string;
+    message: string;
+  };
+}
+
 export interface IAirbyteClient {
   getWorkspaceId: () => string;
   createConnection: (
@@ -72,4 +84,5 @@ export interface IAirbyteClient {
     limit: number
   ) => Promise<AirbyteDestinationDefinition[]>;
   checkConnectionHealth: (connectionId: AirbyteConnection) => Promise<void>;
+  getSyncStatus: (connectionId: string) => Promise<AirbyteSyncStatus>;
 }

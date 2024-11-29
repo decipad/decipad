@@ -26,6 +26,19 @@ const createDataLakeParser = once(() =>
             properties: z.record(z.string(), z.any()),
           }),
           config: z.any().optional(),
+          syncStatus: z
+            .object({
+              status: z.string(),
+              schedule: z.any(),
+              lastSyncStartedAt: z.number(),
+              failure: z.object({
+                failedAt: z.number().int(),
+                failureOrigin: z.string(),
+                failureType: z.string(),
+                message: z.string(),
+              }),
+            })
+            .optional(),
         })
       )
       .optional(),

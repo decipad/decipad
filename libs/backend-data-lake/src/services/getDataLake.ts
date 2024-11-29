@@ -7,10 +7,15 @@ import {
   getExtractSourceDef,
 } from '../extract-load/sources/getExtractSourceDef';
 import { findExtractSource } from '../extract-load/findExtractSource';
+import { airbyteClient } from '../extract-load/airByteClient';
+import { AirbyteSyncStatus } from '../extract-load/types';
+import { findConnection } from '../extract-load/findConnection';
+import { notFound } from '@hapi/boom';
 
 export type EnrichedDataLakeDataConnection = DataLakeDataConnection &
   ExtractSourceDefinition & {
     config?: object;
+    syncStatus: AirbyteSyncStatus;
   };
 
 const enrichConnection = async (
@@ -19,10 +24,22 @@ const enrichConnection = async (
 ): Promise<EnrichedDataLakeDataConnection> => {
   const sourceDef = getExtractSourceDef(connection.source);
   const extractSource = await findExtractSource(workspaceId, connection.source);
+  console.log('connection', connection);
+  const extractLoadConnection = await findConnection(
+    workspaceId,
+    connection.source
+  );
+  if (!extractLoadConnection) {
+    throw notFound('Extract load connection not found');
+  }
+  const syncStatus = await airbyteClient().getSyncStatus(
+    extractLoadConnection.connectionId
+  );
   return {
     ...sourceDef,
     ...connection,
     config: extractSource?.connectionConfiguration,
+    syncStatus,
   };
 };
 

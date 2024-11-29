@@ -9,9 +9,10 @@ import type {
   AirbyteConnectionCreation,
   AirbyteDestinationCreation,
   AirbyteSourceCreation,
+  AirbyteSyncStatus,
   IAirbyteClient,
 } from './types';
-import { badRequest, expectationFailed } from '@hapi/boom';
+import { badRequest, expectationFailed, notFound } from '@hapi/boom';
 import { tryJsonParse } from '../utils/tryJsonParse';
 import { massageSourceDefinition } from './massageSourceDefinition';
 
@@ -20,6 +21,24 @@ const createConnectionHealthResponseParser = once(() =>
     status: z.string(),
     message: z.string().optional(),
   })
+);
+
+const createSyncStatusParser = once(() =>
+  z.array(
+    z.object({
+      connectionSyncStatus: z.string(),
+      scheduleData: z.unknown(),
+      lastSyncJobCreatedAt: z.number(),
+      failureReason: z
+        .object({
+          failureOrigin: z.string(),
+          failureType: z.string(),
+          externalMessage: z.string(),
+          timestamp: z.number(),
+        })
+        .optional(),
+    })
+  )
 );
 
 const processErrorResponse = async (
@@ -214,6 +233,28 @@ class AirbyteClient implements IAirbyteClient {
   async checkConnectionHealth(connection: AirbyteConnection) {
     await this.checkSourceConnectionHealth(connection);
     await this.checkDestinationConnectionHealth(connection);
+  }
+
+  async getSyncStatus(connectionId: string): Promise<AirbyteSyncStatus> {
+    const response = await this.request('POST', `connections/status`, {
+      connectionIds: [connectionId],
+    });
+    const parsedResponse = createSyncStatusParser().parse(response);
+    if (parsedResponse.length === 0) {
+      throw notFound('Connection not found');
+    }
+    const syncStatus = parsedResponse[0];
+    return {
+      status: syncStatus.connectionSyncStatus,
+      schedule: syncStatus.scheduleData,
+      lastSyncStartedAt: syncStatus.lastSyncJobCreatedAt,
+      failure: syncStatus.failureReason && {
+        failedAt: syncStatus.failureReason.timestamp,
+        failureOrigin: syncStatus.failureReason.failureOrigin,
+        failureType: syncStatus.failureReason.failureType,
+        message: syncStatus.failureReason.externalMessage,
+      },
+    };
   }
 }
 

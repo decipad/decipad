@@ -5,6 +5,7 @@ import type { DataLakeDataConnection } from './ActiveDataLake';
 import { cssVar } from 'libs/ui/src/primitives';
 import { css, CSSObject } from '@emotion/react';
 import { Button } from '../../../shared';
+import { ConnectionSyncStatus } from './ConnectionSyncStatus';
 
 export interface DataLakeConnectionProps {
   connection: DataLakeDataConnection;
@@ -29,17 +30,26 @@ const connectionStateColors: Record<
   }),
 };
 
+const dataLakeConnectionStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+});
+
 export const DataLakeConnection: FC<DataLakeConnectionProps> = ({
   connection,
   editAction,
 }) => {
   return (
-    <div css={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+    <div css={dataLakeConnectionStyles}>
       <h3 css={h2}>{connection.source}</h3>
       <h2 css={p12Bold}>{connection.realm}</h2>
       <p css={[p12Regular, connectionStateColors[connection.state]]}>
         {connection.state}
       </p>
+      {connection.syncStatus && (
+        <ConnectionSyncStatus {...connection.syncStatus} />
+      )}
       <Button onClick={editAction}>Edit</Button>
     </div>
   );

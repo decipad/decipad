@@ -700,6 +700,7 @@ export interface LogRecord extends TableRecordBase {
 }
 
 export interface DataLakeDataConnectionBase {
+  connectionId: string;
   state: 'pending' | 'ready' | 'inactive';
   syncState: 'idle' | 'syncing' | 'synced' | 'error';
   lastSyncedAt?: number;

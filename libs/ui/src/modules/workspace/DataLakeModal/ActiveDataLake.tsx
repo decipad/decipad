@@ -7,6 +7,17 @@ export interface DataLakeDataConnection {
   realm: string;
   source: string;
   state: 'pending' | 'ready' | 'inactive';
+  syncStatus?: {
+    status: string;
+    schedule: any;
+    lastSyncStartedAt: number;
+    failure?: {
+      failedAt: number;
+      failureOrigin: string;
+      failureType: string;
+      message: string;
+    };
+  };
 }
 
 export interface DataLakePossibleDataConnection {

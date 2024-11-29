@@ -3,8 +3,10 @@ import { Button, Modal } from '../../../shared';
 import { cssVar, p12Regular } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
+import { ErrorMessage } from '../../editor/ErrorMessage/ErrorMessage';
 
 type DataLakeModalProps = {
+  error?: Error;
   dataLake?: DataLakeProps['dataLake'];
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
@@ -37,6 +39,7 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
 };
 
 export const DataLakeModal: React.FC<DataLakeModalProps> = ({
+  error,
   dataLake,
   closeAction,
   createDataLakeAction,
@@ -46,7 +49,9 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   return (
     <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
       <ModalWrapper>
-        {dataLake ? (
+        {error ? (
+          <ErrorMessage error={error} />
+        ) : dataLake ? (
           <DataLake
             dataLake={dataLake}
             newConnectionAction={newConnectionAction}
