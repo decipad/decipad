@@ -105,7 +105,7 @@ export const useFilters = (
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
-    [filters, controller]
+    [controller]
   );
 
   return { hasIntegrations, filters, deleteFilter };
