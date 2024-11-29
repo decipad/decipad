@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable func-names */
 import { it, expect } from 'vitest';
 import { filterLongResult } from './filterLongResults';
 import { NotebookResults, Result, buildResult } from '..';
 import { N } from '@decipad/number';
-import omit from 'lodash.omit';
+import omit from 'lodash/omit';
 
 const TEST_LIMIT = 10;
 const filterResults = filterLongResult(TEST_LIMIT);
 
-it('returns all results if none are columns', () => {
+it('returns all results if none are columns', async () => {
   const smallResults: NotebookResults = {
     blockResults: {
       id1: {
@@ -40,10 +39,12 @@ it('returns all results if none are columns', () => {
     },
   };
 
-  expect(filterResults(smallResults)).resolves.toMatchObject(smallResults);
+  await expect(filterResults(smallResults)).resolves.toMatchObject(
+    smallResults
+  );
 });
 
-it('returns all results if none are long enough', () => {
+it('returns all results if none are long enough', async () => {
   const smallResults: NotebookResults = {
     blockResults: {
       id1: {
@@ -67,10 +68,12 @@ it('returns all results if none are long enough', () => {
     },
   };
 
-  expect(filterResults(smallResults)).resolves.toMatchObject(smallResults);
+  await expect(filterResults(smallResults)).resolves.toMatchObject(
+    smallResults
+  );
 });
 
-it('filters out longer columns', () => {
+it('filters out longer columns', async () => {
   const smallResults: NotebookResults = {
     blockResults: {
       id1: {
@@ -94,12 +97,12 @@ it('filters out longer columns', () => {
     },
   };
 
-  expect(filterResults(smallResults)).resolves.toEqual({
+  await expect(filterResults(smallResults)).resolves.toEqual({
     blockResults: {},
   });
 });
 
-it('filters out longer columns, marginal test', () => {
+it('filters out longer columns, marginal test', async () => {
   const smallResults: NotebookResults = {
     blockResults: {
       id1: {
@@ -145,5 +148,5 @@ it('filters out longer columns, marginal test', () => {
     blockResults: omit(smallResults.blockResults, 'id1') as any,
   };
 
-  expect(filterResults(smallResults)).resolves.toEqual(filteredResult);
+  await expect(filterResults(smallResults)).resolves.toEqual(filteredResult);
 });
