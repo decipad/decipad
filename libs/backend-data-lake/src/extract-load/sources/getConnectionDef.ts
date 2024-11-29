@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DataSource } from '../../types';
 import hubspotConnection from './hubspot/hubspotConnection.json';
+import harvestConnection from './harvest/harvestConnection.json';
 import { once } from '@decipad/utils';
 
 const sourceConnectionParser = once(() =>
@@ -56,6 +57,7 @@ export type SourceConnectionDefinition = z.infer<
 
 const sourceDefs: Record<DataSource, unknown> = {
   hubspot: hubspotConnection,
+  harvest: harvestConnection,
 };
 
 export const getConnectionDef = (

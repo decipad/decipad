@@ -35,6 +35,13 @@ const errorStyles = css({
   borderRadius: '0.5rem',
 });
 
+const iconStyles = css({
+  '& img': {
+    width: '3rem',
+    height: '3rem',
+  },
+});
+
 export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   connection,
   closeAction,
@@ -49,7 +56,7 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
       defaultOpen={true}
       onClose={closeAction}
     >
-      <span>
+      <span css={iconStyles}>
         <img alt={connection.displayName} src={connection.icon} />
       </span>
       <Remark>{connection.configInstructionsMarkdown}</Remark>

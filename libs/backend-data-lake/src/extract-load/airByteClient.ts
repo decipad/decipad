@@ -11,7 +11,9 @@ import type {
   AirbyteSourceCreation,
   IAirbyteClient,
 } from './types';
-import { expectationFailed } from '@hapi/boom';
+import { badRequest, expectationFailed } from '@hapi/boom';
+import { tryJsonParse } from '../utils/tryJsonParse';
+import { massageSourceDefinition } from './massageSourceDefinition';
 
 const createConnectionHealthResponseParser = once(() =>
   z.object({
@@ -19,6 +21,23 @@ const createConnectionHealthResponseParser = once(() =>
     message: z.string().optional(),
   })
 );
+
+const processErrorResponse = async (
+  response: Response,
+  errorMessage: string
+): Promise<Error> => {
+  const responseBody = await response.text();
+  const responseJson = tryJsonParse(responseBody);
+  console.warn('Airbyte error response', responseJson ?? responseBody);
+  if (
+    responseJson &&
+    typeof responseJson === 'object' &&
+    'message' in responseJson
+  ) {
+    return badRequest(`${errorMessage}: ${responseJson.message}`);
+  }
+  return badRequest(`${errorMessage}: ${response.statusText}`);
+};
 
 // Unfortunately, there is no official Airbyte SDK for Node.js, so we need to use the REST API directly.
 // This is a simple client that can be used to manage connections, sources, and destinations.
@@ -42,7 +61,7 @@ class AirbyteClient implements IAirbyteClient {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to get token: ${response.statusText}`);
+      throw await processErrorResponse(response, 'Failed to get token');
     }
 
     return ((await response.json()) as { access_token: string }).access_token;
@@ -70,9 +89,7 @@ class AirbyteClient implements IAirbyteClient {
       headers,
     });
     if (!response.ok) {
-      const responseBody = await response.text();
-      console.warn('responseBody', responseBody);
-      throw new Error(`Failed to ${method} ${path}: ${response.statusText}`);
+      throw await processErrorResponse(response, 'Failed: ');
     }
 
     return response.json();
@@ -144,13 +161,17 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createSource(source: AirbyteSourceCreation) {
-    return this.request('POST', 'sources/create', source);
+    return this.request(
+      'POST',
+      'sources/create',
+      massageSourceDefinition(source)
+    );
   }
 
   async updateSource(sourceId: string, source: AirbyteSourceCreation) {
     return this.request('POST', `sources/update`, {
       sourceId,
-      ...source,
+      ...massageSourceDefinition(source),
     });
   }
 

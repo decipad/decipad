@@ -2,7 +2,8 @@
 import { match } from 'path-to-regexp';
 import { Handler, User } from '@decipad/backendtypes';
 import type { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
-import { notFound } from '@hapi/boom';
+import { boomify, notFound } from '@hapi/boom';
+import { getFirstPhrase } from './getFirstPhrase';
 
 export interface Route {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -28,13 +29,27 @@ export const router = (routes: Route[]): Handler => {
       const result = matchRoute(req.rawPath);
       if (result) {
         // match
-        return {
-          statusCode: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-          },
-          body: JSON.stringify(await route.handler(req, user, result.params)),
-        };
+        try {
+          return {
+            statusCode: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+            },
+            body: JSON.stringify(await route.handler(req, user, result.params)),
+          };
+        } catch (e) {
+          const error = boomify(e as Error);
+          if (error.isServer) {
+            throw error;
+          }
+          const {
+            output: { payload },
+          } = error;
+          // eslint-disable-next-line no-console
+          console.error(payload.message);
+          payload.message = getFirstPhrase(payload.message);
+          return payload;
+        }
       }
     }
     throw notFound('Route not found');

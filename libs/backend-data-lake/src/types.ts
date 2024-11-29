@@ -12,13 +12,15 @@ export interface GoogleServiceAccountCredentials {
   universe_domain: string;
 }
 
-export type DataRealm = 'crm'; // add others as needed
-export type DataSource = 'hubspot'; // add others as needed
+export type DataRealm = 'crm' | 'timetracking'; // add others as needed
+export type DataSource = 'hubspot' | 'harvest'; // add others as needed
 
 export const getRealm = (realm: string): DataRealm => {
   switch (realm) {
     case 'crm':
       return 'crm';
+    case 'timetracking':
+      return 'timetracking';
   }
 
   throw new Error(`Unknown realm: ${realm}`);
@@ -28,6 +30,8 @@ export const getSource = (source: unknown): DataSource => {
   switch (source) {
     case 'hubspot':
       return 'hubspot';
+    case 'harvest':
+      return 'harvest';
   }
   throw new Error(`Unknown source: ${source}`);
 };

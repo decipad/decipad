@@ -700,8 +700,8 @@ export interface LogRecord extends TableRecordBase {
 }
 
 export interface DataLakeCrmDataConnection {
-  realm: 'crm'; // add others as needed
-  source: 'hubspot'; // add others as needed
+  realm: 'crm' | 'time-tracking'; // add others as needed
+  source: 'hubspot' | 'harvest'; // add others as needed
   state: 'pending' | 'ready' | 'inactive';
   syncState: 'idle' | 'syncing' | 'synced' | 'error';
   lastSyncedAt?: number;

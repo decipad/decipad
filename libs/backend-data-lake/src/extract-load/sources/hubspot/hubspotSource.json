@@ -2,15 +2,31 @@
   "sourceType": "hubspot",
   "displayName": "Hubspot",
   "description": "Hubspot is a CRM platform that allows you to manage your customer relationships and sales pipeline.",
-  "icon": "https://connectors.airbyte.com/files/metadata/airbyte/source-hubspot/latest/icon.svg'",
+  "icon": "https://connectors.airbyte.com/files/metadata/airbyte/source-hubspot/latest/icon.svg",
   "configSchema": {
     "type": "object",
-    "required": ["apiKey"],
     "properties": {
+      "required": ["credentials"],
       "credentials": {
         "title": "Type of credentials",
         "description": "Choose the type of credentials you want to use to connect to Hubspot.",
         "anyOf": [
+          {
+            "type": "object",
+            "title": "Private App Credentials",
+            "required": ["access_token", "credentials_title"],
+            "properties": {
+              "credentials_title": {
+                "title": "Type of credentials",
+                "enum": ["Private App Credentials"]
+              },
+              "access_token": {
+                "type": "string",
+                "title": "Access Token",
+                "description": "The access token of your Hubspot app."
+              }
+            }
+          },
           {
             "type": "object",
             "title": "OAuth Credentials",
@@ -39,22 +55,6 @@
                 "type": "string",
                 "title": "Refresh Token",
                 "description": "The refresh token of your Hubspot app."
-              }
-            }
-          },
-          {
-            "type": "object",
-            "title": "Private App Credentials",
-            "required": ["access_token", "credentials_title"],
-            "properties": {
-              "credentials_title": {
-                "title": "Type of credentials",
-                "enum": ["Private App Credentials"]
-              },
-              "access_token": {
-                "type": "string",
-                "title": "Access Token",
-                "description": "The access token of your Hubspot app."
               }
             }
           }

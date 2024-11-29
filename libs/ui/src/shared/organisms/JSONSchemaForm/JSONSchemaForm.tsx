@@ -21,7 +21,11 @@ const formStyles = css({
     '.form-group': {
       marginBottom: '0.5rem',
       label: {
+        fontSize: '1rem',
         fontWeight: 'bold',
+      },
+      '.field-description': {
+        fontSize: '0.65rem',
       },
     },
   },
@@ -42,6 +46,7 @@ export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
         validator={validator}
         onSubmit={onSubmit}
         onError={onError}
+        idPrefix="rjsf"
       >
         {children}
       </Form>
