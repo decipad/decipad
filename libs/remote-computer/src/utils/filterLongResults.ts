@@ -29,6 +29,7 @@ export const filterLongResult =
 
       const columnResult = result.result as Result.Result<'column'>;
 
+      // eslint-disable-next-line no-await-in-loop
       if (await isLonger(columnResult.value(), lengthLimit)) {
         continue;
       }

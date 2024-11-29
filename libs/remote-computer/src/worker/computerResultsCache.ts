@@ -73,7 +73,6 @@ export const createComputerResultsCache = (
     }
     latestCachedResults = results;
     // eslint-disable-next-line no-use-before-define
-    console.log('results: ', results);
     emittedCachedResults
       .then(() =>
         Promise.all([

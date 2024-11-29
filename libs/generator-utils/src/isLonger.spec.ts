@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { isLonger } from './countTo';
+import { isLonger } from './isLonger';
 
 it('counts to generator limit', () => {
   async function* smallGenerator() {
@@ -61,6 +61,7 @@ it('uses array length if that is smaller than the max', () => {
   }
 
   const gen = smallGenerator();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (gen as any).__fromArray = [1, 2, 3, 4];
 
   expect(isLonger(gen, 10)).resolves.toBeFalsy();

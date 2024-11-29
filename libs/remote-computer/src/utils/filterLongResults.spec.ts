@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-floating-promises */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable func-names */
 import { it, expect } from 'vitest';
 import { filterLongResult } from './filterLongResults';
 import { NotebookResults, Result, buildResult } from '..';
 import { N } from '@decipad/number';
-import { omit } from 'lodash';
+import omit from 'lodash.omit';
 
 const TEST_LIMIT = 10;
 const filterResults = filterLongResult(TEST_LIMIT);
