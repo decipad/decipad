@@ -1,6 +1,7 @@
 export * from './all';
 export * from './concat';
 export * from './count';
+export * from './countTo';
 export * from './empty';
 export * from './filter';
 export * from './findIndex';
