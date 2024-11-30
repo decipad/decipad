@@ -18,7 +18,6 @@ export interface Route {
 export const router = (routes: Route[]): Handler => {
   const matchRoutes = routes.map((r) => match(r.path));
   return async (req, user) => {
-    console.warn('req', req);
     let routeIndex = -1;
     for (const route of routes) {
       routeIndex += 1;
