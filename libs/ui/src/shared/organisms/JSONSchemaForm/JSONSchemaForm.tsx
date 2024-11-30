@@ -3,7 +3,7 @@ import Form from '@rjsf/core';
 import { RJSFValidationError } from '@rjsf/utils';
 import validator from '@rjsf/validator-ajv8';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { FC, PropsWithChildren } from 'react';
+import { FC, FormEvent, PropsWithChildren, useCallback } from 'react';
 
 export interface JSONSchemaFormProps {
   readonly schema: object;
@@ -44,7 +44,14 @@ export const JSONSchemaForm: FC<PropsWithChildren<JSONSchemaFormProps>> = ({
         schema={schema}
         formData={initialData}
         validator={validator}
-        onSubmit={onSubmit}
+        onSubmit={useCallback(
+          (data: unknown, event: FormEvent<unknown>) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onSubmit(data);
+          },
+          [onSubmit]
+        )}
         onError={onError}
         idPrefix="rjsf"
       >

@@ -35,7 +35,9 @@ export const createConnection = async (
 
   const realm = sourceTypeToRealm(sourceType);
 
-  if (lake.connections?.find((c) => c.source === sourceType)) {
+  if (
+    lake.connections?.find((c) => c.realm === realm && c.source !== sourceType)
+  ) {
     throw badRequest(`Connection for type ${realm} already exists`);
   }
 
