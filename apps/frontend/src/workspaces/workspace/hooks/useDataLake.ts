@@ -29,14 +29,16 @@ const createDataLakeParser = once(() =>
           syncStatus: z
             .object({
               status: z.string(),
-              schedule: z.any(),
+              schedule: z.any().optional(),
               lastSyncStartedAt: z.number(),
-              failure: z.object({
-                failedAt: z.number().int(),
-                failureOrigin: z.string(),
-                failureType: z.string(),
-                message: z.string(),
-              }),
+              failure: z
+                .object({
+                  failedAt: z.number().int(),
+                  failureOrigin: z.string(),
+                  failureType: z.string(),
+                  message: z.string(),
+                })
+                .optional(),
             })
             .optional(),
         })

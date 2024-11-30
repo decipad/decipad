@@ -53,11 +53,17 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
       setState('checking');
       await timeout(1000);
       await checkConnection(type);
+      toast.success(`Connection to ${type} created and successfully verified`);
       setState('checked');
       createdNewConnectionAction(type);
       setState('idle');
     },
-    [checkConnection, createDataLakeConnection, createdNewConnectionAction]
+    [
+      checkConnection,
+      createDataLakeConnection,
+      createdNewConnectionAction,
+      toast,
+    ]
   );
 
   if (isLoading || !conn) {

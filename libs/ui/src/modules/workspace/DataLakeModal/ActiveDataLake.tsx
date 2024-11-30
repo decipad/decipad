@@ -9,7 +9,7 @@ export interface DataLakeDataConnection {
   state: 'pending' | 'ready' | 'inactive';
   syncStatus?: {
     status: string;
-    schedule: any;
+    schedule?: any;
     lastSyncStartedAt: number;
     failure?: {
       failedAt: number;

@@ -10,7 +10,7 @@ import { useParams } from 'react-router-dom';
 interface DataLakeModalProps {
   closeAction: () => void;
   workspaceId: string;
-  editedNewConnectionAction: (type: string) => unknown;
+  editedConnectionAction: (type: string) => unknown;
 }
 
 type ConnectionState = 'idle' | 'updating' | 'checking' | 'checked';
@@ -18,7 +18,7 @@ type ConnectionState = 'idle' | 'updating' | 'checking' | 'checked';
 export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
-  editedNewConnectionAction,
+  editedConnectionAction,
 }) => {
   const { connType } = useParams();
   console.log('connType', connType);
@@ -50,11 +50,12 @@ export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
       await updateDataLakeConnection(type, config);
       setState('checking');
       await checkConnection(type);
+      toast.success(`Connection to ${type} updated and successfully verified`);
       setState('checked');
-      editedNewConnectionAction(type);
+      editedConnectionAction(type);
       setState('idle');
     },
-    [checkConnection, updateDataLakeConnection, editedNewConnectionAction]
+    [updateDataLakeConnection, checkConnection, toast, editedConnectionAction]
   );
 
   if (isLoading || !conn) {

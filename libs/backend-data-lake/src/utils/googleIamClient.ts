@@ -160,15 +160,12 @@ class IAMRootClient extends Service {
 
     console.warn('current data set policy:', currentPolicy);
 
-    const expectedBindings = [
-      {
-        role: `OWNER`,
-        userByEmail: `${serviceAccount.email}`,
-      },
-    ];
-
-    const hasExpectedBindings = expectedBindings.every((expectedBinding) =>
-      currentPolicy.some((binding) => dequal(binding, expectedBinding))
+    const expectedBinding = {
+      role: `READER`,
+      userByEmail: `${serviceAccount.email}`,
+    };
+    const hasExpectedBindings = currentPolicy.some((binding) =>
+      dequal(binding, expectedBinding)
     );
 
     if (hasExpectedBindings) {
@@ -178,12 +175,12 @@ class IAMRootClient extends Service {
 
     console.warn('creating binding');
 
-    const policy = [...currentPolicy, ...expectedBindings];
+    const newPolicy = [...currentPolicy, expectedBinding];
 
-    console.warn('setting policy for data set', dataSetId, policy);
-    this.setDataSetPolicy(dataSetId, policy);
-    console.warn('SUCCESS insetting policy for data set', dataSetId, policy);
-    return policy;
+    console.warn('setting policy for data set', dataSetId, newPolicy);
+    this.setDataSetPolicy(dataSetId, newPolicy);
+    console.warn('SUCCESS insetting policy for data set', dataSetId, newPolicy);
+    return newPolicy;
   }
 
   async ensureJobCreationAccessPolicy(serviceAccount: ServiceAccount) {

@@ -3,7 +3,7 @@ import { airbyteClient } from './airByteClient';
 import { dataLakeId } from '../utils/dataLakeId';
 import { notAcceptable } from '@hapi/boom';
 import { getDefined } from '@decipad/utils';
-import { parseBigQueryCredentials } from '../utils/parseBigQueryCredentials';
+import { datalake } from '@decipad/backend-config';
 
 const findWorkspaceLoadDestination = async (
   expectedDestinationName: string
@@ -61,7 +61,7 @@ const createDestination = async (
     throw notAcceptable('Data lake is not ready');
   }
   const client = airbyteClient();
-  const creds = parseBigQueryCredentials(getDefined(lake.credentials), true);
+  const creds = datalake().rootCredentials;
   return client.createDestination({
     name: expectedDestinationName,
     destinationDefinitionId: getDefined(

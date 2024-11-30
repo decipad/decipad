@@ -461,7 +461,7 @@ const Workspace: FC = () => {
                     navigate(currentWorkspaceRoute.dataLake({}).$)
                   }
                   workspaceId={currentWorkspace.id}
-                  editedNewConnectionAction={async () =>
+                  editedConnectionAction={async () =>
                     navigate(currentWorkspaceRoute.dataLake({}).$)
                   }
                 />
