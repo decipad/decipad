@@ -36,12 +36,18 @@ const dataLakeConnectionStyles = css({
   gap: '12px',
 });
 
+const iconStyles = css({
+  width: '24px',
+  height: '24px',
+});
+
 export const DataLakeConnection: FC<DataLakeConnectionProps> = ({
   connection,
   editAction,
 }) => {
   return (
     <div css={dataLakeConnectionStyles}>
+      <img css={iconStyles} alt={connection.source} src={connection.icon} />
       <h3 css={h2}>{connection.source}</h3>
       <h2 css={p12Bold}>{connection.realm}</h2>
       <p css={[p12Regular, connectionStateColors[connection.state]]}>

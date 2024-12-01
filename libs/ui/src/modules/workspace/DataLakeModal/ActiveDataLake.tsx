@@ -2,11 +2,13 @@ import { ModalTitle } from '../../../shared/molecules/Modal/styles';
 import { FC } from 'react';
 import { DataLakeConnection } from './DataLakeConnection';
 import { NewDataLakeConnection } from './NewDataLakeConnection';
+import { css } from '@emotion/react';
 
 export interface DataLakeDataConnection {
   realm: string;
   source: string;
   state: 'pending' | 'ready' | 'inactive';
+  icon: string;
   syncStatus?: {
     status: string;
     schedule?: any;
@@ -28,6 +30,12 @@ export interface DataLakePossibleDataConnection {
   configSchema: Record<string, unknown>;
   configInstructionsMarkdown: string;
 }
+
+const availableConnectionsStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  marginTop: '12px',
+});
 
 export interface ActiveDataLakeProps {
   dataLake: {
@@ -65,7 +73,7 @@ export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
       ) : null}
 
       {availableConnections?.length ? (
-        <>
+        <div css={availableConnectionsStyles}>
           <ModalTitle>Add a connection</ModalTitle>
           {availableConnections?.map((conn) => (
             <NewDataLakeConnection
@@ -74,7 +82,7 @@ export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
               newConnectionAction={newConnectionAction}
             />
           ))}
-        </>
+        </div>
       ) : null}
     </>
   );

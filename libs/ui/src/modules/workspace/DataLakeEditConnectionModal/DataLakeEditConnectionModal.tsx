@@ -1,4 +1,4 @@
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useRef, useState } from 'react';
 import { Remark } from 'react-remark';
 import { css } from '@emotion/react';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSch
 import { Button } from '../../../shared/atoms/Button/Button';
 import { cssVar } from '../../../primitives';
 import { once } from '@decipad/utils';
+import Form from '@rjsf/core';
 
 export interface EditDataLakeConnectionProps {
   connection: DataLakePossibleDataConnection;

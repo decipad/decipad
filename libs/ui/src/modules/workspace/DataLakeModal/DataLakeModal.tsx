@@ -1,6 +1,5 @@
-import styled from '@emotion/styled';
 import { Button, Modal } from '../../../shared';
-import { cssVar, p12Regular } from '../../../primitives';
+import { p12Regular } from '../../../primitives';
 import { FC, useCallback, useState } from 'react';
 import { DataLake, DataLakeProps } from './DataLake';
 import { ErrorMessage } from '../../editor/ErrorMessage/ErrorMessage';
@@ -32,7 +31,9 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
           }
         }, [createDataLakeAction])}
       >
-        {creating ? 'Creating...' : 'Create Data Lake'}
+        {creating
+          ? 'Creating a Data Lake for this workspace...'
+          : 'Create Data Lake'}
       </Button>
     </div>
   );
@@ -47,8 +48,8 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   editConnectionAction,
 }) => {
   return (
-    <Modal title="Data lake settings" defaultOpen={true} onClose={closeAction}>
-      <ModalWrapper>
+    <Modal title="Data Lake settings" defaultOpen={true} onClose={closeAction}>
+      <>
         {error ? (
           <ErrorMessage error={error} />
         ) : dataLake ? (
@@ -60,13 +61,7 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
         ) : (
           <CreateDataLake createDataLakeAction={createDataLakeAction} />
         )}
-      </ModalWrapper>
+      </>
     </Modal>
   );
 };
-
-const ModalWrapper = styled.div({
-  borderRadius: '12px',
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  padding: '20px',
-});

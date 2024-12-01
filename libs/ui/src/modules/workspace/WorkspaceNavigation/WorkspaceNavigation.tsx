@@ -185,7 +185,7 @@ export const WorkspaceNavigation = ({
               <Styled.IconWrapper>
                 <Database />
               </Styled.IconWrapper>
-              <Styled.TextWrapper>Data lake settings</Styled.TextWrapper>
+              <Styled.TextWrapper>Data Lake settings</Styled.TextWrapper>
             </Styled.ItemWrapper>
           </NavigationItem>
         )}

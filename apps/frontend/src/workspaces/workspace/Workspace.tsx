@@ -442,9 +442,11 @@ const Workspace: FC = () => {
                     navigate(currentWorkspaceRoute.dataLake({}).$)
                   }
                   workspaceId={currentWorkspace.id}
-                  createdNewConnectionAction={async () =>
-                    navigate(currentWorkspaceRoute.dataLake({}).$)
-                  }
+                  createdNewConnectionAction={async () => {
+                    // eslint-disable-next-line no-console
+                    console.log('createdNewConnectionAction');
+                    navigate(currentWorkspaceRoute.dataLake({}).$);
+                  }}
                 />
               </LazyRoute>
             }
@@ -461,9 +463,11 @@ const Workspace: FC = () => {
                     navigate(currentWorkspaceRoute.dataLake({}).$)
                   }
                   workspaceId={currentWorkspace.id}
-                  editedConnectionAction={async () =>
-                    navigate(currentWorkspaceRoute.dataLake({}).$)
-                  }
+                  editedConnectionAction={async () => {
+                    // eslint-disable-next-line no-console
+                    console.log('editedConnectionAction');
+                    navigate(currentWorkspaceRoute.dataLake({}).$);
+                  }}
                 />
               </LazyRoute>
             }
