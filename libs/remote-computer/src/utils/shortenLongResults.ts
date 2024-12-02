@@ -1,6 +1,6 @@
 import { NotebookResults } from '@decipad/computer-interfaces';
 import { Result } from '..';
-import { isLonger } from '@decipad/generator-utils';
+import { slice } from '@decipad/generator-utils';
 
 type MutableNotebookResults = {
   -readonly [K in keyof NotebookResults]: {
@@ -8,7 +8,9 @@ type MutableNotebookResults = {
   };
 };
 
-export const filterLongResult =
+export const LONG_COLUMN_SHORTENED_LENGTH = 20;
+
+export const shortenLongResults =
   (lengthLimit: number) =>
   async (results: NotebookResults): Promise<NotebookResults> => {
     const filteredResults: MutableNotebookResults = { blockResults: {} };
@@ -27,15 +29,25 @@ export const filterLongResult =
         continue;
       }
 
-      const columnResult = result.result as Result.Result<'column'>;
+      const { type, value, ...rest } = result.result as Result.Result<'column'>;
 
-      // eslint-disable-next-line no-await-in-loop
-      if (await isLonger(columnResult.value(), lengthLimit)) {
-        continue;
-      }
+      const shortenedColumnResult: Result.Result<'column'> = {
+        ...rest,
+        type,
+        value: (start, end) =>
+          slice(
+            value(),
+            start ?? 0,
+            end == null ? lengthLimit : Math.min(lengthLimit, end)
+          ),
+      };
 
-      filteredResults.blockResults[id] = result;
+      filteredResults.blockResults[id] = {
+        ...result,
+        result: shortenedColumnResult as Result.Result,
+      };
     }
 
     return filteredResults;
   };
+

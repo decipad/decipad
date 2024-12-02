@@ -1,13 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable func-names */
 import { it, expect } from 'vitest';
-import { filterLongResult } from './filterLongResults';
+import {
+  LONG_COLUMN_SHORTENED_LENGTH,
+  shortenLongResults,
+} from './shortenLongResults';
 import { NotebookResults, Result, buildResult } from '..';
 import { N } from '@decipad/number';
 import omit from 'lodash/omit';
+import { count } from '@decipad/generator-utils';
 
-const TEST_LIMIT = 10;
-const filterResults = filterLongResult(TEST_LIMIT);
+const shortenResults = shortenLongResults(LONG_COLUMN_SHORTENED_LENGTH);
 
 it('returns all results if none are columns', async () => {
   const smallResults: NotebookResults = {
@@ -39,7 +42,7 @@ it('returns all results if none are columns', async () => {
     },
   };
 
-  await expect(filterResults(smallResults)).resolves.toMatchObject(
+  await expect(shortenResults(smallResults)).resolves.toMatchObject(
     smallResults
   );
 });
@@ -58,7 +61,7 @@ it('returns all results if none are long enough', async () => {
             indexedBy: null,
             atParentIndex: null,
           },
-          async function* () {
+          async function* value() {
             yield N(1);
             yield N(2);
             yield N(3);
@@ -68,9 +71,29 @@ it('returns all results if none are long enough', async () => {
     },
   };
 
-  await expect(filterResults(smallResults)).resolves.toMatchObject(
-    smallResults
-  );
+  await expect(shortenResults(smallResults)).resolves.toMatchInlineSnapshot(`
+    {
+      "blockResults": {
+        "id1": {
+          "epoch": 0n,
+          "id": "id1",
+          "result": {
+            "meta": undefined,
+            "type": {
+              "atParentIndex": null,
+              "cellType": {
+                "kind": "number",
+              },
+              "indexedBy": null,
+              "kind": "column",
+            },
+            "value": [Function],
+          },
+          "type": "computer-result",
+        },
+      },
+    }
+  `);
 });
 
 it('filters out longer columns', async () => {
@@ -97,56 +120,13 @@ it('filters out longer columns', async () => {
     },
   };
 
-  await expect(filterResults(smallResults)).resolves.toEqual({
-    blockResults: {},
-  });
+  const { blockResults } = await shortenResults(smallResults);
+  expect(Object.keys(blockResults)).toHaveLength(1);
+
+  const length = await count(
+    (blockResults.id1.result! as Result.Result<'column'>).value()
+  );
+
+  expect(length).toBe(LONG_COLUMN_SHORTENED_LENGTH);
 });
 
-it('filters out longer columns, marginal test', async () => {
-  const smallResults: NotebookResults = {
-    blockResults: {
-      id1: {
-        id: 'id1',
-        type: 'computer-result',
-        epoch: 0n,
-        result: buildResult(
-          {
-            kind: 'column',
-            cellType: { kind: 'number' },
-            indexedBy: null,
-            atParentIndex: null,
-          },
-          async function* () {
-            for (let i = 0; i < TEST_LIMIT + 1; i++) {
-              yield N(1);
-            }
-          }
-        ) as Result.Result,
-      },
-      id2: {
-        id: 'id2',
-        type: 'computer-result',
-        epoch: 0n,
-        result: buildResult(
-          {
-            kind: 'column',
-            cellType: { kind: 'number' },
-            indexedBy: null,
-            atParentIndex: null,
-          },
-          async function* () {
-            for (let i = 0; i < TEST_LIMIT - 1; i++) {
-              yield N(1);
-            }
-          }
-        ) as Result.Result,
-      },
-    },
-  };
-
-  const filteredResult: NotebookResults = {
-    blockResults: omit(smallResults.blockResults, 'id1') as any,
-  };
-
-  await expect(filterResults(smallResults)).resolves.toEqual(filteredResult);
-});
