@@ -1,6 +1,6 @@
 {
   "sourceType": "harvest",
-  "realm": "crm",
+  "realm": "timetracking",
   "displayName": "Harvest",
   "description": "Harvest is a time tracking and invoicing platform that allows you to track your time and generate invoices.",
   "icon": "https://connectors.airbyte.com/files/metadata/airbyte/source-harvest/latest/icon.svg",

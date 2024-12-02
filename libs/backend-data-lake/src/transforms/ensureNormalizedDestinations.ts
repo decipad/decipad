@@ -34,18 +34,19 @@ export const ensureNormalizedDestinations = async (
     );
 
     try {
-      await client.query(
-        `SELECT ${targetTable.columns
-          .map((col) => col.name)
-          .join(', ')} from ${getTargetTableName(
-          workspaceId,
-          getRealm(realm),
-          targetTable.tableName
-        )} LIMIT 1`
-      );
+      const query = `SELECT ${targetTable.columns
+        .map((col) => col.name)
+        .join(', ')} from ${getTargetTableName(
+        workspaceId,
+        getRealm(realm),
+        targetTable.tableName
+      )} LIMIT 1`;
+      console.log('Checking if table exists', query);
+      await client.query(query);
       console.log('Table exists and contains all columns', fullTargetTableName);
       continue;
     } catch (error) {
+      console.error('Caught error while checking if table exists', error);
       console.warn('Table or columns not found, going to create it');
     }
 

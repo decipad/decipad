@@ -56,30 +56,8 @@ export const ensureNormalizedDestinationTable = async (
   const connection = await googleBigQueryRootClient();
   const targetTableName = getTargetTableName(workspaceId, realm, entityName);
 
-  let exists = false;
-  try {
-    // check whether the target table exists using connection
-    const [targetTableExists] = await connection.query(
-      `SELECT 1 FROM ${targetTableName} LIMIT 1`
-    );
-    if (targetTableExists) {
-      exists = true;
-    }
-  } catch (error) {
-    if ((error as Error & { code: number }).code === 404) {
-      console.warn('Table does not exist');
-    } else {
-      console.error('Caught error while checking if table exists', error);
-      throw error;
-    }
-  }
-  if (exists) {
-    // drop it
-    console.warn(`Dropping materialized view ${targetTableName}`);
-    await connection.query(
-      `DROP MATERIALIZED VIEW IF EXISTS ${targetTableName}`
-    );
-  }
+  console.warn(`Dropping materialized view ${targetTableName}`);
+  await connection.query(`DROP MATERIALIZED VIEW IF EXISTS ${targetTableName}`);
   return createNormalizedTable(
     connection,
     workspaceId,
