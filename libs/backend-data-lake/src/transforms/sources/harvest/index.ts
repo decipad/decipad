@@ -6,6 +6,7 @@ import userProjectAssignments from './user_project_assignments.sql?raw';
 import tasks from './tasks.sql?raw';
 import timeEntries from './time_entries.sql?raw';
 import invoices from './invoices.sql?raw';
+import invoiceLineItems from './invoice_line_items.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -635,6 +636,54 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'invoice_line_items',
+      description: 'invoice line items',
+      columns: [
+        {
+          name: 'InvoiceId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the invoice',
+        },
+        {
+          name: 'ProjectId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the project',
+        },
+        {
+          name: 'Kind',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The kind of the invoice line item',
+        },
+        {
+          name: 'Description',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The description of the invoice line item',
+        },
+        {
+          name: 'Quantity',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The quantity of the invoice line item',
+        },
+        {
+          name: 'UnitPrice',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The unit price of the invoice line item',
+        },
+        {
+          name: 'Amount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the invoice line item',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -658,6 +707,9 @@ export const harvest: SourceTransform = {
       }
       case 'invoices': {
         return invoices;
+      }
+      case 'invoice_line_items': {
+        return invoiceLineItems;
       }
     }
     throw new Error(

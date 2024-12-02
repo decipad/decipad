@@ -12,7 +12,7 @@ SELECT
   period_end as PeriodEnd,
   amount as Amount,
   due_amount as DueAmount,
-  tax_amount as TaxAmount,
+  tax_amount + tax2_amount as TaxAmount,
   due_date as DueDate,
   sent_at as SentAt,
   paid_at as PaidAt,
