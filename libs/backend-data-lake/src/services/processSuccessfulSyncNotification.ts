@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { parseConnectionName } from '../utils/parseConnectionName';
 import { ensureNormalizedDestinations } from '../transforms/ensureNormalizedDestinations';
 import { parsing } from '../utils/parsing';
+import { getExtractSourceDef } from '../extract-load/sources/getExtractSourceDef';
+import { getSource } from '../types';
 
 const webhookSuccessfulSyncDataParser = parsing(
   z.object({
@@ -23,7 +25,8 @@ export const processSuccessfulSyncNotification = async (
 
   console.warn('processSuccessfulSyncNotification', connection);
 
-  const [workspaceId, realm, provider] = parseConnectionName(connection.name);
+  const [workspaceId, provider] = parseConnectionName(connection.name);
+  const { realm } = getExtractSourceDef(getSource(provider));
 
   console.warn(
     'processSuccessfulSyncNotification: connection name',

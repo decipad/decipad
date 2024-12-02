@@ -118,12 +118,12 @@ export const routes = (): Route[] => [
       const { secret } = req.queryStringParameters ?? {};
       if (typeof secret !== 'string') {
         // we throw an internal error so that we get notified, because this would signal a problem with the webhook configuration
-        throw new Error('Invalid secret');
+        throw badRequest('No secret');
       }
 
       // validate if the secret is correct
       if (secret !== datalake().webhookSecret) {
-        throw new Error('Invalid secret');
+        throw badRequest('Invalid secret');
       }
 
       const body = await parseBody(req);

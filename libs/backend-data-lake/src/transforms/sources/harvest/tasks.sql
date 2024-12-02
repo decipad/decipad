@@ -1,5 +1,5 @@
 SELECT
-  id as Id,
+  CAST(id AS STRING) as Id,
   name as Name,
   is_active as IsActive,
   is_default as IsDefault,

@@ -4,7 +4,6 @@ import { dataLakeId } from '../utils/dataLakeId';
 import { notFound } from '@hapi/boom';
 import { getSourceTransform } from './sources/getSourceTransform';
 import { getTargetTableName } from '../utils/getTargetTableName';
-import { getBigQueryTableNamePrefix } from '../utils/getBigQueryTableNamePrefix';
 import { ensureNormalizedDestinationTable } from './ensureNormalizedDestinationTable';
 import { getRealm } from '../types';
 import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
@@ -34,41 +33,29 @@ export const ensureNormalizedDestinations = async (
       targetTable.tableName
     );
 
-    const [res] = await client.query(
-      `SELECT column_name, data_type, is_nullable from ${getBigQueryTableNamePrefix(
-        workspaceId
-      )}.INFORMATION_SCHEMA.COLUMNS WHERE table_name = '${fullTargetTableName}'`
-    );
+    try {
+      await client.query(
+        `SELECT ${targetTable.columns
+          .map((col) => col.name)
+          .join(', ')} from ${getTargetTableName(
+          workspaceId,
+          getRealm(realm),
+          targetTable.tableName
+        )} LIMIT 1`
+      );
+      console.log('Table exists and contains all columns', fullTargetTableName);
+      continue;
+    } catch (error) {
+      console.warn('Table or columns not found, going to create it');
+    }
 
     // now, we need to ensure that every column in targetTable.columns exists in res
-    let needsUpdate = false;
-    for (const column of targetTable.columns) {
-      const columnExists = res.find((c) => c.column_name === column.name);
-      if (!columnExists) {
-        needsUpdate = true;
-        break;
-      }
-      if (columnExists.data_type !== column.type) {
-        needsUpdate = true;
-        break;
-      }
-      if (columnExists.is_nullable !== column.isNullable) {
-        needsUpdate = true;
-        break;
-      }
-    }
-    if (needsUpdate) {
-      // we need to update the table
-      await ensureNormalizedDestinationTable(
-        workspaceId,
-        sourceTransform.realm,
-        sourceTransform.source,
-        targetTable.tableName
-      );
-    } else {
-      console.warn(
-        `Target table ${fullTargetTableName} exists and has all the necessary column defs`
-      );
-    }
+    // we need to update the table
+    await ensureNormalizedDestinationTable(
+      workspaceId,
+      sourceTransform.realm,
+      sourceTransform.source,
+      targetTable.tableName
+    );
   }
 };

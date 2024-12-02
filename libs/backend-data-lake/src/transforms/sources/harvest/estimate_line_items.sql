@@ -1,9 +1,9 @@
 SELECT
-  id as EstimateId,
-  line_items.project.id as ProjectId,
-  line_items.kind.name as Kind,
-  line_items.description as Description,
-  line_items.quantity as Quantity,
-  line_items.unit_price as UnitPrice,
-  line_items.amount as Amount,
+  CAST(id AS STRING) as EstimateId,
+  CAST(JSON_VALUE(line_items.project.id) as STRING) as ProjectId,
+  JSON_VALUE(line_items.kind.name) as Kind,
+  JSON_VALUE(line_items.description) as Description,
+  JSON_VALUE(line_items.quantity) as Quantity,
+  JSON_VALUE(line_items.unit_price) as UnitPrice,
+  JSON_VALUE(line_items.amount) as Amount,
 FROM {{estimates}}

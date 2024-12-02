@@ -216,7 +216,7 @@ export const harvest: SourceTransform = {
           description: 'The hourly rate of the project',
         },
         {
-          name: 'BudgetHours',
+          name: 'HoursBudget',
           type: 'FLOAT',
           isNullable: true,
           description: 'The budget of the project in hours',
@@ -228,7 +228,7 @@ export const harvest: SourceTransform = {
           description: 'The budget method of the project',
         },
         {
-          name: 'BudgetCost',
+          name: 'CostBudget',
           type: 'FLOAT',
           isNullable: true,
           description: 'The budget of the project in money',
@@ -240,14 +240,14 @@ export const harvest: SourceTransform = {
           description: 'The fee of the project',
         },
         {
-          name: 'StartsAt',
-          type: 'TIMESTAMP',
+          name: 'StartsOn',
+          type: 'DATE',
           isNullable: true,
           description: 'The start date of the project',
         },
         {
-          name: 'EndsAt',
-          type: 'TIMESTAMP',
+          name: 'EndsOn',
+          type: 'DATE',
           isNullable: true,
           description: 'The end date of the project',
         },

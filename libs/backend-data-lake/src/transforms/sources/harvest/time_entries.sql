@@ -1,11 +1,11 @@
 SELECT
-  id as Id,
-  user.id as UserId,
-  project.id as ProjectId,
-  task.id as TaskId,
+  CAST(id AS STRING) as Id,
+  CAST(JSON_VALUE(user.id) as STRING) as UserId,
+  CAST(JSON_VALUE(project.id) as STRING) as ProjectId,
+  CAST(JSON_VALUE(task.id) as STRING) as TaskId,
   spent_date as SpentDate,
-  user_assignment.id as UserProjectAssignmentId,
-  client.id as ClientId,
+  CAST(JSON_VALUE(user_assignment.id) as STRING) as UserProjectAssignmentId,
+  CAST(JSON_VALUE(client.id) as STRING) as ClientId,
   hours as Hours,
   rounded_hours as RoundedHours,
   started_time as StartedTime,
@@ -18,8 +18,7 @@ SELECT
   is_locked as IsLocked,
   is_closed as IsClosed,
   is_billed as IsBilled,
-  invoice.id as InvoiceId,
+  CAST(JSON_VALUE(invoice.id) as STRING) as InvoiceId,
   created_at as CreatedAt,
   updated_at as UpdatedAt,
-  hours as Hours
   FROM {{time_entries}}

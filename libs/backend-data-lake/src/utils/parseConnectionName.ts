@@ -1,15 +1,17 @@
+import { badRequest } from '@hapi/boom';
+
 export const parseConnectionName = (
   name: string
-): [workspaceId: string, realm: string, provider: string] => {
-  const parts = name
-    .split('/')
-    .filter(Boolean)
-    .map((p) => decodeURIComponent(p));
-
-  const [workspaceId, realm, provider] = parts;
-  if (!workspaceId || !realm || !provider) {
-    throw new Error(`Invalid connection name ${name}`);
+): [workspaceId: string, provider: string] => {
+  const parts = name.match(/^c_(.+)_(.+)$/);
+  if (!parts) {
+    throw badRequest(`Invalid connection name ${name}`);
   }
 
-  return [workspaceId, realm, provider];
+  const [, workspaceId, provider] = parts;
+  if (!workspaceId || !provider) {
+    throw badRequest(`Invalid connection name ${name}`);
+  }
+
+  return [workspaceId, provider];
 };

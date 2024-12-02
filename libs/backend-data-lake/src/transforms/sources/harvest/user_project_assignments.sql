@@ -1,7 +1,7 @@
 SELECT
-  id as Id,
-  user.id as UserId,
-  project.id as ProjectId,
+  CAST(id AS STRING) as Id,
+  CAST(JSON_VALUE(user.id) AS STRING) as UserId,
+  CAST(JSON_VALUE(project.id) AS STRING) as ProjectId,
   is_active as IsActive,
   is_project_manager as IsProjectManager,
   use_default_rates as UseDefaultRates,

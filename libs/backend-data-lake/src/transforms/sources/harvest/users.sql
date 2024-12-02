@@ -1,9 +1,9 @@
 SELECT
-  id as Id,
+  CAST(id AS STRING) as Id,
   first_name as FirstName,
   last_name as LastName,
   email as Email,
-  time_zone as TimeZone,
+  timezone as TimeZone,
   is_contractor as IsContractor,
   is_active as IsActive,
   roles as Roles,

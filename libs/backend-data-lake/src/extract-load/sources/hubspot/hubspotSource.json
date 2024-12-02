@@ -1,5 +1,6 @@
 {
   "sourceType": "hubspot",
+  "realm": "timetracking",
   "displayName": "Hubspot",
   "description": "Hubspot is a CRM platform that allows you to manage your customer relationships and sales pipeline.",
   "icon": "https://connectors.airbyte.com/files/metadata/airbyte/source-hubspot/latest/icon.svg",

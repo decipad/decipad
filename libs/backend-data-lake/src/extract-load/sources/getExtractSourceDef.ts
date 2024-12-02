@@ -7,6 +7,7 @@ import { once } from '@decipad/utils';
 const sourceDefParser = once(() =>
   z.object({
     sourceType: z.string(),
+    realm: z.string(),
     displayName: z.string(),
     description: z.string(),
     icon: z.string(),

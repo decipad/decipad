@@ -1,5 +1,5 @@
 SELECT
-  id as Id,
+  CAST(id AS STRING) as Id,
   name as Name,
   is_active as IsActive,
   unit_name as UnitName,

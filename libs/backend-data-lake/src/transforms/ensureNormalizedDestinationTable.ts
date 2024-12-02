@@ -32,11 +32,16 @@ const createNormalizedTable = async (
     fullSourceTableNames
   );
 
+  console.warn(
+    `Creating materialized view ${targetTableName} from ${transformSql}`
+  );
   try {
     await connection.query(
       `CREATE MATERIALIZED VIEW ${targetTableName} AS ${transformSql} `
     );
+    console.warn(`Created materialized view ${targetTableName}`);
   } catch (err) {
+    console.error('transformSql', transformSql);
     console.error('Caught error while creating materialized view', err);
     throw err;
   }
@@ -61,14 +66,19 @@ export const ensureNormalizedDestinationTable = async (
       exists = true;
     }
   } catch (error) {
-    console.error('Caught error while checking if table exists', error);
-    console.warn(
-      'Going to assume that this was because target table did not exist...'
-    );
+    if ((error as Error & { code: number }).code === 404) {
+      console.warn('Table does not exist');
+    } else {
+      console.error('Caught error while checking if table exists', error);
+      throw error;
+    }
   }
-  if (!exists) {
+  if (exists) {
     // drop it
-    await connection.query(`DROP VIEW IF EXISTS ${targetTableName}`);
+    console.warn(`Dropping materialized view ${targetTableName}`);
+    await connection.query(
+      `DROP MATERIALIZED VIEW IF EXISTS ${targetTableName}`
+    );
   }
   return createNormalizedTable(
     connection,
