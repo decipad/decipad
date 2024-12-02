@@ -9,6 +9,7 @@ import invoices from './invoices.sql?raw';
 import invoiceLineItems from './invoice_line_items.sql?raw';
 import estimates from './estimates.sql?raw';
 import estimateLineItems from './estimate_line_items.sql?raw';
+import expenseCategories from './expense_categories.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -22,6 +23,7 @@ export const harvest: SourceTransform = {
     'time_entries',
     'invoices',
     'estimates',
+    'expense_categories',
   ],
   targetTables: [
     {
@@ -832,6 +834,54 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'expense_categories',
+      description: 'expense categories',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the expense category',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the expense category',
+        },
+        {
+          name: 'IsActive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the expense category is active',
+        },
+        {
+          name: 'UnitName',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The unit name of the expense category',
+        },
+        {
+          name: 'UnitPrice',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The unit price of the expense category',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the expense category',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the expense category',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -864,6 +914,9 @@ export const harvest: SourceTransform = {
       }
       case 'estimate_line_items': {
         return estimateLineItems;
+      }
+      case 'expense_categories': {
+        return expenseCategories;
       }
     }
     throw new Error(
