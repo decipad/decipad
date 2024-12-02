@@ -28,7 +28,11 @@ import { elementFilters } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
 import DeciNumber from '@decipad/number';
-import { SerializedFilter } from 'libs/editor-types/src/integrations';
+import {
+  IntegrationBlock,
+  SerializedFilter,
+} from 'libs/editor-types/src/integrations';
+import { Path } from 'slate';
 
 export type DraftFilter = Partial<{
   id: string;
@@ -106,7 +110,10 @@ export const DraftFilterForm = ({
         })
         .forEach((block) => {
           const resultKind = block.result.type.kind;
-          const integrationName = computer.getSymbolDefinedInBlock(block.id);
+
+          const integrationName = (
+            controller.getEntryFromId(block.id) as [IntegrationBlock, Path]
+          )[0].children[0].text;
           if (
             integrationName &&
             (resultKind === 'table' || resultKind === 'materialized-table')
@@ -345,34 +352,30 @@ export const DraftFilterForm = ({
         noValueSelected={noValueSelected}
       >
         {tableResults.flatMap(({ varName, id, result }) => {
-          return result.type.columnNames
-            .map((colName) => {
-              const key = `${varName}.${colName}`;
-              const columnId = computer.getVarBlockId(key);
-              return [columnId, key, colName];
-            })
-            .filter(([columnId]) => columnId)
-            .map(([columnId, key, colName]) => {
-              return (
-                <MenuItem
-                  key={key}
-                  onSelect={() =>
-                    setDraftFilter((dFilter): DraftFilter => {
-                      return {
-                        ...dFilter,
-                        columnId,
-                        columnName: colName,
-                        integrationName: varName,
-                        integrationId: id,
-                      };
-                    })
-                  }
-                  selected={filter?.columnId === key}
-                >
-                  {varName}.{colName}
-                </MenuItem>
-              );
-            });
+          return result.type.columnNames.map((colName) => {
+            const key = `${varName}.${colName}`;
+            const columnId = `${id}--${colName}`;
+
+            return (
+              <MenuItem
+                key={key}
+                onSelect={() =>
+                  setDraftFilter((dFilter): DraftFilter => {
+                    return {
+                      ...dFilter,
+                      columnId,
+                      columnName: colName,
+                      integrationName: varName,
+                      integrationId: id,
+                    };
+                  })
+                }
+                selected={filter?.columnId === key}
+              >
+                {varName}.{colName}
+              </MenuItem>
+            );
+          });
         })}
       </DropdownField>
 
