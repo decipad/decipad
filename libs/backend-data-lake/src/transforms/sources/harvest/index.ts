@@ -5,7 +5,7 @@ import clients from './clients.sql?raw';
 export const harvest: SourceTransform = {
   realm: 'timetracking',
   source: 'harvest',
-  sourceTableNames: ['users', 'clients'],
+  sourceTableNames: ['users', 'clients', 'projects'],
   targetTables: [
     {
       tableName: 'users',
@@ -96,7 +96,7 @@ export const harvest: SourceTransform = {
     },
     {
       tableName: 'clients',
-      description: 'time-tracking system clients',
+      description: 'Clients we work for',
       columns: [
         {
           name: 'Id',
@@ -121,6 +121,114 @@ export const harvest: SourceTransform = {
           type: 'STRING',
           isNullable: true,
           description: 'The currency of the client',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the client',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the client',
+        },
+      ],
+    },
+    {
+      tableName: 'projects',
+      description: 'projects to track time against',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'ClientId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the project',
+        },
+        {
+          name: 'Code',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The code associated with the project',
+        },
+        {
+          name: 'IsActive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the project is active',
+        },
+        {
+          name: 'IsBillable',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the project is billable',
+        },
+        {
+          name: 'IsFixedFee',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the project is fixed fee',
+        },
+        {
+          name: 'BillBy',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The billing method of the project',
+        },
+        {
+          name: 'HourlyRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The hourly rate of the project',
+        },
+        {
+          name: 'BudgetHours',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The budget of the project in hours',
+        },
+        {
+          name: 'BudgetBy',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The budget method of the project',
+        },
+        {
+          name: 'BudgetCost',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The budget of the project in money',
+        },
+        {
+          name: 'Fee',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The fee of the project',
+        },
+        {
+          name: 'StartsAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The start date of the project',
+        },
+        {
+          name: 'EndsAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The end date of the project',
         },
         {
           name: 'CreatedAt',
