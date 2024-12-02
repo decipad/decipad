@@ -26,6 +26,20 @@ export const shortenLongResults =
       }
 
       if (result.result.type.kind === 'table') {
+        const { type, value, ...rest } =
+          result.result as Result.Result<'table'>;
+
+        const shortenedColumnResult: Result.Result<'table'> = {
+          ...rest,
+          type,
+          value: value.map((v) => () => slice(v(), 0, lengthLimit)),
+        };
+
+        filteredResults.blockResults[id] = {
+          ...result,
+          result: shortenedColumnResult as Result.Result,
+        };
+
         continue;
       }
 

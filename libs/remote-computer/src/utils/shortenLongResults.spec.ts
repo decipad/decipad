@@ -96,7 +96,7 @@ it('returns all results if none are long enough', async () => {
   `);
 });
 
-it('filters out longer columns', async () => {
+it('shortens longer columns', async () => {
   const smallResults: NotebookResults = {
     blockResults: {
       id1: {
@@ -128,5 +128,49 @@ it('filters out longer columns', async () => {
   );
 
   expect(length).toBe(LONG_COLUMN_SHORTENED_LENGTH);
+});
+
+it('shortens table results', async () => {
+  const smallResults: NotebookResults = {
+    blockResults: {
+      id1: {
+        id: 'id1',
+        type: 'computer-result',
+        epoch: 0n,
+        result: buildResult(
+          {
+            kind: 'table',
+            columnNames: ['col1', 'col2'],
+            indexName: 'col1',
+            columnTypes: [{ kind: 'number' }, { kind: 'number' }],
+          },
+          [
+            async function* () {
+              while (true) {
+                yield N(1);
+              }
+            },
+            async function* () {
+              while (true) {
+                yield N(1);
+              }
+            },
+          ]
+        ) as Result.Result,
+      },
+    },
+  };
+
+  const { blockResults } = await shortenResults(smallResults);
+  expect(Object.keys(blockResults)).toHaveLength(1);
+
+  const tableResult = blockResults.id1.result! as Result.Result<'table'>;
+
+  await expect(
+    Promise.all([count(tableResult.value[0]()), count(tableResult.value[1]())])
+  ).resolves.toStrictEqual([
+    LONG_COLUMN_SHORTENED_LENGTH,
+    LONG_COLUMN_SHORTENED_LENGTH,
+  ]);
 });
 
