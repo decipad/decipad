@@ -3,11 +3,18 @@ import users from './users.sql?raw';
 import clients from './clients.sql?raw';
 import projects from './projects.sql?raw';
 import userProjectAssignments from './user_project_assignments.sql?raw';
+import tasks from './tasks.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
   source: 'harvest',
-  sourceTableNames: ['users', 'clients', 'projects', 'user_assignments'],
+  sourceTableNames: [
+    'users',
+    'clients',
+    'projects',
+    'user_assignments',
+    'tasks',
+  ],
   targetTables: [
     {
       tableName: 'users',
@@ -308,6 +315,60 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'tasks',
+      description: 'tasks to track time against',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the task',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the task',
+        },
+        {
+          name: 'IsActive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the task is active',
+        },
+        {
+          name: 'IsDefault',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the task is the default task for the project',
+        },
+        {
+          name: 'BillableByDefault',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the task is billable by default',
+        },
+        {
+          name: 'DefaultHourlyRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The default hourly rate for the task',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the task',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the task',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -322,6 +383,9 @@ export const harvest: SourceTransform = {
       }
       case 'user_project_assignments': {
         return userProjectAssignments;
+      }
+      case 'tasks': {
+        return tasks;
       }
     }
     throw new Error(
