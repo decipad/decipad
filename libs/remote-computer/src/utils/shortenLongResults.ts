@@ -29,37 +29,43 @@ export const shortenLongResults =
         const { type, value, ...rest } =
           result.result as Result.Result<'table'>;
 
-        const shortenedColumnResult: Result.Result<'table'> = {
+        const shortenedTableResult: Result.Result<'table'> = {
           ...rest,
           type,
-          value: value.map((v) => () => slice(v(), 0, lengthLimit)),
+          value: value.map(
+            (v) => (start, end) =>
+              slice(
+                v(),
+                start ?? 0,
+                end == null ? lengthLimit : Math.min(lengthLimit, end)
+              )
+          ),
+        };
+
+        filteredResults.blockResults[id] = {
+          ...result,
+          result: shortenedTableResult as Result.Result,
+        };
+      } else {
+        const { type, value, ...rest } =
+          result.result as Result.Result<'column'>;
+
+        const shortenedColumnResult: Result.Result<'column'> = {
+          ...rest,
+          type,
+          value: (start, end) =>
+            slice(
+              value(),
+              start ?? 0,
+              end == null ? lengthLimit : Math.min(lengthLimit, end)
+            ),
         };
 
         filteredResults.blockResults[id] = {
           ...result,
           result: shortenedColumnResult as Result.Result,
         };
-
-        continue;
       }
-
-      const { type, value, ...rest } = result.result as Result.Result<'column'>;
-
-      const shortenedColumnResult: Result.Result<'column'> = {
-        ...rest,
-        type,
-        value: (start, end) =>
-          slice(
-            value(),
-            start ?? 0,
-            end == null ? lengthLimit : Math.min(lengthLimit, end)
-          ),
-      };
-
-      filteredResults.blockResults[id] = {
-        ...result,
-        result: shortenedColumnResult as Result.Result,
-      };
     }
 
     return filteredResults;
