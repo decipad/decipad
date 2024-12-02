@@ -12,12 +12,12 @@ import { encodeRemoteNotebookResults } from './encodeRemoteNotebookResults';
 import { PROTOCOL_VERSION } from '../constants';
 import { debug } from '../debug';
 import { resultsWithCachedIndicator } from '../utils/resultsWithCachedIndicator';
-import { filterLongResult } from '../utils/filterLongResults';
+import { shortenLongResults } from '../utils/shortenLongResults';
 
 const CACHE_RESULTS_DEBOUNCE_TIME_MS = 3000;
 
-const MAX_CACHE_COLUMN_LENGTH = 100;
-const filterResults = filterLongResult(MAX_CACHE_COLUMN_LENGTH);
+const MAX_CACHE_COLUMN_LENGTH = 20;
+const filterResults = shortenLongResults(MAX_CACHE_COLUMN_LENGTH);
 
 const testing = !!(process.env.VITEST_WORKER_ID ?? process.env.VITEST);
 

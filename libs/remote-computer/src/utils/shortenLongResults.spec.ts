@@ -7,7 +7,6 @@ import {
 } from './shortenLongResults';
 import { NotebookResults, Result, buildResult } from '..';
 import { N } from '@decipad/number';
-import omit from 'lodash/omit';
 import { count } from '@decipad/generator-utils';
 
 const shortenResults = shortenLongResults(LONG_COLUMN_SHORTENED_LENGTH);
@@ -173,4 +172,3 @@ it('shortens table results', async () => {
     LONG_COLUMN_SHORTENED_LENGTH,
   ]);
 });
-

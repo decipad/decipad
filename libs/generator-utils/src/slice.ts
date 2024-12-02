@@ -20,4 +20,3 @@ export const slice = async function* slice<T>(
     }
   }
 };
-
