@@ -447,7 +447,6 @@ export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
 export const GroupIconsWrapper = styled.div({
   backgroundColor: cssVar('backgroundHeavier'),
   gap: 2,
-  height: 32,
   display: 'flex',
   alignItems: 'center',
   borderRadius: 6,

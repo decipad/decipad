@@ -124,8 +124,9 @@ const args: ComponentProps<typeof NotebookTopbar> = {
     isDefaultSidebarOpen: false,
     onToggleAI: () => {},
     isAiOpen: false,
-    closeAllBars: () => {},
-    areAllBarsClosed: true,
+    closeSideBar: () => {},
+    isSidebarClosed: true,
+    isAnnotationsOpen: false,
   },
   authors: {
     adminName: 'Me',
