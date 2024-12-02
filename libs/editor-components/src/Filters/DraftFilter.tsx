@@ -111,9 +111,11 @@ export const DraftFilterForm = ({
         .forEach((block) => {
           const resultKind = block.result.type.kind;
 
-          const integrationName = (
-            controller.getEntryFromId(block.id) as [IntegrationBlock, Path]
-          )[0].children[0].text;
+          const entry = controller.getEntryFromId(block.id);
+          if (!entry || entry[0].type !== ELEMENT_INTEGRATION) {
+            return;
+          }
+          const integrationName = entry[0].children[0].text;
           if (
             integrationName &&
             (resultKind === 'table' || resultKind === 'materialized-table')
