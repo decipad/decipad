@@ -8,11 +8,11 @@ export const hubspot: SourceTransform = {
   targetTables: [
     {
       tableName: 'users',
-      description: 'CRM systemUsers',
+      description: 'CRM system users',
       columns: [
         {
           name: 'Id',
-          type: 'INTEGER',
+          type: 'STRING',
           isNullable: true,
           description: 'The ID of the user',
         },

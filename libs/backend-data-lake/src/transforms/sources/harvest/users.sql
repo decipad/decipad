@@ -1,0 +1,14 @@
+SELECT
+  id as Id,
+  first_name as FirstName,
+  last_name as LastName,
+  email as Email,
+  time_zone as TimeZone,
+  is_contractor as IsContractor,
+  is_active as IsActive,
+  roles as Roles,
+  weekly_capacity as WeeklyCapacity,
+  cost_rate as CostRate,
+  created_at as CreatedAt,
+  updated_at as UpdatedAt
+  FROM {{users}}
