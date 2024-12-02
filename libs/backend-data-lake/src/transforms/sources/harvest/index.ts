@@ -5,6 +5,7 @@ import projects from './projects.sql?raw';
 import userProjectAssignments from './user_project_assignments.sql?raw';
 import tasks from './tasks.sql?raw';
 import timeEntries from './time_entries.sql?raw';
+import invoices from './invoices.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -16,6 +17,7 @@ export const harvest: SourceTransform = {
     'user_assignments',
     'tasks',
     'time_entries',
+    'invoices',
   ],
   targetTables: [
     {
@@ -506,6 +508,133 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'invoices',
+      description: 'invoices',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the invoice',
+        },
+        {
+          name: 'Number',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The number of the invoice',
+        },
+        {
+          name: 'Subject',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The subject of the invoice',
+        },
+        {
+          name: 'IssueDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The issue date of the invoice',
+        },
+        {
+          name: 'State',
+          type: 'STRING',
+          isNullable: true,
+          description:
+            'The current state of the invoice: draft, open, paid, or closed',
+        },
+        {
+          name: 'ClientId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'EstimateId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the estimate',
+        },
+        {
+          name: 'RetainerId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the retainer',
+        },
+        {
+          name: 'CreatedByUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user who created the invoice',
+        },
+        {
+          name: 'PeriodStart',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The start date of the invoice period',
+        },
+        {
+          name: 'PeriodEnd',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The end date of the invoice period',
+        },
+        {
+          name: 'Amount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the invoice',
+        },
+        {
+          name: 'DueAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the invoice that is due',
+        },
+        {
+          name: 'TaxAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the invoice that is tax',
+        },
+        {
+          name: 'DueDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The due date of the invoice',
+        },
+        {
+          name: 'SentAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the invoice was sent',
+        },
+        {
+          name: 'PaidAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the invoice was paid',
+        },
+        {
+          name: 'ClosedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the invoice was closed',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the invoice',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the invoice',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -526,6 +655,9 @@ export const harvest: SourceTransform = {
       }
       case 'time_entries': {
         return timeEntries;
+      }
+      case 'invoices': {
+        return invoices;
       }
     }
     throw new Error(
