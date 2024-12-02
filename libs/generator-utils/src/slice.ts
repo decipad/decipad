@@ -15,6 +15,9 @@ export const slice = async function* slice<T>(
     n += 1;
     if (n >= start && n < end) {
       yield v;
+    } else {
+      return;
     }
   }
 };
+
