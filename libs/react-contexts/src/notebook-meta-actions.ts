@@ -85,11 +85,6 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           return sidebarComponent.type === 'ai';
         },
 
-        areAllbarsClosed() {
-          const { sidebarComponent } = get();
-          return sidebarComponent.type === 'closed';
-        },
-
         toggleSidebar(sidebarComponent) {
           const { sidebarComponent: currentComponent } = get();
           if (sidebarComponent.type === currentComponent.type) {

@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import {
-  brand500,
   componentCssVars,
   cssVar,
   p10Bold,
