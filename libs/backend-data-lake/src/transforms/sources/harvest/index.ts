@@ -4,7 +4,7 @@ import users from './users.sql?raw';
 export const harvest: SourceTransform = {
   realm: 'timetracking',
   source: 'harvest',
-  sourceTableNames: ['users'],
+  sourceTableNames: ['users', 'clients'],
   targetTables: [
     {
       tableName: 'users',
@@ -93,11 +93,56 @@ export const harvest: SourceTransform = {
         },
       ],
     },
-  ], // TODO: add target tables
+    {
+      tableName: 'clients',
+      description: 'time-tracking system clients',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the client',
+        },
+        {
+          name: 'IsActive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the client is active',
+        },
+        {
+          name: 'Currency',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The currency of the client',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the client',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the client',
+        },
+      ],
+    },
+  ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
       case 'users': {
         return users;
+      }
+      case 'clients': {
+        return clients;
       }
     }
     throw new Error(

@@ -9,6 +9,7 @@ SELECT
   roles as Roles,
   weekly_capacity as WeeklyCapacity,
   cost_rate as CostRate,
+  default_hourly_rate as DefaultHourlyRate,
   created_at as CreatedAt,
   updated_at as UpdatedAt
   FROM {{users}}
