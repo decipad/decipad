@@ -2,6 +2,7 @@ import { Buffer } from 'buffer';
 import { applyUpdate, mergeUpdates, Doc as YDoc } from 'yjs';
 import tables, { allPages } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
+import { getAllUpdates } from '@decipad/services/pad-content';
 import type { NotebookValue, RootDocument } from '@decipad/editor-types';
 import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
 
@@ -12,24 +13,6 @@ const isUpdateVoid = (update: Uint8Array): boolean =>
   update.length === 0 || update.every(isZero);
 const areUpdatesVoid = (updates: Uint8Array[]): boolean => {
   return updates.length < 1 || updates.every(isUpdateVoid);
-};
-
-const fetchUpdates = async (padId: string): Promise<Uint8Array[]> => {
-  const data = await tables();
-  const updates: Uint8Array[] = [];
-  for await (const docsyncUpdate of allPages(data.docsyncupdates, {
-    KeyConditionExpression: 'id = :id',
-    ExpressionAttributeValues: {
-      ':id': padId,
-    },
-    ConsistentRead: true,
-  })) {
-    if (docsyncUpdate && docsyncUpdate.data) {
-      updates.push(Buffer.from(docsyncUpdate.data, 'base64'));
-    }
-  }
-
-  return updates;
 };
 
 const fetchSnapshot = async (
@@ -61,7 +44,7 @@ const fetchSnapshot = async (
     // eslint-disable-next-line no-console
     console.warn(`Notebook with id ${padId} had no snapshot updates`);
     // notebook is public but snapshot hasn't been created (old publish version)
-    return fetchUpdates(`/pads/${padId}`);
+    return getAllUpdates(`/pads/${padId}`);
   }
   return updates;
 };
@@ -74,7 +57,7 @@ export const getNotebookInitialState = async (
 
   const updates = await (version
     ? fetchSnapshot(notebookId, version)
-    : fetchUpdates(id));
+    : getAllUpdates(id));
 
   return mergeUpdates(updates);
 };
