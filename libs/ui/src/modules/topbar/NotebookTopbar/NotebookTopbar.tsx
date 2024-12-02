@@ -101,7 +101,7 @@ const SidebarToggle: FC<TopbarActions> = ({
           onClick: onToggleSidebar,
           selected: isDefaultSidebarOpen,
           setWhiteBackgroundWhenSelected: true,
-          tooltip: 'Open annotations sidebar',
+          tooltip: 'Open default sidebar',
           testId: 'top-bar-sidebar',
         },
       ]}
