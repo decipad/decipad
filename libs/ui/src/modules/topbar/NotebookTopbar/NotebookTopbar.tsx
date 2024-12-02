@@ -9,6 +9,7 @@ import {
   Templates,
   ChevronLeft,
   ChevronRight,
+  Sparkles,
 } from '../../../icons';
 import {
   Button,
@@ -61,9 +62,31 @@ const Help: FC = () => (
   </div>
 );
 
+const AIToggle: FC<TopbarActions> = ({ onToggleAI, isAiOpen }) => (
+  <Styled.HiddenFromSmallScreens>
+    <SegmentButtons
+      variant="darker"
+      buttons={[
+        {
+          children: (
+            <Styled.SidebarToggleTrigger>
+              <Sparkles />
+            </Styled.SidebarToggleTrigger>
+          ),
+          onClick: onToggleAI,
+          selected: isAiOpen,
+          setWhiteBackgroundWhenSelected: true,
+          tooltip: 'Open AI panel',
+          testId: 'top-bar-ai',
+        },
+      ]}
+    />
+  </Styled.HiddenFromSmallScreens>
+);
+
 const SidebarToggle: FC<TopbarActions> = ({
   onToggleSidebar,
-  isSidebarOpen,
+  isDefaultSidebarOpen,
 }) => (
   <Styled.HiddenFromSmallScreens>
     <SegmentButtons
@@ -76,9 +99,32 @@ const SidebarToggle: FC<TopbarActions> = ({
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,
-          selected: isSidebarOpen,
-          tooltip: 'Open the sidebar',
+          selected: isDefaultSidebarOpen,
+          setWhiteBackgroundWhenSelected: true,
+          tooltip: 'Open annotations sidebar',
           testId: 'top-bar-sidebar',
+        },
+      ]}
+    />
+  </Styled.HiddenFromSmallScreens>
+);
+
+const CloseSidebar: FC<TopbarActions> = ({ closeSideBar, isSidebarClosed }) => (
+  <Styled.HiddenFromSmallScreens>
+    <SegmentButtons
+      variant="darker"
+      buttons={[
+        {
+          children: (
+            <Styled.SidebarToggleTrigger>
+              <ChevronLeft />
+            </Styled.SidebarToggleTrigger>
+          ),
+          onClick: closeSideBar,
+          selected: isSidebarClosed,
+          setWhiteBackgroundWhenSelected: true,
+          tooltip: 'Close sidebar',
+          testId: 'close-sidebar',
         },
       ]}
     />
@@ -87,7 +133,7 @@ const SidebarToggle: FC<TopbarActions> = ({
 
 const AnnotationsToggle: FC<TopbarActions> = ({
   onToggleAnnotations,
-  isSidebarOpen,
+  isAnnotationsOpen,
 }) => {
   return (
     <Styled.HiddenFromSmallScreens>
@@ -101,7 +147,7 @@ const AnnotationsToggle: FC<TopbarActions> = ({
               </Styled.SidebarToggleTrigger>
             ),
             onClick: onToggleAnnotations,
-            selected: isSidebarOpen,
+            selected: isAnnotationsOpen,
             tooltip: 'Show annotations',
             testId: 'top-bar-annotations',
           },
@@ -358,7 +404,6 @@ const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
 const WriterTopbar: FC<TopbarGenericProps> = ({
   NotebookOptions,
   UndoButtons,
-  AiModeSwitch,
   NotebookPublishing,
   access,
   actions,
@@ -429,17 +474,18 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           <Styled.EllipsisButtonContainer>
             {NotebookOptions}
           </Styled.EllipsisButtonContainer>
-          <Styled.HiddenFromSmallScreens>
-            <Styled.AiContainer>{AiModeSwitch}</Styled.AiContainer>
-          </Styled.HiddenFromSmallScreens>
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <TemplatesLink {...actions} />
           <Help />
           {isFlagEnabled('ENABLE_COMMENTS') && (
             <AnnotationsToggle {...actions} />
           )}
-          <TemplatesLink {...actions} />
-          <SidebarToggle {...actions} />
+          <Styled.GroupIconsWrapper>
+            <AIToggle {...actions} />
+            <SidebarToggle {...actions} />
+            <CloseSidebar {...actions} />
+          </Styled.GroupIconsWrapper>
           <NotebookAuthors {...authors} />
 
           <Styled.HideSmallScreen>{NotebookPublishing}</Styled.HideSmallScreen>

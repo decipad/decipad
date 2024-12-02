@@ -9,7 +9,6 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import type { TColorStatus } from '@decipad/ui';
 import {
-  AIModeSwitch,
   Button,
   Dot,
   NotebookOptions,
@@ -70,10 +69,14 @@ const Topbar: FC<TopbarProps> = memo(
     const actions = useNotebookMetaActions();
 
     const sidebarData = useNotebookMetaData((state) => ({
-      isSidebarOpen: state.isSidebarOpen,
+      isDefaultSidebarOpen: state.isDefaultSidebarOpen,
       toggleSidebar: state.toggleSidebar,
       component: state.sidebarComponent,
       setPublishingTab: state.setPublishingTab,
+      isAiOpen: state.isAiOpen,
+      isSidebarClosed: state.isSidebarClosed,
+      isAnnotationsOpen: state.isAnnotationsOpen,
+      closeSideBar: () => state.setSidebar({ type: 'closed' }),
     }));
 
     const [canUndo, canRedo] = useEditorUndoState(docsync);
@@ -172,12 +175,6 @@ const Topbar: FC<TopbarProps> = memo(
             onRevertChanges={() => docsync?.clearAll()}
           />
         }
-        AiModeSwitch={
-          <AIModeSwitch
-            value={sidebarData.component.type === 'ai'}
-            onChange={() => sidebarData.toggleSidebar({ type: 'ai' })}
-          />
-        }
         NotebookPublishing={
           <Button
             type="primaryBrand"
@@ -223,6 +220,10 @@ const Topbar: FC<TopbarProps> = memo(
               },
             });
           },
+          onToggleAI: () => {
+            sidebarData.toggleSidebar({ type: 'ai' });
+          },
+          isAiOpen: sidebarData.component.type === 'ai',
           onToggleSidebar: () =>
             sidebarData.toggleSidebar({ type: 'default-sidebar' }),
           onTryDecipadClick: () => {
@@ -248,7 +249,11 @@ const Topbar: FC<TopbarProps> = memo(
             sidebarData.toggleSidebar({ type: 'annotations' });
           },
 
-          isSidebarOpen: sidebarData.component.type !== 'closed',
+          isDefaultSidebarOpen:
+            sidebarData.component.type === 'default-sidebar',
+          closeSideBar: sidebarData.closeSideBar,
+          isSidebarClosed: sidebarData.isSidebarClosed(),
+          isAnnotationsOpen: sidebarData.isAnnotationsOpen(),
         }}
         authors={{
           adminName: data?.access.users.find((u) => u.permission === 'ADMIN')
