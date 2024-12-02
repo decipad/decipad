@@ -8,6 +8,7 @@ import timeEntries from './time_entries.sql?raw';
 import invoices from './invoices.sql?raw';
 import invoiceLineItems from './invoice_line_items.sql?raw';
 import estimates from './estimates.sql?raw';
+import estimateLineItems from './estimate_line_items.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -783,6 +784,54 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'estimate_line_items',
+      description: 'estimate line items',
+      columns: [
+        {
+          name: 'EstimateId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the estimate',
+        },
+        {
+          name: 'ProjectId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the project',
+        },
+        {
+          name: 'Kind',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The kind of the estimate line item',
+        },
+        {
+          name: 'Description',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The description of the estimate line item',
+        },
+        {
+          name: 'Quantity',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The quantity of the estimate line item',
+        },
+        {
+          name: 'UnitPrice',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The unit price of the estimate line item',
+        },
+        {
+          name: 'Amount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the estimate line item',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -812,6 +861,9 @@ export const harvest: SourceTransform = {
       }
       case 'estimates': {
         return estimates;
+      }
+      case 'estimate_line_items': {
+        return estimateLineItems;
       }
     }
     throw new Error(
