@@ -10,6 +10,7 @@ import invoiceLineItems from './invoice_line_items.sql?raw';
 import estimates from './estimates.sql?raw';
 import estimateLineItems from './estimate_line_items.sql?raw';
 import expenseCategories from './expense_categories.sql?raw';
+import expenses from './expenses.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -24,6 +25,7 @@ export const harvest: SourceTransform = {
     'invoices',
     'estimates',
     'expense_categories',
+    'expenses',
   ],
   targetTables: [
     {
@@ -267,6 +269,12 @@ export const harvest: SourceTransform = {
       tableName: 'user_project_assignments',
       description: 'user assignments to projects',
       columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user project assignment',
+        },
         {
           name: 'UserId',
           type: 'STRING',
@@ -882,6 +890,108 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'expenses',
+      description: 'expenses',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the expense',
+        },
+        {
+          name: 'ClientId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'ProjectId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the project',
+        },
+        {
+          name: 'ExpenseCategoryId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the expense category',
+        },
+        {
+          name: 'CreatedByUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user who created the expense',
+        },
+        {
+          name: 'UserProjectAssignmentId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user project assignment',
+        },
+        {
+          name: 'InvoiceId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the invoice',
+        },
+        {
+          name: 'UnitQuantity',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The quantity of units of the expense',
+        },
+        {
+          name: 'TotalCost',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total cost of the expense',
+        },
+        {
+          name: 'IsBillable',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the expense is billable',
+        },
+        {
+          name: 'IsClosed',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the expense is closed',
+        },
+        {
+          name: 'IsLocked',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the expense is locked',
+        },
+        {
+          name: 'IsBilled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the expense is billed',
+        },
+        {
+          name: 'SpentDate',
+          type: 'DATE',
+          isNullable: true,
+          description: 'The date the expense was spent',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the expense',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the expense',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -917,6 +1027,9 @@ export const harvest: SourceTransform = {
       }
       case 'expense_categories': {
         return expenseCategories;
+      }
+      case 'expenses': {
+        return expenses;
       }
     }
     throw new Error(
