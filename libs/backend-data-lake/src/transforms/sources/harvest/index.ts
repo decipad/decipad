@@ -1,5 +1,6 @@
 import { SourceTransform } from '../types';
 import users from './users.sql?raw';
+import clients from './clients.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
