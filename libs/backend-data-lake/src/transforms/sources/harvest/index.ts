@@ -4,6 +4,7 @@ import clients from './clients.sql?raw';
 import projects from './projects.sql?raw';
 import userProjectAssignments from './user_project_assignments.sql?raw';
 import tasks from './tasks.sql?raw';
+import timeEntries from './time_entries.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -14,6 +15,7 @@ export const harvest: SourceTransform = {
     'projects',
     'user_assignments',
     'tasks',
+    'time_entries',
   ],
   targetTables: [
     {
@@ -369,6 +371,141 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'time_entries',
+      description: 'time entries to track time against',
+      columns: [
+        {
+          name: 'UserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user',
+        },
+        {
+          name: 'TaskId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the task',
+        },
+        {
+          name: 'ProjectId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the project',
+        },
+        {
+          name: 'UserProjectAssignmentId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user project assignment',
+        },
+        {
+          name: 'ClientId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'SpentDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the time was spent',
+        },
+        {
+          name: 'Hours',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The number of hours spent',
+        },
+        {
+          name: 'RoundedHours',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The rounded number of hours spent',
+        },
+        {
+          name: 'StartedTime',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description:
+            'Time the time entry was started (if tracking by start/end times)',
+        },
+        {
+          name: 'EndedTime',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description:
+            'Time the time entry was ended (if tracking by start/end times)',
+        },
+        {
+          name: 'IsRunning',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the time entry is running',
+        },
+        {
+          name: 'IsBillable',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the time entry is billable',
+        },
+        {
+          name: 'IsBudgeted',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description:
+            'Whether or not the time entry counts towards the project budget',
+        },
+        {
+          name: 'BillableRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The billable rate of the time entry',
+        },
+        {
+          name: 'CostRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The cost rate of the time entry',
+        },
+        {
+          name: 'IsLocked',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the time entry is locked',
+        },
+        {
+          name: 'IsClosed',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the time entry is closed',
+        },
+        {
+          name: 'IsBilled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the time entry has been invoiced',
+        },
+        {
+          name: 'InvoiceId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the invoice',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the time entry',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the time entry',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -386,6 +523,9 @@ export const harvest: SourceTransform = {
       }
       case 'tasks': {
         return tasks;
+      }
+      case 'time_entries': {
+        return timeEntries;
       }
     }
     throw new Error(
