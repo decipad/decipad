@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import {
+  brand500,
   componentCssVars,
   cssVar,
   p10Bold,
@@ -392,6 +393,7 @@ export const DeciLogo = styled.div({
   padding: '4px',
   overflow: 'hidden',
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
+  color: componentCssVars('ButtonPrimaryDefaultText'),
 });
 
 export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
@@ -419,7 +421,7 @@ export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
 );
 
 export const GroupIconsWrapper = styled.div({
-  backgroundColor: cssVar('backgroundHeavier'),
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
   gap: 2,
   display: 'flex',
   alignItems: 'center',
