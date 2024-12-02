@@ -1,0 +1,17 @@
+SELECT
+  id as Id,
+  number as Number,
+  subject as Subject,
+  issue_date as IssueDate,
+  state as State,
+  client.id as ClientId,
+  creator.id as CreatedByUserId,
+  amount as Amount,
+  tax_amount as TaxAmount,
+  currency as Currency,
+  sent_at as SentAt,
+  accepted_at as AcceptedAt,
+  declined_at as DeclinedAt,
+  created_at as CreatedAt,
+  updated_at as UpdatedAt,
+FROM {{estimates}}

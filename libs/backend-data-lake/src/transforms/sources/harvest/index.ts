@@ -7,6 +7,7 @@ import tasks from './tasks.sql?raw';
 import timeEntries from './time_entries.sql?raw';
 import invoices from './invoices.sql?raw';
 import invoiceLineItems from './invoice_line_items.sql?raw';
+import estimates from './estimates.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -19,6 +20,7 @@ export const harvest: SourceTransform = {
     'tasks',
     'time_entries',
     'invoices',
+    'estimates',
   ],
   targetTables: [
     {
@@ -599,6 +601,12 @@ export const harvest: SourceTransform = {
           description: 'The amount of the invoice that is tax',
         },
         {
+          name: 'Currency',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The currency of the invoice',
+        },
+        {
           name: 'DueDate',
           type: 'TIMESTAMP',
           isNullable: true,
@@ -684,6 +692,97 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'estimates',
+      description: 'estimates',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the estimate',
+        },
+        {
+          name: 'Subject',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The subject of the estimate',
+        },
+        {
+          name: 'IssueDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The issue date of the estimate',
+        },
+        {
+          name: 'State',
+          type: 'STRING',
+          isNullable: true,
+          description:
+            'The current state of the estimate: draft, sent, accepted, or declined',
+        },
+        {
+          name: 'ClientId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the client',
+        },
+        {
+          name: 'CreatedByUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user who created the estimate',
+        },
+        {
+          name: 'Amount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the estimate',
+        },
+        {
+          name: 'TaxAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the estimate that is tax',
+        },
+        {
+          name: 'Currency',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The currency of the estimate',
+        },
+        {
+          name: 'SentAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the estimate was sent',
+        },
+        {
+          name: 'AcceptedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the estimate was accepted',
+        },
+        {
+          name: 'DeclinedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the estimate was declined',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the estimate',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the estimate',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -710,6 +809,9 @@ export const harvest: SourceTransform = {
       }
       case 'invoice_line_items': {
         return invoiceLineItems;
+      }
+      case 'estimates': {
+        return estimates;
       }
     }
     throw new Error(

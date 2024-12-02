@@ -13,6 +13,7 @@ SELECT
   amount as Amount,
   due_amount as DueAmount,
   tax_amount + tax2_amount as TaxAmount,
+  currency as Currency,
   due_date as DueDate,
   sent_at as SentAt,
   paid_at as PaidAt,
