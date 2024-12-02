@@ -2,11 +2,12 @@ import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import clients from './clients.sql?raw';
 import projects from './projects.sql?raw';
+import userProjectAssignments from './user_project_assignments.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
   source: 'harvest',
-  sourceTableNames: ['users', 'clients', 'projects'],
+  sourceTableNames: ['users', 'clients', 'projects', 'user_assignments'],
   targetTables: [
     {
       tableName: 'users',
@@ -245,6 +246,68 @@ export const harvest: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'user_project_assignments',
+      description: 'user assignments to projects',
+      columns: [
+        {
+          name: 'UserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user',
+        },
+        {
+          name: 'ProjectId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the project',
+        },
+        {
+          name: 'IsActive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the user assignment to this project is active',
+        },
+        {
+          name: 'IsProjectManager',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'true if the user is a project manager on this project',
+        },
+        {
+          name: 'UseDefaultRates',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description:
+            "Determines which billable rate(s) will be used on the project for this user when bill_by is People. When true, the project will use the user's default billable rates. When false, the project will use the custom rate defined on this user assignment.",
+        },
+        {
+          name: 'HourlyRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description:
+            "Custom rate used when the project's bill_by is People and use_default_rates is false",
+        },
+        {
+          name: 'Budget',
+          type: 'FLOAT',
+          isNullable: true,
+          description: "Budget used when the project's budget_by is person.",
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the user assignment',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The update date of the user assignment',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -256,6 +319,9 @@ export const harvest: SourceTransform = {
       }
       case 'projects': {
         return projects;
+      }
+      case 'user_project_assignments': {
+        return userProjectAssignments;
       }
     }
     throw new Error(
