@@ -4,10 +4,12 @@ export type TargetColumn = {
   name: string;
   type: string;
   isNullable: boolean;
+  description: string;
 };
 
 export type TargetTable = {
   tableName: string;
+  description: string;
   columns: TargetColumn[];
 };
 
