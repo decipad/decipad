@@ -1,6 +1,7 @@
 import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import clients from './clients.sql?raw';
+import projects from './projects.sql?raw';
 
 export const harvest: SourceTransform = {
   realm: 'timetracking',
@@ -252,6 +253,9 @@ export const harvest: SourceTransform = {
       }
       case 'clients': {
         return clients;
+      }
+      case 'projects': {
+        return projects;
       }
     }
     throw new Error(
