@@ -5,6 +5,8 @@ import { ensureNormalizedDestinations } from '../transforms/ensureNormalizedDest
 import { parsing } from '../utils/parsing';
 import { getExtractSourceDef } from '../extract-load/sources/getExtractSourceDef';
 import { getSource } from '../types';
+import { dataLakeId } from '../utils/dataLakeId';
+import { getBigQueryProjectId } from '../utils/getBigQueryProjectId';
 
 const webhookSuccessfulSyncDataParser = parsing(
   z.object({
@@ -36,5 +38,9 @@ export const processSuccessfulSyncNotification = async (
   console.warn('processSuccessfulSyncNotification: realm', realm);
   console.warn('processSuccessfulSyncNotification: provider', provider);
 
-  await ensureNormalizedDestinations(workspaceId, realm, provider);
+  await ensureNormalizedDestinations(
+    `${getBigQueryProjectId()}.${dataLakeId(workspaceId)}`,
+    realm,
+    provider
+  );
 };

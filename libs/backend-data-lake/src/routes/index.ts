@@ -11,6 +11,7 @@ import { createConnection } from '../services/createConnection';
 import { getSource } from '../types';
 import { getConnectionConfig } from '../utils/getConnectionConfig';
 import { checkConnection } from '../services/checkConnection';
+import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
 
 const workspaces = resource('workspace');
 
@@ -128,6 +129,26 @@ export const routes = (): Route[] => [
 
       const body = await parseBody(req);
       await processSuccessfulSyncNotification(body);
+      return { ok: true };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/api/datalakes/webhooks/custom-sync',
+    handler: async (req) => {
+      const { secret } = req.queryStringParameters ?? {};
+      if (typeof secret !== 'string') {
+        // we throw an internal error so that we get notified, because this would signal a problem with the webhook configuration
+        throw badRequest('No secret');
+      }
+
+      // validate if the secret is correct
+      if (secret !== datalake().webhookSecret) {
+        throw badRequest('Invalid secret');
+      }
+
+      const body = await parseBody(req);
+      await processCustomSyncNotification(body);
       return { ok: true };
     },
   },
