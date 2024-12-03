@@ -197,6 +197,8 @@ export const PaddingEditor = styled.div({
   backgroundColor: cssVar('backgroundMain'),
   paddingTop: '64px',
   paddingBottom: '200px',
+  paddingRight: '12px',
+  paddingLeft: '12px',
 
   position: 'relative',
 });
