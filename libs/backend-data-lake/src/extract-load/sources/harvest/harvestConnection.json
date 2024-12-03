@@ -60,7 +60,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "clients",
           "selected": true,
@@ -68,8 +68,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "933be7c1-13cb-495d-9d63-cef4a3a699d1"
+        }
       },
       {
         "stream": {
@@ -158,7 +157,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "company",
           "selected": false,
@@ -166,8 +165,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "94549474-b0fc-4588-b3b4-542f515dec6d"
+        }
       },
       {
         "stream": {
@@ -244,7 +242,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "contacts",
           "selected": true,
@@ -252,8 +250,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "abe3e568-31b9-47b5-8f85-d4a4f038ff2f"
+        }
       },
       {
         "stream": {
@@ -292,7 +289,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "estimate_item_categories",
           "selected": true,
@@ -300,8 +297,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "f9dfb31e-438f-452b-a687-4332f80cfc8d"
+        }
       },
       {
         "stream": {
@@ -442,7 +438,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "estimates",
           "selected": true,
@@ -450,8 +446,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "8ea4e2f0-8651-4d70-a92a-a9b823a8d36c"
+        }
       },
       {
         "stream": {
@@ -502,7 +497,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "expense_categories",
           "selected": true,
@@ -510,8 +505,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "a30a46bc-e4db-442c-be0d-b0e569749dd6"
+        }
       },
       {
         "stream": {
@@ -731,7 +725,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "expenses",
           "selected": true,
@@ -739,8 +733,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "40eb3776-3ece-4905-8abd-3ff1f00a004b"
+        }
       },
       {
         "stream": {
@@ -787,7 +780,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "invoice_item_categories",
           "selected": true,
@@ -795,8 +788,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "7d6ed064-c416-4f20-8f79-d987f1c89d46"
+        }
       },
       {
         "stream": {
@@ -1031,7 +1023,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "invoices",
           "selected": true,
@@ -1039,8 +1031,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "3e15bbf4-87ff-4177-adbc-00a94816e331"
+        }
       },
       {
         "stream": {
@@ -1175,7 +1166,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "projects",
           "selected": true,
@@ -1183,8 +1174,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "b7e3a9de-3e27-4b7a-bb76-0bf5b42acc1b"
+        }
       },
       {
         "stream": {
@@ -1231,7 +1221,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "roles",
           "selected": true,
@@ -1239,8 +1229,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "87fa35c0-c292-4bd6-93df-5438ae933012"
+        }
       },
       {
         "stream": {
@@ -1323,7 +1312,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "task_assignments",
           "selected": true,
@@ -1331,8 +1320,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "99e904f1-8d63-4389-9c97-eca1cb4102ff"
+        }
       },
       {
         "stream": {
@@ -1387,7 +1375,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "tasks",
           "selected": true,
@@ -1395,8 +1383,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "efe7be70-6a3b-4bbf-9536-6f6c1262b67a"
+        }
       },
       {
         "stream": {
@@ -1654,7 +1641,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "time_entries",
           "selected": true,
@@ -1662,8 +1649,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "a7cb89ff-2379-4495-a5df-7e61a12d1b89"
+        }
       },
       {
         "stream": {
@@ -1750,7 +1736,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "user_assignments",
           "selected": true,
@@ -1758,8 +1744,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "673beb21-88ad-499e-82ff-473391654675"
+        }
       },
       {
         "stream": {
@@ -1875,7 +1860,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "users",
           "selected": true,
@@ -1883,8 +1868,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "92e61273-f89f-432e-9d34-71af48098921"
+        }
       },
       {
         "stream": {
@@ -1933,7 +1917,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "expenses_categories",
           "selected": false,
@@ -1941,8 +1925,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "2641ab6f-09cf-4af3-b0bf-601dd983fa58"
+        }
       },
       {
         "stream": {
@@ -1991,7 +1974,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "expenses_clients",
           "selected": false,
@@ -1999,8 +1982,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "167c4564-8f00-440f-bb14-74731afbaff8"
+        }
       },
       {
         "stream": {
@@ -2057,7 +2039,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "expenses_projects",
           "selected": false,
@@ -2065,8 +2047,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "f058f749-a36c-4d8b-98fd-d9d327d245cb"
+        }
       },
       {
         "stream": {
@@ -2119,7 +2100,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "expenses_team",
           "selected": false,
@@ -2127,8 +2108,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "40be6fdd-819e-4161-9c33-43ebd2105fc7"
+        }
       },
       {
         "stream": {
@@ -2197,7 +2177,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "project_budget",
           "selected": false,
@@ -2205,8 +2185,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "79e57744-b92d-4ec0-9558-17dbd70e4c59"
+        }
       },
       {
         "stream": {
@@ -2259,7 +2238,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "time_clients",
           "selected": false,
@@ -2267,8 +2246,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "9ec8b4fb-0363-49c1-82e4-be7029c029bc"
+        }
       },
       {
         "stream": {
@@ -2329,7 +2307,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "time_projects",
           "selected": false,
@@ -2337,8 +2315,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "fde4e8b4-224d-492e-94fb-c400d10712b3"
+        }
       },
       {
         "stream": {
@@ -2391,7 +2368,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "time_tasks",
           "selected": false,
@@ -2399,8 +2376,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "805e48fb-b8b3-4b75-b2af-1c9505cdb33e"
+        }
       },
       {
         "stream": {
@@ -2457,7 +2433,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "time_team",
           "selected": false,
@@ -2465,8 +2441,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "24cd6df2-f067-4285-92de-af89c364db25"
+        }
       },
       {
         "stream": {
@@ -2531,7 +2506,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["to"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "uninvoiced",
           "selected": false,
@@ -2539,8 +2514,7 @@
           "selectedFields": [],
           "mappers": [],
           "fieldSelectionEnabled": false
-        },
-        "id": "e6c98f01-cb15-4803-beb1-495ac4c47297"
+        }
       },
       {
         "stream": {
@@ -2628,7 +2602,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "estimate_messages",
           "selected": true,
@@ -2636,8 +2610,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "829f9359-440b-48bc-a6e8-e10838fe9ec0"
+        }
       },
       {
         "stream": {
@@ -2745,7 +2718,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "invoice_messages",
           "selected": true,
@@ -2753,8 +2726,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "5158a7f0-b528-4410-b7b8-1ceaa23523bf"
+        }
       },
       {
         "stream": {
@@ -2837,7 +2809,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "invoice_payments",
           "selected": true,
@@ -2845,8 +2817,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "81a274ff-4985-4e9d-b75e-d6646258ae3e"
+        }
       },
       {
         "stream": {
@@ -2992,7 +2963,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updated_at"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "project_assignments",
           "selected": true,
@@ -3000,8 +2971,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "2907ea55-918d-42d4-acf7-3d245e07edbd"
+        }
       },
       {
         "stream": {
@@ -3054,7 +3024,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "billable_rates",
           "selected": true,
@@ -3062,8 +3032,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "f5fb7282-e2cb-4022-902c-cc66b76d7bb2"
+        }
       },
       {
         "stream": {
@@ -3116,7 +3085,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "cost_rates",
           "selected": true,
@@ -3124,8 +3093,7 @@
           "selectedFields": [],
           "hashedFields": [],
           "mappers": []
-        },
-        "id": "544231fe-885f-4fe9-bac8-eb93d5f85e9c"
+        }
       }
     ]
   },

@@ -219,7 +219,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["lastUpdatedTime"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "campaigns",
           "selected": true,
@@ -1055,7 +1055,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "companies",
           "selected": true,
@@ -1256,7 +1256,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["listId"]],
           "aliasName": "contact_lists",
           "selected": true,
@@ -2916,7 +2916,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "contacts",
           "selected": true,
@@ -2998,7 +2998,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["canonical-vid"]],
           "aliasName": "contacts_form_submissions",
           "selected": true,
@@ -3051,7 +3051,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["timestamp"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["canonical-vid"]],
           "aliasName": "contacts_list_memberships",
           "selected": true,
@@ -3249,7 +3249,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["canonical-vid"]],
           "aliasName": "contacts_merged_audit",
           "selected": true,
@@ -3361,7 +3361,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["pipelineId"]],
           "aliasName": "deal_pipelines",
           "selected": true,
@@ -3485,7 +3485,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "deal_splits",
           "selected": true,
@@ -4646,7 +4646,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "deals",
           "selected": true,
@@ -5794,7 +5794,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["archivedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "deals_archived",
           "selected": true,
@@ -6117,7 +6117,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["created"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "email_events",
           "selected": true,
@@ -6191,7 +6191,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "email_subscriptions",
           "selected": true,
@@ -6946,7 +6946,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["lastUpdated"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements",
           "selected": true,
@@ -7316,7 +7316,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements_calls",
           "selected": true,
@@ -7778,7 +7778,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements_emails",
           "selected": true,
@@ -8160,7 +8160,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements_meetings",
           "selected": true,
@@ -8390,7 +8390,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements_notes",
           "selected": true,
@@ -8886,7 +8886,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "engagements_tasks",
           "selected": true,
@@ -9345,7 +9345,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "forms",
           "selected": true,
@@ -9411,7 +9411,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "form_submissions",
           "selected": false,
@@ -9857,7 +9857,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "goals",
           "selected": true,
@@ -10191,7 +10191,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "line_items",
           "selected": true,
@@ -10796,7 +10796,7 @@
         "config": {
           "syncMode": "full_refresh",
           "cursorField": [],
-          "destinationSyncMode": "overwrite_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "marketing_emails",
           "selected": true,
@@ -10880,7 +10880,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "owners",
           "selected": true,
@@ -10964,7 +10964,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "owners_archived",
           "selected": true,
@@ -11182,7 +11182,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "products",
           "selected": true,
@@ -12870,7 +12870,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["timestamp"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["vid"], ["property"], ["timestamp"]],
           "aliasName": "contacts_property_history",
           "selected": true,
@@ -13719,7 +13719,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["timestamp"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["companyId"], ["property"], ["timestamp"]],
           "aliasName": "companies_property_history",
           "selected": true,
@@ -14852,7 +14852,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["timestamp"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["dealId"], ["property"], ["timestamp"]],
           "aliasName": "deals_property_history",
           "selected": true,
@@ -14945,7 +14945,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["timestamp"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [],
           "aliasName": "subscription_changes",
           "selected": false,
@@ -15607,7 +15607,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "tickets",
           "selected": true,
@@ -15719,7 +15719,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "ticket_pipelines",
           "selected": true,
@@ -15982,7 +15982,7 @@
         "config": {
           "syncMode": "incremental",
           "cursorField": ["updatedAt"],
-          "destinationSyncMode": "append_dedup",
+          "destinationSyncMode": "append",
           "primaryKey": [["id"]],
           "aliasName": "workflows",
           "selected": true,
