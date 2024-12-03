@@ -1,6 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
-  {{{temporal_fields}}}
+  {{{temporal_fields}}},
   CAST(JSON_VALUE(client.id) as STRING) as ClientId,
   name as Name,
   code as Code,

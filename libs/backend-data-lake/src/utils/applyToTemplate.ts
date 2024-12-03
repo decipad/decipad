@@ -1,20 +1,23 @@
 import Mustache from 'mustache';
 
+export type Macro = (value: string, render: (v: string) => string) => string;
+
 const valuesToFunctions = (
-  values: Record<string, string>
-): Record<string, () => string> =>
+  values: Record<string, string | Macro>
+): Record<string, () => string | Macro> =>
   Object.fromEntries(
     Object.entries(values).map(([name, value]) => [
       name,
-      () => value.toString(),
+      typeof value === 'function' ? () => value : () => value.toString(),
     ])
   );
 
 export const applyToTemplate = (
   template: string,
-  values: Record<string, string>
+  values: Record<string, string | Macro>
 ) => {
   const mustacheTemplate = Mustache.parse(template);
+  console.warn('mustacheTemplate', mustacheTemplate);
   for (const elem of mustacheTemplate) {
     const [type, varName] = elem;
     if (type === 'name') {

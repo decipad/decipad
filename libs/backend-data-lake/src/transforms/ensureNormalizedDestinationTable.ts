@@ -27,7 +27,12 @@ const createNormalizedTable = async (
 
   const macros = {
     temporal_fields: `_airbyte_extracted_at as _valid_from,
-  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to,`,
+  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`,
+    temporal_fields_from_unnested: (value: string) => {
+      console.warn('RENDERING TEMPORAL FIELDS FROM UNNESTED', value);
+      return `_airbyte_extracted_at as _valid_from,
+  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id, ${value} ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`;
+    },
   };
 
   const transformSql = applyToTemplate(targetTableTransform, {

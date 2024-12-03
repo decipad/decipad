@@ -1,6 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
-  {{{temporal_fields}}}
+  {{{temporal_fields}}},
   CAST(JSON_VALUE(user.id) as STRING) as UserId,
   CAST(JSON_VALUE(project.id) as STRING) as ProjectId,
   CAST(JSON_VALUE(task.id) as STRING) as TaskId,
