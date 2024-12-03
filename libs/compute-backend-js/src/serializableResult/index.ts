@@ -549,6 +549,10 @@ export const serializeResultIter = async <T extends Result>(
           type: { kind: 'string' },
           value: JSON.stringify(functionResult.value.body),
         });
+        break;
+      }
+      default: {
+        throw new Error(`unsupported type ${result.type.kind}`);
       }
     }
   }
