@@ -26783,10 +26783,10 @@ strip-markdown@^6.0.0:
   dependencies:
     "@types/mdast" "^4.0.0"
 
-stripe@^17.3.0:
-  version "17.3.0"
-  resolved "https://registry.yarnpkg.com/stripe/-/stripe-17.3.0.tgz#b31496d43b8354fd274d954f25b8d1f0bcf8d9ea"
-  integrity sha512-WACmytj1MssbIwGwPfAomo61jgldb2B/cB6A3W/Bqs9zId1olVcAa8X7HERkqpw4190GSsbvrD7KnkZogatyvw==
+stripe@^17.4.0:
+  version "17.4.0"
+  resolved "https://registry.yarnpkg.com/stripe/-/stripe-17.4.0.tgz#6eb6f7808b616ae8ef76320da0f0ee07085b15a2"
+  integrity sha512-sQQGZguPxe7/QYXJKtDpfzT2OAH9F8nyE2SOsVdTU793iiU33/dpaKgWaJEGJm8396Yy/6NvTLblgdHlueGLhA==
   dependencies:
     "@types/node" ">=8.1.0"
     qs "^6.11.0"
