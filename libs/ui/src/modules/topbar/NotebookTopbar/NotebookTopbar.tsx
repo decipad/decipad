@@ -117,7 +117,7 @@ const CloseSidebar: FC<TopbarActions> = ({ closeSideBar, isSidebarClosed }) => (
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <ChevronLeft />
+              <ChevronRight />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: closeSideBar,
