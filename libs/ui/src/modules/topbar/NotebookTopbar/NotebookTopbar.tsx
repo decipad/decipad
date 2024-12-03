@@ -235,7 +235,7 @@ const HomeButton: FC<AccessInfo & TopbarActions> = ({
   return (
     <Link href="https://decipad.com">
       <Styled.IconWrap>
-        <Deci />
+        <Deci role="img" aria-label="Deci Logo" />
       </Styled.IconWrap>
     </Link>
   );
@@ -424,7 +424,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
                 <Styled.DeciLogo>
                   <Deci />
                 </Styled.DeciLogo>
-                <div>
+                <Styled.WorkspaceInfoContainer>
                   <Styled.WorkspaceNameContainer>
                     {workspaceName}
                   </Styled.WorkspaceNameContainer>
@@ -438,7 +438,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
                       {planTitle}
                     </Styled.Badge>
                   </div>
-                </div>
+                </Styled.WorkspaceInfoContainer>
                 <Styled.CollapseExpandIconContainer
                   isNavBarVisible={isNavBarVisible}
                   role="button"

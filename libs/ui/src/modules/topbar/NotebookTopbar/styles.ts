@@ -351,13 +351,22 @@ export const ReadOnlyWritingWrapper = styled.div({
 });
 
 export const LeftSidebarContainer = styled.div({
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: '32px auto 32px',
   width: '228px',
   alignItems: 'center',
 });
 
 export const WorkspaceNameContainer = styled.p(p14Medium, {
   color: cssVar('textDefault'),
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+export const WorkspaceInfoContainer = styled.div({
+  overflow: 'hidden',
+  paddingLeft: 8,
 });
 
 export const WorkspaceMembersContainer = styled.p(p12Regular, {
@@ -395,11 +404,11 @@ export const DeciLogo = styled.div({
   width: 32,
   height: 32,
   borderRadius: 8,
-  marginRight: 8,
   padding: '4px',
   overflow: 'hidden',
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
   color: componentCssVars('ButtonPrimaryDefaultText'),
+  marginRight: 8,
 });
 
 export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
@@ -408,8 +417,6 @@ export const CollapseExpandIconContainer = styled.div<CollapseExpandIconProps>(
       color: cssVar('textDisabled'),
       height: '32px',
       width: '32px',
-      marginLeft: 'auto',
-      marginRight: '6px',
       padding: '6px',
       ':hover': {
         backgroundColor: cssVar('backgroundHeavy'),
