@@ -1,21 +1,19 @@
 /* eslint-disable no-console */
 import { BigQuery } from '@google-cloud/bigquery';
 import type { DataRealm, DataSource } from '../types';
-import { getSourceTableName } from '../utils/getSourceTableName';
-import { getTargetTableName } from '../utils/getTargetTableName';
 import { getSourceTransform } from './sources/getSourceTransform';
 import { applyToTemplate } from '../utils/applyToTemplate';
 import { googleBigQueryRootClient } from '../utils/googleBigQueryRootClient';
+import { getLocalTargetTableName } from '../utils/getTargetTableName';
+import { getLocalSourceTableName } from '../utils/getSourceTableName';
 
 const createNormalizedTable = async (
   connection: BigQuery,
-  workspaceId: string,
+  fullTargetDataSetId: string,
   realm: DataRealm,
   source: DataSource,
   entityName: string
 ) => {
-  const targetTableName = getTargetTableName(workspaceId, realm, entityName);
-
   const transform = getSourceTransform(source);
   const targetTableTransform =
     transform.getTargetTableTransformTemplate(entityName);
@@ -23,7 +21,7 @@ const createNormalizedTable = async (
   const fullSourceTableNames = Object.fromEntries(
     transform.sourceTableNames.map((t) => [
       t,
-      getSourceTableName(workspaceId, realm, source, t),
+      `${fullTargetDataSetId}.${getLocalSourceTableName(realm, source, t)}`,
     ])
   );
 
@@ -32,14 +30,19 @@ const createNormalizedTable = async (
     fullSourceTableNames
   );
 
+  const fullTargetTableName = `${fullTargetDataSetId}.${getLocalTargetTableName(
+    realm,
+    entityName
+  )}`;
+
   console.warn(
-    `Creating materialized view ${targetTableName} from ${transformSql}`
+    `Creating materialized view ${fullTargetTableName} from ${transformSql}`
   );
   try {
     await connection.query(
-      `CREATE MATERIALIZED VIEW ${targetTableName} AS ${transformSql} `
+      `CREATE MATERIALIZED VIEW ${fullTargetTableName} AS ${transformSql} `
     );
-    console.warn(`Created materialized view ${targetTableName}`);
+    console.warn(`Created materialized view ${fullTargetTableName}`);
   } catch (err) {
     console.error('transformSql', transformSql);
     console.error('Caught error while creating materialized view', err);
@@ -48,19 +51,28 @@ const createNormalizedTable = async (
 };
 
 export const ensureNormalizedDestinationTable = async (
-  workspaceId: string,
+  fullTargetDataSetId: string,
   realm: DataRealm,
   source: DataSource,
   entityName: string
 ) => {
   const connection = await googleBigQueryRootClient();
-  const targetTableName = getTargetTableName(workspaceId, realm, entityName);
 
-  console.warn(`Dropping materialized view ${targetTableName}`);
-  await connection.query(`DROP MATERIALIZED VIEW IF EXISTS ${targetTableName}`);
+  console.warn(
+    `Dropping materialized view ${fullTargetDataSetId}.${getLocalTargetTableName(
+      realm,
+      entityName
+    )}`
+  );
+  await connection.query(
+    `DROP MATERIALIZED VIEW IF EXISTS ${fullTargetDataSetId}.${getLocalTargetTableName(
+      realm,
+      entityName
+    )}`
+  );
   return createNormalizedTable(
     connection,
-    workspaceId,
+    fullTargetDataSetId,
     realm,
     source,
     entityName

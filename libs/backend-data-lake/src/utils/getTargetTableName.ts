@@ -1,7 +1,7 @@
 import { DataRealm } from '../types';
 import { getBigQueryTableNamePrefix } from './getBigQueryTableNamePrefix';
 
-export const getLocalTableName = (realm: DataRealm, tableName: string) =>
+export const getLocalTargetTableName = (realm: DataRealm, tableName: string) =>
   `${realm}_${tableName}`;
 
 export const getTargetTableName = (
@@ -9,7 +9,7 @@ export const getTargetTableName = (
   realm: DataRealm,
   tableName: string
 ) => {
-  return `${getBigQueryTableNamePrefix(workspaceId)}.${getLocalTableName(
+  return `${getBigQueryTableNamePrefix(workspaceId)}.${getLocalTargetTableName(
     realm,
     tableName
   )}`;
