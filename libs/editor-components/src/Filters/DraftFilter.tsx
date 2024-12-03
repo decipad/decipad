@@ -28,11 +28,7 @@ import { elementFilters } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
 import DeciNumber from '@decipad/number';
-import {
-  IntegrationBlock,
-  SerializedFilter,
-} from 'libs/editor-types/src/integrations';
-import { Path } from 'slate';
+import { SerializedFilter } from 'libs/editor-types/src/integrations';
 
 export type DraftFilter = Partial<{
   id: string;
