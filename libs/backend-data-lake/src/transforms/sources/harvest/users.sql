@@ -1,5 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
+  {{{temporal_fields}}}
   first_name as FirstName,
   last_name as LastName,
   email as Email,

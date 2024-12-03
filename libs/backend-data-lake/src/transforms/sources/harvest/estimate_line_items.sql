@@ -1,4 +1,6 @@
 SELECT
+  CAST(JSON_VALUE(line_items.id) as STRING) as Id,
+  {{{temporal_fields}}}
   CAST(id AS STRING) as EstimateId,
   CAST(JSON_VALUE(line_items.project.id) as STRING) as ProjectId,
   JSON_VALUE(line_items.kind.name) as Kind,

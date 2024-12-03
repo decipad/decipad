@@ -18,10 +18,10 @@ export const applyToTemplate = (
   for (const elem of mustacheTemplate) {
     const [type, varName] = elem;
     if (type === 'name') {
-      if (!values[varName]) {
+      if (!values[varName.split('.')[0]]) {
         throw new Error(`Variable ${varName} not found in values.`);
       }
     }
   }
-  return Mustache.render(template, valuesToFunctions(values));
+  return Mustache.render(template, valuesToFunctions(values), undefined);
 };

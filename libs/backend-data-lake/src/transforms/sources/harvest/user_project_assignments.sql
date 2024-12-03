@@ -1,5 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
+  {{{temporal_fields}}}
   CAST(JSON_VALUE(user.id) AS STRING) as UserId,
   CAST(JSON_VALUE(project.id) AS STRING) as ProjectId,
   is_active as IsActive,

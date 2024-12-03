@@ -1,5 +1,6 @@
 SELECT
   CAST(JSON_VALUE(line_items.id) AS STRING) as Id,
+  {{{temporal_fields}}}
   CAST(id AS STRING) as InvoiceId,
   CAST(JSON_VALUE(line_items.project.id) AS STRING) as ProjectId,
   JSON_VALUE(line_items.kind.name) as Kind,

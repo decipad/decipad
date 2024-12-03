@@ -1,5 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
+  {{{temporal_fields}}}
   CAST(JSON_VALUE(client.id) as STRING) as ClientId,
   CAST(JSON_VALUE(project.id) as STRING) as ProjectId,
   CAST(JSON_VALUE(expense_category.id) as STRING) as ExpenseCategoryId,

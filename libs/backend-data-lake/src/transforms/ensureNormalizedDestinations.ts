@@ -21,10 +21,16 @@ export const ensureNormalizedDestinations = async (
       targetTable.tableName
     )}`;
 
+    const columnNames = [
+      ...targetTable.columns.map((c) => c.name),
+      '_valid_from',
+      '_valid_to',
+    ];
+
     try {
-      const query = `SELECT ${targetTable.columns
-        .map((col) => col.name)
-        .join(', ')} from ${fullTargetTableName} LIMIT 1`;
+      const query = `SELECT ${columnNames.join(
+        ', '
+      )} from ${fullTargetTableName} LIMIT 1`;
       console.log('Checking if table exists', query);
       await client.query(query);
       console.log('Table exists and contains all columns', fullTargetTableName);

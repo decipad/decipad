@@ -25,10 +25,15 @@ const createNormalizedTable = async (
     ])
   );
 
-  const transformSql = applyToTemplate(
-    targetTableTransform,
-    fullSourceTableNames
-  );
+  const macros = {
+    temporal_fields: `_airbyte_extracted_at as _valid_from,
+  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to,`,
+  };
+
+  const transformSql = applyToTemplate(targetTableTransform, {
+    ...fullSourceTableNames,
+    ...macros,
+  });
 
   const fullTargetTableName = `${fullTargetDataSetId}.${getLocalTargetTableName(
     realm,
@@ -40,7 +45,7 @@ const createNormalizedTable = async (
   );
   try {
     await connection.query(
-      `CREATE MATERIALIZED VIEW ${fullTargetTableName} AS ${transformSql} `
+      `CREATE MATERIALIZED VIEW ${fullTargetTableName} OPTIONS(max_staleness = INTERVAL "4" HOUR, allow_non_incremental_definition = true) AS ${transformSql} `
     );
     console.warn(`Created materialized view ${fullTargetTableName}`);
   } catch (err) {

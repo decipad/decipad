@@ -1,5 +1,6 @@
 SELECT
   CAST(id AS STRING) as Id,
+  {{{temporal_fields}}}
   number as Number,
   subject as Subject,
   issue_date as IssueDate,
