@@ -203,7 +203,7 @@ export const Notebook: FC = memo(() => {
            */
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
-            <Suspense fallback={<NotebookListPlaceholder />}>
+            <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
               {shouldRenderNavigationSidebar && (
                 <NavigationSidebar {...notebookSideBarProps} />
               )}
