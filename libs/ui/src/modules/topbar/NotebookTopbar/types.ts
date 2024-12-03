@@ -40,7 +40,7 @@ export interface TopbarActions {
 
 export type TopbarGenericProps = {
   // Composition props;
-  readonly NotebookOptions: ReactNode;
+  readonly NotebookOptions?: ReactNode;
   readonly UndoButtons: ReactNode;
   readonly NotebookPublishing: ReactNode;
 

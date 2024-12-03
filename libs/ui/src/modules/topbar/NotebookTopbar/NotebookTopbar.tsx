@@ -341,9 +341,7 @@ const NoAccessReaderTopbar: FC<TopbarGenericProps> = ({
 const ReaderTopbar: FC<TopbarGenericProps> = ({
   access,
   actions,
-  status,
   authors,
-  NotebookOptions,
   UndoButtons,
   notebookName,
 }) => {
@@ -356,14 +354,8 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
             <div data-testId="notebook-name-topbar">
               <NotebookPath concatName notebookName={notebookName} />
             </div>
-            <Styled.Status data-testid="notebook-status">
-              {status}
-            </Styled.Status>
           </Styled.TitleContainer>
           {UndoButtons}
-          <Styled.EllipsisButtonContainer>
-            {NotebookOptions}
-          </Styled.EllipsisButtonContainer>
         </Styled.LeftContainer>
 
         <Styled.RightContainer>
@@ -471,9 +463,11 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
             </div>
           </Styled.TitleContainer>
           {UndoButtons}
-          <Styled.EllipsisButtonContainer>
-            {NotebookOptions}
-          </Styled.EllipsisButtonContainer>
+          {NotebookOptions && (
+            <Styled.EllipsisButtonContainer>
+              {NotebookOptions}
+            </Styled.EllipsisButtonContainer>
+          )}
         </Styled.LeftContainer>
         <Styled.RightContainer>
           <TemplatesLink {...actions} />
