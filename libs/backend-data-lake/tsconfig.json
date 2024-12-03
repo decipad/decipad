@@ -14,6 +14,7 @@
     { "path": "../backendtypes" },
     { "path": "../services" },
     { "path": "../backend-resources" },
-    { "path": "../backend-utils" }
+    { "path": "../backend-utils" },
+    { "path": "../backend-external-db" }
   ]
 }

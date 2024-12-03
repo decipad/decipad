@@ -1,40 +1,10 @@
 /* eslint-disable no-console */
-import {
-  BigQuery,
-  BigQueryDate,
-  BigQueryDatetime,
-  BigQueryTimestamp,
-  BigQueryTime,
-  BigQueryInt,
-  type BigQueryOptions,
-} from '@google-cloud/bigquery';
+import { BigQuery, type BigQueryOptions } from '@google-cloud/bigquery';
 import { notAcceptable } from '@hapi/boom';
 import { noop } from '@decipad/utils';
 import { DatabaseClient, DatabaseClientConfig } from './types';
 import { rowsToColumns } from './rowsToColumns';
-
-const prepareCellForJSON = (cell: unknown): unknown => {
-  if (
-    cell instanceof BigQueryDate ||
-    cell instanceof BigQueryDatetime ||
-    cell instanceof BigQueryTimestamp ||
-    cell instanceof BigQueryTime ||
-    cell instanceof BigQueryInt
-  ) {
-    return cell.value;
-  }
-  return cell;
-};
-
-const prepareForJSON = (
-  data: Record<string, Array<unknown>>
-): Record<string, Array<unknown>> =>
-  Object.fromEntries(
-    Object.entries(data).map(([key, value]) => [
-      key,
-      (Array.isArray(value) ? value : [value]).map(prepareCellForJSON),
-    ])
-  );
+import { prepareForJSON } from './prepareForJson';
 
 const urlToCredentials = (url: URL): BigQueryOptions['credentials'] => {
   try {

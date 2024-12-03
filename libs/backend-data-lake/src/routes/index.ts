@@ -12,6 +12,7 @@ import { getSource } from '../types';
 import { getConnectionConfig } from '../utils/getConnectionConfig';
 import { checkConnection } from '../services/checkConnection';
 import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
+import { queryWorkspace } from '../services/queryWorkspace';
 
 const workspaces = resource('workspace');
 
@@ -79,17 +80,34 @@ export const routes = (): Route[] => [
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
       }
-      const { source, connectionConfig } = await parseBody(req);
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
       }
       await protectWorkspace(user, workspaceId, 'ADMIN');
 
+      const { source, connectionConfig } = await parseBody(req);
       await createConnection(
         workspaceId,
         getSource(source),
         getConnectionConfig(connectionConfig)
       );
+
+      return { ok: true };
+    },
+  },
+  {
+    method: 'POST',
+    path: '/api/datalakes/:workspaceId/query',
+    handler: async (req, user, params) => {
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId, 'READ');
+      await queryWorkspace(workspaceId, await parseBody(req));
 
       return { ok: true };
     },
