@@ -10,6 +10,7 @@ import {
   p13Medium,
   p14Medium,
   smallScreenQuery,
+  tabletScreenQuery,
   tinyPhone,
 } from '../../../primitives';
 import { closeButtonStyles } from '../../../styles/buttons';
@@ -309,6 +310,12 @@ export const SidebarToggleTrigger = styled.div({
 
 export const HideSmallScreen = styled.div({
   [smallScreenQuery]: {
+    display: 'none',
+  },
+});
+
+export const HideTabletScreen = styled.div({
+  [tabletScreenQuery]: {
     display: 'none',
   },
 });

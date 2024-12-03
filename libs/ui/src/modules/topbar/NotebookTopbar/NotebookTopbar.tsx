@@ -418,26 +418,37 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
         <Styled.LeftContainer>
-          {isNavBarVisible && shouldRenderNavigationSidebar && (
-            <Styled.LeftSidebarContainer>
-              <Styled.DeciLogo>
-                <Deci />
-              </Styled.DeciLogo>
-              <div>
-                <Styled.WorkspaceNameContainer>
-                  {workspaceName}
-                </Styled.WorkspaceNameContainer>
+          <Styled.HideTabletScreen>
+            {isNavBarVisible && shouldRenderNavigationSidebar && (
+              <Styled.LeftSidebarContainer>
+                <Styled.DeciLogo>
+                  <Deci />
+                </Styled.DeciLogo>
                 <div>
-                  <Styled.WorkspaceMembersContainer>{`${
-                    workspaceInfo.membersCount
-                  } member${
-                    Number(workspaceInfo.membersCount) > 1 ? 's' : ''
-                  }`}</Styled.WorkspaceMembersContainer>
-                  <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
-                    {planTitle}
-                  </Styled.Badge>
+                  <Styled.WorkspaceNameContainer>
+                    {workspaceName}
+                  </Styled.WorkspaceNameContainer>
+                  <div>
+                    <Styled.WorkspaceMembersContainer>{`${
+                      workspaceInfo.membersCount
+                    } member${
+                      Number(workspaceInfo.membersCount) > 1 ? 's' : ''
+                    }`}</Styled.WorkspaceMembersContainer>
+                    <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
+                      {planTitle}
+                    </Styled.Badge>
+                  </div>
                 </div>
-              </div>
+                <Styled.CollapseExpandIconContainer
+                  isNavBarVisible={isNavBarVisible}
+                  role="button"
+                  onClick={toggleNavBarVisibility}
+                >
+                  {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
+                </Styled.CollapseExpandIconContainer>
+              </Styled.LeftSidebarContainer>
+            )}
+            {!isNavBarVisible && shouldRenderNavigationSidebar && (
               <Styled.CollapseExpandIconContainer
                 isNavBarVisible={isNavBarVisible}
                 role="button"
@@ -445,17 +456,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
               >
                 {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
               </Styled.CollapseExpandIconContainer>
-            </Styled.LeftSidebarContainer>
-          )}
-          {!isNavBarVisible && shouldRenderNavigationSidebar && (
-            <Styled.CollapseExpandIconContainer
-              isNavBarVisible={isNavBarVisible}
-              role="button"
-              onClick={toggleNavBarVisibility}
-            >
-              {isNavBarVisible ? <ChevronLeft /> : <ChevronRight />}
-            </Styled.CollapseExpandIconContainer>
-          )}
+            )}
+          </Styled.HideTabletScreen>
           <HomeButton {...access} {...actions} />
           <Styled.TitleContainer>
             <div data-testId="notebook-name-topbar">
