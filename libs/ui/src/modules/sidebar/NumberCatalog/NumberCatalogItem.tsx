@@ -155,7 +155,7 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
     >
       <span css={nameGroupStyles}>
         <span css={combinedStyles}>
-          <span id="name">{name}</span>
+          <span className="catalog-item-name">{name}</span>
           <span>
             {!isSelected && (
               <span css={pencilIconStyles}>
@@ -307,7 +307,7 @@ const contentWrapper = css(p14Medium, {
   minWidth: 0,
   justifyContent: 'space-between',
 
-  '#name': {
+  '.catalog-item-name': {
     maxWidth: '95px',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
