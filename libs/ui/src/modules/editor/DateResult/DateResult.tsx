@@ -22,7 +22,7 @@ export const DateResult = ({
       break;
     }
     case 'week': {
-      format = "yyyy'w'WW";
+      format = "yyyy'-W'WW";
       break;
     }
     case 'month': {
