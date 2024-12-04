@@ -2,6 +2,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { TEditor } from '@udecode/plate-common';
@@ -46,6 +47,29 @@ describe('element type map', () => {
           ],
           "id": "mocked-id",
           "type": "data-tab-children",
+        },
+        "plot": {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": [
+            {
+              "text": "",
+            },
+          ],
+          "flipTable": false,
+          "grid": false,
+          "groupByX": false,
+          "id": "mocked-id",
+          "lineVariant": "area",
+          "markType": "line",
+          "mirrorYAxis": false,
+          "orientation": "vertical",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "startFromZero": false,
+          "type": "plot",
+          "yColumnChartTypes": [],
+          "yColumnNames": [],
         },
       }
     `);
@@ -223,6 +247,7 @@ describe('Normalizes on an actual editor', () => {
               "type": "code_line_v2_code",
             },
           ],
+          "id": "mocked-id",
           "type": "data-tab-children",
         },
       ]
@@ -273,9 +298,100 @@ describe('Normalizes on an actual editor', () => {
               "type": "code_line_v2_code",
             },
           ],
+          "id": "mocked-id",
           "type": "data-tab-children",
         },
       ]
     `);
   });
+
+  it('adds required element properties', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    editor.children = [
+      {
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      [
+        {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": [
+            {
+              "text": "",
+            },
+          ],
+          "flipTable": false,
+          "grid": false,
+          "groupByX": false,
+          "id": "mocked-id",
+          "lineVariant": "area",
+          "markType": "line",
+          "mirrorYAxis": false,
+          "orientation": "vertical",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "startFromZero": false,
+          "type": "plot",
+          "yColumnChartTypes": [],
+          "yColumnNames": [],
+        },
+      ]
+    `);
+  });
+
+  it('removes extra properties', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    editor.children = [
+      {
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+        erronousProperty: 5,
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children[0].erronousProperty).toBeUndefined();
+
+    expect(editor.children).toMatchInlineSnapshot(`
+      [
+        {
+          "arcVariant": "simple",
+          "barVariant": "grouped",
+          "children": [
+            {
+              "text": "",
+            },
+          ],
+          "flipTable": false,
+          "grid": false,
+          "groupByX": false,
+          "id": "mocked-id",
+          "lineVariant": "area",
+          "markType": "line",
+          "mirrorYAxis": false,
+          "orientation": "vertical",
+          "schema": "jun-2024",
+          "showDataLabel": false,
+          "startFromZero": false,
+          "type": "plot",
+          "yColumnChartTypes": [],
+          "yColumnNames": [],
+        },
+      ]
+    `);
+  });
 });
+

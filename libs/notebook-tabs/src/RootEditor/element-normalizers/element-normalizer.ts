@@ -2,6 +2,7 @@ import {
   AnyElement,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_TAB_CHILDREN,
+  ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
@@ -10,7 +11,9 @@ import {
   TNodeEntry,
   TOperation,
   isElement,
+  isText,
 } from '@udecode/plate-common';
+import { omit } from 'lodash';
 import { nanoid } from 'nanoid';
 
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
@@ -39,6 +42,27 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
             children: [{ text: '' }],
           },
         ],
+      };
+    },
+    [ELEMENT_PLOT]: () => {
+      return {
+        id: nanoid(),
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+        markType: 'line',
+        yColumnNames: [],
+        yColumnChartTypes: [],
+        orientation: 'vertical',
+        grid: false,
+        startFromZero: false,
+        mirrorYAxis: false,
+        flipTable: false,
+        groupByX: false,
+        showDataLabel: false,
+        barVariant: 'grouped',
+        lineVariant: 'area',
+        arcVariant: 'simple',
+        schema: 'jun-2024',
       };
     },
   };
@@ -74,6 +98,11 @@ export const normalizeElement = <T extends AnyElement>(
     ) {
       const currentNodeChild = node.children[i];
       const defaultNodeChild = defaultElement.children[i];
+
+      if (isText(currentNodeChild) && isText(defaultNodeChild)) {
+        // Do nothing if they're both text leafs
+        continue;
+      }
 
       assert(isElement(currentNodeChild) && isElement(defaultNodeChild));
 
@@ -124,6 +153,31 @@ export const normalizeElement = <T extends AnyElement>(
       };
     }
 
+    for (const [key, value] of Object.entries(
+      omit(defaultElement, 'children')
+    )) {
+      if (!(key in node) || typeof value !== typeof node[key]) {
+        // TODO: This doesnt do any deeper validation (such as {} === [])
+        return {
+          type: 'set_node',
+          properties: omit(node, 'children'),
+          newProperties: { ...omit(node, 'children'), [key]: value },
+          path,
+        };
+      }
+    }
+
+    for (const key of Object.keys(omit(node, 'children'))) {
+      if (!(key in defaultElement)) {
+        return {
+          type: 'set_node',
+          properties: omit(node, 'children'),
+          newProperties: omit(node, 'children', key),
+          path,
+        };
+      }
+    }
+
     return undefined;
   };
 };
@@ -153,3 +207,4 @@ export const createNormalizer = <
     return true;
   };
 };
+
