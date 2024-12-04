@@ -33,7 +33,9 @@ describe('element type map', () => {
                   "text": "",
                 },
               ],
+              "endpointUrlSecretName": "some-string-that-is-hard-to-guess",
               "id": "mocked-id",
+              "isHidden": "some-string-that-is-hard-to-guess",
               "type": "structured_varname",
             },
             {
@@ -42,11 +44,15 @@ describe('element type map', () => {
                   "text": "",
                 },
               ],
+              "endpointUrlSecretName": "some-string-that-is-hard-to-guess",
               "id": "mocked-id",
+              "isHidden": "some-string-that-is-hard-to-guess",
               "type": "code_line_v2_code",
             },
           ],
+          "endpointUrlSecretName": "some-string-that-is-hard-to-guess",
           "id": "mocked-id",
+          "isHidden": "some-string-that-is-hard-to-guess",
           "type": "data-tab-children",
         },
         "plot": {
@@ -57,18 +63,28 @@ describe('element type map', () => {
               "text": "",
             },
           ],
+          "colorScheme": "some-string-that-is-hard-to-guess",
+          "endpointUrlSecretName": "some-string-that-is-hard-to-guess",
           "flipTable": false,
           "grid": false,
           "groupByX": false,
           "id": "mocked-id",
+          "isHidden": "some-string-that-is-hard-to-guess",
+          "labelColumnName": "some-string-that-is-hard-to-guess",
           "lineVariant": "area",
           "markType": "line",
           "mirrorYAxis": false,
           "orientation": "vertical",
           "schema": "jun-2024",
           "showDataLabel": false,
+          "sizeColumnName": "some-string-that-is-hard-to-guess",
+          "sourceVarName": "some-string-that-is-hard-to-guess",
           "startFromZero": false,
+          "title": "some-string-that-is-hard-to-guess",
           "type": "plot",
+          "xAxisLabel": "some-string-that-is-hard-to-guess",
+          "xColumnName": "some-string-that-is-hard-to-guess",
+          "yAxisLabel": "some-string-that-is-hard-to-guess",
           "yColumnChartTypes": [],
           "yColumnNames": [],
         },
@@ -448,4 +464,23 @@ describe('Normalizes on an actual editor', () => {
 
     expect(editor.children[0].yColumnNames).toBeInstanceOf(Array);
   });
+
+  it.skip('allows optional types to remain', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    editor.children = [
+      {
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+        title: 'title',
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children[0].title).toBe('title');
+  });
 });
+

@@ -4,6 +4,7 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
+  PlotElement,
 } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import {
@@ -16,12 +17,39 @@ import {
 import { omit } from 'lodash';
 import { nanoid } from 'nanoid';
 
+// Why do we do this?
+//
+// Typescript doesn't seem to handle removing optional types
+// such as { x?: number }, and turning them into { x: number | undefined }
+//
+// We also cannot use a mapping to `null`, which I initially tried,
+// because null is not what the element expects, the element expects undefined.
+//
+// So we have to do some run-time checking for this hacky enum, to avoid being,
+// in the way of any type an element might have.
+//
+enum Hacky {
+  Undefined = 'some-string-that-is-hard-to-guess',
+}
+
+type OptionalToNull<T> = T extends object
+  ? {
+      [K in keyof T]-?: undefined extends T[K]
+        ? T[K] | Hacky
+        : OptionalToNull<T[K]>;
+    }
+  : T;
+
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
-  [K in T['type']]: T extends { type: K } ? () => T : never;
+  [K in T['type']]: T extends { type: K } ? () => OptionalToNull<T> : never;
 };
 
 type ElementKindToElement<T extends AnyElement = AnyElement> = {
-  [K in T['type']]: T extends { type: K } ? T : never;
+  [K in T['type']]: T extends { type: K }
+    ? T extends { type: K }
+      ? OptionalToNull<ElementKindToElement<T>>
+      : Exclude<T[K], undefined>
+    : never;
 };
 
 export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenerator> =
@@ -30,16 +58,26 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
       return {
         id: nanoid(),
         type: ELEMENT_DATA_TAB_CHILDREN,
+
+        isHidden: Hacky.Undefined,
+        endpointUrlSecretName: Hacky.Undefined,
+
         children: [
           {
             id: nanoid(),
             type: ELEMENT_STRUCTURED_VARNAME,
             children: [{ text: '' }],
+
+            isHidden: Hacky.Undefined,
+            endpointUrlSecretName: Hacky.Undefined,
           },
           {
             id: nanoid(),
             type: ELEMENT_CODE_LINE_V2_CODE,
             children: [{ text: '' }],
+
+            isHidden: Hacky.Undefined,
+            endpointUrlSecretName: Hacky.Undefined,
           },
         ],
       };
@@ -63,6 +101,16 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
         lineVariant: 'area',
         arcVariant: 'simple',
         schema: 'jun-2024',
+        labelColumnName: Hacky.Undefined,
+        endpointUrlSecretName: Hacky.Undefined,
+        isHidden: Hacky.Undefined,
+        sizeColumnName: Hacky.Undefined,
+        sourceVarName: Hacky.Undefined,
+        xColumnName: Hacky.Undefined,
+        colorScheme: Hacky.Undefined,
+        yAxisLabel: Hacky.Undefined,
+        xAxisLabel: Hacky.Undefined,
+        title: Hacky.Undefined,
       };
     },
   };
@@ -75,11 +123,27 @@ export const elementKindsToDefaults: Partial<ElementKindToElement> =
     ])
   );
 
+const removeHackyUndefined = (obj: object) => {
+  if (Object.values(obj).includes(Hacky.Undefined)) {
+    let newObject: any = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (value != null && typeof value === 'object') {
+        newObject[key] = removeHackyUndefined(value);
+      } else if (value !== Hacky.Undefined) {
+        newObject[key] = value;
+      }
+    }
+    return newObject;
+  } else {
+    return obj;
+  }
+};
+
 export const normalizeElement = <T extends AnyElement>(
   type: T['type']
 ): ((entry: TNodeEntry) => TOperation | undefined) => {
   const defaultElement = elementKindsToDefaults[type];
-  if (defaultElement == null) {
+  if (defaultElement == null || !isElement(defaultElement)) {
     return () => {
       return undefined;
     };
@@ -123,10 +187,14 @@ export const normalizeElement = <T extends AnyElement>(
         // We can't find the node that is suppost to be in this posisition.
         // Let's insert a clean one.
 
+        const childToInsert = removeHackyUndefined(
+          elementKindsToDefaultsGenerator[type]!().children![i] as any
+        );
+
         return {
           type: 'insert_node',
           path: [...path, i],
-          node: elementKindsToDefaultsGenerator[type]!().children[i],
+          node: childToInsert,
         };
       }
 
@@ -138,10 +206,14 @@ export const normalizeElement = <T extends AnyElement>(
     }
 
     if (i < defaultElement.children.length) {
+      const childToInsert = removeHackyUndefined(
+        elementKindsToDefaultsGenerator[type]!().children![i] as any
+      );
+
       return {
         type: 'insert_node',
         path: [...path, i],
-        node: elementKindsToDefaultsGenerator[type]!().children[i],
+        node: childToInsert,
       };
     }
 
@@ -156,7 +228,10 @@ export const normalizeElement = <T extends AnyElement>(
     for (const [key, value] of Object.entries(
       omit(defaultElement, 'children')
     )) {
-      if (!(key in node) || typeof value !== typeof node[key]) {
+      if (
+        value != Hacky.Undefined &&
+        (!(key in node) || typeof value !== typeof node[key])
+      ) {
         // TODO: This doesnt do any deeper validation (such as {} === [])
         return {
           type: 'set_node',
@@ -225,10 +300,17 @@ export const createNormalizer = <
 
     if (isTesting) {
       // eslint-disable-next-line no-console
-      console.debug(`General Normalizer for ${type}: ${operation} >>>>>>>>>>>`);
+      console.debug(
+        `General Normalizer for ${type}: ${JSON.stringify(
+          operation,
+          null,
+          2
+        )} >>>>>>>>>>>`
+      );
     }
 
     editor.apply(operation);
     return true;
   };
 };
+
