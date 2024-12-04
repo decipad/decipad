@@ -280,21 +280,19 @@ export class AiAssistant {
   }
 
   /**
-   * Close AI Assistant Pannel.
+   * Close AI Assistant Panel.
    */
   async closePannel() {
-    // Check if the ai-switch component is disabled
-    const aiSwitch = this.page.getByTestId('ai-switch');
-    const isAiSwitchChecked =
-      (await aiSwitch.getAttribute('data-state')) === 'checked';
-
-    if (!isAiSwitchChecked) {
+    // Check if the message input is visible; if not, return
+    if (!(await this.messageInput.isVisible())) {
       return;
     }
 
     await expect(async () => {
       await expect(this.messageInput).toBeVisible();
-      await this.chatToggle.click();
+      await this.page
+        .getByTestId('segment-button-trigger-close-sidebar')
+        .click();
       await expect(this.messageInput).toBeHidden();
     }, "AI didn't close").toPass();
   }
