@@ -1,8 +1,9 @@
 import type { Result } from '@decipad/language-interfaces';
-import { ReactNode, type FC } from 'react';
+import { ReactNode, type FC, useState, useEffect, useRef } from 'react';
 import {
   CodeResult,
   EmptyDataSet,
+  LoadingFilter,
   LoadingIndicator,
   VariableTypeMenu,
 } from '@decipad/ui';
@@ -104,28 +105,90 @@ const isRectangularTable = (result: Result.Result): boolean => {
   );
 };
 
-export const ResultPreview: FC<
-  ResultPreviewCommonProps & ChangableVariableOptions & ChangableTableOptions
-> = (props) => {
-  const computer = useComputer();
-  const result = computer.getBlockIdResult$.use(props.id);
-
-  if (result?.result == null) {
+const ResultPreviewWithResult: FC<
+  ResultPreviewCommonProps &
+    ChangableVariableOptions &
+    ChangableTableOptions &
+    UseDelayedResultReturn
+> = ({ result, ...props }) => {
+  if (result == null) {
     return null;
   }
 
-  switch (result.result.type.kind) {
+  switch (result.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':
-      return isRectangularTable(result.result) ? (
-        <ResultPreviewTable {...props} result={result?.result} />
+      return isRectangularTable(result) ? (
+        <ResultPreviewTable {...props} result={result} />
       ) : (
         <>Non rectangular table</>
       );
     default:
-      return <ResultPreviewVariable {...props} result={result?.result} />;
+      return <ResultPreviewVariable {...props} result={result} />;
   }
+};
+
+export const ResultPreview: FC<
+  ResultPreviewCommonProps & ChangableVariableOptions & ChangableTableOptions
+> = (props) => {
+  const resultState = useDelayedResult(props.id);
+
+  return (
+    <LoadingFilter loading={resultState.state === 'loading'}>
+      <ResultPreviewWithResult {...props} {...resultState} />
+    </LoadingFilter>
+  );
+};
+
+type UseDelayedResultReturn = {
+  result: Result.Result | undefined;
+  state: 'loading' | 'loaded';
+};
+
+const useDelayedResult = (
+  id: string,
+  timeout = 3_000
+): UseDelayedResultReturn => {
+  const computer = useComputer();
+  const freshResult = computer.getBlockIdResult$.use(id);
+
+  const [result, setResult] = useState<UseDelayedResultReturn>({
+    result: freshResult?.result,
+    state: 'loading',
+  });
+
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    const setUndefinedResult = () => {
+      clearTimeout(timeoutRef.current);
+
+      timeoutRef.current = setTimeout(() => {
+        setResult({ result: undefined, state: 'loaded' });
+      }, timeout);
+    };
+
+    if (freshResult == null || freshResult.type === 'identified-error') {
+      setUndefinedResult();
+      return;
+    }
+
+    const { result: res } = freshResult;
+
+    if (res.type.kind === 'pending') {
+      setResult((r) => ({ ...r, state: 'loading' }));
+      setUndefinedResult();
+      return;
+    }
+
+    setResult({ result: res, state: 'loaded' });
+    clearTimeout(timeoutRef.current);
+  }, [freshResult]);
+
+  return result;
 };
 
 export const PortalledPreview: FC<
@@ -140,10 +203,7 @@ export const PortalledPreview: FC<
   hiddenColumns,
   varNameInput,
 }) => {
-  const computer = useComputer();
-  const res = computer.getBlockIdResult$.use(id);
-
-  if (res == null || id == null) {
+  if (id == null) {
     return <EmptyDataSet />;
   }
 
@@ -165,3 +225,4 @@ export const PortalledPreview: FC<
     />
   );
 };
+
