@@ -4,6 +4,7 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
+  PlotElement,
 } from '@decipad/editor-types';
 import { TEditor } from '@udecode/plate-common';
 import { createEditor } from 'slate';
@@ -392,6 +393,60 @@ describe('Normalizes on an actual editor', () => {
         },
       ]
     `);
+  });
+
+  it('doesnt change a normal element', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    const goodPlot: PlotElement = {
+      arcVariant: 'simple',
+      barVariant: 'grouped',
+      children: [
+        {
+          text: '',
+        },
+      ],
+      flipTable: true,
+      grid: true,
+      groupByX: true,
+      id: 'my_id',
+      lineVariant: 'area',
+      markType: 'line',
+      mirrorYAxis: false,
+      orientation: 'vertical',
+      schema: 'jun-2024',
+      showDataLabel: false,
+      startFromZero: false,
+      type: 'plot',
+      yColumnChartTypes: [],
+      yColumnNames: ['my', 'names'],
+    };
+
+    editor.children = [goodPlot];
+
+    editor.normalize();
+
+    expect(editor.children[0]).toEqual(goodPlot);
+  });
+
+  it('distinguishes between array and object', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    editor.children = [
+      {
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+        yColumnNames: {},
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children[0].yColumnNames).toBeInstanceOf(Array);
   });
 });
 

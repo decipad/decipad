@@ -13,7 +13,7 @@ import {
   isElement,
   isText,
 } from '@udecode/plate-common';
-import { omit } from 'lodash';
+import { isObject, omit } from 'lodash';
 import { nanoid } from 'nanoid';
 
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
@@ -165,6 +165,20 @@ export const normalizeElement = <T extends AnyElement>(
           path,
         };
       }
+
+      if (
+        typeof value !== 'object' ||
+        Array.isArray(value) === Array.isArray(node[key])
+      ) {
+        continue;
+      }
+
+      return {
+        type: 'set_node',
+        properties: omit(node, 'children'),
+        newProperties: { ...omit(node, 'children'), [key]: value },
+        path,
+      };
     }
 
     for (const key of Object.keys(omit(node, 'children'))) {
