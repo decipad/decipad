@@ -910,13 +910,25 @@ let ParserRules = [
       nextDateInner: d[1],
     }),
   },
+  { name: 'dateInner$subexpression$1', symbols: ['dateInnerQuarter'] },
+  { name: 'dateInner$subexpression$1', symbols: ['dateInnerWeek'] },
   {
     name: 'dateInner',
-    symbols: ['dateYear', 'dateInnerQuarter'],
+    symbols: ['dateYear', 'dateInner$subexpression$1'],
     postprocess: (d) => ({
       type: 'date',
       args: ['year', d[0].year],
-      nextDateInner: d[1],
+      nextDateInner: d[1][0],
+    }),
+  },
+  { name: 'dateInnerWeek$subexpression$1', symbols: [{ literal: 'w' }] },
+  { name: 'dateInnerWeek$subexpression$1', symbols: [{ literal: 'W' }] },
+  {
+    name: 'dateInnerWeek',
+    symbols: ['dateInnerWeek$subexpression$1', 'dateWeek'],
+    postprocess: (d) => ({
+      type: 'date',
+      args: ['week', d[1].week],
     }),
   },
   { name: 'dateInnerQuarter$subexpression$1', symbols: [{ literal: 'q' }] },
@@ -1067,6 +1079,11 @@ let ParserRules = [
     postprocess: makeDateFragmentReader('month', 2, 1, 12),
   },
   { name: 'dateMonth', symbols: ['literalMonth'], postprocess: id },
+  {
+    name: 'dateWeek',
+    symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
+    postprocess: makeDateFragmentReader('week', 2, 1, 53),
+  },
   {
     name: 'dateDay',
     symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
