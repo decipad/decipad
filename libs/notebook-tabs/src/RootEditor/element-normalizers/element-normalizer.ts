@@ -196,6 +196,10 @@ export const normalizeElement = <T extends AnyElement>(
   };
 };
 
+const isTesting = !!(
+  process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
+);
+
 export const createNormalizer = <
   T extends AnyElement = AnyElement,
   K extends TEditor = TEditor
@@ -215,6 +219,10 @@ export const createNormalizer = <
 
     if (operation == null) {
       return false;
+    }
+
+    if (isTesting) {
+      console.debug(`General Normalizer for ${type}: ${operation} >>>>>>>>>>>`);
     }
 
     editor.apply(operation);

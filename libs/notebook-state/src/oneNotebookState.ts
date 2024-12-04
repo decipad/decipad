@@ -9,11 +9,13 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
   MARK_MAGICNUMBER,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
 import {
   BlockProcessor,
   EditorController,
   elementNormalizersDataTab,
+  generalEditorNormalizers,
 } from '@decipad/notebook-tabs';
 import { createRemoteComputerClient } from '@decipad/remote-computer';
 import { isServerSideRendering } from '@decipad/support';
@@ -142,7 +144,7 @@ export const createNotebookStore = (
 
         const controller = new EditorController(
           notebookId,
-          plugins,
+          [...plugins, generalEditorNormalizers],
           elementNormalizersDataTab
         );
         const blockProcessor = new BlockProcessor(
@@ -469,3 +471,4 @@ export const createNotebookStore = (
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
+
