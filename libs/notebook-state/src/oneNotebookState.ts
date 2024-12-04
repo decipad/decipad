@@ -9,7 +9,6 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
   MARK_MAGICNUMBER,
-  MyPlatePlugin,
 } from '@decipad/editor-types';
 import {
   BlockProcessor,
@@ -471,4 +470,3 @@ export const createNotebookStore = (
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;
-

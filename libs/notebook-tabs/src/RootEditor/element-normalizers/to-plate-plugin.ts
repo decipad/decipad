@@ -11,6 +11,7 @@ export const generalEditorNormalizers: MyPlatePlugin = {
     const { normalizeNode } = editor;
     const withEditorNormalizers = editorNormalizers(editor);
 
+    // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {
       for (const normalizer of withEditorNormalizers) {
         const op = normalizer(entry);

@@ -13,7 +13,7 @@ import {
   isElement,
   isText,
 } from '@udecode/plate-common';
-import { isObject, omit } from 'lodash';
+import { omit } from 'lodash';
 import { nanoid } from 'nanoid';
 
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
@@ -222,6 +222,7 @@ export const createNormalizer = <
     }
 
     if (isTesting) {
+      // eslint-disable-next-line no-console
       console.debug(`General Normalizer for ${type}: ${operation} >>>>>>>>>>>`);
     }
 
