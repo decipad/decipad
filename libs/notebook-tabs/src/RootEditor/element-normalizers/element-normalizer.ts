@@ -46,9 +46,7 @@ type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
 
 type ElementKindToElement<T extends AnyElement = AnyElement> = {
   [K in T['type']]: T extends { type: K }
-    ? T extends { type: K }
-      ? OptionalToNull<ElementKindToElement<T>>
-      : Exclude<T[K], undefined>
+    ? OptionalToNull<ElementKindToElement<T>>
     : never;
 };
 
@@ -226,6 +224,9 @@ export const normalizeElement = <T extends AnyElement>(
     }
 
     for (const [key, value] of Object.entries(
+      // This is because we get a 'Expression produces a union type that is too complex to represent.'
+      // This is TypeScript admitting to us that is isn't a good type-system.
+      // @ts-ignore
       omit(defaultElement, 'children')
     )) {
       if (
