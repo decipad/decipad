@@ -2,9 +2,9 @@ import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import type { Computer } from '@decipad/computer';
 import { fetch } from '@decipad/fetch';
+import { assert } from '@decipad/utils';
 import { type Options, Runner } from './runner';
 import { applyToTemplate } from './utils';
-import assert from 'assert';
 
 type T = 'datalake';
 type O = Omit<IntegrationTypes.DataLakeBlockIntegration, 'type'>;

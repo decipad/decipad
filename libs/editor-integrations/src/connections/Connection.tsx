@@ -6,6 +6,7 @@ import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
+import { DataLakeConnection } from './datalake';
 import { Logs } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { createPortal } from 'react-dom';
@@ -20,6 +21,8 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
       return <CodeConnection {...props} />;
     case 'mysql':
       return <SQLConnection {...props} />;
+    case 'datalake':
+      return <DataLakeConnection {...props} />;
     default:
       return null;
   }
@@ -55,6 +58,12 @@ const ConnectionSidebar: FC<ConnectionProps> = (props) => {
       return <GoogleSheetConnection {...props} />;
     case 'csv':
       return <CSVConnection {...props} />;
+    case 'datalake':
+      return (
+        <>
+          <Logs logs={props.info} type="sql" />
+        </>
+      );
     default:
       return null;
   }
