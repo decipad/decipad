@@ -251,6 +251,7 @@ impl AddAssign<DeciResult> for DeciResult {
     fn add_assign(&mut self, other: Self) {
         *self = match (mem::take(self), other) {
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => 'arm: {
+                log("In Fraction/Fraction Math");
                 if d1 == 0 {
                     if n1 == 0 {
                         break 'arm DeciResult::Fraction(0, 0);
