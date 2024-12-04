@@ -226,7 +226,6 @@ export const PlotParams = ({
     tableVarName,
     xColumnName,
     yColumnNames,
-    yColumnNames.length,
   ]);
 
   const onToggleValue = useCallback(
@@ -790,3 +789,4 @@ export const PlotParams = ({
     </div>
   );
 };
+
