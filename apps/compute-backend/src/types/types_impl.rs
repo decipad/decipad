@@ -538,7 +538,19 @@ impl<'a, 'b> Mul<&'b DeciResult> for &'a DeciResult {
                 self * &other.to_arb()
             }
             (DeciResult::ArbitraryFraction(n1, d1), DeciResult::ArbitraryFraction(n2, d2)) => {
-                DeciResult::ArbitraryFraction(n1 * n2, d1 * d2)
+                if *d1 == BigInt::ZERO || *d2 == BigInt::ZERO {
+                    if *n1 == BigInt::ZERO || *n2 == BigInt::ZERO {
+                        DeciResult::Fraction(0, 0)
+                    } else {
+                        if (*n1 > BigInt::ZERO) == (*n2 > BigInt::ZERO) {
+                            DeciResult::Fraction(1, 0)
+                        } else {
+                            DeciResult::Fraction(-1, 0)
+                        }
+                    }
+                } else {
+                    DeciResult::ArbitraryFraction(n1 * n2, d1 * d2)
+                }
             }
             (DeciResult::ArbitraryFraction(_n1, _n2), DeciResult::Column(items)) => {
                 DeciResult::Column(items.iter().map(|x| x * self).collect())
