@@ -14,6 +14,8 @@ const createQueryRequestBodyParser = once(() =>
   })
 );
 
+const MAX_COL_SIZE = 10000;
+
 const prepareQuery = (
   connections: EnrichedDataLakeDataConnection[],
   time: Date,
@@ -50,6 +52,11 @@ const _queryWorkspace = async (
   const [rows] = await client.query(preparedQuery);
   if (!rows) {
     throw notFound('No rows found');
+  }
+  if (rows.length > MAX_COL_SIZE) {
+    throw badData(
+      `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`
+    );
   }
   return prepareForJSON(rowsToColumns(rows));
 };
