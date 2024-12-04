@@ -3,7 +3,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export class AiAssistant {
   readonly page: Page;
   readonly messageInput: Locator;
-  readonly chatToggle: Locator;
   readonly sendMessage: Locator;
   readonly mockUsage = {
     promptTokensUsed: 13099,
@@ -140,7 +139,6 @@ export class AiAssistant {
   constructor(page: Page) {
     this.page = page;
     this.messageInput = this.page.getByTestId('message-input');
-    this.chatToggle = this.page.getByTestId('ai-switch');
     this.sendMessage = this.page.getByRole('button', { name: 'Send' });
   }
 
@@ -266,9 +264,9 @@ export class AiAssistant {
   /**
    * Open AI Assistant Pannel.
    */
-  async openPannel() {
+  async openPanel() {
     await expect(async () => {
-      await this.chatToggle.click();
+      await this.page.getByTestId('segment-button-trigger-top-bar-ai').click();
       await expect(this.messageInput).toBeVisible();
       expect(
         await this.getChatMessages(),
