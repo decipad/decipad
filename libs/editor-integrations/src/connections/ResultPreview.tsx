@@ -135,7 +135,10 @@ export const ResultPreview: FC<
   const resultState = useDelayedResult(props.id);
 
   return (
-    <LoadingFilter loading={resultState.state === 'loading'}>
+    <LoadingFilter
+      loading={resultState.state === 'loading'}
+      variant="fullWidth"
+    >
       <ResultPreviewWithResult {...props} {...resultState} />
     </LoadingFilter>
   );
