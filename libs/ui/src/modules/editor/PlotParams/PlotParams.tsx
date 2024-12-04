@@ -789,4 +789,3 @@ export const PlotParams = ({
     </div>
   );
 };
-
