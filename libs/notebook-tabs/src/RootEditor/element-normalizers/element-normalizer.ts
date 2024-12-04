@@ -4,7 +4,6 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_PLOT,
   ELEMENT_STRUCTURED_VARNAME,
-  PlotElement,
 } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import {
@@ -28,6 +27,7 @@ import { nanoid } from 'nanoid';
 // So we have to do some run-time checking for this hacky enum, to avoid being,
 // in the way of any type an element might have.
 //
+// eslint-disable-next-line no-shadow
 enum Hacky {
   Undefined = 'some-string-that-is-hard-to-guess',
 }
@@ -125,7 +125,7 @@ export const elementKindsToDefaults: Partial<ElementKindToElement> =
 
 const removeHackyUndefined = (obj: object) => {
   if (Object.values(obj).includes(Hacky.Undefined)) {
-    let newObject: any = {};
+    const newObject: any = {};
     for (const [key, value] of Object.entries(obj)) {
       if (value != null && typeof value === 'object') {
         newObject[key] = removeHackyUndefined(value);
@@ -229,7 +229,7 @@ export const normalizeElement = <T extends AnyElement>(
       omit(defaultElement, 'children')
     )) {
       if (
-        value != Hacky.Undefined &&
+        value !== Hacky.Undefined &&
         (!(key in node) || typeof value !== typeof node[key])
       ) {
         // TODO: This doesnt do any deeper validation (such as {} === [])
