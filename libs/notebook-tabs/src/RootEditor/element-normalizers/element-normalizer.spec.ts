@@ -483,4 +483,3 @@ describe('Normalizes on an actual editor', () => {
     expect(editor.children[0].title).toBe('title');
   });
 });
-
