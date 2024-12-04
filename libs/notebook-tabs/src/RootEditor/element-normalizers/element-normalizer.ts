@@ -182,7 +182,9 @@ export const normalizeElement = <T extends AnyElement>(
     }
 
     for (const key of Object.keys(omit(node, 'children'))) {
-      if (!(key in defaultElement)) {
+      // as object needed for some reason. Typescript doesn't think this
+      // is a valid operation
+      if (!(key in (defaultElement as object))) {
         return {
           type: 'set_node',
           properties: omit(node, 'children'),
