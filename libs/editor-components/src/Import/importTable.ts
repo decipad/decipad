@@ -55,7 +55,7 @@ const valueToString = (result: Result.Result): string => {
         fmt = 'yyyy/MM';
         break;
       case 'week':
-        fmt = "yyyy'w'WW";
+        fmt = "yyyy'-W'WW";
         break;
       case 'day':
         fmt = 'yyyy/MM/dd';
