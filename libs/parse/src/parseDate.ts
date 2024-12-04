@@ -11,7 +11,7 @@ const granularityRank = new Map(
     minute: 5,
     second: 6,
     millisecond: 6,
-  })
+  }),
 ) as Map<Time.Specificity, number>;
 
 export const highestTimeSpecificity = (
@@ -32,7 +32,7 @@ export const highestTimeSpecificity = (
 const combineFormats = (
   a: string[],
   b: string[],
-  separators: string | string[] = [' ']
+  separators: string | string[] = [' '],
 ): string[] => {
   const formats: string[] = [];
   const sep = Array.isArray(separators) ? separators : [separators];
@@ -71,7 +71,14 @@ export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
     undefined: [''],
     year: ['yy', 'yyyy'],
     quarter: ["yyyy'q'q", "yyyy'Q'q", "yyyy'q'qq", "yyyy'Q'qq"],
-    week: ["yyyy'w'W", "yyyy'W'W", "yyyy'-w'WW", "yyyy'-W'WW", "yyyy'w'WW", "yyyy'W'WW"],
+    week: [
+      "yyyy'w'W",
+      "yyyy'W'W",
+      "yyyy'-w'WW",
+      "yyyy'-W'WW",
+      "yyyy'w'WW",
+      "yyyy'W'WW",
+    ],
     month: [
       'yyyy-MM',
       'MM-yyyy',
@@ -86,32 +93,32 @@ export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
     ],
     day: dayFormats,
     hour: combineWithAndWithoutTimezone(
-      combineFormats(dayFormats, ['HH'], [' ', "'T'"])
+      combineFormats(dayFormats, ['HH'], [' ', "'T'"]),
     ),
     minute: combineWithAndWithoutTimezone(
-      combineFormats(dayFormats, minuteFormats, [' ', "'T'"])
+      combineFormats(dayFormats, minuteFormats, [' ', "'T'"]),
     ),
     second: combineWithAndWithoutTimezone(
       combineFormats(
         combineFormats(dayFormats, minuteFormats, [' ', "'T'"]),
         secondFormats,
-        [' ', ':']
-      )
+        [' ', ':'],
+      ),
     ),
     millisecond: combineWithAndWithoutTimezone(
       combineFormats(
         combineFormats(
           combineFormats(dayFormats, minuteFormats),
-          secondFormats
+          secondFormats,
         ),
-        fractionSecondsFormats
-      )
+        fractionSecondsFormats,
+      ),
     ),
   };
 });
 
 const dateFormatsForSpecificity = (
-  specificity: Time.Specificity
+  specificity: Time.Specificity,
 ): Partial<Record<Time.Specificity, string[]>> => ({
   [specificity]: dateFormats()[specificity],
 });
@@ -125,7 +132,7 @@ interface ParseDateResult {
 export const parseDate = (
   value: string,
   specificity?: Time.Specificity,
-  allowedFormats?: string[]
+  allowedFormats?: string[],
 ): ParseDateResult | undefined => {
   if (!value) {
     return undefined;
@@ -136,8 +143,8 @@ export const parseDate = (
           [specificity]: allowedFormats,
         }
       : specificity
-      ? dateFormatsForSpecificity(specificity)
-      : dateFormats();
+        ? dateFormatsForSpecificity(specificity)
+        : dateFormats();
   for (const spec of Object.keys(formats) as Array<Time.Specificity>) {
     const formatStrings = formats[spec] ?? [];
     for (const format of formatStrings) {
