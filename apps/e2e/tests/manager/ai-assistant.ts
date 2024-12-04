@@ -282,7 +282,7 @@ export class AiAssistant {
   /**
    * Close AI Assistant Panel.
    */
-  async closePannel() {
+  async closePanel() {
     // Check if the message input is visible; if not, return
     if (!(await this.messageInput.isVisible())) {
       return;
