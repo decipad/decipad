@@ -251,7 +251,6 @@ impl AddAssign<DeciResult> for DeciResult {
     fn add_assign(&mut self, other: Self) {
         *self = match (mem::take(self), other) {
             (DeciResult::Fraction(n1, d1), DeciResult::Fraction(n2, d2)) => 'arm: {
-                log("In Fraction/Fraction Math");
                 if d1 == 0 {
                     if n1 == 0 {
                         break 'arm DeciResult::Fraction(0, 0);
@@ -357,6 +356,25 @@ impl AddAssign<DeciResult> for DeciResult {
                 DeciResult::ArbitraryFraction(n1, d1),
                 DeciResult::ArbitraryFraction(n2, d2),
             ) => 'arm: {
+                if d1 == BigInt::ZERO {
+                    if n1 == BigInt::ZERO {
+                        break 'arm DeciResult::Fraction(0, 0);
+                    }
+                    if d2 == BigInt::ZERO {
+                        if n2 == BigInt::ZERO {
+                            break 'arm DeciResult::Fraction(0, 0);
+                        }
+                        if n1 == n2 {
+                            break 'arm DeciResult::ArbitraryFraction(n1, d1);
+                        } else {
+                            break 'arm DeciResult::Fraction(0, 0);
+                        }
+                    } else {
+                        break 'arm DeciResult::ArbitraryFraction(n1, d1);
+                    }
+                } else if d2 == BigInt::ZERO {
+                    break 'arm DeciResult::ArbitraryFraction(d1, d2);
+                }
                 if d1 == d2 {
                     let n = n1.clone() + &n2.clone();
                     break 'arm DeciResult::ArbitraryFraction(n, d1.clone());
