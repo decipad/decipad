@@ -1,4 +1,4 @@
-import { badRequest, notFound } from '@hapi/boom';
+import { badData, badRequest, notFound } from '@hapi/boom';
 import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { prepareForJSON, rowsToColumns } from '@decipad/backend-external-db';
 import { getDataLake } from './getDataLake';

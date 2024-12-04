@@ -27,7 +27,7 @@ const parseResponse = (resp: unknown, clientConfig: Knex.Config): unknown => {
 
 const validateResponse = (resp: unknown): unknown => {
   if (resp && typeof resp === 'object') {
-    Object.entries(resp).forEach(([key, value]) => {
+    Object.values(resp).forEach((value) => {
       if (Array.isArray(value)) {
         if (value.length > MAX_COL_SIZE) {
           throw Boom.badData(

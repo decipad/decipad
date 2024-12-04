@@ -17,7 +17,6 @@ export const applyToTemplate = (
   values: Record<string, string | Macro>
 ) => {
   const mustacheTemplate = Mustache.parse(template);
-  console.warn('mustacheTemplate', mustacheTemplate);
   for (const elem of mustacheTemplate) {
     const [type, varName] = elem;
     if (type === 'name') {

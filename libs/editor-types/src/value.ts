@@ -256,7 +256,8 @@ export type ImportElementSource =
   | 'mssql'
   | 'mariadb'
   | 'notion'
-  | 'bigquery';
+  | 'bigquery'
+  | 'datalake';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -273,6 +274,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mariadb: 'MariaDB',
   notion: 'Notion',
   bigquery: 'BigQuery',
+  datalake: 'Data Lake',
 };
 
 export interface ImportElement extends BaseElement {

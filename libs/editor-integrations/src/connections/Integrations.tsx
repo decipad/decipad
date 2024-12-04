@@ -12,7 +12,7 @@ import {
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { useWorkspaceDatasets } from '../hooks';
+import { useDataLake, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
@@ -301,13 +301,15 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [search, setSearch] = useState('');
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
+  const { dataLake } = useDataLake(props.workspaceId);
+
   const integrations = useMemo(
     () =>
       IntegrationList.filter(
         (i) =>
           search.length === 0 || i.title.toLowerCase().indexOf(search) !== -1
-      ),
-    [search]
+      ).filter((i) => i.type !== 'datalake' || dataLake != null),
+    [search, dataLake]
   );
 
   const dataSets = useWorkspaceDatasets(props.workspaceId);

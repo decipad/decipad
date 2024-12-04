@@ -4,8 +4,8 @@ import {
   Loading,
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
-import { useDataLake } from '../hooks/useDataLake';
 import { useParams } from 'react-router-dom';
+import { useDataLake } from '@decipad/editor-integrations';
 
 interface DataLakeModalProps {
   closeAction: () => void;
@@ -21,7 +21,6 @@ export const EditDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   editedConnectionAction,
 }) => {
   const { connType } = useParams();
-  console.log('connType', connType);
   const {
     dataLake,
     isLoading,

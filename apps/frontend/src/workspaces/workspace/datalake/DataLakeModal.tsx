@@ -1,10 +1,10 @@
 import { FC, useCallback, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Boom } from '@hapi/boom';
 import { DataLakeModal as DataLakeModalUI } from '@decipad/ui';
 import { fetch } from '@decipad/fetch';
 import { useToast } from '@decipad/toast';
-import { Boom } from '@hapi/boom';
-import { useDataLake } from '../hooks/useDataLake';
+import { useDataLake } from '@decipad/editor-integrations';
 
 interface DataLakeModalProps {
   closeAction: () => void;

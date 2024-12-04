@@ -4,9 +4,9 @@ import {
   Loading,
 } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
-import { useDataLake } from '../hooks/useDataLake';
 import { useParams } from 'react-router-dom';
 import { timeout } from '@decipad/utils';
+import { useDataLake } from '@decipad/editor-integrations';
 
 interface DataLakeModalProps {
   closeAction: () => void;
