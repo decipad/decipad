@@ -33,15 +33,16 @@ export class DataLakeRunner extends Runner<T, O> {
     };
   }
 
+  protected get computerImportType() {
+    return 'mySql';
+  }
+
   protected async fetchData(computer: Computer): Promise<Uint8Array> {
     const options = this.assertedOptions();
 
     const variables = getVariablesFromComputer(computer);
 
     const res = await fetch('/api/datalakes/query', {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-      },
       body: JSON.stringify({
         notebookId: this.padId,
         query: applyToTemplate(options.runner.query, variables),

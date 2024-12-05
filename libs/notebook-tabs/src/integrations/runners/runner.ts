@@ -202,6 +202,10 @@ export abstract class Runner<
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
 
+  protected get computerImportType(): ImporterTypes {
+    return this.type;
+  }
+
   public async import(computer: Computer): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
@@ -245,7 +249,10 @@ export abstract class Runner<
       data,
       name: this.name,
       id: this._id,
-      importer: { type: this.type, ...options.importer } as Importer,
+      importer: {
+        type: this.computerImportType,
+        ...options.importer,
+      } as Importer,
 
       importOptions: {
         column_types: Object.fromEntries(
