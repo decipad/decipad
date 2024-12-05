@@ -58,18 +58,17 @@ date -> %beginDate _ dateInner _ %endDate               {%
                                                         }
                                                         %}
 
-dateInner -> dateYear dateInnerMonth:?                  {%
+dateInner -> dateYear                                   {%
                                                         (d) => ({
                                                           type: 'date',
                                                           args: [
                                                             'year',
                                                             d[0].year,
                                                           ],
-                                                          nextDateInner: d[1],
                                                         })
                                                         %}
 
-dateInner -> dateYear (dateInnerQuarter | dateInnerWeek)           {%
+dateInner -> dateYear (dateInnerQuarter | dateInnerWeek | dateInnerMonth)               {%
                                                         (d) => ({
                                                           type: 'date',
                                                           args: [
@@ -80,7 +79,7 @@ dateInner -> dateYear (dateInnerQuarter | dateInnerWeek)           {%
                                                         })
                                                         %}
 
-dateInnerWeek -> ("w" | "W") dateWeek                  {%
+dateInnerWeek -> ("-":? ("w" | "W")) dateWeek     {%
                                                         (d) => ({
                                                           type: 'date',
                                                           args: [

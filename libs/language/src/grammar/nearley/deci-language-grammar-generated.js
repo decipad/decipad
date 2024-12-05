@@ -893,25 +893,17 @@ let ParserRules = [
       );
     },
   },
-  { name: 'dateInner$ebnf$1', symbols: ['dateInnerMonth'], postprocess: id },
-  {
-    name: 'dateInner$ebnf$1',
-    symbols: [],
-    postprocess: function (d) {
-      return null;
-    },
-  },
   {
     name: 'dateInner',
-    symbols: ['dateYear', 'dateInner$ebnf$1'],
+    symbols: ['dateYear'],
     postprocess: (d) => ({
       type: 'date',
       args: ['year', d[0].year],
-      nextDateInner: d[1],
     }),
   },
   { name: 'dateInner$subexpression$1', symbols: ['dateInnerQuarter'] },
   { name: 'dateInner$subexpression$1', symbols: ['dateInnerWeek'] },
+  { name: 'dateInner$subexpression$1', symbols: ['dateInnerMonth'] },
   {
     name: 'dateInner',
     symbols: ['dateYear', 'dateInner$subexpression$1'],
@@ -921,8 +913,33 @@ let ParserRules = [
       nextDateInner: d[1][0],
     }),
   },
-  { name: 'dateInnerWeek$subexpression$1', symbols: [{ literal: 'w' }] },
-  { name: 'dateInnerWeek$subexpression$1', symbols: [{ literal: 'W' }] },
+  {
+    name: 'dateInnerWeek$subexpression$1$ebnf$1',
+    symbols: [{ literal: '-' }],
+    postprocess: id,
+  },
+  {
+    name: 'dateInnerWeek$subexpression$1$ebnf$1',
+    symbols: [],
+    postprocess: function (d) {
+      return null;
+    },
+  },
+  {
+    name: 'dateInnerWeek$subexpression$1$subexpression$1',
+    symbols: [{ literal: 'w' }],
+  },
+  {
+    name: 'dateInnerWeek$subexpression$1$subexpression$1',
+    symbols: [{ literal: 'W' }],
+  },
+  {
+    name: 'dateInnerWeek$subexpression$1',
+    symbols: [
+      'dateInnerWeek$subexpression$1$ebnf$1',
+      'dateInnerWeek$subexpression$1$subexpression$1',
+    ],
+  },
   {
     name: 'dateInnerWeek',
     symbols: ['dateInnerWeek$subexpression$1', 'dateWeek'],
