@@ -177,6 +177,8 @@ const FigureButton = styled.figure<{
 
   margin: (props.setWhiteBackgroundWhenSelected && props.isInButtonGroup) ? '-2px' : '0px',
 
+  margin: props.setWhiteBackgroundWhenSelected ? '-2px' : '0px',
+
   ':disabled': {
     cursor: 'not-allowed',
     backgroundColor: componentCssVars('ButtonTertiaryAltDisabledBackground'),
