@@ -433,9 +433,11 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
                     {workspaceName}
                   </Styled.WorkspaceNameContainer>
                   <div>
-                    <Styled.WorkspaceMembersContainer>{`${workspaceInfo.membersCount
-                      } member${Number(workspaceInfo.membersCount) > 1 ? 's' : ''
-                      }`}</Styled.WorkspaceMembersContainer>
+                    <Styled.WorkspaceMembersContainer>{`${
+                      workspaceInfo.membersCount
+                    } member${
+                      Number(workspaceInfo.membersCount) > 1 ? 's' : ''
+                    }`}</Styled.WorkspaceMembersContainer>
                     <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
                       {planTitle}
                     </Styled.Badge>
