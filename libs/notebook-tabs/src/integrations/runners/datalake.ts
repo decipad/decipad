@@ -38,7 +38,7 @@ export class DataLakeRunner extends Runner<T, O> {
 
     const variables = getVariablesFromComputer(computer);
 
-    const res = await fetch('/api/datalake/query', {
+    const res = await fetch('/api/datalakes/query', {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
       },
@@ -50,7 +50,7 @@ export class DataLakeRunner extends Runner<T, O> {
       method: 'POST',
     });
 
-    if (res.status !== 200) {
+    if (!res.ok) {
       const msg = (await res.json()) || {};
       throw new Error(
         `Failed to fetch SQL data - ${

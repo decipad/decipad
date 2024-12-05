@@ -13,6 +13,7 @@ import { getConnectionConfig } from '../utils/getConnectionConfig';
 import { checkConnection } from '../services/checkConnection';
 import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
 import { queryWorkspace } from '../services/queryWorkspace';
+import tables from '@decipad/tables';
 
 const workspaces = resource('workspace');
 
@@ -97,19 +98,24 @@ export const routes = (): Route[] => [
   },
   {
     method: 'POST',
-    path: '/api/datalakes/:workspaceId/query',
-    handler: async (req, user, params) => {
-      const { workspaceId } = params;
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
+    path: '/api/datalakes/query',
+    handler: async (req, user) => {
+      const requestBody = await parseBody(req);
+      const { notebookId } = requestBody;
+      if (typeof notebookId !== 'string') {
+        throw badRequest('Invalid notebookId');
       }
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
+      const data = await tables();
+      const notebook = await data.pads.get({ id: notebookId });
+      if (!notebook) {
+        throw notFound('Notebook not found');
+      }
+      const workspaceId = notebook.workspace_id;
+      if (!workspaceId) {
+        throw badRequest('Notebook has no workspace');
       }
       await protectWorkspace(user, workspaceId, 'READ');
-      await queryWorkspace(workspaceId, await parseBody(req));
-
-      return { ok: true };
+      return queryWorkspace(workspaceId, requestBody);
     },
   },
   {

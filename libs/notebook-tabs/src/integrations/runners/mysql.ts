@@ -41,7 +41,7 @@ export class SQLRunner extends Runner<T, O> {
       method: 'POST',
     });
 
-    if (res.status !== 200) {
+    if (!res.ok) {
       const msg = (await res.json()) || {};
       throw new Error(
         `Failed to fetch SQL data - ${

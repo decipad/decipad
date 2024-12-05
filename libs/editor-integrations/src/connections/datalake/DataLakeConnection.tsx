@@ -2,7 +2,7 @@
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import DatePicker from 'react-datepicker';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   CodeEditor,
   ContentEditableInput,

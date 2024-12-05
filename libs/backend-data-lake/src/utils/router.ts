@@ -49,7 +49,10 @@ export const router = (routes: Route[]): Handler => {
           payload.message = getFirstPhrase(payload.message);
           // eslint-disable-next-line no-console
           console.warn('user error', payload);
-          return payload;
+          return {
+            statusCode: payload.statusCode,
+            body: JSON.stringify(payload),
+          };
         }
       }
     }
