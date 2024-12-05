@@ -76,6 +76,7 @@ const AIToggle: FC<TopbarActions> = ({ onToggleAI, isAiOpen }) => (
           onClick: onToggleAI,
           selected: isAiOpen,
           setWhiteBackgroundWhenSelected: true,
+          isInButtonGroup: true,
           tooltip: 'Open AI panel',
           testId: 'top-bar-ai',
         },
@@ -101,6 +102,7 @@ const SidebarToggle: FC<TopbarActions> = ({
           onClick: onToggleSidebar,
           selected: isDefaultSidebarOpen,
           setWhiteBackgroundWhenSelected: true,
+          isInButtonGroup: true,
           tooltip: 'Open default sidebar',
           testId: 'top-bar-sidebar',
         },
@@ -123,6 +125,7 @@ const CloseSidebar: FC<TopbarActions> = ({ closeSideBar, isSidebarClosed }) => (
           onClick: closeSideBar,
           selected: isSidebarClosed,
           setWhiteBackgroundWhenSelected: true,
+          isInButtonGroup: true,
           tooltip: 'Close sidebar',
           testId: 'close-sidebar',
         },
@@ -148,6 +151,7 @@ const AnnotationsToggle: FC<TopbarActions> = ({
             ),
             onClick: onToggleAnnotations,
             selected: isAnnotationsOpen,
+            setWhiteBackgroundWhenSelected: true,
             tooltip: 'Show annotations',
             testId: 'top-bar-annotations',
           },
@@ -429,11 +433,9 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
                     {workspaceName}
                   </Styled.WorkspaceNameContainer>
                   <div>
-                    <Styled.WorkspaceMembersContainer>{`${
-                      workspaceInfo.membersCount
-                    } member${
-                      Number(workspaceInfo.membersCount) > 1 ? 's' : ''
-                    }`}</Styled.WorkspaceMembersContainer>
+                    <Styled.WorkspaceMembersContainer>{`${workspaceInfo.membersCount
+                      } member${Number(workspaceInfo.membersCount) > 1 ? 's' : ''
+                      }`}</Styled.WorkspaceMembersContainer>
                     <Styled.Badge isPremium={!!workspaceInfo.isPremium}>
                       {planTitle}
                     </Styled.Badge>

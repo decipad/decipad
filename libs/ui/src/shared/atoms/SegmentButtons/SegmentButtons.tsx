@@ -17,6 +17,7 @@ export interface SegmentButton {
   readonly disabled?: boolean;
   readonly selected?: boolean;
   readonly setWhiteBackgroundWhenSelected?: boolean;
+  readonly isInButtonGroup?: boolean;
 }
 
 export type SegmentButtonsProps = {
@@ -50,6 +51,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           selected = false,
           experimentalTooltip = false,
           setWhiteBackgroundWhenSelected = false,
+          isInButtonGroup = false,
         } = button;
 
         const hasTooltip = !!tooltip;
@@ -64,11 +66,11 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             padding={padding}
             iconSize={iconSize}
             setWhiteBackgroundWhenSelected={setWhiteBackgroundWhenSelected}
+            isInButtonGroup={isInButtonGroup}
           >
             <div
-              data-testid={`segment-button-trigger${
-                testId ? `-${testId}` : ''
-              }`}
+              data-testid={`segment-button-trigger${testId ? `-${testId}` : ''
+                }`}
             >
               {children}
             </div>
@@ -125,8 +127,8 @@ const WrapperDiv = styled.div<{
       props.variant === 'transparent'
         ? 'inherit'
         : props.variant === 'lighter'
-        ? componentCssVars('ButtonSecondaryDefaultBackground')
-        : componentCssVars('ButtonTertiaryDefaultBackground'),
+          ? componentCssVars('ButtonSecondaryDefaultBackground')
+          : componentCssVars('ButtonTertiaryDefaultBackground'),
 
     ...(props.hideDivider && {
       gap: '4px',
@@ -135,13 +137,13 @@ const WrapperDiv = styled.div<{
     figure: {
       ...(!props.hideDivider
         ? {
-            ':not(:last-child)': {
-              borderRight: `1px solid ${cssVar('borderDefault')}`,
-            },
-          }
+          ':not(:last-child)': {
+            borderRight: `1px solid ${cssVar('borderDefault')}`,
+          },
+        }
         : {
-            borderRadius: '6px',
-          }),
+          borderRadius: '6px',
+        }),
     },
   }),
   hideOnPrint
@@ -153,6 +155,7 @@ const FigureButton = styled.figure<{
   iconSize: SegmentButtonsProps['iconSize'];
   selected: boolean;
   setWhiteBackgroundWhenSelected?: boolean;
+  isInButtonGroup?: boolean;
 }>((props) => ({
   display: 'grid',
   alignItems: 'center',
@@ -165,14 +168,14 @@ const FigureButton = styled.figure<{
       ? componentCssVars('ButtonTertiaryAltSelectedBackground')
       : componentCssVars('ButtonTertiaryAltDefaultBackground')
     : props.variant === 'transparent'
-    ? 'transparent'
-    : props.variant === 'darker'
-    ? componentCssVars('ButtonTertiaryAltDefaultBackground')
-    : props.variant === 'lighter'
-    ? componentCssVars('ButtonTertiaryDefaultBackground')
-    : cssVar('backgroundSubdued'),
+      ? 'transparent'
+      : props.variant === 'darker'
+        ? componentCssVars('ButtonTertiaryAltDefaultBackground')
+        : props.variant === 'lighter'
+          ? componentCssVars('ButtonTertiaryDefaultBackground')
+          : cssVar('backgroundSubdued'),
 
-  margin: props.setWhiteBackgroundWhenSelected ? '-2px' : '0px',
+  margin: (props.setWhiteBackgroundWhenSelected && props.isInButtonGroup) ? '-2px' : '0px',
 
   ':disabled': {
     cursor: 'not-allowed',
@@ -195,14 +198,14 @@ const FigureButton = styled.figure<{
         props.iconSize === 'table'
           ? '13px'
           : props.iconSize === 'integrations'
-          ? '16px'
-          : '0px',
+            ? '16px'
+            : '0px',
       height:
         props.iconSize === 'table'
           ? '13px'
           : props.iconSize === 'integrations'
-          ? '16px'
-          : '0px',
+            ? '16px'
+            : '0px',
     },
   }),
 }));
