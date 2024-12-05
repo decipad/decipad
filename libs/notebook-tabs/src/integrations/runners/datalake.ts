@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import type { Computer } from '@decipad/computer';
@@ -17,8 +18,9 @@ export class DataLakeRunner extends Runner<T, O> {
     Options<'datalake', O>,
     'runner' | 'importer'
   > {
-    assert(this.options.runner.query != null);
-    assert(this.options.runner.time != null);
+    console.log('assertedOptions', this.options);
+    assert(this.options.runner.query != null, 'query is required');
+    assert(this.options.runner.time != null, 'time is required');
     return this.options as Pick<Options<'datalake', O>, 'importer' | 'runner'>;
   }
 

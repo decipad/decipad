@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import type { ConnectionProps } from '../types';
-import { useState } from 'react';
+import DatePicker from 'react-datepicker';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CodeEditor,
   ContentEditableInput,
@@ -18,18 +18,15 @@ import { assertInstanceOf } from '@decipad/utils';
 import styled from '@emotion/styled';
 import { PortalledPreview } from '../ResultPreview';
 import { css } from '@emotion/react';
-import {
-  DataLakeRunner,
-  SQLRunner,
-  varIdentifierRegex,
-} from '@decipad/notebook-tabs';
+import { DataLakeRunner, varIdentifierRegex } from '@decipad/notebook-tabs';
+import type { ConnectionProps } from '../types';
 
 const AVAILABLE_TABS = [
   { id: 'code', label: 'Query' },
   { id: 'preview', label: 'Preview' },
 ] as const;
 
-const SQLConnectionWrapper = styled.div({
+const DataLakeConnectionWrapper = styled.div({
   height: '100%',
   width: '100%',
   display: 'flex',
@@ -49,8 +46,19 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
 
   const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
 
+  // Date
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
+
+  useEffect(() => {
+    runner.setOptions({ runner: { time: selectedDate?.getTime() } });
+  }, [runner, selectedDate]);
+
+  const onDateChange = useCallback((date: Date) => {
+    setSelectedDate(date);
+  }, []);
+
   return (
-    <SQLConnectionWrapper>
+    <DataLakeConnectionWrapper>
       <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
         <TabsList fullWidth>
           {AVAILABLE_TABS.map((tab) => {
@@ -64,6 +72,21 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
           })}
         </TabsList>
         <TabsContent name="code">
+          <section
+            css={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: '8px',
+              width: '300px',
+            }}
+          >
+            <label>Time:</label>
+            <DatePicker
+              dateFormat="yyyy/MM/dd"
+              selected={selectedDate}
+              onChange={onDateChange}
+            />
+          </section>
           <CodeEditor
             code={query}
             setCode={(q) => {
@@ -101,6 +124,6 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
           />
         </TabsContent>
       </TabsRoot>
-    </SQLConnectionWrapper>
+    </DataLakeConnectionWrapper>
   );
 };
