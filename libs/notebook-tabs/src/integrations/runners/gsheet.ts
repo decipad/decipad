@@ -15,7 +15,6 @@ type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
 export class GSheetRunner extends Runner<T, O> {
   public type = 'gSheets' as const;
 
-  public externalDataId: string | undefined = undefined;
   public resourceName: { sheet: string; subsheet: string } | undefined =
     undefined;
 
@@ -36,9 +35,6 @@ export class GSheetRunner extends Runner<T, O> {
     this.options.runner.spreadsheetUrl = url;
   }
 
-  public setExternalDataId(externalDataId: string) {
-    this.externalDataId = externalDataId;
-  }
   public setResourceName(resourceName: Partial<GSheetRunner['resourceName']>) {
     this.resourceName = {
       sheet: '',
@@ -72,11 +68,13 @@ export class GSheetRunner extends Runner<T, O> {
 
     const dataUrl = `https://content-sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${subSheetName}?${queryString}`;
 
-    if (this.externalDataId == null) {
+    const { externalData } = this.options.runner;
+
+    if (externalData == null) {
       return dataUrl;
     }
 
-    return getExternalDataUrl(this.externalDataId, { url: dataUrl });
+    return getExternalDataUrl(externalData, { url: dataUrl });
   }
 
   private async fetchSheetMetaData(): Promise<SheetMeta> {
@@ -91,9 +89,11 @@ export class GSheetRunner extends Runner<T, O> {
       key: googleSheets.apiKey,
     });
 
+    const { externalData } = this.options.runner;
+
     return fetch(
-      this.externalDataId
-        ? getExternalDataUrl(this.externalDataId, {
+      externalData
+        ? getExternalDataUrl(externalData, {
             url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
           })
         : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
@@ -154,3 +154,4 @@ const parseRange = (
 
   return [startCoords, endCoords];
 };
+

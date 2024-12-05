@@ -116,7 +116,9 @@ export const useConcreteIntegration = (
     onExecute((v) => [...v, { status: 'run' }]);
 
     if (externalData != null && runner instanceof GSheetRunner) {
-      runner.setExternalDataId(externalData.id);
+      runner.setOptions({
+        runner: { externalData: externalData.externalId ?? undefined },
+      });
     }
 
     await runner
@@ -293,3 +295,4 @@ export const useConcreteIntegration = (
     onBack,
   };
 };
+
