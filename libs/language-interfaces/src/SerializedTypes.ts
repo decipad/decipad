@@ -103,6 +103,12 @@ export type String = { readonly kind: 'string' } & Common;
 export type Date = {
   readonly kind: 'date';
   readonly date: Time.Specificity;
+  readonly format:
+    | 'YYYY/MM/DD'
+    | 'DD/MM/YY'
+    | 'YY/MM/DD'
+    | 'Month D, Yr'
+    | 'M/D/YY';
 } & Common;
 export type Range = {
   readonly kind: 'range';

@@ -51,6 +51,7 @@ const getInitialInputElement = ({
       coerceToType: {
         kind,
         date: 'day',
+        format: 'YYYY/MM/DD',
       },
     }),
     children: [
