@@ -24,12 +24,17 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import {
-  useInitializeResourceUsage,
-  useNotebookMetaActions,
-} from '../../hooks';
+  FC,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useInitializeResourceUsage } from '../../hooks';
 import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
@@ -51,11 +56,11 @@ import {
  *
  * This is the only component that should contain suspend barriers.
  */
-export const Notebook: FC = () => {
+export const Notebook: FC = memo(() => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
-  const actions = useNotebookMetaActions();
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
   const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
     (s) => [s.setPermission, s.isDataDrawerOpen] as const
@@ -64,6 +69,11 @@ export const Notebook: FC = () => {
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const isNavigationSidebarEnabled = useMemo(
+    () => isFlagEnabled('NAV_SIDEBAR'),
+    []
+  );
 
   useEffect(() => {
     setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
@@ -124,28 +134,58 @@ export const Notebook: FC = () => {
   const docsync = useNotebookWithIdState((s) => s.editor);
 
   const articleRef = useSetCssVarWidth('editorWidth');
-  const props = {
-    notebookId,
-    docsync,
-    workspaceId: workspaceInfo.id ?? '',
-    workspaces: notebookMetaData?.workspaces ?? [],
-    actions,
-  };
 
-  const editorClientEvents = useEditorClientEvents(notebookId);
+  const props = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      workspaceId: workspaceInfo.id ?? '',
+    };
+  }, [notebookId, docsync, workspaceInfo.id]);
+
+  const notebookSideBarProps = useMemo(() => {
+    return {
+      notebookId,
+      workspaceId: workspaceInfo.id ?? '',
+      workspaces: notebookMetaData?.workspaces ?? [],
+    };
+  }, [workspaceInfo.id, notebookMetaData?.workspaces, notebookId]);
 
   const shouldRenderNavigationSidebar = useMemo(() => {
     if (!notebookMetaData?.getPadById) {
       return false;
     }
     return (
-      isFlagEnabled('NAV_SIDEBAR') &&
+      isNavigationSidebarEnabled &&
       ['ADMIN', 'WRITE'].includes(
         notebookMetaData.getPadById.myPermissionType || ''
       ) &&
+      isNavBarVisible &&
       !isEmbed
     );
-  }, [isEmbed, notebookMetaData]);
+  }, [isEmbed, notebookMetaData, isNavBarVisible, isNavigationSidebarEnabled]);
+  const toggleNavBarVisibility = useCallback(
+    () => setIsNavBarVisible((v) => !v),
+    []
+  );
+
+  const topBarProps = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      isNavBarVisible,
+      shouldRenderNavigationSidebar: isNavigationSidebarEnabled,
+      toggleNavBarVisibility,
+    };
+  }, [
+    notebookId,
+    docsync,
+    isNavBarVisible,
+    isNavigationSidebarEnabled,
+    toggleNavBarVisibility,
+  ]);
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   return (
     <NotebookErrorBoundary>
@@ -163,15 +203,15 @@ export const Notebook: FC = () => {
            */
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
-            <Suspense fallback={<NotebookListPlaceholder />}>
+            <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
               {shouldRenderNavigationSidebar && (
-                <NavigationSidebar {...props} />
+                <NavigationSidebar {...notebookSideBarProps} />
               )}
             </Suspense>
           }
           topbar={
             <Suspense fallback={<TopbarPlaceholder />}>
-              <Topbar {...props} />
+              <Topbar {...topBarProps} />
             </Suspense>
           }
           sidebar={
@@ -224,6 +264,6 @@ export const Notebook: FC = () => {
         createPortal(<Toolbar />, document.getElementById('root')!)}
     </NotebookErrorBoundary>
   );
-};
+});
 
 export default Notebook;
