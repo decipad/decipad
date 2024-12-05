@@ -59,15 +59,9 @@ export const ChangeVariableTypeButton = styled.button(p12Medium, hideOnPrint, {
 });
 
 export const PreviewActionsWrapper = styled.ul({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
+  display: 'contents',
   li: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    width: '100%',
-    justifyContent: 'space-between',
+    display: 'contents',
   },
 });
 

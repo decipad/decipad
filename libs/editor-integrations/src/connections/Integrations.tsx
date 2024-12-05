@@ -146,6 +146,10 @@ const ImportKeyTypes: { [K in keyof OptionUnion]: string } = {
   isFirstHeaderRow: 'boolean',
   range: 'range',
 };
+const ImportKeyOrder: { [K in keyof OptionUnion]: number } = {
+  range: 1,
+  isFirstHeaderRow: 5,
+};
 
 const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   const [options, setOptions] = useState(conn.runner.options.importer);
@@ -166,16 +170,18 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   }
 
   return (
-    <PreviewActionsWrapper>
-      {Object.entries(options).map(([k, v]) => {
-        const InputComponent = ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
-        if (!InputComponent) return <></>;
-        const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
-        const label = typeof txt === "string" ? txt : txt.label;
-        const placeholder = typeof txt === "string" ? undefined : txt.placeholder;
-        return (
-          <li key={k}>
+    <>
+      {Object.entries(options)
+        .sort(([k1, _v1], [k2, _v2]) => (ImportKeyOrder[k1 as keyof OptionUnion] - ImportKeyOrder[k2 as keyof OptionUnion]))
+        .map(([k, v]) => {
+          const InputComponent = ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
+          if (!InputComponent) return <></>;
+          const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
+          const label = typeof txt === "string" ? txt : txt.label;
+          const placeholder = typeof txt === "string" ? undefined : txt.placeholder;
+          return (
             <InputComponent
+              key={k}
               conn={conn}
               label={label}
               placeholder={placeholder}
@@ -190,10 +196,9 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
                 reload();
               }}
             />
-          </li>
-        );
-      })}
-    </PreviewActionsWrapper>
+          );
+        })}
+    </>
   );
 };
 
