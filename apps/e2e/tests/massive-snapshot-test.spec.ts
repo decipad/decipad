@@ -39,7 +39,6 @@ test('Loading and snapshot of big notebook darkmode @snapshot', async ({
     );
 
     await testUser.notebook.waitForEditorToLoad();
-    await snapshot(testUser.page, 'Notebook: All elements');
   });
 
   await test.step('shows workspace in dark mode mode', async () => {
@@ -89,7 +88,15 @@ test('Loading and snapshot of big notebook @snapshot', async ({
     );
     await waitForPageLoad(testUser.page);
 
-    await snapshot(testUser.page, 'Notebook: All elements');
+    await snapshot(testUser.page, 'Notebook: All elements Lightmode');
+  });
+
+  await test.step('check empty comments', async () => {
+    await testUser.page
+      .getByTestId('segment-button-trigger-top-bar-annotations')
+      .click();
+
+    await snapshot(testUser.page, 'Notebook: All elements empty comments');
   });
 
   await test.step('shows workspace in light mode mode', async () => {
