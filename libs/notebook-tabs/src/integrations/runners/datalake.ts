@@ -28,8 +28,7 @@ export class DataLakeRunner extends Runner<T, O> {
     const options = this.assertedOptions();
     return {
       type: 'datalake',
-      query: options.runner.query,
-      time: options.runner.time,
+      ...options.runner,
     };
   }
 

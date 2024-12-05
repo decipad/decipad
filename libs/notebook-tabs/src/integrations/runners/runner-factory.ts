@@ -105,9 +105,10 @@ export function getRunner(options: RunnerFactoryParams): Runner {
           query: integrationType.query,
           time: integrationType.time,
         },
+        types: options.types,
         padId: options.notebookId,
         filters: options.filters,
-        runner: { query: integrationType.query },
+        runner: { query: integrationType.query, time: integrationType.time },
       });
     default:
       throw new Error('NOT IMPLEMENTED');
