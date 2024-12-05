@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language-interfaces';
-import { ReactNode, type FC, useState, useEffect, useRef } from 'react';
+import { ReactNode, type FC } from 'react';
 import {
   CodeResult,
   EmptyDataSet,
@@ -19,8 +19,11 @@ import {
   ChangableVariableOptions,
   ConnectionTable,
 } from '../integration/ConnectionTable/ConnectionTable';
-import { useComputer } from '@decipad/editor-hooks';
 import { ConnectionProps } from './types';
+import {
+  UseDelayedResultReturn,
+  useDelayedResult,
+} from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
   id: string;
@@ -144,56 +147,6 @@ export const ResultPreview: FC<
   );
 };
 
-type UseDelayedResultReturn = {
-  result: Result.Result | undefined;
-  state: 'loading' | 'loaded';
-};
-
-const useDelayedResult = (
-  id: string,
-  timeout = 3_000
-): UseDelayedResultReturn => {
-  const computer = useComputer();
-  const freshResult = computer.getBlockIdResult$.use(id);
-
-  const [result, setResult] = useState<UseDelayedResultReturn>({
-    result: freshResult?.result,
-    state: 'loading',
-  });
-
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  );
-
-  useEffect(() => {
-    const setUndefinedResult = () => {
-      clearTimeout(timeoutRef.current);
-
-      timeoutRef.current = setTimeout(() => {
-        setResult({ result: undefined, state: 'loaded' });
-      }, timeout);
-    };
-
-    if (freshResult == null || freshResult.type === 'identified-error') {
-      setUndefinedResult();
-      return;
-    }
-
-    const { result: res } = freshResult;
-
-    if (res.type.kind === 'pending') {
-      setResult((r) => ({ ...r, state: 'loading' }));
-      setUndefinedResult();
-      return;
-    }
-
-    setResult({ result: res, state: 'loaded' });
-    clearTimeout(timeoutRef.current);
-  }, [freshResult]);
-
-  return result;
-};
-
 export const PortalledPreview: FC<
   ConnectionProps & { varNameInput: ReactNode }
 > = ({
@@ -228,4 +181,3 @@ export const PortalledPreview: FC<
     />
   );
 };
-
