@@ -16,6 +16,7 @@ export interface SegmentButton {
   readonly visible?: boolean;
   readonly disabled?: boolean;
   readonly selected?: boolean;
+  readonly setWhiteBackgroundWhenSelected?: boolean;
 }
 
 export type SegmentButtonsProps = {
@@ -48,6 +49,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           disabled = false,
           selected = false,
           experimentalTooltip = false,
+          setWhiteBackgroundWhenSelected = false,
         } = button;
 
         const hasTooltip = !!tooltip;
@@ -62,6 +64,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             padding={padding}
             iconSize={iconSize}
             disabled={disabled} // dont remove it will break
+            setWhiteBackgroundWhenSelected={setWhiteBackgroundWhenSelected}
           >
             <div
               data-testid={`segment-button-trigger${
@@ -150,6 +153,7 @@ const FigureButton = styled.button<{
   padding: SegmentButtonsProps['padding'];
   iconSize: SegmentButtonsProps['iconSize'];
   selected: boolean;
+  setWhiteBackgroundWhenSelected?: boolean;
 }>((props) => ({
   display: 'grid',
   alignItems: 'center',
@@ -158,7 +162,9 @@ const FigureButton = styled.button<{
   padding: props.padding === 'default' ? '5px' : '4px',
 
   backgroundColor: props.selected
-    ? componentCssVars('ButtonTertiaryAltDefaultBackground')
+    ? props.setWhiteBackgroundWhenSelected
+      ? componentCssVars('ButtonTertiaryAltSelectedBackground')
+      : componentCssVars('ButtonTertiaryAltDefaultBackground')
     : props.variant === 'transparent'
     ? 'transparent'
     : props.variant === 'darker'

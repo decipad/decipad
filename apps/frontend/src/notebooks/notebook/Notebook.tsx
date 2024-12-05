@@ -33,6 +33,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useInitializeResourceUsage } from '../../hooks';
@@ -60,6 +61,7 @@ export const Notebook: FC = memo(() => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
   const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
     (s) => [s.setPermission, s.isDataDrawerOpen] as const
@@ -69,6 +71,11 @@ export const Notebook: FC = memo(() => {
     variables: { id: notebookId, aliasId },
   });
   const myPermissionType = notebookMetaData?.getPadById?.myPermissionType;
+
+  const isNavigationSidebarEnabled = useMemo(
+    () => isFlagEnabled('NAV_SIDEBAR'),
+    []
+  );
 
   useEffect(() => {
     setPermission(myPermissionType ?? undefined);
@@ -148,26 +155,49 @@ export const Notebook: FC = memo(() => {
     };
   }, [workspaceInfo.id, notebookMetaData?.workspaces, notebookId]);
 
-  const topBarProps = useMemo(() => {
-    return {
-      notebookId,
-      docsync,
-      aliasId,
-    };
-  }, [notebookId, docsync, aliasId]);
-
-  const editorClientEvents = useEditorClientEvents(notebookId);
-
   const shouldRenderNavigationSidebar = useMemo(() => {
     if (!myPermissionType) {
       return false;
     }
     return (
-      isFlagEnabled('NAV_SIDEBAR') &&
-      ['ADMIN', 'WRITE'].includes(myPermissionType || '') &&
+      isNavigationSidebarEnabled &&
+      ['ADMIN', 'WRITE'].includes(
+        notebookMetaData?.getPadById?.myPermissionType || ''
+      ) &&
+      isNavBarVisible &&
       !isEmbed
     );
-  }, [isEmbed, myPermissionType]);
+  }, [
+    myPermissionType,
+    isNavigationSidebarEnabled,
+    notebookMetaData?.getPadById?.myPermissionType,
+    isNavBarVisible,
+    isEmbed,
+  ]);
+  const toggleNavBarVisibility = useCallback(
+    () => setIsNavBarVisible((v) => !v),
+    []
+  );
+
+  const topBarProps = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      aliasId,
+      isNavBarVisible,
+      shouldRenderNavigationSidebar: isNavigationSidebarEnabled,
+      toggleNavBarVisibility,
+    };
+  }, [
+    notebookId,
+    docsync,
+    aliasId,
+    isNavBarVisible,
+    isNavigationSidebarEnabled,
+    toggleNavBarVisibility,
+  ]);
+
+  const editorClientEvents = useEditorClientEvents(notebookId);
 
   return (
     <NotebookErrorBoundary>
@@ -189,7 +219,7 @@ export const Notebook: FC = memo(() => {
            */
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
-            <Suspense fallback={<NotebookListPlaceholder />}>
+            <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
               {shouldRenderNavigationSidebar && (
                 <NavigationSidebar {...notebookSideBarProps} />
               )}
