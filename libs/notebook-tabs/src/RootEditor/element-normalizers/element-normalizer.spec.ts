@@ -544,4 +544,3 @@ describe('Normalizes on an actual editor', () => {
     `);
   });
 });
-

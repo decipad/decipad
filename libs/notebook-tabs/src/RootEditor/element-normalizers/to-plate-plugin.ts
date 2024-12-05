@@ -1,4 +1,4 @@
-import { TEditor } from '@udecode/plate-common';
+import { TEditor, hasNode } from '@udecode/plate-common';
 import { createNormalizer } from './element-normalizer';
 import { ELEMENT_PLOT, MyPlatePlugin } from '@decipad/editor-types';
 
@@ -13,6 +13,14 @@ export const generalEditorNormalizers: MyPlatePlugin = {
 
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {
+      const [, path] = entry;
+
+      if (!hasNode(editor, path)) {
+        // We haven't been properly inserted into the editor yet.
+        // Skip.
+        return;
+      }
+
       for (const normalizer of withEditorNormalizers) {
         const op = normalizer(entry);
 

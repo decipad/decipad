@@ -143,7 +143,7 @@ export const createNotebookStore = (
 
         const controller = new EditorController(
           notebookId,
-          [...plugins, generalEditorNormalizers],
+          [generalEditorNormalizers, ...plugins],
           elementNormalizersDataTab
         );
         const blockProcessor = new BlockProcessor(
