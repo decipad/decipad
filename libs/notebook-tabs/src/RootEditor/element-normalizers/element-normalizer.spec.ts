@@ -465,7 +465,7 @@ describe('Normalizes on an actual editor', () => {
     expect(editor.children[0].yColumnNames).toBeInstanceOf(Array);
   });
 
-  it.skip('allows optional types to remain', () => {
+  it('allows optional types to remain', () => {
     editor.normalize = normalizeCurried(editor, [
       createNormalizer(ELEMENT_PLOT)(editor),
     ]);
@@ -482,4 +482,66 @@ describe('Normalizes on an actual editor', () => {
 
     expect(editor.children[0].title).toBe('title');
   });
+
+  it('doesnt break old charts', () => {
+    editor.normalize = normalizeCurried(editor, [
+      createNormalizer(ELEMENT_PLOT)(editor),
+    ]);
+
+    editor.children = [
+      {
+        id: 'plot_id',
+        type: ELEMENT_PLOT,
+        children: [
+          {
+            text: '',
+          },
+        ],
+        title: 'Table 9 Bar Simple',
+        sourceVarName: 'exprRef_JUmkupotEfOVRJ3mrWagC',
+        xColumnName: 'Column1',
+        yColumnName: 'Column2',
+        markType: 'bar',
+        thetaColumnName: '',
+        sizeColumnName: '',
+        colorColumnName: 'Column1',
+        colorScheme: 'multicolor_yellow',
+        y2ColumnName: 'Column3BigLabelSizeTestingColumn3BigLabelSizeTesting',
+      },
+    ];
+
+    editor.normalize();
+
+    expect(editor.children[0]).toMatchInlineSnapshot(`
+      {
+        "arcVariant": "simple",
+        "barVariant": "grouped",
+        "children": [
+          {
+            "text": "",
+          },
+        ],
+        "colorScheme": "multicolor_yellow",
+        "flipTable": false,
+        "grid": false,
+        "groupByX": false,
+        "id": "plot_id",
+        "lineVariant": "area",
+        "markType": "bar",
+        "mirrorYAxis": false,
+        "orientation": "vertical",
+        "schema": "jun-2024",
+        "showDataLabel": false,
+        "sizeColumnName": "",
+        "sourceVarName": "exprRef_JUmkupotEfOVRJ3mrWagC",
+        "startFromZero": false,
+        "title": "Table 9 Bar Simple",
+        "type": "plot",
+        "xColumnName": "Column1",
+        "yColumnChartTypes": [],
+        "yColumnNames": [],
+      }
+    `);
+  });
 });
+

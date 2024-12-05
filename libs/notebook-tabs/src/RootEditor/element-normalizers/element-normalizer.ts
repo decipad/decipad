@@ -223,6 +223,9 @@ export const normalizeElement = <T extends AnyElement>(
       };
     }
 
+    const newNodeProperties: Record<string, any> = omit(node, 'children');
+    let hasModifiedProps = false;
+
     for (const [key, value] of Object.entries(
       // This is because we get a 'Expression produces a union type that is too complex to represent.'
       // This is TypeScript admitting to us that is isn't a good type-system.
@@ -234,12 +237,8 @@ export const normalizeElement = <T extends AnyElement>(
         (!(key in node) || typeof value !== typeof node[key])
       ) {
         // TODO: This doesnt do any deeper validation (such as {} === [])
-        return {
-          type: 'set_node',
-          properties: omit(node, 'children'),
-          newProperties: { ...omit(node, 'children'), [key]: value },
-          path,
-        };
+        newNodeProperties[key] = value;
+        hasModifiedProps = true;
       }
 
       if (
@@ -249,25 +248,26 @@ export const normalizeElement = <T extends AnyElement>(
         continue;
       }
 
-      return {
-        type: 'set_node',
-        properties: omit(node, 'children'),
-        newProperties: { ...omit(node, 'children'), [key]: value },
-        path,
-      };
+      newNodeProperties[key] = value;
+      hasModifiedProps = true;
     }
 
     for (const key of Object.keys(omit(node, 'children'))) {
       // as object needed for some reason. Typescript doesn't think this
       // is a valid operation
       if (!(key in (defaultElement as object))) {
-        return {
-          type: 'set_node',
-          properties: omit(node, 'children'),
-          newProperties: omit(node, 'children', key),
-          path,
-        };
+        delete newNodeProperties[key];
+        hasModifiedProps = true;
       }
+    }
+
+    if (hasModifiedProps) {
+      return {
+        type: 'set_node',
+        path,
+        properties: omit(node, 'children'),
+        newProperties: newNodeProperties,
+      };
     }
 
     return undefined;
@@ -311,6 +311,8 @@ export const createNormalizer = <
     }
 
     editor.apply(operation);
+
     return true;
   };
 };
+
