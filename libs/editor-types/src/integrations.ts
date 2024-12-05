@@ -27,7 +27,7 @@ export type SerializedFilter = {
 );
 
 export interface WithExternalData {
-  externalData?: string;
+  externalDataId?: string;
 }
 
 export interface CodeBlockIntegration {
@@ -100,4 +100,3 @@ export interface IntegrationBlock<
 
   filters?: SerializedFilter[];
 }
-

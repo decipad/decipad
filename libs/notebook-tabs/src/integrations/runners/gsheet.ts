@@ -68,13 +68,13 @@ export class GSheetRunner extends Runner<T, O> {
 
     const dataUrl = `https://content-sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${subSheetName}?${queryString}`;
 
-    const { externalData } = this.options.runner;
+    const { externalDataId } = this.options.runner;
 
-    if (externalData == null) {
+    if (externalDataId == null) {
       return dataUrl;
     }
 
-    return getExternalDataUrl(externalData, { url: dataUrl });
+    return getExternalDataUrl(externalDataId, { url: dataUrl });
   }
 
   private async fetchSheetMetaData(): Promise<SheetMeta> {
@@ -89,11 +89,11 @@ export class GSheetRunner extends Runner<T, O> {
       key: googleSheets.apiKey,
     });
 
-    const { externalData } = this.options.runner;
+    const { externalDataId } = this.options.runner;
 
     return fetch(
-      externalData
-        ? getExternalDataUrl(externalData, {
+      externalDataId
+        ? getExternalDataUrl(externalDataId, {
             url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
           })
         : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
@@ -154,4 +154,3 @@ const parseRange = (
 
   return [startCoords, endCoords];
 };
-
