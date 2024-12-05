@@ -47,7 +47,7 @@ export const useDelayedResult = (
 
     setResult({ result: res, state: 'loaded' });
     clearTimeout(timeoutRef.current);
-  }, [freshResult]);
+  }, [freshResult, timeout]);
 
   return result;
 };

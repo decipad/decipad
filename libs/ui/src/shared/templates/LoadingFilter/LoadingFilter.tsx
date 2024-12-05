@@ -41,4 +41,3 @@ export const LoadingFilter: FC<{
       return <div css={loading && loadingStylesWithWidth}>{children}</div>;
   }
 };
-
