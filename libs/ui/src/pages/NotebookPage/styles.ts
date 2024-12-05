@@ -189,6 +189,7 @@ export const OverflowingEditor = styled.div({
   width: '100%',
   display: 'flex',
   position: 'relative',
+  overflow: 'hidden',
 });
 
 export const PaddingEditor = styled.div({
