@@ -129,7 +129,7 @@ export const ResultPreview: FC<
 };
 
 export const PortalledPreview: FC<
-  ConnectionProps & { varNameInput: ReactNode }
+  ConnectionProps & { varNameInput?: ReactNode }
 > = ({
   varName,
   id,
@@ -140,28 +140,28 @@ export const PortalledPreview: FC<
   hiddenColumns,
   varNameInput,
 }) => {
-  const computer = useComputer();
-  const res = computer.getBlockIdResult$.use(id);
+    const computer = useComputer();
+    const res = computer.getBlockIdResult$.use(id);
 
-  if (res == null || id == null) {
-    return <EmptyDataSet />;
-  }
+    if (res == null || id == null) {
+      return <EmptyDataSet />;
+    }
 
-  return (
-    <ResultPreview
-      varNameInput={varNameInput}
-      id={id}
-      onChangeColumnType={(colName, t) => {
-        runner.setColumnType(colName, t);
-        onRun();
-      }}
-      hiddenColumns={hiddenColumns}
-      onToggleHideColumn={onToggleHideColumn}
-      onChangeColumnName={onChangeColumnName}
-      onChangeVariableType={(t) => {
-        runner.setColumnType(varName, t);
-        onRun();
-      }}
-    />
-  );
-};
+    return (
+      <ResultPreview
+        varNameInput={varNameInput}
+        id={id}
+        onChangeColumnType={(colName, t) => {
+          runner.setColumnType(colName, t);
+          onRun();
+        }}
+        hiddenColumns={hiddenColumns}
+        onToggleHideColumn={onToggleHideColumn}
+        onChangeColumnName={onChangeColumnName}
+        onChangeVariableType={(t) => {
+          runner.setColumnType(varName, t);
+          onRun();
+        }}
+      />
+    );
+  };

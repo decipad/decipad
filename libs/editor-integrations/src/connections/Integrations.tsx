@@ -213,14 +213,14 @@ const Preview: FC<ConnectionProps> = (props) => {
         !(props.runner.type === 'code' || props.runner.type === 'mySql') && (
           <PortalledPreview
             {...props}
-            varNameInput={
-              <LiveCode type="table" meta={[]}>
-                <ContentEditableInput
-                  value={props.varName}
-                  onChange={props.onChangeVarName}
-                />
-              </LiveCode>
-            }
+          //varNameInput={
+          //  <LiveCode type="table" meta={[]}>
+          //    <ContentEditableInput
+          //      value={props.varName}
+          //      onChange={props.onChangeVarName}
+          //    />
+          //  </LiveCode>
+          //}
           />
         ),
         document.getElementById('data-drawer-content')!
