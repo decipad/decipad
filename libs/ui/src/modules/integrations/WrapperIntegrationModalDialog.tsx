@@ -53,7 +53,7 @@ const childrenStyles = css({
   '& > span': {
     flexGrow: 1,
   },
-  '& > label': {
+  '& > label:not(:first-of-type)': {
     paddingTop: '8px',
   }
 });
