@@ -42,7 +42,16 @@ export const PaginationSizeControl = ({
         {rowCount} rows, previewing rows {(currentPage - 1) * pageSize + 1} to{' '}
         {Math.min(currentPage * pageSize, rowCount)}
       </span>
-      <MenuList root dropdown caret trigger={<div>Rows: {pageSize}</div>}>
+      <MenuList
+        root
+        dropdown
+        caret
+        trigger={
+          <div css={{ display: 'flex', alignItems: 'center' }}>
+            Rows: {pageSize}
+          </div>
+        }
+      >
         <MenuItem onSelect={() => onAdjustPageSize(10)}>10</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(25)}>25</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(50)}>50</MenuItem>
@@ -54,7 +63,7 @@ export const PaginationSizeControl = ({
 
 const PaginationControlWrapper = styled.div({
   display: 'flex',
-  gap: '8px',
+  gap: '16px',
   alignItems: 'center',
 });
 
