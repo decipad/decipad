@@ -40,6 +40,7 @@ export interface NotebookMetaDataType {
   readonly isAiOpen: () => boolean;
   readonly isSidebarClosed: () => boolean;
   readonly isAnnotationsOpen: () => boolean;
+  readonly isFormatSidebarOpen: () => boolean;
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
   readonly canEdit: boolean;
@@ -67,7 +68,10 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
 
         isDefaultSidebarOpen() {
           const { sidebarComponent } = get();
-          return sidebarComponent.type === 'default-sidebar';
+          return (
+            sidebarComponent.type === 'default-sidebar' &&
+            sidebarComponent.selectedTab !== 'format'
+          );
         },
 
         isAnnotationsOpen() {
@@ -87,7 +91,10 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
 
         toggleSidebar(sidebarComponent) {
           const { sidebarComponent: currentComponent } = get();
-          if (sidebarComponent.type === currentComponent.type) {
+          if (
+            sidebarComponent.type === currentComponent.type &&
+            sidebarComponent.selectedTab === currentComponent.selectedTab
+          ) {
             set(() => ({ sidebarComponent: { type: 'closed' } }));
           } else {
             set(() => ({ sidebarComponent }));
@@ -154,6 +161,14 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
               selectedTab: 'format',
             },
           }));
+        },
+
+        isFormatSidebarOpen() {
+          const { sidebarComponent } = get();
+          return (
+            sidebarComponent.type === 'default-sidebar' &&
+            sidebarComponent.selectedTab === 'format'
+          );
         },
       };
     },

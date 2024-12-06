@@ -5,9 +5,9 @@ import {
   Deci,
   Home,
   Show,
-  SidebarRight,
-  Templates,
+  Add,
   ChevronLeft,
+  Sheet,
   ChevronRight,
   Sparkles,
 } from '../../../icons';
@@ -22,7 +22,6 @@ import {
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { getStripePlanTitle, useStripePlans } from '@decipad/react-utils';
-import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
 import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
 import { NotebookPath } from '../NotebookPath/NotebookPath';
@@ -34,23 +33,6 @@ import {
   TopbarActions,
   TopbarGenericProps,
 } from './types';
-
-const TemplatesLink: FC<TopbarActions> = ({ onGalleryClick }) => (
-  <Styled.TemplateWrapper>
-    <em css={p13Bold}>
-      <Anchor
-        href="http://www.decipad.com/templates"
-        // Analytics
-        onClick={onGalleryClick}
-      >
-        <Styled.TemplatesText>
-          <Templates />
-          Templates
-        </Styled.TemplatesText>
-      </Anchor>
-    </em>
-  </Styled.TemplateWrapper>
-);
 
 const Help: FC = () => (
   <div>
@@ -73,11 +55,16 @@ const AIToggle: FC<TopbarActions> = ({ onToggleAI, isAiOpen }) => (
               <Sparkles />
             </Styled.SidebarToggleTrigger>
           ),
+          hoverChildren: (
+            <Styled.SidebarToggleTrigger>
+              <ChevronRight />
+            </Styled.SidebarToggleTrigger>
+          ),
           onClick: onToggleAI,
           selected: isAiOpen,
           setWhiteBackgroundWhenSelected: true,
           isInButtonGroup: true,
-          tooltip: 'Open AI panel',
+          tooltip: 'AI Assistant',
           testId: 'top-bar-ai',
         },
       ]}
@@ -96,14 +83,19 @@ const SidebarToggle: FC<TopbarActions> = ({
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <SidebarRight />
+              <Add />
+            </Styled.SidebarToggleTrigger>
+          ),
+          hoverChildren: (
+            <Styled.SidebarToggleTrigger>
+              <ChevronRight />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,
           selected: isDefaultSidebarOpen,
           setWhiteBackgroundWhenSelected: true,
           isInButtonGroup: true,
-          tooltip: 'Open default sidebar',
+          tooltip: 'Insert block',
           testId: 'top-bar-sidebar',
         },
       ]}
@@ -111,7 +103,10 @@ const SidebarToggle: FC<TopbarActions> = ({
   </Styled.HiddenFromSmallScreens>
 );
 
-const CloseSidebar: FC<TopbarActions> = ({ closeSideBar, isSidebarClosed }) => (
+const FormatToggle: FC<TopbarActions> = ({
+  onToggleFormatSidebar,
+  isFormatSidebarOpen,
+}) => (
   <Styled.HiddenFromSmallScreens>
     <SegmentButtons
       variant="darker"
@@ -119,15 +114,20 @@ const CloseSidebar: FC<TopbarActions> = ({ closeSideBar, isSidebarClosed }) => (
         {
           children: (
             <Styled.SidebarToggleTrigger>
+              <Sheet />
+            </Styled.SidebarToggleTrigger>
+          ),
+          hoverChildren: (
+            <Styled.SidebarToggleTrigger>
               <ChevronRight />
             </Styled.SidebarToggleTrigger>
           ),
-          onClick: closeSideBar,
-          selected: isSidebarClosed,
+          onClick: onToggleFormatSidebar,
+          selected: isFormatSidebarOpen,
           setWhiteBackgroundWhenSelected: true,
           isInButtonGroup: true,
-          tooltip: 'Close sidebar',
-          testId: 'close-sidebar',
+          tooltip: 'Format block',
+          testId: 'top-bar-sidebar',
         },
       ]}
     />
@@ -149,10 +149,16 @@ const AnnotationsToggle: FC<TopbarActions> = ({
                 <Chat />
               </Styled.SidebarToggleTrigger>
             ),
+            hoverChildren: (
+              <Styled.SidebarToggleTrigger>
+                <ChevronRight />
+              </Styled.SidebarToggleTrigger>
+            ),
             onClick: onToggleAnnotations,
             selected: isAnnotationsOpen,
             setWhiteBackgroundWhenSelected: true,
-            tooltip: 'Show annotations',
+            isInButtonGroup: true,
+            tooltip: 'Comments',
             testId: 'top-bar-annotations',
           },
         ]}
@@ -476,15 +482,14 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           )}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          <TemplatesLink {...actions} />
           <Help />
-          {isFlagEnabled('ENABLE_COMMENTS') && (
-            <AnnotationsToggle {...actions} />
-          )}
           <Styled.GroupIconsWrapper>
             <AIToggle {...actions} />
             <SidebarToggle {...actions} />
-            <CloseSidebar {...actions} />
+            <FormatToggle {...actions} />
+            {isFlagEnabled('ENABLE_COMMENTS') && (
+              <AnnotationsToggle {...actions} />
+            )}
           </Styled.GroupIconsWrapper>
           <NotebookAuthors {...authors} />
 

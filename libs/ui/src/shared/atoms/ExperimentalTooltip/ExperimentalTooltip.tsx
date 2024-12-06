@@ -93,7 +93,7 @@ export const ExperimentalTooltip: React.FC<ExperimentalTooltipProps> = (
   return (
     <Tooltip {...rest} usePortal={true}>
       <Styled.Content>
-        <Styled.Title>{title} (Experimental)</Styled.Title>
+        <Styled.Title>{title} (Beta)</Styled.Title>
         <Styled.Body>
           We're still working on this feature, but we'd like to hear your
           feedback. Be the first to try and tell us your thoughts!

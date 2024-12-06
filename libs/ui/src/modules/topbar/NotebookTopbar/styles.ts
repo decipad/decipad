@@ -456,4 +456,8 @@ export const GroupIconsWrapper = styled.div({
   alignItems: 'center',
   borderRadius: 6,
   padding: 2,
+
+  [smallScreenQuery]: {
+    display: 'none',
+  },
 });

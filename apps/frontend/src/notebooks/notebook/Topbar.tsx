@@ -77,6 +77,12 @@ const Topbar: FC<TopbarProps> = memo(
       isSidebarClosed: state.isSidebarClosed,
       isAnnotationsOpen: state.isAnnotationsOpen,
       closeSideBar: () => state.setSidebar({ type: 'closed' }),
+      isFormatSidebarOpen: state.isFormatSidebarOpen,
+      onToggleFormatSidebar: () =>
+        state.toggleSidebar({
+          type: 'default-sidebar',
+          selectedTab: 'format',
+        }),
     }));
 
     const [canUndo, canRedo] = useEditorUndoState(docsync);
@@ -249,11 +255,12 @@ const Topbar: FC<TopbarProps> = memo(
             sidebarData.toggleSidebar({ type: 'annotations' });
           },
 
-          isDefaultSidebarOpen:
-            sidebarData.component.type === 'default-sidebar',
+          isDefaultSidebarOpen: sidebarData.isDefaultSidebarOpen(),
           closeSideBar: sidebarData.closeSideBar,
           isSidebarClosed: sidebarData.isSidebarClosed(),
           isAnnotationsOpen: sidebarData.isAnnotationsOpen(),
+          isFormatSidebarOpen: sidebarData.isFormatSidebarOpen(),
+          onToggleFormatSidebar: sidebarData.onToggleFormatSidebar,
         }}
         authors={{
           adminName: data?.access.users.find((u) => u.permission === 'ADMIN')

@@ -198,14 +198,12 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onStop,
   isGenerating,
 }) => {
-  const toggleSidebar = useNotebookMetaData((state) => state.toggleSidebar);
-
-  const closeAssistant = useCallback(() => {
+  /* const closeAssistant = useCallback(() => {
     toggleSidebar({ type: 'default-sidebar' });
     if (isGenerating) {
       onStop();
     }
-  }, [isGenerating, toggleSidebar, onStop]);
+  }, [isGenerating, toggleSidebar, onStop]); */
 
   const handleStop = useCallback(() => {
     onClear();
@@ -220,11 +218,11 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
         <div css={iconStyles}>
           <Sparkles />
         </div>
-        <p css={titleStyles}>Talk and build with AI</p>
+        <p css={titleStyles}>Build with AI</p>
         <Tooltip
           trigger={
             <span css={tagStyles}>
-              <span css={{ paddingTop: 1 }}>Experimental</span>
+              <span css={{ paddingTop: 1 }}>Beta</span>
             </span>
           }
           side="bottom"
@@ -244,9 +242,6 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           data-testid="ai-chat-clear"
         >
           Clear chat
-        </button>
-        <button css={buttonStyles} onClick={closeAssistant}>
-          <Close />
         </button>
       </div>
     </div>

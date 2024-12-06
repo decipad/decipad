@@ -9,6 +9,7 @@ import { Tooltip } from '../Tooltip/Tooltip';
 
 export interface SegmentButton {
   readonly children: ReactNode;
+  readonly hoverChildren: ReactNode;
   readonly onClick: (event: React.MouseEvent<HTMLElement>) => void;
   readonly tooltip?: string | ReactNode;
   readonly experimentalTooltip?: boolean;
@@ -43,6 +44,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
       {buttons.map((button, i) => {
         const {
           children,
+          hoverChildren,
           onClick,
           tooltip,
           testId,
@@ -73,7 +75,14 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
                 testId ? `-${testId}` : ''
               }`}
             >
-              {children}
+              {hoverChildren ? (
+                <>
+                  <div className="default-content">{children}</div>
+                  <div className="hover-content">{hoverChildren}</div>
+                </>
+              ) : (
+                children
+              )}
             </div>
           </FigureButton>
         );
@@ -210,6 +219,21 @@ const FigureButton = styled.figure<{
           : props.iconSize === 'integrations'
           ? '16px'
           : '0px',
+    },
+  }),
+
+  '.default-content': {
+    display: 'block',
+  },
+  '.hover-content': {
+    display: 'none',
+  },
+  ...(props.selected && {
+    ':hover .default-content': {
+      display: 'none',
+    },
+    ':hover .hover-content': {
+      display: 'block',
     },
   }),
 }));

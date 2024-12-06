@@ -35,6 +35,8 @@ export interface TopbarActions {
   readonly isAiOpen: boolean;
   readonly closeSideBar: () => void;
   readonly isSidebarClosed: boolean;
+  readonly onToggleFormatSidebar: () => void;
+  readonly isFormatSidebarOpen: boolean;
   readonly isAnnotationsOpen: boolean;
 }
 

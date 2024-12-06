@@ -122,6 +122,8 @@ const args: ComponentProps<typeof NotebookTopbar> = {
     onDuplicateNotebook: () => {},
     onToggleAnnotations: () => {},
     isDefaultSidebarOpen: false,
+    onToggleFormatSidebar: () => {},
+    isFormatSidebarOpen: false,
     onToggleAI: () => {},
     isAiOpen: false,
     closeSideBar: () => {},

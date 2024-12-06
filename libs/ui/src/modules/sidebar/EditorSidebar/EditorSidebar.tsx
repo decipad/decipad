@@ -21,9 +21,7 @@ import { EditorSidebarTab } from '@decipad/editor-types';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
-const AVAILABLE_TABS: EditorSidebarTab[] = isFlagEnabled('NAV_SIDEBAR')
-  ? ['block', 'format']
-  : ['block', 'variable', 'format'];
+const AVAILABLE_TABS: EditorSidebarTab[] = ['block', 'variable', 'format'];
 
 const getTriggerMetaForTab = (tab: EditorSidebarTab) => {
   switch (tab) {
@@ -62,45 +60,46 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   setSearch,
 }) => {
   const [variable, block, format] = children;
+  const isNavSidebarEnabled = isFlagEnabled('NAV_SIDEBAR');
 
   return (
     <div css={sidebarColumnStyles} data-testid="editor-sidebar">
-      <TabsRoot
-        styles={sidebarWrapperStyles}
-        defaultValue={selectedTab}
-        onValueChange={(newValue: string) => {
-          if (AVAILABLE_TABS.includes(newValue as EditorSidebarTab)) {
-            onSelectTab(newValue as EditorSidebarTab);
-          } else {
-            console.warn('Invalid tab value:', newValue);
-          }
-        }}
-      >
-        <div css={sidebarContentStyles}>
-          <TabsList fullWidth>
-            {AVAILABLE_TABS.map((tab) => {
-              const {
-                label,
-                children: tabChildren,
-                tooltip,
-              } = getTriggerMetaForTab(tab);
-              return (
-                <TabsTrigger
-                  name={tab}
-                  key={label}
-                  testId={`sidebar-${label}`}
-                  trigger={{
-                    label,
-                    children: tabChildren,
-                    tooltip,
-                    disabled: false,
-                  }}
-                />
-              );
-            })}
-          </TabsList>
+      {!isNavSidebarEnabled ? (
+        <TabsRoot
+          styles={sidebarWrapperStyles}
+          defaultValue={selectedTab}
+          onValueChange={(newValue: string) => {
+            if (AVAILABLE_TABS.includes(newValue as EditorSidebarTab)) {
+              onSelectTab(newValue as EditorSidebarTab);
+            } else {
+              console.warn('Invalid tab value:', newValue);
+            }
+          }}
+        >
+          <div css={sidebarContentStyles}>
+            <TabsList fullWidth>
+              {AVAILABLE_TABS.map((tab) => {
+                const {
+                  label,
+                  children: tabChildren,
+                  tooltip,
+                } = getTriggerMetaForTab(tab);
+                return (
+                  <TabsTrigger
+                    name={tab}
+                    key={label}
+                    testId={`sidebar-${label}`}
+                    trigger={{
+                      label,
+                      children: tabChildren,
+                      tooltip,
+                      disabled: false,
+                    }}
+                  />
+                );
+              })}
+            </TabsList>
 
-          {selectedTab !== 'format' && (
             <SearchFieldWithDropdown
               searchTerm={search}
               onSearchChange={(newValue) => {
@@ -113,15 +112,40 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               }
               icon={<MagnifyingGlass />}
             />
-          )}
 
-          <div css={tabWrapperStyles}>
-            <TabsContent name="variable">{variable}</TabsContent>
-            <TabsContent name="block">{block}</TabsContent>
-            <TabsContent name="format">{format}</TabsContent>
+            <div css={tabWrapperStyles}>
+              <TabsContent name="variable">{variable}</TabsContent>
+              <TabsContent name="block">{block}</TabsContent>
+              <TabsContent name="format">{format}</TabsContent>
+            </div>
           </div>
-        </div>
-      </TabsRoot>
+        </TabsRoot>
+      ) : (
+        <TabsRoot
+          styles={sidebarWrapperStyles}
+          defaultValue={selectedTab}
+          onValueChange={() => {}}
+        >
+          <div css={sidebarContentStyles}>
+            {selectedTab === 'block' && (
+              <SearchFieldWithDropdown
+                searchTerm={search}
+                onSearchChange={(newValue) => {
+                  setSearch(newValue.toLocaleLowerCase());
+                }}
+                placeholder={'Search for blocks...'}
+                icon={<MagnifyingGlass />}
+              />
+            )}
+
+            <div css={tabWrapperStyles}>
+              <TabsContent name="variable">{variable}</TabsContent>
+              <TabsContent name="block">{block}</TabsContent>
+              <TabsContent name="format">{format}</TabsContent>
+            </div>
+          </div>
+        </TabsRoot>
+      )}
     </div>
   );
 };
