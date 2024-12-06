@@ -116,7 +116,9 @@ export const useConcreteIntegration = (
     onExecute((v) => [...v, { status: 'run' }]);
 
     if (externalData != null && runner instanceof GSheetRunner) {
-      runner.setExternalDataId(externalData.id);
+      runner.setOptions({
+        runner: { externalDataId: externalData.id ?? undefined },
+      });
     }
 
     await runner
@@ -173,9 +175,16 @@ export const useConcreteIntegration = (
       }
 
       runner.setTypes(types);
-      runner.import(computer);
+      (async () => {
+        try {
+          await runner.import(computer);
+        } catch (err) {
+          console.error('error importing:', err);
+          toast.error(`Error importing integration: ${(err as Error).message}`);
+        }
+      })();
     }
-  }, [type, runner, props.integrationBlock, computer]);
+  }, [type, runner, props.integrationBlock, computer, toast]);
 
   //
   // If we are creating an integration and the user decides to
