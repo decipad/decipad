@@ -84,34 +84,27 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <SQLConnectionWrapper>
-      <header>
-        <LiveCode type="table" meta={[]}>
-          <ContentEditableInput
-            value={props.varName}
-            onChange={props.onChangeVarName}
-          />
-        </LiveCode>
-        <span style={{ flexGrow: 1 }} />
-        <SegmentButtons
-          buttons={[
-            {
-              children: (
-                <TextAndIconButton
-                  text="Run"
-                  size="fit"
-                  color="default"
-                  iconPosition="left"
-                  disabled={queries.hasReachedLimit}
-                >
-                  <Play />
-                </TextAndIconButton>
-              ),
-              onClick: onRun,
-            },
-          ]}
-        />
-      </header>
       <SplitPreview conn={props}>
+        <header>
+          <SegmentButtons
+            buttons={[
+              {
+                children: (
+                  <TextAndIconButton
+                    text="Run"
+                    size="fit"
+                    color="default"
+                    iconPosition="left"
+                    disabled={queries.hasReachedLimit}
+                  >
+                    <Play />
+                  </TextAndIconButton>
+                ),
+                onClick: onRun,
+              },
+            ]}
+          />
+        </header>
         <CodeEditor
           code={query}
           setCode={(q) => {
@@ -133,9 +126,16 @@ const SQLConnectionWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  alignItems: 'end',
+  position: 'relative',
   header: {
+    position: 'absolute',
+    top: '0',
+    right: '0',
+    zIndex: '100',
+    alignSelf: 'stretch',
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'end',
   },
 });
