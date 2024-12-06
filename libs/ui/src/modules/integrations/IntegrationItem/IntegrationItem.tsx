@@ -32,10 +32,20 @@ export const IntegrationItem: FC<IntegrationItemProps> = ({
   variant = 'sidebar',
 }) => {
   return (
-    <div css={IntegrationItemStyled} data-testid={testId} onClick={onClick}>
+    <div
+      css={IntegrationItemStyled}
+      data-testid={testId}
+      onClick={onClick}
+      data-variant={variant}
+    >
       <div css={IntegrationItemIconWrapper}>{icon}</div>
       <h2 css={p14Medium}>{title}</h2>
       {description.length > 0 && <p css={p12Regular}>{description}</p>}
+      <span>
+        <Button onClick={onClick} type="secondary">
+          Connect
+        </Button>
+      </span>
     </div>
   );
 };
