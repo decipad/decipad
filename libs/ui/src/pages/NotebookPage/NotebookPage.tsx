@@ -1,11 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import React, { FC, ReactNode } from 'react';
-import { IN_EDITOR_SIDEBAR_ID, OVERFLOWING_EDITOR_ID } from '../../constants';
+import { OVERFLOWING_EDITOR_ID } from '../../constants';
 import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { PermissionType } from '../../types';
-import * as S from './styles';
 import { useSetDataDrawerVar } from './hooks';
+import * as S from './styles';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -81,7 +81,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   useSetDataDrawerVar();
 
   const showSidebar = getShowSidebar(props, sidebarComponent);
-  const isInEditorSidebar = sidebarComponent.type === 'annotations';
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
@@ -110,16 +109,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
             >
               <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
                 <S.PaddingEditor>{notebook}</S.PaddingEditor>
-                <S.InEditorSidebar
-                  id={IN_EDITOR_SIDEBAR_ID}
-                ></S.InEditorSidebar>
               </S.OverflowingEditor>
             </S.NotebookSpacingWrapper>
-            {tabs != null && (
-              <S.TabWrapper isInEditorSidebar={isInEditorSidebar}>
-                {tabs}
-              </S.TabWrapper>
-            )}
+            {tabs != null && <S.TabWrapper>{tabs}</S.TabWrapper>}
           </S.EditorAndTabWrapper>
           {dataDrawer}
         </S.ArticleWrapper>
