@@ -4,9 +4,7 @@ import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import {
   HideColumn,
-  MenuItem,
-  MenuList,
-  PaginationControl,
+  PaginationSizeControl,
   VariableTypeMenu,
   getTypeIcon,
 } from '@decipad/ui';
@@ -14,7 +12,6 @@ import { FC, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
 import { CaretDown } from 'libs/ui/src/icons';
 import { SimpleTableCellType } from '@decipad/editor-types';
-import { assert } from '@decipad/utils';
 
 export type ChangableTableOptions = {
   onChangeColumnType: (
@@ -197,47 +194,6 @@ const ChangableTableHeader: FC<
         })}
       </tr>
     </thead>
-  );
-};
-
-type PaginationSizeControlProps = {
-  currentPage: number;
-  onPageChange: (page: number) => void;
-
-  pageSize: number;
-  onChangePageSize: (pageSize: number) => void;
-
-  rowCount: number;
-};
-
-const PaginationSizeControl = ({
-  currentPage,
-  onPageChange,
-  pageSize,
-  onChangePageSize,
-  rowCount,
-}: PaginationSizeControlProps) => {
-  assert(pageSize > 0 && rowCount >= 0 && currentPage > 0, 'Invalid props');
-
-  return (
-    <div>
-      <PaginationControl
-        startAt={1}
-        maxPages={Math.ceil(rowCount / pageSize)}
-        page={currentPage}
-        onPageChange={onPageChange}
-      />
-      <span>
-        {rowCount} rows, previewing rows {(currentPage - 1) * pageSize + 1} to{' '}
-        {Math.min(currentPage * pageSize, rowCount)}
-      </span>
-      <MenuList root dropdown trigger={<div>Size: {pageSize}</div>}>
-        <MenuItem onSelect={() => onChangePageSize(10)}>10</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(25)}>25</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(50)}>50</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(100)}>100</MenuItem>
-      </MenuList>
-    </div>
   );
 };
 
