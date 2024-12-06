@@ -254,7 +254,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
           workspaceId={props.workspaceId}
         />
       }
-      onClose={onClose}
+      onClose={props.onReset}
       onBack={props.onReset}
     >
       <Connection {...connectionProps} />
