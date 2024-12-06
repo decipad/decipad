@@ -1,8 +1,10 @@
 import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
+  Comparable,
   RuntimeError,
   Value,
+  compare,
   resultToValue,
   serializeType,
   buildType as t,
@@ -13,6 +15,7 @@ import type {
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
 import type { TRealm } from '../scopedRealm';
+import { transpose } from 'ramda';
 
 const treeToTableType = (_realm: TRealm, source: Type): Type => {
   const columnTypes = getDefined(source.tree);
@@ -20,6 +23,7 @@ const treeToTableType = (_realm: TRealm, source: Type): Type => {
   return t.table({
     indexName: columnNames[0],
     columnNames,
+    rowCount: undefined,
     columnTypes: columnTypes.map((col) =>
       produce(col, (c) => {
         c.cellCount = undefined;
@@ -81,6 +85,31 @@ const concatenateColumnsArray = (
   return cols;
 };
 
+const rowIsEqual = (row1: Result.OneResult[], row2: Result.OneResult[]) => {
+  return (
+    row1.length === row2.length &&
+    row1.every(
+      (cell, index) =>
+        compare(cell as Comparable, row2[index] as Comparable) === 0
+    )
+  );
+};
+
+const uniqueConsecutiveRows = (columns: Result.OneResult[][]) => {
+  const rows = transpose(columns);
+  let lastRow: Result.OneResult[] = [];
+  return transpose(
+    rows.filter((row) => {
+      const hasRow = rowIsEqual(row, lastRow);
+      lastRow = row;
+      if (!hasRow) {
+        return true;
+      }
+      return false;
+    })
+  );
+};
+
 const treeToColumnsValue = async (
   sourceType: Type,
   sourceValue: Value.Tree,
@@ -127,7 +156,7 @@ const treeToTableValue = async (
   }
 
   // we have to remove the first column because it's the root, which only has Unknown values
-  const columns = (
+  const columns = uniqueConsecutiveRows(
     await treeToColumnsValue(
       sourceType,
       sourceValue,
