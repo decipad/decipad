@@ -55,7 +55,7 @@ const childrenStyles = css({
   },
   '& > label:not(:first-of-type)': {
     paddingTop: '8px',
-  }
+  },
 });
 
 const mapChildrenStyles = css({

@@ -98,4 +98,3 @@ export const oneResultToResult = (oneResult: OneResult): Result => {
   }
   throw new Error('Unknown result type');
 };
-

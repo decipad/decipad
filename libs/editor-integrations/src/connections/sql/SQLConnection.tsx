@@ -5,8 +5,6 @@ import type { ConnectionProps } from '../types';
 import { useState } from 'react';
 import {
   CodeEditor,
-  ContentEditableInput,
-  LiveCode,
   OptionsList,
   SegmentButtons,
   StatusLine,

@@ -1722,4 +1722,3 @@ describe('deserializeResult', () => {
     expect(result).toMatchObject(expected);
   });
 });
-

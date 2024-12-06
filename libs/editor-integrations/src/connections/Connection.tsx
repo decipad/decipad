@@ -6,7 +6,7 @@ import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
-import { Input, Logs } from '@decipad/ui';
+import { Input } from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { createPortal } from 'react-dom';
 
@@ -60,7 +60,14 @@ export const Connection: FC<ConnectionProps> = (props) => {
   return (
     <>
       {props.type === 'create' && (
-        <Input variant="small" label="Connection Name" placeholder="Name of your connection" value={props.varName} onChangeValue={props.onChangeVarName} />)}
+        <Input
+          variant="small"
+          label="Connection Name"
+          placeholder="Name of your connection"
+          value={props.varName}
+          onChangeValue={props.onChangeVarName}
+        />
+      )}
       <ConnectionSidebar {...props} />
       <ConnectionDataDrawerPortal {...props} />
     </>

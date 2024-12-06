@@ -4,8 +4,6 @@ import { useState } from 'react';
 import {
   CodeEditor,
   TextAndIconButton,
-  LiveCode,
-  ContentEditableInput,
   SegmentButtons,
   StatusLine,
 } from '@decipad/ui';
@@ -17,7 +15,6 @@ import styled from '@emotion/styled';
 import { codePlaceholder } from '@decipad/editor-utils';
 import { SplitPreview } from '../SplitPreview';
 import { CodeRunner } from '@decipad/notebook-tabs';
-import { css } from '@emotion/react';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;

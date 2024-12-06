@@ -231,4 +231,3 @@ describe('Rust deserializeResult', () => {
     computeBackendSingleton.computeBackend.bench_deserialize_string_col();
   });
 });
-

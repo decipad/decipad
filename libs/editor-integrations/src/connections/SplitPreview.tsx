@@ -97,7 +97,7 @@ const PanelContainer = styled.div(deciOverflowStyles, {
   height: '100%',
   '& > *': {
     margin: 'auto',
-  }
+  },
 });
 const PanelStyle = css({
   display: 'flex',

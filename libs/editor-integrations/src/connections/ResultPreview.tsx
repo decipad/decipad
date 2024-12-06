@@ -163,21 +163,21 @@ export const PortalledPreview: FC<
     return <EmptyDataSet />;
   }
 
-    return (
-      <ResultPreview
-        varNameInput={varNameInput}
-        id={id}
-        onChangeColumnType={(colName, t) => {
-          runner.setColumnType(colName, t);
-          onRun();
-        }}
-        hiddenColumns={hiddenColumns}
-        onToggleHideColumn={onToggleHideColumn}
-        onChangeColumnName={onChangeColumnName}
-        onChangeVariableType={(t) => {
-          runner.setColumnType(varName, t);
-          onRun();
-        }}
-      />
-    );
-  };
+  return (
+    <ResultPreview
+      varNameInput={varNameInput}
+      id={id}
+      onChangeColumnType={(colName, t) => {
+        runner.setColumnType(colName, t);
+        onRun();
+      }}
+      hiddenColumns={hiddenColumns}
+      onToggleHideColumn={onToggleHideColumn}
+      onChangeColumnName={onChangeColumnName}
+      onChangeVariableType={(t) => {
+        runner.setColumnType(varName, t);
+        onRun();
+      }}
+    />
+  );
+};

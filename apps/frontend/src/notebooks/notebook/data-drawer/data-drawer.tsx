@@ -92,23 +92,23 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
 
 type DataDrawerType =
   | {
-    type: 'edit';
-    onClose: () => void;
-    variableId: string;
-    workspaceId: string;
-  }
+      type: 'edit';
+      onClose: () => void;
+      variableId: string;
+      workspaceId: string;
+    }
   | {
-    type: 'create';
-    onClose: () => void;
-  }
+      type: 'create';
+      onClose: () => void;
+    }
   | {
-    type: 'integration-preview';
-  }
+      type: 'integration-preview';
+    }
   | {
-    type: 'workspace-number';
-    workspaceId: string;
-    workspaceNumberId: string;
-  };
+      type: 'workspace-number';
+      workspaceId: string;
+      workspaceNumberId: string;
+    };
 
 const DataDrawerVariableButtons: FC<
   Extract<DataDrawerType, { type: 'edit' | 'create' }>
@@ -166,13 +166,14 @@ const DataDrawerVariableButtons: FC<
     const base64Result = Buffer.from(dataView.seal(offset)).toString('base64');
 
     const name = varName;
-    const origin = `${notebooks({}).notebook({
-      notebook: {
-        id: notebookId,
-        name: '',
-      },
-    }).$
-      }#${props.variableId}`;
+    const origin = `${
+      notebooks({}).notebook({
+        notebook: {
+          id: notebookId,
+          name: '',
+        },
+      }).$
+    }#${props.variableId}`;
 
     upsertWorkspaceNumber({
       workspaceId: props.workspaceId,
@@ -221,26 +222,26 @@ const DataDrawerVariableButtons: FC<
         buttons={[
           ...(isFlagEnabled('WORKSPACE_NUMBERS')
             ? [
-              {
-                children: (
-                  <div
-                    css={{
-                      ...p12Regular,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      svg: {
-                        width: '16px',
-                        height: '16px',
-                      },
-                    }}
-                  >
-                    <PinTack /> Save to Workspace
-                  </div>
-                ),
-                onClick: onSaveToWorkspace,
-              },
-            ]
+                {
+                  children: (
+                    <div
+                      css={{
+                        ...p12Regular,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        svg: {
+                          width: '16px',
+                          height: '16px',
+                        },
+                      }}
+                    >
+                      <PinTack /> Save to Workspace
+                    </div>
+                  ),
+                  onClick: onSaveToWorkspace,
+                },
+              ]
             : []),
           {
             children: (

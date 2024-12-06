@@ -84,5 +84,5 @@ const Trigger = styled.div(p14Regular, {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
-  }
+  },
 });

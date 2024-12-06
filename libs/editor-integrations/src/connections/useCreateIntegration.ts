@@ -10,14 +10,11 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { nanoid } from 'nanoid';
-import { buildResult, getExprRef } from '@decipad/computer';
+import { getExprRef } from '@decipad/computer';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
-import {
-  pushDeleteExternalData,
-  pushResultToComputer,
-} from '@decipad/computer-utils';
+import { pushDeleteExternalData } from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
 import {
   CSVRunner,
@@ -26,7 +23,6 @@ import {
   RunnerFactoryParams,
   useRunner,
 } from '@decipad/notebook-tabs';
-import { getNodeString } from '@udecode/plate-common';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -240,28 +236,28 @@ export const useConcreteIntegration = (
     onCreateIntegration(connectionProps);
 
     // TODO: for some reason this is merging columns with the last result we had??
-    //const result = computer.getBlockIdResult(blockId);
-    //if (
+    // const result = computer.getBlockIdResult(blockId);
+    // if (
     //  type === 'create' ||
     //  result === undefined ||
     //  result.type === 'identified-error' ||
     //  result.result.type.kind === 'pending' ||
     //  result.result.type.kind === 'type-error'
-    //) {
+    // ) {
     //  return;
-    //}
-    //await pushResultToComputer(
+    // }
+    // await pushResultToComputer(
     //  computer,
     //  props.integrationBlock.id,
     //  getNodeString(props.integrationBlock.children[0]),
     //  { type: { kind: 'pending' }, value: undefined }
-    //);
-    //pushResultToComputer(
+    // );
+    // pushResultToComputer(
     //  computer,
     //  props.integrationBlock.id,
     //  getNodeString(props.integrationBlock.children[0]),
     //  result.result
-    //);
+    // );
   };
 
   const connectionProps: ConnectionProps = {

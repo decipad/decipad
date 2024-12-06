@@ -16,8 +16,19 @@ function onAuth(externalDataId: string) {
 }
 
 export const OAuthConnections: FC<
-  ConnectionProps & { provider: ExternalProvider; label: string, placeholder: string }
-> = ({ workspaceId, provider, label, placeholder, externalData, setExternalData }) => {
+  ConnectionProps & {
+    provider: ExternalProvider;
+    label: string;
+    placeholder: string;
+  }
+> = ({
+  workspaceId,
+  provider,
+  label,
+  placeholder,
+  externalData,
+  setExternalData,
+}) => {
   const conn = useWorkspaceConnections(workspaceId, provider);
 
   const [, createDataSource] = useCreateExternalDataSourceMutation();
