@@ -32,7 +32,7 @@ export const usePagination = ({
   const valuesForPage = useMemo(
     () =>
       all != null ? all.map((col) => () => col(offset, offset + pageSize)) : [],
-    [all, setPageSize, offset]
+    [all, setPageSize, pageSize, offset]
   );
 
   return useMemo(
