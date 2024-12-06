@@ -48,6 +48,7 @@ const pushIntegration = async (
   await runner.import(computer).catch((err) => {
     console.error('error importing:', err);
     // TODO: error handling in the runner
+    throw err;
   });
   runner.clean();
 };
