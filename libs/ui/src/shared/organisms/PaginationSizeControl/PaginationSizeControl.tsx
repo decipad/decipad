@@ -1,4 +1,4 @@
-import { assert } from '@decipad/utils';
+import { assert, changePageSize } from '@decipad/utils';
 import { MenuList, PaginationControl } from '../../molecules';
 import { MenuItem } from '../../atoms';
 
@@ -21,6 +21,13 @@ export const PaginationSizeControl = ({
 }: PaginationSizeControlProps) => {
   assert(pageSize > 0 && rowCount >= 0 && currentPage > 0, 'Invalid props');
 
+  const onAdjustPageSize = (newPageSize: number) => {
+    onChangePageSize(newPageSize);
+    onPageChange(
+      changePageSize({ currentPage, newPageSize, currentPageSize: pageSize })
+    );
+  };
+
   return (
     <div>
       <PaginationControl
@@ -34,10 +41,10 @@ export const PaginationSizeControl = ({
         {Math.min(currentPage * pageSize, rowCount)}
       </span>
       <MenuList root dropdown trigger={<div>Size: {pageSize}</div>}>
-        <MenuItem onSelect={() => onChangePageSize(10)}>10</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(25)}>25</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(50)}>50</MenuItem>
-        <MenuItem onSelect={() => onChangePageSize(100)}>100</MenuItem>
+        <MenuItem onSelect={() => onAdjustPageSize(10)}>10</MenuItem>
+        <MenuItem onSelect={() => onAdjustPageSize(25)}>25</MenuItem>
+        <MenuItem onSelect={() => onAdjustPageSize(50)}>50</MenuItem>
+        <MenuItem onSelect={() => onAdjustPageSize(100)}>100</MenuItem>
       </MenuList>
     </div>
   );
