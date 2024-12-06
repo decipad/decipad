@@ -2,7 +2,7 @@ import { assert, changePageSize } from '@decipad/utils';
 import { MenuList, PaginationControl } from '../../molecules';
 import { MenuItem } from '../../atoms';
 import styled from '@emotion/styled';
-import { CaretDown } from 'libs/ui/src/icons';
+import { p13Medium } from 'libs/ui/src/primitives';
 
 type PaginationSizeControlProps = {
   currentPage: number;
@@ -47,7 +47,7 @@ export const PaginationSizeControl = ({
         dropdown
         caret
         trigger={
-          <div css={{ display: 'flex', alignItems: 'center' }}>
+          <div css={{ ...p13Medium, display: 'flex', alignItems: 'center' }}>
             Rows: {pageSize}
           </div>
         }
