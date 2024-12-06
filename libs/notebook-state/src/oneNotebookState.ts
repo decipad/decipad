@@ -30,6 +30,7 @@ import { cursorAwareness } from './cursors';
 import { closeDataDrawerAnimation } from './dataDrawer';
 import { isNewNotebook } from './isNewNotebook';
 import type { EnhancedPromise, NotebookState } from './state';
+import { once } from '@decipad/utils';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -94,9 +95,23 @@ const initialState = (): Omit<
   };
 };
 
+const isSafari = once(() => {
+  // Primary check using newer API
+  if ('userAgentData' in navigator) {
+    return (navigator as any).userAgentData.brands.some(
+      (brand: { brand: string }) => brand.brand.includes('Safari')
+    );
+  }
+  // Fallback to feature detection
+  return (
+    !('chrome' in window) &&
+    /Safari/.test(navigator.userAgent) &&
+    !/Chrome/.test(navigator.userAgent)
+  );
+});
+
 const createComputer = (notebookId: string): Computer => {
-  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  if (isSafari) {
+  if (isSafari()) {
     console.warn('notebook store: Using local computer in Safari');
     return getComputer();
   }
