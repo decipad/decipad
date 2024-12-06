@@ -1,53 +1,46 @@
 import styled from '@emotion/styled';
-import { ANNOTATIONS_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
 import {
   cssVar,
   p13Medium,
   p14Medium,
   tabletScreenQuery,
 } from 'libs/ui/src/primitives';
+import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
-export const AnnotationContainer = styled.div({
-  width: ANNOTATIONS_WIDTH,
-  height: '100%',
-  position: 'relative',
+export const AnnotationContainer = styled.div(
+  {
+    position: 'relative',
+    overflowX: 'hidden',
+    width: 400,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '16px 8px 16px 16px',
+    borderRadius: 16,
 
-  marginLeft: '16px',
-
-  // A bit smaller, to accomodate for scroll bars, that have 8px width.
-  marginRight: '8px',
-
-  zIndex: 100,
-});
-
-const BOTTOM_AND_TOP_SIZE = '80px';
+    [tabletScreenQuery]: {
+      position: 'absolute',
+      right: 0,
+      zIndex: 50,
+      background: cssVar('backgroundMain'),
+      border: `solid 1px ${cssVar('borderDefault')}`,
+      borderRight: 'none',
+      boxShadow: `0px 2px 24px -4px rgba(0, 0, 0, 0.08)`,
+      padding: 0,
+    },
+  },
+  deciOverflowYStyles
+);
 
 export const Placeholder = styled.div({
-  // We need to to not scroll with the editor.
-  position: 'fixed',
-
-  // top-bar size
-  top: 64,
-
-  // margin-right size
-  right: 16,
-
-  zIndex: 100,
-  width: ANNOTATIONS_WIDTH,
-
-  height: `calc(100vh - ${BOTTOM_AND_TOP_SIZE})`,
-  textAlign: 'center',
+  flex: 1,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
   gap: 4,
-  borderRadius: 16,
   padding: '32px 48px 64px',
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  [tabletScreenQuery]: {
-    display: 'none',
-  },
+  textAlign: 'center',
 });
 
 export const PlaceholderIcon = styled.div({

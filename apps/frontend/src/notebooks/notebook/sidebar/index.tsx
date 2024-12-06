@@ -59,11 +59,9 @@ const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
   const SidebarComp = SidebarComponents[component.type];
 
   return (
-    <>
-      <Suspense>
-        <SidebarComp {...props} editor={editor} />
-      </Suspense>
-    </>
+    <Suspense>
+      <SidebarComp {...props} editor={editor} />
+    </Suspense>
   );
 };
 

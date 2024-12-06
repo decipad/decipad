@@ -147,18 +147,14 @@ export const EditorAndTabWrapper = styled.div({
   },
 });
 
-export const TabWrapper = styled.div<{ isInEditorSidebar: boolean }>(
-  (props) => ({
-    display: 'flex',
-    width: props.isInEditorSidebar
-      ? `calc(100% - ${ANNOTATIONS_WIDTH}px - 32px)`
-      : '100%',
+export const TabWrapper = styled.div(() => ({
+  display: 'flex',
+  width: '100%',
 
-    [tabletScreenQuery]: {
-      width: '100%',
-    },
-  })
-);
+  [tabletScreenQuery]: {
+    width: '100%',
+  },
+}));
 
 export const NotebookSpacingWrapper = styled.div([
   deciOverflowYStyles,
