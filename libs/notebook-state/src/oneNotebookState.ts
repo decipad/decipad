@@ -1,5 +1,5 @@
 /* eslint-disable no-labels */
-import { getExprRef } from '@decipad/computer';
+import { getComputer, getExprRef } from '@decipad/computer';
 import { type Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
@@ -94,13 +94,19 @@ const initialState = (): Omit<
   };
 };
 
-const createComputer = (notebookId: string): Computer =>
-  createRemoteComputerClient(notebookId, (err) => {
+const createComputer = (notebookId: string): Computer => {
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  if (isSafari) {
+    console.warn('notebook store: Using local computer in Safari');
+    return getComputer();
+  }
+  return createRemoteComputerClient(notebookId, (err) => {
     if (err) {
       console.error('notebook store: Error in remote computer client', err);
       captureException(err);
     }
   });
+};
 
 export const createNotebookStore = (
   notebookId: string,
