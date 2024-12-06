@@ -3,7 +3,7 @@
   "scheduleData": { "basicSchedule": { "units": 24, "timeUnit": "hours" } },
   "namespaceDefinition": "destination",
   "prefix": "timetracking_harvest_",
-  "nonBreakingChangesPreference": "propagate_columns",
+  "nonBreakingChangesPreference": "propagate_fully",
   "geography": "auto",
   "syncCatalog": {
     "streams": [

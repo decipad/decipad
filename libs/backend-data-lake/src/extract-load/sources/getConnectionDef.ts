@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DataSource } from '../../types';
 import hubspotConnection from './hubspot/hubspotConnection.json';
 import harvestConnection from './harvest/harvestConnection.json';
+import xeroConnection from './xero/xeroConnection.json';
 import { once } from '@decipad/utils';
 
 const sourceConnectionParser = once(() =>
@@ -23,7 +24,7 @@ const sourceConnectionParser = once(() =>
           stream: z.object({
             name: z.string(),
             jsonSchema: z.object({
-              $schema: z.string(),
+              $schema: z.string().optional(),
               type: z.union([z.array(z.string()), z.string()]),
               properties: z.record(z.any()),
             }),
@@ -58,6 +59,7 @@ export type SourceConnectionDefinition = z.infer<
 const sourceDefs: Record<DataSource, unknown> = {
   hubspot: hubspotConnection,
   harvest: harvestConnection,
+  xero: xeroConnection,
 };
 
 export const getConnectionDef = (

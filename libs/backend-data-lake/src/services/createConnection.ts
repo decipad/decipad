@@ -14,6 +14,8 @@ const sourceTypeToRealm = (sourceType: DataSource): DataRealm => {
       return 'timetracking';
     case 'hubspot':
       return 'crm';
+    case 'xero':
+      return 'accounting';
   }
 };
 
