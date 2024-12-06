@@ -9,6 +9,7 @@ import {
   LiveCode,
   OptionsList,
   SegmentButtons,
+  StatusLine,
   TextAndIconButton,
 } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
@@ -115,6 +116,9 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
           }}
           lang="sql"
         />
+        <footer>
+          <StatusLine type="javascript" logs={props.info} />
+        </footer>
       </SplitPreview>
     </SQLConnectionWrapper>
   );

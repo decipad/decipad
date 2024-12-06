@@ -7,6 +7,7 @@ import {
   LiveCode,
   ContentEditableInput,
   SegmentButtons,
+  StatusLine,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
@@ -58,6 +59,9 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
             setCode(newCode);
           }}
         />
+        <footer>
+          <StatusLine type="javascript" logs={props.info} />
+        </footer>
       </SplitPreview>
     </CodeConnectionWrapper>
   );

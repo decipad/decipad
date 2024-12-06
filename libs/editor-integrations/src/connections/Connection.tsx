@@ -41,14 +41,9 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 const ConnectionSidebar: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
     case 'codeconnection':
-      return <Logs logs={props.info} type="javascript" />;
+      return <></>;
     case 'mysql':
-      return (
-        <>
-          <SQLConnectionPicker {...props} />
-          <Logs logs={props.info} type="sql" />
-        </>
-      );
+      return <SQLConnectionPicker {...props} />;
     case 'notion':
       return <NotionConnection {...props} />;
     case 'gsheets':

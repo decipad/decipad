@@ -100,6 +100,8 @@ const PanelContainer = styled.div(deciOverflowStyles, {
   }
 });
 const PanelStyle = css({
+  display: 'flex',
+  flexDirection: 'column',
   position: 'relative',
   borderRadius: '16px',
   border: `1px solid ${cssVar('borderDefault')}`,
