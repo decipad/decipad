@@ -56,7 +56,7 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
 };
 const ExpandResult = styled.div({
   position: 'absolute',
-  top: 'calc(50%-16px)',
+  top: 'calc(50% - 16px)',
   right: '-48px',
   margin: '8px',
   width: '32px',
