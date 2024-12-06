@@ -1,11 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  useAiCreditsStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useAiCreditsStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { useCallback } from 'react';
-import { Close, Sparkles } from '../../../icons';
+import { Sparkles } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
