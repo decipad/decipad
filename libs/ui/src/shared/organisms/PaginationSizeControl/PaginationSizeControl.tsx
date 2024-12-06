@@ -1,6 +1,8 @@
 import { assert, changePageSize } from '@decipad/utils';
 import { MenuList, PaginationControl } from '../../molecules';
 import { MenuItem } from '../../atoms';
+import styled from '@emotion/styled';
+import { CaretDown } from 'libs/ui/src/icons';
 
 type PaginationSizeControlProps = {
   currentPage: number;
@@ -29,7 +31,7 @@ export const PaginationSizeControl = ({
   };
 
   return (
-    <div>
+    <PaginationControlWrapper>
       <PaginationControl
         startAt={1}
         maxPages={Math.ceil(rowCount / pageSize)}
@@ -40,13 +42,19 @@ export const PaginationSizeControl = ({
         {rowCount} rows, previewing rows {(currentPage - 1) * pageSize + 1} to{' '}
         {Math.min(currentPage * pageSize, rowCount)}
       </span>
-      <MenuList root dropdown trigger={<div>Size: {pageSize}</div>}>
+      <MenuList root dropdown caret trigger={<div>Rows: {pageSize}</div>}>
         <MenuItem onSelect={() => onAdjustPageSize(10)}>10</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(25)}>25</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(50)}>50</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(100)}>100</MenuItem>
       </MenuList>
-    </div>
+    </PaginationControlWrapper>
   );
 };
+
+const PaginationControlWrapper = styled.div({
+  display: 'flex',
+  gap: '8px',
+  alignItems: 'center',
+});
 
