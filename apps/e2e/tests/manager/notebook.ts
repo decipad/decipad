@@ -450,6 +450,7 @@ export class Notebook {
     if (await this.page.getByTestId('editor-sidebar').isHidden()) {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
+        .first()
         .click();
       await this.checkSidebarIsOpen();
     }
@@ -1117,11 +1118,11 @@ export class Notebook {
     // eslint-disable-next-line no-unused-expressions
     options.typeManually
       ? await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .pressSequentially(link)
+        .getByPlaceholder('Paste the embed link here')
+        .pressSequentially(link)
       : await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .fill(link);
+        .getByPlaceholder('Paste the embed link here')
+        .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
