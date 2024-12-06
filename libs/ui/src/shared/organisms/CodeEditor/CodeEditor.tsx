@@ -104,10 +104,10 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
     basicSetup: isE2E
       ? false
       : {
-          autocompletion: false,
-          highlightActiveLineGutter: false,
-          highlightActiveLine: false,
-        },
+        autocompletion: false,
+        highlightActiveLineGutter: false,
+        highlightActiveLine: false,
+      },
   });
 
   useEffect(() => {
@@ -133,6 +133,9 @@ const mainStyles = css(jsCode, {
   },
   '.cm-focused': {
     outline: 0,
+  },
+  '.cm-content': {
+    paddingRight: '5em',
   },
   '.cm-theme, .cm-editor,': {
     borderRadius: '12px',
