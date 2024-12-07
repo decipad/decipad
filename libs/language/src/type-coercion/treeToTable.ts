@@ -97,15 +97,12 @@ const rowIsEqual = (row1: Result.OneResult[], row2: Result.OneResult[]) => {
 
 const uniqueConsecutiveRows = (columns: Result.OneResult[][]) => {
   const rows = transpose(columns);
-  let lastRow: Result.OneResult[] = [];
+  let previousRow: Result.OneResult[] = [];
   return transpose(
     rows.filter((row) => {
-      const hasRow = rowIsEqual(row, lastRow);
-      lastRow = row;
-      if (!hasRow) {
-        return true;
-      }
-      return false;
+      const hasRow = rowIsEqual(row, previousRow);
+      previousRow = row;
+      return !hasRow;
     })
   );
 };
