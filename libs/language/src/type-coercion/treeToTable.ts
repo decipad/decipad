@@ -24,10 +24,10 @@ const treeToTableType = (_realm: TRealm, source: Type): Type => {
     indexName: columnNames[0],
     columnNames,
     rowCount: undefined,
-    columnTypes: columnTypes.map((col) =>
-      produce(col, (c) => {
-        c.cellCount = undefined;
-        return c;
+    columnTypes: columnTypes.map(
+      produce((col) => {
+        col.cellCount = undefined;
+        return col;
       })
     ),
   });
