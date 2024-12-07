@@ -100,9 +100,9 @@ const uniqueConsecutiveRows = (columns: Result.OneResult[][]) => {
   let previousRow: Result.OneResult[] = [];
   return transpose(
     rows.filter((row) => {
-      const hasRow = rowIsEqual(row, previousRow);
+      const equalToPrevious = rowIsEqual(row, previousRow);
       previousRow = row;
-      return !hasRow;
+      return !equalToPrevious;
     })
   );
 };
