@@ -29,6 +29,8 @@ export type ChangableVariableOptions = {
 type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;
+
+  fullWidth?: boolean;
 };
 
 export type ConnectionTableProps =
@@ -253,7 +255,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   }
 
   return (
-    <TableWrapper>
+    <TableWrapper fullWidth={props.fullWidth}>
       <StyledTable contentEditable={false}>
         <TableHeader {...props} />
         <tbody>

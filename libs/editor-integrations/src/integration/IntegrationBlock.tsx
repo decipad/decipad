@@ -211,6 +211,7 @@ export const IntegrationBlock: PlateComponent = ({
               type="static"
               tableResult={result as Result.Result<'table'>}
               hiddenColumns={[]}
+              fullWidth
             />
           ) : (
             <CodeResult {...result!} isLiveResult />
