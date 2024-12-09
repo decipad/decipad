@@ -1194,7 +1194,7 @@ export class Notebook {
     if (option.varName != null) {
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(Timeouts.tableDelay);
-      await this.page.getByPlaceholder('Name of your connection').click();
+      await this.page.getByPlaceholder('Name of your integration').click();
       await this.page.keyboard.press(
         os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
         { delay: Timeouts.typing }

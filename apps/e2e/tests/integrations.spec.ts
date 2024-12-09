@@ -151,7 +151,7 @@ return this.${generatedVarName};`;
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
-    await page.getByPlaceholder('Name of your connection').click();
+    await page.getByPlaceholder('Name of your integration').click();
     await page.keyboard.press(
       os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
       { delay: Timeouts.typing }
@@ -230,7 +230,7 @@ test('checks the ability to change the unit of a response', async ({
   await page.getByTestId('text-icon-button:Run').click();
   await expect(page.getByTestId('code-successfully-run')).toBeVisible();
 
-  await page.getByPlaceholder('Name of your connection').dblclick();
+  await page.getByPlaceholder('Name of your integration').dblclick();
   await page.keyboard.press('Backspace');
   await page.keyboard.type('F');
 
