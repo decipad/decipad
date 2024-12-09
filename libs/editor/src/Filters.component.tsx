@@ -95,16 +95,16 @@ export const Filters = () => {
       )}
       {filters?.map((filter) => {
         const filterString =
-          filter.type === 'date'
+          filter.type === 'date' && filter.value
             ? format(new Date(filter.value.time), 'yyyy-MM-dd')
-            : filter.value.toString();
+            : filter?.value?.toString();
         return (
           <div
             key={`${filter.filterName}-${filter.columnId}`}
             css={filterWrapper}
           >
             <span css={filterName}>{filter.filterName}</span>
-            <span css={filterValue}>{filterString}</span>
+            <span css={filterValue}>{filterString ?? 'No value'}</span>
             {!isReadOnly && (
               <button css={filterDelete} onClick={() => deleteFilter(filter)}>
                 <Close />

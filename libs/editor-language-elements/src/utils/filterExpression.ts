@@ -1,9 +1,9 @@
-import { Filter } from '@decipad/editor-types';
+import { Filter, FilterWithValue } from '@decipad/editor-types';
 import { type AST } from '@decipad/language-interfaces';
 import { fromNumber } from '@decipad/number';
 import { dateToAST } from 'libs/parse/src/utils/dateToAST';
 
-const getLiteral = (filter: Filter): AST.Literal | AST.Date => {
+const getLiteral = (filter: FilterWithValue): AST.Literal | AST.Date => {
   switch (filter.type) {
     case 'date': {
       return dateToAST(
@@ -29,7 +29,7 @@ const getLiteral = (filter: Filter): AST.Literal | AST.Date => {
   }
 };
 
-const getComparisonArguments = (filter: Filter): AST.ArgList => {
+const getComparisonArguments = (filter: FilterWithValue): AST.ArgList => {
   switch (filter.type) {
     case 'date':
     case 'number': {
@@ -88,21 +88,24 @@ const getComparisonArguments = (filter: Filter): AST.ArgList => {
 export const filterExpression = (
   filters: Filter[]
 ): AST.Expression | undefined => {
-  if (!filters.length) {
+  const filterExpressions = filters
+    .filter((filter): filter is FilterWithValue => !!filter.value)
+    .map((filter): AST.Expression => {
+      return {
+        type: 'function-call',
+        args: [
+          {
+            type: 'funcref',
+            args: ['=='],
+          },
+          getComparisonArguments(filter),
+        ],
+      };
+    });
+
+  if (!filterExpressions.length) {
     return undefined;
   }
-  const filterExpressions = filters.map((filter): AST.Expression => {
-    return {
-      type: 'function-call',
-      args: [
-        {
-          type: 'funcref',
-          args: ['=='],
-        },
-        getComparisonArguments(filter),
-      ],
-    };
-  });
 
   return filterExpressions.reduce((exp, filter): AST.Expression => {
     return {

@@ -21,13 +21,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Result } from '@decipad/language-interfaces';
+import { Column, Result } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import { isEmpty, omit } from 'lodash';
 import { elementFilters } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { css } from '@emotion/react';
-import DeciNumber from '@decipad/number';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
 
 export type DraftFilter = Partial<{
@@ -35,7 +34,6 @@ export type DraftFilter = Partial<{
   filterName: string;
   columnId: string;
   type: 'string' | 'number' | 'date';
-  value: string;
   integrationId: string;
   integrationName: string;
   columnName: string;
@@ -128,8 +126,6 @@ export const DraftFilterForm = ({
     }
   );
 
-  let inputFieldType: Parameters<typeof InputField>[0]['type'];
-
   // If the ref changes, we need to recompute columnName and integrationName
   const filterIdRef = useRef(filter.id);
   useEffect(() => {
@@ -171,14 +167,8 @@ export const DraftFilterForm = ({
   );
 
   const handleSave = useCallback(() => {
-    const {
-      filterName,
-      columnId,
-      integrationName,
-      columnName,
-      integrationId,
-      value,
-    } = filter;
+    const { filterName, columnId, integrationName, columnName, integrationId } =
+      filter;
 
     const validationErrors: Errors = {};
     if (!filterName || filterName?.trim() === '') {
@@ -187,26 +177,12 @@ export const DraftFilterForm = ({
     if (columnId == null || integrationId == null) {
       validationErrors.column = 'Column is required';
     }
-    switch (typeof value) {
-      case 'string':
-        if (value.trim() === '') {
-          validationErrors.value = 'Value is required';
-        }
-        break;
-      case 'undefined':
-        validationErrors.value = 'Value is required';
-    }
 
     if (!isEmpty(validationErrors)) {
       setErrors(validationErrors);
       return;
     }
-    assert(
-      filterName != null &&
-        columnId != null &&
-        integrationId != null &&
-        value != null
-    );
+    assert(filterName != null && columnId != null && integrationId != null);
 
     const integrationEntry = controller.getEntryFromId(integrationId);
 
@@ -216,9 +192,6 @@ export const DraftFilterForm = ({
       throw new Error('Invalid integration type');
     }
 
-    if (filter.value === undefined) {
-      throw new Error('Filter value is undefined');
-    }
     const id = filter.id ?? nanoid();
     let newFilter: Filter;
     switch (filter.type) {
@@ -228,7 +201,6 @@ export const DraftFilterForm = ({
           filterName,
           columnId,
           type: 'string',
-          value: filter.value,
         };
         break;
       }
@@ -238,7 +210,6 @@ export const DraftFilterForm = ({
           filterName,
           columnId,
           type: 'number',
-          value: new DeciNumber(filter.value),
         };
         break;
       }
@@ -260,10 +231,6 @@ export const DraftFilterForm = ({
           filterName,
           columnId,
           type: 'date',
-          value: {
-            time: new Date(filter.value).getTime(),
-            specificity: colType.date,
-          },
         };
         break;
       }
@@ -271,14 +238,12 @@ export const DraftFilterForm = ({
         // I'm not sure why this has to be here, but according to TS it does.
         throw new Error('Invalid filter type');
     }
+    console.log('newFilter', newFilter);
 
     const filters: Filter[] = filter.id
       ? elementFilters(block).map((f): Filter => {
           if (f.id !== filter.id) {
             return f;
-          }
-          if (typeof filter.value !== 'string') {
-            throw new Error('Invalid filter value');
           }
           return newFilter;
         })
@@ -303,17 +268,6 @@ export const DraftFilterForm = ({
 
     closeForm();
   }, [filter, controller, computer.getVarResult$, closeForm]);
-
-  switch (types[`${filter.integrationName}.${filter.columnName}`]?.kind) {
-    case 'date':
-      inputFieldType = 'date';
-      break;
-    case 'number':
-      inputFieldType = 'number';
-      break;
-    default:
-      inputFieldType = 'text';
-  }
 
   const noValueSelected = !filter.integrationName || !filter.columnName;
 
@@ -357,17 +311,20 @@ export const DraftFilterForm = ({
             return (
               <MenuItem
                 key={key}
-                onSelect={() =>
-                  setDraftFilter((dFilter): DraftFilter => {
+                onSelect={() => {
+                  const key = `${varName}.${colName}`;
+                  const type = (types[key] as Column).cellType.kind;
+                  return setDraftFilter((dFilter): DraftFilter => {
                     return {
                       ...dFilter,
                       columnId,
                       columnName: colName,
                       integrationName: varName,
                       integrationId: id,
+                      type: type as any,
                     };
-                  })
-                }
+                  });
+                }}
                 selected={filter?.columnId === key}
               >
                 {varName}.{colName}
@@ -376,40 +333,6 @@ export const DraftFilterForm = ({
           });
         })}
       </DropdownField>
-
-      <InputField
-        required
-        size="small"
-        type={inputFieldType}
-        error={errors.value}
-        label="Value"
-        name="filter-value"
-        placeholder="Filter value"
-        value={filter.value?.toString()}
-        onChange={(text) => {
-          setDraftFilter((dFilter: DraftFilter) => {
-            let type: DraftFilter['type'];
-            switch (inputFieldType) {
-              case 'number':
-              case 'date':
-                type = inputFieldType;
-                break;
-              case 'text':
-                type = 'string';
-                break;
-              default: {
-                throw new Error('Invalid input field type');
-              }
-            }
-            return {
-              ...dFilter,
-              type,
-              value: text,
-            };
-          });
-        }}
-        testId="draft-filter-value"
-      />
 
       <div css={buttonContainerStyles}>
         <Button type="text" onClick={handleSave}>

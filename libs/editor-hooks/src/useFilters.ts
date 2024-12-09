@@ -61,7 +61,7 @@ export const useFilters = (
             case 'number':
               return {
                 ...filter,
-                value: new DeciNumber(filter.value),
+                value: filter.value ? new DeciNumber(filter.value) : undefined,
                 integrationId: grandchild.id as string,
                 filterIndex: i,
               };
