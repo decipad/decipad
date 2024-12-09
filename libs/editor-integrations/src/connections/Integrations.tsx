@@ -95,6 +95,7 @@ const ImporterOptions: {
         value: any;
         label: string;
         placeholder?: string;
+        // eslint-disable-next-line unused-imports/no-unused-vars
         onChange: (val: any, newRunnerOptions?: Record<string, any>) => void;
       }>
     | undefined;
@@ -158,11 +159,13 @@ const ImportKeyOrder: { [K in keyof OptionUnion]: number } = {
 const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   const [options, setOptions] = useState(conn.runner.options.importer);
 
+  // TODO (alan): not sure what's wrong with this
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const reload = useCallback(
     debounce(() => {
       conn.onRun();
     }, 500),
-    [conn.runner, conn.onRun, options]
+    [conn.onRun, options]
   );
 
   const computer = useComputer();
@@ -246,8 +249,7 @@ const Preview: FC<ConnectionProps> = (props) => {
 };
 
 const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
-  const { onClose, connectionProps, onContinue } =
-    useConcreteIntegration(props);
+  const { connectionProps, onContinue } = useConcreteIntegration(props);
 
   useOpenDataDrawer();
   const computer = useComputer();

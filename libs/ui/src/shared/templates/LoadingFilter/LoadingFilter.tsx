@@ -36,7 +36,7 @@ export const LoadingFilter: FC<{
   loading: boolean;
   variant?: 'default' | 'fullWidth';
 }> = ({ children, loading, variant = 'default' }) => {
-  if (!loading) return <div css={contents}>{children}</div>
+  if (!loading) return <div css={contents}>{children}</div>;
   switch (variant) {
     case 'default':
       return <div css={loadingStyles}>{children}</div>;
