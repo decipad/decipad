@@ -48,14 +48,14 @@ const makeCheckbox = css({
         background: CheckSVGStringDataURI,
       },
     },
-  }
+  },
 });
 
 const makeToggle = css({
   display: 'flex',
   flexDirection: 'row',
-  width: "100%",
-  padding: "6px 0",
+  width: '100%',
+  padding: '6px 0',
   '> p': {
     ...p14Regular,
     flexGrow: '1',
@@ -114,7 +114,7 @@ const makeSmallToggle = css(makeToggle, {
         left: `calc(100% - 16px)`,
       },
     },
-  }
+  },
 });
 
 export interface ToggleProps {
@@ -145,7 +145,7 @@ const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
       aria-checked={active}
       data-testid="toggle-cell-editor"
     >
-      {label && (<p>{label}</p>)}
+      {label && <p>{label}</p>}
       <span aria-checked={active}>
         <span role="checkbox" aria-checked={active} />
       </span>
@@ -171,7 +171,7 @@ const NormalToggle: FC<ToggleProps> = ({
       aria-checked={active}
       data-testid="toggle-cell-editor"
     >
-      {label && (<p>{label}</p>)}
+      {label && <p>{label}</p>}
       <span aria-checked={active}>
         <span role="checkbox" aria-checked={active} />
       </span>
@@ -197,7 +197,7 @@ const SmallToggle: FC<ToggleProps> = ({
       aria-checked={active}
       data-testid="toggle-cell-editor"
     >
-      {label && (<p>{label}</p>)}
+      {label && <p>{label}</p>}
       <span aria-checked={active}>
         <span role="checkbox" aria-checked={active} />
       </span>

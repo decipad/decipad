@@ -48,10 +48,13 @@ const childrenStyles = css({
   width: '100%',
   flexGrow: 1,
   display: 'flex',
-  gap: '16px',
+  gap: '8px',
   flexDirection: 'column',
   '& > span': {
     flexGrow: 1,
+  },
+  '& > label:not(:first-of-type)': {
+    paddingTop: '8px',
   },
 });
 

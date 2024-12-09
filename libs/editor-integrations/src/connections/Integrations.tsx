@@ -1,11 +1,7 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
-  Badge,
   Button,
-  ContentEditableInput,
   Input,
-  Label,
-  LiveCode,
   S,
   SearchFieldWithDropdown,
   SelectIntegration,
@@ -18,13 +14,7 @@ import { useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
 import { IntegrationList } from './IntegrationList';
-import {
-  ArrowBack2,
-  CaretDown,
-  CaretRight,
-  Close,
-  MagnifyingGlass,
-} from 'libs/ui/src/icons';
+import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Connection } from './Connection';
@@ -38,7 +28,6 @@ import {
   ActiveDataSetsWrapper,
   AllServicesWrapper,
   DataDrawerButtonWrapper,
-  PreviewActionsWrapper,
 } from './styles';
 import { Dataset } from '@decipad/interfaces';
 import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
@@ -101,30 +90,43 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
 
 const ImporterOptions: {
   [kind: string]:
-  | FC<{
-    conn: ConnectionProps;
-    value: any;
-    label: string;
-    placeholder?: string;
-    onChange: (val: any, newRunnerOptions?: Record<string, any>) => void
-  }>
-  | undefined;
+    | FC<{
+        conn: ConnectionProps;
+        value: any;
+        label: string;
+        placeholder?: string;
+        onChange: (val: any, newRunnerOptions?: Record<string, any>) => void;
+      }>
+    | undefined;
 } = {
   boolean: ({ onChange, value, label }) => {
     return (
-      <Toggle variant="small-toggle" active={value} label={label} onChange={onChange} />
+      <Toggle
+        variant="small-toggle"
+        active={value}
+        label={label}
+        onChange={onChange}
+      />
     );
   },
   string: ({ onChange, value, label, placeholder }) => {
     return (
-      <Input variant="small" value={value} label={label} placeholder={placeholder} onChange={onChange} />
+      <Input
+        variant="small"
+        value={value}
+        label={label}
+        placeholder={placeholder}
+        onChange={onChange}
+      />
     );
   },
   range: ({ onChange, conn, label, placeholder }) => {
     return (
       <Input
         variant="small"
-        value={conn.runner.options.runner.range} label={label} placeholder={placeholder}
+        value={conn.runner.options.runner.range}
+        label={label}
+        placeholder={placeholder}
         pattern="([A-z]+\d+):([A-z]+\d+)"
         onChange={(v) => {
           const value = v.currentTarget.value.toUpperCase();
@@ -138,13 +140,19 @@ const ImporterOptions: {
 } as const;
 
 type OptionUnion = Csv & MySql & Code & Notion & GSheets;
-const ImportKeyNames: { [K in keyof OptionUnion]: string | { label: string, placeholder: string } } = {
+const ImportKeyNames: {
+  [K in keyof OptionUnion]: string | { label: string; placeholder: string };
+} = {
   isFirstHeaderRow: 'Use first row as header',
   range: { label: 'Input cell range (optional)', placeholder: 'e.g. A1:D40' },
 };
 const ImportKeyTypes: { [K in keyof OptionUnion]: string } = {
   isFirstHeaderRow: 'boolean',
   range: 'range',
+};
+const ImportKeyOrder: { [K in keyof OptionUnion]: number } = {
+  range: 1,
+  isFirstHeaderRow: 5,
 };
 
 const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
@@ -159,23 +167,29 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
 
   const computer = useComputer();
   const result = computer.getBlockIdResult$.use(conn.id);
-  if (
-    result?.type !== 'computer-result'
-  ) {
+  if (result?.type !== 'computer-result') {
     return <></>;
   }
 
   return (
-    <PreviewActionsWrapper>
-      {Object.entries(options).map(([k, v]) => {
-        const InputComponent = ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
-        if (!InputComponent) return <></>;
-        const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
-        const label = typeof txt === "string" ? txt : txt.label;
-        const placeholder = typeof txt === "string" ? undefined : txt.placeholder;
-        return (
-          <li key={k}>
+    <>
+      {Object.entries(options)
+        .sort(
+          ([k1, _v1], [k2, _v2]) =>
+            ImportKeyOrder[k1 as keyof OptionUnion] -
+            ImportKeyOrder[k2 as keyof OptionUnion]
+        )
+        .map(([k, v]) => {
+          const InputComponent =
+            ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
+          if (!InputComponent) return <></>;
+          const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
+          const label = typeof txt === 'string' ? txt : txt.label;
+          const placeholder =
+            typeof txt === 'string' ? undefined : txt.placeholder;
+          return (
             <InputComponent
+              key={k}
               conn={conn}
               label={label}
               placeholder={placeholder}
@@ -185,15 +199,17 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
                 setOptions(newImporter);
                 conn.runner.setOptions({
                   importer: newImporter,
-                  runner: runnerVal && { ...conn.runner.options.runner, ...runnerVal }
+                  runner: runnerVal && {
+                    ...conn.runner.options.runner,
+                    ...runnerVal,
+                  },
                 });
                 reload();
               }}
             />
-          </li>
-        );
-      })}
-    </PreviewActionsWrapper>
+          );
+        })}
+    </>
   );
 };
 
@@ -207,20 +223,20 @@ const Preview: FC<ConnectionProps> = (props) => {
   return (
     <>
       <SidebarPreviewActions {...props} />
-      <span style={{ "flexGrow": "1" }} />
+      <span style={{ flexGrow: '1' }} />
       <Loading info={props.info} />
       {createPortal(
         !(props.runner.type === 'code' || props.runner.type === 'mySql') && (
           <PortalledPreview
             {...props}
-          //varNameInput={
-          //  <LiveCode type="table" meta={[]}>
-          //    <ContentEditableInput
-          //      value={props.varName}
-          //      onChange={props.onChangeVarName}
-          //    />
-          //  </LiveCode>
-          //}
+            // varNameInput={
+            //  <LiveCode type="table" meta={[]}>
+            //    <ContentEditableInput
+            //      value={props.varName}
+            //      onChange={props.onChangeVarName}
+            //    />
+            //  </LiveCode>
+            // }
           />
         ),
         document.getElementById('data-drawer-content')!
@@ -249,7 +265,7 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
           workspaceId={props.workspaceId}
         />
       }
-      onClose={onClose}
+      onClose={props.onReset}
       onBack={props.onReset}
     >
       <Connection {...connectionProps} />
@@ -340,10 +356,11 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
+            description={`Size: ${
+              set.type === 'attachment'
+                ? Math.round(set.dataset.fileSize / 100_000) / 10
+                : '0'
+            }MB`}
           />
         ))}
       </div>

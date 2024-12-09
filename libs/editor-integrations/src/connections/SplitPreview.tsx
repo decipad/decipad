@@ -10,6 +10,7 @@ import { PortalledPreview } from './ResultPreview';
 import styled from '@emotion/styled';
 import { ConnectionProps } from './types';
 import { css } from '@emotion/react';
+import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 
 export type SplitPreviewProps = PropsWithChildren<{
   conn: ConnectionProps;
@@ -46,14 +47,16 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
           setCollapsed(true);
         }}
       >
-        <PortalledPreview {...conn} varNameInput={<></>} />
+        <PanelContainer>
+          <PortalledPreview {...conn} varNameInput={<></>} />
+        </PanelContainer>
       </Panel>
     </PanelGroup>
   );
 };
 const ExpandResult = styled.div({
   position: 'absolute',
-  top: 'calc(50%-16px)',
+  top: 'calc(50% - 16px)',
   right: '-48px',
   margin: '8px',
   width: '32px',
@@ -88,16 +91,20 @@ const PanelResizeHandleStyle = css({
     background: cssVar('borderDefault'),
   },
 });
-
+const PanelContainer = styled.div(deciOverflowStyles, {
+  display: 'flex',
+  width: '100%',
+  height: '100%',
+  '& > *': {
+    margin: 'auto',
+  },
+});
 const PanelStyle = css({
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
   position: 'relative',
   borderRadius: '16px',
   border: `1px solid ${cssVar('borderDefault')}`,
-  overflow: 'clip',
   '&[data-panel-size="0.0"]': {
     border: 'none',
   },

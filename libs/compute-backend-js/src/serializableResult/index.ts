@@ -1265,4 +1265,3 @@ export const deserializeResult = (val: DeserializeResultArg): Result => {
   }
   return result;
 };
-

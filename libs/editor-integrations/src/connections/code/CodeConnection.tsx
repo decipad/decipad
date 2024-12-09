@@ -4,9 +4,8 @@ import { useState } from 'react';
 import {
   CodeEditor,
   TextAndIconButton,
-  LiveCode,
-  ContentEditableInput,
   SegmentButtons,
+  StatusLine,
 } from '@decipad/ui';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { Play } from 'libs/ui/src/icons/Play';
@@ -28,34 +27,27 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <CodeConnectionWrapper>
-      <header>
-        <LiveCode type="table" meta={[]}>
-          <ContentEditableInput
-            value={props.varName}
-            onChange={props.onChangeVarName}
-          />
-        </LiveCode>
-        <span style={{ flexGrow: 1 }} />
-        <SegmentButtons
-          buttons={[
-            {
-              children: (
-                <TextAndIconButton
-                  text="Run"
-                  size="fit"
-                  color="default"
-                  iconPosition="left"
-                  disabled={queries.hasReachedLimit}
-                >
-                  <Play />
-                </TextAndIconButton>
-              ),
-              onClick: onRun,
-            },
-          ]}
-        />
-      </header>
       <SplitPreview conn={props}>
+        <header>
+          <SegmentButtons
+            buttons={[
+              {
+                children: (
+                  <TextAndIconButton
+                    text="Run"
+                    size="fit"
+                    color="default"
+                    iconPosition="left"
+                    disabled={queries.hasReachedLimit}
+                  >
+                    <Play />
+                  </TextAndIconButton>
+                ),
+                onClick: onRun,
+              },
+            ]}
+          />
+        </header>
         <CodeEditor
           lang="javascript"
           code={code}
@@ -64,6 +56,9 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
             setCode(newCode);
           }}
         />
+        <footer>
+          <StatusLine type="javascript" logs={props.info} />
+        </footer>
       </SplitPreview>
     </CodeConnectionWrapper>
   );
@@ -75,9 +70,16 @@ const CodeConnectionWrapper = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  alignItems: 'end',
+  position: 'relative',
   header: {
+    position: 'absolute',
+    top: '0',
+    right: '0',
+    zIndex: '100',
+    alignSelf: 'stretch',
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'end',
   },
 });
