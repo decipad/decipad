@@ -1176,20 +1176,7 @@ export class Notebook {
         });
     }
 
-    // uploading the file
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(5_000);
-    await this.page.getByTestId('integration-modal-continue').click();
-
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
-
-    if (option.firstRowHeader != null && !option.firstRowHeader) {
-      await this.page.getByTestId('toggle-cell-editor').click();
-
-      // importing
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await this.page.waitForTimeout(5_000);
-    }
 
     if (option.varName != null) {
       // eslint-disable-next-line playwright/no-wait-for-timeout
@@ -1202,6 +1189,14 @@ export class Notebook {
       await this.page.keyboard.press('Backspace', { delay: Timeouts.typing });
       await this.page.keyboard.type(option.varName, { delay: 100 });
       await expect(this.page.getByText(option.varName).first()).toBeVisible();
+    }
+
+    if (option.firstRowHeader != null && !option.firstRowHeader) {
+      await this.page.getByTestId('toggle-cell-editor').click();
+
+      // importing
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(5_000);
     }
 
     // A request is made before creating the integration. Which has to be waited for
