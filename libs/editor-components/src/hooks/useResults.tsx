@@ -36,19 +36,18 @@ export const useResults = (options: UseResultsOptions) => {
 };
 
 const selectedItemForName = (
-  name: AutocompleteNameWithSerializedType
+  name: AutocompleteNameWithSerializedType,
+  index: number
 ): SelectItems => {
   // Group columns by table name
   const [tableName = undefined, columnName = undefined] = name.columnId
     ? name.name.split('.')
     : [];
 
-  const blockId = name.columnId ?? name.blockId;
-
   return {
-    id: blockId ?? '',
+    index,
     item: columnName ?? name.name,
-    blockId,
+    blockId: name.columnId ?? name.blockId,
     blockType: name.serializedType,
     group: {
       variable: 'Variables',
