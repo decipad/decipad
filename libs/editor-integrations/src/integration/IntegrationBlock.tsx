@@ -38,6 +38,8 @@ import {
   icons,
 } from '@decipad/ui';
 import { assert } from '@decipad/utils';
+import { isRectangularTable } from '../utils';
+import { ConnectionTable } from './ConnectionTable/ConnectionTable';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -151,6 +153,9 @@ export const IntegrationBlock: PlateComponent = ({
       ? element.integrationType.provider
       : element.integrationType.type;
 
+  const isRectangularResult = isRectangularTable(result);
+  const displayResult = result != null && !element.hideResult;
+
   return (
     <DraggableBlock
       element={element}
@@ -201,9 +206,15 @@ export const IntegrationBlock: PlateComponent = ({
         ]}
         result={result}
         resultPreview={
-          result != null && !element.hideResult ? (
-            <CodeResult {...result} isLiveResult />
-          ) : null
+          displayResult && isRectangularResult ? (
+            <ConnectionTable
+              type="static"
+              tableResult={result as Result.Result<'table'>}
+              hiddenColumns={[]}
+            />
+          ) : (
+            <CodeResult {...result!} isLiveResult />
+          )
         }
       >
         {children}
@@ -211,3 +222,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+
