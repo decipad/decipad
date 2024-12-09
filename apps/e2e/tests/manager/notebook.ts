@@ -1194,6 +1194,12 @@ export class Notebook {
     if (option.varName != null) {
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(Timeouts.tableDelay);
+      await this.page.getByPlaceholder('Name of your connection').click();
+      await this.page.keyboard.press(
+        os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
+        { delay: Timeouts.typing }
+      );
+      await this.page.keyboard.press('Backspace', { delay: Timeouts.typing });
       await this.page.keyboard.type(option.varName, { delay: 100 });
       await expect(this.page.getByText(option.varName).first()).toBeVisible();
     }
