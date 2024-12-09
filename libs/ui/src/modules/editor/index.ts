@@ -31,7 +31,6 @@ export * from './Paragraph/Paragraph';
 export * from './ParagraphPlaceholder/ParagraphPlaceholder';
 export * from './TextPlaceholder/TextPlaceholder';
 export * from './MagicNumber/MagicNumber';
-export * from './VoidBlock/VoidBlock';
 export * from './Underline/Underline';
 export * from './CodeError/CodeError';
 export * from './CodeLineFloat/CodeLineFloat';
@@ -85,3 +84,4 @@ export * from './BlockContextualActions/BlockContextualActions';
 export * from './VariableTypeMenu';
 export * from './PendingResult/PendingResult';
 export * from './ResultIcon/ResultIcon';
+
