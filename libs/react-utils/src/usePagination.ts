@@ -32,7 +32,7 @@ export const usePagination = ({
   const valuesForPage = useMemo(
     () =>
       all != null ? all.map((col) => () => col(offset, offset + pageSize)) : [],
-    [all, pageSize, offset]
+    [all, setPageSize, pageSize, offset]
   );
 
   return useMemo(
@@ -45,7 +45,7 @@ export const usePagination = ({
       setPageSize,
       presentRowCount: Math.min(totalRowCount - offset, pageSize),
     }),
-    [page, offset, valuesForPage, totalRowCount, pageSize]
+    [page, pageSize, offset, valuesForPage, totalRowCount, pageSize]
   );
 };
 
@@ -86,3 +86,4 @@ export const useSimplePagination = <T>({
     [page, offset, valuesForPage]
   );
 };
+

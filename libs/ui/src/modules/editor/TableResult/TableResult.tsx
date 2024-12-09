@@ -9,7 +9,11 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import { LoadingIndicator, PaginationSizeControl } from '../../../shared';
+import {
+  LoadingIndicator,
+  PaginationControl,
+  PaginationSizeControl,
+} from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
@@ -264,3 +268,4 @@ export const TableResult: FC<TableResultProps> = ({
     </div>
   );
 };
+

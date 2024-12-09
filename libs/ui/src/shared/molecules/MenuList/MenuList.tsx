@@ -19,7 +19,6 @@ import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 import { cssVar, grey500, transparency } from '../../../primitives';
 import { TriggerMenuItem } from '../../atoms';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
-import styled from '@emotion/styled';
 
 export const Depth = createContext(0);
 
@@ -138,20 +137,13 @@ const DropdownMenuPortalElement = ({
   return <>{children}</>;
 };
 
-const TriggerItemWrapper = styled.div({
-  display: 'flex',
-  gap: '4px',
-  alignItems: 'center',
-  svg: { width: '16px', height: '16px' },
-});
-
 const TriggerItem: FC<{
   open: boolean;
   disabled?: boolean;
   TriggerElement: ReturnType<
     typeof getSubElementType
   >['DropdownMenuTriggerElement'];
-  onChangeOpen: (_open: boolean) => void;
+  onChangeOpen: (open: boolean) => void;
   caret?: boolean;
   children: ReactNode;
 }> = ({ open, TriggerElement, disabled, onChangeOpen, caret, children }) => {
@@ -164,9 +156,17 @@ const TriggerItem: FC<{
   } else {
     return (
       <TriggerElement>
-        <TriggerItemWrapper onClick={() => onChangeOpen(!open)}>
+        <div
+          onClick={() => onChangeOpen(!open)}
+          css={{
+            display: 'flex',
+            gap: '4px',
+            alignItems: 'center',
+            svg: { width: '16px', height: '16px' },
+          }}
+        >
           {children} {open ? <CaretDown /> : <CaretUp />}
-        </TriggerItemWrapper>
+        </div>
       </TriggerElement>
     );
   }
@@ -280,3 +280,4 @@ export const MenuList: FC<MenuListProps> = ({
     </Depth.Provider>
   );
 };
+

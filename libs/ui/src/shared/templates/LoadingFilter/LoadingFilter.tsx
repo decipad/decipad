@@ -24,7 +24,7 @@ const loadingStyles = css({
   animation: `${loadingKeyframes} linear 1.5s infinite`,
 });
 
-const loadingStylesWithWidth = css(loadingStyles, {
+const sizingStyles = css({
   width: '100%',
   height: '100%',
 });
@@ -44,3 +44,4 @@ export const LoadingFilter: FC<{
       return <div css={loadingStylesWithWidth}>{children}</div>;
   }
 };
+

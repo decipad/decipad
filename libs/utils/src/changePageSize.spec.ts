@@ -39,3 +39,4 @@ it('works on moving to lower pages', () => {
     changePageSize({ currentPage: 5, currentPageSize: 50, newPageSize: 10 })
   ).toBe(26);
 });
+
