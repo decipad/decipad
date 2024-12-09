@@ -1,0 +1,28 @@
+SELECT
+  InvoiceID as Id,
+  {{{temporal_fields}}},
+  CAST(JSON_VALUE(Contact.ContactId) as STRING) as ContactID,
+  InvoiceNumber,
+  Date as InvoiceDate,
+  Reference,
+  DueDate,
+  (Type = 'ACCREC') as IsAccRec,
+  (Type = 'ACCPAY') as IsAccPay,
+  (InvoiceStatus = 'DRAFT') as IsDraft,
+  (InvoiceStatus = 'AUTHORISED') as IsAuthorised,
+  (InvoiceStatus = 'PAID') as IsPaid,
+  (InvoiceStatus = 'VOIDED') as IsVoided,
+  (InvoiceStatus = 'DELETED') as IsDeleted,
+  SubTotal,
+  TotalTax,
+  TotalDiscount,
+  Total,
+  AmountPaid,
+  AmountCredited,
+  SentToContact,
+  FullyPaidOnDate,
+  PlannedPaymentDate,
+  ExpectedPaymentDate,  
+  null as CreatedAt
+  UpdateDateUTC as UpdatedAt
+  FROM {{invoices}}

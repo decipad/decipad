@@ -1,6 +1,7 @@
 import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import contacts from './contacts.sql?raw';
+import invoices from './invoices.sql?raw';
 
 export const xero: SourceTransform = {
   realm: 'accounting',
@@ -139,6 +140,162 @@ export const xero: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'invoices',
+      description: 'Xero invoices',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the invoice',
+        },
+        {
+          name: 'ContactId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the contact',
+        },
+        {
+          name: 'InvoiceNumber',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The number of the invoice',
+        },
+        {
+          name: 'InvoiceDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of the invoice',
+        },
+        {
+          name: 'Reference',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reference of the invoice',
+        },
+        {
+          name: 'DueDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The due date of the invoice',
+        },
+        {
+          name: 'IsAccRec',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is an accounts receivable invoice',
+        },
+        {
+          name: 'IsAccPay',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is an accounts payable invoice',
+        },
+        {
+          name: 'IsDraft',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice is in draft status',
+        },
+        {
+          name: 'IsAuthorised',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice is authorised',
+        },
+        {
+          name: 'IsPaid',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice is paid',
+        },
+        {
+          name: 'IsVoided',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice is voided',
+        },
+        {
+          name: 'IsDeleted',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice is deleted',
+        },
+        {
+          name: 'SubTotal',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The subtotal amount of the invoice',
+        },
+        {
+          name: 'TotalTax',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total tax amount of the invoice',
+        },
+        {
+          name: 'TotalDiscount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total discount amount of the invoice',
+        },
+        {
+          name: 'Total',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total amount of the invoice',
+        },
+        {
+          name: 'AmountPaid',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount paid on the invoice',
+        },
+        {
+          name: 'AmountCredited',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount credited on the invoice',
+        },
+        {
+          name: 'SentToContact',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the invoice has been sent to the contact',
+        },
+        {
+          name: 'FullyPaidOnDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date the invoice was fully paid',
+        },
+        {
+          name: 'PlannedPaymentDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The planned payment date for the invoice',
+        },
+        {
+          name: 'ExpectedPaymentDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The expected payment date for the invoice',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the invoice',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the invoice',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -147,6 +304,9 @@ export const xero: SourceTransform = {
       }
       case 'contacts': {
         return contacts;
+      }
+      case 'invoices': {
+        return invoices;
       }
     }
     throw new Error(
