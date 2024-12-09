@@ -2,6 +2,7 @@ import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import contacts from './contacts.sql?raw';
 import invoices from './invoices.sql?raw';
+import bankTransactions from './bank_transactions.sql?raw';
 
 export const xero: SourceTransform = {
   realm: 'accounting',
@@ -296,6 +297,114 @@ export const xero: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'bank_transactions',
+      description: 'Xero bank transactions',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the bank transaction',
+        },
+        {
+          name: 'IsReceive',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is a receive transaction',
+        },
+        {
+          name: 'IsSpend',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is a spend transaction',
+        },
+        {
+          name: 'IsPrePayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is a pre-payment transaction',
+        },
+        {
+          name: 'ContactID',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the contact associated with this transaction',
+        },
+        {
+          name: 'TransactionDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of the transaction',
+        },
+        {
+          name: 'IsReconciled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the transaction has been reconciled',
+        },
+        {
+          name: 'Reference',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reference for the transaction',
+        },
+        {
+          name: 'SubTotal',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The subtotal amount of the transaction',
+        },
+        {
+          name: 'TotalTax',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total tax amount of the transaction',
+        },
+        {
+          name: 'Total',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total amount of the transaction',
+        },
+        {
+          name: 'CurrencyCode',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The currency code for the transaction',
+        },
+        {
+          name: 'CurrencyRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The exchange rate for the transaction currency',
+        },
+        {
+          name: 'IsAuthorized',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the transaction is authorized',
+        },
+        {
+          name: 'IsDeleted',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the transaction has been deleted',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the transaction',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the transaction',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -307,6 +416,9 @@ export const xero: SourceTransform = {
       }
       case 'invoices': {
         return invoices;
+      }
+      case 'bank_transactions': {
+        return bankTransactions;
       }
     }
     throw new Error(
