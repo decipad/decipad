@@ -206,7 +206,7 @@ export const IntegrationBlock: PlateComponent = ({
         ]}
         result={result}
         resultPreview={
-          displayResult && isRectangularResult ? (
+          !displayResult ? null : isRectangularResult ? (
             <ConnectionTable
               type="static"
               tableResult={result as Result.Result<'table'>}
