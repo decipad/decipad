@@ -1,13 +1,12 @@
 import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
-  Comparable,
   RuntimeError,
   Value,
-  compare,
   resultToValue,
   serializeType,
   buildType as t,
+  uniqueConsecutiveRows,
 } from '@decipad/language-types';
 import type {
   Result,
@@ -15,7 +14,6 @@ import type {
   Value as ValueTypes,
 } from '@decipad/language-interfaces';
 import type { TRealm } from '../scopedRealm';
-import { transpose } from 'ramda';
 
 const treeToTableType = (_realm: TRealm, source: Type): Type => {
   const columnTypes = getDefined(source.tree);
@@ -83,28 +81,6 @@ const concatenateColumnsArray = (
     cols.push(resultingCol);
   }
   return cols;
-};
-
-const rowIsEqual = (row1: Result.OneResult[], row2: Result.OneResult[]) => {
-  return (
-    row1.length === row2.length &&
-    row1.every(
-      (cell, index) =>
-        compare(cell as Comparable, row2[index] as Comparable) === 0
-    )
-  );
-};
-
-const uniqueConsecutiveRows = (columns: Result.OneResult[][]) => {
-  const rows = transpose(columns);
-  let previousRow: Result.OneResult[] = [];
-  return transpose(
-    rows.filter((row) => {
-      const equalToPrevious = rowIsEqual(row, previousRow);
-      previousRow = row;
-      return !equalToPrevious;
-    })
-  );
 };
 
 const treeToColumnsValue = async (
