@@ -26,6 +26,7 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
           <Button
             size="extraSlim"
             type="secondary"
+            aria-label="Expand preview panel"
             onClick={() => {
               previewPanel.current?.expand();
             }}
