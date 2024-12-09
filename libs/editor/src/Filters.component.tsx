@@ -1,13 +1,20 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
-import { cssVar, p13Medium } from '@decipad/ui';
+import { cssVar, DropdownField, MenuItem, p13Medium } from '@decipad/ui';
 import { Add, Close } from 'libs/ui/src/icons';
-import { useFilters } from '@decipad/editor-hooks';
+import { EditableFilter, useComputer, useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
+import { Column } from '@decipad/language-interfaces';
+import { OneResult, Result } from 'libs/language-interfaces/src/Result';
+import { useCallback, useEffect, useState } from 'react';
+import { omit } from 'lodash';
+import { IntegrationTypes } from '@decipad/editor-types';
+import { assert } from '@decipad/utils';
+import { SerializedFilter } from 'libs/editor-types/src/integrations';
 
 const filtersContainer = css({
   maxWidth: '620px',
@@ -85,6 +92,39 @@ export const Filters = () => {
   if (isReadOnly) return null;
   if (!hasIntegrations) return null;
 
+  const setFilterValue = useCallback(
+    (filter: EditableFilter, value?: string) => {
+      const integrationEntry = controller.getEntryFromId(filter.integrationId);
+
+      assert(integrationEntry != null);
+      const [block, path] = integrationEntry;
+      controller.apply({
+        type: 'set_node',
+        path,
+        properties: omit(
+          block,
+          'children'
+        ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
+        newProperties: {
+          ...omit(block, 'children'),
+          filters: filters.map((f) => {
+            if (f.id === filter.id) {
+              return {
+                ...f,
+                value,
+              };
+            }
+            return filter;
+          }) as SerializedFilter[],
+
+          // You need to update timeOfLastRun for the integration to refresh automatically.
+          timeOfLastRun: Date.now().toString(),
+        } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      });
+    },
+    [controller]
+  );
+
   return (
     <div css={filtersContainer}>
       {filters?.length === 0 && !isReadOnly && (
@@ -94,25 +134,94 @@ export const Filters = () => {
         </button>
       )}
       {filters?.map((filter) => {
-        const filterString =
-          filter.type === 'date' && filter.value
-            ? format(new Date(filter.value.time), 'yyyy-MM-dd')
-            : filter?.value?.toString();
         return (
-          <div
+          <FilterView
             key={`${filter.filterName}-${filter.columnId}`}
-            css={filterWrapper}
-          >
-            <span css={filterName}>{filter.filterName}</span>
-            <span css={filterValue}>{filterString ?? 'No value'}</span>
-            {!isReadOnly && (
-              <button css={filterDelete} onClick={() => deleteFilter(filter)}>
-                <Close />
-              </button>
-            )}
-          </div>
+            notebookId={notebookId}
+            filter={filter}
+            isReadOnly={isReadOnly}
+            deleteFilter={deleteFilter}
+            setFilterValue={setFilterValue}
+          />
         );
       })}
+    </div>
+  );
+};
+
+const FilterView = ({
+  filter,
+  notebookId,
+  isReadOnly,
+  deleteFilter,
+  setFilterValue,
+}: {
+  filter: EditableFilter;
+  notebookId: string;
+  isReadOnly: boolean;
+  deleteFilter: (filter: EditableFilter) => void;
+  setFilterValue: (filter: EditableFilter, value?: string) => void;
+}) => {
+  const computer = useComputer(notebookId);
+  const column = computer.getBlockIdResult$.use(filter.columnId);
+  const [columnValues, setColumnValues] = useState<Set<string>>(new Set());
+  const [selectedValue, setSelectedValue] = useState<string | undefined>(
+    filter.value as any
+  );
+
+  useEffect(() => {
+    setFilterValue(filter, selectedValue);
+  }, [selectedValue]);
+
+  useEffect(() => {
+    if (column?.type === 'computer-result' && column?.result) {
+      if (column.result.type.kind === 'column') {
+        const columnResult = column.result as Result<'column'>;
+        (async () => {
+          for await (const value of columnResult.value()) {
+            if (typeof value === 'string') {
+              setColumnValues((prev) => new Set([...prev, value]));
+            }
+          }
+        })();
+      }
+    }
+  }, [column]);
+
+  const filterString =
+    filter.type === 'date' && filter.value
+      ? format(new Date(filter.value.time), 'yyyy-MM-dd')
+      : filter?.value?.toString();
+  return (
+    <div>
+      <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>
+        <span css={filterName}>{filter.filterName}</span>
+        <span
+          css={css(filterValue, {
+            color:
+              filterString === undefined ? cssVar('textDisabled') : 'inherit',
+          })}
+        >
+          <DropdownField triggerText={selectedValue ?? 'No value'}>
+            {Array.from(columnValues).map((columnValue) => {
+              return (
+                <MenuItem
+                  key={columnValue?.toString()}
+                  selected={selectedValue === columnValue} // boolean
+                  onSelect={() => setSelectedValue(columnValue)}
+                >
+                  {columnValue?.toString()}
+                </MenuItem>
+              );
+            })}
+          </DropdownField>
+        </span>
+        {!isReadOnly && (
+          <button css={filterDelete} onClick={() => deleteFilter(filter)}>
+            <Close />
+          </button>
+        )}
+      </div>
     </div>
   );
 };
