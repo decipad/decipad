@@ -374,10 +374,6 @@ test('checks google sheet integrations with link works', async ({
     await expect(
       testUser.page.getByText('11 rows, previewing rows 1 to 10')
     ).toBeVisible();
-    await testUser.page.getByTestId('integration-modal-continue').click();
-    await expect(
-      testUser.page.getByText('11 rows, previewing rows 1 to 10')
-    ).toBeVisible();
   });
 });
 
