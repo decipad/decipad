@@ -8,11 +8,11 @@ SELECT
   DueDate,
   (Type = 'ACCREC') as IsAccRec,
   (Type = 'ACCPAY') as IsAccPay,
-  (InvoiceStatus = 'DRAFT') as IsDraft,
-  (InvoiceStatus = 'AUTHORISED') as IsAuthorised,
-  (InvoiceStatus = 'PAID') as IsPaid,
-  (InvoiceStatus = 'VOIDED') as IsVoided,
-  (InvoiceStatus = 'DELETED') as IsDeleted,
+  (Status = 'DRAFT') as IsDraft,
+  (Status = 'AUTHORISED') as IsAuthorised,
+  (Status = 'PAID') as IsPaid,
+  (Status = 'VOIDED') as IsVoided,
+  (Status = 'DELETED') as IsDeleted,
   SubTotal,
   TotalTax,
   TotalDiscount,
@@ -23,6 +23,6 @@ SELECT
   FullyPaidOnDate,
   PlannedPaymentDate,
   ExpectedPaymentDate,  
-  null as CreatedAt
-  UpdateDateUTC as UpdatedAt
+  null as CreatedAt,
+  UpdatedDateUTC as UpdatedAt
   FROM {{invoices}}

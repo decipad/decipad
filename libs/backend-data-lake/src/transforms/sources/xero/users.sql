@@ -4,7 +4,7 @@ SELECT
   FirstName,
   LastName,
   EmailAddress as Email,
-  JSON_ARRAY([OrganisationRole]) as Roles
-  null as CreatedAt
-  UpdateDateUTC as UpdatedAt
+  JSON_ARRAY([OrganisationRole]) as Roles,
+  null as CreatedAt,
+  UpdatedDateUTC as UpdatedAt
   FROM {{users}}

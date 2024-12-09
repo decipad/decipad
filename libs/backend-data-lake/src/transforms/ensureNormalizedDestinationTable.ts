@@ -17,6 +17,7 @@ const createNormalizedTable = async (
   const transform = getSourceTransform(source);
   const targetTableTransform =
     transform.getTargetTableTransformTemplate(entityName);
+  const sourceIdColumn = transform.sourceIdColumn(entityName);
 
   const fullSourceTableNames = Object.fromEntries(
     transform.sourceTableNames.map((t) => [
@@ -27,11 +28,11 @@ const createNormalizedTable = async (
 
   const macros = {
     temporal_fields: `_airbyte_extracted_at as _valid_from,
-  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`,
+  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY ${sourceIdColumn} ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`,
     temporal_fields_from_unnested: (value: string) => {
       console.warn('RENDERING TEMPORAL FIELDS FROM UNNESTED', value);
       return `_airbyte_extracted_at as _valid_from,
-  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY id, ${value} ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`;
+  COALESCE(LEAD(_airbyte_extracted_at) OVER (PARTITION BY ${sourceIdColumn}, ${value} ORDER BY _airbyte_extracted_at), CAST("9999-01-01" as TIMESTAMP))  as _valid_to`;
     },
   };
 

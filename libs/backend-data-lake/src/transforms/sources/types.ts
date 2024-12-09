@@ -19,4 +19,5 @@ export type SourceTransform = {
   sourceTableNames: string[];
   targetTables: TargetTable[];
   getTargetTableTransformTemplate: (targetTableName: string) => string;
+  sourceIdColumn: (sourceTableName: string) => string;
 };

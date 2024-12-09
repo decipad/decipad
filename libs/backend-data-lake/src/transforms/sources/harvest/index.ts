@@ -1036,4 +1036,7 @@ export const harvest: SourceTransform = {
       `No transform template found for target table ${targetTableName}`
     );
   },
+  sourceIdColumn: () => {
+    return 'id';
+  },
 };

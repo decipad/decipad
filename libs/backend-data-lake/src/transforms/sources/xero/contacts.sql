@@ -7,10 +7,9 @@ SELECT
   AccountNumber,
   (ContactStatus = 'ACTIVE') as IsActive,
   EmailAddress as Email,
-  CompanyNumber,
   TaxNumber,
   isSupplier,
   isCustomer,
-  null as CreatedAt
-  UpdateDateUTC as UpdatedAt
+  null as CreatedAt,
+  UpdatedDateUTC as UpdatedAt
   FROM {{contacts}}

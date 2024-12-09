@@ -7,7 +7,7 @@ import bankTransactions from './bank_transactions.sql?raw';
 export const xero: SourceTransform = {
   realm: 'accounting',
   source: 'xero',
-  sourceTableNames: ['users', 'contacts'],
+  sourceTableNames: ['users', 'contacts', 'invoices', 'bank_transactions'],
   targetTables: [
     {
       tableName: 'users',
@@ -102,12 +102,6 @@ export const xero: SourceTransform = {
           type: 'STRING',
           isNullable: true,
           description: 'The account number of the contact',
-        },
-        {
-          name: 'CompanyNumber',
-          type: 'STRING',
-          isNullable: true,
-          description: 'The company number of the contact',
         },
         {
           name: 'TaxNumber',
@@ -423,6 +417,25 @@ export const xero: SourceTransform = {
     }
     throw new Error(
       `No transform template found for target table ${targetTableName}`
+    );
+  },
+  sourceIdColumn: (sourceTableName: string) => {
+    switch (sourceTableName) {
+      case 'users': {
+        return 'UserID';
+      }
+      case 'contacts': {
+        return 'ContactID';
+      }
+      case 'invoices': {
+        return 'InvoiceID';
+      }
+      case 'bank_transactions': {
+        return 'BankTransactionID';
+      }
+    }
+    throw new Error(
+      `No source ID column found for source table ${sourceTableName}`
     );
   },
 };
