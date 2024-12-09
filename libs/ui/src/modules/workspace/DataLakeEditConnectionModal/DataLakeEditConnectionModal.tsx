@@ -8,10 +8,11 @@ import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSch
 import { Button } from '../../../shared/atoms/Button/Button';
 import { cssVar } from '../../../primitives';
 import { once } from '@decipad/utils';
+import { Loading } from '../../../shared/atoms/Loading/Loading';
 
 export interface EditDataLakeConnectionProps {
-  connection: DataLakePossibleDataConnection;
-  initialData: object | undefined;
+  connection?: DataLakePossibleDataConnection;
+  initialData?: object;
   closeAction: () => void;
   updateConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType'],
@@ -45,36 +46,44 @@ export const DataLakeEditConnectionModal: FC<EditDataLakeConnectionProps> = ({
   state,
 }) => {
   const [formData, setFormData] = useState<object | undefined>(initialData);
+  const onSubmit = useCallback(
+    async (data: unknown) => {
+      if (!connection) return;
+      const newFormData = getFormData(data);
+      setFormData(newFormData);
+      return updateConnectionAction(connection.sourceType, newFormData);
+    },
+    [connection, updateConnectionAction]
+  );
   return (
     <Modal
-      title={`Edit ${connection.displayName} connection`}
+      title={`Edit ${connection?.displayName} connection`}
       defaultOpen={true}
       onClose={closeAction}
     >
-      <Remark>{connection.configInstructionsMarkdown}</Remark>
-      {error && <p css={errorStyles}>{error}</p>}
-      <JSONSchemaForm
-        schema={connection.configSchema}
-        initialData={formData}
-        onSubmit={useCallback(
-          async (data) => {
-            const newFormData = getFormData(data);
-            setFormData(newFormData);
-            return updateConnectionAction(connection.sourceType, newFormData);
-          },
-          [connection.sourceType, updateConnectionAction]
-        )}
-      >
-        <Button disabled={state !== 'idle' && state !== 'error'} submit>
-          {state === 'idle' || state === 'error'
-            ? `Save and test ${connection.displayName} connection`
-            : state === 'updating'
-            ? `Updating ${connection.displayName} connection...`
-            : state === 'checking'
-            ? `Checking ${connection.displayName} connection...`
-            : `Checked: Your ${connection.displayName} connection is working`}
-        </Button>
-      </JSONSchemaForm>
+      {!connection ? (
+        <Loading />
+      ) : (
+        <>
+          <Remark>{connection.configInstructionsMarkdown}</Remark>
+          {error && <p css={errorStyles}>{error}</p>}
+          <JSONSchemaForm
+            schema={connection.configSchema}
+            initialData={formData}
+            onSubmit={onSubmit}
+          >
+            <Button disabled={state !== 'idle' && state !== 'error'} submit>
+              {state === 'idle' || state === 'error'
+                ? `Save and test ${connection.displayName} connection`
+                : state === 'updating'
+                ? `Updating ${connection.displayName} connection...`
+                : state === 'checking'
+                ? `Checking ${connection.displayName} connection...`
+                : `Checked: Your ${connection.displayName} connection is working`}
+            </Button>
+          </JSONSchemaForm>
+        </>
+      )}
     </Modal>
   );
 };

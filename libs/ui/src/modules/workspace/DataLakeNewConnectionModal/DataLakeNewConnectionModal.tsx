@@ -8,9 +8,10 @@ import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSch
 import { Button } from '../../../shared/atoms/Button/Button';
 import { cssVar } from '../../../primitives';
 import { once } from '@decipad/utils';
+import { Loading } from '../../../shared/atoms/Loading/Loading';
 
 export interface NewDataLakeConnectionProps {
-  connection: DataLakePossibleDataConnection;
+  connection?: DataLakePossibleDataConnection;
   closeAction: () => void;
   createNewConnectionAction: (
     connection: DataLakePossibleDataConnection['sourceType'],
@@ -50,42 +51,47 @@ export const DataLakeNewConnectionModal: FC<NewDataLakeConnectionProps> = ({
   state,
 }) => {
   const [formData, setFormData] = useState<object | undefined>(undefined);
+  const onSubmit = useCallback(
+    async (data: unknown) => {
+      if (!connection) return;
+      const newFormData = getFormData(data);
+      setFormData(newFormData);
+      return createNewConnectionAction(connection.sourceType, newFormData);
+    },
+    [connection, createNewConnectionAction]
+  );
   return (
     <Modal
-      title={`Create new ${connection.displayName} connection`}
+      title={`Create new ${connection?.displayName} connection`}
       defaultOpen={true}
       onClose={closeAction}
     >
-      <span css={iconStyles}>
-        <img alt={connection.displayName} src={connection.icon} />
-      </span>
-      <Remark>{connection.configInstructionsMarkdown}</Remark>
-      {error && <p css={errorStyles}>{error}</p>}
-      <JSONSchemaForm
-        schema={connection.configSchema}
-        initialData={formData}
-        onSubmit={useCallback(
-          async (data) => {
-            const newFormData = getFormData(data);
-            setFormData(newFormData);
-            return createNewConnectionAction(
-              connection.sourceType,
-              newFormData
-            );
-          },
-          [connection.sourceType, createNewConnectionAction]
-        )}
-      >
-        <Button disabled={state !== 'idle' && state !== 'error'} submit>
-          {state === 'idle' || state === 'error'
-            ? `Create ${connection.displayName} connection`
-            : state === 'creating'
-            ? `Creating ${connection.displayName} connection...`
-            : state === 'checking'
-            ? `Checking ${connection.displayName} connection...`
-            : `Checked: Your ${connection.displayName} connection is working`}
-        </Button>
-      </JSONSchemaForm>
+      {!connection ? (
+        <Loading />
+      ) : (
+        <>
+          <span css={iconStyles}>
+            <img alt={connection.displayName} src={connection.icon} />
+          </span>
+          <Remark>{connection.configInstructionsMarkdown}</Remark>
+          {error && <p css={errorStyles}>{error}</p>}
+          <JSONSchemaForm
+            schema={connection.configSchema}
+            initialData={formData}
+            onSubmit={onSubmit}
+          >
+            <Button disabled={state !== 'idle' && state !== 'error'} submit>
+              {state === 'idle' || state === 'error'
+                ? `Create ${connection.displayName} connection`
+                : state === 'creating'
+                ? `Creating ${connection.displayName} connection...`
+                : state === 'checking'
+                ? `Checking ${connection.displayName} connection...`
+                : `Checked: Your ${connection.displayName} connection is working`}
+            </Button>
+          </JSONSchemaForm>
+        </>
+      )}
     </Modal>
   );
 };

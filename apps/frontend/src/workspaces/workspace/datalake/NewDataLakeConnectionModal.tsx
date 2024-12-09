@@ -22,13 +22,8 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
   createdNewConnectionAction,
 }) => {
   const { connType } = useParams();
-  const {
-    dataLake,
-    isLoading,
-    error,
-    createDataLakeConnection,
-    checkConnection,
-  } = useDataLake(workspaceId);
+  const { dataLake, error, createDataLakeConnection, checkConnection } =
+    useDataLake(workspaceId);
   const [state, setState] = useState<ConnectionState>('idle');
 
   const conn = useMemo(() => {
@@ -65,10 +60,6 @@ export const NewDataLakeConnectionModal: FC<DataLakeModalProps> = ({
       toast,
     ]
   );
-
-  if (isLoading || !conn) {
-    return <Loading />;
-  }
 
   return (
     <DataLakeNewConnectionModalUI
