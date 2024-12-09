@@ -10,7 +10,11 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import { LoadingIndicator, PaginationControl } from '../../../shared';
+import {
+  LoadingIndicator,
+  PaginationControl,
+  PaginationSizeControl,
+} from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
@@ -113,17 +117,23 @@ export const TableResult: FC<TableResultProps> = ({
     ) ?? 0;
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
-  const { page, offset, presentRowCount, valuesForPage, setPage } =
-    usePagination(
-      useMemo(
-        () => ({
-          all,
-          totalRowCount: tableLength,
-          maxRowsPerPage: MAX_ROWS_PER_PAGE,
-        }),
-        [all, tableLength]
-      )
-    );
+  const {
+    page,
+    pageSize,
+    presentRowCount,
+    valuesForPage,
+    setPage,
+    setPageSize,
+  } = usePagination(
+    useMemo(
+      () => ({
+        all,
+        totalRowCount: tableLength,
+        startingPageSize: 10,
+      }),
+      [all, tableLength]
+    )
+  );
 
   const materializedValuesForPage = useResolved(
     useMemo(
@@ -252,19 +262,13 @@ export const TableResult: FC<TableResultProps> = ({
                 css={[paginationControlWrapperTdStyles, footerRowStyles]}
                 colSpan={type.columnNames.length}
               >
-                <PaginationControl
-                  page={page}
+                <PaginationSizeControl
+                  currentPage={page}
                   onPageChange={setPage}
-                  startAt={1}
-                  maxPages={Math.ceil(tableLength / MAX_ROWS_PER_PAGE)}
-                >
-                  <span css={pageDescriptionStyles}>
-                    {tableLength} {pluralize('row', tableLength)}
-                    {`, previewing rows ${offset + 1} to ${
-                      offset + presentRowCount
-                    }`}
-                  </span>
-                </PaginationControl>
+                  pageSize={pageSize}
+                  onChangePageSize={setPageSize}
+                  rowCount={tableLength}
+                />
               </td>
             </TableRow>
           )
@@ -273,3 +277,4 @@ export const TableResult: FC<TableResultProps> = ({
     </div>
   );
 };
+
