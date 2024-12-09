@@ -1,6 +1,7 @@
-import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
+import { cssVar, fullWidthStyles, p13Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 
 const borderStyles = css({
@@ -98,10 +99,14 @@ export const StyledTable = styled.table(
   hiddenStyles
 );
 
-export const TableWrapper = styled.div(noTrackScrollbarStyles, {
-  width: '100%',
-  overflowX: 'auto',
-});
+export const TableWrapper = styled.div(
+  fullWidthStyles,
+  noTrackScrollbarStyles,
+  {
+    width: '100%',
+    overflowX: 'auto',
+  }
+);
 
 export const StyledFooter = styled.tfoot({
   backgroundColor: cssVar('backgroundSubdued'),
@@ -122,3 +127,4 @@ export const StyledInput = styled.input({
   borderRadius: '8px',
   padding: '4px',
 });
+
