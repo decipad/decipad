@@ -62,8 +62,8 @@ export const Connection: FC<ConnectionProps> = (props) => {
       {props.type === 'create' && (
         <Input
           variant="small"
-          label="Connection Name"
-          placeholder="Name of your connection"
+          label="Integration Name"
+          placeholder="Name of your integration"
           value={props.varName}
           onChangeValue={props.onChangeVarName}
         />
