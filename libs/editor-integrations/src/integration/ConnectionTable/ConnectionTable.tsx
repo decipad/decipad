@@ -35,11 +35,6 @@ type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;
 
-  formulaColumns: Array<[string, number]>;
-  onAddFormula: () => void;
-  onChangeFormulaName: (formulaIndex: number, formulaName: string) => void;
-  onDeleteFormula: (formulaIndex: number) => void;
-
   fullWidth?: boolean;
 };
 
@@ -85,55 +80,16 @@ const getHtmlRows = (
 
 const StaticTableHeader: FC<
   Extract<ConnectionTableProps, { type: 'static' }>
-> = ({
-  tableResult,
-  hiddenColumns,
-  formulaColumns,
-  onChangeFormulaName,
-  onDeleteFormula,
-}) => {
+> = ({ tableResult, hiddenColumns }) => {
   return (
     <thead>
       <tr>
         {tableResult.type.columnNames.map((colName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
-          // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
-
-          const isColumnHidden = hiddenColumns.some((c) => c === colName);
-          const columnFormula = formulaColumns.find(
-            ([name]) => name === colName
-          );
-
-          if (columnFormula != null) {
-            const [columnName, index] = columnFormula;
-            return (
-              <th key={columnName} scope="col">
-                <span>
-                  <Formula />
-                  <ToggleInput
-                    text={columnName}
-                    onChangeText={(formulaName) =>
-                      onChangeFormulaName(index, formulaName)
-                    }
-                  />
-                  <MenuList root dropdown caret trigger={null}>
-                    <MenuItem
-                      icon={<Trash />}
-                      css={{
-                        minWidth: '132px',
-                      }}
-                      onSelect={() => onDeleteFormula(index)}
-                    >
-                      Remove Column
-                    </MenuItem>
-                  </MenuList>
-                </span>
-              </th>
-            );
-          }
+          const isColumnHidden = hiddenColumns.some((c) => c === columnName);
 
           return (
-            <th key={colName} scope="col" data-hidden={isColumnHidden}>
+            <th key={columnName} scope="col" data-hidden={isColumnHidden}>
               <span>
                 <Icon /> <span>{colName}</span>
               </span>
@@ -320,7 +276,6 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
 
   return (
     <TableWrapper fullWidth={props.fullWidth}>
-      {props.fullWidth && <div css={tableStyles.tableOverflowStyles} />}
       <StyledTable contentEditable={false}>
         <TableHeader {...props} />
         <tbody>

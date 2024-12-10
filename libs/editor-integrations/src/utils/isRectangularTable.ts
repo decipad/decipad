@@ -21,3 +21,4 @@ export const isRectangularTable = (
       c !== 'materialized-table'
   );
 };
+

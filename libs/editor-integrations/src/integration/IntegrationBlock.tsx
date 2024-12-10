@@ -42,9 +42,8 @@ import {
   icons,
 } from '@decipad/ui';
 import { assert } from '@decipad/utils';
-import { getBlockFormulas, isRectangularTable } from '../utils';
+import { isRectangularTable } from '../utils';
 import { ConnectionTable } from './ConnectionTable/ConnectionTable';
-import { nanoid } from 'nanoid';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -217,11 +216,6 @@ export const IntegrationBlock: PlateComponent = ({
   const isRectangularResult = isRectangularTable(result);
   const displayResult = result != null && !element.hideResult;
 
-  const [, ...formulaChildren] = element.children;
-  const [varName, ...formulas] = Children.toArray(children);
-
-  const columnFormulas = getBlockFormulas(element);
-
   return (
     <DraggableBlock
       element={element}
@@ -283,10 +277,6 @@ export const IntegrationBlock: PlateComponent = ({
               type="static"
               tableResult={result as Result.Result<'table'>}
               hiddenColumns={[]}
-              onAddFormula={addFormula}
-              formulaColumns={columnFormulas}
-              onChangeFormulaName={renameFormula}
-              onDeleteFormula={deleteFormula}
               fullWidth
             />
           ) : (
@@ -299,3 +289,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+
