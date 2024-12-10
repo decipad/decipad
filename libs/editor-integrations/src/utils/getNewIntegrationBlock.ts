@@ -30,3 +30,4 @@ export function getNewIntegration(
     integrationType: runner.intoIntegrationType(),
   };
 }
+

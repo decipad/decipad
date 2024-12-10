@@ -147,7 +147,6 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
             endpointUrlSecretName: Hacky.Undefined,
             isHidden: Hacky.Undefined,
             columnId: '',
-            varName: Hacky.Undefined,
             [ANY_AMOUNT]: true,
           },
         ],
@@ -189,7 +188,7 @@ export const normalizeElement = <T extends AnyElement>(
     };
   }
 
-  const lastElementChild = defaultElement.children.at(-1)!;
+  let lastElementChild = defaultElement.children.at(-1)!;
   assert(typeof lastElementChild === 'object');
 
   const lastElementAnyAmount = ANY_AMOUNT in lastElementChild;
@@ -198,7 +197,6 @@ export const normalizeElement = <T extends AnyElement>(
     ? defaultElement.children.slice(0, -1)
     : defaultElement.children;
 
-  // eslint-disable-next-line complexity
   return ([node, path]) => {
     if (!isElement(node)) {
       return undefined;
@@ -396,3 +394,4 @@ export const createNormalizer = <
     return true;
   };
 };
+

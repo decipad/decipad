@@ -101,3 +101,4 @@ export interface IntegrationBlock<
 
   filters?: SerializedFilter[];
 }
+

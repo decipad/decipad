@@ -48,3 +48,4 @@ export const migrateIntegration: Normalizer = ([oldIntegration, path]) => {
     },
   ];
 };
+
