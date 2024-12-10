@@ -718,9 +718,16 @@ export interface DataLakeTimeTrackingDataConnection
   source: 'harvest';
 }
 
+export interface DataLakeAccountingDataConnection
+  extends DataLakeDataConnectionBase {
+  realm: 'accounting';
+  source: 'xero';
+}
+
 export type DataLakeDataConnection =
   | DataLakeCrmDataConnection
-  | DataLakeTimeTrackingDataConnection; // add others as needed
+  | DataLakeTimeTrackingDataConnection
+  | DataLakeAccountingDataConnection; // add others as needed
 
 export interface DatalakeRecord extends TableRecordBase {
   _version: number;

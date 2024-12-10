@@ -126,14 +126,30 @@ export const routes = (): Route[] => [
       if (typeof workspaceId !== 'string') {
         throw badRequest('Invalid workspaceId');
       }
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
+      if (typeof sourceType !== 'string') {
+        throw badRequest('Invalid sourceType');
       }
       await protectWorkspace(user, workspaceId, 'ADMIN');
 
       await checkConnection(workspaceId, getSource(sourceType));
 
       return { ok: true };
+    },
+  },
+  {
+    method: 'GET',
+    path: '/api/datalakes/:workspaceId/schema',
+    handler: async (_, user, params) => {
+      const { workspaceId } = params;
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      if (typeof workspaceId !== 'string') {
+        throw badRequest('Invalid workspaceId');
+      }
+      await protectWorkspace(user, workspaceId, 'READ');
+
+      return getWorkspaceSchema(workspaceId);
     },
   },
   {
