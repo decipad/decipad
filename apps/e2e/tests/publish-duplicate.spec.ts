@@ -834,6 +834,9 @@ test('Premium Feature - Allow duplicate, prevent users from duplicating', async 
 
   await test.step('Logged in user cannot duplicate', async () => {
     await anotherTestUser.page.goto(notebookLink!);
+    await expect(
+      anotherTestUser.page.getByText('Welcome to Decipad!')
+    ).toBeVisible();
     await expect(anotherTestUser.notebook.duplicateNotebook).toBeHidden();
   });
 
