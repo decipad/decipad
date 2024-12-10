@@ -4,7 +4,6 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
-import { useSelected } from 'slate-react';
 import { DatePickerWrapper, Toggle } from '../../../shared';
 import {
   cssVar,
@@ -173,8 +172,6 @@ export const VariableEditor = ({
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
   const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
-
-  const selected = useSelected();
 
   const editor = useCallback(() => {
     if (variant === 'display' || childrenArray.length === 0) {
