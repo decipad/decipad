@@ -3,7 +3,7 @@ import type { SerializedType } from '@decipad/remote-computer';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode, useCallback, useMemo } from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DatePickerWrapper, Toggle } from '../../../shared';
 import {
@@ -172,6 +172,7 @@ export const VariableEditor = ({
   const childrenArray = Children.toArray(children);
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
+  const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
 
   const selected = useSelected();
 
@@ -191,9 +192,18 @@ export const VariableEditor = ({
         <DatePickerWrapper
           granularity={type && 'date' in type ? type.date : undefined}
           value={value ?? ''}
-          open={selected}
-          onChange={onChangeValue}
-          customInput={wrappedChildren}
+          open={datePickerOpen}
+          onChange={(newDate) => {
+            onChangeValue(newDate);
+            setDatePickerOpen(false);
+          }}
+          customInput={
+            <>
+              <div onClick={() => setDatePickerOpen(true)}>
+                {wrappedChildren}
+              </div>
+            </>
+          }
         />
       );
     }
@@ -214,7 +224,7 @@ export const VariableEditor = ({
     }
 
     return wrappedChildren;
-  }, [childrenArray, onChangeValue, selected, type, value, variant])();
+  }, [childrenArray, onChangeValue, type, value, variant, datePickerOpen])();
 
   return (
     <div

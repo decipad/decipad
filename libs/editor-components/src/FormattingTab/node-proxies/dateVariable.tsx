@@ -1,40 +1,22 @@
 import {
   ELEMENT_VARIABLE_DEF,
-  MyEditor,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import { createMultipleNodeProxyFactory } from '../proxy';
-import {
-  mapVariableProperties,
-  variableActions,
-  setNodeProperty,
-} from './utils';
+import { mapVariableProperties, variableActions } from './utils';
 import { FC } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
-import { ProxyDropdownField } from '../proxy-fields';
-import { Date } from 'libs/language-interfaces/src/SerializedTypes';
+import { ProxyDateField } from '../proxy-fields';
 
 export const dateVariableConfig = {
   key: 'dateVariable' as const,
   match: { type: ELEMENT_VARIABLE_DEF, variant: 'date' },
   factory: createMultipleNodeProxyFactory({
     mapProperties: (node: VariableSliderElement) => {
-      return {
-        ...mapVariableProperties(node),
-        dateFormat: (node.coerceToType as Date).format,
-      };
+      return mapVariableProperties(node);
     },
-    actions: {
-      ...variableActions,
-      setDateFormat: (node, editor: MyEditor, format: Date['format']) => {
-        setNodeProperty(editor, node, 'coerceToType', {
-          kind: 'date',
-          date: 'day',
-          format,
-        });
-      },
-    },
+    actions: variableActions,
   }),
 } satisfies ProxyFactoryConfig<any, any>;
 
@@ -45,18 +27,11 @@ export const DateVariableForm: FC<
 
   return (
     <VariableForm editor={editor} proxy={proxy}>
-      <ProxyDropdownField
+      <ProxyDateField
         editor={editor}
-        label="Date format"
-        property={properties.dateFormat}
-        onChange={actions.setDateFormat}
-        options={[
-          'YYYY/MM/DD',
-          'DD/MM/YY',
-          'YY/MM/DD',
-          'Month D, Yr',
-          'M/D/YY',
-        ]}
+        label="Value"
+        property={properties.value}
+        onChange={actions.setValue}
       />
     </VariableForm>
   );

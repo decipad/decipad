@@ -37,14 +37,6 @@ export const VariableForm: FC<
       }
     />
 
-    <ProxyStringField
-      editor={editor}
-      label="Value"
-      property={properties.value}
-      onChange={actions.setValue}
-      disabled={nodes.length > 1}
-    />
-
     {children}
 
     <ProxyColorDropdownField
