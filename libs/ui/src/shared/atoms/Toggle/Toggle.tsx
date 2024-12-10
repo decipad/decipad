@@ -55,7 +55,6 @@ const makeToggle = css({
   display: 'flex',
   flexDirection: 'row',
   width: '100%',
-  padding: '6px 0',
   '> p': {
     ...p14Regular,
     flexGrow: '1',
