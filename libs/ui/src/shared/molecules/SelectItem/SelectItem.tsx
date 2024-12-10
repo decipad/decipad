@@ -74,7 +74,7 @@ const nameWrapper = css({
 export type SelectItemTypes = 'column';
 
 export interface SelectItems {
-  index?: number;
+  id: string;
   item: string;
   itemName?: string;
   group?: string;
@@ -94,7 +94,7 @@ export type EditItemsOptions = {
 type SelectItemProps = EditItemsOptions & {
   readonly item: SelectItems;
   readonly isEditAllowed?: boolean;
-  readonly focusedItem?: number;
+  readonly focused?: boolean;
 };
 
 /*
@@ -107,7 +107,7 @@ type SelectItemProps = EditItemsOptions & {
 export const SelectItem: FC<SelectItemProps> = ({
   item,
   onExecute,
-  focusedItem = -1,
+  focused = false,
   isEditAllowed = false,
   onRemoveOption = noop,
   onEditOption = noop,
@@ -127,11 +127,11 @@ export const SelectItem: FC<SelectItemProps> = ({
         } else {
           setEditingError(true);
         }
-      } else if (event.key === 'Enter' && item.index === focusedItem) {
+      } else if (event.key === 'Enter' && focused) {
         onExecute(item);
       }
     },
-    [onEditOption, editing, item, newValue, focusedItem, onExecute]
+    [onEditOption, editing, item, newValue, focused, onExecute]
   );
   useWindowListener('keydown', keydown, true);
 
@@ -163,7 +163,7 @@ export const SelectItem: FC<SelectItemProps> = ({
     <div
       css={[
         wrapper,
-        focusedItem === item.index && {
+        focused && {
           backgroundColor: cssVar('backgroundDefault'),
           borderRadius: '6px',
         },

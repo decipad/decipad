@@ -7,13 +7,14 @@ type DropdownMenuGroupProps = EditItemsOptions & {
   readonly items: Array<SelectItems>;
   readonly title?: string;
   readonly isEditingAllowed?: boolean;
-  readonly focusedItem?: number;
+  readonly focusedId?: string;
 };
 
 export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
   items,
   title,
   isEditingAllowed = false,
+  focusedId,
   ...itemProps
 }) => {
   return (
@@ -30,11 +31,12 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
           {title}
         </p>
       )}
-      {items.map((elem, i) => (
+      {items.map((item, i) => (
         <SelectItem
-          key={`${elem.item}-${i}`}
-          item={elem}
+          key={`${item.item}-${i}`}
+          item={item}
           isEditAllowed={isEditingAllowed}
+          focused={item.id === focusedId}
           {...itemProps}
         />
       ))}

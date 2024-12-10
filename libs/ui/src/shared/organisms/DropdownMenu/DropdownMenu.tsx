@@ -8,6 +8,7 @@ import {
   ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -97,11 +98,11 @@ export type DropdownMenuProps = EditItemsOptions & {
   readonly setOpen: (a: boolean) => void;
   readonly isReadOnly?: boolean;
   /** The title will define a category for the items */
-  readonly groups: Array<SelectItems>;
+  readonly items: Array<SelectItems>;
   readonly isEditingAllowed?: boolean;
   readonly addOption?: (a: string) => void;
   readonly children?: ReactNode;
-  readonly selectedIndex?: number;
+  readonly selectedId?: string;
   readonly renderEmpty?: ReactNode;
 };
 
@@ -112,14 +113,14 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
   setOpen,
   isReadOnly = false,
-  groups,
+  items,
   addOption = noop,
   onExecute,
   onEditOption,
   onRemoveOption,
   isEditingAllowed = false,
   children,
-  selectedIndex,
+  selectedId,
   renderEmpty,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
@@ -127,17 +128,24 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
   const [error, setError] = useState(false);
-  const [focusedItem, setFocusedItem] = useState(selectedIndex);
+  const [focusedId, setFocusedId] = useState(selectedId);
 
-  const showInput = isEditingAllowed && (addingNew || groups.length === 0);
+  const itemsLength = items.length;
+  const showInput = isEditingAllowed && (addingNew || itemsLength === 0);
+
+  useLayoutEffect(() => {
+    if (open) {
+      setFocusedId(selectedId);
+    }
+  }, [open, selectedId]);
 
   /**
    * Splits the given content into various groups.
    */
-  const splitGroupEntries = useMemo(
+  const groups = useMemo(
     () =>
       Object.entries(
-        groups.reduce((prev, next) => {
+        items.reduce((prev, next) => {
           if (!next.group) {
             if (!prev['']) {
               /* eslint no-param-reassign: "error" */
@@ -156,14 +164,37 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           return prev;
         }, {} as Record<string, Array<SelectItems>>)
       ),
+    [items]
+  );
+
+  // A flat list of items in the same order as they appear in groups
+  const orderedItems = useMemo(
+    () => groups.flatMap(([, groupItems]) => groupItems),
     [groups]
   );
 
-  useEffect(() => {
-    if (open) {
-      setFocusedItem(selectedIndex);
-    }
-  }, [open, selectedIndex]);
+  const setFocusedIndex = useCallback(
+    (setter: (focusedIndex?: number) => number) => {
+      const currentFocusedIndex = orderedItems.findIndex(
+        ({ id }) => id === focusedId
+      );
+      const newFocusedIndex = setter(
+        currentFocusedIndex === -1 ? undefined : currentFocusedIndex
+      );
+      setFocusedId(orderedItems[newFocusedIndex].id);
+    },
+    [orderedItems, focusedId]
+  );
+
+  const moveDown = useCallback(() => {
+    setFocusedIndex((focusedIndex = 0) => (focusedIndex + 1) % itemsLength);
+  }, [setFocusedIndex, itemsLength]);
+
+  const moveUp = useCallback(() => {
+    setFocusedIndex((focusedIndex = 0) =>
+      focusedIndex === 0 ? itemsLength - 1 : focusedIndex - 1
+    );
+  }, [setFocusedIndex, itemsLength]);
 
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
@@ -172,7 +203,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       if (!open) return;
       switch (true) {
         case event.key === 'Enter' && inputValue.length > 0 && showInput:
-          if (groups.some((i) => i.item === inputValue)) {
+          if (items.some((i) => i.item === inputValue)) {
             setError(true);
           } else {
             addOption(inputValue);
@@ -186,17 +217,14 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           setOpen(false);
           break;
         case event.key === 'ArrowDown':
-          setFocusedItem(((focusedItem ?? 0) + 1) % groups.length);
+          moveDown();
           break;
         case event.key === 'ArrowUp':
-          if (focusedItem == null || focusedItem === 0) {
-            setFocusedItem(groups.length - 1);
-            break;
-          }
-          setFocusedItem((focusedItem ?? 0) - 1);
+          moveUp();
+          break;
       }
     },
-    [open, focusedItem, inputValue, showInput, groups, setOpen, addOption]
+    [open, inputValue, showInput, items, setOpen, addOption, moveUp, moveDown]
   );
 
   useWindowListener('keydown', onKeyDown);
@@ -216,19 +244,19 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         <Popover.Content style={{ zIndex: '100' }}>
           <div css={styles}>
             <div css={mainStyles}>
-              {splitGroupEntries.map(([key, items]) => (
+              {groups.map(([key, groupItems]) => (
                 <DropdownMenuGroup
                   key={key}
                   title={key.length === 0 ? undefined : key}
-                  items={items}
+                  items={groupItems}
                   onExecute={onExecute}
                   onEditOption={onEditOption}
                   onRemoveOption={onRemoveOption}
                   isEditingAllowed={isEditingAllowed}
-                  focusedItem={focusedItem}
+                  focusedId={focusedId}
                 />
               ))}
-              {splitGroupEntries.length === 0 && renderEmpty && (
+              {groups.length === 0 && renderEmpty && (
                 <div css={emptyStyle}>{renderEmpty}</div>
               )}
               {!isReadOnly && showInput && (
