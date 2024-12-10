@@ -349,21 +349,15 @@ test('csv calculations propagate @csv @snapshot', async ({
   // to be removed when autosesolve smart refs work on charts
   await testUser.page.getByTestId('chart-settings-button').first().click();
   await testUser.page.getByText('Source Table').click();
-  await testUser.page
-    .getByRole('menuitem', { name: 'Funnel', exact: true })
-    .click();
+  await testUser.page.getByRole('menuitem', { name: /Funnel/ }).click();
 
   await testUser.page.getByTestId('chart-settings-button').nth(1).click();
   await testUser.page.getByText('Source Table').click();
-  await testUser.page
-    .getByRole('menuitem', { name: 'Funnel', exact: true })
-    .click();
+  await testUser.page.getByRole('menuitem', { name: /Funnel/ }).click();
 
   await testUser.page.getByTestId('chart-settings-button').nth(2).click();
   await testUser.page.getByText('Source Table').click();
-  await testUser.page
-    .getByRole('menuitem', { name: 'Funnel', exact: true })
-    .click();
+  await testUser.page.getByRole('menuitem', { name: /Funnel/ }).click();
 
   // to be removed when autoresolve smart refs work for cell tables
   await doubleClickCell(testUser.page, 1, 1, 'ClosedQ3');
