@@ -5,7 +5,7 @@ import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
 import { cssVar, p14Medium } from '../../../primitives';
 import { Edit, Trash } from '../../../icons';
-import { DropdownOption } from '../DropdownOption/DropdownOption';
+import { DropdownEditOption } from '../DropdownEditOption/DropdownEditOption';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { CellValueType } from '@decipad/editor-types';
 import type { SerializedType } from '@decipad/language-interfaces';
@@ -153,7 +153,7 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   if (editing) {
     return (
-      <DropdownOption
+      <DropdownEditOption
         value={newValue}
         setValue={setNewValue}
         error={editingError}

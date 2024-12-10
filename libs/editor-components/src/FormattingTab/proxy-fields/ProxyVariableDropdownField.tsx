@@ -62,6 +62,7 @@ export const ProxyVariableDropdownField = ({
         items={filteredResults}
         selectedId={result?.id}
         renderEmpty="No variables"
+        isCombobox
       >
         <DropdownFieldTrigger id={id} icon={result?.icon}>
           {triggerText}

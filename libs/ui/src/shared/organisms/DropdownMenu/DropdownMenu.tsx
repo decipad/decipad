@@ -8,14 +8,15 @@ import {
   ReactNode,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { Add } from 'libs/ui/src/icons';
+import { Add, MagnifyingGlass } from 'libs/ui/src/icons';
 import {
-  DropdownOption,
+  DropdownEditOption,
   EditItemsOptions,
   SelectItems,
   selectItemDOMId,
@@ -28,6 +29,7 @@ import {
 } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
+import { DropdownInput } from '../../atoms';
 
 const styles = css({
   display: 'flex',
@@ -102,6 +104,7 @@ export type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
   readonly setOpen: (a: boolean) => void;
   readonly isReadOnly?: boolean;
+  readonly isCombobox?: boolean;
   /** The title will define a category for the items */
   readonly items: Array<SelectItems>;
   readonly isEditingAllowed?: boolean;
@@ -118,6 +121,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
   setOpen,
   isReadOnly = false,
+  isCombobox = false,
   items,
   addOption = noop,
   onExecute,
@@ -130,6 +134,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
+  const [search, setSearch] = useState('');
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
   const [error, setError] = useState(false);
@@ -137,12 +142,28 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 
   const itemsLength = items.length;
   const showInput = isEditingAllowed && (addingNew || itemsLength === 0);
+  const trimmedSearch = search.replaceAll(/\s+/g, '').toLowerCase();
 
   useLayoutEffect(() => {
     if (open) {
       setFocusedId(selectedId);
+    } else {
+      setSearch('');
     }
   }, [open, selectedId]);
+
+  const filteredItems = useMemo(
+    () =>
+      items.filter(
+        ({ item, group }) =>
+          !trimmedSearch ||
+          item.toLowerCase().includes(trimmedSearch) ||
+          group?.toLowerCase().includes(trimmedSearch)
+      ),
+    [items, trimmedSearch]
+  );
+
+  const filteredItemsLength = filteredItems.length;
 
   /**
    * Splits the given content into various groups.
@@ -150,7 +171,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const groups = useMemo(
     () =>
       Object.entries(
-        items.reduce((prev, next) => {
+        filteredItems.reduce((prev, next) => {
           if (!next.group) {
             if (!prev['']) {
               /* eslint no-param-reassign: "error" */
@@ -169,7 +190,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           return prev;
         }, {} as Record<string, Array<SelectItems>>)
       ),
-    [items]
+    [filteredItems]
   );
 
   // A flat list of items in the same order as they appear in groups
@@ -186,20 +207,36 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       const newFocusedIndex = setter(
         currentFocusedIndex === -1 ? undefined : currentFocusedIndex
       );
-      setFocusedId(orderedItems[newFocusedIndex].id);
+      setFocusedId(orderedItems[newFocusedIndex]?.id);
     },
     [orderedItems, focusedId]
   );
 
+  const focusFirst = useCallback(
+    () => setFocusedIndex(() => 0),
+    [setFocusedIndex]
+  );
+
   const moveDown = useCallback(() => {
-    setFocusedIndex((focusedIndex = 0) => (focusedIndex + 1) % itemsLength);
-  }, [setFocusedIndex, itemsLength]);
+    setFocusedIndex(
+      (focusedIndex = 0) => (focusedIndex + 1) % filteredItemsLength
+    );
+  }, [setFocusedIndex, filteredItemsLength]);
 
   const moveUp = useCallback(() => {
     setFocusedIndex((focusedIndex = 0) =>
-      focusedIndex === 0 ? itemsLength - 1 : focusedIndex - 1
+      focusedIndex === 0 ? filteredItemsLength - 1 : focusedIndex - 1
     );
-  }, [setFocusedIndex, itemsLength]);
+  }, [setFocusedIndex, filteredItemsLength]);
+
+  // Focus first when search changes
+  const previousSearch = useRef(search);
+  useLayoutEffect(() => {
+    if (open && search && search !== previousSearch.current) {
+      focusFirst();
+    }
+    previousSearch.current = search;
+  }, [open, search, focusFirst]);
 
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
@@ -222,9 +259,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           setOpen(false);
           break;
         case event.key === 'ArrowDown':
+          event.preventDefault();
           moveDown();
           break;
         case event.key === 'ArrowUp':
+          event.preventDefault();
           moveUp();
           break;
       }
@@ -240,6 +279,9 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     }
   }, [showInput, open]);
 
+  const id = useId();
+  const activeDescendant = focusedId && selectItemDOMId(focusedId);
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger css={{ width: '100%', cursor: 'inherit' }}>
@@ -249,10 +291,27 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         <Popover.Content
           style={{ zIndex: '100' }}
           role="listbox"
-          aria-activedescendant={focusedId && selectItemDOMId(focusedId)}
+          aria-activedescendant={activeDescendant}
+          id={id}
         >
           <div css={styles}>
             <div css={mainStyles}>
+              {isCombobox && (
+                <DropdownInput
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search"
+                  aria-label="Search"
+                  role="combobox"
+                  aria-activedescendant={activeDescendant}
+                  aria-expanded={true}
+                  aria-controls={id}
+                  aria-autocomplete="list"
+                  autoFocus
+                  iconLeft={<MagnifyingGlass />}
+                />
+              )}
+
               {groups.map(([key, groupItems]) => (
                 <DropdownMenuGroup
                   key={key}
@@ -266,11 +325,13 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                   selectedId={selectedId}
                 />
               ))}
+
               {groups.length === 0 && renderEmpty && (
                 <div css={emptyStyle}>{renderEmpty}</div>
               )}
+
               {!isReadOnly && showInput && (
-                <DropdownOption
+                <DropdownEditOption
                   value={inputValue}
                   setValue={setInputValue}
                   error={error}
