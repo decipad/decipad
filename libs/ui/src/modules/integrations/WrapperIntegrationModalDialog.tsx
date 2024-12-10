@@ -58,7 +58,7 @@ const childrenStyles = css({
   },
   '& > button': {
     padding: '7px 0',
-  }
+  },
 });
 
 const mapChildrenStyles = css({
