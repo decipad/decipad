@@ -159,7 +159,7 @@ export const TableResult: FC<TableResultProps> = ({
           <TableHeaderRow readOnly={!isLiveResult}>
             {type.columnNames?.map((columnName, index) => {
               const columnType = type.columnTypes[index];
-              if (columnType.isRawDataColumn) {
+              if (columnType?.isRawDataColumn) {
                 return <></>;
               }
               return isLiveResult ? (
@@ -174,11 +174,8 @@ export const TableResult: FC<TableResultProps> = ({
                       ? undefined
                       : () => onHideColumn(columnName)
                   }
-                  onChangeColumnType={(columnType) =>
-                    onChangeColumnType?.(
-                      index,
-                      columnType as SimpleTableCellType
-                    )
+                  onChangeColumnType={(colType) =>
+                    onChangeColumnType?.(index, colType as SimpleTableCellType)
                   }
                 >
                   {columnName}
@@ -214,7 +211,7 @@ export const TableResult: FC<TableResultProps> = ({
                   )}
                   {materializedValuesForPage.map((column, colIndex) => {
                     const columnType = type.columnTypes[colIndex];
-                    if (columnType.isRawDataColumn) {
+                    if (columnType?.isRawDataColumn) {
                       return <></>;
                     }
                     return (
