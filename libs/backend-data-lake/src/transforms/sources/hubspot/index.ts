@@ -1,11 +1,12 @@
 import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import campaigns from './campaigns.sql?raw';
+import contacts from './contacts.sql?raw';
 
 export const hubspot: SourceTransform = {
   realm: 'crm',
   source: 'hubspot',
-  sourceTableNames: ['owners', 'campaigns'],
+  sourceTableNames: ['owners', 'campaigns', 'contacts'],
   targetTables: [
     {
       tableName: 'users',
@@ -211,6 +212,276 @@ export const hubspot: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'contacts',
+      description: 'CRM system contacts',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the contact',
+        },
+        {
+          name: 'IsArchived',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the contact is archived',
+        },
+        {
+          name: 'FirstName',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The first name of the contact',
+        },
+        {
+          name: 'LastName',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The last name of the contact',
+        },
+        {
+          name: 'Email',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The email address of the contact',
+        },
+        {
+          name: 'Phone',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The phone number of the contact',
+        },
+        {
+          name: 'Website',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The website of the contact',
+        },
+        {
+          name: 'JobFunction',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The job function of the contact',
+        },
+        {
+          name: 'Type',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The type of contact',
+        },
+        {
+          name: 'CompanySize',
+          type: 'STRING',
+          isNullable: true,
+          description: "The size of the contact's company",
+        },
+        {
+          name: 'Company',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The company name of the contact',
+        },
+        {
+          name: 'Country',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The country of the contact',
+        },
+        {
+          name: 'State',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The state/region of the contact',
+        },
+        {
+          name: 'Industry',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The industry of the contact',
+        },
+        {
+          name: 'NumEmployees',
+          type: 'INTEGER',
+          isNullable: true,
+          description: "The number of employees at the contact's company",
+        },
+        {
+          name: 'AnnualRevenue',
+          type: 'FLOAT',
+          isNullable: true,
+          description: "The annual revenue of the contact's company",
+        },
+        {
+          name: 'CloseDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The close date for the contact',
+        },
+        {
+          name: 'DaysToClose',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of days to close',
+        },
+        {
+          name: 'TotalRevenue',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total revenue associated with the contact',
+        },
+        {
+          name: 'LifecycleStage',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The lifecycle stage of the contact',
+        },
+        {
+          name: 'AcquisitionSource',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The source of acquisition for the contact',
+        },
+        {
+          name: 'RecentDealAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the most recent deal',
+        },
+        {
+          name: 'CurrentlyInWorkflow',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the contact is currently in a workflow',
+        },
+        {
+          name: 'AnalyticsSource',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The analytics source of the contact',
+        },
+        {
+          name: 'MarketableStatus',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The marketable status of the contact',
+        },
+        {
+          name: 'LeadStatus',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The lead status of the contact',
+        },
+        {
+          name: 'LastContacted',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'When the contact was last contacted',
+        },
+        {
+          name: 'FirstConversionDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of first conversion',
+        },
+        {
+          name: 'RecentConversionDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of most recent conversion',
+        },
+        {
+          name: 'FirstUrl',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The first URL visited by the contact',
+        },
+        {
+          name: 'FirstOutreachDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of first outreach',
+        },
+        {
+          name: 'RegistrationMethod',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The method of registration',
+        },
+        {
+          name: 'TimeInOpportunity',
+          type: 'STRING',
+          isNullable: true,
+          description: 'Time spent in opportunity stage',
+        },
+        {
+          name: 'FirstDealCreatedDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date when first deal was created',
+        },
+        {
+          name: 'RecentDealCloseDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The close date of most recent deal',
+        },
+        {
+          name: 'DateEnteredCustomer',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date when contact became a customer',
+        },
+        {
+          name: 'DateEnteredOpportunity',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date when contact became an opportunity',
+        },
+        {
+          name: 'LastSalesActivityDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of last sales activity',
+        },
+        {
+          name: 'LastSalesActivityType',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The type of last sales activity',
+        },
+        {
+          name: 'LifecycleStageLeadDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date when contact entered lead stage',
+        },
+        {
+          name: 'OwnerUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the contact owner',
+        },
+        {
+          name: 'AssociatedCompanyId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the associated company',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the contact',
+        },
+        {
+          name: 'LastUpdated',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the contact',
+        },
+      ],
+    },
   ], // TODO: add target tables
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -219,6 +490,9 @@ export const hubspot: SourceTransform = {
       }
       case 'campaigns': {
         return campaigns;
+      }
+      case 'contacts': {
+        return contacts;
       }
     }
     throw new Error(
