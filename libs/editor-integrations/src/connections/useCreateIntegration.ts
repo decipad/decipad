@@ -138,8 +138,8 @@ export const useConcreteIntegration = (
   }, [queries, runner, toast, externalData, computer]);
 
   useEffect(() => {
-    runner.name = varName;
-  }, [runner, varName]);
+    runner.rename(computer, varName);
+  }, [runner, computer, varName]);
 
   useEffect(() => {
     if (existingDataset === undefined) {

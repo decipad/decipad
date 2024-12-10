@@ -324,6 +324,7 @@ export abstract class Runner<
   }
 
   public async rename(computer: Computer, newName: string): Promise<void> {
+    this.name = newName;
     return pushResultNameChange(computer, this.id, newName, {
       type: 'table',
       columnNameToIds: this.nameToColumnId ?? {},
