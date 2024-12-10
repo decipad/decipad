@@ -19,15 +19,17 @@ export const GenericVariableForm: FC<
   ProxyFormProps<typeof genericVariableConfig>
 > = ({ editor, proxy }) => {
   const { properties, actions } = proxy;
-  const propertyValue = ifVaries(properties.variant, undefined)
+  const propertyValue = ifVaries(properties.variant, undefined);
   return (
     <VariableForm editor={editor} proxy={proxy}>
-      {propertyValue !== "toggle" && <ProxyStringField
-        editor={editor}
-        label="Value"
-        property={properties.value}
-        onChange={actions.setValue}
-      />}
+      {propertyValue !== 'toggle' && (
+        <ProxyStringField
+          editor={editor}
+          label="Value"
+          property={properties.value}
+          onChange={actions.setValue}
+        />
+      )}
     </VariableForm>
   );
 };
