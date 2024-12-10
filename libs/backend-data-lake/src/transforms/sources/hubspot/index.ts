@@ -3,11 +3,12 @@ import users from './users.sql?raw';
 import campaigns from './campaigns.sql?raw';
 import contacts from './contacts.sql?raw';
 import companies from './companies.sql?raw';
+import deals from './deals.sql?raw';
 
 export const hubspot: SourceTransform = {
   realm: 'crm',
   source: 'hubspot',
-  sourceTableNames: ['owners', 'campaigns', 'contacts', 'companies'],
+  sourceTableNames: ['owners', 'campaigns', 'contacts', 'companies', 'deals'],
   targetTables: [
     {
       tableName: 'users',
@@ -729,6 +730,132 @@ export const hubspot: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'deals',
+      description: 'CRM system deals',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the deal',
+        },
+        {
+          name: 'IsClosed',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the deal is closed',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the deal',
+        },
+        {
+          name: 'Type',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The type of deal',
+        },
+        {
+          name: 'DaysToClose',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'Number of days to close the deal',
+        },
+        {
+          name: 'DealScore',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The score of the deal',
+        },
+        {
+          name: 'ClosedAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The closed amount of the deal',
+        },
+        {
+          name: 'IsClosedWon',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the deal was won',
+        },
+        {
+          name: 'ClosedWonDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date when deal was won',
+        },
+        {
+          name: 'ClosedWonReason',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reason why deal was won',
+        },
+        {
+          name: 'IsClosedLost',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the deal was lost',
+        },
+        {
+          name: 'ClosedLostReason',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reason why deal was lost',
+        },
+        {
+          name: 'CloseDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The close date of the deal',
+        },
+        {
+          name: 'ForecastAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The forecasted amount of the deal',
+        },
+        {
+          name: 'DealStageProbability',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The probability of deal stage',
+        },
+        {
+          name: 'OwnerUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the deal owner',
+        },
+        {
+          name: 'AnalyticsSource',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The analytics source of the deal',
+        },
+        {
+          name: 'LastContacted',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of last contact',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the deal',
+        },
+        {
+          name: 'LastUpdated',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the deal',
+        },
+      ],
+    },
   ], // TODO: add target tables
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -743,6 +870,9 @@ export const hubspot: SourceTransform = {
       }
       case 'companies': {
         return companies;
+      }
+      case 'deals': {
+        return deals;
       }
     }
     throw new Error(
