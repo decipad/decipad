@@ -20,7 +20,7 @@ test('Formatting tab', async ({ testUser }) => {
 
   await test.step('rename input widget', async () => {
     await notebook.selectBlocks(0, 0);
-    await page.getByLabel('Variable name').fill('Renamed Input');
+    await page.getByLabel('Label').fill('Renamed Input');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('input-widget-name').nth(0)).toContainText(
       'RenamedInput'
