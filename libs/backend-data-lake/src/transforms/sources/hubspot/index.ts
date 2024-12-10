@@ -603,12 +603,6 @@ export const hubspot: SourceTransform = {
           description: 'The analytics source',
         },
         {
-          name: 'MarketableStatus',
-          type: 'STRING',
-          isNullable: true,
-          description: 'The marketable status of the company',
-        },
-        {
           name: 'TotalDealValue',
           type: 'FLOAT',
           isNullable: true,

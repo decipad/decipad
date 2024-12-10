@@ -14,7 +14,7 @@ SELECT
   properties_country as Country,
   properties_state as State,
   properties_industry as Industry,
-  properties_num_employees as NumEmployees,
+  properties_numemployees as NumEmployees,
   properties_annualrevenue as AnnualRevenue,
 
   properties_closedate as CloseDate,
@@ -23,7 +23,7 @@ SELECT
   properties_lifecyclestage as LifecycleStage,
 
   properties_acquisition_source as AcquisitionSource,
-  properties_recent_deal_amouunt as RecentDealAmount,
+  properties_recent_deal_amount as RecentDealAmount,
   properties_currentlyinworkflow as CurrentlyInWorkflow,
   properties_hs_analytics_source as AnalyticsSource,
   properties_hs_marketable_status as MarketableStatus,
@@ -41,7 +41,7 @@ SELECT
   properties_hs_date_entered_opportunity as DateEnteredOpportunity,
   properties_hs_last_sales_activity_date as LastSalesActivityDate,
   properties_hs_last_sales_activity_type as LastSalesActivityType,
-  properties_hs_lifecyvle_stage_lead_date as LifecycleStageLeadDate,
+  properties_hs_lifecyclestage_lead_date as LifecycleStageLeadDate,
 
   properties_hubspot_owner_id as OwnerUserId,
   properties_associatedcompanyid as AssociatedCompanyId,
