@@ -7,11 +7,11 @@ import {
 } from 'libs/ui/src/primitives';
 import { deciOverflowYStyles } from 'libs/ui/src/styles/scrollbars';
 
-export const AnnotationContainer = styled.div(
+export const AnnotationContainer = styled.aside(
   {
     position: 'relative',
     overflowX: 'hidden',
-    width: 400,
+    width: 360,
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
@@ -20,7 +20,6 @@ export const AnnotationContainer = styled.div(
 
     [tabletScreenQuery]: {
       position: 'absolute',
-      right: 0,
       zIndex: 50,
       background: cssVar('backgroundMain'),
       border: `solid 1px ${cssVar('borderDefault')}`,

@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { ANNOTATIONS_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
 import {
   cssVar,
   normalShadow,
@@ -37,8 +36,8 @@ export const Annotation = styled.div<AnnotationProps>(
 
       [tabletScreenQuery]: {
         position: 'absolute',
-        right: ANNOTATIONS_WIDTH + 24, // 24px padding
-        left: 'auto',
+        left: '50%',
+        transform: 'translateX(-50%)',
         top: offset,
         zIndex: 50,
       },
