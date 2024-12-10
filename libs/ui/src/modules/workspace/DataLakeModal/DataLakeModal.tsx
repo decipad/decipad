@@ -6,6 +6,7 @@ import { ErrorMessage } from '../../editor/ErrorMessage/ErrorMessage';
 
 type DataLakeModalProps = {
   error?: Error;
+  isLoading?: boolean;
   dataLake?: DataLakeProps['dataLake'];
   closeAction: () => void;
   createDataLakeAction: () => Promise<void>;
@@ -41,6 +42,7 @@ const CreateDataLake: FC<Pick<DataLakeModalProps, 'createDataLakeAction'>> = ({
 
 export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   error,
+  isLoading,
   dataLake,
   closeAction,
   createDataLakeAction,
@@ -50,15 +52,15 @@ export const DataLakeModal: React.FC<DataLakeModalProps> = ({
   return (
     <Modal title="Data Lake settings" defaultOpen={true} onClose={closeAction}>
       <>
-        {error ? (
-          <ErrorMessage error={error} />
-        ) : dataLake ? (
+        {error && <ErrorMessage error={error} />}
+        {dataLake && (
           <DataLake
             dataLake={dataLake}
             newConnectionAction={newConnectionAction}
             editConnectionAction={editConnectionAction}
           />
-        ) : (
+        )}
+        {!dataLake && !isLoading && (
           <CreateDataLake createDataLakeAction={createDataLakeAction} />
         )}
       </>

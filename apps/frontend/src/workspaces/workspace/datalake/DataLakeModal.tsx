@@ -60,10 +60,6 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
     }
   }, [createDataLake, toast]);
 
-  if (isLoading) {
-    return null;
-  }
-
   return (
     <DataLakeModalUI
       error={error}
@@ -71,6 +67,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
       newConnectionAction={newConnectionAction}
       createDataLakeAction={createDataLakeAction}
       editConnectionAction={editConnectionAction}
+      isLoading={isLoading}
       dataLake={dataLake}
     />
   );
