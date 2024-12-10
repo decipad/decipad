@@ -30,6 +30,7 @@ export class GeneratorTable implements TableValue {
     columnTypes: Type[],
     meta: undefined | (() => Result.ResultMetadataColumn | undefined)
   ) {
+    debugger;
     this.generateRows = generateRows;
     this.columnNames = columnNames;
     this.columnTypes = columnTypes;

@@ -77,6 +77,7 @@ export const IntegrationBlock: PlateComponent = ({
 
   const rawResult = computer.getBlockIdResult$.use(element.id)
     ?.result as Result.Result<'table'>;
+  console.log('rawResult', rawResult);
 
   // HACK: we should be passing isRawDataColumn from block to result when result is calculated
   const result = {

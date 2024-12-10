@@ -7,7 +7,7 @@ import type { ErrSpec } from './InferError';
 type Common = {
   symbol?: string;
   node?: AST.Statement | AST.Expression;
-  isRawDataColumn: boolean;
+  isRawDataColumn?: boolean;
 };
 
 export type SerializedType =

@@ -85,7 +85,6 @@ export async function pushExtraData(
       block: {
         id: `raw-${columnId}`,
         type: 'block',
-        isRawDataColumn: true,
         args: [
           astNode(
             'table-column-assign',
@@ -93,7 +92,8 @@ export async function pushExtraData(
             astNode('coldef', `raw-${columnName}`),
             astNode('externalref', columnId),
             undefined,
-            rowCount
+            rowCount,
+            true
           ),
         ],
       },
