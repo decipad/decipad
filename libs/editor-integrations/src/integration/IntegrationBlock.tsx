@@ -75,26 +75,8 @@ export const IntegrationBlock: PlateComponent = ({
     );
   };
 
-  const rawResult = computer.getBlockIdResult$.use(element.id)
+  const result = computer.getBlockIdResult$.use(element.id)
     ?.result as Result.Result<'table'>;
-  console.log('rawResult', rawResult);
-
-  // HACK: we should be passing isRawDataColumn from block to result when result is calculated
-  const result = {
-    ...rawResult,
-    type: {
-      ...rawResult.type,
-      columnTypes: rawResult.type.columnTypes?.map((type, i) => {
-        // The ever-so-slightly more rigorous way of doing this would be to use the column names to get isRawDataColumn from the block
-        const isEven = i % 2 === 0;
-        if (isEven) {
-          return type;
-        } else {
-          return { ...type, isRawDataColumn: true };
-        }
-      }),
-    },
-  };
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
