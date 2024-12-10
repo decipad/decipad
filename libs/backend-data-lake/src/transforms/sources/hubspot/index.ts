@@ -2,11 +2,12 @@ import { SourceTransform } from '../types';
 import users from './users.sql?raw';
 import campaigns from './campaigns.sql?raw';
 import contacts from './contacts.sql?raw';
+import companies from './companies.sql?raw';
 
 export const hubspot: SourceTransform = {
   realm: 'crm',
   source: 'hubspot',
-  sourceTableNames: ['owners', 'campaigns', 'contacts'],
+  sourceTableNames: ['owners', 'campaigns', 'contacts', 'companies'],
   targetTables: [
     {
       tableName: 'users',
@@ -482,6 +483,252 @@ export const hubspot: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'companies',
+      description: 'CRM system companies',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the company',
+        },
+        {
+          name: 'IsArchived',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the company is archived',
+        },
+        {
+          name: 'Name',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The name of the company',
+        },
+        {
+          name: 'Type',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The type of company',
+        },
+        {
+          name: 'Country',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The country of the company',
+        },
+        {
+          name: 'State',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The state/region of the company',
+        },
+        {
+          name: 'Industry',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The industry of the company',
+        },
+        {
+          name: 'NumEmployees',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of employees at the company',
+        },
+        {
+          name: 'AnnualRevenue',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The annual revenue of the company',
+        },
+        {
+          name: 'TotalRevenue',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total revenue of the company',
+        },
+        {
+          name: 'NumberOfEmployees',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of employees at the company',
+        },
+        {
+          name: 'TotalMoneyRaised',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total amount of money raised by the company',
+        },
+        {
+          name: 'LifecycleStage',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The lifecycle stage of the company',
+        },
+        {
+          name: 'LeadStatus',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The lead status of the company',
+        },
+        {
+          name: 'TimeInLead',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The time spent in lead stage',
+        },
+        {
+          name: 'DaysToClose',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of days to close',
+        },
+        {
+          name: 'NumOpenDeals',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of open deals',
+        },
+        {
+          name: 'RecentDealAmount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the most recent deal',
+        },
+        {
+          name: 'AnalyticsSource',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The analytics source',
+        },
+        {
+          name: 'MarketableStatus',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The marketable status of the company',
+        },
+        {
+          name: 'TotalDealValue',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The total value of all deals',
+        },
+        {
+          name: 'LastContacted',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'When the company was last contacted',
+        },
+        {
+          name: 'NumAssociatedDeals',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of associated deals',
+        },
+        {
+          name: 'FirstConversionDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of first conversion',
+        },
+        {
+          name: 'DateEnteredLead',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date entered lead stage',
+        },
+        {
+          name: 'CreatedByUserId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the user who created the company',
+        },
+        {
+          name: 'FirstContactCreatedate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date first contact was created',
+        },
+        {
+          name: 'DateEnteredCustomer',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date entered customer stage',
+        },
+        {
+          name: 'DateEnteredOpportunity',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date entered opportunity stage',
+        },
+        {
+          name: 'LastSalesActivityDate',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of last sales activity',
+        },
+        {
+          name: 'LastSalesActivityType',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The type of last sales activity',
+        },
+        {
+          name: 'TargetAccountProbability',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The probability of becoming a target account',
+        },
+        {
+          name: 'LastMeetingBooked',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of last meeting booked',
+        },
+        {
+          name: 'AnalyticsLatestSource',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The latest analytics source',
+        },
+        {
+          name: 'AnalyticsLatestSourceTimestamp',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The timestamp of latest analytics source',
+        },
+        {
+          name: 'AnalyticsNumVisits',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of analytics visits',
+        },
+        {
+          name: 'AnalyticsNumPageviews',
+          type: 'INTEGER',
+          isNullable: true,
+          description: 'The number of analytics pageviews',
+        },
+        {
+          name: 'AnalyticsFirstVisitTimestamp',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The timestamp of first analytics visit',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the company',
+        },
+        {
+          name: 'LastUpdated',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the company',
+        },
+      ],
+    },
   ], // TODO: add target tables
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -493,6 +740,9 @@ export const hubspot: SourceTransform = {
       }
       case 'contacts': {
         return contacts;
+      }
+      case 'companies': {
+        return companies;
       }
     }
     throw new Error(
