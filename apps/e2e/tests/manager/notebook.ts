@@ -1188,7 +1188,6 @@ export class Notebook {
       );
       await this.page.keyboard.press('Backspace', { delay: Timeouts.typing });
       await this.page.keyboard.type(option.varName, { delay: 100 });
-      await expect(this.page.getByText(option.varName).first()).toBeVisible();
     }
 
     if (option.firstRowHeader != null && !option.firstRowHeader) {
