@@ -104,6 +104,7 @@ export const DraftFilterForm = ({
         })
         .forEach((block) => {
           const resultKind = block.result.type.kind;
+          console.log('block', block);
 
           const entry = controller.getEntryFromId(block.id);
           if (!entry || entry[0].type !== ELEMENT_INTEGRATION) {

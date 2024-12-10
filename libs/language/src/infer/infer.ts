@@ -336,6 +336,7 @@ export const inferBlock = async (
   block: AST.Block,
   realm: TScopedRealm = new ScopedRealm(undefined, makeInferContext())
 ): Promise<Type> => {
+  console.log('block', block);
   if (block.hasDuplicateName) {
     return t.impossible(InferError.duplicatedName(block.hasDuplicateName));
   }
@@ -345,7 +346,9 @@ export const inferBlock = async (
     last = await inferStatement(realm, stmt);
   }
   block.inferredType = last;
-  return getDefined(last, 'Unexpected empty block');
+  const type = getDefined(last, 'Unexpected empty block');
+  type.isRawDataColumn = block.isRawDataColumn;
+  return type;
 };
 
 export const inferProgram = async (

@@ -8,8 +8,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
-import { Column } from '@decipad/language-interfaces';
-import { OneResult, Result } from 'libs/language-interfaces/src/Result';
+import { Result } from 'libs/language-interfaces/src/Result';
 import { useCallback, useEffect, useState } from 'react';
 import { omit } from 'lodash';
 import { IntegrationTypes } from '@decipad/editor-types';
@@ -163,7 +162,7 @@ const FilterView = ({
   setFilterValue: (filter: EditableFilter, value?: string) => void;
 }) => {
   const computer = useComputer(notebookId);
-  const column = computer.getBlockIdResult$.use(filter.columnId);
+  const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
   const [columnValues, setColumnValues] = useState<Set<string>>(new Set());
   const [selectedValue, setSelectedValue] = useState<string | undefined>(
     filter.value as any

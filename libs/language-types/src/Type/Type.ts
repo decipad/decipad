@@ -25,6 +25,7 @@ export class Type implements TypeInterface {
   [immerable] = true;
 
   node: AST.Node | null = null;
+  isRawDataColumn?: boolean = false;
   errorCause: IInferError | null = null;
 
   type: PrimitiveTypeName | null = null;
@@ -356,13 +357,15 @@ export const column = (
   cellType: Type,
   indexedBy?: string | null,
   atParentIndex?: number | null,
-  cellCount?: number
+  cellCount?: number,
+  isRawDataColumn?: boolean
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
     t.atParentIndex = atParentIndex ?? null;
     t.cellCount = cellCount;
+    t.isRawDataColumn = isRawDataColumn;
   });
 
   if (cellType.errorCause != null) {

@@ -282,6 +282,7 @@ export interface Block extends BasicNode {
   id: string;
   args: Statement[];
   hasDuplicateName?: string;
+  isRawDataColumn?: boolean;
 }
 
 export type GenericAssignment =

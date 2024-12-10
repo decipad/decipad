@@ -38,6 +38,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         cellCount: type.cellCount,
         cellType: serializeType(type.cellType),
         atParentIndex: type.atParentIndex,
+        isRawDataColumn: type.isRawDataColumn,
       };
     }
 
@@ -180,7 +181,9 @@ export function deserializeType(type: Type | SerializedType): Type {
           return column(
             deserializeType(type.cellType),
             type.indexedBy,
-            type.atParentIndex
+            type.atParentIndex,
+            undefined,
+            type.isRawDataColumn
           );
         case 'materialized-table':
         case 'table': {

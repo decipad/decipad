@@ -4,7 +4,11 @@ import type * as Time from './Time';
 import type * as AST from './AST';
 import type { ErrSpec } from './InferError';
 
-type Common = { symbol?: string; node?: AST.Statement | AST.Expression };
+type Common = {
+  symbol?: string;
+  node?: AST.Statement | AST.Expression;
+  isRawDataColumn: boolean;
+};
 
 export type SerializedType =
   // Groups
