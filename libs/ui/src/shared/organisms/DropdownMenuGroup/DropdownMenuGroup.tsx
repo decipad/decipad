@@ -8,6 +8,7 @@ type DropdownMenuGroupProps = EditItemsOptions & {
   readonly title?: string;
   readonly isEditingAllowed?: boolean;
   readonly focusedId?: string;
+  readonly selectedId?: string;
 };
 
 export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
@@ -15,10 +16,15 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
   title,
   isEditingAllowed = false,
   focusedId,
+  selectedId,
   ...itemProps
 }) => {
   return (
-    <div css={{ padding: '4px 4px' }}>
+    <div
+      css={{ padding: '4px 4px' }}
+      role={title ? 'group' : undefined}
+      aria-label={title}
+    >
       {title && (
         <p
           css={[
@@ -37,6 +43,7 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
           item={item}
           isEditAllowed={isEditingAllowed}
           focused={item.id === focusedId}
+          selected={item.id === selectedId}
           {...itemProps}
         />
       ))}

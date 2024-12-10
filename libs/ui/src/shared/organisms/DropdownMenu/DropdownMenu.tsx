@@ -14,7 +14,12 @@ import {
   useState,
 } from 'react';
 import { Add } from 'libs/ui/src/icons';
-import { DropdownOption, EditItemsOptions, SelectItems } from '../../molecules';
+import {
+  DropdownOption,
+  EditItemsOptions,
+  SelectItems,
+  selectItemDOMId,
+} from '../../molecules';
 import {
   cssVar,
   mediumShadow,
@@ -241,7 +246,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         {children}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content style={{ zIndex: '100' }}>
+        <Popover.Content
+          style={{ zIndex: '100' }}
+          role="listbox"
+          aria-activedescendant={focusedId && selectItemDOMId(focusedId)}
+        >
           <div css={styles}>
             <div css={mainStyles}>
               {groups.map(([key, groupItems]) => (
@@ -254,6 +263,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                   onRemoveOption={onRemoveOption}
                   isEditingAllowed={isEditingAllowed}
                   focusedId={focusedId}
+                  selectedId={selectedId}
                 />
               ))}
               {groups.length === 0 && renderEmpty && (

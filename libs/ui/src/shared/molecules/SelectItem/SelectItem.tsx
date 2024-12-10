@@ -95,7 +95,10 @@ type SelectItemProps = EditItemsOptions & {
   readonly item: SelectItems;
   readonly isEditAllowed?: boolean;
   readonly focused?: boolean;
+  readonly selected?: boolean;
 };
+
+export const selectItemDOMId = (id: string) => `select-item-${id}`;
 
 /*
  * SelectItem is a component used in the DropdownMenu to display a menu of options
@@ -108,6 +111,7 @@ export const SelectItem: FC<SelectItemProps> = ({
   item,
   onExecute,
   focused = false,
+  selected = false,
   isEditAllowed = false,
   onRemoveOption = noop,
   onEditOption = noop,
@@ -169,8 +173,11 @@ export const SelectItem: FC<SelectItemProps> = ({
         },
       ]}
       onClick={() => onExecute(item)}
-      aria-roledescription="dropdownOption"
       data-testid="dropdown-option"
+      role="option"
+      id={selectItemDOMId(item.id)}
+      aria-selected={selected}
+      aria-label={text}
     >
       <div css={nameWrapper}>
         {item.icon && <div css={itemIconStyles}>{item.icon}</div>}
@@ -179,20 +186,22 @@ export const SelectItem: FC<SelectItemProps> = ({
         </span>
         {isEditAllowed && (
           <aside css={iconWrapper}>
-            <div
+            <button
+              type="button"
               css={iconStyles}
               onClick={onEdit}
-              aria-roledescription="dropdown-edit"
+              data-testid="dropdown-edit"
             >
               <Edit />
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               css={iconStyles}
               onClick={onRemove}
-              aria-roledescription="dropdown-delete"
+              data-testid="dropdown-delete"
             >
               <Trash />
-            </div>
+            </button>
           </aside>
         )}
       </div>
