@@ -289,7 +289,7 @@ describe('getValue', () => {
     `);
   });
 
-  it.only('converts to percent', async () => {
+  it('converts to percent', async () => {
     const quantity = col(
       c('implicit*', n('literal', 'number', N(1, 10)), r('kilometer'))
     );
