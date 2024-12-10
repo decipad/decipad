@@ -34,7 +34,7 @@ const getNumberType = async (
 ): Promise<Type> => {
   if (representsPercentage(unitExpr)) {
     const reducedToLowest = await (
-      await await expressionType.reducedToLowest()
+      await expressionType.reducedToLowest()
     ).isScalar('number');
     if (reducedToLowest.errorCause) {
       return reducedToLowest;
