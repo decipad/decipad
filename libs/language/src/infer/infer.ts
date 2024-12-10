@@ -258,7 +258,9 @@ export const inferExpression = linkingToAST(
         return inferFunctionCall(realm, expr);
       }
       case 'directive': {
-        return expandDirectiveToType(realm, expr);
+        const type = await expandDirectiveToType(realm, expr);
+        console.log('type', type);
+        return type;
       }
       case 'match':
         return inferMatch(realm, expr);
