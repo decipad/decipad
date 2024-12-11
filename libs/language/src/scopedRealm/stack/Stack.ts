@@ -127,7 +127,6 @@ export class StackFrame<T> implements TStackFrame<T> {
     value: T,
     id: string | undefined = undefined
   ) {
-    console.log('findMe', ns, name, value);
     let asSplitNs;
     if (ns === '' && (asSplitNs = this.namespaceSplitter(value))) {
       // console.log(`split into `, value, asSplitNs);
