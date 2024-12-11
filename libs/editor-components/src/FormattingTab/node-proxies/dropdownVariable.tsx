@@ -3,7 +3,7 @@ import {
   MyEditor,
   VariableDropdownElement,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory } from '../proxy';
+import { createMultipleNodeProxyFactory, ifVaries } from '../proxy';
 import {
   mapVariableProperties,
   variableActions,
@@ -12,9 +12,22 @@ import {
 import { FC } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
-import { getNumberType, getStringType } from '@decipad/ui';
+import {
+  cssVar,
+  DropdownMenu,
+  getNumberType,
+  getStringType,
+  InputField,
+} from '@decipad/ui';
 import { ProxyDropdownField } from '../proxy-fields';
-import { Number as NumberIcon, TableSmall, Text } from 'libs/ui/src/icons';
+import {
+  CaretDown,
+  Number as NumberIcon,
+  TableSmall,
+  Text,
+} from 'libs/ui/src/icons';
+import { useDropdown } from '../../Widgets/hooks/useDropdown';
+import { css } from '@emotion/react';
 
 type DropdownType = 'number' | 'text' | 'smart-selection';
 
@@ -34,6 +47,7 @@ export const dropdownVariableConfig = {
       return {
         ...mapVariableProperties(node),
         dropdownType,
+        dropdownValue: dropdown.children[0].text,
       };
     },
     actions: {
@@ -63,6 +77,71 @@ export const dropdownVariableConfig = {
   }),
 } satisfies ProxyFactoryConfig<any, any>;
 
+const DynamicDropdownField = ({
+  properties,
+  nodes,
+}: ProxyFormProps<typeof dropdownVariableConfig>['proxy']) => {
+  const dropdownElem = nodes[0].children[1];
+
+  const {
+    dropdownOpen,
+    setDropdownOpen,
+    dropdownIds,
+    addOption,
+    removeOption,
+    editOption,
+    execute,
+  } = useDropdown(dropdownElem);
+
+  const hoverStyles = css({
+    '&:hover': {
+      backgroundColor: cssVar('backgroundSubdued'),
+      cursor: 'pointer',
+    },
+  });
+
+  const caretWrapper = css({
+    width: 12,
+    height: 12,
+    position: 'absolute',
+    top: '50%',
+    right: 12,
+    transform: 'translateY(50%)',
+  });
+
+  const inputWrapper = css({
+    position: 'relative',
+  });
+
+  return (
+    <DropdownMenu
+      open={dropdownOpen}
+      setOpen={setDropdownOpen}
+      groups={dropdownIds}
+      addOption={addOption}
+      onRemoveOption={removeOption}
+      onEditOption={editOption}
+      onExecute={execute}
+      isEditingAllowed={true}
+    >
+      <div onClick={() => setDropdownOpen(true)} css={inputWrapper}>
+        <div>
+          <InputField
+            type="text"
+            size="small"
+            label="Value"
+            value={ifVaries(properties.dropdownValue, 'Mixed')}
+            inputCss={hoverStyles}
+          />
+        </div>
+        <div css={caretWrapper}>
+          <CaretDown />
+        </div>
+      </div>
+    </DropdownMenu>
+  );
+};
+
 export const DropdownVariableForm: FC<
   ProxyFormProps<typeof dropdownVariableConfig>
 > = ({ editor, proxy }) => {
@@ -70,6 +149,7 @@ export const DropdownVariableForm: FC<
 
   return (
     <VariableForm editor={editor} proxy={proxy}>
+      <DynamicDropdownField {...proxy} />
       <ProxyDropdownField
         editor={editor}
         label="Dropdown type"
