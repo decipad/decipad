@@ -3,11 +3,18 @@ import users from './users.sql?raw';
 import contacts from './contacts.sql?raw';
 import invoices from './invoices.sql?raw';
 import bankTransactions from './bank_transactions.sql?raw';
+import bankTransfers from './bank_transfers.sql?raw';
 
 export const xero: SourceTransform = {
   realm: 'accounting',
   source: 'xero',
-  sourceTableNames: ['users', 'contacts', 'invoices', 'bank_transactions'],
+  sourceTableNames: [
+    'users',
+    'contacts',
+    'invoices',
+    'bank_transactions',
+    'bank_transfers',
+  ],
   targetTables: [
     {
       tableName: 'users',
@@ -399,6 +406,84 @@ export const xero: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'bank_transfers',
+      description: 'Xero bank transfers',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the bank transfer',
+        },
+        {
+          name: 'Date',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The date of the bank transfer',
+        },
+        {
+          name: 'CurrencyRate',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The exchange rate for the transfer',
+        },
+        {
+          name: 'FromBankTransactionID',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the source bank transaction',
+        },
+        {
+          name: 'ToBankTransactionID',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the destination bank transaction',
+        },
+        {
+          name: 'FromIsReconciled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the source transaction is reconciled',
+        },
+        {
+          name: 'ToIsReconciled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the destination transaction is reconciled',
+        },
+        {
+          name: 'Reference',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reference for the bank transfer',
+        },
+        {
+          name: 'FromBankAccountID',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the source bank account',
+        },
+        {
+          name: 'ToBankAccountID',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the destination bank account',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the bank transfer',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the bank transfer',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -413,6 +498,9 @@ export const xero: SourceTransform = {
       }
       case 'bank_transactions': {
         return bankTransactions;
+      }
+      case 'bank_transfers': {
+        return bankTransfers;
       }
     }
     throw new Error(
