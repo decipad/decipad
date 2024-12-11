@@ -4,6 +4,7 @@ import contacts from './contacts.sql?raw';
 import invoices from './invoices.sql?raw';
 import bankTransactions from './bank_transactions.sql?raw';
 import bankTransfers from './bank_transfers.sql?raw';
+import payments from './payments.sql?raw';
 
 export const xero: SourceTransform = {
   realm: 'accounting',
@@ -14,6 +15,7 @@ export const xero: SourceTransform = {
     'invoices',
     'bank_transactions',
     'bank_transfers',
+    'payments',
   ],
   targetTables: [
     {
@@ -441,24 +443,6 @@ export const xero: SourceTransform = {
           description: 'The ID of the destination bank transaction',
         },
         {
-          name: 'FromIsReconciled',
-          type: 'BOOLEAN',
-          isNullable: true,
-          description: 'Whether the source transaction is reconciled',
-        },
-        {
-          name: 'ToIsReconciled',
-          type: 'BOOLEAN',
-          isNullable: true,
-          description: 'Whether the destination transaction is reconciled',
-        },
-        {
-          name: 'Reference',
-          type: 'STRING',
-          isNullable: true,
-          description: 'The reference for the bank transfer',
-        },
-        {
           name: 'FromBankAccountID',
           type: 'STRING',
           isNullable: true,
@@ -484,6 +468,108 @@ export const xero: SourceTransform = {
         },
       ],
     },
+    {
+      tableName: 'payments',
+      description: 'Xero payments',
+      columns: [
+        {
+          name: 'Id',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the payment',
+        },
+        {
+          name: 'Date',
+          type: 'DATE',
+          isNullable: true,
+          description: 'The date of the payment',
+        },
+        {
+          name: 'Amount',
+          type: 'FLOAT',
+          isNullable: true,
+          description: 'The amount of the payment',
+        },
+        {
+          name: 'IsAuthorized',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the payment is authorized',
+        },
+        {
+          name: 'IsDeleted',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the payment is deleted',
+        },
+        {
+          name: 'Reference',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The reference for the payment',
+        },
+        {
+          name: 'IsReconciled',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether the payment is reconciled',
+        },
+        {
+          name: 'IsAccountsPayablePayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is an accounts payable payment',
+        },
+        {
+          name: 'IsAccountsReceivablePayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is an accounts receivable payment',
+        },
+        {
+          name: 'IsCreditPayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is a credit payment',
+        },
+        {
+          name: 'IsOverpaymentPayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is an overpayment',
+        },
+        {
+          name: 'IsPrepaymentPayment',
+          type: 'BOOLEAN',
+          isNullable: true,
+          description: 'Whether this is a prepayment',
+        },
+        {
+          name: 'AccountId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the associated account',
+        },
+        {
+          name: 'InvoiceId',
+          type: 'STRING',
+          isNullable: true,
+          description: 'The ID of the associated invoice',
+        },
+        {
+          name: 'CreatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The creation date of the payment',
+        },
+        {
+          name: 'UpdatedAt',
+          type: 'TIMESTAMP',
+          isNullable: true,
+          description: 'The last update date of the payment',
+        },
+      ],
+    },
   ],
   getTargetTableTransformTemplate: (targetTableName) => {
     switch (targetTableName) {
@@ -501,6 +587,9 @@ export const xero: SourceTransform = {
       }
       case 'bank_transfers': {
         return bankTransfers;
+      }
+      case 'payments': {
+        return payments;
       }
     }
     throw new Error(
@@ -520,6 +609,12 @@ export const xero: SourceTransform = {
       }
       case 'bank_transactions': {
         return 'BankTransactionID';
+      }
+      case 'bank_transfers': {
+        return 'BankTransferID';
+      }
+      case 'payments': {
+        return 'PaymentID';
       }
     }
     throw new Error(
