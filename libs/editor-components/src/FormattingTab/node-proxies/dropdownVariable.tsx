@@ -29,6 +29,36 @@ import {
 import { useDropdown } from '../../Widgets/hooks/useDropdown';
 import { css } from '@emotion/react';
 
+const caretWrapper = css({
+  width: 12,
+  height: 12,
+  position: 'absolute',
+  top: '50%',
+  right: 12,
+  transform: 'translateY(50%)',
+});
+
+const inputWrapper = css({
+  position: 'relative',
+});
+
+const input = css({
+  '&[data-is-multiple="true"]': {
+    color: cssVar('textDisabled'),
+    '&:hover': {
+      backgroundColor: cssVar('backgroundSubdued'),
+      cursor: 'not-allowed',
+    },
+  },
+  '&[data-is-multiple="false"]': {
+    color: cssVar('textDefault'),
+    '&:hover': {
+      backgroundColor: cssVar('backgroundSubdued'),
+      cursor: 'pointer',
+    },
+  },
+});
+
 type DropdownType = 'number' | 'text' | 'smart-selection';
 
 export const dropdownVariableConfig = {
@@ -93,45 +123,31 @@ const DynamicDropdownField = ({
     execute,
   } = useDropdown(dropdownElem);
 
-  const hoverStyles = css({
-    '&:hover': {
-      backgroundColor: cssVar('backgroundSubdued'),
-      cursor: 'pointer',
-    },
-  });
-
-  const caretWrapper = css({
-    width: 12,
-    height: 12,
-    position: 'absolute',
-    top: '50%',
-    right: 12,
-    transform: 'translateY(50%)',
-  });
-
-  const inputWrapper = css({
-    position: 'relative',
-  });
+  const dropdownValue = ifVaries(properties.dropdownValue, 'Multiple');
 
   return (
     <DropdownMenu
       open={dropdownOpen}
-      setOpen={setDropdownOpen}
-      groups={dropdownIds}
+      setOpen={(value) =>
+        dropdownValue !== 'Multiple' && setDropdownOpen(value)
+      }
+      items={dropdownIds}
       addOption={addOption}
       onRemoveOption={removeOption}
       onEditOption={editOption}
       onExecute={execute}
       isEditingAllowed={true}
     >
-      <div onClick={() => setDropdownOpen(true)} css={inputWrapper}>
+      <div css={inputWrapper}>
         <div>
           <InputField
             type="text"
             size="small"
             label="Value"
-            value={ifVaries(properties.dropdownValue, 'Mixed')}
-            inputCss={hoverStyles}
+            value={dropdownValue}
+            inputCss={input}
+            disabled={nodes.length > 1}
+            data-is-multiple={dropdownValue === 'Multiple'}
           />
         </div>
         <div css={caretWrapper}>

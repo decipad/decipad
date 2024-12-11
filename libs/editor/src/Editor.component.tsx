@@ -138,7 +138,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
-          {/* <CategoriesContextProvider> */}
           <EditorLayout>
             {props.titleEditor}
             <div>
@@ -177,7 +176,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
               </BlockLengthSynchronizationProvider>
             </div>
           </EditorLayout>
-          {/* </CategoriesContextProvider> */}
         </EditorBlockParentRefProvider>
       </LoadingFilter>
     </EditorReadOnlyContext.Provider>
