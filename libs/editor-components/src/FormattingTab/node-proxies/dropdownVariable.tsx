@@ -93,11 +93,17 @@ const DynamicDropdownField = ({
     execute,
   } = useDropdown(dropdownElem);
 
-  const hoverStyles = css({
+  const dropdownValue = ifVaries(properties.dropdownValue, 'Multiple');
+
+  const input = css({
     '&:hover': {
       backgroundColor: cssVar('backgroundSubdued'),
-      cursor: 'pointer',
+      cursor: dropdownValue !== 'Multiple' ? 'pointer' : 'not-allowed',
     },
+    color:
+      dropdownValue !== 'Multiple'
+        ? cssVar('textDefault')
+        : cssVar('textDisabled'),
   });
 
   const caretWrapper = css({
@@ -116,7 +122,9 @@ const DynamicDropdownField = ({
   return (
     <DropdownMenu
       open={dropdownOpen}
-      setOpen={setDropdownOpen}
+      setOpen={(value) =>
+        dropdownValue !== 'Multiple' && setDropdownOpen(value)
+      }
       groups={dropdownIds}
       addOption={addOption}
       onRemoveOption={removeOption}
@@ -124,14 +132,15 @@ const DynamicDropdownField = ({
       onExecute={execute}
       isEditingAllowed={true}
     >
-      <div onClick={() => setDropdownOpen(true)} css={inputWrapper}>
+      <div css={inputWrapper}>
         <div>
           <InputField
             type="text"
             size="small"
             label="Value"
-            value={ifVaries(properties.dropdownValue, 'Mixed')}
-            inputCss={hoverStyles}
+            value={dropdownValue}
+            inputCss={input}
+            disabled={nodes.length > 1}
           />
         </div>
         <div css={caretWrapper}>
