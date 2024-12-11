@@ -64,7 +64,7 @@ export const Connection: FC<ConnectionProps> = (props) => {
           variant="small"
           label="Integration Name"
           placeholder="Name of your integration"
-          pattern='\S*' // no whitespace
+          pattern="\S*" // no whitespace
           required
           title="Required (no whitespace)"
           value={props.varName}

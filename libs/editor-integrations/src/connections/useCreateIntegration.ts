@@ -139,7 +139,7 @@ export const useConcreteIntegration = (
 
   useEffect(() => {
     const name = varName.trim();
-    if (name.length == 0 || /\s/.test(name)) return;
+    if (name.length === 0 || /\s/.test(name)) return;
     runner.rename(computer, name);
   }, [runner, computer, varName]);
 
