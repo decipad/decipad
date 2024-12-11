@@ -138,7 +138,9 @@ export const useConcreteIntegration = (
   }, [queries, runner, toast, externalData, computer]);
 
   useEffect(() => {
-    runner.rename(computer, varName);
+    const name = varName.trim();
+    if (name.length == 0 || /\s/.test(name)) return;
+    runner.rename(computer, name);
   }, [runner, computer, varName]);
 
   useEffect(() => {
