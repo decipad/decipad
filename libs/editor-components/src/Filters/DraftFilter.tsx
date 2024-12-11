@@ -104,7 +104,6 @@ export const DraftFilterForm = ({
         })
         .forEach((block) => {
           const resultKind = block.result.type.kind;
-          console.log('block', block);
 
           const entry = controller.getEntryFromId(block.id);
           if (!entry || entry[0].type !== ELEMENT_INTEGRATION) {
@@ -305,15 +304,19 @@ export const DraftFilterForm = ({
         noValueSelected={noValueSelected}
       >
         {tableResults.flatMap(({ varName, id, result }) => {
-          return result.type.columnNames.map((colName) => {
+          return result.type.columnNames.map((colName, i) => {
             const key = `${varName}.${colName}`;
             const columnId = `${id}--${colName}`;
+            if (result.type.columnTypes[i]?.isRawDataColumn) {
+              return null;
+            }
 
             return (
               <MenuItem
                 key={key}
                 onSelect={() => {
                   const key = `${varName}.${colName}`;
+                  debugger;
                   const type = (types[key] as Column).cellType.kind;
                   return setDraftFilter((dFilter): DraftFilter => {
                     return {
