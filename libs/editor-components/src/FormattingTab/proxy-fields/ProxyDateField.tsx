@@ -15,7 +15,6 @@ export const ProxyDateField = ({
 }: ProxyDateFieldProps) => {
   return (
     <InputFieldDate
-      size="small"
       label={label}
       value={property === 'varies' ? 'Multiple' : ifVaries(property, '')}
       onChange={(newDate) => onChange(editor, newDate)}
