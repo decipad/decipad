@@ -32,6 +32,7 @@ export const DateVariableForm: FC<
         label="Value"
         property={properties.value}
         onChange={actions.setValue}
+        disabled={properties.value === 'varies'}
       />
     </VariableForm>
   );

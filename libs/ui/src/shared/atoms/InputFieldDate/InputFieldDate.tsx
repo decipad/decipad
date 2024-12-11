@@ -8,7 +8,9 @@ import { CaretDown } from 'libs/ui/src/icons';
 
 export type InputFieldDateProps = {
   readonly id?: string;
+  readonly disabled?: boolean;
   readonly size?: 'small' | 'regular' | 'full';
+
   readonly label?: ReactNode;
   readonly value?: string;
   readonly onChange: (value: string) => void;
@@ -20,6 +22,7 @@ export const InputFieldDate = ({
   label,
   value,
   onChange,
+  disabled,
 }: InputFieldDateProps): ReturnType<FC> => {
   const [open, setOpen] = useState<boolean>(false);
 
@@ -31,11 +34,12 @@ export const InputFieldDate = ({
     setOpen(false);
   };
 
-  const hoverStyles = css({
+  const input = css({
     '&:hover': {
       backgroundColor: cssVar('backgroundSubdued'),
-      cursor: 'pointer',
+      cursor: disabled ? 'not-allowed' : 'pointer',
     },
+    color: disabled ? cssVar('textDisabled') : cssVar('textDefault'),
   });
 
   const caretWrapper = css({
@@ -60,13 +64,17 @@ export const InputFieldDate = ({
         onChange={handleChange}
         customInput={
           <>
-            <div onClick={() => setOpen(true)} css={inputWrapper}>
+            <div
+              onClick={() => (disabled ? () => {} : setOpen(true))}
+              css={inputWrapper}
+            >
               <InputField
                 type="text"
                 size={size}
                 label={label}
                 value={value}
-                inputCss={hoverStyles}
+                inputCss={input}
+                disabled={disabled}
               />
               <div css={caretWrapper}>
                 <CaretDown />
