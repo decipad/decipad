@@ -159,13 +159,6 @@ export const DraftFilterForm = ({
     return x.kind === 'column' && tableIds.includes(x.blockId as string);
   });
 
-  const types = Object.fromEntries(
-    columns.map((column) => {
-      const key = column.name;
-      return [key, column.serializedType] as const;
-    })
-  );
-
   const handleSave = useCallback(() => {
     const { filterName, columnId, integrationName, columnName, integrationId } =
       filter;
@@ -238,7 +231,6 @@ export const DraftFilterForm = ({
         // I'm not sure why this has to be here, but according to TS it does.
         throw new Error('Invalid filter type');
     }
-    console.log('newFilter', newFilter);
 
     const filters: Filter[] = filter.id
       ? elementFilters(block).map((f): Filter => {
@@ -315,9 +307,7 @@ export const DraftFilterForm = ({
               <MenuItem
                 key={key}
                 onSelect={() => {
-                  const key = `${varName}.${colName}`;
-                  debugger;
-                  const type = (types[key] as Column).cellType.kind;
+                  const type = result.type.columnTypes[i].kind;
                   return setDraftFilter((dFilter): DraftFilter => {
                     return {
                       ...dFilter,

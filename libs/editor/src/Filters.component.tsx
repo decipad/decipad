@@ -87,10 +87,6 @@ export const Filters = () => {
     notebookMetaData?.getPadById?.myPermissionType === 'ADMIN'
   );
 
-  if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
-  if (isReadOnly) return null;
-  if (!hasIntegrations) return null;
-
   const setFilterValue = useCallback(
     (filter: EditableFilter, value?: string) => {
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
@@ -121,8 +117,12 @@ export const Filters = () => {
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
-    [controller]
+    [controller, filters]
   );
+
+  if (!isFlagEnabled('INTEGRATION_FILTERS')) return null;
+  if (isReadOnly) return null;
+  if (!hasIntegrations) return null;
 
   return (
     <div css={filtersContainer}>
@@ -158,8 +158,8 @@ const FilterView = ({
   filter: EditableFilter;
   notebookId: string;
   isReadOnly: boolean;
-  deleteFilter: (filter: EditableFilter) => void;
-  setFilterValue: (filter: EditableFilter, value?: string) => void;
+  deleteFilter: (_: EditableFilter) => void;
+  setFilterValue: (_: EditableFilter, value?: string) => void;
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
@@ -170,7 +170,7 @@ const FilterView = ({
 
   useEffect(() => {
     setFilterValue(filter, selectedValue);
-  }, [selectedValue]);
+  }, [filter, selectedValue, setFilterValue]);
 
   useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {
