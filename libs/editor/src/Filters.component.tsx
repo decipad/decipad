@@ -14,12 +14,14 @@ import { omit } from 'lodash';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
+import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
 
-const filtersContainer = css({
+const filtersContainer = css(deciOverflowXStyles, {
   maxWidth: '620px',
   margin: '0 auto',
-  paddingTop: '26px',
-  paddingBottom: '26px',
+  marginTop: '26px',
+  marginBottom: '26px',
+  display: 'flex',
 });
 
 const filterWrapper = css(p13Medium, {
