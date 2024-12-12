@@ -62,14 +62,19 @@ const createDataLakeParser = once(() =>
   })
 );
 
-const REFETCH_TIME_MS = 1000 * 5; // 5 seconds
-
 const getErrorFromResponse = async (response: Response) => {
   const responseBody = await response.json();
   return new Boom(responseBody.message, responseBody);
 };
 
-export const useDataLake = (workspaceId: string) => {
+export interface UseDataLakeOptions {
+  staleTimeMs?: number;
+}
+
+export const useDataLake = (
+  workspaceId: string,
+  { staleTimeMs }: UseDataLakeOptions = {}
+) => {
   const queryKey = useMemo(() => ['data-lake', workspaceId], [workspaceId]);
 
   // fetch the data lake
@@ -94,7 +99,7 @@ export const useDataLake = (workspaceId: string) => {
       }
       return createDataLakeParser().parse(await result.json());
     },
-    staleTime: REFETCH_TIME_MS,
+    staleTime: staleTimeMs,
   });
 
   const client = useQueryClient();

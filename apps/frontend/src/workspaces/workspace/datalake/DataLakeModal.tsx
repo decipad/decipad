@@ -13,13 +13,17 @@ interface DataLakeModalProps {
   editConnectionAction: (connection: string) => Promise<unknown>;
 }
 
+const DATA_LAKE_STALE_TIME_MS = 1000 * 5; // 5 seconds
+
 export const DataLakeModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
   newConnectionAction,
   editConnectionAction,
 }) => {
-  const { dataLake, isLoading, error, queryKey } = useDataLake(workspaceId);
+  const { dataLake, isLoading, error, queryKey } = useDataLake(workspaceId, {
+    staleTimeMs: DATA_LAKE_STALE_TIME_MS,
+  });
   const queryClient = useQueryClient();
 
   const { mutateAsync: createDataLake, error: createDataLakeError } =
