@@ -69,6 +69,7 @@ class AirbyteClient implements IAirbyteClient {
       client_secret: airbyteClientSecret,
       grant_type: 'client_credentials',
     });
+    console.warn('tokenRequestBody', tokenRequestBody);
     // get api token
     const response = await fetch(`${airbyteUrl}/api/v1/applications/token`, {
       method: 'POST',
