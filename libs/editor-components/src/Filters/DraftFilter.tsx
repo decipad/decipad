@@ -159,11 +159,13 @@ export const DraftFilterForm = ({
         (key) => computer.getVarBlockId(key) === filter.columnId
       );
       const [integrationName, columnName] = selectedKey?.split('.') ?? [];
-      setDraftFilter((f) => ({
-        ...f,
-        columnName,
-        integrationName,
-      }));
+      setDraftFilter((f) => {
+        return {
+          ...f,
+          columnName,
+          integrationName,
+        };
+      });
 
       filterIdRef.current = filter.id;
     }
@@ -248,7 +250,6 @@ export const DraftFilterForm = ({
         // I'm not sure why this has to be here, but according to TS it does.
         throw new Error('Invalid filter type');
     }
-
     const filters: Filter[] = filter.id
       ? elementFilters(block).map((f): Filter => {
           if (f.id !== filter.id) {
@@ -257,8 +258,6 @@ export const DraftFilterForm = ({
           return newFilter;
         })
       : [...elementFilters(block), newFilter];
-
-    console.log('filters: ', filters);
 
     controller.apply({
       type: 'set_node',

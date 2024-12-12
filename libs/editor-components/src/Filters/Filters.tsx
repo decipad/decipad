@@ -104,18 +104,21 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
   switch (filter.type) {
     case 'string':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'string',
       };
     case 'number':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'number',
       };
     case 'date':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'date',
