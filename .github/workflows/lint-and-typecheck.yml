@@ -68,7 +68,7 @@ jobs:
         run: npx nx affected --target=lint --parallel=2
 
       - name: Typecheck
-        run: yarn typecheck
+        run: rm -rf dist && yarn typecheck
         env:
           NX_CLOUD_AUTH_TOKEN: ${{ secrets.NX_CLOUD_AUTH_TOKEN }}
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
