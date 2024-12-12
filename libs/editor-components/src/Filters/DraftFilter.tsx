@@ -12,6 +12,7 @@ import {
   InputField,
   MenuItem,
 } from '@decipad/ui';
+import { Trash } from 'libs/ui/src/icons';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
   Dispatch,
@@ -60,12 +61,28 @@ export const buttonContainerStyles = css({
   },
 });
 
+const DeleteButtonStyles = css({
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
+  marginLeft: 'auto',
+  marginRight: '8px',
+  padding: '4px',
+  color: cssVar('iconColorDefault'),
+  '&:hover': {
+    color: cssVar('iconColorHeavy'),
+    background: cssVar('backgroundHeavy'),
+    borderRadius: '6px',
+  },
+});
+
 const newFilterStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
   background: cssVar('backgroundDefault'),
-  padding: '12px 8px',
+  padding: '8px',
   borderRadius: '8px',
 });
 
@@ -241,6 +258,8 @@ export const DraftFilterForm = ({
         })
       : [...elementFilters(block), newFilter];
 
+    console.log('filters: ', filters);
+
     controller.apply({
       type: 'set_node',
       path,
@@ -260,6 +279,48 @@ export const DraftFilterForm = ({
 
     closeForm();
   }, [filter, controller, computer.getVarResult$, closeForm]);
+
+  // const handleDelete = useCallback(() => {
+  //   const { filterName, columnId, integrationName, columnName, integrationId } =
+  //     filter;
+
+  //   const integrationEntry = controller.getEntryFromId(integrationId);
+
+  //   assert(integrationEntry != null);
+  //   const [block, path] = integrationEntry;
+  //   if (block.type !== ELEMENT_INTEGRATION) {
+  //     throw new Error('Invalid integration type');
+  //   }
+  //   console.log('elementFilters(block) before: ', elementFilters(block));
+
+  //   const id = filter.id ?? nanoid();
+  //   let newFilter: Filter;
+
+  //   const filters: Filter[] = filter.id
+  //     ? elementFilters(block).filter((f) => f.id !== filter.id)
+  //     : elementFilters(block);
+
+  //   controller.apply({
+  //     type: 'set_node',
+  //     path,
+  //     properties: omit(
+  //       block,
+  //       'children'
+  //     ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
+  //     // Warning: here be yolo types
+  //     newProperties: {
+  //       ...omit(block, 'children'),
+  //       filters: filters as SerializedFilter[],
+
+  //       // You need to update timeOfLastRun for the integration to refresh automatically.
+  //       timeOfLastRun: Date.now().toString(),
+  //     } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+  //   });
+
+  //   console.log('elementFilters(block) after: ', elementFilters(block));
+
+  //   closeForm();
+  // }, [filter, controller, closeForm]);
 
   const noValueSelected = !filter.integrationName || !filter.columnName;
 
@@ -305,7 +366,7 @@ export const DraftFilterForm = ({
 
             return (
               <MenuItem
-                key={key}
+                key={`${i}_${key}`}
                 onSelect={() => {
                   const type = result.type.columnTypes[i].kind;
                   return setDraftFilter((dFilter): DraftFilter => {
@@ -335,6 +396,13 @@ export const DraftFilterForm = ({
         <Button type="text" onClick={closeForm}>
           Cancel
         </Button>
+        <div
+          role="button"
+          css={DeleteButtonStyles}
+          onClick={() => console.log('TBI')}
+        >
+          <Trash />
+        </div>
       </div>
     </div>
   );
