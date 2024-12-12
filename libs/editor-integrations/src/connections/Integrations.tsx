@@ -389,7 +389,9 @@ export const Integrations: FC<IntegrationProps> = (props) => {
   const [search, setSearch] = useState('');
   const [setSidebar] = useNotebookMetaData((s) => [s.setSidebar]);
 
-  const { dataLake } = useDataLake(props.workspaceId);
+  const { dataLake } = useDataLake(props.workspaceId, {
+    staleTimeMs: 1000 * 5,
+  });
 
   const integrations = useMemo(
     () =>
