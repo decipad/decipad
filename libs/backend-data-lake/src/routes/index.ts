@@ -169,6 +169,7 @@ export const routes = (): Route[] => [
       }
 
       const body = await parseBody(req);
+      console.log('/api/datalakes/webhooks/successful-sync body', body);
       await processSuccessfulSyncNotification(body);
       return { ok: true };
     },
