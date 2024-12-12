@@ -1,4 +1,5 @@
 import {
+  findNodePath,
   getNodeString,
   getPreviousNode,
   insertNodes,
@@ -42,8 +43,9 @@ import {
   icons,
 } from '@decipad/ui';
 import { assert } from '@decipad/utils';
-import { isRectangularTable } from '../utils';
+import { getBlockFormulas, isRectangularTable } from '../utils';
 import { ConnectionTable } from './ConnectionTable/ConnectionTable';
+import { nanoid } from 'nanoid';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -152,13 +154,12 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const addFormula = () => {
-    if (path == null) {
-      return;
-    }
+    const path = findNodePath(editor, element);
+    assert(path != null);
 
     const integrationVarName = getNodeString(element.children[0]);
 
-    const id = nanoid();
+    let id = nanoid();
 
     let index = 1;
     let propasedName = 'Column1';
@@ -215,6 +216,11 @@ export const IntegrationBlock: PlateComponent = ({
     !lastRun || isNaN(lastRun) ? null : new Date(lastRun).toLocaleString();
   const isRectangularResult = isRectangularTable(result);
   const displayResult = result != null && !element.hideResult;
+
+  const [, ...formulaChildren] = element.children;
+  const [varName, ...formulas] = Children.toArray(children);
+
+  const columnFormulas = getBlockFormulas(element);
 
   return (
     <DraggableBlock
@@ -277,6 +283,10 @@ export const IntegrationBlock: PlateComponent = ({
               type="static"
               tableResult={result as Result.Result<'table'>}
               hiddenColumns={[]}
+              onAddFormula={addFormula}
+              formulaColumns={columnFormulas}
+              onChangeFormulaName={renameFormula}
+              onDeleteFormula={deleteFormula}
               fullWidth
             />
           ) : (

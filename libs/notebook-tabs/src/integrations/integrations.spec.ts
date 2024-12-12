@@ -8,7 +8,9 @@ import { FIRST_TAB_INDEX } from '../constants';
 import {
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TABLE_COLUMN_FORMULA,
   IntegrationTypes,
+  TableColumnFormulaElement,
 } from '@decipad/editor-types';
 
 describe('Inserting / Updating intergrations', () => {

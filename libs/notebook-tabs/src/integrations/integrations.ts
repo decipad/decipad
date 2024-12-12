@@ -97,10 +97,10 @@ const pushFormulas = async (
         expression
       )
     )
-    .map((node, i) =>
+    .map((astNode, i) =>
       statementToIdentifiedBlock(
         randomIds ? nanoid() : formulaElements[i].id,
-        node
+        astNode
       )
     );
 
@@ -306,3 +306,4 @@ export const createIntegrationManager = (
     },
   };
 };
+

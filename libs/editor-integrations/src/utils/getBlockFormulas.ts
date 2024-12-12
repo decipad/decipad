@@ -13,3 +13,4 @@ export const getBlockFormulas = (
     .map((f, i) => [f.varName, i + 1])
     .filter((varName): varName is [string, number] => varName[0] != null);
 };
+

@@ -23,8 +23,8 @@ export const useTableColumnHeaderOfTableAbove = (
           if (table) {
             assertElementType(table, ELEMENT_TABLE);
             const firstRow = table.children[1];
-            const header = firstRow.children.find((th) => th.id === columnId);
-            return header && getNodeString(header);
+            const th = firstRow.children.find((th) => th.id === columnId);
+            return th && getNodeString(th);
           }
         }
         return undefined;
@@ -33,3 +33,4 @@ export const useTableColumnHeaderOfTableAbove = (
     )
   );
 };
+

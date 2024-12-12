@@ -30,7 +30,13 @@ import {
   serializeType,
   buildResult,
 } from '@decipad/language';
-import { anyMappingToMap, dequal, getDefined, identity } from '@decipad/utils';
+import {
+  anyMappingToMap,
+  assert,
+  dequal,
+  getDefined,
+  identity,
+} from '@decipad/utils';
 import type {
   BlockResult,
   Computer as ComputerInterface,
@@ -1120,3 +1126,4 @@ export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
 
 export const createRemoteComputerClient = getComputer; // for backend build
+
