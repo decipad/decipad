@@ -46,8 +46,8 @@ const processErrorResponse = async (
   errorMessage: string
 ): Promise<Error> => {
   const responseBody = await response.text();
+  console.warn('Airbyte error response', responseBody);
   const responseJson = tryJsonParse(responseBody);
-  console.warn('Airbyte error response', responseJson ?? responseBody);
   if (
     responseJson &&
     typeof responseJson === 'object' &&
@@ -88,6 +88,7 @@ class AirbyteClient implements IAirbyteClient {
     }
 
     if (!response.ok) {
+      console.error('Error fetching token from', tokenUrl, response);
       throw await processErrorResponse(response, 'Failed to get token');
     }
 
