@@ -71,14 +71,21 @@ class AirbyteClient implements IAirbyteClient {
     });
     console.warn('tokenRequestBody', tokenRequestBody);
     // get api token
-    const response = await fetch(`${airbyteUrl}/api/v1/applications/token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        Accept: 'application/json',
-      },
-      body: tokenRequestBody,
-    });
+    const tokenUrl = `${airbyteUrl}/api/v1/applications/token`;
+    let response: Response;
+    try {
+      response = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          Accept: 'application/json',
+        },
+        body: tokenRequestBody,
+      });
+    } catch (error) {
+      console.error('Error fetching token from', tokenUrl, error);
+      throw error;
+    }
 
     if (!response.ok) {
       throw await processErrorResponse(response, 'Failed to get token');
