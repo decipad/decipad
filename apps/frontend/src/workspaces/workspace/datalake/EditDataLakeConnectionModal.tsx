@@ -1,8 +1,5 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  DataLakeEditConnectionModal as DataLakeEditConnectionModalUI,
-  Loading,
-} from '@decipad/ui';
+import { DataLakeEditConnectionModal as DataLakeEditConnectionModalUI } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useParams } from 'react-router-dom';
 import { useDataLake } from '@decipad/editor-integrations';

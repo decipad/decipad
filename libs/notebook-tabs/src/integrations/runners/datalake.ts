@@ -6,6 +6,7 @@ import { fetch } from '@decipad/fetch';
 import { assert } from '@decipad/utils';
 import { type Options, Runner } from './runner';
 import { applyToTemplate } from './utils';
+import { Importer } from '@decipad/compute-backend-js';
 
 type T = 'datalake';
 type O = Omit<IntegrationTypes.DataLakeBlockIntegration, 'type'>;
@@ -32,7 +33,8 @@ export class DataLakeRunner extends Runner<T, O> {
     };
   }
 
-  protected get computerImportType() {
+  protected get computerImportType(): Importer['type'] {
+    // we fake this so that the computer can import the result as a table
     return 'mySql';
   }
 

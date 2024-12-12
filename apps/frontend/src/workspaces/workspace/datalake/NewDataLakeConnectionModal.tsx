@@ -1,8 +1,5 @@
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  DataLakeNewConnectionModal as DataLakeNewConnectionModalUI,
-  Loading,
-} from '@decipad/ui';
+import { DataLakeNewConnectionModal as DataLakeNewConnectionModalUI } from '@decipad/ui';
 import { useToast } from '@decipad/toast';
 import { useParams } from 'react-router-dom';
 import { timeout } from '@decipad/utils';

@@ -14,6 +14,7 @@ import { checkConnection } from '../services/checkConnection';
 import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
 import { queryWorkspace } from '../services/queryWorkspace';
 import tables from '@decipad/tables';
+import { getWorkspaceSchema } from '../services/getWorkspaceSchema';
 
 const workspaces = resource('workspace');
 
