@@ -74,8 +74,6 @@ export const ensureExtractSource = async (
   const source = await findExtractSource(workspaceId, sourceType);
   if (source) {
     if (!dequal(source.connectionConfiguration, configuration)) {
-      console.warn(source);
-      console.warn(`Updating source ${source.sourceId} with new configuration`);
       await updateExtractSource(
         source.sourceId,
         expectedSourceName,

@@ -24,13 +24,9 @@ const massageConnectionConfiguration = (
   );
 };
 
-export const massageSourceDefinition = (source: AirbyteSourceCreation) => {
-  const replacement = {
-    ...source,
-    connectionConfiguration: {
-      ...massageConnectionConfiguration(source.connectionConfiguration),
-    },
-  };
-  console.warn('replacement', replacement);
-  return replacement;
-};
+export const massageSourceDefinition = (source: AirbyteSourceCreation) => ({
+  ...source,
+  connectionConfiguration: {
+    ...massageConnectionConfiguration(source.connectionConfiguration),
+  },
+});

@@ -58,6 +58,7 @@ import { useInitializeResourceUsage } from '../../hooks';
 import { DataLakeModal } from './datalake/DataLakeModal';
 import { NewDataLakeConnectionModal } from './datalake/NewDataLakeConnectionModal';
 import { EditDataLakeConnectionModal } from './datalake/EditDataLakeConnectionModal';
+
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
 

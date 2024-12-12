@@ -56,7 +56,6 @@ export const ActiveDataLake: FC<ActiveDataLakeProps> = ({
   newConnectionAction,
   editConnectionAction,
 }) => {
-  console.log('ActiveDataLake', { connections, availableConnections });
   return (
     <>
       {connections?.length ? (
