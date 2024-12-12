@@ -34,12 +34,17 @@ const borderRadius = 5;
 const filterChild = css({
   background: cssVar('backgroundDefault'),
   padding: '6px 8px',
+  display: 'flex',
+  alignItems: 'center',
 });
 const filterName = css(filterChild, {
   borderBottomLeftRadius: borderRadius,
   borderTopLeftRadius: borderRadius,
 });
-const filterValue = css(filterChild, {});
+const filterValue = css(filterChild, {
+  minWidth: '150px',
+  display: 'block',
+});
 
 const filterDelete = css(filterChild, {
   borderTopRightRadius: borderRadius,
@@ -93,6 +98,17 @@ export const Filters = () => {
 
       assert(integrationEntry != null);
       const [block, path] = integrationEntry;
+
+      const newFilters = filters.map((f) => {
+        if (f.id === filter.id) {
+          return {
+            ...f,
+            value,
+          };
+        }
+        return filter;
+      }) as SerializedFilter[];
+
       controller.apply({
         type: 'set_node',
         path,
@@ -102,15 +118,7 @@ export const Filters = () => {
         ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
         newProperties: {
           ...omit(block, 'children'),
-          filters: filters.map((f) => {
-            if (f.id === filter.id) {
-              return {
-                ...f,
-                value,
-              };
-            }
-            return filter;
-          }) as SerializedFilter[],
+          filters: newFilters,
 
           // You need to update timeOfLastRun for the integration to refresh automatically.
           timeOfLastRun: Date.now().toString(),
@@ -169,10 +177,6 @@ const FilterView = ({
   );
 
   useEffect(() => {
-    setFilterValue(filter, selectedValue);
-  }, [filter, selectedValue, setFilterValue]);
-
-  useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {
       if (column.result.type.kind === 'column') {
         const columnResult = column.result as Result<'column'>;
@@ -207,7 +211,10 @@ const FilterView = ({
                 <MenuItem
                   key={columnValue?.toString()}
                   selected={selectedValue === columnValue} // boolean
-                  onSelect={() => setSelectedValue(columnValue)}
+                  onSelect={() => {
+                    setFilterValue(filter, columnValue);
+                    setSelectedValue(columnValue);
+                  }}
                 >
                   {columnValue?.toString()}
                 </MenuItem>
