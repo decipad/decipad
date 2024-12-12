@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { Service, ServiceConfig } from '@google-cloud/common';
 import { datalake } from '@decipad/backend-config';
-import { dequal, getDefined, once } from '@decipad/utils';
+import { dequal, getDefined, once, timeout } from '@decipad/utils';
 import {
   DataSetWithAccess,
   googleBigQueryAdminClient,
@@ -222,11 +222,24 @@ class IAMRootClient extends Service {
 
   async createServiceAccountPoliciesAndBindings(
     serviceAccount: ServiceAccount,
-    dataSetId: string
+    dataSetId: string,
+    retryCount = 0
   ) {
-    // eslint-disable-next-line no-async-promise-executor
-    await this.ensureDataSetPolicy(serviceAccount, dataSetId);
-    await this.ensureJobCreationAccessPolicy(serviceAccount);
+    try {
+      // eslint-disable-next-line no-async-promise-executor
+      await this.ensureDataSetPolicy(serviceAccount, dataSetId);
+      await this.ensureJobCreationAccessPolicy(serviceAccount);
+    } catch (err) {
+      if (retryCount > 0) {
+        throw err;
+      }
+      await timeout(2000);
+      await this.createServiceAccountPoliciesAndBindings(
+        serviceAccount,
+        dataSetId,
+        retryCount + 1
+      );
+    }
   }
 
   getServiceAccountKeys(
