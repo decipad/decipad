@@ -44,7 +44,7 @@ export interface AirbyteSourceDefinition {
 export interface AirbyteSyncStatus {
   status: string;
   schedule: unknown;
-  lastSyncStartedAt: number;
+  lastSyncStartedAt?: number;
   failure?: {
     failedAt: number;
     failureOrigin: string;

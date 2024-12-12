@@ -12,7 +12,7 @@ export interface DataLakeDataConnection {
   syncStatus?: {
     status: string;
     schedule?: any;
-    lastSyncStartedAt: number;
+    lastSyncStartedAt?: number;
     failure?: {
       failedAt: number;
       failureOrigin: string;

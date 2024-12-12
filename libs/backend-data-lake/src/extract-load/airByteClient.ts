@@ -28,7 +28,7 @@ const createSyncStatusParser = once(() =>
     z.object({
       connectionSyncStatus: z.string(),
       scheduleData: z.unknown(),
-      lastSyncJobCreatedAt: z.number(),
+      lastSyncJobCreatedAt: z.number().optional(),
       failureReason: z
         .object({
           failureOrigin: z.string(),

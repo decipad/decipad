@@ -22,7 +22,9 @@ export const ConnectionSyncStatus: FC<
   NonNullable<DataLakeDataConnection['syncStatus']>
 > = (syncStatus) => {
   const lastSyncDate = useMemo(
-    () => new Date(syncStatus.lastSyncStartedAt * 1000),
+    () =>
+      syncStatus.lastSyncStartedAt != null &&
+      new Date(syncStatus.lastSyncStartedAt * 1000),
     [syncStatus]
   );
   const failedAtDate = useMemo(
@@ -33,9 +35,11 @@ export const ConnectionSyncStatus: FC<
     <Tooltip trigger={<p css={p10Regular}>sync is {syncStatus.status}</p>}>
       <div css={tooltipContentStyles}>
         <p>Status: {syncStatus.status}</p>
-        <p>
-          Latest attempt: started <TimeAgo timestamp={lastSyncDate} />
-        </p>
+        {lastSyncDate && (
+          <p>
+            Latest attempt: started <TimeAgo timestamp={lastSyncDate} />
+          </p>
+        )}
         {syncStatus.failure && (
           <>
             {failedAtDate && (
