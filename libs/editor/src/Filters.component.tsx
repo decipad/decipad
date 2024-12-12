@@ -85,7 +85,7 @@ export const Filters = () => {
   const { addFilter } = useNotebookMetaData(({ addFilter }) => {
     return { addFilter };
   });
-  const { filters, deleteFilter, hasIntegrations } = useFilters(controller);
+  const { filters, resetFilter, hasIntegrations } = useFilters(controller);
   const { notebookId } = useNotebookRoute();
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -150,7 +150,7 @@ export const Filters = () => {
             notebookId={notebookId}
             filter={filter}
             isReadOnly={isReadOnly}
-            deleteFilter={deleteFilter}
+            resetFilter={resetFilter}
             setFilterValue={setFilterValue}
           />
         );
@@ -163,7 +163,7 @@ const FilterView = ({
   filter,
   notebookId,
   isReadOnly,
-  deleteFilter,
+  resetFilter,
   setFilterValue,
 }: {
   filter: EditableFilter;
@@ -226,7 +226,13 @@ const FilterView = ({
           </DropdownField>
         </span>
         {!isReadOnly && (
-          <button css={filterDelete} onClick={() => deleteFilter(filter)}>
+          <button
+            css={filterDelete}
+            onClick={() => {
+              resetFilter(filter);
+              setSelectedValue(undefined);
+            }}
+          >
             <Close />
           </button>
         )}
