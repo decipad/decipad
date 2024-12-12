@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { cssVar } from '../primitives';
-import { slimBlockWidth } from './editor-layout';
+import { scrollbars } from '.';
+import { tableWrapperTransformStyles } from '../modules';
 
 const editorBlockOffset = 30;
 const fullWidthPadding = 60;
@@ -9,17 +10,15 @@ const fullWidthPadding = 60;
 const fullWidthPaddingLeft = fullWidthPadding;
 const fullWidthPaddingRight = fullWidthPadding - editorBlockOffset;
 
-export const fullWidthStyles = css({
-  transform: `translateX(min(
-    ${fullWidthPaddingLeft}px -
-    (
-      ${cssVar('editorWidth')} -
-      ${slimBlockWidth}px
-    ) / 2,
-    0px
-  ))`,
-  minWidth: `calc(
+export const fullWidthStyles = css(
+  scrollbars.deciInsideNotebookOverflowXStyles,
+  tableWrapperTransformStyles,
+  {
+    minWidth: `calc(
     ${cssVar('editorWidth')} -
     ${fullWidthPaddingLeft + fullWidthPaddingRight}px
   )`,
-});
+    paddingRight: '16px',
+  }
+);
+

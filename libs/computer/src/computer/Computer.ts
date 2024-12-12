@@ -31,7 +31,13 @@ import {
   serializeType,
   buildResult,
 } from '@decipad/language';
-import { anyMappingToMap, dequal, getDefined, identity } from '@decipad/utils';
+import {
+  anyMappingToMap,
+  assert,
+  dequal,
+  getDefined,
+  identity,
+} from '@decipad/utils';
 import type {
   BlockResult,
   Computer as ComputerInterface,
@@ -745,95 +751,7 @@ export class Computer implements ComputerInterface {
           let readableTableName = this.getSymbolDefinedInBlock(b.id);
           const blockType = b.result?.type;
           if (b.type === 'computer-result') {
-            if (isTableResult(b.result)) {
-              if (filterForBlockId && b.id !== filterForBlockId) {
-                return [];
-              }
-              // external data results in a single table
-              if (this.latestExternalData.has(b.id)) {
-                const extData = getDefined(this.latestExternalData.get(b.id));
-                if (!isTable(extData.type)) {
-                  return [];
-                }
-                return b.result.type.columnNames.map(
-                  (columnName, columnIndex) => {
-                    const cellType = (extData.type as SerializedTypes.Table)
-                      .columnTypes[columnIndex];
-                    const result = buildResult(
-                      {
-                        kind: 'column',
-                        cellType,
-                        atParentIndex:
-                          cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
-                            ? cellType.atParentIndex
-                            : null,
-                        indexedBy:
-                          cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
-                            ? cellType.indexedBy
-                            : '',
-                      },
-                      (extData.value as Result.Result<'table'>['value'])[
-                        columnIndex
-                      ]
-                    );
-                    const tableName = this.getSymbolDefinedInBlock(b.id);
-                    return {
-                      tableName: tableName ?? 'unnamed',
-                      readableTableName,
-                      columnName,
-                      result,
-                      blockType,
-                    };
-                  }
-                );
-              } else {
-                const statement = this.latestProgram?.asBlockIdMap.get(b.id)
-                  ?.block?.args[0];
-                if (
-                  (statement?.type !== 'table' &&
-                    statement?.type !== 'assign') ||
-                  !b.result?.value ||
-                  !b.result?.type
-                ) {
-                  return [];
-                }
-                const tableName = getIdentifierString(statement.args[0]);
-                return b.result.type.columnNames.map(
-                  (columnName, columnIndex) => {
-                    const cellType = (b.result.type as SerializedTypes.Table)
-                      .columnTypes[columnIndex];
-                    const result = buildResult(
-                      {
-                        kind: 'column',
-                        cellType,
-                        atParentIndex:
-                          cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
-                            ? cellType.atParentIndex
-                            : null,
-                        indexedBy:
-                          cellType.kind === 'column' ||
-                          cellType.kind === 'materialized-column'
-                            ? cellType.indexedBy
-                            : '',
-                      },
-                      (b.result.value as Result.Result<'table'>['value'])[
-                        columnIndex
-                      ]
-                    );
-                    return {
-                      tableName,
-                      readableTableName,
-                      columnName,
-                      result,
-                      blockType,
-                    };
-                  }
-                );
-              }
-            } else if (isColumn(b.result?.type)) {
+            if (isColumn(b.result?.type)) {
               const statement = this.latestProgram?.asBlockIdMap.get(b.id)
                 ?.block?.args[0];
               if (statement?.type !== 'table-column-assign') {
@@ -865,7 +783,6 @@ export class Computer implements ComputerInterface {
 
           return [];
         })
-        .reduce(deduplicateColumnResults, [])
     );
   }
 
@@ -1212,3 +1129,4 @@ export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
 
 export const createRemoteComputerClient = getComputer; // for backend build
+

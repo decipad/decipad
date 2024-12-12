@@ -133,3 +133,4 @@ export const TableStyleContext = createContext<TableStyleContextValue>({
     throw new Error('No way to set hide cell formulas');
   },
 });
+
