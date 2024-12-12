@@ -28,7 +28,9 @@ export type RunnerFactoryParams = {
     }
   | {
       integration: undefined;
-      integrationType: IntegrationTypes.IntegrationBlock['integrationType']['type'];
+      integrationType:
+        | IntegrationTypes.IntegrationBlock['integrationType']['type']
+        | 'datalake';
     }
 );
 

@@ -1,7 +1,7 @@
 import {
   dateSpecificityToWasm,
   DeciType,
-  Importer,
+  Importer as ComputeBackendImporter,
 } from '@decipad/compute-backend-js';
 import { Computer } from '@decipad/computer-interfaces';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
@@ -16,7 +16,9 @@ import {
   TypeObject,
 } from 'libs/editor-types/src/integrations';
 
-type ImporterTypes = Importer['type'];
+export type Importer = ComputeBackendImporter | { type: 'datalake' };
+
+export type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
   name?: string;
   /** Options specific to the WASM-land importer */
@@ -202,8 +204,8 @@ export abstract class Runner<
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
 
-  protected get computerImportType(): ImporterTypes {
-    return this.type;
+  protected get computerImportType(): ComputeBackendImporter['type'] {
+    return this.type as ComputeBackendImporter['type'];
   }
 
   public async import(computer: Computer): Promise<string> {
@@ -252,7 +254,7 @@ export abstract class Runner<
       importer: {
         type: this.computerImportType,
         ...options.importer,
-      } as Importer,
+      } as unknown as ComputeBackendImporter,
 
       importOptions: {
         column_types: Object.fromEntries(
