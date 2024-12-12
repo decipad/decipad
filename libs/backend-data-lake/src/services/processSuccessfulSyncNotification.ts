@@ -27,6 +27,11 @@ export const processSuccessfulSyncNotification = async (
 
   console.warn('processSuccessfulSyncNotification', connection);
 
+  if (connection.name === 'Connection') {
+    // Webhook test connection
+    return;
+  }
+
   const [workspaceId, provider] = parseConnectionName(connection.name);
   const { realm } = getExtractSourceDef(getSource(provider));
 
