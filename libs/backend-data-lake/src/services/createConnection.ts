@@ -50,7 +50,7 @@ export const createConnection = async (
   );
   const destinationId = await ensureLoadDestination(workspaceId);
   await ensureConnection(workspaceId, sourceType, sourceId, destinationId);
-  data.datalakes.withLock(lakeId, (dataLake) => {
+  await data.datalakes.withLock(lakeId, (dataLake) => {
     if (!dataLake) {
       throw notFound('Data lake not found');
     }

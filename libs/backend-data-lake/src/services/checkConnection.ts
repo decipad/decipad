@@ -11,5 +11,5 @@ export const checkConnection = async (
   if (!connection) {
     throw notFound('Connection not found');
   }
-  await checkConnectionHealth(connection);
+  return checkConnectionHealth(connection);
 };

@@ -24,7 +24,6 @@ const enrichConnection = async (
 ): Promise<EnrichedDataLakeDataConnection> => {
   const sourceDef = getExtractSourceDef(connection.source);
   const extractSource = await findExtractSource(workspaceId, connection.source);
-  console.log('connection', connection);
   const extractLoadConnection = await findConnection(
     workspaceId,
     connection.source
