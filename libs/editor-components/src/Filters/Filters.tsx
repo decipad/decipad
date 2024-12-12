@@ -108,6 +108,7 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'string',
+        integrationId: filter.integrationId,
       };
     case 'number':
       return {
@@ -115,6 +116,7 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'number',
+        integrationId: filter.integrationId,
       };
     case 'date':
       return {
@@ -122,6 +124,7 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'date',
+        integrationId: filter.integrationId,
       };
   }
 };
