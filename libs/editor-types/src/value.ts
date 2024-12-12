@@ -191,6 +191,7 @@ export interface TableData {
 export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
   columnId: string;
+  varName?: string;
   children: (PlainText | SmartRefElement)[];
 }
 
@@ -925,3 +926,4 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_MATH,
   ELEMENT_LIVE_CONNECTION,
 ];
+
