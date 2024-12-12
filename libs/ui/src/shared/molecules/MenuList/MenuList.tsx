@@ -165,7 +165,7 @@ const TriggerItem: FC<{
             svg: { width: '16px', height: '16px' },
           }}
         >
-          {children} {open ? <CaretDown /> : <CaretUp />}
+          {children} {open ? <CaretUp /> : <CaretDown />}
         </div>
       </TriggerElement>
     );

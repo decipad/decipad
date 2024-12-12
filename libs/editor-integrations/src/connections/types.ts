@@ -30,6 +30,8 @@ export interface ConnectionProps {
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 
+  formulaColumns: Array<[string, number]>;
+
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
 }
@@ -60,3 +62,4 @@ export type ConcreteIntegrationProps = IntegrationProps & {
   connectionType: ImportElementSource;
   existingDataset: Dataset | undefined;
 };
+

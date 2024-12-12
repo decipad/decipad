@@ -26,7 +26,8 @@ import { useComputer } from './useComputer';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockIds: Array<string | undefined> = [],
-  defaultVarName = generateVarName()
+  defaultVarName = generateVarName(),
+  enabled?: boolean
 ): string | undefined {
   const editor = useMyEditorRef();
   const computer = useComputer();
@@ -38,6 +39,9 @@ export function useEnsureValidVariableName(
   useSlateOnBlur(
     computer,
     useCallback(() => {
+      if (!enabled) {
+        return;
+      }
       const path = findNodePath(editor, element);
       const currentVarName = getNodeString(element);
 
@@ -72,6 +76,7 @@ export function useEnsureValidVariableName(
       computer,
       validationMessage$,
       defaultVarName,
+      enabled,
     ])
   );
 
@@ -140,3 +145,4 @@ function useSlateOnBlur(computer: Computer, onBlur: () => void) {
     }
   }, [selected, onBlur, computer]);
 }
+
