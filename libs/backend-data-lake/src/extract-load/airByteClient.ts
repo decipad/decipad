@@ -176,7 +176,7 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   getWorkspaceId() {
-    return '93f0b27d-38bb-4375-b505-56df98931944';
+    return datalakeConfig().airbyteWorkspaceId;
   }
 
   async createSource(source: AirbyteSourceCreation) {
