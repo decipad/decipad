@@ -2,13 +2,13 @@ import { FC, useCallback, useState } from 'react';
 import { Remark } from 'react-remark';
 import { css } from '@emotion/react';
 import { z } from 'zod';
+import { once } from '@decipad/utils';
 import type { DataLakePossibleDataConnection } from '../DataLakeModal/ActiveDataLake';
 import { Modal } from '../../../shared/molecules/Modal/Modal';
 import { JSONSchemaForm } from '../../../shared/organisms/JSONSchemaForm/JSONSchemaForm';
 import { Button } from '../../../shared/atoms/Button/Button';
 import { cssVar } from '../../../primitives';
-import { once } from '@decipad/utils';
-import { Loading } from '../../../shared/atoms/Loading/Loading';
+import { LoadingIndicator } from '../../../shared/templates/LoadingIndicator/LoadingIndicator';
 
 export interface EditDataLakeConnectionProps {
   connection?: DataLakePossibleDataConnection;
@@ -57,12 +57,12 @@ export const DataLakeEditConnectionModal: FC<EditDataLakeConnectionProps> = ({
   );
   return (
     <Modal
-      title={`Edit ${connection?.displayName} connection`}
+      title={`Edit ${connection?.displayName ?? ''} connection`}
       defaultOpen={true}
       onClose={closeAction}
     >
       {!connection ? (
-        <Loading />
+        <LoadingIndicator />
       ) : (
         <>
           <Remark>{connection.configInstructionsMarkdown}</Remark>

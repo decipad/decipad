@@ -1,8 +1,8 @@
 import { FC } from 'react';
 
 import { ActiveDataLake, ActiveDataLakeProps } from './ActiveDataLake';
-import { Loading } from '../../../shared';
 import { p8Regular } from '../../../primitives';
+import { LoadingIndicator } from '../../../shared/templates/LoadingIndicator/LoadingIndicator';
 
 export interface DataLakeProps extends ActiveDataLakeProps {}
 
@@ -11,7 +11,7 @@ export const DataLake: FC<ActiveDataLakeProps> = (props) => {
     return <ActiveDataLake {...props} />;
   }
   if (props.dataLake.state === 'pending') {
-    return <Loading />;
+    return <LoadingIndicator />;
   }
   return (
     <p css={p8Regular}>
