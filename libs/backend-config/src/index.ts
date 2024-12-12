@@ -173,6 +173,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_CLIENT_SECRET);
     case 'DATALAKE_AIRBYTE_URL':
       return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_URL);
+    case 'DATALAKE_AIRBYTE_WORKSPACE_ID':
+      return valueOrDefault(name, process.env.DATALAKE_AIRBYTE_WORKSPACE_ID);
   }
 }
 
@@ -452,6 +454,7 @@ export const datalake = once(() => {
       airbyteClientId: env('DATALAKE_AIRBYTE_CLIENT_ID'),
       airbyteClientSecret: env('DATALAKE_AIRBYTE_CLIENT_SECRET'),
       airbyteUrl: env('DATALAKE_AIRBYTE_URL'),
+      airbyteWorkspaceId: env('DATALAKE_AIRBYTE_WORKSPACE_ID'),
     };
   } catch (err) {
     // eslint-disable-next-line no-console

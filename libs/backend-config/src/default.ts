@@ -93,6 +93,7 @@ const defaultEnvValues = {
   DATALAKE_AIRBYTE_CLIENT_ID: '',
   DATALAKE_AIRBYTE_CLIENT_SECRET: '',
   DATALAKE_AIRBYTE_URL: 'http://localhost:8000',
+  DATALAKE_AIRBYTE_WORKSPACE_ID: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

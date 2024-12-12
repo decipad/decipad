@@ -142,6 +142,7 @@ jobs:
           DATALAKE_AIRBYTE_CLIENT_ID: '${{vars.DEV_DATALAKE_AIRBYTE_CLIENT_ID}}'
           DATALAKE_AIRBYTE_CLIENT_SECRET: '${{secrets.DEV_DATALAKE_AIRBYTE_CLIENT_SECRET}}'
           DATALAKE_AIRBYTE_URL: '${{vars.DEV_DATALAKE_AIRBYTE_URL}}'
+          DATALAKE_AIRBYTE_WORKSPACE_ID: '${{vars.DEV_DATALAKE_AIRBYTE_WORKSPACE_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistan/*t,@decipad/backend-code-assistant,@decipad/notebook-open-api,@decipad/backend-notebook,@decipad/backend-search'
         run: |
           export SAM_BUCKET="decipad-dev-backend-sam"
