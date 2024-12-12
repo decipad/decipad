@@ -20,7 +20,8 @@ const filtersContainer = css(deciOverflowXStyles, {
   maxWidth: '620px',
   margin: '0 auto',
   marginTop: '26px',
-  marginBottom: '26px',
+  marginBottom: '24px',
+  paddingBottom: '2px',
   display: 'flex',
 });
 
