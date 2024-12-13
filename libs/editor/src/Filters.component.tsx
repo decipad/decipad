@@ -143,10 +143,10 @@ export const Filters = () => {
           <span>Add filter</span>
         </button>
       )}
-      {filters?.map((filter, i) => {
+      {filters?.map((filter) => {
         return (
           <FilterView
-            key={`${i}_${filter.filterName}-${filter.columnId}`}
+            key={`${filter.filterName}-${filter.columnId}`}
             notebookId={notebookId}
             filter={filter}
             isReadOnly={isReadOnly}
