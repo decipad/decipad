@@ -120,7 +120,10 @@ const useNamesDefined = ({
     useCallback(
       (names) => {
         if (!enabled) return [];
-        return names.filter((name) => name.kind !== 'type-error');
+        return names.filter(
+          (name) =>
+            name.kind !== 'type-error' && !name.serializedType.isRawDataColumn
+        );
       },
       [enabled]
     )
