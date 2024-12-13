@@ -180,7 +180,7 @@ export const DashboardSidebar = ({
         activeWorkspace={activeWorkspace}
         showAdminSettings={showAdminSettings}
         showArchive={showArchive}
-        showDataLakeSettings={showAdminSettings}
+        showDataLakeSettings={showAdminSettings && isFlagEnabled('DATA_LAKE')}
       />
       <Styled.Separator />
       <WorkspaceAccount />
