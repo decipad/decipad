@@ -217,32 +217,50 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   const { tableResult, hiddenColumns } = props;
   const [page, setPage] = useState(1);
 
+  const filteredTableResult = useMemo(() => {
+    return {
+      ...tableResult,
+      value: tableResult.value.filter((_, i) => {
+        return !tableResult.type.columnTypes[i]?.isRawDataColumn;
+      }),
+      type: {
+        ...tableResult.type,
+        columnNames: tableResult.type.columnNames.filter((_, i) => {
+          return !tableResult.type.columnTypes[i]?.isRawDataColumn;
+        }),
+        columnTypes: tableResult.type.columnTypes.filter(
+          ({ isRawDataColumn }) => !isRawDataColumn
+        ),
+      },
+    };
+  }, [tableResult]);
+
   const htmlRows = useResolved(
     useMemo(async () => {
       const rows = await Promise.all(
-        tableResult.value.map((column) =>
+        filteredTableResult.value.map((column) =>
           all(column((page - 1) * PAGE_SIZE, page * PAGE_SIZE))
         )
       );
 
-      return getHtmlRows(tableResult, rows);
-    }, [page, tableResult])
+      return getHtmlRows(filteredTableResult, rows);
+    }, [page, filteredTableResult])
   );
 
   const rowCount = useResolved(
     useMemo(async () => {
-      if (tableResult.type.rowCount != null) {
-        return tableResult.type.rowCount;
+      if (filteredTableResult.type.rowCount != null) {
+        return filteredTableResult.type.rowCount;
       }
 
-      if (tableResult.value.length === 0) {
+      if (filteredTableResult.value.length === 0) {
         return undefined;
       }
 
-      const firstColumn = tableResult.value[0];
+      const firstColumn = filteredTableResult.value[0];
 
       return count(firstColumn());
-    }, [tableResult.type.rowCount, tableResult.value])
+    }, [filteredTableResult.type.rowCount, filteredTableResult.value])
   );
 
   if (htmlRows == null || rowCount == null) {
@@ -252,24 +270,28 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   return (
     <TableWrapper>
       <StyledTable contentEditable={false}>
-        <TableHeader {...props} />
+        <TableHeader {...{ ...props, tableResult: filteredTableResult }} />
         <tbody>
           {htmlRows.map((row, i) => (
             <tr key={i}>
-              {row.map((cell, j) => (
-                <td
-                  key={j}
-                  data-hidden={hiddenColumns.some((c) => c === cell.columnName)}
-                >
-                  {cell.content}
-                </td>
-              ))}
+              {row.map((cell, j) => {
+                return (
+                  <td
+                    key={j}
+                    data-hidden={hiddenColumns.some(
+                      (c) => c === cell.columnName
+                    )}
+                  >
+                    {cell.content}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
         <StyledFooter>
           <tr>
-            <td colSpan={tableResult.value.length}>
+            <td colSpan={filteredTableResult.value.length}>
               <div>
                 <PaginationControl
                   startAt={1}
