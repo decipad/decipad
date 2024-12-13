@@ -25,6 +25,12 @@ const EmptyDataSetStyled = styled.div({
   justifyContent: 'center',
   alignItems: 'center',
 
+  borderRadius: '16px',
+  border: `1px solid ${cssVar('borderDefault')}`,
+  '&[data-panel-size="0.0"]': {
+    border: 'none',
+  },
+
   'div:first-child': {
     width: '40px',
     height: '40px',
