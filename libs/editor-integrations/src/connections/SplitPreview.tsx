@@ -37,7 +37,7 @@ export const SplitPreview: FC<SplitPreviewProps> = ({ conn, children }) => {
       </Panel>
       <PanelResizeHandle css={PanelResizeHandleStyle} />
       <Panel
-        css={PanelStyle}
+        css={PanelStyleNoBorder}
         collapsible
         minSize={20}
         ref={previewPanel}
@@ -96,14 +96,16 @@ const PanelContainer = styled.div(deciOverflowStyles, {
   display: 'flex',
   width: '100%',
   height: '100%',
-  '& > *, & > * > *': {
-    margin: 'auto',
-  },
+  //'& > *, & > * > *': {
+  //  margin: 'auto',
+  //},
 });
-const PanelStyle = css({
+const PanelStyleNoBorder = css({
   display: 'flex',
   flexDirection: 'column',
   position: 'relative',
+});
+const PanelStyle = css(PanelStyleNoBorder, {
   borderRadius: '16px',
   border: `1px solid ${cssVar('borderDefault')}`,
   '&[data-panel-size="0.0"]': {
