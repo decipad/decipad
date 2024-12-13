@@ -171,8 +171,6 @@ export const DraftFilterForm = ({
     }
   }, [filter, tableResults, filterIdRef, computer, setDraftFilter]);
 
-  const tableIds = tableResults.map(({ id }) => id);
-
   const handleSave = useCallback(() => {
     const { filterName, columnId, integrationName, columnName, integrationId } =
       filter;
