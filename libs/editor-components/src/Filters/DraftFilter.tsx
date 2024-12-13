@@ -173,11 +173,6 @@ export const DraftFilterForm = ({
 
   const tableIds = tableResults.map(({ id }) => id);
 
-  // TODO: Doesn't find anything unless integrations are refreshed on page load :/
-  const columns = computer.getNamesDefined$.use().filter((x) => {
-    return x.kind === 'column' && tableIds.includes(x.blockId as string);
-  });
-
   const handleSave = useCallback(() => {
     const { filterName, columnId, integrationName, columnName, integrationId } =
       filter;
