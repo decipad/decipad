@@ -95,7 +95,7 @@ const PanelResizeHandleStyle = css({
   },
   '&:hover::after': {
     transform: 'scale(1.2)',
-  }
+  },
 });
 const PanelContainer = styled.div(deciOverflowStyles, {
   display: 'flex',
