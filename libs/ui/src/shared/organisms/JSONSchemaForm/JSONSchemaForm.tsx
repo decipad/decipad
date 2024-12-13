@@ -1,9 +1,9 @@
+import { FC, FormEvent, PropsWithChildren, useCallback } from 'react';
 import { css } from '@emotion/react';
 import Form from '@rjsf/core';
 import { RJSFValidationError } from '@rjsf/utils';
 import validator from '@rjsf/validator-ajv8';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { FC, FormEvent, PropsWithChildren, useCallback } from 'react';
+import { cssVar, p13Medium } from '../../../primitives';
 
 export interface JSONSchemaFormProps {
   readonly schema: object;
@@ -11,6 +11,15 @@ export interface JSONSchemaFormProps {
   readonly onSubmit: (data: unknown) => void;
   readonly onError?: (errors: Array<RJSFValidationError>) => void;
 }
+
+const inputStyles = css(p13Medium, {
+  ':focus-within': {},
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  background: cssVar('backgroundMain'),
+  borderRadius: '6px',
+  padding: '6px 10px',
+  width: '100%',
+});
 
 const formStyles = css({
   form: {
@@ -28,6 +37,9 @@ const formStyles = css({
         fontSize: '0.65rem',
       },
     },
+    input: inputStyles,
+    select: inputStyles,
+    option: inputStyles,
   },
 });
 
