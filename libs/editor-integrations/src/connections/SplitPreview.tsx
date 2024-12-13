@@ -88,9 +88,14 @@ const PanelResizeHandleStyle = css({
     maxHeight: '5em',
     height: '100%',
     width: '4px',
+    borderRadius: '4px',
     margin: '0 4px',
-    background: cssVar('borderDefault'),
+    background: cssVar('iconBackground'),
+    transition: 'transform 0.2s',
   },
+  '&:hover::after': {
+    transform: 'scale(1.2)',
+  }
 });
 const PanelContainer = styled.div(deciOverflowStyles, {
   display: 'flex',
