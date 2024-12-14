@@ -38,6 +38,30 @@ const protectWorkspace = async (
   return workspaceId;
 };
 
+const protectNotebook = async (
+  user: User | undefined,
+  notebookId: unknown,
+  minimumPermissionType: PermissionType = 'READ'
+): Promise<[notebookId: string, workspaceId: string]> => {
+  if (!user) {
+    throw unauthorized('Unauthorized');
+  }
+  if (typeof notebookId !== 'string') {
+    throw badRequest('Invalid notebookId');
+  }
+  const data = await tables();
+  const notebook = await data.pads.get({ id: notebookId });
+  if (!notebook) {
+    throw notFound('Notebook not found');
+  }
+  const workspaceId = notebook.workspace_id;
+  if (!workspaceId) {
+    throw badRequest('Notebook has no workspace');
+  }
+  await protectWorkspace(user, workspaceId, minimumPermissionType);
+  return [notebookId, workspaceId];
+};
+
 export const routes = (): Route[] => [
   {
     method: 'GET',
@@ -103,19 +127,8 @@ export const routes = (): Route[] => [
     handler: async (req, user) => {
       const requestBody = await parseBody(req);
       const { notebookId } = requestBody;
-      if (typeof notebookId !== 'string') {
-        throw badRequest('Invalid notebookId');
-      }
-      const data = await tables();
-      const notebook = await data.pads.get({ id: notebookId });
-      if (!notebook) {
-        throw notFound('Notebook not found');
-      }
-      const workspaceId = notebook.workspace_id;
-      if (!workspaceId) {
-        throw badRequest('Notebook has no workspace');
-      }
-      await protectWorkspace(user, workspaceId, 'READ');
+
+      const [, workspaceId] = await protectNotebook(user, notebookId, 'READ');
       return queryWorkspace(workspaceId, requestBody);
     },
   },
@@ -131,25 +144,19 @@ export const routes = (): Route[] => [
         throw badRequest('Invalid sourceType');
       }
       await protectWorkspace(user, workspaceId, 'ADMIN');
-
       await checkConnection(workspaceId, getSource(sourceType));
-
       return { ok: true };
     },
   },
   {
     method: 'GET',
-    path: '/api/datalakes/:workspaceId/schema',
-    handler: async (_, user, params) => {
-      const { workspaceId } = params;
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
+    path: '/api/datalakes/schema',
+    handler: async (req, user) => {
+      const { notebookId } = req.queryStringParameters ?? {};
+      if (typeof notebookId !== 'string') {
+        throw badRequest('Invalid notebookId');
       }
-      if (typeof workspaceId !== 'string') {
-        throw badRequest('Invalid workspaceId');
-      }
-      await protectWorkspace(user, workspaceId, 'READ');
-
+      const [, workspaceId] = await protectNotebook(user, notebookId, 'READ');
       return getWorkspaceSchema(workspaceId);
     },
   },

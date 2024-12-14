@@ -1,10 +1,16 @@
+import { JSONSchema7TypeName as JSONSchemaTypeName } from 'json-schema';
 import { DataRealm, DataSource } from '../../types';
+
+export type AugmentedJSONSchemaTypeName = JSONSchemaTypeName | 'timestamp';
 
 export type TargetColumn = {
   name: string;
-  type: string;
+  type: AugmentedJSONSchemaTypeName;
   isNullable: boolean;
   description: string;
+  items?: {
+    type: AugmentedJSONSchemaTypeName;
+  };
 };
 
 export type TargetTable = {

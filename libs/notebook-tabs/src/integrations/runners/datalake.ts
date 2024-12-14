@@ -4,9 +4,10 @@ import { getVariablesFromComputer } from '@decipad/computer-utils';
 import type { Computer } from '@decipad/computer';
 import { fetch } from '@decipad/fetch';
 import { assert } from '@decipad/utils';
+import { Importer } from '@decipad/compute-backend-js';
 import { type Options, Runner } from './runner';
 import { applyToTemplate } from './utils';
-import { Importer } from '@decipad/compute-backend-js';
+import { JSONSchema7 as JSONSchema } from 'json-schema';
 
 type T = 'datalake';
 type O = Omit<IntegrationTypes.DataLakeBlockIntegration, 'type'>;
@@ -62,5 +63,17 @@ export class DataLakeRunner extends Runner<T, O> {
     }
 
     return res.arrayBuffer().then((arr) => new Uint8Array(arr));
+  }
+
+  protected async fetchSchema(): Promise<JSONSchema | undefined> {
+    const res = await fetch(`/api/datalakes/schema?notebookId=${this.padId}`, {
+      method: 'GET',
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch schema - ${res.statusText}`);
+    }
+
+    return res.json();
   }
 }

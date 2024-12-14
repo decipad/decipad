@@ -10,7 +10,8 @@ import { Filter, SimpleTableCellType } from '@decipad/editor-types';
 import { astNode, hydrateType } from '@decipad/remote-computer';
 import { Unknown } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
-import {
+import type { JSONSchema7 as JSONSchema } from 'json-schema';
+import type {
   IntegrationTypes,
   TypeMap,
   TypeObject,
@@ -203,6 +204,10 @@ export abstract class Runner<
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
+
+  protected async fetchSchema(): Promise<JSONSchema | undefined> {
+    return undefined;
+  }
 
   protected get computerImportType(): ComputeBackendImporter['type'] {
     return this.type as ComputeBackendImporter['type'];

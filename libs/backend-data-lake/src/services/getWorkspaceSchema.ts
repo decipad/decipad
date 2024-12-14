@@ -1,31 +1,46 @@
+import { notFound } from '@hapi/boom';
+import { JSONSchema7 as JSONSchema } from 'json-schema';
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
-import { notFound } from '@hapi/boom';
 import { getSourceTransform } from '../transforms/sources/getSourceTransform';
+import { TargetColumn, TargetTable } from '../transforms/sources/types';
 
-export type ColumnSchema = {
-  name: string;
-  type: string;
-  description: string;
+const columnToSchema = (column: TargetColumn): JSONSchema => {
+  switch (column.type) {
+    case 'timestamp':
+      return {
+        type: 'string',
+        format: 'date-time',
+      };
+    default:
+      return {
+        type: column.type,
+        description: column.description,
+      };
+  }
 };
 
-export type TableSchema = {
-  name: string;
-  columns: Array<ColumnSchema>;
-};
-
-export type RealmSchema = {
-  name: string;
-  tables: Array<TableSchema>;
-};
-
-export type WorkspaceSchema = {
-  realms: Array<RealmSchema>;
+const tablesToSchema = (tableDescriptions: Array<TargetTable>): JSONSchema => {
+  return {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: Object.fromEntries(
+        tableDescriptions.map((t) => [
+          t.tableName,
+          {
+            type: 'array',
+            items: t.columns.map(columnToSchema),
+          },
+        ])
+      ),
+    },
+  };
 };
 
 export const getWorkspaceSchema = async (
   workspaceId: string
-): Promise<WorkspaceSchema> => {
+): Promise<JSONSchema> => {
   const lake = await (
     await tables()
   ).datalakes.get({ id: dataLakeId(workspaceId) });
@@ -35,15 +50,15 @@ export const getWorkspaceSchema = async (
   const { connections = [] } = lake;
 
   return {
-    realms: connections.map((c) => {
-      const sourceTransform = getSourceTransform(c.source);
-      return {
-        name: sourceTransform.realm,
-        tables: sourceTransform.targetTables.map((t) => ({
-          name: t.tableName,
-          columns: t.columns,
-        })),
-      };
-    }),
+    type: 'object',
+    properties: Object.fromEntries(
+      connections.map((c) => {
+        const sourceTransform = getSourceTransform(c.source);
+        return [
+          sourceTransform.realm,
+          tablesToSchema(sourceTransform.targetTables),
+        ];
+      })
+    ),
   };
 };
