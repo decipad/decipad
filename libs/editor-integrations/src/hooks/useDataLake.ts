@@ -157,9 +157,7 @@ export const useDataLake = (
           }
         );
         if (!result.ok) {
-          const response = await getErrorFromResponse(result);
-          setCheckDataLakeConnectionError(response);
-          throw response;
+          throw await getErrorFromResponse(result);
         }
       } catch (err) {
         setCheckDataLakeConnectionError(err as Error);

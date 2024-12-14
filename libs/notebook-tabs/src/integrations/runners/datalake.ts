@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import { JSONSchema7 as JSONSchema } from 'json-schema';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { getVariablesFromComputer } from '@decipad/computer-utils';
 import type { Computer } from '@decipad/computer';
@@ -7,7 +8,6 @@ import { assert } from '@decipad/utils';
 import { Importer } from '@decipad/compute-backend-js';
 import { type Options, Runner } from './runner';
 import { applyToTemplate } from './utils';
-import { JSONSchema7 as JSONSchema } from 'json-schema';
 
 type T = 'datalake';
 type O = Omit<IntegrationTypes.DataLakeBlockIntegration, 'type'>;
