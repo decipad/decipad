@@ -1,4 +1,4 @@
-import { JSONSchema7TypeName as JSONSchemaTypeName } from 'json-schema';
+import type { JSONSchema7TypeName as JSONSchemaTypeName } from 'json-schema';
 import { DataRealm, DataSource } from '../../types';
 
 export type AugmentedJSONSchemaTypeName = JSONSchemaTypeName | 'timestamp';

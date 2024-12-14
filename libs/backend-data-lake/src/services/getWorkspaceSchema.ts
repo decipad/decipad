@@ -1,5 +1,5 @@
 import { notFound } from '@hapi/boom';
-import { JSONSchema7 as JSONSchema } from 'json-schema';
+import type { JSONSchema7 as JSONSchema } from 'json-schema';
 import tables from '@decipad/tables';
 import { dataLakeId } from '../utils/dataLakeId';
 import { getSourceTransform } from '../transforms/sources/getSourceTransform';
