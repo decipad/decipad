@@ -552,12 +552,6 @@ export const hubspot: SourceTransform = {
           description: 'The total revenue of the company',
         },
         {
-          name: 'NumberOfEmployees',
-          type: 'number',
-          isNullable: true,
-          description: 'The number of employees at the company',
-        },
-        {
           name: 'TotalMoneyRaised',
           type: 'number',
           isNullable: true,

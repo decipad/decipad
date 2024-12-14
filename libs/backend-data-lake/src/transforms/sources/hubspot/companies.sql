@@ -11,7 +11,6 @@ SELECT
   properties_numberofemployees as NumEmployees,
   properties_annualrevenue as AnnualRevenue,
   properties_total_revenue as TotalRevenue,
-  properties_numberofemployees as NumberOfEmployees,
   properties_total_money_raised as TotalMoneyRaised,
 
   properties_lifecyclestage as LifecycleStage,
