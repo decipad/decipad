@@ -157,11 +157,15 @@ export const TableResult: FC<TableResultProps> = ({
         isLiveResult={isLiveResult}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
-            {type.columnNames?.map((columnName, index) =>
-              isLiveResult ? (
+            {type.columnNames?.map((columnName, index) => {
+              const columnType = type.columnTypes[index];
+              if (columnType?.isRawDataColumn) {
+                return <></>;
+              }
+              return isLiveResult ? (
                 <TableColumnHeader
                   key={index}
-                  type={toTableHeaderType(type.columnTypes[index])}
+                  type={columnType}
                   isFirst={index === 0}
                   isLiveResult={!isResultPreview}
                   isForImportedColumn={isLiveResult}
@@ -170,26 +174,23 @@ export const TableResult: FC<TableResultProps> = ({
                       ? undefined
                       : () => onHideColumn(columnName)
                   }
-                  onChangeColumnType={(columnType) =>
-                    onChangeColumnType?.(
-                      index,
-                      columnType as SimpleTableCellType
-                    )
+                  onChangeColumnType={(colType) =>
+                    onChangeColumnType?.(index, colType as SimpleTableCellType)
                   }
                 >
                   {columnName}
                 </TableColumnHeader>
               ) : (
                 <TableHeader
-                  type={toTableHeaderType(type.columnTypes[index])}
+                  type={toTableHeaderType(columnType)}
                   key={index}
                   isEditable={false}
                   showIcon={isLiveResult}
                 >
                   {columnName}
                 </TableHeader>
-              )
-            )}
+              );
+            })}
           </TableHeaderRow>
         }
         body={
@@ -208,27 +209,34 @@ export const TableResult: FC<TableResultProps> = ({
                   {isLiveResult && rowIndex > 0 && (
                     <th css={liveTableEmptyCellStyles}></th>
                   )}
-                  {materializedValuesForPage.map((column, colIndex) => (
-                    <TableResultCell
-                      key={colIndex}
-                      cellValue={column[rowIndex]}
-                      colIndex={colIndex}
-                      isLiveResult={isLiveResult}
-                      allowsForLookup={allowsForLookup}
-                      onDragStartCell={onDragStartCell}
-                      onDragEnd={onDragEnd}
-                      tableType={type}
-                      columnName={type.columnNames[colIndex]}
-                      columnType={type.columnTypes[colIndex]}
-                      value={
-                        materializedValuesForPage?.[0][rowIndex]?.toString() ??
-                        ''
-                      }
-                      meta={meta}
-                      element={element}
-                      tooltip={tooltip}
-                    />
-                  ))}
+                  {materializedValuesForPage.map((column, colIndex) => {
+                    const columnType = type.columnTypes[colIndex];
+                    if (columnType?.isRawDataColumn) {
+                      return <></>;
+                    }
+                    return (
+                      <TableResultCell
+                        key={colIndex}
+                        cellValue={column[rowIndex]}
+                        colIndex={colIndex}
+                        isLiveResult={isLiveResult}
+                        allowsForLookup={allowsForLookup}
+                        onDragStartCell={onDragStartCell}
+                        onDragEnd={onDragEnd}
+                        tableType={type}
+                        columnName={type.columnNames[colIndex]}
+                        columnType={columnType}
+                        value={
+                          materializedValuesForPage?.[0][
+                            rowIndex
+                          ]?.toString() ?? ''
+                        }
+                        meta={meta}
+                        element={element}
+                        tooltip={tooltip}
+                      />
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (

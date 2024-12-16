@@ -166,6 +166,7 @@ const computeStatement = async (
     interimValueStack,
     interimTypeStack
   );
+
   const result = toUserlandResult(resultWithAbstractRefs, computer);
   return [result, value, type];
 };

@@ -172,6 +172,7 @@ export async function inferTableColumn(
       if (cellCount != null) {
         t.cellCount = cellCount;
       }
+      t.isRawDataColumn = columnAst.args[5];
     });
   }
 

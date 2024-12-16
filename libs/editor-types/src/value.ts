@@ -113,20 +113,22 @@ export type Filter = {
 } & (
   | {
       type: 'string';
-      value: string;
+      value?: string;
     }
   | {
       type: 'number';
-      value: DeciNumber;
+      value?: DeciNumber;
     }
   | {
       type: 'date';
-      value: {
+      value?: {
         time: number;
         specificity: Time.Specificity;
       };
     }
 );
+
+export type FilterWithValue = Required<Filter>;
 
 export type SeriesType = 'date' | 'number';
 

@@ -79,7 +79,31 @@ export async function pushExtraData(
       artificiallyDerivedFrom: [blockId],
     };
 
+    const rawColumnProgramBlock: ProgramBlock = {
+      type: 'identified-block',
+      id: `raw-${columnId}`,
+      block: {
+        id: `raw-${columnId}`,
+        type: 'block',
+        args: [
+          astNode(
+            'table-column-assign',
+            astNode('tablepartialdef', variableName),
+            astNode('coldef', `raw-${columnName}`),
+            astNode('externalref', columnId),
+            undefined,
+            rowCount,
+            true
+          ),
+        ],
+      },
+      definesTableColumn: [variableName, `raw-${columnName}`],
+      isArtificial: true,
+      artificiallyDerivedFrom: [blockId, columnId],
+    };
+
     programBlocks.push(columnProgramBlock);
+    programBlocks.push(rawColumnProgramBlock);
   }
 
   return computer.pushComputeDelta({

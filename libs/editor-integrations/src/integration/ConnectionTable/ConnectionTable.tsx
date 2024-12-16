@@ -286,32 +286,50 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
 
+  const filteredTableResult = useMemo(() => {
+    return {
+      ...tableResult,
+      value: tableResult.value.filter((_, i) => {
+        return !tableResult.type.columnTypes[i]?.isRawDataColumn;
+      }),
+      type: {
+        ...tableResult.type,
+        columnNames: tableResult.type.columnNames.filter((_, i) => {
+          return !tableResult.type.columnTypes[i]?.isRawDataColumn;
+        }),
+        columnTypes: tableResult.type.columnTypes.filter(
+          ({ isRawDataColumn }) => !isRawDataColumn
+        ),
+      },
+    };
+  }, [tableResult]);
+
   const htmlRows = useResolved(
     useMemo(async () => {
       const rows = await Promise.all(
-        tableResult.value.map((column) =>
-          all(column((page - 1) * pageSize, page * pageSize))
-        )
-      );
+      filteredTableResult.value.map((column) =>
+                all(column((page - 1) * pageSize, page * pageSize))
+              )
+            );
 
-      return getHtmlRows(tableResult, rows);
-    }, [page, pageSize, tableResult])
-  );
+            return getHtmlRows(tableResult, rows);
+          }, [page, pageSize, filteredTableResult])
+        );
 
   const rowCount = useResolved(
     useMemo(async () => {
-      if (tableResult.type.rowCount != null) {
-        return tableResult.type.rowCount;
+      if (filteredTableResult.type.rowCount != null) {
+        return filteredTableResult.type.rowCount;
       }
 
-      if (tableResult.value.length === 0) {
+      if (filteredTableResult.value.length === 0) {
         return undefined;
       }
 
-      const firstColumn = tableResult.value[0];
+      const firstColumn = filteredTableResult.value[0];
 
       return count(firstColumn());
-    }, [tableResult.type.rowCount, tableResult.value])
+    }, [filteredTableResult.type.rowCount, filteredTableResult.value])
   );
 
   if (htmlRows == null || rowCount == null) {
@@ -322,24 +340,28 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
     <TableWrapper fullWidth={props.fullWidth}>
       {props.fullWidth && <div css={tableOverflowStyles} />}
       <StyledTable contentEditable={false}>
-        <TableHeader {...props} />
+        <TableHeader {...{ ...props, tableResult: filteredTableResult }} />
         <tbody>
           {htmlRows.map((row, i) => (
             <tr key={i}>
-              {row.map((cell, j) => (
-                <td
-                  key={j}
-                  data-hidden={hiddenColumns.some((c) => c === cell.columnName)}
-                >
-                  {cell.content}
-                </td>
-              ))}
+              {row.map((cell, j) => {
+                return (
+                  <td
+                    key={j}
+                    data-hidden={hiddenColumns.some(
+                      (c) => c === cell.columnName
+                    )}
+                  >
+                    {cell.content}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
         <StyledFooter>
           <tr>
-            <td colSpan={tableResult.value.length}>
+            <td colSpan={filteredTableResult.value.length}>
               <PaginationSizeControl
                 currentPage={page}
                 onPageChange={setPage}

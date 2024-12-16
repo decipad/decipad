@@ -21,7 +21,7 @@ import { InferError } from '../InferError';
 const isSerializedType = (t: unknown): t is SerializedType =>
   t != null && typeof t === 'object' && 'kind' in t;
 
-export function serializeType(type: Type | SerializedType): SerializedType {
+const serializeTypeInternal = (type: Type | SerializedType): SerializedType => {
   if (isSerializedType(type)) {
     // Already serialized
     return type;
@@ -38,6 +38,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         cellCount: type.cellCount,
         cellType: serializeType(type.cellType),
         atParentIndex: type.atParentIndex,
+        isRawDataColumn: type.isRawDataColumn,
       };
     }
 
@@ -153,10 +154,17 @@ export function serializeType(type: Type | SerializedType): SerializedType {
   /* istanbul ignore next */
   console.error('panic: serializing invalid type', type);
   throw new Error(`panic: serializing invalid type ${type.type}`);
+};
+
+export function serializeType(type: Type | SerializedType): SerializedType {
+  const t = serializeTypeInternal(type);
+  if (type.isRawDataColumn) {
+    t.isRawDataColumn = true;
+  }
+  return t;
 }
 
-/* eslint-disable-next-line consistent-return */
-export function deserializeType(type: Type | SerializedType): Type {
+const deserializeTypeInternal = (type: SerializedType): Type => {
   if (type instanceof Type) {
     return type;
   }
@@ -180,7 +188,9 @@ export function deserializeType(type: Type | SerializedType): Type {
           return column(
             deserializeType(type.cellType),
             type.indexedBy,
-            type.atParentIndex
+            type.atParentIndex,
+            undefined,
+            type.isRawDataColumn
           );
         case 'materialized-table':
         case 'table': {
@@ -220,6 +230,15 @@ export function deserializeType(type: Type | SerializedType): Type {
       }
     })()
   );
+};
+
+/* eslint-disable-next-line consistent-return */
+export function deserializeType(type: SerializedType): Type {
+  const t = deserializeTypeInternal(type);
+  if (type.isRawDataColumn) {
+    t.isRawDataColumn = true;
+  }
+  return t;
 }
 
 /** give the symbol in fromT (if any) to toT */

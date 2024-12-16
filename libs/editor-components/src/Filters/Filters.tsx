@@ -24,7 +24,6 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
-import { format } from 'date-fns';
 
 const containerStyles = css({
   display: 'flex',
@@ -105,24 +104,27 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
   switch (filter.type) {
     case 'string':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'string',
-        value: filter.value,
+        integrationId: filter.integrationId,
       };
     case 'number':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'number',
-        value: filter.value.toString(),
+        integrationId: filter.integrationId,
       };
     case 'date':
       return {
+        id: filter.id,
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'date',
-        value: format(new Date(filter.value.time), 'yyyy-MM-dd'),
+        integrationId: filter.integrationId,
       };
   }
 };

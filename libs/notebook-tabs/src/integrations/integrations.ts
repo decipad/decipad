@@ -54,7 +54,10 @@ export const pushIntegration: IntegrationProcessFunc = async (
 
   const hydratedFilters = (filters ?? []).map((filter): Filter => {
     if (filter.type === 'number') {
-      return { ...filter, value: new DeciNumber(filter.value) };
+      return {
+        ...filter,
+        value: filter.value ? new DeciNumber(filter.value) : undefined,
+      };
     }
     return filter;
   });

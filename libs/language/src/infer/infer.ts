@@ -345,7 +345,8 @@ export const inferBlock = async (
     last = await inferStatement(realm, stmt);
   }
   block.inferredType = last;
-  return getDefined(last, 'Unexpected empty block');
+  const type = getDefined(last, 'Unexpected empty block');
+  return type;
 };
 
 export const inferProgram = async (

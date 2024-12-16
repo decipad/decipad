@@ -61,7 +61,7 @@ export const useFilters = (
             case 'number':
               return {
                 ...filter,
-                value: new DeciNumber(filter.value),
+                value: filter.value ? new DeciNumber(filter.value) : undefined,
                 integrationId: grandchild.id as string,
                 filterIndex: i,
               };
@@ -77,6 +77,43 @@ export const useFilters = (
       );
     });
   });
+
+  const resetFilter = useCallback(
+    (filter: EditableFilter) => {
+      const integrationEntry = controller.getEntryFromId(filter.integrationId);
+      assert(integrationEntry != null);
+      const [block, path] = integrationEntry;
+      assert(block.id === filter.integrationId);
+      assert(block.type === ELEMENT_INTEGRATION);
+      const serializedFilters: IntegrationTypes.SerializedFilter[] = [
+        ...(block.filters ?? []),
+      ];
+      const filterIndex = block.filters?.findIndex(({ id }) => {
+        return id === filter.id;
+      });
+      if (filterIndex != null) {
+        serializedFilters[filterIndex] = {
+          ...filter,
+          value: undefined,
+        };
+      }
+      controller.apply({
+        type: 'set_node',
+        path,
+        properties: omit(
+          block,
+          'children'
+        ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
+        newProperties: {
+          ...omit(block, 'children'),
+          filters: serializedFilters,
+          // Update timeOfLastRun to refresh the integration.
+          timeOfLastRun: Date.now().toString(),
+        } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      });
+    },
+    [controller]
+  );
 
   const deleteFilter = useCallback(
     (filter: EditableFilter) => {
@@ -108,5 +145,5 @@ export const useFilters = (
     [controller]
   );
 
-  return { hasIntegrations, filters, deleteFilter };
+  return { hasIntegrations, filters, deleteFilter, resetFilter };
 };

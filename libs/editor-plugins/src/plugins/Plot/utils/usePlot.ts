@@ -68,7 +68,7 @@ function isRange(type: SerializedType) {
 const validTypes = [isNumber, isBoolean, isString, isDate, isRange];
 
 function isValidType(type: SerializedType) {
-  return validTypes.some((guard) => guard(type));
+  return validTypes.some((guard) => guard(type)) && !type.isRawDataColumn;
 }
 
 export const usePlot = (element: PlotElement): UsePlotReturn => {

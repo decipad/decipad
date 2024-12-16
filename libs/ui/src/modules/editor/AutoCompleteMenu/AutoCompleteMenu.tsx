@@ -125,10 +125,23 @@ export const AutoCompleteMenu = ({
 
   const groupsWithItemsFiltered = useMemo(
     () =>
-      groups.map((group) => ({
-        group,
-        items: filterStrategyForMode[mode](group.items, search),
-      })),
+      groups
+        .map((group) => {
+          if (!group.tableName) {
+            return group;
+          }
+          const filteredItems = group.items.filter((item) => {
+            return !(item as any).serializedType?.cellType?.isRawDataColumn; // TODO: fix this
+          });
+          return {
+            ...group,
+            items: filteredItems,
+          };
+        })
+        .map((group) => ({
+          group,
+          items: filterStrategyForMode[mode](group.items, search),
+        })),
     [groups, search, mode]
   );
 
