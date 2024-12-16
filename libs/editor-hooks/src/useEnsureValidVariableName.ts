@@ -145,4 +145,3 @@ function useSlateOnBlur(computer: Computer, onBlur: () => void) {
     }
   }, [selected, onBlur, computer]);
 }
-

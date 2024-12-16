@@ -1,5 +1,4 @@
 import {
-  findNodePath,
   getNodeString,
   getPreviousNode,
   insertNodes,
@@ -154,12 +153,13 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const addFormula = () => {
-    const path = findNodePath(editor, element);
-    assert(path != null);
+    if (path == null) {
+      return;
+    }
 
     const integrationVarName = getNodeString(element.children[0]);
 
-    let id = nanoid();
+    const id = nanoid();
 
     let index = 1;
     let propasedName = 'Column1';

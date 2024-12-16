@@ -926,4 +926,3 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_MATH,
   ELEMENT_LIVE_CONNECTION,
 ];
-

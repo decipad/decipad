@@ -147,6 +147,7 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
             endpointUrlSecretName: Hacky.Undefined,
             isHidden: Hacky.Undefined,
             columnId: '',
+            varName: Hacky.Undefined,
             [ANY_AMOUNT]: true,
           },
         ],
@@ -229,7 +230,7 @@ export const normalizeElement = <T extends AnyElement>(
       //
 
       const correctNodeIndex = node.children.findIndex(
-        (c) => isElement(c) && c.type === (defaultNodeChild as any).type
+        (c) => isElement(c) && c.type === defaultNodeChildType
       );
 
       if (correctNodeIndex === -1) {
@@ -395,3 +396,4 @@ export const createNormalizer = <
     return true;
   };
 };
+
