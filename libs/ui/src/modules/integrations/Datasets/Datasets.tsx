@@ -8,7 +8,10 @@ import { ThumbnailChat } from '../../../icons/thumbnail-icons';
 import { Dataset } from '@decipad/interfaces';
 import { DatasetItem } from '../DatasetItem/DatasetItem';
 import * as Styled from './styles';
-import { UploadCSV } from '../UploadCSV/UploadCSV';
+import { UploadCSV, UploadFromUrl } from '../UploadCSV/UploadCSV';
+import { useOnAttachment, useOnImportUrl } from '../UploadCSV/hooks';
+import { useState } from 'react';
+import { Progress } from '@decipad/ui';
 
 type DatasetsProps = {
   workspaceId: string;
@@ -26,6 +29,14 @@ export const Datasets: React.FC<DatasetsProps> = ({
 
   const { storage } = useResourceUsage();
 
+  const { onAttachment, progress } = useOnAttachment({
+    workspaceId,
+    afterUpload: () => { },
+  });
+
+  const { onImportUrl } = useOnImportUrl({ workspaceId, afterUpload: () => { } });
+
+  const [isFromUrlOpen, setFromUrlOpen] = useState(false);
   return datasets && datasets.length > 0 ? (
     <Styled.Wrapper>
       <Styled.Header>
@@ -37,7 +48,20 @@ export const Datasets: React.FC<DatasetsProps> = ({
           </Styled.Usage>
         </Styled.Title>
 
-        <UploadCSV workspaceId={workspaceId} />
+
+        {progress ? (
+          <Styled.UploadProgressWrapper>
+            <Progress progress={progress} />
+          </Styled.UploadProgressWrapper>)
+          :
+          (isFromUrlOpen ? (
+            <UploadFromUrl
+              onBlur={() => { setFromUrlOpen(false) }}
+              onImportUrl={onImportUrl}
+            />
+          ) : (<UploadCSV onAttachment={onAttachment} onOpenUrlImport={() => { setFromUrlOpen(true) }} />))
+        }
+
       </Styled.Header>
 
       {datasets.map((dataset) => (
@@ -61,7 +85,19 @@ export const Datasets: React.FC<DatasetsProps> = ({
       <Styled.HelperText>
         When you add a new dataset it will show up here
       </Styled.HelperText>
-      <UploadCSV workspaceId={workspaceId} />
+
+      {progress ? (
+        <Styled.UploadProgressWrapper>
+          <Progress progress={progress} />
+        </Styled.UploadProgressWrapper>)
+        :
+        (isFromUrlOpen ? (
+          <UploadFromUrl
+            onBlur={() => { setFromUrlOpen(false) }}
+            onImportUrl={onImportUrl}
+          />
+        ) : (<UploadCSV onAttachment={onAttachment} onOpenUrlImport={() => { setFromUrlOpen(true) }} />))
+      }
     </Styled.Placeholder>
   );
 };
