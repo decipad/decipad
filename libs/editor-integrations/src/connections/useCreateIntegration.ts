@@ -21,7 +21,6 @@ import {
   CodeRunner,
   GSheetRunner,
   RunnerFactoryParams,
-  pushIntegrationFormulas,
   pushIntegrationFormulasWithName,
   useRunner,
 } from '@decipad/notebook-tabs';
@@ -222,9 +221,6 @@ export const useConcreteIntegration = (
   //
   const shouldDelete = useRef(true);
 
-  const res = computer.results$.use();
-  console.log(res);
-
   useEffect(() => {
     return () => {
       if (!shouldDelete.current) {
@@ -341,4 +337,3 @@ export const useConcreteIntegration = (
     onBack,
   };
 };
-

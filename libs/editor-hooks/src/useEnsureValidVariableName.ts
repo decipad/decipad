@@ -27,7 +27,7 @@ export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockIds: Array<string | undefined> = [],
   defaultVarName = generateVarName(),
-  enabled?: boolean
+  enabled = true
 ): string | undefined {
   const editor = useMyEditorRef();
   const computer = useComputer();
@@ -145,4 +145,3 @@ function useSlateOnBlur(computer: Computer, onBlur: () => void) {
     }
   }, [selected, onBlur, computer]);
 }
-
