@@ -113,11 +113,11 @@ export type Filter = {
 } & (
   | {
       type: 'string';
-      value?: string;
+      value: string | undefined;
     }
   | {
       type: 'number';
-      value?: DeciNumber;
+      value: DeciNumber | undefined;
     }
   | {
       type: 'date';
