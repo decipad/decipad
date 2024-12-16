@@ -8,4 +8,3 @@ export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParam
 export { LiveDataSetParams } from './LiveDataSetParams/LiveDataSetParams';
 export { NotebookTabs } from './NotebookTabs/NotebookTabs';
 export { PaginationSizeControl } from './PaginationSizeControl/PaginationSizeControl';
-

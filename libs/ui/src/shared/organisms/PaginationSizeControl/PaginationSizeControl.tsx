@@ -46,11 +46,7 @@ export const PaginationSizeControl = ({
         root
         dropdown
         caret
-        trigger={
-          <div css={{ ...p13Medium, display: 'flex', alignItems: 'center' }}>
-            Rows: {pageSize}
-          </div>
-        }
+        trigger={<Trigger>Rows: {pageSize}</Trigger>}
       >
         <MenuItem onSelect={() => onAdjustPageSize(10)}>10</MenuItem>
         <MenuItem onSelect={() => onAdjustPageSize(25)}>25</MenuItem>
@@ -67,3 +63,7 @@ const PaginationControlWrapper = styled.div({
   alignItems: 'center',
 });
 
+const Trigger = styled.div(p13Medium, {
+  display: 'flex',
+  alignItems: 'center',
+});

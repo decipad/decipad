@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren, useCallback } from 'react';
-import { Button, PositiveIntegerInput, VoidBlock } from '../../../shared';
+import { Button, PositiveIntegerInput, VoidBlock } from '../..';
 import { ArrowBack, ArrowRight } from '../../../icons';
 import { cssVar } from '../../../primitives';
 
@@ -105,4 +105,3 @@ export const PaginationControl: FC<
     </div>
   );
 };
-
