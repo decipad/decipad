@@ -105,11 +105,11 @@ export const Filters = () => {
       const newFilters = filters.map((f) => {
         if (f.id === filter.id) {
           return {
-            ...f,
+            ...filter,
             value,
           };
         }
-        return filter;
+        return f;
       }) as SerializedFilter[];
 
       controller.apply({
