@@ -272,47 +272,44 @@ export const DraftFilterForm = ({
     closeForm();
   }, [filter, controller, computer.getVarResult$, closeForm]);
 
-  // const handleDelete = useCallback(() => {
-  //   const { filterName, columnId, integrationName, columnName, integrationId } =
-  //     filter;
+  const handleDelete = useCallback(() => {
+    const { filterName, columnId, integrationName, columnName, integrationId } =
+      filter;
 
-  //   const integrationEntry = controller.getEntryFromId(integrationId);
+    const integrationEntry = controller.getEntryFromId(integrationId);
 
-  //   assert(integrationEntry != null);
-  //   const [block, path] = integrationEntry;
-  //   if (block.type !== ELEMENT_INTEGRATION) {
-  //     throw new Error('Invalid integration type');
-  //   }
-  //   console.log('elementFilters(block) before: ', elementFilters(block));
+    assert(integrationEntry != null);
+    const [block, path] = integrationEntry;
+    if (block.type !== ELEMENT_INTEGRATION) {
+      throw new Error('Invalid integration type');
+    }
 
-  //   const id = filter.id ?? nanoid();
-  //   let newFilter: Filter;
+    const id = filter.id ?? nanoid();
+    let newFilter: Filter;
 
-  //   const filters: Filter[] = filter.id
-  //     ? elementFilters(block).filter((f) => f.id !== filter.id)
-  //     : elementFilters(block);
+    const filters: Filter[] = filter.id
+      ? elementFilters(block).filter((f) => f.id !== filter.id)
+      : elementFilters(block);
 
-  //   controller.apply({
-  //     type: 'set_node',
-  //     path,
-  //     properties: omit(
-  //       block,
-  //       'children'
-  //     ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
-  //     // Warning: here be yolo types
-  //     newProperties: {
-  //       ...omit(block, 'children'),
-  //       filters: filters as SerializedFilter[],
+    controller.apply({
+      type: 'set_node',
+      path,
+      properties: omit(
+        block,
+        'children'
+      ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
+      // Warning: here be yolo types
+      newProperties: {
+        ...omit(block, 'children'),
+        filters: filters as SerializedFilter[],
 
-  //       // You need to update timeOfLastRun for the integration to refresh automatically.
-  //       timeOfLastRun: Date.now().toString(),
-  //     } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-  //   });
+        // You need to update timeOfLastRun for the integration to refresh automatically.
+        timeOfLastRun: Date.now().toString(),
+      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
+    });
 
-  //   console.log('elementFilters(block) after: ', elementFilters(block));
-
-  //   closeForm();
-  // }, [filter, controller, closeForm]);
+    closeForm();
+  }, [filter, controller, closeForm]);
 
   const noValueSelected = !filter.integrationName || !filter.columnName;
 
@@ -388,11 +385,7 @@ export const DraftFilterForm = ({
         <Button type="text" onClick={closeForm}>
           Cancel
         </Button>
-        <div
-          role="button"
-          css={DeleteButtonStyles}
-          onClick={() => console.log('TBI')}
-        >
+        <div role="button" css={DeleteButtonStyles} onClick={handleDelete}>
           <Trash />
         </div>
       </div>

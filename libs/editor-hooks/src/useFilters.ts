@@ -88,6 +88,7 @@ export const useFilters = (
       const serializedFilters: IntegrationTypes.SerializedFilter[] = [
         ...(block.filters ?? []),
       ];
+
       const filterIndex = block.filters?.findIndex(({ id }) => {
         return id === filter.id;
       });
