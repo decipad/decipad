@@ -9,7 +9,10 @@ import { Loading } from '../shared';
 import { useWorkspaceDatasets } from '../../hooks/useWorkspaceDatasets';
 import { CSVRunner } from '@decipad/notebook-tabs';
 import { labelStyle } from 'libs/ui/src/shared/atoms/Input/Input';
-import { useOnAttachment, useOnImportUrl } from 'libs/ui/src/modules/integrations/UploadCSV/hooks';
+import {
+  useOnAttachment,
+  useOnImportUrl,
+} from 'libs/ui/src/modules/integrations/UploadCSV/hooks';
 import * as UploadStyled from 'libs/ui/src/modules/integrations/UploadCSV/styles';
 
 const Wrapper = styled.section({
@@ -42,10 +45,13 @@ export const CSVConnection: FC<ConnectionProps> = ({
   const workspaceDatasets = useWorkspaceDatasets(workspaceId);
   const selections = workspaceDatasets.map(getDatasetNameAndId);
 
-  const afterUpload = useCallback((url: string) => {
-    runner.setOptions({ runner: { csvUrl: url } });
-    onRun();
-  }, [runner, onRun]);
+  const afterUpload = useCallback(
+    (url: string) => {
+      runner.setOptions({ runner: { csvUrl: url } });
+      onRun();
+    },
+    [runner, onRun]
+  );
 
   const { onAttachment, progress } = useOnAttachment({
     workspaceId,
@@ -73,27 +79,29 @@ export const CSVConnection: FC<ConnectionProps> = ({
         />
 
         <UploadCSV
-          onOpenUrlImport={() => { setFromUrlOpen(true) }}
+          onOpenUrlImport={() => {
+            setFromUrlOpen(true);
+          }}
           onAttachment={onAttachment}
-
           type="secondary"
           text="+"
         />
       </Wrapper>
 
-
       {progress ? (
         <UploadStyled.UploadProgressWrapper>
           <Progress progress={progress} />
-        </UploadStyled.UploadProgressWrapper>)
-        :
+        </UploadStyled.UploadProgressWrapper>
+      ) : (
         isFromUrlOpen && (
           <UploadFromUrl
-            onBlur={() => { setFromUrlOpen(false) }}
+            onBlur={() => {
+              setFromUrlOpen(false);
+            }}
             onImportUrl={onImportUrl}
           />
         )
-      }
+      )}
 
       <Loading info={info} />
 

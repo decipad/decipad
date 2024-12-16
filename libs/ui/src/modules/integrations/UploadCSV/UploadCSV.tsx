@@ -1,23 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ChangeEvent, FC, FormEvent, useRef } from 'react';
-import {
-  Button,
-  InputField,
-  MenuItem,
-  MenuList,
-  Progress,
-} from '../../../shared';
+import { Button, InputField, MenuItem, MenuList } from '../../../shared';
 import * as Styled from './styles';
 import { useActiveElement } from '@decipad/react-utils';
-import { useOnAttachment, useOnImportUrl } from './hooks';
 import { ButtonProps } from 'libs/ui/src/shared/atoms/Button/Button';
 
 export const UploadCSV: FC<{
-  onAttachment: (e: ChangeEvent<HTMLInputElement>) => Promise<void>,
+  onAttachment: (_e: ChangeEvent<HTMLInputElement>) => Promise<void>;
   type?: ButtonProps['type'];
   text?: string;
   onOpenUrlImport: () => void;
-}> = ({ type = 'primary', text = 'Add CSV', onOpenUrlImport, onAttachment }) => {
+}> = ({
+  type = 'primary',
+  text = 'Add CSV',
+  onOpenUrlImport,
+  onAttachment,
+}) => {
   const fileUploadInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -35,7 +33,9 @@ export const UploadCSV: FC<{
         align="center"
         trigger={
           <div>
-            <Button testId="add-csv" type={type}>{text}</Button>
+            <Button testId="add-csv" type={type}>
+              {text}
+            </Button>
           </div>
         }
       >
@@ -55,7 +55,7 @@ export const UploadCSV: FC<{
   );
 };
 export const UploadFromUrl: FC<{
-  onImportUrl: (e: FormEvent<HTMLFormElement>) => Promise<void>;
+  onImportUrl: (_e: FormEvent<HTMLFormElement>) => Promise<void>;
   onBlur?: () => void;
 }> = ({ onImportUrl, onBlur }) => {
   const formRef = useActiveElement<HTMLFormElement>(() => onBlur && onBlur());

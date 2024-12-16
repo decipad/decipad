@@ -90,7 +90,7 @@ export const useOnAttachment = ({
 
     const res = await axios.post(attachForm.url, formData, {
       onUploadProgress: (uploadProgress) => {
-        if(!uploadProgress.total) return;
+        if (!uploadProgress.total) return;
         setProgress((uploadProgress.loaded / uploadProgress.total) * 100);
       },
     });
