@@ -188,7 +188,7 @@ export const normalizeElement = <T extends AnyElement>(
     };
   }
 
-  let lastElementChild = defaultElement.children.at(-1)!;
+  const lastElementChild = defaultElement.children.at(-1)!;
   assert(typeof lastElementChild === 'object');
 
   const lastElementAnyAmount = ANY_AMOUNT in lastElementChild;
@@ -197,6 +197,7 @@ export const normalizeElement = <T extends AnyElement>(
     ? defaultElement.children.slice(0, -1)
     : defaultElement.children;
 
+  // eslint-disable-next-line complexity
   return ([node, path]) => {
     if (!isElement(node)) {
       return undefined;
@@ -228,7 +229,7 @@ export const normalizeElement = <T extends AnyElement>(
       //
 
       const correctNodeIndex = node.children.findIndex(
-        (c) => isElement(c) && c.type === defaultNodeChildType
+        (c) => isElement(c) && c.type === (defaultNodeChild as any).type
       );
 
       if (correctNodeIndex === -1) {
@@ -394,4 +395,3 @@ export const createNormalizer = <
     return true;
   };
 };
-
