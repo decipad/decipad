@@ -59,4 +59,3 @@ export const generalEditorNormalizers: MyPlatePlugin = {
     return editor;
   },
 };
-

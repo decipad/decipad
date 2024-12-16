@@ -180,4 +180,3 @@ describe('Interaction with EditorController', () => {
     );
   });
 });
-

@@ -9,4 +9,3 @@ export const elementNormalizersDataTab = [
 ];
 
 export * from './to-plate-plugin';
-
