@@ -23,4 +23,3 @@ export const fullWidthStyles = css({
     ${fullWidthPaddingLeft + fullWidthPaddingRight}px
   )`,
 });
-
