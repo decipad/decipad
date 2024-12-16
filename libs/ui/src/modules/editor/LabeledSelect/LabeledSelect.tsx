@@ -55,4 +55,3 @@ export function LabeledSelect<T extends string>({
     </VoidBlock>
   );
 }
-

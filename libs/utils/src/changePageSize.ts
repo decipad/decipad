@@ -13,4 +13,3 @@ export const changePageSize = ({
 
   return Math.floor(lowerBound / newPageSize) + 1;
 };
-
