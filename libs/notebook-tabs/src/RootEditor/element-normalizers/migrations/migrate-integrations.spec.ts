@@ -86,4 +86,3 @@ it('migrates as much as possible if extra elements are present', () => {
     type: ELEMENT_INTEGRATION,
   });
 });
-

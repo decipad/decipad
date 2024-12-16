@@ -20,4 +20,3 @@ export const createIntegrationPlugin = createMyPluginFactory({
     })(),
   ],
 });
-

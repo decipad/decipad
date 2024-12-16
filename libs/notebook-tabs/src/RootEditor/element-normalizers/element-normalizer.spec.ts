@@ -732,4 +732,3 @@ describe('Normalizers various elements correctly', () => {
     `);
   });
 });
-
