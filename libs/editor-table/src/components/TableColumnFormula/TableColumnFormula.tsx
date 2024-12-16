@@ -43,4 +43,3 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
     </CodeLine>
   );
 };
-

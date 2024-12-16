@@ -95,13 +95,13 @@ const StaticTableHeader: FC<
   return (
     <thead>
       <tr>
-        {tableResult.type.columnNames.map((columnName, i) => {
+        {tableResult.type.columnNames.map((colName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
           // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
 
-          const isColumnHidden = hiddenColumns.some((c) => c === columnName);
+          const isColumnHidden = hiddenColumns.some((c) => c === colName);
           const columnFormula = formulaColumns.find(
-            ([name]) => name === columnName
+            ([name]) => name === colName
           );
 
           if (columnFormula != null) {
@@ -133,9 +133,9 @@ const StaticTableHeader: FC<
           }
 
           return (
-            <th key={columnName} scope="col" data-hidden={isColumnHidden}>
+            <th key={colName} scope="col" data-hidden={isColumnHidden}>
               <span>
-                <Icon /> <span>{columnName}</span>
+                <Icon /> <span>{colName}</span>
               </span>
             </th>
           );
