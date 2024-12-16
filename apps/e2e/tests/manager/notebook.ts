@@ -1195,9 +1195,15 @@ export class Notebook {
     if (option.varName != null) {
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(Timeouts.tableDelay);
-      await this.page.getByTestId('table-name-input').last().dblclick();
+      await this.page
+        .getByTestId('live-code-name')
+        .getByText(/Table/)
+        .last()
+        .dblclick();
       await this.page.keyboard.type(option.varName);
-      await expect(this.page.getByText(option.varName)).toBeVisible();
+      await expect(
+        this.page.getByTestId('live-code-name').getByText(option.varName)
+      ).toBeVisible();
     }
   }
 
