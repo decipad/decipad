@@ -29,17 +29,6 @@ export const Datasets: React.FC<DatasetsProps> = ({
 
   const { storage } = useResourceUsage();
 
-  const { onAttachment, progress } = useOnAttachment({
-    workspaceId,
-    afterUpload: () => {},
-  });
-
-  const { onImportUrl } = useOnImportUrl({
-    workspaceId,
-    afterUpload: () => {},
-  });
-
-  const [isFromUrlOpen, setFromUrlOpen] = useState(false);
   return datasets && datasets.length > 0 ? (
     <Styled.Wrapper>
       <Styled.Header>
@@ -51,25 +40,7 @@ export const Datasets: React.FC<DatasetsProps> = ({
           </Styled.Usage>
         </Styled.Title>
 
-        {progress ? (
-          <Styled.UploadProgressWrapper>
-            <Progress progress={progress} />
-          </Styled.UploadProgressWrapper>
-        ) : isFromUrlOpen ? (
-          <UploadFromUrl
-            onBlur={() => {
-              setFromUrlOpen(false);
-            }}
-            onImportUrl={onImportUrl}
-          />
-        ) : (
-          <UploadCSV
-            onAttachment={onAttachment}
-            onOpenUrlImport={() => {
-              setFromUrlOpen(true);
-            }}
-          />
-        )}
+        <UploadUI workspaceId={workspaceId} />
       </Styled.Header>
 
       {datasets.map((dataset) => (
@@ -94,25 +65,44 @@ export const Datasets: React.FC<DatasetsProps> = ({
         When you add a new dataset it will show up here
       </Styled.HelperText>
 
-      {progress ? (
-        <Styled.UploadProgressWrapper>
-          <Progress progress={progress} />
-        </Styled.UploadProgressWrapper>
-      ) : isFromUrlOpen ? (
-        <UploadFromUrl
-          onBlur={() => {
-            setFromUrlOpen(false);
-          }}
-          onImportUrl={onImportUrl}
-        />
-      ) : (
-        <UploadCSV
-          onAttachment={onAttachment}
-          onOpenUrlImport={() => {
-            setFromUrlOpen(true);
-          }}
-        />
-      )}
+      <UploadUI workspaceId={workspaceId} />
     </Styled.Placeholder>
+  );
+};
+const UploadUI: React.FC<{
+  workspaceId: string;
+}> = ({ workspaceId }) => {
+  const { onAttachment, progress } = useOnAttachment({
+    workspaceId,
+    afterUpload: () => {},
+  });
+
+  const { onImportUrl } = useOnImportUrl({
+    workspaceId,
+    afterUpload: () => {},
+  });
+  const [isFromUrlOpen, setFromUrlOpen] = useState(false);
+  if (progress) {
+    return (
+      <Styled.UploadProgressWrapper>
+        <Progress progress={progress} />
+      </Styled.UploadProgressWrapper>
+    );
+  }
+
+  if (isFromUrlOpen) {
+    return (
+      <UploadFromUrl
+        onBlur={() => setFromUrlOpen(false)}
+        onImportUrl={onImportUrl}
+      />
+    );
+  }
+
+  return (
+    <UploadCSV
+      onAttachment={onAttachment}
+      onOpenUrlImport={() => setFromUrlOpen(true)}
+    />
   );
 };
