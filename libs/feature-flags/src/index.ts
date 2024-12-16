@@ -82,6 +82,7 @@ let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: false,
   ENABLE_COMMENTS: true,
   DATA_DRAWER: true,
+  PRIVATE_LINK_ANALYTICS: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
