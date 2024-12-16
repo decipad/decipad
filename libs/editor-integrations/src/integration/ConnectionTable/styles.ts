@@ -126,4 +126,3 @@ export const StyledInput = styled.input({
   borderRadius: '8px',
   padding: '4px',
 });
-
