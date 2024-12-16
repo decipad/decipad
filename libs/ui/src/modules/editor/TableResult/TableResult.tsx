@@ -1,7 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
-import pluralize from 'pluralize';
 import { SimpleTableCellType } from '@decipad/editor-types';
 import { usePagination, useResolved } from '@decipad/react-utils';
 import {
@@ -10,17 +9,13 @@ import {
   isResultGenerator,
 } from '@decipad/remote-computer';
 import { all as allElements, count } from '@decipad/generator-utils';
-import {
-  LoadingIndicator,
-  PaginationControl,
-  PaginationSizeControl,
-} from '../../../shared';
+import { LoadingIndicator, PaginationSizeControl } from '../../../shared';
 import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableRow } from '../TableRow/TableRow';
-import { cssVar, p13Regular } from '../../../primitives';
+import { cssVar } from '../../../primitives';
 import { deciOverflowStyles } from '../../../styles/scrollbars';
 import { tableControlWidth } from '../../../styles/table';
 import { CodeResultProps } from '../../../types';
@@ -50,11 +45,6 @@ const liveTableEmptyCellStyles = css({
 const paginationControlWrapperTdStyles = css({
   border: 0,
   padding: '6px 8px 6px 12px',
-});
-
-const pageDescriptionStyles = css(p13Regular, {
-  color: cssVar('textDefault'),
-  padding: '0 8px',
 });
 
 const footerRowStyles = css({
@@ -277,4 +267,3 @@ export const TableResult: FC<TableResultProps> = ({
     </div>
   );
 };
-
