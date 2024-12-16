@@ -163,8 +163,7 @@ export async function inferTableColumn(
 
   if (columnAst.type === 'table-column-assign') {
     type = produce(type, (t: Type) => {
-      const sortOrder = columnAst.args[3];
-      const cellCount = columnAst.args[4];
+      const [, , , sortOrder, cellCount, isRawDataColumn] = columnAst.args;
       if (sortOrder != null) {
         t.atParentIndex = sortOrder;
       }
@@ -172,7 +171,7 @@ export async function inferTableColumn(
       if (cellCount != null) {
         t.cellCount = cellCount;
       }
-      t.isRawDataColumn = columnAst.args[5];
+      t.isRawDataColumn = isRawDataColumn;
     });
   }
 
