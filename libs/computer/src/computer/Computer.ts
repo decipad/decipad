@@ -14,7 +14,6 @@ import type {
   ExternalDataMap,
   Result,
   SerializedType,
-  SerializedTypes,
   Unit,
   AutocompleteNameWithSerializedType,
 } from '@decipad/language-interfaces';
@@ -31,13 +30,7 @@ import {
   serializeType,
   buildResult,
 } from '@decipad/language';
-import {
-  anyMappingToMap,
-  assert,
-  dequal,
-  getDefined,
-  identity,
-} from '@decipad/utils';
+import { anyMappingToMap, dequal, getDefined, identity } from '@decipad/utils';
 import type {
   BlockResult,
   Computer as ComputerInterface,
@@ -73,7 +66,6 @@ import {
 } from '../utils';
 import { ComputationRealm } from './ComputationRealm';
 import { astToParseable } from './astToParseable';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { topologicalSort } from '../topological-sort';
@@ -88,7 +80,6 @@ import {
   getDeepLengths,
   serializeResult,
   isTableResult,
-  isTable,
   isColumn,
   pushExternalData,
 } from '@decipad/computer-utils';
@@ -1129,4 +1120,3 @@ export const getComputer = (options?: ComputerOpts): Computer =>
   new Computer(options);
 
 export const createRemoteComputerClient = getComputer; // for backend build
-

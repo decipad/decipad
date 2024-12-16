@@ -203,4 +203,3 @@ export const headerToColumn = (
 
   return dataColumnToColumn(props);
 };
-
