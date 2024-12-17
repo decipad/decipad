@@ -100,29 +100,38 @@ import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 import DeciNumber from '@decipad/number';
 
-export type Filter = {
+export type FilterType = string | boolean | DeciNumber | Date;
+
+export type Filter<T extends FilterType> = {
   id: string;
   filterName: string;
   columnId: string;
-} & (
-  | {
+} & (T extends string
+  ? {
       type: 'string';
       value: string | undefined;
     }
-  | {
+  : T extends boolean
+  ? {
+      type: 'boolean';
+      value: boolean | undefined;
+    }
+  : T extends DeciNumber
+  ? {
       type: 'number';
       value: DeciNumber | undefined;
     }
-  | {
+  : T extends Date
+  ? {
       type: 'date';
       value?: {
         time: number;
         specificity: Time.Specificity;
       };
     }
-);
+  : never);
 
-export type FilterWithValue = Required<Filter>;
+export type FilterWithValue = Required<Filter<FilterType>>;
 
 export type SeriesType = 'date' | 'number';
 
@@ -234,7 +243,7 @@ export interface TableElement extends BaseElement {
   isCollapsed?: boolean;
   hideFormulas?: boolean;
   hideCellFormulas?: boolean;
-  filters?: Filter[];
+  filters?: Filter<FilterType>[];
 }
 
 // legacy
@@ -609,7 +618,7 @@ export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
-  filters?: Filter[];
+  filters?: Filter<FilterType>[];
 }
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;

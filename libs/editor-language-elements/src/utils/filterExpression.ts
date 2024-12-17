@@ -1,4 +1,4 @@
-import { Filter, FilterWithValue } from '@decipad/editor-types';
+import { Filter, FilterType, FilterWithValue } from '@decipad/editor-types';
 import { type AST } from '@decipad/language-interfaces';
 import { fromNumber } from '@decipad/number';
 import { dateToAST } from 'libs/parse/src/utils/dateToAST';
@@ -23,7 +23,13 @@ const getLiteral = (filter: FilterWithValue): AST.Literal | AST.Date => {
     case 'string': {
       return {
         type: 'literal',
-        args: ['string', filter.value],
+        args: ['string', filter.value as string],
+      };
+    }
+    case 'boolean': {
+      return {
+        type: 'literal',
+        args: ['boolean', filter.value as boolean],
       };
     }
   }
@@ -32,6 +38,7 @@ const getLiteral = (filter: FilterWithValue): AST.Literal | AST.Date => {
 const getComparisonArguments = (filter: FilterWithValue): AST.ArgList => {
   switch (filter.type) {
     case 'date':
+    case 'boolean':
     case 'number': {
       return {
         type: 'argument-list',
@@ -86,7 +93,7 @@ const getComparisonArguments = (filter: FilterWithValue): AST.ArgList => {
 };
 
 export const filterExpression = (
-  filters: Filter[]
+  filters: Filter<FilterType>[]
 ): AST.Expression | undefined => {
   const filterExpressions = filters
     .filter((filter): filter is FilterWithValue => !!filter.value)

@@ -4,12 +4,13 @@ import { EditorController } from 'libs/notebook-tabs/src/EditorController';
 import {
   ELEMENT_INTEGRATION,
   Filter,
+  FilterType,
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { omit } from 'lodash';
 import DeciNumber from '@decipad/number';
 
-export type EditableFilter = Filter & {
+export type EditableFilter<T extends FilterType> = Filter<T> & {
   integrationId: string;
   filterIndex: number;
 };
@@ -18,8 +19,9 @@ export const useFilters = (
   controller: EditorController
 ): {
   hasIntegrations: boolean;
-  filters: EditableFilter[];
-  deleteFilter: (filter: EditableFilter) => void;
+  filters: EditableFilter<FilterType>[];
+  deleteFilter: (filter: EditableFilter<FilterType>) => void;
+  resetFilter: (filter: EditableFilter<FilterType>) => void;
 } => {
   const [children, setChildren] = useState(controller?.children);
 
@@ -49,7 +51,7 @@ export const useFilters = (
       assert(grandchild.id != null);
 
       return (
-        grandchild.filters?.map((filter, i): EditableFilter => {
+        grandchild.filters?.map((filter, i): EditableFilter<FilterType> => {
           switch (filter.type) {
             case 'string':
               return {
@@ -62,6 +64,13 @@ export const useFilters = (
               return {
                 ...filter,
                 value: filter.value ? new DeciNumber(filter.value) : undefined,
+                integrationId: grandchild.id as string,
+                filterIndex: i,
+              };
+            case 'boolean':
+              return {
+                ...filter,
+                value: filter.value,
                 integrationId: grandchild.id as string,
                 filterIndex: i,
               };
@@ -79,7 +88,7 @@ export const useFilters = (
   });
 
   const resetFilter = useCallback(
-    (filter: EditableFilter) => {
+    (filter: EditableFilter<FilterType>) => {
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
       assert(integrationEntry != null);
       const [block, path] = integrationEntry;
@@ -117,7 +126,7 @@ export const useFilters = (
   );
 
   const deleteFilter = useCallback(
-    (filter: EditableFilter) => {
+    (filter: EditableFilter<FilterType>) => {
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
       assert(integrationEntry != null);
       const [block, path] = integrationEntry;

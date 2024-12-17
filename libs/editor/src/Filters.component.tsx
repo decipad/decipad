@@ -9,9 +9,15 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
 import { Result } from 'libs/language-interfaces/src/Result';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { omit } from 'lodash';
-import { IntegrationTypes } from '@decipad/editor-types';
+import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
 import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
@@ -159,25 +165,26 @@ export const Filters = () => {
   );
 };
 
-const FilterView = ({
+const FilterView = <T extends FilterType>({
   filter,
   notebookId,
   isReadOnly,
   resetFilter,
   setFilterValue,
 }: {
-  filter: EditableFilter;
+  filter: EditableFilter<T>;
   notebookId: string;
   isReadOnly: boolean;
-  deleteFilter: (_: EditableFilter) => void;
-  setFilterValue: (_: EditableFilter, value?: string) => void;
+  deleteFilter: (_: EditableFilter<FilterType>) => void;
+  setFilterValue: <FT extends FilterType>(
+    _: EditableFilter<FT>,
+    value?: FT
+  ) => void;
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
-  const [columnValues, setColumnValues] = useState<Set<string>>(new Set());
-  const [selectedValue, setSelectedValue] = useState<string | undefined>(
-    filter.value as any
-  );
+  const [columnValues, setColumnValues] = useState<Set<T>>(new Set());
+  const [selectedValue, setSelectedValue] = useState<T>(filter.value as any);
 
   useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {
@@ -185,8 +192,27 @@ const FilterView = ({
         const columnResult = column.result as Result<'column'>;
         (async () => {
           for await (const value of columnResult.value()) {
-            if (typeof value === 'string') {
-              setColumnValues((prev) => new Set([...prev, value]));
+            if (typeof value === 'string' && filter.type === 'string') {
+              (setColumnValues as Dispatch<SetStateAction<Set<string>>>)(
+                (prev) => new Set([...prev, value])
+              );
+            } else if (typeof value === 'number' && filter.type === 'number') {
+              (setColumnValues as Dispatch<SetStateAction<Set<number>>>)(
+                (prev) => new Set([...prev, value])
+              );
+            } else if (
+              typeof value === 'boolean' &&
+              filter.type === 'boolean'
+            ) {
+              (setColumnValues as Dispatch<SetStateAction<Set<boolean>>>)(
+                (prev) => new Set([...prev, value])
+              );
+            } else if (value instanceof Date && filter.type === 'date') {
+              (setColumnValues as Dispatch<SetStateAction<Set<Date>>>)(
+                (prev) => new Set([...prev, value])
+              );
+            } else {
+              throw new Error('Unsupported filter type');
             }
           }
         })();
@@ -208,13 +234,18 @@ const FilterView = ({
               filterString === undefined ? cssVar('textDisabled') : 'inherit',
           })}
         >
-          <DropdownField triggerText={selectedValue ?? 'No value'}>
+          <DropdownField triggerText={selectedValue?.toString() ?? 'No value'}>
             {Array.from(columnValues).map((columnValue) => {
               return (
                 <MenuItem
                   key={columnValue?.toString()}
                   selected={selectedValue === columnValue} // boolean
                   onSelect={() => {
+                    console.log(
+                      'columnValue',
+                      columnValue,
+                      columnValue.toString()
+                    );
                     setFilterValue(filter, columnValue);
                     setSelectedValue(columnValue);
                   }}

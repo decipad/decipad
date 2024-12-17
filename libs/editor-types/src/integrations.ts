@@ -14,15 +14,19 @@ export type SerializedFilter = {
 } & (
   | {
       type: 'string';
-      value: string;
+      value?: string;
+    }
+  | {
+      type: 'boolean';
+      value?: boolean;
     }
   | {
       type: 'number';
-      value: { n: bigint; d: bigint; s: bigint; infinite: boolean };
+      value?: { n: bigint; d: bigint; s: bigint; infinite: boolean };
     }
   | {
       type: 'date';
-      value: { time: number; specificity: Time.Specificity };
+      value?: { time: number; specificity: Time.Specificity };
     }
 );
 

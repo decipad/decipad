@@ -6,7 +6,7 @@ import {
 import { Computer } from '@decipad/computer-interfaces';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { filterExpression } from '@decipad/editor-language-elements';
-import { Filter, SimpleTableCellType } from '@decipad/editor-types';
+import { Filter, FilterType, SimpleTableCellType } from '@decipad/editor-types';
 import { astNode, hydrateType } from '@decipad/remote-computer';
 import { Unknown } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
@@ -24,7 +24,7 @@ export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
   /** Options specific to the JS-land runner */
   runner: O;
   padId: string;
-  filters: Filter[];
+  filters: Filter<FilterType>[];
   /** Desired column types for inference.
    *
    * If a column is not defined, its type will be guessed.
@@ -68,7 +68,7 @@ export abstract class Runner<
   private _nameToColumnId: Record<string, string | undefined> | undefined =
     undefined;
 
-  public filters: Filter[];
+  public filters: Filter<FilterType>[];
 
   constructor(
     id: string,

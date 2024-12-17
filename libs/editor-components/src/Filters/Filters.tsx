@@ -24,6 +24,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import { FilterType } from '@decipad/editor-types';
 
 const containerStyles = css({
   display: 'flex',
@@ -100,7 +101,9 @@ const filterNameStyles = css(p13Medium, {
   flex: '1',
 });
 
-const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
+const editableFilterToDraftFilter = (
+  filter: EditableFilter<FilterType>
+): DraftFilter => {
   switch (filter.type) {
     case 'string':
       return {
@@ -116,6 +119,14 @@ const editableFilterToDraftFilter = (filter: EditableFilter): DraftFilter => {
         filterName: filter.filterName,
         columnId: filter.columnId,
         type: 'number',
+        integrationId: filter.integrationId,
+      };
+    case 'boolean':
+      return {
+        id: filter.id,
+        filterName: filter.filterName,
+        columnId: filter.columnId,
+        type: 'boolean',
         integrationId: filter.integrationId,
       };
     case 'date':
@@ -135,8 +146,8 @@ const FilterListItem = ({
   draftFilter,
   setDraftFilter,
 }: {
-  filter: EditableFilter;
-  deleteFilter: (filter: EditableFilter) => void;
+  filter: EditableFilter<FilterType>;
+  deleteFilter: (filter: EditableFilter<FilterType>) => void;
   draftFilter?: DraftFilter;
   setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {
@@ -205,8 +216,8 @@ const FilterList = ({
   draftFilter,
   setDraftFilter,
 }: {
-  filters: EditableFilter[];
-  deleteFilter: (filter: EditableFilter) => void;
+  filters: EditableFilter<FilterType>[];
+  deleteFilter: (filter: EditableFilter<FilterType>) => void;
   draftFilter?: DraftFilter;
   setDraftFilter: Dispatch<SetStateAction<DraftFilter | undefined>>;
 }) => {

@@ -1,5 +1,5 @@
 import { Computer } from '@decipad/computer-interfaces';
-import { Filter, IntegrationTypes } from '@decipad/editor-types';
+import { Filter, FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { getRunner } from './runners';
 import { getNodeString } from '@udecode/plate-common';
 import { assert, timeout } from '@decipad/utils';
@@ -27,7 +27,7 @@ const pushIntegration = async (
   const variableName = getNodeString(block.children[0]);
   const { id, typeMappings, filters } = block;
 
-  const hydratedFilters = (filters ?? []).map((filter): Filter => {
+  const hydratedFilters = (filters ?? []).map((filter): Filter<FilterType> => {
     if (filter.type === 'number') {
       return {
         ...filter,

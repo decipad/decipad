@@ -1,4 +1,8 @@
-import type { Filter, IntegrationTypes } from '@decipad/editor-types';
+import type {
+  Filter,
+  FilterType,
+  IntegrationTypes,
+} from '@decipad/editor-types';
 import type { Computer } from '@decipad/computer-interfaces';
 import { Runner } from './runner';
 import { CSVRunner } from './csv';
@@ -19,7 +23,7 @@ export type RunnerFactoryParams = {
 
   types: IntegrationTypes.IntegrationBlock['typeMappings'];
 
-  filters: Filter[];
+  filters: Filter<FilterType>[];
 } & (
   | {
       integration: IntegrationTypes.IntegrationBlock;

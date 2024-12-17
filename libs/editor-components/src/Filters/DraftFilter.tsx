@@ -2,6 +2,7 @@ import { BlockResult, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
 import {
   ELEMENT_INTEGRATION,
+  FilterType,
   IntegrationTypes,
   type Filter,
 } from '@decipad/editor-types';
@@ -22,7 +23,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Column, Result } from '@decipad/language-interfaces';
+import { Result } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import { isEmpty, omit } from 'lodash';
 import { elementFilters } from '@decipad/editor-utils';
@@ -34,7 +35,7 @@ export type DraftFilter = Partial<{
   id: string;
   filterName: string;
   columnId: string;
-  type: 'string' | 'number' | 'date';
+  type: 'string' | 'number' | 'date' | 'boolean';
   integrationId: string;
   integrationName: string;
   columnName: string;
@@ -198,7 +199,7 @@ export const DraftFilterForm = ({
     }
 
     const id = filter.id ?? nanoid();
-    let newFilter: Filter;
+    let newFilter: Filter<FilterType>;
     switch (filter.type) {
       case 'string': {
         newFilter = {
@@ -206,6 +207,7 @@ export const DraftFilterForm = ({
           filterName,
           columnId,
           type: 'string',
+          value: undefined,
         };
         break;
       }
@@ -215,6 +217,17 @@ export const DraftFilterForm = ({
           filterName,
           columnId,
           type: 'number',
+          value: undefined,
+        };
+        break;
+      }
+      case 'boolean': {
+        newFilter = {
+          id,
+          filterName,
+          columnId,
+          type: 'boolean',
+          value: undefined,
         };
         break;
       }
@@ -243,8 +256,8 @@ export const DraftFilterForm = ({
         // I'm not sure why this has to be here, but according to TS it does.
         throw new Error('Invalid filter type');
     }
-    const filters: Filter[] = filter.id
-      ? elementFilters(block).map((f): Filter => {
+    const filters: Filter<FilterType>[] = filter.id
+      ? elementFilters(block).map((f): Filter<FilterType> => {
           if (f.id !== filter.id) {
             return f;
           }
@@ -273,10 +286,12 @@ export const DraftFilterForm = ({
   }, [filter, controller, computer.getVarResult$, closeForm]);
 
   const handleDelete = useCallback(() => {
-    const { filterName, columnId, integrationName, columnName, integrationId } =
-      filter;
+    const { integrationId } = filter;
 
-    const integrationEntry = controller.getEntryFromId(integrationId);
+    const integrationEntry =
+      integrationId !== undefined
+        ? controller.getEntryFromId(integrationId)
+        : undefined;
 
     assert(integrationEntry != null);
     const [block, path] = integrationEntry;
@@ -284,10 +299,7 @@ export const DraftFilterForm = ({
       throw new Error('Invalid integration type');
     }
 
-    const id = filter.id ?? nanoid();
-    let newFilter: Filter;
-
-    const filters: Filter[] = filter.id
+    const filters: Filter<FilterType>[] = filter.id
       ? elementFilters(block).filter((f) => f.id !== filter.id)
       : elementFilters(block);
 
