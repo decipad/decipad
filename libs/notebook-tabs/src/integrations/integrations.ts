@@ -269,7 +269,6 @@ export const createIntegrationManager = (
 
   return {
     insertIntegration(block: IntegrationTypes.IntegrationBlock) {
-      debugger;
       const lastRanTime = integrationIdToLastRanTime.get(block.id);
       const lastSeenName = integrationIdToName.get(block.id);
       const lastFormulas = integrationIdToStringFormulas.get(block.id);
