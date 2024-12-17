@@ -73,13 +73,12 @@ export const IntegrationBlock: PlateComponent = ({
   const onRefresh = () => {
     assert(path != null);
 
-    setNodes(
-      editor,
-      {
-        timeOfLastRun: Date.now().toString(),
-      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-      { at: path }
-    );
+    editor.apply({
+      type: 'set_node',
+      properties: { timeOfLastRun: element.timeOfLastRun },
+      newProperties: { timeOfLastRun: null },
+      path,
+    });
   };
 
   const result = computer.getBlockIdResult$.use(element.id)
@@ -300,3 +299,4 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
+

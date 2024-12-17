@@ -164,17 +164,9 @@ const TriggerItem: FC<{
   } else {
     return (
       <TriggerElement>
-        <div
-          onClick={() => onChangeOpen(!open)}
-          css={{
-            display: 'flex',
-            gap: '4px',
-            alignItems: 'center',
-            svg: { width: '16px', height: '16px' },
-          }}
-        >
-          {children} {open ? <CaretUp /> : <CaretDown />}
-        </div>
+        <TriggerItemWrapper onClick={() => onChangeOpen(!open)}>
+          {children} {open ? <CaretDown /> : <CaretUp />}
+        </TriggerItemWrapper>
       </TriggerElement>
     );
   }

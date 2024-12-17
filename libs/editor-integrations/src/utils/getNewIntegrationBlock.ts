@@ -21,7 +21,7 @@ export function getNewIntegration(
       },
     ],
     typeMappings: runner.types,
-    timeOfLastRun: null,
+    timeOfLastRun: IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN,
     isFirstRowHeader:
       'isFirstHeaderRow' in runner.options.importer &&
       typeof runner.options.importer.isFirstHeaderRow === 'boolean'
@@ -30,3 +30,4 @@ export function getNewIntegration(
     integrationType: runner.intoIntegrationType(),
   };
 }
+
