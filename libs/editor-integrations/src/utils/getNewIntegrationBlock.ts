@@ -1,4 +1,4 @@
-import type { IntegrationTypes } from '@decipad/editor-types';
+import { IntegrationTypes } from '@decipad/editor-types';
 import {
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
