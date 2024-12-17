@@ -669,7 +669,9 @@ export class Computer implements ComputerInterface {
       _,
       result: Result.Result<'materialized-column'> | Result.Result<'column'>
     ): Promise<DimensionExplanation[] | undefined> => {
+      console.log('explainDimensions', JSON.stringify(result, null, 2));
       const dimensions = linearizeType(deserializeType(result.type));
+      console.log('DIMENSIONS', JSON.stringify(dimensions, null, 2));
       dimensions.pop(); // remove tip
 
       const deepLengths = await getDeepLengths(result.value);
@@ -682,6 +684,7 @@ export class Computer implements ComputerInterface {
       if (!labels?.length || labels.length !== dimensions.length) {
         labels = undefined;
       }
+      console.log('LABELS', JSON.stringify(labels, null, 2));
 
       labels ??= getDefined(
         (

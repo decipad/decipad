@@ -43,7 +43,14 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  return t.column(newColumn, tableName, newColumnAtParentIndex, cellCount);
+  console.log('newColumn', JSON.stringify(newColumn, null, 2));
+
+  return t.column(
+    newColumn,
+    newColumn.indexedBy ?? tableName,
+    newColumnAtParentIndex,
+    cellCount
+  );
 };
 
 export async function evaluateColumnAssign(
