@@ -111,7 +111,6 @@ export const evaluateTableColumn = async (
         realm,
         async (realm) => {
           realm.stack.setMulti(tableColumns);
-          console.log('setMulti', tableColumns);
           return evaluating(realm);
         },
         `evaluate table column non-iteratively \`${prettyPrintAST(column)}\``
@@ -166,8 +165,6 @@ export const evaluateTable = async (
         indexName,
         tableLength
       );
-
-      console.log('columnData', columnData);
 
       // eslint-disable-next-line no-await-in-loop
       await addColumn(colName, columnData);
