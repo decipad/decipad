@@ -43,8 +43,6 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  console.log('newColumn', JSON.stringify(newColumn, null, 2));
-
   return t.column(
     newColumn,
     newColumn.indexedBy ?? tableName,
