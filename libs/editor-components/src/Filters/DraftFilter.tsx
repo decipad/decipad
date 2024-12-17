@@ -356,7 +356,7 @@ export const DraftFilterForm = ({
 
             return (
               <MenuItem
-                key={`${i}_${key}`}
+                key={key}
                 onSelect={() => {
                   const type = result.type.columnTypes[i].kind;
                   return setDraftFilter((dFilter): DraftFilter => {
