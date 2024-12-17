@@ -8,7 +8,6 @@ import {
   getIdentifierString,
   isExpression,
 } from '@decipad/language-utils';
-import { refersToOtherColumnsByName } from './inference';
 import { mapWithPrevious } from '../interpreter/previous';
 import { evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
@@ -16,6 +15,7 @@ import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
 import { prettyPrintAST } from '../parser/utils';
+import { refersToOtherColumnsByName } from './inference';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -33,7 +33,7 @@ export const usesRecursion = (expr: AST.Expression) => {
   return result;
 };
 
-const usesOrdinalReference = (expr: AST.Expression): boolean => {
+export const usesOrdinalReference = (expr: AST.Expression): boolean => {
   let result = false;
   walkAst(expr, (expr) => {
     if (expr.type === 'ref' && expr.args[0] === 'first') {
@@ -87,9 +87,7 @@ export const evaluateTableColumn = async (
   rowCount?: number
 ): Promise<ValueTypes.ColumnLikeValue> => {
   if (
-    (refersToOtherColumnsByName(column, tableColumns) ||
-      usesRecursion(column) ||
-      usesOrdinalReference(column)) &&
+    (usesRecursion(column) || usesOrdinalReference(column)) &&
     !requiresWholeColumn(column)
   ) {
     return evaluateTableColumnIteratively(
@@ -98,15 +96,30 @@ export const evaluateTableColumn = async (
       column,
       rowCount ?? 1
     );
+  } else {
+    const evaluating = async (realm: TRealm) => {
+      const evalResult = await evaluate(realm, column);
+      return coerceTableColumnIndices(
+        realm.getTypeAt(column),
+        evalResult,
+        indexName,
+        rowCount
+      );
+    };
+    if (refersToOtherColumnsByName(column, tableColumns)) {
+      return withPush(
+        realm,
+        async (realm) => {
+          realm.stack.setMulti(tableColumns);
+          console.log('setMulti', tableColumns);
+          return evaluating(realm);
+        },
+        `evaluate table column non-iteratively \`${prettyPrintAST(column)}\``
+      );
+    } else {
+      return evaluating(realm);
+    }
   }
-
-  // Evaluate the column as a whole
-  return coerceTableColumnIndices(
-    realm.getTypeAt(column),
-    await evaluate(realm, column),
-    indexName,
-    rowCount
-  );
 };
 
 export const evaluateTable = async (
@@ -153,6 +166,8 @@ export const evaluateTable = async (
         indexName,
         tableLength
       );
+
+      console.log('columnData', columnData);
 
       // eslint-disable-next-line no-await-in-loop
       await addColumn(colName, columnData);

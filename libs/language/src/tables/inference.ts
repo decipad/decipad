@@ -19,6 +19,7 @@ import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
 import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
 import { withPush, type TRealm } from '../scopedRealm';
+import { usesOrdinalReference, usesRecursion } from './evaluate';
 
 export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
@@ -149,14 +150,24 @@ export async function inferTableColumn(
 
       const exp = fixColumnExp(_exp, tableName, otherColumns);
 
-      if (refersToOtherColumnsByName(exp, otherColumns)) {
+      if (
+        (usesRecursion(exp) || usesOrdinalReference(exp)) &&
+        !requiresWholeColumn(exp)
+      ) {
         return inferTableColumnPerCell(columnRealm, otherColumns, exp);
-      } else {
-        return coerceTableColumnTypeIndices(
-          await inferExpression(columnRealm, exp),
-          tableName
-        );
       }
+      if (refersToOtherColumnsByName(exp, otherColumns)) {
+        for (const [otherColName, otherCol] of otherColumns) {
+          columnRealm.inferContext.stack.set(
+            otherColName,
+            buildType.column(otherCol)
+          );
+        }
+      }
+      return coerceTableColumnTypeIndices(
+        await inferExpression(columnRealm, exp),
+        tableName
+      );
     },
     `column ${columnName}`
   );
@@ -195,10 +206,7 @@ export async function inferTableColumnPerCell(
 ) {
   const { inferContext: ctx } = realm;
   // Make other cells in this row available
-  for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-    ctx.stack.set(otherColumnName, otherColumn);
-  }
-
+  ctx.stack.setMulti(otherColumns);
   return inferExpression(realm, columnAst);
 }
 

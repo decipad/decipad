@@ -2,10 +2,8 @@ import {
   count,
   first,
   firstOrUndefined,
-  from,
   fromGeneratorPromise,
   map,
-  memoizing,
   slice,
   trace,
 } from '@decipad/generator-utils';
@@ -18,15 +16,13 @@ import type {
 import { isColumnLike } from './ColumnLike';
 import { lowLevelGet } from './lowLevelGet';
 import type { PromiseOrType } from '@decipad/utils';
-import { getDefined, once } from '@decipad/utils';
+import { once } from '@decipad/utils';
 import { buildResult } from '../utils/buildResult';
 import { lowLowLevelGet } from './lowLowLevelGet';
 import { ColumnBase } from './ColumnBase';
 import { resultToValue } from '../utils/resultToValue';
 
 type TLeanColumn = Value.ColumnLikeValue & Value.LowLevelMinimalTensor;
-
-const MAX_GENERATOR_MEMO_ELEMENTS = Infinity;
 
 /**
  * A column result that takes a generator as the values.
@@ -38,8 +34,6 @@ export class LeanColumn extends ColumnBase implements TLeanColumn {
   private gen: PromiseOrType<Result.ResultGenerator>;
   private type: SerializedType;
   public meta: undefined | (() => Result.ResultMetadataColumn | undefined);
-  private memo: undefined | Array<Value.Value>;
-  private partialMemo: undefined | boolean;
   private desc: string;
 
   constructor(
@@ -84,15 +78,9 @@ export class LeanColumn extends ColumnBase implements TLeanColumn {
   }
 
   async atIndex(i: number): Promise<Value.Value | undefined> {
-    if (this.memo && i < this.memo.length) {
-      return this.memo[i];
-    }
     return firstOrUndefined(this.values(i, i + 1));
   }
   async getRowCount(): Promise<number> {
-    if (this.memo) {
-      return this.memo.length;
-    }
     return count(this.values());
   }
 
@@ -104,23 +92,10 @@ export class LeanColumn extends ColumnBase implements TLeanColumn {
     start = 0,
     end = Infinity
   ): Promise<AsyncGenerator<Value.Value>> {
-    if (
-      this.memo != null &&
-      (end < this.memo.length || !getDefined(this.partialMemo))
-    ) {
-      return trace(slice(from(this.memo), start, end), this.desc);
-    }
     return trace(
       slice(
-        memoizing(
-          map((await this.gen)(), (r) =>
-            resultToValue(buildResult(this.type, r, this.meta))
-          ),
-          (all, partial) => {
-            this.memo = all;
-            this.partialMemo = partial;
-          },
-          MAX_GENERATOR_MEMO_ELEMENTS
+        map((await this.gen)(), (r) =>
+          resultToValue(buildResult(this.type, r, this.meta))
         ),
         start,
         end
