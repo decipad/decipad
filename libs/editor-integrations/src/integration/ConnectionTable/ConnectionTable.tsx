@@ -312,7 +312,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
               )
             );
 
-            return getHtmlRows(tableResult, rows);
+            return getHtmlRows(filteredTableResult, rows);
           }, [page, pageSize, filteredTableResult])
         );
 
