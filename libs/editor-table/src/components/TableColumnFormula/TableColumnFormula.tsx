@@ -24,7 +24,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
 
   const selected = useSelected();
 
-  useAutoConvertToSmartRef(element);
+  // useAutoConvertToSmartRef(element);
 
   return (
     <CodeLine
@@ -43,3 +43,4 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
     </CodeLine>
   );
 };
+
