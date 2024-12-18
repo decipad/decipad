@@ -27,4 +27,3 @@ export const usingPrevious = async (
     `usingPrevious(${prettyPrintAST(expression)})`
   );
 };
-

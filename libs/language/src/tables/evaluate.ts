@@ -226,4 +226,3 @@ export const getProperty = (
     return getInstanceof(object, Value.Table).getColumn(property);
   }
 };
-

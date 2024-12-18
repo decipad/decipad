@@ -65,4 +65,3 @@ it('returns a single row of a group of columns. Keeping shortest length', async 
     ]
   `);
 });
-
