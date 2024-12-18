@@ -39,6 +39,7 @@ export type DraftFilter = Partial<{
   integrationId: string;
   integrationName: string;
   columnName: string;
+  value?: string | number | boolean | Date;
 }>;
 
 type TableResult = {
@@ -276,8 +277,6 @@ export const DraftFilterForm = ({
       newProperties: {
         ...omit(block, 'children'),
         filters: filters as SerializedFilter[],
-
-        // You need to update timeOfLastRun for the integration to refresh automatically.
         timeOfLastRun: Date.now().toString(),
       } satisfies Partial<IntegrationTypes.IntegrationBlock>,
     });
