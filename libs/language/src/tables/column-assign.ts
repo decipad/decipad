@@ -46,7 +46,7 @@ export const inferColumnAssign = async (
 
   return t.column(
     newColumn,
-    tableName,
+    newColumn.indexedBy ?? tableName,
     newColumnAtParentIndex,
     cellCount,
     isRawDataColumn
