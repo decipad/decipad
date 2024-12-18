@@ -73,7 +73,7 @@ const massageTableComputeResult = (
     ];
   }
 
-  value = enrichComputeResultWithMeta(value);
+  value = enrichComputeResultWithMeta(type, value);
 
   return [type, value, tableValueToTableResultValue(getTableValue(value))];
 };

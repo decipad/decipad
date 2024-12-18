@@ -168,7 +168,9 @@ const getDeepMeta = (
 ): undefined | (() => undefined | Result.ResultMetadataColumn) => {
   return once(() => {
     return getDeepMetaRecursive(
-      argValues.filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
+      argValues
+        .reverse() // reverse because dimensions are constructed in reverse order of operations
+        .filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
         Value.ColumnLikeValue | Value.TableValue
       >
     );
@@ -205,13 +207,8 @@ export const automapValues = async (
       return mapFn(values, reducedArgTypes, ctx);
     };
 
-    return createLazyOperation(
-      ctx,
-      mapFnAndTypes,
-      argValues,
-      argTypes,
-      getDeepMeta(argValues)
-    );
+    const meta = getDeepMeta(argValues);
+    return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes, meta);
   } else {
     const whichToReduce = getReductionPlan(argTypes, matchedCardinality);
 

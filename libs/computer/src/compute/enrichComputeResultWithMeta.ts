@@ -1,17 +1,17 @@
 import { all, map } from '@decipad/generator-utils';
-import { type Value as TValue } from '@decipad/language-interfaces';
+import { Type, type Value as TValue } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { getResultGenerator, Value } from '@decipad/language-types';
 import { once } from '@decipad/utils';
 
 export const enrichComputeResultWithMeta = <T extends TValue.Value>(
+  type: Type,
   value: T
 ): T => {
   if (Value.isTableValue(value)) {
-    const table = Value.Table.fromNamedColumns(
-      value.columns,
-      value.columnNames,
-      value.meta
+    const [, table] = Value.sortValue(
+      type,
+      Value.Table.fromNamedColumns(value.columns, value.columnNames, value.meta)
     );
     const tableMeta = table.meta?.();
     if (tableMeta?.labels) {

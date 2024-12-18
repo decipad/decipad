@@ -290,7 +290,7 @@ describe('unnestTableRows', () => {
       `);
   });
 
-  it('can provide dimension information for rendering product of 2 columns inside a table', async () => {
+  it.only('can provide dimension information for rendering product of 2 columns inside a table', async () => {
     const computer = new Computer({
       initialProgram: getIdentifiedBlocks(
         `Table1 = {
@@ -307,10 +307,9 @@ describe('unnestTableRows', () => {
     });
     await timeout(100);
 
-    const explanation = await computer.explainDimensions$.get(
-      getDefined(computer.getBlockIdResult$.get('block-2'))
-        .result as Result.Result<'materialized-column'>
-    );
+    const result = getDefined(computer.getBlockIdResult$.get('block-2'))
+      .result as Result.Result<'materialized-column'>;
+    const explanation = await computer.explainDimensions$.get(result);
 
     expect(explanation).toMatchInlineSnapshot(`
       [

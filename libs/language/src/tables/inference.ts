@@ -18,15 +18,12 @@ import {
   massageColumnType,
   refersToOtherColumnsByName,
 } from './utils';
-import { prettyPrintAST } from '../parser/utils';
 
 export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
-
-  console.log('inferTable', tableName, prettyPrintAST(table));
 
   ctx.stack.createNamespace(tableName);
   const type = await withPush(
