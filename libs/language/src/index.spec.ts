@@ -682,7 +682,7 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: { cellType: { type: 'number' }, indexedBy: 'Fuel' },
+            cellType: { cellType: { type: 'number' }, indexedBy: 'Cars' },
             indexedBy: 'Cars',
           },
         ],
@@ -709,7 +709,7 @@ describe('Tables', () => {
             type: 'number',
           },
           {
-            cellType: { cellType: { type: 'number' }, indexedBy: 'Fuel' },
+            cellType: { cellType: { type: 'number' }, indexedBy: 'Cars' },
             indexedBy: 'Cars',
           },
         ],

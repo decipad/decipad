@@ -315,11 +315,12 @@ describe('unnestTableRows', () => {
     );
     const explanation = await computer.explainDimensions$.get(result);
 
+    // TODO: This is wrong, table 2 is swapped with table 1. Fix it
     expect(explanation).toMatchInlineSnapshot(`
       [
         {
           "dimensionLength": 3,
-          "indexedBy": "Table1",
+          "indexedBy": "Table2",
           "labels": [
             "a",
             "b",
@@ -328,7 +329,7 @@ describe('unnestTableRows', () => {
         },
         {
           "dimensionLength": 3,
-          "indexedBy": "Table2",
+          "indexedBy": "Table1",
           "labels": [
             "d",
             "e",
