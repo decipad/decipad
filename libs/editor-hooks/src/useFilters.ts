@@ -117,8 +117,7 @@ export const useFilters = (
         newProperties: {
           ...omit(block, 'children'),
           filters: serializedFilters,
-          // Update timeOfLastRun to refresh the integration.
-          timeOfLastRun: Date.now().toString(),
+          timeOfLastRun: null,
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
@@ -136,6 +135,7 @@ export const useFilters = (
         block.filters?.filter(({ id }) => {
           return id !== filter.id;
         }) ?? [];
+      const timeOfLastRun = filter.value ? null : Date.now().toString();
 
       controller.apply({
         type: 'set_node',
@@ -147,8 +147,7 @@ export const useFilters = (
         newProperties: {
           ...omit(block, 'children'),
           filters: newFilters,
-          // Update timeOfLastRun to refresh the integration.
-          timeOfLastRun: Date.now().toString(),
+          timeOfLastRun,
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },

@@ -303,6 +303,8 @@ export const DraftFilterForm = ({
       ? elementFilters(block).filter((f) => f.id !== filter.id)
       : elementFilters(block);
 
+    const timeOfLastRun = filter.value ? null : Date.now().toString();
+
     controller.apply({
       type: 'set_node',
       path,
@@ -314,9 +316,7 @@ export const DraftFilterForm = ({
       newProperties: {
         ...omit(block, 'children'),
         filters: filters as SerializedFilter[],
-
-        // You need to update timeOfLastRun for the integration to refresh automatically.
-        timeOfLastRun: Date.now().toString(),
+        timeOfLastRun,
       } satisfies Partial<IntegrationTypes.IntegrationBlock>,
     });
 
