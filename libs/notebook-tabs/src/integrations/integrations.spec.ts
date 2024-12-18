@@ -295,4 +295,3 @@ describe('Interaction with EditorController', () => {
     );
   });
 });
-

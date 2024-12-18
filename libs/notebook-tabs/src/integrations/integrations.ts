@@ -230,9 +230,8 @@ export const withComputerCacheIntegration = (
       return block.timeOfLastRun ?? Date.now().toString();
     }
 
-    // TODO: fix this case
     if (
-      block.timeOfLastRun ==
+      block.timeOfLastRun ===
         IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
@@ -266,7 +265,6 @@ export const createIntegrationManager = (
 
   return {
     insertIntegration(block: IntegrationTypes.IntegrationBlock) {
-      debugger;
       const lastRanTime = integrationIdToLastRanTime.get(block.id);
       const lastSeenName = integrationIdToName.get(block.id);
       const lastFormulas = integrationIdToStringFormulas.get(block.id);
@@ -312,4 +310,3 @@ export const createIntegrationManager = (
     },
   };
 };
-

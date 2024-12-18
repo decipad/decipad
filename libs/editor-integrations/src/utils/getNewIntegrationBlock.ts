@@ -1,5 +1,5 @@
-import { IntegrationTypes } from '@decipad/editor-types';
 import {
+  IntegrationTypes,
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
 } from '@decipad/editor-types';
@@ -30,4 +30,3 @@ export function getNewIntegration(
     integrationType: runner.intoIntegrationType(),
   };
 }
-

@@ -16,7 +16,6 @@ import {
 } from '@decipad/editor-components';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
-  IntegrationTypes,
   MarkType,
   MyElement,
   PlateComponent,
@@ -298,4 +297,3 @@ export const IntegrationBlock: PlateComponent = ({
     </DraggableBlock>
   );
 };
-

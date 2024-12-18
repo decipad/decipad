@@ -11,6 +11,7 @@ import {
   getAboveNode,
   getNodeString,
   isCollapsed,
+  isElement,
 } from '@udecode/plate-common';
 import { useMemo } from 'react';
 
@@ -24,14 +25,15 @@ export const useTableCaption = (): string | undefined => {
 
     const tableAboveEntry = getAboveNode(editor, {
       at: selection.anchor,
-      match: (n) => n.type === ELEMENT_TABLE || n.type === ELEMENT_INTEGRATION,
+      match: (n) =>
+        isElement(n) &&
+        (n.type === ELEMENT_TABLE || n.type === ELEMENT_INTEGRATION),
     });
     if (tableAboveEntry == null) {
       return undefined;
     }
 
     const [_tableAbove] = tableAboveEntry;
-    debugger;
     if (isElementOfType(_tableAbove, ELEMENT_TABLE)) {
       const tableAbove = _tableAbove as TableElement;
       return getNodeString(tableAbove.children[0]?.children[0]);
@@ -45,4 +47,3 @@ export const useTableCaption = (): string | undefined => {
     return undefined;
   }, [editor, selection]);
 };
-
