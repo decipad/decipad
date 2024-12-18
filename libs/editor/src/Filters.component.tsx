@@ -216,7 +216,7 @@ const FilterView = <T extends FilterType>({
         })();
       }
     }
-  }, [column]);
+  }, [column, filter.type]);
 
   const filterString =
     filter.type === 'date' && filter.value
@@ -239,11 +239,6 @@ const FilterView = <T extends FilterType>({
                   key={columnValue?.toString()}
                   selected={selectedValue === columnValue} // boolean
                   onSelect={() => {
-                    console.log(
-                      'columnValue',
-                      columnValue,
-                      columnValue.toString()
-                    );
                     setFilterValue(filter, columnValue);
                     setSelectedValue(columnValue);
                   }}
