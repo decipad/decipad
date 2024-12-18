@@ -35,6 +35,7 @@ export * from './memoizePrimitive';
 export * from './noop';
 export * from './once';
 export * from './produce';
+export * from './repeat';
 export * from './rxjs';
 export * from './storage';
 export * from './themeStore';

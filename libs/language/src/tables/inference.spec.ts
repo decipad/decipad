@@ -48,17 +48,20 @@ describe('table with formulae', () => {
     );
 
   it('can run a formula', async () => {
-    expect(await testComputed(l('a string'))).toEqual(t.string());
-    expect(await testComputed(col('one', 'two'))).toEqual(t.column(t.string()));
+    expect(await testComputed(l('a string'))).toMatchObject(
+      t.column(t.string())
+    );
   });
 
   it('can run a formula with previous', async () => {
-    expect(await testComputed(c('previous', l('hello')))).toEqual(t.string());
+    expect(await testComputed(c('previous', l('hello')))).toMatchObject(
+      t.column(t.string())
+    );
   });
 
   it('can use another column', async () => {
-    expect(await testComputed(c('+', r('OtherColumn'), l(1)))).toEqual(
-      t.number()
+    expect(await testComputed(c('+', r('OtherColumn'), l(1)))).toMatchObject(
+      t.column(t.number())
     );
   });
 

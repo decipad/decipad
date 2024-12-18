@@ -15,7 +15,7 @@ import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
 import { prettyPrintAST } from '../parser/utils';
-import { refersToOtherColumnsByName } from './inference';
+import { refersToOtherColumnsByName } from './utils';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&

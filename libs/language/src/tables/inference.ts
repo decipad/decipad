@@ -1,25 +1,23 @@
-import { getDefined, produce } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { Value, buildType } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import type { FullBuiltinSpec } from '@decipad/language-builtins';
-// eslint-disable-next-line no-restricted-imports
-import { operators } from '@decipad/language-builtins';
 import type { AST } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import {
-  getIdentifierString,
-  walkAst,
-  mutateAst,
-} from '@decipad/language-utils';
+import { getIdentifierString } from '@decipad/language-utils';
 import { inferExpression, linkToAST } from '../infer';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
-import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
+import { requiresWholeColumn } from './requiresWholeColumn';
 import { withPush, type TRealm } from '../scopedRealm';
 import { usesOrdinalReference, usesRecursion } from './evaluate';
+import {
+  fixColumnExp,
+  massageColumnType,
+  refersToOtherColumnsByName,
+} from './utils';
 
 export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
@@ -37,11 +35,12 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
       for (const tableItem of table.args.slice(1)) {
         if (tableItem.type === 'table-column') {
           // eslint-disable-next-line no-await-in-loop
-          await inferTableColumn(tableRealm, {
+          const colType = await inferTableColumn(tableRealm, {
             tableName,
             columnAst: tableItem,
             columnName: getIdentifierString(tableItem.args[0]),
           });
+          console.log('colType', colType);
         } else {
           throw new Error('panic: unreachable');
         }
@@ -55,73 +54,6 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
   realm.inferContext.stack.set(tableName, type);
 
   return type;
-};
-
-const fixColumnExp = (
-  exp: AST.Expression,
-  tableName: string,
-  otherColumns: Map<string, Type>
-): AST.Expression => {
-  const insideColumnCoercionPaths: Array<number[]> = [];
-
-  const insideColumnCoercion = (path: number[]): boolean => {
-    return insideColumnCoercionPaths.some(
-      (eligiblePath) =>
-        eligiblePath.length === 0 || path.every((n, i) => eligiblePath[i] === n)
-    );
-  };
-
-  if (requiresWholeColumn(exp)) {
-    const visitFunctionCall = (
-      fnCall: AST.FunctionCall,
-      path: number[]
-    ): AST.FunctionCall => {
-      const functionName = getIdentifierString(fnCall.args[0]);
-      const builtIn = operators[functionName];
-      if (builtIn) {
-        if (builtIn.aliasFor) {
-          return visitFunctionCall(
-            fakeFunctionCall(fnCall, builtIn.aliasFor),
-            path
-          );
-        }
-        if ((builtIn as FullBuiltinSpec).coerceToColumn) {
-          insideColumnCoercionPaths.push(path);
-        }
-      }
-      return fnCall;
-    };
-
-    const visitAndMutateRef = (ref: AST.Ref): AST.Ref | AST.PropertyAccess => {
-      const refName = getIdentifierString(ref);
-      if (otherColumns.has(refName)) {
-        return {
-          type: 'property-access',
-          args: [
-            {
-              type: 'ref',
-              args: [tableName],
-            },
-            { type: 'colref', args: [refName] },
-          ],
-        };
-      }
-      return ref;
-    };
-
-    const visitNode = (node: AST.Node, path: number[]): AST.Node => {
-      if (node.type === 'function-call') {
-        return visitFunctionCall(node, path);
-      }
-      if (node.type === 'ref' && insideColumnCoercion(path)) {
-        return visitAndMutateRef(node);
-      }
-      return node;
-    };
-    return mutateAst(exp, visitNode) as AST.Expression;
-  }
-
-  return exp;
 };
 
 type InferTableColumnOptions = {
@@ -142,7 +74,7 @@ export async function inferTableColumn(
   const _exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  let type = await withPush(
+  let columnType = await withPush(
     realm,
     async (columnRealm) => {
       columnRealm.inferContext.stack.set('first', buildType.boolean());
@@ -160,7 +92,7 @@ export async function inferTableColumn(
         for (const [otherColName, otherCol] of otherColumns) {
           columnRealm.inferContext.stack.set(
             otherColName,
-            buildType.column(otherCol)
+            buildType.column(otherCol, tableName)
           );
         }
       }
@@ -172,31 +104,23 @@ export async function inferTableColumn(
     `column ${columnName}`
   );
 
-  if (columnAst.type === 'table-column-assign') {
-    type = produce(type, (t: Type) => {
-      const sortOrder = columnAst.args[3];
-      const cellCount = columnAst.args[4];
-      if (sortOrder != null) {
-        t.atParentIndex = sortOrder;
-      }
-
-      if (cellCount != null) {
-        t.cellCount = cellCount;
-      }
-    });
+  if (!columnType.cellType) {
+    throw new Error('column does not have cell type');
   }
 
-  if (!type.indexedBy) {
-    type = produce(type, (t: Type) => {
-      t.indexedBy = tableName;
-    });
-  }
+  columnType = massageColumnType(columnType, tableName, columnAst);
 
-  linkToAST(columnAst, type);
+  linkToAST(columnAst, columnType);
 
-  ctx.stack.setNamespaced([tableName, columnName], type, realm.statementId);
+  // We beed to set the column type as the cell type
+  // so that the table gets reconstituted correctly
+  ctx.stack.setNamespaced(
+    [tableName, columnName],
+    massageColumnType(getDefined(columnType.cellType), tableName, columnAst),
+    realm.statementId
+  );
 
-  return type;
+  return columnType;
 }
 
 export async function inferTableColumnPerCell(
@@ -206,32 +130,9 @@ export async function inferTableColumnPerCell(
 ) {
   const { inferContext: ctx } = realm;
   // Make other cells in this row available
+  // These column types need to be the root type of the column
+  // because the inference and evaluation is to be done
+  // one single row at a time
   ctx.stack.setMulti(otherColumns);
-  return inferExpression(realm, columnAst);
-}
-
-function* nodeNames(node: AST.Ref) {
-  yield getIdentifierString(node);
-  if (node.previousVarName) {
-    yield node.previousVarName;
-  }
-}
-
-export function refersToOtherColumnsByName(
-  expr: AST.Expression,
-  columns: Map<string, unknown>
-) {
-  let isReferringToOtherColumnByName = false;
-
-  walkAst(expr, (node) => {
-    if (node.type === 'ref') {
-      for (const name of nodeNames(node)) {
-        if (columns.has(name)) {
-          isReferringToOtherColumnByName = true;
-        }
-      }
-    }
-  });
-
-  return isReferringToOtherColumnByName;
+  return buildType.column(await inferExpression(realm, columnAst));
 }

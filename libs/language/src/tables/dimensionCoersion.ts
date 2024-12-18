@@ -1,9 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
 import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { Dimension, Value } from '@decipad/language-types';
+import { buildType, Dimension, Value } from '@decipad/language-types';
 import type { Value as ValueTypes } from '@decipad/language-interfaces';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
+import { repeat } from '@decipad/utils';
 
 /**
  * This module specifies how tables work with 0-dimensional and 2+ dimensional columns.
@@ -26,14 +27,13 @@ export const coerceTableColumnTypeIndices = async (
 ): Promise<Type> => {
   if (type.cellType == null) {
     // Because we're so very nice, allow `Column = 1` as syntax sugar.
-    return type;
+    return buildType.column(type);
   } else if (
     Dimension.linearizeType(type).some((t) => t.indexedBy === indexName)
   ) {
-    return (await dimSwapTypes(indexName, type)).reduced();
+    return dimSwapTypes(indexName, type);
   } else {
-    // We want our table index on top
-    return type.reduced();
+    return type;
   }
 };
 
@@ -59,6 +59,3 @@ export const coerceTableColumnIndices = async (
     return value;
   }
 };
-
-const repeat = <T>(value: T, length: number) =>
-  Array.from({ length }, () => value);

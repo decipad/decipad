@@ -1,4 +1,4 @@
-import { getDefined, getInstanceof, zip } from '@decipad/utils';
+import { getDefined, getInstanceof, produce, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -43,12 +43,23 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  return t.column(
-    newColumn,
-    newColumn.indexedBy ?? tableName,
-    newColumnAtParentIndex,
-    cellCount
-  );
+  if (!newColumn.cellType) {
+    throw new Error('column does not have cell type');
+  }
+
+  if (
+    !newColumn.indexedBy ||
+    !newColumn.atParentIndex ||
+    !newColumn.cellCount
+  ) {
+    return produce(newColumn, (column) => {
+      column.indexedBy ??= tableName;
+      column.atParentIndex = newColumnAtParentIndex;
+      column.cellCount ??= cellCount;
+    });
+  }
+
+  return newColumn;
 };
 
 export async function evaluateColumnAssign(
