@@ -1449,7 +1449,7 @@ describe('remote computer client', () => {
                           "unit": null,
                         },
                       ],
-                      "delegatesIndexTo": "exprRef_block_id",
+                      "delegatesIndexTo": "varName",
                       "indexName": "exprRef_block_id",
                       "kind": "table",
                     },
