@@ -98,6 +98,7 @@ export const useFilters = (
           value: undefined,
         };
       }
+
       controller.apply({
         type: 'set_node',
         path,
@@ -108,8 +109,7 @@ export const useFilters = (
         newProperties: {
           ...omit(block, 'children'),
           filters: serializedFilters,
-          // Update timeOfLastRun to refresh the integration.
-          timeOfLastRun: Date.now().toString(),
+          timeOfLastRun: null,
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
@@ -138,8 +138,7 @@ export const useFilters = (
         newProperties: {
           ...omit(block, 'children'),
           filters: newFilters,
-          // Update timeOfLastRun to refresh the integration.
-          timeOfLastRun: Date.now().toString(),
+          timeOfLastRun: null,
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },

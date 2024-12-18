@@ -292,6 +292,9 @@ export const DraftFilterForm = ({
       ? elementFilters(block).filter((f) => f.id !== filter.id)
       : elementFilters(block);
 
+    // if the filter is not applied, there is no need to force a table refresh
+    const timeOfLastRun = filter.value ? null : Date.now().toString();
+
     controller.apply({
       type: 'set_node',
       path,
@@ -305,7 +308,7 @@ export const DraftFilterForm = ({
         filters: filters as SerializedFilter[],
 
         // You need to update timeOfLastRun for the integration to refresh automatically.
-        timeOfLastRun: Date.now().toString(),
+        timeOfLastRun,
       } satisfies Partial<IntegrationTypes.IntegrationBlock>,
     });
 

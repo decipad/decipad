@@ -113,7 +113,7 @@ export type Filter = {
 } & (
   | {
       type: 'string';
-      value: string | undefined;
+      value: string;
     }
   | {
       type: 'number';

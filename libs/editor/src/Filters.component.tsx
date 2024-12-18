@@ -123,8 +123,7 @@ export const Filters = () => {
           ...omit(block, 'children'),
           filters: newFilters,
 
-          // You need to update timeOfLastRun for the integration to refresh automatically.
-          timeOfLastRun: Date.now().toString(),
+          timeOfLastRun: null,
         } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
