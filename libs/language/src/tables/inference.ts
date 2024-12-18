@@ -35,12 +35,11 @@ export const inferTable = async (realm: TRealm, table: AST.Table) => {
       for (const tableItem of table.args.slice(1)) {
         if (tableItem.type === 'table-column') {
           // eslint-disable-next-line no-await-in-loop
-          const colType = await inferTableColumn(tableRealm, {
+          await inferTableColumn(tableRealm, {
             tableName,
             columnAst: tableItem,
             columnName: getIdentifierString(tableItem.args[0]),
           });
-          console.log('colType', colType);
         } else {
           throw new Error('panic: unreachable');
         }
