@@ -168,9 +168,7 @@ const getDeepMeta = (
 ): undefined | (() => undefined | Result.ResultMetadataColumn) => {
   return once(() => {
     return getDeepMetaRecursive(
-      argValues
-        .reverse() // reverse because dimensions are constructed in reverse order of operations
-        .filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
+      argValues.filter((v) => isTableValue(v) || isColumnLike(v)) as Array<
         Value.ColumnLikeValue | Value.TableValue
       >
     );

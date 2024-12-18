@@ -317,18 +317,18 @@ describe('unnestTableRows', () => {
           "dimensionLength": 3,
           "indexedBy": "Table2",
           "labels": [
-            "d",
-            "e",
-            "f",
+            "a",
+            "b",
+            "c",
           ],
         },
         {
           "dimensionLength": 3,
           "indexedBy": "Table1",
           "labels": [
-            "a",
-            "b",
-            "c",
+            "d",
+            "e",
+            "f",
           ],
         },
       ]
