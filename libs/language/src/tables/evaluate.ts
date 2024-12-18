@@ -16,6 +16,7 @@ import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
 import { prettyPrintAST } from '../parser/utils';
+import { rowIterableFromColumns } from './rowIterable';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -46,9 +47,14 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
 export const evaluateTableColumnIteratively = async (
   _realm: TRealm,
   otherColumns: Map<string, ValueTypes.ColumnLikeValue>,
-  column: AST.Expression,
-  rowCount: number
+  column: AST.Expression
 ): Promise<ValueTypes.ColumnLikeValue> =>
+  // Materialize whole column before hand.
+  // - compute previous for every row
+  //
+  // 1. All (calculate previous for each row).
+  // 2. Actually evaluate each row
+
   withPush(
     _realm,
     async (realm) => {
@@ -56,15 +62,27 @@ export const evaluateTableColumnIteratively = async (
         realm,
         otherColumns,
         async function* mapper() {
-          for (let index = 0; index < rowCount; index++) {
-            // Make other cells available
-            for (const [otherColName, otherCol] of otherColumns) {
-              // eslint-disable-next-line no-await-in-loop
-              realm.stack.set(otherColName, await otherCol.atIndex(index));
+          const rowGenerator = rowIterableFromColumns(otherColumns)();
+
+          realm.stack.set('first', Value.Scalar.fromValue(true));
+          const currentRow = await rowGenerator.next();
+
+          if (currentRow.done) {
+            return;
+          }
+
+          yield evaluate(realm, column);
+
+          realm.stack.set('first', Value.Scalar.fromValue(false));
+
+          while (true) {
+            const currentRow = await rowGenerator.next();
+
+            if (currentRow.done) {
+              break;
             }
-            // make ordinal references available
-            realm.stack.set('first', Value.Scalar.fromValue(index === 0));
-            // eslint-disable-next-line no-await-in-loop
+
+            realm.stack.setMulti(currentRow.value);
             yield evaluate(realm, column);
           }
         }
@@ -92,12 +110,7 @@ export const evaluateTableColumn = async (
       usesOrdinalReference(column)) &&
     !requiresWholeColumn(column)
   ) {
-    return evaluateTableColumnIteratively(
-      realm,
-      tableColumns,
-      column,
-      rowCount ?? 1
-    );
+    return evaluateTableColumnIteratively(realm, tableColumns, column);
   }
 
   // Evaluate the column as a whole
@@ -177,3 +190,4 @@ export const getProperty = (
     return getInstanceof(object, Value.Table).getColumn(property);
   }
 };
+
