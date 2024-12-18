@@ -385,12 +385,12 @@ describe('interpreter', () => {
       ]);
     });
 
-    it('Refers to other columns by name (and gets a cell)', async () => {
+    it('Refers to other columns by name', async () => {
       const block = n(
         'block',
         tableDef('Table', {
           MaybeNegative: col(1, -2, 3),
-          Positive: c('max', col(r('MaybeNegative'), 0)),
+          Positive: c('max', r('MaybeNegative')),
         })
       );
 
@@ -401,7 +401,7 @@ describe('interpreter', () => {
         },
         value: [
           [N(1), N(-2), N(3)],
-          [N(1), N(0), N(3)],
+          [N(3), N(3), N(3)],
         ],
       });
     });

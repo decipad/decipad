@@ -830,7 +830,7 @@ describe('tables', () => {
       'block',
       tableDef('Table', {
         MaybeNegative: col(1, -2, 3),
-        Positive: c('min', col(r('MaybeNegative'), 0)),
+        Positive: c('min', r('MaybeNegative')),
       })
     );
 

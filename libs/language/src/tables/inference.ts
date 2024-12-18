@@ -18,12 +18,15 @@ import {
   massageColumnType,
   refersToOtherColumnsByName,
 } from './utils';
+import { prettyPrintAST } from '../parser/utils';
 
 export const inferTable = async (realm: TRealm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
+
+  console.log('inferTable', tableName, prettyPrintAST(table));
 
   ctx.stack.createNamespace(tableName);
   const type = await withPush(
@@ -103,21 +106,20 @@ export async function inferTableColumn(
     `column ${columnName}`
   );
 
-  if (!columnType.cellType) {
-    throw new Error('column does not have cell type');
-  }
-
   columnType = massageColumnType(columnType, tableName, columnAst);
-
   linkToAST(columnAst, columnType);
 
   // We beed to set the column type as the cell type
   // so that the table gets reconstituted correctly
   ctx.stack.setNamespaced(
     [tableName, columnName],
-    massageColumnType(getDefined(columnType.cellType), tableName, columnAst),
+    columnType.errorCause ? columnType : getDefined(columnType.cellType),
     realm.statementId
   );
+
+  if (!columnType.errorCause && !columnType.cellType) {
+    throw new Error('column does not have cell type');
+  }
 
   return columnType;
 }

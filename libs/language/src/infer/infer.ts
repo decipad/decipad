@@ -158,8 +158,8 @@ export const inferExpression = linkingToAST(
         const [firstCellNode, ...restCellNodes] = columnItems.args;
         const firstCellType = await inferExpression(realm, firstCellNode);
         const restCellTypes = await Promise.all(
-          restCellNodes.map(async (a) =>
-            inferExpression(realm, a, firstCellType)
+          restCellNodes.map(async (cellExpression) =>
+            inferExpression(realm, cellExpression, firstCellType)
           )
         );
 
