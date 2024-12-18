@@ -1,4 +1,4 @@
-import { getDefined, getInstanceof } from '@decipad/utils';
+import { AnyMapping, getDefined, getInstanceof } from '@decipad/utils';
 import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, Value } from '@decipad/language-types';
@@ -45,6 +45,33 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
   return result;
 };
 
+/**
+ * Helper to wrap a generator call around the `first` keyword
+ */
+async function* asFirstRow<T>(realm: TRealm, fn: () => AsyncGenerator<T>) {
+  realm.stack.set('first', Value.Scalar.fromValue(true));
+  yield* fn();
+  realm.stack.set('first', Value.Scalar.fromValue(false));
+}
+
+/**
+ * Sets the current row as the column values (adjacent rows),
+ * and manages previousRow for the next iteration.
+ */
+async function withPreviousAndLocalColumns(
+  realm: TRealm,
+  rowValue: Map<string | symbol, ValueTypes.Value>,
+  fn: () => Promise<ValueTypes.Value>
+) {
+  realm.stack.setMulti(rowValue);
+  const cell = await fn();
+
+  rowValue.set(CURRENT_COLUMN_SYMBOL, cell);
+  realm.previousRow = rowValue;
+
+  return cell;
+}
+
 export const evaluateTableColumnIteratively = async (
   _realm: TRealm,
   otherColumns: Map<string, ValueTypes.ColumnLikeValue>,
@@ -55,41 +82,38 @@ export const evaluateTableColumnIteratively = async (
     _realm,
     async (realm) => {
       async function* mapper() {
-        debugger;
         const rowGenerator = rowIterableFromColumns(otherColumns)();
-
         realm.previousRow = undefined;
-        realm.stack.set('first', Value.Scalar.fromValue(true));
 
-        const firstRow = await rowGenerator.next();
-        if (firstRow.done) {
-          return;
-        }
+        const evaluatorFunction = () => evaluate(realm, column);
 
-        realm.stack.setMulti(firstRow.value);
+        yield* asFirstRow(realm, async function* withFirstRow() {
+          const firstRow = await rowGenerator.next();
+          if (firstRow.done) {
+            return;
+          }
 
-        const firstCell = await evaluate(realm, column);
-        yield firstCell;
-
-        firstRow.value.set(CURRENT_COLUMN_SYMBOL, firstCell);
-        realm.previousRow = firstRow.value;
-        realm.stack.set('first', Value.Scalar.fromValue(false));
+          yield withPreviousAndLocalColumns(
+            realm,
+            firstRow.value,
+            evaluatorFunction
+          );
+        });
 
         let counter = 1;
 
         while (counter < rowCount) {
           const currentRow = await rowGenerator.next();
-
           if (currentRow.done) {
             break;
           }
 
-          realm.stack.setMulti(currentRow.value);
-          const cellValue = await evaluate(realm, column);
-          yield cellValue;
-
-          currentRow.value.set(CURRENT_COLUMN_SYMBOL, cellValue);
-          realm.previousRow = currentRow.value;
+          yield withPreviousAndLocalColumns(
+            realm,
+            currentRow.value,
+            evaluatorFunction
+          );
+          counter++;
         }
       }
 
