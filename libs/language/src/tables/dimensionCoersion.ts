@@ -27,7 +27,7 @@ export const coerceTableColumnTypeIndices = async (
 ): Promise<Type> => {
   if (type.cellType == null) {
     // Because we're so very nice, allow `Column = 1` as syntax sugar.
-    return buildType.column(type);
+    return coerceTableColumnTypeIndices(buildType.column(type), indexName);
   } else if (
     Dimension.linearizeType(type).some((t) => t.indexedBy === indexName)
   ) {

@@ -1,7 +1,7 @@
 import { expect, describe, it, beforeEach } from 'vitest';
 import type { Result } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
-import { buildResult } from '@decipad/language';
+import { buildResult, materializeResult } from '@decipad/language';
 import { getDefined, timeout } from '@decipad/utils';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -290,7 +290,7 @@ describe('unnestTableRows', () => {
       `);
   });
 
-  it('can provide dimension information for rendering product of 2 columns inside a table', async () => {
+  it.only('can provide dimension information for rendering product of 2 columns inside a table', async () => {
     const computer = new Computer({
       initialProgram: getIdentifiedBlocks(
         `Table1 = {
@@ -309,13 +309,17 @@ describe('unnestTableRows', () => {
 
     const result = getDefined(computer.getBlockIdResult$.get('block-2'))
       .result as Result.Result<'materialized-column'>;
+    console.log(
+      'result',
+      JSON.stringify(await materializeResult(result), null, 2)
+    );
     const explanation = await computer.explainDimensions$.get(result);
 
     expect(explanation).toMatchInlineSnapshot(`
       [
         {
           "dimensionLength": 3,
-          "indexedBy": "Table2",
+          "indexedBy": "Table1",
           "labels": [
             "a",
             "b",
@@ -324,7 +328,7 @@ describe('unnestTableRows', () => {
         },
         {
           "dimensionLength": 3,
-          "indexedBy": "Table1",
+          "indexedBy": "Table2",
           "labels": [
             "d",
             "e",

@@ -682,6 +682,7 @@ export class Computer implements ComputerInterface {
       if (!labels?.length || labels.length !== dimensions.length) {
         labels = undefined;
       }
+      console.log('labels', labels);
 
       labels ??= getDefined(
         (

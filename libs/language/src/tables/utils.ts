@@ -66,7 +66,7 @@ export const massageColumnType = (
     type = produce(type, (t: Type) => {
       t.cellType = massageColumnType(
         getDefined(t.cellType),
-        tableName,
+        getDefined(type.indexedBy),
         columnAst
       );
     });
