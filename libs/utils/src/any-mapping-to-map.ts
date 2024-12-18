@@ -1,7 +1,7 @@
 export type AnyMapping<T> =
-  | Map<string | symbol, T>
-  | { [key: string | symbol]: T }
-  | Array<[key: string | symbol, val: T]>;
+  | Map<string, T>
+  | { [key: string]: T }
+  | Array<[key: string, val: T]>;
 
 export type AnyReadonlyMapping<T> =
   | ReadonlyMap<string, T>
