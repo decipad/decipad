@@ -5,7 +5,6 @@ import { prettyPrintAST } from '../parser/utils';
 
 type Evaluate = (realm: TRealm, block: AST.Statement) => Promise<Value.Value>;
 
-// TODO: move this symbol and some helpers
 export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
 
 export const usingPrevious = async (
