@@ -63,7 +63,7 @@ async function withPreviousAndLocalColumns(
   rowValue: Map<string | symbol, ValueTypes.Value>,
   fn: () => Promise<ValueTypes.Value>
 ) {
-  realm.stack.setMulti(rowValue);
+  realm.stack.setMulti(rowValue as Map<string, ValueTypes.Value>);
   const cell = await fn();
 
   rowValue.set(CURRENT_COLUMN_SYMBOL, cell);
