@@ -1,4 +1,10 @@
-import { getDefined, getInstanceof, produce, zip } from '@decipad/utils';
+import {
+  assert,
+  getDefined,
+  getInstanceof,
+  produce,
+  zip,
+} from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import type { Type } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
@@ -43,9 +49,7 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  if (!newColumn.cellType) {
-    throw new Error('column does not have cell type');
-  }
+  assert(newColumn.cellType != null, 'column does not have cell type');
 
   if (
     !newColumn.indexedBy ||
