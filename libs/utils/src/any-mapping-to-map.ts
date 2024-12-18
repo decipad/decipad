@@ -28,4 +28,3 @@ export const anyMappingSize = <T>(mapping: AnyReadonlyMapping<T>): number => {
 
   return Object.keys(mapping).length;
 };
-

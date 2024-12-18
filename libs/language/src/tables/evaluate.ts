@@ -1,4 +1,4 @@
-import { AnyMapping, getDefined, getInstanceof } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import type { AST, Value as ValueTypes } from '@decipad/language-interfaces';
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, Value } from '@decipad/language-types';
@@ -16,8 +16,8 @@ import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
 import { prettyPrintAST } from '../parser/utils';
-import { rowIterableFromColumns } from './rowIterable';
 import { all } from '@decipad/generator-utils';
+import { rowIterableFromColumns } from './rowIterable';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -85,7 +85,7 @@ export const evaluateTableColumnIteratively = async (
         const rowGenerator = rowIterableFromColumns(otherColumns)();
         realm.previousRow = undefined;
 
-        const evaluatorFunction = () => evaluate(realm, column);
+        const evaluatorFunction = async () => evaluate(realm, column);
 
         yield* asFirstRow(realm, async function* withFirstRow() {
           const firstRow = await rowGenerator.next();
@@ -103,6 +103,7 @@ export const evaluateTableColumnIteratively = async (
         let counter = 1;
 
         while (counter < rowCount) {
+          // eslint-disable-next-line no-await-in-loop
           const currentRow = await rowGenerator.next();
           if (currentRow.done) {
             break;

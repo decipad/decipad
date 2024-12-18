@@ -13,15 +13,18 @@ export const rowIterableFromColumns = (
       )
     );
 
+    // eslint-disable-next-line no-labels
     outerLoop: while (true) {
       const acc = new Map<string | symbol, Value.Value>();
 
       for (const [columnName, rowValue] of Object.entries(
         otherColumnsIterable
       )) {
+        // eslint-disable-next-line no-await-in-loop
         const value = await rowValue.next();
 
         if (value.done) {
+          // eslint-disable-next-line no-labels
           break outerLoop;
         } else {
           acc.set(columnName, value.value);
