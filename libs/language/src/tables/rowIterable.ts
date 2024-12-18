@@ -14,7 +14,7 @@ export const rowIterableFromColumns = (
     );
 
     outerLoop: while (true) {
-      const acc: Record<string, Value.Value> = {};
+      const acc = new Map<string | symbol, Value.Value>();
 
       for (const [columnName, rowValue] of Object.entries(
         otherColumnsIterable
@@ -24,7 +24,7 @@ export const rowIterableFromColumns = (
         if (value.done) {
           break outerLoop;
         } else {
-          acc[columnName] = value.value;
+          acc.set(columnName, value.value);
         }
       }
 

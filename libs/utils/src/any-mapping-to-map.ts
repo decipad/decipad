@@ -1,7 +1,7 @@
 export type AnyMapping<T> =
-  | Map<string, T>
-  | { [key: string]: T }
-  | Array<[key: string, val: T]>;
+  | Map<string | symbol, T>
+  | { [key: string | symbol]: T }
+  | Array<[key: string | symbol, val: T]>;
 
 export type AnyReadonlyMapping<T> =
   | ReadonlyMap<string, T>
@@ -28,3 +28,4 @@ export const anyMappingSize = <T>(mapping: AnyReadonlyMapping<T>): number => {
 
   return Object.keys(mapping).length;
 };
+

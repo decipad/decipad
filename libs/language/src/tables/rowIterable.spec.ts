@@ -30,8 +30,8 @@ it('returns a single row of a group of columns. Keeping shortest length', async 
 
   expect(allRows).toMatchInlineSnapshot(`
     [
-      {
-        "Column1": NumberValue {
+      Map {
+        "Column1" => NumberValue {
           "value": DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -39,15 +39,15 @@ it('returns a single row of a group of columns. Keeping shortest length', async 
             "s": 1n,
           },
         },
-        "Column2": StringValue {
+        "Column2" => StringValue {
           "value": "1",
         },
-        "Column3": BooleanValue {
+        "Column3" => BooleanValue {
           "value": true,
         },
       },
-      {
-        "Column1": NumberValue {
+      Map {
+        "Column1" => NumberValue {
           "value": DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -55,10 +55,10 @@ it('returns a single row of a group of columns. Keeping shortest length', async 
             "s": 1n,
           },
         },
-        "Column2": StringValue {
+        "Column2" => StringValue {
           "value": "2",
         },
-        "Column3": BooleanValue {
+        "Column3" => BooleanValue {
           "value": true,
         },
       },

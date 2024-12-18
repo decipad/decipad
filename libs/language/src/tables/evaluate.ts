@@ -9,7 +9,7 @@ import {
   isExpression,
 } from '@decipad/language-utils';
 import { refersToOtherColumnsByName } from './inference';
-import { mapWithPrevious } from '../interpreter/previous';
+import { CURRENT_COLUMN_SYMBOL } from '../interpreter/previous';
 import { evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
@@ -17,6 +17,7 @@ import { isPrevious } from '../utils/isPrevious';
 import { withPush, type TRealm } from '../scopedRealm';
 import { prettyPrintAST } from '../parser/utils';
 import { rowIterableFromColumns } from './rowIterable';
+import { all } from '@decipad/generator-utils';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -47,46 +48,52 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
 export const evaluateTableColumnIteratively = async (
   _realm: TRealm,
   otherColumns: Map<string, ValueTypes.ColumnLikeValue>,
-  column: AST.Expression
+  column: AST.Expression,
+  rowCount: number
 ): Promise<ValueTypes.ColumnLikeValue> =>
-  // Materialize whole column before hand.
-  // - compute previous for every row
-  //
-  // 1. All (calculate previous for each row).
-  // 2. Actually evaluate each row
-
   withPush(
     _realm,
     async (realm) => {
-      const cells = await mapWithPrevious(
-        realm,
-        otherColumns,
-        async function* mapper() {
-          const rowGenerator = rowIterableFromColumns(otherColumns)();
+      async function* mapper() {
+        debugger;
+        const rowGenerator = rowIterableFromColumns(otherColumns)();
 
-          realm.stack.set('first', Value.Scalar.fromValue(true));
+        realm.previousRow = undefined;
+        realm.stack.set('first', Value.Scalar.fromValue(true));
+
+        const firstRow = await rowGenerator.next();
+        if (firstRow.done) {
+          return;
+        }
+
+        realm.stack.setMulti(firstRow.value);
+
+        const firstCell = await evaluate(realm, column);
+        yield firstCell;
+
+        firstRow.value.set(CURRENT_COLUMN_SYMBOL, firstCell);
+        realm.previousRow = firstRow.value;
+        realm.stack.set('first', Value.Scalar.fromValue(false));
+
+        let counter = 1;
+
+        while (counter < rowCount) {
           const currentRow = await rowGenerator.next();
 
           if (currentRow.done) {
-            return;
+            break;
           }
 
-          yield evaluate(realm, column);
+          realm.stack.setMulti(currentRow.value);
+          const cellValue = await evaluate(realm, column);
+          yield cellValue;
 
-          realm.stack.set('first', Value.Scalar.fromValue(false));
-
-          while (true) {
-            const currentRow = await rowGenerator.next();
-
-            if (currentRow.done) {
-              break;
-            }
-
-            realm.stack.setMulti(currentRow.value);
-            yield evaluate(realm, column);
-          }
+          currentRow.value.set(CURRENT_COLUMN_SYMBOL, cellValue);
+          realm.previousRow = currentRow.value;
         }
-      );
+      }
+
+      const cells = await all(mapper());
 
       return Value.Column.fromValues(
         cells,
@@ -110,7 +117,12 @@ export const evaluateTableColumn = async (
       usesOrdinalReference(column)) &&
     !requiresWholeColumn(column)
   ) {
-    return evaluateTableColumnIteratively(realm, tableColumns, column);
+    return evaluateTableColumnIteratively(
+      realm,
+      tableColumns,
+      column,
+      rowCount ?? 1
+    );
   }
 
   // Evaluate the column as a whole
