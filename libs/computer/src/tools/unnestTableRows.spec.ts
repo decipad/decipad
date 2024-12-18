@@ -290,7 +290,7 @@ describe('unnestTableRows', () => {
       `);
   });
 
-  it.only('can provide dimension information for rendering product of 2 columns inside a table', async () => {
+  it('can provide dimension information for rendering product of 2 columns inside a table', async () => {
     const computer = new Computer({
       initialProgram: getIdentifiedBlocks(
         `Table1 = {
