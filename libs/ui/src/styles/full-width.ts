@@ -21,4 +21,3 @@ export const fullWidthStyles = css(
     paddingRight: '16px',
   }
 );
-

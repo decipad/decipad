@@ -125,4 +125,3 @@ const ControlButtonsDiv = styled.div(p12Medium, hideOnPrint, {
   color: cssVar('textDefault'),
   height: Height.Bubble,
 });
-
