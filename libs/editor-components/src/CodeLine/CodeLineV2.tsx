@@ -215,8 +215,6 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const insideLayout = useInsideLayoutContext();
   const parentElement = useParentNode(element);
 
-  const parentElement = useParentNode(element);
-
   const setLabel = useCallback(
     (newOption: string) => {
       insertText(editor, newOption, {
