@@ -127,10 +127,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          variableName,
-          result: lineResult?.result as any,
-        }),
+            element,
+            variableName,
+            result: lineResult?.result as any,
+          }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
@@ -232,12 +232,15 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const { id: lineId } = element;
   const lineResult = computer.getBlockIdResult$.use(lineId);
 
-  const isIntegration = parentElement && isElement(parentElement) && parentElement.type === ELEMENT_INTEGRATION;
+  const isIntegration =
+    parentElement &&
+    isElement(parentElement) &&
+    parentElement.type === ELEMENT_INTEGRATION;
 
   const errorMessage = useEnsureValidVariableName(
     props.element,
     [varResult?.id],
-    undefined,
+    undefined
   );
 
   const variableName = getNodeString(props.element);
@@ -255,10 +258,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          variableName,
-          result: lineResult?.result as any,
-        }),
+            element,
+            variableName,
+            result: lineResult?.result as any,
+          }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
