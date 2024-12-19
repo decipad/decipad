@@ -396,4 +396,3 @@ export const createNormalizer = <
     return true;
   };
 };
-
