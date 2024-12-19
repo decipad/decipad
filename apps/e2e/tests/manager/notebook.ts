@@ -1117,11 +1117,11 @@ export class Notebook {
     // eslint-disable-next-line no-unused-expressions
     options.typeManually
       ? await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .pressSequentially(link)
+        .getByPlaceholder('Paste the embed link here')
+        .pressSequentially(link)
       : await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .fill(link);
+        .getByPlaceholder('Paste the embed link here')
+        .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1194,13 +1194,12 @@ export class Notebook {
     // rename table
     if (option.varName != null) {
       // eslint-disable-next-line playwright/no-wait-for-timeout
-      await this.page.waitForTimeout(Timeouts.tableDelay);
+      await this.page.waitForTimeout(2_000);
       await this.page
         .getByTestId('live-code-name')
         .getByText(/Table/)
         .last()
-        .dblclick();
-      await this.page.keyboard.type(option.varName);
+        .fill(option.varName);
       await expect(
         this.page.getByTestId('live-code-name').getByText(option.varName)
       ).toBeVisible();
