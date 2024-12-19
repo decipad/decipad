@@ -32,7 +32,7 @@ impl Csv {
     ) -> Result<(Vec<String>, Vec<DeciResult>), ComputeErrors> {
         let csv = csv.as_ref();
 
-        let parsed_csv = csv_to_parsed(&csv, self.is_first_header_row);
+        let parsed_csv = csv_to_parsed(csv, self.is_first_header_row);
         let column_types = parsed_csv
             .iter()
             .map(|col| {
@@ -49,12 +49,9 @@ impl Csv {
 
         for (col, desired_type) in parsed_csv.into_iter().zip(column_types.into_iter()) {
             let coerced_column = match desired_type {
-                DeciType::String | DeciType::Error => DeciResult::Column(
-                    col.value
-                        .into_iter()
-                        .map(|x| DeciResult::String(x))
-                        .collect(),
-                ),
+                DeciType::String | DeciType::Error => {
+                    DeciResult::Column(col.value.into_iter().map(DeciResult::String).collect())
+                }
                 DeciType::Number => DeciResult::Column(
                     col.value
                         .into_iter()
@@ -65,7 +62,7 @@ impl Csv {
                                 .replace("R$", "")
                                 .replace(['_', ' ', ',', '$', '£', '€'], "")
                                 .parse::<f64>()
-                                .map(|val| fraction::Fraction::from(val))
+                                .map(fraction::Fraction::from)
                                 .map(|frac| {
                                     let (&num, &den) =
                                         (frac.numer().unwrap(), frac.denom().unwrap());
@@ -128,10 +125,10 @@ impl Import for Csv {
 
     fn import(&self, from: &Self::From, options: &ImportOptions) -> ImportResult {
         let csv: String = String::from_utf8(from.to_vec()).expect("valid utf8");
-        let (col_names, csv_cols) = self.parse(&csv, &options)?;
+        let (col_names, csv_cols) = self.parse(&csv, options)?;
         Ok(csv_cols
             .into_iter()
-            .zip(col_names.into_iter())
+            .zip(col_names)
             .map(|(col, name)| {
                 let DeciResult::Column(values) = col else {
                     unreachable!("expected column");
@@ -164,8 +161,7 @@ fn get_headers(reader: &mut Reader<&[u8]>, is_first_header_row: bool) -> StringR
 
     StringRecord::from(
         (0..column_number)
-            .into_iter()
-            .map(|i| idx_to_alphabetic(i))
+            .map(idx_to_alphabetic)
             .collect::<Vec<_>>(),
     )
 }
