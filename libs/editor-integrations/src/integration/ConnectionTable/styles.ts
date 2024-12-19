@@ -1,4 +1,4 @@
-import { cssVar, fullWidthStyles, p13Medium, p14Medium } from '@decipad/ui';
+import { cssVar, p13Medium, p14Medium, table } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
@@ -124,7 +124,7 @@ const buttonHoverStyles = css({
 export const TableWrapper = styled.div<{ fullWidth?: boolean }>(
   noTrackScrollbarStyles,
   buttonHoverStyles,
-  (props) => (props.fullWidth ? fullWidthStyles : {}),
+  (props) => (props.fullWidth ? table.fullWidthStyles : {}),
   {
     width: cssVar('editorWidth'),
     overflowX: 'auto',
