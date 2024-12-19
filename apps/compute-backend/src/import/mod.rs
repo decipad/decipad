@@ -1,4 +1,7 @@
-use std::collections::HashMap;
+use std::{
+    collections::{BTreeMap, HashMap},
+    hash::Hash,
+};
 
 use crate::{
     log,
@@ -116,10 +119,22 @@ impl ComputeBackend {
         importer: Importer,
         options: ImportOptions,
     ) -> ColumnsWithSize {
-        let result = importer.import(data, &options).unwrap_or_else(|err| {
+        let mut result = importer.import(data, &options).unwrap_or_else(|err| {
             log!("error importing {importer:?} - {err:?}");
             unreachable!("FIXME: error handling");
         });
+
+        // deduplicate columns (add numbers to duplicates)
+        let mut names = BTreeMap::new();
+        for col in &mut result {
+            let existing = names
+                .entry(col.name.clone())
+                .and_modify(|names| *names += 1)
+                .or_insert(0_u32);
+            if *existing > 0 {
+                col.name.extend(format!("{existing}").chars());
+            }
+        }
 
         let row_count = if result.is_empty() {
             None
