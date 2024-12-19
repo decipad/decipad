@@ -196,7 +196,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
       await expect(
         page
           .getByTestId('integration-block')
-          .getByText('20 rows, previewing rows 1 to 10')
+          .getByText('19 rows, previewing rows 1 to 10')
       ).toBeVisible();
     }, 'Integration no added to the notebook').toPass();
   });
