@@ -238,7 +238,6 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     props.element,
     [varResult?.id],
     undefined,
-    isIntegration
   );
 
   const variableName = getNodeString(props.element);
