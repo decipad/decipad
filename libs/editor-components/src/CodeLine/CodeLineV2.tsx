@@ -16,6 +16,7 @@ import type {
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
   useMyEditorRef,
 } from '@decipad/editor-types';
@@ -125,10 +126,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            variableName,
-            result: lineResult?.result as any,
-          }),
+          element,
+          variableName,
+          result: lineResult?.result as any,
+        }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
@@ -229,9 +230,15 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const { id: lineId } = element;
   const lineResult = computer.getBlockIdResult$.use(lineId);
 
-  const errorMessage = useEnsureValidVariableName(props.element, [
-    varResult?.id,
-  ]);
+  const isIntegration = parentElement && isElement(parentElement) && parentElement.type === ELEMENT_INTEGRATION;
+
+  const errorMessage = useEnsureValidVariableName(
+    props.element,
+    [varResult?.id],
+    undefined,
+    isIntegration
+  );
+
   const variableName = getNodeString(props.element);
   const empty = variableName.trim() === '';
 
@@ -247,10 +254,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            variableName,
-            result: lineResult?.result as any,
-          }),
+          element,
+          variableName,
+          result: lineResult?.result as any,
+        }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
@@ -270,6 +277,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     },
     [editor, element]
   );
+
+  if (isIntegration) {
+    return <div {...props.attributes}>{props.children}</div>;
+  }
 
   return (
     <Tooltip
