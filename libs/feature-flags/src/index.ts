@@ -33,7 +33,7 @@ export const availableFlags = [
 
   'WORKSPACE_NUMBERS',
   'INTEGRATION_FILTERS',
-  'INTEGRATION_FORMULAS'
+  'INTEGRATION_FORMULAS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
