@@ -7,8 +7,9 @@ import {
   smallScreenQuery,
 } from '../primitives';
 import { isTabularType } from '../utils';
-import { slimBlockWidth, wideBlockWidth } from './editor-layout';
+import { slimBlockWidth } from './editor-layout';
 import { deciInsideNotebookOverflowXStyles } from './scrollbars';
+import { editorLayout } from '..';
 
 export const tableControlWidth = 20;
 
@@ -23,10 +24,12 @@ export const firstTdPaddingLeft = 34;
 
 export const smartRowHorizontalPadding = 5;
 
-const halfSlimBlockWidth = `${Math.round(slimBlockWidth / 2)}px`;
+const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
 const halfTotalWidth = '50vw';
-const wideToSlimBlockWidthDifference = `${wideBlockWidth - slimBlockWidth}px`;
+const wideToSlimBlockWidthDifference = `${
+  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
+}px`;
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
@@ -149,7 +152,7 @@ export const tableWrapperDefaultStyles = css(
   deciInsideNotebookOverflowXStyles,
   {
     width: cssVar('editorWidth'),
-    minWidth: slimBlockWidth,
+    minWidth: editorLayout.slimBlockWidth,
     overflowY: 'hidden',
     position: 'relative',
     whiteSpace: 'nowrap',
@@ -164,7 +167,7 @@ export const tableWrapperDefaultStyles = css(
 
 export const tableCaptionWrapperStyles = css({
   width: '100%',
-  minWidth: slimBlockWidth,
+  minWidth: editorLayout.slimBlockWidth,
   maxWidth: restWidthBlock,
   display: 'inline-block',
   [smallScreenQuery]: {
@@ -193,20 +196,5 @@ export const tableOverflowStyles = css({
   )} - ${slimBlockWidth}px) / 2) - ${tableControlWidth}px)`,
   '@media print': {
     minWidth: 'auto',
-  },
-});
-
-export const tableAddColumnButtonWrapperStyles = css({
-  // this is deliberately coded like this
-  // to prevent a unfixable rogue cursor from slate
-  // that otherwise would render
-  paddingRight: 400,
-  width: '32px',
-  minWidth: '32px',
-  paddingLeft: '8px',
-  position: 'relative',
-  marginLeft: `calc(${scrollRightOffset} *-1)`,
-  [smallScreenQuery]: {
-    marginLeft: '0px',
   },
 });

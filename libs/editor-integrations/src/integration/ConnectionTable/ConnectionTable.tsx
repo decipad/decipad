@@ -9,7 +9,7 @@ import {
   PaginationSizeControl,
   VariableTypeMenu,
   getTypeIcon,
-  tableOverflowStyles,
+  table,
 } from '@decipad/ui';
 import { FC, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
@@ -320,7 +320,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
 
   return (
     <TableWrapper fullWidth={props.fullWidth}>
-      {props.fullWidth && <div css={tableOverflowStyles} />}
+      {props.fullWidth && <div css={table.tableOverflowStyles} />}
       <StyledTable contentEditable={false}>
         <TableHeader {...props} />
         <tbody>

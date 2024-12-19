@@ -313,7 +313,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               </div>
 
               <div
-                css={table.tableAddColumnButtonWrapperStyles}
+                css={tableAddColumnButtonStyles}
                 contentEditable={false}
                 onMouseEnter={onMouseEnter}
                 onMouseLeave={onMouseLeave}

@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { FC, ReactNode, Ref } from 'react';
 import { p16Regular } from '../../../primitives';
-import { blockAlignment, fullWidthStyles } from '../../../styles';
+import { blockAlignment, table } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
