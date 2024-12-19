@@ -5,6 +5,7 @@ import {
   useIsBeingComputed,
   useNodePath,
   useNodeText,
+  useParentNode,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import type {
@@ -212,6 +213,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const isReadOnly = useIsEditorReadOnly();
   const path = useNodePath(props.element);
   const insideLayout = useInsideLayoutContext();
+  const parentElement = useParentNode(element);
 
   const setLabel = useCallback(
     (newOption: string) => {
@@ -236,7 +238,6 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     props.element,
     [varResult?.id],
     undefined,
-    isIntegration
   );
 
   const variableName = getNodeString(props.element);
