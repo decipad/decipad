@@ -241,6 +241,32 @@ type VariableSliderElement = VariableBaseElement<
     icon?: string;
   }`,
 
+  'time-series-tr': `interface TimeSeriesHeaderRowElement {
+    id: string,
+    type: 'time-series-tr';
+    children: Array<TimeSeriesHeader>;
+  }`,
+
+  'time-series-th': `interface TimeSeriesHeader {
+    id: string;
+    type: 'time-series-th';
+    cellType: SimpleTableCellType;
+    aggregation?: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+    rounding?: string;
+    name: string;
+    label: string;
+    children: [EmptyText];
+  }`,
+
+  'time-series': `export interface TimeSeriesElement {
+    id: string;
+    type: 'time-series';
+    children: [DataViewCaptionElement, TimeSeriesHeaderRowElement];
+    varName?: string; // contains the table block id
+    color?: string;
+    icon?: string;
+  }`,
+
   plot: `interface PlotElement {
     id: string;
     type: 'plot';
