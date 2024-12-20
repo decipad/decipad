@@ -7,9 +7,8 @@ import {
   smallScreenQuery,
 } from '../primitives';
 import { isTabularType } from '../utils';
-import { slimBlockWidth } from './editor-layout';
+import { slimBlockWidth, wideBlockWidth } from './editor-layout';
 import { deciInsideNotebookOverflowXStyles } from './scrollbars';
-import { editorLayout } from '..';
 
 export const tableControlWidth = 20;
 
@@ -24,12 +23,10 @@ export const firstTdPaddingLeft = 34;
 
 export const smartRowHorizontalPadding = 5;
 
-const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
+const halfSlimBlockWidth = `${Math.round(slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
 const halfTotalWidth = '50vw';
-const wideToSlimBlockWidthDifference = `${
-  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
-}px`;
+const wideToSlimBlockWidthDifference = `${wideBlockWidth - slimBlockWidth}px`;
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
@@ -152,7 +149,7 @@ export const tableWrapperDefaultStyles = css(
   deciInsideNotebookOverflowXStyles,
   {
     width: cssVar('editorWidth'),
-    minWidth: editorLayout.slimBlockWidth,
+    minWidth: slimBlockWidth,
     overflowY: 'hidden',
     position: 'relative',
     whiteSpace: 'nowrap',
@@ -167,7 +164,7 @@ export const tableWrapperDefaultStyles = css(
 
 export const tableCaptionWrapperStyles = css({
   width: '100%',
-  minWidth: editorLayout.slimBlockWidth,
+  minWidth: slimBlockWidth,
   maxWidth: restWidthBlock,
   display: 'inline-block',
   [smallScreenQuery]: {
