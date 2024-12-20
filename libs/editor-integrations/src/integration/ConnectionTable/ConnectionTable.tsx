@@ -338,19 +338,21 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
             </tr>
           ))}
         </tbody>
-        <StyledFooter>
-          <tr>
-            <td colSpan={tableResult.value.length}>
-              <PaginationSizeControl
-                currentPage={page}
-                onPageChange={setPage}
-                pageSize={pageSize}
-                onChangePageSize={setPageSize}
-                rowCount={rowCount}
-              />
-            </td>
-          </tr>
-        </StyledFooter>
+        {rowCount > 10 && (
+          <StyledFooter>
+            <tr>
+              <td colSpan={tableResult.value.length}>
+                <PaginationSizeControl
+                  currentPage={page}
+                  onPageChange={setPage}
+                  pageSize={pageSize}
+                  onChangePageSize={setPageSize}
+                  rowCount={rowCount}
+                />
+              </td>
+            </tr>
+          </StyledFooter>
+        )}
       </StyledTable>
       {isFlagEnabled('INTEGRATION_FORMULAS') && props.type === 'static' && (
         <div>
