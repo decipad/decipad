@@ -9,13 +9,7 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
 import { Result } from 'libs/language-interfaces/src/Result';
-import {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { omit } from 'lodash';
 import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
@@ -178,7 +172,7 @@ const FilterView = <T extends FilterType>({
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
-  const [columnValues, setColumnValues] = useState<Set<T>>(new Set());
+  const [columnValues, setColumnValues] = useState<Set<FilterType>>(new Set());
   const [selectedValue, setSelectedValue] = useState<FilterType | undefined>(
     filter.value as FilterType
   );
@@ -190,23 +184,23 @@ const FilterView = <T extends FilterType>({
         (async () => {
           for await (const value of columnResult.value()) {
             if (typeof value === 'string' && filter.type === 'string') {
-              (setColumnValues as Dispatch<SetStateAction<Set<string>>>)(
-                (prev) => new Set([...prev, value])
+              setColumnValues(
+                (prev) => new Set([...prev, value as FilterType])
               );
             } else if (typeof value === 'number' && filter.type === 'number') {
-              (setColumnValues as Dispatch<SetStateAction<Set<number>>>)(
-                (prev) => new Set([...prev, value])
+              setColumnValues(
+                (prev) => new Set([...prev, value as FilterType])
               );
             } else if (
               typeof value === 'boolean' &&
               filter.type === 'boolean'
             ) {
-              (setColumnValues as Dispatch<SetStateAction<Set<boolean>>>)(
-                (prev) => new Set([...prev, value])
+              setColumnValues(
+                (prev) => new Set([...prev, value as FilterType])
               );
             } else if (value instanceof Date && filter.type === 'date') {
-              (setColumnValues as Dispatch<SetStateAction<Set<Date>>>)(
-                (prev) => new Set([...prev, value])
+              setColumnValues(
+                (prev) => new Set([...prev, value as FilterType])
               );
             } else {
               throw new Error('Unsupported filter type');
