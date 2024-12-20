@@ -188,7 +188,7 @@ test('check calculations from CSVs imported with link work across tabs @imports 
     await notebook.addCSV({
       method: 'link',
       link: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv',
-      firstRowHeader: true,
+      firstRowHeader: false,
       varName: 'TableImported',
     });
 
