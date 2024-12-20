@@ -38,6 +38,8 @@ const addElementLineWrapper = css(hideOnPrint, {
     opacity: 1,
   },
   position: 'relative',
+  transform: 'translateY(6px)',
+  pointerEvents: 'auto',
 });
 
 const addElementLine = css({
