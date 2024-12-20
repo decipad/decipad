@@ -1183,6 +1183,7 @@ export class Notebook {
       await expect(
         this.page.getByText('Integration loaded successfully!').first()
       ).toBeVisible();
+      await expect(this.page.getByText('A', { exact: true })).toBeVisible();
 
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
