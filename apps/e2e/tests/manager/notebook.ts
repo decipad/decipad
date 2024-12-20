@@ -1183,11 +1183,10 @@ export class Notebook {
       await expect(
         this.page.getByText('Integration loaded successfully!').first()
       ).toBeVisible();
-      await expect(this.page.getByText('A', { exact: true })).toBeVisible();
-
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(5_000);
+      await expect(this.page.getByText('A', { exact: true })).toBeVisible();
     }
 
     // A request is made before creating the integration. Which has to be waited for
