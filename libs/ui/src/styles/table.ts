@@ -198,3 +198,18 @@ export const tableOverflowStyles = css({
     minWidth: 'auto',
   },
 });
+
+export const tableAddColumnButtonWrapperStyles = css({
+  // this is deliberately coded like this
+  // to prevent a unfixable rogue cursor from slate
+  // that otherwise would render
+  paddingRight: 400,
+  width: '32px',
+  minWidth: '32px',
+  paddingLeft: '8px',
+  position: 'relative',
+  marginLeft: `calc(${scrollRightOffset} *-1)`,
+  [smallScreenQuery]: {
+    marginLeft: '0px',
+  },
+});
