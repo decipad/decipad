@@ -102,7 +102,7 @@ export const Filters = () => {
   );
 
   const setFilterValue = useCallback(
-    (filter: EditableFilter, value?: string) => {
+    (filter: EditableFilter<FilterType>, value?: FilterType) => {
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
 
       assert(integrationEntry != null);
@@ -173,16 +173,15 @@ const FilterView = <T extends FilterType>({
   filter: EditableFilter<T>;
   notebookId: string;
   isReadOnly: boolean;
-  deleteFilter: (_: EditableFilter<FilterType>) => void;
-  setFilterValue: <FT extends FilterType>(
-    _: EditableFilter<FT>,
-    value?: FT
-  ) => void;
+  resetFilter: (_: EditableFilter<FilterType>) => void;
+  setFilterValue: (_: EditableFilter<FilterType>, value?: FilterType) => void;
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
   const [columnValues, setColumnValues] = useState<Set<T>>(new Set());
-  const [selectedValue, setSelectedValue] = useState<T>(filter.value as any);
+  const [selectedValue, setSelectedValue] = useState<FilterType | undefined>(
+    filter.value as FilterType
+  );
 
   useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {

@@ -76,7 +76,25 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const result = computer.getBlockIdResult$.use(element.id)
-    ?.result as Result.Result<'table'>;
+    ?.result as Result.Result<
+    | 'string'
+    | 'number'
+    | 'boolean'
+    | 'function'
+    | 'column'
+    | 'materialized-column'
+    | 'table'
+    | 'tree'
+    | 'materialized-table'
+    | 'row'
+    | 'date'
+    | 'range'
+    | 'trend'
+    | 'pending'
+    | 'nothing'
+    | 'anything'
+    | 'type-error'
+  >;
 
   const onAddDataViewButtonPress = useCallback(() => {
     return (
