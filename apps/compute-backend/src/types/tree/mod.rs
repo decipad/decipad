@@ -351,10 +351,12 @@ pub struct TreeInput {
 use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub fn build_tree(table: js_sys::Object, input: TreeInput) -> Result<js_sys::Object, JsError> {
-    let res = deserialize_result(table).unwrap();
-    let DeciResult::Table(newtable) = match res {
+    let res = match deserialize_result(table).unwrap() {
         DeserializeOutput::Result(goodRes) => goodRes,
         _ => panic!("Can't build tree from id"),
+    };
+    let DeciResult::Table(newtable) = res else {
+        return Err(JsError::new("input to tree is not a table!"));
     };
     Ok(serialize_result(DeciResult::Tree(
         Tree::new(newtable, input.aggregations).unwrap(),
