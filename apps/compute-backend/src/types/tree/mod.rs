@@ -352,11 +352,11 @@ use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub fn build_tree(table: js_sys::Object, input: TreeInput) -> Result<js_sys::Object, JsError> {
     let res = deserialize_result(table).unwrap();
-    let newtable: DeciResult::Table(res) = match res {
-        DeserializeOutput::Result(goodRes) => res,
+    let DeciResult::Table(newtable) = match res {
+        DeserializeOutput::Result(goodRes) => goodRes,
         _ => panic!("Can't build tree from id"),
     };
     Ok(serialize_result(DeciResult::Tree(
-        Tree::new(table, input.aggregations).unwrap(),
+        Tree::new(newtable, input.aggregations).unwrap(),
     )))
 }
