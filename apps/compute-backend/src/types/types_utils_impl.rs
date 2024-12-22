@@ -267,7 +267,7 @@ pub fn test_nd_slice() {
         DeciResult::col_from_floats(vec![1.3, 2.3, 3.3, 4.3, 5.3]),
         DeciResult::col_from_floats(vec![1.4, 2.4, 3.4, 4.4, 5.4]),
     ]);
-    let slices = vec![IdIdxSlice::Slice(2, None), IdIdxSlice::Idx(3)];
+    let slices = vec![IdIdxSlice::Slice(0, None), IdIdxSlice::Idx(0)];
     let sliced = item.nd_slice(slices);
     println!("{}", sliced.get_string());
 }
