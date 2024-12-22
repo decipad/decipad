@@ -1,3 +1,5 @@
+use crate::deci_result::IdIdxSlice;
+
 use super::types::DeciResult;
 
 // TODO: macro this or something (or use numeric traits if possible)
@@ -233,4 +235,39 @@ impl DeciResult {
             _ => self.clone(),
         }
     }
+
+    pub fn nd_slice(&self, indices: Vec<IdIdxSlice>) -> DeciResult {
+        match self {
+            DeciResult::Column(items) => {
+                if indices.len() < 1 {
+                    self.clone()
+                } else {
+                    match indices[0] {
+                        IdIdxSlice::Idx(idx) => items[idx].nd_slice(indices[1..].to_vec()),
+                        IdIdxSlice::Slice(s, e) => DeciResult::Column(
+                            items[s..e.unwrap_or(items.len())]
+                                .iter()
+                                .map(|res| res.nd_slice(indices[1..].to_vec()))
+                                .collect(),
+                        ),
+                    }
+                }
+            }
+            _ => self.clone(),
+        }
+    }
+}
+
+#[test]
+pub fn test_nd_slice() {
+    let item = DeciResult::Column(vec![
+        DeciResult::col_from_floats(vec![1.0, 2.0, 3.0, 4.0, 5.0]),
+        DeciResult::col_from_floats(vec![1.1, 2.1, 3.1, 4.1, 5.1]),
+        DeciResult::col_from_floats(vec![1.2, 2.2, 3.2, 4.2, 5.2]),
+        DeciResult::col_from_floats(vec![1.3, 2.3, 3.3, 4.3, 5.3]),
+        DeciResult::col_from_floats(vec![1.4, 2.4, 3.4, 4.4, 5.4]),
+    ]);
+    let slices = vec![IdIdxSlice::Slice(2, None), IdIdxSlice::Idx(3)];
+    let sliced = item.nd_slice(slices);
+    println!("{}", sliced.get_string());
 }

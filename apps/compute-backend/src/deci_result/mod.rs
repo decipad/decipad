@@ -28,6 +28,21 @@ pub struct SerializedResult {
     data: Uint8Array,
 }
 
+#[derive(Clone)]
+pub enum IdIdxSlice {
+    Idx(usize),
+    Slice(usize, Option<usize>),
+}
+pub struct WasmId {
+    pub key: String,
+    pub indices: Vec<IdIdxSlice>,
+}
+
+pub enum DeserializeOutput {
+    Result(DeciResult),
+    ID(WasmId),
+}
+
 #[wasm_bindgen]
 impl SerializedResult {
     #[wasm_bindgen(constructor)]
@@ -64,7 +79,8 @@ pub enum ResultType {
     ArbitraryFraction = 10,
     Tree = 11,
     Function = 12,
-    Undefined = 13,
+    ID = 13,
+    Undefined = 14,
 }
 
 pub fn encode_big_int(buffer: &mut Vec<u8>, original_offset: usize, value: &BigInt) -> usize {
@@ -416,12 +432,65 @@ pub fn serialize_result(result: DeciResult) -> Object {
     objout
 }
 
-pub fn deserialize_result(val: Object) -> Result<DeciResult, JsValue> {
+// Should be of form u64,start:end,start:end,...
+// Also works for single index, like u64,idx,idx...
+// Or a mix
+
+pub fn construct_wasm_id(val: String) -> WasmId {
+    let items: Vec<&str> = val.split(",").collect();
+    let key = items[0].to_string();
+    if items.len() > 1 {
+        let idxs = items[1..]
+            .iter()
+            .map(|range| match range.contains(":") {
+                false => IdIdxSlice::Idx(range.parse::<usize>().unwrap()),
+                true => {
+                    let indices: Vec<&str> = range.split(":").collect();
+                    let mut start: usize = 0;
+                    let mut end: Option<usize> = Some(0);
+                    if indices[0].len() > 0 {
+                        start = indices[0].parse::<usize>().unwrap();
+                    }
+                    if indices[1].len() > 0 {
+                        end = Some(indices[1].parse::<usize>().unwrap());
+                    } else {
+                        end = None;
+                    }
+                    IdIdxSlice::Slice(start, end)
+                }
+            })
+            .collect();
+        WasmId {
+            key: key,
+            indices: idxs,
+        }
+    } else {
+        WasmId {
+            key: key,
+            indices: vec![],
+        }
+    }
+}
+
+pub fn deserialize_result(val: Object) -> Result<DeserializeOutput, JsValue> {
     let ser_result = js_to_rust_serialized_result(&val)?;
     let type_description: Vec<u64> = ser_result.type_array().to_vec();
     let data = ser_result.data();
-
-    deserialize_data_iter(&data, &type_description, 0).map(|opt| opt.unwrap())
+    if type_description[0] & 0x7FFFFFFFFFFFFFFFu64 == 13 {
+        let buffer = data.slice(
+            type_description[1] as u32,
+            (type_description[1] + type_description[2]) as u32,
+        );
+        let value = String::from_utf8(buffer.to_vec())
+            .map_err(|e| JsValue::from_str(&format!("Invalid UTF-8 sequence: {}", e)))?;
+        Ok(DeserializeOutput::ID(construct_wasm_id(value)))
+    } else {
+        Ok(DeserializeOutput::Result(
+            deserialize_data_iter(&data, &type_description, 0)
+                .map(|opt| opt.unwrap())
+                .unwrap(),
+        ))
+    }
 }
 
 pub fn deserialize_data_iter(
@@ -443,6 +512,7 @@ pub fn deserialize_data_iter(
 
     match result_type {
         // TODO move this further down
+        ResultType::ID => panic!("ID Not supported at lower level!"),
         ResultType::Undefined => Ok(None),
         ResultType::Boolean => Ok(Some(DeciResult::Boolean(
             data.get_index(offset as u32) != 0,
@@ -791,7 +861,8 @@ fn decode_number(number: u64) -> (bool, ResultType) {
         10 => ResultType::ArbitraryFraction,
         11 => ResultType::Tree,
         12 => ResultType::Function,
-        13 => ResultType::Undefined,
+        13 => ResultType::ID,
+        14 => ResultType::Undefined,
         _ => panic!("Invalid ResultType value: {}", original_number),
     };
 

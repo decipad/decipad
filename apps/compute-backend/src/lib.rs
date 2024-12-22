@@ -3,7 +3,7 @@ mod parse;
 pub mod types;
 mod value;
 
-use deci_result::{deserialize_result, serialize_result};
+use deci_result::{deserialize_result, serialize_result, DeserializeOutput};
 use js_sys::{self, BigUint64Array, Uint8Array};
 use js_sys::{BigInt64Array, Object};
 use rand::rngs::OsRng;
@@ -250,6 +250,18 @@ impl ComputeBackend {
         match self.values.get(&id) {
             Some(v) => Ok(v.clone()),
             None => Err(ComputeErrors::UnknownId),
+        }
+    }
+
+    fn deserialize_and_resolve(&self, res: js_sys::Object) -> DeciResult {
+        match deserialize_result(res).unwrap() {
+            DeserializeOutput::Result(resolved) => resolved,
+            DeserializeOutput::ID(id) => {
+                let hashOut = self.values.get(&id.key).unwrap();
+                for idx in id.indices.iter() {}
+
+                DeciResult::String("".to_string())
+            }
         }
     }
 
