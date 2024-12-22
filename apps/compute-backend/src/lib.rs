@@ -308,7 +308,7 @@ impl ComputeBackend {
     // Undefined = 0/0
 
     pub fn sum_result_fraction_column(&self, result: js_sys::Object) -> Object {
-        let res = deserialize_result(result).unwrap();
+        let res = self.deserialize_and_resolve(result);
         serialize_result(res.sum_frac())
     }
 
@@ -317,28 +317,28 @@ impl ComputeBackend {
         result: js_sys::Object,
         mask: js_sys::Object,
     ) -> Object {
-        let res = deserialize_result(result).unwrap();
-        let boolmask = deserialize_result(mask).unwrap();
+        let res = self.deserialize_and_resolve(result);
+        let boolmask = self.deserialize_and_resolve(mask);
         serialize_result(res.mask_with(boolmask).sum_frac())
     }
 
     pub fn min_result_fraction_column(&self, result: js_sys::Object) -> Object {
-        let res = deserialize_result(result).unwrap();
+        let res = self.deserialize_and_resolve(result);
         serialize_result(res.min_val())
     }
 
     pub fn max_result_fraction_column(&self, result: js_sys::Object) -> Object {
-        let res = deserialize_result(result).unwrap();
+        let res = self.deserialize_and_resolve(result);
         serialize_result(res.max_val())
     }
 
     pub fn mean_result_fraction_column(&self, result: js_sys::Object) -> Object {
-        let res = deserialize_result(result).unwrap();
+        let res = self.deserialize_and_resolve(result);
         serialize_result(res.mean())
     }
 
     pub fn median_result_fraction_column(&self, result: js_sys::Object) -> Object {
-        let res = deserialize_result(result).unwrap();
+        let res = self.deserialize_and_resolve(result);
         let mut s = SortedColumn::new(res);
         s.sort_and_save();
         serialize_result(s.median())
@@ -352,12 +352,12 @@ impl ComputeBackend {
     ) -> Object {
         if second_arg_percentage {
             serialize_result(
-                deserialize_result(res_a).unwrap()
-                    * (deserialize_result(res_b).unwrap() + DeciResult::Fraction(1, 1)),
+                self.deserialize_and_resolve(res_a)
+                    * (self.deserialize_and_resolve(res_b) + DeciResult::Fraction(1, 1)),
             )
         } else {
             serialize_result(
-                deserialize_result(res_a).unwrap() + deserialize_result(res_b).unwrap(),
+                self.deserialize_and_resolve(res_a) + self.deserialize_and_resolve(res_b),
             )
         }
     }
@@ -370,12 +370,12 @@ impl ComputeBackend {
     ) -> Object {
         if second_arg_percentage {
             serialize_result(
-                deserialize_result(res_a).unwrap()
-                    * (DeciResult::Fraction(1, 1) - deserialize_result(res_b).unwrap()),
+                self.deserialize_and_resolve(res_a)
+                    * (DeciResult::Fraction(1, 1) - self.deserialize_and_resolve(res_b)),
             )
         } else {
             serialize_result(
-                deserialize_result(res_a).unwrap() - deserialize_result(res_b).unwrap(),
+                self.deserialize_and_resolve(res_a) - self.deserialize_and_resolve(res_b),
             )
         }
     }
@@ -386,7 +386,7 @@ impl ComputeBackend {
         res_b: js_sys::Object,
         _second_arg_percentage: bool,
     ) -> Object {
-        serialize_result(deserialize_result(res_a).unwrap() * deserialize_result(res_b).unwrap())
+        serialize_result(self.deserialize_and_resolve(res_a) * self.deserialize_and_resolve(res_b))
     }
 
     pub fn divide_results(
@@ -395,11 +395,11 @@ impl ComputeBackend {
         res_b: js_sys::Object,
         _second_arg_percentage: bool,
     ) -> Object {
-        serialize_result(deserialize_result(res_a).unwrap() / deserialize_result(res_b).unwrap())
+        serialize_result(self.deserialize_and_resolve(res_a) / self.deserialize_and_resolve(res_b))
     }
 
     pub fn test_deserialization(&mut self, result: js_sys::Object) -> bool {
-        let res = deserialize_result(result);
+        let res = self.deserialize_and_resolve(result);
         log(&format!("{:?}", res));
         return true;
     }

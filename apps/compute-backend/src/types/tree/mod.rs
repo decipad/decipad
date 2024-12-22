@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use compute_backend_derive::suppress_derive_case_warnings;
 use js_sys::wasm_bindgen;
 
-use crate::deci_result::{deserialize_result, serialize_result};
+use crate::deci_result::{deserialize_result, serialize_result, DeserializeOutput};
 
 use super::types::{DeciResult, Table, Tree, TreeColumn};
 use serde::{Deserialize, Serialize};
@@ -351,8 +351,10 @@ pub struct TreeInput {
 use wasm_bindgen::prelude::*;
 #[wasm_bindgen]
 pub fn build_tree(table: js_sys::Object, input: TreeInput) -> Result<js_sys::Object, JsError> {
-    let DeciResult::Table(table) = deserialize_result(table).unwrap() else {
-        return Err(JsError::new("input to tree is not a table!"));
+    let res = deserialize_result(table).unwrap();
+    let table: DeciResult::Table(res) = match res {
+        DeserializeOutput::Result(goodRes) => res,
+        _ => panic!("Can't build tree from id"),
     };
     Ok(serialize_result(DeciResult::Tree(
         Tree::new(table, input.aggregations).unwrap(),
