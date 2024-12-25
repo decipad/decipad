@@ -1,7 +1,13 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
-import { cssVar, DropdownField, MenuItem, p13Medium } from '@decipad/ui';
-import { Add, Close } from 'libs/ui/src/icons';
+import {
+  cssVar,
+  DropdownField,
+  MenuItem,
+  p13Medium,
+  SearchFieldWithDropdown,
+} from '@decipad/ui';
+import { Add, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { EditableFilter, useComputer, useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -9,7 +15,7 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
 import { Result } from 'libs/language-interfaces/src/Result';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { omit } from 'lodash';
 import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
@@ -211,6 +217,19 @@ const FilterView = <T extends FilterType>({
     }
   }, [column, filter.type]);
 
+  const [search, setSearch] = useState('');
+  const filteredColumnValues = useMemo(
+    () =>
+      Array.from(columnValues).filter(
+        (set) =>
+          search.length === 0 ||
+          (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name)
+            .toLowerCase()
+            .indexOf(search) !== -1
+      ),
+    [columnValues, search]
+  );
+
   const filterString =
     filter.type === 'date' && filter.value
       ? format(new Date(filter.value.time), 'yyyy-MM-dd')
@@ -225,8 +244,22 @@ const FilterView = <T extends FilterType>({
               filterString === undefined ? cssVar('textDisabled') : 'inherit',
           })}
         >
-          <DropdownField triggerText={selectedValue?.toString() ?? 'No value'}>
-            {Array.from(columnValues).map((columnValue) => {
+          <SearchFieldWithDropdown
+            searchTerm={search}
+            onSearchChange={(newValue) => {
+              setSearch(newValue.toLocaleLowerCase());
+            }}
+            placeholder={'Search'}
+            icon={<MagnifyingGlass />}
+            handleDropdownChange={(columnValue) => {
+              setFilterValue(filter, columnValue);
+              setSelectedValue(columnValue);
+            }}
+            dropdownChoices={filteredColumnValues}
+            selectedDropdownValue={selectedValue?.toString() ?? 'No changes'}
+          />
+          {/* <DropdownField triggerText={selectedValue?.toString() ?? 'No value'}>
+            {filteredColumnValues.map((columnValue) => {
               return (
                 <MenuItem
                   key={columnValue?.toString()}
@@ -240,7 +273,7 @@ const FilterView = <T extends FilterType>({
                 </MenuItem>
               );
             })}
-          </DropdownField>
+          </DropdownField> */}
         </span>
         {!isReadOnly && (
           <button
