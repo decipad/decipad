@@ -133,18 +133,6 @@ export const TableWrapper = styled.div<{ fullWidth?: boolean }>(
   }
 );
 
-export const TableWrapper = styled.div<{ fullWidth?: boolean }>(
-  noTrackScrollbarStyles,
-  buttonHoverStyles,
-  (props) => (props.fullWidth ? table.fullWidthStyles : {}),
-  {
-    width: cssVar('editorWidth'),
-    overflowX: 'auto',
-    display: 'flex',
-    gap: '8px',
-  }
-);
-
 export const StyledFooter = styled.tfoot({
   backgroundColor: cssVar('backgroundSubdued'),
 
