@@ -177,6 +177,25 @@ const mostFrequentlyUsedGroup = {
 const visualisationGroup = {
   title: 'Visualizations',
   items: [
+    ...(isFlagEnabled('TIME_SERIES_BLOCK')
+      ? [
+          {
+            command: 'time-series',
+            title: 'Time Series',
+            description: 'Visualise date over time in a table',
+            icon: <CommandDataView />,
+            extraSearchTerms: [
+              'time',
+              'series',
+              'table',
+              'pivot',
+              'data',
+              'view',
+            ],
+            enabled: true,
+          },
+        ]
+      : []),
     pivotCmd,
     {
       command: 'line-chart',
