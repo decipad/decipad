@@ -48,7 +48,6 @@ export const createProgramFromMultipleStatements = (
       const programBlock: ProgramBlock = {
         type: 'identified-block',
         id: String(index),
-        source: '',
         block: { ...astNode('block', stat), id: String(index) },
       };
 
@@ -65,7 +64,6 @@ export const createProgramFromMultipleStatements = (
         const reassginmentVarBlock: ProgramBlock = {
           type: 'identified-block',
           id: `${String(index)}_hack`,
-          source: '',
           block: {
             ...astNode('block', reassignmentVarStatement),
             id: `${String(index)}_hack`,
