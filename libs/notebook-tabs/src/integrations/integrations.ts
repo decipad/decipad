@@ -135,40 +135,40 @@ export const removeFromComputer =
 
 export const renameResultInComputer =
   (notebookId: string, computer: Computer) =>
-    async (block: IntegrationTypes.IntegrationBlock) => {
-      const newVariableName = getNodeString(block.children[0]);
-      const computerResult = computer.getBlockIdResult(block.id);
-      assert(
-        computerResult != null,
-        "Result should be defined, if you're trying to rename it."
-      );
+  async (block: IntegrationTypes.IntegrationBlock) => {
+    const newVariableName = getNodeString(block.children[0]);
+    const computerResult = computer.getBlockIdResult(block.id);
+    assert(
+      computerResult != null,
+      "Result should be defined, if you're trying to rename it."
+    );
 
-      if (
-        computerResult.type === 'identified-error' ||
-        computerResult.result.type.kind !== 'table'
-      ) {
-        // Try to push the result again if we have an error.
-        // Or if we have a simple result (like a single value, or column).
-        await pushIntegration(notebookId, computer, block);
-        return;
-      }
+    if (
+      computerResult.type === 'identified-error' ||
+      computerResult.result.type.kind !== 'table'
+    ) {
+      // Try to push the result again if we have an error.
+      // Or if we have a simple result (like a single value, or column).
+      await pushIntegration(notebookId, computer, block);
+      return;
+    }
 
-      pushResultNameChange(computer, block.id, newVariableName, {
-        type: 'table',
-        columnsToHide: Object.entries(block.typeMappings)
-          .filter(([, type]) => type?.isHidden)
-          .map(([name]) => name),
-        columnNameToIds: Object.fromEntries(
-          Object.entries(block.typeMappings)
-            .map(([name, t]) =>
-              t?.desiredName == null
-                ? undefined
-                : ([t.desiredName, name] as const)
-            )
-            .filter((i): i is [string, string] => i != null)
-        ),
-      });
-    };
+    pushResultNameChange(computer, block.id, newVariableName, {
+      type: 'table',
+      columnsToHide: Object.entries(block.typeMappings)
+        .filter(([, type]) => type?.isHidden)
+        .map(([name]) => name),
+      columnNameToIds: Object.fromEntries(
+        Object.entries(block.typeMappings)
+          .map(([name, t]) =>
+            t?.desiredName == null
+              ? undefined
+              : ([t.desiredName, name] as const)
+          )
+          .filter((i): i is [string, string] => i != null)
+      ),
+    });
+  };
 
 export const withControllerSideEffects = (
   controller: EditorController,
@@ -232,7 +232,7 @@ export const withComputerCacheIntegration = (
 
     if (
       block.timeOfLastRun ===
-      IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
+        IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
       // This is the first time the block has been inserted.
@@ -276,9 +276,9 @@ export const createIntegrationManager = (
       const [varName, ...formulas] = block.children;
 
       const blockName = getNodeString(varName);
-      const stringFormulas = formulas.map(
-        (f) => `${f.varName!} - ${getCodeLineSource(f)}`
-      ).join(',');
+      const stringFormulas = formulas
+        .map((f) => `${f.varName!} - ${getCodeLineSource(f)}`)
+        .join(',');
 
       const stringType = JSON.stringify(block.typeMappings);
 
@@ -297,22 +297,36 @@ export const createIntegrationManager = (
 
       if (savedIntegration.lastRanTime !== block.timeOfLastRun) {
         const timeOfLastRun = insertIntegration(block);
-        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, lastRanTime: timeOfLastRun });
+        integrationIdToSavedIntegration.set(block.id, {
+          ...savedIntegration,
+          lastRanTime: timeOfLastRun,
+        });
+
+        return;
       }
 
       if (savedIntegration.name !== blockName) {
         renameIntegration(block);
-        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, name: blockName });
+        integrationIdToSavedIntegration.set(block.id, {
+          ...savedIntegration,
+          name: blockName,
+        });
       }
 
       if (!dequal(savedIntegration.stringifiedFormulas, stringFormulas)) {
         updateFormulas(block);
-        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, stringifiedFormulas: stringFormulas });
+        integrationIdToSavedIntegration.set(block.id, {
+          ...savedIntegration,
+          stringifiedFormulas: stringFormulas,
+        });
       }
 
       if (savedIntegration.stringifiedType !== stringType) {
         updateColumns(block);
-        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, stringifiedType: stringType });
+        integrationIdToSavedIntegration.set(block.id, {
+          ...savedIntegration,
+          stringifiedType: stringType,
+        });
       }
     },
 

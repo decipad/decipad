@@ -26,7 +26,7 @@ describe('Inserting / Updating intergrations', () => {
       noop,
       noop,
       noop,
-      noop,
+      noop
     );
 
     insertIntegration({
@@ -49,7 +49,7 @@ describe('Inserting / Updating intergrations', () => {
       noop,
       noop,
       noop,
-      noop,
+      noop
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -82,7 +82,7 @@ describe('Inserting / Updating intergrations', () => {
       noop,
       noop,
       noop,
-      noop,
+      noop
     );
 
     insertIntegration({
@@ -115,7 +115,7 @@ describe('Inserting / Updating intergrations', () => {
       },
       noop,
       noop,
-      noop,
+      noop
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -154,7 +154,7 @@ describe('Inserting / Updating intergrations', () => {
         updatedFormulasBlockIds.push(block.id);
       },
       noop,
-      noop,
+      noop
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -270,7 +270,7 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         updatedColumnBlockIds.push(block.id);
       },
-      noop,
+      noop
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -280,7 +280,7 @@ describe('Inserting / Updating intergrations', () => {
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
-      typeMappings: { 'col1': { type: { kind: 'number' } } }
+      typeMappings: { col1: { type: { kind: 'number' } } },
     } as any);
 
     expect(updatedColumnBlockIds).toMatchObject([]);
@@ -290,12 +290,12 @@ describe('Inserting / Updating intergrations', () => {
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
-      typeMappings: { 'col1': { type: { kind: 'string' } } }
+      typeMappings: { col1: { type: { kind: 'string' } } },
     } as any);
 
     expect(blockIds).toMatchObject(['my-block-id']);
     expect(updatedColumnBlockIds).toMatchObject(['my-block-id']);
-  })
+  });
 });
 
 describe('Interaction with EditorController', () => {
