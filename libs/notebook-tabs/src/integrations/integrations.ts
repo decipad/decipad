@@ -252,6 +252,7 @@ type SavedIntegration = {
   lastRanTime: string;
   name: string;
   stringifiedFormulas: Array<string>;
+  stringifiedType: string;
 };
 
 type IntegrationManagerReturn = {
@@ -263,6 +264,7 @@ export const createIntegrationManager = (
   insertIntegration: (block: IntegrationTypes.IntegrationBlock) => string,
   renameIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
   updateFormulas: (block: IntegrationTypes.IntegrationBlock) => void,
+  updateColumns: (block: IntegrationTypes.IntegrationBlock) => void,
   deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
 ): IntegrationManagerReturn => {
   const integrationIdToSavedIntegration = new Map<string, SavedIntegration>();
@@ -278,6 +280,8 @@ export const createIntegrationManager = (
         (f) => `${f.varName!} - ${getCodeLineSource(f)}`
       );
 
+      const stringType = JSON.stringify(block.typeMappings);
+
       if (savedIntegration == null || block.timeOfLastRun == null) {
         const timeOfLastRun = insertIntegration(block);
 
@@ -285,6 +289,7 @@ export const createIntegrationManager = (
           lastRanTime: timeOfLastRun,
           name: blockName,
           stringifiedFormulas: stringFormulas,
+          stringifiedType: stringType,
         });
 
         return;
@@ -303,6 +308,11 @@ export const createIntegrationManager = (
       if (!dequal(savedIntegration.stringifiedFormulas, stringFormulas)) {
         updateFormulas(block);
         integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, stringifiedFormulas: stringFormulas });
+      }
+
+      if (savedIntegration.stringifiedType !== stringType) {
+        updateColumns(block);
+        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, stringifiedType: stringType });
       }
     },
 
