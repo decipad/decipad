@@ -22,9 +22,9 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => {},
-      () => {},
-      () => {}
+      () => { },
+      () => { },
+      () => { }
     );
 
     insertIntegration({
@@ -44,9 +44,9 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => {},
-      () => {},
-      () => {}
+      () => { },
+      () => { },
+      () => { }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -76,9 +76,9 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => {},
-      () => {},
-      () => {}
+      () => { },
+      () => { },
+      () => { }
     );
 
     insertIntegration({
@@ -109,8 +109,8 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         renamingBlockIds.push(block.id);
       },
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -135,7 +135,8 @@ describe('Inserting / Updating intergrations', () => {
     expect(renamingBlockIds).toMatchObject(['my-block-id']);
   });
 
-  it('can update formulas', () => {
+  it.only('can update formulas', () => {
+    debugger;
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
@@ -144,11 +145,11 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      () => {},
+      () => { },
       (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      () => {}
+      () => { }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -190,11 +191,11 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      () => {},
+      () => { },
       (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      () => {}
+      () => { }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.

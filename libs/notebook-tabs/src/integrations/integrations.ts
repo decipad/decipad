@@ -21,6 +21,7 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
+import { Optional } from 'utility-types';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -135,40 +136,40 @@ export const removeFromComputer =
 
 export const renameResultInComputer =
   (notebookId: string, computer: Computer) =>
-  async (block: IntegrationTypes.IntegrationBlock) => {
-    const newVariableName = getNodeString(block.children[0]);
-    const computerResult = computer.getBlockIdResult(block.id);
-    assert(
-      computerResult != null,
-      "Result should be defined, if you're trying to rename it."
-    );
+    async (block: IntegrationTypes.IntegrationBlock) => {
+      const newVariableName = getNodeString(block.children[0]);
+      const computerResult = computer.getBlockIdResult(block.id);
+      assert(
+        computerResult != null,
+        "Result should be defined, if you're trying to rename it."
+      );
 
-    if (
-      computerResult.type === 'identified-error' ||
-      computerResult.result.type.kind !== 'table'
-    ) {
-      // Try to push the result again if we have an error.
-      // Or if we have a simple result (like a single value, or column).
-      await pushIntegration(notebookId, computer, block);
-      return;
-    }
+      if (
+        computerResult.type === 'identified-error' ||
+        computerResult.result.type.kind !== 'table'
+      ) {
+        // Try to push the result again if we have an error.
+        // Or if we have a simple result (like a single value, or column).
+        await pushIntegration(notebookId, computer, block);
+        return;
+      }
 
-    pushResultNameChange(computer, block.id, newVariableName, {
-      type: 'table',
-      columnsToHide: Object.entries(block.typeMappings)
-        .filter(([, type]) => type?.isHidden)
-        .map(([name]) => name),
-      columnNameToIds: Object.fromEntries(
-        Object.entries(block.typeMappings)
-          .map(([name, t]) =>
-            t?.desiredName == null
-              ? undefined
-              : ([t.desiredName, name] as const)
-          )
-          .filter((i): i is [string, string] => i != null)
-      ),
-    });
-  };
+      pushResultNameChange(computer, block.id, newVariableName, {
+        type: 'table',
+        columnsToHide: Object.entries(block.typeMappings)
+          .filter(([, type]) => type?.isHidden)
+          .map(([name]) => name),
+        columnNameToIds: Object.fromEntries(
+          Object.entries(block.typeMappings)
+            .map(([name, t]) =>
+              t?.desiredName == null
+                ? undefined
+                : ([t.desiredName, name] as const)
+            )
+            .filter((i): i is [string, string] => i != null)
+        ),
+      });
+    };
 
 export const withControllerSideEffects = (
   controller: EditorController,
@@ -232,7 +233,7 @@ export const withComputerCacheIntegration = (
 
     if (
       block.timeOfLastRun ===
-        IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
+      IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
       // This is the first time the block has been inserted.
@@ -248,6 +249,12 @@ export const withComputerCacheIntegration = (
   };
 };
 
+type SavedIntegration = {
+  lastRanTime: string;
+  name: string;
+  stringifiedFormulas: Array<string>;
+};
+
 type IntegrationManagerReturn = {
   insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
@@ -259,15 +266,11 @@ export const createIntegrationManager = (
   updateFormulas: (block: IntegrationTypes.IntegrationBlock) => void,
   deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
 ): IntegrationManagerReturn => {
-  const integrationIdToLastRanTime = new Map<string, string>();
-  const integrationIdToName = new Map<string, string>();
-  const integrationIdToStringFormulas = new Map<string, Array<string>>();
+  const integrationIdToSavedIntegration = new Map<string, SavedIntegration>();
 
   return {
     insertIntegration(block: IntegrationTypes.IntegrationBlock) {
-      const lastRanTime = integrationIdToLastRanTime.get(block.id);
-      const lastSeenName = integrationIdToName.get(block.id);
-      const lastFormulas = integrationIdToStringFormulas.get(block.id);
+      const savedIntegration = integrationIdToSavedIntegration.get(block.id);
 
       const [varName, ...formulas] = block.children;
 
@@ -276,35 +279,36 @@ export const createIntegrationManager = (
         (f) => `${f.varName!} - ${getCodeLineSource(f)}`
       );
 
-      if (lastRanTime == null || block.timeOfLastRun == null) {
+      if (savedIntegration == null || block.timeOfLastRun == null) {
         const timeOfLastRun = insertIntegration(block);
-        integrationIdToLastRanTime.set(block.id, timeOfLastRun);
 
-        if (lastSeenName !== blockName) {
-          integrationIdToName.set(block.id, blockName);
-        }
-
-        if (!dequal(stringFormulas, lastFormulas)) {
-          integrationIdToStringFormulas.set(block.id, stringFormulas);
-        }
+        integrationIdToSavedIntegration.set(block.id, {
+          lastRanTime: timeOfLastRun,
+          name: blockName,
+          stringifiedFormulas: stringFormulas,
+        });
 
         return;
       }
 
-      if (lastSeenName !== blockName) {
-        renameIntegration(block);
-        integrationIdToName.set(block.id, blockName);
+      if (savedIntegration.lastRanTime !== block.timeOfLastRun) {
+        const timeOfLastRun = insertIntegration(block);
+        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, lastRanTime: timeOfLastRun });
       }
 
-      if (!dequal(lastFormulas, stringFormulas)) {
+      if (savedIntegration.name !== blockName) {
+        renameIntegration(block);
+        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, name: blockName });
+      }
+
+      if (!dequal(savedIntegration.stringifiedFormulas, stringFormulas)) {
         updateFormulas(block);
-        integrationIdToStringFormulas.set(block.id, stringFormulas);
+        integrationIdToSavedIntegration.set(block.id, { ...savedIntegration, stringifiedFormulas: stringFormulas });
       }
     },
 
     removeIntegration(block) {
-      integrationIdToLastRanTime.delete(block.id);
-      integrationIdToName.delete(block.id);
+      integrationIdToSavedIntegration.delete(block.id);
 
       deleteIntegration(block);
     },
