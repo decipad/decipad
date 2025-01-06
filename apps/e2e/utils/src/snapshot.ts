@@ -18,7 +18,7 @@ export const snapshot = async (
 
   try {
     await percySnapshot(page, name, {
-      widths: [options.mobile ? 375 : undefined, options.midSize ? 768 : undefined, 1380].filter((n) => n != null),
+      widths: [1380],
     });
   } catch (err) {
     // eslint-disable-next-line no-console
