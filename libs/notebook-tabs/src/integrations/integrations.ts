@@ -251,7 +251,7 @@ export const withComputerCacheIntegration = (
 type SavedIntegration = {
   lastRanTime: string;
   name: string;
-  stringifiedFormulas: Array<string>;
+  stringifiedFormulas: string;
   stringifiedType: string;
 };
 
@@ -278,7 +278,7 @@ export const createIntegrationManager = (
       const blockName = getNodeString(varName);
       const stringFormulas = formulas.map(
         (f) => `${f.varName!} - ${getCodeLineSource(f)}`
-      );
+      ).join(',');
 
       const stringType = JSON.stringify(block.typeMappings);
 
