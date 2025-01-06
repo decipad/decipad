@@ -12,6 +12,7 @@ import {
   IntegrationTypes,
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
@@ -22,9 +23,10 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => { },
-      () => { },
-      () => { }
+      noop,
+      noop,
+      noop,
+      noop,
     );
 
     insertIntegration({
@@ -44,9 +46,10 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => { },
-      () => { },
-      () => { }
+      noop,
+      noop,
+      noop,
+      noop,
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -76,9 +79,10 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return Date.now().toString();
       },
-      () => { },
-      () => { },
-      () => { }
+      noop,
+      noop,
+      noop,
+      noop,
     );
 
     insertIntegration({
@@ -109,8 +113,9 @@ describe('Inserting / Updating intergrations', () => {
       (block) => {
         renamingBlockIds.push(block.id);
       },
-      () => { },
-      () => { }
+      noop,
+      noop,
+      noop,
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -135,8 +140,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(renamingBlockIds).toMatchObject(['my-block-id']);
   });
 
-  it.only('can update formulas', () => {
-    debugger;
+  it('can update formulas', () => {
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
@@ -145,11 +149,12 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      () => { },
+      noop,
       (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      () => { }
+      noop,
+      noop,
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -191,11 +196,12 @@ describe('Inserting / Updating intergrations', () => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      () => { },
+      noop,
       (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      () => { }
+      noop,
+      noop
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.

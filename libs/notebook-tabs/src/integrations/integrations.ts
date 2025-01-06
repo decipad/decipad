@@ -21,7 +21,6 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
-import { Optional } from 'utility-types';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
