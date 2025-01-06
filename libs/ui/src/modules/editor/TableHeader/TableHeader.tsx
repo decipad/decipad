@@ -22,8 +22,12 @@ import {
 import { useMergedRef } from '../../../hooks';
 import { DragHandle as DragHandleIcon, Text, Warning } from '../../../icons';
 import { p13Medium, useThemeColor } from '../../../primitives';
-import { table } from '../../../styles';
-import { tdMinWidth } from '../../../styles/table';
+import {
+  tdHorizontalPadding,
+  tdMinWidth,
+  tdVerticalPadding,
+  thMinHeight,
+} from '../../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../../../shared';
@@ -35,7 +39,7 @@ interface DropSourceAndTargetProps {
   readonly icon?: ReactNode;
 }
 
-export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
+export type TableHeaderProps = Partial<DropSourceAndTargetProps> & {
   width?: number;
   setWidth?: (width: number) => void;
   readonly children?: React.ReactNode;
@@ -61,7 +65,10 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   readonly error?: string;
   readonly isFirst?: boolean;
   readonly readOnly?: boolean;
-}
+} & React.DetailedHTMLProps<
+    React.ThHTMLAttributes<HTMLTableCellElement>,
+    HTMLTableCellElement
+  >;
 
 const DragHandle = () => {
   return (
@@ -117,6 +124,7 @@ export const TableHeader = ({
   dropDirection,
   onSelectColumn,
   error,
+  ...props
 }: TableHeaderProps): ReturnType<FC> => {
   const [tempWidth, setTempWidth] = useState<number | undefined>(undefined);
   const [open, onChangeOpen] = useState(false);
@@ -217,7 +225,7 @@ export const TableHeader = ({
           boxShadow:
             color && `inset 0px -2px 0px ${themeColor.Background.Default}`,
 
-          '&:hover, &:focus-within, &[data-highlight="true"]': {
+          '&:focus-within, &[data-highlight="true"]': {
             backgroundColor: themeColor.Background.Heavy,
           },
         },
@@ -235,6 +243,7 @@ export const TableHeader = ({
       ref={thRef}
       data-highlight={highlight}
       contentEditable={isEditable}
+      {...props}
     >
       <div css={overrideWithUserSetWith} />
       <div ref={sizeRef} css={[tableHeaderStyles, headerWrapperStyles]}>
@@ -313,8 +322,8 @@ const showDragHandleStyles = css({
 });
 
 const columnStyles = css(p13Medium, showDragHandleStyles, {
-  minHeight: table.thMinHeight,
-  padding: `${table.tdVerticalPadding}px ${table.tdHorizontalPadding}px`,
+  minHeight: thMinHeight,
+  padding: `${tdVerticalPadding}px ${tdHorizontalPadding}px`,
 });
 
 const headerWrapperStyles = css({

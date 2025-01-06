@@ -3,18 +3,25 @@ import {
   MyEditor,
   VariableDropdownElement,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory } from '../proxy';
+import { createMultipleNodeProxyFactory, ifVaries } from '../proxy';
 import {
   mapVariableProperties,
   variableActions,
   setNodeProperty,
 } from './utils';
-import { FC } from 'react';
+import { FC, useId } from 'react';
 import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { VariableForm } from './VariableForm';
-import { getNumberType, getStringType } from '@decipad/ui';
+import {
+  DropdownFieldLabel,
+  DropdownFieldTrigger,
+  DropdownMenu,
+  getNumberType,
+  getStringType,
+} from '@decipad/ui';
 import { ProxyDropdownField } from '../proxy-fields';
 import { Number as NumberIcon, TableSmall, Text } from 'libs/ui/src/icons';
+import { useDropdown } from '../../Widgets/hooks/useDropdown';
 
 type DropdownType = 'number' | 'text' | 'smart-selection';
 
@@ -34,6 +41,7 @@ export const dropdownVariableConfig = {
       return {
         ...mapVariableProperties(node),
         dropdownType,
+        dropdownValue: dropdown.children[0].text,
       };
     },
     actions: {
@@ -63,6 +71,48 @@ export const dropdownVariableConfig = {
   }),
 } satisfies ProxyFactoryConfig<any, any>;
 
+const DynamicDropdownField = ({
+  properties,
+  nodes,
+}: ProxyFormProps<typeof dropdownVariableConfig>['proxy']) => {
+  const dropdownElem = nodes[0].children[1];
+
+  const {
+    dropdownOpen,
+    setDropdownOpen,
+    dropdownIds,
+    addOption,
+    removeOption,
+    editOption,
+    execute,
+  } = useDropdown(dropdownElem);
+
+  const dropdownValue = ifVaries(properties.dropdownValue, 'Multiple');
+  const id = `dropdown-${useId()}`;
+
+  return (
+    <>
+      <DropdownFieldLabel id={id}>{'Value'}</DropdownFieldLabel>
+      <DropdownMenu
+        open={dropdownOpen}
+        setOpen={(value) =>
+          dropdownValue !== 'Multiple' && setDropdownOpen(value)
+        }
+        items={dropdownIds}
+        addOption={addOption}
+        onRemoveOption={removeOption}
+        onEditOption={editOption}
+        onExecute={execute}
+        isEditingAllowed={true}
+      >
+        <DropdownFieldTrigger disabled={properties.value === 'varies'} id={id}>
+          {dropdownValue}
+        </DropdownFieldTrigger>
+      </DropdownMenu>
+    </>
+  );
+};
+
 export const DropdownVariableForm: FC<
   ProxyFormProps<typeof dropdownVariableConfig>
 > = ({ editor, proxy }) => {
@@ -70,6 +120,7 @@ export const DropdownVariableForm: FC<
 
   return (
     <VariableForm editor={editor} proxy={proxy}>
+      <DynamicDropdownField {...proxy} />
       <ProxyDropdownField
         editor={editor}
         label="Dropdown type"

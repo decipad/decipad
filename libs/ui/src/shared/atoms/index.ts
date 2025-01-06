@@ -1,5 +1,6 @@
 export { AnimatedIcon } from './AnimatedIcon/AnimatedIcon';
 
+export * from './Alert/Alert';
 export { Avatar } from './Avatar/Avatar';
 export { Badge } from './Badge/Badge';
 export { Button } from './Button/Button';
@@ -63,3 +64,4 @@ export { UpgradePlanWarning } from './UpgradePlanWarning/UpgradePlanWarning';
 export { UpgradePlanWarningTooltip } from './UpgradePlanWarning/UpgradePlanWarningTooltip';
 export { Loading } from './Loading/Loading';
 export { ExperimentalTooltip } from './ExperimentalTooltip/ExperimentalTooltip';
+export { VoidBlock } from './VoidBlock/VoidBlock';
