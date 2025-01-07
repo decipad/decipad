@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { pluralize } from '@decipad/language-units';
+import { useMemo } from 'react';
 
 import { Avatar } from 'libs/ui/src/shared';
 
-import { CaretDown } from 'libs/ui/src/icons';
+import { CaretDown, Chat } from 'libs/ui/src/icons';
 
 import * as Styled from './styles';
 
@@ -42,6 +42,9 @@ export const CollapsedAnnotation = ({
     <Styled.Wrapper onClick={expandAnnotation}>
       {collapsed && (
         <>
+          <Styled.TabletIcon>
+            <Chat />
+          </Styled.TabletIcon>
           <Styled.AvatarStack>
             {users
               .map((user) => (
@@ -57,7 +60,10 @@ export const CollapsedAnnotation = ({
               .slice(0, 5)}
           </Styled.AvatarStack>
           <Styled.CommentCount>
-            {annotations.length} {pluralize('comment', annotations.length)}
+            {annotations.length}{' '}
+            <span className="plural-label">
+              {pluralize('comment', annotations.length)}
+            </span>
           </Styled.CommentCount>
         </>
       )}

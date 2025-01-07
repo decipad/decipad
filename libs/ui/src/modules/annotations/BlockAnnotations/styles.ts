@@ -19,7 +19,6 @@ export const Annotation = styled.div<AnnotationProps>(
       zIndex: collapsed ? 0 : 1,
       position: 'absolute',
       width: '100%',
-      maxWidth: 320,
       right: '0',
       left: '0',
       backgroundColor: cssVar('backgroundMain'),
@@ -38,6 +37,9 @@ export const Annotation = styled.div<AnnotationProps>(
         position: 'absolute',
         left: '50%',
         transform: 'translateX(-50%)',
+        width: collapsed ? 'auto' : '320px',
+        padding: collapsed ? '4px 8px' : '16px 16px 12px 16px',
+        right: ANNOTATIONS_WIDTH + 24, // 24px padding
         top: offset,
         zIndex: 50,
       },

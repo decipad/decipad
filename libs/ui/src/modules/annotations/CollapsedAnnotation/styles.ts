@@ -1,16 +1,18 @@
 import styled from '@emotion/styled';
 import { motion } from 'framer-motion';
-import { cssVar, p13Medium } from 'libs/ui/src/primitives';
+import { cssVar, p13Medium, tabletScreenQuery } from 'libs/ui/src/primitives';
 
 export const Wrapper = styled(motion.header)({
   alignItems: 'center',
-  display: 'grid',
-  gridTemplateColumns: 'min-content auto 20px',
+  display: 'flex',
   gap: 8,
   cursor: 'pointer',
-  // don't ask me why, this is hacky, but i'll fix it
   margin: '-12px',
   padding: '12px',
+
+  [tabletScreenQuery]: {
+    gap: 4,
+  },
 });
 
 export const AvatarStack = styled.div({
@@ -18,6 +20,22 @@ export const AvatarStack = styled.div({
   alignItems: 'center',
   gap: 4,
   flex: 1,
+
+  [tabletScreenQuery]: {
+    display: 'none',
+  },
+});
+
+export const TabletIcon = styled.div({
+  display: 'none',
+  width: 20,
+  height: 20,
+  color: cssVar('textSubdued'),
+
+  [tabletScreenQuery]: {
+    display: 'flex',
+    alignItems: 'center',
+  },
 });
 
 export const Avatar = styled.div({
@@ -30,6 +48,16 @@ export const Avatar = styled.div({
 
 export const CommentCount = styled.span(p13Medium, {
   color: cssVar('textHeavy'),
+
+  [tabletScreenQuery]: {
+    color: cssVar('textSubdued'),
+  },
+
+  '& .plural-label': {
+    [tabletScreenQuery]: {
+      display: 'none',
+    },
+  },
 });
 
 export const Caret = styled.div({
@@ -45,5 +73,9 @@ export const Caret = styled.div({
   svg: {
     width: 16,
     height: 16,
+  },
+
+  [tabletScreenQuery]: {
+    display: 'none',
   },
 });
