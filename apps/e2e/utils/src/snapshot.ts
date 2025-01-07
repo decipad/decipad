@@ -6,15 +6,17 @@ const snapshotsTaken = new Set<string>();
 export const snapshot = async (
   page: Page,
   name: string,
-  options: { mobile?: boolean; midSize?: boolean } = {
-    mobile: false,
-    midSize: false,
-  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _options: { mobile?: boolean; midSize?: boolean }
 ): Promise<void> => {
   if (!process.env.PERCY_TOKEN || snapshotsTaken.has(name)) {
     return;
   }
   snapshotsTaken.add(name);
+
+  // Wait for the page to stabilize
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(5_000);
 
   try {
     await percySnapshot(page, name, {
