@@ -14,7 +14,10 @@ beforeAll(() => {
         message.includes(
           'When testing, code that causes React state updates should be wrapped into act(...)'
         ) ||
-        message.includes('antd')
+        message.includes('antd') ||
+        message.includes(
+          'Warning: A component is `contentEditable` and contains `children` managed by React.'
+        )
       ) {
         return;
       }
