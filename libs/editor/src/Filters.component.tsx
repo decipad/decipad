@@ -2,12 +2,12 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
 import {
   cssVar,
-  DropdownField,
-  MenuItem,
+  DropdownFieldTrigger,
+  DropdownMenu,
   p13Medium,
-  SearchFieldWithDropdown,
+  SelectItems,
 } from '@decipad/ui';
-import { Add, Close, MagnifyingGlass } from 'libs/ui/src/icons';
+import { Add, Close } from 'libs/ui/src/icons';
 import { EditableFilter, useComputer, useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -21,6 +21,7 @@ import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
 import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
+import { isDeciNumberInput } from '@decipad/number';
 
 const filtersContainer = css(deciOverflowXStyles, {
   maxWidth: '620px',
@@ -193,7 +194,7 @@ const FilterView = <T extends FilterType>({
               setColumnValues(
                 (prev) => new Set([...prev, value as FilterType])
               );
-            } else if (typeof value === 'number' && filter.type === 'number') {
+            } else if (isDeciNumberInput(value) && filter.type === 'number') {
               setColumnValues(
                 (prev) => new Set([...prev, value as FilterType])
               );
@@ -217,23 +218,21 @@ const FilterView = <T extends FilterType>({
     }
   }, [column, filter.type]);
 
-  const [search, setSearch] = useState('');
-  const filteredColumnValues = useMemo(
-    () =>
-      Array.from(columnValues).filter(
-        (set) =>
-          search.length === 0 ||
-          (set.type === 'attachment' ? set.dataset.fileName : set.dataset.name)
-            .toLowerCase()
-            .indexOf(search) !== -1
-      ),
-    [columnValues, search]
-  );
+  const convertedColumnValues = useMemo(() => {
+    return Array.from(columnValues).map(
+      (columnValue: FilterType) =>
+        ({
+          id: columnValue.toString(),
+          item: columnValue.toString(),
+        } as SelectItems)
+    );
+  }, [columnValues]);
 
   const filterString =
     filter.type === 'date' && filter.value
       ? format(new Date(filter.value.time), 'yyyy-MM-dd')
       : filter?.value?.toString();
+  const [open, setOpen] = useState(false);
   return (
     <div>
       <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>
@@ -244,36 +243,27 @@ const FilterView = <T extends FilterType>({
               filterString === undefined ? cssVar('textDisabled') : 'inherit',
           })}
         >
-          <SearchFieldWithDropdown
-            searchTerm={search}
-            onSearchChange={(newValue) => {
-              setSearch(newValue.toLocaleLowerCase());
-            }}
-            placeholder={'Search'}
-            icon={<MagnifyingGlass />}
-            handleDropdownChange={(columnValue) => {
-              setFilterValue(filter, columnValue);
-              setSelectedValue(columnValue);
-            }}
-            dropdownChoices={filteredColumnValues}
-            selectedDropdownValue={selectedValue?.toString() ?? 'No changes'}
-          />
-          {/* <DropdownField triggerText={selectedValue?.toString() ?? 'No value'}>
-            {filteredColumnValues.map((columnValue) => {
-              return (
-                <MenuItem
-                  key={columnValue?.toString()}
-                  selected={selectedValue === columnValue} // boolean
-                  onSelect={() => {
-                    setFilterValue(filter, columnValue);
-                    setSelectedValue(columnValue);
-                  }}
-                >
-                  {columnValue?.toString()}
-                </MenuItem>
-              );
-            })}
-          </DropdownField> */}
+          <div>
+            <DropdownMenu
+              open={open}
+              setOpen={setOpen}
+              onExecute={(columnValue) => {
+                const filterColumnValue = [...columnValues].find(
+                  (col) => col.toString() === columnValue.item
+                );
+                setFilterValue(filter, filterColumnValue);
+                setSelectedValue(filterColumnValue);
+                setOpen(false);
+              }}
+              items={convertedColumnValues}
+              selectedId={selectedValue?.toString()}
+              isCombobox
+            >
+              <DropdownFieldTrigger id={'whatever'}>
+                {selectedValue?.toString() ?? 'No value'}
+              </DropdownFieldTrigger>
+            </DropdownMenu>
+          </div>
         </span>
         {!isReadOnly && (
           <button
