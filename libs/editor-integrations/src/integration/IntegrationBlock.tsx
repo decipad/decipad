@@ -1,10 +1,12 @@
 import {
   getNodeString,
   getPreviousNode,
+  insertNodes,
+  removeNodes,
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
-import { useCallback } from 'react';
+import { Children, useCallback } from 'react';
 import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
@@ -14,13 +16,14 @@ import {
 } from '@decipad/editor-components';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
-  IntegrationTypes,
   MarkType,
   MyElement,
   PlateComponent,
+  TableColumnFormulaElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_INTEGRATION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
   ImportElementSourcePretty,
   useMyEditorRef,
 } from '@decipad/editor-types';
@@ -38,6 +41,9 @@ import {
   icons,
 } from '@decipad/ui';
 import { assert } from '@decipad/utils';
+import { getBlockFormulas, isRectangularTable } from '../utils';
+import { ConnectionTable } from './ConnectionTable/ConnectionTable';
+import { nanoid } from 'nanoid';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -66,13 +72,12 @@ export const IntegrationBlock: PlateComponent = ({
   const onRefresh = () => {
     assert(path != null);
 
-    setNodes(
-      editor,
-      {
-        timeOfLastRun: Date.now().toString(),
-      } satisfies Partial<IntegrationTypes.IntegrationBlock>,
-      { at: path }
-    );
+    editor.apply({
+      type: 'set_node',
+      properties: { timeOfLastRun: element.timeOfLastRun },
+      newProperties: { timeOfLastRun: null },
+      path,
+    });
   };
 
   const result = computer.getBlockIdResult$.use(element.id)?.result;
@@ -108,7 +113,6 @@ export const IntegrationBlock: PlateComponent = ({
       onClick: () => {
         setSidebar({ type: 'integrations', blockId: element.id });
       },
-      icon: <icons.Edit />,
     },
     ...(!canBePlotted(result)
       ? []
@@ -146,10 +150,75 @@ export const IntegrationBlock: PlateComponent = ({
     });
   };
 
+  const addFormula = () => {
+    if (path == null) {
+      return;
+    }
+
+    const integrationVarName = getNodeString(element.children[0]);
+
+    const id = nanoid();
+
+    let index = 1;
+    let propasedName = 'Column1';
+
+    do {
+      propasedName = `Column${index}`;
+      index++;
+    } while (
+      computer.getVarBlockId(`${integrationVarName}.${propasedName}`) != null
+    );
+
+    insertNodes(
+      editor,
+      [
+        {
+          type: ELEMENT_TABLE_COLUMN_FORMULA,
+          children: [{ text: '' }],
+          id,
+          columnId: id,
+          varName: propasedName,
+        } satisfies TableColumnFormulaElement,
+      ],
+      { at: [...path, element.children.length] }
+    );
+  };
+
+  const renameFormula = (index: number, newName: string) => {
+    if (path == null) {
+      return;
+    }
+
+    setNodes(
+      editor,
+      { varName: newName } satisfies Partial<TableColumnFormulaElement>,
+      { at: [...path, index] }
+    );
+  };
+
+  const deleteFormula = (index: number) => {
+    if (path == null) {
+      return;
+    }
+
+    removeNodes(editor, { at: [...path, index] });
+  };
+
   const integrationTypeText =
     element.integrationType.type === 'mysql' && element.integrationType.provider
       ? element.integrationType.provider
       : element.integrationType.type;
+
+  const lastRun = element.timeOfLastRun && parseInt(element.timeOfLastRun, 10);
+  const lastRunFmt =
+    !lastRun || isNaN(lastRun) ? null : new Date(lastRun).toLocaleString();
+  const isRectangularResult = isRectangularTable(result);
+  const displayResult = result != null && !element.hideResult;
+
+  const [, ...formulaChildren] = element.children;
+  const [varName, ...formulas] = Children.toArray(children);
+
+  const columnFormulas = getBlockFormulas(element);
 
   return (
     <DraggableBlock
@@ -159,9 +228,15 @@ export const IntegrationBlock: PlateComponent = ({
       slateAttributes={attributes}
     >
       <UIIntegrationBlock
+        formulas={formulaChildren.length > 0 ? formulas : null}
         meta={
           element.timeOfLastRun
-            ? [{ label: 'Last run', value: element.timeOfLastRun }]
+            ? [
+                {
+                  label: 'Last run',
+                  value: lastRunFmt ?? element.timeOfLastRun,
+                },
+              ]
             : []
         }
         text={ImportElementSourcePretty[integrationTypeText]}
@@ -201,12 +276,23 @@ export const IntegrationBlock: PlateComponent = ({
         ]}
         result={result}
         resultPreview={
-          result != null && !element.hideResult ? (
-            <CodeResult {...result} isLiveResult />
-          ) : null
+          !displayResult ? null : isRectangularResult ? (
+            <ConnectionTable
+              type="static"
+              tableResult={result as Result.Result<'table'>}
+              hiddenColumns={[]}
+              onAddFormula={addFormula}
+              formulaColumns={columnFormulas}
+              onChangeFormulaName={renameFormula}
+              onDeleteFormula={deleteFormula}
+              fullWidth
+            />
+          ) : (
+            <CodeResult {...result!} isLiveResult />
+          )
         }
       >
-        {children}
+        {varName}
       </UIIntegrationBlock>
     </DraggableBlock>
   );

@@ -5,16 +5,19 @@ import {
   useIsBeingComputed,
   useNodePath,
   useNodeText,
+  useParentNode,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import type {
   CodeLineV2Element,
   MyElement,
   PlateComponent,
+  StructuredVarnameElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
   useMyEditorRef,
 } from '@decipad/editor-types';
@@ -107,6 +110,10 @@ export const CodeLineV2: PlateComponent = ({
       lineId
     );
 
+  const variableName = getNodeString(
+    element.children[0] satisfies StructuredVarnameElement
+  );
+
   const isReadOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
 
@@ -121,9 +128,10 @@ export const CodeLineV2: PlateComponent = ({
         ? undefined
         : onDragStartInlineResult(editor, {
             element,
+            variableName,
             result: lineResult?.result as any,
           }),
-    [editor, element, isReadOnly, lineResult]
+    [editor, element, variableName, isReadOnly, lineResult]
   );
 
   const childrenArray = Children.toArray(children);
@@ -205,6 +213,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const isReadOnly = useIsEditorReadOnly();
   const path = useNodePath(props.element);
   const insideLayout = useInsideLayoutContext();
+  const parentElement = useParentNode(element);
 
   const setLabel = useCallback(
     (newOption: string) => {
@@ -223,10 +232,20 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const { id: lineId } = element;
   const lineResult = computer.getBlockIdResult$.use(lineId);
 
-  const errorMessage = useEnsureValidVariableName(props.element, [
-    varResult?.id,
-  ]);
-  const empty = getNodeString(props.element).trim() === '';
+  const isIntegration =
+    parentElement &&
+    isElement(parentElement) &&
+    parentElement.type === ELEMENT_INTEGRATION;
+
+  const errorMessage = useEnsureValidVariableName(
+    props.element,
+    [varResult?.id],
+    undefined,
+    !isIntegration
+  );
+
+  const variableName = getNodeString(props.element);
+  const empty = variableName.trim() === '';
 
   const blurred = useEventEditorSelectors.blur();
   useEffect(() => {
@@ -241,9 +260,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
         ? undefined
         : onDragStartInlineResult(editor, {
             element,
+            variableName,
             result: lineResult?.result as any,
           }),
-    [editor, element, isReadOnly, lineResult]
+    [editor, element, variableName, isReadOnly, lineResult]
   );
 
   const onEditorChange = useCallback(() => {
@@ -262,6 +282,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     },
     [editor, element]
   );
+
+  if (isIntegration) {
+    return <div {...props.attributes}>{props.children}</div>;
+  }
 
   return (
     <Tooltip

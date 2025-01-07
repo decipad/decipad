@@ -19,7 +19,6 @@ export interface ConnectionProps {
   setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
 
   type: 'create' | 'edit';
-  stage: 'connect' | 'map';
 
   id: string;
 
@@ -30,6 +29,8 @@ export interface ConnectionProps {
   onExecute: (_: Array<TExecution>) => void;
 
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
+
+  formulaColumns: Array<[string, number]>;
 
   hiddenColumns: Array<string>;
   onToggleHideColumn: (columnName: string) => void;
@@ -50,7 +51,6 @@ export type IntegrationProps =
 
 export type UseConcreteIntegrationReturn = {
   onClose: () => void;
-  stage: 'connect' | 'map';
   connectionProps: ConnectionProps;
   onContinue: () => void;
   onBack: () => void;

@@ -1,14 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode, useId, useState } from 'react';
+import { FC, ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { DatePickerWrapper } from '../DatePickerWrapper/DatePickerWrapper';
-import { InputField } from '../InputField/InputField';
-import { css } from '@emotion/react';
-import { cssVar } from 'libs/ui/src/primitives';
-import { CaretDown } from 'libs/ui/src/icons';
+import { DropdownFieldLabel, DropdownFieldTrigger } from 'libs/ui/src/modules';
+import { assert, noop } from '@decipad/utils';
+import { useWindowListener } from '@decipad/react-utils';
 
 export type InputFieldDateProps = {
   readonly id?: string;
-  readonly size?: 'small' | 'regular' | 'full';
+  readonly disabled?: boolean;
+
   readonly label?: ReactNode;
   readonly value?: string;
   readonly onChange: (value: string) => void;
@@ -16,12 +16,13 @@ export type InputFieldDateProps = {
 
 export const InputFieldDate = ({
   id: idProp,
-  size,
   label,
   value,
   onChange,
+  disabled,
 }: InputFieldDateProps): ReturnType<FC> => {
   const [open, setOpen] = useState<boolean>(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
 
   const defaultId = `input-${useId()}`;
   const id = idProp ?? defaultId;
@@ -31,46 +32,51 @@ export const InputFieldDate = ({
     setOpen(false);
   };
 
-  const hoverStyles = css({
-    '&:hover': {
-      backgroundColor: cssVar('backgroundSubdued'),
-      cursor: 'pointer',
+  assert(value !== undefined, 'Data must be defined');
+
+  const onWindowKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (!open) return;
+      switch (true) {
+        case event.key === 'Escape':
+          setOpen(false);
+          break;
+      }
     },
-  });
+    [open, setOpen]
+  );
 
-  const caretWrapper = css({
-    width: 12,
-    height: 12,
-    position: 'absolute',
-    top: '50%',
-    right: 12,
-    transform: 'translateY(50%)',
-  });
+  const onWindowClick = useCallback((event: Event) => {
+    if (
+      datePickerRef.current &&
+      !datePickerRef.current.contains(event.target as Node)
+    ) {
+      setOpen(false);
+    }
+  }, []);
 
-  const inputWrapper = css({
-    position: 'relative',
-  });
+  useWindowListener('keydown', onWindowKeyDown);
+  useWindowListener('click', onWindowClick);
 
   return (
     <div id={id}>
+      <DropdownFieldLabel id={id}>{label}</DropdownFieldLabel>
       <DatePickerWrapper
         granularity="day"
-        value={value || ''}
+        value={value}
         open={open}
         onChange={handleChange}
         customInput={
           <>
-            <div onClick={() => setOpen(true)} css={inputWrapper}>
-              <InputField
-                type="text"
-                size={size}
-                label={label}
-                value={value}
-                inputCss={hoverStyles}
+            <div
+              onClick={() => (disabled ? noop : setOpen(!open))}
+              ref={datePickerRef}
+            >
+              <DropdownFieldTrigger
+                id={id}
+                disabled={disabled}
+                children={value || 'Select date...'}
               />
-              <div css={caretWrapper}>
-                <CaretDown />
-              </div>
             </div>
           </>
         }

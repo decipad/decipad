@@ -21,8 +21,10 @@ import {
   CodeRunner,
   GSheetRunner,
   RunnerFactoryParams,
+  pushIntegrationFormulasWithName,
   useRunner,
 } from '@decipad/notebook-tabs';
+import { getBlockFormulas } from '../utils';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -51,10 +53,6 @@ export const useConcreteIntegration = (
 
   const [externalData, setExternalData] =
     useState<ConnectionProps['externalData']>(undefined);
-
-  const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
-  );
 
   const computer = useComputer();
 
@@ -139,11 +137,29 @@ export const useConcreteIntegration = (
 
         logSub.unsubscribe();
       });
-  }, [queries, runner, toast, externalData, computer]);
+
+    if (props.integrationBlock != null) {
+      await pushIntegrationFormulasWithName(
+        [notebookId, computer, props.integrationBlock],
+        varName
+      );
+    }
+  }, [
+    notebookId,
+    queries,
+    runner,
+    toast,
+    externalData,
+    computer,
+    props.integrationBlock,
+    varName,
+  ]);
 
   useEffect(() => {
-    runner.name = varName;
-  }, [runner, varName]);
+    const name = varName.trim();
+    if (name.length === 0 || /\s/.test(name)) return;
+    runner.rename(computer, name);
+  }, [runner, computer, varName]);
 
   useEffect(() => {
     if (existingDataset === undefined) {
@@ -178,13 +194,25 @@ export const useConcreteIntegration = (
       (async () => {
         try {
           await runner.import(computer);
+          await pushIntegrationFormulasWithName(
+            [notebookId, computer, props.integrationBlock],
+            varName
+          );
         } catch (err) {
           console.error('error importing:', err);
           toast.error(`Error importing integration: ${(err as Error).message}`);
         }
       })();
     }
-  }, [type, runner, props.integrationBlock, computer, toast]);
+  }, [
+    type,
+    runner,
+    props.integrationBlock,
+    computer,
+    toast,
+    notebookId,
+    varName,
+  ]);
 
   //
   // If we are creating an integration and the user decides to
@@ -207,53 +235,61 @@ export const useConcreteIntegration = (
 
   const onBack = () => {
     if (type === 'create') {
-      if (stage === 'map' && existingDataset == null) {
-        setStage('connect');
-      } else {
-        onReset();
-      }
+      onReset();
     } else {
       throw new Error('Unreachable');
     }
   };
 
-  const onContinue = () => {
-    if (
-      type === 'create' &&
-      stage === 'connect' &&
-      existingDataset == null &&
-      connectionType !== 'mysql' &&
-      connectionType !== 'codeconnection'
-    ) {
-      setStage('map');
-    } else {
-      shouldDelete.current = false;
+  const onContinue = async () => {
+    shouldDelete.current = false;
 
-      const newTypes: TypeMap = {};
-      for (const [k, v] of Object.entries(runner.types)) {
-        newTypes[k] = v;
-      }
-
-      for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column] = { ...newTypes[column], isHidden: true };
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
-      }
-
-      for (const [k, v] of Object.entries(newTypes)) {
-        if (!hiddenColumns.includes(k) && v?.isHidden) {
-          newTypes[k] = { ...v, isHidden: false };
-        }
-      }
-
-      runner.setTypes(newTypes);
-
-      run().then(() => {
-        onCreateIntegration(connectionProps);
-      });
+    const newTypes: TypeMap = {};
+    for (const [k, v] of Object.entries(runner.types)) {
+      newTypes[k] = v;
     }
+
+    for (const column of hiddenColumns) {
+      if (column in newTypes) {
+        newTypes[column] = { ...newTypes[column], isHidden: true };
+      } else {
+        newTypes[column] = { isHidden: true };
+      }
+    }
+
+    for (const [k, v] of Object.entries(newTypes)) {
+      if (!hiddenColumns.includes(k) && v?.isHidden) {
+        newTypes[k] = { ...v, isHidden: false };
+      }
+    }
+
+    runner.setTypes(newTypes);
+
+    onCreateIntegration(connectionProps);
+
+    // TODO: for some reason this is merging columns with the last result we had??
+    // const result = computer.getBlockIdResult(blockId);
+    // if (
+    //  type === 'create' ||
+    //  result === undefined ||
+    //  result.type === 'identified-error' ||
+    //  result.result.type.kind === 'pending' ||
+    //  result.result.type.kind === 'type-error'
+    // ) {
+    //  return;
+    // }
+    // await pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  { type: { kind: 'pending' }, value: undefined }
+    // );
+    // pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  result.result
+    // );
   };
 
   const connectionProps: ConnectionProps = {
@@ -271,13 +307,13 @@ export const useConcreteIntegration = (
     externalData,
     setExternalData,
 
-    stage,
-
     varName,
 
     info,
     onExecute,
     onChangeVarName: setVarName,
+
+    formulaColumns: getBlockFormulas(props.integrationBlock),
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(computer, originalColumnName, desiredColumnName);
@@ -293,9 +329,8 @@ export const useConcreteIntegration = (
   };
 
   return {
-    stage,
     onClose: () => {
-      setSidebar({ type: 'default-sidebar' });
+      setSidebar({ type: 'integrations' });
     },
     connectionProps,
     onContinue,

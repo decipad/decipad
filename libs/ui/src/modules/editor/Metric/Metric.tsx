@@ -9,7 +9,7 @@ import {
   p14Medium,
   shortAnimationDuration,
 } from '../../../primitives';
-import { AvailableSwatchColor } from '../../../utils';
+import { AvailableSwatchColor, useSwatchColor } from '../../../utils';
 import { ArrowUp2, ArrowDown2, Settings2 } from 'libs/ui/src/icons';
 import { ResultType } from '@decipad/computer-interfaces';
 import { CodeResult } from '../CodeResult/CodeResult';
@@ -20,7 +20,7 @@ import { NumberFormatting } from '@decipad/editor-types';
 const bottomBarSize = 2;
 
 const initialFontSize = 24;
-const initialFontSizeHeight = 110;
+const initialFontSizeHeight = 120;
 const initialLineHeight = 33;
 const finalFontSize = 48;
 const finalFontSizeHeight = 186;
@@ -134,8 +134,8 @@ export interface MetricProps {
   readonly trendResult?: ResultType;
   readonly comparisonDescription?: string;
   readonly formatting?: NumberFormatting;
-  // TODO: Do something with color
   readonly color?: AvailableSwatchColor;
+  readonly maxWidth?: boolean;
   readonly fullHeight?: boolean;
   readonly onClickEdit?: () => void;
 }
@@ -148,10 +148,13 @@ export const Metric = ({
   trendResult,
   comparisonDescription,
   formatting,
-  fullHeight,
+  color: colorProp = 'Catskill',
+  maxWidth = true,
+  fullHeight = false,
   onClickEdit,
 }: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
+  const color = useSwatchColor(colorProp, 'vivid', 'base');
 
   // In full height mode, scale font size and line height with widget height
   const [height, setHeight] = useState(initialFontSizeHeight);
@@ -182,6 +185,7 @@ export const Metric = ({
       css={[
         wrapperStyles,
         selected && selectedStyles,
+        maxWidth && { maxWidth: '262px' },
         fullHeight && { height: '100%' },
       ]}
     >
@@ -194,7 +198,7 @@ export const Metric = ({
         )}
       </div>
       <div>
-        <div css={valueStyles(fullHeight ? height : 0)}>
+        <div css={[valueStyles(fullHeight ? height : 0), { color: color.hex }]}>
           {mainResult?.type.kind !== 'type-error' && mainResult ? (
             <CodeResult {...mainResult} formatting={formatting} />
           ) : (
