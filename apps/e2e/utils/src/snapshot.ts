@@ -7,7 +7,7 @@ export const snapshot = async (
   page: Page,
   name: string,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _options: { mobile?: boolean; midSize?: boolean }
+  _options?: { mobile?: boolean; midSize?: boolean }
 ): Promise<void> => {
   if (!process.env.PERCY_TOKEN || snapshotsTaken.has(name)) {
     return;
