@@ -16,12 +16,7 @@ const gridStyles = css(hideOnPrint, {
       ${editorLayout.gutterHandleHeight()}
       auto
     `,
-  // gridTemplateColumns: `
-  //     minmax(max-content, 144px)
-  //     ${editorLayout.gutterHandleWidth()}
-  //   `,
   justifyContent: 'end',
-  pointerEvents: 'auto',
 });
 
 const handleButtonStyle = css({

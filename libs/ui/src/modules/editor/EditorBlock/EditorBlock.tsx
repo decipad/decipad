@@ -14,7 +14,6 @@ const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
 // different components.
 const spacingStyles = css({
   paddingTop: defaultVerticalSpacing,
-  pointerEvents: 'none',
   // Headings
   '&[data-type^=heading] + *': {
     paddingTop: `calc(${defaultVerticalSpacing} / 2)`,

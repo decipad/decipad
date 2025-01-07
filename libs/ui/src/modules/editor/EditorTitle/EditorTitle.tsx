@@ -38,7 +38,6 @@ export const EditorTitle: FC<EditorTitleProps> = ({
 };
 
 const wrapperStyles = css({
-  pointerEvents: 'auto',
   display: 'grid',
   rowGap: '24px',
   h1: css(display, {
