@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { ANNOTATIONS_WIDTH } from 'libs/ui/src/pages/NotebookPage/styles';
 import {
   cssVar,
   normalShadow,
