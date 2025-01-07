@@ -1,23 +1,23 @@
-import { captureException } from '@sentry/browser';
+import { captureException } from '@sentry/react';
 import { useEffect, useState } from 'react';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat';
 
 export type RemoteData<T> =
   | {
-      status: 'not asked';
-    }
+    status: 'not asked';
+  }
   | {
-      status: 'loading';
-    }
+    status: 'loading';
+  }
   | {
-      status: 'success';
-      result: T;
-    }
+    status: 'success';
+    result: T;
+  }
   | {
-      status: 'error';
-      error: string;
-      code?: number;
-    };
+    status: 'error';
+    error: string;
+    code?: number;
+  };
 
 export type RemoteDataStatus = RemoteData<any>['status'];
 

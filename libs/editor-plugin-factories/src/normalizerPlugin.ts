@@ -21,7 +21,7 @@ import type {
   MyWithOverride,
 } from '@decipad/editor-types';
 import { createMyPluginFactory, getMyEditor } from '@decipad/editor-types';
-import { captureException } from '@sentry/browser';
+import { captureException } from '@sentry/react';
 
 export type NormalizerNormaliser = () => void;
 
@@ -204,9 +204,8 @@ const withNormalizerOverride = <
         );
         (
           err as Error
-        ).message = `Error caught on normalizer ${pluginName} while normalizing a ${elementType}: ${
-          (err as Error).message
-        }`;
+        ).message = `Error caught on normalizer ${pluginName} while normalizing a ${elementType}: ${(err as Error).message
+          }`;
         captureException(err);
       }
       return nextNormalizer(entry);
