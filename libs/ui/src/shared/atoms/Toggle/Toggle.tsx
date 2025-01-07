@@ -134,7 +134,7 @@ export interface ToggleProps {
   ariaRoleDescription?: string;
   disabled?: boolean;
   label?: string;
-  variant?: 'checkbox' | 'switch' | 'small-switch';
+  variant?: ToggleVariant;
   testId?: string;
 }
 
