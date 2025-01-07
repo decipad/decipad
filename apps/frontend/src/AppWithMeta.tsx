@@ -2,7 +2,6 @@ import { LoadingLogo } from '@decipad/ui';
 import { App } from './App';
 import { Frame, initSentry, Providers } from './meta';
 
-
 if (process.env.VITEST_WORKER_ID == null) {
   initSentry();
 }

@@ -204,8 +204,9 @@ const withNormalizerOverride = <
         );
         (
           err as Error
-        ).message = `Error caught on normalizer ${pluginName} while normalizing a ${elementType}: ${(err as Error).message
-          }`;
+        ).message = `Error caught on normalizer ${pluginName} while normalizing a ${elementType}: ${
+          (err as Error).message
+        }`;
         captureException(err);
       }
       return nextNormalizer(entry);
