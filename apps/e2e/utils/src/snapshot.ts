@@ -20,7 +20,7 @@ export const snapshot = async (
 
   try {
     await percySnapshot(page, name, {
-      widths: [1380],
+      widths: [1380, 768, 375],
     });
   } catch (err) {
     // eslint-disable-next-line no-console
