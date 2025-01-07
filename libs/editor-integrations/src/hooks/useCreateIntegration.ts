@@ -15,7 +15,7 @@ import { ConnectionProps, IntegrationProps } from '../connections';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import omit from 'lodash/omit';
 import { useClientEvents } from '@decipad/client-events';
-import { Runner } from '../runners';
+import { Runner } from '@decipad/notebook-tabs';
 
 /**
  * Returns the attachment ID from a file handle
@@ -129,12 +129,14 @@ export const useCreateIntegration = (
         properties: childlessNode,
         newProperties: {
           ...childlessNode,
+          integrationType: runner.intoIntegrationType(),
           isFirstRowHeader:
             'isFirstHeaderRow' in runner.options.importer &&
             typeof runner.options.importer.isFirstHeaderRow === 'boolean'
               ? runner.options.importer.isFirstHeaderRow
               : false,
           typeMappings: runner.types,
+          timeOfLastRun: Date.now().toString(),
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
     },

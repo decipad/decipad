@@ -3,11 +3,8 @@ import { Options, Runner } from './runner';
 import { assert } from '@decipad/utils';
 import { stringify } from 'querystring';
 import { thirdParty } from '@decipad/client-config';
-import {
-  SheetMeta,
-  getExternalDataUrl,
-  getSheetRequestDataFromUrl,
-} from '../utils';
+import { SheetMeta, getSheetRequestDataFromUrl } from '../utils';
+import { getExternalDataUrl } from '@decipad/notebook-tabs';
 
 type T = 'gSheets';
 type O = Omit<IntegrationTypes.GoogleSheetIntegration, 'type'>;
@@ -62,8 +59,8 @@ export class GSheetRunner extends Runner<T, O> {
     });
 
     const subSheet =
-      sheetMeta.sheets?.find((sheet) => sheet.properties.sheetId === gid) ??
-      sheetMeta.sheets?.[gid];
+      sheetMeta.sheets.find((sheet) => sheet.properties.sheetId === gid) ??
+      sheetMeta.sheets[gid];
 
     const subSheetName =
       (subSheet?.properties.title &&
@@ -99,7 +96,6 @@ export class GSheetRunner extends Runner<T, O> {
         : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
     ).then((res) => res.json());
   }
-
   protected async fetchData(): Promise<Uint8Array> {
     const options = this.assertedOptions();
     const { sheetId, gid } = getSheetRequestDataFromUrl(
@@ -119,38 +115,4 @@ export class GSheetRunner extends Runner<T, O> {
     }
     return res.arrayBuffer().then((arr) => new Uint8Array(arr));
   }
-
-  public static parseRange(range: string): ReturnType<typeof parseRange> {
-    return parseRange(range);
-  }
 }
-
-const parseRange = (
-  range?: string
-): [[number, number], [number, number]] | undefined => {
-  if (!range || range.trim().length === 0) return undefined;
-
-  const parts = range.split(':');
-  if (parts.length !== 2) return undefined;
-  const start = parts[0].trim();
-  const end = parts[1].trim();
-
-  const cellToCoords = (cell: string): [number, number] | undefined => {
-    const match = cell.match(/^([A-Z]+)(\d+)$/);
-    if (!match) return undefined;
-
-    const col =
-      match[1]
-        .split('')
-        .reduce((acc, char) => acc * 26 + char.charCodeAt(0) - 64, 0) - 1;
-    const row = parseInt(match[2], 10) - 1;
-    return [col, row];
-  };
-
-  const startCoords = cellToCoords(start);
-  const endCoords = cellToCoords(end);
-
-  if (!startCoords || !endCoords) return undefined;
-
-  return [startCoords, endCoords];
-};

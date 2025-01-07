@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { assert } from '@decipad/utils';
 import { EditorController } from 'libs/notebook-tabs/src/EditorController';
-import { Filter } from '@decipad/editor-types';
+import {
+  ELEMENT_INTEGRATION,
+  Filter,
+  IntegrationTypes,
+} from '@decipad/editor-types';
 import { omit } from 'lodash';
 import DeciNumber from '@decipad/number';
 
@@ -79,20 +83,29 @@ export const useFilters = (
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
       assert(integrationEntry != null);
       const [block, path] = integrationEntry;
+      assert(block.id === filter.integrationId);
+      assert(block.type === ELEMENT_INTEGRATION);
+      const newFilters: IntegrationTypes.SerializedFilter[] =
+        block.filters?.filter(({ id }) => {
+          return id !== filter.id;
+        }) ?? [];
 
       controller.apply({
         type: 'set_node',
         path,
-        properties: omit(block, 'children'),
+        properties: omit(
+          block,
+          'children'
+        ) satisfies Partial<IntegrationTypes.IntegrationBlock>,
         newProperties: {
           ...omit(block, 'children'),
-          filters: filters.filter(({ id }) => {
-            return id !== filter.id;
-          }),
-        },
+          filters: newFilters,
+          // Update timeOfLastRun to refresh the integration.
+          timeOfLastRun: Date.now().toString(),
+        } satisfies Partial<IntegrationTypes.IntegrationBlock>,
       });
     },
-    [filters, controller]
+    [controller]
   );
 
   return { hasIntegrations, filters, deleteFilter };
