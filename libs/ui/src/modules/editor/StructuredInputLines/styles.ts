@@ -14,6 +14,7 @@ export const structuredInputContainerStyles = css({
 
 export const siChildrenStyles = css({
   gridArea: 'children',
+  paddingTop: '8px',
 });
 
 export const borderStyles = (pos: 'top' | 'bot') =>

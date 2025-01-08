@@ -165,7 +165,7 @@ export const CodeLineStructured = ({
             {inline}
           </div>
           <div
-            css={{ padding: '7px 8px 5px 0px' }}
+            css={{ display: 'inline', padding: '7px 8px 5px 0px' }}
             data-testid="code-line-expression"
           >
             {codeChild}

@@ -17,8 +17,10 @@ export const highlightedLineStyles = {
 
 export const codeLineStyles = css({
   ':hover': highlightedLineStyles,
-  display: 'flex',
+  display: 'inline-block',
+  width: '100%',
   [mobileQuery]: {
+    display: 'flex',
     flexDirection: 'column',
   },
 });
@@ -39,7 +41,7 @@ export const inlineStyles = css({
 
 export const variableNameContainerStyles = css({
   gridArea: 'varname',
-  display: 'flex',
+  display: 'inline',
   alignItems: 'center',
   padding: '4px 6px 4px 0',
   flexShrink: '0',
@@ -49,7 +51,7 @@ export const codeContainerStyles = css(code, {
   gridArea: 'code',
 
   lineHeight,
-  display: 'block',
+  display: 'inline',
   flexGrow: 1,
   gap: '16px',
   overflowWrap: 'anywhere',
