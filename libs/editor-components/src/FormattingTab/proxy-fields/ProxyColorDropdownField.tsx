@@ -28,11 +28,11 @@ const optionsWithTrend: ColorOptionWithTrend[] = ['trend', ...options];
 
 const paletteIcon = (color: ColorOptionWithTrend) => {
   if (color === 'auto') {
-    return <RainbowPalette css={{ height: '8px ' }} />;
+    return <RainbowPalette css={{ height: '8px' }} />;
   }
 
   if (color === 'trend') {
-    return <RedGreenPalette css={{ height: '8px ' }} />;
+    return <RedGreenPalette css={{ height: '8px' }} />;
   }
 
   return (
