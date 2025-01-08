@@ -86,7 +86,7 @@ const pushFormulas = async (
 ): Promise<void> => {
   const deciLangFormulas = formulaElements
     .map(getCodeLineSource)
-    .map(i => i.length === 0 ? '""' : i) // To allow for an empty placeholder
+    .map((i) => (i.length === 0 ? '""' : i)) // To allow for an empty placeholder
     .map(parseExpression)
     .filter((e) => e.solution != null)
     .map((e) => e.solution!)
@@ -136,40 +136,40 @@ export const removeFromComputer =
 
 export const renameResultInComputer =
   (notebookId: string, computer: Computer) =>
-    async (block: IntegrationTypes.IntegrationBlock) => {
-      const newVariableName = getNodeString(block.children[0]);
-      const computerResult = computer.getBlockIdResult(block.id);
-      assert(
-        computerResult != null,
-        "Result should be defined, if you're trying to rename it."
-      );
+  async (block: IntegrationTypes.IntegrationBlock) => {
+    const newVariableName = getNodeString(block.children[0]);
+    const computerResult = computer.getBlockIdResult(block.id);
+    assert(
+      computerResult != null,
+      "Result should be defined, if you're trying to rename it."
+    );
 
-      if (
-        computerResult.type === 'identified-error' ||
-        computerResult.result.type.kind !== 'table'
-      ) {
-        // Try to push the result again if we have an error.
-        // Or if we have a simple result (like a single value, or column).
-        await pushIntegration(notebookId, computer, block);
-        return;
-      }
+    if (
+      computerResult.type === 'identified-error' ||
+      computerResult.result.type.kind !== 'table'
+    ) {
+      // Try to push the result again if we have an error.
+      // Or if we have a simple result (like a single value, or column).
+      await pushIntegration(notebookId, computer, block);
+      return;
+    }
 
-      pushResultNameChange(computer, block.id, newVariableName, {
-        type: 'table',
-        columnsToHide: Object.entries(block.typeMappings)
-          .filter(([, type]) => type?.isHidden)
-          .map(([name]) => name),
-        columnNameToIds: Object.fromEntries(
-          Object.entries(block.typeMappings)
-            .map(([name, t]) =>
-              t?.desiredName == null
-                ? undefined
-                : ([t.desiredName, name] as const)
-            )
-            .filter((i): i is [string, string] => i != null)
-        ),
-      });
-    };
+    pushResultNameChange(computer, block.id, newVariableName, {
+      type: 'table',
+      columnsToHide: Object.entries(block.typeMappings)
+        .filter(([, type]) => type?.isHidden)
+        .map(([name]) => name),
+      columnNameToIds: Object.fromEntries(
+        Object.entries(block.typeMappings)
+          .map(([name, t]) =>
+            t?.desiredName == null
+              ? undefined
+              : ([t.desiredName, name] as const)
+          )
+          .filter((i): i is [string, string] => i != null)
+      ),
+    });
+  };
 
 export const withControllerSideEffects = (
   controller: EditorController,
@@ -233,7 +233,7 @@ export const withComputerCacheIntegration = (
 
     if (
       block.timeOfLastRun ===
-      IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
+        IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
       // This is the first time the block has been inserted.

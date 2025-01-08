@@ -29,7 +29,6 @@ import { getBlockFormulas } from '../utils';
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
-  console.log(props);
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
@@ -104,11 +103,11 @@ export const useConcreteIntegration = (
     const logSub =
       runner instanceof CodeRunner
         ? runner.logs.subscribe((m) => {
-          onExecute((v) => [
-            ...v,
-            ...m.logs.map((log) => ({ status: 'log' as const, log })),
-          ]);
-        })
+            onExecute((v) => [
+              ...v,
+              ...m.logs.map((log) => ({ status: 'log' as const, log })),
+            ]);
+          })
         : undefined;
 
     onExecute([]);
@@ -188,9 +187,7 @@ export const useConcreteIntegration = (
     //
 
     const types: TypeMap = {};
-    for (const [k, v] of Object.entries(
-      props.integrationBlock.typeMappings
-    )) {
+    for (const [k, v] of Object.entries(props.integrationBlock.typeMappings)) {
       types[k] = { ...v, isHidden: false };
     }
 

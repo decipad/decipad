@@ -107,16 +107,16 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-      {
-        type: 'button',
-        text: 'Edit',
-        onClick: () => {
-          setSidebar({ type: 'integrations', blockId: element.id });
-        },
+    {
+      type: 'button',
+      text: 'Edit',
+      onClick: () => {
+        setSidebar({ type: 'integrations', blockId: element.id });
       },
-      ...(!canBePlotted(result)
-        ? []
-        : [
+    },
+    ...(!canBePlotted(result)
+      ? []
+      : [
           {
             type: 'button' as const,
             text: 'Pivot view',
@@ -128,7 +128,7 @@ export const IntegrationBlock: PlateComponent = ({
             onClick: onAddChartViewButtonPress,
           },
         ]),
-    ];
+  ];
 
   const track = useClientEvents();
   const { queries } = useResourceUsage();
@@ -232,11 +232,11 @@ export const IntegrationBlock: PlateComponent = ({
         meta={
           element.timeOfLastRun
             ? [
-              {
-                label: 'Last run',
-                value: lastRunFmt ?? element.timeOfLastRun,
-              },
-            ]
+                {
+                  label: 'Last run',
+                  value: lastRunFmt ?? element.timeOfLastRun,
+                },
+              ]
             : []
         }
         text={ImportElementSourcePretty[integrationTypeText]}
