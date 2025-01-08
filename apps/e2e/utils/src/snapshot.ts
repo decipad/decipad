@@ -1,52 +1,32 @@
 import percySnapshot from '@percy/playwright';
 import type { Page } from '@playwright/test';
 
-const PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS = 10_000;
-
 const snapshotsTaken = new Set<string>();
 
 export const snapshot = async (
   page: Page,
   name: string,
-  options: { mobile?: boolean; midSize?: boolean } = {
-    mobile: false,
-    midSize: false,
-  }
+  options?: { mobile?: boolean; midSize?: boolean }
 ): Promise<void> => {
   if (!process.env.PERCY_TOKEN || snapshotsTaken.has(name)) {
     return;
   }
   snapshotsTaken.add(name);
-  await page.waitForLoadState('load');
+
+  // Wait for the page to stabilize
   // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS);
-  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(5_000);
 
-  const initialViewportSize = page.viewportSize()!;
-
-  for (const width of [options.mobile && 375, options.midSize && 768, 1380]) {
-    if (!width) continue;
-
-    await page.setViewportSize({
-      ...initialViewportSize,
-      width,
+  try {
+    await percySnapshot(page, name, {
+      widths: [
+        1380,
+        options?.mobile != null ? 768 : undefined,
+        options?.midSize != null ? 375 : undefined,
+      ].filter((i): i is number => i != null),
     });
-
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS);
-
-    try {
-      await percySnapshot(page, name, {
-        widths: [width],
-      });
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('error taking snapshot:', err);
-    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('error taking snapshot:', err);
   }
-
-  await page.setViewportSize(initialViewportSize);
-
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS);
 };
