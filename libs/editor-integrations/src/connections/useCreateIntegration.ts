@@ -29,6 +29,7 @@ import { getBlockFormulas } from '../utils';
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
 ): UseConcreteIntegrationReturn => {
+  console.log(props);
   const { type, workspaceId, connectionType, existingDataset, onReset } = props;
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
   const { queries } = useResourceUsage();
@@ -103,11 +104,11 @@ export const useConcreteIntegration = (
     const logSub =
       runner instanceof CodeRunner
         ? runner.logs.subscribe((m) => {
-            onExecute((v) => [
-              ...v,
-              ...m.logs.map((log) => ({ status: 'log' as const, log })),
-            ]);
-          })
+          onExecute((v) => [
+            ...v,
+            ...m.logs.map((log) => ({ status: 'log' as const, log })),
+          ]);
+        })
         : undefined;
 
     onExecute([]);
@@ -177,33 +178,36 @@ export const useConcreteIntegration = (
   }, [run, existingDataset, runner]);
 
   useEffect(() => {
-    if (type === 'edit') {
-      //
-      // Delete the hidden type from the types.
-      // Because on edit we want to show the user the columns that they hid.
-      //
-
-      const types: TypeMap = {};
-      for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
-      )) {
-        types[k] = { ...v, isHidden: false };
-      }
-
-      runner.setTypes(types);
-      (async () => {
-        try {
-          await runner.import(computer);
-          await pushIntegrationFormulasWithName(
-            [notebookId, computer, props.integrationBlock],
-            varName
-          );
-        } catch (err) {
-          console.error('error importing:', err);
-          toast.error(`Error importing integration: ${(err as Error).message}`);
-        }
-      })();
+    if (type !== 'edit') {
+      return;
     }
+
+    //
+    // Delete the hidden type from the types.
+    // Because on edit we want to show the user the columns that they hid.
+    //
+
+    const types: TypeMap = {};
+    for (const [k, v] of Object.entries(
+      props.integrationBlock.typeMappings
+    )) {
+      types[k] = { ...v, isHidden: false };
+    }
+
+    runner.setTypes(types);
+    (async () => {
+      try {
+        await runner.import(computer);
+        await pushIntegrationFormulasWithName(
+          [notebookId, computer, props.integrationBlock],
+          varName
+        );
+        onExecute((logs) => [...logs, { status: 'success', ok: true }]);
+      } catch (err) {
+        console.error('error importing:', err);
+        toast.error(`Error importing integration: ${(err as Error).message}`);
+      }
+    })();
   }, [
     type,
     runner,
