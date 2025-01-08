@@ -22,15 +22,13 @@ beforeAll(() => {
         return;
       }
 
-      return consoleError.call(console, args);
+      return consoleError.call(console, ...args);
     });
 });
 
 afterAll(() => {
   mockConsoleError.mockRestore();
 });
-
-beforeAll(() => {});
 
 afterEach(cleanup);
 
