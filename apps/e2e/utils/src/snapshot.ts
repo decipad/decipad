@@ -19,7 +19,11 @@ export const snapshot = async (
 
   try {
     await percySnapshot(page, name, {
-      widths: [1380, options?.mobile != null ? 768 : undefined, options?.midSize != null ? 375 : undefined].filter(i => i != null),
+      widths: [
+        1380,
+        options?.mobile != null ? 768 : undefined,
+        options?.midSize != null ? 375 : undefined,
+      ].filter((i) => i != null),
     });
   } catch (err) {
     // eslint-disable-next-line no-console
