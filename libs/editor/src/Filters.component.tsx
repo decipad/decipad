@@ -13,15 +13,15 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import { isDeciNumberInput } from '@decipad/number';
 import { format } from 'date-fns';
 import { Result } from 'libs/language-interfaces/src/Result';
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { omit } from 'lodash';
+import { omit, isEqual } from 'lodash';
 import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
 import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
-import { isDeciNumberInput } from '@decipad/number';
 
 const filtersContainer = css(deciOverflowXStyles, {
   maxWidth: '620px',
@@ -195,9 +195,13 @@ const FilterView = <T extends FilterType>({
                 (prev) => new Set([...prev, value as FilterType])
               );
             } else if (isDeciNumberInput(value) && filter.type === 'number') {
-              setColumnValues(
-                (prev) => new Set([...prev, value as FilterType])
-              );
+              setColumnValues((prev) => {
+                const existingValue = [...prev].find((v) => isEqual(v, value));
+                if (existingValue) {
+                  return prev;
+                }
+                return new Set([...prev, value as FilterType]);
+              });
             } else if (
               typeof value === 'boolean' &&
               filter.type === 'boolean'
@@ -260,7 +264,7 @@ const FilterView = <T extends FilterType>({
               isCombobox
             >
               <DropdownFieldTrigger id={'whatever'}>
-                {selectedValue?.toString() ?? 'No value'}
+                {selectedValue?.toString() ?? 'Select'}
               </DropdownFieldTrigger>
             </DropdownMenu>
           </div>
