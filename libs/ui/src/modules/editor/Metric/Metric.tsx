@@ -16,6 +16,7 @@ import { CodeResult } from '../CodeResult/CodeResult';
 import { Result } from '@decipad/language-interfaces';
 import { N, ZERO } from '@decipad/number';
 import { NumberFormatting } from '@decipad/editor-types';
+import { OpaqueColor } from '@decipad/utils';
 
 const bottomBarSize = 2;
 
@@ -135,6 +136,7 @@ export interface MetricProps {
   readonly comparisonDescription?: string;
   readonly formatting?: NumberFormatting;
   readonly color?: AvailableSwatchColor;
+  readonly trendColor?: AvailableSwatchColor | 'trend';
   readonly maxWidth?: boolean;
   readonly fullHeight?: boolean;
   readonly onClickEdit?: () => void;
@@ -149,12 +151,14 @@ export const Metric = ({
   comparisonDescription,
   formatting,
   color: colorProp = 'Catskill',
+  trendColor: trendColorProp = 'trend',
   maxWidth = true,
   fullHeight = false,
   onClickEdit,
 }: MetricProps): ReturnType<FC> => {
   const selected = useSelected();
   const color = useSwatchColor(colorProp, 'vivid', 'base');
+  const trendColor = useSwatchColor<'trend'>(trendColorProp, 'vivid', 'base');
 
   // In full height mode, scale font size and line height with widget height
   const [height, setHeight] = useState(initialFontSizeHeight);
@@ -210,6 +214,7 @@ export const Metric = ({
           <MetricComparison
             trendResult={trendResult as any}
             comparisonDescription={comparisonDescription}
+            color={trendColor}
           />
         )}
       </div>
@@ -222,11 +227,13 @@ export const Metric = ({
 interface MetricComparisonProps {
   readonly trendResult: Result.Result<'trend'>;
   readonly comparisonDescription?: string;
+  readonly color: OpaqueColor | 'trend';
 }
 
 const MetricComparison = ({
   trendResult,
   comparisonDescription,
+  color: colorProp,
 }: MetricComparisonProps) => {
   const { first, diff } = trendResult.value;
   if (!first || !diff) return null;
@@ -235,20 +242,24 @@ const MetricComparison = ({
   const zero = diff.isZero();
   const positive = diff.compare(ZERO) > 0;
 
-  const trendColor = zero
-    ? cssVar('textSubdued')
-    : componentCssVars(positive ? 'TrendUpGreenColor' : 'TrendDownRedColor');
+  const color = (() => {
+    if (colorProp !== 'trend') return colorProp.hex;
+    if (zero) return cssVar('textSubdued');
+    return componentCssVars(
+      positive ? 'TrendUpGreenColor' : 'TrendDownRedColor'
+    );
+  })();
 
   const Icon = positive ? ArrowUp2 : ArrowDown2;
 
   return (
     <div css={comparisonStyles}>
       {!zero && (
-        <span css={{ color: trendColor, width: 16, height: 16 }}>
+        <span css={{ color, width: 16, height: 16 }}>
           <Icon />
         </span>
       )}
-      <span css={{ color: trendColor }}>{percentageChange}%</span>
+      <span css={{ color }}>{percentageChange}%</span>
       {comparisonDescription && ` ${comparisonDescription.trim()}`}
     </div>
   );
