@@ -8,7 +8,7 @@ export type ColorOption = ColorSwatch | 'auto';
 export type ColorOptionWithTrend = ColorOption | 'trend';
 
 const colorNames: Record<ColorOptionWithTrend, string> = {
-  trend: 'Red or green',
+  trend: 'Red/green',
   auto: 'Notebook theme',
   Catskill: 'Gray',
   Sulu: 'Green',
