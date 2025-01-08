@@ -1,5 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { themeStore } from '@decipad/utils';
+import { css } from '@emotion/react';
 import type { SVGProps } from 'react';
+
+const lightModeStyle = css({
+  filter: 'saturate(200%)',
+  opacity: '0.6',
+});
+
+const darkModeStyle = css({
+  filter: 'brightness(150%)',
+});
 
 export const FourColorPalette = ({
   title,
@@ -9,21 +20,15 @@ export const FourColorPalette = ({
   title: string;
   colors: [string, string, string, string];
 }) => {
+  const isDarkMode = themeStore((s) => s.theme);
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 53 16"
       role="img"
-      css={{
-        '@media (prefers-color-scheme: light)': {
-          filter: 'saturate(200%)',
-          opacity: '0.6',
-        },
-        '@media (prefers-color-scheme: dark)': {
-          filter: 'brightness(150%)',
-        },
-      }}
+      css={isDarkMode ? darkModeStyle : lightModeStyle}
       {...props}
     >
       <title>{title}</title>
