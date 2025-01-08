@@ -61,12 +61,13 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
         tableResult={result as Result.Result<'table'>}
         hiddenColumns={hiddenColumns}
         formulaColumns={formulaColumns}
-        onAddFormula={() => {}}
-        onDeleteFormula={() => {}}
-        onChangeFormulaName={() => {}}
+        onAddFormula={() => { }}
+        onDeleteFormula={() => { }}
+        onChangeFormulaName={() => { }}
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
+        isReadOnly={false}
       />
     </ResultPreviewTableWrapper>
   );
@@ -115,9 +116,9 @@ const isRectangularTable = (result: Result.Result): boolean => {
 
 const ResultPreviewWithResult: FC<
   ResultPreviewCommonProps &
-    ChangableVariableOptions &
-    ChangableTableOptions &
-    UseDelayedResultReturn
+  ChangableVariableOptions &
+  ChangableTableOptions &
+  UseDelayedResultReturn
 > = ({ result, ...props }) => {
   if (result == null) {
     return null;
@@ -166,26 +167,26 @@ export const PortalledPreview: FC<
   hiddenColumns,
   varNameInput,
 }) => {
-  if (id == null || info.length === 0) {
-    return <EmptyDataSet />;
-  }
+    if (id == null || info.length === 0) {
+      return <EmptyDataSet />;
+    }
 
-  return (
-    <ResultPreview
-      varNameInput={varNameInput}
-      id={id}
-      onChangeColumnType={(colName, t) => {
-        runner.setColumnType(colName, t);
-        onRun();
-      }}
-      formulaColumns={formulaColumns}
-      hiddenColumns={hiddenColumns}
-      onToggleHideColumn={onToggleHideColumn}
-      onChangeColumnName={onChangeColumnName}
-      onChangeVariableType={(t) => {
-        runner.setColumnType(varName, t);
-        onRun();
-      }}
-    />
-  );
-};
+    return (
+      <ResultPreview
+        varNameInput={varNameInput}
+        id={id}
+        onChangeColumnType={(colName, t) => {
+          runner.setColumnType(colName, t);
+          onRun();
+        }}
+        formulaColumns={formulaColumns}
+        hiddenColumns={hiddenColumns}
+        onToggleHideColumn={onToggleHideColumn}
+        onChangeColumnName={onChangeColumnName}
+        onChangeVariableType={(t) => {
+          runner.setColumnType(varName, t);
+          onRun();
+        }}
+      />
+    );
+  };

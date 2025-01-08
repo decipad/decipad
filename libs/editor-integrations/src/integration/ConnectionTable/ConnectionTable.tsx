@@ -42,6 +42,8 @@ type CommonTableProps = {
   onChangeFormulaName: (formulaIndex: number, formulaName: string) => void;
   onDeleteFormula: (formulaIndex: number) => void;
 
+  isReadOnly: boolean;
+
   fullWidth?: boolean;
 };
 
@@ -355,7 +357,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
           </StyledFooter>
         )}
       </StyledTable>
-      {isFlagEnabled('INTEGRATION_FORMULAS') && props.type === 'static' && (
+      {isFlagEnabled('INTEGRATION_FORMULAS') && props.type === 'static' && !props.isReadOnly && (
         <Tooltip
           side="left"
           trigger={
