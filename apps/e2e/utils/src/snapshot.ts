@@ -23,7 +23,7 @@ export const snapshot = async (
         1380,
         options?.mobile != null ? 768 : undefined,
         options?.midSize != null ? 375 : undefined,
-      ].filter((i) => i != null),
+      ].filter((i): i is number => i != null),
     });
   } catch (err) {
     // eslint-disable-next-line no-console
