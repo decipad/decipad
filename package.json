@@ -397,7 +397,7 @@
     "yjs": "13.6.12",
     "zod": "^3.23.0",
     "zod-openapi": "^4.0.0",
-    "zustand": "4.5.0"
+    "zustand": "5.0.3"
   },
   "devDependencies": {
     "@architect/deploy": "5.0.1",
