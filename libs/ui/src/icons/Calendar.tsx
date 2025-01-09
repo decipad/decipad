@@ -6,12 +6,14 @@ export const Calendar = (props: SVGProps<SVGSVGElement>) => {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 16 16"
-      role="img"
+      role="presentation"
+      data-title="Calendar"
       {...props}
     >
-      <title>Calendar</title>
       <path
         stroke="currentColor"
+        fill="currentColor"
+        fillOpacity={0.1}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
