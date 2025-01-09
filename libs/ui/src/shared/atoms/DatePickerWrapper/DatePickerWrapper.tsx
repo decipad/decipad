@@ -13,7 +13,7 @@ export interface DatePickerWrapperProps {
   value: string;
   open?: boolean | null;
   onChange: (value: string) => void;
-  customInput?: React.ReactNode;
+  customInput?: DatePicker["props"]["customInput"];
   children?: React.ReactNode;
 }
 
