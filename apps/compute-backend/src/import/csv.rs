@@ -96,17 +96,26 @@ impl Csv {
                         .collect(),
                 ),
                 DeciType::Date { specificity } => {
-                    log!("parsing a date");
+                    log!("parsing a date @ {specificity:?}");
                     let mut memo = None;
                     DeciResult::Column(
                         col.value
                             .into_iter()
                             .map(|value| {
-                                let out = specificity
-                                    .parse_str(value, &mut memo)
-                                    .map(|date| (DeciDate(Some(date), specificity).into()))
-                                    .unwrap_or_else(|_| DeciResult::TypeError);
-                                out
+                                let mut out: Option<DeciResult> = None;
+                                let mut specificity = Some(specificity);
+                                while out.is_none() {
+                                    let Some(spec) = specificity else {
+                                        break;
+                                    };
+                                    log!("trying spec {specificity:?}");
+                                    out = spec
+                                        .parse_str(&value, &mut memo)
+                                        .map(|date| (DeciDate(Some(date), spec).into()))
+                                        .ok();
+                                    specificity = spec.next();
+                                }
+                                out.unwrap_or(DeciResult::TypeError)
                             })
                             .collect(),
                     )

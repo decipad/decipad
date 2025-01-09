@@ -82,6 +82,23 @@ pub enum DateSpecificity {
     Millisecond,
 }
 
+impl DateSpecificity {
+    pub fn next(self) -> Option<Self> {
+        match self {
+            DateSpecificity::None => None,
+            DateSpecificity::Quarter => None,
+            DateSpecificity::Week => None,
+            DateSpecificity::Year => Some(Self::Month),
+            DateSpecificity::Month => Some(Self::Day),
+            DateSpecificity::Day => Some(Self::Hour),
+            DateSpecificity::Hour => Some(Self::Minute),
+            DateSpecificity::Minute => Some(Self::Second),
+            DateSpecificity::Second => Some(Self::Millisecond),
+            DateSpecificity::Millisecond => None,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DeciDate(pub Option<NaiveDateTime>, pub DateSpecificity);
 impl PartialOrd for DeciDate {

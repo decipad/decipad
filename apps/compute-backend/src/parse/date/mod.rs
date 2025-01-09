@@ -1,4 +1,4 @@
-use std::borrow::Cow;
+use std::{borrow::Cow, cmp::Ordering, convert::TryFrom as _};
 
 use chrono::{FixedOffset, NaiveDate, NaiveDateTime};
 
@@ -112,13 +112,13 @@ impl DateSpecificity {
     // fmt strings also need to be in descending order of length,
     // since it will eagerly try and match fmts in order, ignoring any remainder
     const DAY_FMTS: [&'static str; 12] = [
+        "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
         "%d-%m-%Y", "%e-%m-%Y", "%d-%B-%Y", "%e-%B-%Y", // d/m/y
         "%m-%d-%Y", "%m-%e-%Y", "%B-%d-%Y", "%B-%e-%Y", // m/d/y
-        "%Y-%m-%d", "%Y-%m-%e", "%Y-%B-%d", "%Y-%B-%e", // y/m/d
     ];
     const MINUTE_FMTS: [&'static str; 8] = [
-        "%I:%M-%P", "%l:%m-%P", "%I%M-%P", "%l%m-%P", // 12 hr
         "%H:%M", "%k:%m", "%H%M", "%k%m", // 24 hr
+        "%I:%M-%P", "%l:%m-%P", "%I%M-%P", "%l%m-%P", // 12 hr
     ];
     const SECOND_FMTS: [&'static str; 8] = [
         "%I:%M:%S-%P",
@@ -286,12 +286,14 @@ impl DateSpecificity {
                                 NaiveDateTime::parse_and_remainder(&str, fmt)
                                     .ok()
                                     .inspect(|_| {
+                                        dbg!(fmt);
                                         memo.replace(DateMemo::Simple(i));
                                     })
                             })
                             .ok_or(DateParseError::InvalidInput(*self, None)),
                     }?;
 
+                dbg!(&remaining);
                 if let Some(tz) = parse_tz(remaining).and_then(FixedOffset::east_opt) {
                     ts = ts
                         .checked_sub_offset(tz)
@@ -299,6 +301,8 @@ impl DateSpecificity {
                             *self,
                             Some("invalid timezone offset!"),
                         ))?;
+                } else if !remaining.is_empty() {
+                    return Err(DateParseError::InvalidInput(*self, Some("input too long!")));
                 }
 
                 Ok(ts)
@@ -572,5 +576,39 @@ mod tests {
             eprintln!("\n{act}\n");
         }
         res.unwrap();
+    }
+
+    #[test]
+    fn test_second_specific_timezones() {
+        let tests = [(
+            "2019-10-25 15:49:51+00:00",
+            NaiveDate::from_ymd_opt(2019, 10, 25)
+                .and_then(|d| d.and_hms_opt(15, 49, 51))
+                .unwrap(),
+        )];
+        for (test, expect) in tests {
+            assert_eq!(
+                DateSpecificity::Second.parse_str(test, &mut None).unwrap(),
+                expect
+            );
+        }
+    }
+
+    #[test]
+    fn test_minute_specific_parsing_with_timezone_edgecases() {
+        let tests = [
+            ("2019-10-25 15:49:51+01:00", None),
+            (
+                "2019-10-25 15:49+01:00",
+                NaiveDate::from_ymd_opt(2019, 10, 25).and_then(|d| d.and_hms_opt(14, 49, 0)),
+            ),
+        ];
+
+        for (test, expect) in tests {
+            assert_eq!(
+                DateSpecificity::Minute.parse_str(test, &mut None).ok(),
+                expect
+            );
+        }
     }
 }
