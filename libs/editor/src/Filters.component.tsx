@@ -1,12 +1,16 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
+import { z } from 'zod';
 import {
   cssVar,
+  DatePickerWrapper,
   DropdownField,
+  DropdownFieldTrigger,
   MenuItem,
   p13Medium,
   SearchFieldWithDropdown,
 } from '@decipad/ui';
+import DatePicker from 'react-datepicker';
 import { Add, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { EditableFilter, useComputer, useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -15,12 +19,14 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { format } from 'date-fns';
 import { Result } from 'libs/language-interfaces/src/Result';
-import { useCallback, useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { omit } from 'lodash';
 import { FilterType, IntegrationTypes } from '@decipad/editor-types';
 import { assert } from '@decipad/utils';
 import { SerializedFilter } from 'libs/editor-types/src/integrations';
 import { deciOverflowXStyles } from 'libs/ui/src/styles/scrollbars';
+import { useWindowListener } from '@decipad/react-utils';
+import { Time } from '@decipad/language-interfaces';
 
 const filtersContainer = css(deciOverflowXStyles, {
   maxWidth: '620px',
@@ -36,6 +42,10 @@ const filterWrapper = css(p13Medium, {
   gap: '1px',
   marginRight: '10px',
   color: cssVar('textDefault'),
+});
+
+const datePickerWrapper = css({
+  minWidth: '120px',
 });
 
 const borderRadius = 5;
@@ -102,7 +112,10 @@ export const Filters = () => {
   );
 
   const setFilterValue = useCallback(
-    (filter: EditableFilter<FilterType>, value?: FilterType) => {
+    (
+      filter: EditableFilter<FilterType>,
+      value?: EditableFilter<FilterType>['value']
+    ) => {
       const integrationEntry = controller.getEntryFromId(filter.integrationId);
 
       assert(integrationEntry != null);
@@ -174,7 +187,10 @@ const FilterView = <T extends FilterType>({
   notebookId: string;
   isReadOnly: boolean;
   resetFilter: (_: EditableFilter<FilterType>) => void;
-  setFilterValue: (_: EditableFilter<FilterType>, value?: FilterType) => void;
+  setFilterValue: (
+    _: EditableFilter<FilterType>,
+    value?: EditableFilter<FilterType>['value']
+  ) => void;
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
@@ -182,6 +198,36 @@ const FilterView = <T extends FilterType>({
   const [selectedValue, setSelectedValue] = useState<FilterType | undefined>(
     filter.value as FilterType
   );
+
+  const result = z
+    .object({
+      type: z.literal('computer-result'),
+      result: z.object({
+        type: z.object({
+          kind: z.literal('column'),
+          cellType: z.object({
+            kind: z.literal('date'),
+            date: z.enum([
+              'undefined',
+              'year',
+              'quarter',
+              'month',
+              'week',
+              'day',
+              'hour',
+              'minute',
+              'second',
+              'millisecond',
+            ]),
+          }),
+        }),
+      }),
+    })
+    .safeParse(column);
+
+  const specificity: Time.Specificity | undefined = result.success
+    ? result.data.result.type.cellType.date
+    : undefined;
 
   useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {
@@ -234,6 +280,100 @@ const FilterView = <T extends FilterType>({
     filter.type === 'date' && filter.value
       ? format(new Date(filter.value.time), 'yyyy-MM-dd')
       : filter?.value?.toString();
+
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+  const onWindowKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (!open) return;
+      switch (true) {
+        case event.key === 'Escape':
+          setDatePickerOpen(false);
+          break;
+      }
+    },
+    [datePickerOpen, setDatePickerOpen]
+  );
+
+  const onWindowClick = useCallback((event: Event) => {
+    const datePickerPopper = document.getElementsByClassName(
+      'react-datepicker-popper'
+    )[0];
+    const isClickOutsideDatePicker =
+      datePickerRef.current &&
+      !datePickerRef.current.contains(event.target as Node);
+    const isClickOutsideDatePickerPopper =
+      datePickerPopper && !datePickerPopper.contains(event.target as Node);
+
+    if (isClickOutsideDatePicker && isClickOutsideDatePickerPopper) {
+      setDatePickerOpen(false);
+    }
+  }, []);
+  useWindowListener('keydown', onWindowKeyDown);
+  useWindowListener('click', onWindowClick);
+
+  if (filter.type === 'date') {
+    const time = filter.value?.time;
+    const specificity = filter.value?.specificity;
+    const showTimeSelect = ['hour', 'minute', 'second', 'millisecond'].includes(
+      specificity!
+    );
+
+    const handleChange = (newValue: string) => {
+      if (!specificity) throw new Error('Specificity is undefined');
+      setFilterValue(filter, {
+        time: new Date(newValue).getTime(),
+        specificity: specificity,
+      });
+      setDatePickerOpen(false);
+    };
+
+    return (
+      <div>
+        <div
+          key={`${filter.filterName}-${filter.columnId}`}
+          css={filterWrapper}
+        >
+          <span css={filterName}>{filter.filterName}</span>
+          <div css={datePickerWrapper}>
+            <DatePickerWrapper
+              open={datePickerOpen}
+              value={filterString ?? ''}
+              onChange={handleChange}
+              granularity={specificity}
+              customInput={
+                <>
+                  <div
+                    onClick={() => {
+                      setDatePickerOpen(!datePickerOpen);
+                    }}
+                    ref={datePickerRef}
+                  >
+                    <DropdownFieldTrigger
+                      id={`${filter.filterName}-${filter.columnId}`}
+                      children={filterString || 'Select date...'}
+                    />
+                  </div>
+                </>
+              }
+            />
+          </div>
+          {!isReadOnly && (
+            <button
+              css={filterDelete}
+              onClick={() => {
+                resetFilter(filter);
+                setSelectedValue(undefined);
+              }}
+            >
+              <Close />
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>

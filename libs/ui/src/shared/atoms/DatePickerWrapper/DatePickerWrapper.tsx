@@ -39,6 +39,7 @@ export const DatePickerWrapper = ({
   const setDateValue = useCallback(
     (newDateValue: Date | null) => {
       if (newDateValue != null && dateFormat) {
+        console.log("we're inside the if statement");
         onChange(format(newDateValue, dateFormat));
       }
     },
