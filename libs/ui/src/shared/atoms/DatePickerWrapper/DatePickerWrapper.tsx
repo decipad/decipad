@@ -13,7 +13,7 @@ export interface DatePickerWrapperProps {
   value: string;
   open?: boolean | null;
   onChange: (value: string) => void;
-  customInput?: DatePicker["props"]["customInput"];
+  customInput?: DatePicker['props']['customInput'];
   children?: React.ReactNode;
 }
 
@@ -30,7 +30,10 @@ export const DatePickerWrapper = ({
 
   const dateValue = useMemo(() => {
     if (dateFormat) {
-      const d = parse(value, dateFormat, new Date());
+      const d =
+        value.length === 0
+          ? format(new Date(), dateFormat)
+          : parse(value, dateFormat, new Date());
       return d != null && !Number.isNaN(d.valueOf()) ? d : undefined;
     }
     return undefined;
