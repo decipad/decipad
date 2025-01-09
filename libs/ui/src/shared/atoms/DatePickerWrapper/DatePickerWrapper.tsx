@@ -67,7 +67,7 @@ export const DatePickerWrapper = ({
     <>
       <div
         css={{ position: customInput ? undefined : 'absolute' }}
-        data-tesid="date-picker"
+        data-testid="date-picker"
       >
         <DatePicker
           open={open ?? undefined}
