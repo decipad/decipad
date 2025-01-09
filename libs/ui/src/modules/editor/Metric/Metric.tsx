@@ -107,7 +107,6 @@ const formatButtonStyles = css({
 
 const valueStyles = (height: number) =>
   css({
-    color: cssVar('textHeavy'),
     fontWeight: 500, // Medium
     fontSize: `${fontSizeForHeight(height)}px`,
     lineHeight: `${lineHeightForHeight(height)}px`,
@@ -118,7 +117,6 @@ const valueStyles = (height: number) =>
 const comparisonStyles = css([
   p14Medium,
   {
-    color: cssVar('textHeavy'),
     display: 'flex',
   },
 ]);
