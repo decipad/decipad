@@ -178,11 +178,15 @@ const FilterView = <T extends FilterType>({
   setFilterValue: (_: EditableFilter<FilterType>, value?: FilterType) => void;
 }) => {
   const computer = useComputer(notebookId);
-  const column = computer.getBlockIdResult$.use(`raw-${filter.columnId}`);
+  const column = computer.getBlockIdResult$.use(`${filter.columnId}`);
   const [columnValues, setColumnValues] = useState<Set<FilterType>>(new Set());
+  console.log('filter.value', filter.value);
   const [selectedValue, setSelectedValue] = useState<FilterType | undefined>(
     filter.value as FilterType
   );
+
+  console.log('columnValues', columnValues);
+  console.log('selectedValue', selectedValue);
 
   useEffect(() => {
     if (column?.type === 'computer-result' && column?.result) {
