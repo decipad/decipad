@@ -31,9 +31,7 @@ export const DatePickerWrapper = ({
   const dateValue = useMemo(() => {
     if (dateFormat) {
       const d =
-        value.length === 0
-          ? format(new Date(), dateFormat)
-          : parse(value, dateFormat, new Date());
+        value.length === 0 ? new Date() : parse(value, dateFormat, new Date());
       return d != null && !Number.isNaN(d.valueOf()) ? d : undefined;
     }
     return undefined;
