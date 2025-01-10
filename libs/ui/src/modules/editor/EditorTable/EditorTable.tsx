@@ -29,6 +29,8 @@ import { table } from '../../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { Table, TableWidth } from '../Table/Table';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
+import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 
 const wrapperStyles = css({
   margin: '0',
@@ -132,6 +134,8 @@ const isPointInCellOfCurrentTable = (
   const [anchorTableNode] = tableEntry;
   return anchorTableNode === currentTable;
 };
+
+const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`;
 
 export const EditorTable: FC<EditorTableProps> = ({
   id,
@@ -280,6 +284,13 @@ export const EditorTable: FC<EditorTableProps> = ({
           onMouseMove={onMouseMove}
           onClick={onClick}
           contentEditable={false}
+
+          css={[noTrackScrollbarStyles, {
+            display: 'flex',
+            overflowX: 'auto',
+            paddingLeft: widthPadding,
+            paddingRight: '16px',
+          }]}
         >
           <Table
             isReadOnly={false}
@@ -298,28 +309,18 @@ export const EditorTable: FC<EditorTableProps> = ({
             smartRow={smartRow}
             onMouseOver={setMouseOver}
           />
-
-          <div
-            css={table.tableAddColumnButtonWrapperStyles}
-            contentEditable={false}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
+          <button
+            onClick={onAddColumnClick}
+            css={{
+              backgroundColor: cssVar('backgroundDefault'),
+              borderRadius: '8px',
+              padding: '4px',
+              flex: '0 0 32px',
+            }}
+            title="Add Column"
           >
-            <button
-              onClick={onAddColumnClick}
-              css={[
-                tableAddColumnButtonStyles,
-                mouseOver && mouseOverAddColumnButtonStyles,
-                // this is deliberately coded like this
-                // to prevent a unfixable rogue cursor from slate
-                // that otherwise would render
-                (previewMode || readOnly) && { visibility: 'hidden' },
-              ]}
-              title="Add Column"
-            >
-              <Add />
-            </button>
-          </div>
+            <Add />
+          </button>
         </div>
       )}
     </TableStyleContext.Provider>

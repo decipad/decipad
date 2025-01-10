@@ -59,11 +59,16 @@ const spacingStyles = css({
   '&[data-type$=Table]': {
     paddingTop: '40px',
 
-    position: 'relative',
-    left: leftFullWidthValue,
-    paddingLeft: widthPadding,
-    width: cssVar('editorWidth'),
-    overflowX: 'auto',
+    gridColumn: 'span 3',
+    width: '100%',
+
+    // This is actually needed.
+    // The `noTrackStyles` applies a `position: relative`, which messes with the horizontal overflow,
+    // So we must have static positioning here.
+    position: 'static',
+
+    // paddingLeft: widthPadding,
+    // overflowX: 'hidden',
   },
 
   '&[data-type$=Table] + *': {
@@ -81,11 +86,13 @@ const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
 
   width: slimBlockWidth,
 
-  '&[data-fullwidth=true]': {
-    width: cssVar('editorWidth'),
-    left: leftFullWidthValue,
+  gridColumn: 2,
 
-    position: 'relative',
+  '&[data-fullwidth=true]': {
+    width: '100%',
+
+    gridColumnStart: '1',
+    gridColumn: 'span 3',
 
     paddingLeft: '64px',
     paddingRight: '64px',

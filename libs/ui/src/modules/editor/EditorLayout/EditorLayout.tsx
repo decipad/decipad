@@ -22,9 +22,10 @@ const editorLayoutStyles = css({
     margin: '0 auto',
     zIndex: 10,
 
-    width: slimBlockWidth,
+    display: 'grid',
+    gridTemplateColumns: `auto ${slimBlockWidth}px auto`,
+    width: '100%',
 
-    display: 'flex',
     flexDirection: 'column',
 
     position: 'relative',

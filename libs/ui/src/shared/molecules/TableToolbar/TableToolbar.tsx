@@ -17,12 +17,16 @@ import {
 } from '../../../primitives';
 import { Height, codeBlock } from '../../../styles';
 
+const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`; // TODO: extract this into common file
+
 const tableCaptionWideStyles = css({
-  maxWidth: `${wideBlockWidth}px`,
+  maxWidth: `calc(${widthPadding} + ${wideBlockWidth}px)`,
+  paddingLeft: widthPadding,
 });
 
 const tableCaptionSlimStyles = css({
-  maxWidth: `${slimBlockWidth}px`,
+  maxWidth: `calc(${widthPadding} + ${slimBlockWidth}px)`,
+  paddingLeft: widthPadding,
 });
 
 const tableControlStyles = css(p12Medium, hideOnPrint, {

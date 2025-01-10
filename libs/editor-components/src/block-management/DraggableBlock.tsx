@@ -178,12 +178,13 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         }
         blockRef={ref}
       >
-        <BlockContextualActions
+        {/* <BlockContextualActions
           contextualActions={contextualActions}
           fullHeight={fullHeight}
         >
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-        </BlockContextualActions>
+        </BlockContextualActions> big todo! add these back */}
+        {children}
 
         {'getElementById' in document &&
           document.getElementById('annotations-container') &&
@@ -238,16 +239,16 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           data-testid="draggable-block"
           fullHeight={fullHeight}
         >
-          <BlockSelectable element={element}>
+          {/* <BlockSelectable element={element}>
             <BlockContextualActions
-              contextualActions={contextualActions}
-              fullHeight={fullHeight}
-            >
-              <BlockErrorBoundary element={element}>
-                <div ref={previewHtmlRef}>{children}</div>
-              </BlockErrorBoundary>
-            </BlockContextualActions>
-          </BlockSelectable>
+          contextualActions={contextualActions}
+          fullHeight={fullHeight}
+            > */}
+          <BlockErrorBoundary element={element}>
+            <div ref={previewHtmlRef}>{children}</div>
+          </BlockErrorBoundary>
+          {/* </BlockContextualActions>
+          </BlockSelectable> */}
         </DraggableBlockStyled>
 
         {document.getElementById('annotations-container') &&
