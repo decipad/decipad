@@ -270,73 +270,57 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
-      <div id={id} className={'block-table'} css={wrapperStyles}>
-        <div>
-          {!previewMode && (
-            <div css={table.smartRowHorizontalPadding}>{caption}</div>
-          )}
+      {!previewMode && (
+        <div css={table.smartRowHorizontalPadding}>{caption}</div>
+      )}
 
-          {!isCollapsed && (
-            <div
+      {!isCollapsed && (
+        <div
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onClick={onClick}
+        >
+          <Table
+            isReadOnly={false}
+            dropRef={dropRef}
+            tableWidth={tableWidth}
+            isSelectingCell={isSelectingCell}
+            head={thead}
+            body={tbody}
+            previewMode={previewMode}
+            addTable={
+              <AddTableRowButton
+                mouseOver={mouseOver}
+                onAddRow={onAddRow}
+              />
+            }
+            smartRow={smartRow}
+            onMouseOver={setMouseOver}
+          />
+
+          <div
+            css={table.tableAddColumnButtonWrapperStyles}
+            contentEditable={false}
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={onMouseLeave}
+          >
+            <button
+              onClick={onAddColumnClick}
               css={[
-                toggleTableStyles,
-                !isDragging
-                  ? table.tableWrapperTransformStyles
-                  : table.tableWrapperDraggingStyles,
-                table.tableWrapperDefaultStyles,
+                tableAddColumnButtonStyles,
+                mouseOver && mouseOverAddColumnButtonStyles,
+                // this is deliberately coded like this
+                // to prevent a unfixable rogue cursor from slate
+                // that otherwise would render
+                (previewMode || readOnly) && { visibility: 'hidden' },
               ]}
-              onMouseDown={onMouseDown}
-              onMouseMove={onMouseMove}
-              onClick={onClick}
+              title="Add Column"
             >
-              {!isDragging && (
-                <div css={table.tableOverflowStyles} contentEditable={false} />
-              )}
-              <div css={table.tableScroll} contentEditable={!readOnly}>
-                <Table
-                  isReadOnly={false}
-                  dropRef={dropRef}
-                  tableWidth={tableWidth}
-                  isSelectingCell={isSelectingCell}
-                  head={thead}
-                  body={tbody}
-                  previewMode={previewMode}
-                  addTable={
-                    <AddTableRowButton
-                      mouseOver={mouseOver}
-                      onAddRow={onAddRow}
-                    />
-                  }
-                  smartRow={smartRow}
-                  onMouseOver={setMouseOver}
-                ></Table>
-              </div>
-
-              <div
-                css={table.tableAddColumnButtonWrapperStyles}
-                contentEditable={false}
-                onMouseEnter={onMouseEnter}
-                onMouseLeave={onMouseLeave}
-              >
-                <button
-                  onClick={onAddColumnClick}
-                  css={[
-                    tableAddColumnButtonStyles,
-                    mouseOver && mouseOverAddColumnButtonStyles,
-                    // this is deliberately coded like this
-                    // to prevent a unfixable rogue cursor from slate
-                    // that otherwise would render
-                    (previewMode || readOnly) && { visibility: 'hidden' },
-                  ]}
-                  title="Add Column"
-                >
-                  <Add />
-                </button>
-              </div>
-            </div>
-          )}
+              <Add />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </TableStyleContext.Provider>
   );
 };

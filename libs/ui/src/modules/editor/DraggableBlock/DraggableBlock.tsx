@@ -79,7 +79,7 @@ export const DraggableBlock = ({
 
   const handleInset = typography
     ? // Align with first line of text in addition to paddingTop
-      `calc((
+    `calc((
           ${typography.lineHeight}
           -
           ${editorLayout.gutterHandleHeight()}
@@ -140,11 +140,11 @@ export const DraggableBlock = ({
             showEyeLabel
               ? {}
               : {
-                  opacity: menuOpen ? 'unset' : 0,
-                  '*:hover > &': {
-                    opacity: 'unset',
-                  },
+                opacity: menuOpen ? 'unset' : 0,
+                '*:hover > &': {
+                  opacity: 'unset',
                 },
+              },
             {
               zIndex: 1,
               transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
@@ -169,9 +169,6 @@ export const DraggableBlock = ({
             isHidden ? hiddenEditorBlockStyle : {},
             isHidden ? hideOnPrint : {},
             isSelected || menuOpen ? hiddenFocusedStyle : {},
-            // Duplication from `EditorBlock` but forces any rogue elements not to overflow.
-            !insideLayout &&
-              !fullWidth && { maxWidth: slimBlockWidth, width: '100%' },
             hasPadding && { padding: '0.75rem' },
             // Prevent overflow when inside layout
             { minWidth: 0 },
