@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { css } from '@emotion/react';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, forwardRef, ReactNode } from 'react';
 
@@ -7,16 +8,7 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
     return (
       <div
         ref={ref}
-        style={{
-          position: 'relative',
-        }}
-        css={{
-          '[data-slate-editor]': {
-            maxWidth: slimBlockWidth,
-            margin: '0 auto',
-            zIndex: 10,
-          },
-        }}
+        css={editorLayoutStyles}
         data-stop-animate-query
       >
         {children}
@@ -24,3 +16,17 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
     );
   }
 );
+
+const editorLayoutStyles = css({
+  '[data-slate-editor]': {
+    margin: '0 auto',
+    zIndex: 10,
+
+    width: slimBlockWidth,
+
+    display: 'flex',
+    flexDirection: 'column',
+
+    position: 'relative',
+  }
+});
