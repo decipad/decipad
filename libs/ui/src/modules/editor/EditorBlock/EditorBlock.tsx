@@ -1,14 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
+import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, ReactNode, Ref } from 'react';
-import { p16Regular } from '../../../primitives';
+import { cssVar, p16Regular } from '../../../primitives';
 import { blockAlignment, editorLayout } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
+import { deciOverflowXStyles, noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
+const leftFullWidthValue = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / 2)`;
+const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`; //hacky.
+
 
 // Here lies the main responsability of this block, to define the edge cases of spacings between
 // different components.
@@ -54,19 +58,18 @@ const spacingStyles = css({
   // Tables
   '&[data-type$=Table]': {
     paddingTop: '40px',
+
+    position: 'relative',
+    left: leftFullWidthValue,
+    paddingLeft: widthPadding,
+    width: cssVar('editorWidth'),
+    overflowX: 'auto',
   },
+
   '&[data-type$=Table] + *': {
     paddingTop: '40px',
   },
 
-  // Layout
-
-  // Remove paddingTop on layout element
-  // '&[data-type$=layout]': {
-  //   paddingTop: 0,
-  // },
-
-  // Remove paddingTop on children of layout
   '[data-type$=layout] &': {
     paddingTop: 0,
   },
@@ -91,8 +94,6 @@ export type EditorBlockProps = {
   blockRef?: Ref<HTMLDivElement>;
 };
 
-const editorBlockOffset = 30;
-
 export const EditorBlock: FC<EditorBlockProps> = ({
   blockKind,
   children,
@@ -105,7 +106,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   slateAttributes,
   blockRef,
 }) => {
-  const readOnly = useIsEditorReadOnly();
+  const readOnly = useIsEditorReadOnly(); // TODO: move this upwards.
 
   const additionalHtmlProps: { [key: string]: any } = slateAttributes ?? {};
   if (dataTestId != null) {
@@ -123,13 +124,14 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         readOnly && isHidden && isHiddenStyles,
         isHidden && hideOnPrint,
         {
+          ...noTrackScrollbarStyles,
           position: 'relative',
-          marginLeft: -editorBlockOffset,
-          paddingLeft: editorBlockOffset,
           transition: 'all 0.2s ease-out',
+
+          width: fullWidth ? '100%' : slimBlockWidth,
         },
         spacingStyles,
-        fullWidth && editorLayout.fullWidthLayout,
+        fullWidth && { position: 'relative', width: `calc(${cssVar('editorWidth')})`, left: leftFullWidthValue, paddingLeft: '64px', paddingRight: '64px' },
         fullHeight && { height: '100%' },
       ]}
       data-type={blockKind}
