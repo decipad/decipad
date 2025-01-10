@@ -6,10 +6,10 @@ export const Dollar = (props: SVGProps<SVGSVGElement>) => {
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 16 16"
-      role="img"
+      role="presentation"
+      data-title="Dollar"
       {...props}
     >
-      <title>Dollar</title>
       <path
         stroke="currentColor"
         strokeLinecap="round"
