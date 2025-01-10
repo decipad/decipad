@@ -43,13 +43,19 @@ const borderRadius = 5;
 
 const filterChild = css({
   background: cssVar('backgroundDefault'),
-  padding: '6px 8px',
+  padding: '4px 8px',
   display: 'flex',
   alignItems: 'center',
 });
 const filterName = css(filterChild, {
   borderBottomLeftRadius: borderRadius,
   borderTopLeftRadius: borderRadius,
+  color: cssVar('textDisabled'),
+});
+const filterComparison = css(filterChild, {
+  color: cssVar('textDisabled'),
+  paddingTop: '2px',
+  paddingBottom: '2px',
 });
 const filterValue = css(filterChild, {
   minWidth: '150px',
@@ -83,6 +89,17 @@ const addFilterStyles = css(p13Medium, {
   },
   '&:hover': {
     background: cssVar('backgroundHeavy'),
+  },
+});
+
+const dropdownMenuContainer = css({
+  marginTop: '-2px',
+  marginBottom: '-2px',
+  '& #filter-dropdown': {
+    paddingTop: '2px',
+    paddingBottom: '2px',
+    height: '20px',
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 
@@ -241,13 +258,14 @@ const FilterView = <T extends FilterType>({
     <div>
       <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>
         <span css={filterName}>{filter.filterName}</span>
+        <span css={filterComparison}>is</span>
         <span
           css={css(filterValue, {
             color:
               filterString === undefined ? cssVar('textDisabled') : 'inherit',
           })}
         >
-          <div>
+          <div css={dropdownMenuContainer}>
             <DropdownMenu
               open={open}
               setOpen={setOpen}
@@ -263,7 +281,7 @@ const FilterView = <T extends FilterType>({
               selectedId={selectedValue?.toString()}
               isCombobox
             >
-              <DropdownFieldTrigger id={'whatever'}>
+              <DropdownFieldTrigger id={'filter-dropdown'}>
                 {selectedValue?.toString() ?? 'Select'}
               </DropdownFieldTrigger>
             </DropdownMenu>
