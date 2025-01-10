@@ -75,8 +75,31 @@ const spacingStyles = css({
   },
 });
 
-const isHiddenStyles = css({
-  display: 'none',
+const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
+  position: 'relative',
+  transition: 'all 0.2s ease-out',
+
+  width: slimBlockWidth,
+
+  '&[data-fullwidth=true]': {
+    width: cssVar('editorWidth'),
+    left: leftFullWidthValue,
+
+    position: 'relative',
+
+    paddingLeft: '64px',
+    paddingRight: '64px',
+  },
+
+  '&[data-fullheight="true"]': {
+    height: '100%',
+  },
+
+  '&[data-hidden="true"]': hideOnPrint,
+
+  '&[data-hidden="true"], [data-readonly="true"]': {
+    display: 'none',
+  },
 });
 
 export type EditorBlockProps = {
@@ -120,22 +143,13 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   return (
     <div
       {...additionalHtmlProps}
-      css={[
-        readOnly && isHidden && isHiddenStyles,
-        isHidden && hideOnPrint,
-        {
-          ...noTrackScrollbarStyles,
-          position: 'relative',
-          transition: 'all 0.2s ease-out',
-
-          width: fullWidth ? '100%' : slimBlockWidth,
-        },
-        spacingStyles,
-        fullWidth && { position: 'relative', width: `calc(${cssVar('editorWidth')})`, left: leftFullWidthValue, paddingLeft: '64px', paddingRight: '64px' },
-        fullHeight && { height: '100%' },
-      ]}
+      data-readonly={readOnly}
+      data-hidden={isHidden}
+      data-fullwidth={fullWidth}
+      data-fullheight={fullHeight}
       data-type={blockKind}
       data-layout={layoutDirection}
+      css={isHiddenStyles}
       ref={blockRef ?? slateAttributes?.ref}
     >
       {children}
