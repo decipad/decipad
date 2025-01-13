@@ -61,6 +61,9 @@ const addButtonContainerStyles = css(buttonContainerStyles, {
     paddingLeft: 0,
     padding: '4px 0',
     gap: '4px',
+    // we need to override default fon size and weight for this button
+    fontSize: '13px',
+    fontWeight: 500,
   },
   svg: {
     height: 16,
