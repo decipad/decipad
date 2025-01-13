@@ -73,6 +73,7 @@ export class BlockProcessor {
         computer,
         pushIntegrationFormulas
       ),
+      (block) => pushIntegrationsAndFormulas(notebookId, computer, block),
       removeFromComputer(computer)
     );
 

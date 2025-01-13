@@ -39,7 +39,6 @@ export const DatePickerWrapper = ({
   const setDateValue = useCallback(
     (newDateValue: Date | null) => {
       if (newDateValue != null && dateFormat) {
-        console.log("we're inside the if statement");
         onChange(format(newDateValue, dateFormat));
       }
     },
@@ -77,6 +76,9 @@ export const DatePickerWrapper = ({
           showTimeSelect={showTimeSelect}
           showMonthYearPicker={showMonthYearPicker}
           showYearPicker={showYearPicker}
+          minDate={new Date('1982-01-02')}
+          maxDate={new Date('2013-05-14')}
+          showYearDropdown
           portalId={portalId}
           todayButton="Today"
           timeClassName={() => 'deci-datepicker-selectable'}
