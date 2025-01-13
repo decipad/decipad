@@ -8,6 +8,7 @@ import { blockAlignment } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
+import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -89,13 +90,13 @@ const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
     gridColumnEnd: 3,
   },
 
-  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}`]: {
+  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
     transition: 'opacity ease-in-out 0.2s',
     opacity: 0,
   },
 
   ':hover': {
-    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}`]: {
+    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
       opacity: 1,
     },
   },

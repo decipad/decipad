@@ -50,10 +50,13 @@ export interface DraggableBlockProps
   readonly elementId?: string;
 
   readonly DragHandle: ReactNode;
+  readonly ContextualActions: ReactNode;
 }
 // eslint-disable-next-line complexity
 export const DraggableBlock = ({
   DragHandle,
+  ContextualActions,
+
   draggableCss,
   isCentered,
   insideLayout,
@@ -101,6 +104,7 @@ export const DraggableBlock = ({
       >
         {children}
       </div>
+      {ContextualActions}
     </EditorBlock>
   );
 };

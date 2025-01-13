@@ -178,12 +178,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         }
         blockRef={ref}
       >
-        <BlockContextualActions
-          contextualActions={contextualActions}
-          fullHeight={fullHeight}
-        >
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-        </BlockContextualActions>
+        {/* TODO: add contextual actions to readonly mode */}
+        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
 
         {'getElementById' in document &&
           document.getElementById('annotations-container') &&
@@ -228,6 +224,12 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         fullWidth={fullWidth}
         fullHeight={fullHeight}
         DragHandle={<DragHandle element={element} dragSource={dragRef} fullHeight={fullHeight} />}
+        ContextualActions={
+          <BlockContextualActions
+            contextualActions={contextualActions}
+            fullHeight={fullHeight}
+          />
+        }
         slateAttributes={slateAttributes}
         layoutDirection={layoutDirection}
         blockRef={ref}
@@ -238,14 +240,9 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           fullHeight={fullHeight}
         >
           <BlockSelectable element={element}>
-            <BlockContextualActions
-              contextualActions={contextualActions}
-              fullHeight={fullHeight}
-            >
-              <BlockErrorBoundary element={element}>
-                <div ref={previewHtmlRef}>{children}</div>
-              </BlockErrorBoundary>
-            </BlockContextualActions>
+            <BlockErrorBoundary element={element}>
+              <div ref={previewHtmlRef}>{children}</div>
+            </BlockErrorBoundary>
           </BlockSelectable>
         </DraggableBlockStyled>
 
