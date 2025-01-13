@@ -4,16 +4,16 @@ import {
   MyEditor,
   NumberFormatting,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory, withDefault } from '../proxy';
-import { setNodeProperty } from './utils';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
+import { createMultipleNodeProxyFactory, withDefault } from '../../proxy';
+import { setNodeProperty } from '../utils';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
 import { FC } from 'react';
-import { FormWrapper } from '../FormWrapper';
+import { FormWrapper } from '../../FormWrapper';
 import {
   ProxyDropdownField,
   ProxyColorDropdownField,
   ColorOption,
-} from '../proxy-fields';
+} from '../../proxy-fields';
 import { capitalize } from 'lodash';
 
 export const resultConfig = {

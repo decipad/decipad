@@ -1,5 +1,9 @@
 import { DraggableBlock } from '@decipad/editor-components';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useEditElement,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import {
   ELEMENT_PLOT,
   useMyEditorRef,
@@ -10,9 +14,10 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Invisible, PlotBlock } from '@decipad/ui';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { usePlot } from './utils/usePlot';
 import { useTableFlip } from './utils/useTableFlip';
+import { findNodePath, getRange, toDOMRange } from '@udecode/plate-common';
 
 const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
@@ -21,6 +26,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const plot = usePlot(element);
   const path = useNodePath(element);
   const toast = useToast();
+  const onEdit = useEditElement(element);
   const onTitleChange = usePathMutatorCallback<PlotElement>(
     editor,
     path,
@@ -95,6 +101,35 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
     };
   }, [columnNameOptions, columnTypeOptions, plot.plotParams]);
 
+  /**
+   * Workaround for a bug in Chrome 127+ that causes the selection to revert to
+   * its previous location when clicking the edit button.
+   *
+   * TODO: Remove this workaround when the bug is fixed in Slate or a stable
+   * release of Chrome.
+   *
+   * Decipad issue: https://github.com/decipad/decipad/issues/6940
+   * Slate issue: https://github.com/ianstormtaylor/slate/issues/5791
+   * Chrome issue: https://issues.chromium.org/issues/389368412
+   */
+  const onEditWithChrome127Workaround = useCallback(() => {
+    onEdit();
+
+    const _path = findNodePath(editor, element);
+    if (!_path) return;
+    const range = getRange(editor, _path);
+    const domRange = toDOMRange(editor, range);
+    if (!domRange) return;
+    document
+      .getSelection()
+      ?.setBaseAndExtent(
+        domRange.endContainer,
+        domRange.endOffset,
+        domRange.startContainer,
+        domRange.startOffset
+      );
+  }, [onEdit, editor, element]);
+
   return (
     <DraggableBlock
       element={element}
@@ -109,6 +144,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
           title={element.title}
           onTitleChange={onTitleChange}
           chartUuid={chartUuid}
+          onEdit={onEditWithChrome127Workaround}
         />
       )}
       {/** dont remove */}

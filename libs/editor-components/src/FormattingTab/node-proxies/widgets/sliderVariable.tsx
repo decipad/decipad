@@ -3,20 +3,19 @@ import {
   MyEditor,
   VariableSliderElement,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory } from '../proxy';
+import { createMultipleNodeProxyFactory } from '../../proxy';
 import {
-  mapVariableProperties,
-  variableActions,
   setNodeProperty,
   normalizeRationalNumber,
   normalizeNonNegativeNumber,
-} from './utils';
+} from '../utils';
+import { mapVariableProperties, variableActions } from './utils';
 import { validateSliders } from './validateSliders';
 import { FC, useMemo } from 'react';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
 import { VariableForm } from './VariableForm';
 import { InputFieldHorizontal, InputFieldHorizontalGroup } from '@decipad/ui';
-import { ProxyStringField } from '../proxy-fields';
+import { ProxyStringField } from '../../proxy-fields';
 
 export const sliderVariableConfig = {
   key: 'sliderVariable' as const,

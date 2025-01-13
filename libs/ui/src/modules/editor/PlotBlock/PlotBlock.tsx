@@ -19,6 +19,7 @@ export const PlotBlock = ({
   title,
   onTitleChange = noop,
   chartUuid,
+  onEdit = noop,
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
   const noAxis = useMemo(
@@ -42,7 +43,7 @@ export const PlotBlock = ({
       <div css={positionRelative}>
         {!readOnly && (
           <div css={plotTitleStyles}>
-            <PlotParams {...plotParams} />
+            <PlotParams {...plotParams} onEdit={onEdit} />
           </div>
         )}
 

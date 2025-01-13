@@ -1,9 +1,9 @@
 import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory, ifVaries } from '../proxy';
+import { createMultipleNodeProxyFactory, ifVaries } from '../../proxy';
 import { mapVariableProperties, variableActions } from './utils';
 import { VariableForm } from './VariableForm';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
-import { ProxyStringField } from '../proxy-fields';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
+import { ProxyStringField } from '../../proxy-fields';
 import { FC } from 'react';
 
 export const genericVariableConfig = {

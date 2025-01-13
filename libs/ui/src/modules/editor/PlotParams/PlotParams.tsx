@@ -93,7 +93,8 @@ export const PlotParams = ({
   setXAxisLabel,
   setYAxisLabel,
   yColumnChartTypes,
-}: PlotParamsProps): ReturnType<FC> => {
+  onEdit,
+}: PlotParamsProps & { onEdit?: () => void }): ReturnType<FC> => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
@@ -459,6 +460,8 @@ export const PlotParams = ({
           setIsMenuOpen(isOpen);
           if (!isOpen) {
             setOpen(null);
+          } else {
+            onEdit?.();
           }
         }}
         styles={css({ width: '290px' })}

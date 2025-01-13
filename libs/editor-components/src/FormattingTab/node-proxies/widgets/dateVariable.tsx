@@ -2,12 +2,12 @@ import {
   ELEMENT_VARIABLE_DEF,
   VariableSliderElement,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory } from '../proxy';
+import { createMultipleNodeProxyFactory } from '../../proxy';
 import { mapVariableProperties, variableActions } from './utils';
 import { FC } from 'react';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
 import { VariableForm } from './VariableForm';
-import { ProxyDateField } from '../proxy-fields';
+import { ProxyDateField } from '../../proxy-fields';
 
 export const dateVariableConfig = {
   key: 'dateVariable' as const,

@@ -1,11 +1,11 @@
 import { FC, ReactNode } from 'react';
-import { ProxyFormProps } from './types';
-import { FormWrapper } from '../FormWrapper';
+import { ProxyFormProps } from '../types';
+import { FormWrapper } from '../../FormWrapper';
 import {
   ProxyStringField,
   ProxyDropdownField,
   ProxyColorDropdownField,
-} from '../proxy-fields';
+} from '../../proxy-fields';
 import { genericVariableConfig } from './genericVariable';
 
 export const VariableForm: FC<

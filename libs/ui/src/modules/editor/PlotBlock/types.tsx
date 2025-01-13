@@ -9,4 +9,5 @@ export interface PlotBlockProps {
   readonly result?: ComponentProps<typeof PlotResult>;
   readonly title?: string;
   readonly onTitleChange?: (newValue: string) => void;
+  readonly onEdit?: () => void;
 }

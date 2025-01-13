@@ -3,14 +3,11 @@ import {
   MyEditor,
   VariableDropdownElement,
 } from '@decipad/editor-types';
-import { createMultipleNodeProxyFactory, ifVaries } from '../proxy';
-import {
-  mapVariableProperties,
-  variableActions,
-  setNodeProperty,
-} from './utils';
+import { createMultipleNodeProxyFactory, ifVaries } from '../../proxy';
+import { mapVariableProperties, variableActions } from './utils';
+import { setNodeProperty } from '../utils';
 import { FC, useId } from 'react';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
 import { VariableForm } from './VariableForm';
 import {
   DropdownFieldLabel,
@@ -19,9 +16,9 @@ import {
   getNumberType,
   getStringType,
 } from '@decipad/ui';
-import { ProxyDropdownField } from '../proxy-fields';
+import { ProxyDropdownField } from '../../proxy-fields';
 import { Number as NumberIcon, TableSmall, Text } from 'libs/ui/src/icons';
-import { useDropdown } from '../../Widgets/hooks/useDropdown';
+import { useDropdown } from '../../../Widgets/hooks/useDropdown';
 
 type DropdownType = 'number' | 'text' | 'smart-selection';
 

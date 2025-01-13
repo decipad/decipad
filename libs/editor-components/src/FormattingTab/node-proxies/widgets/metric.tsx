@@ -10,11 +10,11 @@ import {
   ifVaries,
   mapProperty,
   withDefault,
-} from '../proxy';
-import { setNodeProperty } from './utils';
-import { ProxyFactoryConfig, ProxyFormProps } from './types';
+} from '../../proxy';
+import { setNodeProperty } from '../utils';
+import { ProxyFactoryConfig, ProxyFormProps } from '../types';
 import { FC } from 'react';
-import { FormWrapper } from '../FormWrapper';
+import { FormWrapper } from '../../FormWrapper';
 import {
   ColorOption,
   ColorOptionWithTrend,
@@ -22,8 +22,8 @@ import {
   ProxyDropdownField,
   ProxyStringField,
   ProxyTrendColorDropdownField,
-} from '../proxy-fields';
-import { ProxyVariableDropdownField } from '../proxy-fields/ProxyVariableDropdownField';
+} from '../../proxy-fields';
+import { ProxyVariableDropdownField } from '../../proxy-fields/ProxyVariableDropdownField';
 import { SerializedType } from '@decipad/language-interfaces';
 import { css } from '@emotion/react';
 import {
