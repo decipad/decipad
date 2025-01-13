@@ -4,6 +4,7 @@ import { Children, FC, ReactNode } from 'react';
 import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
 import { MenuItem, MenuList, Tooltip } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
+import { ConnectDragSource } from 'react-dnd';
 
 const gridStyles = css(hideOnPrint, {
   paddingRight: '16px',
@@ -69,6 +70,8 @@ export interface BlockDragHandleProps {
   readonly insideLayout?: boolean;
   readonly onChangeMenuOpen: (newMenuOpen: boolean) => void;
 
+  readonly dragSource?: ConnectDragSource;
+
   /**
    * The primary button.
    */
@@ -92,6 +95,8 @@ export const BlockDragHandle = ({
   insideLayout = false,
 
   onChangeMenuOpen = noop,
+
+  dragSource,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
   assert(childrenArray.length > 0, 'Must have at least one child.');
@@ -112,7 +117,7 @@ export const BlockDragHandle = ({
    */
   if (menuOpen) {
     return (
-      <div css={gridStyles} className={DRAG_HANDLE_CLASS}>
+      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <MenuList
@@ -142,7 +147,7 @@ export const BlockDragHandle = ({
     );
   } else {
     return (
-      <div css={gridStyles} className={DRAG_HANDLE_CLASS}>
+      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <Tooltip

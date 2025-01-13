@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
+import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { FC, ReactNode, Ref } from 'react';
 import { p16Regular } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
@@ -103,11 +103,8 @@ const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
   '&[data-fullwidth=true]': {
     width: '100%',
 
-    gridColumnStart: '1',
-    gridColumn: 'span 3',
-
-    paddingLeft: '64px',
-    paddingRight: '64px',
+    gridColumnStart: 1,
+    gridColumnEnd: 6,
   },
 
   '&[data-fullheight="true"]': {
@@ -127,6 +124,7 @@ export type EditorBlockProps = {
   isHidden?: boolean;
   fullWidth?: boolean;
   fullHeight?: boolean;
+  elementId?: string;
 
   'data-testId'?: string;
 
@@ -142,6 +140,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   isHidden,
   fullWidth,
   fullHeight,
+  elementId,
   'data-testId': dataTestId,
   layoutDirection,
   contentEditable,
@@ -157,6 +156,10 @@ export const EditorBlock: FC<EditorBlockProps> = ({
 
   if (contentEditable != null) {
     additionalHtmlProps.contentEditable = contentEditable;
+  }
+
+  if (elementId != null) {
+    additionalHtmlProps['data-element-id'] = elementId;
   }
 
   return (

@@ -218,7 +218,6 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         isHidden={element.isHidden}
         isMultipleSelection={isMultipleSelection}
         isSelected={selected}
-        dragSource={dragRef}
         isBeingDragged={isBeingDragged}
         onAdd={onAdd}
         showLine={showLine}
@@ -228,7 +227,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         hasPadding={hasPadding}
         fullWidth={fullWidth}
         fullHeight={fullHeight}
-        DragHandle={<DragHandle element={element} fullHeight={fullHeight} />}
+        DragHandle={<DragHandle element={element} dragSource={dragRef} fullHeight={fullHeight} />}
         slateAttributes={slateAttributes}
         layoutDirection={layoutDirection}
         blockRef={ref}

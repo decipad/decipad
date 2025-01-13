@@ -31,7 +31,6 @@ export interface DraggableBlockProps
   readonly isSelected?: boolean;
   readonly isHidden?: boolean;
   readonly isBeingDragged?: boolean;
-  readonly dragSource?: ConnectDragSource;
   readonly draggableCss?: SerializedStyles;
   readonly onAdd?: () => void;
   readonly showLine?: boolean;
@@ -66,7 +65,6 @@ export const DraggableBlock = ({
   fullHeight,
   elementId,
   isBeingDragged,
-  dragSource,
   children,
   onAdd,
   showLine,
@@ -75,24 +73,6 @@ export const DraggableBlock = ({
   slateAttributes,
   blockRef,
 }: DraggableBlockProps): ReturnType<FC> => {
-  const { typography } = blockAlignment[blockKind];
-
-  const handleInset = typography
-    ? // Align with first line of text in addition to paddingTop
-    `calc((
-          ${typography.lineHeight}
-          -
-          ${editorLayout.gutterHandleHeight()}
-        ) / 2
-      )`
-    : 0;
-
-  const handleTransformX = 6;
-
-  const menuOpen = false;
-
-  const showEyeLabel = isHidden && !menuOpen;
-
   return (
     <EditorBlock
       isHidden={isHidden}
@@ -102,54 +82,25 @@ export const DraggableBlock = ({
       layoutDirection={layoutDirection}
       slateAttributes={slateAttributes}
       blockRef={blockRef}
+      elementId={elementId}
     >
       {DragHandle}
       <div
         css={[
+          draggableCss,
           isHidden ? hiddenEditorBlockStyle : {},
           isHidden ? hideOnPrint : {},
-          isSelected || menuOpen ? hiddenFocusedStyle : {},
+          isSelected ? hiddenFocusedStyle : {},
           hasPadding && { padding: '0.75rem' },
+          fullWidth && { gridColumn: 'span 3' },
           // Prevent overflow when inside layout
           { minWidth: 0 },
         ]}
         // See LayoutColumn in @decipad/editor-components
         data-draggable-inside
       >
-        <div css={selectedBlockStyles(menuOpen, Boolean(fullHeight))}>
-          {children}
-        </div>
+        {children}
       </div>
     </EditorBlock>
   );
 };
-
-const selectedBlockStyles = (menuOpen: boolean, fullHeight: boolean) =>
-  css([
-    menuOpen && {
-      'blockquote, h2, h3, .block-p': {
-        backgroundColor: cssVar('backgroundDefault'),
-        boxShadow: `0px 0px 0px 100vmin ${cssVar('backgroundDefault')}`,
-        clipPath: `inset(0 -8px 0 -8px round 8px)`,
-      },
-      '.block-table': {
-        backgroundColor: cssVar('backgroundDefault'),
-        boxShadow: `0px 0px 0px 100vmin ${cssVar('backgroundDefault')}`,
-        clipPath: `inset(0 -${largestDesktop.landscape.width}px 0 -20px round 8px)`,
-      },
-      '.block-code': {
-        backgroundColor: cssVar('backgroundDefault'),
-        clipPath: `inset(0 -8px 0 -8px round 8px)`,
-      },
-      '.block-figure': {
-        clipPath: `inset(0 -8px 0 -8px round 8px)`,
-        filter: 'brightness(0.9)',
-      },
-      '.block-li': {
-        backgroundColor: cssVar('backgroundDefault'),
-        boxShadow: `0px 0px 0px 100vmin ${cssVar('backgroundDefault')}`,
-        clipPath: 'inset(-2px -8px -2px -8px round 8px)',
-      },
-    },
-    fullHeight && { height: '100%' },
-  ]);
