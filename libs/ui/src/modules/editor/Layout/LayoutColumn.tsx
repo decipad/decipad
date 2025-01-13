@@ -19,7 +19,16 @@ const borderColor = cssVar('borderDefault');
 export type LayoutColumnBorderMode = 'always' | 'hover' | 'never';
 
 const itemStyles = css({
-  position: 'relative',
+  '> div:nth-of-type(1)': {
+    display: 'grid',
+    gridTemplateColumns: '40px auto',
+
+    // JANK. TODO, REMOVE THIS AND FIND A BETTER WAY.
+    '> div:nth-of-type(1)': {
+      paddingRight: '0px',
+    },
+  },
+
   border: 'solid 1px transparent',
   borderRadius: '0.5rem',
 });
@@ -121,18 +130,17 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 }) => {
   const [darkTheme] = useThemeFromStore();
   const { Catskill, Malibu } = swatchesThemed(darkTheme);
-  const ref = useRef<HTMLLIElement>(null);
   const [isResizing, setIsResizing] = useState(false);
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
-        transparencyHex(Malibu.hex, 0.16),
-        transparencyHex(Malibu.hex, 0.3)
-      )
+      transparencyHex(Malibu.hex, 0.16),
+      transparencyHex(Malibu.hex, 0.3)
+    )
     : droppablePatternStyles(
-        transparencyHex(Catskill.hex, 0.08),
-        transparencyHex(Catskill.hex, 0.2)
-      );
+      transparencyHex(Catskill.hex, 0.08),
+      transparencyHex(Catskill.hex, 0.2)
+    );
 
   const onPointerDown = (downEvent: React.PointerEvent) => {
     downEvent.preventDefault();
@@ -168,7 +176,7 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   return (
     <li
-      ref={ref}
+      ref={connectDropTarget}
       css={[
         itemStyles,
         borderStyles(borderMode),
@@ -183,8 +191,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
     >
       {children}
 
-      {isDragging && (
+      {isDragging && false && (
         /**
+         * TODO: I dont think this is relevant anymore. Delete this.
+         *
          * Attaching the drop target to the LI doesn't work, since the negative
          * margin used by the DraggableBlock inside the LI causes the LI to
          * receive pointer events when the cursor is in the gap to the left
