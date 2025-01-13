@@ -4,10 +4,10 @@ import {
   cssVar,
   DropdownFieldTrigger,
   DropdownMenu,
-  p13Medium,
+  p12Medium,
   SelectItems,
 } from '@decipad/ui';
-import { Add, Close } from 'libs/ui/src/icons';
+import { Add, Calendar, Close, Filter } from 'libs/ui/src/icons';
 import { EditableFilter, useComputer, useFilters } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -32,7 +32,7 @@ const filtersContainer = css(deciOverflowXStyles, {
   display: 'flex',
 });
 
-const filterWrapper = css(p13Medium, {
+const filterWrapper = css(p12Medium, {
   display: 'inline-flex',
   gap: '1px',
   marginRight: '10px',
@@ -55,10 +55,10 @@ const filterName = css(filterChild, {
 const filterComparison = css(filterChild, {
   color: cssVar('textDisabled'),
   paddingTop: '2px',
-  paddingBottom: '2px',
+  paddingBottom: '0px',
 });
 const filterValue = css(filterChild, {
-  minWidth: '150px',
+  minWidth: '110px',
   display: 'block',
 });
 
@@ -77,7 +77,7 @@ const filterDelete = css(filterChild, {
   },
 });
 
-const addFilterStyles = css(p13Medium, {
+const addFilterStyles = css(p12Medium, {
   display: 'flex',
   alignItems: 'center',
   background: cssVar('backgroundDefault'),
@@ -94,12 +94,12 @@ const addFilterStyles = css(p13Medium, {
 
 const dropdownMenuContainer = css({
   marginTop: '-2px',
-  marginBottom: '-2px',
+  marginBottom: '-4px',
   '& #filter-dropdown': {
-    paddingTop: '2px',
-    paddingBottom: '2px',
+    padding: 0,
     height: '20px',
     backgroundColor: cssVar('backgroundDefault'),
+    border: 'none',
   },
 });
 
@@ -280,8 +280,13 @@ const FilterView = <T extends FilterType>({
               items={convertedColumnValues}
               selectedId={selectedValue?.toString()}
               isCombobox
+              removeMinWidth
             >
-              <DropdownFieldTrigger id={'filter-dropdown'}>
+              <DropdownFieldTrigger
+                id={'filter-dropdown'}
+                icon={filter.type === 'date' ? <Calendar /> : <Filter />}
+                showCaret={false}
+              >
                 {selectedValue?.toString() ?? 'Select'}
               </DropdownFieldTrigger>
             </DropdownMenu>

@@ -31,24 +31,25 @@ import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
 import { DropdownInput } from '../../atoms';
 
-const styles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  overflowX: 'hidden',
-  top: '48px',
-  left: 0,
-  userSelect: 'none',
+const styles = (removeMinWidth: boolean) =>
+  css({
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    overflowX: 'hidden',
+    top: '48px',
+    left: 0,
+    userSelect: 'none',
 
-  marginTop: '4px',
-  backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  borderRadius: '8px',
-  boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-  width: 'var(--radix-popper-anchor-width)',
-  minWidth: '244px',
-  boxSizing: 'border-box',
-});
+    marginTop: '4px',
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    borderRadius: '8px',
+    boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
+    width: 'var(--radix-popper-anchor-width)',
+    minWidth: removeMinWidth ? 'auto' : '244px',
+    boxSizing: 'border-box',
+  });
 
 const mainStyles = css(
   {
@@ -112,6 +113,7 @@ export type DropdownMenuProps = EditItemsOptions & {
   readonly children?: ReactNode;
   readonly selectedId?: string;
   readonly renderEmpty?: ReactNode;
+  readonly removeMinWidth?: boolean;
 };
 
 /**
@@ -131,6 +133,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   children,
   selectedId,
   renderEmpty,
+  removeMinWidth = false,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
@@ -294,7 +297,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           aria-activedescendant={activeDescendant}
           id={id}
         >
-          <div css={styles}>
+          <div css={styles(removeMinWidth)}>
             <div css={mainStyles}>
               {isCombobox && (
                 <DropdownInput
