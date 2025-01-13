@@ -3,16 +3,13 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, ReactNode, Ref } from 'react';
-import { cssVar, p16Regular } from '../../../primitives';
-import { blockAlignment, editorLayout } from '../../../styles';
+import { p16Regular } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
-import { deciOverflowXStyles, noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
+import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
-const leftFullWidthValue = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / 2)`;
-const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`; //hacky.
-
 
 // Here lies the main responsability of this block, to define the edge cases of spacings between
 // different components.
@@ -66,9 +63,6 @@ const spacingStyles = css({
     // The `noTrackStyles` applies a `position: relative`, which messes with the horizontal overflow,
     // So we must have static positioning here.
     position: 'static',
-
-    // paddingLeft: widthPadding,
-    // overflowX: 'hidden',
   },
 
   '&[data-type$=Table] + *': {
@@ -82,11 +76,23 @@ const spacingStyles = css({
 
 const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
   position: 'relative',
-  transition: 'all 0.2s ease-out',
 
-  width: slimBlockWidth,
+  display: 'grid',
+  gridTemplateColumns: 'subgrid',
 
-  gridColumn: 2,
+  gridColumnStart: 2,
+  gridColumnEnd: 5,
+
+  '> div:nth-of-type(1)': {
+    transition: 'opacity ease-in-out 0.2s',
+    opacity: 0,
+  },
+
+  ':hover': {
+    '> div:nth-of-type(1)': {
+      opacity: 1,
+    },
+  },
 
   '&[data-fullwidth=true]': {
     width: '100%',

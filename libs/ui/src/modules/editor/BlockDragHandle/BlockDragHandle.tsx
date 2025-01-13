@@ -3,19 +3,11 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
 import { MenuItem, MenuList, Tooltip } from '../../../shared';
-import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
 
 const gridStyles = css(hideOnPrint, {
-  display: 'grid',
-  gridTemplateAreas: `
-      ". plus handle"
-      "menu . ."
-    `,
-  gridTemplateRows: `
-      ${editorLayout.gutterHandleHeight()}
-      auto
-    `,
+  paddingRight: '16px',
+  display: 'flex',
   justifyContent: 'end',
 });
 

@@ -103,87 +103,21 @@ export const DraggableBlock = ({
       slateAttributes={slateAttributes}
       blockRef={blockRef}
     >
+      {DragHandle}
       <div
-        data-element-id={elementId}
         css={[
-          {
-            display: 'grid',
-            gridTemplateColumns: `${handleWidth}px auto`,
-            gridColumnGap: `${editorLayout.gutterGap}px`,
-
-            marginLeft: `-${totalSpaceWithGap}px`,
-            transition: `margin-left ${shortAnimationDuration} ease-out`,
-          },
-          isBeingDragged && {
-            '& > *': {
-              opacity: 0,
-            },
-            position: 'relative',
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              left: totalSpaceWithGap,
-              right: 0,
-              top: 0,
-              bottom: 0,
-              background: cssVar('backgroundDefault'),
-              borderRadius: '0.5rem',
-            },
-          },
-          fullHeight && { height: '100%' },
+          isHidden ? hiddenEditorBlockStyle : {},
+          isHidden ? hideOnPrint : {},
+          isSelected || menuOpen ? hiddenFocusedStyle : {},
+          hasPadding && { padding: '0.75rem' },
+          // Prevent overflow when inside layout
+          { minWidth: 0 },
         ]}
+        // See LayoutColumn in @decipad/editor-components
+        data-draggable-inside
       >
-        <div
-          contentEditable={false}
-          ref={dragSource}
-          css={[
-            showEyeLabel
-              ? {}
-              : {
-                opacity: menuOpen ? 'unset' : 0,
-                '*:hover > &': {
-                  opacity: 'unset',
-                },
-              },
-            {
-              zIndex: 1,
-              transition: `opacity ${shortAnimationDuration} ease-in-out ${mouseMovingOverTransitionDelay}`,
-              paddingTop: handleInset,
-              // Draw over following blocks instead of increasing the current block's height
-              height: 0,
-            },
-            isCentered && {
-              marginTop: 8,
-            },
-            draggableCss,
-            insideLayout && {
-              // TODO: Figure out where 36px comes from and deduplicate
-              transform: `translateX(calc(36px + ${handleTransformX}px)) translateY(${handleInset})`,
-            },
-          ]}
-        >
-          {DragHandle}
-        </div>
-        <div
-          css={[
-            isHidden ? hiddenEditorBlockStyle : {},
-            isHidden ? hideOnPrint : {},
-            isSelected || menuOpen ? hiddenFocusedStyle : {},
-            hasPadding && { padding: '0.75rem' },
-            // Prevent overflow when inside layout
-            { minWidth: 0 },
-          ]}
-          // See LayoutColumn in @decipad/editor-components
-          data-draggable-inside
-        >
-          <NewElementLine
-            onAdd={onAdd}
-            show={Boolean(showLine)}
-            hasPreviousSibling={hasPreviousSibling}
-          />
-          <div css={selectedBlockStyles(menuOpen, Boolean(fullHeight))}>
-            {children}
-          </div>
+        <div css={selectedBlockStyles(menuOpen, Boolean(fullHeight))}>
+          {children}
         </div>
       </div>
     </EditorBlock>
