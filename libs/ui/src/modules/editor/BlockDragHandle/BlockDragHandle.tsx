@@ -80,6 +80,8 @@ export interface BlockDragHandleProps {
   readonly LeftButton: ReactNode;
 }
 
+export const DRAG_HANDLE_CLASS = "drag-handle";
+
 // eslint-disable-next-line complexity
 export const BlockDragHandle = ({
   children,
@@ -110,7 +112,7 @@ export const BlockDragHandle = ({
    */
   if (menuOpen) {
     return (
-      <div css={gridStyles}>
+      <div css={gridStyles} className={DRAG_HANDLE_CLASS}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <MenuList
@@ -140,7 +142,7 @@ export const BlockDragHandle = ({
     );
   } else {
     return (
-      <div css={gridStyles}>
+      <div css={gridStyles} className={DRAG_HANDLE_CLASS}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <Tooltip
