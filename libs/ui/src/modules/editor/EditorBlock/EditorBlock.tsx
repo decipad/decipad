@@ -13,6 +13,11 @@ import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContext
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
 
+const SLATE_SELECTABLE_DIV = 'slate-selectable';
+
+// TODO: join these together.
+const DRAGGABLE_BLOCK_DIV = 'draggable-block-div';
+
 // Here lies the main responsability of this block, to define the edge cases of spacings between
 // different components.
 const spacingStyles = css({
@@ -58,13 +63,32 @@ const spacingStyles = css({
   '&[data-type$=Table]': {
     paddingTop: '40px',
 
-    gridColumn: 'span 3',
+    gridColumn: 'span 5',
     width: '100%',
 
     // This is actually needed.
     // The `noTrackStyles` applies a `position: relative`, which messes with the horizontal overflow,
     // So we must have static positioning here.
     position: 'static',
+
+    // TODO: extract this out.
+
+    // Refers to this components div
+    [`> div:nth-of-type(2).${DRAGGABLE_BLOCK_DIV}`]: {
+      display: 'contents',
+    },
+
+    [`.${SLATE_SELECTABLE_DIV}`]: {
+      display: 'contents',
+    },
+
+    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}`]: {
+      gridColumn: 2,
+    },
+
+    [`div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+      order: 2,
+    },
   },
 
   '&[data-type$=Table] + *': {

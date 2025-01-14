@@ -39,6 +39,9 @@ const TableWrapper = styled.div(noTrackScrollbarStyles, {
   paddingLeft: widthPadding,
   paddingRight: '16px',
 
+  order: 3,
+  gridColumn: 'span 5',
+
   // Sibling selector.
   // Set the visibility of the "Add Column" to hidden until we hover.
   //
@@ -276,7 +279,9 @@ export const EditorTable: FC<EditorTableProps> = ({
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
       {!previewMode && (
-        <div css={table.smartRowHorizontalPadding}>{caption}</div>
+        <div css={{
+          gridColumn: 'span 1',
+        }}>{caption}</div>
       )}
 
       {!isCollapsed && (

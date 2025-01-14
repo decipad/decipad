@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css, SerializedStyles } from '@emotion/react';
-import { ComponentProps, FC, ReactNode } from 'react';
+import { ComponentProps, FC, ReactNode, Ref } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 
 import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
@@ -25,6 +25,8 @@ const hiddenFocusedStyle = css({
   opacity: '1',
   filter: 'unset',
 });
+
+export const DRAGGABLE_BLOCK_DIV = 'draggable-block-div';
 
 export interface DraggableBlockProps
   extends ComponentProps<typeof EditorBlock> {
@@ -51,6 +53,8 @@ export interface DraggableBlockProps
 
   readonly DragHandle: ReactNode;
   readonly ContextualActions: ReactNode;
+
+  readonly previewHtmlRef?: Ref<HTMLDivElement>
 }
 // eslint-disable-next-line complexity
 export const DraggableBlock = ({
@@ -75,6 +79,7 @@ export const DraggableBlock = ({
   layoutDirection,
   slateAttributes,
   blockRef,
+  previewHtmlRef,
 }: DraggableBlockProps): ReturnType<FC> => {
   return (
     <EditorBlock
@@ -89,6 +94,7 @@ export const DraggableBlock = ({
     >
       {DragHandle}
       <div
+        ref={previewHtmlRef}
         css={[
           draggableCss,
           isHidden ? hiddenEditorBlockStyle : {},
@@ -99,6 +105,7 @@ export const DraggableBlock = ({
           // Prevent overflow when inside layout
           { minWidth: 0 },
         ]}
+        className={DRAGGABLE_BLOCK_DIV}
         // See LayoutColumn in @decipad/editor-components
         data-draggable-inside
       >

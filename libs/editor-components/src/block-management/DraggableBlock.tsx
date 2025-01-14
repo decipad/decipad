@@ -31,7 +31,6 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
-import styled from '@emotion/styled';
 import { getPreviousNode, select } from '@udecode/plate-common';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { Chat } from 'libs/ui/src/icons';
@@ -46,19 +45,6 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { DragHandle } from './DragHandle';
-
-const DraggableBlockStyled = styled.div<{
-  blockHighlighted: boolean;
-  fullHeight?: boolean;
-}>(({ fullHeight }) => ({
-  height: fullHeight ? '100%' : undefined,
-
-  '> div': {
-    position: 'relative',
-    borderRadius: 8,
-    height: fullHeight ? '100%' : undefined,
-  },
-}));
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -198,7 +184,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
   const isBeingDragged = isDragging || draggingIds.has(element.id);
 
   return (
-    <>
+    <BlockErrorBoundary element={element}>
       {isBeingDragged && (
         <Portal>
           <DraggableBlockOverlay
@@ -233,18 +219,11 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         slateAttributes={slateAttributes}
         layoutDirection={layoutDirection}
         blockRef={ref}
+        previewHtmlRef={previewHtmlRef}
       >
-        <DraggableBlockStyled
-          blockHighlighted={blockHighlighted}
-          data-testid="draggable-block"
-          fullHeight={fullHeight}
-        >
-          <BlockSelectable element={element}>
-            <BlockErrorBoundary element={element}>
-              <div ref={previewHtmlRef}>{children}</div>
-            </BlockErrorBoundary>
-          </BlockSelectable>
-        </DraggableBlockStyled>
+        <BlockSelectable element={element}>
+          {children}
+        </BlockSelectable>
 
         {document.getElementById('annotations-container') &&
           createPortal(
@@ -256,7 +235,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
             document.getElementById('annotations-container')!
           )}
       </UIDraggableBlock>
-    </>
+    </BlockErrorBoundary>
   );
 };
 
