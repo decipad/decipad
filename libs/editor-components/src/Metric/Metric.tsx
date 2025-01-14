@@ -70,32 +70,26 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
   const { color = defaultColor } = element;
 
   return (
-    <div
-      {...attributes}
-      contentEditable={false}
-      id={id}
-      css={{ height: '100%' }}
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      fullHeight={insideLayout}
+      slateAttributes={attributes}
     >
-      <DraggableBlock
-        blockKind="interactive"
-        element={element}
+      <UIMetric
+        readOnly={readOnly}
+        caption={element.caption}
+        mainResult={mainResult ?? undefined}
+        trendResult={trendResult ?? undefined}
+        comparisonDescription={element.comparisonDescription}
+        formatting={element.formatting}
+        color={color as AvailableSwatchColor}
+        maxWidth={!insideLayout}
         fullHeight={insideLayout}
+        onClickEdit={onEdit}
       >
-        <UIMetric
-          readOnly={readOnly}
-          caption={element.caption}
-          mainResult={mainResult ?? undefined}
-          trendResult={trendResult ?? undefined}
-          comparisonDescription={element.comparisonDescription}
-          formatting={element.formatting}
-          color={color as AvailableSwatchColor}
-          maxWidth={!insideLayout}
-          fullHeight={insideLayout}
-          onClickEdit={onEdit}
-        >
-          {children}
-        </UIMetric>
-      </DraggableBlock>
-    </div>
+        {children}
+      </UIMetric>
+    </DraggableBlock>
   );
 };
