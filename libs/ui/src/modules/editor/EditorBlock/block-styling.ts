@@ -1,0 +1,154 @@
+import { css } from "@emotion/react";
+import { p16Regular } from "libs/ui/src/primitives";
+import { DRAG_HANDLE_CLASS } from "../BlockDragHandle/BlockDragHandle";
+import { BLOCK_CONTEXTUAL_ACTIONS } from "../BlockContextualActions/BlockContextualActions";
+import { noTrackScrollbarStyles } from "libs/ui/src/styles/scrollbars";
+import { hideOnPrint } from "libs/ui/src/styles/editor-layout";
+
+// Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
+const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
+
+export const SLATE_SELECTABLE_DIV = 'slate-selectable';
+export const DRAGGABLE_BLOCK_DIV = 'draggable-block-div';
+
+const spacingStyles = css({
+  paddingTop: defaultVerticalSpacing,
+  // Headings
+  '&[data-type^=heading] + *': {
+    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+  },
+  '&[data-type^=heading] + [data-type=divider] + *': {
+    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+  },
+
+  // Paragraphs
+  '&[data-type=paragraph] + [data-type=list]': {
+    paddingTop: `8px`,
+  },
+
+  // Live integrations
+  '&[data-type=live] + *': {
+    paddingTop: `40px`,
+  },
+
+  '&[data-type=live]': {
+    paddingTop: `8px`,
+  },
+
+  // Lists
+  '&[data-type=list] [data-type=list]': {
+    paddingTop: 0,
+  },
+
+  // Code Lines
+  '&[data-type=codeLine] + [data-type=codeLine]': {
+    paddingTop: 0,
+  },
+
+  // Code Lines
+  '&[data-type=structured] + [data-type=structured]': {
+    paddingTop: 0,
+  },
+
+  // Tables
+  '&[data-type$=Table]': {
+    paddingTop: '40px',
+
+    gridColumn: 'span 5',
+    width: '100%',
+
+    gridRowGap: '8px',
+
+    // This is actually needed.
+    // The `noTrackStyles` applies a `position: relative`, which messes with the horizontal overflow,
+    // So we must have static positioning here.
+    position: 'static',
+
+    // TODO: extract this out.
+
+    // Refers to this components div
+    [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
+      display: 'contents',
+    },
+
+    [`.${SLATE_SELECTABLE_DIV}`]: {
+      display: 'contents',
+    },
+
+    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}`]: {
+      gridColumn: 2,
+    },
+
+    [`div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+      order: 2,
+    },
+  },
+
+  '&[data-type$=Table] + *': {
+    paddingTop: '40px',
+  },
+
+  '[data-type$=layout] &': {
+    paddingTop: 0,
+  },
+});
+
+const hoverOpacityStyles = css({
+  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+    transition: 'opacity ease-in-out 0.2s',
+    opacity: 0,
+  },
+
+  ':hover': {
+    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+      opacity: 1,
+    },
+  },
+});
+
+const gridCommonStyles = css({
+  display: 'grid',
+  gridTemplateColumns: 'subgrid',
+  gridColumn: '2 / span 3',
+
+  '&[data-fullheight="true"]': {
+    height: '100%',
+  },
+
+  '&[data-fullwidth=true]': {
+    gridColumn: '1 / span 5',
+
+    [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
+      gridColumn: '2 / span 3',
+    },
+  },
+});
+
+const gridOrderingStyles = css({
+  '&[data-type="title"]': {
+    gridColumn: '3 / span 1',
+  },
+});
+
+const gridOrderingReadOnlyStyles = css({
+  [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
+    gridColumn: '2 / span 1',
+  },
+
+  '&[data-fullwidth=true]': {
+    gridColumn: '1 / span 5',
+
+    [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
+      gridColumn: '2 / span 3',
+    },
+  },
+});
+
+const hiddenStyles = css({
+  '&[data-hidden="true"]': hideOnPrint,
+});
+
+const commonStyles = css(noTrackScrollbarStyles, hiddenStyles, spacingStyles, hoverOpacityStyles, gridCommonStyles);
+
+export const editableEditorBlock = css(commonStyles, gridOrderingStyles);
+export const readOnlyEditorBlock = css(commonStyles, gridOrderingReadOnlyStyles);

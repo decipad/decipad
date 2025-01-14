@@ -5,7 +5,6 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_PARAGRAPH,
-  alwaysWritableElementTypes,
   useMyEditorRef,
 } from '@decipad/editor-types';
 import {
@@ -165,6 +164,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
       )}
 
       <EditorBlock
+        isReadOnly={false}
         blockKind={blockKind}
         elementId={element.id}
         isHidden={element.isHidden}

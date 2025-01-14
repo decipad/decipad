@@ -280,7 +280,7 @@ export const EditorTable: FC<EditorTableProps> = ({
     <TableStyleContext.Provider value={tableStyleContextValue}>
       {!previewMode && (
         <div css={{
-          gridColumn: 'span 1',
+          gridColumn: '3 / span 1',
         }}>{caption}</div>
       )}
 
