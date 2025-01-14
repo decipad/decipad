@@ -66,6 +66,8 @@ const spacingStyles = css({
     gridColumn: 'span 5',
     width: '100%',
 
+    gridRowGap: '8px',
+
     // This is actually needed.
     // The `noTrackStyles` applies a `position: relative`, which messes with the horizontal overflow,
     // So we must have static positioning here.

@@ -3,8 +3,6 @@ import { UserIconKey } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import {
   hideOnPrint,
-  slimBlockWidth,
-  wideBlockWidth,
 } from 'libs/ui/src/styles/editor-layout';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { FC, ReactNode } from 'react';
@@ -16,18 +14,6 @@ import {
   placeholderOpacity,
 } from '../../../primitives';
 import { Height, codeBlock } from '../../../styles';
-
-const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`; // TODO: extract this into common file
-
-const tableCaptionWideStyles = css({
-  maxWidth: `calc(${widthPadding} + ${wideBlockWidth}px)`,
-  paddingLeft: widthPadding,
-});
-
-const tableCaptionSlimStyles = css({
-  maxWidth: `calc(${widthPadding} + ${slimBlockWidth}px)`,
-  paddingLeft: widthPadding,
-});
 
 const tableControlStyles = css(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
@@ -116,62 +102,55 @@ export const TableToolbar: FC<TableToolbarProps> = ({
   const IconComponent = userIcons[icon] ?? userIcons.TableSmall;
 
   return (
-    <div
-      css={[
-        isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles,
-        { marginBottom: '8px' },
-      ]}
-    >
-      <div css={tableCaptionInnerStyles}>
+    <div css={tableCaptionInnerStyles}>
+      <div
+        css={[
+          tableTitleWrapperStyles,
+          tableVarStyles,
+          {
+            backgroundColor: color
+              ? getThemeColor(color).Background.Subdued
+              : cssVar('themeBackgroundSubdued'),
+            mixBlendMode: 'luminosity',
+          },
+        ]}
+      >
         <div
+          contentEditable={false}
           css={[
-            tableTitleWrapperStyles,
-            tableVarStyles,
+            tableIconSizeStyles,
             {
-              backgroundColor: color
-                ? getThemeColor(color).Background.Subdued
-                : cssVar('themeBackgroundSubdued'),
               mixBlendMode: 'luminosity',
             },
           ]}
         >
-          <div
-            contentEditable={false}
-            css={[
-              tableIconSizeStyles,
-              {
-                mixBlendMode: 'luminosity',
-              },
-            ]}
-          >
-            {readOnly || !iconPopover ? <IconComponent /> : iconPopover}
-          </div>
-          <div
-            role="textbox"
-            aria-roledescription="table name"
-            css={[
-              placeholderStyles,
-              empty && {
-                '::after': {
-                  content: `"${emptyLabel ?? 'Table name...'}"`,
-                },
-              },
-              {
-                color: color
-                  ? getThemeColor(color).Text.Default
-                  : cssVar('themeTextDefault'),
-              },
-            ]}
-            spellCheck={false}
-            contentEditable={!readOnly}
-            data-testid={'table-name-input'}
-          >
-            {caption}
-          </div>
+          {readOnly || !iconPopover ? <IconComponent /> : iconPopover}
         </div>
-        <div css={[tableControlStyles, hideOnPrint]} contentEditable={false}>
-          {actions}
+        <div
+          role="textbox"
+          aria-roledescription="table name"
+          css={[
+            placeholderStyles,
+            empty && {
+              '::after': {
+                content: `"${emptyLabel ?? 'Table name...'}"`,
+              },
+            },
+            {
+              color: color
+                ? getThemeColor(color).Text.Default
+                : cssVar('themeTextDefault'),
+            },
+          ]}
+          spellCheck={false}
+          contentEditable={!readOnly}
+          data-testid={'table-name-input'}
+        >
+          {caption}
         </div>
+      </div>
+      <div css={[tableControlStyles, hideOnPrint]} contentEditable={false}>
+        {actions}
       </div>
     </div>
   );
