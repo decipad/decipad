@@ -151,36 +151,6 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
     });
   }
 
-  if (readOnly) {
-    return (
-      <EditorBlock
-        blockKind={blockKind}
-        isHidden={element.isHidden}
-        fullWidth={fullWidth}
-        fullHeight={fullHeight}
-        slateAttributes={slateAttributes}
-        contentEditable={
-          !readOnly || alwaysWritableElementTypes.includes(element.type)
-        }
-        blockRef={ref}
-      >
-        {/* TODO: add contextual actions to readonly mode */}
-        <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-
-        {'getElementById' in document &&
-          document.getElementById('annotations-container') &&
-          createPortal(
-            <BlockAnnotations
-              blockId={element.id}
-              blockRef={blockRef}
-              setBlockHighlighted={setBlockHighlighted}
-            />,
-            document.getElementById('annotations-container')!
-          )}
-      </EditorBlock>
-    );
-  }
-
   const isBeingDragged = isDragging || draggingIds.has(element.id);
 
   return (
@@ -194,21 +164,16 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         </Portal>
       )}
 
-      <UIDraggableBlock
+      <EditorBlock
         blockKind={blockKind}
         elementId={element.id}
         isHidden={element.isHidden}
-        isMultipleSelection={isMultipleSelection}
-        isSelected={selected}
-        isBeingDragged={isBeingDragged}
-        onAdd={onAdd}
-        showLine={showLine}
-        isCentered={isCentered}
-        hasPreviousSibling={hasPreviousSibling}
-        insideLayout={insideLayout}
-        hasPadding={hasPadding}
         fullWidth={fullWidth}
         fullHeight={fullHeight}
+        slateAttributes={slateAttributes}
+        layoutDirection={layoutDirection}
+        blockRef={ref}
+        previewHtmlRef={previewHtmlRef}
         DragHandle={<DragHandle element={element} dragSource={dragRef} fullHeight={fullHeight} />}
         ContextualActions={
           <BlockContextualActions
@@ -216,15 +181,10 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
             fullHeight={fullHeight}
           />
         }
-        slateAttributes={slateAttributes}
-        layoutDirection={layoutDirection}
-        blockRef={ref}
-        previewHtmlRef={previewHtmlRef}
       >
-        <BlockSelectable element={element}>
+        <BlockSelectable element={element}>{/* TODO: use the hooks instead of the component. */}
           {children}
         </BlockSelectable>
-
         {document.getElementById('annotations-container') &&
           createPortal(
             <BlockAnnotations
@@ -234,7 +194,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
             />,
             document.getElementById('annotations-container')!
           )}
-      </UIDraggableBlock>
+      </EditorBlock>
     </BlockErrorBoundary>
   );
 };

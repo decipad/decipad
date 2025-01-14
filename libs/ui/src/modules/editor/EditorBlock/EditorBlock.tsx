@@ -101,8 +101,6 @@ const spacingStyles = css({
 });
 
 const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
-  position: 'relative',
-
   display: 'grid',
   gridTemplateColumns: 'subgrid',
 
@@ -130,6 +128,10 @@ const isHiddenStyles = css(noTrackScrollbarStyles, spacingStyles, {
 
     gridColumnStart: 1,
     gridColumnEnd: 6,
+
+    [`> div:nth-of-type(2).${DRAGGABLE_BLOCK_DIV}`]: {
+      gridColumn: 'span 3',
+    },
   },
 
   '&[data-fullheight="true"]': {
@@ -156,7 +158,14 @@ export type EditorBlockProps = {
   layoutDirection?: 'rows' | 'columns';
   contentEditable?: boolean;
   slateAttributes?: ElementAttributes;
+
   blockRef?: Ref<HTMLDivElement>;
+  previewHtmlRef?: Ref<HTMLDivElement>;
+
+  // Refactored from UI Draggable Block
+
+  DragHandle: ReactNode;
+  ContextualActions: ReactNode;
 };
 
 export const EditorBlock: FC<EditorBlockProps> = ({
@@ -170,7 +179,12 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   layoutDirection,
   contentEditable,
   slateAttributes,
+
   blockRef,
+  previewHtmlRef,
+
+  DragHandle,
+  ContextualActions,
 }) => {
   const readOnly = useIsEditorReadOnly(); // TODO: move this upwards.
 
@@ -199,7 +213,11 @@ export const EditorBlock: FC<EditorBlockProps> = ({
       css={isHiddenStyles}
       ref={blockRef ?? slateAttributes?.ref}
     >
-      {children}
+      {DragHandle}
+      <div ref={previewHtmlRef} className={DRAGGABLE_BLOCK_DIV} data-draggable-inside>
+        {children}
+      </div>
+      {ContextualActions}
     </div>
   );
 };

@@ -19,7 +19,6 @@ export * from './Metric/Metric';
 export * from './EditorPlaceholder/EditorPlaceholder';
 export * from './EditorLayout/EditorLayout';
 export * from './EditorPlaceholder/EditorPlaceholder';
-export * from './DraggableBlock/DraggableBlock';
 export * from './DraggableBlockOverlay/DraggableBlockOverlay';
 export * from './DropdownField/DropdownField';
 export * from './DropLine/BlockDropArea';
