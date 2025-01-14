@@ -19,6 +19,9 @@ const borderColor = cssVar('borderDefault');
 export type LayoutColumnBorderMode = 'always' | 'hover' | 'never';
 
 const itemStyles = css({
+  position: 'relative',
+  padding: '12px',
+
   '> div:nth-of-type(1)': {
     display: 'grid',
     gridTemplateColumns: '40px auto',
@@ -190,23 +193,6 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
       }}
     >
       {children}
-
-      {isDragging && false && (
-        /**
-         * TODO: I dont think this is relevant anymore. Delete this.
-         *
-         * Attaching the drop target to the LI doesn't work, since the negative
-         * margin used by the DraggableBlock inside the LI causes the LI to
-         * receive pointer events when the cursor is in the gap to the left
-         * of a column. Attach it to an absolutely positioned child of the LI
-         * instead.
-         */
-        <div
-          ref={connectDropTarget}
-          css={dropTargetStyles}
-          contentEditable={false}
-        />
-      )}
 
       {resizable && (
         <div
