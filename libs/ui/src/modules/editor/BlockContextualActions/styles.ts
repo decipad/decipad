@@ -4,6 +4,9 @@ import { cssVar } from 'libs/ui/src/primitives';
 export const ContextualActionWrapper = styled.div<{ fullHeight?: boolean }>(
   ({ fullHeight }) => ({
     height: fullHeight ? '100%' : undefined,
+    display: 'flex',
+    alignItems: 'center',
+    paddingLeft: '8px',
   })
 );
 
