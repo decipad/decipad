@@ -51,13 +51,19 @@ const borderRadius = 5;
 
 const filterChild = css({
   background: cssVar('backgroundDefault'),
-  padding: '6px 8px',
+  padding: '4px 8px',
   display: 'flex',
   alignItems: 'center',
 });
 const filterName = css(filterChild, {
   borderBottomLeftRadius: borderRadius,
   borderTopLeftRadius: borderRadius,
+  color: cssVar('textDisabled'),
+});
+const filterComparison = css(filterChild, {
+  color: cssVar('textDisabled'),
+  paddingTop: '2px',
+  paddingBottom: '2px',
 });
 const filterValue = css(filterChild, {
   minWidth: '150px',
@@ -91,6 +97,17 @@ const addFilterStyles = css(p13Medium, {
   },
   '&:hover': {
     background: cssVar('backgroundHeavy'),
+  },
+});
+
+const dropdownMenuContainer = css({
+  marginTop: '-2px',
+  marginBottom: '-2px',
+  '& #filter-dropdown': {
+    paddingTop: '2px',
+    paddingBottom: '2px',
+    height: '20px',
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 
@@ -253,9 +270,10 @@ const FilterView = <T extends FilterType>({
               setColumnValues(
                 (prev) => new Set([...prev, value as FilterType])
               );
-            } else if (value instanceof Date && filter.type === 'date') {
+            } else if (typeof value === 'bigint' && filter.type === 'date') {
               setColumnValues(
-                (prev) => new Set([...prev, value as FilterType])
+                (prev) =>
+                  new Set([...prev, new Date(Number(value)) as FilterType])
               );
             } else {
               throw new Error('Unsupported filter type');
@@ -313,6 +331,17 @@ const FilterView = <T extends FilterType>({
   useWindowListener('click', onWindowClick);
 
   if (filter.type === 'date') {
+    const sortedColumnValues = Array.from(columnValues).sort(
+      (a, b) => (a as Date).getTime() - (b as Date).getTime()
+    );
+    // const x = Array.from(columnValues).map(
+    //   (columnValue: FilterType) =>
+    //     ({
+    //       id: columnValue.toString(),
+    //       item: columnValue.toString(),
+    //     } as SelectItems)
+    // );
+
     const time = filter.value?.time;
     const showTimeSelect = ['hour', 'minute', 'second', 'millisecond'].includes(
       specificity!
@@ -326,6 +355,8 @@ const FilterView = <T extends FilterType>({
       });
       setDatePickerOpen(false);
     };
+    const minDate = sortedColumnValues[0] as Date;
+    const maxDate = sortedColumnValues[sortedColumnValues.length - 1] as Date;
 
     return (
       <div>
@@ -340,6 +371,8 @@ const FilterView = <T extends FilterType>({
               value={filterString ?? ''}
               onChange={handleChange}
               granularity={specificity}
+              minDate={minDate}
+              maxDate={maxDate}
               customInput={
                 <>
                   <div
@@ -378,13 +411,14 @@ const FilterView = <T extends FilterType>({
     <div>
       <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>
         <span css={filterName}>{filter.filterName}</span>
+        <span css={filterComparison}>is</span>
         <span
           css={css(filterValue, {
             color:
               filterString === undefined ? cssVar('textDisabled') : 'inherit',
           })}
         >
-          <div>
+          <div css={dropdownMenuContainer}>
             <DropdownMenu
               open={open}
               setOpen={setOpen}
@@ -400,7 +434,7 @@ const FilterView = <T extends FilterType>({
               selectedId={selectedValue?.toString()}
               isCombobox
             >
-              <DropdownFieldTrigger id={'whatever'}>
+              <DropdownFieldTrigger id={'filter-dropdown'}>
                 {selectedValue?.toString() ?? 'Select'}
               </DropdownFieldTrigger>
             </DropdownMenu>

@@ -15,6 +15,8 @@ export interface DatePickerWrapperProps {
   onChange: (value: string) => void;
   customInput?: React.ReactNode;
   children?: React.ReactNode;
+  minDate?: Date;
+  maxDate?: Date;
 }
 
 export const DatePickerWrapper = ({
@@ -24,6 +26,8 @@ export const DatePickerWrapper = ({
   onChange,
   customInput,
   children,
+  minDate,
+  maxDate,
 }: DatePickerWrapperProps) => {
   // Low overhead; no need to memo
   const dateFormat = dateFormatForGranularity(granularity);
@@ -76,8 +80,8 @@ export const DatePickerWrapper = ({
           showTimeSelect={showTimeSelect}
           showMonthYearPicker={showMonthYearPicker}
           showYearPicker={showYearPicker}
-          minDate={new Date('1982-01-02')}
-          maxDate={new Date('2013-05-14')}
+          minDate={minDate}
+          maxDate={maxDate}
           showYearDropdown
           portalId={portalId}
           todayButton="Today"
