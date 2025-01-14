@@ -8,8 +8,10 @@ import { ConnectDragSource } from 'react-dnd';
 
 const gridStyles = css(hideOnPrint, {
   paddingRight: '16px',
+
   display: 'flex',
   justifyContent: 'end',
+  alignItems: 'center',
 });
 
 const handleButtonStyle = css({
