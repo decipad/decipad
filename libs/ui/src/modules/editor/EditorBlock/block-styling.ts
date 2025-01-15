@@ -1,9 +1,9 @@
-import { css } from "@emotion/react";
-import { p16Regular } from "libs/ui/src/primitives";
-import { DRAG_HANDLE_CLASS } from "../BlockDragHandle/BlockDragHandle";
-import { BLOCK_CONTEXTUAL_ACTIONS } from "../BlockContextualActions/BlockContextualActions";
-import { noTrackScrollbarStyles } from "libs/ui/src/styles/scrollbars";
-import { hideOnPrint } from "libs/ui/src/styles/editor-layout";
+import { css } from '@emotion/react';
+import { p16Regular } from 'libs/ui/src/primitives';
+import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
+import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
+import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
+import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
@@ -12,47 +12,47 @@ export const SLATE_SELECTABLE_DIV = 'slate-selectable';
 export const DRAGGABLE_BLOCK_DIV = 'draggable-block-div';
 
 const spacingStyles = css({
-  paddingTop: defaultVerticalSpacing,
+  rowGap: defaultVerticalSpacing,
   // Headings
   '&[data-type^=heading] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+    rowGap: `calc(${defaultVerticalSpacing} / 2)`,
   },
   '&[data-type^=heading] + [data-type=divider] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
+    rowGap: `calc(${defaultVerticalSpacing} / 2)`,
   },
 
   // Paragraphs
   '&[data-type=paragraph] + [data-type=list]': {
-    paddingTop: `8px`,
+    rowGap: `8px`,
   },
 
   // Live integrations
   '&[data-type=live] + *': {
-    paddingTop: `40px`,
+    rowGap: `40px`,
   },
 
   '&[data-type=live]': {
-    paddingTop: `8px`,
+    rowGap: `8px`,
   },
 
   // Lists
   '&[data-type=list] [data-type=list]': {
-    paddingTop: 0,
+    rowGap: 0,
   },
 
   // Code Lines
   '&[data-type=codeLine] + [data-type=codeLine]': {
-    paddingTop: 0,
+    rowGap: 0,
   },
 
   // Code Lines
   '&[data-type=structured] + [data-type=structured]': {
-    paddingTop: 0,
+    rowGap: 0,
   },
 
   // Tables
   '&[data-type$=Table]': {
-    paddingTop: '40px',
+    rowGap: '40px',
 
     gridColumn: 'span 5',
     width: '100%',
@@ -85,24 +85,26 @@ const spacingStyles = css({
   },
 
   '&[data-type$=Table] + *': {
-    paddingTop: '40px',
+    rowGap: '40px',
   },
 
   '[data-type$=layout] &': {
-    paddingTop: 0,
+    rowGap: 0,
   },
 });
 
 const hoverOpacityStyles = css({
-  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
-    transition: 'opacity ease-in-out 0.2s',
-    opacity: 0,
-  },
+  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
+    {
+      transition: 'opacity ease-in-out 0.2s',
+      opacity: 0,
+    },
 
   ':hover': {
-    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
-      opacity: 1,
-    },
+    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
+      {
+        opacity: 1,
+      },
   },
 });
 
@@ -114,6 +116,11 @@ const gridCommonStyles = css({
   '&[data-fullheight="true"]': {
     height: '100%',
   },
+
+  [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
+    {
+      gridRow: '2',
+    },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',
@@ -127,6 +134,11 @@ const gridCommonStyles = css({
 const gridOrderingStyles = css({
   '&[data-type="title"]': {
     gridColumn: '3 / span 1',
+  },
+
+  // TODO: extract out
+  [`> div.add-new-line`]: {
+    gridColumn: '2 / span 1',
   },
 });
 
@@ -148,7 +160,16 @@ const hiddenStyles = css({
   '&[data-hidden="true"]': hideOnPrint,
 });
 
-const commonStyles = css(noTrackScrollbarStyles, hiddenStyles, spacingStyles, hoverOpacityStyles, gridCommonStyles);
+const commonStyles = css(
+  noTrackScrollbarStyles,
+  hiddenStyles,
+  spacingStyles,
+  hoverOpacityStyles,
+  gridCommonStyles
+);
 
 export const editableEditorBlock = css(commonStyles, gridOrderingStyles);
-export const readOnlyEditorBlock = css(commonStyles, gridOrderingReadOnlyStyles);
+export const readOnlyEditorBlock = css(
+  commonStyles,
+  gridOrderingReadOnlyStyles
+);

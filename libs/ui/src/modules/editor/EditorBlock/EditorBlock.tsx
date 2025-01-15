@@ -1,7 +1,11 @@
 import { FC, ReactNode, Ref } from 'react';
 import { blockAlignment } from '../../../styles';
 import { ElementAttributes } from '@decipad/editor-types';
-import { DRAGGABLE_BLOCK_DIV, editableEditorBlock, readOnlyEditorBlock } from './block-styling';
+import {
+  DRAGGABLE_BLOCK_DIV,
+  editableEditorBlock,
+  readOnlyEditorBlock,
+} from './block-styling';
 
 export type EditorBlockProps = {
   blockKind: keyof typeof blockAlignment;
@@ -24,6 +28,7 @@ export type EditorBlockProps = {
 
   // Refactored from UI Draggable Block
 
+  AddNewLine: ReactNode;
   DragHandle: ReactNode;
   ContextualActions: ReactNode;
 };
@@ -44,6 +49,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   blockRef,
   previewHtmlRef,
 
+  AddNewLine,
   DragHandle,
   ContextualActions,
 }) => {
@@ -77,8 +83,13 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         css={editableEditorBlock}
         ref={blockRef ?? slateAttributes?.ref}
       >
+        {AddNewLine}
         {DragHandle}
-        <div ref={previewHtmlRef} className={DRAGGABLE_BLOCK_DIV} data-draggable-inside>
+        <div
+          ref={previewHtmlRef}
+          className={DRAGGABLE_BLOCK_DIV}
+          data-draggable-inside
+        >
           {children}
         </div>
         {ContextualActions}
@@ -97,7 +108,11 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         css={readOnlyEditorBlock}
         ref={blockRef ?? slateAttributes?.ref}
       >
-        <div ref={previewHtmlRef} className={DRAGGABLE_BLOCK_DIV} data-draggable-inside>
+        <div
+          ref={previewHtmlRef}
+          className={DRAGGABLE_BLOCK_DIV}
+          data-draggable-inside
+        >
           {children}
         </div>
       </div>

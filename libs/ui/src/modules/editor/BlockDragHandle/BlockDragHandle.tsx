@@ -85,7 +85,7 @@ export interface BlockDragHandleProps {
   readonly LeftButton: ReactNode;
 }
 
-export const DRAG_HANDLE_CLASS = "drag-handle";
+export const DRAG_HANDLE_CLASS = 'drag-handle';
 
 // eslint-disable-next-line complexity
 export const BlockDragHandle = ({

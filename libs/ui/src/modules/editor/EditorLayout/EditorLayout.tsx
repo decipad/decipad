@@ -6,11 +6,7 @@ import { FC, forwardRef, ReactNode } from 'react';
 export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
   ({ children }, ref): ReturnType<FC> => {
     return (
-      <div
-        ref={ref}
-        css={editorLayoutStyles}
-        data-stop-animate-query
-      >
+      <div ref={ref} css={editorLayoutStyles} data-stop-animate-query>
         {children}
       </div>
     );
@@ -29,5 +25,10 @@ const editorLayoutStyles = css({
     flexDirection: 'column',
 
     position: 'relative',
-  }
+
+    pointerEvents: 'none',
+    '> *': {
+      pointerEvents: 'auto',
+    },
+  },
 });

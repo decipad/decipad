@@ -28,7 +28,6 @@ import {
   BlockContextualActions,
   BlockContextualActionsProps,
   EditorBlock,
-  DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
 import { getPreviousNode, select } from '@udecode/plate-common';
@@ -45,6 +44,7 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { DragHandle } from './DragHandle';
+import { AddNewLine } from './AddNewLine';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -53,10 +53,9 @@ type DraggableBlockProps = {
   readonly contextualActions?: BlockContextualActionsProps['contextualActions'];
   readonly isCommentable?: boolean;
 } & Pick<
-  ComponentProps<typeof UIDraggableBlock>,
-  'blockKind' | 'isCentered' | 'fullWidth' | 'fullHeight' | 'slateAttributes'
-> &
-  Partial<Pick<ComponentProps<typeof UIDraggableBlock>, 'layoutDirection'>>;
+  ComponentProps<typeof EditorBlock>,
+  'blockKind' | 'fullWidth' | 'fullHeight' | 'slateAttributes'
+>;
 
 const PLACEHOLDERS = {
   input: '100$',
@@ -81,16 +80,10 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
   const computer = useComputer();
   const insideLayout = useInsideLayoutContext();
 
-  const hasPadding = insideLayout && showColumnBorder(element.type as any);
-
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
 
   const { handleExpandedBlockId, permission } = useAnnotations();
 
-  const blockSelectedIds = blockSelectionSelectors.selectedIds() as Set<string>;
-  const isMultipleSelection = blockSelectedIds.size > 1;
-
-  const selected = useSelected();
   const path = useNodePath(element);
 
   // Only show the Blue line to add element on these conditions.
@@ -166,7 +159,9 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
 
       <EditorBlock
         isReadOnly={readOnly}
-        contentEditable={!readOnly || alwaysWritableElementTypes.includes(element.type)}
+        contentEditable={
+          !readOnly || alwaysWritableElementTypes.includes(element.type)
+        }
         blockKind={blockKind}
         elementId={element.id}
         isHidden={element.isHidden}
@@ -176,7 +171,14 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         layoutDirection={layoutDirection}
         blockRef={ref}
         previewHtmlRef={previewHtmlRef}
-        DragHandle={<DragHandle element={element} dragSource={dragRef} fullHeight={fullHeight} />}
+        AddNewLine={<AddNewLine />}
+        DragHandle={
+          <DragHandle
+            element={element}
+            dragSource={dragRef}
+            fullHeight={fullHeight}
+          />
+        }
         ContextualActions={
           <BlockContextualActions
             contextualActions={contextualActions}
@@ -184,7 +186,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           />
         }
       >
-        <BlockSelectable element={element}>{/* TODO: use the hooks instead of the component. */}
+        <BlockSelectable element={element}>
+          {/* TODO: use the hooks instead of the component. */}
           {children}
         </BlockSelectable>
         {document.getElementById('annotations-container') &&

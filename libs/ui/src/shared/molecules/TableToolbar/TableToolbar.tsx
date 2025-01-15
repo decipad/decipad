@@ -1,9 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { UserIconKey } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import {
-  hideOnPrint,
-} from 'libs/ui/src/styles/editor-layout';
+import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { FC, ReactNode } from 'react';
 import * as userIcons from '../../../icons/user-icons';

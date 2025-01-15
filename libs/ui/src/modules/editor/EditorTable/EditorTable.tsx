@@ -31,7 +31,9 @@ import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 import styled from '@emotion/styled';
 
-const widthPadding = `calc((${slimBlockWidth}px - ${cssVar('editorWidth')}) / -2)`;
+const widthPadding = `calc((${slimBlockWidth}px - ${cssVar(
+  'editorWidth'
+)}) / -2)`;
 
 const TableWrapper = styled.div(noTrackScrollbarStyles, {
   display: 'flex',
@@ -48,7 +50,7 @@ const TableWrapper = styled.div(noTrackScrollbarStyles, {
   // This way, we don't need any extra JS or prop drilling to hide them,
   // and show them on hover.
   'table + button': {
-    visibility: 'hidden'
+    visibility: 'hidden',
   },
 
   // Selector for the "Add Row" button, which also gets hidden,
@@ -64,7 +66,7 @@ const TableWrapper = styled.div(noTrackScrollbarStyles, {
     'table > tfoot > tr > th:nth-of-type(2)': {
       visibility: 'visible',
     },
-  }
+  },
 });
 
 export interface EditorTableProps {
@@ -279,9 +281,13 @@ export const EditorTable: FC<EditorTableProps> = ({
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
       {!previewMode && (
-        <div css={{
-          gridColumn: '3 / span 1',
-        }}>{caption}</div>
+        <div
+          css={{
+            gridColumn: '3 / span 1',
+          }}
+        >
+          {caption}
+        </div>
       )}
 
       {!isCollapsed && (
@@ -299,11 +305,7 @@ export const EditorTable: FC<EditorTableProps> = ({
             head={thead}
             body={tbody}
             previewMode={previewMode}
-            addTable={
-              <AddTableRowButton
-                onAddRow={onAddRow}
-              />
-            }
+            addTable={<AddTableRowButton onAddRow={onAddRow} />}
             smartRow={smartRow}
             onMouseOver={setMouseOver}
           />

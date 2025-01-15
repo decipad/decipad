@@ -1,4 +1,8 @@
-import { AvailableSwatchColor, ELEMENT_METRIC, PlateComponent } from '@decipad/editor-types';
+import {
+  AvailableSwatchColor,
+  ELEMENT_METRIC,
+  PlateComponent,
+} from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
