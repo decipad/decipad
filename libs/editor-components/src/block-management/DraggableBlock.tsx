@@ -2,6 +2,7 @@ import type { Computer } from '@decipad/computer-interfaces';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type { MyElement, MyElementOrText } from '@decipad/editor-types';
 import {
+  alwaysWritableElementTypes,
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_PARAGRAPH,
@@ -164,7 +165,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
       )}
 
       <EditorBlock
-        isReadOnly={false}
+        isReadOnly={readOnly}
+        contentEditable={!readOnly || alwaysWritableElementTypes.includes(element.type)}
         blockKind={blockKind}
         elementId={element.id}
         isHidden={element.isHidden}
