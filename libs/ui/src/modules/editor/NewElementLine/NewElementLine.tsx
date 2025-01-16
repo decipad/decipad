@@ -3,7 +3,6 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Add } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
-import { blockAlignment } from 'libs/ui/src/styles';
 
 const relativeWrapper = css({
   width: '100%', height: '0px', position: 'relative'

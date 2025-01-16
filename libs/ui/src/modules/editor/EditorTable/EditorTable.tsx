@@ -23,7 +23,6 @@ import { Point } from 'slate';
 import { Add } from '../../../icons';
 import { cssVar } from '../../../primitives';
 import { AddTableRowButton } from '../../../shared';
-import { table } from '../../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { Table, TableWidth } from '../Table/Table';
@@ -152,7 +151,6 @@ const isPointInCellOfCurrentTable = (
 };
 
 export const EditorTable: FC<EditorTableProps> = ({
-  id,
   onAddRow,
   onAddColumn,
   children,
@@ -208,7 +206,6 @@ export const EditorTable: FC<EditorTableProps> = ({
     ]
   );
 
-  const [mouseOver, setMouseOver] = useState(false);
   const [mouseDown, setMouseDown] = useState(false);
 
   const onMouseDown = useCallback(
@@ -307,7 +304,6 @@ export const EditorTable: FC<EditorTableProps> = ({
             previewMode={previewMode}
             addTable={<AddTableRowButton onAddRow={onAddRow} />}
             smartRow={smartRow}
-            onMouseOver={setMouseOver}
           />
           <button
             onClick={onAddColumnClick}

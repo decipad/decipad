@@ -76,7 +76,6 @@ const placeholderStyles = css({
 
 type TableToolbarProps = {
   readonly color?: AvailableSwatchColor;
-  readonly isForWideTable: boolean;
   readonly icon: UserIconKey;
   readonly readOnly: boolean;
   readonly empty?: boolean;
@@ -95,7 +94,6 @@ export const TableToolbar: FC<TableToolbarProps> = ({
   caption = 'test',
   icon = 'TableSmall',
   color = 'Perfume',
-  isForWideTable = false,
 }) => {
   const IconComponent = userIcons[icon] ?? userIcons.TableSmall;
 

@@ -138,7 +138,6 @@ export const DataView: FC<DataViewProps> = ({
         aria-roledescription="data view"
       >
         <TableToolbar
-          isForWideTable={false}
           readOnly={readOnly}
           emptyLabel="Data view name..."
           empty={empty}

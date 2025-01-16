@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode, useRef, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
 import {
   componentCssVars,
@@ -58,14 +58,6 @@ const dragOverStyles = css({
    * with box-sizing: border-box.
    */
   boxShadow: `0 0 0 2px ${componentCssVars('DropLineColor')}`,
-});
-
-const dropTargetStyles = css({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  bottom: 0,
-  right: 0,
 });
 
 const resizeHandleWrapperStyles = css({
@@ -137,13 +129,13 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
-        transparencyHex(Malibu.hex, 0.16),
-        transparencyHex(Malibu.hex, 0.3)
-      )
+      transparencyHex(Malibu.hex, 0.16),
+      transparencyHex(Malibu.hex, 0.3)
+    )
     : droppablePatternStyles(
-        transparencyHex(Catskill.hex, 0.08),
-        transparencyHex(Catskill.hex, 0.2)
-      );
+      transparencyHex(Catskill.hex, 0.08),
+      transparencyHex(Catskill.hex, 0.2)
+    );
 
   const onPointerDown = (downEvent: React.PointerEvent) => {
     downEvent.preventDefault();

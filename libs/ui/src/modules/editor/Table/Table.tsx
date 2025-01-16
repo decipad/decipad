@@ -1,7 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, ReactNode } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useAutoAnimate } from '../../../hooks';
 import { cssVar } from '../../../primitives';
@@ -78,13 +77,13 @@ const readOnlyTableStyles = css({
   width: '100%',
   marginBottom: '12px',
   '> thead > tr > th:first-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:first-of-type':
-    {
-      borderTopLeftRadius: borderRadius,
-    },
+  {
+    borderTopLeftRadius: borderRadius,
+  },
   '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:first-of-type > td:last-of-type':
-    {
-      borderTopRightRadius: borderRadius,
-    },
+  {
+    borderTopRightRadius: borderRadius,
+  },
   '> tbody > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
@@ -102,13 +101,13 @@ const wideTableStyles = css({
 // Bottom border-radius, applied to the last table row, whether it's inside the tfoot or tbody.
 const borderRadiusStyles = css({
   '> thead > tr > th:nth-of-type(2), > tbody:not(thead + tbody) > tr:nth-of-type(2) > td:nth-of-type(2)':
-    {
-      borderTopLeftRadius: borderRadius,
-    },
+  {
+    borderTopLeftRadius: borderRadius,
+  },
   '> thead > tr > th:last-of-type, > tbody:not(thead + tbody) > tr:nth-of-type(2) > td:last-of-type':
-    {
-      borderTopRightRadius: borderRadius,
-    },
+  {
+    borderTopRightRadius: borderRadius,
+  },
   '> tbody > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
@@ -133,13 +132,13 @@ const allBorderStyles = ({
       borderTop: innerBorder,
     },
     '> thead > tr > th:nth-of-type(2), > tbody > tr > td:nth-of-type(1), > tfoot > tr > td:nth-of-type(1)':
-      {
-        borderLeft: outerBorder,
-      },
+    {
+      borderLeft: outerBorder,
+    },
     '> thead > tr > th:nth-last-of-type(1), > tbody > tr > td:nth-last-of-type(1), > tfoot > tr > td:nth-last-of-type(1)':
-      {
-        borderRight: outerBorder,
-      },
+    {
+      borderRight: outerBorder,
+    },
   });
 
 const hiddenSelectionStyles = css({
@@ -181,7 +180,6 @@ interface TableProps {
   readonly isCollapsed?: boolean;
   readonly isReadOnly?: boolean;
   readonly isLiveResult?: boolean;
-  readonly onMouseOver?: (over: boolean) => void;
 }
 
 export const Table = ({
@@ -196,11 +194,8 @@ export const Table = ({
   tableWidth,
   isSelectingCell,
   isReadOnly = false,
-  onMouseOver = noop,
 }: TableProps): ReturnType<FC> => {
   const [animateBody] = useAutoAnimate<HTMLTableSectionElement>();
-  const onMouseEnter = useCallback(() => onMouseOver(true), [onMouseOver]);
-  const onMouseLeave = useCallback(() => onMouseOver(false), [onMouseOver]);
 
   return (
     <table
@@ -209,13 +204,13 @@ export const Table = ({
       css={[
         tableBaseStyles,
         b === 'all' &&
-          !isReadOnly && [
-            borderRadiusStyles,
-            allBorderStyles({
-              innerBorder: regularBorder,
-              outerBorder: regularBorder,
-            }),
-          ],
+        !isReadOnly && [
+          borderRadiusStyles,
+          allBorderStyles({
+            innerBorder: regularBorder,
+            outerBorder: regularBorder,
+          }),
+        ],
         tableWidth === 'WIDE' && wideTableStyles,
         isSelectingCell && hiddenSelectionStyles,
         isReadOnly && readOnlyTableStyles,
@@ -223,8 +218,6 @@ export const Table = ({
         footer && footerStyles,
         b === 'inner' && nestedStyles,
       ]}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
     >
       {head && <thead css={{ position: 'relative' }}>{head}</thead>}
       <tbody ref={animateBody}>{body}</tbody>

@@ -3,10 +3,12 @@ import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { EditorTable } from './EditorTable';
 import { Plate } from '@udecode/plate-common';
+import { noop } from '@decipad/utils';
 
 const defaultProps: ComponentProps<typeof EditorTable> = {
   icon: 'TableSmall',
   color: 'Catskill',
+  onAddRow: noop,
 };
 
 it('renders the children', () => {

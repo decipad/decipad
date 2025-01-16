@@ -1,6 +1,5 @@
 import { useClientEvents } from "@decipad/client-events";
-import { ELEMENT_LAYOUT, ELEMENT_PARAGRAPH, ElementKind, LayoutElement, MyElement, useMyEditorRef } from "@decipad/editor-types";
-import { assertElementType } from "@decipad/editor-utils";
+import { ELEMENT_LAYOUT, ELEMENT_PARAGRAPH, LayoutElement, MyElement, useMyEditorRef } from "@decipad/editor-types";
 import { useAnnotations } from "@decipad/notebook-state";
 import { useInsideLayoutContext, useNotebookMetaData } from "@decipad/react-contexts";
 import {

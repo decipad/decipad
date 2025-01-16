@@ -2,7 +2,7 @@ import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
 import { NewElementLine } from './NewElementLine';
 
-interface Args {}
+interface Args { }
 
 export default {
   title: 'Atoms / UI / New Element Item',
@@ -13,6 +13,6 @@ export default {
 export const Normal: StoryFn<Args> = () => (
   <>
     <p>Hover under me</p>
-    <NewElementLine onAdd={noop} show={true} />
+    <NewElementLine onAdd={noop} />
   </>
 );

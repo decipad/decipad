@@ -1,26 +1,18 @@
-import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type { MyElement } from '@decipad/editor-types';
 import {
   alwaysWritableElementTypes,
-  useMyEditorRef,
 } from '@decipad/editor-types';
-import { useAnnotations } from '@decipad/notebook-state';
 import {
   dndPreviewActions,
-  useInsideLayoutContext,
   useIsEditorReadOnly,
-  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
   BlockAnnotations,
-  BlockContextualActions,
-  BlockContextualActionsProps,
   EditorBlock,
   useMergedRef,
 } from '@decipad/ui';
-import { Chat } from 'libs/ui/src/icons';
 import type { ComponentProps, FC, ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
@@ -36,7 +28,7 @@ type DraggableBlockProps = {
   readonly children: ReactNode;
 } & Pick<
   ComponentProps<typeof EditorBlock>,
-  'blockKind' | 'fullWidth' | 'fullHeight' | 'slateAttributes'
+  'blockKind' | 'fullWidth' | 'fullHeight' | 'slateAttributes' | 'layoutDirection'
 >;
 
 export const DraggableBlock: FC<DraggableBlockProps> = ({
@@ -66,7 +58,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
   }, [isDragging]);
 
 
-  const [blockHighlighted, setBlockHighlighted] = useState(false);
+  const [, setBlockHighlighted] = useState(false);
 
   const isBeingDragged = isDragging || draggingIds.has(element.id);
 

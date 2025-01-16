@@ -142,7 +142,6 @@ export const TimeSeries: PlateComponent<{ variableName: string }> = ({
     >
       <DataViewContextProvider columns={availableColumns}>
         <TableToolbar
-          isForWideTable={false}
           readOnly={readOnly}
           emptyLabel="Time series name..."
           empty={isEmpty}
@@ -188,11 +187,10 @@ export const TimeSeries: PlateComponent<{ variableName: string }> = ({
                       at: [path[0]],
                     });
                 }}
-                message={`\n\n${
-                  typeof error === 'string'
+                message={`\n\n${typeof error === 'string'
                     ? error
                     : formatError('en-US', error)
-                }`}
+                  }`}
               />
             </div>
           )}

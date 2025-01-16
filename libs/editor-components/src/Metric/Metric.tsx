@@ -22,7 +22,6 @@ import { getExprRef } from '@decipad/computer';
 export const Metric: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_METRIC);
   const {
-    id,
     blockId,
     aggregation: aggregationId,
     comparisonBlockId,
@@ -70,13 +69,9 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
 
   const {
     color: elementColor = 'auto',
-    trendColor: elementTrendColor = 'trend',
   } = element;
 
   const color = elementColor === 'auto' ? defaultColor : elementColor;
-
-  const trendColor =
-    elementTrendColor === 'auto' ? defaultColor : elementTrendColor;
 
   return (
     <DraggableBlock
