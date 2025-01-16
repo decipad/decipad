@@ -220,7 +220,7 @@ export const IntegrationBlock: PlateComponent = ({
   return (
     <DraggableBlock
       element={element}
-      blockKind="live"
+      blockKind="editorTable"
       slateAttributes={attributes}
     >
       <UIIntegrationBlock

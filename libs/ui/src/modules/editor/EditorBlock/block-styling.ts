@@ -100,10 +100,6 @@ const spacingStyles = css({
     },
   },
 
-  '&[data-type$=Table] + *': {
-    rowGap: '40px',
-  },
-
   '[data-type$=layout] &': {
     rowGap: 0,
   },
