@@ -29,12 +29,11 @@ import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { DragHandle } from './DragHandle';
 import { AddNewLine } from './AddNewLine';
+import { ContextualActions } from './ContextualActions';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
-  readonly contextualActions?: BlockContextualActionsProps['contextualActions'];
-  readonly isCommentable?: boolean;
 } & Pick<
   ComponentProps<typeof EditorBlock>,
   'blockKind' | 'fullWidth' | 'fullHeight' | 'slateAttributes'
@@ -43,20 +42,13 @@ type DraggableBlockProps = {
 export const DraggableBlock: FC<DraggableBlockProps> = ({
   children,
   element,
-  isCommentable: isCommentableProp = true,
   fullWidth = false,
   fullHeight = false,
-  contextualActions: contextualActionsProp = [],
   blockKind,
   slateAttributes,
   layoutDirection = 'rows',
 }) => {
   const readOnly = useIsEditorReadOnly();
-  const insideLayout = useInsideLayoutContext();
-
-  const setSidebar = useNotebookMetaData((s) => s.setSidebar);
-
-  const { handleExpandedBlockId, permission } = useAnnotations();
 
   const blockRef = useRef<HTMLDivElement>(null);
   const ref = useMergedRef(slateAttributes?.ref, blockRef);
@@ -73,27 +65,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
     }
   }, [isDragging]);
 
-  const canComment = isCommentableProp && !!permission && !insideLayout;
-
-  const handleAnnotation = useCallback(() => {
-    if (element.id == null) {
-      return;
-    }
-
-    setSidebar({ type: 'annotations' });
-    handleExpandedBlockId(element.id);
-  }, [element.id, handleExpandedBlockId, setSidebar]);
 
   const [blockHighlighted, setBlockHighlighted] = useState(false);
-
-  const contextualActions = [...contextualActionsProp];
-  if (canComment) {
-    contextualActions.unshift({
-      id: 'comment',
-      icon: <Chat />,
-      onClick: handleAnnotation,
-    });
-  }
 
   const isBeingDragged = isDragging || draggingIds.has(element.id);
 
@@ -131,10 +104,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           />
         }
         ContextualActions={
-          <BlockContextualActions
-            contextualActions={contextualActions}
-            fullHeight={fullHeight}
-          />
+          <ContextualActions element={element} />
         }
       >
         <BlockSelectable element={element}>
