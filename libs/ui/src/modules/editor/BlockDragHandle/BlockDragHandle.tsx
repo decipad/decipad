@@ -119,7 +119,7 @@ export const BlockDragHandle = ({
    */
   if (menuOpen) {
     return (
-      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS}>
+      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS} contentEditable={false}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <MenuList
@@ -149,7 +149,7 @@ export const BlockDragHandle = ({
     );
   } else {
     return (
-      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS}>
+      <div ref={dragSource} css={gridStyles} className={DRAG_HANDLE_CLASS} contentEditable={false}>
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <Tooltip

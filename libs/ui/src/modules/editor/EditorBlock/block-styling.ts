@@ -43,11 +43,23 @@ const spacingStyles = css({
   // Code Lines
   '&[data-type=codeLine] + [data-type=codeLine]': {
     rowGap: 0,
+
+    '> div.add-new-line': {
+      button: {
+        padding: '2px',
+      },
+    },
   },
 
   // Code Lines
   '&[data-type=structured] + [data-type=structured]': {
     rowGap: 0,
+
+    '> div.add-new-line': {
+      button: {
+        padding: '2px',
+      },
+    },
   },
 
   // Tables
@@ -95,16 +107,16 @@ const spacingStyles = css({
 
 const hoverOpacityStyles = css({
   [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
-    {
-      transition: 'opacity ease-in-out 0.2s',
-      opacity: 0,
-    },
+  {
+    transition: 'opacity ease-in-out 0.2s',
+    opacity: 0,
+  },
 
   ':hover': {
     [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
-      {
-        opacity: 1,
-      },
+    {
+      opacity: 1,
+    },
   },
 });
 
@@ -118,9 +130,9 @@ const gridCommonStyles = css({
   },
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-    {
-      gridRow: '2',
-    },
+  {
+    gridRow: '2',
+  },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',

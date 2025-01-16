@@ -1,11 +1,18 @@
+import { blockAlignment, NewElementLine } from '@decipad/ui';
 import { FC } from 'react';
 
-export const AddNewLine: FC = () => {
+type AddNewLineProps = {
+  blockKind: keyof typeof blockAlignment;
+}
+
+// why is this so jank?
+//
+// Content editable will make the cursor appear on the top level of the slate editor,
+// and therefore will let the user just click things.
+//
+// No good. But setting height to 0 is somewhat better I guess.
+export const AddNewLine: FC<AddNewLineProps> = ({ blockKind }) => {
   return (
-    <div
-      contentEditable={false}
-      className="add-new-line"
-      css={{ width: '100%', height: '4px', backgroundColor: 'red' }}
-    ></div>
+    <NewElementLine blockKind={blockKind} onAdd={() => { }} />
   );
 };

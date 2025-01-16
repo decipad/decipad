@@ -171,7 +171,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         layoutDirection={layoutDirection}
         blockRef={ref}
         previewHtmlRef={previewHtmlRef}
-        AddNewLine={<AddNewLine />}
+        AddNewLine={<AddNewLine blockKind={blockKind} />}
         DragHandle={
           <DragHandle
             element={element}
