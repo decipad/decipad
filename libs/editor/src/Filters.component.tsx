@@ -1,6 +1,7 @@
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { css } from '@emotion/react';
 import { z } from 'zod';
+import DatePicker from 'react-datepicker';
 import {
   cssVar,
   DatePickerWrapper,
@@ -126,6 +127,7 @@ export const Filters = () => {
     notebookMetaData?.getPadById?.myPermissionType === 'WRITE' ||
     notebookMetaData?.getPadById?.myPermissionType === 'ADMIN'
   );
+  console.log('filters', filters);
 
   const setFilterValue = useCallback(
     (
@@ -210,7 +212,9 @@ const FilterView = <T extends FilterType>({
 }) => {
   const computer = useComputer(notebookId);
   const column = computer.getBlockIdResult$.use(`${filter.columnId}`);
-  const [columnValues, setColumnValues] = useState<Set<FilterType>>(new Set());
+  const [columnValues, setColumnValues] = useState<
+    Set<string | boolean | number | Date>
+  >(new Set());
   const [selectedValue, setSelectedValue] = useState<FilterType | undefined>(
     filter.value as FilterType
   );
@@ -252,28 +256,23 @@ const FilterView = <T extends FilterType>({
         (async () => {
           for await (const value of columnResult.value()) {
             if (typeof value === 'string' && filter.type === 'string') {
-              setColumnValues(
-                (prev) => new Set([...prev, value as FilterType])
-              );
+              setColumnValues((prev) => new Set([...prev, value]));
             } else if (isDeciNumberInput(value) && filter.type === 'number') {
               setColumnValues((prev) => {
                 const existingValue = [...prev].find((v) => isEqual(v, value));
                 if (existingValue) {
                   return prev;
                 }
-                return new Set([...prev, value as FilterType]);
+                return new Set([...prev, value]);
               });
             } else if (
               typeof value === 'boolean' &&
               filter.type === 'boolean'
             ) {
-              setColumnValues(
-                (prev) => new Set([...prev, value as FilterType])
-              );
+              setColumnValues((prev) => new Set([...prev, value as boolean]));
             } else if (typeof value === 'bigint' && filter.type === 'date') {
               setColumnValues(
-                (prev) =>
-                  new Set([...prev, new Date(Number(value)) as FilterType])
+                (prev) => new Set([...prev, new Date(Number(value))])
               );
             } else {
               throw new Error('Unsupported filter type');
@@ -286,7 +285,7 @@ const FilterView = <T extends FilterType>({
 
   const convertedColumnValues = useMemo(() => {
     return Array.from(columnValues).map(
-      (columnValue: FilterType) =>
+      (columnValue: string | number | boolean | Date) =>
         ({
           id: columnValue.toString(),
           item: columnValue.toString(),
@@ -296,67 +295,29 @@ const FilterView = <T extends FilterType>({
 
   const filterString =
     filter.type === 'date' && filter.value
-      ? format(new Date(filter.value.time), 'yyyy-MM-dd')
-      : filter?.value?.toString();
+      ? ''
+      : // format(new Date(filter.value[0]), 'yyyy-MM-dd')
+        filter?.value?.toString();
 
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
-  const datePickerRef = useRef<HTMLDivElement>(null);
-  const onWindowKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (!datePickerOpen) return;
-      switch (true) {
-        case event.key === 'Escape':
-          setDatePickerOpen(false);
-          break;
-      }
-    },
-    [datePickerOpen, setDatePickerOpen]
-  );
+  const [startDate, setStartDate] = useState<Date | null>(new Date());
+  const [endDate, setEndDate] = useState<Date | null>(null);
+  const onChange = (dates: [Date | null, Date | null]) => {
+    const [start, end] = dates;
+    setStartDate(start);
+    setEndDate(end);
+  };
 
-  const onWindowClick = useCallback((event: Event) => {
-    const datePickerPopper = document.getElementsByClassName(
-      'react-datepicker-popper'
-    )[0];
-    const isClickOutsideDatePicker =
-      datePickerRef.current &&
-      !datePickerRef.current.contains(event.target as Node);
-    const isClickOutsideDatePickerPopper =
-      datePickerPopper && !datePickerPopper.contains(event.target as Node);
-
-    if (isClickOutsideDatePicker && isClickOutsideDatePickerPopper) {
-      setDatePickerOpen(false);
-    }
-  }, []);
-  useWindowListener('keydown', onWindowKeyDown);
-  useWindowListener('click', onWindowClick);
-
+  const [open, setOpen] = useState(false);
   if (filter.type === 'date') {
-    const sortedColumnValues = Array.from(columnValues).sort(
-      (a, b) => (a as Date).getTime() - (b as Date).getTime()
-    );
-    // const x = Array.from(columnValues).map(
-    //   (columnValue: FilterType) =>
-    //     ({
-    //       id: columnValue.toString(),
-    //       item: columnValue.toString(),
-    //     } as SelectItems)
+    // const sortedColumnValues = Array.from(columnValues).sort(
+    //   (a, b) => (a as Date).getTime() - (b as Date).getTime()
     // );
-
-    const time = filter.value?.time;
-    const showTimeSelect = ['hour', 'minute', 'second', 'millisecond'].includes(
-      specificity!
-    );
-
-    const handleChange = (newValue: string) => {
-      if (!specificity) throw new Error('Specificity is undefined');
-      setFilterValue(filter, {
-        time: new Date(newValue).getTime(),
-        specificity: specificity,
-      });
-      setDatePickerOpen(false);
-    };
-    const minDate = sortedColumnValues[0] as Date;
-    const maxDate = sortedColumnValues[sortedColumnValues.length - 1] as Date;
+    // const handleChange = ([start, end]: [string, string]) => {
+    //   setFilterValue(filter, [new Date(start), new Date(end)]);
+    //   setDatePickerOpen(false);
+    // };
+    // const minDate = sortedColumnValues[0] as Date;
+    // const maxDate = sortedColumnValues[sortedColumnValues.length - 1] as Date;
 
     return (
       <div>
@@ -366,28 +327,18 @@ const FilterView = <T extends FilterType>({
         >
           <span css={filterName}>{filter.filterName}</span>
           <div css={datePickerWrapper}>
-            <DatePickerWrapper
-              open={datePickerOpen}
-              value={filterString ?? ''}
-              onChange={handleChange}
-              granularity={specificity}
-              minDate={minDate}
-              maxDate={maxDate}
-              customInput={
-                <>
-                  <div
-                    onClick={() => {
-                      setDatePickerOpen(!datePickerOpen);
-                    }}
-                    ref={datePickerRef}
-                  >
-                    <DropdownFieldTrigger
-                      id={`${filter.filterName}-${filter.columnId}`}
-                      children={filterString || 'Select date...'}
-                    />
-                  </div>
-                </>
-              }
+            <DatePicker
+              selected={startDate}
+              onChange={(dates) => {
+                console.log('onChange', dates);
+                onChange(dates);
+              }}
+              startDate={startDate}
+              endDate={endDate}
+              selectsRange
+              onCalendarClose={() => {
+                console.log('onCalendarClose');
+              }}
             />
           </div>
           {!isReadOnly && (
@@ -406,7 +357,6 @@ const FilterView = <T extends FilterType>({
     );
   }
 
-  const [open, setOpen] = useState(false);
   return (
     <div>
       <div key={`${filter.filterName}-${filter.columnId}`} css={filterWrapper}>

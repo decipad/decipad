@@ -8,16 +8,24 @@ import { Time } from '@decipad/remote-computer';
 import { dateFormatForGranularity } from 'libs/ui/src/utils/dateFormatForGranularity';
 import { offset } from '@floating-ui/dom';
 
-export interface DatePickerWrapperProps {
+export type DatePickerWrapperProps = {
   granularity?: Time.Specificity;
   value: string;
   open?: boolean | null;
-  onChange: (value: string) => void;
   customInput?: React.ReactNode;
   children?: React.ReactNode;
   minDate?: Date;
   maxDate?: Date;
-}
+} & (
+  | {
+      onChange: (value: string) => void;
+      selectsRange?: false;
+    }
+  | {
+      onChange: (value: [string, string]) => void;
+      selectsRange: true;
+    }
+);
 
 export const DatePickerWrapper = ({
   granularity,
@@ -28,6 +36,7 @@ export const DatePickerWrapper = ({
   children,
   minDate,
   maxDate,
+  selectsRange,
 }: DatePickerWrapperProps) => {
   // Low overhead; no need to memo
   const dateFormat = dateFormatForGranularity(granularity);
@@ -41,9 +50,19 @@ export const DatePickerWrapper = ({
   }, [dateFormat, value]);
 
   const setDateValue = useCallback(
-    (newDateValue: Date | null) => {
+    (newDateValue: [Date, Date] | Date | null) => {
       if (newDateValue != null && dateFormat) {
-        onChange(format(newDateValue, dateFormat));
+        if (Array.isArray(newDateValue)) {
+          const [start, end] = newDateValue;
+          (onChange as (value: [string, string]) => void)([
+            format(start, dateFormat),
+            format(end, dateFormat),
+          ]);
+        } else {
+          (onChange as (value: string) => void)(
+            format(newDateValue, dateFormat)
+          );
+        }
       }
     },
     [dateFormat, onChange]
@@ -80,6 +99,7 @@ export const DatePickerWrapper = ({
           showTimeSelect={showTimeSelect}
           showMonthYearPicker={showMonthYearPicker}
           showYearPicker={showYearPicker}
+          selectsRange={selectsRange}
           minDate={minDate}
           maxDate={maxDate}
           showYearDropdown

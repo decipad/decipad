@@ -106,7 +106,7 @@ import { IntegrationBlock } from './integrations';
 import { ElementKind, markKinds } from '.';
 import DeciNumber from '@decipad/number';
 
-export type FilterType = string | boolean | DeciNumber | Date;
+export type FilterType = string | boolean | DeciNumber | [Date, Date];
 
 export type Filter<T extends FilterType> = {
   id: string;
@@ -127,13 +127,10 @@ export type Filter<T extends FilterType> = {
       type: 'number';
       value: DeciNumber | undefined;
     }
-  : T extends Date
+  : T extends [Date, Date]
   ? {
       type: 'date';
-      value?: {
-        time: number;
-        specificity: Time.Specificity;
-      };
+      value?: [Date, Date];
     }
   : never);
 
