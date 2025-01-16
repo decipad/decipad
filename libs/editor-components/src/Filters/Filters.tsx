@@ -1,5 +1,12 @@
 import { EditableFilter, useFilters } from '@decipad/editor-hooks';
-import { Button, cssVar, MenuItem, MenuList, p13Medium } from '@decipad/ui';
+import {
+  Button,
+  cssVar,
+  MenuItem,
+  MenuList,
+  p13Medium,
+  p14Regular,
+} from '@decipad/ui';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
   Dispatch,
@@ -17,6 +24,7 @@ import {
   Ellipsis,
   Trash,
   Filter as FilterIcon,
+  Calendar,
 } from 'libs/ui/src/icons';
 import { DraftFilterForm, DraftFilter } from './DraftFilter';
 import { ErrorBoundary } from '@sentry/react';
@@ -53,6 +61,9 @@ const addButtonContainerStyles = css(buttonContainerStyles, {
     paddingLeft: 0,
     padding: '4px 0',
     gap: '4px',
+    // we need to override default fon size and weight for this button
+    fontSize: '13px',
+    fontWeight: 500,
   },
   svg: {
     height: 16,
@@ -62,13 +73,13 @@ const addButtonContainerStyles = css(buttonContainerStyles, {
 const filterListStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '10px',
 });
 
 const filterListItemStyles = css({
   display: 'flex',
   gap: '4px',
   alignItems: 'center',
+  height: '32px',
 });
 
 const filterMenuHandleStyles = (menuOpen: boolean) =>
@@ -96,7 +107,7 @@ const filterIconStyles = css({
   height: 16,
 });
 
-const filterNameStyles = css(p13Medium, {
+const filterNameStyles = css(p14Regular, {
   fontWeight: 400,
   flex: '1',
 });
@@ -180,7 +191,11 @@ const FilterListItem = ({
     />
   ) : (
     <div css={filterListItemStyles}>
-      <FilterIcon css={filterIconStyles} />
+      {filter.type === 'date' ? (
+        <Calendar css={filterIconStyles} />
+      ) : (
+        <FilterIcon css={filterIconStyles} />
+      )}
       <div css={filterNameStyles}>
         <span>{filter.filterName}</span>
       </div>

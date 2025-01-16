@@ -12,7 +12,8 @@ export type DatePickerWrapperProps = {
   granularity?: Time.Specificity;
   value: string;
   open?: boolean | null;
-  customInput?: React.ReactNode;
+  onChange: (value: string) => void;
+  customInput?: DatePicker['props']['customInput'];
   children?: React.ReactNode;
   minDate?: Date;
   maxDate?: Date;
@@ -43,7 +44,8 @@ export const DatePickerWrapper = ({
 
   const dateValue = useMemo(() => {
     if (dateFormat) {
-      const d = parse(value, dateFormat, new Date());
+      const d =
+        value.length === 0 ? new Date() : parse(value, dateFormat, new Date());
       return d != null && !Number.isNaN(d.valueOf()) ? d : undefined;
     }
     return undefined;

@@ -146,6 +146,7 @@ export interface DropdownFieldTriggerProps {
   readonly children: string;
   readonly noValueSelected?: boolean;
   readonly disabled?: boolean;
+  readonly showCaret?: boolean;
 }
 
 export const DropdownFieldTrigger = ({
@@ -155,6 +156,7 @@ export const DropdownFieldTrigger = ({
   children,
   noValueSelected,
   disabled = false,
+  showCaret = true,
 }: DropdownFieldTriggerProps) => (
   <button
     id={id}
@@ -167,6 +169,8 @@ export const DropdownFieldTrigger = ({
     <span css={triggerTextStyles} title={children}>
       {children}
     </span>
-    <CaretDown css={{ width: '12px', marginLeft: 'auto', flexShrink: 0 }} />
+    {showCaret && (
+      <CaretDown css={{ width: '12px', marginLeft: 'auto', flexShrink: 0 }} />
+    )}
   </button>
 );

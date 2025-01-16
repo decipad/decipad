@@ -96,7 +96,7 @@ export const filterExpression = (
   filters: Filter<FilterType>[]
 ): AST.Expression | undefined => {
   const filterExpressions = filters
-    .filter((filter): filter is FilterWithValue => !!filter.value)
+    .filter((filter): filter is FilterWithValue => filter.value !== undefined)
     .map((filter): AST.Expression => {
       return {
         type: 'function-call',
