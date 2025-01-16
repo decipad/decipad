@@ -1,17 +1,34 @@
-import { useClientEvents } from "@decipad/client-events";
-import { ELEMENT_LAYOUT, ELEMENT_PARAGRAPH, LayoutElement, MyElement, useMyEditorRef } from "@decipad/editor-types";
-import { useAnnotations } from "@decipad/notebook-state";
-import { useInsideLayoutContext, useNotebookMetaData } from "@decipad/react-contexts";
+import { useClientEvents } from '@decipad/client-events';
 import {
-  BlockContextualActions,
-} from "@decipad/ui";
-import { findNodePath, insertNodes, nanoid, setNodes } from "@udecode/plate-common";
-import { Add, Chat, DefaultWidthLayout, FullWidthLayout } from "libs/ui/src/icons";
-import { ComponentProps, FC, useMemo } from "react";
+  ELEMENT_LAYOUT,
+  ELEMENT_PARAGRAPH,
+  LayoutElement,
+  MyElement,
+  useMyEditorRef,
+} from '@decipad/editor-types';
+import { useAnnotations } from '@decipad/notebook-state';
+import {
+  useInsideLayoutContext,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
+import { BlockContextualActions } from '@decipad/ui';
+import {
+  findNodePath,
+  insertNodes,
+  nanoid,
+  setNodes,
+} from '@udecode/plate-common';
+import {
+  Add,
+  Chat,
+  DefaultWidthLayout,
+  FullWidthLayout,
+} from 'libs/ui/src/icons';
+import { ComponentProps, FC, useMemo } from 'react';
 
 type ContextualActionsProps = {
   element: MyElement;
-}
+};
 
 export const ContextualActions: FC<ContextualActionsProps> = ({ element }) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
@@ -22,7 +39,9 @@ export const ContextualActions: FC<ContextualActionsProps> = ({ element }) => {
 
   const event = useClientEvents();
 
-  const contextualActions = useMemo<ComponentProps<typeof BlockContextualActions>['contextualActions']>(() => {
+  const contextualActions = useMemo<
+    ComponentProps<typeof BlockContextualActions>['contextualActions']
+  >(() => {
     if (element.type === ELEMENT_LAYOUT) {
       return [
         {
@@ -69,7 +88,7 @@ export const ContextualActions: FC<ContextualActionsProps> = ({ element }) => {
                     full: 'default',
                     default: 'full',
                   } as const
-                )[(element.width) ?? 'default'],
+                )[element.width ?? 'default'],
               } satisfies Partial<LayoutElement>,
               {
                 at: path,
@@ -88,7 +107,7 @@ export const ContextualActions: FC<ContextualActionsProps> = ({ element }) => {
             });
           },
         },
-      ]
+      ];
     } else if (!isInsideLayout) {
       return [
         {
@@ -101,19 +120,24 @@ export const ContextualActions: FC<ContextualActionsProps> = ({ element }) => {
 
             setSidebar({ type: 'annotations' });
             handleExpandedBlockId(element.id);
-          }
-        }
-      ]
+          },
+        },
+      ];
     } else {
-      return []
+      return [];
     }
-  }, [setSidebar, handleExpandedBlockId, element.id, isInsideLayout]);
+  }, [
+    editor,
+    element,
+    event,
+    setSidebar,
+    handleExpandedBlockId,
+    isInsideLayout,
+  ]);
 
   if (isInsideLayout) {
-    return null
+    return null;
   }
 
-  return (
-    <BlockContextualActions contextualActions={contextualActions} />
-  )
-}
+  return <BlockContextualActions contextualActions={contextualActions} />;
+};

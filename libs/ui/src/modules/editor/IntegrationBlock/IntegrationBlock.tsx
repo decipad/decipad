@@ -5,9 +5,7 @@ import type { Result } from '@decipad/language-interfaces';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
 import { SegmentButtons, TextAndIconButton } from '../../../shared';
-import {
-  hideOnPrint,
-} from '../../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { Height } from '../../../styles/spacings';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
@@ -16,15 +14,15 @@ import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
 
 type IntegrationButton =
   | {
-    readonly type: 'button';
-    readonly onClick: () => void;
-    readonly text: string;
-    readonly icon?: ReactNode;
-  }
+      readonly type: 'button';
+      readonly onClick: () => void;
+      readonly text: string;
+      readonly icon?: ReactNode;
+    }
   | {
-    readonly type: 'chart';
-    readonly onClick: (mark: MarkType) => void;
-  };
+      readonly type: 'chart';
+      readonly onClick: (mark: MarkType) => void;
+    };
 
 type IntegrationBlockProps = {
   readonly children: ReactNode;
@@ -105,7 +103,9 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
 
       {formulas && <FormulasDrawer>{formulas}</FormulasDrawer>}
 
-      <ResultPreviewWrapper contentEditable={false}>{resultPreview}</ResultPreviewWrapper>
+      <ResultPreviewWrapper contentEditable={false}>
+        {resultPreview}
+      </ResultPreviewWrapper>
     </>
   );
 };
@@ -124,7 +124,7 @@ const ControlButtonsDiv = styled.div(p12Medium, hideOnPrint, {
 const CaptionWrapper = styled.div({
   gridColumn: '3 / span 1',
   display: 'flex',
-  alignItems: 'center'
+  alignItems: 'center',
 });
 
 const ResultPreviewWrapper = styled.div({

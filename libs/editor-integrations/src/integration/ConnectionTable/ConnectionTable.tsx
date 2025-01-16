@@ -46,12 +46,12 @@ type CommonTableProps = {
 
 export type ConnectionTableProps =
   | ({
-    type: 'static';
-  } & CommonTableProps)
+      type: 'static';
+    } & CommonTableProps)
   | ({
-    type: 'allow-changes';
-  } & ChangableTableOptions &
-    CommonTableProps);
+      type: 'allow-changes';
+    } & ChangableTableOptions &
+      CommonTableProps);
 
 const PAGE_SIZE = 10;
 
@@ -93,58 +93,58 @@ const StaticTableHeader: FC<
   onChangeFormulaName,
   onDeleteFormula,
 }) => {
-    return (
-      <thead>
-        <tr>
-          {tableResult.type.columnNames.map((colName, i) => {
-            const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
-            // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
+  return (
+    <thead>
+      <tr>
+        {tableResult.type.columnNames.map((colName, i) => {
+          const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+          // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
 
-            const isColumnHidden = hiddenColumns.some((c) => c === colName);
-            const columnFormula = formulaColumns.find(
-              ([name]) => name === colName
-            );
+          const isColumnHidden = hiddenColumns.some((c) => c === colName);
+          const columnFormula = formulaColumns.find(
+            ([name]) => name === colName
+          );
 
-            if (columnFormula != null) {
-              const [columnName, index] = columnFormula;
-              return (
-                <th key={columnName} scope="col">
-                  <span>
-                    <Formula />
-                    <ToggleInput
-                      text={columnName}
-                      onChangeText={(formulaName) =>
-                        onChangeFormulaName(index, formulaName)
-                      }
-                    />
-                    <MenuList root dropdown caret trigger={null}>
-                      <MenuItem
-                        icon={<Trash />}
-                        css={{
-                          minWidth: '132px',
-                        }}
-                        onSelect={() => onDeleteFormula(index)}
-                      >
-                        Remove Column
-                      </MenuItem>
-                    </MenuList>
-                  </span>
-                </th>
-              );
-            }
-
+          if (columnFormula != null) {
+            const [columnName, index] = columnFormula;
             return (
-              <th key={colName} scope="col" data-hidden={isColumnHidden}>
+              <th key={columnName} scope="col">
                 <span>
-                  <Icon /> <span>{colName}</span>
+                  <Formula />
+                  <ToggleInput
+                    text={columnName}
+                    onChangeText={(formulaName) =>
+                      onChangeFormulaName(index, formulaName)
+                    }
+                  />
+                  <MenuList root dropdown caret trigger={null}>
+                    <MenuItem
+                      icon={<Trash />}
+                      css={{
+                        minWidth: '132px',
+                      }}
+                      onSelect={() => onDeleteFormula(index)}
+                    >
+                      Remove Column
+                    </MenuItem>
+                  </MenuList>
                 </span>
               </th>
             );
-          })}
-        </tr>
-      </thead>
-    );
-  };
+          }
+
+          return (
+            <th key={colName} scope="col" data-hidden={isColumnHidden}>
+              <span>
+                <Icon /> <span>{colName}</span>
+              </span>
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+  );
+};
 
 export const ToggleInput: FC<{
   text: string;
@@ -210,61 +210,61 @@ const ChangableTableHeader: FC<
   onChangeColumnName,
   onToggleHideColumn,
 }) => {
-    return (
-      <thead>
-        <tr>
-          {tableResult.type.columnNames.map((columnName, i) => {
-            const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+  return (
+    <thead>
+      <tr>
+        {tableResult.type.columnNames.map((columnName, i) => {
+          const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
 
-            const isColumnHidden = hiddenColumns.some((c) => c === columnName);
-            const columnFormula = formulaColumns.find(
-              ([name]) => name === columnName
-            );
+          const isColumnHidden = hiddenColumns.some((c) => c === columnName);
+          const columnFormula = formulaColumns.find(
+            ([name]) => name === columnName
+          );
 
-            if (columnFormula != null) {
-              return (
-                <th key={columnName} scope="col" data-hidden={isColumnHidden}>
-                  <span>
-                    <Formula /> <span>{columnName}</span>
-                  </span>
-                </th>
-              );
-            }
-
+          if (columnFormula != null) {
             return (
               <th key={columnName} scope="col" data-hidden={isColumnHidden}>
                 <span>
-                  <Icon />{' '}
-                  <ToggleInput
-                    text={columnName}
-                    onChangeText={(newColumnName) =>
-                      onChangeColumnName(columnName, newColumnName)
-                    }
-                  />{' '}
-                  <VariableTypeMenu
-                    trigger={
-                      <button
-                        data-testid={`table-column-menu-button:${columnName}`}
-                      >
-                        <CaretDown />
-                      </button>
-                    }
-                    type={tableResult.type.columnTypes[i]}
-                    onChangeType={(type) => onChangeColumnType(columnName, type)}
-                  >
-                    <HideColumn
-                      isColumnHidden={isColumnHidden}
-                      onToggleColumn={() => onToggleHideColumn(columnName)}
-                    />
-                  </VariableTypeMenu>
+                  <Formula /> <span>{columnName}</span>
                 </span>
               </th>
             );
-          })}
-        </tr>
-      </thead>
-    );
-  };
+          }
+
+          return (
+            <th key={columnName} scope="col" data-hidden={isColumnHidden}>
+              <span>
+                <Icon />{' '}
+                <ToggleInput
+                  text={columnName}
+                  onChangeText={(newColumnName) =>
+                    onChangeColumnName(columnName, newColumnName)
+                  }
+                />{' '}
+                <VariableTypeMenu
+                  trigger={
+                    <button
+                      data-testid={`table-column-menu-button:${columnName}`}
+                    >
+                      <CaretDown />
+                    </button>
+                  }
+                  type={tableResult.type.columnTypes[i]}
+                  onChangeType={(type) => onChangeColumnType(columnName, type)}
+                >
+                  <HideColumn
+                    isColumnHidden={isColumnHidden}
+                    onToggleColumn={() => onToggleHideColumn(columnName)}
+                  />
+                </VariableTypeMenu>
+              </span>
+            </th>
+          );
+        })}
+      </tr>
+    </thead>
+  );
+};
 
 const TableHeader: FC<ConnectionTableProps> = (props) => {
   switch (props.type) {

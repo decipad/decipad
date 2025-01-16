@@ -106,15 +106,13 @@ const spacingStyles = css({
 });
 
 const hoverOpacityStyles = css({
-  [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-  {
+  [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
     transition: 'opacity ease-in-out 0.2s',
     opacity: 0,
   },
 
   ':hover': {
-    [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-    {
+    [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
       opacity: 1,
     },
   },
@@ -130,9 +128,9 @@ const gridCommonStyles = css({
   },
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-  {
-    gridRow: '2',
-  },
+    {
+      gridRow: '2',
+    },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',

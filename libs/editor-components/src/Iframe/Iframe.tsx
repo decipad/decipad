@@ -4,11 +4,19 @@ import { assertElementType } from '@decipad/editor-utils';
 import { IframeEmbed as UIIframeEmbed } from '@decipad/ui';
 import { DraggableBlock } from '../block-management/index';
 
-export const IframeEmbed: PlateComponent = ({ element, children, attributes }) => {
+export const IframeEmbed: PlateComponent = ({
+  element,
+  children,
+  attributes,
+}) => {
   assertElementType(element, ELEMENT_IFRAME);
 
   return (
-    <DraggableBlock blockKind="media" element={element} slateAttributes={attributes}>
+    <DraggableBlock
+      blockKind="media"
+      element={element}
+      slateAttributes={attributes}
+    >
       <UIIframeEmbed url={element.url}>{children}</UIIframeEmbed>
     </DraggableBlock>
   );

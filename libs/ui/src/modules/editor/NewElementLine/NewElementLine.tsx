@@ -5,7 +5,9 @@ import { Add } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
 
 const relativeWrapper = css({
-  width: '100%', height: '0px', position: 'relative'
+  width: '100%',
+  height: '0px',
+  position: 'relative',
 });
 
 const parentWrapper = css({
@@ -33,18 +35,17 @@ const addElementLine = css({
   zIndex: 10,
 });
 
-const buttonStyles =
-  css(p13Medium, {
-    cursor: 'pointer',
-    display: 'flex',
-    gap: '6px',
-    padding: '7px',
-    borderRadius: '6px',
-    backgroundColor: cssVar('backgroundDefault'),
-    border: `1px solid ${cssVar('backgroundHeavy')}`,
+const buttonStyles = css(p13Medium, {
+  cursor: 'pointer',
+  display: 'flex',
+  gap: '6px',
+  padding: '7px',
+  borderRadius: '6px',
+  backgroundColor: cssVar('backgroundDefault'),
+  border: `1px solid ${cssVar('backgroundHeavy')}`,
 
-    zIndex: 20,
-  });
+  zIndex: 20,
+});
 
 const iconWrapperStyles = css({
   height: '16px',
@@ -53,7 +54,7 @@ const iconWrapperStyles = css({
 
 type NewElementLineProps = {
   onAdd: () => void;
-}
+};
 
 // TODO: move this block, and all other related blocks to the same UI thing.
 export const ADD_NEW_LINE = 'add-new-line';
@@ -63,14 +64,9 @@ export const NewElementLine = ({
 }: NewElementLineProps): ReturnType<FC> => {
   return (
     <div contentEditable={false} className={ADD_NEW_LINE} css={relativeWrapper}>
-      <div
-        css={parentWrapper}
-      >
+      <div css={parentWrapper}>
         <span css={addElementLine} />
-        <button
-          css={buttonStyles}
-          onClick={onAdd}
-        >
+        <button css={buttonStyles} onClick={onAdd}>
           <span css={iconWrapperStyles} data-testid="add-new-line-button">
             <Add />
           </span>

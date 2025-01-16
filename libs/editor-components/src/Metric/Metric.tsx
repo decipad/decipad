@@ -67,9 +67,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const {
-    color: elementColor = 'auto',
-  } = element;
+  const { color: elementColor = 'auto' } = element;
 
   const color = elementColor === 'auto' ? defaultColor : elementColor;
 

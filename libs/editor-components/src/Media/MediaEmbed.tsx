@@ -11,10 +11,7 @@ export const MediaEmbed: PlateComponent = (props) => {
 
   return (
     <BlockErrorBoundary element={props.element}>
-      <UIMediaEmbed
-        readOnly={readOnly}
-        {...props}
-      />
+      <UIMediaEmbed readOnly={readOnly} {...props} />
     </BlockErrorBoundary>
   );
 };

@@ -18,7 +18,11 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
   }
 
   return (
-    <DraggableBlock blockKind="title" element={element} slateAttributes={attributes} >
+    <DraggableBlock
+      blockKind="title"
+      element={element}
+      slateAttributes={attributes}
+    >
       <EditorTitle
         placeholder={
           isElementEmpty(editor, element) && !readOnly

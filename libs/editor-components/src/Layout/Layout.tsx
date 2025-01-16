@@ -1,16 +1,7 @@
-import {
-  Children,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { Children, useCallback, useMemo, useRef, useState } from 'react';
 import { DraggableBlock } from '../block-management';
 import type { PlateComponent } from '@decipad/editor-types';
-import {
-  ELEMENT_LAYOUT,
-  useMyEditorRef,
-} from '@decipad/editor-types';
+import { ELEMENT_LAYOUT, useMyEditorRef } from '@decipad/editor-types';
 import { Layout as UILayout, layoutColumnGap, useMergedRef } from '@decipad/ui';
 import { LayoutColumn } from './LayoutColumn';
 import { useSelected } from 'slate-react';

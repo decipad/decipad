@@ -169,9 +169,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         }
       />
 
-      <div
-        css={tableCaptionSlimStyles}
-      >
+      <div css={tableCaptionSlimStyles}>
         <div
           css={toggleFormulaStyles(
             !!hideFormulas,

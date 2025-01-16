@@ -56,14 +56,7 @@ type ImageComponent = PlateComponent<{
 
 export const ImageElement: ImageComponent = withHOC(
   ResizableProvider,
-  ({
-    readOnly,
-    accept,
-    getAxis,
-    onDrop,
-    className,
-    ...props
-  }) => {
+  ({ readOnly, accept, getAxis, onDrop, className, ...props }) => {
     const { children, element } = props;
     assertElementType(element, ELEMENT_IMAGE);
 

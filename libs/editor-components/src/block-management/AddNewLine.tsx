@@ -1,13 +1,18 @@
 import { MyElement, useMyEditorRef } from '@decipad/editor-types';
 import { NewElementLine } from '@decipad/ui';
-import { findNodePath, getPreviousNode, insertNodes, select } from '@udecode/plate-common';
+import {
+  findNodePath,
+  getPreviousNode,
+  insertNodes,
+  select,
+} from '@udecode/plate-common';
 import { FC, useCallback } from 'react';
 import { insertSameNodeType } from '../utils';
 import { useComputer } from '@decipad/editor-hooks';
 
 type AddNewLineProps = {
   element: MyElement;
-}
+};
 
 // why is this so jank?
 //
@@ -36,7 +41,5 @@ export const AddNewLine: FC<AddNewLineProps> = ({ element }) => {
     select(editor, path);
   }, [element, editor, computer]);
 
-  return (
-    <NewElementLine onAdd={onAdd} />
-  );
+  return <NewElementLine onAdd={onAdd} />;
 };

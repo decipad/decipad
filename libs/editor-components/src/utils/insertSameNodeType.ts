@@ -1,8 +1,18 @@
-import { Computer } from "@decipad/computer-interfaces";
-import { ELEMENT_CODE_LINE, ELEMENT_CODE_LINE_V2, ELEMENT_PARAGRAPH, MyElement, MyElementOrText } from "@decipad/editor-types";
-import { createStructuredCodeLine, generateVarName, getCodeLineSource } from "@decipad/editor-utils";
-import { parseSimpleValue } from "@decipad/remote-computer";
-import { nanoid } from "nanoid";
+import { Computer } from '@decipad/computer-interfaces';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_PARAGRAPH,
+  MyElement,
+  MyElementOrText,
+} from '@decipad/editor-types';
+import {
+  createStructuredCodeLine,
+  generateVarName,
+  getCodeLineSource,
+} from '@decipad/editor-utils';
+import { parseSimpleValue } from '@decipad/remote-computer';
+import { nanoid } from 'nanoid';
 
 const PLACEHOLDERS = {
   input: '100$',

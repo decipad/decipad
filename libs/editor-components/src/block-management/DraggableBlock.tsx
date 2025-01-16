@@ -1,16 +1,10 @@
 import type { MyElement } from '@decipad/editor-types';
-import {
-  alwaysWritableElementTypes,
-} from '@decipad/editor-types';
+import { alwaysWritableElementTypes } from '@decipad/editor-types';
 import {
   dndPreviewActions,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import {
-  BlockAnnotations,
-  EditorBlock,
-  useMergedRef,
-} from '@decipad/ui';
+import { BlockAnnotations, EditorBlock, useMergedRef } from '@decipad/ui';
 import type { ComponentProps, FC, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -28,7 +22,11 @@ type DraggableBlockProps = {
   readonly children: ReactNode;
 } & Pick<
   ComponentProps<typeof EditorBlock>,
-  'blockKind' | 'fullWidth' | 'fullHeight' | 'slateAttributes' | 'layoutDirection'
+  | 'blockKind'
+  | 'fullWidth'
+  | 'fullHeight'
+  | 'slateAttributes'
+  | 'layoutDirection'
 >;
 
 export const DraggableBlock: FC<DraggableBlockProps> = ({
@@ -56,7 +54,6 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
       dndPreviewActions.draggingId('');
     }
   }, [isDragging]);
-
 
   const [, setBlockHighlighted] = useState(false);
 
@@ -95,9 +92,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
             fullHeight={fullHeight}
           />
         }
-        ContextualActions={
-          <ContextualActions element={element} />
-        }
+        ContextualActions={<ContextualActions element={element} />}
       >
         <BlockSelectable element={element}>
           {/* TODO: use the hooks instead of the component. */}

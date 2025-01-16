@@ -20,10 +20,7 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  getCodeLineSource,
-} from '@decipad/editor-utils';
+import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
 import {
   useInsideLayoutContext,
   useIsEditorReadOnly,
@@ -124,10 +121,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          variableName,
-          result: lineResult?.result as any,
-        }),
+            element,
+            variableName,
+            result: lineResult?.result as any,
+          }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
@@ -252,10 +249,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          variableName,
-          result: lineResult?.result as any,
-        }),
+            element,
+            variableName,
+            result: lineResult?.result as any,
+          }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 

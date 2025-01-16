@@ -9,7 +9,5 @@ export const Image: PlateComponent = (props) => {
   assertElementType(element, ELEMENT_IMAGE);
   const readOnly = useIsEditorReadOnly();
 
-  return (
-    <UIImage readOnly={readOnly} {...props} />
-  );
+  return <UIImage readOnly={readOnly} {...props} />;
 };
