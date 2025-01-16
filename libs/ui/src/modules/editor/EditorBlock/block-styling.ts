@@ -64,7 +64,7 @@ const spacingStyles = css({
 
   // Tables
   '&[data-type$=Table]': {
-    rowGap: '40px',
+    paddingTop: '20px',
 
     gridColumn: 'span 5',
     width: '100%',
@@ -155,6 +155,12 @@ const gridOrderingStyles = css({
   // TODO: extract out
   [`> div.add-new-line`]: {
     gridColumn: '2 / span 1',
+  },
+
+  '&[data-fullwidth=true]': {
+    [`> div.add-new-line`]: {
+      gridColumn: '3 / span 1',
+    },
   },
 });
 
