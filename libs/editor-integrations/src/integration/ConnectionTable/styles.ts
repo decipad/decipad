@@ -1,4 +1,4 @@
-import { cssVar, p13Medium, p14Medium, table } from '@decipad/ui';
+import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';

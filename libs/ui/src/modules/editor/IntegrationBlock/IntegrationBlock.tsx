@@ -2,7 +2,6 @@
 import { MarkType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import type { Result } from '@decipad/language-interfaces';
-import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
 import { SegmentButtons, TextAndIconButton } from '../../../shared';

@@ -281,7 +281,6 @@ export const IntegrationBlock: PlateComponent = ({
               formulaColumns={columnFormulas}
               onChangeFormulaName={renameFormula}
               onDeleteFormula={deleteFormula}
-              fullWidth
               isReadOnly={readOnly}
             />
           ) : (
