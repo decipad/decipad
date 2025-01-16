@@ -78,6 +78,10 @@ const spacingStyles = css({
 
     // TODO: extract this out.
 
+    '> div.add-new-line': {
+      gridColumn: '3 / span 1',
+    },
+
     // Refers to this components div
     [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
       display: 'contents',
@@ -87,12 +91,12 @@ const spacingStyles = css({
       display: 'contents',
     },
 
-    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}`]: {
+    [`> div.${DRAG_HANDLE_CLASS}`]: {
       gridColumn: 2,
     },
 
-    [`div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]: {
-      order: 2,
+    [`div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+      gridColumn: 4,
     },
   },
 
@@ -106,14 +110,14 @@ const spacingStyles = css({
 });
 
 const hoverOpacityStyles = css({
-  [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
+  [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
   {
     transition: 'opacity ease-in-out 0.2s',
     opacity: 0,
   },
 
   ':hover': {
-    [`> div:nth-of-type(1).${DRAG_HANDLE_CLASS}, div:nth-of-type(3).${BLOCK_CONTEXTUAL_ACTIONS}`]:
+    [`> div.${DRAG_HANDLE_CLASS}, div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
     {
       opacity: 1,
     },
