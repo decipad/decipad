@@ -1,6 +1,5 @@
 import {
   getNodeString,
-  getPreviousNode,
   insertNodes,
   removeNodes,
   setNodes,
@@ -17,7 +16,6 @@ import {
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
   MarkType,
-  MyElement,
   PlateComponent,
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
@@ -27,7 +25,7 @@ import {
   ImportElementSourcePretty,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import {
   useIsEditorReadOnly,
   useNotebookMetaData,
@@ -65,7 +63,6 @@ export const IntegrationBlock: PlateComponent = ({
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
-  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
@@ -107,16 +104,16 @@ export const IntegrationBlock: PlateComponent = ({
   const actionButtons: ComponentProps<
     typeof UIIntegrationBlock
   >['actionButtons'] = [
-    {
-      type: 'button',
-      text: 'Edit',
-      onClick: () => {
-        setSidebar({ type: 'integrations', blockId: element.id });
+      {
+        type: 'button',
+        text: 'Edit',
+        onClick: () => {
+          setSidebar({ type: 'integrations', blockId: element.id });
+        },
       },
-    },
-    ...(!canBePlotted(result)
-      ? []
-      : [
+      ...(!canBePlotted(result)
+        ? []
+        : [
           {
             type: 'button' as const,
             text: 'Pivot view',
@@ -128,7 +125,7 @@ export const IntegrationBlock: PlateComponent = ({
             onClick: onAddChartViewButtonPress,
           },
         ]),
-  ];
+    ];
 
   const track = useClientEvents();
   const { queries } = useResourceUsage();
@@ -224,7 +221,6 @@ export const IntegrationBlock: PlateComponent = ({
     <DraggableBlock
       element={element}
       blockKind="live"
-      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
       slateAttributes={attributes}
     >
       <UIIntegrationBlock
@@ -232,11 +228,11 @@ export const IntegrationBlock: PlateComponent = ({
         meta={
           element.timeOfLastRun
             ? [
-                {
-                  label: 'Last run',
-                  value: lastRunFmt ?? element.timeOfLastRun,
-                },
-              ]
+              {
+                label: 'Last run',
+                value: lastRunFmt ?? element.timeOfLastRun,
+              },
+            ]
             : []
         }
         text={ImportElementSourcePretty[integrationTypeText]}

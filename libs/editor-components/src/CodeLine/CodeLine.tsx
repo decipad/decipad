@@ -98,9 +98,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            result: lineResult as Result.Result,
-          }),
+          element,
+          result: lineResult as Result.Result,
+        }),
     [editor, element, isReadOnly, lineResult]
   );
 
@@ -112,7 +112,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     <DraggableBlock
       blockKind="codeLine"
       element={element}
-      hasPreviousSibling={siblingCodeLines?.hasPrevious}
       slateAttributes={attributes}
     >
       <UICodeLine

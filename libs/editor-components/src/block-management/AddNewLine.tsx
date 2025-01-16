@@ -1,8 +1,12 @@
-import { blockAlignment, NewElementLine } from '@decipad/ui';
-import { FC } from 'react';
+import { MyElement, useMyEditorRef } from '@decipad/editor-types';
+import { NewElementLine } from '@decipad/ui';
+import { findNodePath, getPreviousNode, insertNodes, select } from '@udecode/plate-common';
+import { FC, useCallback } from 'react';
+import { insertSameNodeType } from '../utils';
+import { useComputer } from '@decipad/editor-hooks';
 
 type AddNewLineProps = {
-  blockKind: keyof typeof blockAlignment;
+  element: MyElement;
 }
 
 // why is this so jank?
@@ -11,8 +15,28 @@ type AddNewLineProps = {
 // and therefore will let the user just click things.
 //
 // No good. But setting height to 0 is somewhat better I guess.
-export const AddNewLine: FC<AddNewLineProps> = ({ blockKind }) => {
+export const AddNewLine: FC<AddNewLineProps> = ({ element }) => {
+  const editor = useMyEditorRef();
+  const computer = useComputer();
+
+  const onAdd = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path == null) return;
+
+    const entry = getPreviousNode(editor, {
+      at: path,
+    });
+
+    const [prevNode] = entry ?? [];
+
+    insertNodes(editor, [insertSameNodeType(prevNode as MyElement, computer)], {
+      at: path,
+    });
+
+    select(editor, path);
+  }, [element, editor, computer]);
+
   return (
-    <NewElementLine blockKind={blockKind} onAdd={() => { }} />
+    <NewElementLine onAdd={onAdd} />
   );
 };

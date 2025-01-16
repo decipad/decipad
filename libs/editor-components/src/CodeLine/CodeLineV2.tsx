@@ -10,7 +10,6 @@ import {
 } from '@decipad/editor-hooks';
 import type {
   CodeLineV2Element,
-  MyElement,
   PlateComponent,
   StructuredVarnameElement,
 } from '@decipad/editor-types';
@@ -24,7 +23,6 @@ import {
 import {
   assertElementType,
   getCodeLineSource,
-  isStructuredElement,
 } from '@decipad/editor-utils';
 import {
   useInsideLayoutContext,
@@ -47,7 +45,6 @@ import { css } from '@emotion/react';
 import {
   findNodePath,
   getNodeString,
-  getPreviousNode,
   insertText,
   isElement,
   useElement,
@@ -127,10 +124,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            variableName,
-            result: lineResult?.result as any,
-          }),
+          element,
+          variableName,
+          result: lineResult?.result as any,
+        }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 
@@ -140,8 +137,6 @@ export const CodeLineV2: PlateComponent = ({
   }
 
   const path = findNodePath(editor, element);
-  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-
   const setShowResult = usePathMutatorCallback<CodeLineV2Element, 'showResult'>(
     editor,
     path,
@@ -171,8 +166,6 @@ export const CodeLineV2: PlateComponent = ({
       blockKind="structured"
       element={element}
       slateAttributes={attributes}
-      isCentered={true}
-      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
       <CodeLineStructured
         highlight={selected}
@@ -259,10 +252,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            variableName,
-            result: lineResult?.result as any,
-          }),
+          element,
+          variableName,
+          result: lineResult?.result as any,
+        }),
     [editor, element, variableName, isReadOnly, lineResult]
   );
 

@@ -57,16 +57,16 @@ const codeLineStyles = (
   css({
     ...(variant === 'standalone'
       ? {
-          borderTop: `1px solid ${cssVar('borderSubdued')}`,
-          borderLeft: `1px solid ${cssVar('borderSubdued')}`,
-          borderRight: `1px solid ${cssVar('borderSubdued')}`,
+        borderTop: `1px solid ${cssVar('borderSubdued')}`,
+        borderLeft: `1px solid ${cssVar('borderSubdued')}`,
+        borderRight: `1px solid ${cssVar('borderSubdued')}`,
 
-          backgroundColor: cssVar('backgroundMain'),
-          padding: '6px 10px',
-        }
+        backgroundColor: cssVar('backgroundMain'),
+        padding: '6px 10px',
+      }
       : {
-          padding: '6px 8px',
-        }),
+        padding: '6px 8px',
+      }),
 
     // Think this couldn't be done with CSS since one cannot query the next element to influence
     // the current one, as it would be needed for the effect given by `hasNext`.
@@ -75,33 +75,33 @@ const codeLineStyles = (
       : {}),
     ...(!hasNext
       ? {
-          borderBottomLeftRadius: '10px',
-          borderBottomRightRadius: '10px',
-        }
+        borderBottomLeftRadius: '10px',
+        borderBottomRightRadius: '10px',
+      }
       : {}),
     ...(!hasNext && variant === 'standalone'
       ? {
-          borderBottom: `1px solid ${cssVar('borderSubdued')}`,
-        }
+        borderBottom: `1px solid ${cssVar('borderSubdued')}`,
+      }
       : {}),
     position: 'relative',
 
     ...(variant === 'standalone'
       ? {
-          display: 'grid',
-          // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
-          gridTemplate: `
+        display: 'grid',
+        // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
+        gridTemplate: `
   "code            inline-res  " 1fr
   "expanded-res    expanded-res" auto
   /minmax(0, 100%) 1fr
 `,
-        }
+      }
       : {
-          display: 'grid',
-          gridGap: '0 16px',
-          gridTemplateAreas: `"code inline-res"`,
-          gridTemplateColumns: 'minmax(0, 90%) 1fr',
-        }),
+        display: 'grid',
+        gridGap: '0 16px',
+        gridTemplateAreas: `"code inline-res"`,
+        gridTemplateColumns: 'minmax(0, 90%) 1fr',
+      }),
   });
 
 const inlineStyles = (insideLayout: boolean) =>
@@ -295,7 +295,7 @@ export const CodeLine: FC<CodeLineProps> = ({
           css={[
             inlineStyles(insideLayout),
             (onDragStartInlineResult || onDragStartCell || onClickedResult) &&
-              canGrabStyles,
+            canGrabStyles,
             grabbing && grabbingStyles,
           ]}
           contentEditable={false}
