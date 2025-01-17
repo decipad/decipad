@@ -12,10 +12,10 @@ export type EditorBlockProps = {
   children: ReactNode;
   isHidden?: boolean;
   fullWidth?: boolean;
-  fullHeight?: boolean;
   elementId?: string;
 
   isReadOnly: boolean;
+  isSelected?: boolean;
 
   'data-testId'?: string;
 
@@ -25,8 +25,6 @@ export type EditorBlockProps = {
 
   blockRef?: Ref<HTMLDivElement>;
   previewHtmlRef?: Ref<HTMLDivElement>;
-
-  // Refactored from UI Draggable Block
 
   AddNewLine: ReactNode;
   DragHandle: ReactNode;
@@ -38,13 +36,14 @@ export const EditorBlock: FC<EditorBlockProps> = ({
   children,
   isHidden,
   fullWidth,
-  fullHeight,
   elementId,
   'data-testId': dataTestId,
   layoutDirection,
   contentEditable,
   slateAttributes,
   isReadOnly,
+
+  isSelected = false,
 
   blockRef,
   previewHtmlRef,
@@ -77,9 +76,9 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         data-readonly={isReadOnly}
         data-hidden={isHidden}
         data-fullwidth={fullWidth}
-        data-fullheight={fullHeight}
         data-type={blockKind}
         data-layout={layoutDirection}
+        data-selected={isSelected}
         css={editableEditorBlock}
         ref={blockRef ?? slateAttributes?.ref}
       >
@@ -102,7 +101,6 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         data-readonly={isReadOnly}
         data-hidden={isHidden}
         data-fullwidth={fullWidth}
-        data-fullheight={fullHeight}
         data-type={blockKind}
         data-layout={layoutDirection}
         css={readOnlyEditorBlock}

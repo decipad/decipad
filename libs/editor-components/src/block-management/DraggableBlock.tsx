@@ -16,6 +16,7 @@ import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { DragHandle } from './DragHandle';
 import { AddNewLine } from './AddNewLine';
 import { ContextualActions } from './ContextualActions';
+import { blockSelectionStore, useBlockSelectableState } from '@udecode/plate-selection';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -24,7 +25,6 @@ type DraggableBlockProps = {
   ComponentProps<typeof EditorBlock>,
   | 'blockKind'
   | 'fullWidth'
-  | 'fullHeight'
   | 'slateAttributes'
   | 'layoutDirection'
 >;
@@ -32,9 +32,8 @@ type DraggableBlockProps = {
 export const DraggableBlock: FC<DraggableBlockProps> = ({
   children,
   element,
-  fullWidth = false,
-  fullHeight = false,
   blockKind,
+  fullWidth,
   slateAttributes,
   layoutDirection = 'rows',
 }) => {
@@ -59,6 +58,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
 
   const isBeingDragged = isDragging || draggingIds.has(element.id);
 
+  const isSelected = Boolean(blockSelectionStore.use.isSelected(element.id));
+
   return (
     <BlockErrorBoundary element={element}>
       {isBeingDragged && (
@@ -72,6 +73,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
 
       <EditorBlock
         isReadOnly={readOnly}
+        isSelected={isSelected}
         contentEditable={
           !readOnly || alwaysWritableElementTypes.includes(element.type)
         }
@@ -79,7 +81,6 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         elementId={element.id}
         isHidden={element.isHidden}
         fullWidth={fullWidth}
-        fullHeight={fullHeight}
         slateAttributes={slateAttributes}
         layoutDirection={layoutDirection}
         blockRef={ref}
@@ -89,15 +90,11 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
           <DragHandle
             element={element}
             dragSource={dragRef}
-            fullHeight={fullHeight}
           />
         }
         ContextualActions={<ContextualActions element={element} />}
       >
-        <BlockSelectable element={element}>
-          {/* TODO: use the hooks instead of the component. */}
-          {children}
-        </BlockSelectable>
+        {children}
         {document.getElementById('annotations-container') &&
           createPortal(
             <BlockAnnotations
