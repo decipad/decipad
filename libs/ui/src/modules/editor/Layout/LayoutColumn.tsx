@@ -24,12 +24,7 @@ const itemStyles = css({
 
   '> div:nth-of-type(1)': {
     display: 'grid',
-    gridTemplateColumns: '40px auto',
-
-    // JANK. TODO, REMOVE THIS AND FIND A BETTER WAY.
-    '> div:nth-of-type(1)': {
-      paddingRight: '0px',
-    },
+    gridTemplateColumns: 'auto',
   },
 
   border: 'solid 1px transparent',
@@ -129,13 +124,13 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
-        transparencyHex(Malibu.hex, 0.16),
-        transparencyHex(Malibu.hex, 0.3)
-      )
+      transparencyHex(Malibu.hex, 0.16),
+      transparencyHex(Malibu.hex, 0.3)
+    )
     : droppablePatternStyles(
-        transparencyHex(Catskill.hex, 0.08),
-        transparencyHex(Catskill.hex, 0.2)
-      );
+      transparencyHex(Catskill.hex, 0.08),
+      transparencyHex(Catskill.hex, 0.2)
+    );
 
   const onPointerDown = (downEvent: React.PointerEvent) => {
     downEvent.preventDefault();

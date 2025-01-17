@@ -146,7 +146,6 @@ const withMultipleSelectionAction = (
 type DragHandleProps = {
   element: MyElement;
 
-  fullHeight?: boolean;
   dragSource?: ConnectDragSource;
 };
 
@@ -570,16 +569,17 @@ const DragHandleButton = ({ element, isMenuOpen }: DragHandleButtonProps) => {
 
 export const DragHandle = ({
   element,
-  fullHeight = false,
   dragSource,
 }: DragHandleProps) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const isInsideLayout = useInsideLayoutContext();
 
   return (
     <BlockDragHandle
       MainButton={<DragHandleButton element={element} isMenuOpen={isOpen} />}
       LeftButton={<PlusButton element={element} />}
-      insideLayout={fullHeight}
+      insideLayout={isInsideLayout}
       menuOpen={isOpen}
       onChangeMenuOpen={setIsOpen}
       dragSource={dragSource}

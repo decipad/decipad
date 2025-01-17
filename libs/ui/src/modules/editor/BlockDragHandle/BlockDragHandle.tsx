@@ -12,6 +12,12 @@ const gridStyles = css(hideOnPrint, {
   display: 'flex',
   justifyContent: 'end',
   alignItems: 'center',
+
+  '&[data-layout=true]': {
+    position: 'absolute',
+    top: '4px',
+    left: '4px',
+  },
 });
 
 const handleButtonStyle = css({
@@ -94,7 +100,7 @@ export const BlockDragHandle = ({
 
   MainButton,
   LeftButton,
-  insideLayout = false,
+  insideLayout = true,
 
   onChangeMenuOpen = noop,
 
@@ -124,6 +130,7 @@ export const BlockDragHandle = ({
         css={gridStyles}
         className={DRAG_HANDLE_CLASS}
         contentEditable={false}
+        data-layout={insideLayout}
       >
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
@@ -137,6 +144,7 @@ export const BlockDragHandle = ({
               onClick={() => onChangeMenuOpen(!menuOpen)}
               css={handleStyle}
               tabIndex={-1}
+              data-layout={insideLayout}
             >
               {MainButton}
             </button>
@@ -159,6 +167,7 @@ export const BlockDragHandle = ({
         css={gridStyles}
         className={DRAG_HANDLE_CLASS}
         contentEditable={false}
+        data-layout={insideLayout}
       >
         {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 

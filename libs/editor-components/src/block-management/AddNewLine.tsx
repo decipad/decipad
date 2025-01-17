@@ -9,18 +9,13 @@ import {
 import { FC, useCallback } from 'react';
 import { insertSameNodeType } from '../utils';
 import { useComputer } from '@decipad/editor-hooks';
+import { useInsideLayoutContext } from '@decipad/react-contexts';
 
 type AddNewLineProps = {
   element: MyElement;
 };
 
-// why is this so jank?
-//
-// Content editable will make the cursor appear on the top level of the slate editor,
-// and therefore will let the user just click things.
-//
-// No good. But setting height to 0 is somewhat better I guess.
-export const AddNewLine: FC<AddNewLineProps> = ({ element }) => {
+export const ConcreteAddNewLine: FC<AddNewLineProps> = ({ element }) => {
   const editor = useMyEditorRef();
   const computer = useComputer();
 
@@ -43,3 +38,13 @@ export const AddNewLine: FC<AddNewLineProps> = ({ element }) => {
 
   return <NewElementLine onAdd={onAdd} />;
 };
+
+export const AddNewLine: FC<AddNewLineProps> = (props) => {
+  const isInsideLayout = useInsideLayoutContext();
+
+  if (isInsideLayout) {
+    return null;
+  }
+
+  return <ConcreteAddNewLine {...props} />
+}
