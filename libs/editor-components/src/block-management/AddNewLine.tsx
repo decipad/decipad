@@ -46,5 +46,5 @@ export const AddNewLine: FC<AddNewLineProps> = (props) => {
     return null;
   }
 
-  return <ConcreteAddNewLine {...props} />
-}
+  return <ConcreteAddNewLine {...props} />;
+};

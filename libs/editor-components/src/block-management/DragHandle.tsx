@@ -567,10 +567,7 @@ const DragHandleButton = ({ element, isMenuOpen }: DragHandleButtonProps) => {
   }
 };
 
-export const DragHandle = ({
-  element,
-  dragSource,
-}: DragHandleProps) => {
+export const DragHandle = ({ element, dragSource }: DragHandleProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const isInsideLayout = useInsideLayoutContext();

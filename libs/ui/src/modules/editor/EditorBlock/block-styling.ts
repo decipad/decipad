@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p16Regular } from 'libs/ui/src/primitives';
+import { componentCssVars, p16Regular } from 'libs/ui/src/primitives';
 import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
 import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
@@ -124,9 +124,9 @@ const gridCommonStyles = css({
   gridColumn: '2 / span 3',
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-  {
-    gridRow: '2',
-  },
+    {
+      gridRow: '2',
+    },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',
@@ -175,7 +175,7 @@ const selectedStyles = css({
       backgroundColor: componentCssVars('SelectedBlockColor'),
     },
   },
-})
+});
 
 const hiddenStyles = css({
   '&[data-hidden="true"]': hideOnPrint,
@@ -187,7 +187,7 @@ const commonStyles = css(
   spacingStyles,
   hoverOpacityStyles,
   gridCommonStyles,
-  selectedStyles,
+  selectedStyles
 );
 
 export const editableEditorBlock = css(commonStyles, gridOrderingStyles);

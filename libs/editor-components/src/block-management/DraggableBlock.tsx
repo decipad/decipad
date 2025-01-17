@@ -10,23 +10,19 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
-import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd } from '../utils/useDnd';
 import { DraggableBlockOverlay } from './DraggableBlockOverlay';
 import { DragHandle } from './DragHandle';
 import { AddNewLine } from './AddNewLine';
 import { ContextualActions } from './ContextualActions';
-import { blockSelectionStore, useBlockSelectableState } from '@udecode/plate-selection';
+import { blockSelectionStore } from '@udecode/plate-selection';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
 } & Pick<
   ComponentProps<typeof EditorBlock>,
-  | 'blockKind'
-  | 'fullWidth'
-  | 'slateAttributes'
-  | 'layoutDirection'
+  'blockKind' | 'fullWidth' | 'slateAttributes' | 'layoutDirection'
 >;
 
 export const DraggableBlock: FC<DraggableBlockProps> = ({
@@ -86,12 +82,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         blockRef={ref}
         previewHtmlRef={previewHtmlRef}
         AddNewLine={<AddNewLine element={element} />}
-        DragHandle={
-          <DragHandle
-            element={element}
-            dragSource={dragRef}
-          />
-        }
+        DragHandle={<DragHandle element={element} dragSource={dragRef} />}
         ContextualActions={<ContextualActions element={element} />}
       >
         {children}

@@ -75,7 +75,6 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      fullHeight={insideLayout}
       slateAttributes={attributes}
     >
       <UIMetric
