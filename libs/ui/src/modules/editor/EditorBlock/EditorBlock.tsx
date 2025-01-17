@@ -6,6 +6,7 @@ import {
   editableEditorBlock,
   readOnlyEditorBlock,
 } from './block-styling';
+import { useMergedRef } from 'libs/ui/src/hooks';
 
 export type EditorBlockProps = {
   blockKind: keyof typeof blockAlignment;
@@ -69,6 +70,8 @@ export const EditorBlock: FC<EditorBlockProps> = ({
     return null;
   }
 
+  const mergedRef = useMergedRef(previewHtmlRef, blockRef ?? slateAttributes?.ref);
+
   if (!isReadOnly) {
     return (
       <div
@@ -80,12 +83,11 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         data-layout={layoutDirection}
         data-selected={isSelected}
         css={editableEditorBlock}
-        ref={blockRef ?? slateAttributes?.ref}
+        ref={mergedRef}
       >
         {AddNewLine}
         {DragHandle}
         <div
-          ref={previewHtmlRef}
           className={DRAGGABLE_BLOCK_DIV}
           data-draggable-inside
         >
