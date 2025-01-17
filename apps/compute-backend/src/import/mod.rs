@@ -63,12 +63,23 @@ pub trait Import {
     fn import(&self, from: &Self::From, options: &ImportOptions) -> ImportResult;
 }
 
+// TODO: should locale be based on country or the concrete things it affects in date parsing? (e.g
+// m/d/y vs d/m/y)
+// if it's country, we'd have to get hundreds of countries supported, even if most of them have the
+// same effect on date parsing
+#[derive(Clone, Serialize, Deserialize, Tsify)]
+pub enum Locale {
+    US,
+    UK,
+}
+
 #[suppress_derive_case_warnings]
 #[derive(Clone, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 pub struct ImportOptions {
     #[tsify(type = "Record<string, DeciType | undefined> | undefined")]
     pub column_types: Option<HashMap<String, DeciType>>,
+    pub locale: Option<Locale>,
 }
 
 #[wasm_bindgen]
