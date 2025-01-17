@@ -25,10 +25,5 @@ const editorLayoutStyles = css({
     flexDirection: 'column',
 
     position: 'relative',
-
-    pointerEvents: 'none',
-    '> *': {
-      pointerEvents: 'auto',
-    },
   },
 });
