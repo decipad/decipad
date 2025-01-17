@@ -3,6 +3,7 @@ import { RefObject, useEffect, useRef } from 'react';
 import { DragHandle } from '../../../icons';
 import { handleStyle } from '../BlockDragHandle/BlockDragHandle';
 import type { XYCoord } from 'react-dnd';
+import { css } from '@emotion/react';
 
 export interface DraggableBlockOverlayProps {
   previewHtmlRef: RefObject<HTMLDivElement>;
@@ -43,15 +44,7 @@ export const DraggableBlockOverlay = ({
 
   return (
     <div
-      css={{
-        position: 'fixed',
-        pointerEvents: 'none',
-        zIndex: 2000,
-        left: 0,
-        top: 0,
-        width: '100%',
-        height: '100%',
-      }}
+      css={wrapperStyles}
     >
       <div
         // https://emotion.sh/docs/best-practices#use-the-style-prop-for-dynamic-styles
@@ -60,22 +53,11 @@ export const DraggableBlockOverlay = ({
         }}
       >
         <div
-          css={{
-            display: 'flex',
-            alignItems: 'start',
-            gap: 16,
-            transform: 'rotate(1deg)',
-            transformOrigin: '0 0',
-          }}
+          css={innerStyles}
         >
           <div
-            css={[
-              handleStyle,
-              {
-                marginTop: 'calc((1.5rem - 1.125rem) / 2)',
-                visibility: showDragHandle ? 'visible' : 'hidden',
-              },
-            ]}
+            css={handleStyles}
+            data-visible={showDragHandle}
           >
             <DragHandle />
           </div>
@@ -92,3 +74,29 @@ export const DraggableBlockOverlay = ({
     </div>
   );
 };
+
+const wrapperStyles = css({
+  position: 'fixed',
+  pointerEvents: 'none',
+  zIndex: 2000,
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: '100%',
+})
+
+const innerStyles = css({
+  display: 'flex',
+  alignItems: 'start',
+  gap: 16,
+  transform: 'rotate(1deg)',
+  transformOrigin: '0 0',
+})
+
+const handleStyles = css(handleStyle, {
+  marginTop: 'calc((1.5rem - 1.125rem) / 2)',
+  visibility: 'hidden',
+  '&[data-visible=true]': {
+    visibility: 'visible',
+  }
+})
