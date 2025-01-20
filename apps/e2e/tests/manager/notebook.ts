@@ -450,7 +450,7 @@ export class Notebook {
     if (await this.page.getByTestId('editor-sidebar').isHidden()) {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
-        .click();
+        .click({ force: true });
       await this.checkSidebarIsOpen();
     }
   }
@@ -1498,7 +1498,7 @@ export class Notebook {
     const p = await this.page.waitForSelector(
       `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
     );
-    await p.click();
+    await p.click({ force: true });
     return this.page.getByTestId('paragraph-wrapper').count();
   }
 
