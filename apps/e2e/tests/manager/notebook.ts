@@ -799,7 +799,7 @@ export class Notebook {
 
     if (name) {
       await this.page
-        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .locator('[data-testid="widget-caption"] >> text=/Date/')
         .last()
         .dblclick();
 
@@ -1178,30 +1178,35 @@ export class Notebook {
 
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
 
-    if (option.varName != null) {
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await this.page.waitForTimeout(Timeouts.tableDelay);
-      await this.page.getByPlaceholder('Name of your integration').click();
-      await this.page.keyboard.press(
-        os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
-        { delay: Timeouts.typing }
-      );
-      await this.page.keyboard.press('Backspace', { delay: Timeouts.typing });
-      await this.page.keyboard.type(option.varName, { delay: 100 });
-    }
-
     if (option.firstRowHeader != null && !option.firstRowHeader) {
-      await this.page.getByTestId('toggle-cell-editor').click();
-
+      await this.page.getByText('Use first row as header').click();
+      await expect(
+        this.page.getByText('Integration loaded successfully!').first()
+      ).toBeVisible();
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(5_000);
+      await expect(this.page.getByText('A', { exact: true })).toBeVisible();
     }
 
     // A request is made before creating the integration. Which has to be waited for
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(2_000);
     await this.page.getByTestId('integration-modal-continue').click();
+
+    // rename table
+    if (option.varName != null) {
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(2_000);
+      await this.page
+        .getByTestId('live-code-name')
+        .getByText(/Table/)
+        .last()
+        .fill(option.varName);
+      await expect(
+        this.page.getByTestId('live-code-name').getByText(option.varName)
+      ).toBeVisible();
+    }
   }
 
   /**
@@ -1267,7 +1272,7 @@ export class Notebook {
     await this.addBlock('toggle');
 
     await this.page
-      .locator('[data-testid="widget-caption"] >> text=/Input/')
+      .locator('[data-testid="widget-caption"] >> text=/Toggle/')
       .last()
       .dblclick();
 
@@ -1297,12 +1302,12 @@ export class Notebook {
     await this.page.waitForTimeout(Timeouts.typing);
     await this.page.keyboard.press('Tab');
     if (formulaExpression) {
-      await this.page.keyboard.type(formulaExpression);
+      await this.page.keyboard.type(formulaExpression, { delay: 100 });
     }
     await this.formulaBlock.last().click();
     await this.formulaBlock.last().dblclick();
     if (variableName) {
-      await this.page.keyboard.type(variableName);
+      await this.page.keyboard.type(variableName, { delay: 100 });
     }
   }
 

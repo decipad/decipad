@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { type Result } from '@decipad/language-interfaces';
@@ -14,9 +15,10 @@ interface UseDataViewLayoutDataProps {
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
   filters: Array<DataViewFilter | undefined>;
-  expandedGroups: string[] | undefined;
+  expandedGroups: string[] | boolean | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
+  deps?: string;
 }
 
 export const useDataViewLayoutData = ({

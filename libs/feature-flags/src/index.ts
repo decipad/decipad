@@ -35,6 +35,9 @@ export const availableFlags = [
   'INTEGRATION_FILTERS',
 
   'DATA_LAKE',
+  'INTEGRATION_FORMULAS',
+
+  'TIME_SERIES_BLOCK',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

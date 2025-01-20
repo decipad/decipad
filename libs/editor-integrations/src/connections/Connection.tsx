@@ -1,15 +1,14 @@
+import { createPortal } from 'react-dom';
 import type { FC } from 'react';
+import { Logs } from '@decipad/ui';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import type { ConnectionProps } from './types';
-
 import { CodeConnection } from './code';
 import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
 import { DataLakeConnection } from './datalake';
-import { Logs, Input } from '@decipad/ui';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { createPortal } from 'react-dom';
 
 const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
   switch (props.connectionType) {
@@ -68,18 +67,6 @@ const ConnectionSidebar: FC<ConnectionProps> = (props) => {
 export const Connection: FC<ConnectionProps> = (props) => {
   return (
     <>
-      {props.type === 'create' && (
-        <Input
-          variant="small"
-          label="Integration Name"
-          placeholder="Name of your integration"
-          pattern="\S*" // no whitespace
-          required
-          title="Required (no whitespace)"
-          value={props.varName}
-          onChangeValue={props.onChangeVarName}
-        />
-      )}
       <ConnectionSidebar {...props} />
       <ConnectionDataDrawerPortal {...props} />
     </>

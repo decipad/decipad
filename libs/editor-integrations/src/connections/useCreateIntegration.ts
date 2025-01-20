@@ -21,8 +21,10 @@ import {
   CodeRunner,
   GSheetRunner,
   RunnerFactoryParams,
+  pushIntegrationFormulasWithName,
   useRunner,
 } from '@decipad/notebook-tabs';
+import { getBlockFormulas } from '../utils';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -131,7 +133,23 @@ export const useConcreteIntegration = (
       .finally(() => {
         logSub?.unsubscribe();
       });
-  }, [queries, runner, toast, externalData, computer]);
+
+    if (props.integrationBlock != null) {
+      await pushIntegrationFormulasWithName(
+        [notebookId, computer, props.integrationBlock],
+        varName
+      );
+    }
+  }, [
+    notebookId,
+    queries,
+    runner,
+    toast,
+    externalData,
+    computer,
+    props.integrationBlock,
+    varName,
+  ]);
 
   useEffect(() => {
     const name = varName.trim();
@@ -151,30 +169,43 @@ export const useConcreteIntegration = (
   }, [run, existingDataset, runner]);
 
   useEffect(() => {
-    if (type === 'edit') {
-      //
-      // Delete the hidden type from the types.
-      // Because on edit we want to show the user the columns that they hid.
-      //
-
-      const types: TypeMap = {};
-      for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
-      )) {
-        types[k] = { ...v, isHidden: false };
-      }
-
-      runner.setTypes(types);
-      (async () => {
-        try {
-          await runner.import(computer);
-        } catch (err) {
-          console.error('error importing:', err);
-          toast.error(`Error importing integration: ${(err as Error).message}`);
-        }
-      })();
+    if (type !== 'edit') {
+      return;
     }
-  }, [type, runner, props.integrationBlock, computer, toast]);
+
+    //
+    // Delete the hidden type from the types.
+    // Because on edit we want to show the user the columns that they hid.
+    //
+
+    const types: TypeMap = {};
+    for (const [k, v] of Object.entries(props.integrationBlock.typeMappings)) {
+      types[k] = { ...v, isHidden: false };
+    }
+
+    runner.setTypes(types);
+    (async () => {
+      try {
+        await runner.import(computer);
+        await pushIntegrationFormulasWithName(
+          [notebookId, computer, props.integrationBlock],
+          varName
+        );
+        onExecute((logs) => [...logs, { status: 'success', ok: true }]);
+      } catch (err) {
+        console.error('error importing:', err);
+        toast.error(`Error importing integration: ${(err as Error).message}`);
+      }
+    })();
+  }, [
+    type,
+    runner,
+    props.integrationBlock,
+    computer,
+    toast,
+    notebookId,
+    varName,
+  ]);
 
   //
   // If we are creating an integration and the user decides to
@@ -274,6 +305,8 @@ export const useConcreteIntegration = (
     info,
     onExecute,
     onChangeVarName: setVarName,
+
+    formulaColumns: getBlockFormulas(props.integrationBlock),
 
     onChangeColumnName(originalColumnName, desiredColumnName) {
       runner.renameColumn(computer, originalColumnName, desiredColumnName);

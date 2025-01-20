@@ -43,6 +43,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
   result,
   varNameInput,
 
+  formulaColumns,
   hiddenColumns,
 
   onChangeColumnType,
@@ -59,9 +60,14 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
         hiddenColumns={hiddenColumns}
+        formulaColumns={formulaColumns}
+        onAddFormula={() => {}}
+        onDeleteFormula={() => {}}
+        onChangeFormulaName={() => {}}
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
+        isReadOnly={false}
       />
     </ResultPreviewTableWrapper>
   );
@@ -152,14 +158,16 @@ export const PortalledPreview: FC<
 > = ({
   varName,
   id,
+  info,
   runner,
   onRun,
   onChangeColumnName,
   onToggleHideColumn,
+  formulaColumns,
   hiddenColumns,
   varNameInput,
 }) => {
-  if (id == null) {
+  if (id == null || info.length === 0) {
     return <EmptyDataSet />;
   }
 
@@ -171,6 +179,7 @@ export const PortalledPreview: FC<
         runner.setColumnType(colName, t);
         onRun();
       }}
+      formulaColumns={formulaColumns}
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}

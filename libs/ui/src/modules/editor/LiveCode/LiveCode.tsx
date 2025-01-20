@@ -96,7 +96,9 @@ export const LiveCode = ({
 
   return (
     <div css={liveCodeWrapperStyles} data-testid="live-code">
-      <div css={liveInputStyles}>{children}</div>
+      <div css={liveInputStyles} data-testid="live-code-name">
+        {children}
+      </div>
       <div css={labelStyles} contentEditable={false}>
         <span css={liveIconStyles}>
           {error ? <CodeError message={error.message} /> : nonErrorTooltip}
@@ -108,14 +110,14 @@ export const LiveCode = ({
 };
 
 const liveCodeWrapperStyles = css(codeBlock.structuredVariableStyles, {
-  height: '32px',
+  height: '24px',
 
   display: 'flex',
   gap: '4px',
   backgroundColor: cssVar('backgroundDefault'),
-  padding: '2px 2px 2px 6px',
+  padding: '2px 2px 2px 4px',
   width: 'fit-content',
-  borderRadius: '8px',
+  borderRadius: '6px',
   overflowWrap: 'anywhere',
   maxWidth: '375px',
   wordBreak: 'break-word',
