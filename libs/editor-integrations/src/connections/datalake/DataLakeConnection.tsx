@@ -53,7 +53,7 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
     runner.setOptions({ runner: { time: selectedDate?.getTime() } });
   }, [runner, selectedDate]);
 
-  const onDateChange = useCallback((date: Date) => {
+  const onDateChange = useCallback((date: Date | null) => {
     setSelectedDate(date);
   }, []);
 
