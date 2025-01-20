@@ -28,13 +28,13 @@ import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { Table, TableWidth } from '../Table/Table';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
-import styled from '@emotion/styled';
+import { css } from '@emotion/react';
 
 const widthPadding = `calc((${slimBlockWidth}px - ${cssVar(
   'editorWidth'
 )}) / -2)`;
 
-const TableWrapper = styled.div(noTrackScrollbarStyles, {
+const tableWrapperStyles = css(noTrackScrollbarStyles, {
   display: 'flex',
   overflowX: 'auto',
   paddingLeft: widthPadding,
@@ -67,6 +67,18 @@ const TableWrapper = styled.div(noTrackScrollbarStyles, {
     },
   },
 });
+
+const captionWrapperStyles = css({
+  gridColumn: '3 / span 1',
+});
+
+const buttonWrapperStyles = css({
+  backgroundColor: cssVar('backgroundDefault'),
+  borderRadius: '8px',
+  padding: '4px',
+  flex: '0 0 32px',
+}
+);
 
 export interface EditorTableProps {
   readonly id?: string;
@@ -279,20 +291,18 @@ export const EditorTable: FC<EditorTableProps> = ({
     <TableStyleContext.Provider value={tableStyleContextValue}>
       {!previewMode && (
         <div
-          css={{
-            gridColumn: '3 / span 1',
-          }}
+          css={captionWrapperStyles}
         >
           {caption}
         </div>
       )}
 
       {!isCollapsed && (
-        <TableWrapper
+        <div
+          css={tableWrapperStyles}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onClick={onClick}
-          contentEditable={false}
         >
           <Table
             isReadOnly={false}
@@ -307,17 +317,12 @@ export const EditorTable: FC<EditorTableProps> = ({
           />
           <button
             onClick={onAddColumnClick}
-            css={{
-              backgroundColor: cssVar('backgroundDefault'),
-              borderRadius: '8px',
-              padding: '4px',
-              flex: '0 0 32px',
-            }}
+            css={buttonWrapperStyles}
             title="Add Column"
           >
             <Add />
           </button>
-        </TableWrapper>
+        </div>
       )}
     </TableStyleContext.Provider>
   );
