@@ -84,6 +84,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         AddNewLine={<AddNewLine element={element} />}
         DragHandle={<DragHandle element={element} dragSource={dragRef} />}
         ContextualActions={<ContextualActions element={element} />}
+        data-testId="draggable-block"
       >
         {children}
         {document.getElementById('annotations-container') &&
