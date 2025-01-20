@@ -1,7 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { RefObject, useEffect, useRef } from 'react';
-import { DragHandle } from '../../../icons';
-import { handleStyle } from '../BlockDragHandle/BlockDragHandle';
 import type { XYCoord } from 'react-dnd';
 import { css } from '@emotion/react';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
@@ -10,13 +8,11 @@ import { cssVar } from 'libs/ui/src/primitives';
 export interface DraggableBlockOverlayProps {
   previewHtmlRef: RefObject<HTMLDivElement>;
   position: XYCoord;
-  showDragHandle: boolean;
 }
 
 export const DraggableBlockOverlay = ({
   previewHtmlRef,
   position,
-  showDragHandle,
 }: DraggableBlockOverlayProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -45,18 +41,14 @@ export const DraggableBlockOverlay = ({
   }, [ref, previewHtmlRef]);
 
   return (
-    <div
-      css={wrapperStyles}
-    >
+    <div css={wrapperStyles}>
       <div
         // https://emotion.sh/docs/best-practices#use-the-style-prop-for-dynamic-styles
         style={{
           transform: `translate(${position.x - 64}px, ${position.y}px)`, //TODO extract magic number out.
         }}
       >
-        <div
-          css={innerStyles}
-        >
+        <div css={innerStyles}>
           <div
             className="drag-preview"
             ref={ref}
@@ -79,7 +71,7 @@ const wrapperStyles = css({
   top: 0,
   width: '100%',
   height: '100%',
-})
+});
 
 const innerStyles = css({
   transform: 'rotate(1deg)',

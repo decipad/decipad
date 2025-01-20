@@ -66,11 +66,14 @@ export const EditorBlock: FC<EditorBlockProps> = ({
     additionalHtmlProps['data-element-id'] = elementId;
   }
 
+  const mergedRef = useMergedRef(
+    previewHtmlRef,
+    blockRef ?? slateAttributes?.ref
+  );
+
   if (isReadOnly && isHidden) {
     return null;
   }
-
-  const mergedRef = useMergedRef(previewHtmlRef, blockRef ?? slateAttributes?.ref);
 
   if (!isReadOnly) {
     return (
@@ -87,10 +90,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
       >
         {AddNewLine}
         {DragHandle}
-        <div
-          className={DRAGGABLE_BLOCK_DIV}
-          data-draggable-inside
-        >
+        <div className={DRAGGABLE_BLOCK_DIV} data-draggable-inside>
           {children}
         </div>
         {ContextualActions}
@@ -106,7 +106,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
         data-type={blockKind}
         data-layout={layoutDirection}
         css={readOnlyEditorBlock}
-        ref={blockRef ?? slateAttributes?.ref}
+        ref={mergedRef}
       >
         <div
           ref={previewHtmlRef}

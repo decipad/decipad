@@ -124,9 +124,9 @@ const gridCommonStyles = css({
   gridColumn: '2 / span 3',
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-  {
-    gridRow: '2',
-  },
+    {
+      gridRow: '2',
+    },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',
