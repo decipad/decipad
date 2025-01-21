@@ -6,7 +6,7 @@ import {
 } from '@decipad/react-contexts';
 import { EditorBlock, useMergedRef } from '@decipad/ui';
 import type { ComponentProps, FC, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Portal } from 'react-portal';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { dndStore, useDnd } from '../utils/useDnd';
@@ -15,7 +15,6 @@ import { DragHandle } from './DragHandle';
 import { AddNewLine } from './AddNewLine';
 import { ContextualActions } from './ContextualActions';
 import { blockSelectionStore } from '@udecode/plate-selection';
-import { useAnnotations } from '../../../notebook-state/src/hooks';
 import { PortalledBlockAnnotations } from './PortalledBlockAnnotations';
 import { noop } from '@decipad/utils';
 
@@ -92,7 +91,11 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         data-testId="draggable-block"
       >
         {children}
-        <PortalledBlockAnnotations blockRef={blockRef} blockId={element.id} setBlockHighlighted={noop} />
+        <PortalledBlockAnnotations
+          blockRef={blockRef}
+          blockId={element.id}
+          setBlockHighlighted={noop}
+        />
       </EditorBlock>
     </BlockErrorBoundary>
   );

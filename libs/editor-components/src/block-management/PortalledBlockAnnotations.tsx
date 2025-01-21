@@ -3,9 +3,11 @@ import { useAnnotations } from '@decipad/notebook-state';
 import { createPortal } from 'react-dom';
 import { BlockAnnotations } from '@decipad/ui';
 
-export const PortalledBlockAnnotations: FC<ComponentProps<typeof BlockAnnotations>> = (props) => {
+export const PortalledBlockAnnotations: FC<
+  ComponentProps<typeof BlockAnnotations>
+> = (props) => {
   // this is just here to update the re-render so we can portal in safely.
-  const _ = useAnnotations();
+  useAnnotations();
 
   const annotationsContainer = document.getElementById('annotations-container');
 
@@ -13,5 +15,8 @@ export const PortalledBlockAnnotations: FC<ComponentProps<typeof BlockAnnotation
     return null;
   }
 
-  return annotationsContainer && createPortal(<BlockAnnotations {...props} />, annotationsContainer);
-}
+  return (
+    annotationsContainer &&
+    createPortal(<BlockAnnotations {...props} />, annotationsContainer)
+  );
+};

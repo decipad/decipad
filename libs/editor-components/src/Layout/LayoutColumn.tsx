@@ -154,7 +154,6 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
     [onDrop, element.id]
   );
 
-
   const canDrop = rawCanDrop && isEmpty;
 
   const minWidth = minColumnWidth(element.type);

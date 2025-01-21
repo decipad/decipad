@@ -124,13 +124,13 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
-      transparencyHex(Malibu.hex, 0.16),
-      transparencyHex(Malibu.hex, 0.3)
-    )
+        transparencyHex(Malibu.hex, 0.16),
+        transparencyHex(Malibu.hex, 0.3)
+      )
     : droppablePatternStyles(
-      transparencyHex(Catskill.hex, 0.08),
-      transparencyHex(Catskill.hex, 0.2)
-    );
+        transparencyHex(Catskill.hex, 0.08),
+        transparencyHex(Catskill.hex, 0.2)
+      );
 
   const onPointerDown = (downEvent: React.PointerEvent) => {
     downEvent.preventDefault();
@@ -165,10 +165,10 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
   };
 
   /**
-    * We have to only apply the `connectDropTarget` when we are `isDragging`,
-    * this is because LI will block drag events when certain nested parts
-    * are hovered over.
-    */
+   * We have to only apply the `connectDropTarget` when we are `isDragging`,
+   * this is because LI will block drag events when certain nested parts
+   * are hovered over.
+   */
   return (
     <li
       ref={isDragging ? connectDropTarget : null}
