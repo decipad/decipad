@@ -450,6 +450,7 @@ export class Notebook {
     if (await this.page.getByTestId('editor-sidebar').isHidden()) {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
+        // eslint-disable-next-line playwright/no-force-option
         .click({ force: true });
       await this.checkSidebarIsOpen();
     }
@@ -1117,11 +1118,11 @@ export class Notebook {
     // eslint-disable-next-line no-unused-expressions
     options.typeManually
       ? await this.page
-        .getByPlaceholder('Paste the embed link here')
-        .pressSequentially(link)
+          .getByPlaceholder('Paste the embed link here')
+          .pressSequentially(link)
       : await this.page
-        .getByPlaceholder('Paste the embed link here')
-        .fill(link);
+          .getByPlaceholder('Paste the embed link here')
+          .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1513,10 +1514,17 @@ export class Notebook {
    */
   async selectBlocks(startBlock: number, endBlock: number) {
     // First draggable-block-div is the EditorTitle.
-    const firstBlock = this.page.locator(`[data-testid="draggable-block-div"] >> nth=${startBlock + 1}`);
-    const lastBlock = this.page.locator(`[data-testid="draggable-block-div"] >> nth=${endBlock + 1}`);
+    const firstBlock = this.page.locator(
+      `[data-testid="draggable-block-div"] >> nth=${startBlock + 1}`
+    );
+    const lastBlock = this.page.locator(
+      `[data-testid="draggable-block-div"] >> nth=${endBlock + 1}`
+    );
 
-    return firstBlock.dragTo(lastBlock, { sourcePosition: { x: 10, y: 10 }, targetPosition: { x: 10, y: 10 } });
+    return firstBlock.dragTo(lastBlock, {
+      sourcePosition: { x: 10, y: 10 },
+      targetPosition: { x: 10, y: 10 },
+    });
   }
 
   async selectLastParagraph() {

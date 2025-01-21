@@ -77,8 +77,7 @@ const buttonWrapperStyles = css({
   borderRadius: '8px',
   padding: '4px',
   flex: '0 0 32px',
-}
-);
+});
 
 export interface EditorTableProps {
   readonly id?: string;
@@ -289,13 +288,7 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
-      {!previewMode && (
-        <div
-          css={captionWrapperStyles}
-        >
-          {caption}
-        </div>
-      )}
+      {!previewMode && <div css={captionWrapperStyles}>{caption}</div>}
 
       {!isCollapsed && (
         <div

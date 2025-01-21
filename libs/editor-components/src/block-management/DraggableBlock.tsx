@@ -22,7 +22,11 @@ type DraggableBlockProps = {
   readonly children: ReactNode;
 } & Pick<
   ComponentProps<typeof EditorBlock>,
-  'blockKind' | 'fullWidth' | 'slateAttributes' | 'layoutDirection' | 'contentEditable'
+  | 'blockKind'
+  | 'fullWidth'
+  | 'slateAttributes'
+  | 'layoutDirection'
+  | 'contentEditable'
 >;
 
 export const DraggableBlock: FC<DraggableBlockProps> = ({
@@ -72,7 +76,8 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         isReadOnly={readOnly}
         isSelected={isSelected}
         contentEditable={
-          contentEditable ?? (!readOnly || alwaysWritableElementTypes.includes(element.type))
+          contentEditable ??
+          (!readOnly || alwaysWritableElementTypes.includes(element.type))
         }
         blockKind={blockKind}
         elementId={element.id}

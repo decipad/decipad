@@ -45,7 +45,7 @@ export const DraggableBlockOverlay = ({
       <div
         // https://emotion.sh/docs/best-practices#use-the-style-prop-for-dynamic-styles
         style={{
-          transform: `translate(${position.x - 64}px, ${position.y}px)`, //TODO extract magic number out.
+          transform: `translate(${position.x - 64}px, ${position.y}px)`,
         }}
       >
         <div css={innerStyles}>

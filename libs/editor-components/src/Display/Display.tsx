@@ -124,7 +124,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const { color: defaultColor } = useEditorStylesContext();
   const { color = defaultColor } = element;
   return (
-    <DraggableBlock blockKind="interactive" element={element} slateAttributes={attributes} contentEditable={false}>
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      slateAttributes={attributes}
+      contentEditable={false}
+    >
       <VariableEditor
         variant="display"
         color={color as AvailableSwatchColor}
