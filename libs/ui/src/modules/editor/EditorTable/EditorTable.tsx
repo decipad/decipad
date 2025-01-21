@@ -292,6 +292,7 @@ export const EditorTable: FC<EditorTableProps> = ({
 
       {!isCollapsed && (
         <div
+          id={id}
           css={tableWrapperStyles}
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
