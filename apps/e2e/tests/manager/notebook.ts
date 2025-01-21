@@ -1512,20 +1512,17 @@ export class Notebook {
    * ```
    */
   async selectBlocks(startBlock: number, endBlock: number) {
-    const firstBlockPath = Math.min(startBlock, endBlock);
-    const lastBlockPath = Math.max(startBlock, endBlock);
-
-    const firstBlock = await this.page.locator(`[data-testid="draggable-block"] >> nth=${firstBlockPath}`).boundingBox();
-    const lastBlock = await this.page.locator(`[data-testid="draggable-block"] >> nth=${lastBlockPath}`).boundingBox();
+    const firstBlock = await this.page.locator(`[data-testid="draggable-block-div"] >> nth=${startBlock}`).boundingBox()!;
+    const lastBlock = await this.page.locator(`[data-testid="draggable-block-div"] >> nth=${endBlock}`).boundingBox()!;
 
     const startMousePosition = {
-      x: firstBlock!.x + 100,
-      y: firstBlock!.y + 100,
+      x: firstBlock!.x + 10,
+      y: (firstBlock!.y + firstBlock!.height) / 2,
     };
 
     const endMouseLocation = {
-      x: lastBlock!.x + 100,
-      y: lastBlock!.y + 100,
+      x: lastBlock!.x + 10,
+      y: (lastBlock!.y + lastBlock!.height) / 2,
     };
 
     await this.page.mouse.move(startMousePosition.x, startMousePosition.y);

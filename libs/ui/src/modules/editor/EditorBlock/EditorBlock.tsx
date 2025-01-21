@@ -90,7 +90,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
       >
         {AddNewLine}
         {DragHandle}
-        <div className={DRAGGABLE_BLOCK_DIV} data-draggable-inside>
+        <div className={DRAGGABLE_BLOCK_DIV} data-draggable-inside data-testid="draggable-block-div">
           {children}
         </div>
         {ContextualActions}
@@ -112,6 +112,7 @@ export const EditorBlock: FC<EditorBlockProps> = ({
           ref={previewHtmlRef}
           className={DRAGGABLE_BLOCK_DIV}
           data-draggable-inside
+          data-testid="draggable-block-div"
         >
           {children}
         </div>
