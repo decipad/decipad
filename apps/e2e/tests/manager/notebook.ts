@@ -1117,11 +1117,11 @@ export class Notebook {
     // eslint-disable-next-line no-unused-expressions
     options.typeManually
       ? await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .pressSequentially(link)
+        .getByPlaceholder('Paste the embed link here')
+        .pressSequentially(link)
       : await this.page
-          .getByPlaceholder('Paste the embed link here')
-          .fill(link);
+        .getByPlaceholder('Paste the embed link here')
+        .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1498,7 +1498,7 @@ export class Notebook {
     const p = await this.page.waitForSelector(
       `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
     );
-    await p.click({ force: true });
+    await p.click({ position: { y: 10, x: 10 } });
     return this.page.getByTestId('paragraph-wrapper').count();
   }
 
