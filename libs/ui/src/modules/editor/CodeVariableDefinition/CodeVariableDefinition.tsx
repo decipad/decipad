@@ -70,8 +70,8 @@ const formulaIconStyles = css([
     left: '-18px',
     width: '16px',
     height: '100%',
-    display: 'flex',
-    paddingTop: 4,
+
+    paddingTop: 10,
     [smallScreenQuery]: {
       paddingTop: 16,
     },

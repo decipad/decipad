@@ -18,6 +18,7 @@ export const highlightedLineStyles = {
 export const codeLineStyles = css({
   ':hover': highlightedLineStyles,
   display: 'flex',
+  flexWrap: 'wrap',
   [mobileQuery]: {
     flexDirection: 'column',
   },

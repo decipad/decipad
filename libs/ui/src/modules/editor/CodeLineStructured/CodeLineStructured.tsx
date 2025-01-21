@@ -30,8 +30,8 @@ export const loadingIconStyles = css({
 });
 
 const codeLineExpressionStyles = css({
-  display: 'inline',
-  padding: '7px 8px 5px 0px',
+  display: 'inline-flex',
+  alignItems: 'center',
 });
 
 export interface CodeLineStructuredProps {
