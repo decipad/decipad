@@ -27,9 +27,9 @@ const dragTo = async (
   const position = {
     center: [centerX, centerY],
     top: [centerX, startY],
-    left: [startX, centerY],
+    left: [startX - 20, centerY],
     bottom: [centerX, endY],
-    right: [endX, centerY],
+    right: [endX + 20, centerY],
   }[side] as [number, number];
 
   await page.mouse.move(...position);
