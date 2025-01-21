@@ -162,6 +162,7 @@ const isPointInCellOfCurrentTable = (
 };
 
 export const EditorTable: FC<EditorTableProps> = ({
+  id,
   onAddRow,
   onAddColumn,
   children,
@@ -288,7 +289,7 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
-      {!previewMode && <div css={captionWrapperStyles}>{caption}</div>}
+      {!previewMode && <div css={captionWrapperStyles} id={id}>{caption}</div>}
 
       {!isCollapsed && (
         <div
