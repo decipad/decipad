@@ -1512,23 +1512,11 @@ export class Notebook {
    * ```
    */
   async selectBlocks(startBlock: number, endBlock: number) {
-    const firstBlock = await this.page.locator(`[data-testid="draggable-block-div"] >> nth=${startBlock}`).boundingBox()!;
-    const lastBlock = await this.page.locator(`[data-testid="draggable-block-div"] >> nth=${endBlock}`).boundingBox()!;
+    // First draggable-block-div is the EditorTitle.
+    const firstBlock = this.page.locator(`[data-testid="draggable-block-div"] >> nth=${startBlock + 1}`);
+    const lastBlock = this.page.locator(`[data-testid="draggable-block-div"] >> nth=${endBlock + 1}`);
 
-    const startMousePosition = {
-      x: firstBlock!.x + 10,
-      y: (firstBlock!.y + firstBlock!.height) / 2,
-    };
-
-    const endMouseLocation = {
-      x: lastBlock!.x + 10,
-      y: (lastBlock!.y + lastBlock!.height) / 2,
-    };
-
-    await this.page.mouse.move(startMousePosition.x, startMousePosition.y);
-    await this.page.mouse.down();
-    await this.page.mouse.move(endMouseLocation.x, endMouseLocation.y);
-    await this.page.mouse.up();
+    return firstBlock.dragTo(lastBlock, { sourcePosition: { x: 10, y: 10 }, targetPosition: { x: 10, y: 10 } });
   }
 
   async selectLastParagraph() {
