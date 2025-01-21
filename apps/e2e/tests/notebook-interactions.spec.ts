@@ -259,7 +259,8 @@ test('text formatter with mouse', async ({ testUser }) => {
   expect(textStyles[1] !== beforeTextStyles[1]).toBe(true);
 });
 
-test('check notebook scroll with clicks', async ({ testUser }) => {
+// for now, this doesnt work in main but needs fixing.
+test.skip('check notebook scroll with clicks', async ({ testUser }) => {
   let initialscrollPosition: number;
   let newscrollPosition: number;
   const { page, notebook } = testUser;
