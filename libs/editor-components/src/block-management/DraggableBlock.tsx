@@ -4,10 +4,9 @@ import {
   dndPreviewActions,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { BlockAnnotations, EditorBlock, useMergedRef } from '@decipad/ui';
+import { EditorBlock, useMergedRef } from '@decipad/ui';
 import type { ComponentProps, FC, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Portal } from 'react-portal';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { dndStore, useDnd } from '../utils/useDnd';
@@ -16,6 +15,9 @@ import { DragHandle } from './DragHandle';
 import { AddNewLine } from './AddNewLine';
 import { ContextualActions } from './ContextualActions';
 import { blockSelectionStore } from '@udecode/plate-selection';
+import { useAnnotations } from '../../../notebook-state/src/hooks';
+import { PortalledBlockAnnotations } from './PortalledBlockAnnotations';
+import { noop } from '@decipad/utils';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -55,10 +57,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
     }
   }, [isDragging]);
 
-  const [, setBlockHighlighted] = useState(false);
-
   const isBeingDragged = isDragging || draggingIds.has(element.id);
-
   const isSelected = Boolean(blockSelectionStore.use.isSelected(element.id));
 
   return (
@@ -93,15 +92,7 @@ export const DraggableBlock: FC<DraggableBlockProps> = ({
         data-testId="draggable-block"
       >
         {children}
-        {document.getElementById('annotations-container') &&
-          createPortal(
-            <BlockAnnotations
-              blockId={element.id}
-              blockRef={blockRef}
-              setBlockHighlighted={setBlockHighlighted}
-            />,
-            document.getElementById('annotations-container')!
-          )}
+        <PortalledBlockAnnotations blockRef={blockRef} blockId={element.id} setBlockHighlighted={noop} />
       </EditorBlock>
     </BlockErrorBoundary>
   );
