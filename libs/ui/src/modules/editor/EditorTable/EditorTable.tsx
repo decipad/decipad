@@ -136,7 +136,7 @@ const getTableCellForEvent = (
   if (!slatePath) return null;
 
   // Return the path of the text node inside the Slate element
-  return slatePath.concat([]);
+  return slatePath.concat([0]);
 };
 
 const isPointInCellOfCurrentTable = (
