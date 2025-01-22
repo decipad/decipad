@@ -20,7 +20,7 @@ const widthPadding = `calc((${slimBlockWidth}px - ${cssVar(
 )}) / -2)`;
 
 const tableWrapper = css(noTrackScrollbarStyles, {
-  gridRow: '3',
+  gridRow: '4',
   gridColumn: '1 / span 5',
   overflowX: 'auto',
   display: 'flex',
@@ -47,6 +47,9 @@ const dataViewAlternateRotationTableStyles = css({
 });
 
 export const loadingIconStyles = css({
+  gridRow: '3',
+  gridColumn: '1 / span 5',
+
   minHeight: '19px',
   margin: 'auto',
   display: 'grid',
