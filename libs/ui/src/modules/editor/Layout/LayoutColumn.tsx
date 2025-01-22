@@ -20,7 +20,6 @@ export type LayoutColumnBorderMode = 'always' | 'hover' | 'never';
 
 const itemStyles = css({
   position: 'relative',
-  padding: '12px',
 
   '> div:nth-of-type(1)': {
     display: 'grid',
@@ -124,13 +123,13 @@ export const LayoutColumn: FC<LayoutColumnProps> = ({
 
   const draggingStyles = isDragOver
     ? droppablePatternStyles(
-        transparencyHex(Malibu.hex, 0.16),
-        transparencyHex(Malibu.hex, 0.3)
-      )
+      transparencyHex(Malibu.hex, 0.16),
+      transparencyHex(Malibu.hex, 0.3)
+    )
     : droppablePatternStyles(
-        transparencyHex(Catskill.hex, 0.08),
-        transparencyHex(Catskill.hex, 0.2)
-      );
+      transparencyHex(Catskill.hex, 0.08),
+      transparencyHex(Catskill.hex, 0.2)
+    );
 
   const onPointerDown = (downEvent: React.PointerEvent) => {
     downEvent.preventDefault();
