@@ -33,6 +33,8 @@ const tableCaptionInnerStyles = css({
   justifyContent: 'space-between',
   gap: '9px',
   lineBreak: 'unset',
+
+  gridColumn: '3 / span 1',
 });
 
 const tableIconSizeStyles = css({
@@ -83,6 +85,8 @@ type TableToolbarProps = {
   readonly caption: ReactNode;
   readonly iconPopover?: ReactNode;
   readonly actions: ReactNode;
+
+  readonly gridColumn?: string;
 };
 
 export const TableToolbar: FC<TableToolbarProps> = ({
