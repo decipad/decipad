@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { gridShiftScreenQuery } from 'libs/ui/src/primitives';
+import { gridShiftScreenQuery, smallScreenQuery } from 'libs/ui/src/primitives';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, forwardRef, ReactNode } from 'react';
 
@@ -28,7 +28,12 @@ const editorLayoutStyles = css({
     position: 'relative',
 
     [gridShiftScreenQuery]: {
-      gridTemplateColumns: `64px ${slimBlockWidth}px 64px`,
+      gridTemplateColumns: `1fr ${slimBlockWidth}px 1fr`,
     },
+    [smallScreenQuery]: {
+      gridTemplateColumns: `1fr`,
+      paddingLeft: '8px',
+      paddingRight: '8px',
+    }
   }
 });

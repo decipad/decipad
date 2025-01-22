@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { componentCssVars, gridShiftScreenQuery, p16Regular } from 'libs/ui/src/primitives';
+import { componentCssVars, gridShiftScreenQuery, p16Regular, smallScreenQuery } from 'libs/ui/src/primitives';
 import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
 import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
@@ -70,9 +70,11 @@ const spacingStyles = css({
     [gridShiftScreenQuery]: {
       gridColumn: '1 / span 3',
     },
+    [smallScreenQuery]: {
+      gridColumn: '1 / span 1',
+    },
 
     width: '100%',
-
     gridRowGap: '8px',
 
     // This is actually needed.
@@ -87,6 +89,9 @@ const spacingStyles = css({
       [gridShiftScreenQuery]: {
         gridColumn: '2 / span 1',
       },
+      [smallScreenQuery]: {
+        display: 'none',
+      }
     },
 
     // Refers to this components div
@@ -103,6 +108,9 @@ const spacingStyles = css({
       [gridShiftScreenQuery]: {
         gridColumn: '1 / span 1',
       },
+      [smallScreenQuery]: {
+        display: 'none',
+      }
     },
 
     [`div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
@@ -110,6 +118,9 @@ const spacingStyles = css({
       [gridShiftScreenQuery]: {
         gridColumn: '3 / span 1',
       },
+      [smallScreenQuery]: {
+        display: 'none',
+      }
     },
   },
 
@@ -140,16 +151,28 @@ const gridCommonStyles = css({
   [gridShiftScreenQuery]: {
     gridColumn: '1 / span 3',
   },
+  [smallScreenQuery]: {
+    gridColumn: '1 / span 1',
+  },
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
   {
     gridRow: '2',
   },
 
+  [`> div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
+    [smallScreenQuery]: {
+      display: 'none',
+    },
+  },
+
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',
     [gridShiftScreenQuery]: {
       gridColumn: '1 / span 3',
+    },
+    [smallScreenQuery]: {
+      gridColumn: '1 / span 1',
     },
 
 
@@ -158,6 +181,9 @@ const gridCommonStyles = css({
       [gridShiftScreenQuery]: {
         gridColumn: '2 / span 1',
       },
+      [smallScreenQuery]: {
+        gridColumn: '1 / span 1',
+      },
     },
   },
 });
@@ -165,9 +191,11 @@ const gridCommonStyles = css({
 const gridOrderingStyles = css({
   '&[data-type="title"]': {
     gridColumn: '3 / span 1',
-
     [gridShiftScreenQuery]: {
       gridColumn: '2 / span 1',
+    },
+    [smallScreenQuery]: {
+      gridColumn: '1 / span 1',
     }
   },
 
@@ -179,6 +207,12 @@ const gridOrderingStyles = css({
   '&[data-fullwidth=true]': {
     [`> div.add-new-line`]: {
       gridColumn: '3 / span 1',
+      [gridShiftScreenQuery]: {
+        gridColumn: '2 / span 1',
+      },
+      [smallScreenQuery]: {
+        display: 'none',
+      }
     },
   },
 });
