@@ -1,5 +1,10 @@
 import { css } from '@emotion/react';
-import { componentCssVars, gridShiftScreenQuery, p16Regular, smallScreenQuery } from 'libs/ui/src/primitives';
+import {
+  componentCssVars,
+  gridShiftScreenQuery,
+  p16Regular,
+  smallScreenQuery,
+} from 'libs/ui/src/primitives';
 import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
 import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
@@ -91,7 +96,7 @@ const spacingStyles = css({
       },
       [smallScreenQuery]: {
         display: 'none',
-      }
+      },
     },
 
     // Refers to this components div
@@ -110,7 +115,7 @@ const spacingStyles = css({
       },
       [smallScreenQuery]: {
         display: 'none',
-      }
+      },
     },
 
     [`div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
@@ -120,7 +125,7 @@ const spacingStyles = css({
       },
       [smallScreenQuery]: {
         display: 'none',
-      }
+      },
     },
   },
 
@@ -147,7 +152,6 @@ const gridCommonStyles = css({
   gridTemplateColumns: 'subgrid',
   gridColumn: '2 / span 3',
 
-
   [gridShiftScreenQuery]: {
     gridColumn: '1 / span 3',
   },
@@ -156,9 +160,9 @@ const gridCommonStyles = css({
   },
 
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-  {
-    gridRow: '2',
-  },
+    {
+      gridRow: '2',
+    },
 
   [`> div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
     [smallScreenQuery]: {
@@ -174,7 +178,6 @@ const gridCommonStyles = css({
     [smallScreenQuery]: {
       gridColumn: '1 / span 1',
     },
-
 
     [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
       gridColumn: '2 / span 3',
@@ -196,7 +199,7 @@ const gridOrderingStyles = css({
     },
     [smallScreenQuery]: {
       gridColumn: '1 / span 1',
-    }
+    },
   },
 
   // TODO: extract out
@@ -212,7 +215,7 @@ const gridOrderingStyles = css({
       },
       [smallScreenQuery]: {
         display: 'none',
-      }
+      },
     },
   },
 });

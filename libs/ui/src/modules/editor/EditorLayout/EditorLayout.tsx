@@ -34,6 +34,6 @@ const editorLayoutStyles = css({
       gridTemplateColumns: `1fr`,
       paddingLeft: '8px',
       paddingRight: '8px',
-    }
-  }
+    },
+  },
 });
