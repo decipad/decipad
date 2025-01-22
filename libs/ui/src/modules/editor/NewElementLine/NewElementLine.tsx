@@ -13,7 +13,7 @@ const relativeWrapper = css({
 const parentWrapper = css({
   width: '100%',
   display: 'flex',
-  height: '0px',
+  height: '8px',
   alignItems: 'center',
 
   position: 'absolute',
