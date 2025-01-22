@@ -21,7 +21,7 @@ import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Point } from 'slate';
 import { Add } from '../../../icons';
-import { cssVar } from '../../../primitives';
+import { cssVar, gridShiftScreenQuery } from '../../../primitives';
 import { AddTableRowButton } from '../../../shared';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
@@ -41,7 +41,11 @@ const tableWrapperStyles = css(noTrackScrollbarStyles, {
   paddingRight: '16px',
 
   order: 3,
+
   gridColumn: 'span 5',
+  [gridShiftScreenQuery]: {
+    gridColumn: '1 / span 3',
+  },
 
   // Sibling selector.
   // Set the visibility of the "Add Column" to hidden until we hover.
@@ -70,6 +74,9 @@ const tableWrapperStyles = css(noTrackScrollbarStyles, {
 
 const captionWrapperStyles = css({
   gridColumn: '3 / span 1',
+  [gridShiftScreenQuery]: {
+    gridColumn: '2 / span 1',
+  },
 });
 
 const buttonWrapperStyles = css({

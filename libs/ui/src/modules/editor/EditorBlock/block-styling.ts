@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { componentCssVars, p16Regular } from 'libs/ui/src/primitives';
+import { componentCssVars, gridShiftScreenQuery, p16Regular } from 'libs/ui/src/primitives';
 import { DRAG_HANDLE_CLASS } from '../BlockDragHandle/BlockDragHandle';
 import { BLOCK_CONTEXTUAL_ACTIONS } from '../BlockContextualActions/BlockContextualActions';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
@@ -67,6 +67,10 @@ const spacingStyles = css({
     paddingTop: '20px',
 
     gridColumn: 'span 5',
+    [gridShiftScreenQuery]: {
+      gridColumn: '1 / span 3',
+    },
+
     width: '100%',
 
     gridRowGap: '8px',
@@ -80,6 +84,9 @@ const spacingStyles = css({
 
     '> div.add-new-line': {
       gridColumn: '3 / span 1',
+      [gridShiftScreenQuery]: {
+        gridColumn: '2 / span 1',
+      },
     },
 
     // Refers to this components div
@@ -92,11 +99,17 @@ const spacingStyles = css({
     },
 
     [`> div.${DRAG_HANDLE_CLASS}`]: {
-      gridColumn: 2,
+      gridColumn: '2 / span 1',
+      [gridShiftScreenQuery]: {
+        gridColumn: '1 / span 1',
+      },
     },
 
     [`div.${BLOCK_CONTEXTUAL_ACTIONS}`]: {
-      gridColumn: 4,
+      gridColumn: '4 / span 1',
+      [gridShiftScreenQuery]: {
+        gridColumn: '3 / span 1',
+      },
     },
   },
 
@@ -123,16 +136,28 @@ const gridCommonStyles = css({
   gridTemplateColumns: 'subgrid',
   gridColumn: '2 / span 3',
 
+
+  [gridShiftScreenQuery]: {
+    gridColumn: '1 / span 3',
+  },
+
   [`> div.${DRAGGABLE_BLOCK_DIV}, > div.${DRAG_HANDLE_CLASS}, > div.${BLOCK_CONTEXTUAL_ACTIONS}`]:
-    {
-      gridRow: '2',
-    },
+  {
+    gridRow: '2',
+  },
 
   '&[data-fullwidth=true]': {
     gridColumn: '1 / span 5',
+    [gridShiftScreenQuery]: {
+      gridColumn: '1 / span 3',
+    },
+
 
     [`> div.${DRAGGABLE_BLOCK_DIV}`]: {
       gridColumn: '2 / span 3',
+      [gridShiftScreenQuery]: {
+        gridColumn: '2 / span 1',
+      },
     },
   },
 });
@@ -140,6 +165,10 @@ const gridCommonStyles = css({
 const gridOrderingStyles = css({
   '&[data-type="title"]': {
     gridColumn: '3 / span 1',
+
+    [gridShiftScreenQuery]: {
+      gridColumn: '2 / span 1',
+    }
   },
 
   // TODO: extract out

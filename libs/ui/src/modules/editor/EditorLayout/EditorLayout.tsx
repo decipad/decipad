@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
+import { gridShiftScreenQuery } from 'libs/ui/src/primitives';
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { FC, forwardRef, ReactNode } from 'react';
 
@@ -25,5 +26,9 @@ const editorLayoutStyles = css({
     flexDirection: 'column',
 
     position: 'relative',
-  },
+
+    [gridShiftScreenQuery]: {
+      gridTemplateColumns: `64px ${slimBlockWidth}px 64px`,
+    },
+  }
 });
