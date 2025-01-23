@@ -26,26 +26,14 @@ import { AddTableRowButton } from '../../../shared';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { Table, TableWidth } from '../Table/Table';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 import { css } from '@emotion/react';
+import { fullWidthHorizontalScrollable } from 'libs/ui/src/styles/table';
 
-const widthPadding = `calc((${slimBlockWidth}px - ${cssVar(
-  'editorWidth'
-)}) / -2)`;
-
-const tableWrapperStyles = css(noTrackScrollbarStyles, {
+const tableWrapperStyles = css(noTrackScrollbarStyles, fullWidthHorizontalScrollable, {
   display: 'flex',
   overflowX: 'auto',
-  paddingLeft: widthPadding,
   paddingRight: '16px',
-
-  order: 3,
-
-  gridColumn: 'span 5',
-  [gridShiftScreenQuery]: {
-    gridColumn: '1 / span 3',
-  },
 
   // Sibling selector.
   // Set the visibility of the "Add Column" to hidden until we hover.
