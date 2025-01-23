@@ -14,18 +14,11 @@ import {
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 
-
-// insertIntegration,
-// renameIntegration,
-// updateFormulas,
-// updateColumns,
-// deleteIntegration,
-
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
     const blockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
+    const { upsertIntegration } = createIntegrationManager(
       {
         insertIntegration: (block) => {
           blockIds.push(block.id);
@@ -38,7 +31,7 @@ describe('Inserting / Updating intergrations', () => {
       }
     );
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: Date.now().toString(),
       children: [{ text: 'name' }],
@@ -50,7 +43,7 @@ describe('Inserting / Updating intergrations', () => {
   it("doesn't perform an action if the timeOfLastRun is defined", () => {
     const blockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
+    const { upsertIntegration } = createIntegrationManager(
       {
         insertIntegration: (block) => {
           blockIds.push(block.id);
@@ -67,14 +60,14 @@ describe('Inserting / Updating intergrations', () => {
 
     const date = Date.now().toString();
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
       children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date,
       children: [{ text: 'name' }],
@@ -85,7 +78,7 @@ describe('Inserting / Updating intergrations', () => {
   it('re-runs action if timeOfLastRun becomes null again', () => {
     const blockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
+    const { upsertIntegration } = createIntegrationManager(
       {
         insertIntegration: (block) => {
           blockIds.push(block.id);
@@ -98,14 +91,14 @@ describe('Inserting / Updating intergrations', () => {
       }
     );
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: null,
       children: [{ text: 'name' }],
     } as any);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: null,
       children: [{ text: 'name' }],
@@ -118,7 +111,7 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const renamingBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
+    const { upsertIntegration } = createIntegrationManager(
       {
         insertIntegration: (block) => {
           blockIds.push(block.id);
@@ -136,7 +129,7 @@ describe('Inserting / Updating intergrations', () => {
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
@@ -145,7 +138,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(renamingBlockIds).toMatchObject([]);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'new-name' }],
@@ -159,7 +152,7 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager({
+    const { upsertIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
@@ -175,7 +168,7 @@ describe('Inserting / Updating intergrations', () => {
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
@@ -184,7 +177,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(updatedFormulasBlockIds).toMatchObject([]);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [
@@ -206,7 +199,7 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager({
+    const { upsertIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
@@ -222,7 +215,7 @@ describe('Inserting / Updating intergrations', () => {
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
@@ -231,7 +224,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(updatedFormulasBlockIds).toMatchObject([]);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [
@@ -249,7 +242,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(blockIds).toMatchObject(['my-block-id']);
     expect(updatedFormulasBlockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [
@@ -275,7 +268,7 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedColumnBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager({
+    const { upsertIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
@@ -291,7 +284,7 @@ describe('Inserting / Updating intergrations', () => {
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
@@ -301,7 +294,7 @@ describe('Inserting / Updating intergrations', () => {
     expect(updatedColumnBlockIds).toMatchObject([]);
     expect(blockIds).toMatchObject(['my-block-id']);
 
-    insertIntegration({
+    upsertIntegration({
       id: 'my-block-id',
       timeOfLastRun: date.toString(),
       children: [{ text: 'name' }],
