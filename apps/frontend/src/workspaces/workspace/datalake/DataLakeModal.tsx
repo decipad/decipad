@@ -37,6 +37,7 @@ export const DataLakeModal: FC<DataLakeModalProps> = ({
           body: JSON.stringify({
             workspaceId,
           }),
+          signal: AbortSignal.timeout(30_000),
         });
         if (!result.ok) {
           const response = (await result.json()) as Boom;

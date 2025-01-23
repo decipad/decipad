@@ -71,6 +71,8 @@ export interface UseDataLakeOptions {
   staleTimeMs?: number;
 }
 
+const CREATE_DATA_LAKE_TIMEOUT_MS = 30_000;
+
 export const useDataLake = (
   workspaceId: string,
   { staleTimeMs }: UseDataLakeOptions = {}
@@ -124,6 +126,7 @@ export const useDataLake = (
               source: type,
               connectionConfig: config,
             }),
+            signal: AbortSignal.timeout(CREATE_DATA_LAKE_TIMEOUT_MS),
           }
         );
         if (!result.ok) {
@@ -154,6 +157,7 @@ export const useDataLake = (
           `/api/datalakes/${workspaceId}/connections/${type}/health`,
           {
             method: 'GET',
+            signal: AbortSignal.timeout(CREATE_DATA_LAKE_TIMEOUT_MS),
           }
         );
         if (!result.ok) {
