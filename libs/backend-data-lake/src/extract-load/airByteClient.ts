@@ -69,7 +69,6 @@ class AirbyteClient implements IAirbyteClient {
       client_secret: airbyteClientSecret,
       grant_type: 'client_credentials',
     });
-    console.warn('tokenRequestBody', tokenRequestBody);
     // get api token
     const tokenUrl = `${airbyteUrl}/api/v1/applications/token`;
     let response: Response;
@@ -97,7 +96,6 @@ class AirbyteClient implements IAirbyteClient {
 
   private async request(method: string, path: string, body?: object) {
     const token = await this.getToken();
-    console.warn('token', token);
     const { airbyteUrl } = datalakeConfig();
     const encodedBody =
       (method !== 'GET' && body && JSON.stringify(body)) || undefined;
@@ -105,12 +103,10 @@ class AirbyteClient implements IAirbyteClient {
     const encodedPath =
       method === 'GET' && body ? `${path}?${qs.stringify(body)}` : path;
     const fullPath = `${airbyteUrl}/api/v1/${encodedPath}`;
-    console.warn('fullPath', fullPath);
     const headers = {
       'Content-Type': 'application/json; charset=utf-8',
       Authorization: `Bearer ${token}`,
     };
-    console.warn('headers', headers);
     const response = await fetch(fullPath, {
       method,
       body: encodedBody,
@@ -124,9 +120,7 @@ class AirbyteClient implements IAirbyteClient {
   }
 
   async createConnection(connection: AirbyteConnectionCreation) {
-    const result = await this.request('POST', 'connections/create', connection);
-    console.warn('created connection', result);
-    return result;
+    return this.request('POST', 'connections/create', connection);
   }
 
   async listSources(offset = 0, limit = 100) {
