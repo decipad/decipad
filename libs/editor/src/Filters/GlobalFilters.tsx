@@ -17,7 +17,8 @@ export const GlobalFilters = (props: HTMLAttributes<HTMLDivElement>) => {
     compareStartDate: Date | null,
     compareEndDate: Date | null
   ) => {
-    console.log(
+    // TODO: Implement saving to calculator
+    console.info(
       'startDate, endDate:\n',
       startDate?.toISOString().slice(0, 10),
       '\n',

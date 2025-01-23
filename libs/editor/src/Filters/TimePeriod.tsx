@@ -13,16 +13,6 @@ import {
   subQuarters,
   addYears,
   subYears,
-  endOfDay,
-  endOfWeek,
-  endOfMonth,
-  endOfQuarter,
-  endOfYear,
-  startOfDay,
-  startOfWeek,
-  startOfMonth,
-  startOfQuarter,
-  startOfYear,
 } from 'date-fns';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { offset } from '@floating-ui/dom';
@@ -30,6 +20,7 @@ import { cssVar, p13Bold, p13Regular, p14Medium } from '@decipad/ui';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useCanUseDom } from '@decipad/react-utils';
 import { CaretDown } from 'libs/ui/src/icons';
+import { getPeriodComparison } from './getPeriodComparison';
 
 const intervalOptions = ['Day', 'Week', 'Month', 'Quarter', 'Year'] as const;
 const inputSizes = {
@@ -39,6 +30,8 @@ const inputSizes = {
   Quarter: 100,
   Year: 80,
 };
+export type Interval = typeof intervalOptions[number];
+export type LastPeriod = 'last-period' | 'last-year';
 
 export const TimePeriod = ({
   onChange,
@@ -52,12 +45,12 @@ export const TimePeriod = ({
   ) => void;
 } & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>) => {
   const [startDate, setStartDate] = useState<Date | null>(new Date());
-  const [interval, setInterval] =
-    useState<typeof intervalOptions[number]>('Month');
 
-  const [lastPeriod, setLastPeriod] = useState<string>('last-period');
+  const [interval, setInterval] = useState<Interval>('Month');
+
+  const [lastPeriod, setLastPeriod] = useState<LastPeriod>('last-period');
   const handleIntervalChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setInterval(e.target.value as typeof intervalOptions[number]);
+    setInterval(e.target.value as Interval);
   };
 
   const handlePrevious = () => {
@@ -101,58 +94,8 @@ export const TimePeriod = ({
   };
 
   useEffect(() => {
-    let beginStartDate = startDate; // startDate can be in the middle of the period when toggling from one period to another
-    let endDate: Date | null = null;
-    let compareStartDate: Date | null = null;
-    let compareEndDate: Date | null = null;
-
-    if (startDate) {
-      // Calculate end date for current period
-      switch (interval.toLowerCase()) {
-        case 'day':
-          beginStartDate = startOfDay(startDate);
-          endDate = endOfDay(beginStartDate);
-          compareStartDate =
-            lastPeriod === 'last-period'
-              ? subDays(beginStartDate, 1)
-              : subYears(beginStartDate, 1);
-          compareEndDate = endOfDay(compareStartDate);
-          break;
-        case 'week':
-          beginStartDate = startOfWeek(startDate);
-          endDate = endOfWeek(beginStartDate);
-          compareStartDate =
-            lastPeriod === 'last-period'
-              ? subWeeks(beginStartDate, 1)
-              : startOfWeek(subYears(startDate, 1)); // to preserve same week number
-          compareEndDate = endOfWeek(compareStartDate);
-          break;
-        case 'month':
-          beginStartDate = startOfMonth(startDate);
-          endDate = endOfMonth(beginStartDate);
-          compareStartDate =
-            lastPeriod === 'last-period'
-              ? subMonths(beginStartDate, 1)
-              : subYears(beginStartDate, 1);
-          compareEndDate = endOfMonth(compareStartDate);
-          break;
-        case 'quarter':
-          beginStartDate = startOfQuarter(startDate);
-          endDate = endOfQuarter(beginStartDate);
-          compareStartDate =
-            lastPeriod === 'last-period'
-              ? subQuarters(beginStartDate, 1)
-              : subYears(beginStartDate, 1);
-          compareEndDate = endOfQuarter(compareStartDate);
-          break;
-        case 'year':
-          beginStartDate = startOfYear(startDate);
-          endDate = endOfYear(beginStartDate);
-          compareStartDate = subYears(beginStartDate, 1);
-          compareEndDate = endOfYear(compareStartDate);
-          break;
-      }
-    }
+    const { beginStartDate, endDate, compareStartDate, compareEndDate } =
+      getPeriodComparison(startDate, interval, lastPeriod);
 
     onChange?.(beginStartDate, endDate, compareStartDate, compareEndDate);
   }, [startDate, interval, lastPeriod, onChange]);
@@ -160,6 +103,8 @@ export const TimePeriod = ({
   const portalId = useCanUseDom()
     ? 'time-period-date-picker-portal'
     : undefined;
+
+  const isInvalid = !startDate;
   return (
     <FiltersButtonGroup {...props}>
       <FilterLabel>Time Period is</FilterLabel>
@@ -180,7 +125,7 @@ export const TimePeriod = ({
               interval === 'Day'
                 ? 'dd/MM/yyyy'
                 : interval === 'Week'
-                ? "'W'II R" // DatePicker parses week differently `I` instead of `WW`
+                ? "'W'II R"
                 : interval === 'Month'
                 ? 'MMM yy'
                 : interval === 'Quarter'
@@ -197,12 +142,13 @@ export const TimePeriod = ({
             customInput={
               <FilterInput
                 style={{ width: !startDate ? 140 : inputSizes[interval] }}
-                isInvalid={!startDate}
+                isInvalid={isInvalid}
               />
             }
             calendarContainer={({ className, children }) => (
               // @ts-ignore same code as in react-datepicker demo throws an ts error
               <CalendarContainer className={className}>
+                {/* @ts-ignore */}
                 <div>
                   <SelectWrapper>
                     <Select value={interval} onChange={handleIntervalChange}>
@@ -232,12 +178,15 @@ export const TimePeriod = ({
         </FiltersButton>
       </DatePickerWrapper>
 
-      <FilterLabel>Compare to</FilterLabel>
+      <FilterLabel style={{ opacity: isInvalid ? 0.5 : 1 }}>
+        Compare to
+      </FilterLabel>
 
       <FilterDropdown
         name="compare-to"
         value={lastPeriod}
-        onChange={(e) => setLastPeriod(e.target.value)}
+        onChange={(e) => setLastPeriod(e.target.value as LastPeriod)}
+        style={{ opacity: isInvalid ? 0.5 : 1 }}
       >
         <option value="last-period">Last {interval}</option>
         {interval !== 'Year' && <option value="last-year">Last Year</option>}
@@ -263,54 +212,6 @@ export const FiltersButtonGroup = styled.div({
     borderBottomRightRadius: '4px',
   },
 });
-const IconWrapper = styled.div({
-  width: '16px',
-  height: '16px',
-  position: 'absolute',
-  left: 8,
-  top: '50%',
-  transform: 'translateY(-50%)',
-  color: cssVar('textDefault'),
-  svg: {
-    width: '100%',
-    height: '100%',
-  },
-  pointerEvents: 'none',
-});
-
-const DatePickerWrapper = styled.div({
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '2px',
-  width: 'auto',
-});
-
-const SelectWrapper = styled.div({
-  position: 'relative',
-  padding: '2px 8px',
-
-  [`${IconWrapper}`]: {
-    position: 'absolute',
-    right: 20,
-    left: 'auto',
-  },
-});
-
-const Select = styled.select({
-  ...p14Medium,
-  width: '100%',
-  height: '100%',
-  borderRadius: '8px',
-  padding: '6px 8px',
-  appearance: 'none',
-
-  textAlign: 'center',
-
-  border: '3px solid ',
-  borderColor: cssVar('borderSubdued'),
-});
-
 export const FilterDropdown = styled.select({
   ...p13Bold,
   ...p13Bold,
@@ -374,4 +275,52 @@ export const FiltersButton = styled.button({
 
 const Relative = styled.div({
   position: 'relative',
+});
+
+const IconWrapper = styled.div({
+  width: '16px',
+  height: '16px',
+  position: 'absolute',
+  left: 8,
+  top: '50%',
+  transform: 'translateY(-50%)',
+  color: cssVar('textDefault'),
+  svg: {
+    width: '100%',
+    height: '100%',
+  },
+  pointerEvents: 'none',
+});
+
+const DatePickerWrapper = styled.div({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2px',
+  width: 'auto',
+});
+
+const SelectWrapper = styled.div({
+  position: 'relative',
+  padding: '2px 8px',
+
+  [`${IconWrapper}`]: {
+    position: 'absolute',
+    right: 20,
+    left: 'auto',
+  },
+});
+
+const Select = styled.select({
+  ...p14Medium,
+  width: '100%',
+  height: '100%',
+  borderRadius: '8px',
+  padding: '6px 8px',
+  appearance: 'none',
+
+  textAlign: 'center',
+
+  border: '3px solid ',
+  borderColor: cssVar('borderSubdued'),
 });
