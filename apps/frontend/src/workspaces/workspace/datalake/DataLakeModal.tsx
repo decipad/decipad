@@ -15,6 +15,15 @@ interface DataLakeModalProps {
 
 const DATA_LAKE_STALE_TIME_MS = 1000 * 5; // 5 seconds
 
+/**
+ * TODO:
+ * One of the UX issues is that the first sync can take a long time,
+ * and so these views will only be available after the first sync finishes.
+ * That's why I put the state of the sync in the UI.
+ * But I think we may need to check that when the user tries to use the datalake query block.
+ * If the datalake is not ready, we should show a message to the user that the datalake is not ready yet.
+ */
+
 export const DataLakeModal: FC<DataLakeModalProps> = ({
   closeAction,
   workspaceId,
