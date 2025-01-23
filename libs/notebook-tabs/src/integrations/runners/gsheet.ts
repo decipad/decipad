@@ -77,6 +77,10 @@ export class GSheetRunner extends Runner<T, O> {
     return getExternalDataUrl(externalDataId, { url: dataUrl });
   }
 
+  public getUsedVariableIds(): Array<string> {
+    return [];
+  }
+
   private async fetchSheetMetaData(): Promise<SheetMeta> {
     const options = this.assertedOptions();
 
@@ -94,8 +98,8 @@ export class GSheetRunner extends Runner<T, O> {
     return fetch(
       externalDataId
         ? getExternalDataUrl(externalDataId, {
-            url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
-          })
+          url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
+        })
         : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
     ).then((res) => res.json());
   }
