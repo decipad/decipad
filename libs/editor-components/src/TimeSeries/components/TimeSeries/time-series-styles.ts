@@ -1,17 +1,5 @@
-import {
-  cssVar,
-  smallScreenQuery,
-} from '@decipad/ui';
+import { cssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
-import {
-  wideBlockWidth,
-} from 'libs/ui/src/styles/editor-layout';
-
-export const dataViewTableOverflowStyles = css({
-  display: 'inline-block',
-  height: '20px',
-  minWidth: `calc((100cqw - ${wideBlockWidth}px) / 2)`,
-});
 
 export const textWidth = css`
   max-width: 220px;
