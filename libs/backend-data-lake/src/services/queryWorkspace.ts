@@ -24,6 +24,15 @@ const prepareQuery = (
   time: Date,
   query: string
 ): string => {
+  /*
+    When you create a datalake query block you define a point in time (not sure if you noticed it).
+    The way that we import the raw data (for every provider), is incremental.
+    Instead of overwriting old data with new data, we instead create a new record with the changes.
+    Airbyte keeps a record of when the thing was created, which means that we now have a point in time which we can use to create a preamble to every query: https://github.com/decipad/decipad/blob/3198b44eefef723c63d1fac10113c0dc7346c92e/libs/backend-data-lake/src/services/queryWorkspace.ts#L33
+    This preamble allows you to
+    a) use a local table name like "timetracking_users" instead of the full table name
+    b) only uses a specific version of each record in that point in time
+  */
   if (!connections.length) {
     return query;
   }
