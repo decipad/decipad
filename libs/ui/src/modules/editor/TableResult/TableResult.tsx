@@ -139,9 +139,7 @@ export const TableResult: FC<TableResultProps> = ({
     >
       {!isResultPreview && (
         <div
-          css={[
-            isLiveResult && liveTableOverflowStyles,
-          ]}
+          css={[isLiveResult && liveTableOverflowStyles]}
           contentEditable={false}
         />
       )}

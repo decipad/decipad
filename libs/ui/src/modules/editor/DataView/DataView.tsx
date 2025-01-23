@@ -15,12 +15,16 @@ import { VariableNameSelector } from '../VariableNameSelector/VariableNameSelect
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
 import { fullWidthHorizontalScrollable } from 'libs/ui/src/styles/table';
 
-const tableWrapper = css(noTrackScrollbarStyles, fullWidthHorizontalScrollable, {
-  gridRow: '4',
-  overflowX: 'auto',
-  display: 'flex',
-  gap: '4px',
-});
+const tableWrapper = css(
+  noTrackScrollbarStyles,
+  fullWidthHorizontalScrollable,
+  {
+    gridRow: '4',
+    overflowX: 'auto',
+    display: 'flex',
+    gap: '4px',
+  }
+);
 
 const dataViewTableStyles = css(p14Regular, {
   tableLayout: 'auto',
