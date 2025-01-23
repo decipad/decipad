@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { cssVar } from '@decipad/ui';
 import { ListFilterIcon } from 'lucide-react';
 import { TimePeriod, FiltersButton, FiltersButtonGroup } from './TimePeriod';
+import { useHasBlock } from '@decipad/editor-hooks';
 
 export const GlobalFilters = (props: HTMLAttributes<HTMLDivElement>) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
@@ -33,6 +34,11 @@ export const GlobalFilters = (props: HTMLAttributes<HTMLDivElement>) => {
   const handleFilterToggle = () => {
     setIsFiltersOpen(!isFiltersOpen);
   };
+
+  const hasBlock = useHasBlock('integration-block');
+
+  // Hide filters if there is no integration block
+  if (!hasBlock) return null;
 
   return (
     <EditorContainer {...props}>
