@@ -31,6 +31,10 @@ export class SQLRunner extends Runner<T, O> {
     };
   }
 
+  public getUsedVariableIds(): Array<string> {
+    return []; // TODO: Mysql does use variables.
+  }
+
   protected async fetchData(computer: Computer): Promise<Uint8Array> {
     const options = this.assertedOptions();
 
@@ -44,8 +48,7 @@ export class SQLRunner extends Runner<T, O> {
     if (res.status !== 200) {
       const msg = (await res.json()) || {};
       throw new Error(
-        `Failed to fetch SQL data - ${
-          msg.message ?? `got status ${res.status}`
+        `Failed to fetch SQL data - ${msg.message ?? `got status ${res.status}`
         }`
       );
     }
