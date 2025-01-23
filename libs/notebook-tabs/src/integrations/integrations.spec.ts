@@ -14,19 +14,28 @@ import {
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 
+
+// insertIntegration,
+// renameIntegration,
+// updateFormulas,
+// updateColumns,
+// deleteIntegration,
+
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
     const blockIds: Array<string> = [];
 
     const { insertIntegration } = createIntegrationManager(
-      (block) => {
-        blockIds.push(block.id);
-        return Date.now().toString();
-      },
-      noop,
-      noop,
-      noop,
-      noop
+      {
+        insertIntegration: (block) => {
+          blockIds.push(block.id);
+          return Date.now().toString();
+        },
+        renameIntegration: noop,
+        updateFormulas: noop,
+        updateColumns: noop,
+        deleteIntegration: noop,
+      }
     );
 
     insertIntegration({
@@ -42,14 +51,16 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
 
     const { insertIntegration } = createIntegrationManager(
-      (block) => {
-        blockIds.push(block.id);
-        return Date.now().toString();
-      },
-      noop,
-      noop,
-      noop,
-      noop
+      {
+        insertIntegration: (block) => {
+          blockIds.push(block.id);
+          return Date.now().toString();
+        },
+        renameIntegration: noop,
+        updateFormulas: noop,
+        updateColumns: noop,
+        deleteIntegration: noop,
+      }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -75,14 +86,16 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
 
     const { insertIntegration } = createIntegrationManager(
-      (block) => {
-        blockIds.push(block.id);
-        return Date.now().toString();
-      },
-      noop,
-      noop,
-      noop,
-      noop
+      {
+        insertIntegration: (block) => {
+          blockIds.push(block.id);
+          return Date.now().toString();
+        },
+        renameIntegration: noop,
+        updateFormulas: noop,
+        updateColumns: noop,
+        deleteIntegration: noop,
+      }
     );
 
     insertIntegration({
@@ -106,16 +119,18 @@ describe('Inserting / Updating intergrations', () => {
     const renamingBlockIds: Array<string> = [];
 
     const { insertIntegration } = createIntegrationManager(
-      (block) => {
-        blockIds.push(block.id);
-        return block.timeOfLastRun!;
-      },
-      (block) => {
-        renamingBlockIds.push(block.id);
-      },
-      noop,
-      noop,
-      noop
+      {
+        insertIntegration: (block) => {
+          blockIds.push(block.id);
+          return block.timeOfLastRun!;
+        },
+        renameIntegration: (block) => {
+          renamingBlockIds.push(block.id);
+        },
+        updateFormulas: noop,
+        updateColumns: noop,
+        deleteIntegration: noop,
+      }
     );
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -144,18 +159,18 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
-      (block) => {
+    const { insertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      noop,
-      (block) => {
+      renameIntegration: noop,
+      updateFormulas: (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      noop,
-      noop
-    );
+      updateColumns: noop,
+      deleteIntegration: noop
+    });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
@@ -191,18 +206,18 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedFormulasBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
-      (block) => {
+    const { insertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      noop,
-      (block) => {
+      renameIntegration: noop,
+      updateFormulas: (block) => {
         updatedFormulasBlockIds.push(block.id);
       },
-      noop,
-      noop
-    );
+      updateColumns: noop,
+      deleteIntegration: noop,
+    });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
@@ -260,18 +275,18 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const updatedColumnBlockIds: Array<string> = [];
 
-    const { insertIntegration } = createIntegrationManager(
-      (block) => {
+    const { insertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
         blockIds.push(block.id);
         return block.timeOfLastRun!;
       },
-      noop,
-      noop,
-      (block) => {
+      renameIntegration: noop,
+      updateFormulas: noop,
+      updateColumns: (block) => {
         updatedColumnBlockIds.push(block.id);
       },
-      noop
-    );
+      deleteIntegration: noop
+    });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
