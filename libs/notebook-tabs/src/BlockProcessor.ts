@@ -58,8 +58,8 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    const { insertIntegration, removeIntegration } = createIntegrationManager(
-      withControllerSideEffects(
+    const { insertIntegration, removeIntegration } = createIntegrationManager({
+      insertIntegration: withControllerSideEffects(
         rootEditor as EditorController,
         withComputerCacheIntegration(
           notebookId,
@@ -67,15 +67,15 @@ export class BlockProcessor {
           pushIntegrationsAndFormulas
         )
       ),
-      renameResultInComputer(notebookId, computer),
-      withComputerCacheIntegration(
+      renameIntegration: renameResultInComputer(notebookId, computer),
+      updateFormulas: withComputerCacheIntegration(
         notebookId,
         computer,
         pushIntegrationFormulas
       ),
-      (block) => pushIntegrationsAndFormulas(notebookId, computer, block),
-      removeFromComputer(computer)
-    );
+      updateColumns: (block) => pushIntegrationsAndFormulas(notebookId, computer, block),
+      deleteIntegration: removeFromComputer(computer)
+    });
 
     this.insertIntegration = insertIntegration;
     this.removeIntegration = removeIntegration;
