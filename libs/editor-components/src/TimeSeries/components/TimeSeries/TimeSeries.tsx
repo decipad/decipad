@@ -45,6 +45,7 @@ import { TimeSeriesHead } from './TimeSeriesHead';
 import { TimeSeriesBody } from './TimeSeriesBody';
 import { formatError } from '@decipad/format';
 import { useTimeSeriesData } from './useTimeSeriesData';
+import { fullWidthHorizontalScrollable } from 'libs/ui/src/styles/table';
 
 export const TimeSeries: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -174,7 +175,7 @@ export const TimeSeries: PlateComponent<{ variableName: string }> = ({
           color={color}
           caption={caption}
         />
-        <div contentEditable={false}>
+        <div css={fullWidthHorizontalScrollable} contentEditable={false}>
           <div style={{ display: 'none' }}>{thead}</div>
 
           {error && (
@@ -187,11 +188,10 @@ export const TimeSeries: PlateComponent<{ variableName: string }> = ({
                       at: [path[0]],
                     });
                 }}
-                message={`\n\n${
-                  typeof error === 'string'
-                    ? error
-                    : formatError('en-US', error)
-                }`}
+                message={`\n\n${typeof error === 'string'
+                  ? error
+                  : formatError('en-US', error)
+                  }`}
               />
             </div>
           )}
