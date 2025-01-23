@@ -43,7 +43,7 @@ export class BlockProcessor {
 
   private sendQueue = fnQueue();
 
-  private insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  private upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   private removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
 
   constructor(
@@ -58,7 +58,7 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    const { insertIntegration, removeIntegration } = createIntegrationManager({
+    const { upsertIntegration, removeIntegration } = createIntegrationManager({
       insertIntegration: withControllerSideEffects(
         rootEditor as EditorController,
         withComputerCacheIntegration(
@@ -77,7 +77,7 @@ export class BlockProcessor {
       deleteIntegration: removeFromComputer(computer)
     });
 
-    this.insertIntegration = insertIntegration;
+    this.upsertIntegration = upsertIntegration;
     this.removeIntegration = removeIntegration;
 
     this.DebouncedComputeCompute = debounce(
@@ -168,7 +168,7 @@ export class BlockProcessor {
         (block): block is IntegrationTypes.IntegrationBlock =>
           block.type === ELEMENT_INTEGRATION
       )
-      .forEach(this.insertIntegration);
+      .forEach(this.upsertIntegration);
 
     const blocksToRemove = blocksToRemoveIds
       .map((id) => this.rootEditor.findNodeById(id))

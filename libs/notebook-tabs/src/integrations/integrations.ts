@@ -257,7 +257,7 @@ type SavedIntegration = {
 };
 
 type IntegrationManagerReturn = {
-  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
 };
 
@@ -279,7 +279,7 @@ export const createIntegrationManager = ({
   const integrationIdToSavedIntegration = new Map<string, SavedIntegration>();
 
   return {
-    insertIntegration(block: IntegrationTypes.IntegrationBlock) {
+    upsertIntegration(block: IntegrationTypes.IntegrationBlock) {
       const savedIntegration = integrationIdToSavedIntegration.get(block.id);
 
       const [varName, ...formulas] = block.children;
@@ -336,3 +336,5 @@ export const createIntegrationManager = ({
     },
   };
 };
+
+// export const withVariableDependency = (functions)
