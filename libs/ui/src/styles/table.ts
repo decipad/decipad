@@ -3,6 +3,7 @@ import { css, CSSObject } from '@emotion/react';
 import { componentCssVars, cssVar, p14Medium } from '../primitives';
 import { isTabularType } from '../utils';
 import { slimBlockWidth } from './editor-layout';
+import { noTrackScrollbarStyles } from './scrollbars';
 
 export const tableControlWidth = 20;
 
@@ -103,8 +104,10 @@ export const leftPadding = `calc((${slimBlockWidth}px - ${cssVar(
   'editorWidth'
 )}) / -2)`;
 
-export const fullWidthHorizontalScrollable = css({
+export const fullWidthHorizontalScrollable = css(noTrackScrollbarStyles, {
   gridRow: '3',
   gridColumn: '1 / span 5',
   paddingLeft: leftPadding,
+  overflowX: 'auto',
+  paddingRight: '16px',
 });
