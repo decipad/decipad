@@ -448,7 +448,7 @@ export const datalake = once(() => {
     const rootCredentials = createGoogleServiceAccountCredentialsParser().parse(
       JSON.parse(Buffer.from(encodedCredentials, 'base64').toString())
     );
-    const airByteConfig = {
+    return {
       rootCredentials,
       webhookSecret: env('DATALAKE_WEBHOOK_SECRET'),
       airbyteClientId: env('DATALAKE_AIRBYTE_CLIENT_ID'),
@@ -456,9 +456,6 @@ export const datalake = once(() => {
       airbyteUrl: env('DATALAKE_AIRBYTE_URL'),
       airbyteWorkspaceId: env('DATALAKE_AIRBYTE_WORKSPACE_ID'),
     };
-    // eslint-disable-next-line no-console
-    console.log('airByteConfig', airByteConfig);
-    return airByteConfig;
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
