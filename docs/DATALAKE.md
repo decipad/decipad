@@ -138,7 +138,7 @@ The Airbyte client id can be discovered by running the command `abctl local cred
 
 Go to Airbyte and define the webhook notification for the successful sync with the following URL:
 
-http://localhost:3000/api/datalakes/webhooks/successful-sync?secret=<the value of the secret you placed in the DATALAKE_WEBHOOK_SECRET env var>
+`http://localhost:3000/api/datalakes/webhooks/successful-sync?secret=<the value of the secret you placed in the DATALAKE_WEBHOOK_SECRET env var>`
 
 ### Run Decipad and verify installation
 
