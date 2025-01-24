@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   createIntegrationManager,
   withControllerSideEffects,
+  withVariableDependencies,
 } from './integrations';
 import { EditorController } from '../EditorController';
 import { FIRST_TAB_INDEX } from '../constants';
@@ -12,7 +13,8 @@ import {
   IntegrationTypes,
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
+import { assert, noop } from '@decipad/utils';
+import { Computer, parseBlockOrThrow } from '@decipad/computer';
 
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
@@ -351,3 +353,84 @@ describe('Interaction with EditorController', () => {
     );
   });
 });
+
+describe('Variable change management', () => {
+  let computer = new Computer();
+  let curriedUpsertIntegration = withVariableDependencies(computer, 'notebook-id');
+  const integrationBlock: IntegrationTypes.IntegrationBlock = {
+    id: 'id',
+    type: ELEMENT_INTEGRATION,
+    typeMappings: {},
+    children: [{ id: 'id', type: ELEMENT_STRUCTURED_VARNAME, children: [{ text: 'varname' }] }],
+    filters: [],
+    timeOfLastRun: undefined,
+    integrationType: {
+      type: 'mysql',
+      url: 'url',
+      query: ''
+    },
+    isFirstRowHeader: false,
+  }
+
+
+  beforeEach(() => {
+    computer = new Computer();
+    curriedUpsertIntegration = withVariableDependencies(computer, 'notebook-id');
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '';
+  });
+
+
+  it('doesnt run the integration instantly if a variable exists', () => {
+    const blockIds: Array<string> = [];
+
+    const { updateIntegration } = curriedUpsertIntegration((block) => {
+      blockIds.push(block.id);
+    });
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '';
+
+    updateIntegration(integrationBlock);
+
+    expect(blockIds).toHaveLength(0);
+  });
+
+  it('doesnt run if no variables are present', async () => {
+    const blockIds: Array<string> = [];
+
+    const { updateIntegration } = curriedUpsertIntegration((block) => {
+      blockIds.push(block.id);
+    });
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
+
+    updateIntegration(integrationBlock);
+
+    expect(blockIds).toHaveLength(0);
+  });
+
+  it('re-runs integration if variable changes', async () => {
+    const blockIds: Array<string> = [];
+
+    const { updateIntegration } = curriedUpsertIntegration((block) => {
+      blockIds.push(block.id);
+    });
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
+
+    updateIntegration(integrationBlock);
+    expect(blockIds).toHaveLength(0);
+
+    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 6', 'id') }] } });
+
+    expect(blockIds).toHaveLength(1);
+  });
+})

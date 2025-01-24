@@ -21,6 +21,8 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
+import { filter, merge, Observable, skip, Subject, Subscription } from 'rxjs';
+import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -337,4 +339,45 @@ export const createIntegrationManager = ({
   };
 };
 
-// export const withVariableDependency = (functions)
+//
+// TODO: we should get the variables a specific block depends on,
+// and create a merged observable based on those variables.
+//
+// And if then that observable runs, we need to re-run the integration.
+//
+// And then further onto that, the system must also be able to update integrations observables.
+//
+
+export const withVariableDependencies = (computer: Computer, notebookId: string) => (upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void) => {
+  const integrationIdToObservables = new Map<string, { variablesUsed: Set<string>, subscription: Subscription }>();
+
+  return {
+    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock) {
+      const runner = getRunner({
+        id: updatedBlock.id,
+        computer,
+        notebookId,
+        integration: updatedBlock,
+        integrationType: undefined,
+        name: updatedBlock.id, // No need to actually set a name.
+        types: updatedBlock.typeMappings,
+        filters: [],
+      });
+
+      // TODO: we might not need this to be on the Runner level.
+      // Or at least, it could be extracted into a static method.
+      const variablesUsed = runner.getUsedVariableIds(computer);
+      if (variablesUsed.length === 0) {
+        return;
+      }
+
+      const observable = merge(...variablesUsed.map(computer.getVarResult$.observe));
+
+      const varChangeSubscription = observable.pipe(skip(1), filter(i => i?.type === 'computer-result')).subscribe(() => {
+        upsertIntegration(updatedBlock);
+      });
+
+      integrationIdToObservables.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
+    }
+  }
+}
