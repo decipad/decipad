@@ -80,6 +80,26 @@ This endpoint allows querying the normalized views using standard SQL. The queri
 
 ### Query Execution Flow
 
+When a SQL query is submitted to the query endpoint, we handle temporal versioning and table name mapping to provide consistent, point-in-time accurate results:
+
+1. **Temporal Data Management**
+
+   - Each record in our normalized views includes temporal fields that track when data was created, modified, and loaded
+   - Rather than overwriting data during syncs, we maintain a full history of changes
+   - Each record includes:
+     - `_valid_from`: When this version of the record became active
+     - `_valid_to`: When this version was superseded (null if current)
+   - We explicitly exclude these columns from the query results
+
+2. **Point-in-Time Querying**
+
+   - Queries can specify a timestamp to get a consistent view of data as it existed at that moment
+   - The temporal fields are used to automatically filter to the correct version of each record
+   - This ensures that historical queries remain stable and reproducible
+   - Without a specified timestamp, queries default to the current (latest) version of records
+
+3. **Table Name Mapping**
+
 When a SQL query is submitted to the query endpoint, we simplify access to the normalized views through table name mapping:
 
 1. **Table Name Mapping**
@@ -199,6 +219,27 @@ Helper utilities for common operations:
 - `googleIamClient.ts` - Manages Google Cloud IAM operations
 - `parseBigQueryCredentials.ts` - Handles credential parsing
 - `encodeBigQueryCredentials.ts` - Manages credential encoding
+
+#### Transforms Layer
+
+The transforms layer handles data transformation and normalization:
+
+- `transforms/` - Contains transformation logic for different data sources:
+  - Standardizes raw data into consistent schemas
+  - Applies business rules and data cleaning
+  - Creates normalized views for analysis
+  - Handles source-specific data mappings
+  - Uses dbt-style SQL files for transformations
+
+Key components:
+
+- Source-specific transforms that convert raw data into standardized formats
+- SQL transformation files following dbt patterns and best practices
+- Common utilities for data type conversion and validation
+- View definitions for normalized data access
+- Schema management for transformed datasets
+
+The transforms ensure data from different sources can be analyzed consistently while preserving the original raw data. Each source has its own transformation logic to handle unique data structures and requirements. The SQL-based transformation approach allows for version controlled, testable data transformations similar to dbt workflows.
 
 #### Types
 
