@@ -373,6 +373,7 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
 
       const observable = merge(...variablesUsed.map(computer.getVarResult$.observe));
 
+      // Skip 1 because the computer emits the result instantly of the last variable block.
       const varChangeSubscription = observable.pipe(skip(1), filter(i => i?.type === 'computer-result')).subscribe(() => {
         upsertIntegration(updatedBlock);
       });
