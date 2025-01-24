@@ -356,7 +356,7 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
   return {
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
-    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock) {
+    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): string {
       const runner = getRunner({
         id: updatedBlock.id,
         computer,
@@ -377,12 +377,12 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
       const variablesUsedSet = new Set(variablesUsed);
 
       if (variablesUsed.length === 0) {
-        // TODO: this needs to remove the subcription. add test case.
-        return;
+        integrationIdToSubscriptions.delete(updatedBlock.id);
+        return updatedBlock.timeOfLastRun ?? Date.now().toString();
       }
 
       if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsedSet)) {
-        return;
+        return updatedBlock.timeOfLastRun ?? Date.now().toString();
       }
 
       const observable = merge(...variablesUsed.map(computer.getVarResult$.observe));
@@ -393,6 +393,8 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
       });
 
       integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
+
+      return updatedBlock.timeOfLastRun ?? Date.now().toString();
     }
   }
 }

@@ -458,4 +458,26 @@ describe('Variable change management', () => {
     expect(_integrationToSubscriptions.get(integrationBlock.id)?.variablesUsed).toBe(originalSubscription.variablesUsed);
     expect(_integrationToSubscriptions.get(integrationBlock.id)?.subscription).toBe(originalSubscription.subscription);
   });
+
+  it('removes subscription if variables are no longer used', async () => {
+    const blockIds: Array<string> = [];
+
+    const { updateIntegration, _integrationToSubscriptions } = curriedUpsertIntegration((block) => {
+      blockIds.push(block.id);
+    });
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
+
+    updateIntegration(integrationBlock);
+    expect(blockIds).toHaveLength(0);
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = 'no variables used';
+
+    updateIntegration(integrationBlock);
+    expect(_integrationToSubscriptions.size).toBe(0);
+  });
 })
