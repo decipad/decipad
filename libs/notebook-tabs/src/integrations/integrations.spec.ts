@@ -433,4 +433,29 @@ describe('Variable change management', () => {
 
     expect(blockIds).toHaveLength(1);
   });
+
+  it('doesnt create a new subscription if the variables dont change', async () => {
+    const blockIds: Array<string> = [];
+
+    const { updateIntegration, _integrationToSubscriptions } = curriedUpsertIntegration((block) => {
+      blockIds.push(block.id);
+    });
+
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
+
+    updateIntegration(integrationBlock);
+    expect(blockIds).toHaveLength(0);
+
+    const originalSubscription = _integrationToSubscriptions.get(integrationBlock.id)!;
+
+    updateIntegration(integrationBlock);
+    expect(blockIds).toHaveLength(0);
+
+    expect(_integrationToSubscriptions.get(integrationBlock.id)).toBe(originalSubscription);
+    expect(_integrationToSubscriptions.get(integrationBlock.id)?.variablesUsed).toBe(originalSubscription.variablesUsed);
+    expect(_integrationToSubscriptions.get(integrationBlock.id)?.subscription).toBe(originalSubscription.subscription);
+  });
 })

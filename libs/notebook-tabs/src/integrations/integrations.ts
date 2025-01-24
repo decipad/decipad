@@ -339,6 +339,8 @@ export const createIntegrationManager = ({
   };
 };
 
+const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean => a.size === b.size && a.intersection(b).size === a.size;
+
 //
 // TODO: we should get the variables a specific block depends on,
 // and create a merged observable based on those variables.
@@ -349,9 +351,11 @@ export const createIntegrationManager = ({
 //
 
 export const withVariableDependencies = (computer: Computer, notebookId: string) => (upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void) => {
-  const integrationIdToObservables = new Map<string, { variablesUsed: Set<string>, subscription: Subscription }>();
+  const integrationIdToSubscriptions = new Map<string, { variablesUsed: Set<string>, subscription: Subscription }>();
 
   return {
+    // Used only for testing.
+    _integrationToSubscriptions: integrationIdToSubscriptions,
     updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock) {
       const runner = getRunner({
         id: updatedBlock.id,
@@ -364,10 +368,20 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
         filters: [],
       });
 
+      const existingSubscription = integrationIdToSubscriptions.get(updatedBlock.id);
+
       // TODO: we might not need this to be on the Runner level.
       // Or at least, it could be extracted into a static method.
       const variablesUsed = runner.getUsedVariableIds(computer);
+
+      const variablesUsedSet = new Set(variablesUsed);
+
       if (variablesUsed.length === 0) {
+        // TODO: this needs to remove the subcription. add test case.
+        return;
+      }
+
+      if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsedSet)) {
         return;
       }
 
@@ -378,7 +392,7 @@ export const withVariableDependencies = (computer: Computer, notebookId: string)
         upsertIntegration(updatedBlock);
       });
 
-      integrationIdToObservables.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
+      integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
     }
   }
 }
