@@ -1,9 +1,9 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import type { Result } from '@decipad/language-interfaces';
-import { setSlateFragment } from '@decipad/editor-utils';
 import {
   type MyEditor,
-  DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT,
+  DRAG_EXPRESSION,
+  DRAG_EXPRESSION_CONTENT_TYPE,
 } from '@decipad/editor-types';
 import type { DragEvent } from 'react';
 import { dndPreviewActions } from '@decipad/react-contexts';
@@ -21,9 +21,11 @@ export const onDragStartSmartCell =
   }) =>
   (e: DragEvent) => {
     // eslint-disable-next-line no-param-reassign
-    editor.dragging = DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT;
+    editor.dragging = DRAG_EXPRESSION;
 
-    setSlateFragment(e.dataTransfer, [expression]);
+    // This is needed to make it draggable.
+    e.dataTransfer.setData('text', '');
+    e.dataTransfer.setData(DRAG_EXPRESSION_CONTENT_TYPE, expression);
 
     if (editor.previewRef?.current) {
       dndPreviewActions.previewText(
@@ -32,8 +34,4 @@ export const onDragStartSmartCell =
 
       e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
     }
-
-    editor.setFragmentData(e.dataTransfer, 'drag');
-
-    e.dataTransfer.dropEffect = 'copy';
   };
