@@ -152,7 +152,6 @@ Go to Airbyte and define the webhook notification for the successful sync with t
 
 ### Development Tips
 
-- Use `DEBUG=@decipad/backend-data-lake yarn serve:all` to enable debug logging
 - Monitor Airbyte syncs at http://localhost:8000
 - Check BigQuery console for data verification
 - Use `yarn build:backend:watch` during development for automatic rebuilds
