@@ -7,16 +7,18 @@ import { onDragStartSmartCell } from './onDragStartSmartCell';
 import type { SmartProps } from '../../types';
 import { useOnDragEnd } from '../../../utils/useDnd';
 import { useComputer } from '@decipad/editor-hooks';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 const emptyCellStyles = css({
   borderBottom: 0,
   padding: 0,
   margin: 0,
+  height: '40px',
 });
 
 export const SmartCell: FC<SmartProps> = ({
-  aggregationResult: result,
-  aggregationExpression: expression,
+  result,
+  expression,
   aggregationType,
   rowSpan,
   colSpan,
@@ -26,6 +28,7 @@ export const SmartCell: FC<SmartProps> = ({
 }: SmartProps) => {
   const editor = useMyEditorRef();
   const computer = useComputer();
+  const readOnly = useIsEditorReadOnly();
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
@@ -52,6 +55,7 @@ export const SmartCell: FC<SmartProps> = ({
       rotate={rotate}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      readOnly={readOnly}
     />
   );
 };

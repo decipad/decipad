@@ -2,17 +2,19 @@ import type { Result } from '@decipad/language-interfaces';
 import type { AnyElement } from '@decipad/editor-types';
 import { useMyEditorRef } from '@decipad/editor-types';
 import {
-  CodeResult,
   DataViewTableHeader as DataViewTableHeaderUI,
+  DraggableResult,
   useEventNoEffect,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { deselect } from '@udecode/plate-common';
 import { CaretDown, CaretRight } from 'libs/ui/src/icons';
-import type { FC } from 'react';
-import { useCallback } from 'react';
+import type { DragEvent, FC } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { HeaderProps } from '../../types';
 import { GroupAggregation } from '../GroupAggregation/GroupAggregation';
+import { onDragStartSmartCell, SmartCell } from '../SmartCell';
+import { useOnDragEnd } from 'libs/editor-components/src/utils';
 
 const iconStyles = css({
   height: '16px',
@@ -20,6 +22,7 @@ const iconStyles = css({
   marginRight: '4px',
 });
 
+import { useComputer } from '@decipad/editor-hooks';
 interface DataViewTableHeaderProps extends HeaderProps {
   element?: AnyElement;
 }
@@ -41,8 +44,10 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   aggregationType,
   aggregationResult,
   aggregationExpression,
+  cellExpression,
 }) => {
   const editor = useMyEditorRef();
+
   const handleCollapseGroupButtonPress = useEventNoEffect(
     useCallback((): void => {
       const { selection } = editor;
@@ -62,6 +67,24 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       return onChangeExpandedGroups([...expandedGroups, groupId]);
     }, [expandedGroups, editor, groupId, onChangeExpandedGroups])
   );
+
+  const computer = useComputer();
+
+  const onDragStart = useCallback(
+    (ev: DragEvent) => {
+      cellExpression &&
+        value &&
+        typeof cellExpression === 'string' &&
+        onDragStartSmartCell(editor)({
+          computer,
+          expression: cellExpression,
+          result: { type: type!, value: value as Result.Result['value'] },
+        })(ev);
+    },
+    [computer, editor, cellExpression, value, type]
+  );
+
+  const onDragEnd = useOnDragEnd();
 
   if (type == null) {
     return null;
@@ -83,10 +106,14 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
     '&:hover': {
       opacity: 0.5,
     },
+    height: '24px',
   });
 
   const groupAggregationWrapper = css({
-    display: 'block',
+    // display: 'block',
+    height: '40px',
+    display: 'flex',
+    alignItems: 'center',
   });
 
   return (
@@ -107,12 +134,15 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
           ) : (
             <span css={iconStyles}></span>
           )}
-          <CodeResult
-            value={value as Result.Result['value']}
-            variant="inline"
-            type={type}
-            meta={undefined}
+          <DraggableResult
+            label={aggregationType}
+            result={{
+              type,
+              value: value as Result.Result['value'],
+            }}
             element={element}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
           />
         </>
       </div>

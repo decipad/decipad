@@ -1,17 +1,19 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { Result } from '@decipad/language-interfaces';
 import { AnyElement } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { DragEvent, FC } from 'react';
 import { cssVar, p14Medium } from '../../../primitives';
-import { Aggregation } from '../Aggregation/Aggregation';
+import { DraggableResult } from '../DraggableResult/DraggableResult';
 
 const smartCellStyles = css(p14Medium, {
   position: 'relative',
   whiteSpace: 'nowrap',
   textAlign: 'left',
   fontWeight: '700',
+  height: '40px',
+  display: 'flex',
+  alignItems: 'center',
 });
 
 const smartCellHoverCellStyles = css({
@@ -53,6 +55,7 @@ export interface SmartRowProps {
   global?: boolean;
   rotate: boolean;
   element?: AnyElement;
+  readOnly: boolean;
 }
 
 export function SmartCell({
@@ -67,9 +70,8 @@ export function SmartCell({
   global = false,
   rotate,
   element,
+  readOnly,
 }: SmartRowProps): ReturnType<FC> {
-  const readOnly = useIsEditorReadOnly();
-
   return (
     <td
       css={[
@@ -83,8 +85,8 @@ export function SmartCell({
       colSpan={colSpan}
       draggable
     >
-      <Aggregation
-        aggregationType={aggregationType}
+      <DraggableResult
+        label={aggregationType}
         result={result}
         element={element}
         onDragStart={onDragStart}

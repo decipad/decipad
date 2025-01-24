@@ -75,7 +75,7 @@ export * from './DataViewColumnHeaderRow/DataViewColumnHeaderRow';
 export * from './DataViewMenu/DataViewMenu';
 export { DataView } from './DataView/DataView';
 export * from './DataViewColumnHeader/DataViewColumnHeader';
-export * from './Aggregation/Aggregation';
+export * from './DraggableResult/DraggableResult';
 export * from './SmartCell/SmartCell';
 export * from './DataViewTableHeader/DataViewTableHeader';
 export * from './ColumnDndPreview/ColumnDndPreview';

@@ -58,6 +58,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       aggregationType={aggregationType}
       aggregationResult={element.aggregationResult}
       aggregationExpression={element.aggregationExpression}
+      cellExpression={element.cellExpression}
     />
   ) : (
     <SmartCell
@@ -67,12 +68,12 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       alignRight={alignRight ?? isCellAlignRight(element.type)}
       global={element.global}
       rotate={rotate}
-      aggregationResult={
+      result={
         element.value != null && element.type
           ? ({ type: element.type, value: element.value } as Result.Result)
           : undefined
       }
-      aggregationExpression={element.aggregationExpression}
+      expression={element.aggregationExpression}
     />
   );
 };

@@ -5,8 +5,8 @@ import type { Result, SerializedType } from '@decipad/language-interfaces';
 export interface SmartProps {
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
-  aggregationExpression: string | undefined;
-  aggregationResult: Result.AnyResult | undefined;
+  expression: string | undefined;
+  result: Result.AnyResult | undefined;
   rowSpan?: number;
   colSpan?: number;
   alignRight?: boolean;
@@ -33,6 +33,7 @@ export interface HeaderProps {
   aggregationType?: string;
   aggregationResult: Result.Result | undefined;
   aggregationExpression: string | undefined;
+  cellExpression: string | undefined;
 }
 
 export interface SmartRowColumn {
@@ -46,6 +47,7 @@ export interface SmartRowElement {
   type?: SerializedType;
   value?: Result.OneResult;
   aggregationExpression: string | undefined;
+  cellExpression: string | undefined;
   children: DataGroup[];
   global?: boolean;
 }
@@ -60,6 +62,7 @@ export interface DataGroupElement {
   global?: boolean;
   aggregationResult: Result.Result | undefined;
   aggregationExpression: string | undefined;
+  cellExpression: string | undefined;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;

@@ -6,6 +6,7 @@ import { type DataGroup } from '../../types';
 import { sliceToGroup } from './sliceToGroup';
 import { generateSmartRow } from './generateSmartRow';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
+import { cellExpression as createCellExpression } from '../../utils/cellExpression';
 import type { GenerateGroupsProps } from './types';
 
 export const generateGroups = async ({
@@ -61,16 +62,20 @@ export const generateGroups = async ({
       );
       const nextValuePath = valuePath.concat(child.root);
 
-      const aggregationExpression = createAggregationExpression(
+      const cellExpression = createCellExpression(
         tableName,
         nextPreviousColumns,
         nextPreviousColumnTypes,
         nextValuePath,
         nextPreviousFilters,
-        aggregations[0],
-        roundings[0],
         filters[0]
       );
+
+      // const aggregationExpression = createAggregationExpression(
+      //   cellExpression,
+      //   aggregations[0],
+      //   roundings[0]
+      // );
 
       return sliceToGroup({
         tableName,
@@ -90,7 +95,8 @@ export const generateGroups = async ({
         filters: filters.slice(1),
         indent,
         expandedGroups,
-        aggregationExpression,
+        aggregationExpression: undefined,
+        cellExpression,
         generateGroups,
         generateSmartRow,
       });

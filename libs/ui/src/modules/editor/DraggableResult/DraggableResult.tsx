@@ -6,12 +6,14 @@ import { AnyElement } from '@decipad/editor-types';
 import { antiwiggle, cssVar, p12Medium, wiggle } from '../../../primitives';
 import { CodeResult } from '../CodeResult/CodeResult';
 
-const aggregationStyles = css({
-  display: 'block',
+const draggableResultStyles = css({
+  display: 'flex',
+  alignItems: 'center',
   whiteSpace: 'nowrap',
   maxWidth: '166px',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  gap: '4px',
 });
 
 const canGrabStyles = css({
@@ -31,20 +33,20 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
-const aggregationLabelStyles = css(p12Medium, {
+const labelStyles = css(p12Medium, {
   color: cssVar('textDisabled'),
 });
 
-interface AggregationProps {
-  aggregationType?: string;
+interface DraggableResultProps {
+  label?: string;
   result?: Result.Result;
   element?: AnyElement;
   onDragStart?: (ev: DragEvent) => void;
   onDragEnd?: (ev: DragEvent) => void;
 }
 
-export const Aggregation: FC<AggregationProps> = ({
-  aggregationType,
+export const DraggableResult: FC<DraggableResultProps> = ({
+  label,
   result,
   element,
   onDragStart,
@@ -70,14 +72,12 @@ export const Aggregation: FC<AggregationProps> = ({
   return (
     <output
       draggable
-      css={[aggregationStyles, canGrabStyles, dragging && grabbingStyles]}
+      css={[draggableResultStyles, canGrabStyles, dragging && grabbingStyles]}
       onDragStart={onLocalDragStart}
       onDragEnd={onLocalDragEnd}
       contentEditable={false}
     >
-      <span css={aggregationLabelStyles}>
-        {(aggregationType && `${aggregationType}: `) || null}
-      </span>
+      <span css={labelStyles}>{(label && `${label}: `) || null}</span>
       {result ? (
         <CodeResult
           tooltip={false}

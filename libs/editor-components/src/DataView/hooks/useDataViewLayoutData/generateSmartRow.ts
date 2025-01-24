@@ -7,6 +7,7 @@ import {
 import { type DataViewFilter } from '@decipad/editor-types';
 import { type DataGroup } from '../../types';
 import { aggregationExpression as createAggregationExpression } from '../../utils/aggregationExpression';
+import { cellExpression as createCellExpression } from '../../utils/cellExpression';
 
 export interface GenerateSmartRowProps {
   aggregation: Result.Result | undefined;
@@ -68,15 +69,19 @@ export const generateSmartRow: GenerateSmartRow = ({
         ]
       : [];
 
-  const aggregationExpression = createAggregationExpression(
+  const cellExpression = createCellExpression(
     tableName,
     newPreviousColumns,
     newPreviousColumnTypes,
     valuePath,
     previousFilters,
-    aggregations[0],
-    roundings[0],
     filters[0]
+  );
+
+  const aggregationExpression = createAggregationExpression(
+    cellExpression,
+    aggregations[0],
+    roundings[0]
   );
 
   return {
@@ -86,5 +91,6 @@ export const generateSmartRow: GenerateSmartRow = ({
     type: aggregation?.type,
     value: aggregation?.value ?? Unknown,
     aggregationExpression,
+    cellExpression,
   };
 };
