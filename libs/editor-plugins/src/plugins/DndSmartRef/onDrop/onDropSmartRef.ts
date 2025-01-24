@@ -1,7 +1,6 @@
 import type { Computer } from '@decipad/computer-interfaces';
 import {
   MyEditor,
-  DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT,
   DRAG_BLOCK_ID,
   DRAG_BLOCK_ID_CONTENT_TYPE,
   DRAG_EXPRESSION,
@@ -10,7 +9,6 @@ import {
 } from '@decipad/editor-types';
 import {
   getCollapsedSelection,
-  getSlateFragment,
   selectEventRange,
   insertSmartRef,
 } from '@decipad/editor-utils';
@@ -19,11 +17,7 @@ import { focusEditor, isEditorFocused } from '@udecode/plate-common';
 import { dndStore } from '@udecode/plate-dnd';
 import type React from 'react';
 
-const allowedDragTypes = [
-  DRAG_BLOCK_ID,
-  DRAG_EXPRESSION,
-  DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT,
-];
+const allowedDragTypes = [DRAG_BLOCK_ID, DRAG_EXPRESSION];
 
 export const onDropSmartRef =
   (computer: Computer) => (editor: MyEditor) => (event: React.DragEvent) => {
@@ -76,26 +70,6 @@ export const onDropSmartRef =
           variableName,
         });
 
-        break;
-
-      /**
-       * This is deprecated because storing a string in a Slate fragment is
-       * semantically incorrect. Prefer DRAG_EXPRESSION for new code.
-       */
-      case DEPRECATED_DRAG_EXPRESSION_IN_FRAGMENT:
-        const fragment = getSlateFragment(event.dataTransfer) as
-          | string
-          | undefined;
-        if (!fragment) return;
-
-        const [text] = fragment;
-
-        insertSmartRef(editor, {
-          computer,
-          at,
-          expression: text,
-          variableName,
-        });
         break;
     }
 
