@@ -341,7 +341,7 @@ export const createIntegrationManager = ({
 
 const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean => a.size === b.size && a.intersection(b).size === a.size;
 
-export const getUsedVariables = (computer: Computer, notebookId: string, block: IntegrationTypes.IntegrationBlock) => {
+export const getUsedVariables = (computer: Computer, notebookId: string) => (block: IntegrationTypes.IntegrationBlock) => {
   const runner = getRunner({
     id: block.id,
     computer,
@@ -356,8 +356,8 @@ export const getUsedVariables = (computer: Computer, notebookId: string, block: 
   return runner.getUsedVariableIds(computer);
 }
 
-export const getVariableChangeObservable = (computer: Computer, notebookId: string) => (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
-  const usedVariables = getUsedVariables(computer, notebookId, block);
+export const getVariableChangeObservable = (getUsedVariables: (block: IntegrationTypes.IntegrationBlock) => Array<string>, computer: Computer) => (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
+  const usedVariables = getUsedVariables(block);
 
   const observable = merge(...usedVariables.map(computer.getVarResult$.observe));
 
@@ -377,23 +377,25 @@ export const withVariableDependencies = <T>({ upsertIntegration, getDependencyOb
   return {
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
-    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock) {
+    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): string {
       const existingSubscription = integrationIdToSubscriptions.get(updatedBlock.id);
 
       const variablesUsed = getVariablesUsed(updatedBlock);
 
       if (variablesUsed.size === 0) {
         integrationIdToSubscriptions.delete(updatedBlock.id);
-        return;
+        return updatedBlock.timeOfLastRun ?? Date.now().toString();
       }
 
       if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsed)) {
-        return;
+        return updatedBlock.timeOfLastRun ?? Date.now().toString();
       }
 
       const varChangeSubscription = getDependencyObservable(updatedBlock).subscribe(() => upsertIntegration(updatedBlock));
 
       integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
+
+      return updatedBlock.timeOfLastRun ?? Date.now().toString();
     }
   }
 }

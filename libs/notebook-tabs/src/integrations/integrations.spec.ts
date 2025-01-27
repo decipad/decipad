@@ -496,14 +496,15 @@ describe('Variable change management', () => {
     const blockIds: Array<string> = [];
 
     const computer = new Computer();
+    const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
 
     const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
       upsertIntegration(block) {
         blockIds.push(block.id);
       }, getVariablesUsed(block) {
-        return new Set(getUsedVariables(computer, 'notebook-id', block));
+        return new Set(usedVariablesGetter(block));
       }, getDependencyObservable(block) {
-        return getVariableChangeObservable(computer, 'notebook-id')(block);
+        return getVariableChangeObservable(usedVariablesGetter, computer)(block);
       }
     });
 
