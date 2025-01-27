@@ -64,21 +64,19 @@ export class BlockProcessor {
     const usedVariablesGetter = getUsedVariables(computer, notebookId);
     const dependencyObservableGetter = getVariableChangeObservable(usedVariablesGetter, computer);
 
-    const computerCacheFunc = withComputerCacheIntegration(
-      notebookId,
-      computer,
-      pushIntegrationsAndFormulas
-    );
-
     const sideEffectsUpsertFunc = withControllerSideEffects(
       rootEditor as EditorController,
-      computerCacheFunc,
+      withComputerCacheIntegration(
+        notebookId,
+        computer,
+        pushIntegrationsAndFormulas
+      ),
     );
 
     const { updateIntegration: variableChangeUpdateIntegration } = withVariableDependencies({
       getDependencyObservable: dependencyObservableGetter,
       getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
-      upsertIntegration: computerCacheFunc
+      upsertIntegration: (block) => pushIntegrationsAndFormulas(notebookId, computer, block)
     });
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
