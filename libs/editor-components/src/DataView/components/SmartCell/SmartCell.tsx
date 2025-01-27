@@ -6,7 +6,6 @@ import { useMyEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartCell } from './onDragStartSmartCell';
 import type { SmartProps } from '../../types';
 import { useOnDragEnd } from '../../../utils/useDnd';
-import { useComputer } from '@decipad/editor-hooks';
 
 const emptyCellStyles = css({
   borderBottom: 0,
@@ -17,6 +16,7 @@ const emptyCellStyles = css({
 export const SmartCell: FC<SmartProps> = ({
   aggregationResult: result,
   aggregationExpression: expression,
+  aggregationVariableName,
   aggregationType,
   rowSpan,
   colSpan,
@@ -25,16 +25,19 @@ export const SmartCell: FC<SmartProps> = ({
   rotate,
 }: SmartProps) => {
   const editor = useMyEditorRef();
-  const computer = useComputer();
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
       expression &&
         result &&
         typeof expression === 'string' &&
-        onDragStartSmartCell(editor)({ computer, expression, result })(ev);
+        onDragStartSmartCell(editor)({
+          expression,
+          result,
+          aggregationVariableName,
+        })(ev);
     },
-    [computer, editor, expression, result]
+    [editor, expression, result, aggregationVariableName]
   );
 
   const onDragEnd = useOnDragEnd();

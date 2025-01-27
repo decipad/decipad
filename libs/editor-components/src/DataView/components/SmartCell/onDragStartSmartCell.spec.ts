@@ -15,7 +15,6 @@ describe('onDragStartSmartCell', () => {
   let editor: any;
   let previewRef: any;
   let dragEvent: React.DragEvent;
-  let computer: any;
   let result: any;
 
   beforeEach(() => {
@@ -42,9 +41,11 @@ describe('onDragStartSmartCell', () => {
   });
 
   it('should set editor.dragging to DRAG_EXPRESSION', () => {
-    onDragStartSmartCell(editor)({ computer, expression: '', result })(
-      dragEvent
-    );
+    onDragStartSmartCell(editor)({
+      expression: '',
+      result,
+      aggregationVariableName: 'myVariable',
+    })(dragEvent);
     expect(editor.dragging).toBe(DRAG_EXPRESSION);
   });
 
@@ -54,8 +55,8 @@ describe('onDragStartSmartCell', () => {
     const dragStartSmartRef = onDragStartSmartCell(editor);
     dragStartSmartRef({
       expression: '2 + 2',
-      computer,
       result,
+      aggregationVariableName: 'myVariable',
     })(dragEvent);
 
     expect(dndPreviewActions.previewText).toHaveBeenCalledWith('2');

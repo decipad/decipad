@@ -17,6 +17,7 @@ export const onDragSmartCellResultStarted =
     // This is needed to make it draggable.
     e.dataTransfer.setData('text', '');
     e.dataTransfer.setData(DRAG_EXPRESSION_CONTENT_TYPE, expression);
+    // e.dataTransfer.setData(DRAG_VARIABLE_NAME_CONTENT_TYPE, 'TestTest');
 
     if (editor.previewRef?.current) {
       dndPreviewActions.previewText(
