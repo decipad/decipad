@@ -120,13 +120,21 @@ export const Metric = ({
       <div css={headerStyles}>
         <div css={captionStyles}>{caption || '\u00a0'}</div>
         {!readOnly && onClickEdit && (
-          <button type="button" css={formatButtonStyles} onClick={onClickEdit}>
+          <button
+            type="button"
+            css={formatButtonStyles}
+            data-testid="metric-widget-settings-button"
+            onClick={onClickEdit}
+          >
             <Settings2 />
           </button>
         )}
       </div>
 
-      <div css={[valueStyles, { color: color.hex }]}>
+      <div
+        css={[valueStyles, { color: color.hex }]}
+        data-testid="metric-widget"
+      >
         {mainResult?.type.kind !== 'type-error' && mainResult ? (
           <CodeResult {...mainResult} formatting={formatting} />
         ) : (
