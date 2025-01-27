@@ -22,12 +22,15 @@ import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
+  getUsedVariables,
+  getVariableChangeObservable,
   pushIntegrationFormulas,
   pushIntegrationsAndFormulas,
   removeFromComputer,
   renameResultInComputer,
   withComputerCacheIntegration,
   withControllerSideEffects,
+  withVariableDependencies,
 } from './integrations';
 import { EditorController } from './EditorController';
 
@@ -58,15 +61,34 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
+    const usedVariablesGetter = getUsedVariables(computer, notebookId);
+    const dependencyObservableGetter = getVariableChangeObservable(usedVariablesGetter, computer);
+
+    const computerCacheFunc = withComputerCacheIntegration(
+      notebookId,
+      computer,
+      pushIntegrationsAndFormulas
+    );
+
+    const sideEffectsUpsertFunc = withControllerSideEffects(
+      rootEditor as EditorController,
+      computerCacheFunc,
+    );
+
+    const { updateIntegration: variableChangeUpdateIntegration } = withVariableDependencies({
+      getDependencyObservable: dependencyObservableGetter,
+      getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
+      upsertIntegration: computerCacheFunc
+    });
+
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
-      insertIntegration: withControllerSideEffects(
-        rootEditor as EditorController,
-        withComputerCacheIntegration(
-          notebookId,
-          computer,
-          pushIntegrationsAndFormulas
-        )
-      ),
+      insertIntegration: (block) => {
+        if (variableChangeUpdateIntegration(block)) {
+          return block.timeOfLastRun!;
+        }
+
+        return sideEffectsUpsertFunc(block);
+      },
       renameIntegration: renameResultInComputer(notebookId, computer),
       updateFormulas: withComputerCacheIntegration(
         notebookId,
