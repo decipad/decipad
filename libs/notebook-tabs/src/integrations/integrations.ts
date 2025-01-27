@@ -1,4 +1,4 @@
-import { Computer, IdentifiedBlock, IdentifiedResult } from '@decipad/computer-interfaces';
+import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import {
   Filter,
   IntegrationTypes,
@@ -21,8 +21,7 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
-import { filter, merge, Observable, skip, Subject, Subscription } from 'rxjs';
-import { IntegrationBlock } from 'libs/editor-types/src/integrations';
+import { filter, merge, Observable, skip, Subscription } from 'rxjs';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -377,25 +376,27 @@ export const withVariableDependencies = <T>({ upsertIntegration, getDependencyOb
   return {
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
-    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): string {
+    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): boolean {
       const existingSubscription = integrationIdToSubscriptions.get(updatedBlock.id);
 
       const variablesUsed = getVariablesUsed(updatedBlock);
 
       if (variablesUsed.size === 0) {
         integrationIdToSubscriptions.delete(updatedBlock.id);
-        return updatedBlock.timeOfLastRun ?? Date.now().toString();
+        return false;
       }
 
       if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsed)) {
-        return updatedBlock.timeOfLastRun ?? Date.now().toString();
+        return false;
       }
 
-      const varChangeSubscription = getDependencyObservable(updatedBlock).subscribe(() => upsertIntegration(updatedBlock));
+      const varChangeSubscription = getDependencyObservable(updatedBlock).subscribe(() => {
+        upsertIntegration(updatedBlock)
+      });
 
       integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
 
-      return updatedBlock.timeOfLastRun ?? Date.now().toString();
+      return true;
     }
   }
 }
