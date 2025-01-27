@@ -62,7 +62,7 @@ export function listenerHelper<
   ): Observable<T> =>
     getSubject(subject, a).pipe(
       map((item) => pick(select(item, ...a))),
-      distinctUntilChanged((cur, next) => equality(cur, next))
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
 
   const useWithSelector = <T>(pick: (item: Ret) => T, ...a: MoreArgs): T =>
@@ -71,7 +71,7 @@ export function listenerHelper<
       rootGet(a),
       rootGet(a),
       (item) => pick(select(item, ...a)),
-      equality
+      dequal,
     );
 
   const use = (...a: MoreArgs) => useWithSelector(identity, ...a);
@@ -86,7 +86,7 @@ export function listenerHelper<
       rootGet(a),
       rootGet(a),
       (item) => pick(select(item, ...a)),
-      equality
+      dequal
     );
 
   return {

@@ -6,9 +6,9 @@ import type {
 
 type BlockResult = IdentifiedResult | IdentifiedError;
 
-export const areBlockResultsEqual = (
-  a: BlockResult | undefined,
-  b: BlockResult | undefined,
+export const areBlockResultsEqual = <T extends BlockResult | undefined>(
+  a: T,
+  b: T,
 ): boolean => {
   if (a == null || b == null) {
     return false;
