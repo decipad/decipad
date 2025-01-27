@@ -98,8 +98,8 @@ export class GSheetRunner extends Runner<T, O> {
     return fetch(
       externalDataId
         ? getExternalDataUrl(externalDataId, {
-          url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
-        })
+            url: `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`,
+          })
         : `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?${queryString}`
     ).then((res) => res.json());
   }

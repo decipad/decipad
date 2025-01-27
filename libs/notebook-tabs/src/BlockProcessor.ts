@@ -62,7 +62,10 @@ export class BlockProcessor {
     this.DirtyBlocksSet = new Map();
 
     const usedVariablesGetter = getUsedVariables(computer, notebookId);
-    const dependencyObservableGetter = getVariableChangeObservable(usedVariablesGetter, computer);
+    const dependencyObservableGetter = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
 
     const sideEffectsUpsertFunc = withControllerSideEffects(
       rootEditor as EditorController,
@@ -70,14 +73,16 @@ export class BlockProcessor {
         notebookId,
         computer,
         pushIntegrationsAndFormulas
-      ),
+      )
     );
 
-    const { updateIntegration: variableChangeUpdateIntegration } = withVariableDependencies({
-      getDependencyObservable: dependencyObservableGetter,
-      getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
-      upsertIntegration: (block) => pushIntegrationsAndFormulas(notebookId, computer, block)
-    });
+    const { updateIntegration: variableChangeUpdateIntegration } =
+      withVariableDependencies({
+        getDependencyObservable: dependencyObservableGetter,
+        getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
+        upsertIntegration: (block) =>
+          pushIntegrationsAndFormulas(notebookId, computer, block),
+      });
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
@@ -93,8 +98,9 @@ export class BlockProcessor {
         computer,
         pushIntegrationFormulas
       ),
-      updateColumns: (block) => pushIntegrationsAndFormulas(notebookId, computer, block),
-      deleteIntegration: removeFromComputer(computer)
+      updateColumns: (block) =>
+        pushIntegrationsAndFormulas(notebookId, computer, block),
+      deleteIntegration: removeFromComputer(computer),
     });
 
     this.upsertIntegration = upsertIntegration;
