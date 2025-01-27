@@ -4,7 +4,6 @@ import { Aggregation } from '@decipad/ui';
 import { type AnyElement, useMyEditorRef } from '@decipad/editor-types';
 import type { Result } from '@decipad/language-interfaces';
 import { onDragStartSmartCell } from '../SmartCell';
-import { useComputer } from '@decipad/editor-hooks';
 import { useOnDragEnd } from '../../../utils';
 
 interface GroupAggregationProps {
@@ -12,6 +11,7 @@ interface GroupAggregationProps {
   element?: AnyElement;
   aggregationResult: Result.Result | undefined;
   aggregationExpression: string | undefined;
+  aggregationVariableName: string | undefined;
 }
 
 export const GroupAggregation: FC<GroupAggregationProps> = ({
@@ -19,8 +19,8 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
   element,
   aggregationResult: result,
   aggregationExpression: expression,
+  aggregationVariableName,
 }) => {
-  const computer = useComputer();
   const editor = useMyEditorRef();
 
   const onDragStart = useCallback(
@@ -28,9 +28,13 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
       expression &&
         result &&
         typeof expression === 'string' &&
-        onDragStartSmartCell(editor)({ computer, expression, result })(ev);
+        onDragStartSmartCell(editor)({
+          expression,
+          result,
+          aggregationVariableName,
+        })(ev);
     },
-    [computer, editor, expression, result]
+    [editor, expression, result, aggregationVariableName]
   );
 
   const onDragEnd = useOnDragEnd();
