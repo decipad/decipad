@@ -7,9 +7,13 @@ import type {
 type BlockResult = IdentifiedResult | IdentifiedError;
 
 export const areBlockResultsEqual = (
-  a: BlockResult,
-  b: BlockResult
+  a: BlockResult | undefined,
+  b: BlockResult | undefined,
 ): boolean => {
+  if (a == null || b == null) {
+    return false;
+  }
+
   if (a.type === 'identified-error') {
     return dequal(a, b);
   }
