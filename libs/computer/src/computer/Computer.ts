@@ -470,11 +470,12 @@ export class Computer implements ComputerInterface {
       _blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
       return result;
-    }, areBlockResultsEqual
+    },
+    areBlockResultsEqual
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
-    this.getVarBlockId(varName),
+    this.getVarBlockId(varName)
   );
 
   getVarResult(varName: string): BlockResult | undefined {
@@ -491,7 +492,8 @@ export class Computer implements ComputerInterface {
     },
     (result): IdentifiedError | IdentifiedResult | undefined => {
       return result;
-    }, areBlockResultsEqual
+    },
+    areBlockResultsEqual
   );
 
   getAllColumnsIndexedBy$ = listenerHelper(
@@ -507,7 +509,7 @@ export class Computer implements ComputerInterface {
         }
         return [];
       });
-    },
+    }
   );
 
   getSymbolDefinedInBlock(blockId: string): string | undefined {

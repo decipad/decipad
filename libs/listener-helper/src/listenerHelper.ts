@@ -29,7 +29,7 @@ export function listenerHelper<
     MoreArgs,
     Ret
   > = identity as unknown as Select<SubjectContents, MoreArgs, Ret>,
-  equality: (prev: Ret, cur: Ret) => boolean = dequal,
+  equality: (prev: Ret, cur: Ret) => boolean = dequal
 ): ListenerHelper<MoreArgs, Ret> {
   const rootSubscribe = (args: MoreArgs) => (callback: () => void) => {
     const sub = getSubject(subject, args).subscribe(callback);
@@ -71,7 +71,7 @@ export function listenerHelper<
       rootGet(a),
       rootGet(a),
       (item) => pick(select(item, ...a)),
-      dequal,
+      dequal
     );
 
   const use = (...a: MoreArgs) => useWithSelector(identity, ...a);

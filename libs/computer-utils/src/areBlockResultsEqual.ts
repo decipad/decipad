@@ -8,7 +8,7 @@ type BlockResult = IdentifiedResult | IdentifiedError;
 
 export const areBlockResultsEqual = <T extends BlockResult | undefined>(
   a: T,
-  b: T,
+  b: T
 ): boolean => {
   if (a == null || b == null) {
     return false;
