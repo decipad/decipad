@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer-interfaces';
+import { Computer, IdentifiedBlock, IdentifiedResult } from '@decipad/computer-interfaces';
 import {
   Filter,
   IntegrationTypes,
@@ -341,60 +341,59 @@ export const createIntegrationManager = ({
 
 const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean => a.size === b.size && a.intersection(b).size === a.size;
 
-//
-// TODO: we should get the variables a specific block depends on,
-// and create a merged observable based on those variables.
-//
-// And if then that observable runs, we need to re-run the integration.
-//
-// And then further onto that, the system must also be able to update integrations observables.
-//
+export const getUsedVariables = (computer: Computer, notebookId: string, block: IntegrationTypes.IntegrationBlock) => {
+  const runner = getRunner({
+    id: block.id,
+    computer,
+    notebookId,
+    integration: block,
+    integrationType: undefined,
+    name: getNodeString(block.children[0]),
+    types: block.typeMappings,
+    filters: [],
+  });
 
-export const withVariableDependencies = (computer: Computer, notebookId: string) => (upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void) => {
+  return runner.getUsedVariableIds(computer);
+}
+
+export const getVariableChangeObservable = (computer: Computer, notebookId: string) => (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
+  const usedVariables = getUsedVariables(computer, notebookId, block);
+
+  const observable = merge(...usedVariables.map(computer.getVarResult$.observe));
+
+  // Skip 1 because the computer emits the result instantly of the last variable block.
+  return observable.pipe(skip(1), filter(i => i?.type === 'computer-result'));
+}
+
+type VariableDependencyParams<T> = {
+  upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  getDependencyObservable: (block: IntegrationTypes.IntegrationBlock) => Observable<T>;
+  getVariablesUsed: (block: IntegrationTypes.IntegrationBlock) => Set<string>
+}
+
+export const withVariableDependencies = <T>({ upsertIntegration, getDependencyObservable, getVariablesUsed }: VariableDependencyParams<T>) => {
   const integrationIdToSubscriptions = new Map<string, { variablesUsed: Set<string>, subscription: Subscription }>();
 
   return {
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
-    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): string {
-      const runner = getRunner({
-        id: updatedBlock.id,
-        computer,
-        notebookId,
-        integration: updatedBlock,
-        integrationType: undefined,
-        name: updatedBlock.id, // No need to actually set a name.
-        types: updatedBlock.typeMappings,
-        filters: [],
-      });
-
+    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock) {
       const existingSubscription = integrationIdToSubscriptions.get(updatedBlock.id);
 
-      // TODO: we might not need this to be on the Runner level.
-      // Or at least, it could be extracted into a static method.
-      const variablesUsed = runner.getUsedVariableIds(computer);
+      const variablesUsed = getVariablesUsed(updatedBlock);
 
-      const variablesUsedSet = new Set(variablesUsed);
-
-      if (variablesUsed.length === 0) {
+      if (variablesUsed.size === 0) {
         integrationIdToSubscriptions.delete(updatedBlock.id);
-        return updatedBlock.timeOfLastRun ?? Date.now().toString();
+        return;
       }
 
-      if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsedSet)) {
-        return updatedBlock.timeOfLastRun ?? Date.now().toString();
+      if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsed)) {
+        return;
       }
 
-      const observable = merge(...variablesUsed.map(computer.getVarResult$.observe));
-
-      // Skip 1 because the computer emits the result instantly of the last variable block.
-      const varChangeSubscription = observable.pipe(skip(1), filter(i => i?.type === 'computer-result')).subscribe(() => {
-        upsertIntegration(updatedBlock);
-      });
+      const varChangeSubscription = getDependencyObservable(updatedBlock).subscribe(() => upsertIntegration(updatedBlock));
 
       integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
-
-      return updatedBlock.timeOfLastRun ?? Date.now().toString();
     }
   }
 }
