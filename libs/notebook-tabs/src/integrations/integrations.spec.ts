@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   createIntegrationManager,
+  getUsedVariables,
+  getVariableChangeObservable,
   withControllerSideEffects,
   withVariableDependencies,
 } from './integrations';
@@ -15,6 +17,7 @@ import {
 } from '@decipad/editor-types';
 import { assert, noop } from '@decipad/utils';
 import { Computer, parseBlockOrThrow } from '@decipad/computer';
+import { Observable, Subject } from 'rxjs';
 
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
@@ -355,8 +358,6 @@ describe('Interaction with EditorController', () => {
 });
 
 describe('Variable change management', () => {
-  let computer = new Computer();
-  let curriedUpsertIntegration = withVariableDependencies(computer, 'notebook-id');
   const integrationBlock: IntegrationTypes.IntegrationBlock = {
     id: 'id',
     type: ELEMENT_INTEGRATION,
@@ -372,21 +373,17 @@ describe('Variable change management', () => {
     isFirstRowHeader: false,
   }
 
-
-  beforeEach(() => {
-    computer = new Computer();
-    curriedUpsertIntegration = withVariableDependencies(computer, 'notebook-id');
-
-    assert(integrationBlock.integrationType.type === 'mysql');
-    integrationBlock.integrationType.query = '';
-  });
-
-
-  it('doesnt run the integration instantly if a variable exists', () => {
+  it('doesnt update the integration if no variable exists', () => {
     const blockIds: Array<string> = [];
 
-    const { updateIntegration } = curriedUpsertIntegration((block) => {
-      blockIds.push(block.id);
+    const { updateIntegration } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed() {
+        return new Set();
+      }, getDependencyObservable() {
+        return new Observable();
+      }
     });
 
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -397,17 +394,18 @@ describe('Variable change management', () => {
     expect(blockIds).toHaveLength(0);
   });
 
-  it('doesnt run if no variables are present', async () => {
+  it('doesnt run instantly even if variables are present', async () => {
     const blockIds: Array<string> = [];
 
-    const { updateIntegration } = curriedUpsertIntegration((block) => {
-      blockIds.push(block.id);
+    const { updateIntegration } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed() {
+        return new Set(["Variable"]);
+      }, getDependencyObservable() {
+        return new Observable();
+      }
     });
-
-    assert(integrationBlock.integrationType.type === 'mysql');
-    integrationBlock.integrationType.query = '{{Variable}}';
-
-    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
 
     updateIntegration(integrationBlock);
 
@@ -417,19 +415,22 @@ describe('Variable change management', () => {
   it('re-runs integration if variable changes', async () => {
     const blockIds: Array<string> = [];
 
-    const { updateIntegration } = curriedUpsertIntegration((block) => {
-      blockIds.push(block.id);
+    const subject = new Subject<undefined>();
+
+    const { updateIntegration } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed() {
+        return new Set(["Variable"]);
+      }, getDependencyObservable() {
+        return subject.asObservable();
+      }
     });
-
-    assert(integrationBlock.integrationType.type === 'mysql');
-    integrationBlock.integrationType.query = '{{Variable}}';
-
-    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
 
-    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 6', 'id') }] } });
+    subject.next(undefined);
 
     expect(blockIds).toHaveLength(1);
   });
@@ -437,14 +438,17 @@ describe('Variable change management', () => {
   it('doesnt create a new subscription if the variables dont change', async () => {
     const blockIds: Array<string> = [];
 
-    const { updateIntegration, _integrationToSubscriptions } = curriedUpsertIntegration((block) => {
-      blockIds.push(block.id);
+    const subject = new Subject<undefined>();
+
+    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed() {
+        return new Set(["Variable"]);
+      }, getDependencyObservable() {
+        return subject.asObservable();
+      }
     });
-
-    assert(integrationBlock.integrationType.type === 'mysql');
-    integrationBlock.integrationType.query = '{{Variable}}';
-
-    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
@@ -462,8 +466,45 @@ describe('Variable change management', () => {
   it('removes subscription if variables are no longer used', async () => {
     const blockIds: Array<string> = [];
 
-    const { updateIntegration, _integrationToSubscriptions } = curriedUpsertIntegration((block) => {
-      blockIds.push(block.id);
+    let called = false;
+    const subject = new Subject<undefined>();
+
+    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed() {
+        if (!called) {
+          return new Set(["Variable"]);
+        }
+
+        return new Set();
+      }, getDependencyObservable() {
+        return subject.asObservable();
+      }
+    });
+
+    updateIntegration(integrationBlock);
+    expect(blockIds).toHaveLength(0);
+
+    called = true;
+
+    updateIntegration(integrationBlock);
+    expect(_integrationToSubscriptions.size).toBe(0);
+  });
+
+  it('integrates with the computer', async () => {
+    const blockIds: Array<string> = [];
+
+    const computer = new Computer();
+
+    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
+      upsertIntegration(block) {
+        blockIds.push(block.id);
+      }, getVariablesUsed(block) {
+        return new Set(getUsedVariables(computer, 'notebook-id', block));
+      }, getDependencyObservable(block) {
+        return getVariableChangeObservable(computer, 'notebook-id')(block);
+      }
     });
 
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -479,5 +520,5 @@ describe('Variable change management', () => {
 
     updateIntegration(integrationBlock);
     expect(_integrationToSubscriptions.size).toBe(0);
-  });
+  })
 })
