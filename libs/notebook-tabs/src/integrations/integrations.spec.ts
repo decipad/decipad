@@ -23,18 +23,16 @@ describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
     const blockIds: Array<string> = [];
 
-    const { upsertIntegration } = createIntegrationManager(
-      {
-        insertIntegration: (block) => {
-          blockIds.push(block.id);
-          return Date.now().toString();
-        },
-        renameIntegration: noop,
-        updateFormulas: noop,
-        updateColumns: noop,
-        deleteIntegration: noop,
-      }
-    );
+    const { upsertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
+        blockIds.push(block.id);
+        return Date.now().toString();
+      },
+      renameIntegration: noop,
+      updateFormulas: noop,
+      updateColumns: noop,
+      deleteIntegration: noop,
+    });
 
     upsertIntegration({
       id: 'my-block-id',
@@ -48,18 +46,16 @@ describe('Inserting / Updating intergrations', () => {
   it("doesn't perform an action if the timeOfLastRun is defined", () => {
     const blockIds: Array<string> = [];
 
-    const { upsertIntegration } = createIntegrationManager(
-      {
-        insertIntegration: (block) => {
-          blockIds.push(block.id);
-          return Date.now().toString();
-        },
-        renameIntegration: noop,
-        updateFormulas: noop,
-        updateColumns: noop,
-        deleteIntegration: noop,
-      }
-    );
+    const { upsertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
+        blockIds.push(block.id);
+        return Date.now().toString();
+      },
+      renameIntegration: noop,
+      updateFormulas: noop,
+      updateColumns: noop,
+      deleteIntegration: noop,
+    });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
 
@@ -83,18 +79,16 @@ describe('Inserting / Updating intergrations', () => {
   it('re-runs action if timeOfLastRun becomes null again', () => {
     const blockIds: Array<string> = [];
 
-    const { upsertIntegration } = createIntegrationManager(
-      {
-        insertIntegration: (block) => {
-          blockIds.push(block.id);
-          return Date.now().toString();
-        },
-        renameIntegration: noop,
-        updateFormulas: noop,
-        updateColumns: noop,
-        deleteIntegration: noop,
-      }
-    );
+    const { upsertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
+        blockIds.push(block.id);
+        return Date.now().toString();
+      },
+      renameIntegration: noop,
+      updateFormulas: noop,
+      updateColumns: noop,
+      deleteIntegration: noop,
+    });
 
     upsertIntegration({
       id: 'my-block-id',
@@ -116,20 +110,18 @@ describe('Inserting / Updating intergrations', () => {
     const blockIds: Array<string> = [];
     const renamingBlockIds: Array<string> = [];
 
-    const { upsertIntegration } = createIntegrationManager(
-      {
-        insertIntegration: (block) => {
-          blockIds.push(block.id);
-          return block.timeOfLastRun!;
-        },
-        renameIntegration: (block) => {
-          renamingBlockIds.push(block.id);
-        },
-        updateFormulas: noop,
-        updateColumns: noop,
-        deleteIntegration: noop,
-      }
-    );
+    const { upsertIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
+        blockIds.push(block.id);
+        return block.timeOfLastRun!;
+      },
+      renameIntegration: (block) => {
+        renamingBlockIds.push(block.id);
+      },
+      updateFormulas: noop,
+      updateColumns: noop,
+      deleteIntegration: noop,
+    });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
     const date = Date.now() - 1000;
@@ -167,7 +159,7 @@ describe('Inserting / Updating intergrations', () => {
         updatedFormulasBlockIds.push(block.id);
       },
       updateColumns: noop,
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -283,7 +275,7 @@ describe('Inserting / Updating intergrations', () => {
       updateColumns: (block) => {
         updatedColumnBlockIds.push(block.id);
       },
-      deleteIntegration: noop
+      deleteIntegration: noop,
     });
 
     // Run it once to get the Map inside `createIntegrationManager` up to date.
@@ -362,16 +354,22 @@ describe('Variable change management', () => {
     id: 'id',
     type: ELEMENT_INTEGRATION,
     typeMappings: {},
-    children: [{ id: 'id', type: ELEMENT_STRUCTURED_VARNAME, children: [{ text: 'varname' }] }],
+    children: [
+      {
+        id: 'id',
+        type: ELEMENT_STRUCTURED_VARNAME,
+        children: [{ text: 'varname' }],
+      },
+    ],
     filters: [],
     timeOfLastRun: undefined,
     integrationType: {
       type: 'mysql',
       url: 'url',
-      query: ''
+      query: '',
     },
     isFirstRowHeader: false,
-  }
+  };
 
   it('doesnt update the integration if no variable exists', () => {
     const blockIds: Array<string> = [];
@@ -379,11 +377,13 @@ describe('Variable change management', () => {
     const { updateIntegration } = withVariableDependencies({
       upsertIntegration(block) {
         blockIds.push(block.id);
-      }, getVariablesUsed() {
+      },
+      getVariablesUsed() {
         return new Set();
-      }, getDependencyObservable() {
+      },
+      getDependencyObservable() {
         return new Observable();
-      }
+      },
     });
 
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -400,11 +400,13 @@ describe('Variable change management', () => {
     const { updateIntegration } = withVariableDependencies({
       upsertIntegration(block) {
         blockIds.push(block.id);
-      }, getVariablesUsed() {
-        return new Set(["Variable"]);
-      }, getDependencyObservable() {
+      },
+      getVariablesUsed() {
+        return new Set(['Variable']);
+      },
+      getDependencyObservable() {
         return new Observable();
-      }
+      },
     });
 
     updateIntegration(integrationBlock);
@@ -420,11 +422,13 @@ describe('Variable change management', () => {
     const { updateIntegration } = withVariableDependencies({
       upsertIntegration(block) {
         blockIds.push(block.id);
-      }, getVariablesUsed() {
-        return new Set(["Variable"]);
-      }, getDependencyObservable() {
+      },
+      getVariablesUsed() {
+        return new Set(['Variable']);
+      },
+      getDependencyObservable() {
         return subject.asObservable();
-      }
+      },
     });
 
     updateIntegration(integrationBlock);
@@ -440,27 +444,38 @@ describe('Variable change management', () => {
 
     const subject = new Subject<undefined>();
 
-    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
-      upsertIntegration(block) {
-        blockIds.push(block.id);
-      }, getVariablesUsed() {
-        return new Set(["Variable"]);
-      }, getDependencyObservable() {
-        return subject.asObservable();
-      }
-    });
+    const { updateIntegration, _integrationToSubscriptions } =
+      withVariableDependencies({
+        upsertIntegration(block) {
+          blockIds.push(block.id);
+        },
+        getVariablesUsed() {
+          return new Set(['Variable']);
+        },
+        getDependencyObservable() {
+          return subject.asObservable();
+        },
+      });
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
 
-    const originalSubscription = _integrationToSubscriptions.get(integrationBlock.id)!;
+    const originalSubscription = _integrationToSubscriptions.get(
+      integrationBlock.id
+    )!;
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
 
-    expect(_integrationToSubscriptions.get(integrationBlock.id)).toBe(originalSubscription);
-    expect(_integrationToSubscriptions.get(integrationBlock.id)?.variablesUsed).toBe(originalSubscription.variablesUsed);
-    expect(_integrationToSubscriptions.get(integrationBlock.id)?.subscription).toBe(originalSubscription.subscription);
+    expect(_integrationToSubscriptions.get(integrationBlock.id)).toBe(
+      originalSubscription
+    );
+    expect(
+      _integrationToSubscriptions.get(integrationBlock.id)?.variablesUsed
+    ).toBe(originalSubscription.variablesUsed);
+    expect(
+      _integrationToSubscriptions.get(integrationBlock.id)?.subscription
+    ).toBe(originalSubscription.subscription);
   });
 
   it('removes subscription if variables are no longer used', async () => {
@@ -469,19 +484,22 @@ describe('Variable change management', () => {
     let called = false;
     const subject = new Subject<undefined>();
 
-    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
-      upsertIntegration(block) {
-        blockIds.push(block.id);
-      }, getVariablesUsed() {
-        if (!called) {
-          return new Set(["Variable"]);
-        }
+    const { updateIntegration, _integrationToSubscriptions } =
+      withVariableDependencies({
+        upsertIntegration(block) {
+          blockIds.push(block.id);
+        },
+        getVariablesUsed() {
+          if (!called) {
+            return new Set(['Variable']);
+          }
 
-        return new Set();
-      }, getDependencyObservable() {
-        return subject.asObservable();
-      }
-    });
+          return new Set();
+        },
+        getDependencyObservable() {
+          return subject.asObservable();
+        },
+      });
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
@@ -498,20 +516,36 @@ describe('Variable change management', () => {
     const computer = new Computer();
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
 
-    const { updateIntegration, _integrationToSubscriptions } = withVariableDependencies({
-      upsertIntegration(block) {
-        blockIds.push(block.id);
-      }, getVariablesUsed(block) {
-        return new Set(usedVariablesGetter(block));
-      }, getDependencyObservable(block) {
-        return getVariableChangeObservable(usedVariablesGetter, computer)(block);
-      }
-    });
+    const { updateIntegration, _integrationToSubscriptions } =
+      withVariableDependencies({
+        upsertIntegration(block) {
+          blockIds.push(block.id);
+        },
+        getVariablesUsed(block) {
+          return new Set(usedVariablesGetter(block));
+        },
+        getDependencyObservable(block) {
+          return getVariableChangeObservable(
+            usedVariablesGetter,
+            computer
+          )(block);
+        },
+      });
 
     assert(integrationBlock.integrationType.type === 'mysql');
     integrationBlock.integrationType.query = '{{Variable}}';
 
-    await computer.pushComputeDelta({ program: { upsert: [{ id: 'id', type: 'identified-block', block: parseBlockOrThrow('Variable = 5', 'id') }] } });
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
 
     updateIntegration(integrationBlock);
     expect(blockIds).toHaveLength(0);
@@ -521,5 +555,5 @@ describe('Variable change management', () => {
 
     updateIntegration(integrationBlock);
     expect(_integrationToSubscriptions.size).toBe(0);
-  })
-})
+  });
+});

@@ -53,11 +53,11 @@ export const pushIntegration: IntegrationProcessFunc = async (
   const variableName = getNodeString(block.children[0]);
   const { id, typeMappings, filters } = block;
 
-  const hydratedFilters = (filters ?? []).map((filter): Filter => {
-    if (filter.type === 'number') {
-      return { ...filter, value: new DeciNumber(filter.value) };
+  const hydratedFilters = (filters ?? []).map((f): Filter => {
+    if (f.type === 'number') {
+      return { ...f, value: new DeciNumber(f.value) };
     }
-    return filter;
+    return f;
   });
 
   const runner = getRunner({
@@ -137,40 +137,40 @@ export const removeFromComputer =
 
 export const renameResultInComputer =
   (notebookId: string, computer: Computer) =>
-    async (block: IntegrationTypes.IntegrationBlock) => {
-      const newVariableName = getNodeString(block.children[0]);
-      const computerResult = computer.getBlockIdResult(block.id);
-      assert(
-        computerResult != null,
-        "Result should be defined, if you're trying to rename it."
-      );
+  async (block: IntegrationTypes.IntegrationBlock) => {
+    const newVariableName = getNodeString(block.children[0]);
+    const computerResult = computer.getBlockIdResult(block.id);
+    assert(
+      computerResult != null,
+      "Result should be defined, if you're trying to rename it."
+    );
 
-      if (
-        computerResult.type === 'identified-error' ||
-        computerResult.result.type.kind !== 'table'
-      ) {
-        // Try to push the result again if we have an error.
-        // Or if we have a simple result (like a single value, or column).
-        await pushIntegration(notebookId, computer, block);
-        return;
-      }
+    if (
+      computerResult.type === 'identified-error' ||
+      computerResult.result.type.kind !== 'table'
+    ) {
+      // Try to push the result again if we have an error.
+      // Or if we have a simple result (like a single value, or column).
+      await pushIntegration(notebookId, computer, block);
+      return;
+    }
 
-      pushResultNameChange(computer, block.id, newVariableName, {
-        type: 'table',
-        columnsToHide: Object.entries(block.typeMappings)
-          .filter(([, type]) => type?.isHidden)
-          .map(([name]) => name),
-        columnNameToIds: Object.fromEntries(
-          Object.entries(block.typeMappings)
-            .map(([name, t]) =>
-              t?.desiredName == null
-                ? undefined
-                : ([t.desiredName, name] as const)
-            )
-            .filter((i): i is [string, string] => i != null)
-        ),
-      });
-    };
+    pushResultNameChange(computer, block.id, newVariableName, {
+      type: 'table',
+      columnsToHide: Object.entries(block.typeMappings)
+        .filter(([, type]) => type?.isHidden)
+        .map(([name]) => name),
+      columnNameToIds: Object.fromEntries(
+        Object.entries(block.typeMappings)
+          .map(([name, t]) =>
+            t?.desiredName == null
+              ? undefined
+              : ([t.desiredName, name] as const)
+          )
+          .filter((i): i is [string, string] => i != null)
+      ),
+    });
+  };
 
 export const withControllerSideEffects = (
   controller: EditorController,
@@ -234,7 +234,7 @@ export const withComputerCacheIntegration = (
 
     if (
       block.timeOfLastRun ===
-      IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
+        IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
       // This is the first time the block has been inserted.
@@ -268,7 +268,7 @@ type IntegrationManagerParameters = {
   updateFormulas: (block: IntegrationTypes.IntegrationBlock) => void;
   updateColumns: (block: IntegrationTypes.IntegrationBlock) => void;
   deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
-}
+};
 
 export const createIntegrationManager = ({
   insertIntegration,
@@ -338,46 +338,74 @@ export const createIntegrationManager = ({
   };
 };
 
-const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean => a.size === b.size && a.intersection(b).size === a.size;
+const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean =>
+  a.size === b.size && a.intersection(b).size === a.size;
 
-export const getUsedVariables = (computer: Computer, notebookId: string) => (block: IntegrationTypes.IntegrationBlock) => {
-  const runner = getRunner({
-    id: block.id,
-    computer,
-    notebookId,
-    integration: block,
-    integrationType: undefined,
-    name: getNodeString(block.children[0]),
-    types: block.typeMappings,
-    filters: [],
-  });
+export const getUsedVariables =
+  (computer: Computer, notebookId: string) =>
+  (block: IntegrationTypes.IntegrationBlock) => {
+    const runner = getRunner({
+      id: block.id,
+      computer,
+      notebookId,
+      integration: block,
+      integrationType: undefined,
+      name: getNodeString(block.children[0]),
+      types: block.typeMappings,
+      filters: [],
+    });
 
-  return runner.getUsedVariableIds(computer);
-}
+    return runner.getUsedVariableIds(computer);
+  };
 
-export const getVariableChangeObservable = (getUsedVariables: (block: IntegrationTypes.IntegrationBlock) => Array<string>, computer: Computer) => (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
-  const usedVariables = getUsedVariables(block);
+export const getVariableChangeObservable =
+  (
+    getUsedVariablesCallback: (
+      block: IntegrationTypes.IntegrationBlock
+    ) => Array<string>,
+    computer: Computer
+  ) =>
+  (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
+    const usedVariables = getUsedVariablesCallback(block);
 
-  const observable = merge(...usedVariables.map(computer.getVarResult$.observe));
+    const observable = merge(
+      ...usedVariables.map(computer.getVarResult$.observe)
+    );
 
-  // Skip 1 because the computer emits the result instantly of the last variable block.
-  return observable.pipe(skip(1), filter(i => i?.type === 'computer-result'));
-}
+    // Skip 1 because the computer emits the result instantly of the last variable block.
+    return observable.pipe(
+      skip(1),
+      filter((i) => i?.type === 'computer-result')
+    );
+  };
 
 type VariableDependencyParams<T> = {
   upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
-  getDependencyObservable: (block: IntegrationTypes.IntegrationBlock) => Observable<T>;
-  getVariablesUsed: (block: IntegrationTypes.IntegrationBlock) => Set<string>
-}
+  getDependencyObservable: (
+    block: IntegrationTypes.IntegrationBlock
+  ) => Observable<T>;
+  getVariablesUsed: (block: IntegrationTypes.IntegrationBlock) => Set<string>;
+};
 
-export const withVariableDependencies = <T>({ upsertIntegration, getDependencyObservable, getVariablesUsed }: VariableDependencyParams<T>) => {
-  const integrationIdToSubscriptions = new Map<string, { variablesUsed: Set<string>, subscription: Subscription }>();
+export const withVariableDependencies = <T>({
+  upsertIntegration,
+  getDependencyObservable,
+  getVariablesUsed,
+}: VariableDependencyParams<T>) => {
+  const integrationIdToSubscriptions = new Map<
+    string,
+    { variablesUsed: Set<string>; subscription: Subscription }
+  >();
 
   return {
     // Used only for testing.
     _integrationToSubscriptions: integrationIdToSubscriptions,
-    updateIntegration(updatedBlock: IntegrationTypes.IntegrationBlock): boolean {
-      const existingSubscription = integrationIdToSubscriptions.get(updatedBlock.id);
+    updateIntegration(
+      updatedBlock: IntegrationTypes.IntegrationBlock
+    ): boolean {
+      const existingSubscription = integrationIdToSubscriptions.get(
+        updatedBlock.id
+      );
 
       const variablesUsed = getVariablesUsed(updatedBlock);
 
@@ -386,17 +414,25 @@ export const withVariableDependencies = <T>({ upsertIntegration, getDependencyOb
         return false;
       }
 
-      if (existingSubscription != null && areSetsEqual(existingSubscription.variablesUsed, variablesUsed)) {
+      if (
+        existingSubscription != null &&
+        areSetsEqual(existingSubscription.variablesUsed, variablesUsed)
+      ) {
         return false;
       }
 
-      const varChangeSubscription = getDependencyObservable(updatedBlock).subscribe(() => {
-        upsertIntegration(updatedBlock)
+      const varChangeSubscription = getDependencyObservable(
+        updatedBlock
+      ).subscribe(() => {
+        upsertIntegration(updatedBlock);
       });
 
-      integrationIdToSubscriptions.set(updatedBlock.id, { variablesUsed: new Set(variablesUsed), subscription: varChangeSubscription });
+      integrationIdToSubscriptions.set(updatedBlock.id, {
+        variablesUsed: new Set(variablesUsed),
+        subscription: varChangeSubscription,
+      });
 
       return true;
-    }
-  }
-}
+    },
+  };
+};

@@ -60,5 +60,7 @@ export const applyToTemplate = (
 
 export const getTemplateVariables = (template: string): Array<string> => {
   const mustacheTemplate = Mustache.parse(template);
-  return mustacheTemplate.filter(([type]) => type === 'name').map(([, name]) => name);
-}
+  return mustacheTemplate
+    .filter(([type]) => type === 'name')
+    .map(([, name]) => name);
+};

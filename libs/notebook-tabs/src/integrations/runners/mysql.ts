@@ -37,13 +37,19 @@ export class SQLRunner extends Runner<T, O> {
 
     const variables = getTemplateVariables(query);
 
-    const undefinedVariables = variables.filter(v => computer.getVarResult(v) == null);
+    const undefinedVariables = variables.filter(
+      (v) => computer.getVarResult(v) == null
+    );
 
     if (undefinedVariables.length > 0) {
-      throw new Error(`Not all variables are defined. Undefined variables: \n${undefinedVariables.join("\n")}`);
+      throw new Error(
+        `Not all variables are defined. Undefined variables: \n${undefinedVariables.join(
+          '\n'
+        )}`
+      );
     }
 
-    return getTemplateVariables(query)
+    return getTemplateVariables(query);
   }
 
   protected async fetchData(computer: Computer): Promise<Uint8Array> {
@@ -60,7 +66,8 @@ export class SQLRunner extends Runner<T, O> {
     if (res.status !== 200) {
       const msg = (await res.json()) || {};
       throw new Error(
-        `Failed to fetch SQL data - ${msg.message ?? `got status ${res.status}`
+        `Failed to fetch SQL data - ${
+          msg.message ?? `got status ${res.status}`
         }`
       );
     }

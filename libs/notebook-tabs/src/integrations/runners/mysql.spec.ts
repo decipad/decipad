@@ -7,7 +7,12 @@ describe('Returns the ID of variables used in the query', () => {
   let computer = new Computer();
 
   beforeEach(() => {
-    runner = new SQLRunner('id', { runner: {}, padId: 'pad-id', filters: [], importer: {} });
+    runner = new SQLRunner('id', {
+      runner: {},
+      padId: 'pad-id',
+      filters: [],
+      importer: {},
+    });
     computer = new Computer();
   });
 
@@ -17,12 +22,20 @@ describe('Returns the ID of variables used in the query', () => {
   });
 
   it('returns the IDs of all variables used', async () => {
-    runner.setOptions({ runner: { query: 'SELECT * FROM TABLE WHERE time = {{Date}};' } });
+    runner.setOptions({
+      runner: { query: 'SELECT * FROM TABLE WHERE time = {{Date}};' },
+    });
 
     await computer.pushComputeDelta({
       program: {
-        upsert: [{ id: 'date', type: 'identified-block', block: parseBlockOrThrow('Date = 100', 'date') }]
-      }
+        upsert: [
+          {
+            id: 'date',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Date = 100', 'date'),
+          },
+        ],
+      },
     });
 
     expect(computer.getVarResult('Date')).not.toBeUndefined();
@@ -30,18 +43,27 @@ describe('Returns the ID of variables used in the query', () => {
   });
 
   it('throws an error if you used variables that are not in the computer', async () => {
-    runner.setOptions({ runner: { query: 'SELECT * FROM TABLE WHERE time = {{Date}};' } });
+    runner.setOptions({
+      runner: { query: 'SELECT * FROM TABLE WHERE time = {{Date}};' },
+    });
 
     await computer.pushComputeDelta({
       program: {
-        upsert: [{ id: 'date', type: 'identified-block', block: parseBlockOrThrow('AnotherDate = 100', 'date') }]
-      }
+        upsert: [
+          {
+            id: 'date',
+            type: 'identified-block',
+            block: parseBlockOrThrow('AnotherDate = 100', 'date'),
+          },
+        ],
+      },
     });
 
     expect(computer.getVarResult('AnotherDate')).not.toBeUndefined();
-    expect(() => runner.getUsedVariableIds(computer)).toThrowErrorMatchingInlineSnapshot(`
+    expect(() => runner.getUsedVariableIds(computer))
+      .toThrowErrorMatchingInlineSnapshot(`
       [Error: Not all variables are defined. Undefined variables: 
       Date]
     `);
   });
-})
+});
