@@ -1,7 +1,8 @@
-import { cssVar, p13Medium, p14Medium, table } from '@decipad/ui';
+import { cssVar, p13Medium, p14Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { noTrackScrollbarStyles } from 'libs/ui/src/styles/scrollbars';
+import { leftPadding } from 'libs/ui/src/styles/table';
 
 const borderStyles = css({
   borderRadius: 8,
@@ -121,19 +122,15 @@ const buttonHoverStyles = css({
   },
 });
 
-export const TableWrapper = styled.div<{ fullWidth?: boolean }>(
+export const TableWrapper = styled.div(
   noTrackScrollbarStyles,
   buttonHoverStyles,
-  (props) => (props.fullWidth ? table.fullWidthStyles : {}),
   {
-    // Very cursed. When you have the sidebar open you couldn't see the scrollbar.
-    // But like this you do (but the incorrect one).
-    //
-    // It's a bit borked, but this glue will hold it together for the time being.
-    width: `calc(${cssVar('editorWidth')} - 5px)`,
     display: 'flex',
     gap: '8px',
-    left: '32px',
+    overflowX: 'auto',
+    paddingLeft: leftPadding,
+    paddingRight: '16px',
   }
 );
 
