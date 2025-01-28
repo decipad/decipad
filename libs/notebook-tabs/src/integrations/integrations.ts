@@ -338,9 +338,20 @@ export const createIntegrationManager = ({
   };
 };
 
+const setIntersection = <T>(a: Set<T>, b: Set<T>): Set<T> => {
+  const intersection = new Set<T>();
+
+  for (const value of a.values()) {
+    if (b.has(value)) {
+      intersection.add(value);
+    }
+  }
+
+  return intersection;
+};
+
 const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean =>
-  a.size === b.size && (a as any).intersection(b).size === a.size;
-// TODO: remove when typescript is updated
+  a.size === b.size && setIntersection(a, b).size === a.size;
 
 export const getUsedVariables =
   (computer: Computer, notebookId: string) =>
