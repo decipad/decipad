@@ -60,7 +60,7 @@ export const createBigQueryClient = (
         if (!result) {
           throw new Error('BigQuery error: no result');
         }
-        return prepareForJSON(rowsToColumns(result));
+        return prepareForJSON(rowsToColumns(result as any));
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error caught in BigQuery client', err);
@@ -70,5 +70,6 @@ export const createBigQueryClient = (
     destroy: noop, // nothing to do here
   };
 
-  return [wrappedClient, { connection: clientConfig }];
+  return [wrappedClient as any, { connection: clientConfig }];
 };
+
