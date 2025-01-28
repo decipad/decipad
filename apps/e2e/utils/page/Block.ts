@@ -30,6 +30,7 @@ export async function createWithSlashCommand(
     );
   } else {
     await page.keyboard.press('Enter');
+    await page.waitForTimeout(Timeouts.computerDelay);
   }
 }
 
@@ -171,3 +172,4 @@ export async function getResult(page: Page, n: number) {
 
   return locator;
 }
+
