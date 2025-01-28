@@ -340,7 +340,7 @@ export const createIntegrationManager = ({
 
 const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean =>
   a.size === b.size && (a as any).intersection(b).size === a.size;
-//TODO: remove when typescript is updated
+// TODO: remove when typescript is updated
 
 export const getUsedVariables =
   (computer: Computer, notebookId: string) =>
@@ -377,7 +377,7 @@ export const getVariableChangeObservable =
     return observable.pipe(
       skip(1),
       filter((i) => i != null && i.type === 'computer-result')
-    ) as Observable<IdentifiedResult>; //TODO: remove when typescript is updated
+    ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
   };
 
 type VariableDependencyParams<T> = {
