@@ -32,6 +32,8 @@ export const loadingIconStyles = css({
 const codeLineExpressionStyles = css({
   display: 'inline-flex',
   alignItems: 'center',
+  overflowWrap: 'anywhere',
+  wordBreak: 'break-word',
 });
 
 export interface CodeLineStructuredProps {
