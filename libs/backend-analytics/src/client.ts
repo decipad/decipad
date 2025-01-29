@@ -7,7 +7,7 @@ import type {
 import { Analytics as AnalyticsClient } from '@segment/analytics-node';
 import type { CoreAnalytics } from '@segment/analytics-core';
 import { analytics } from '@decipad/backend-config';
-import type { APIGatewayProxyEventV2 } from 'aws-lambda';
+import type { APIGatewayProxyEventV2, ScheduledEvent } from 'aws-lambda';
 import type { Callback } from '@segment/analytics-node/dist/types/app/dispatch-emit';
 import { DevAnalyticsClient } from './DevAnalyticsClient';
 
@@ -86,7 +86,7 @@ const createAnalyticsClient = (settings: AnalyticsSettings) => {
 };
 
 const clientForEvent = new WeakMap<
-  APIGatewayProxyEventV2,
+  APIGatewayProxyEventV2 | ScheduledEvent,
   TMyAnalyticsClient
 >();
 
@@ -96,7 +96,9 @@ const analyticsSettings = (): AnalyticsSettings => ({
   maxRetries: 1,
 });
 
-export const analyticsClient = (event: APIGatewayProxyEventV2) => {
+export const analyticsClient = (
+  event: APIGatewayProxyEventV2 | ScheduledEvent
+) => {
   let client = clientForEvent.get(event);
   if (!client) {
     const settings = analyticsSettings();
