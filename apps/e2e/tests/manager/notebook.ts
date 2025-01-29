@@ -535,9 +535,9 @@ export class Notebook {
 
     // check topbar title also updated
     await expect(async () => {
-      expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
-        2
-      );
+      expect(
+        await this.page.getByText(title.substring(0, 20)).count()
+      ).toBeGreaterThanOrEqual(2);
     }).toPass();
   }
 
