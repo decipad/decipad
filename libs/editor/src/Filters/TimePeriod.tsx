@@ -243,6 +243,9 @@ export const FilterDropdown = styled.select({
   appearance: 'none',
   backgroundColor: cssVar('backgroundDefault'),
   cursor: 'pointer',
+  '&:hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
 });
 
 export const FilterInput = styled.input<{ isInvalid?: boolean }>(
