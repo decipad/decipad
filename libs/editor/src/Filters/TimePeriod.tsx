@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import type { HTMLAttributes } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import DatePicker, { CalendarContainer } from 'react-datepicker';
+import { useEffect, useState, memo } from 'react';
+import DatePicker from 'react-datepicker';
 import {
   addDays,
   subDays,
@@ -18,161 +18,159 @@ import {
 import { offset } from '@floating-ui/dom';
 import { cssVar, p13Bold, p13Regular, p14Medium } from '@decipad/ui';
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { useCanUseDom } from '@decipad/react-utils';
 import { CaretDown } from 'libs/ui/src/icons';
-import { getPeriodComparison } from './getPeriodComparison';
-
-export const intervals = ['Day', 'Week', 'Month', 'Quarter', 'Year'] as const;
-export const lastPeriods = ['last-period', 'last-year'] as const;
-
-export type Interval = typeof intervals[number];
-export type LastPeriod = typeof lastPeriods[number];
-
-export const DEFAULT_INTERVAL = 'Month' as Interval;
-export const DEFAULT_LAST_PERIOD = 'last-period' as LastPeriod;
+import {
+  getPeriodComparison,
+  Interval,
+  intervals,
+  LastPeriod,
+} from '@decipad/notebook-tabs';
 
 const inputSizes = { Day: 114, Week: 114, Month: 100, Quarter: 100, Year: 80 };
 
 type TimePeriodProps = {
-  onChange: (
-    startDate: Date | null,
-    endDate: Date | null,
-    compareStartDate: Date | null,
-    compareEndDate: Date | null,
-    interval: Interval,
-    lastPeriod: LastPeriod
-  ) => void;
+  onChange: ({
+    startDate,
+    beginStartDate,
+    endDate,
+    compareStartDate,
+    compareEndDate,
+    interval,
+    lastPeriod,
+  }: {
+    startDate: Date | null;
+    beginStartDate: Date | null;
+    endDate: Date | null;
+    compareStartDate: Date | null;
+    compareEndDate: Date | null;
+    interval: Interval;
+    lastPeriod: LastPeriod;
+  }) => void;
   startDate?: string;
   interval?: Interval;
   lastPeriod?: LastPeriod;
 };
 
-export const TimePeriod = ({
-  onChange,
-  startDate: initialStartDate,
-  interval: initialInterval,
-  lastPeriod: initialLastPeriod,
-  ...props
-}: TimePeriodProps & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>) => {
-  const [startDate, setStartDate] = useState<Date | null>(
-    initialStartDate ? new Date(initialStartDate) : null
-  );
-
-  const [interval, setInterval] = useState<Interval>(
-    initialInterval ?? 'Month'
-  );
-
-  const [lastPeriod, setLastPeriod] = useState<LastPeriod>(
-    initialLastPeriod ?? 'last-period'
-  );
-  const handleIntervalChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setInterval(e.target.value as Interval);
-  };
-
-  const handlePrevious = () => {
-    switch (interval.toLowerCase()) {
-      case 'day':
-        setStartDate((date) => (date ? subDays(date, 1) : null));
-        break;
-      case 'week':
-        setStartDate((date) => (date ? subWeeks(date, 1) : null));
-        break;
-      case 'month':
-        setStartDate((date) => (date ? subMonths(date, 1) : null));
-        break;
-      case 'quarter':
-        setStartDate((date) => (date ? subQuarters(date, 1) : null));
-        break;
-      case 'year':
-        setStartDate((date) => (date ? subYears(date, 1) : null));
-        break;
-    }
-  };
-
-  const handleNext = () => {
-    switch (interval.toLowerCase()) {
-      case 'day':
-        setStartDate((date) => (date ? addDays(date, 1) : null));
-        break;
-      case 'week':
-        setStartDate((date) => (date ? addWeeks(date, 1) : null));
-        break;
-      case 'month':
-        setStartDate((date) => (date ? addMonths(date, 1) : null));
-        break;
-      case 'quarter':
-        setStartDate((date) => (date ? addQuarters(date, 1) : null));
-        break;
-      case 'year':
-        setStartDate((date) => (date ? addYears(date, 1) : null));
-        break;
-    }
-  };
-
-  useEffect(() => {
-    const { beginStartDate, endDate, compareStartDate, compareEndDate } =
-      getPeriodComparison(startDate, interval, lastPeriod);
-
-    onChange?.(
-      beginStartDate,
-      endDate,
-      compareStartDate,
-      compareEndDate,
-      interval,
-      lastPeriod
+export const TimePeriod = memo(
+  ({
+    onChange,
+    startDate: initialStartDate,
+    interval: initialInterval,
+    lastPeriod: initialLastPeriod,
+    ...props
+  }: TimePeriodProps & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>) => {
+    const [startDate, setStartDate] = useState<Date | null>(
+      initialStartDate ? new Date(initialStartDate) : null
     );
-  }, [startDate, interval, lastPeriod, onChange]);
 
-  const portalId = useCanUseDom()
-    ? 'time-period-date-picker-portal'
-    : undefined;
+    const [interval, setInterval] = useState<Interval>(
+      initialInterval ?? 'Month'
+    );
 
-  const isInvalid = !startDate;
-  return (
-    <FiltersButtonGroup {...props}>
-      <FilterLabel>Time Period is</FilterLabel>
+    const [lastPeriod, setLastPeriod] = useState<LastPeriod>(
+      initialLastPeriod ?? 'last-period'
+    );
+    const handleIntervalChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+      setInterval(e.target.value as Interval);
+    };
 
-      <DatePickerWrapper>
-        <FiltersButton onClick={handlePrevious}>
-          <ChevronLeftIcon size={16} />
-        </FiltersButton>
+    const handlePrevious = () => {
+      switch (interval.toLowerCase()) {
+        case 'day':
+          setStartDate((date) => (date ? subDays(date, 1) : null));
+          break;
+        case 'week':
+          setStartDate((date) => (date ? subWeeks(date, 1) : null));
+          break;
+        case 'month':
+          setStartDate((date) => (date ? subMonths(date, 1) : null));
+          break;
+        case 'quarter':
+          setStartDate((date) => (date ? subQuarters(date, 1) : null));
+          break;
+        case 'year':
+          setStartDate((date) => (date ? subYears(date, 1) : null));
+          break;
+      }
+    };
 
-        <Relative>
-          <DatePicker
-            selected={startDate}
-            showPopperArrow={false}
-            todayButton="Today"
-            onChange={setStartDate}
-            placeholderText="Invalid period"
-            dateFormat={
-              interval === 'Day'
-                ? 'dd/MM/yyyy'
-                : interval === 'Week'
-                ? "'W'II R"
-                : interval === 'Month'
-                ? 'MMM yy'
-                : interval === 'Quarter'
-                ? 'QQQ yyyy'
-                : 'yyyy'
-            }
-            showQuarterYearPicker={interval === 'Quarter'}
-            showMonthYearPicker={interval === 'Month'}
-            showYearPicker={interval === 'Year'}
-            showWeekPicker={interval === 'Week'}
-            showWeekNumbers={interval === 'Week'}
-            portalId={portalId}
-            popperModifiers={[offset(-6)]}
-            customInput={
-              <FilterInput
-                style={{ width: !startDate ? 140 : inputSizes[interval] }}
-                isInvalid={isInvalid}
-              />
-            }
-            calendarContainer={({ className, children }) => (
-              // @ts-ignore same code as in react-datepicker demo throws an ts error
-              <CalendarContainer className={className}>
-                {/* @ts-ignore */}
-                <div>
+    const handleNext = () => {
+      switch (interval.toLowerCase()) {
+        case 'day':
+          setStartDate((date) => (date ? addDays(date, 1) : null));
+          break;
+        case 'week':
+          setStartDate((date) => (date ? addWeeks(date, 1) : null));
+          break;
+        case 'month':
+          setStartDate((date) => (date ? addMonths(date, 1) : null));
+          break;
+        case 'quarter':
+          setStartDate((date) => (date ? addQuarters(date, 1) : null));
+          break;
+        case 'year':
+          setStartDate((date) => (date ? addYears(date, 1) : null));
+          break;
+      }
+    };
+
+    useEffect(() => {
+      const { beginStartDate, endDate, compareStartDate, compareEndDate } =
+        getPeriodComparison(startDate, interval, lastPeriod);
+
+      onChange?.({
+        startDate,
+        beginStartDate,
+        endDate,
+        compareStartDate,
+        compareEndDate,
+        interval,
+        lastPeriod,
+      });
+    }, [startDate, interval, lastPeriod, onChange]);
+
+    const isInvalid = !startDate;
+    return (
+      <FiltersButtonGroup {...props}>
+        <FilterLabel>Time Period is</FilterLabel>
+
+        <DatePickerWrapper>
+          <FiltersButton onClick={handlePrevious}>
+            <ChevronLeftIcon size={16} />
+          </FiltersButton>
+
+          <Relative>
+            <DatePicker
+              selected={startDate}
+              showPopperArrow={false}
+              todayButton="Today"
+              onChange={setStartDate}
+              placeholderText="Invalid period"
+              dateFormat={
+                interval === 'Day'
+                  ? 'MMM dd yyyy'
+                  : interval === 'Week'
+                  ? "'W'II R"
+                  : interval === 'Month'
+                  ? 'MMM yyyy'
+                  : interval === 'Quarter'
+                  ? 'QQQ yyyy'
+                  : 'yyyy'
+              }
+              showQuarterYearPicker={interval === 'Quarter'}
+              showMonthYearPicker={interval === 'Month'}
+              showYearPicker={interval === 'Year'}
+              showWeekPicker={interval === 'Week'}
+              showWeekNumbers={interval === 'Week'}
+              popperModifiers={[offset(-6)]}
+              customInput={
+                <FilterInput
+                  style={{ width: !startDate ? 140 : inputSizes[interval] }}
+                  isInvalid={isInvalid}
+                />
+              }
+              calendarContainer={({ className, children }) => (
+                <div className={className}>
                   <SelectWrapper>
                     <Select value={interval} onChange={handleIntervalChange}>
                       {intervals.map((option) => (
@@ -185,38 +183,39 @@ export const TimePeriod = ({
                       <CaretDown />
                     </IconWrapper>
                   </SelectWrapper>
+
                   <Relative>{children}</Relative>
                 </div>
-              </CalendarContainer>
-            )}
-          />
+              )}
+            />
 
-          <IconWrapper>
-            <CalendarIcon />
-          </IconWrapper>
-        </Relative>
+            <IconWrapper>
+              <CalendarIcon />
+            </IconWrapper>
+          </Relative>
 
-        <FiltersButton onClick={handleNext}>
-          <ChevronRightIcon size={16} />
-        </FiltersButton>
-      </DatePickerWrapper>
+          <FiltersButton onClick={handleNext}>
+            <ChevronRightIcon size={16} />
+          </FiltersButton>
+        </DatePickerWrapper>
 
-      <FilterLabel style={{ opacity: isInvalid ? 0.5 : 1 }}>
-        Compare to
-      </FilterLabel>
+        <FilterLabel style={{ opacity: isInvalid ? 0.5 : 1 }}>
+          Compare to
+        </FilterLabel>
 
-      <FilterDropdown
-        name="compare-to"
-        value={lastPeriod}
-        onChange={(e) => setLastPeriod(e.target.value as LastPeriod)}
-        style={{ opacity: isInvalid ? 0.5 : 1 }}
-      >
-        <option value="last-period">Last {interval}</option>
-        {interval !== 'Year' && <option value="last-year">Last Year</option>}
-      </FilterDropdown>
-    </FiltersButtonGroup>
-  );
-};
+        <FilterDropdown
+          name="compare-to"
+          value={lastPeriod}
+          onChange={(e) => setLastPeriod(e.target.value as LastPeriod)}
+          style={{ opacity: isInvalid ? 0.5 : 1 }}
+        >
+          <option value="last-period">Last {interval}</option>
+          {interval !== 'Year' && <option value="last-year">Last Year</option>}
+        </FilterDropdown>
+      </FiltersButtonGroup>
+    );
+  }
+);
 
 export const FiltersButtonGroup = styled.div({
   position: 'relative',
@@ -243,6 +242,10 @@ export const FilterDropdown = styled.select({
   padding: '6px 8px',
   appearance: 'none',
   backgroundColor: cssVar('backgroundDefault'),
+  cursor: 'pointer',
+  '&:hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
 });
 
 export const FilterInput = styled.input<{ isInvalid?: boolean }>(

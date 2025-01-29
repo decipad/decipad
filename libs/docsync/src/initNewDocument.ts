@@ -14,9 +14,7 @@ import {
   TITLE_INDEX,
   FIRST_TAB_INDEX,
   type MyValue,
-  ELEMENT_DATA_TAB_CHILDREN,
 } from '@decipad/editor-types';
-import { createStructuredCodeLine } from '@decipad/editor-utils';
 
 export interface InitDocumentResult {
   id: string;
@@ -55,7 +53,7 @@ export async function initNewDocument(
           type: ELEMENT_DATA_TAB,
           id: nanoid(),
           name: 'Data Tab',
-          children: [...getFilterVariables()],
+          children: [],
         },
       },
       {
@@ -83,24 +81,4 @@ function getTabContent(): MyValue {
     return starterNotebook;
   }
   return [{ type: 'p', id: nanoid(), children: [{ text: '' }] }];
-}
-
-function getFilterVariables() {
-  return [
-    createStructuredCodeLine({
-      varName: 'FilterStartDate',
-      code: `date(${new Date().toISOString().split('T')[0]})`,
-    }),
-    createStructuredCodeLine({
-      varName: 'FilterInterval',
-      code: `'Month'`,
-    }),
-    createStructuredCodeLine({
-      varName: 'FilterLastPeriod',
-      code: `'last-period'`,
-    }),
-  ].map((node) => ({
-    ...node,
-    type: ELEMENT_DATA_TAB_CHILDREN, // Make sure this is the correct type for the data tab
-  }));
 }

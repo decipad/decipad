@@ -1,115 +1,60 @@
 import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import styled from '@emotion/styled';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { cssVar } from '@decipad/ui';
 import { ListFilterIcon } from 'lucide-react';
+import { TimePeriod, FiltersButton, FiltersButtonGroup } from './TimePeriod';
+import { useHasBlock } from '@decipad/editor-hooks';
+import { useTabNavigate } from '@decipad/frontend/src/notebooks/notebook/hooks/useTabNavigate';
+import { Bullet } from 'libs/ui/src/icons/Bullet';
+import { notebooks } from '@decipad/routing';
 import {
-  TimePeriod,
-  FiltersButton,
-  FiltersButtonGroup,
-  Interval,
-  LastPeriod,
   DEFAULT_INTERVAL,
   DEFAULT_LAST_PERIOD,
-} from './TimePeriod';
-import { useHasBlock } from '@decipad/editor-hooks';
-import { RootEditor } from '@decipad/editor-types';
-import { useNamesDefined } from '@decipad/editor-components';
-import { useSearchParams } from 'react-router-dom';
+  Interval,
+  LastPeriod,
+  intervals,
+  lastPeriods,
+} from '@decipad/notebook-tabs';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { isValid } from 'date-fns';
 
-export const GlobalFilters = ({ editor, ...props }: { editor: RootEditor }) => {
+export const GlobalFilters = ({ ...props }: {}) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
-  const namesDefined = useNamesDefined({ enabled: true });
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const query = useRouteParams(notebooks({}).notebook);
 
-  const handleOnChange = (
-    startDate: Date | null,
-    endDate: Date | null,
-    compareStartDate: Date | null,
-    compareEndDate: Date | null,
-    interval: Interval,
-    lastPeriod: LastPeriod
-  ) => {
-    // TODO: Implement saving to calculator
-    console.info(
-      'startDate, endDate:\n',
-      startDate?.toISOString().slice(0, 10),
-      '\n',
-      endDate?.toISOString().slice(0, 10),
-      '\nCompare:\n',
-      compareStartDate?.toISOString().slice(0, 10),
-      '\n',
-      compareEndDate?.toISOString().slice(0, 10)
-    );
+  const { navigateTo } = useTabNavigate(false);
 
-    const newParams = {
-      FilterStartDate: startDate?.toISOString().slice(0, 10) ?? '',
-      FilterInterval: interval,
-      FilterLastPeriod: lastPeriod,
-    };
+  const handleOnChange = useCallback(
+    ({
+      startDate,
+      interval,
+      lastPeriod,
+    }: {
+      startDate: Date | null;
+      interval: Interval;
+      lastPeriod: LastPeriod;
+    }) => {
+      const newParams = {
+        FilterStartDate: startDate?.toISOString().split('T')[0],
+        FilterInterval: interval,
+        FilterLastPeriod: lastPeriod,
+      };
 
-    // Only navigate if any filter values have changed
-    if (
-      searchParams.get('FilterStartDate') !== newParams.FilterStartDate ||
-      searchParams.get('FilterInterval') !== newParams.FilterInterval ||
-      searchParams.get('FilterLastPeriod') !== newParams.FilterLastPeriod
-    ) {
-      setSearchParams(newParams, { replace: false });
-    }
-
-    if (editor) {
-      const definedVariables = namesDefined.find((name) =>
-        ['FilterStartDate', 'FilterInterval', 'FilterLastPeriod'].includes(
-          name.name
-        )
-      );
-      if (definedVariables) {
-        console.log(definedVariables);
-        return;
+      if (
+        newParams.FilterStartDate &&
+        // Only navigate if any filter values have changed
+        (query.FilterStartDate !== newParams.FilterStartDate ||
+          query.FilterInterval !== newParams.FilterInterval ||
+          query.FilterLastPeriod !== newParams.FilterLastPeriod)
+      ) {
+        navigateTo(newParams);
       }
-
-      // editor.apply({
-      //   type: 'insert_node',
-      //   path: [DATA_TAB_INDEX, 0],
-      //   node: {
-      //     id: nanoid(),
-      //     type: ELEMENT_VARIABLE_DEF,
-      //     variant: 'expression',
-      //     coerceToType: {
-      //       kind: 'date',
-      //       date: 'day',
-      //     },
-      //     children: [
-      //       {
-      //         id: nanoid(),
-      //         type: ELEMENT_CAPTION,
-      //         children: [{ text: newVariableName }],
-      //       },
-      //       {
-      //         id: nanoid(),
-      //         type: ELEMENT_EXPRESSION,
-      //         children: [{ text: `${startDate?.toISOString().slice(0, 10)}` }],
-      //       },
-      //     ],
-      //   },
-      // });
-    } else {
-      console.error('No editor found');
-    }
-
-    // controller.apply({
-    //   type: 'insert_node',
-    //   path: [1, 0],
-    //   node: {
-    //     id: newVariableName,
-    //     type: ELEMENT_DATA_TAB_CHILDREN,
-    //     children: codeEditor.children[0].children,
-    //   },
-    // });
-  };
+    },
+    [query, navigateTo]
+  );
 
   const handleFilterToggle = () => {
     setIsFiltersOpen(!isFiltersOpen);
@@ -120,17 +65,25 @@ export const GlobalFilters = ({ editor, ...props }: { editor: RootEditor }) => {
   // Hide filters if there is no integration block
   if (!hasBlock) return null;
 
-  const startDate =
-    searchParams.get('FilterStartDate') ??
-    new Date().toISOString().split('T')[0];
+  // Validate start date. If not found or invalid, use today's date.
+  const startDate = (
+    query.FilterStartDate && isValid(new Date(query.FilterStartDate))
+      ? new Date(query.FilterStartDate)
+      : new Date()
+  )
+    .toISOString()
+    .split('T')[0];
 
-  // TODO: Add validation
-  const interval =
-    (searchParams.get('FilterInterval') as Interval) ?? DEFAULT_INTERVAL;
+  // Validate interval and last period. If not found, use default.
+  const intervalEnum = intervals.find(
+    (i) => i.toLowerCase() === query.FilterInterval?.toLowerCase()
+  );
+  const lastPeriodEnum = lastPeriods.find(
+    (i) => i.toLowerCase() === query.FilterLastPeriod?.toLowerCase()
+  );
 
-  // TODO: Add validation
-  const lastPeriod =
-    (searchParams.get('FilterLastPeriod') as LastPeriod) ?? DEFAULT_LAST_PERIOD;
+  const interval = intervalEnum ?? DEFAULT_INTERVAL;
+  const lastPeriod = lastPeriodEnum ?? DEFAULT_LAST_PERIOD;
 
   return (
     <EditorContainer {...props}>
@@ -151,19 +104,7 @@ export const GlobalFilters = ({ editor, ...props }: { editor: RootEditor }) => {
 
         <FiltersButtonGroup>
           <FiltersButton onClick={handleFilterToggle}>
-            <div
-              style={{
-                position: 'absolute',
-                top: '-4px',
-                right: '-4px',
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                backgroundColor: cssVar('stateDangerBackground'),
-                transition: 'opacity 0.2s ease',
-                opacity: isFiltersOpen ? 0 : 1,
-              }}
-            />
+            <NotificationBullet isFiltersOpen={isFiltersOpen} />
             <ListFilterIcon size={16} />
           </FiltersButton>
         </FiltersButtonGroup>
@@ -173,6 +114,8 @@ export const GlobalFilters = ({ editor, ...props }: { editor: RootEditor }) => {
 };
 
 const EditorContainer = styled.div({
+  position: 'relative',
+  zIndex: 11,
   width: slimBlockWidth,
   margin: '0 auto',
   marginTop: '-28px',
@@ -183,4 +126,18 @@ const FiltersContainer = styled(FiltersButtonGroup)`
   width: 100%;
   justify-content: end;
   gap: 12px;
+`;
+
+const NotificationBullet = styled(Bullet, {
+  shouldForwardProp: (prop) => prop !== 'isFiltersOpen',
+})<{ isFiltersOpen: boolean }>`
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: ${cssVar('stateDangerBackground')};
+  transition: opacity 0.2s ease;
+  opacity: ${({ isFiltersOpen }) => (isFiltersOpen ? 0 : 1)};
 `;

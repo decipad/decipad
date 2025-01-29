@@ -15,7 +15,7 @@ import {
   startOfYear,
   endOfYear,
 } from 'date-fns';
-import { Interval, LastPeriod } from './TimePeriod';
+import { Interval, LastPeriod } from './types';
 
 export function getPeriodComparison(
   startDate: Date | null,
