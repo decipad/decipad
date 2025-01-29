@@ -28,3 +28,4 @@ export * from './useIsBeingComputed';
 export * from './useFilters';
 export * from './useDragColumn';
 export * from './useDelayedResult';
+export * from './useFindBlock';
