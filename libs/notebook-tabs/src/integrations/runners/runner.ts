@@ -1,7 +1,7 @@
 import {
   dateSpecificityToWasm,
   DeciType,
-  Importer,
+  Importer as ComputeBackendImporter,
 } from '@decipad/compute-backend-js';
 import { Computer } from '@decipad/computer-interfaces';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
@@ -10,13 +10,16 @@ import { Filter, SimpleTableCellType } from '@decipad/editor-types';
 import { astNode, hydrateType } from '@decipad/remote-computer';
 import { Unknown } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
-import {
+import type { JSONSchema7 as JSONSchema } from 'json-schema';
+import type {
   IntegrationTypes,
   TypeMap,
   TypeObject,
 } from 'libs/editor-types/src/integrations';
 
-type ImporterTypes = Importer['type'];
+export type Importer = ComputeBackendImporter | { type: 'datalake' };
+
+export type ImporterTypes = Importer['type'];
 export type Options<T extends ImporterTypes, O extends Record<string, any>> = {
   name?: string;
   /** Options specific to the WASM-land importer */
@@ -203,6 +206,13 @@ export abstract class Runner<
   public abstract intoIntegrationType(): IntegrationTypes;
 
   public abstract getUsedVariableIds(computer: Computer): Array<string>;
+  protected async fetchSchema(): Promise<JSONSchema | undefined> {
+    return undefined;
+  }
+
+  protected get computerImportType(): ComputeBackendImporter['type'] {
+    return this.type as ComputeBackendImporter['type'];
+  }
 
   public async import(computer: Computer): Promise<string> {
     assert(!!this.name);
@@ -247,7 +257,10 @@ export abstract class Runner<
       data,
       name: this.name,
       id: this._id,
-      importer: { type: this.type, ...options.importer } as Importer,
+      importer: {
+        type: this.computerImportType,
+        ...options.importer,
+      } as unknown as ComputeBackendImporter,
 
       importOptions: {
         column_types: Object.fromEntries(

@@ -72,6 +72,11 @@ const envVarNames = [
 
   'NOTION_CLIENT_ID',
   'NOTION_CLIENT_SECRET',
+  'DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS',
+  'DATALAKE_AIRBYTE_CLIENT_ID',
+  'DATALAKE_AIRBYTE_CLIENT_SECRET',
+  'DATALAKE_AIRBYTE_URL',
+  'DATALAKE_AIRBYTE_WORKSPACE_ID',
 ];
 
 function getEnvVar(name) {
@@ -150,6 +155,7 @@ async function esBuildOptions(env) {
       '.svg': 'file',
       '.png': 'file',
       '.wasm': 'file',
+      '.sql': 'text',
     },
     treeShaking: true,
     plugins: [

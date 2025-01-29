@@ -131,11 +131,7 @@ export const useConcreteIntegration = (
         toast.error('Error importing integration!');
       })
       .finally(() => {
-        if (logSub == null) {
-          return;
-        }
-
-        logSub.unsubscribe();
+        logSub?.unsubscribe();
       });
 
     if (props.integrationBlock != null) {
@@ -162,11 +158,7 @@ export const useConcreteIntegration = (
   }, [runner, computer, varName]);
 
   useEffect(() => {
-    if (existingDataset === undefined) {
-      return;
-    }
-
-    if (existingDataset.type !== 'attachment') {
+    if (existingDataset?.type !== 'attachment') {
       return;
     }
 
