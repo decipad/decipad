@@ -7,11 +7,16 @@ import { slateYjsSymbol } from './docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { starterNotebook } from './initialNotebook';
 import {
+  DATA_TAB_INDEX,
   ELEMENT_DATA_TAB,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  TITLE_INDEX,
+  FIRST_TAB_INDEX,
   type MyValue,
+  ELEMENT_DATA_TAB_CHILDREN,
 } from '@decipad/editor-types';
+import { createStructuredCodeLine } from '@decipad/editor-utils';
 
 export interface InitDocumentResult {
   id: string;
@@ -36,7 +41,7 @@ export async function initNewDocument(
     [
       {
         type: 'insert_node',
-        path: [0],
+        path: [TITLE_INDEX],
         node: {
           type: ELEMENT_TITLE,
           id: nanoid(),
@@ -45,21 +50,21 @@ export async function initNewDocument(
       },
       {
         type: 'insert_node',
-        path: [1],
+        path: [DATA_TAB_INDEX],
         node: {
           type: ELEMENT_DATA_TAB,
           id: nanoid(),
-          children: [],
-          name: 'New Tab',
+          name: 'Data Tab',
+          children: [...getFilterVariables()],
         },
       },
       {
         type: 'insert_node',
-        path: [2],
+        path: [FIRST_TAB_INDEX],
         node: {
           type: ELEMENT_TAB,
           id: firstTabId,
-          children: getTabContent(),
+          children: [...getTabContent()],
           name: 'New Tab',
         },
       },
@@ -78,4 +83,24 @@ function getTabContent(): MyValue {
     return starterNotebook;
   }
   return [{ type: 'p', id: nanoid(), children: [{ text: '' }] }];
+}
+
+function getFilterVariables() {
+  return [
+    createStructuredCodeLine({
+      varName: 'FilterStartDate',
+      code: `date(${new Date().toISOString().split('T')[0]})`,
+    }),
+    createStructuredCodeLine({
+      varName: 'FilterInterval',
+      code: `'Month'`,
+    }),
+    createStructuredCodeLine({
+      varName: 'FilterLastPeriod',
+      code: `'last-period'`,
+    }),
+  ].map((node) => ({
+    ...node,
+    type: ELEMENT_DATA_TAB_CHILDREN, // Make sure this is the correct type for the data tab
+  }));
 }

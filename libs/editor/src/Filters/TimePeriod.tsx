@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import type { HTMLAttributes } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DatePicker, { CalendarContainer } from 'react-datepicker';
 import {
   addDays,
@@ -22,33 +22,49 @@ import { useCanUseDom } from '@decipad/react-utils';
 import { CaretDown } from 'libs/ui/src/icons';
 import { getPeriodComparison } from './getPeriodComparison';
 
-const intervalOptions = ['Day', 'Week', 'Month', 'Quarter', 'Year'] as const;
-const inputSizes = {
-  Day: 114,
-  Week: 114,
-  Month: 100,
-  Quarter: 100,
-  Year: 80,
-};
-export type Interval = typeof intervalOptions[number];
-export type LastPeriod = 'last-period' | 'last-year';
+export const intervals = ['Day', 'Week', 'Month', 'Quarter', 'Year'] as const;
+export const lastPeriods = ['last-period', 'last-year'] as const;
 
-export const TimePeriod = ({
-  onChange,
-  ...props
-}: {
+export type Interval = typeof intervals[number];
+export type LastPeriod = typeof lastPeriods[number];
+
+export const DEFAULT_INTERVAL = 'Month' as Interval;
+export const DEFAULT_LAST_PERIOD = 'last-period' as LastPeriod;
+
+const inputSizes = { Day: 114, Week: 114, Month: 100, Quarter: 100, Year: 80 };
+
+type TimePeriodProps = {
   onChange: (
     startDate: Date | null,
     endDate: Date | null,
     compareStartDate: Date | null,
-    compareEndDate: Date | null
+    compareEndDate: Date | null,
+    interval: Interval,
+    lastPeriod: LastPeriod
   ) => void;
-} & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>) => {
-  const [startDate, setStartDate] = useState<Date | null>(new Date());
+  startDate?: string;
+  interval?: Interval;
+  lastPeriod?: LastPeriod;
+};
 
-  const [interval, setInterval] = useState<Interval>('Month');
+export const TimePeriod = ({
+  onChange,
+  startDate: initialStartDate,
+  interval: initialInterval,
+  lastPeriod: initialLastPeriod,
+  ...props
+}: TimePeriodProps & Omit<HTMLAttributes<HTMLDivElement>, 'onChange'>) => {
+  const [startDate, setStartDate] = useState<Date | null>(
+    initialStartDate ? new Date(initialStartDate) : null
+  );
 
-  const [lastPeriod, setLastPeriod] = useState<LastPeriod>('last-period');
+  const [interval, setInterval] = useState<Interval>(
+    initialInterval ?? 'Month'
+  );
+
+  const [lastPeriod, setLastPeriod] = useState<LastPeriod>(
+    initialLastPeriod ?? 'last-period'
+  );
   const handleIntervalChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setInterval(e.target.value as Interval);
   };
@@ -97,7 +113,14 @@ export const TimePeriod = ({
     const { beginStartDate, endDate, compareStartDate, compareEndDate } =
       getPeriodComparison(startDate, interval, lastPeriod);
 
-    onChange?.(beginStartDate, endDate, compareStartDate, compareEndDate);
+    onChange?.(
+      beginStartDate,
+      endDate,
+      compareStartDate,
+      compareEndDate,
+      interval,
+      lastPeriod
+    );
   }, [startDate, interval, lastPeriod, onChange]);
 
   const portalId = useCanUseDom()
@@ -152,7 +175,7 @@ export const TimePeriod = ({
                 <div>
                   <SelectWrapper>
                     <Select value={interval} onChange={handleIntervalChange}>
-                      {intervalOptions.map((option) => (
+                      {intervals.map((option) => (
                         <option value={option} key={option}>
                           {option}
                         </option>
