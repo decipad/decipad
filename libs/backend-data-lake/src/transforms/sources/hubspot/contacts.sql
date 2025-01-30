@@ -8,7 +8,6 @@ SELECT
   properties_phone as Phone,
   properties_website as Website,
   properties_job_function as JobFunction,
-  properties_type as Type,
   properties_company_size as CompanySize,
   properties_company as Company,
   properties_country as Country,
@@ -22,7 +21,6 @@ SELECT
   properties_total_revenue as TotalRevenue,
   properties_lifecyclestage as LifecycleStage,
 
-  properties_acquisition_source as AcquisitionSource,
   properties_recent_deal_amount as RecentDealAmount,
   properties_currentlyinworkflow as CurrentlyInWorkflow,
   properties_hs_analytics_source as AnalyticsSource,
