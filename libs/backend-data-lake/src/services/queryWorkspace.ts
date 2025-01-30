@@ -82,7 +82,7 @@ const _queryWorkspace = async (
         `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`
       );
     }
-    return prepareForJSON(rowsToColumns(rows));
+    return prepareForJSON(rowsToColumns({ rows, fields: [] }));
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e);

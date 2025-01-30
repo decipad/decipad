@@ -7,7 +7,7 @@ import { fetch } from '@decipad/fetch';
 import { assert } from '@decipad/utils';
 import { Importer } from '@decipad/compute-backend-js';
 import { type Options, Runner } from './runner';
-import { applyToTemplate } from './utils';
+import { applyToTemplate, getTemplateVariables } from './utils';
 
 type T = 'datalake';
 type O = Omit<IntegrationTypes.DataLakeBlockIntegration, 'type'>;
@@ -63,6 +63,27 @@ export class DataLakeRunner extends Runner<T, O> {
     }
 
     return res.arrayBuffer().then((arr) => new Uint8Array(arr));
+  }
+
+  public getUsedVariableIds(computer: Computer): Array<string> {
+    const { query } = this.options.runner;
+    assert(query != null);
+
+    const variables = getTemplateVariables(query);
+
+    const undefinedVariables = variables.filter(
+      (v) => computer.getVarResult(v) == null
+    );
+
+    if (undefinedVariables.length > 0) {
+      throw new Error(
+        `Not all variables are defined. Undefined variables: \n${undefinedVariables.join(
+          '\n'
+        )}`
+      );
+    }
+
+    return getTemplateVariables(query);
   }
 
   protected async fetchSchema(): Promise<JSONSchema | undefined> {
