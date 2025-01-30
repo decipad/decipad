@@ -7,5 +7,6 @@ export const postHogShim = (
   return {
     identify: (userId, traits) => posthog?.identify(userId, traits),
     track: (event, properties) => posthog?.capture(event, properties),
+    page: () => posthog?.capture('$pageview'),
   };
 };
