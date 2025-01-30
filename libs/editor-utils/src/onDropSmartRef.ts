@@ -7,11 +7,9 @@ import {
   DRAG_EXPRESSION_CONTENT_TYPE,
   DRAG_VARIABLE_NAME_CONTENT_TYPE,
 } from '@decipad/editor-types';
-import {
-  getCollapsedSelection,
-  selectEventRange,
-  insertSmartRef,
-} from '@decipad/editor-utils';
+import { getCollapsedSelection } from './selection';
+import { selectEventRange } from './selectEventRange';
+import { insertSmartRef } from './insertSmartRef';
 import { cursorStore } from '@decipad/react-contexts';
 import { focusEditor, isEditorFocused } from '@udecode/plate-common';
 import { dndStore } from '@udecode/plate-dnd';
