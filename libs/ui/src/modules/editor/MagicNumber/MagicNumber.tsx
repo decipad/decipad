@@ -7,10 +7,7 @@ import { FC, ReactNode, useMemo } from 'react';
 
 import { CodeResult } from '../CodeResult/CodeResult';
 import { cssVar } from '../../../primitives';
-import {
-  resultBubbleStyles,
-  resultLoadingIconStyles,
-} from '../../../styles/results';
+import { resultLoadingIconStyles } from '../../../styles/results';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { Loading, Tooltip } from '../../../shared';
 
@@ -34,11 +31,13 @@ const wrapperStyles = css({
 
 const highlightStyles = (isReference: boolean, readOnly: boolean) =>
   css([
-    resultBubbleStyles,
     {
       display: 'inline-block',
-      padding: '1px 6px 0px 6px',
-      lineHeight: '1.3',
+      textDecoration: 'underline',
+      textDecorationStyle: 'dotted',
+      textDecorationThickness: '1.3px',
+      textDecorationColor: 'color-mix(in srgb, currentColor 33%, transparent)',
+      textUnderlineOffset: '5px',
       '@media print': {
         color: 'unset',
       },
