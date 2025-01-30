@@ -11,7 +11,7 @@ import { useColumnAggregationTypes } from '../../hooks';
 import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
 import type { TableColumn } from '../../types';
 import { useComputer } from '@decipad/editor-hooks';
-import { onDragStartSmartRef } from '../../../../editor-utils/src/onDragStartSmartRef';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
 
 interface SmartColumnCellProps {
   tableName: string;

@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import type { Result } from '@decipad/language-interfaces';
 import { useOnDragEnd } from '../../../utils';
-import { onDragStartSmartRef } from '../../../../../editor-utils/src/onDragStartSmartRef';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
 
 interface GroupAggregationProps {
   aggregationType?: string;
@@ -27,9 +27,7 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
-      expression &&
-        result &&
-        typeof expression === 'string' &&
+      result &&
         onDragStartSmartRef(editor)({
           dragType: DRAG_EXPRESSION,
           result,
