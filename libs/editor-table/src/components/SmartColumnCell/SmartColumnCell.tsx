@@ -92,7 +92,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       expression &&
         result &&
         onDragStartSmartRef(editor)({
-          blockType: DRAG_EXPRESSION,
+          dragType: DRAG_EXPRESSION,
           result,
           expression,
         })(ev);
