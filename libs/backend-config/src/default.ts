@@ -54,6 +54,7 @@ const defaultEnvValues = {
   DISCORD_APP_ID: 'discord app id',
 
   VITE_ANALYTICS_WRITE_KEY: '',
+  VITE_POSTHOG_API_KEY: '',
   VITE_GOOGLE_ANALYTICS_ID: '',
 
   // Tests-related

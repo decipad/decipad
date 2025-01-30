@@ -1,20 +1,24 @@
 /* eslint-disable no-console */
 import { env } from '@decipad/client-env';
-import type { Analytics } from '@segment/analytics-next';
-import { AnalyticsBrowser } from '@segment/analytics-next';
+import { AnalyticsBrowser as SegmentAnalytics } from '@segment/analytics-next';
+import PostHog from 'posthog-js';
 import { isServerSideRendering } from '@decipad/support';
 import { getSession } from 'next-auth/react';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
+import { AnalyticsProviderApi } from './types';
+import { postHogShim } from './postHogShim';
 
-let globalAnalytics: Analytics | undefined;
+let globalAnalytics: AnalyticsProviderApi | undefined;
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
 );
 
-export const getAnalytics = async (): Promise<Analytics | undefined> => {
+export const getAnalytics = async (): Promise<
+  AnalyticsProviderApi | undefined
+> => {
   if (isTesting) {
     return undefined;
   }
@@ -29,14 +33,16 @@ export const getAnalytics = async (): Promise<Analytics | undefined> => {
     console.log('NOT LOGGED IN');
     return undefined;
   }
-  const writeKey = env.VITE_ANALYTICS_WRITE_KEY;
-  if (writeKey) {
+  const segmentWriteKey = env.VITE_ANALYTICS_WRITE_KEY;
+  if (segmentWriteKey) {
     try {
-      globalAnalytics = (await AnalyticsBrowser.load({ writeKey }))?.[0];
+      globalAnalytics = (
+        await SegmentAnalytics.load({ writeKey: segmentWriteKey })
+      )?.[0];
       const userId = (session.user as { id: string }).id;
       console.debug('analytics: identifying user with id', userId);
       globalAnalytics.identify(userId, {
-        email: session.user.email,
+        email: session.user.email ?? '',
       });
       Sentry.setUser({
         id: userId,
@@ -46,6 +52,16 @@ export const getAnalytics = async (): Promise<Analytics | undefined> => {
       console.error('Error loading analytics', err);
       return undefined;
     }
+  }
+
+  const posthogWriteKey = env.VITE_POSTHOG_API_KEY;
+  if (posthogWriteKey) {
+    globalAnalytics = postHogShim(
+      PostHog.init(posthogWriteKey, {
+        api_host: 'https://eu.i.posthog.com',
+        person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+      })
+    );
   }
 
   return globalAnalytics;
