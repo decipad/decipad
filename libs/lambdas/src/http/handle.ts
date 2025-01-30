@@ -104,10 +104,14 @@ const wrapHandler = (
             )
           );
         }
+        const body = sanitizeErrorPayload(err.output.payload);
+        if (err.data) {
+          body.data = err.data;
+        }
         const reply = {
           statusCode: err.output.statusCode,
           headers: getErrorHeaders(err.output.headers, options),
-          body: stringify(sanitizeErrorPayload(err.output.payload)),
+          body: stringify(body),
         };
         console.error('Replying with', reply);
         return reply;
