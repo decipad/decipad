@@ -44,10 +44,15 @@ export class DataLakeRunner extends Runner<T, O> {
 
     const variables = getVariablesFromComputer(computer);
 
+    const appliedQuery = applyToTemplate(options.runner.query, variables);
+
+    console.debug('DataLakeRunner: query:');
+    console.debug(appliedQuery);
+
     const res = await fetch('/api/datalakes/query', {
       body: JSON.stringify({
         notebookId: this.padId,
-        query: applyToTemplate(options.runner.query, variables),
+        query: appliedQuery,
         time: options.runner.time,
       }),
       method: 'POST',
