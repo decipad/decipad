@@ -60,6 +60,10 @@ export class DataLakeRunner extends Runner<T, O> {
 
     if (!res.ok) {
       const msg = (await res.json()) || {};
+      if (msg.data?.preparedQuery) {
+        console.error('DataLakeRunner: preparedQuery:');
+        console.error(msg.data.preparedQuery);
+      }
       throw new Error(
         `Failed to fetch SQL data - ${
           msg.message ?? `got status ${res.status}`

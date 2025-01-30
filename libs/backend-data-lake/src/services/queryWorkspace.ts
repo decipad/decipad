@@ -86,7 +86,9 @@ const _queryWorkspace = async (
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e);
-    throw badRequest(`Failed to query workspace: ${(e as Error).message}`);
+    throw badRequest(`Failed to query workspace: ${(e as Error).message}`, {
+      preparedQuery,
+    });
   }
 };
 

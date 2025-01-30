@@ -47,6 +47,9 @@ export const router = (routes: Route[]): Handler => {
           // eslint-disable-next-line no-console
           console.error(payload.message);
           payload.message = getFirstPhrase(payload.message);
+          if (error.data) {
+            payload.data = error.data;
+          }
           // eslint-disable-next-line no-console
           console.warn('user error', payload);
           return {
