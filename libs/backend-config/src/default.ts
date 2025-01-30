@@ -54,6 +54,7 @@ const defaultEnvValues = {
   DISCORD_APP_ID: 'discord app id',
 
   VITE_ANALYTICS_WRITE_KEY: '',
+  VITE_POSTHOG_API_KEY: '',
   VITE_GOOGLE_ANALYTICS_ID: '',
 
   // Tests-related
@@ -88,6 +89,12 @@ const defaultEnvValues = {
   WORKSPACE_FREE_PLAN_NAME: 'Free',
   OPENAI_DECIPAD_GPT_BEARER_KEY: '',
   MAILERSEND_API_KEY: '',
+  DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS: '',
+  DATALAKE_WEBHOOK_SECRET: 'psd5tjs6da8a8j6d8s29dksdqwpgvv2uf02bc',
+  DATALAKE_AIRBYTE_CLIENT_ID: '',
+  DATALAKE_AIRBYTE_CLIENT_SECRET: '',
+  DATALAKE_AIRBYTE_URL: 'http://localhost:8000',
+  DATALAKE_AIRBYTE_WORKSPACE_ID: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

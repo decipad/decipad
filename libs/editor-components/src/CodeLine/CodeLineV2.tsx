@@ -58,7 +58,6 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { DraggableBlock } from '../block-management';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 import { getSyntaxError } from './getSyntaxError';
@@ -69,8 +68,6 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 
 export type Variant = 'error' | 'calculation' | 'value';
-
-const codeLineDebounceResultMs = 500;
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -97,12 +94,9 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const { id: lineId } = element;
-  const [syntaxError, lineResult] =
-    computer.getBlockIdResult$.useWithSelectorDebounced(
-      codeLineDebounceResultMs,
-      (line) => [getSyntaxError(line), line] as const,
-      lineId
-    );
+
+  const lineResult = computer.getBlockIdResult$.use(lineId);
+  const syntaxError = getSyntaxError(lineResult);
 
   const variableName = getNodeString(
     element.children[0] satisfies StructuredVarnameElement
@@ -285,29 +279,24 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
           data-testid="codeline-varname"
           spellCheck={false}
         >
-          <BlockLengthSynchronizationReceiver
-            syncGroupName="variableNameColumn"
-            topLevelBlockId={varResult?.id}
+          <CodeVariableDefinition
+            empty={empty}
+            type={
+              varResult?.type === 'identified-error'
+                ? { kind: 'number', unit: null }
+                : varResult?.result.type
+            }
+            formulaIcon={simpleValue == null && !insideLayout}
+            contentEditable={contentEditable}
+            readOnly={isReadOnly}
+            onClick={handleCodeVariableDefinitionClick}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onGenerateName={generate}
+            onCancelGenerateName={cancel}
           >
-            <CodeVariableDefinition
-              empty={empty}
-              type={
-                varResult?.type === 'identified-error'
-                  ? { kind: 'number', unit: null }
-                  : varResult?.result.type
-              }
-              formulaIcon={simpleValue == null && !insideLayout}
-              contentEditable={contentEditable}
-              readOnly={isReadOnly}
-              onClick={handleCodeVariableDefinitionClick}
-              onDragStartInlineResult={handleDragStartInlineResult}
-              onGenerateName={generate}
-              onCancelGenerateName={cancel}
-            >
-              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
-              {props.children}
-            </CodeVariableDefinition>
-          </BlockLengthSynchronizationReceiver>
+            <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
+            {props.children}
+          </CodeVariableDefinition>
         </span>
       }
       open={errorMessage != null}
