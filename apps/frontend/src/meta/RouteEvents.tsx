@@ -1,8 +1,8 @@
 import type { ClientEvent } from '@decipad/client-events';
-import { ClientEventsContext } from '@decipad/client-events';
+import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import type { ReactNode, FC } from 'react';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { hasUpdate } from './providers/UpdatesProvider';
 
@@ -20,7 +20,19 @@ export function RouteEvents({
 }: RouteEventsProps): ReturnType<FC> {
   const clientEvent = useContext(ClientEventsContext);
   const { pathname: url } = useLocation();
-  const { status } = useSession();
+  const { status, data: session } = useSession();
+
+  const analyticsP = useMemo(() => getAnalytics(), []);
+
+  useEffect(() => {
+    analyticsP.then((analytics) => {
+      if (analytics && session?.user) {
+        analytics.identify(session.user.id, {
+          email: session.user.email ?? '',
+        });
+      }
+    });
+  }, [analyticsP, session]);
 
   useEffect(() => {
     // reload on location changes
