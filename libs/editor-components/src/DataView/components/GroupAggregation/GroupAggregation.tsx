@@ -31,7 +31,7 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
         result &&
         typeof expression === 'string' &&
         onDragStartSmartRef(editor)({
-          blockType: DRAG_EXPRESSION,
+          dragType: DRAG_EXPRESSION,
           result,
           expression,
         })(ev);
