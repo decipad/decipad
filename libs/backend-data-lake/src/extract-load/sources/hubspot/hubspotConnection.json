@@ -637,7 +637,6 @@
               "properties_hs_object_source_user_id": {
                 "type": ["null", "number"]
               },
-              "properties_type": { "type": ["null", "string"] },
               "properties_hubspot_owner_assigneddate": {
                 "format": "date-time",
                 "type": ["null", "string"]
@@ -1493,7 +1492,6 @@
               },
               "properties_hs_sub_role": { "type": ["null", "string"] },
               "properties_mobilephone": { "type": ["null", "string"] },
-              "properties_acquisition_source": { "type": ["null", "string"] },
               "properties_hs_content_membership_email": {
                 "type": ["null", "string"]
               },
@@ -3677,7 +3675,6 @@
               "properties_hs_time_in_decisionmakerboughtin": {
                 "type": ["null", "number"]
               },
-              "properties_hs_deal_score": { "type": ["null", "number"] },
               "properties_hs_v2_date_exited_595831765": {
                 "format": "date-time",
                 "type": ["null", "string"]
