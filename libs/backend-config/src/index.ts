@@ -107,6 +107,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
     case 'VITE_ANALYTICS_WRITE_KEY':
       return valueOrDefault(name, process.env.VITE_ANALYTICS_WRITE_KEY);
+    case 'VITE_POSTHOG_API_KEY':
+      return valueOrDefault(name, process.env.VITE_POSTHOG_API_KEY);
     case 'VITE_GOOGLE_ANALYTICS_ID':
       return valueOrDefault(name, process.env.VITE_GOOGLE_ANALYTICS_ID);
     case 'SENTRY_DSN':
@@ -267,6 +269,7 @@ export function monitor() {
 export function analytics() {
   return {
     secretKey: env('VITE_ANALYTICS_WRITE_KEY'),
+    posthogApiKey: env('VITE_POSTHOG_API_KEY'),
   };
 }
 
