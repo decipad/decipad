@@ -41,7 +41,7 @@ const defaultClientOpts = (session?: Session) => {
       headers: {},
     },
     requestPolicy: 'cache-first',
-    suspense: true, // React Suspense
+    suspense: false, // React Suspense
     exchanges: [
       devtoolsExchange,
       cacheExchange(graphCacheConfig(session)),
@@ -73,15 +73,19 @@ export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
   const clientOpts = useMemo(() => {
     const params = new URLSearchParams(search);
     const secret = params.get('secret');
-    return produce(defaultClientOpts(session ?? undefined), (opts) => {
-      if (secret) {
-        // eslint-disable-next-line no-param-reassign
-        opts.fetchOptions.headers = {
-          ...(opts.fetchOptions.headers || {}),
-          authorization: `Bearer ${secret}`,
-        };
-      }
-    });
+    if (secret) {
+      return produce(defaultClientOpts(session ?? undefined), (opts) => {
+        if (secret) {
+          // eslint-disable-next-line no-param-reassign
+          opts.fetchOptions.headers = {
+            ...(opts.fetchOptions.headers || {}),
+            authorization: `Bearer ${secret}`,
+          };
+        }
+      });
+    } else {
+      return defaultClientOpts(session ?? undefined);
+    }
   }, [search, session]);
 
   const client = useMemo(

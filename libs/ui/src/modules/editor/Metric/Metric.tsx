@@ -182,7 +182,10 @@ const MetricComparison = ({
           <Icon />
         </span>
       )}
-      <span css={{ color }}>{percentageChange}%</span>
+      <span css={{ color }}>
+        {!positive && '-'}
+        {percentageChange}%
+      </span>
       {comparisonDescription && ` ${comparisonDescription.trim()}`}
     </div>
   );
