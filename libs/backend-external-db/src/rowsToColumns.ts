@@ -12,6 +12,9 @@ export const rowsToColumns = ({
 
   for (const row of rows) {
     for (const [key, value] of Object.entries(row)) {
+      if (!columns[key]) {
+        columns[key] = [];
+      }
       columns[key].push(value);
     }
   }
