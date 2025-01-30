@@ -145,7 +145,7 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
       onDragStart={
         onDragStart &&
         onDragStart({
-          blockType: DRAG_BLOCK_ID,
+          dragType: DRAG_BLOCK_ID,
           blockId,
           asText,
           result,

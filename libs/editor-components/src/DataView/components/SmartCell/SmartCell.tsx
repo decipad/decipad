@@ -25,7 +25,6 @@ export const SmartCell: FC<SmartProps> = ({
   rotate,
 }: SmartProps) => {
   const editor = useMyEditorRef();
-  const computer = useComputer();
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
@@ -33,7 +32,7 @@ export const SmartCell: FC<SmartProps> = ({
         result &&
         typeof expression === 'string' &&
         onDragStartSmartRef(editor)({
-          blockType: DRAG_EXPRESSION,
+          dragType: DRAG_EXPRESSION,
           result,
           expression,
         })(ev);
