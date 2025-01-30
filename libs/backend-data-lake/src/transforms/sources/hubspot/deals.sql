@@ -6,7 +6,6 @@ SELECT
   properties_dealtype as Type,
 
   properties_days_to_close as DaysToClose,
-  properties_hs_deal_score as DealScore,
   properties_hs_closed_amount as ClosedAmount,
   properties_hs_is_closed_won as IsClosedWon,
   properties_hs_closed_won_date as ClosedWonDate,
