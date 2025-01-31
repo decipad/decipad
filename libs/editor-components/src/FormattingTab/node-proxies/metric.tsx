@@ -54,8 +54,15 @@ export const metricConfig = {
     actions: {
       setCaption: (node: MetricElement, editor: MyEditor, caption: string) =>
         setNodeProperty(editor, node, 'caption', caption),
-      setBlockId: (node: MetricElement, editor: MyEditor, blockId: string) =>
-        setNodeProperty(editor, node, 'blockId', blockId),
+      setBlockId: (
+        node: MetricElement,
+        editor: MyEditor,
+        blockId: string,
+        name?: string
+      ) => {
+        setNodeProperty(editor, node, 'blockId', blockId);
+        name && setNodeProperty(editor, node, 'caption', name);
+      },
       setAggregation: (
         node: MetricElement,
         editor: MyEditor,
@@ -131,7 +138,7 @@ interface MetricValueFieldProps {
   blockIdProperty: MultipleNodeProxyProperty<string>;
   aggregationIdProperty: MultipleNodeProxyProperty<string>;
   aggregationOptions: AggregationType[];
-  onSetBlockId: (editor: MyEditor, blockId: string) => void;
+  onSetBlockId: (editor: MyEditor, blockId: string, name?: string) => void;
   onSetAggregationId: (editor: MyEditor, aggregationId: string) => void;
 }
 
