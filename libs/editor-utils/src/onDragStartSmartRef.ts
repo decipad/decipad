@@ -74,6 +74,13 @@ export const onDragStartSmartRef =
 
             e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
           }
+
+          if (variableName) {
+            e.dataTransfer.setData(
+              DRAG_VARIABLE_NAME_CONTENT_TYPE,
+              variableName
+            );
+          }
         }
         break;
     }

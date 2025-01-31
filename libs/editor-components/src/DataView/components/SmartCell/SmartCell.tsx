@@ -16,6 +16,7 @@ const emptyCellStyles = css({
 export const SmartCell: FC<SmartProps> = ({
   aggregationResult: result,
   aggregationExpression: expression,
+  aggregationVariableName,
   aggregationType,
   rowSpan,
   colSpan,
@@ -32,9 +33,10 @@ export const SmartCell: FC<SmartProps> = ({
           dragType: DRAG_EXPRESSION,
           result,
           expression,
+          variableName: aggregationVariableName,
         })(ev);
     },
-    [editor, expression, result]
+    [editor, expression, result, aggregationVariableName]
   );
 
   const onDragEnd = useOnDragEnd();

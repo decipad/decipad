@@ -15,6 +15,7 @@ interface GroupAggregationProps {
   element?: AnyElement;
   aggregationResult: Result.Result | undefined;
   aggregationExpression: string | undefined;
+  aggregationVariableName: string | undefined;
 }
 
 export const GroupAggregation: FC<GroupAggregationProps> = ({
@@ -22,6 +23,7 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
   element,
   aggregationResult: result,
   aggregationExpression: expression,
+  aggregationVariableName,
 }) => {
   const editor = useMyEditorRef();
 
@@ -32,9 +34,10 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
           dragType: DRAG_EXPRESSION,
           result,
           expression,
+          variableName: aggregationVariableName,
         })(ev);
     },
-    [editor, result, expression]
+    [editor, result, expression, aggregationVariableName]
   );
 
   const onDragEnd = useOnDragEnd();
