@@ -19,6 +19,9 @@
     },
     {
       "path": "../language-interfaces"
+    },
+    {
+      "path": "../parse"
     }
   ]
 }

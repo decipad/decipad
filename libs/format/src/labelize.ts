@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { simpleFormatUnit } from '@decipad/format';
 import { N } from '@decipad/number';
-import { coerceToDate } from './inferDate';
+import { coerceToDate } from '@decipad/parse';
 
 const labelizeBoolean = (value: Result.Result<'boolean'>['value']): string =>
   value ? 'true' : 'false';
