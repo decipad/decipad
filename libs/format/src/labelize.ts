@@ -17,6 +17,10 @@ const labelizeDate = (
   return res;
 };
 
+const ONE_BILLION = 1000000000;
+const ONE_MILLION = 1000000;
+const ONE_THOUSAND = 1000;
+
 const labelizeNumber = (
   value: Result.Result<'number'>['value'],
   type: Result.Result<'number'>['type']
@@ -25,12 +29,12 @@ const labelizeNumber = (
 
   if (Math.abs(Number(value)) >= 1000) {
     const absValue = Math.abs(Number(value));
-    if (absValue >= 1000000000) {
-      f = `${(Number(value) / 1000000000).toFixed(1)}B`;
-    } else if (absValue >= 1000000) {
-      f = `${(Number(value) / 1000000).toFixed(1)}M`;
+    if (absValue >= ONE_BILLION) {
+      f = `${(Number(value) / ONE_BILLION).toFixed(1)}B`;
+    } else if (absValue >= ONE_MILLION) {
+      f = `${(Number(value) / ONE_MILLION).toFixed(1)}M`;
     } else {
-      f = `${(Number(value) / 1000).toFixed(1)}k`;
+      f = `${(Number(value) / ONE_THOUSAND).toFixed(1)}k`;
     }
   }
   if (type.unit) {
