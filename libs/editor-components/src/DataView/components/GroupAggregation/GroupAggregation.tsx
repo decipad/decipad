@@ -29,7 +29,6 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
-      console.log('onDragStart', aggregationVariableName);
       result &&
         onDragStartSmartRef(editor)({
           dragType: DRAG_EXPRESSION,
