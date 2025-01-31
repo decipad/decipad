@@ -1,7 +1,6 @@
 import stringify from 'json-stringify-safe';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
 import { simpleFormatUnit } from '@decipad/format';
-import { N } from '@decipad/number';
 import { coerceToDate } from '@decipad/parse';
 
 const labelizeBoolean = (value: Result.Result<'boolean'>['value']): string =>
@@ -22,10 +21,8 @@ const labelizeNumber = (
   value: Result.Result<'number'>['value'],
   type: Result.Result<'number'>['type']
 ) => {
-  let f = N(value).toFraction();
-  if (!/^-?[0-9.]+$/.test(f)) {
-    f = `(${f})`;
-  }
+  let f = stringify(Number(value));
+
   if (Math.abs(Number(value)) >= 1000) {
     const absValue = Math.abs(Number(value));
     if (absValue >= 1000000000) {
