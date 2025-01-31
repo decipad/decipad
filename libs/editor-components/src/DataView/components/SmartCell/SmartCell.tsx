@@ -5,8 +5,7 @@ import { css } from '@emotion/react';
 import { useMyEditorRef, DRAG_EXPRESSION } from '@decipad/editor-types';
 import type { SmartProps } from '../../types';
 import { useOnDragEnd } from '../../../utils/useDnd';
-import { useComputer } from '@decipad/editor-hooks';
-import { onDragStartSmartRef } from '../../../../../editor-utils/src/onDragStartSmartRef';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
 
 const emptyCellStyles = css({
   borderBottom: 0,
@@ -25,15 +24,12 @@ export const SmartCell: FC<SmartProps> = ({
   rotate,
 }: SmartProps) => {
   const editor = useMyEditorRef();
-  const computer = useComputer();
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
-      expression &&
-        result &&
-        typeof expression === 'string' &&
+      result &&
         onDragStartSmartRef(editor)({
-          blockType: DRAG_EXPRESSION,
+          dragType: DRAG_EXPRESSION,
           result,
           expression,
         })(ev);

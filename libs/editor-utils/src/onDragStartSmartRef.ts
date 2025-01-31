@@ -13,7 +13,7 @@ import { dndPreviewActions } from '@decipad/react-contexts';
 import type { Result } from '@decipad/language-interfaces';
 
 export type SmartRefDragCallback = (opts: {
-  dragType: DRAG_BLOCK_ID | DRAG_EXPRESSION;
+  dragType: typeof DRAG_BLOCK_ID | typeof DRAG_EXPRESSION;
   result: Result.Result;
   blockId?: string;
   variableName?: string;
@@ -29,12 +29,12 @@ export type SmartRefDragCallback = (opts: {
  */
 export const onDragStartSmartRef =
   (editor: MyEditor): SmartRefDragCallback =>
-  ({ blockType, result, blockId, variableName, element, asText, expression }) =>
+  ({ dragType, result, blockId, variableName, element, asText, expression }) =>
   (e: React.DragEvent) => {
     // eslint-disable-next-line no-param-reassign
-    editor.dragging = blockType;
+    editor.dragging = dragType;
 
-    switch (blockType) {
+    switch (dragType) {
       case DRAG_BLOCK_ID:
         const id = element?.id ?? blockId!;
 
@@ -45,7 +45,7 @@ export const onDragStartSmartRef =
             );
 
             e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
-          } else if (editor.previewRef?.current && asText !== '') {
+          } else if (editor.previewRef?.current && asText && asText !== '') {
             dndPreviewActions.previewText(asText);
             e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
           }
@@ -54,23 +54,26 @@ export const onDragStartSmartRef =
         e.dataTransfer.dropEffect = 'link';
 
         e.dataTransfer.setData(DRAG_BLOCK_ID_CONTENT_TYPE, id);
-        e.dataTransfer.setData('text/plain', asText);
+        e.dataTransfer.setData('text/plain', asText ?? '');
 
         if (variableName) {
           e.dataTransfer.setData(DRAG_VARIABLE_NAME_CONTENT_TYPE, variableName);
         }
+
         break;
 
       case DRAG_EXPRESSION:
-        e.dataTransfer.setData('text', '');
-        e.dataTransfer.setData(DRAG_EXPRESSION_CONTENT_TYPE, expression);
+        if (expression) {
+          e.dataTransfer.setData('text', '');
+          e.dataTransfer.setData(DRAG_EXPRESSION_CONTENT_TYPE, expression);
 
-        if (editor.previewRef?.current) {
-          dndPreviewActions.previewText(
-            formatResult('en-US', result.value, result.type)
-          );
+          if (editor.previewRef?.current) {
+            dndPreviewActions.previewText(
+              formatResult('en-US', result.value, result.type)
+            );
 
-          e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
+            e.dataTransfer.setDragImage(editor.previewRef.current, 0, 0);
+          }
         }
         break;
     }
