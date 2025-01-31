@@ -26,12 +26,24 @@ export const createBigQueryClient = (
   const wrappedClient = {
     raw: async (query: string) => {
       try {
-        const [result] = await client.query(query, { autoPaginate: false });
+        const [result, , metadata] = await client.query(query, {
+          autoPaginate: false,
+        });
         if (!result) {
           throw new Error('BigQuery error: no result');
         }
+        const fields: Array<{ name?: string; type?: string }> =
+          metadata?.schema?.fields ?? [];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return prepareForJSON(rowsToColumns(result as any));
+        return prepareForJSON(
+          rowsToColumns({
+            rows: result,
+            fields,
+          }),
+          Object.fromEntries(
+            fields.map((field) => [field.name ?? '', field.type ?? ''])
+          )
+        );
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error('Error caught in BigQuery client', err);

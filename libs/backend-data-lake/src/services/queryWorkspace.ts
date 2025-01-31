@@ -73,7 +73,7 @@ const _queryWorkspace = async (
   // eslint-disable-next-line no-console
   console.warn('preparedQuery', preparedQuery);
   try {
-    const [rows] = await client.query(preparedQuery);
+    const [rows, , metadata] = await client.query(preparedQuery);
     if (!rows) {
       throw notFound('No rows found');
     }
@@ -82,7 +82,14 @@ const _queryWorkspace = async (
         `Result has too much data. Please use a WHERE or a LIMIT clause to filter the result.`
       );
     }
-    return prepareForJSON(rowsToColumns({ rows, fields: [] }));
+    const fields: Array<{ name?: string; type?: string }> =
+      metadata?.schema?.fields ?? [];
+    return prepareForJSON(
+      rowsToColumns({ rows, fields }),
+      Object.fromEntries(
+        fields.map((field) => [field.name ?? '', field.type ?? ''])
+      )
+    );
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(e);
