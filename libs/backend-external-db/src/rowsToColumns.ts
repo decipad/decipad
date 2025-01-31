@@ -7,7 +7,7 @@ export const rowsToColumns = ({
   const columns: Record<string, Array<unknown>> = {};
 
   for (const field of fields) {
-    columns[field.name] = [];
+    columns[field.name ?? ''] = [];
   }
 
   for (const row of rows) {
