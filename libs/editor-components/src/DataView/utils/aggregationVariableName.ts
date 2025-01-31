@@ -5,7 +5,7 @@ import {
   type Value,
   identifierRegExpGlobal,
 } from '@decipad/remote-computer';
-import { labelize } from '@decipad/format';
+import { labelize } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
 
 // extracts the fixColumnName from the columnName e.g. 'year_1' -> 'year'

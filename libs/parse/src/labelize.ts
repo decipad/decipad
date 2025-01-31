@@ -1,7 +1,7 @@
 import stringify from 'json-stringify-safe';
 import type { Result, SerializedType } from '@decipad/language-interfaces';
+import { coerceToDate } from './inferDate';
 import { simpleFormatUnit } from '@decipad/format';
-import { coerceToDate } from '@decipad/parse';
 
 const labelizeBoolean = (value: Result.Result<'boolean'>['value']): string =>
   value ? 'true' : 'false';
@@ -65,7 +65,7 @@ export const labelize = (
     }
   } catch (err) {
     // eslint-disable-next-line no-console
-    console.error('Error textifying', value, type);
+    console.error('Error labelizing', value, type);
     // eslint-disable-next-line no-console
     console.error(err);
     return '<error>';

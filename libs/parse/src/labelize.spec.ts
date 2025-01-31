@@ -1,13 +1,10 @@
 import { it, expect } from 'vitest';
 import { labelize } from './labelize';
-import type { SerializedType } from '@decipad/language-interfaces';
-import { fasterNumber } from 'libs/parse/src/fasterNumber';
+import { fasterNumber } from './fasterNumber';
 
 it('should labelize boolean', () => {
-  const booleanType: SerializedType = { kind: 'boolean' };
-
-  expect(labelize(true, booleanType)).toBe('true');
-  expect(labelize(false, booleanType)).toBe('false');
+  expect(labelize(true, { kind: 'boolean' })).toBe('true');
+  expect(labelize(false, { kind: 'boolean' })).toBe('false');
 });
 
 it('should labelize date', () => {
