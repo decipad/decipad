@@ -1,11 +1,18 @@
 const preparingCellForJSON =
   (type: string) =>
   (cell: unknown): unknown => {
+    if (cell == null) {
+      return cell;
+    }
     switch (type) {
       case 'NUMERIC':
         return Number(cell);
     }
-    return (cell as { value: unknown }).value ?? cell;
+    return (
+      (typeof cell === 'object' && 'value' in cell
+        ? (cell as { value: unknown }).value
+        : cell) ?? cell
+    );
   };
 
 export const prepareForJSON = (
