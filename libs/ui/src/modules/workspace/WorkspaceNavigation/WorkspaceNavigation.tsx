@@ -14,6 +14,7 @@ import {
   Archive,
   ArrowDiagonalTopRight,
   Chat,
+  Database,
   Docs,
   Ellipsis,
   Folder,
@@ -48,6 +49,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 interface WorkspaceNavigationProps {
   readonly activeWorkspace: ShallowWorkspaceFragment;
   readonly showAdminSettings: boolean;
+  readonly showDataLakeSettings: boolean;
   readonly showArchive: boolean;
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
@@ -64,6 +66,7 @@ export const WorkspaceNavigation = ({
   onCreateSection,
   onUpdateSection,
   showAdminSettings = false,
+  showDataLakeSettings = true,
   showArchive = true,
   onShowFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
@@ -169,6 +172,20 @@ export const WorkspaceNavigation = ({
                 <Settings2 />
               </Styled.IconWrapper>
               <Styled.TextWrapper>Settings and members</Styled.TextWrapper>
+            </Styled.ItemWrapper>
+          </NavigationItem>
+        )}
+
+        {showDataLakeSettings && (
+          <NavigationItem
+            href={activeWorkspaceRoute.dataLake({}).$}
+            key="data-lake-settings"
+          >
+            <Styled.ItemWrapper>
+              <Styled.IconWrapper>
+                <Database />
+              </Styled.IconWrapper>
+              <Styled.TextWrapper>Data Lake settings</Styled.TextWrapper>
             </Styled.ItemWrapper>
           </NavigationItem>
         )}

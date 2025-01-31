@@ -2,10 +2,10 @@ import type { DragEvent, FC } from 'react';
 import { useCallback } from 'react';
 import { SmartCell as UISmartCell } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { useMyEditorRef } from '@decipad/editor-types';
-import { onDragStartSmartCell } from './onDragStartSmartCell';
+import { useMyEditorRef, DRAG_EXPRESSION } from '@decipad/editor-types';
 import type { SmartProps } from '../../types';
 import { useOnDragEnd } from '../../../utils/useDnd';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
 
 const emptyCellStyles = css({
   borderBottom: 0,
@@ -28,13 +28,12 @@ export const SmartCell: FC<SmartProps> = ({
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
-      expression &&
-        result &&
-        typeof expression === 'string' &&
-        onDragStartSmartCell(editor)({
-          expression,
+      result &&
+        onDragStartSmartRef(editor)({
+          dragType: DRAG_EXPRESSION,
           result,
-          aggregationVariableName,
+          expression,
+          variableName: aggregationVariableName,
         })(ev);
     },
     [editor, expression, result, aggregationVariableName]

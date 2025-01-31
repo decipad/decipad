@@ -1,5 +1,4 @@
 import { UploadFile } from '@decipad/editor-attachments';
-import { BlockLengthSynchronizationProvider } from '@decipad/editor-components';
 import type { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
@@ -23,8 +22,8 @@ import { editorOnPaste } from './utils/editorOnPaste';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
-import { Filters } from './Filters.component';
 import { blockSelectionStore } from '@udecode/plate-selection';
+import { GlobalFilters } from './Filters/GlobalFilters';
 
 export interface EditorProps {
   notebookId: string;
@@ -140,10 +139,8 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
           <EditorLayout>
+            <GlobalFilters />
             {props.titleEditor}
-            <div>
-              <Filters />
-            </div>
             <div
               ref={containerRef}
               className="relative"
@@ -157,36 +154,34 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
                 }
               }}
             >
-              <BlockLengthSynchronizationProvider editor={editor}>
-                <Plate<MyValue>
-                  key={key}
-                  editor={editor}
-                  onChange={onChange}
-                  readOnly={
-                    // Only respect write locks here and not the readOnly prop.
-                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                    // The rest are controlled via EditorReadOnlyContext.
-                    isWritingLocked
-                  }
-                  disableCorePlugins={{
-                    history: true,
-                  }}
-                >
-                  <PlateContent
-                    onCopy={(e) => editorOnCopy(e, editor)}
-                    onPaste={(e) => editorOnPaste(e, editor, computer)}
-                  />
-                  <InsidePlate
-                    {...props}
-                    containerRef={containerRef}
-                    children={children}
-                  />
-                  <UploadFile
-                    workspaceId={workspaceId || ''}
-                    notebookId={notebookId}
-                  />
-                </Plate>
-              </BlockLengthSynchronizationProvider>
+              <Plate<MyValue>
+                key={key}
+                editor={editor}
+                onChange={onChange}
+                readOnly={
+                  // Only respect write locks here and not the readOnly prop.
+                  // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                  // The rest are controlled via EditorReadOnlyContext.
+                  isWritingLocked
+                }
+                disableCorePlugins={{
+                  history: true,
+                }}
+              >
+                <PlateContent
+                  onCopy={(e) => editorOnCopy(e, editor)}
+                  onPaste={(e) => editorOnPaste(e, editor, computer)}
+                />
+                <InsidePlate
+                  {...props}
+                  containerRef={containerRef}
+                  children={children}
+                />
+                <UploadFile
+                  workspaceId={workspaceId || ''}
+                  notebookId={notebookId}
+                />
+              </Plate>
             </div>
           </EditorLayout>
         </EditorBlockParentRefProvider>

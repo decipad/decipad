@@ -33,6 +33,7 @@ import {
   withVariableDependencies,
 } from './integrations';
 import { EditorController } from './EditorController';
+import { handleQueryParamsChanges } from './params/handleQueryParamsChanges';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -129,6 +130,14 @@ export class BlockProcessor {
       onChange.bind(rootEditor)();
       this.DebouncedComputeCompute();
     };
+
+    handleQueryParamsChanges(async (queryBlocks) => {
+      if (!queryBlocks) return;
+
+      await this.Computer.pushComputeDelta({
+        program: { upsert: queryBlocks },
+      });
+    });
   }
 
   /**

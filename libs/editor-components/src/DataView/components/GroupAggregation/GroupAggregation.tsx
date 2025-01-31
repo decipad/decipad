@@ -1,10 +1,14 @@
 import type { DragEvent, FC } from 'react';
 import { useCallback } from 'react';
 import { Aggregation } from '@decipad/ui';
-import { type AnyElement, useMyEditorRef } from '@decipad/editor-types';
+import {
+  type AnyElement,
+  useMyEditorRef,
+  DRAG_EXPRESSION,
+} from '@decipad/editor-types';
 import type { Result } from '@decipad/language-interfaces';
-import { onDragStartSmartCell } from '../SmartCell';
 import { useOnDragEnd } from '../../../utils';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
 
 interface GroupAggregationProps {
   aggregationType?: string;
@@ -25,16 +29,15 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
 
   const onDragStart = useCallback(
     (ev: DragEvent) => {
-      expression &&
-        result &&
-        typeof expression === 'string' &&
-        onDragStartSmartCell(editor)({
-          expression,
+      result &&
+        onDragStartSmartRef(editor)({
+          dragType: DRAG_EXPRESSION,
           result,
-          aggregationVariableName,
+          expression,
+          variableName: aggregationVariableName,
         })(ev);
     },
-    [editor, expression, result, aggregationVariableName]
+    [editor, result, expression, aggregationVariableName]
   );
 
   const onDragEnd = useOnDragEnd();
