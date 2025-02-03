@@ -100,6 +100,7 @@ import {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  PlotSize,
 } from './plot-kinds';
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
@@ -346,6 +347,7 @@ export interface BasePlotProps {
   readonly grid: boolean;
   readonly startFromZero: boolean;
   readonly mirrorYAxis: boolean;
+  readonly size?: PlotSize;
   readonly flipTable: boolean;
   readonly groupByX: boolean;
   readonly showDataLabel: boolean;
