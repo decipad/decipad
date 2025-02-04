@@ -1,6 +1,10 @@
 import { Computer } from '@decipad/computer-interfaces';
 import { useComputer } from '@decipad/editor-hooks';
-import type { CodeLineElement, SmartRefElement } from '@decipad/editor-types';
+import type {
+  CodeLineElement,
+  SelectItems,
+  SmartRefElement,
+} from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
@@ -8,7 +12,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { AutocompleteNameWithSerializedType } from '@decipad/language-interfaces';
-import { ResultIcon, SelectItems } from '@decipad/ui';
+import { ResultIcon } from '@decipad/ui';
 import { getNodeString } from '@udecode/plate-common';
 import { useMemo, useCallback } from 'react';
 

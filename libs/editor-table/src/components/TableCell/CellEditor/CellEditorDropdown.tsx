@@ -1,11 +1,11 @@
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { DropdownMenu, CodeResult } from '@decipad/ui';
-import type { SelectItems } from '@decipad/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
 import { focusEditor, useEditorRef } from '@udecode/plate-common';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
+import { SelectItems } from '@decipad/editor-types';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, onChange, value } = cellProps;

@@ -15,6 +15,7 @@ import { PlotBlockProps } from './types';
 export const PlotBlock = ({
   readOnly = false,
   plotParams,
+  availableVariables,
   result,
   title,
   onTitleChange = noop,
@@ -42,7 +43,10 @@ export const PlotBlock = ({
       <div css={positionRelative}>
         {!readOnly && (
           <div css={plotTitleStyles}>
-            <PlotParams {...plotParams} />
+            <PlotParams
+              {...plotParams}
+              {...(availableVariables && { availableVariables })}
+            />
           </div>
         )}
 

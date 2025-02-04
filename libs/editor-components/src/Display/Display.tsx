@@ -10,6 +10,7 @@ import type {
   PlateComponent,
   UserIconKey,
   MyNode,
+  SelectItems,
 } from '@decipad/editor-types';
 import { ELEMENT_DISPLAY, useMyEditorRef } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
@@ -18,7 +19,7 @@ import {
   useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import type { SelectItems, AvailableSwatchColor } from '@decipad/ui';
+import type { AvailableSwatchColor } from '@decipad/ui';
 import { DisplayWidget, VariableEditor } from '@decipad/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { useResults } from '../hooks';

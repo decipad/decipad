@@ -1,4 +1,4 @@
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock, useResults } from '@decipad/editor-components';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_PLOT,
@@ -19,6 +19,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
+  const allResults = useResults({ enabled: true });
   const path = useNodePath(element);
   const toast = useToast();
   const onTitleChange = usePathMutatorCallback<PlotElement>(
@@ -30,6 +31,29 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 
   const { flipStatus, flippedData, flippedColumnNames, flippedColumnTypes } =
     useTableFlip(element, plot.unfiltered);
+
+  const filteredResults = useMemo(
+    () =>
+      allResults.filter(
+        ({ blockType, id }) =>
+          blockType &&
+          (blockType.kind === 'number' ||
+            blockType.kind === 'date' ||
+            blockType.kind === 'string' ||
+            blockType.kind === 'boolean') &&
+          !(
+            id === 'FilterInterval' ||
+            id === 'FilterStartDate' ||
+            id === 'FilterEndDate' ||
+            id === 'FilterBeginStartDate' ||
+            id === 'FilterBeginEndDate' ||
+            id === 'FilterCompareStartDate' ||
+            id === 'FilterCompareEndDate' ||
+            id === 'FilterLastPeriod'
+          )
+      ),
+    [allResults]
+  );
 
   const getResult = () => {
     if (plot != null && plot.data) {
@@ -105,6 +129,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
         <PlotBlock
           readOnly={readOnly}
           plotParams={plotParams}
+          availableVariables={filteredResults}
           result={result}
           title={element.title}
           onTitleChange={onTitleChange}

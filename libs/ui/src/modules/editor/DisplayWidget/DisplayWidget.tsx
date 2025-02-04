@@ -10,15 +10,14 @@ import { noop } from '@decipad/utils';
 import { CaretDown, CaretUp } from '../../../icons';
 import * as userIcons from '../../../icons/user-icons';
 import { cssVar, p14Regular, p24Medium } from '../../../primitives';
-import { NumberFormatting, UserIconKey } from '@decipad/editor-types';
+import {
+  NumberFormatting,
+  UserIconKey,
+  SelectItems,
+} from '@decipad/editor-types';
 import { AvailableSwatchColor } from '../../../utils';
 
-import {
-  DropdownMenu,
-  IconPopover,
-  SelectItems,
-  Tooltip,
-} from '../../../shared';
+import { DropdownMenu, IconPopover, Tooltip } from '../../../shared';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 const wrapperStyles = css({

@@ -25,6 +25,8 @@ export const plotParams = () =>
     yColumnChartTypes: z.array(z.string()).optional(),
     grid: z.boolean().optional(),
     startFromZero: z.boolean().optional(),
+    average: z.string().optional(),
+    threshold: z.string().optional(),
     mirrorYAxis: z.boolean().optional(),
     flipTable: z.boolean().optional(),
     groupByX: z.boolean().optional(),

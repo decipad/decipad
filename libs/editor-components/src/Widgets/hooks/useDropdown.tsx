@@ -11,14 +11,13 @@ import {
   useComputer,
 } from '@decipad/editor-hooks';
 import type { DropdownElement } from '@decipad/editor-types';
-import { useMyEditorRef } from '@decipad/editor-types';
+import { useMyEditorRef, SelectItems } from '@decipad/editor-types';
 import { formatResultPreview } from '@decipad/format';
 import {
   CategoriesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
-import type { SelectItems } from '@decipad/ui';
 import { icons } from '@decipad/ui';
 import { dequal } from '@decipad/utils';
 import { insertText, isElement, nanoid } from '@udecode/plate-common';

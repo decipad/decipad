@@ -346,6 +346,8 @@ export interface BasePlotProps {
   readonly colorScheme?: ChartColorSchemeKeys;
   readonly grid: boolean;
   readonly startFromZero: boolean;
+  readonly average?: string;
+  readonly threshold?: string;
   readonly mirrorYAxis: boolean;
   readonly size?: PlotSize;
   readonly flipTable: boolean;

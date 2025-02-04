@@ -109,6 +109,8 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
         lineVariant: 'area',
         arcVariant: 'simple',
         schema: 'jun-2024',
+        average: Hacky.Undefined,
+        threshold: Hacky.Undefined,
         labelColumnName: Hacky.Undefined,
         endpointUrlSecretName: Hacky.Undefined,
         isHidden: Hacky.Undefined,

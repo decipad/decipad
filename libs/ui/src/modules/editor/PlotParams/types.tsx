@@ -96,7 +96,9 @@ export type SubMenuKey =
   | 'addvalue'
   | 'chart-variant'
   | 'value2'
-  | 'size';
+  | 'size'
+  | 'average'
+  | 'threshold';
 
 export type ColorSchemeUniqueName = keyof typeof colorSchemes;
 

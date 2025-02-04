@@ -120,6 +120,8 @@ export interface BarChartProps
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
   readonly showDataLabel?: boolean;
+  readonly average?: string;
+  readonly threshold?: string;
 }
 
 export interface ComboChartProps

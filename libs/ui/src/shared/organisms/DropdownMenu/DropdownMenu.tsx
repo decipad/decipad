@@ -18,7 +18,6 @@ import { Add, MagnifyingGlass } from 'libs/ui/src/icons';
 import {
   DropdownEditOption,
   EditItemsOptions,
-  SelectItems,
   selectItemDOMId,
 } from '../../molecules';
 import {
@@ -30,6 +29,7 @@ import {
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
 import { DropdownInput } from '../../atoms';
+import { SelectItems } from '@decipad/editor-types';
 
 const styles = css({
   display: 'flex',

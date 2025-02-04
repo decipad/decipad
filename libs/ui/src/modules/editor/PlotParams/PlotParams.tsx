@@ -19,6 +19,7 @@ import {
   Hashtag,
   LineChart,
   List,
+  Placeholder,
   Settings,
   TableSmall,
   Transpose,
@@ -58,6 +59,7 @@ export const PlotParams = ({
   sourceExprRefOptions,
   columnNameOptions,
   columnTypeOptions,
+  availableVariables,
   setSourceVarName,
   markType,
   setMarkType,
@@ -69,6 +71,10 @@ export const PlotParams = ({
   setColorScheme,
   orientation,
   setOrientation,
+  average,
+  setAverage,
+  threshold,
+  setThreshold,
   grid,
   setGrid,
   showDataLabel,
@@ -267,6 +273,14 @@ export const PlotParams = ({
     setStartFromZero(!startFromZero);
   };
 
+  const onChangeAverage = (newAverage: string) => {
+    setAverage(newAverage);
+  };
+
+  const onChangeThreshold = (newThreshold: string) => {
+    setThreshold(newThreshold);
+  };
+
   const onToggleMirrorYAxis = () => {
     setMirrorYAxis(!mirrorYAxis);
   };
@@ -333,6 +347,44 @@ export const PlotParams = ({
   const hasColumnsAvailable = useMemo(
     () => availableColumns.length !== 0,
     [availableColumns.length]
+  );
+
+  const getAvailableVariable = useCallback(
+    (variableId: string) => {
+      return availableVariables?.find((variable) => variable.id === variableId);
+    },
+    [availableVariables]
+  );
+
+  const renderVariableOptions = useCallback(
+    ({
+      onChange,
+      testIdPrefix,
+    }: {
+      onChange: (newValue: string) => void;
+      testIdPrefix: string;
+    }) => {
+      return (
+        <>
+          {availableVariables?.map((variable) => {
+            const TypeIcon = getTypeIcon(
+              variable.blockType ?? { kind: 'string' }
+            );
+            return (
+              <MenuItem
+                key={variable.item}
+                icon={<TypeIcon />}
+                onSelect={() => onChange(variable.blockId ?? '')}
+                data-testid={`${testIdPrefix}__${variable.item}`}
+              >
+                <div css={constMenuMinWidth}>{variable.item}</div>
+              </MenuItem>
+            );
+          })}
+        </>
+      );
+    },
+    [availableVariables]
   );
 
   const renderColumnOptions = useCallback(
@@ -813,6 +865,50 @@ export const PlotParams = ({
                 );
               })}
             </MenuList>
+            {markType === 'bar' && (
+              <MenuList
+                key="average"
+                open={open === 'average'}
+                onChangeOpen={onChangeOpen('average')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<Placeholder />}
+                    selectedPreview={
+                      average ? getAvailableVariable(average)?.item : ''
+                    }
+                  >
+                    Average
+                  </TriggerMenuItem>
+                }
+              >
+                {renderVariableOptions({
+                  onChange: onChangeAverage,
+                  testIdPrefix: 'chart__settings__average',
+                })}
+              </MenuList>
+            )}
+            {markType === 'bar' && (
+              <MenuList
+                key="threshold"
+                open={open === 'threshold'}
+                onChangeOpen={onChangeOpen('threshold')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<Placeholder />}
+                    selectedPreview={
+                      threshold ? getAvailableVariable(threshold)?.item : ''
+                    }
+                  >
+                    Threshold
+                  </TriggerMenuItem>
+                }
+              >
+                {renderVariableOptions({
+                  onChange: onChangeThreshold,
+                  testIdPrefix: 'chart__settings__threshold',
+                })}
+              </MenuList>
+            )}
           </>
         )}
       </MenuList>

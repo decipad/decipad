@@ -24,6 +24,7 @@ import { tooltipCursorStyle } from './styles';
 import { BarChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
 import { customTick } from '../Components/CustomTick';
+import { ReferenceLine } from '../Components/ReferenceLine';
 
 const radiusSize = 4;
 export const roundedEndsHorizontal = [
@@ -48,6 +49,8 @@ export const BarChart = ({
   grid,
   startFromZero = true,
   showDataLabel = false,
+  average,
+  threshold,
   barVariant = 'grouped',
   xAxisLabel,
   yAxisLabel,
@@ -211,6 +214,17 @@ export const BarChart = ({
         {yColumnNames && yColumnNames.length > 1 && (
           <ReLegend content={renderPieLegend} />
         )}
+
+        <ReferenceLine
+          color="red"
+          orientation={orientation}
+          value={threshold}
+        />
+        <ReferenceLine
+          color="green"
+          orientation={orientation}
+          value={average}
+        />
       </ReBarChart>
     </ResponsiveContainer>
   );

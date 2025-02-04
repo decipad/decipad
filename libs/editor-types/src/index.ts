@@ -23,6 +23,7 @@ export * from './subscription-plans';
 export * from './utils';
 export * from './value';
 export * from './dndTypes';
+export * from './results';
 export type { BasePlotProps } from './value';
 export { markKinds };
 

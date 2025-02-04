@@ -94,6 +94,7 @@ describe('element type map', () => {
         },
         "plot": {
           "arcVariant": "simple",
+          "average": "some-string-that-is-hard-to-guess",
           "barVariant": "grouped",
           "children": [
             {
@@ -118,6 +119,7 @@ describe('element type map', () => {
           "sizeColumnName": "some-string-that-is-hard-to-guess",
           "sourceVarName": "some-string-that-is-hard-to-guess",
           "startFromZero": false,
+          "threshold": "some-string-that-is-hard-to-guess",
           "title": "some-string-that-is-hard-to-guess",
           "type": "plot",
           "xAxisLabel": "some-string-that-is-hard-to-guess",

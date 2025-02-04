@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, ReactNode, useCallback, useState } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
@@ -7,8 +7,7 @@ import { cssVar, p14Medium } from '../../../primitives';
 import { Edit, Trash } from '../../../icons';
 import { DropdownEditOption } from '../DropdownEditOption/DropdownEditOption';
 import { useEventNoEffect } from '../../../utils/useEventNoEffect';
-import { CellValueType } from '@decipad/editor-types';
-import type { SerializedType } from '@decipad/language-interfaces';
+import { SelectItems } from '@decipad/editor-types';
 
 const wrapper = css({
   width: '100%',
@@ -70,20 +69,6 @@ const nameWrapper = css({
   maxWidth: '100%',
   alignItems: 'center',
 });
-
-export type SelectItemTypes = 'column';
-
-export interface SelectItems {
-  id: string;
-  item: string;
-  itemName?: string;
-  group?: string;
-  blockId?: string;
-  type?: SelectItemTypes;
-  coerceToType?: CellValueType;
-  icon?: ReactNode;
-  blockType?: SerializedType;
-}
 
 export type EditItemsOptions = {
   readonly onRemoveOption?: (a: SelectItems) => void;

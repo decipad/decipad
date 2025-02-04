@@ -1,5 +1,5 @@
 import { SerializedType } from '@decipad/language-interfaces';
-import { BasePlotProps } from '.';
+import { BasePlotProps, SelectItems } from '.';
 
 export const ChartColorSchemeKeysArr = [
   'monochrome_purple',
@@ -34,6 +34,7 @@ export type PlotParams = BasePlotProps & {
   readonly sourceExprRefOptions: string[];
   columnNameOptions: string[];
   columnTypeOptions: SerializedType[];
+  readonly availableVariables?: SelectItems[];
   readonly setSourceVarName: (value: string) => void;
   readonly setMarkType: (value: string) => void;
   readonly setXColumnName: (value: string) => void;
@@ -51,6 +52,8 @@ export type PlotParams = BasePlotProps & {
   readonly setShowDataLabel: (show: boolean) => void;
   readonly setStartFromZero: (start: boolean) => void;
   readonly setSize: (size: PlotSize) => void;
+  readonly setAverage: (average: string) => void;
+  readonly setThreshold: (threshold: string) => void;
   readonly setFlipTable: (flip: boolean) => void;
   readonly setMirrorYAxis: (mirror: boolean) => void;
   readonly setGroupByX: (group: boolean) => void;

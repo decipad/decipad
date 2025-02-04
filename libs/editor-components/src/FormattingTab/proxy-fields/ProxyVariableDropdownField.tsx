@@ -3,11 +3,11 @@ import { ProxyFieldProps } from './types';
 import { useResults } from '../../hooks';
 import {
   DropdownMenu,
-  SelectItems,
   DropdownFieldLabel,
   DropdownFieldTrigger,
 } from '@decipad/ui';
 import { SerializedType } from '@decipad/language-interfaces';
+import { SelectItems } from '@decipad/editor-types';
 
 export const ProxyVariableDropdownField = ({
   editor,

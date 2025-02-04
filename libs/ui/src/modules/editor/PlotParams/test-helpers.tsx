@@ -30,6 +30,8 @@ export const plotParams: ComponentProps<typeof PlotParams> = {
   setYColumnNames: noop,
   setXAxisLabel: noop,
   setYAxisLabel: noop,
+  setAverage: noop,
+  setThreshold: noop,
   yColumnChartTypes: [],
   setYColumnChartTypes: noop,
   columnTypeOptions: [],

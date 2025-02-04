@@ -85,6 +85,8 @@ const plotParamSetters = {
   setBarVariant: setter('barVariant'),
   setLineVariant: setter('lineVariant'),
   setArcVariant: setter('arcVariant'),
+  setAverage: setter('average'),
+  setThreshold: setter('threshold'),
   setGrid: (value: boolean) => {
     props.grid = value ? 'true' : 'false';
   },
