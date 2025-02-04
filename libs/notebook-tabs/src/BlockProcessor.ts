@@ -132,21 +132,9 @@ export class BlockProcessor {
       this.DebouncedComputeCompute();
     };
 
-    let prev: IdentifiedBlock[] = [];
-
-    handleQueryParamsChanges(async (queryBlocks) => {
-      if (!queryBlocks) return;
-
-      const changedBlocks = queryBlocks.filter(b => {
-        const prevBlock = prev.find(p => p.id === b.id);
-
-        return prevBlock == null || !dequal(b, prevBlock);
-      });
-
-      prev = queryBlocks;
-
-      await this.Computer.pushComputeDelta({
-        program: { upsert: changedBlocks },
+    handleQueryParamsChanges((queryBlocks) => {
+      this.Computer.pushComputeDelta({
+        program: { upsert: queryBlocks },
       });
     });
   }

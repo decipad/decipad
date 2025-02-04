@@ -5,6 +5,7 @@ import { intervals, lastPeriods } from './types';
 import { AST } from '@decipad/language-interfaces';
 import { format, isValid } from 'date-fns';
 import { getPeriodComparison } from './getPeriodComparison';
+import { dequal } from '@decipad/utils';
 
 // Add this type at the top
 type BeforeReplaceEvent = CustomEvent<{
@@ -19,8 +20,10 @@ export const handleQueryParamsChanges = (
   // TODO: Add manual query params for server side
 ) => {
   if (typeof window === 'undefined') {
-    return () => {};
+    return () => { };
   }
+
+  let previousBlocks = new Map<string, IdentifiedBlock>();
 
   const updateBlocksOnURLparamsChange = (customEvent: {
     detail?: {
@@ -38,8 +41,21 @@ export const handleQueryParamsChanges = (
     const lastPeriod = searchParams.get('FilterLastPeriod');
 
     const blocks = createQueryBlocks(startDate, interval, lastPeriod);
+    if (blocks == null) {
+      return;
+    }
 
-    if (blocks) onChange(blocks);
+    const changedBlocks = blocks.filter(block => {
+      const existingBlock = previousBlocks.get(block.id);
+
+      return existingBlock == null || !dequal(existingBlock, block);
+    });
+
+    for (const block of changedBlocks) {
+      previousBlocks.set(block.id, block);
+    }
+
+    if (changedBlocks.length > 0) onChange(blocks);
   };
 
   updateBlocksOnURLparamsChange({ detail: { url: window.location.search } });
