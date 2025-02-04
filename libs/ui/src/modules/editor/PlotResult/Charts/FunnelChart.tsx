@@ -20,6 +20,7 @@ import {
 import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { tooltipCursorStyle } from './styles';
 import { FunnelChartProps } from './types';
+import { customTick } from '../Components/CustomTick';
 
 export const FunnelChart = ({
   table,
@@ -106,6 +107,7 @@ export const FunnelChart = ({
         xColumnName,
         yAxisOffset: -barGap,
         reverseY: mirrorYAxis,
+        customTick,
       }),
     [barGap, mirrorYAxis, xColumnName]
   );
