@@ -20,10 +20,10 @@ export const handleQueryParamsChanges = (
   // TODO: Add manual query params for server side
 ) => {
   if (typeof window === 'undefined') {
-    return () => { };
+    return () => {};
   }
 
-  let previousBlocks = new Map<string, IdentifiedBlock>();
+  const previousBlocks = new Map<string, IdentifiedBlock>();
 
   const updateBlocksOnURLparamsChange = (customEvent: {
     detail?: {
@@ -45,7 +45,7 @@ export const handleQueryParamsChanges = (
       return;
     }
 
-    const changedBlocks = blocks.filter(block => {
+    const changedBlocks = blocks.filter((block) => {
       const existingBlock = previousBlocks.get(block.id);
 
       return existingBlock == null || !dequal(existingBlock, block);
