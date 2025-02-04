@@ -5,7 +5,7 @@
 import debounce from 'lodash/debounce';
 import type { EElement, TOperation } from '@udecode/plate-common';
 import { isElement } from '@udecode/plate-common';
-import type { Computer } from '@decipad/computer-interfaces';
+import type { Computer, IdentifiedBlock } from '@decipad/computer-interfaces';
 import {
   type MyElement,
   type NotebookValue,
@@ -34,6 +34,7 @@ import {
 } from './integrations';
 import { EditorController } from './EditorController';
 import { handleQueryParamsChanges } from './params/handleQueryParamsChanges';
+import { dequal } from '@decipad/utils';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -131,11 +132,21 @@ export class BlockProcessor {
       this.DebouncedComputeCompute();
     };
 
+    let prev: IdentifiedBlock[] = [];
+
     handleQueryParamsChanges(async (queryBlocks) => {
       if (!queryBlocks) return;
 
+      const changedBlocks = queryBlocks.filter(b => {
+        const prevBlock = prev.find(p => p.id === b.id);
+
+        return prevBlock == null || !dequal(b, prevBlock);
+      });
+
+      prev = queryBlocks;
+
       await this.Computer.pushComputeDelta({
-        program: { upsert: queryBlocks },
+        program: { upsert: changedBlocks },
       });
     });
   }
