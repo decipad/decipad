@@ -131,10 +131,8 @@ export class BlockProcessor {
       this.DebouncedComputeCompute();
     };
 
-    handleQueryParamsChanges(async (queryBlocks) => {
-      if (!queryBlocks) return;
-
-      await this.Computer.pushComputeDelta({
+    handleQueryParamsChanges((queryBlocks) => {
+      this.Computer.pushComputeDelta({
         program: { upsert: queryBlocks },
       });
     });
