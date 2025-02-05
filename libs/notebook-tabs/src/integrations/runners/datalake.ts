@@ -85,11 +85,7 @@ export class DataLakeRunner extends Runner<T, O> {
     );
 
     if (undefinedVariables.length > 0) {
-      throw new Error(
-        `Not all variables are defined. Undefined variables: \n${undefinedVariables.join(
-          '\n'
-        )}`
-      );
+      return [];
     }
 
     return getTemplateVariables(query);
