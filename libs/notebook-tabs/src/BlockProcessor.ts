@@ -30,6 +30,7 @@ import {
   renameResultInComputer,
   withComputerCacheIntegration,
   withControllerSideEffects,
+  withThrottle,
   withVariableDependencies,
 } from './integrations';
 import { EditorController } from './EditorController';
@@ -79,7 +80,10 @@ export class BlockProcessor {
 
     const { updateIntegration: variableChangeUpdateIntegration } =
       withVariableDependencies({
-        getDependencyObservable: dependencyObservableGetter,
+        getDependencyObservable: (block) => {
+          const source = dependencyObservableGetter(block);
+          return source.pipe(withThrottle(2_000))
+        },
         getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
         upsertIntegration: (block) =>
           pushIntegrationsAndFormulas(notebookId, computer, block),
