@@ -21,7 +21,17 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
-import { filter, merge, Observable, skip, Subscription } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  merge,
+  Observable,
+  skip,
+  Subscription,
+  switchMap,
+  tap,
+  timer,
+} from 'rxjs';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -380,16 +390,61 @@ export const getVariableChangeObservable =
   (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
     const usedVariables = getUsedVariablesCallback(block);
 
-    const observable = merge(
-      ...usedVariables.map(computer.getVarResult$.observe)
+    const usedVariableObservables = usedVariables.map(
+      computer.getVarResult$.observe
     );
 
-    // Skip 1 because the computer emits the result instantly of the last variable block.
+    const pipedVariableObservables = usedVariableObservables.map((usedVar) =>
+      usedVar.pipe(
+        skip(1),
+        filter((i) => i != null && i.type === 'computer-result'),
+        distinctUntilChanged((prev, next) => {
+          const prevValue = (prev as IdentifiedResult).result!;
+          const nextValue = (next as IdentifiedResult).result!;
+
+          return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
+        })
+      )
+    );
+
+    const observable = merge(
+      ...pipedVariableObservables
+    ) as Observable<IdentifiedResult>;
+
     return observable.pipe(
-      skip(1),
-      filter((i) => i != null && i.type === 'computer-result')
-    ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
+      distinctUntilChanged((prev, next) => prev.epoch === next.epoch)
+    );
   };
+
+export const debounceWithLeading = <T>(time: number) => {
+  return (source: Observable<T>) =>
+    new Observable<T>((observer) => {
+      let allowLeading = true;
+
+      return source
+        .pipe(
+          switchMap((value) => {
+            if (allowLeading) {
+              // Emit immediately and start debounce timer
+              allowLeading = false;
+              observer.next(value);
+              return timer(time).pipe(
+                tap(() => {
+                  allowLeading = true;
+                }) // Reset after debounce time
+              );
+            }
+            return timer(time).pipe(
+              tap(() => {
+                observer.next(value);
+                allowLeading = true;
+              })
+            );
+          })
+        )
+        .subscribe();
+    });
+};
 
 type VariableDependencyParams<T> = {
   upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
