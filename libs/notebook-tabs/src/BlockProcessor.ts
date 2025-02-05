@@ -22,6 +22,7 @@ import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
+  debounceWithLeading,
   getUsedVariables,
   getVariableChangeObservable,
   pushIntegrationFormulas,
@@ -79,7 +80,10 @@ export class BlockProcessor {
 
     const { updateIntegration: variableChangeUpdateIntegration } =
       withVariableDependencies({
-        getDependencyObservable: dependencyObservableGetter,
+        getDependencyObservable: (block) => {
+          const source = dependencyObservableGetter(block);
+          return source.pipe(debounceWithLeading(1_000));
+        },
         getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
         upsertIntegration: (block) =>
           pushIntegrationsAndFormulas(notebookId, computer, block),
@@ -87,9 +91,7 @@ export class BlockProcessor {
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
-        if (variableChangeUpdateIntegration(block)) {
-          return block.timeOfLastRun!;
-        }
+        variableChangeUpdateIntegration(block);
 
         return sideEffectsUpsertFunc(block);
       },
