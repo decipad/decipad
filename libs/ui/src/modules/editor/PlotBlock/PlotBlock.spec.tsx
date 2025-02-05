@@ -594,7 +594,7 @@ describe('pipeline chart from sample in sales doc', () => {
       { wrapper }
     );
 
-    expect(container.querySelectorAll('line')).toHaveLength(11);
+    expect(container.querySelectorAll('line')).toHaveLength(13);
   });
 
   it('renders the "Add label" text', () => {
