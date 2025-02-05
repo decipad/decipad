@@ -1,6 +1,7 @@
 import { useComputer } from '@decipad/editor-hooks';
 import { ReferenceLine as ReReferenceLine } from 'recharts';
 import { BarChartProps } from '../Charts/types';
+import type { Computer } from '@decipad/computer-interfaces';
 
 interface ReferenceLineProps {
   color: string;
@@ -8,7 +9,7 @@ interface ReferenceLineProps {
   value?: string;
 }
 
-const getVariableValue = (value: string, computer: Computer) => {
+const getVariableValue = (value: string | undefined, computer: Computer) => {
   const result = computer.getBlockIdResult$.use(value)?.result?.value;
   return result ? Number(result) : null;
 };
