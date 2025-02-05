@@ -22,6 +22,7 @@ import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
+  debounceWithLeading,
   getUsedVariables,
   getVariableChangeObservable,
   pushIntegrationFormulas,
@@ -30,7 +31,6 @@ import {
   renameResultInComputer,
   withComputerCacheIntegration,
   withControllerSideEffects,
-  withThrottle,
   withVariableDependencies,
 } from './integrations';
 import { EditorController } from './EditorController';
@@ -82,7 +82,7 @@ export class BlockProcessor {
       withVariableDependencies({
         getDependencyObservable: (block) => {
           const source = dependencyObservableGetter(block);
-          return source.pipe(withThrottle(2_000))
+          return source.pipe(debounceWithLeading(1_000));
         },
         getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
         upsertIntegration: (block) =>

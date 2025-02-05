@@ -21,7 +21,17 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
-import { asyncScheduler, debounceTime, distinctUntilChanged, filter, map, merge, Observable, skip, Subscription, throttleTime } from 'rxjs';
+import {
+  distinctUntilChanged,
+  filter,
+  merge,
+  Observable,
+  skip,
+  Subscription,
+  switchMap,
+  tap,
+  timer,
+} from 'rxjs';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
@@ -137,40 +147,40 @@ export const removeFromComputer =
 
 export const renameResultInComputer =
   (notebookId: string, computer: Computer) =>
-    async (block: IntegrationTypes.IntegrationBlock) => {
-      const newVariableName = getNodeString(block.children[0]);
-      const computerResult = computer.getBlockIdResult(block.id);
-      assert(
-        computerResult != null,
-        "Result should be defined, if you're trying to rename it."
-      );
+  async (block: IntegrationTypes.IntegrationBlock) => {
+    const newVariableName = getNodeString(block.children[0]);
+    const computerResult = computer.getBlockIdResult(block.id);
+    assert(
+      computerResult != null,
+      "Result should be defined, if you're trying to rename it."
+    );
 
-      if (
-        computerResult.type === 'identified-error' ||
-        computerResult.result.type.kind !== 'table'
-      ) {
-        // Try to push the result again if we have an error.
-        // Or if we have a simple result (like a single value, or column).
-        await pushIntegration(notebookId, computer, block);
-        return;
-      }
+    if (
+      computerResult.type === 'identified-error' ||
+      computerResult.result.type.kind !== 'table'
+    ) {
+      // Try to push the result again if we have an error.
+      // Or if we have a simple result (like a single value, or column).
+      await pushIntegration(notebookId, computer, block);
+      return;
+    }
 
-      pushResultNameChange(computer, block.id, newVariableName, {
-        type: 'table',
-        columnsToHide: Object.entries(block.typeMappings)
-          .filter(([, type]) => type?.isHidden)
-          .map(([name]) => name),
-        columnNameToIds: Object.fromEntries(
-          Object.entries(block.typeMappings)
-            .map(([name, t]) =>
-              t?.desiredName == null
-                ? undefined
-                : ([t.desiredName, name] as const)
-            )
-            .filter((i): i is [string, string] => i != null)
-        ),
-      });
-    };
+    pushResultNameChange(computer, block.id, newVariableName, {
+      type: 'table',
+      columnsToHide: Object.entries(block.typeMappings)
+        .filter(([, type]) => type?.isHidden)
+        .map(([name]) => name),
+      columnNameToIds: Object.fromEntries(
+        Object.entries(block.typeMappings)
+          .map(([name, t]) =>
+            t?.desiredName == null
+              ? undefined
+              : ([t.desiredName, name] as const)
+          )
+          .filter((i): i is [string, string] => i != null)
+      ),
+    });
+  };
 
 export const withControllerSideEffects = (
   controller: EditorController,
@@ -234,7 +244,7 @@ export const withComputerCacheIntegration = (
 
     if (
       block.timeOfLastRun ===
-      IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
+        IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN &&
       hasValidResult(computer, block.id)
     ) {
       // This is the first time the block has been inserted.
@@ -355,20 +365,20 @@ const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean =>
 
 export const getUsedVariables =
   (computer: Computer, notebookId: string) =>
-    (block: IntegrationTypes.IntegrationBlock) => {
-      const runner = getRunner({
-        id: block.id,
-        computer,
-        notebookId,
-        integration: block,
-        integrationType: undefined,
-        name: getNodeString(block.children[0]),
-        types: block.typeMappings,
-        filters: [],
-      });
+  (block: IntegrationTypes.IntegrationBlock) => {
+    const runner = getRunner({
+      id: block.id,
+      computer,
+      notebookId,
+      integration: block,
+      integrationType: undefined,
+      name: getNodeString(block.children[0]),
+      types: block.typeMappings,
+      filters: [],
+    });
 
-      return runner.getUsedVariableIds(computer);
-    };
+    return runner.getUsedVariableIds(computer);
+  };
 
 export const getVariableChangeObservable =
   (
@@ -377,12 +387,15 @@ export const getVariableChangeObservable =
     ) => Array<string>,
     computer: Computer
   ) =>
-    (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
-      const usedVariables = getUsedVariablesCallback(block);
+  (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
+    const usedVariables = getUsedVariablesCallback(block);
 
-      const usedVariableObservables = usedVariables.map(computer.getVarResult$.observe);
+    const usedVariableObservables = usedVariables.map(
+      computer.getVarResult$.observe
+    );
 
-      const pipedVariableObservables = usedVariableObservables.map(usedVar => usedVar.pipe(
+    const pipedVariableObservables = usedVariableObservables.map((usedVar) =>
+      usedVar.pipe(
         skip(1),
         filter((i) => i != null && i.type === 'computer-result'),
         distinctUntilChanged((prev, next) => {
@@ -390,23 +403,44 @@ export const getVariableChangeObservable =
           const nextValue = next.result!;
 
           return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
-        }),
-      ))
+        })
+      )
+    );
 
-      const observable = merge(
-        ...pipedVariableObservables
-      );
+    const observable = merge(...pipedVariableObservables);
 
-      return observable.pipe(
-        distinctUntilChanged((prev, next) => prev.epoch === next.epoch),
-      ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
-    };
+    return observable.pipe(
+      distinctUntilChanged((prev, next) => prev.epoch === next.epoch)
+    ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
+  };
 
-export const withThrottle = <T>(delay: number) => {
-  return (source: Observable<T>) => {
-    return source.pipe(throttleTime(delay, asyncScheduler, { leading: true, trailing: true }));
-  }
-}
+export const debounceWithLeading = <T>(time: number) => {
+  return (source: Observable<T>) =>
+    new Observable<T>((observer) => {
+      let allowLeading = true;
+
+      return source
+        .pipe(
+          switchMap((value) => {
+            if (allowLeading) {
+              // Emit immediately and start debounce timer
+              allowLeading = false;
+              observer.next(value);
+              return timer(time).pipe(
+                tap(() => (allowLeading = true)) // Reset after debounce time
+              );
+            }
+            return timer(time).pipe(
+              tap(() => {
+                observer.next(value);
+                allowLeading = true;
+              })
+            );
+          })
+        )
+        .subscribe();
+    });
+};
 
 type VariableDependencyParams<T> = {
   upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;

@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   createIntegrationManager,
+  debounceWithLeading,
   getUsedVariables,
   getVariableChangeObservable,
   withControllerSideEffects,
-  withThrottle,
   withVariableDependencies,
 } from './integrations';
 import { EditorController } from '../EditorController';
@@ -18,7 +18,7 @@ import {
 } from '@decipad/editor-types';
 import { assert, noop } from '@decipad/utils';
 import { Computer, getComputer, parseBlockOrThrow } from '@decipad/computer';
-import { asyncScheduler, delay, merge, Observable, of, Subject, throttleTime, timeout, timer } from 'rxjs';
+import { concatMap, delay, merge, Observable, of, Subject } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 
 describe('Inserting / Updating intergrations', () => {
@@ -605,7 +605,10 @@ describe('Variable change computer observable', () => {
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
-    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+    const observable = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
 
     let counter = 0;
     const sub = observable(integrationBlock).subscribe(() => {
@@ -648,7 +651,10 @@ describe('Variable change computer observable', () => {
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
-    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+    const observable = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
 
     let counter = 0;
     const sub = observable(integrationBlock).subscribe(() => {
@@ -686,7 +692,7 @@ describe('Variable change computer observable', () => {
     expect(counter).toBe(1);
 
     sub.unsubscribe();
-  })
+  });
 
   it('does re-emit if the variable has changed', async () => {
     assert(integrationBlock.integrationType.type === 'mysql');
@@ -705,7 +711,10 @@ describe('Variable change computer observable', () => {
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
-    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+    const observable = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
 
     let counter = 0;
     const sub = observable(integrationBlock).subscribe(() => {
@@ -767,7 +776,10 @@ describe('Variable change computer observable', () => {
     });
 
     const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
-    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+    const observable = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
 
     let counter = 0;
     const sub = observable(integrationBlock).subscribe(() => {
@@ -806,9 +818,11 @@ describe('Variable change computer observable', () => {
       expect(actual).deep.equal(expected);
     });
 
-    const other = of("d").pipe(delay(15));
-    const otherother = of("e").pipe(delay(40));
-    const observable = merge(of("a", "b", "c"), other, otherother).pipe(withThrottle(10));
+    const other = of('d').pipe(delay(15));
+    const otherother = of('e').pipe(delay(40));
+    const observable = merge(of('a', 'b', 'c'), other, otherother).pipe(
+      debounceWithLeading(10)
+    );
 
     scheduler.run((helpers) => {
       const { expectObservable } = helpers;
@@ -827,10 +841,10 @@ describe('Variable change computer observable', () => {
       // the delay is over.
       //
 
-      const expected = 'a 9ms c 9ms d 19ms (e|)';
+      const expected = 'a 9ms c 4ms d 24ms e';
 
       expectObservable(observable).toBe(expected);
-    })
+    });
   });
 
   it('waits until very last event to emit', async () => {
@@ -838,8 +852,10 @@ describe('Variable change computer observable', () => {
       expect(actual).deep.equal(expected);
     });
 
-    const delayed = of("a", "b", "c", "d").pipe(delay(5));
-    const observable = delayed.pipe(withThrottle(10));
+    const delayed = of('a', 'b', 'c', 'd', 'e', 'f').pipe(
+      concatMap((v) => of(v).pipe(delay(5)))
+    );
+    const observable = delayed.pipe(debounceWithLeading(10));
 
     scheduler.run((helpers) => {
       const { expectObservable } = helpers;
@@ -858,9 +874,9 @@ describe('Variable change computer observable', () => {
       // the delay is over.
       //
 
-      const expected = '5ms a 9ms (d|)';
+      const expected = '5ms a 34ms f';
 
       expectObservable(observable).toBe(expected);
-    })
-  })
-})
+    });
+  });
+});
