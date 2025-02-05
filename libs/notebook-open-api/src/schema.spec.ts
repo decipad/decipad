@@ -656,6 +656,9 @@ it('tests every action', () => {
                 "arcVariant": {
                   "type": "string",
                 },
+                "average": {
+                  "type": "string",
+                },
                 "barVariant": {
                   "type": "string",
                 },
@@ -709,6 +712,9 @@ it('tests every action', () => {
                 },
                 "startFromZero": {
                   "type": "boolean",
+                },
+                "threshold": {
+                  "type": "string",
                 },
                 "xAxisLabel": {
                   "type": "string",
@@ -760,6 +766,9 @@ it('tests every action', () => {
                 "arcVariant": {
                   "type": "string",
                 },
+                "average": {
+                  "type": "string",
+                },
                 "barVariant": {
                   "type": "string",
                 },
@@ -813,6 +822,9 @@ it('tests every action', () => {
                 },
                 "startFromZero": {
                   "type": "boolean",
+                },
+                "threshold": {
+                  "type": "string",
                 },
                 "xAxisLabel": {
                   "type": "string",

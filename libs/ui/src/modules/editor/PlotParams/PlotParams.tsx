@@ -13,6 +13,7 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
 import {
   Add,
+  AlignArrowRightAlt,
   ArrowVertical,
   BarChart,
   Brush,
@@ -366,6 +367,15 @@ export const PlotParams = ({
     }) => {
       return (
         <>
+          {availableVariables && availableVariables.length > 0 ? (
+            <MenuItem key={'none'} onSelect={() => onChange('')}>
+              <div css={constMenuMinWidth}>None</div>
+            </MenuItem>
+          ) : (
+            <MenuItem disabled>
+              <div css={constMenuMinWidth}>No variables found</div>
+            </MenuItem>
+          )}
           {availableVariables?.map((variable) => {
             const TypeIcon = getTypeIcon(
               variable.blockType ?? { kind: 'string' }
@@ -894,7 +904,7 @@ export const PlotParams = ({
                 onChangeOpen={onChangeOpen('threshold')}
                 itemTrigger={
                   <TriggerMenuItem
-                    icon={<Placeholder />}
+                    icon={<AlignArrowRightAlt />}
                     selectedPreview={
                       threshold ? getAvailableVariable(threshold)?.item : ''
                     }
