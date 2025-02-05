@@ -399,19 +399,21 @@ export const getVariableChangeObservable =
         skip(1),
         filter((i) => i != null && i.type === 'computer-result'),
         distinctUntilChanged((prev, next) => {
-          const prevValue = prev.result!;
-          const nextValue = next.result!;
+          const prevValue = (prev as IdentifiedResult).result!;
+          const nextValue = (next as IdentifiedResult).result!;
 
           return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
         })
       )
     );
 
-    const observable = merge(...pipedVariableObservables);
+    const observable = merge(
+      ...pipedVariableObservables
+    ) as Observable<IdentifiedResult>;
 
     return observable.pipe(
       distinctUntilChanged((prev, next) => prev.epoch === next.epoch)
-    ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
+    );
   };
 
 export const debounceWithLeading = <T>(time: number) => {
