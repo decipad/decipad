@@ -161,3 +161,18 @@ export interface FunnelChartProps
   readonly grid?: boolean;
   readonly showDataLabel?: boolean;
 }
+
+interface CustomTickPayloadProps {
+  x?: number;
+  y?: number;
+  fill?: string;
+  value?: any;
+  offset?: number;
+}
+
+export type CustomTickProps = {
+  x: number;
+  y: number;
+  stroke: string;
+  payload: CustomTickPayloadProps;
+};

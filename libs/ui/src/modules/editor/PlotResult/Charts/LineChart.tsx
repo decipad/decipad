@@ -23,6 +23,7 @@ import {
 import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { LineChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
 
 export const LineChart = ({
   table,
@@ -88,6 +89,7 @@ export const LineChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        customTick,
         isExporting,
       }),
     [

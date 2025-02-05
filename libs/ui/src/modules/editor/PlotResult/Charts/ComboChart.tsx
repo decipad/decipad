@@ -24,6 +24,7 @@ import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { ComboChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
 
 export const ComboChart = ({
   table,
@@ -89,6 +90,7 @@ export const ComboChart = ({
         setXAxisLabel,
         yAxisLabel,
         setYAxisLabel,
+        customTick,
         isExporting,
       }),
     [

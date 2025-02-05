@@ -22,6 +22,7 @@ import {
 import { activeDotStyle, tooltipCursorStyle } from './styles';
 import { AreaChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
 
 export const AreaChart = ({
   table,
@@ -92,6 +93,7 @@ export const AreaChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        customTick,
         isExporting,
       }),
     [

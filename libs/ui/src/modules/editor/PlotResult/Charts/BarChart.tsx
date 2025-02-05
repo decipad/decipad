@@ -23,6 +23,7 @@ import {
 import { tooltipCursorStyle } from './styles';
 import { BarChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
 
 const radiusSize = 4;
 export const roundedEndsHorizontal = [
@@ -95,29 +96,28 @@ export const BarChart = ({
     ]
   );
 
-  const yxAxis = useMemo(
-    () =>
-      verticalAxis({
-        startFromZero,
-        xColumnName,
-        xAxisLabel,
-        setXAxisLabel,
-        yAxisLabel,
-        setYAxisLabel,
-        tickFormatter,
-        isExporting,
-      }),
-    [
-      setXAxisLabel,
-      setYAxisLabel,
+  const yxAxis = useMemo(() => {
+    return verticalAxis({
       startFromZero,
-      xAxisLabel,
       xColumnName,
+      xAxisLabel,
+      setXAxisLabel,
       yAxisLabel,
+      setYAxisLabel,
       tickFormatter,
+      customTick,
       isExporting,
-    ]
-  );
+    });
+  }, [
+    setXAxisLabel,
+    setYAxisLabel,
+    startFromZero,
+    xAxisLabel,
+    xColumnName,
+    yAxisLabel,
+    tickFormatter,
+    isExporting,
+  ]);
 
   const maxAbsoluteValue = useMemo(() => {
     return yColumnNames.reduce((maxAcc, columnName) => {
