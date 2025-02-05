@@ -91,9 +91,7 @@ export class BlockProcessor {
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
-        if (variableChangeUpdateIntegration(block)) {
-          return block.timeOfLastRun!;
-        }
+        variableChangeUpdateIntegration(block);
 
         return sideEffectsUpsertFunc(block);
       },
