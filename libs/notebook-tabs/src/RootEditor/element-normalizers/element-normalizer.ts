@@ -103,6 +103,7 @@ export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenera
         flipTable: false,
         groupByX: false,
         showDataLabel: false,
+        size: 'medium',
         barVariant: 'grouped',
         lineVariant: 'area',
         arcVariant: 'simple',
