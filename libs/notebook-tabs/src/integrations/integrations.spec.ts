@@ -4,6 +4,7 @@ import {
   getUsedVariables,
   getVariableChangeObservable,
   withControllerSideEffects,
+  withThrottle,
   withVariableDependencies,
 } from './integrations';
 import { EditorController } from '../EditorController';
@@ -16,8 +17,9 @@ import {
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
 import { assert, noop } from '@decipad/utils';
-import { Computer, parseBlockOrThrow } from '@decipad/computer';
-import { Observable, Subject } from 'rxjs';
+import { Computer, getComputer, parseBlockOrThrow } from '@decipad/computer';
+import { asyncScheduler, delay, merge, Observable, of, Subject, throttleTime, timeout, timer } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 
 describe('Inserting / Updating intergrations', () => {
   it("performs an action if integration hasn't been ran before", () => {
@@ -557,3 +559,278 @@ describe('Variable change management', () => {
     expect(_integrationToSubscriptions.size).toBe(0);
   });
 });
+
+describe('Variable change computer observable', () => {
+  const integrationBlock: IntegrationTypes.IntegrationBlock = {
+    id: 'id',
+    type: ELEMENT_INTEGRATION,
+    typeMappings: {},
+    children: [
+      {
+        id: 'id',
+        type: ELEMENT_STRUCTURED_VARNAME,
+        children: [{ text: 'varname' }],
+      },
+    ],
+    filters: [],
+    timeOfLastRun: undefined,
+    integrationType: {
+      type: 'mysql',
+      url: 'url',
+      query: '',
+    },
+    isFirstRowHeader: false,
+  };
+
+  let computer = getComputer();
+
+  beforeEach(() => {
+    computer = getComputer();
+  });
+
+  it('emits event when variable changes', async () => {
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
+    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+
+    let counter = 0;
+    const sub = observable(integrationBlock).subscribe(() => {
+      counter++;
+    });
+
+    expect(counter).toBe(0);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 6', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(1);
+
+    sub.unsubscribe();
+  });
+
+  it('doesnt re-emit if that variable has stayed the same', async () => {
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
+    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+
+    let counter = 0;
+    const sub = observable(integrationBlock).subscribe(() => {
+      counter++;
+    });
+
+    expect(counter).toBe(0);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(1);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(1);
+
+    sub.unsubscribe();
+  })
+
+  it('does re-emit if the variable has changed', async () => {
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}}';
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
+    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+
+    let counter = 0;
+    const sub = observable(integrationBlock).subscribe(() => {
+      counter++;
+    });
+
+    expect(counter).toBe(0);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(1);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 6', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(2);
+
+    sub.unsubscribe();
+  });
+
+  it('only emits one event if multiple variables are emitted at once', async () => {
+    assert(integrationBlock.integrationType.type === 'mysql');
+    integrationBlock.integrationType.query = '{{Variable}} {{Variable2}}';
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+          {
+            id: 'id-2',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable2 = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    const usedVariablesGetter = getUsedVariables(computer, 'notebook-id');
+    const observable = getVariableChangeObservable(usedVariablesGetter, computer);
+
+    let counter = 0;
+    const sub = observable(integrationBlock).subscribe(() => {
+      counter++;
+    });
+
+    expect(counter).toBe(0);
+
+    await computer.pushComputeDelta({
+      program: {
+        upsert: [
+          {
+            id: 'id',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable = 5', 'id'),
+          },
+          {
+            id: 'id-2',
+            type: 'identified-block',
+            block: parseBlockOrThrow('Variable2 = 5', 'id'),
+          },
+        ],
+      },
+    });
+
+    expect(counter).toBe(1);
+
+    sub.unsubscribe();
+  });
+
+  // I want
+  // - First event to be instant.
+  // - Any subsequent event to have to wait 1 or so second.
+  it('observable that throttles first and debounces subsequent?', async () => {
+
+    const scheduler = new TestScheduler((actual, expected) => {
+      expect(actual).deep.equal(expected);
+    });
+
+    const other = of("d").pipe(delay(15));
+    const otherother = of("e").pipe(delay(40));
+    const observable = merge(of("a", "b", "c"), other, otherother).pipe(withThrottle(10));
+
+    scheduler.run((helpers) => {
+      const { expectObservable } = helpers;
+
+      //
+      // There is a bit to understand about this testing syntax.
+      // @see https://rxjs.dev/guide/testing/marble-testing
+      //
+      // Basically, you write the value of the events emitted, delay between them,
+      // and a group (brackets), and a pipe (|) to indicate the end of the observable.
+      //
+
+      //
+      // Here we can see that we wait the debounce time necessary,
+      // but revert back to throttling (emitting instantly), when
+      // the delay is over.
+      //
+
+      const expected = 'a 9ms c 9ms d 19ms (e|)';
+
+      expectObservable(observable).toBe(expected);
+    })
+  })
+})
