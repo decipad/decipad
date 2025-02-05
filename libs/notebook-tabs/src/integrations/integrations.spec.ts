@@ -801,8 +801,7 @@ describe('Variable change computer observable', () => {
   // I want
   // - First event to be instant.
   // - Any subsequent event to have to wait 1 or so second.
-  it('observable that throttles first and debounces subsequent?', async () => {
-
+  it('observable that throttles first and debounces', async () => {
     const scheduler = new TestScheduler((actual, expected) => {
       expect(actual).deep.equal(expected);
     });
@@ -829,6 +828,37 @@ describe('Variable change computer observable', () => {
       //
 
       const expected = 'a 9ms c 9ms d 19ms (e|)';
+
+      expectObservable(observable).toBe(expected);
+    })
+  });
+
+  it('waits until very last event to emit', async () => {
+    const scheduler = new TestScheduler((actual, expected) => {
+      expect(actual).deep.equal(expected);
+    });
+
+    const delayed = of("a", "b", "c", "d").pipe(delay(5));
+    const observable = delayed.pipe(withThrottle(10));
+
+    scheduler.run((helpers) => {
+      const { expectObservable } = helpers;
+
+      //
+      // There is a bit to understand about this testing syntax.
+      // @see https://rxjs.dev/guide/testing/marble-testing
+      //
+      // Basically, you write the value of the events emitted, delay between them,
+      // and a group (brackets), and a pipe (|) to indicate the end of the observable.
+      //
+
+      //
+      // Here we can see that we wait the debounce time necessary,
+      // but revert back to throttling (emitting instantly), when
+      // the delay is over.
+      //
+
+      const expected = '5ms a 9ms (d|)';
 
       expectObservable(observable).toBe(expected);
     })
