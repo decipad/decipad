@@ -427,7 +427,9 @@ export const debounceWithLeading = <T>(time: number) => {
               allowLeading = false;
               observer.next(value);
               return timer(time).pipe(
-                tap(() => (allowLeading = true)) // Reset after debounce time
+                tap(() => {
+                  allowLeading = true;
+                }) // Reset after debounce time
               );
             }
             return timer(time).pipe(
@@ -486,8 +488,7 @@ export const withVariableDependencies = <T>({
 
       const varChangeSubscription = getDependencyObservable(
         updatedBlock
-      ).subscribe((b) => {
-        console.log(b); // merge "epoch"
+      ).subscribe(() => {
         upsertIntegration(updatedBlock);
       });
 
