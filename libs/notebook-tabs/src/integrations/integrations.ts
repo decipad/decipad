@@ -385,14 +385,18 @@ export const getVariableChangeObservable =
       const pipedVariableObservables = usedVariableObservables.map(usedVar => usedVar.pipe(
         skip(1),
         filter((i) => i != null && i.type === 'computer-result'),
-        distinctUntilChanged((prev, next) => dequal(omit(prev, 'epoch'), omit(next, 'epoch'))),
+        distinctUntilChanged((prev, next) => {
+          const prevValue = prev.result!;
+          const nextValue = next.result!;
+
+          return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
+        }),
       ))
 
       const observable = merge(
         ...pipedVariableObservables
       );
 
-      // Skip 1 because the computer emits the result instantly of the last variable block.
       return observable.pipe(
         distinctUntilChanged((prev, next) => prev.epoch === next.epoch),
       ) as Observable<IdentifiedResult>; // TODO: remove when typescript is updated
