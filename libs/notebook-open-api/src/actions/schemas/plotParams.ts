@@ -29,5 +29,5 @@ export const plotParams = () =>
     flipTable: z.boolean().optional(),
     groupByX: z.boolean().optional(),
     showDataLabel: z.boolean().optional(),
-    size: z.enum(['big', 'medium', 'small']).optional(),
+    size: z.enum(['small', 'medium', 'large']).optional(),
   });

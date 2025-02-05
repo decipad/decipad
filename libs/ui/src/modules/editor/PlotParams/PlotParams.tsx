@@ -804,11 +804,14 @@ export const PlotParams = ({
                 </TriggerMenuItem>
               }
             >
-              {(['small', 'medium', 'large'] as PlotSize[]).map((s) => (
-                <MenuItem key={s} onSelect={() => setSize(s)}>
-                  <div css={constMenuMinWidth}>{s}</div>
-                </MenuItem>
-              ))}
+              {(['small', 'medium', 'large'] as PlotSize[]).map((s) => {
+                const menuName = s.charAt(0).toUpperCase() + s.slice(1);
+                return (
+                  <MenuItem key={s} onSelect={() => setSize(s)}>
+                    <div css={constMenuMinWidth}>{menuName}</div>
+                  </MenuItem>
+                );
+              })}
             </MenuList>
           </>
         )}
