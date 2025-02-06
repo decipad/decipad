@@ -41,7 +41,7 @@ const defaultClientOpts = (session?: Session) => {
       headers: {},
     },
     requestPolicy: 'cache-first',
-    suspense: false, // React Suspense
+    suspense: true, // React Suspense
     exchanges: [
       devtoolsExchange,
       cacheExchange(graphCacheConfig(session)),
