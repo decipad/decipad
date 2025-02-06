@@ -166,16 +166,10 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     'size',
     'usePlot'
   );
-  const setAverage = usePathMutatorCallback<PlotElement>(
+  const setReferenceLines = usePathMutatorCallback<PlotElement>(
     editor,
     path,
-    'average',
-    'usePlot'
-  );
-  const setThreshold = usePathMutatorCallback<PlotElement>(
-    editor,
-    path,
-    'threshold',
+    'referenceLines',
     'usePlot'
   );
   const setMirrorYAxis = usePathMutatorCallback<PlotElement>(
@@ -279,8 +273,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setYAxisLabel,
       setStartFromZero,
       setSize,
-      setAverage,
-      setThreshold,
+      setReferenceLines,
       setGroupByX,
       setMirrorYAxis,
       setFlipTable,
@@ -309,8 +302,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setYAxisLabel,
       setStartFromZero,
       setSize,
-      setAverage,
-      setThreshold,
+      setReferenceLines,
       setGroupByX,
       setMirrorYAxis,
       setFlipTable,

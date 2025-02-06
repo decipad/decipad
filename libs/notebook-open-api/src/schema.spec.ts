@@ -656,9 +656,6 @@ it('tests every action', () => {
                 "arcVariant": {
                   "type": "string",
                 },
-                "average": {
-                  "type": "string",
-                },
                 "barVariant": {
                   "type": "string",
                 },
@@ -696,6 +693,29 @@ it('tests every action', () => {
                   ],
                   "type": "string",
                 },
+                "referenceLines": {
+                  "items": {
+                    "properties": {
+                      "color": {
+                        "type": "string",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "label": {
+                        "type": "string",
+                      },
+                      "strokeDasharray": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "id",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
                 "showDataLabel": {
                   "type": "boolean",
                 },
@@ -712,9 +732,6 @@ it('tests every action', () => {
                 },
                 "startFromZero": {
                   "type": "boolean",
-                },
-                "threshold": {
-                  "type": "string",
                 },
                 "xAxisLabel": {
                   "type": "string",
@@ -766,9 +783,6 @@ it('tests every action', () => {
                 "arcVariant": {
                   "type": "string",
                 },
-                "average": {
-                  "type": "string",
-                },
                 "barVariant": {
                   "type": "string",
                 },
@@ -806,6 +820,29 @@ it('tests every action', () => {
                   ],
                   "type": "string",
                 },
+                "referenceLines": {
+                  "items": {
+                    "properties": {
+                      "color": {
+                        "type": "string",
+                      },
+                      "id": {
+                        "type": "string",
+                      },
+                      "label": {
+                        "type": "string",
+                      },
+                      "strokeDasharray": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "id",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
                 "showDataLabel": {
                   "type": "boolean",
                 },
@@ -822,9 +859,6 @@ it('tests every action', () => {
                 },
                 "startFromZero": {
                   "type": "boolean",
-                },
-                "threshold": {
-                  "type": "string",
                 },
                 "xAxisLabel": {
                   "type": "string",

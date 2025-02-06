@@ -5,6 +5,7 @@ import { N } from '@decipad/number';
 import { resultToPlotResultData } from './plotUtils';
 
 const defaultDisplayProps: BasePlotProps = {
+  referenceLines: [],
   sourceVarName: '',
   xColumnName: '',
   xAxisLabel: '',

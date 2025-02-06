@@ -144,6 +144,7 @@ const PlotWithProviders = ({
     groupByX: true,
     showDataLabel: false,
     yColumnNames: [],
+    referenceLines: [],
     schema: 'jun-2024',
     yColumnChartTypes: [],
     colorScheme: PlotDefaultColorScheme,

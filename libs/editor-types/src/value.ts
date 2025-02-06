@@ -100,6 +100,7 @@ import {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  PlotReferenceLine,
   PlotSize,
 } from './plot-kinds';
 import { UserIconKey } from './icons';
@@ -346,8 +347,7 @@ export interface BasePlotProps {
   readonly colorScheme?: ChartColorSchemeKeys;
   readonly grid: boolean;
   readonly startFromZero: boolean;
-  readonly average?: string;
-  readonly threshold?: string;
+  readonly referenceLines: PlotReferenceLine[];
   readonly mirrorYAxis: boolean;
   readonly size?: PlotSize;
   readonly flipTable: boolean;

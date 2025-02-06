@@ -44,6 +44,7 @@ export function migrateOldSpecToNew(
   old: Partial<OldPlotElement>
 ): BasePlotProps {
   const newSpec: BasePlotProps = {
+    referenceLines: [],
     sourceVarName: old.sourceVarName,
 
     markType: oldMarkTypeToNew(old.markType ?? 'line'),

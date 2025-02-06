@@ -72,10 +72,8 @@ export const PlotParams = ({
   setColorScheme,
   orientation,
   setOrientation,
-  average,
-  setAverage,
-  threshold,
-  setThreshold,
+  referenceLines,
+  setReferenceLines,
   grid,
   setGrid,
   showDataLabel,
@@ -274,12 +272,26 @@ export const PlotParams = ({
     setStartFromZero(!startFromZero);
   };
 
-  const onChangeAverage = (newAverage: string) => {
-    setAverage(newAverage);
+  const onChangeReferenceLine = (newVariableId: string, type: string) => {
+    const averageLine = referenceLines.find((line) => line.label === type);
+    if (averageLine) {
+      // Update existing average line
+      setReferenceLines(
+        referenceLines.map((line) =>
+          line === averageLine ? { id: newVariableId, label: type } : line
+        )
+      );
+    } else {
+      // Add new average line
+      setReferenceLines([
+        ...referenceLines,
+        { id: newVariableId, label: type },
+      ]);
+    }
   };
 
-  const onChangeThreshold = (newThreshold: string) => {
-    setThreshold(newThreshold);
+  const getReferenceLine = (type: string) => {
+    return referenceLines.find((line) => line.label === type);
   };
 
   const onToggleMirrorYAxis = () => {
@@ -361,14 +373,23 @@ export const PlotParams = ({
     ({
       onChange,
       testIdPrefix,
+      type,
     }: {
-      onChange: (newValue: string) => void;
+      onChange: (newValue: string, label: string) => void;
+      type: string;
       testIdPrefix: string;
     }) => {
       return (
         <>
           {availableVariables && availableVariables.length > 0 ? (
-            <MenuItem key={'none'} onSelect={() => onChange('')}>
+            <MenuItem
+              key={'none'}
+              onSelect={() => {
+                setReferenceLines(
+                  referenceLines.filter((line) => line.label !== type)
+                );
+              }}
+            >
               <div css={constMenuMinWidth}>None</div>
             </MenuItem>
           ) : (
@@ -384,7 +405,7 @@ export const PlotParams = ({
               <MenuItem
                 key={variable.item}
                 icon={<TypeIcon />}
-                onSelect={() => onChange(variable.blockId ?? '')}
+                onSelect={() => onChange(variable.blockId ?? '', type)}
                 data-testid={`${testIdPrefix}__${variable.item}`}
               >
                 <div css={constMenuMinWidth}>{variable.item}</div>
@@ -394,7 +415,7 @@ export const PlotParams = ({
         </>
       );
     },
-    [availableVariables]
+    [availableVariables, referenceLines, setReferenceLines]
   );
 
   const renderColumnOptions = useCallback(
@@ -884,7 +905,9 @@ export const PlotParams = ({
                   <TriggerMenuItem
                     icon={<Placeholder />}
                     selectedPreview={
-                      average ? getAvailableVariable(average)?.item : ''
+                      getAvailableVariable(
+                        getReferenceLine('average')?.id ?? ''
+                      )?.item
                     }
                   >
                     Average
@@ -892,7 +915,8 @@ export const PlotParams = ({
                 }
               >
                 {renderVariableOptions({
-                  onChange: onChangeAverage,
+                  type: 'average',
+                  onChange: onChangeReferenceLine,
                   testIdPrefix: 'chart__settings__average',
                 })}
               </MenuList>
@@ -906,7 +930,9 @@ export const PlotParams = ({
                   <TriggerMenuItem
                     icon={<AlignArrowRightAlt />}
                     selectedPreview={
-                      threshold ? getAvailableVariable(threshold)?.item : ''
+                      getAvailableVariable(
+                        getReferenceLine('threshold')?.id ?? ''
+                      )?.item
                     }
                   >
                     Threshold
@@ -914,7 +940,8 @@ export const PlotParams = ({
                 }
               >
                 {renderVariableOptions({
-                  onChange: onChangeThreshold,
+                  type: 'threshold',
+                  onChange: onChangeReferenceLine,
                   testIdPrefix: 'chart__settings__threshold',
                 })}
               </MenuList>

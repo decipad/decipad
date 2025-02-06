@@ -53,8 +53,7 @@ export const PlotResult = ({
   orientation,
   grid,
   startFromZero,
-  average,
-  threshold,
+  referenceLines,
   mirrorYAxis,
   size,
   groupByX,
@@ -269,8 +268,7 @@ export const PlotResult = ({
           colorScheme={colorScheme}
           grid={grid}
           startFromZero={startFromZero}
-          average={average}
-          threshold={threshold}
+          referenceLines={referenceLines ?? []}
           showDataLabel={showDataLabel}
           barVariant={barVariant}
           xAxisLabel={xAxisLabel}

@@ -28,6 +28,12 @@ export type PlotBarVariant = 'grouped' | 'stacked' | 'stacked100';
 export type PlotLineVariant = 'simple' | 'area' | 'area100';
 export type PlotArcVariant = 'simple' | 'donut';
 export type PlotSize = 'small' | 'medium' | 'large';
+export type PlotReferenceLine = {
+  id: string;
+  color?: string;
+  label?: string;
+  strokeDasharray?: string;
+};
 
 export type PlotParams = BasePlotProps & {
   readonly sourceVarNameOptions: string[];
@@ -52,8 +58,7 @@ export type PlotParams = BasePlotProps & {
   readonly setShowDataLabel: (show: boolean) => void;
   readonly setStartFromZero: (start: boolean) => void;
   readonly setSize: (size: PlotSize) => void;
-  readonly setAverage: (average: string) => void;
-  readonly setThreshold: (threshold: string) => void;
+  readonly setReferenceLines: (referenceLines: PlotReferenceLine[]) => void;
   readonly setFlipTable: (flip: boolean) => void;
   readonly setMirrorYAxis: (mirror: boolean) => void;
   readonly setGroupByX: (group: boolean) => void;

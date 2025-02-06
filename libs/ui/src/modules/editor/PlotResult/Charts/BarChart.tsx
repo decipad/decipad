@@ -25,6 +25,7 @@ import { BarChartProps } from './types';
 import { calculateChartHeight } from '../helpers/calculateChartHeight';
 import { customTick } from '../Components/CustomTick';
 import { ReferenceLine } from '../Components/ReferenceLine';
+import { PlotReferenceLine } from '@decipad/editor-types';
 
 const radiusSize = 4;
 export const roundedEndsHorizontal = [
@@ -49,8 +50,7 @@ export const BarChart = ({
   grid,
   startFromZero = true,
   showDataLabel = false,
-  average,
-  threshold,
+  referenceLines,
   barVariant = 'grouped',
   xAxisLabel,
   yAxisLabel,
@@ -218,12 +218,20 @@ export const BarChart = ({
         <ReferenceLine
           color="red"
           orientation={orientation}
-          value={threshold}
+          value={
+            referenceLines.find(
+              (line: PlotReferenceLine) => line.label === 'threshold'
+            )?.id
+          }
         />
         <ReferenceLine
           color="green"
           orientation={orientation}
-          value={average}
+          value={
+            referenceLines.find(
+              (line: PlotReferenceLine) => line.label === 'average'
+            )?.id
+          }
         />
       </ReBarChart>
     </ResponsiveContainer>

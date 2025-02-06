@@ -5,6 +5,7 @@ import type {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  PlotReferenceLine,
 } from '@decipad/editor-types';
 
 export interface ChartProps extends BasePlotProps {
@@ -120,8 +121,7 @@ export interface BarChartProps
   readonly grid?: boolean;
   readonly startFromZero?: boolean;
   readonly showDataLabel?: boolean;
-  readonly average?: string;
-  readonly threshold?: string;
+  readonly referenceLines: PlotReferenceLine[];
 }
 
 export interface ComboChartProps

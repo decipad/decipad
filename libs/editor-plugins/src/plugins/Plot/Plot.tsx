@@ -35,22 +35,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   const filteredResults = useMemo(
     () =>
       allResults.filter(
-        ({ blockType, id }) =>
-          blockType &&
-          (blockType.kind === 'number' ||
-            blockType.kind === 'date' ||
-            blockType.kind === 'string' ||
-            blockType.kind === 'boolean') &&
-          !(
-            id === 'FilterInterval' ||
-            id === 'FilterStartDate' ||
-            id === 'FilterEndDate' ||
-            id === 'FilterBeginStartDate' ||
-            id === 'FilterBeginEndDate' ||
-            id === 'FilterCompareStartDate' ||
-            id === 'FilterCompareEndDate' ||
-            id === 'FilterLastPeriod'
-          )
+        ({ blockType }) => blockType && blockType.kind === 'number'
       ),
     [allResults]
   );

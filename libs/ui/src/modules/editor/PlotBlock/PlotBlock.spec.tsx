@@ -85,8 +85,7 @@ const plotParamSetters = {
   setBarVariant: setter('barVariant'),
   setLineVariant: setter('lineVariant'),
   setArcVariant: setter('arcVariant'),
-  setAverage: setter('average'),
-  setThreshold: setter('threshold'),
+  setReferenceLines: setArray,
   setGrid: (value: boolean) => {
     props.grid = value ? 'true' : 'false';
   },
@@ -128,6 +127,7 @@ const founderEquityPlotBlockParams = {
       'exprRef_fPQZ3RrPR1bsYb4aP5BNi',
     ],
     columnNameOptions: ['Holder', 'Class', 'Shares', 'Percentage'],
+    referenceLines: [],
     columnTypeOptions: [
       {
         kind: 'string',
@@ -236,6 +236,7 @@ const founderEquityPlotBlockParams = {
     orientation: 'horizontal',
     grid: true,
     startFromZero: true,
+    referenceLines: [],
     showDataLabel: false,
     groupByX: false,
     colorScheme: 'multicolor_orange',
@@ -377,6 +378,7 @@ const revBarChartPlotBlockParams = {
     y2ColumnName: 'Deal_Stage',
     yColumnNames: ['Revenue_Opportunity', 'Revenue_Booked', 'Revenue_Forecast'],
     yColumnChartTypes: ['bar', 'bar', 'bar'],
+    referenceLines: [],
     schema: 'jun-2024',
   },
   result: {
@@ -480,6 +482,7 @@ const revBarChartPlotBlockParams = {
     colorScheme: 'monochrome_purple',
     y2ColumnName: 'Deal_Stage',
     yColumnNames: ['Revenue_Opportunity', 'Revenue_Booked', 'Revenue_Forecast'],
+    referenceLines: [],
     orientation: 'horizontal',
     grid: true,
     startFromZero: true,
@@ -525,6 +528,7 @@ const plotParams: (
   otherColumnNames: [],
   yColumnNames: [],
   yColumnChartTypes: [],
+  referenceLines: [],
   barVariant: 'grouped',
   lineVariant: 'area100',
   flipTable: false,
