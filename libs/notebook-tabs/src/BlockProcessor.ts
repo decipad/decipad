@@ -4,7 +4,7 @@
 
 import debounce from 'lodash/debounce';
 import type { EElement, TOperation } from '@udecode/plate-common';
-import { isElement } from '@udecode/plate-common';
+import { getNodeString, isElement } from '@udecode/plate-common';
 import type { Computer } from '@decipad/computer-interfaces';
 import {
   type MyElement,
@@ -35,6 +35,8 @@ import {
 } from './integrations';
 import { EditorController } from './EditorController';
 import { handleQueryParamsChanges } from './params/handleQueryParamsChanges';
+import { astNode } from '@decipad/remote-computer';
+import { Unknown } from '@decipad/language-interfaces';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -160,6 +162,10 @@ export class BlockProcessor {
     this.DirtyBlocksSet.clear();
     this.SetAllBlocksDirty();
 
+    // We process special first so that we don't get "unknown-reference" errors.
+    // This will set the blocks to "pending" and the computer does the rest.
+    await this.processSpecial(Array.from(this.DirtyBlocksSet.values()), []);
+
     let wholeProgram = await editorToProgram(
       this.rootEditor,
       this.DirtyBlocksSet.values() as Iterable<AnyElement>,
@@ -175,7 +181,6 @@ export class BlockProcessor {
     );
 
     await this.Computer.pushComputeDelta({ program: { upsert: wholeProgram } });
-    this.processSpecial(Array.from(this.DirtyBlocksSet.values()), []);
 
     this.DirtyBlocksSet.clear();
   }
@@ -193,10 +198,10 @@ export class BlockProcessor {
     }
   }
 
-  private processSpecial(
+  private async processSpecial(
     blocksToProcess: Array<EElement<NotebookValue>>,
     blocksToRemoveIds: Array<string>
-  ): void {
+  ): Promise<void> {
     blocksToProcess
       .filter(isElement)
       .filter(
@@ -204,6 +209,15 @@ export class BlockProcessor {
           block.type === ELEMENT_INTEGRATION
       )
       .forEach(this.upsertIntegration);
+
+    const blocks = blocksToProcess
+      .filter(isElement)
+      .filter(
+        (block): block is IntegrationTypes.IntegrationBlock =>
+          block.type === ELEMENT_INTEGRATION
+      );
+
+    await setIntegrationsPending(blocks, this.Computer);
 
     const blocksToRemove = blocksToRemoveIds
       .map((id) => this.rootEditor.findNodeById(id))
@@ -357,4 +371,44 @@ export class BlockProcessor {
       }
     }
   }
+}
+
+async function setIntegrationsPending(
+  blocks: IntegrationTypes.IntegrationBlock[],
+  computer: Computer
+): Promise<void> {
+  await Promise.all(
+    blocks.map((block) => {
+      return computer.pushComputeDelta({
+        program: {
+          upsert: [
+            {
+              id: block.id,
+              type: 'identified-block',
+              block: {
+                id: block.id,
+                type: 'block',
+                args: [
+                  astNode(
+                    'assign',
+                    astNode('def', getNodeString(block.children[0])),
+                    astNode('externalref', block.id)
+                  ),
+                ],
+              },
+            },
+          ],
+        },
+        external: {
+          upsert: {
+            [block.id]: {
+              type: { kind: 'pending' },
+              value: Unknown,
+              meta: undefined,
+            },
+          },
+        },
+      });
+    })
+  );
 }
