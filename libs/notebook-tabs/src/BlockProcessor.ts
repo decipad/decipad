@@ -165,8 +165,7 @@ export class BlockProcessor {
     // We process special first so that we don't get "unknown-reference" errors.
     // This will set the blocks to "pending" and the computer does the rest.
     await this.processSpecialWithPending(
-      Array.from(this.DirtyBlocksSet.values()),
-      []
+      Array.from(this.DirtyBlocksSet.values())
     );
 
     let wholeProgram = await editorToProgram(
@@ -185,6 +184,8 @@ export class BlockProcessor {
 
     await this.Computer.pushComputeDelta({ program: { upsert: wholeProgram } });
 
+    this.processSpecial(Array.from(this.DirtyBlocksSet.values()), []);
+
     this.DirtyBlocksSet.clear();
   }
 
@@ -202,8 +203,7 @@ export class BlockProcessor {
   }
 
   private async processSpecialWithPending(
-    blocksToProcess: Array<EElement<NotebookValue>>,
-    blocksToRemoveIds: Array<string>
+    blocksToProcess: Array<EElement<NotebookValue>>
   ): Promise<void> {
     const blocks = blocksToProcess
       .filter(isElement)
@@ -213,8 +213,6 @@ export class BlockProcessor {
       );
 
     await setIntegrationsPending(blocks, this.Computer);
-
-    this.processSpecial(blocksToProcess, blocksToRemoveIds);
   }
 
   private processSpecial(
