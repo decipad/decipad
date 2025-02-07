@@ -4,7 +4,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { Metric as UIMetric } from '@decipad/ui';
+import { ConditionalResult, Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
 import {
   useEditorStylesContext,
@@ -77,20 +77,24 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
       element={element}
       slateAttributes={attributes}
     >
-      <UIMetric
-        readOnly={readOnly}
-        caption={element.caption}
-        mainResult={mainResult ?? undefined}
-        trendResult={trendResult ?? undefined}
-        comparisonDescription={element.comparisonDescription}
-        formatting={element.formatting}
-        color={color as AvailableSwatchColor}
-        maxWidth={!insideLayout}
-        fullHeight={insideLayout}
-        onClickEdit={onEdit}
+      <ConditionalResult
+        kind={mainResult?.type.kind ?? trendResult?.type.kind ?? 'pending'}
       >
-        {children}
-      </UIMetric>
+        <UIMetric
+          readOnly={readOnly}
+          caption={element.caption}
+          mainResult={mainResult ?? undefined}
+          trendResult={trendResult ?? undefined}
+          comparisonDescription={element.comparisonDescription}
+          formatting={element.formatting}
+          color={color as AvailableSwatchColor}
+          maxWidth={!insideLayout}
+          fullHeight={insideLayout}
+          onClickEdit={onEdit}
+        >
+          {children}
+        </UIMetric>
+      </ConditionalResult>
     </DraggableBlock>
   );
 };

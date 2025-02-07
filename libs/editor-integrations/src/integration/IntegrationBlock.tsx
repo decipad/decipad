@@ -35,6 +35,7 @@ import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
   CodeResult,
+  ConditionalResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
@@ -272,20 +273,22 @@ export const IntegrationBlock: PlateComponent = ({
         ]}
         result={result}
         resultPreview={
-          !displayResult ? null : isRectangularResult ? (
-            <ConnectionTable
-              type="static"
-              tableResult={result as Result.Result<'table'>}
-              hiddenColumns={[]}
-              onAddFormula={addFormula}
-              formulaColumns={columnFormulas}
-              onChangeFormulaName={renameFormula}
-              onDeleteFormula={deleteFormula}
-              isReadOnly={readOnly}
-            />
-          ) : (
-            <CodeResult {...result!} isLiveResult />
-          )
+          <ConditionalResult kind={result?.type.kind ?? 'pending'}>
+            {!displayResult ? null : isRectangularResult ? (
+              <ConnectionTable
+                type="static"
+                tableResult={result as Result.Result<'table'>}
+                hiddenColumns={[]}
+                onAddFormula={addFormula}
+                formulaColumns={columnFormulas}
+                onChangeFormulaName={renameFormula}
+                onDeleteFormula={deleteFormula}
+                isReadOnly={readOnly}
+              />
+            ) : (
+              <CodeResult {...result!} isLiveResult />
+            )}
+          </ConditionalResult>
         }
       >
         {varName}
