@@ -164,7 +164,7 @@ export class BlockProcessor {
 
     // We process special first so that we don't get "unknown-reference" errors.
     // This will set the blocks to "pending" and the computer does the rest.
-    this.processSpecialWithPending(
+    await this.processSpecialWithPending(
       Array.from(this.DirtyBlocksSet.values()),
       []
     );
