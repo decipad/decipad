@@ -264,14 +264,14 @@ export class BlockProcessor {
         this.Computer
       );
 
-      this.processSpecial(dirtyOnes, removedOnes);
-
       await this.Computer.pushComputeDelta({
         program: {
           upsert: changedProgram,
           remove: removedOnes,
         },
       });
+
+      this.processSpecial(dirtyOnes, removedOnes);
     });
   }
 
