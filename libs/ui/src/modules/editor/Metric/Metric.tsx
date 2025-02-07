@@ -116,6 +116,7 @@ export const Metric = ({
       selected={selected}
       readOnly={readOnly}
       css={widgetWrapperOverrideStyles}
+      contentEditable={false}
     >
       <div css={headerStyles}>
         <div css={captionStyles}>{caption || '\u00a0'}</div>
