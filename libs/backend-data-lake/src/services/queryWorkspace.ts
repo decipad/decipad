@@ -2,12 +2,12 @@ import { badData, badRequest, notFound } from '@hapi/boom';
 import { getDataLakeConnection } from '../utils/getDataLakeConnection';
 import { prepareForJSON, rowsToColumns } from '@decipad/backend-external-db';
 import { getDataLake } from './getDataLake';
-import { type EnrichedDataLakeDataConnection } from './getDataLake';
 import { getSourceTransform } from '../transforms/sources/getSourceTransform';
 import { once } from '@decipad/utils';
 import { z } from 'zod';
 import { getBigQueryProjectId } from '../utils/getBigQueryProjectId';
 import { dataLakeId } from '../utils/dataLakeId';
+import { DataLakeDataConnection } from '@decipad/backendtypes';
 
 const createQueryRequestBodyParser = once(() =>
   z.object({
@@ -20,7 +20,7 @@ const MAX_COL_SIZE = 10000;
 
 const prepareQuery = (
   workspaceId: string,
-  connections: EnrichedDataLakeDataConnection[],
+  connections: DataLakeDataConnection[],
   time: Date,
   query: string
 ): string => {
@@ -59,7 +59,9 @@ const _queryWorkspace = async (
   time: Date,
   query: string
 ) => {
-  const lake = await getDataLake(workspaceId);
+  const lake = await getDataLake(workspaceId, {
+    enrichConnections: false,
+  });
   if (!lake) {
     throw notFound('Data lake not found');
   }
