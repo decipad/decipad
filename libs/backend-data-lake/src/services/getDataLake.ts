@@ -49,7 +49,14 @@ const enrichConnections = async (
   return Promise.all(connections.map((c) => enrichConnection(workspaceId, c)));
 };
 
-export const getDataLake = async (workspaceId: string) => {
+export interface GetDataLakeOptions {
+  enrichConnections?: boolean;
+}
+
+export const getDataLake = async (
+  workspaceId: string,
+  { enrichConnections: enrichConnectionsOption = true }: GetDataLakeOptions = {}
+) => {
   const data = await tables();
   let lake = await data.datalakes.get({ id: dataLakeId(workspaceId) });
   if (!lake) {
@@ -64,7 +71,9 @@ export const getDataLake = async (workspaceId: string) => {
   }
   return {
     state: lake.state,
-    connections: await enrichConnections(workspaceId, lake.connections ?? []),
+    connections: enrichConnectionsOption
+      ? await enrichConnections(workspaceId, lake.connections ?? [])
+      : lake.connections ?? [],
     availableConnections: availableConnections({ exclude: lake.connections }),
   };
 };
