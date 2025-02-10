@@ -149,12 +149,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             controller={readOrSuspendEditor.read()}
             readOnly={readOnly}
           >
-            {workspaceId && controller && (
-              <OutsideTabHiddenLanguageElements
-                controller={controller}
-                tabId={tabId}
-              />
-            )}
           </TabEditorComponent>
         </div>
       </Suspense>
