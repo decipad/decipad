@@ -1,7 +1,7 @@
 SELECT
   InvoiceID as Id,
   {{{temporal_fields}}},
-  CAST(JSON_VALUE(Contact.ContactId) as STRING) as ContactID,
+  CAST(JSON_VALUE(Contact.ContactID) as STRING) as ContactID,
   InvoiceNumber,
   Date as InvoiceDate,
   Reference,
