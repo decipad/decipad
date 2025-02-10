@@ -43,6 +43,7 @@ import { assert } from '@decipad/utils';
 import { getBlockFormulas, isRectangularTable } from '../utils';
 import { ConnectionTable } from './ConnectionTable/ConnectionTable';
 import { nanoid } from 'nanoid';
+import { FormulasDrawer } from 'libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -225,7 +226,13 @@ export const IntegrationBlock: PlateComponent = ({
       slateAttributes={attributes}
     >
       <UIIntegrationBlock
-        formulas={formulaChildren.length > 0 ? formulas : null}
+        formulas={
+          formulaChildren.length > 0 ? (
+            <FormulasDrawer>{formulas}</FormulasDrawer>
+          ) : (
+            formulas
+          )
+        }
         meta={
           element.timeOfLastRun
             ? [
