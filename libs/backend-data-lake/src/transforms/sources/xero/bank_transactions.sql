@@ -4,7 +4,7 @@ SELECT
   (Type = 'RECEIVE' OR Type = 'RECEIVE-OVERPAYMENT' OR Type = 'RECEIVE-PREPAYMENT' OR Type = 'RECEIVE-TRANSFER') as IsReceive,
   (Type = 'SPEND' OR Type = 'SPEND-OVERPAYMENT' OR Type = 'SPEND-PREPAYMENT' OR Type = 'SPEND-TRANSFER') as IsSpend,
   (Type = 'RECEIVE-PREPAYMENT' OR Type = 'SPEND-PREPAYMENT') as IsPrePayment,
-  CAST(JSON_VALUE(Contact.ContactId) as STRING) as ContactID,
+  CAST(JSON_VALUE(Contact.ContactID) as STRING) as ContactID,
   Date as TransactionDate,
   IsReconciled,
   Reference,
