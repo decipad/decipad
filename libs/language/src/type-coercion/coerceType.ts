@@ -49,6 +49,20 @@ export const coerceType = async (
       }
     );
   }
+  if (target === 'string') {
+    return Dimension.automapTypes(
+      realm.utils,
+      [source],
+      async ([expressionType]: Type[]): Promise<Type> => {
+        if (!(await expressionType.isScalar('number')).errorCause) {
+          return t.string();
+        }
+        return t.impossible(
+          `Don't know how to convert ${sourceSerType.kind} to ${target}`
+        );
+      }
+    );
+  }
   return t.impossible(
     `Don't know how to convert ${sourceSerType.kind} to ${target}`
   );
