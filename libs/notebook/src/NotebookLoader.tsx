@@ -12,6 +12,7 @@ import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { TabEditorComponent } from '@decipad/editor';
 import { useNotebookRoute } from '@decipad/routing';
+import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
 type NotebookLoaderProps = Omit<
@@ -34,6 +35,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   const [
     notebookLoadedPromise,
     initEditor,
+    controller,
     editor,
     computer,
     loadedFromRemote,
@@ -130,6 +132,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   ) {
     throw lastValueFrom(computer.results);
   }
+
+  const { tabId } = useNotebookRoute();
 
   if (editor) {
     return (
