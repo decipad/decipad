@@ -38,7 +38,11 @@ const WAIT_BEFORE_CHECKING_RESULT = 3000;
 const hasValidResult = (computer: Computer, resultId: string): boolean => {
   const result = computer.getBlockIdResult(resultId);
 
-  return result != null && result.type === 'computer-result';
+  return (
+    result != null &&
+    result.type === 'computer-result' &&
+    result.result.type.kind !== 'pending'
+  );
 };
 
 type IntegrationProcessFunc = (
