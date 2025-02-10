@@ -9,7 +9,7 @@ import { singular } from '@decipad/language-units';
 import { columnToTable } from './columnToTable';
 import { treeToTable } from './treeToTable';
 import type { TRealm } from '../scopedRealm';
-import { N } from '@decipad/number';
+import { isDeciNumberInput, N } from '@decipad/number';
 
 const normalizeTarget = (target: string) => singular(target.toLowerCase());
 
@@ -47,6 +47,22 @@ export const coerceValue = async (
         const number = await val.getData();
         if (typeof number === 'string') {
           return new ValueTypes.NumberValue(N(number));
+        }
+        throw new RuntimeError(
+          `Don't know how to convert ${typeof val} value to ${target}`
+        );
+      }
+    );
+  }
+  if (target === 'string') {
+    return Dimension.automapValues(
+      realm.utils,
+      [sourceType],
+      [sourceValue],
+      async ([val]) => {
+        const n = await val.getData();
+        if (isDeciNumberInput(n)) {
+          return new ValueTypes.StringValue(n.toString());
         }
         throw new RuntimeError(
           `Don't know how to convert ${typeof val} value to ${target}`
