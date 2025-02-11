@@ -8,6 +8,7 @@ import {
 import { createNormalizer, normalizeElement } from './element-normalizer';
 import { ELEMENT_INTEGRATION, ELEMENT_PLOT } from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
+import { integrationColumnNameNormalizer } from './special';
 
 const editorMigrations = [
   createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),
@@ -16,6 +17,7 @@ const editorMigrations = [
 const editorNormalizers = [
   createNormalizer(ELEMENT_PLOT, normalizeElement(ELEMENT_PLOT)),
   createNormalizer(ELEMENT_INTEGRATION, normalizeElement(ELEMENT_INTEGRATION)),
+  createNormalizer(ELEMENT_INTEGRATION, integrationColumnNameNormalizer),
 ];
 
 export const genericEditorNormalizer = <
