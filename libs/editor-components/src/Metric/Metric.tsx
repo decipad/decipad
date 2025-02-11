@@ -11,10 +11,7 @@ import {
   useInsideLayoutContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import {
-  useComputer,
-  useEditElement,
-} from '@decipad/editor-hooks';
+import { useComputer, useEditElement } from '@decipad/editor-hooks';
 
 export const Metric: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_METRIC);
@@ -27,8 +24,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
   const mainResultId = element.id;
   const trendResultId = `${element.id}-trend`;
 
-  const mainResult =
-    computer.getBlockIdResult$.use(mainResultId)?.result;
+  const mainResult = computer.getBlockIdResult$.use(mainResultId)?.result;
 
   const trendResult = computer.getBlockIdResult$.use(trendResultId)?.result;
 
@@ -60,4 +56,4 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
       </UIMetric>
     </DraggableBlock>
   );
-}
+};

@@ -12,29 +12,63 @@ export const Metric: InteractiveLanguageElement = {
     assertElementType(element, ELEMENT_METRIC);
     const programs: Program[] = [];
 
-    const usedAggregation = element.aggregation != null ? flattenedAggregationTypes[element.aggregation] : undefined;
-    const usedComparisonAggregation = element.comparisonAggregation != null ? flattenedAggregationTypes[element.comparisonAggregation] : undefined;
+    const usedAggregation =
+      element.aggregation != null
+        ? flattenedAggregationTypes[element.aggregation]
+        : undefined;
+    const usedComparisonAggregation =
+      element.comparisonAggregation != null
+        ? flattenedAggregationTypes[element.comparisonAggregation]
+        : undefined;
 
     // What to do with sum: ''?
-    const usedAggregationExpression = usedAggregation?.expression(getExprRef(element.blockId), { sum: '' });
-    const usedComparisonAggregationExpression = usedComparisonAggregation?.expression(getExprRef(element.comparisonBlockId), { sum: '' });
+    const usedAggregationExpression = usedAggregation?.expression(
+      getExprRef(element.blockId),
+      { sum: '' }
+    );
+    const usedComparisonAggregationExpression =
+      usedComparisonAggregation?.expression(
+        getExprRef(element.comparisonBlockId),
+        { sum: '' }
+      );
 
-    const comparisonId = `${element.id}-comparison`
+    const comparisonId = `${element.id}-comparison`;
 
     if (usedAggregationExpression != null) {
-      programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), usedAggregationExpression));
+      programs.push(
+        parseElementAsVariableAssignment(
+          element.id,
+          getExprRef(element.id),
+          usedAggregationExpression
+        )
+      );
     }
 
     if (usedComparisonAggregationExpression != null) {
-      programs.push(parseElementAsVariableAssignment(comparisonId, getExprRef(comparisonId), usedComparisonAggregationExpression));
+      programs.push(
+        parseElementAsVariableAssignment(
+          comparisonId,
+          getExprRef(comparisonId),
+          usedComparisonAggregationExpression
+        )
+      );
     }
 
-    if (usedAggregationExpression != null && usedComparisonAggregationExpression != null) {
+    if (
+      usedAggregationExpression != null &&
+      usedComparisonAggregationExpression != null
+    ) {
       const trendId = `${element.id}-trend`;
 
-      programs.push(parseElementAsVariableAssignment(trendId, getExprRef(trendId), `trend([${usedAggregationExpression}, ${usedComparisonAggregationExpression}])`));
+      programs.push(
+        parseElementAsVariableAssignment(
+          trendId,
+          getExprRef(trendId),
+          `trend([${usedAggregationExpression}, ${usedComparisonAggregationExpression}])`
+        )
+      );
     }
 
-    return programs.flat()
-  }
+    return programs.flat();
+  },
 };

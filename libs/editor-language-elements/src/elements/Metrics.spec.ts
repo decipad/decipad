@@ -9,33 +9,36 @@ import { prettyPrintProgram } from 'libs/computer/src/testUtils';
 let computer = new Computer();
 const editor = createTestEditorController('id');
 
-const metricWidget = (element: MetricElement) => Metric.getParsedBlockFromElement!(editor, computer, element);
+const metricWidget = (element: MetricElement) =>
+  Metric.getParsedBlockFromElement!(editor, computer, element);
 
 beforeEach(() => {
   computer = new Computer();
-})
+});
 
 it('generates a simple aggregation', async () => {
   await computer.pushComputeDelta({
     program: {
-      upsert: [
-        getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')
-      ]
-    }
+      upsert: [getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')],
+    },
   });
 
   const aggregationType: AggregationIds = 'number:average';
 
-  expect(prettyPrintProgram(await metricWidget({
-    type: ELEMENT_METRIC,
-    id: 'id',
-    blockId: 'block_0',
-    caption: 'caption',
-    children: [{ text: '' }],
-    comparisonBlockId: 'comparison-id',
-    comparisonDescription: '',
-    aggregation: aggregationType,
-  }))).toMatchInlineSnapshot(`
+  expect(
+    prettyPrintProgram(
+      await metricWidget({
+        type: ELEMENT_METRIC,
+        id: 'id',
+        blockId: 'block_0',
+        caption: 'caption',
+        children: [{ text: '' }],
+        comparisonBlockId: 'comparison-id',
+        comparisonDescription: '',
+        aggregation: aggregationType,
+      })
+    )
+  ).toMatchInlineSnapshot(`
     [
       {
         "artificiallyDerivedFrom": undefined,
@@ -55,21 +58,23 @@ it('generates a simple aggregation', async () => {
 it('returns nothing if no aggregation is specified', async () => {
   await computer.pushComputeDelta({
     program: {
-      upsert: [
-        getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')
-      ]
-    }
+      upsert: [getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')],
+    },
   });
 
-  expect(prettyPrintProgram(await metricWidget({
-    type: ELEMENT_METRIC,
-    id: 'id',
-    blockId: 'block_0',
-    caption: 'caption',
-    children: [{ text: '' }],
-    comparisonBlockId: 'comparison-id',
-    comparisonDescription: '',
-  }))).toMatchInlineSnapshot(`[]`);
+  expect(
+    prettyPrintProgram(
+      await metricWidget({
+        type: ELEMENT_METRIC,
+        id: 'id',
+        blockId: 'block_0',
+        caption: 'caption',
+        children: [{ text: '' }],
+        comparisonBlockId: 'comparison-id',
+        comparisonDescription: '',
+      })
+    )
+  ).toMatchInlineSnapshot(`[]`);
 });
 
 it('generates the comparrison aggregation and trend', async () => {
@@ -78,28 +83,31 @@ it('generates the comparrison aggregation and trend', async () => {
       upsert: [
         getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_'),
         getIdentifiedBlock('B = [2, 3, 4]', 1, 'block_'),
-      ]
-    }
+      ],
+    },
   });
 
   const aggregationType: AggregationIds = 'number:average';
   const comparisonAggregationType: AggregationIds = 'number:min';
 
+  expect(
+    prettyPrintProgram(
+      await metricWidget({
+        type: ELEMENT_METRIC,
+        id: 'id',
 
-  expect(prettyPrintProgram(await metricWidget({
-    type: ELEMENT_METRIC,
-    id: 'id',
+        blockId: 'block_0',
+        comparisonBlockId: 'block_1',
 
-    blockId: 'block_0',
-    comparisonBlockId: 'block_1',
+        caption: 'caption',
+        children: [{ text: '' }],
+        comparisonDescription: '',
 
-    caption: 'caption',
-    children: [{ text: '' }],
-    comparisonDescription: '',
-
-    aggregation: aggregationType,
-    comparisonAggregation: comparisonAggregationType,
-  }))).toMatchInlineSnapshot(`
+        aggregation: aggregationType,
+        comparisonAggregation: comparisonAggregationType,
+      })
+    )
+  ).toMatchInlineSnapshot(`
     [
       {
         "artificiallyDerivedFrom": undefined,
