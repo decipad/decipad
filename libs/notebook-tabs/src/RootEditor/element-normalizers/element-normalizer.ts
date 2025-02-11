@@ -45,10 +45,10 @@ const ANY_AMOUNT = 'any-amount-value';
 
 type OptionalToNull<T> = T extends object
   ? {
-    [K in keyof T]-?: undefined extends T[K]
-    ? T[K] | Hacky
-    : OptionalToNull<T[K]>;
-  }
+      [K in keyof T]-?: undefined extends T[K]
+        ? T[K] | Hacky
+        : OptionalToNull<T[K]>;
+    }
   : T;
 
 type ElementKindToElementGenerator<T extends AnyElement = AnyElement> = {
@@ -60,102 +60,102 @@ type ElementKindToElement<T extends AnyElement = AnyElement> = {
 };
 
 export const elementKindsToDefaultsGenerator: Partial<ElementKindToElementGenerator> =
-{
-  [ELEMENT_DATA_TAB_CHILDREN]: () => {
-    return {
-      id: nanoid(),
-      type: ELEMENT_DATA_TAB_CHILDREN,
+  {
+    [ELEMENT_DATA_TAB_CHILDREN]: () => {
+      return {
+        id: nanoid(),
+        type: ELEMENT_DATA_TAB_CHILDREN,
 
-      isHidden: Hacky.Undefined,
-      endpointUrlSecretName: Hacky.Undefined,
+        isHidden: Hacky.Undefined,
+        endpointUrlSecretName: Hacky.Undefined,
 
-      children: [
-        {
-          id: nanoid(),
-          type: ELEMENT_STRUCTURED_VARNAME,
-          children: [{ text: '' }],
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_STRUCTURED_VARNAME,
+            children: [{ text: '' }],
 
-          isHidden: Hacky.Undefined,
-          endpointUrlSecretName: Hacky.Undefined,
-        },
-        {
-          id: nanoid(),
-          type: ELEMENT_CODE_LINE_V2_CODE,
-          children: [{ text: '' }],
+            isHidden: Hacky.Undefined,
+            endpointUrlSecretName: Hacky.Undefined,
+          },
+          {
+            id: nanoid(),
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            children: [{ text: '' }],
 
-          isHidden: Hacky.Undefined,
-          endpointUrlSecretName: Hacky.Undefined,
-        },
-      ],
-    };
-  },
-  [ELEMENT_PLOT]: () => {
-    return {
-      id: nanoid(),
-      type: ELEMENT_PLOT,
-      children: [{ text: '' }],
-      markType: 'line',
-      yColumnNames: [],
-      yColumnChartTypes: [],
-      orientation: 'vertical',
-      grid: false,
-      startFromZero: false,
-      mirrorYAxis: false,
-      flipTable: false,
-      groupByX: false,
-      showDataLabel: false,
-      size: 'medium',
-      barVariant: 'grouped',
-      lineVariant: 'area',
-      arcVariant: 'simple',
-      schema: 'jun-2024',
-      labelColumnName: Hacky.Undefined,
-      endpointUrlSecretName: Hacky.Undefined,
-      isHidden: Hacky.Undefined,
-      sizeColumnName: Hacky.Undefined,
-      sourceVarName: Hacky.Undefined,
-      xColumnName: Hacky.Undefined,
-      colorScheme: Hacky.Undefined,
-      yAxisLabel: Hacky.Undefined,
-      xAxisLabel: Hacky.Undefined,
-      title: Hacky.Undefined,
-    };
-  },
-  [ELEMENT_INTEGRATION]: () => {
-    return {
-      id: nanoid(),
-      type: ELEMENT_INTEGRATION,
-      filters: [],
-      endpointUrlSecretName: Hacky.Undefined,
-      isHidden: Hacky.Undefined,
-      hideResult: Hacky.Undefined,
-      typeMappings: {},
-      timeOfLastRun: Hacky.Undefined,
-      integrationType: {} as any, // Nested properties like this are hard to generally normalize.
-      isFirstRowHeader: false,
+            isHidden: Hacky.Undefined,
+            endpointUrlSecretName: Hacky.Undefined,
+          },
+        ],
+      };
+    },
+    [ELEMENT_PLOT]: () => {
+      return {
+        id: nanoid(),
+        type: ELEMENT_PLOT,
+        children: [{ text: '' }],
+        markType: 'line',
+        yColumnNames: [],
+        yColumnChartTypes: [],
+        orientation: 'vertical',
+        grid: false,
+        startFromZero: false,
+        mirrorYAxis: false,
+        flipTable: false,
+        groupByX: false,
+        showDataLabel: false,
+        size: 'medium',
+        barVariant: 'grouped',
+        lineVariant: 'area',
+        arcVariant: 'simple',
+        schema: 'jun-2024',
+        labelColumnName: Hacky.Undefined,
+        endpointUrlSecretName: Hacky.Undefined,
+        isHidden: Hacky.Undefined,
+        sizeColumnName: Hacky.Undefined,
+        sourceVarName: Hacky.Undefined,
+        xColumnName: Hacky.Undefined,
+        colorScheme: Hacky.Undefined,
+        yAxisLabel: Hacky.Undefined,
+        xAxisLabel: Hacky.Undefined,
+        title: Hacky.Undefined,
+      };
+    },
+    [ELEMENT_INTEGRATION]: () => {
+      return {
+        id: nanoid(),
+        type: ELEMENT_INTEGRATION,
+        filters: [],
+        endpointUrlSecretName: Hacky.Undefined,
+        isHidden: Hacky.Undefined,
+        hideResult: Hacky.Undefined,
+        typeMappings: {},
+        timeOfLastRun: Hacky.Undefined,
+        integrationType: {} as any, // Nested properties like this are hard to generally normalize.
+        isFirstRowHeader: false,
 
-      children: [
-        {
-          id: nanoid(),
-          type: ELEMENT_STRUCTURED_VARNAME,
-          children: [{ text: '' }],
-          isHidden: Hacky.Undefined,
-          endpointUrlSecretName: Hacky.Undefined,
-        },
-        {
-          id: nanoid(),
-          type: ELEMENT_TABLE_COLUMN_FORMULA,
-          children: [],
-          endpointUrlSecretName: Hacky.Undefined,
-          isHidden: Hacky.Undefined,
-          columnId: '',
-          varName: Hacky.Undefined,
-          [ANY_AMOUNT]: true,
-        },
-      ],
-    };
-  },
-};
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_STRUCTURED_VARNAME,
+            children: [{ text: '' }],
+            isHidden: Hacky.Undefined,
+            endpointUrlSecretName: Hacky.Undefined,
+          },
+          {
+            id: nanoid(),
+            type: ELEMENT_TABLE_COLUMN_FORMULA,
+            children: [],
+            endpointUrlSecretName: Hacky.Undefined,
+            isHidden: Hacky.Undefined,
+            columnId: '',
+            varName: Hacky.Undefined,
+            [ANY_AMOUNT]: true,
+          },
+        ],
+      };
+    },
+  };
 
 export const elementKindsToDefaults: Partial<ElementKindToElement> =
   Object.fromEntries(
