@@ -248,8 +248,6 @@ export class BlockProcessor {
         return;
       }
 
-      console.log('Push compute');
-
       const dirtyOnes = [...this.DirtyBlocksSet.values()];
       this.DirtyBlocksSet.clear();
 
@@ -408,6 +406,7 @@ async function setIntegrationsPending(
     },
     external: {
       upsert: blocks.reduce((prev, next) => {
+        // eslint-disable-next-line no-param-reassign
         prev[next.id] = {
           type: { kind: 'pending' },
           value: Unknown,
