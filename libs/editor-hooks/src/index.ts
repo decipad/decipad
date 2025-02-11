@@ -1,7 +1,6 @@
 export * from './useEditElement';
 export * from './useElementAbove';
 export * from './useEnsureValidVariableName';
-export * from './useExpressionResult';
 export * from './useGlobalParentNode';
 export * from './useMaterializedColumnResult';
 export * from './useMaterializedColumnResultValue';
