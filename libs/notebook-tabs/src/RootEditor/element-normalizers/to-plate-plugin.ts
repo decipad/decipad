@@ -1,29 +1,39 @@
-import { PlatePlugin, TEditor, TNode, TNodeEntry, hasNode } from '@udecode/plate-common';
-import { createNormalizer, normalizeElement } from './element-normalizer';
 import {
-  ELEMENT_INTEGRATION,
-  ELEMENT_PLOT,
-  MyPlatePlugin,
-} from '@decipad/editor-types';
+  PlatePlugin,
+  TEditor,
+  TNode,
+  TNodeEntry,
+  hasNode,
+} from '@udecode/plate-common';
+import { createNormalizer, normalizeElement } from './element-normalizer';
+import { ELEMENT_INTEGRATION, ELEMENT_PLOT } from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
 
-const editorMigrations = [createNormalizer(ELEMENT_INTEGRATION, migrateIntegration)];
+const editorMigrations = [
+  createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),
+];
 
 const editorNormalizers = [
   createNormalizer(ELEMENT_PLOT, normalizeElement(ELEMENT_PLOT)),
-  createNormalizer(
-    ELEMENT_INTEGRATION,
-    normalizeElement(ELEMENT_INTEGRATION)
-  ),
+  createNormalizer(ELEMENT_INTEGRATION, normalizeElement(ELEMENT_INTEGRATION)),
 ];
 
-export const genericEditorNormalizer = <T extends TEditor = TEditor, N extends TNode = TNode>(name: string, normalizers: Array<(editor: T) => (entry: TNodeEntry<N>) => boolean>): PlatePlugin => ({
+export const genericEditorNormalizer = <
+  T extends TEditor = TEditor,
+  N extends TNode = TNode
+>(
+  name: string,
+  normalizers: Array<(_editor: T) => (_entry: TNodeEntry<N>) => boolean>
+): PlatePlugin => ({
   key: name,
   withOverrides: (editor) => {
     const { normalizeNode } = editor;
 
-    const normalizersWithEditor = normalizers.map(normalizer => normalizer(editor as T));
+    const normalizersWithEditor = normalizers.map((normalizer) =>
+      normalizer(editor as T)
+    );
 
+    // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {
       const [, path] = entry;
 
@@ -34,7 +44,7 @@ export const genericEditorNormalizer = <T extends TEditor = TEditor, N extends T
       }
 
       for (const normalizer of normalizersWithEditor) {
-        const op = normalizer(entry);
+        const op = normalizer(entry as any);
 
         if (op) {
           // Do not continue trying to normalize, since we have not normalized something.
@@ -43,14 +53,13 @@ export const genericEditorNormalizer = <T extends TEditor = TEditor, N extends T
       }
 
       return normalizeNode(entry);
-    }
+    };
 
     return editor;
-  }
-})
+  },
+});
 
-
-export const generalEditorNormalizers = genericEditorNormalizer('GENERAL_EDITOR_NORMALIZERS', [
-  ...editorMigrations,
-  ...editorNormalizers,
-]);
+export const generalEditorNormalizers = genericEditorNormalizer(
+  'GENERAL_EDITOR_NORMALIZERS',
+  [...editorMigrations, ...editorNormalizers]
+);
