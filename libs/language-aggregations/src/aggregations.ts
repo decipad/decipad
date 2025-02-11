@@ -24,7 +24,7 @@ const getResultTypeNumber = (): SerializedType => ({
   unit: null,
 });
 
-const aggregationTypes = {
+export const aggregationTypes = {
   boolean: [
     {
       id: 'boolean:count-true',
@@ -185,6 +185,12 @@ const aggregationTypes = {
     },
   ] as const satisfies readonly AggregationType[],
 } as const;
+
+export const flattenedAggregationTypes = Object.values(aggregationTypes).flat().reduce((prev, next) => {
+  prev[next.id] = next;
+
+  return prev;
+}, {} as Record<string, AggregationType>);
 
 export type AggregationIds =
   typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];
