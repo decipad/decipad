@@ -32,7 +32,7 @@ it('generates a simple aggregation', async () => {
     blockId: 'block_0',
     caption: 'caption',
     children: [{ text: '' }],
-    comparisonBlockId: '',
+    comparisonBlockId: 'comparison-id',
     comparisonDescription: '',
     aggregation: aggregationType,
   }))).toMatchInlineSnapshot(`
@@ -48,11 +48,67 @@ it('generates a simple aggregation', async () => {
         "isArtificial": undefined,
         "type": "identified-block",
       },
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id_comparison)
+        (ref exprRef_comparison_id)))",
+        "definesVariable": "exprRef_id_comparison",
+        "id": "id-comparison",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
     ]
   `);
 });
 
-it('generates the comparrison aggregation', async () => {
+it('acts as a reference if no aggregation is present', async () => {
+  await computer.pushComputeDelta({
+    program: {
+      upsert: [
+        getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')
+      ]
+    }
+  });
+
+  expect(prettyPrintProgram(await metricWidget({
+    type: ELEMENT_METRIC,
+    id: 'id',
+    blockId: 'block_0',
+    caption: 'caption',
+    children: [{ text: '' }],
+    comparisonBlockId: 'comparison-id',
+    comparisonDescription: '',
+  }))).toMatchInlineSnapshot(`
+    [
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id)
+        (ref exprRef_block_0)))",
+        "definesVariable": "exprRef_id",
+        "id": "id",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id_comparison)
+        (ref exprRef_comparison_id)))",
+        "definesVariable": "exprRef_id_comparison",
+        "id": "id-comparison",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
+    ]
+  `);
+});
+
+it('generates the comparrison aggregation and trend', async () => {
   await computer.pushComputeDelta({
     program: {
       upsert: [
@@ -82,19 +138,6 @@ it('generates the comparrison aggregation', async () => {
   }))).toMatchInlineSnapshot(`
     [
       {
-        "artificiallyDerivedFrom": [
-          "id",
-        ],
-        "block": "(block
-      (assign
-        (def exprRef_id_comparison)
-        (min (ref block_1))))",
-        "definesVariable": "exprRef_id_comparison",
-        "id": "id-comparison",
-        "isArtificial": true,
-        "type": "identified-block",
-      },
-      {
         "artificiallyDerivedFrom": undefined,
         "block": "(block
       (assign
@@ -102,6 +145,28 @@ it('generates the comparrison aggregation', async () => {
         (average (ref block_0))))",
         "definesVariable": "exprRef_id",
         "id": "id",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id_comparison)
+        (min (ref block_1))))",
+        "definesVariable": "exprRef_id_comparison",
+        "id": "id-comparison",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id_trend)
+        (trend (column (average (ref block_0)) (min (ref block_1))))))",
+        "definesVariable": "exprRef_id_trend",
+        "id": "id-trend",
         "isArtificial": undefined,
         "type": "identified-block",
       },

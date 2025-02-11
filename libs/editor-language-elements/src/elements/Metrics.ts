@@ -12,11 +12,6 @@ export const Metric: InteractiveLanguageElement = {
   getParsedBlockFromElement: (_editor, computer, element) => {
     assertElementType(element, ELEMENT_METRIC);
 
-    if (element.aggregation == null) {
-      // TODO: what should we return here?
-      return [];
-    }
-
     const result = computer.getBlockIdResult(element.blockId);
     if (result == null || result.type === 'identified-error') {
       // TODO: We should probably error out here.
@@ -33,12 +28,6 @@ export const Metric: InteractiveLanguageElement = {
 
     const aggregations = availableAggregations(columnResult.type.cellType);
     const usedAggregation = aggregations.find(a => a.id === element.aggregation)
-
-    if (usedAggregation == null) {
-      // Should error out as well.
-      // Although this is unlikely to happen. And would be normalized away.
-      return [];
-    }
 
     let usedComparisonAggregation: AggregationType | undefined;
     upper: if (element.comparisonAggregation != null) {
@@ -59,13 +48,18 @@ export const Metric: InteractiveLanguageElement = {
     const programs: Program[] = [];
 
     // What to do with sum: ''?
+    const usedAggregationExpression = usedAggregation?.expression(element.blockId, { sum: '' });
+    const usedComparisonAggregationExpression = usedComparisonAggregation?.expression(element.comparisonBlockId, { sum: '' });
 
-    if (usedComparisonAggregation != null) {
-      programs.push(parseElementAsVariableAssignment(`${element.id}-comparison`, getExprRef(`${element.id}-comparison`), usedComparisonAggregation.expression(element.comparisonBlockId, { sum: '' }), true, [element.id]));
-    }
+    const comparisonId = `${element.id}-comparison`
 
-    if (usedAggregation != null) {
-      programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), usedAggregation.expression(element.blockId, { sum: '' })));
+    programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), usedAggregationExpression ?? getExprRef(element.blockId)));
+    programs.push(parseElementAsVariableAssignment(comparisonId, getExprRef(comparisonId), usedComparisonAggregationExpression ?? getExprRef(element.comparisonBlockId)));
+
+    if (usedAggregationExpression != null && usedComparisonAggregationExpression != null) {
+      const trendId = `${element.id}-trend`;
+
+      programs.push(parseElementAsVariableAssignment(trendId, getExprRef(trendId), `trend([${usedAggregationExpression}, ${usedComparisonAggregationExpression}])`));
     }
 
     return programs.flat()
