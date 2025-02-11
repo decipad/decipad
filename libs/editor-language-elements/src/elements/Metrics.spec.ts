@@ -42,7 +42,7 @@ it('generates a simple aggregation', async () => {
         "block": "(block
       (assign
         (def exprRef_id)
-        (average (ref block_0))))",
+        (avg (ref block_0))))",
         "definesVariable": "exprRef_id",
         "id": "id",
         "isArtificial": undefined,
@@ -142,7 +142,7 @@ it('generates the comparrison aggregation and trend', async () => {
         "block": "(block
       (assign
         (def exprRef_id)
-        (average (ref block_0))))",
+        (avg (ref block_0))))",
         "definesVariable": "exprRef_id",
         "id": "id",
         "isArtificial": undefined,
@@ -164,7 +164,7 @@ it('generates the comparrison aggregation and trend', async () => {
         "block": "(block
       (assign
         (def exprRef_id_trend)
-        (trend (column (average (ref block_0)) (min (ref block_1))))))",
+        (trend (column (avg (ref block_0)) (min (ref block_1))))))",
         "definesVariable": "exprRef_id_trend",
         "id": "id-trend",
         "isArtificial": undefined,
