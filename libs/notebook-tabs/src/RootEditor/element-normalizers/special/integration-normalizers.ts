@@ -33,7 +33,7 @@ export const integrationColumnNameNormalizer: Normalizer<IntegrationTypes.Integr
     if (columnNames.has(formula.varName!)) {
       return {
         type: 'set_node',
-        path: [...path, index],
+        path: [...path, index + 1],
         properties: omit(formula, 'children'),
         newProperties: { ...omit(formula, 'children'), varName: getUniqueName(getAllFormulaNames(formulas)) }
       }
