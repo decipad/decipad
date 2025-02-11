@@ -17,6 +17,7 @@ const pulseStyle = css({
 type ConditionalResultProps = {
   kind: 'pending' | 'type-error' | string;
   children: React.ReactNode;
+  alwaysRenderedChildren?: React.ReactNode;
 } & React.HTMLAttributes<HTMLDivElement> &
   React.HTMLAttributes<HTMLSpanElement>;
 
@@ -25,6 +26,7 @@ type ConditionalResultProps = {
 export const ConditionalResult: React.FC<ConditionalResultProps> = ({
   kind,
   children,
+  alwaysRenderedChildren,
   ...props
 }) => {
   // We use a ref to store the last "good" (i.e. non-loading) children.
@@ -46,6 +48,7 @@ export const ConditionalResult: React.FC<ConditionalResultProps> = ({
       return (
         <div css={pulseStyle} {...props}>
           {lastGoodChildrenRef.current}
+          {alwaysRenderedChildren}
         </div>
       );
     }
@@ -55,6 +58,7 @@ export const ConditionalResult: React.FC<ConditionalResultProps> = ({
         <span>&nbsp;</span>
         <Loading style={{ display: 'inline-block' }} width={16} height={16} />
         <span>&nbsp;</span>
+        {alwaysRenderedChildren}
       </span>
     );
   }
