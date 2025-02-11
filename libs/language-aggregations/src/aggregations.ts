@@ -186,11 +186,14 @@ export const aggregationTypes = {
   ] as const satisfies readonly AggregationType[],
 } as const;
 
-export const flattenedAggregationTypes = Object.values(aggregationTypes).flat().reduce((prev, next) => {
-  prev[next.id] = next;
+export const flattenedAggregationTypes = Object.values(aggregationTypes)
+  .flat()
+  .reduce((prev, next) => {
+    // eslint-disable-next-line no-param-reassign
+    prev[next.id] = next;
 
-  return prev;
-}, {} as Record<string, AggregationType>);
+    return prev;
+  }, {} as Record<string, AggregationType>);
 
 export type AggregationIds =
   typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];

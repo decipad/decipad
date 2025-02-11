@@ -130,7 +130,7 @@ export const prettyPrintProgramBlock = (block: ProgramBlock) => {
 export function getIdentifiedBlock(
   source: string,
   i = 0,
-  prefix = 'block-',
+  prefix = 'block-'
 ): IdentifiedBlock | IdentifiedError {
   const id = `${prefix}${i}`;
   const { solution: block, error } = parseBlock(source);
