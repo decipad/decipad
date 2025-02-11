@@ -248,8 +248,6 @@ export class BlockProcessor {
         return;
       }
 
-      console.log('Push compute');
-
       const dirtyOnes = [...this.DirtyBlocksSet.values()];
       this.DirtyBlocksSet.clear();
 
