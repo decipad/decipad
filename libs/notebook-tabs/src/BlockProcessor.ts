@@ -406,6 +406,7 @@ async function setIntegrationsPending(
     },
     external: {
       upsert: blocks.reduce((prev, next) => {
+        // eslint-disable-next-line no-param-reassign
         prev[next.id] = {
           type: { kind: 'pending' },
           value: Unknown,
