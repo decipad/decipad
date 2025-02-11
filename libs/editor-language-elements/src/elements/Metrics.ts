@@ -10,15 +10,14 @@ export const Metric: InteractiveLanguageElement = {
   type: ELEMENT_METRIC,
   getParsedBlockFromElement: (_editor, _computer, element) => {
     assertElementType(element, ELEMENT_METRIC);
-
     const programs: Program[] = [];
 
     const usedAggregation = element.aggregation != null ? flattenedAggregationTypes[element.aggregation] : undefined;
     const usedComparisonAggregation = element.comparisonAggregation != null ? flattenedAggregationTypes[element.comparisonAggregation] : undefined;
 
     // What to do with sum: ''?
-    const usedAggregationExpression = usedAggregation?.expression(element.blockId, { sum: '' });
-    const usedComparisonAggregationExpression = usedComparisonAggregation?.expression(element.comparisonBlockId, { sum: '' });
+    const usedAggregationExpression = usedAggregation?.expression(getExprRef(element.blockId), { sum: '' });
+    const usedComparisonAggregationExpression = usedComparisonAggregation?.expression(getExprRef(element.comparisonBlockId), { sum: '' });
 
     const comparisonId = `${element.id}-comparison`
 

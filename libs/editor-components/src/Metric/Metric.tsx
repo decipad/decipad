@@ -4,7 +4,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { ConditionalResult, Metric as UIMetric } from '@decipad/ui';
+import { Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
 import {
   useEditorStylesContext,
@@ -44,25 +44,20 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
       element={element}
       slateAttributes={attributes}
     >
-      <ConditionalResult
-        kind={mainResult?.type.kind ?? trendResult?.type.kind ?? 'pending'}
-        alwaysRenderedChildren={<div style={{ display: 'none' }}>{children}</div>}
+      <UIMetric
+        readOnly={readOnly}
+        caption={element.caption}
+        mainResult={mainResult ?? undefined}
+        trendResult={trendResult ?? undefined}
+        comparisonDescription={element.comparisonDescription}
+        formatting={element.formatting}
+        color={color as AvailableSwatchColor}
+        maxWidth={!insideLayout}
+        fullHeight={insideLayout}
+        onClickEdit={onEdit}
       >
-        <UIMetric
-          readOnly={readOnly}
-          caption={element.caption}
-          mainResult={mainResult ?? undefined}
-          trendResult={trendResult ?? undefined}
-          comparisonDescription={element.comparisonDescription}
-          formatting={element.formatting}
-          color={color as AvailableSwatchColor}
-          maxWidth={!insideLayout}
-          fullHeight={insideLayout}
-          onClickEdit={onEdit}
-        >
-          {children}
-        </UIMetric>
-      </ConditionalResult>
+        {children}
+      </UIMetric>
     </DraggableBlock>
   );
 }
