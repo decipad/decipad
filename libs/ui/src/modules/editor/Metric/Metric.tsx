@@ -139,7 +139,7 @@ export const Metric = ({
         {mainResult?.type.kind !== 'type-error' && mainResult ? (
           <CodeResult {...mainResult} formatting={formatting} />
         ) : (
-          '0'
+          '-'
         )}
       </div>
       {/* TODO: Handle case error case */}

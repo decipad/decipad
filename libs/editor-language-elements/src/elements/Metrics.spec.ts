@@ -48,22 +48,11 @@ it('generates a simple aggregation', async () => {
         "isArtificial": undefined,
         "type": "identified-block",
       },
-      {
-        "artificiallyDerivedFrom": undefined,
-        "block": "(block
-      (assign
-        (def exprRef_id_comparison)
-        (ref exprRef_comparison_id)))",
-        "definesVariable": "exprRef_id_comparison",
-        "id": "id-comparison",
-        "isArtificial": undefined,
-        "type": "identified-block",
-      },
     ]
   `);
 });
 
-it('acts as a reference if no aggregation is present', async () => {
+it('returns nothing if no aggregation is specified', async () => {
   await computer.pushComputeDelta({
     program: {
       upsert: [
@@ -80,32 +69,7 @@ it('acts as a reference if no aggregation is present', async () => {
     children: [{ text: '' }],
     comparisonBlockId: 'comparison-id',
     comparisonDescription: '',
-  }))).toMatchInlineSnapshot(`
-    [
-      {
-        "artificiallyDerivedFrom": undefined,
-        "block": "(block
-      (assign
-        (def exprRef_id)
-        (ref exprRef_block_0)))",
-        "definesVariable": "exprRef_id",
-        "id": "id",
-        "isArtificial": undefined,
-        "type": "identified-block",
-      },
-      {
-        "artificiallyDerivedFrom": undefined,
-        "block": "(block
-      (assign
-        (def exprRef_id_comparison)
-        (ref exprRef_comparison_id)))",
-        "definesVariable": "exprRef_id_comparison",
-        "id": "id-comparison",
-        "isArtificial": undefined,
-        "type": "identified-block",
-      },
-    ]
-  `);
+  }))).toMatchInlineSnapshot(`[]`);
 });
 
 it('generates the comparrison aggregation and trend', async () => {

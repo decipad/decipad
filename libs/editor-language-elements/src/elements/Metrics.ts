@@ -21,8 +21,13 @@ export const Metric: InteractiveLanguageElement = {
 
     const comparisonId = `${element.id}-comparison`
 
-    programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), usedAggregationExpression ?? getExprRef(element.blockId)));
-    programs.push(parseElementAsVariableAssignment(comparisonId, getExprRef(comparisonId), usedComparisonAggregationExpression ?? getExprRef(element.comparisonBlockId)));
+    if (usedAggregationExpression != null) {
+      programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), usedAggregationExpression));
+    }
+
+    if (usedComparisonAggregationExpression != null) {
+      programs.push(parseElementAsVariableAssignment(comparisonId, getExprRef(comparisonId), usedComparisonAggregationExpression));
+    }
 
     if (usedAggregationExpression != null && usedComparisonAggregationExpression != null) {
       const trendId = `${element.id}-trend`;
