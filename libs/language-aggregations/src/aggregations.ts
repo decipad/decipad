@@ -193,7 +193,9 @@ export const flattenedAggregationTypes = Object.values(aggregationTypes)
     prev[next.id] = next;
 
     return prev;
-  }, {} as Record<string, AggregationType>);
+  }, {} as Record<AggregationIds, AggregationType>);
+
+export const allAggregationIds = Object.keys(flattenedAggregationTypes);
 
 export type AggregationIds =
   typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];
