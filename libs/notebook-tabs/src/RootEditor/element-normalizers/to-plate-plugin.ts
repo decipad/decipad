@@ -6,7 +6,11 @@ import {
   hasNode,
 } from '@udecode/plate-common';
 import { createNormalizer, normalizeElement } from './element-normalizer';
-import { ELEMENT_INTEGRATION, ELEMENT_METRIC, ELEMENT_PLOT } from '@decipad/editor-types';
+import {
+  ELEMENT_INTEGRATION,
+  ELEMENT_METRIC,
+  ELEMENT_PLOT,
+} from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
 import { integrationColumnNameNormalizer, metricNormalizer } from './special';
 

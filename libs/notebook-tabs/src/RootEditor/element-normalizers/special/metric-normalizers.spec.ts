@@ -6,17 +6,22 @@ import { createNormalizer } from '../element-normalizer';
 import { createPlateEditor } from '@udecode/plate-common';
 
 it('removes incorrect aggregations', () => {
-  expect(metricNormalizer([{
-    type: ELEMENT_METRIC,
-    id: 'id',
-    blockId: '',
-    comparisonBlockId: '',
-    caption: '',
-    comparisonDescription: '',
-    children: [{ text: '' }],
+  expect(
+    metricNormalizer([
+      {
+        type: ELEMENT_METRIC,
+        id: 'id',
+        blockId: '',
+        comparisonBlockId: '',
+        caption: '',
+        comparisonDescription: '',
+        children: [{ text: '' }],
 
-    aggregation: 'not a valid aggregation',
-  }, [0]])).toMatchInlineSnapshot(`
+        aggregation: 'not a valid aggregation',
+      },
+      [0],
+    ])
+  ).toMatchInlineSnapshot(`
     {
       "newProperties": {},
       "path": [
@@ -31,17 +36,22 @@ it('removes incorrect aggregations', () => {
 });
 
 it('removes incorrect comparison aggregation', () => {
-  expect(metricNormalizer([{
-    type: ELEMENT_METRIC,
-    id: 'id',
-    blockId: '',
-    comparisonBlockId: '',
-    caption: '',
-    comparisonDescription: '',
-    children: [{ text: '' }],
+  expect(
+    metricNormalizer([
+      {
+        type: ELEMENT_METRIC,
+        id: 'id',
+        blockId: '',
+        comparisonBlockId: '',
+        caption: '',
+        comparisonDescription: '',
+        children: [{ text: '' }],
 
-    comparisonAggregation: 'not a valid aggregation',
-  }, [0]])).toMatchInlineSnapshot(`
+        comparisonAggregation: 'not a valid aggregation',
+      },
+      [0],
+    ])
+  ).toMatchInlineSnapshot(`
     {
       "newProperties": {},
       "path": [
