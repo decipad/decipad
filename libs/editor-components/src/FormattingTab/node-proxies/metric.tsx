@@ -178,7 +178,7 @@ const MetricValueField = ({
             property={aggregationIdProperty}
             onChange={onSetAggregationId}
             options={aggregationOptions.map(({ id }) => id)}
-            labelForValue={(id) => getAggregationShortName(id) ?? ''}
+            labelForValue={(id) => getAggregationShortName(id) ?? 'Select'}
           />
         </div>
       )}
@@ -212,7 +212,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
   const aggregationIdProperty = mapProperty(
     properties.aggregation,
-    () => safeAggregationId!
+    () => safeAggregationId ?? 'Select'
   );
 
   const comparable = resultType?.kind === 'number';
@@ -229,7 +229,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
   const comparisonAggregationIdProperty = mapProperty(
     properties.comparisonAggregation,
-    () => safeComparisonAggregationId!
+    () => safeComparisonAggregationId ?? 'Select'
   );
 
   return (
