@@ -6,9 +6,9 @@ import {
   hasNode,
 } from '@udecode/plate-common';
 import { createNormalizer, normalizeElement } from './element-normalizer';
-import { ELEMENT_INTEGRATION, ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION, ELEMENT_METRIC, ELEMENT_PLOT } from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
-import { integrationColumnNameNormalizer } from './special';
+import { integrationColumnNameNormalizer, metricNormalizer } from './special';
 
 const editorMigrations = [
   createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),
@@ -18,6 +18,7 @@ const editorNormalizers = [
   createNormalizer(ELEMENT_PLOT, normalizeElement(ELEMENT_PLOT)),
   createNormalizer(ELEMENT_INTEGRATION, normalizeElement(ELEMENT_INTEGRATION)),
   createNormalizer(ELEMENT_INTEGRATION, integrationColumnNameNormalizer),
+  createNormalizer(ELEMENT_METRIC, metricNormalizer),
 ];
 
 export const genericEditorNormalizer = <
