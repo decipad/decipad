@@ -31,7 +31,10 @@ export class CSVRunner extends Runner<T, O> {
     return [];
   }
 
-  protected fetchData(_computer: Computer, abortController?: AbortController): Promise<Uint8Array> {
+  protected fetchData(
+    _computer: Computer,
+    abortController?: AbortController
+  ): Promise<Uint8Array> {
     const options = this.assertedOptions();
     return fetch(options.runner.csvUrl, { signal: abortController?.signal })
       .then((res) => res.arrayBuffer())

@@ -9,7 +9,7 @@ import { filterExpression } from '@decipad/editor-language-elements';
 import { Filter, SimpleTableCellType } from '@decipad/editor-types';
 import { astNode, hydrateType } from '@decipad/remote-computer';
 import { Unknown } from '@decipad/language-interfaces';
-import { assert, timeout } from '@decipad/utils';
+import { assert } from '@decipad/utils';
 import type { JSONSchema7 as JSONSchema } from 'json-schema';
 import type {
   IntegrationTypes,
@@ -200,7 +200,10 @@ export abstract class Runner<
     return this._types;
   }
 
-  protected abstract fetchData(computer: Computer, abortController?: AbortController): Promise<Uint8Array>;
+  protected abstract fetchData(
+    computer: Computer,
+    abortController?: AbortController
+  ): Promise<Uint8Array>;
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
@@ -214,7 +217,10 @@ export abstract class Runner<
     return this.type as ComputeBackendImporter['type'];
   }
 
-  public async import(computer: Computer, abortController?: AbortController): Promise<string> {
+  public async import(
+    computer: Computer,
+    abortController?: AbortController
+  ): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
 

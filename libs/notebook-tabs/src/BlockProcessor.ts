@@ -72,18 +72,24 @@ export class BlockProcessor {
       computer
     );
 
-    const pushIntegrationsWithAbort = withAbortController(pushIntegrationsAndFormulas);
+    const pushIntegrationsWithAbort = withAbortController(
+      pushIntegrationsAndFormulas
+    );
 
-    const pushIntegrationWithBlock = (block: IntegrationTypes.IntegrationBlock) => {
-      pushIntegrationsWithAbort(notebookId, computer, block).catch(() => { /* Do nothing. We aborted the request. */ });
-    }
+    const pushIntegrationWithBlock = (
+      block: IntegrationTypes.IntegrationBlock
+    ) => {
+      pushIntegrationsWithAbort(notebookId, computer, block).catch(() => {
+        /* Do nothing. We aborted the request. */
+      });
+    };
 
     const sideEffectsUpsertFunc = withControllerSideEffects(
       rootEditor as EditorController,
       withComputerCacheIntegration(
         notebookId,
         computer,
-        pushIntegrationsWithAbort,
+        pushIntegrationsWithAbort
       )
     );
 
@@ -96,7 +102,6 @@ export class BlockProcessor {
         getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
         upsertIntegration: pushIntegrationWithBlock,
       });
-
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
       insertIntegration: (block) => {
