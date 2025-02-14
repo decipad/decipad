@@ -186,6 +186,9 @@ export const aggregationTypes = {
   ] as const satisfies readonly AggregationType[],
 } as const;
 
+export type AggregationIds =
+  typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];
+
 export const flattenedAggregationTypes = Object.values(aggregationTypes)
   .flat()
   .reduce((prev, next) => {
@@ -196,9 +199,6 @@ export const flattenedAggregationTypes = Object.values(aggregationTypes)
   }, {} as Record<AggregationIds, AggregationType>);
 
 export const allAggregationIds = Object.keys(flattenedAggregationTypes);
-
-export type AggregationIds =
-  typeof aggregationTypes[keyof typeof aggregationTypes][number]['id'];
 
 const typeById = once(() => {
   const types: { [id: string]: AggregationType } = {};

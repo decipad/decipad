@@ -14,11 +14,15 @@ export const Metric: InteractiveLanguageElement = {
 
     const usedAggregation =
       element.aggregation != null
-        ? flattenedAggregationTypes[element.aggregation]
+        ? flattenedAggregationTypes[
+            element.aggregation as keyof typeof flattenedAggregationTypes
+          ]
         : undefined;
     const usedComparisonAggregation =
       element.comparisonAggregation != null
-        ? flattenedAggregationTypes[element.comparisonAggregation]
+        ? flattenedAggregationTypes[
+            element.comparisonAggregation as keyof typeof flattenedAggregationTypes
+          ]
         : undefined;
 
     // What to do with sum: ''?
