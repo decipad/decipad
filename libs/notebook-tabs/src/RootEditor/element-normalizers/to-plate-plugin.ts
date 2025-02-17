@@ -1,4 +1,3 @@
-import { TNode } from '@udecode/plate-common';
 import { createNormalizer, normalizeElement } from './element-normalizer';
 import {
   ELEMENT_INTEGRATION,
@@ -25,10 +24,7 @@ const editorNormalizers = [
   createNormalizer(ELEMENT_METRIC, metricNormalizer),
 ];
 
-export const genericEditorNormalizer = <
-  T extends TEditor = TEditor,
-  N extends TNode = TNode
->(
+export const genericEditorNormalizer = <T extends TEditor = TEditor>(
   name: string,
   normalizers: Array<(_editor: T) => (_entry: TNodeEntry<any>) => boolean>
 ): PlatePlugin => ({
