@@ -53,16 +53,23 @@ get /api/ws
 get /api/import/url
 get /api/clear
 any /api/notebook/:action
-any /api/datalakes/*
 
 # AI endpoints
-any /api/ai/*
+any /api/ai/generate-sql
+any /api/ai/rewrite-paragraph
+any /api/ai/generate-fetch-js
+any /api/ai/complete-column
+post /api/ai/feedback
+post /api/ai/names/:padid
 
 # Feature Feedback
 post /api/feature/feedback
 
 # Image endpoints
-any /api/image/*
+any /api/image/generate
+any /api/image/gif
+any /api/image/stock
+any /api/image/unsplash/tracking
 
 # Server-side rendering
 # get /n/:notebookid
@@ -330,12 +337,6 @@ resourceusages
 resourceusagehistory
   id *String
 
-# Composite key: /workspaces/:workspace_id
-datalakes
-  id *String
-  createdAt Number
-  state String
-
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -553,8 +554,8 @@ volumeSize 50
 @plugins
 s3
 custom-domain
-# nasa-gcn/architect-plugin-search
-# nasa-gcn/architect-functions-search
+nasa-gcn/architect-plugin-search
+nasa-gcn/architect-functions-search
 
 @aws
 region eu-west-2
