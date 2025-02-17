@@ -281,6 +281,7 @@ export abstract class Runner<
         upsert: {
           [this._id]: emptyTable,
           ...previousColumns.reduce((prev, next) => {
+            // eslint-disable-next-line no-param-reassign
             prev[next.blockId!] = {
               type: { kind: 'pending' },
               value: Unknown,
