@@ -51,47 +51,45 @@ type IntegrationProcessFunc = (
   block: IntegrationTypes.IntegrationBlock
 ) => Promise<void>;
 
-export const pushIntegrationsAndFormulas: IntegrationProcessFunc = (
-  ...props
-) => {
-  return pushIntegration(...props).then(() =>
-    pushIntegrationFormulas(...props)
-  );
-};
+export const pushIntegrationsAndFormulas =
+  (abortController?: AbortController): IntegrationProcessFunc =>
+  (...props) => {
+    return pushIntegration(abortController)(...props).then(() =>
+      pushIntegrationFormulas(...props)
+    );
+  };
 
-export const pushIntegration: IntegrationProcessFunc = async (
-  notebookId,
-  computer,
-  block
-) => {
-  const variableName = getNodeString(block.children[0]);
-  const { id, typeMappings, filters } = block;
+export const pushIntegration =
+  (abortController?: AbortController): IntegrationProcessFunc =>
+  async (notebookId, computer, block) => {
+    const variableName = getNodeString(block.children[0]);
+    const { id, typeMappings, filters } = block;
 
-  const hydratedFilters = (filters ?? []).map((f): Filter => {
-    if (f.type === 'number') {
-      return { ...f, value: new DeciNumber(f.value) };
-    }
-    return f;
-  });
+    const hydratedFilters = (filters ?? []).map((f): Filter => {
+      if (f.type === 'number') {
+        return { ...f, value: new DeciNumber(f.value) };
+      }
+      return f;
+    });
 
-  const runner = getRunner({
-    id,
-    computer,
-    notebookId,
-    integration: block,
-    integrationType: undefined,
-    name: variableName,
-    types: typeMappings,
-    filters: hydratedFilters,
-  });
+    const runner = getRunner({
+      id,
+      computer,
+      notebookId,
+      integration: block,
+      integrationType: undefined,
+      name: variableName,
+      types: typeMappings,
+      filters: hydratedFilters,
+    });
 
-  await runner.import(computer).catch((err) => {
-    console.error('error importing:', err);
-    // TODO: error handling in the runner
-    throw err;
-  });
-  runner.clean();
-};
+    await runner.import(computer, abortController).catch((err) => {
+      console.error('error importing:', err);
+      // TODO: error handling in the runner
+      throw err;
+    });
+    runner.clean();
+  };
 
 const pushFormulas = async (
   computer: Computer,
@@ -165,7 +163,7 @@ export const renameResultInComputer =
     ) {
       // Try to push the result again if we have an error.
       // Or if we have a simple result (like a single value, or column).
-      await pushIntegration(notebookId, computer, block);
+      await pushIntegration()(notebookId, computer, block);
       return;
     }
 

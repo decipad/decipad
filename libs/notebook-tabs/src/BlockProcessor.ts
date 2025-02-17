@@ -37,6 +37,7 @@ import { EditorController } from './EditorController';
 import { handleQueryParamsChanges } from './params/handleQueryParamsChanges';
 import { astNode } from '@decipad/remote-computer';
 import { Result, Unknown } from '@decipad/language-interfaces';
+import { withAbortController } from '@decipad/utils';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -71,12 +72,24 @@ export class BlockProcessor {
       computer
     );
 
+    const pushIntegrationsWithAbort = withAbortController(
+      pushIntegrationsAndFormulas
+    );
+
+    const pushIntegrationWithBlock = (
+      block: IntegrationTypes.IntegrationBlock
+    ) => {
+      pushIntegrationsWithAbort(notebookId, computer, block).catch(() => {
+        /* Do nothing. We aborted the request. */
+      });
+    };
+
     const sideEffectsUpsertFunc = withControllerSideEffects(
       rootEditor as EditorController,
       withComputerCacheIntegration(
         notebookId,
         computer,
-        pushIntegrationsAndFormulas
+        pushIntegrationsWithAbort
       )
     );
 
@@ -87,8 +100,7 @@ export class BlockProcessor {
           return source.pipe(debounceWithLeading(1_000));
         },
         getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
-        upsertIntegration: (block) =>
-          pushIntegrationsAndFormulas(notebookId, computer, block),
+        upsertIntegration: pushIntegrationWithBlock,
       });
 
     const { upsertIntegration, removeIntegration } = createIntegrationManager({
@@ -103,8 +115,7 @@ export class BlockProcessor {
         computer,
         pushIntegrationFormulas
       ),
-      updateColumns: (block) =>
-        pushIntegrationsAndFormulas(notebookId, computer, block),
+      updateColumns: pushIntegrationWithBlock,
       deleteIntegration: removeFromComputer(computer),
     });
 

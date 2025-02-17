@@ -200,7 +200,10 @@ export abstract class Runner<
     return this._types;
   }
 
-  protected abstract fetchData(computer: Computer): Promise<Uint8Array>;
+  protected abstract fetchData(
+    computer: Computer,
+    abortController?: AbortController
+  ): Promise<Uint8Array>;
 
   public abstract assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'>;
   public abstract intoIntegrationType(): IntegrationTypes;
@@ -214,7 +217,10 @@ export abstract class Runner<
     return this.type as ComputeBackendImporter['type'];
   }
 
-  public async import(computer: Computer): Promise<string> {
+  public async import(
+    computer: Computer,
+    abortController?: AbortController
+  ): Promise<string> {
     assert(!!this.name);
     const options = this.assertedOptions();
 
@@ -294,7 +300,7 @@ export abstract class Runner<
       },
     });
 
-    const data = await this.fetchData(computer);
+    const data = await this.fetchData(computer, abortController);
 
     const importedResult = await computer.importExternalData({
       data,
