@@ -1,14 +1,10 @@
 import {
-  PlatePlugin,
-  TEditor,
   TNode,
-  TNodeEntry,
-  hasNode,
 } from '@udecode/plate-common';
 import { createNormalizer, normalizeElement } from './element-normalizer';
-import { ELEMENT_INTEGRATION, ELEMENT_PLOT } from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION, ELEMENT_METRIC, ELEMENT_PLOT } from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
-import { integrationColumnNameNormalizer } from './special';
+import { integrationColumnNameNormalizer, metricNormalizer } from './special';
 import {
   PlatePlugin,
   TEditor,
@@ -24,6 +20,7 @@ const editorNormalizers = [
   createNormalizer(ELEMENT_PLOT, normalizeElement(ELEMENT_PLOT)),
   createNormalizer(ELEMENT_INTEGRATION, normalizeElement(ELEMENT_INTEGRATION)),
   createNormalizer(ELEMENT_INTEGRATION, integrationColumnNameNormalizer),
+  createNormalizer(ELEMENT_METRIC, metricNormalizer),
 ];
 
 export const genericEditorNormalizer = <
@@ -31,7 +28,7 @@ export const genericEditorNormalizer = <
   N extends TNode = TNode
 >(
   name: string,
-  normalizers: Array<(_editor: T) => (_entry: TNodeEntry<N>) => boolean>
+  normalizers: Array<(_editor: T) => (_entry: TNodeEntry<any>) => boolean>
 ): PlatePlugin => ({
   key: name,
   withOverrides: (editor) => {
