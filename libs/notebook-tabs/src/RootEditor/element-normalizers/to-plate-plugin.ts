@@ -9,6 +9,12 @@ import { createNormalizer, normalizeElement } from './element-normalizer';
 import { ELEMENT_INTEGRATION, ELEMENT_PLOT } from '@decipad/editor-types';
 import { migrateIntegration } from './migrations/migrate-integrations';
 import { integrationColumnNameNormalizer } from './special';
+import {
+  PlatePlugin,
+  TEditor,
+  TNodeEntry,
+  hasNode,
+} from '@udecode/plate-common';
 
 const editorMigrations = [
   createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),

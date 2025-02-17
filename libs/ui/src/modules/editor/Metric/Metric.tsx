@@ -18,6 +18,7 @@ import { N, ZERO } from '@decipad/number';
 import { NumberFormatting } from '@decipad/editor-types';
 import { WidgetWrapper } from '../WidgetWrapper/WidgetWrapper';
 import { OpaqueColor } from '@decipad/utils';
+import ConditionalResult from '../ConditionalResult/ConditionalResult';
 
 const headerStyles = css({
   display: 'flex',
@@ -143,13 +144,15 @@ export const Metric = ({
         )}
       </div>
       {/* TODO: Handle case error case */}
-      {trendResult?.type.kind === 'trend' && (
-        <MetricComparison
-          trendResult={trendResult as any}
-          comparisonDescription={comparisonDescription}
-          color={trendColor}
-        />
-      )}
+      {mainResult?.type.kind !== 'type-error' && trendResult ? (
+        <ConditionalResult kind={trendResult.type.kind}>
+          <MetricComparison
+            trendResult={trendResult as any}
+            comparisonDescription={comparisonDescription}
+            color={trendColor}
+          />
+        </ConditionalResult>
+      ) : null}
 
       <div css={hiddenChildrenStyles}>{children}</div>
     </WidgetWrapper>
@@ -192,7 +195,7 @@ const MetricComparison = ({
         </span>
       )}
       <span css={{ color }}>
-        {!positive && '-'}
+        {!positive && !zero && '-'}
         {percentageChange}%
       </span>
       {comparisonDescription && ` ${comparisonDescription.trim()}`}
