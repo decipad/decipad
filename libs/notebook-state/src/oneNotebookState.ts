@@ -9,6 +9,7 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
   MARK_MAGICNUMBER,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
 import {
   BlockProcessor,
@@ -164,7 +165,7 @@ export const createNotebookStore = (
 
         const controller = new EditorController(
           notebookId,
-          [generalEditorNormalizers, ...plugins],
+          [generalEditorNormalizers as MyPlatePlugin, ...plugins],
           elementNormalizersDataTab
         );
         const blockProcessor = new BlockProcessor(

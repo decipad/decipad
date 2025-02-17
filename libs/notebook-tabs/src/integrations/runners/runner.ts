@@ -3,12 +3,12 @@ import {
   DeciType,
   Importer as ComputeBackendImporter,
 } from '@decipad/compute-backend-js';
-import { Computer } from '@decipad/computer-interfaces';
+import { Computer, IdentifiedBlock } from '@decipad/computer-interfaces';
 import { pushExtraData, pushResultNameChange } from '@decipad/computer-utils';
 import { filterExpression } from '@decipad/editor-language-elements';
 import { Filter, SimpleTableCellType } from '@decipad/editor-types';
 import { astNode, hydrateType } from '@decipad/remote-computer';
-import { Unknown } from '@decipad/language-interfaces';
+import { Result, Unknown } from '@decipad/language-interfaces';
 import { assert } from '@decipad/utils';
 import type { JSONSchema7 as JSONSchema } from 'json-schema';
 import type {
@@ -224,6 +224,22 @@ export abstract class Runner<
     assert(!!this.name);
     const options = this.assertedOptions();
 
+    const previousColumns = computer.getAllColumns$.get(this.id);
+
+    const emptyTable: Result.Result<'table'> = {
+      type: {
+        kind: 'table',
+        indexName: null,
+        columnNames: [],
+        columnTypes: [],
+      },
+      value: [],
+    };
+
+    // TODO: Add columns as pending.
+
+    //
+    //
     // TODO: Is this correct? I think we need more on program field.
     // Also clean up on errors.
     await computer.pushComputeDelta({
@@ -244,15 +260,42 @@ export abstract class Runner<
               ],
             },
           },
+          ...previousColumns.map(
+            (col) =>
+              ({
+                id: col.blockId!,
+                type: 'identified-block',
+                block: {
+                  id: col.blockId!,
+                  type: 'block',
+                  args: [
+                    astNode(
+                      'table-column-assign',
+                      astNode('tablepartialdef', this.name!),
+                      astNode('coldef', col.columnName),
+                      astNode('externalref', col.blockId!)
+                    ),
+                  ],
+                },
+                isArtificial: true,
+                artificiallyDerivedFrom: [this.id],
+              } satisfies IdentifiedBlock)
+          ),
         ],
       },
       external: {
         upsert: {
-          [this._id]: {
-            type: { kind: 'pending' },
-            value: Unknown,
-            meta: undefined,
-          },
+          [this._id]: emptyTable,
+          ...previousColumns.reduce((prev, next) => {
+            // eslint-disable-next-line no-param-reassign
+            prev[next.blockId!] = {
+              type: { kind: 'pending' },
+              value: Unknown,
+              meta: undefined,
+            };
+
+            return prev;
+          }, {} as Record<string, Result.Result>),
         },
       },
     });
