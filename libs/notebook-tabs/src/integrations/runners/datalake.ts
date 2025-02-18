@@ -22,7 +22,6 @@ export class DataLakeRunner extends Runner<T, O> {
   > {
     console.log('assertedOptions', this.options);
     assert(this.options.runner.query != null, 'query is required');
-    assert(this.options.runner.time != null, 'time is required');
     return this.options as Pick<Options<'datalake', O>, 'importer' | 'runner'>;
   }
 
@@ -53,7 +52,7 @@ export class DataLakeRunner extends Runner<T, O> {
       body: JSON.stringify({
         notebookId: this.padId,
         query: appliedQuery,
-        time: options.runner.time,
+        time: options.runner.time || new Date().setMinutes(60, 0, 0),
       }),
       method: 'POST',
     });

@@ -1,30 +1,20 @@
 /* eslint-disable no-param-reassign */
 import type { FC } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import DatePicker from 'react-datepicker';
 import { useCallback, useEffect, useState } from 'react';
 import {
   CodeEditor,
-  ContentEditableInput,
-  LiveCode,
-  TabsContent,
-  TabsList,
-  TabsRoot,
-  TabsTrigger,
+  InputFieldDate,
+  p13Regular,
+  StatusLine,
   TextAndIconButton,
 } from '@decipad/ui';
 import { Play } from 'libs/ui/src/icons';
 import { assertInstanceOf } from '@decipad/utils';
 import styled from '@emotion/styled';
-import { PortalledPreview } from '../ResultPreview';
-import { css } from '@emotion/react';
 import { DataLakeRunner, varIdentifierRegex } from '@decipad/notebook-tabs';
 import type { ConnectionProps } from '../types';
-
-const AVAILABLE_TABS = [
-  { id: 'code', label: 'Query' },
-  { id: 'preview', label: 'Preview' },
-] as const;
+import { SplitPreview } from '../SplitPreview';
 
 const DataLakeConnectionWrapper = styled.div({
   height: '100%',
@@ -37,6 +27,27 @@ const DataLakeConnectionWrapper = styled.div({
   },
 });
 
+const StyledHeader = styled.header({
+  display: 'flex',
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  gap: '8px',
+});
+
+const TimeSizer = styled.div({
+  width: '110px',
+  '&[data-latest=true]': {
+    width: '75px',
+  },
+});
+
+const TimeWrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '8px',
+  alignItems: 'center',
+});
+
 export const DataLakeConnection: FC<ConnectionProps> = (props) => {
   const { runner, onRun } = props;
   assertInstanceOf(runner, DataLakeRunner);
@@ -47,7 +58,7 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
   const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
 
   // Date
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   useEffect(() => {
     runner.setOptions({ runner: { time: selectedDate?.getTime() } });
@@ -59,71 +70,55 @@ export const DataLakeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <DataLakeConnectionWrapper>
-      <TabsRoot defaultValue="code" styles={css({ display: 'contents' })}>
-        <TabsList fullWidth>
-          {AVAILABLE_TABS.map((tab) => {
-            return (
-              <TabsTrigger
-                name={tab.id}
-                key={tab.id}
-                trigger={{ label: tab.label }}
-              />
-            );
-          })}
-        </TabsList>
-        <TabsContent name="code">
-          <section
-            css={{
-              display: 'flex',
-              flexDirection: 'row',
-              gap: '8px',
-              width: '300px',
-            }}
-          >
-            <label>Time:</label>
-            <DatePicker
-              dateFormat="yyyy/MM/dd"
-              selected={selectedDate}
-              onChange={onDateChange}
+      <StyledHeader>
+        <TextAndIconButton
+          text="Run"
+          size="fit"
+          color="default"
+          iconPosition="left"
+          disabled={queries.hasReachedLimit}
+          onClick={onRun}
+        >
+          <Play />
+        </TextAndIconButton>
+        <TimeWrapper>
+          <label css={p13Regular}>As seen of</label>
+          <TimeSizer data-latest={!selectedDate}>
+            <InputFieldDate
+              value={selectedDate?.toISOString().split('T')[0]}
+              onChange={(dateAsString) => onDateChange(new Date(dateAsString))}
+              size="small"
+              placeholder="Latest"
             />
-          </section>
-          <CodeEditor
-            code={query}
-            setCode={(q) => {
-              const identifiers = q.matchAll(varIdentifierRegex);
-              setVarIdentifiers([...identifiers]);
-              runner.setOptions({ runner: { query: q } });
-              setQuery(q);
-            }}
-            lang="sql"
-          />
-          <TextAndIconButton
-            text="Run"
-            size="normal"
-            iconPosition="left"
-            color="brand"
-            onClick={onRun}
-            disabled={queries.hasReachedLimit}
-          >
-            <Play />
-          </TextAndIconButton>
-        </TabsContent>
-        <TabsContent name="preview">
-          <PortalledPreview
-            {...props}
-            varNameInput={
-              props.type === 'create' && (
-                <LiveCode type="table" meta={[]}>
-                  <ContentEditableInput
-                    value={props.varName}
-                    onChange={props.onChangeVarName}
-                  />
-                </LiveCode>
-              )
-            }
-          />
-        </TabsContent>
-      </TabsRoot>
+          </TimeSizer>
+          {selectedDate && (
+            <TextAndIconButton
+              text="Reset"
+              size="fit"
+              color="default"
+              iconPosition="left"
+              onClick={() => {
+                setSelectedDate(null);
+              }}
+            />
+          )}
+        </TimeWrapper>
+      </StyledHeader>
+      <SplitPreview conn={props}>
+        <CodeEditor
+          code={query}
+          setCode={(q) => {
+            const identifiers = q.matchAll(varIdentifierRegex);
+            setVarIdentifiers([...identifiers]);
+            runner.setOptions({ runner: { query: q } });
+            setQuery(q);
+          }}
+          lang="sql"
+        />
+      </SplitPreview>
+      <footer>
+        <StatusLine type="javascript" logs={props.info} />
+      </footer>
     </DataLakeConnectionWrapper>
   );
 };
