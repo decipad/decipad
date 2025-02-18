@@ -3,7 +3,7 @@ import { MarkType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import type { Result } from '@decipad/language-interfaces';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { cssVar, p12Medium } from '../../../primitives';
+import { cssVar, gridShiftScreenQuery, p12Medium } from '../../../primitives';
 import { SegmentButtons, TextAndIconButton } from '../../../shared';
 import { hideOnPrint } from '../../../styles/editor-layout';
 import { Height } from '../../../styles/spacings';
@@ -124,6 +124,10 @@ const CaptionWrapper = styled.div({
   gridColumn: '3 / span 1',
   display: 'flex',
   alignItems: 'center',
+
+  [gridShiftScreenQuery]: {
+    gridColumn: '2 / span 1',
+  },
 });
 
 const ResultPreviewWrapper = styled.div({
