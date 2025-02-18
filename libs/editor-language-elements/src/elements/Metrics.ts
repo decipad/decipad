@@ -16,14 +16,14 @@ export const Metric: InteractiveLanguageElement = {
     const usedAggregation =
       element.aggregation != null
         ? flattenedAggregationTypes[
-        element.aggregation as keyof typeof flattenedAggregationTypes
-        ]
+            element.aggregation as keyof typeof flattenedAggregationTypes
+          ]
         : undefined;
     const usedComparisonAggregation =
       element.comparisonAggregation != null
         ? flattenedAggregationTypes[
-        element.comparisonAggregation as keyof typeof flattenedAggregationTypes
-        ]
+            element.comparisonAggregation as keyof typeof flattenedAggregationTypes
+          ]
         : undefined;
 
     // What to do with sum: ''?
@@ -48,7 +48,13 @@ export const Metric: InteractiveLanguageElement = {
         )
       );
     } else {
-      programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), getExprRef(element.blockId)))
+      programs.push(
+        parseElementAsVariableAssignment(
+          element.id,
+          getExprRef(element.id),
+          getExprRef(element.blockId)
+        )
+      );
     }
 
     if (usedComparisonAggregationExpression != null) {
