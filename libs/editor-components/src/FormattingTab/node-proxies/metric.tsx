@@ -66,7 +66,7 @@ export const metricConfig = {
       setAggregation: (
         node: MetricElement,
         editor: MyEditor,
-        aggregation: string
+        aggregation?: string
       ) => setNodeProperty(editor, node, 'aggregation', aggregation),
       setComparisonBlockId: (
         node: MetricElement,
@@ -76,7 +76,7 @@ export const metricConfig = {
       setComparisonAggregation: (
         node: MetricElement,
         editor: MyEditor,
-        aggregation: string
+        aggregation?: string
       ) => setNodeProperty(editor, node, 'comparisonAggregation', aggregation),
       setComparisonDescription: (
         node: MetricElement,
@@ -140,6 +140,7 @@ interface MetricValueFieldProps {
   aggregationOptions: AggregationType[];
   onSetBlockId: (editor: MyEditor, blockId: string, name?: string) => void;
   onSetAggregationId: (editor: MyEditor, aggregationId: string) => void;
+  onSetAggregation: (editor: MyEditor, aggregation?: string) => void;
 }
 
 const MetricValueField = ({
@@ -151,6 +152,7 @@ const MetricValueField = ({
   aggregationOptions,
   onSetBlockId,
   onSetAggregationId,
+  onSetAggregation,
 }: MetricValueFieldProps) => {
   return (
     <div
@@ -188,7 +190,7 @@ const MetricValueField = ({
           <Button
             size="square"
             type="ghost"
-            onClick={() => onSetBlockId(editor, '')}
+            onClick={() => { onSetBlockId(editor, ''); onSetAggregation(editor, undefined) }}
           >
             <div css={{ width: 16, height: 16, display: 'grid' }}>
               <Trash />
@@ -250,6 +252,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
         aggregationOptions={aggregationOptions}
         onSetBlockId={actions.setBlockId}
         onSetAggregationId={actions.setAggregation}
+        onSetAggregation={actions.setAggregation}
       />
 
       {comparable && (
@@ -263,6 +266,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
             aggregationOptions={comparisonAggregationOptions}
             onSetBlockId={actions.setComparisonBlockId}
             onSetAggregationId={actions.setComparisonAggregation}
+            onSetAggregation={actions.setComparisonAggregation}
           />
 
           {hasComparison && (
