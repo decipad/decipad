@@ -141,7 +141,7 @@ export const Metric = ({
         (mainResult?.type.kind === 'number' ||
           mainResult?.type.kind === 'string' ||
           mainResult?.type.kind === 'boolean' ||
-          mainResult?.type.kind === 'pending')) &&
+          mainResult?.type.kind === 'pending') &&
         mainResult ? (
           <CodeResult {...mainResult} formatting={formatting} />
         ) : (
