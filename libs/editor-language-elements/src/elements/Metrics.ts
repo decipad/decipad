@@ -5,6 +5,7 @@ import { flattenedAggregationTypes } from '@decipad/language-aggregations';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 import { getExprRef } from '@decipad/computer';
 import { Program } from '@decipad/computer-interfaces';
+import { getExpression } from 'libs/parse/src/parseCell';
 
 export const Metric: InteractiveLanguageElement = {
   type: ELEMENT_METRIC,
@@ -15,14 +16,14 @@ export const Metric: InteractiveLanguageElement = {
     const usedAggregation =
       element.aggregation != null
         ? flattenedAggregationTypes[
-            element.aggregation as keyof typeof flattenedAggregationTypes
-          ]
+        element.aggregation as keyof typeof flattenedAggregationTypes
+        ]
         : undefined;
     const usedComparisonAggregation =
       element.comparisonAggregation != null
         ? flattenedAggregationTypes[
-            element.comparisonAggregation as keyof typeof flattenedAggregationTypes
-          ]
+        element.comparisonAggregation as keyof typeof flattenedAggregationTypes
+        ]
         : undefined;
 
     // What to do with sum: ''?
@@ -46,6 +47,8 @@ export const Metric: InteractiveLanguageElement = {
           usedAggregationExpression
         )
       );
+    } else {
+      programs.push(parseElementAsVariableAssignment(element.id, getExprRef(element.id), getExprRef(element.blockId)))
     }
 
     if (usedComparisonAggregationExpression != null) {

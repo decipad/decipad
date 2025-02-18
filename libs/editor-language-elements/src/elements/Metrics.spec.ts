@@ -55,7 +55,7 @@ it('generates a simple aggregation', async () => {
   `);
 });
 
-it('returns nothing if no aggregation is specified', async () => {
+it('returns a reference to the blockID if no aggregation is present', async () => {
   await computer.pushComputeDelta({
     program: {
       upsert: [getIdentifiedBlock('A = [1, 2, 3]', 0, 'block_')],
@@ -74,7 +74,21 @@ it('returns nothing if no aggregation is specified', async () => {
         comparisonDescription: '',
       })
     )
-  ).toMatchInlineSnapshot(`[]`);
+  ).toMatchInlineSnapshot(`
+    [
+      {
+        "artificiallyDerivedFrom": undefined,
+        "block": "(block
+      (assign
+        (def exprRef_id)
+        (ref exprRef_block_0)))",
+        "definesVariable": "exprRef_id",
+        "id": "id",
+        "isArtificial": undefined,
+        "type": "identified-block",
+      },
+    ]
+  `);
 });
 
 it('generates the comparrison aggregation and trend', async () => {
