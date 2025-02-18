@@ -15,14 +15,14 @@ export const Metric: InteractiveLanguageElement = {
     const usedAggregation =
       element.aggregation != null
         ? flattenedAggregationTypes[
-            element.aggregation as keyof typeof flattenedAggregationTypes
-          ]
+        element.aggregation as keyof typeof flattenedAggregationTypes
+        ]
         : undefined;
     const usedComparisonAggregation =
       element.comparisonAggregation != null
         ? flattenedAggregationTypes[
-            element.comparisonAggregation as keyof typeof flattenedAggregationTypes
-          ]
+        element.comparisonAggregation as keyof typeof flattenedAggregationTypes
+        ]
         : undefined;
 
     // What to do with sum: ''?
@@ -64,22 +64,25 @@ export const Metric: InteractiveLanguageElement = {
           usedComparisonAggregationExpression
         )
       );
-    }
-
-    if (
-      usedAggregationExpression != null &&
-      usedComparisonAggregationExpression != null
-    ) {
-      const trendId = `${element.id}-trend`;
-
+    } else {
       programs.push(
         parseElementAsVariableAssignment(
-          trendId,
-          getExprRef(trendId),
-          `trend([${usedAggregationExpression}, ${usedComparisonAggregationExpression}])`
+          comparisonId,
+          getExprRef(comparisonId),
+          getExprRef(element.comparisonBlockId)
         )
       );
     }
+
+    const trendId = `${element.id}-trend`;
+
+    programs.push(
+      parseElementAsVariableAssignment(
+        trendId,
+        getExprRef(trendId),
+        `trend([${usedAggregationExpression ?? getExprRef(element.blockId)}, ${usedComparisonAggregationExpression ?? getExprRef(element.comparisonBlockId)}])`
+      )
+    );
 
     return programs.flat();
   },
