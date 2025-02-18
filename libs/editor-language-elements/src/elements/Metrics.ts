@@ -5,7 +5,6 @@ import { flattenedAggregationTypes } from '@decipad/language-aggregations';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 import { getExprRef } from '@decipad/computer';
 import { Program } from '@decipad/computer-interfaces';
-import { getExpression } from 'libs/parse/src/parseCell';
 
 export const Metric: InteractiveLanguageElement = {
   type: ELEMENT_METRIC,
