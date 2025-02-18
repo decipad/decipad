@@ -137,7 +137,7 @@ export const Metric = ({
         css={[valueStyles, { color: color.hex }]}
         data-testid="metric-widget"
       >
-        {mainResult?.type.kind !== 'type-error' && mainResult ? (
+        {(mainResult?.type.kind !== 'type-error' && (mainResult?.type.kind === 'number' || mainResult?.type.kind === 'string' || mainResult?.type.kind === 'boolean')) && mainResult ? (
           <CodeResult {...mainResult} formatting={formatting} />
         ) : (
           '-'
