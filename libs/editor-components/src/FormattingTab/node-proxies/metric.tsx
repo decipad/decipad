@@ -190,7 +190,10 @@ const MetricValueField = ({
           <Button
             size="square"
             type="ghost"
-            onClick={() => { onSetBlockId(editor, ''); onSetAggregation(editor, undefined) }}
+            onClick={() => {
+              onSetBlockId(editor, '');
+              onSetAggregation(editor, undefined);
+            }}
           >
             <div css={{ width: 16, height: 16, display: 'grid' }}>
               <Trash />
