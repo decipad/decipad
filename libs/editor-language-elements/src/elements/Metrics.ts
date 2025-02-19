@@ -46,6 +46,14 @@ export const Metric: InteractiveLanguageElement = {
           usedAggregationExpression
         )
       );
+    } else {
+      programs.push(
+        parseElementAsVariableAssignment(
+          element.id,
+          getExprRef(element.id),
+          getExprRef(element.blockId)
+        )
+      );
     }
 
     if (usedComparisonAggregationExpression != null) {
@@ -56,22 +64,28 @@ export const Metric: InteractiveLanguageElement = {
           usedComparisonAggregationExpression
         )
       );
-    }
-
-    if (
-      usedAggregationExpression != null &&
-      usedComparisonAggregationExpression != null
-    ) {
-      const trendId = `${element.id}-trend`;
-
+    } else {
       programs.push(
         parseElementAsVariableAssignment(
-          trendId,
-          getExprRef(trendId),
-          `trend([${usedAggregationExpression}, ${usedComparisonAggregationExpression}])`
+          comparisonId,
+          getExprRef(comparisonId),
+          getExprRef(element.comparisonBlockId)
         )
       );
     }
+
+    const trendId = `${element.id}-trend`;
+
+    programs.push(
+      parseElementAsVariableAssignment(
+        trendId,
+        getExprRef(trendId),
+        `trend([${
+          usedComparisonAggregationExpression ??
+          getExprRef(element.comparisonBlockId)
+        }, ${usedAggregationExpression ?? getExprRef(element.blockId)}])`
+      )
+    );
 
     return programs.flat();
   },
