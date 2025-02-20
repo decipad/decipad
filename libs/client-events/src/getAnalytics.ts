@@ -1,11 +1,8 @@
 /* eslint-disable no-console */
 import { env } from '@decipad/client-env';
-import { AnalyticsBrowser as SegmentAnalytics } from '@segment/analytics-next';
 import PostHog from 'posthog-js';
 import { isServerSideRendering } from '@decipad/support';
 import { getSession } from 'next-auth/react';
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnalyticsProviderApi } from './types';
 import { postHogShim } from './postHogShim';

@@ -4,8 +4,8 @@ import { Button, LoadingIndicator } from '../../../shared';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
-import { getAnalytics } from '@decipad/client-events';
 import { cssVarHex } from 'libs/ui/src/primitives';
+import { analytics } from '@decipad/client-events';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
@@ -57,21 +57,19 @@ export const AddCreditsPaymentComponent: React.FC<
       });
 
       if (result.error) {
-        getAnalytics().then((analytics) =>
-          analytics?.track('Purchase', {
-            category: 'Credits',
-            subCategory: 'AI',
-            resource: {
-              type: 'workspace',
-              id: resourceId,
-            },
-            amount: credits,
-            error: {
-              code: result.error.code,
-              message: result.error.message,
-            },
-          })
-        );
+        analytics.track('Purchase', {
+          category: 'Credits',
+          subCategory: 'AI',
+          resource: {
+            type: 'workspace',
+            id: resourceId,
+          },
+          amount: credits,
+          error: {
+            code: result.error.code,
+            message: result.error.message,
+          },
+        })
         console.error(result.error.message);
       } else {
         setLoadingState(true);
@@ -79,17 +77,15 @@ export const AddCreditsPaymentComponent: React.FC<
           result.paymentMethod.id
         );
         if (newCreditsLimitResult.data) {
-          getAnalytics().then((analytics) =>
-            analytics?.track('Purchase', {
-              category: 'Credits',
-              subCategory: 'AI',
-              resource: {
-                type: 'workspace',
-                id: resourceId,
-              },
-              amount: credits,
-            })
-          );
+          analytics.track('Purchase', {
+            category: 'Credits',
+            subCategory: 'AI',
+            resource: {
+              type: 'workspace',
+              id: resourceId,
+            },
+            amount: credits,
+          })
 
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??

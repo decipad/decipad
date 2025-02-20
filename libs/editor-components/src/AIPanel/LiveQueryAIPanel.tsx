@@ -1,4 +1,3 @@
-import { getAnalytics } from '@decipad/client-events';
 import {
   useResourceUsage,
   useCurrentWorkspaceStore,
@@ -14,6 +13,7 @@ import {
 import type { PromptSuggestion } from './components/PromptSuggestions';
 import { useRdFetch } from './hooks';
 import { UpgradeWarningBlock } from '../Integrations';
+import { analytics } from '@decipad/client-events';
 
 type LiveQueryAIPanelProps = {
   id: string;
@@ -48,9 +48,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
 
   const handleSubmit = useCallback(async () => {
     const promptText = prompt.prompt;
-    getAnalytics().then((analytics) => {
-      analytics?.track('submit AI live query', { promptText });
-    });
+    analytics.track('submit AI live query', { promptText });
 
     fetch({
       externalDataSourceId: id,

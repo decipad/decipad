@@ -1,4 +1,4 @@
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics, ClientEventsContext } from '@decipad/client-events';
 import {
   useSetUsernameMutation,
   useUpdateUserMutation,
@@ -51,19 +51,18 @@ export const Onboard = () => {
 
   // Browser navigation between steps.
   const step = useParams()['*'];
-  const clientEvent = useContext(ClientEventsContext);
+
   const next = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) + 1 }).$);
-    clientEvent({
-      segmentEvent: {
-        type: 'action',
-        action: 'onboarding screen',
-        props: {
-          screen: `Screen ${Number(step)} finished`,
-        },
+    analytics.track({
+      type: 'action',
+      action: 'onboarding screen',
+      props: {
+        screen: `Screen ${Number(step)} finished`,
       },
     });
-  }, [navigate, step, clientEvent]);
+  }, [navigate, step]);
+
   const previous = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) - 1 }).$);
   }, [navigate, step]);

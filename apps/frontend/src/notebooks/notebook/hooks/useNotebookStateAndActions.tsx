@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BehaviorSubject } from 'rxjs';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import type { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 import type {
   GetNotebookByIdQuery,
@@ -207,20 +207,15 @@ export const useNotebookStateAndActions = ({
     [attachFileToNotebook]
   );
 
-  // ------- analytics -------
-  const event = useContext(ClientEventsContext);
-
   // ------- actions -------
   const removeLocalChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
-    await event({
-      segmentEvent: {
-        type: 'action',
-        action: 'notebook local changes removed',
-      },
+    analytics.track({
+      type: 'action',
+      action: 'notebook local changes removed',
     });
     window.location.reload();
-  }, [docsync, event]);
+  }, [docsync]);
 
   // ------- effects -------
   useEffect(() => {

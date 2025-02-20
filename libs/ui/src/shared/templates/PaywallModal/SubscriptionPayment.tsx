@@ -1,7 +1,6 @@
 import {
   FC,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -14,7 +13,7 @@ import {
 } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { env } from '@decipad/client-env';
-import { ClientEventsContext, getAnalytics } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import {
   useCurrentWorkspaceStore,
   useResourceUsage,
@@ -38,7 +37,6 @@ export const SubscriptionPayment: FC = () => {
   const { setIsUpgradeWorkspaceModalOpen, workspaceInfo } =
     useCurrentWorkspaceStore();
   const { ai } = useResourceUsage();
-  const clientEvent = useContext(ClientEventsContext);
   const [shouldNavigate, setShouldNavigate] = useState(false);
   const [isPollingData, setIsPollingData] = useState(false);
   const isFetching = useRef(false);
@@ -49,16 +47,14 @@ export const SubscriptionPayment: FC = () => {
 
   useEffect(() => {
     setIsUpgradeWorkspaceModalOpen(false);
-    clientEvent({
-      segmentEvent: {
-        type: 'action',
-        action: 'Checkout Modal Viewed',
-        props: {
-          analytics_source: 'frontend',
-        },
+    analytics.track({
+      type: 'action',
+      action: 'Checkout Modal Viewed',
+      props: {
+        analytics_source: 'frontend',
       },
     });
-  }, [setIsUpgradeWorkspaceModalOpen, clientEvent]);
+  }, [setIsUpgradeWorkspaceModalOpen]);
 
   const onExecuteGetWSNoNotebooksQuery = useCallback(() => {
     if (isFetching.current) {
@@ -151,17 +147,6 @@ export const SubscriptionPayment: FC = () => {
     () => ({
       clientSecret: cs,
       onComplete: () => {
-        getAnalytics().then((analytics) =>
-          analytics?.track('Purchase', {
-            category: 'Subscription',
-            subCategory: 'Plan',
-            resource: {
-              type: 'workspace',
-              id: workspaceId,
-            },
-            plan,
-          })
-        );
         setShouldNavigate(true);
       },
     }),

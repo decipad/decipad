@@ -1,5 +1,5 @@
 import { useCallback, useContext, useMemo, useState } from 'react';
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics, ClientEventsContext } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import {
   EditorSidebarTab,
@@ -68,8 +68,6 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
 
   const computer = useComputer();
 
-  const clientEvent = useContext(ClientEventsContext);
-
   const [setAddVariable, setEditingVariable] = useNotebookState(
     notebookId,
     (s) => [s.setAddVariable, s.setEditingVariable] as const
@@ -114,15 +112,13 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             computer.getAvailableIdentifier.bind(computer),
         });
       }
-      clientEvent({
-        segmentEvent: {
-          type: 'action',
-          action: 'sidebar block add',
-          props: { command },
-        },
+      analytics.track({
+        type: 'action',
+        action: 'sidebar block add',
+        props: { command },
       });
     },
-    [clientEvent, computer, editor]
+    [computer, editor]
   );
 
   const [search, setSearch] = useState('');

@@ -7,7 +7,7 @@ import {
   type TEditor,
   type InsertNodesOptions,
 } from '@udecode/plate-common';
-import { getAnalytics } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 
 const elementsFrom = (n: unknown | unknown[]): TElement[] => {
   const ret = Array.isArray(n) ? n : [n];
@@ -23,9 +23,7 @@ type InsertNodes = <N extends EElementOrText<V>, V extends Value = Value>(
 export const insertNodes: InsertNodes = (editor, options, ...args) => {
   setTimeout(() => {
     for (const el of elementsFrom(options)) {
-      getAnalytics().then((analytics) =>
-        analytics?.track('create notebook element', { type: el.type })
-      );
+      analytics.track('create notebook element', { type: el.type })
     }
   }, 0);
   return plateInsertNodes(editor, options, ...args);

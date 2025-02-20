@@ -13,7 +13,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics, ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
@@ -55,7 +55,6 @@ export const Expression: PlateComponent = ({
     () => path && getParentNode<VariableDefinitionElement>(editor, path)?.[0],
     [editor, path]
   );
-  const userEvents = useContext(ClientEventsContext);
   const isReadOnly = useIsEditorReadOnly();
 
   const computer = useComputer();
@@ -70,15 +69,15 @@ export const Expression: PlateComponent = ({
   const error =
     parseError && showParseError
       ? {
-          message: parseError,
-          url: docs({}).page({ name: 'errors' }).$,
-        }
+        message: parseError,
+        url: docs({}).page({ name: 'errors' }).$,
+      }
       : result?.type.kind === 'type-error'
-      ? {
+        ? {
           message: formatError('en-US', result.type.errorCause),
           url: docs({}).page({ name: 'errors' }).$,
         }
-      : undefined;
+        : undefined;
 
   const focused = useSelected();
 
@@ -94,24 +93,17 @@ export const Expression: PlateComponent = ({
     if (nodeText !== oldStr.current && !focused) {
       oldStr.current = nodeText;
       if (parent && parent.variant !== 'slider') {
-        userEvents({
-          segmentEvent: {
-            type: 'action',
-            action: 'widget value updated',
-            props: {
-              variant: parent.variant,
-              isReadOnly,
-            },
-          },
-          gaEvent: {
-            category: 'widget',
-            action: 'widget value updated',
-            label: parent.variant,
+        analytics.track({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: parent.variant,
+            isReadOnly,
           },
         });
       }
     }
-  }, [focused, isReadOnly, nodeText, parent, userEvents]);
+  }, [focused, isReadOnly, nodeText, parent]);
 
   return (
     <div {...attributes}>
@@ -123,8 +115,8 @@ export const Expression: PlateComponent = ({
           getNodeString(element)
             ? ''
             : result
-            ? getPlaceHolder(result?.type)
-            : ''
+              ? getPlaceHolder(result?.type)
+              : ''
         }
         color={color}
       >

@@ -6,7 +6,7 @@ export const postHogShim = (
 ): AnalyticsProviderApi => {
   return {
     identify: (userId, traits) => posthog?.identify(userId, traits),
-    track: (event, properties) => posthog?.capture(event, properties),
+    track: (event) => posthog?.capture(event.action, event.props),
     page: () => posthog?.capture('$pageview'),
   };
 };
