@@ -152,20 +152,19 @@ jobs:
           scripts/push-sam.sh
 
   notify-deploy:
-    name: Discord Notification for Deploy
+    name: Slack Notification
     runs-on: ubuntu-latest
-    needs: deploy
-    if: ${{ always() }}
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - deploy
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v5
+        uses: fjogeleit/http-request-action@v1
         with:
-          title: "${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}} Deploy PR #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }}"
-          description: 'https://${{  github.event.pull_request.number  }}.decipadstaging.com'
-          github-token: ${{ secrets.github_token }}
-          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          include-details: false
+          url: ${{ secrets.SLACK_WEBHOOK }}
+          method: 'POST'
+          customHeaders: '{"Content-Type": "application/json"}'
+          data: >
+            '{"status": "Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || (needs.deploy.result == 'cancelled' && '🗑️') || '🔴' }}"}'
 
   staging-tests:
     # Disabled
