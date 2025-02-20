@@ -164,7 +164,7 @@ jobs:
           method: 'POST'
           customHeaders: '{"Content-Type": "application/json"}'
           data: >
-            '{"status": "Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || (needs.deploy.result == 'cancelled' && '🗑️') || '🔴' }}"}'
+            '{"status": "Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || (needs.deploy.result == 'cancelled' && '🗑️') || '🔴' }}", "pr-number": "${{ github.event.number}}", "pr-title": "${{github.event.pull_request.title}}"}'
 
   staging-tests:
     # Disabled
