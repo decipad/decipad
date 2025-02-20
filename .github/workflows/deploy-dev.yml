@@ -146,19 +146,19 @@ jobs:
         run: yarn update_ai_indexes DecipadBackendStaging
 
   notify:
-    name: Discord Notification
+    name: Slack Notification
     runs-on: ubuntu-latest
     needs: # make sure the notification is sent AFTER the jobs you want included have completed
       - deploy
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v5
+        uses: fjogeleit/http-request-action@v1
         with:
-          title: Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}}
-          github-token: ${{ secrets.github_token }}
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          description: ${{github.event.head_commit.message}}
-          include-details: true
+          url: ${{ secrets.SLACK_WEBHOOK }}
+          method: 'POST'
+          customHeaders: '{"Content-Type": "application/json"}'
+          data: >
+            '{"status": "Deploy Dev ${{ needs.deploy.result == 'success' && '💚' || (needs.deploy.result == 'cancelled' && '🗑️') || '🔴' }}"}'
 
   staging-tests:
     name: 🔬 Run Dev Staging Tests
