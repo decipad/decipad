@@ -13,44 +13,54 @@ const isTesting = !!(
   process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
 );
 
-const createAnalyticsQueue = (): [AnalyticsProviderApi, (provider: AnalyticsProviderApi) => void] => {
+const createAnalyticsQueue = (): [
+  AnalyticsProviderApi,
+  (provider: AnalyticsProviderApi) => void
+] => {
   const pageQueue: Array<Parameters<AnalyticsProviderApi['page']>> = [];
   const trackQueue: Array<Parameters<AnalyticsProviderApi['track']>> = [];
   const identifyQueue: Array<Parameters<AnalyticsProviderApi['identify']>> = [];
 
-  return [{
-    page(...params) {
-      pageQueue.push(params);
+  return [
+    {
+      page(...params) {
+        pageQueue.push(params);
+      },
+      track(...params) {
+        trackQueue.push(params);
+      },
+      identify(...params) {
+        identifyQueue.push(params);
+      },
     },
-    track(...params) {
-      trackQueue.push(params);
+    (provider) => {
+      pageQueue.forEach((a) => provider.page(...a));
+      trackQueue.forEach((a) => provider.track(...a));
+      identifyQueue.forEach((a) => provider.identify(...a));
     },
-    identify(...params) {
-      identifyQueue.push(params);
-    },
-  }, (provider) => {
-    pageQueue.forEach((a) => provider.page(...a));
-    trackQueue.forEach((a) => provider.track(...a));
-    identifyQueue.forEach((a) => provider.identify(...a));
-  }]
-}
+  ];
+};
 
 const voidAnalyticsProvider: AnalyticsProviderApi = {
   page: noop,
   track: noop,
   identify: noop,
-}
+};
 
-export let analytics = voidAnalyticsProvider;
+let _analytics = voidAnalyticsProvider;
+export const analytics = _analytics;
 
-export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Session | null>, getAnalyticsProvider: () => AnalyticsProviderApi) => {
+export const initializeGlobalAnalytics = async (
+  sessionGetter: () => Promise<Session | null>,
+  getAnalyticsProvider: () => AnalyticsProviderApi
+) => {
   const [provider, onLoad] = createAnalyticsQueue();
 
   if (isTesting || isServerSideRendering() || env.DEV) {
     return;
   }
 
-  analytics = provider;
+  _analytics = provider;
 
   const session = await sessionGetter();
   if (!session || !session.user) {
@@ -70,10 +80,10 @@ export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Ses
     return;
   }
 
-  analytics = getAnalyticsProvider();
+  _analytics = getAnalyticsProvider();
 
-  onLoad(analytics);
-}
+  onLoad(_analytics);
+};
 
 initializeGlobalAnalytics(getSession, () => {
   const posthogWriteKey = env.VITE_POSTHOG_API_KEY;
@@ -86,5 +96,5 @@ initializeGlobalAnalytics(getSession, () => {
       api_host: 'https://eu.i.posthog.com',
       person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
     })
-  )
+  );
 });

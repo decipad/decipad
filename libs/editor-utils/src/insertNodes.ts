@@ -23,7 +23,7 @@ type InsertNodes = <N extends EElementOrText<V>, V extends Value = Value>(
 export const insertNodes: InsertNodes = (editor, options, ...args) => {
   setTimeout(() => {
     for (const el of elementsFrom(options)) {
-      analytics.track('create notebook element', { type: el.type })
+      analytics.track('create notebook element', { type: el.type });
     }
   }, 0);
   return plateInsertNodes(editor, options, ...args);

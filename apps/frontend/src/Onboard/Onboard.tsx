@@ -1,4 +1,4 @@
-import { analytics, ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import {
   useSetUsernameMutation,
   useUpdateUserMutation,
@@ -12,7 +12,7 @@ import {
   ErrorPage,
 } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -182,13 +182,11 @@ export const Onboard = () => {
                       );
                     } else {
                       navigate(redirectPath);
-                      clientEvent({
-                        segmentEvent: {
-                          type: 'action',
-                          action: 'onboarding screen',
-                          props: {
-                            screen: `Screen 3 finished`,
-                          },
+                      analytics.track({
+                        type: 'action',
+                        action: 'onboarding screen',
+                        props: {
+                          screen: `Screen 3 finished`,
                         },
                       });
                     }

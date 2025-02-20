@@ -15,7 +15,6 @@ import { Tooltip } from './components';
 import { embedNotebook } from './exampleNotebooks';
 import { useWriteLock } from './utils/useWriteLock';
 import { useComputer } from '@decipad/editor-hooks';
-import { analytics } from '@decipad/client-events';
 
 export const NoDocSyncEmbedInternal: FC = () => {
   const computer = useComputer();
@@ -26,7 +25,6 @@ export const NoDocSyncEmbedInternal: FC = () => {
 
   const editorPlugins = useMemo(
     () =>
-      // TODO: fix this one
       plugins({
         computer,
         interactions,

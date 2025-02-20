@@ -19,9 +19,9 @@ export const useEditorPlugins = ({
       !computer
         ? undefined // TODO: fix these.
         : configuration.plugins({
-          computer,
-          interactions,
-        }),
+            computer,
+            interactions,
+          }),
     [computer, interactions]
   );
 };

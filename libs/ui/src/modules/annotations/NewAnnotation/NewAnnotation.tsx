@@ -2,13 +2,7 @@ import { analytics } from '@decipad/client-events';
 import { useCreateAnnotationMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { Send } from 'libs/ui/src/icons';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Styled from './styles';
 import { useAnnotations } from '@decipad/notebook-state';
 

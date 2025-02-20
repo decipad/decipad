@@ -1,5 +1,4 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import { ClientEventContextType } from '@decipad/client-events';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
   createCrossBlockSelection,
@@ -99,15 +98,10 @@ import { createVariableDefPlugin } from '@decipad/editor-components';
 
 interface PluginOptions {
   computer: Computer;
-  events?: ClientEventContextType;
   interactions?: Subject<UserInteraction>;
 }
 
-export const plugins = ({
-  computer,
-  events = noopPromise,
-  interactions,
-}: PluginOptions) =>
+export const plugins = ({ computer, interactions }: PluginOptions) =>
   createMyPlugins(
     [
       // basic blocks
@@ -219,8 +213,6 @@ export const plugins = ({
       createDeserializeDocxPlugin(),
       createDeserializeMdPlugin(),
       createJuicePlugin({}),
-
-      createUserEventPlugin(events),
 
       // shortcuts
       createSelectionShortcutPlugin(),

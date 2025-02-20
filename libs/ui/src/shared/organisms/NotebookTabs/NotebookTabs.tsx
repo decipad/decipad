@@ -662,8 +662,8 @@ const TabWrapper = styled(TabsPrimitive.Trigger)<{
 
   ...(props.isHidden &&
     !props.isActive && {
-    opacity: 0.5,
-  }),
+      opacity: 0.5,
+    }),
 
   ...(props.isActive && {
     backgroundColor: cssVar('backgroundMain'),

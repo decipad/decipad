@@ -13,7 +13,7 @@ import {
   Tooltip,
 } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { FC, ReactNode, useContext, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 
@@ -443,13 +443,11 @@ export const NotebookPublishTab: FC<S.NotebookPublishTabProps> = ({
                                       setCopiedPublicStatusVisible(false);
                                     }, 1000);
                                     // Analytics
-                                    clientEvent({
-                                      segmentEvent: {
-                                        type: 'action',
-                                        action: 'Notebook Share Link Copied',
-                                        props: {
-                                          analytics_source: 'frontend',
-                                        },
+                                    analytics.track({
+                                      type: 'action',
+                                      action: 'Notebook Share Link Copied',
+                                      props: {
+                                        analytics_source: 'frontend',
                                       },
                                     });
                                   }}

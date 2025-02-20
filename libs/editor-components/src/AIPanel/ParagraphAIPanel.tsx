@@ -60,7 +60,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   const editor = useMyEditorRef();
 
   const handleSubmit = async () => {
-    analytics.track('submit AI paragraph rewrite', { prompt })
+    analytics.track('submit AI paragraph rewrite', { prompt });
 
     fetch({
       prompt: prompt.prompt,

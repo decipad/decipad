@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { type PostHog } from 'posthog-js';
 import { AnalyticsProviderApi } from './types';
 
@@ -7,7 +8,8 @@ export const postHogShim = (
   return {
     identify: (userId, traits) => posthog?.identify(userId, traits),
     // Typescript being mega stupid here?
-    track: (event) => posthog?.capture((event as any).action, (event as any).props),
+    track: (event) =>
+      posthog?.capture((event as any).action, (event as any).props),
     page: () => posthog?.capture('$pageview'),
   };
 };

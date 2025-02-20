@@ -66,7 +66,7 @@ export const createAutoFormatCodeLinePlugin = <
         return;
       }
 
-      analytics.track('convert paragraph to code line because =')
+      analytics.track('convert paragraph to code line because =');
 
       const autoVarName = computer.getAvailableIdentifier(generateVarName());
       const newCodeLine = createStructuredCodeLine({

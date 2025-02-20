@@ -248,21 +248,21 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         }),
       ...(colValues
         ? uniqBy(
-          [
-            ...colValues.result.value.map(
-              (v) =>
-              ({
-                id: v?.toString() ?? '',
-                group: 'Values',
-                blockId: v?.toString(),
-                item: formatResultPreview(
-                  buildResult(colValues.result.type.cellType, v)
-                ),
-              } satisfies SelectItems)
-            ),
-          ],
-          'item'
-        )
+            [
+              ...colValues.result.value.map(
+                (v) =>
+                  ({
+                    id: v?.toString() ?? '',
+                    group: 'Values',
+                    blockId: v?.toString(),
+                    item: formatResultPreview(
+                      buildResult(colValues.result.type.cellType, v)
+                    ),
+                  } satisfies SelectItems)
+              ),
+            ],
+            'item'
+          )
         : []),
     ];
   }, [element.selectedColumn, materializedColumns]);

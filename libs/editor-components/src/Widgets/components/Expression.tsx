@@ -69,15 +69,15 @@ export const Expression: PlateComponent = ({
   const error =
     parseError && showParseError
       ? {
-        message: parseError,
-        url: docs({}).page({ name: 'errors' }).$,
-      }
+          message: parseError,
+          url: docs({}).page({ name: 'errors' }).$,
+        }
       : result?.type.kind === 'type-error'
-        ? {
+      ? {
           message: formatError('en-US', result.type.errorCause),
           url: docs({}).page({ name: 'errors' }).$,
         }
-        : undefined;
+      : undefined;
 
   const focused = useSelected();
 
@@ -115,8 +115,8 @@ export const Expression: PlateComponent = ({
           getNodeString(element)
             ? ''
             : result
-              ? getPlaceHolder(result?.type)
-              : ''
+            ? getPlaceHolder(result?.type)
+            : ''
         }
         color={color}
       >

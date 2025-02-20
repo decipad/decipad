@@ -240,19 +240,13 @@ export const useNotebookStateAndActions = ({
         }).catch((err) => {
           toast(`Error updating icon: ${(err as Error).message}`, 'error');
         });
-        event({
-          segmentEvent: { type: 'action', action: 'notebook icon changed' },
+        analytics.track({
+          type: 'action',
+          action: 'notebook icon changed',
         });
       }
     },
-    [
-      event,
-      iconColor,
-      notebook?.icon,
-      notebookId,
-      remoteUpdateNotebookIcon,
-      toast,
-    ]
+    [iconColor, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
   );
 
   const updateIconColor = useCallback(
@@ -269,15 +263,13 @@ export const useNotebookStateAndActions = ({
         }).catch((err) => {
           toast(`Error updating icon: ${(err as Error).message}`, 'error');
         });
-        event({
-          segmentEvent: {
-            type: 'action',
-            action: 'notebook icon color changed',
-          },
+        analytics.track({
+          type: 'action',
+          action: 'notebook icon color changed',
         });
       }
     },
-    [event, icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
+    [icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
   );
 
   const setNumberFormatting = useCallback(

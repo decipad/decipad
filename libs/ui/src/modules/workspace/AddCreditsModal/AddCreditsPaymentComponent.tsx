@@ -69,7 +69,7 @@ export const AddCreditsPaymentComponent: React.FC<
             code: result.error.code,
             message: result.error.message,
           },
-        })
+        });
         console.error(result.error.message);
       } else {
         setLoadingState(true);
@@ -85,7 +85,7 @@ export const AddCreditsPaymentComponent: React.FC<
               id: resourceId,
             },
             amount: credits,
-          })
+          });
 
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??

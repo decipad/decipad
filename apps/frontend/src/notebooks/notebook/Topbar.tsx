@@ -236,10 +236,10 @@ const Topbar: FC<TopbarProps> = memo(
           onDuplicateNotebook: () =>
             workspaceForDuplicate
               ? actions.onDuplicateNotebook(
-                notebookId,
-                workspaceForDuplicate,
-                true
-              )
+                  notebookId,
+                  workspaceForDuplicate,
+                  true
+                )
               : noop,
           onToggleAnnotations: () => {
             sidebarData.toggleSidebar({ type: 'annotations' });

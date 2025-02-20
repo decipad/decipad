@@ -1,11 +1,4 @@
-import {
-  FC,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Styled from './styles';
 import {
   EmbeddedCheckout,
@@ -32,7 +25,7 @@ import {
 } from '@decipad/graphql-client';
 
 export const SubscriptionPayment: FC = () => {
-  const { cs, workspaceId, plan, newWorkspace } = useParams();
+  const { cs, workspaceId, newWorkspace } = useParams();
   const navigate = useNavigate();
   const { setIsUpgradeWorkspaceModalOpen, workspaceInfo } =
     useCurrentWorkspaceStore();
@@ -150,7 +143,7 @@ export const SubscriptionPayment: FC = () => {
         setShouldNavigate(true);
       },
     }),
-    [cs, workspaceId, plan]
+    [cs]
   );
 
   useEffect(() => {

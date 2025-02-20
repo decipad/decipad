@@ -6,7 +6,6 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { TouchBackend } from 'react-dnd-touch-backend';
 import { QueryParamProvider } from 'use-query-params';
 import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
-import { AnalyticsProvider } from './AnalyticsProvider';
 import { IntercomProvider } from './IntercomProvider';
 import { UpdatesHandler } from './UpdatesHandler';
 import { ResourceUsageProvider } from '@decipad/react-contexts';
@@ -25,21 +24,17 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
       <ToastDisplay>
         <UpdatesHandler>
           <QueryParamProvider adapter={ReactRouter6Adapter}>
-            <AnalyticsProvider>
-              <ResourceUsageProvider>
-                {session.status !== 'unauthenticated' ? (
-                  <IntercomProvider>
-                    <DndProvider backend={backendForDND()}>
-                      {children}
-                    </DndProvider>
-                  </IntercomProvider>
-                ) : (
+            <ResourceUsageProvider>
+              {session.status !== 'unauthenticated' ? (
+                <IntercomProvider>
                   <DndProvider backend={backendForDND()}>
                     {children}
                   </DndProvider>
-                )}
-              </ResourceUsageProvider>
-            </AnalyticsProvider>
+                </IntercomProvider>
+              ) : (
+                <DndProvider backend={backendForDND()}>{children}</DndProvider>
+              )}
+            </ResourceUsageProvider>
           </QueryParamProvider>
         </UpdatesHandler>
       </ToastDisplay>

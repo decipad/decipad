@@ -20,10 +20,11 @@ export const containerStyles = (isFirstInteraction: boolean) =>
     display: 'flex',
     minHeight: 40,
     width: '100%',
-    border: `1px solid ${isFirstInteraction
-      ? componentCssVars('AIAssistantHighlightColor')
-      : cssVar('borderDefault')
-      }`,
+    border: `1px solid ${
+      isFirstInteraction
+        ? componentCssVars('AIAssistantHighlightColor')
+        : cssVar('borderDefault')
+    }`,
     borderRadius: 8,
     alignItems: 'center',
     padding: '9px 12px 7px 16px',
