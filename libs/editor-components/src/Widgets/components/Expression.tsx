@@ -8,12 +8,12 @@ import type { SerializedType } from '@decipad/language-interfaces';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate-common';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
-import { useContext, useRef, useEffect, useMemo } from 'react';
+import { useRef, useEffect, useMemo } from 'react';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
-import { analytics, ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {

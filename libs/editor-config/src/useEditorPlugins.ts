@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import type { UserInteraction } from '@decipad/react-contexts';
@@ -17,7 +17,7 @@ export const useEditorPlugins = ({
   return useMemo(
     () =>
       !computer
-        ? undefined // TODO: fix these.
+        ? undefined
         : configuration.plugins({
             computer,
             interactions,

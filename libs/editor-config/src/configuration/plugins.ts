@@ -48,7 +48,6 @@ import {
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
-  createUserEventPlugin,
   createTabSelectionPlugin,
   createMathPlugin,
   createTransformH1,
@@ -75,7 +74,6 @@ import {
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
 } from '@decipad/editor-types';
-import { noopPromise } from '@decipad/editor-utils';
 import type { UserInteraction } from '@decipad/react-contexts';
 
 import { createDndPlugin } from '@udecode/plate-dnd';

@@ -18,7 +18,6 @@ import {
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugin-factories';
 import { UserInteraction } from '@decipad/react-contexts';
 import { Subject } from 'rxjs';
-import { analytics } from '@decipad/client-events';
 
 const pluginName = 'AUTO_FORMAT_CODE_LINE_PLUGIN';
 
@@ -65,8 +64,6 @@ export const createAutoFormatCodeLinePlugin = <
         });
         return;
       }
-
-      analytics.track('convert paragraph to code line because =');
 
       const autoVarName = computer.getAvailableIdentifier(generateVarName());
       const newCodeLine = createStructuredCodeLine({

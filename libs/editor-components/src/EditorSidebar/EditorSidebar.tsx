@@ -1,5 +1,5 @@
-import { useCallback, useContext, useMemo, useState } from 'react';
-import { analytics, ClientEventsContext } from '@decipad/client-events';
+import { useCallback, useMemo, useState } from 'react';
+import { analytics } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import {
   EditorSidebarTab,
@@ -144,14 +144,12 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
     <NewVariableButton
       onClick={() => {
         setAddVariable();
-        clientEvent({
-          segmentEvent: {
-            type: 'action',
-            action: 'Data Drawer Opened',
-            props: {
-              analytics_source: 'frontend',
-              drawer_trigger: 'sidebar',
-            },
+        analytics.track({
+          type: 'action',
+          action: 'Data Drawer Opened',
+          props: {
+            analytics_source: 'frontend',
+            drawer_trigger: 'sidebar',
           },
         });
       }}

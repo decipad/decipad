@@ -22,7 +22,6 @@ import {
 } from '@udecode/plate-common';
 import { getDraggingIds } from './getDraggingIds';
 import type { DropLine } from './types';
-import { analytics } from '@decipad/client-events';
 
 export const onDropNode = (
   editor: MyEditor,
@@ -57,8 +56,6 @@ const onDropNodeHorizontal = (
   );
 
   smartMoveNodes(editor, draggingPaths, dropLine.path, dropLine.direction);
-
-  analytics.track('move block');
 };
 
 const onDropNodeVertical = (

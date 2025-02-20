@@ -209,14 +209,12 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 onSelect={() => {
                   actions.onDownloadNotebook(id);
                   setIsOpen(false);
-                  clientEvent({
-                    segmentEvent: {
-                      type: 'action',
-                      action: 'Notebook Downloaded',
-                      props: {
-                        analytics_source: 'frontend',
-                        format: 'json',
-                      },
+                  analytics.track({
+                    type: 'action',
+                    action: 'Notebook Downloaded',
+                    props: {
+                      analytics_source: 'frontend',
+                      format: 'json',
                     },
                   });
                 }}
@@ -230,13 +228,11 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
               onSelect={() => {
                 actions.onDownloadNotebookHistory(id);
                 setIsOpen(false);
-                clientEvent({
-                  segmentEvent: {
-                    type: 'action',
-                    action: 'Exported Notebook History',
-                    props: {
-                      analytics_source: 'frontend',
-                    },
+                analytics.track({
+                  type: 'action',
+                  action: 'Exported Notebook History',
+                  props: {
+                    analytics_source: 'frontend',
                   },
                 });
               }}

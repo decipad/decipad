@@ -283,13 +283,11 @@ export const HelpMenu = ({
         title="Docs & Examples"
         icon={<Docs />}
         onClick={() =>
-          clientEvent({
-            segmentEvent: {
-              type: 'action',
-              action: 'Documentation Button Clicked',
-              props: {
-                analytics_source: 'frontend',
-              },
+          analytics.track({
+            type: 'action',
+            action: 'Documentation Button Clicked',
+            props: {
+              analytics_source: 'frontend',
             },
           })
         }
@@ -300,13 +298,11 @@ export const HelpMenu = ({
         title="Share Feedback"
         icon={<Chat />}
         onClick={() => {
-          clientEvent({
-            segmentEvent: {
-              type: 'action',
-              action: 'Feedback Button Clicked',
-              props: {
-                analytics_source: 'frontend',
-              },
+          analytics.track({
+            type: 'action',
+            action: 'Feedback Button Clicked',
+            props: {
+              analytics_source: 'frontend',
             },
           });
         }}
@@ -318,11 +314,9 @@ export const HelpMenu = ({
         title="Join Discord"
         icon={<Discord />}
         onClick={() =>
-          clientEvent({
-            segmentEvent: {
-              type: 'action',
-              action: 'join discord',
-            },
+          analytics.track({
+            type: 'action',
+            action: 'join discord',
           })
         }
         dataTestid="discord-link"

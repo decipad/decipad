@@ -6,7 +6,6 @@ import {
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
 import { Children, useCallback } from 'react';
-import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
   UpgradeWarningBlock,
@@ -44,6 +43,7 @@ import { getBlockFormulas, isRectangularTable } from '../utils';
 import { ConnectionTable } from './ConnectionTable/ConnectionTable';
 import { nanoid } from 'nanoid';
 import { FormulasDrawer } from 'libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer';
+import { analytics } from '@decipad/client-events';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -129,7 +129,6 @@ export const IntegrationBlock: PlateComponent = ({
         ]),
   ];
 
-  const track = useClientEvents();
   const { queries } = useResourceUsage();
 
   const handleClick = async () => {
@@ -137,14 +136,12 @@ export const IntegrationBlock: PlateComponent = ({
 
     onRefresh();
 
-    track({
-      segmentEvent: {
-        type: 'action',
-        action: 'Notebook Integration Query Submitted',
-        props: {
-          integration_type: element.integrationType.type,
-          analytics_source: 'frontend',
-        },
+    analytics.track({
+      type: 'action',
+      action: 'Notebook Integration Query Submitted',
+      props: {
+        integration_type: element.integrationType.type,
+        analytics_source: 'frontend',
       },
     });
   };

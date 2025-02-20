@@ -3,7 +3,7 @@ import { ELEMENT_SLIDER, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly, useNotebookId } from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
-import { useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { useOnSliderChange } from '../hooks';
 import {

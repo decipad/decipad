@@ -18,7 +18,7 @@ import {
   useGeneratedName,
 } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useCallback, useContext, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useFocused } from 'slate-react';
 import { useVariableEditorContext } from './VariableEditorContext';
 import { analytics } from '@decipad/client-events';

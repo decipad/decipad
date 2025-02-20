@@ -5,7 +5,6 @@ import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useResourceUsage } from '@decipad/react-contexts';
 import { cssVarHex } from 'libs/ui/src/primitives';
-import { analytics } from '@decipad/client-events';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
@@ -15,7 +14,7 @@ type AddCreditsPaymentComponentProps = {
 
 export const AddCreditsPaymentComponent: React.FC<
   AddCreditsPaymentComponentProps
-> = ({ resourceId, closeAction, credits }) => {
+> = ({ resourceId, closeAction }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [, UpdateResourceQuotaLimit] = useUpdateResourceQuotaLimitMutation();
@@ -57,19 +56,6 @@ export const AddCreditsPaymentComponent: React.FC<
       });
 
       if (result.error) {
-        analytics.track('Purchase', {
-          category: 'Credits',
-          subCategory: 'AI',
-          resource: {
-            type: 'workspace',
-            id: resourceId,
-          },
-          amount: credits,
-          error: {
-            code: result.error.code,
-            message: result.error.message,
-          },
-        });
         console.error(result.error.message);
       } else {
         setLoadingState(true);
@@ -77,16 +63,6 @@ export const AddCreditsPaymentComponent: React.FC<
           result.paymentMethod.id
         );
         if (newCreditsLimitResult.data) {
-          analytics.track('Purchase', {
-            category: 'Credits',
-            subCategory: 'AI',
-            resource: {
-              type: 'workspace',
-              id: resourceId,
-            },
-            amount: credits,
-          });
-
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
             0;

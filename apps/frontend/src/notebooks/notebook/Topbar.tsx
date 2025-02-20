@@ -223,11 +223,9 @@ const Topbar: FC<TopbarProps> = memo(
           onToggleSidebar: () =>
             sidebarData.toggleSidebar({ type: 'default-sidebar' }),
           onTryDecipadClick: () => {
-            clientEvent({
-              segmentEvent: {
-                type: 'action',
-                action: 'try decipad',
-              },
+            analytics.track({
+              type: 'action',
+              action: 'try decipad',
             });
           },
           onClaimNotebook: () => {
