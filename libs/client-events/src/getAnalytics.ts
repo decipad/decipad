@@ -13,7 +13,7 @@ const isTesting = !!(
   process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
 );
 
-const createAnalyticsQueue = (): [AnalyticsProviderApi, onLoad: (provider: AnalyticsProviderApi) => void] => {
+const createAnalyticsQueue = (): [AnalyticsProviderApi, (provider: AnalyticsProviderApi) => void] => {
   const pageQueue: Array<Parameters<AnalyticsProviderApi['page']>> = [];
   const trackQueue: Array<Parameters<AnalyticsProviderApi['track']>> = [];
   const identifyQueue: Array<Parameters<AnalyticsProviderApi['identify']>> = [];
