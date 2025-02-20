@@ -44,7 +44,7 @@ const voidAnalyticsProvider: AnalyticsProviderApi = {
   identify: noop,
 }
 
-export let globalAnalytics = voidAnalyticsProvider;
+export let analytics = voidAnalyticsProvider;
 
 export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Session | null>, getAnalyticsProvider: () => AnalyticsProviderApi) => {
   const [provider, onLoad] = createAnalyticsQueue();
@@ -53,7 +53,7 @@ export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Ses
     return;
   }
 
-  globalAnalytics = provider;
+  analytics = provider;
 
   const session = await sessionGetter();
   if (!session || !session.user) {
@@ -73,9 +73,9 @@ export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Ses
     return;
   }
 
-  globalAnalytics = getAnalyticsProvider();
+  analytics = getAnalyticsProvider();
 
-  onLoad(globalAnalytics);
+  onLoad(analytics);
 }
 
 initializeGlobalAnalytics(getSession, () => {
