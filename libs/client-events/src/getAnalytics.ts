@@ -9,74 +9,85 @@ import { useLocation } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 import { AnalyticsProviderApi } from './types';
 import { postHogShim } from './postHogShim';
-
-let globalAnalytics: AnalyticsProviderApi | undefined;
+import { noop } from '@decipad/utils';
+import { Session } from 'next-auth';
 
 const isTesting = !!(
   process.env.JEST_WORKER_ID ?? process.env.VITEST_WORKER_ID
 );
 
-export const getAnalytics = async (): Promise<
-  AnalyticsProviderApi | undefined
-> => {
-  if (isTesting) {
-    return undefined;
+const createAnalyticsQueue = (): [AnalyticsProviderApi, onLoad: (provider: AnalyticsProviderApi) => void] => {
+  const pageQueue: Array<Parameters<AnalyticsProviderApi['page']>> = [];
+  const trackQueue: Array<Parameters<AnalyticsProviderApi['track']>> = [];
+  const identifyQueue: Array<Parameters<AnalyticsProviderApi['identify']>> = [];
+
+  return [{
+    page(...params) {
+      pageQueue.push(params);
+    },
+    track(...params) {
+      trackQueue.push(params);
+    },
+    identify(...params) {
+      identifyQueue.push(params);
+    },
+  }, (provider) => {
+    pageQueue.forEach((a) => provider.page(...a));
+    trackQueue.forEach((a) => provider.track(...a));
+    identifyQueue.forEach((a) => provider.identify(...a));
+  }]
+}
+
+const voidAnalyticsProvider: AnalyticsProviderApi = {
+  page: noop,
+  track: noop,
+  identify: noop,
+}
+
+export let globalAnalytics = voidAnalyticsProvider;
+
+export const initializeGlobalAnalytics = async (sessionGetter: () => Promise<Session | null>, getAnalyticsProvider: () => AnalyticsProviderApi) => {
+  const [provider, onLoad] = createAnalyticsQueue();
+
+  if (isTesting || isServerSideRendering() || env.DEV) {
+    return;
   }
-  if (globalAnalytics) {
-    return globalAnalytics;
-  }
-  if (isServerSideRendering()) {
-    return undefined;
-  }
-  const session = await getSession();
+
+  globalAnalytics = provider;
+
+  const session = await sessionGetter();
   if (!session || !session.user) {
     console.log('NOT LOGGED IN');
-    return undefined;
+    return;
   }
-  const segmentWriteKey = env.VITE_ANALYTICS_WRITE_KEY;
-  if (segmentWriteKey) {
-    try {
-      globalAnalytics = (
-        await SegmentAnalytics.load({ writeKey: segmentWriteKey })
-      )?.[0];
-      const userId = (session.user as { id: string }).id;
-      console.debug('analytics: identifying user with id', userId);
-      globalAnalytics.identify(userId, {
-        email: session.user.email ?? '',
-      });
-      Sentry.setUser({
-        id: userId,
-        email: session.user.email ?? undefined,
-      });
-    } catch (err) {
-      console.error('Error loading analytics', err);
-      return undefined;
-    }
-  }
+
+  const userId = (session.user as { id: string }).id;
+
+  Sentry.setUser({
+    id: userId,
+    email: session.user.email ?? undefined,
+  });
 
   const posthogWriteKey = env.VITE_POSTHOG_API_KEY;
-  if (posthogWriteKey) {
-    globalAnalytics = postHogShim(
-      PostHog.init(posthogWriteKey, {
-        api_host: 'https://eu.i.posthog.com',
-        person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
-      })
-    );
+  if (posthogWriteKey == null) {
+    return;
   }
 
-  return globalAnalytics;
-};
+  globalAnalytics = getAnalyticsProvider();
 
-export const useGAPageTracking = () => {
-  const location = useLocation();
+  onLoad(globalAnalytics);
+}
 
-  useEffect(() => {
-    (async () => {
-      if (!isTesting && env.VITE_GOOGLE_ANALYTICS_ID) {
-        const ReactGA = await import('react-ga');
-        ReactGA.initialize(env.VITE_GOOGLE_ANALYTICS_ID);
-        ReactGA.pageview(window.location.pathname + window.location.search);
-      }
-    })();
-  }, [location]);
-};
+initializeGlobalAnalytics(getSession, () => {
+  const posthogWriteKey = env.VITE_POSTHOG_API_KEY;
+  if (posthogWriteKey == null) {
+    return voidAnalyticsProvider;
+  }
+
+  return postHogShim(
+    PostHog.init(posthogWriteKey, {
+      api_host: 'https://eu.i.posthog.com',
+      person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+    })
+  )
+});
