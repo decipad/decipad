@@ -31,7 +31,7 @@ import {
   availableAggregations,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
-import { Button } from '@decipad/ui';
+import { Button, InputFieldTextArea } from '@decipad/ui';
 import { Trash } from 'libs/ui/src/icons';
 import { capitalize } from 'lodash';
 import { useMetricAggregation } from '@decipad/editor-hooks';
@@ -50,6 +50,7 @@ export const metricConfig = {
       formatting: node.formatting,
       color: node.color ?? 'auto',
       trendColor: node.trendColor ?? 'trend',
+      description: node.description ?? '',
     }),
     actions: {
       setCaption: (node: MetricElement, editor: MyEditor, caption: string) =>
@@ -98,6 +99,11 @@ export const metricConfig = {
         editor: MyEditor,
         color: ColorOptionWithTrend
       ) => setNodeProperty(editor, node, 'trendColor', color),
+      setDescription: (
+        node: MetricElement,
+        editor: MyEditor,
+        description: string
+      ) => setNodeProperty(editor, node, 'description', description),
     },
   }),
 } satisfies ProxyFactoryConfig<any, any>;
@@ -308,6 +314,15 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
           onChange={actions.setTrendColor}
         />
       )}
+
+      <ProxyStringField
+        editor={editor}
+        label="Description"
+        property={properties.description}
+        onChange={actions.setDescription}
+        placeholder="Add description..."
+        as={InputFieldTextArea}
+      />
     </FormWrapper>
   );
 };

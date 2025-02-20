@@ -416,6 +416,7 @@ export interface MetricElement extends BaseElement {
   color?: AvailableSwatchColor | 'auto';
   trendColor?: AvailableSwatchColor | 'auto' | 'trend';
   migratedFromDisplayElement?: DisplayElement;
+  description?: string;
 }
 
 /**
