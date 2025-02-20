@@ -55,7 +55,7 @@ export interface SQLBlockIntegration {
 export interface DataLakeBlockIntegration {
   type: 'datalake';
   query: string;
-  time: number;
+  time?: number;
 }
 
 export interface NotionBlockIntegration extends WithExternalData {
