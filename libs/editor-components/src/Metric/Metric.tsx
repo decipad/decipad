@@ -30,7 +30,11 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
   const { color: elementColor = 'auto' } = element;
+  const { trendColor: elementTrendColor = 'trend' } = element;
+
   const color = elementColor === 'auto' ? defaultColor : elementColor;
+  const trendColor =
+    elementTrendColor === 'auto' ? defaultColor : elementTrendColor;
 
   // TODO: conditional result still needs to render the slate children.
 
@@ -48,6 +52,7 @@ export const Metric: PlateComponent = ({ attributes, element, children }) => {
         comparisonDescription={element.comparisonDescription}
         formatting={element.formatting}
         color={color as AvailableSwatchColor}
+        trendColor={trendColor as AvailableSwatchColor | 'trend'}
         maxWidth={!insideLayout}
         fullHeight={insideLayout}
         onClickEdit={onEdit}
