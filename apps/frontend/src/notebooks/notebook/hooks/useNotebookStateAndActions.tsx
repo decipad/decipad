@@ -30,6 +30,7 @@ import {
 import { useExternalDataSources } from './useExternalDataSources';
 import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import { NumberFormatting } from '@decipad/editor-types';
+import { timeout } from '@decipad/utils';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -214,6 +215,7 @@ export const useNotebookStateAndActions = ({
       type: 'action',
       action: 'notebook local changes removed',
     });
+    await timeout(1_000);
     window.location.reload();
   }, [docsync]);
 
