@@ -3,6 +3,7 @@ SELECT
   {{{temporal_fields}}},
   Date as Date,
   Amount as Amount,
+  CurrencyRate as CurrencyRate,
   (Status = "Authorized") as isAuthorized,
   (Status = "Deleted") as isDeleted,
   Reference as Reference,

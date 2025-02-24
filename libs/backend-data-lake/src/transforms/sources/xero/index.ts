@@ -494,6 +494,12 @@ export const xero: SourceTransform = {
           description: 'The amount of the payment',
         },
         {
+          name: 'CurrencyRate',
+          type: 'number',
+          isNullable: true,
+          description: 'The exchange rate for the payment currency',
+        },
+        {
           name: 'IsAuthorized',
           type: 'boolean',
           isNullable: true,
