@@ -166,7 +166,6 @@ const setupWS = async (provider: TWebSocketProvider) => {
           return;
         }
         provider.wsLastMessageReceived = time.getUnixTime();
-        printReceivedMessage(event.data);
         if (isValidMessage(event.data)) {
           receive(decodeMessage(event.data));
         }
@@ -270,8 +269,7 @@ const broadcastMessage = (provider: WebsocketProvider, buf: Uint8Array) => {
 
 class WebsocketProvider
   extends Observable<string>
-  implements TWebSocketProvider
-{
+  implements TWebSocketProvider {
   doc: YDoc;
   protocol: string | undefined;
   protocolVersion: number;
@@ -388,7 +386,7 @@ class WebsocketProvider
       if (
         this.wsconnected &&
         messageReconnectTimeout <
-          time.getUnixTime() - this.wsLastMessageReceived
+        time.getUnixTime() - this.wsLastMessageReceived
       ) {
         // no message received in a long time - not even your own awareness
         // updates (which are updated every 15 seconds)
