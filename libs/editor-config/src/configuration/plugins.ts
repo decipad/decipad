@@ -122,7 +122,8 @@ export const plugins = ({ computer, interactions }: PluginOptions) =>
       createLayoutPlugin(),
 
       // structure enforcement
-      createNormalizeEditorPlugin(),
+      // Testing to see if this prevents removing integrations.
+      // createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
