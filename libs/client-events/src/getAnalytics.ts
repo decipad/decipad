@@ -95,6 +95,7 @@ initializeGlobalAnalytics(getSession, () => {
     PostHog.init(posthogWriteKey, {
       api_host: 'https://eu.i.posthog.com',
       person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
+      enable_recording_console_log: true,
     })
   );
 });
