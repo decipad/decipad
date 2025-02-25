@@ -91,12 +91,12 @@ export const getFineGrainedDefinedSymbol = (
   findIncrementalDefinitions = true,
   excludeTypes: Set<AST.Node['type']> = new Set()
 ): string | [string, string] | null => {
+  if (excludeTypes.has(stmt.type)) return null;
   switch (stmt.type) {
     case 'table-column-assign':
-      return [
-        getIdentifierString(stmt.args[0]),
-        getIdentifierString(stmt.args[1]),
-      ];
+      return findIncrementalDefinitions
+        ? [getIdentifierString(stmt.args[0]), getIdentifierString(stmt.args[1])]
+        : null;
     default:
       return getDefinedSymbol(stmt, findIncrementalDefinitions, excludeTypes);
   }
