@@ -31,7 +31,6 @@ import {
   createMigrateTableDropdownToId,
   createNavigationPlugin,
   createNormalizeLayoutPlugin,
-  createNormalizeEditorPlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
