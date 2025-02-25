@@ -68,8 +68,8 @@ export class ComputationRealm {
       const sym = getFineGrainedDefinedSymbol(statement);
       if (sym) {
         if (Array.isArray(sym)) {
-          this.interpreterRealm.stack.deleteNamespaced(sym as [string, string]);
-          this.inferContext.stack.deleteNamespaced(sym as [string, string]);
+          this.interpreterRealm.stack.deleteNamespaced(sym);
+          this.inferContext.stack.deleteNamespaced(sym);
         } else {
           this.interpreterRealm.stack.delete(sym);
           this.inferContext.stack.delete(sym);

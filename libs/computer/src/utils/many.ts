@@ -90,7 +90,7 @@ export const getFineGrainedDefinedSymbol = (
   stmt: AST.Statement,
   findIncrementalDefinitions = true,
   excludeTypes: Set<AST.Node['type']> = new Set()
-) => {
+): string | [string, string] | null => {
   switch (stmt.type) {
     case 'table-column-assign':
       return [
