@@ -9,7 +9,7 @@ const borderStyles = css({
   border: `1px solid ${cssVar('borderDefault')}`,
   borderCollapse: 'separate',
   borderSpacing: 0,
-
+  overflow: 'hidden',
   thead: {
     borderCollapse: 'separate',
     th: {
