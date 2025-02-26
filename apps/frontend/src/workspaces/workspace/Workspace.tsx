@@ -33,7 +33,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, Suspense, useCallback, useMemo, useState } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -58,6 +58,7 @@ import { useInitializeResourceUsage } from '../../hooks';
 import { DataLakeModal } from './datalake/DataLakeModal';
 import { NewDataLakeConnectionModal } from './datalake/NewDataLakeConnectionModal';
 import { EditDataLakeConnectionModal } from './datalake/EditDataLakeConnectionModal';
+import { analytics } from '@decipad/client-events';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -84,6 +85,17 @@ const Workspace: FC = () => {
 
   const { data: session } = useSession();
   const toast = useToast();
+
+  useEffect(() => {
+    if (session == null || session.user == null) {
+      return;
+    }
+
+    analytics.identify(session.user.id, {
+      email: session.user.email!,
+      workspaceId,
+    });
+  }, [session, workspaceId]);
 
   const { setIsUpgradeWorkspaceModalOpen, isUpgradeWorkspaceModalOpen } =
     useCurrentWorkspaceStore();
