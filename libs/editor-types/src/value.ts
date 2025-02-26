@@ -355,6 +355,7 @@ export interface BasePlotProps {
   readonly lineVariant: PlotLineVariant;
   readonly arcVariant: PlotArcVariant;
   readonly schema: 'jun-2024';
+  readonly sourceType: SerializedType;
 }
 
 export interface PlotElement extends BaseElement, BasePlotProps {
