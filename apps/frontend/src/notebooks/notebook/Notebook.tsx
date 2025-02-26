@@ -91,7 +91,7 @@ export const Notebook: FC = memo(() => {
 
     analytics.identify(session.user.id, {
       email: session.user.email!,
-      workspaceId
+      workspaceId,
     });
   }, [session, notebookMetaData]);
 

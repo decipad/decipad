@@ -93,7 +93,7 @@ const Workspace: FC = () => {
 
     analytics.identify(session.user.id, {
       email: session.user.email!,
-      workspaceId
+      workspaceId,
     });
   }, [session, workspaceId]);
 
@@ -445,8 +445,9 @@ const Workspace: FC = () => {
           />
 
           <Route
-            path={`${currentWorkspaceRoute.dataLake.template}/${currentWorkspaceRoute.dataLake({}).newConnection.template
-              }`}
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).newConnection.template
+            }`}
             element={
               <LazyRoute>
                 <NewDataLakeConnectionModal
@@ -465,8 +466,9 @@ const Workspace: FC = () => {
           />
 
           <Route
-            path={`${currentWorkspaceRoute.dataLake.template}/${currentWorkspaceRoute.dataLake({}).editConnection.template
-              }`}
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).editConnection.template
+            }`}
             element={
               <LazyRoute>
                 <EditDataLakeConnectionModal
