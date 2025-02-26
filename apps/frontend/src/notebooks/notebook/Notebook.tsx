@@ -46,6 +46,8 @@ import {
   Tabs,
   Topbar,
 } from './LoadComponents';
+import { analytics } from '@decipad/client-events';
+import { useSession } from 'next-auth/react';
 
 /**
  * Entire Application Wrapper.
@@ -59,6 +61,8 @@ export const Notebook: FC = memo(() => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
+  const { data: session } = useSession();
+
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
   const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
@@ -77,6 +81,19 @@ export const Notebook: FC = memo(() => {
   useEffect(() => {
     setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
   }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
+
+  useEffect(() => {
+    const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+
+    if (workspaceId == null || session == null || session.user == null) {
+      return;
+    }
+
+    analytics.identify(session.user.id, {
+      email: session.user.email!,
+      workspaceId
+    });
+  }, [session, notebookMetaData]);
 
   const isReadOnly = useIsReadOnlyPermission();
 
