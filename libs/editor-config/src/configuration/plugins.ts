@@ -31,7 +31,6 @@ import {
   createMigrateTableDropdownToId,
   createNavigationPlugin,
   createNormalizeLayoutPlugin,
-  createNormalizeEditorPlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
@@ -60,6 +59,7 @@ import {
   createDataViewPlugin,
   createMigrateDisplayPlugin,
   createTimeSeriesPlugin,
+  createNormalizeEditorPlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,

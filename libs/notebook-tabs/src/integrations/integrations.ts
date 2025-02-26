@@ -202,8 +202,8 @@ export const withControllerSideEffects = (
 
     controller.apply({
       type: 'set_node',
-      properties: omit(block, 'children'),
-      newProperties: { ...omit(block, 'children'), timeOfLastRun },
+      properties: { timeOfLastRun: block.timeOfLastRun },
+      newProperties: { timeOfLastRun },
       path,
     });
 
