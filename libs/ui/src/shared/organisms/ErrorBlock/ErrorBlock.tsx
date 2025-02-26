@@ -63,8 +63,8 @@ export interface ErrorBlockProps {
 
 export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   type,
-  onDelete = () => { },
-  onUndo = () => { },
+  onDelete = () => {},
+  onUndo = () => {},
   message = '',
   insideLayout = false,
 }: ErrorBlockProps) => (
@@ -105,10 +105,10 @@ const errorBlock = (insideLayout: boolean) =>
     [smallScreenQuery]: insideLayout
       ? undefined
       : {
-        minWidth: '360px',
-        maxWidth: slimBlockWidth,
-        width: '100%',
-      },
+          minWidth: '360px',
+          maxWidth: slimBlockWidth,
+          width: '100%',
+        },
   });
 
 const textRow = css(p13Medium, {
