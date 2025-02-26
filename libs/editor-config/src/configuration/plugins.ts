@@ -59,6 +59,7 @@ import {
   createDataViewPlugin,
   createMigrateDisplayPlugin,
   createTimeSeriesPlugin,
+  createNormalizeEditorPlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -121,8 +122,7 @@ export const plugins = ({ computer, interactions }: PluginOptions) =>
       createLayoutPlugin(),
 
       // structure enforcement
-      // Testing to see if this prevents removing integrations.
-      // createNormalizeEditorPlugin(),
+      createNormalizeEditorPlugin(),
       createNormalizeVoidPlugin(),
       createNormalizeRichTextBlockPlugin(),
       createNormalizePlainTextBlockPlugin(),
