@@ -62,8 +62,6 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{secrets.SENTRY_AUTH_TOKEN}}
           SENTRY_ENVIRONMENT: alpha
           NEXTAUTH_URL: 'https://app.decipad.com/api/auth'
-          GITHUB_CLIENT_ID: '${{secrets.DECI_ALPHA_GITHUB_CLIENT_ID}}'
-          GITHUB_CLIENT_SECRET: '${{secrets.DECI_ALPHA_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.ALPHA_JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
           GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
