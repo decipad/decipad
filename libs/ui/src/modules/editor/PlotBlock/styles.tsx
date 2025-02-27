@@ -4,15 +4,17 @@ import { p14Regular } from 'libs/ui/src/primitives';
 export const plotTitleStyles = css({
   position: 'absolute',
   zIndex: 9,
-  right: 18,
-  top: 18,
-  button: {
+  right: 2,
+  top: 2,
+  '.chart-settings-button': {
     float: 'right',
   },
 });
 
 export const plotBlockStyles = css({
   display: 'grid',
+  '&:hover .chart-settings-button': { visibility: 'visible' },
+  '.chart-settings-button': { visibility: 'hidden' },
 });
 
 export const plotStyles = css({
