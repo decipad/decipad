@@ -76,10 +76,10 @@ export const ensureNormalizedDestinationTable = async (
     )}`
   );
   await connection.query(
-    `DROP MATERIALIZED VIEW IF EXISTS ${fullTargetDataSetId}.${getLocalTargetTableName(
+    `DROP MATERIALIZED VIEW IF EXISTS \`${fullTargetDataSetId}.${getLocalTargetTableName(
       realm,
       entityName
-    )}`
+    )}\``
   );
   return createNormalizedTable(
     connection,
