@@ -5,6 +5,7 @@ import { chartAxisFontStyles } from '../Charts/styles';
 import { chartHeight, domainPadded, formatNumbersForCharts } from '../helpers';
 import { EditableAxisLabel } from './EditableAxisLabel';
 import { AxisProps } from './types';
+import { customTick } from './CustomTick';
 
 export const propsForAllAxis = {
   style: chartAxisFontStyles,
@@ -181,6 +182,7 @@ export const horizontalAxis = ({
     {...propsForMirroredAxis({ xAxisOffset, yAxisOffset })}
     {...propsForNumberAxis({ tickFormatter, startFromZero })}
     {...propsForAllAxis}
+    tick={({ x, ...props }) => customTick({ x: x + 16, ...props }) ?? null}
   />,
 ];
 
@@ -188,7 +190,6 @@ export const verticalAxis = ({
   startFromZero,
   xColumnName,
   tickFormatter,
-  customTick,
   xAxisOffset = 0,
   yAxisOffset = 0,
   xAxisLabel,
@@ -224,6 +225,6 @@ export const verticalAxis = ({
     })}
     {...propsForMirroredAxis({})}
     {...propsForAllAxis}
-    tick={customTick}
+    tick={({ x, ...props }) => customTick({ x: x + 16, ...props }) ?? null}
   />,
 ];

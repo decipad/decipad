@@ -21,7 +21,7 @@ export const customTick = ({ x, y, payload }: CustomTickProps) => {
 
   return (
     <Text
-      textAnchor="end"
+      textAnchor="start"
       verticalAnchor="middle"
       fontSize={11}
       style={{
