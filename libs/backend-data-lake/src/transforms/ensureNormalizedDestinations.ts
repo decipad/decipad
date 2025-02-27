@@ -30,7 +30,7 @@ export const ensureNormalizedDestinations = async (
     try {
       const query = `SELECT ${columnNames.join(
         ', '
-      )} from ${fullTargetTableName} LIMIT 1`;
+      )} from \`${fullTargetTableName}\` LIMIT 1`;
       console.log('Checking if table exists', query);
       await client.query(query);
       console.log('Table exists and contains all columns', fullTargetTableName);
