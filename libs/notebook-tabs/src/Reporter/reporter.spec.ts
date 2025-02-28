@@ -100,3 +100,39 @@ it('can keep a max amount of items', () => {
     ]
   `);
 });
+
+it('triggers callback function when certain condition', () => {
+  let flushedEvents;
+
+  const reporter = createReporter<{ a: number }>({
+    shouldTriggerFlush: {
+      condition: (e) => e.a === 2,
+      flushCallback: (events) => {
+        flushedEvents = events;
+      }
+    }
+  });
+
+  reporter.onEvent({ a: 1 });
+  reporter.onEvent({ a: 2 });
+
+  const events = reporter.onFlushTrigger();
+
+  expect(events).toHaveLength(0);
+  expect(flushedEvents).toMatchInlineSnapshot(`
+    [
+      {
+        "event": {
+          "a": 1,
+        },
+        "time": "2025-03-28T00:00:00.000Z",
+      },
+      {
+        "event": {
+          "a": 2,
+        },
+        "time": "2025-03-28T00:00:00.000Z",
+      },
+    ]
+  `);
+})
