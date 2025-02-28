@@ -1,7 +1,7 @@
 import type { Session } from 'next-auth';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
-import type { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import type { BlockProcessor, EditorController, Reporter } from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
 import { Subject, Subscription } from 'rxjs';
 import {
@@ -9,6 +9,7 @@ import {
   PermissionType,
 } from '@decipad/graphql-client';
 import { UserInteraction } from '@decipad/react-contexts';
+import { TOperation } from '@udecode/plate-common';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
@@ -23,23 +24,23 @@ export type EnhancedPromise<T> = typeof Promise & {
 export type DataDrawerState = {
   // TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
   dataDrawerMode:
-    | {
-        type: 'edit';
-        variableId: string;
-      }
-    | {
-        type: 'create';
-      }
-    | {
-        type: 'integration-preview';
-      }
-    | {
-        type: 'workspace-number';
-        workspaceNumberId: string;
-      }
-    | {
-        type: 'closed';
-      };
+  | {
+    type: 'edit';
+    variableId: string;
+  }
+  | {
+    type: 'create';
+  }
+  | {
+    type: 'integration-preview';
+  }
+  | {
+    type: 'workspace-number';
+    workspaceNumberId: string;
+  }
+  | {
+    type: 'closed';
+  };
 
   // Specific boolean so we can know that the data drawer has been fully rendered to the DOM.
   isDataDrawerOpen: boolean;
@@ -104,6 +105,7 @@ export type EditorState = {
   isNewNotebook: boolean;
 
   editorChanges: Subject<undefined>;
+  reporter: Reporter<TOperation> | undefined;
 
   interactionsSubscription: Subscription | undefined;
 };
