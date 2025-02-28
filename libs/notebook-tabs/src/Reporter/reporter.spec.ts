@@ -109,8 +109,8 @@ it('triggers callback function when certain condition', () => {
       condition: (e) => e.a === 2,
       flushCallback: (events) => {
         flushedEvents = events;
-      }
-    }
+      },
+    },
   });
 
   reporter.onEvent({ a: 1 });
@@ -135,7 +135,7 @@ it('triggers callback function when certain condition', () => {
       },
     ]
   `);
-})
+});
 
 it('doesnt save more events if its closed', () => {
   let flushedEvents;
@@ -145,8 +145,8 @@ it('doesnt save more events if its closed', () => {
       condition: (e) => e.a === 2,
       flushCallback: (events) => {
         flushedEvents = events;
-      }
-    }
+      },
+    },
   });
 
   reporter.onEvent({ a: 1 });

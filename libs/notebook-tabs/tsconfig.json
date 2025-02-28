@@ -16,6 +16,6 @@
     { "path": "../utils" },
     { "path": "../number" },
     { "path": "../import" },
-    { "path": "../client-events"}
+    { "path": "../client-events" }
   ]
 }

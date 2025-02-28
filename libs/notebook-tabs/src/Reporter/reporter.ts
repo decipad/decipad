@@ -1,4 +1,4 @@
-import { Observable, Subscription } from "rxjs";
+import { Observable, Subscription } from 'rxjs';
 
 export type Reporter<TEvent> = {
   onEvent: (event: TEvent) => void;
@@ -6,20 +6,27 @@ export type Reporter<TEvent> = {
 
   peek: () => Array<EventWithTime<TEvent>>;
   onClose: () => void;
-}
+};
 
 type EventWithTime<TEvent> = {
   time: string;
   event: TEvent;
-}
+};
 
 type ReporterArgs<TEvent> = {
   subject?: Observable<TEvent>;
   maxEvents?: number;
-  shouldTriggerFlush?: { condition: (event: TEvent) => boolean; flushCallback: (events: Array<EventWithTime<TEvent>>) => void };
-}
+  shouldTriggerFlush?: {
+    condition: (event: TEvent) => boolean;
+    flushCallback: (events: Array<EventWithTime<TEvent>>) => void;
+  };
+};
 
-export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush }: ReporterArgs<TEvent> = {}): Reporter<TEvent> => {
+export const createReporter = <TEvent>({
+  subject,
+  maxEvents,
+  shouldTriggerFlush,
+}: ReporterArgs<TEvent> = {}): Reporter<TEvent> => {
   let queue: Array<EventWithTime<TEvent>> = [];
   let isClosed = false;
 
@@ -28,7 +35,7 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
     queue = [];
 
     return items;
-  }
+  };
 
   const onEvent: Reporter<TEvent>['onEvent'] = (event) => {
     if (isClosed) {
@@ -45,7 +52,7 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
       const items = onFlushTrigger();
       shouldTriggerFlush.flushCallback(items);
     }
-  }
+  };
 
   let subscription: Subscription | undefined;
   if (subject != null) {
@@ -60,5 +67,5 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
       isClosed = true;
       subscription?.unsubscribe();
     },
-  }
-}
+  };
+};
