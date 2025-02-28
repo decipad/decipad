@@ -61,7 +61,7 @@ export const createReporter = <TEvent>({
 
   return {
     onEvent,
-    onFlushTrigger: onFlushTrigger,
+    onFlushTrigger,
     peek: () => queue,
     onClose() {
       isClosed = true;
