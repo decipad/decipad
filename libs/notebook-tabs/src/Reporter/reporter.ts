@@ -1,6 +1,6 @@
 import { Observable, Subscription } from "rxjs";
 
-type Reporter<TEvent> = {
+export type Reporter<TEvent> = {
   onEvent: (event: TEvent) => void;
   onFlushTrigger: () => Array<EventWithTime<TEvent>>;
 
@@ -20,6 +20,7 @@ type ReporterArgs<TEvent> = {
 
 export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush }: ReporterArgs<TEvent> = {}): Reporter<TEvent> => {
   let queue: Array<EventWithTime<TEvent>> = [];
+  let isClosed = false;
 
   const onFlushTrigger: Reporter<TEvent>['onFlushTrigger'] = () => {
     const items = queue;
@@ -29,6 +30,10 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
   }
 
   const onEvent: Reporter<TEvent>['onEvent'] = (event) => {
+    if (isClosed) {
+      return;
+    }
+
     queue.push({ event, time: new Date().toISOString() });
 
     if (maxEvents != null && queue.length > maxEvents) {
@@ -50,6 +55,7 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
     onEvent,
     onFlushTrigger: onFlushTrigger,
     onClose() {
+      isClosed = true;
       subscription?.unsubscribe();
     },
   }

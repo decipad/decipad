@@ -136,3 +136,25 @@ it('triggers callback function when certain condition', () => {
     ]
   `);
 })
+
+it('doesnt save more events if its closed', () => {
+  let flushedEvents;
+
+  const reporter = createReporter<{ a: number }>({
+    shouldTriggerFlush: {
+      condition: (e) => e.a === 2,
+      flushCallback: (events) => {
+        flushedEvents = events;
+      }
+    }
+  });
+
+  reporter.onEvent({ a: 1 });
+  reporter.onClose();
+
+  // Here we hit the condition. But because we closed the reporter,
+  // we no longer get events.
+  reporter.onEvent({ a: 2 });
+
+  expect(flushedEvents).toBeUndefined();
+});
