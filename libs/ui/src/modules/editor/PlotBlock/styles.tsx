@@ -6,15 +6,15 @@ export const plotTitleStyles = css({
   zIndex: 9,
   right: 2,
   top: 2,
-  '.chart-settings-button': {
+  button: {
     float: 'right',
   },
 });
 
 export const plotBlockStyles = css({
   display: 'grid',
-  '&:hover .chart-settings-button': { visibility: 'visible' },
-  '.chart-settings-button': { visibility: 'hidden' },
+  '&:hover .chart-settings-button': { opacity: 1 },
+  '.chart-settings-button': { opacity: 0 },
 });
 
 export const plotStyles = css({
