@@ -4,6 +4,7 @@ export type Reporter<TEvent> = {
   onEvent: (event: TEvent) => void;
   onFlushTrigger: () => Array<EventWithTime<TEvent>>;
 
+  peek: () => Array<EventWithTime<TEvent>>;
   onClose: () => void;
 }
 
@@ -54,6 +55,7 @@ export const createReporter = <TEvent>({ subject, maxEvents, shouldTriggerFlush 
   return {
     onEvent,
     onFlushTrigger: onFlushTrigger,
+    peek: () => queue,
     onClose() {
       isClosed = true;
       subscription?.unsubscribe();
