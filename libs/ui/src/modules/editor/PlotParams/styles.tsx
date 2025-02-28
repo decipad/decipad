@@ -28,7 +28,7 @@ export const buttonInMenuStyles = css({
   ':hover, :focus': {
     backgroundColor: cssVar('backgroundHeavy'),
   },
-  display: 'none',
+  display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-evenly',

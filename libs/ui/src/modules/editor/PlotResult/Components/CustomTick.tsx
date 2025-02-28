@@ -27,7 +27,8 @@ export const customTick = ({ x, y, payload }: CustomTickProps) => {
       style={{
         fill: cssVar('textDisabled'),
       }}
-      {...{ x, y }}
+      x={x + 16} // Distance from the axis
+      y={y}
     >
       {_value}
     </Text>
