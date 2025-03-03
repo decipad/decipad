@@ -118,7 +118,7 @@ const wrapHandler = (
       } finally {
         const client = analyticsClient(req);
         if (client) {
-          await client.closeAndFlush({ timeout: 2000 });
+          await client.closeAndFlush(2000);
         }
       }
     }
@@ -162,8 +162,10 @@ export const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
       }
 
       if (user) {
-        client.myIdentify({ userId: user.id });
-        client.identify({ userId: user.id });
+        client.identify(user.id, {
+          email: user.email,
+          name: user.name,
+        });
       }
     }
     return handler(event, ctx, cb);
