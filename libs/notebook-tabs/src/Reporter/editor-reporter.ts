@@ -11,7 +11,7 @@ export const createEditorReporter = (
   const anyChange = controller.events.pipe(
     filter((e) => e.type === 'any-change'),
     filter((e) => e.op != null),
-    map((e) => e.op!)
+    map((e) => (e.op as any)!) // Typescript being weird here. newer versions allow this.
   );
 
   const reporter = createReporter<TOperation>({
