@@ -2,7 +2,6 @@
 import { PostHogOptions, PostHog } from 'posthog-node';
 import { analytics } from '@decipad/backend-config';
 import type { APIGatewayProxyEventV2, ScheduledEvent } from 'aws-lambda';
-import type { Callback } from '@segment/analytics-node/dist/types/app/dispatch-emit';
 import { DevAnalyticsClient } from './DevAnalyticsClient';
 import EventEmitter from 'node:events';
 
@@ -79,7 +78,6 @@ const clientForEvent = new WeakMap<
 const analyticsSettings = (): PostHogOptions => ({
   flushAt: 1,
   flushInterval: 1,
-  host: 'https://eu.i.posthog.com',
 });
 
 export const analyticsClient = (
@@ -88,9 +86,8 @@ export const analyticsClient = (
   let client = clientForEvent.get(event);
   if (!client) {
     let posthog: PostHog | undefined;
-    if (posthogApiKey) {
-      console.log('hae posthogApiKey', posthogApiKey);
-      posthog = new PostHog(posthogApiKey, analyticsSettings());
+    if (secretKey) {
+      posthog = new PostHog(secretKey, analyticsSettings());
     }
     client = createAnalyticsClient(posthog);
     if (event && typeof event === 'object') {
