@@ -87,8 +87,8 @@ export const analyticsClient = (
   let client = clientForEvent.get(event);
   if (!client) {
     let posthog: PostHog | undefined;
-    if (secretKey) {
-      posthog = new PostHog(secretKey, analyticsSettings());
+    if (posthogApiKey) {
+      posthog = new PostHog(posthogApiKey, analyticsSettings());
     }
     client = createAnalyticsClient(posthog);
     if (event && typeof event === 'object') {
