@@ -2,9 +2,7 @@ import { it, expect, vi } from 'vitest';
 import { createReporter } from './reporter';
 import { Subject } from 'rxjs';
 
-process.env.TZ = 'UTC';
-
-const mockedTime = new Date(2025, 2, 28);
+const mockedTime = new Date(2025, 2, 28, 0, 0, 0, 0);
 vi.setSystemTime(mockedTime);
 
 it('keeps track of events in the correct time', () => {
