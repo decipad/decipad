@@ -78,6 +78,7 @@ const clientForEvent = new WeakMap<
 const analyticsSettings = (): PostHogOptions => ({
   flushAt: 1,
   flushInterval: 1,
+  host: 'https://eu.i.posthog.com',
 });
 
 export const analyticsClient = (
