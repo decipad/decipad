@@ -5,8 +5,6 @@ import '@testing-library/jest-dom/vitest';
 const consoleError = console.error;
 let mockConsoleError;
 
-process.env.TZ = 'UTC';
-
 beforeAll(() => {
   mockConsoleError = vi
     .spyOn(console, 'error')

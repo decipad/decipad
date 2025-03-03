@@ -15,6 +15,7 @@ export default mergeConfig(
         '../../libs/testutils/src/dom-extensions-setup-after-env',
         '../../libs/testutils/src/window-match-media-setup',
         '../../vitest.web.setup.mjs',
+        '../../vitest.global.setup.mjs',
       ],
       css: true,
       server: {

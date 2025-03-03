@@ -12,6 +12,7 @@ export default mergeConfig(
         '@vitest/web-worker',
         '../../vitest.base.setup.mjs',
         'fake-indexeddb/auto',
+        '../../vitest.global.setup.mjs',
       ],
       server: {
         deps: {
