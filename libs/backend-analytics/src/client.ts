@@ -5,7 +5,7 @@ import type { APIGatewayProxyEventV2, ScheduledEvent } from 'aws-lambda';
 import { DevAnalyticsClient } from './DevAnalyticsClient';
 import EventEmitter from 'node:events';
 
-const { secretKey } = analytics();
+const { posthogApiKey } = analytics();
 
 export type TMyAnalyticsClient = EventEmitter & {
   identify: (
@@ -87,8 +87,8 @@ export const analyticsClient = (
   let client = clientForEvent.get(event);
   if (!client) {
     let posthog: PostHog | undefined;
-    if (secretKey) {
-      posthog = new PostHog(secretKey, analyticsSettings());
+    if (posthogApiKey) {
+      posthog = new PostHog(posthogApiKey, analyticsSettings());
     }
     client = createAnalyticsClient(posthog);
     if (event && typeof event === 'object') {
