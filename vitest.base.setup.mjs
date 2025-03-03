@@ -16,4 +16,6 @@ process.env.DECI_SANDBOX_LOCK_FILE_PATH = join(
   'app.arc'
 );
 
+process.env.TZ = 'UTC';
+
 global.WebSocket = WebSocket;
