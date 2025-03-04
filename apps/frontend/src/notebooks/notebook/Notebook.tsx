@@ -41,7 +41,6 @@ import { NotebookErrorBoundary } from './Errors';
 import { useIsReadOnlyPermission } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
-  Editor,
   NavigationSidebar,
   Sidebar,
   Tabs,
@@ -53,10 +52,7 @@ import { plugins } from '@decipad/editor-config';
 import { useEditorEvents } from './hooks/useEditorEvents';
 import { useNotebookWarning } from './hooks/useNotebookWarning';
 import { useLocalBackupNotice } from './hooks/useLocalBackupNotice';
-import { NotebookLogs } from './NotebookLogs';
-
-const inLocalDev =
-  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
+import { Outlet } from 'react-router-dom';
 
 /**
  * Entire Application Wrapper.
@@ -261,12 +257,7 @@ export const Notebook: FC = memo(() => {
           articleRef={articleRef}
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
-              <Editor />
-              {
-                isReadOnly && !inLocalDev && (
-                  <NotebookLogs notebookId={notebookId} />
-                )
-              }
+              <Outlet />
             </Suspense>
           }
           /* even if this logic seems redundant please

@@ -15,6 +15,10 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { TabEditorComponent } from '@decipad/editor';
 import { isServerSideRendering } from '@decipad/support';
+import { NotebookLogs } from './NotebookLogs';
+
+const inLocalDev =
+  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -37,7 +41,7 @@ const AppEditor: FC = () => {
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  const { isEmbed } = useNotebookRoute();
+  const { isEmbed, notebookId } = useNotebookRoute();
 
   const controller = useNotebookWithIdState(s => s.editor);
 
@@ -93,6 +97,9 @@ const AppEditor: FC = () => {
             controller={controller}
           />
         </div>
+        {actions.isReadOnly && !inLocalDev && (
+          <NotebookLogs notebookId={notebookId} />
+        )}
       </EditorStylesContext.Provider>
     </ExternalDataSourcesContextProvider>
   );
