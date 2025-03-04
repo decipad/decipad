@@ -4,7 +4,7 @@ import {
   validateItemAndGetFile,
 } from '@decipad/editor-components';
 import { insertImageBelow } from '@decipad/editor-utils';
-import { useNotebookState, useNotebookWithIdState } from '@decipad/notebook-state';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useDelayedTrue } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
@@ -30,6 +30,7 @@ import { DropZoneDetector } from './DropZoneDetector';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { attachGenericFile } from './attachGeneric';
 import { useActiveEditor } from '@decipad/editor-hooks';
+import { useNotebookRoute } from '@decipad/routing';
 
 const uploadProgressWrapperStyles = css({
   zIndex: 3,
@@ -48,6 +49,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   children,
 }) => {
   const toast = useToast();
+  const { notebookId } = useNotebookRoute();
   const editor = useNotebookWithIdState((s) => s.editor);
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue

@@ -74,8 +74,6 @@ import {
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
 } from '@decipad/editor-types';
-import type { UserInteraction } from '@decipad/react-contexts';
-
 import { createDndPlugin } from '@udecode/plate-dnd';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { autoformatRules } from './autoformat';

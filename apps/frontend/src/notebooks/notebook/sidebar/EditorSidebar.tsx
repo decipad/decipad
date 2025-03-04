@@ -5,10 +5,7 @@ import type { SidebarComponentProps } from './types';
 import { useNotebookStateAndActions } from '../hooks';
 
 const EditorSidebar: FC<SidebarComponentProps> = (props) => {
-  const actions = useNotebookStateAndActions({
-    notebookId: props.notebookId,
-    docsync: props.docsync,
-  });
+  const actions = useNotebookStateAndActions();
 
   const formattingTabProps = useMemo(
     () => ({

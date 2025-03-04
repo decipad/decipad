@@ -85,12 +85,12 @@ export const TabEditorComponent: FC<
 
   const subEditor = controller.getTabEditor(tab.id);
 
+  // TODO: remove EditorIdContext
   return (
     <EditorIdContext.Provider value={notebookId}>
       <TabEditorContext.Provider value={tabEditorContextValue}>
         <Editor
           key={tab.id}
-          notebookId={notebookId}
           workspaceId={workspaceId}
           readOnly={readOnly}
           editor={subEditor}

@@ -11,9 +11,9 @@ import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
 import { useSetWorkspaceQuota } from './Editor.helpers';
 import { notebookErrorFactory } from './Errors';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { TabEditorComponent } from '@decipad/editor';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export interface EditorProps {
   readonly notebookId: string;

@@ -25,6 +25,8 @@ if (typeof window !== 'undefined') {
   })(window.history);
 }
 
+const dataTab = route('/data-tab', {}, {});
+
 const notebook = route(
   `/:notebook/:tab?&:${SECRET_URL_PARAM}?&:embed?&:scenario?&:alias?&:FilterStartDate?&:FilterInterval?&:FilterLastPeriod?`,
   {
@@ -38,7 +40,9 @@ const notebook = route(
     FilterInterval: stringParser,
     FilterLastPeriod: stringParser,
   },
-  {}
+  {
+    dataTab
+  }
 );
 
 const acceptInvite = route(
