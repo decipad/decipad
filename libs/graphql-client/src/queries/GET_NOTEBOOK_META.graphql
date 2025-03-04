@@ -31,6 +31,10 @@ fragment NotebookMetaData on Pad {
   initialState
   gist
   canPublicDuplicate
+  padConnectionParams {
+    url
+    token
+  }
   aliases {
     id
     alias

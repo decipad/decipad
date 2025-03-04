@@ -26,11 +26,9 @@ import { blockSelectionStore } from '@udecode/plate-selection';
 import { GlobalFilters } from './Filters/GlobalFilters';
 
 export interface EditorProps {
-  notebookId: string;
-  workspaceId?: string;
-  loaded: boolean;
+  workspaceId: string;
   readOnly: boolean;
-  editor?: MyEditor;
+  editor: MyEditor;
   children?: ReactNode;
   titleEditor: JSX.Element;
 }

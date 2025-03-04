@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import { useEffect, useMemo } from 'react';
 import type { DocSyncEditor } from '@decipad/docsync';
-import { Notebook as NotebookEditor } from '@decipad/notebook';
 import { useNotebookRoute } from '@decipad/routing';
 import {
   EditorStylesContext,
@@ -10,8 +9,11 @@ import {
 } from '@decipad/react-contexts';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
-import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
+import { useSetWorkspaceQuota } from './Editor.helpers';
 import { notebookErrorFactory } from './Errors';
+import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
+import { TabEditorComponent } from '@decipad/editor';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -23,11 +25,8 @@ export interface EditorProps {
  *
  * Responsible for loading all backend data it needs.
  */
-const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
-  const actions = useNotebookStateAndActions({
-    notebookId,
-    docsync,
-  });
+const AppEditor: FC = () => {
+  const actions = useNotebookStateAndActions();
 
   useEffect(() => {
     if (actions.error) {
@@ -37,11 +36,9 @@ const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  const { onNotebookTitleChange } = useNotebookTitleChange(
-    notebookId,
-    actions.notebook?.name
-  );
   const { isEmbed } = useNotebookRoute();
+
+  const controller = useNotebookWithIdState(s => s.editor);
 
   //
   // Ugly hack.
@@ -67,6 +64,10 @@ const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
     [actions.iconColor, actions.numberFormatting]
   );
 
+  if (actions.workspaceId == null || controller == null) {
+    return null;
+  }
+
   return (
     <ExternalDataSourcesContextProvider provider={actions.externalData}>
       <EditorStylesContext.Provider value={editorStyles}>
@@ -80,17 +81,14 @@ const AppEditor: FC<EditorProps> = ({ notebookId, docsync }) => {
             readOnly={actions.isReadOnly}
           />
         )}
-        <NotebookEditor
-          secret={undefined}
-          notebookId={notebookId}
-          onNotebookTitleChange={onNotebookTitleChange}
-          notebookMetaLoaded={actions.notebook != null}
-          workspaceId={actions.notebook?.workspace?.id ?? ''}
-          readOnly={actions.isReadOnly || isEmbed}
-          connectionParams={actions.connectionParams}
-          initialState={actions.initialState}
+        <EditorAttachmentsHandler
           getAttachmentForm={actions.getAttachmentForm}
           onAttached={actions.onAttached}
+        />
+        <TabEditorComponent
+          workspaceId={actions.workspaceId}
+          readOnly={actions.isReadOnly}
+          controller={controller}
         />
       </EditorStylesContext.Provider>
     </ExternalDataSourcesContextProvider>

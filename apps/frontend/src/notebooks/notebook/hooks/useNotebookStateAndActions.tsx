@@ -31,6 +31,8 @@ import { useExternalDataSources } from './useExternalDataSources';
 import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import { NumberFormatting } from '@decipad/editor-types';
 import { timeout } from '@decipad/utils';
+import { useNotebookRoute } from '@decipad/routing';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -76,6 +78,7 @@ interface UseNotebookStateAndActionsResult {
   isNew: boolean;
   externalData: ExternalDataSourcesContextValue;
   access?: UserAccess;
+  workspaceId?: string;
 
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
@@ -98,10 +101,10 @@ interface UseNotebookStateAndActionsResult {
   onCreateSnapshot: () => void;
 }
 
-export const useNotebookStateAndActions = ({
-  notebookId,
-  docsync,
-}: useNotebookStateAndActionsProps): UseNotebookStateAndActionsResult => {
+export const useNotebookStateAndActions = (): UseNotebookStateAndActionsResult => {
+  const { notebookId } = useNotebookRoute();
+  const docsync = useNotebookWithIdState(s => s.editor);
+
   // ------- internal hooks -------
   const toast = useToast();
 
@@ -354,6 +357,7 @@ export const useNotebookStateAndActions = ({
     notebookStatus,
     externalData,
     isNew,
+    workspaceId: notebook?.workspace?.id,
     removeLocalChanges,
     setNotebookPublic,
     updateIcon,
