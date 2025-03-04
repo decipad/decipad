@@ -14,6 +14,7 @@ import { notebookErrorFactory } from './Errors';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { TabEditorComponent } from '@decipad/editor';
+import { isServerSideRendering } from '@decipad/support';
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -71,25 +72,27 @@ const AppEditor: FC = () => {
   return (
     <ExternalDataSourcesContextProvider provider={actions.externalData}>
       <EditorStylesContext.Provider value={editorStyles}>
-        <GlobalThemeStyles color={actions.iconColor} />
-        {!isEmbed && (
-          <EditorIcon
-            icon={actions.icon ?? 'Deci'}
-            color={actions.iconColor}
-            onChangeIcon={actions.updateIcon}
-            onChangeColor={actions.updateIconColor}
-            readOnly={actions.isReadOnly}
+        <div data-editorloaded data-hydrated={!isServerSideRendering()}>
+          <GlobalThemeStyles color={actions.iconColor} />
+          {!isEmbed && (
+            <EditorIcon
+              icon={actions.icon ?? 'Deci'}
+              color={actions.iconColor}
+              onChangeIcon={actions.updateIcon}
+              onChangeColor={actions.updateIconColor}
+              readOnly={actions.isReadOnly}
+            />
+          )}
+          <EditorAttachmentsHandler
+            getAttachmentForm={actions.getAttachmentForm}
+            onAttached={actions.onAttached}
           />
-        )}
-        <EditorAttachmentsHandler
-          getAttachmentForm={actions.getAttachmentForm}
-          onAttached={actions.onAttached}
-        />
-        <TabEditorComponent
-          workspaceId={actions.workspaceId}
-          readOnly={actions.isReadOnly}
-          controller={controller}
-        />
+          <TabEditorComponent
+            workspaceId={actions.workspaceId}
+            readOnly={actions.isReadOnly}
+            controller={controller}
+          />
+        </div>
       </EditorStylesContext.Provider>
     </ExternalDataSourcesContextProvider>
   );
