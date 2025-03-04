@@ -5,6 +5,7 @@ import Notebook from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
 import { Editor } from './notebook/LoadComponents';
+import { DataMode } from './notebook/DataMode';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
@@ -22,7 +23,7 @@ const Notebooks: React.FC = () => {
         <Route index element={
           <Editor />
         } />
-        <Route path="data-tab" element={<>Hello World</>} />
+        <Route path="data-tab" element={<DataMode />} />
       </Route>
       <Route
         path={routeDefs.acceptInvite.template}
