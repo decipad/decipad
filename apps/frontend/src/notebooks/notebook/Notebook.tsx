@@ -40,7 +40,6 @@ import { NotebookErrorBoundary } from './Errors';
 import { useIsReadOnlyPermission, useLoadEditor } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
-  Editor,
   NavigationSidebar,
   Sidebar,
   Tabs,
@@ -49,6 +48,11 @@ import {
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
+import { plugins } from '@decipad/editor-config';
+import { useEditorEvents } from './hooks/useEditorEvents';
+import { useNotebookWarning } from './hooks/useNotebookWarning';
+import { useLocalBackupNotice } from './hooks/useLocalBackupNotice';
+import { Outlet } from 'react-router-dom';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -218,6 +222,7 @@ export const Notebook: FC = memo(() => {
               {isReadOnly && !inLocalDev && (
                 <NotebookLogs notebookId={notebookId} />
               )}
+              <Outlet />
             </Suspense>
           }
           /* even if this logic seems redundant please

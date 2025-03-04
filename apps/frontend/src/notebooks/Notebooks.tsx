@@ -1,9 +1,10 @@
 import { notebooks } from '@decipad/routing';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { ErrorPage, RequireSession, RouteEvents } from '../meta';
 import Notebook from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
+import { Editor } from './notebook/LoadComponents';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
@@ -11,14 +12,18 @@ const Notebooks: React.FC = () => {
   return (
     <Routes>
       <Route
-        path="/:notebook/:tab?"
+        path=":notebook/:tab?"
         element={
           <RouteEvents category="Notebook Loaded">
             <Notebook />
-            <Outlet />
           </RouteEvents>
         }
-      ></Route>
+      >
+        <Route index element={
+          <Editor />
+        } />
+        <Route path="data-tab" element={<>Hello World</>} />
+      </Route>
       <Route
         path={routeDefs.acceptInvite.template}
         element={
