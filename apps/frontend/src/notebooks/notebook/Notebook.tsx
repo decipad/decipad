@@ -23,6 +23,7 @@ import {
   useSetCssVarWidth,
   NotebookListPlaceholder,
 } from '@decipad/ui';
+import { useNotebookTitleChange } from './Editor.helpers';
 import { getAnonUserMetadata } from '@decipad/utils';
 import {
   FC,
@@ -48,6 +49,14 @@ import {
 } from './LoadComponents';
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
+import { plugins } from '@decipad/editor-config';
+import { useEditorEvents } from './hooks/useEditorEvents';
+import { useNotebookWarning } from './hooks/useNotebookWarning';
+import { useLocalBackupNotice } from './hooks/useLocalBackupNotice';
+import { NotebookLogs } from './NotebookLogs';
+
+const inLocalDev =
+  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
 
 /**
  * Entire Application Wrapper.
@@ -58,7 +67,7 @@ import { useSession } from 'next-auth/react';
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = memo(() => {
-  const { notebookId, isEmbed, aliasId } = useNotebookRoute();
+  const { notebookId, isEmbed, aliasId, secret } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
@@ -99,6 +108,49 @@ export const Notebook: FC = memo(() => {
 
   const [, recordPadEvent] = useRecordPadEventMutation();
 
+  // TODO: Change computer to remove the `undefined`.
+
+  const { onNotebookTitleChange } = useNotebookTitleChange(
+    notebookId,
+    notebookMetaData?.getPadById?.name,
+  );
+
+  // TODO: Move this block out into it's own component
+  // ============================================
+  const [docsync, initEditor, computer] = useNotebookWithIdState(s => [s.editor, s.initEditor, s.computer!] as const);
+  const { padConnectionParams, initialState } = notebookMetaData?.getPadById ?? {};
+
+  useEditorEvents(docsync);
+  useNotebookWarning()
+  useLocalBackupNotice();
+
+  useEffect(() => {
+    if (padConnectionParams == null || initialState == null) {
+      return;
+    }
+
+    const editorPlugins = plugins({
+      computer,
+    })
+
+    initEditor({
+      notebookId,
+      getSession: () => (session ?? undefined),
+      options: {
+        plugins: editorPlugins,
+        onChangeTitle: onNotebookTitleChange,
+        docsync: {
+          readOnly: isReadOnly,
+          authSecret: secret,
+          connectionParams: padConnectionParams,
+          initialState,
+          protocolVersion: 2,
+        }
+      }
+    });
+  }, [notebookId, initEditor, computer, padConnectionParams, initialState, onNotebookTitleChange]);
+  // ============================================
+
   const onRecordPadEvent = useCallback(
     async (name: string, meta: string) => {
       if (aliasId) {
@@ -112,6 +164,7 @@ export const Notebook: FC = memo(() => {
     },
     [notebookId, recordPadEvent, aliasId]
   );
+
 
   // TODO: fix all this stuffs
   useEffect(() => {
@@ -141,13 +194,12 @@ export const Notebook: FC = memo(() => {
 
   const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
     useAiCreditsStore();
+
   const {
     setIsUpgradeWorkspaceModalOpen,
     isUpgradeWorkspaceModalOpen,
     workspaceInfo,
   } = useCurrentWorkspaceStore();
-
-  const docsync = useNotebookWithIdState((s) => s.editor);
 
   const articleRef = useSetCssVarWidth('editorWidth');
 
@@ -180,6 +232,7 @@ export const Notebook: FC = memo(() => {
       !isEmbed
     );
   }, [isEmbed, notebookMetaData, isNavBarVisible, isNavigationSidebarEnabled]);
+
   const toggleNavBarVisibility = useCallback(
     () => setIsNavBarVisible((v) => !v),
     []
@@ -208,7 +261,12 @@ export const Notebook: FC = memo(() => {
           articleRef={articleRef}
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
-              <Editor notebookId={notebookId} docsync={docsync} />
+              <Editor />
+              {
+                isReadOnly && !inLocalDev && (
+                  <NotebookLogs notebookId={notebookId} />
+                )
+              }
             </Suspense>
           }
           /* even if this logic seems redundant please

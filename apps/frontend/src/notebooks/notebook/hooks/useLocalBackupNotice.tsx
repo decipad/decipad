@@ -1,4 +1,4 @@
-import type { DocSyncEditor } from '@decipad/docsync';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
 import { Button, Tooltip } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -38,11 +38,9 @@ const HasNotSavedRemotelyInAWhileWarning: FC<
   );
 };
 
-export const useLocalBackupNotice = (
-  editor: DocSyncEditor | undefined,
-  hasNotSavedRemotelyInAWhile: boolean
-) => {
+export const useLocalBackupNotice = () => {
   const toast = useToast();
+  const [editor, hasNotSavedRemotelyInAWhile] = useNotebookWithIdState(s => [s.editor, s.hasNotSavedRemotelyInAWhile] as const);
 
   const onDownloadNotebook = useCallback(() => {
     if (editor) {

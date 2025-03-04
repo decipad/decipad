@@ -42,8 +42,8 @@ type TabEditorComponentProps = Omit<
 
 export const TabEditorComponent: FC<
   PropsWithChildren<TabEditorComponentProps>
-> = ({ children, controller, readOnly, notebookId, workspaceId, loaded }) => {
-  const { tabId } = useNotebookRoute();
+> = ({ children, controller, readOnly, workspaceId }) => {
+  const { notebookId, tabId } = useNotebookRoute();
   const tabs = useTabs(readOnly);
 
   useUndo(controller);
@@ -93,7 +93,6 @@ export const TabEditorComponent: FC<
           notebookId={notebookId}
           workspaceId={workspaceId}
           readOnly={readOnly}
-          loaded={loaded}
           editor={subEditor}
           titleEditor={
             <TitleEditor

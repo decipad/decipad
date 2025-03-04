@@ -82,7 +82,6 @@ const initialState = (): Omit<
       return resolveNotebookLoadedPromise;
     },
     editorChanges: new Subject(),
-    interactionsSubscription: undefined,
     dataDrawerMode: {
       type: 'closed',
     },
@@ -312,7 +311,6 @@ export const createNotebookStore = (
           destroyed: false,
           isNewNotebook: newNotebook,
           blockProcessor,
-          interactionsSubscription,
         });
       },
       setInitialFocusDone: () => {
@@ -320,13 +318,12 @@ export const createNotebookStore = (
       },
 
       destroy: () => {
-        const { syncClientState, editor, interactionsSubscription } = get();
+        const { syncClientState, editor } = get();
         if (syncClientState === 'created') {
           editor?.disconnect();
           editor?.destroy();
           set({ ...initialState(), destroyed: true });
           onDestroy();
-          interactionsSubscription?.unsubscribe();
         }
       },
 

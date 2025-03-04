@@ -3,12 +3,11 @@ import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import type { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
-import { Subject, Subscription } from 'rxjs';
+import { Subject } from 'rxjs';
 import {
   GetNotebookAnnotationsQuery,
   PermissionType,
 } from '@decipad/graphql-client';
-import { UserInteraction } from '@decipad/react-contexts';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
@@ -103,8 +102,6 @@ export type EditorState = {
   isNewNotebook: boolean;
 
   editorChanges: Subject<undefined>;
-
-  interactionsSubscription: Subscription | undefined;
 };
 
 export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
