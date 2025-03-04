@@ -30,6 +30,7 @@ import {
   useEditorUndoState,
   usePublishedVersionState,
 } from './hooks';
+import { Link } from 'react-router-dom';
 
 export interface TopbarProps {
   readonly notebookId: string;
@@ -164,14 +165,17 @@ const Topbar: FC<TopbarProps> = memo(
           />
         }
         UndoButtons={
-          <UndoButtons
-            canUndo={canUndo}
-            canRedo={canRedo}
-            isEmbed={isEmbed}
-            onRedo={() => docsync?.undoManager?.redo() || noop}
-            onUndo={() => docsync?.undoManager?.undo() || noop}
-            onRevertChanges={() => docsync?.clearAll()}
-          />
+          <>
+            <UndoButtons
+              canUndo={canUndo}
+              canRedo={canRedo}
+              isEmbed={isEmbed}
+              onRedo={() => docsync?.undoManager?.redo() || noop}
+              onUndo={() => docsync?.undoManager?.undo() || noop}
+              onRevertChanges={() => docsync?.clearAll()}
+            />
+            <Link to="data-tab">Data Mode</Link>
+          </>
         }
         NotebookPublishing={
           <Button
@@ -234,10 +238,10 @@ const Topbar: FC<TopbarProps> = memo(
           onDuplicateNotebook: () =>
             workspaceForDuplicate
               ? actions.onDuplicateNotebook(
-                  notebookId,
-                  workspaceForDuplicate,
-                  true
-                )
+                notebookId,
+                workspaceForDuplicate,
+                true
+              )
               : noop,
           onToggleAnnotations: () => {
             sidebarData.toggleSidebar({ type: 'annotations' });

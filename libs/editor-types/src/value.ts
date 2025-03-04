@@ -112,22 +112,22 @@ export type Filter = {
   filterName: string;
   columnId: string;
 } & (
-  | {
+    | {
       type: 'string';
       value: string;
     }
-  | {
+    | {
       type: 'number';
       value: DeciNumber;
     }
-  | {
+    | {
       type: 'date';
       value: {
         time: number;
         specificity: Time.Specificity;
       };
     }
-);
+  );
 
 export type SeriesType = 'date' | 'number';
 
@@ -315,14 +315,14 @@ export interface OldPlotElement extends BaseElement {
   colorScheme?: string;
   sourceVarName: string;
   markType:
-    | 'bar'
-    | 'circle'
-    | 'square'
-    | 'tick'
-    | 'line'
-    | 'area'
-    | 'point'
-    | 'arc';
+  | 'bar'
+  | 'circle'
+  | 'square'
+  | 'tick'
+  | 'line'
+  | 'area'
+  | 'point'
+  | 'arc';
   xColumnName?: string;
   yColumnName?: string;
   sizeColumnName?: string;
@@ -532,16 +532,16 @@ export type DrawElementDescendant = Omit<BaseElement, 'type'> &
     __text?: string;
     __dummy?: boolean;
     type:
-      | typeof ELEMENT_DRAW
-      | typeof ELEMENT_SELECTION
-      | typeof ELEMENT_RECTANGLE
-      | typeof ELEMENT_DIAMOND
-      | typeof ELEMENT_ELLIPSE
-      | typeof ELEMENT_TEXT
-      | typeof ELEMENT_LINEAR
-      | typeof ELEMENT_LINE
-      | typeof ELEMENT_FREEDRAW
-      | typeof ELEMENT_DRAW_IMAGE;
+    | typeof ELEMENT_DRAW
+    | typeof ELEMENT_SELECTION
+    | typeof ELEMENT_RECTANGLE
+    | typeof ELEMENT_DIAMOND
+    | typeof ELEMENT_ELLIPSE
+    | typeof ELEMENT_TEXT
+    | typeof ELEMENT_LINEAR
+    | typeof ELEMENT_LINE
+    | typeof ELEMENT_FREEDRAW
+    | typeof ELEMENT_DRAW_IMAGE;
   };
 
 export type DrawElements = Array<Readonly<DrawElementDescendant>>;
@@ -860,7 +860,7 @@ export type NotebookValue = [
 ];
 
 export type DataTabValue = Array<
-  DataTabChildrenElement | DataTabWorkspaceResultElement
+  DataTabChildrenElement | DataTabWorkspaceResultElement | IntegrationBlock
 >;
 
 export type TitleValue = [TitleElement];
