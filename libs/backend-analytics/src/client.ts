@@ -88,6 +88,7 @@ export const analyticsClient = (
   if (!client) {
     let posthog: PostHog | undefined;
     if (posthogApiKey) {
+      console.log('hae posthogApiKey', posthogApiKey);
       posthog = new PostHog(posthogApiKey, analyticsSettings());
     }
     client = createAnalyticsClient(posthog);
