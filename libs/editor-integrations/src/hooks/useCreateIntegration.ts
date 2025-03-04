@@ -2,9 +2,7 @@ import {
   ELEMENT_INTEGRATION,
   type IntegrationTypes,
 } from '@decipad/editor-types';
-import { setSelection } from '@decipad/editor-utils';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { insertNodes } from '@udecode/plate-common';
 import { useCallback } from 'react';
 import { getNewIntegration } from '../utils';
 import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
@@ -92,6 +90,7 @@ export const useCreateIntegration = (
   assert(editor != null, 'editor cannot be null when creating an integration');
 
   const controller = useNotebookWithIdState((s) => s.controller);
+  assert(controller != null);
 
   const { notebookId } = useNotebookRoute();
 
@@ -131,7 +130,7 @@ export const useCreateIntegration = (
           integrationType: runner.intoIntegrationType(),
           isFirstRowHeader:
             'isFirstHeaderRow' in runner.options.importer &&
-            typeof runner.options.importer.isFirstHeaderRow === 'boolean'
+              typeof runner.options.importer.isFirstHeaderRow === 'boolean'
               ? runner.options.importer.isFirstHeaderRow
               : false,
           typeMappings: runner.types,
@@ -156,12 +155,11 @@ export const useCreateIntegration = (
         const path =
           editor.selection?.anchor.path[0] ?? editor.children.length - 1;
 
-        insertNodes(editor, newBlock, {
-          at: [path],
-        });
-
-        const anchor = { offset: 0, path: [path, 0] };
-        setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
+        controller!.apply({
+          type: 'insert_node',
+          path: [1, 0],
+          node: newBlock,
+        })
 
         setSidebar({ type: 'closed' });
       }
