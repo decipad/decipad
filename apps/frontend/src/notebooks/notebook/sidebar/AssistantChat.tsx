@@ -5,13 +5,9 @@ import type { SidebarComponentProps } from './types';
 
 const AssistantChat: FC<SidebarComponentProps> = ({
   notebookId,
-  docsync,
   editor,
 }) => {
-  const actions = useNotebookStateAndActions({
-    notebookId,
-    docsync,
-  });
+  const actions = useNotebookStateAndActions();
 
   return (
     <EditorAssistantChat

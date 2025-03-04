@@ -24,6 +24,7 @@ import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { blockSelectionStore } from '@udecode/plate-selection';
 import { GlobalFilters } from './Filters/GlobalFilters';
+import { useNotebookRoute } from '@decipad/routing';
 
 export interface EditorProps {
   workspaceId: string;
@@ -67,7 +68,8 @@ const InsidePlate = ({
 );
 
 export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
-  const { editor, readOnly, workspaceId, notebookId, children } = props;
+  const { editor, readOnly, workspaceId, children } = props;
+  const { notebookId } = useNotebookRoute();
 
   //
   // It's important we don't run this in a useEffect.
@@ -176,7 +178,7 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
                   children={children}
                 />
                 <UploadFile
-                  workspaceId={workspaceId || ''}
+                  workspaceId={workspaceId}
                   notebookId={notebookId}
                 />
               </Plate>

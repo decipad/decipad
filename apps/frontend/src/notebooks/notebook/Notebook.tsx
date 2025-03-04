@@ -295,9 +295,7 @@ export const Notebook: FC = memo(() => {
             !isEmbed && docsync ? (
               <Suspense fallback={<></>}>
                 <Tabs
-                  notebookId={notebookId}
-                  controller={docsync}
-                  docsync={docsync}
+                  isReadOnly={isReadOnly}
                 />
               </Suspense>
             ) : null

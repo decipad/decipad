@@ -1,7 +1,6 @@
 import type { ComponentProps } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BehaviorSubject } from 'rxjs';
-import type { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
 import { analytics } from '@decipad/client-events';
 import type { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
@@ -37,11 +36,6 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 export type Notebook = GetNotebookByIdQuery['getPadById'];
-
-interface useNotebookStateAndActionsProps {
-  readonly notebookId: string;
-  readonly docsync: DocSyncEditor | undefined;
-}
 
 interface NotebookConnectionParams {
   url: string;
