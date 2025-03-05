@@ -87,10 +87,6 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_APP_ID);
     case 'DISCORD_PUBLIC_KEY':
       return valueOrDefault(name, process.env.DISCORD_PUBLIC_KEY);
-    case 'GITHUB_CLIENT_ID':
-      return valueOrDefault(name, process.env.GITHUB_CLIENT_ID);
-    case 'GITHUB_CLIENT_SECRET':
-      return valueOrDefault(name, process.env.GITHUB_CLIENT_SECRET);
     case 'JWT_MAX_AGE':
       return valueOrDefault(name, process.env.JWT_MAX_AGE);
     case 'JWT_SECRET':

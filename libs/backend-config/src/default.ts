@@ -31,8 +31,6 @@ const defaultEnvValues = {
 
   // Third-party auth:
   DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS: (365 * 60 * 60 * 24).toString(), // one year,
-  GITHUB_CLIENT_ID: '724d4d510a5e7301d70d',
-  GITHUB_CLIENT_SECRET: '288ea1dc0c15a556524042cf2691f54faf393c69',
   DECI_GOOGLESHEETS_API_KEY: 'AIzaSyAUUz2i17q5GS-RucohCV0H2rhn63QciIY',
   DECI_GOOGLESHEETS_CLIENT_ID:
     '549815184000-f5fot2gqf2v0215i5jai3p4arcmujlj1.apps.googleusercontent.com',

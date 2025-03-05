@@ -63,8 +63,6 @@ jobs:
           DEPLOY_NAME: 'dev'
           NODE_ENV: 'production'
           NEXTAUTH_URL: 'https://dev.decipad.com/api/auth'
-          GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
-          GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
           GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
