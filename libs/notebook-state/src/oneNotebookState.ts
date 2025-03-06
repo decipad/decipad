@@ -162,6 +162,8 @@ export const createNotebookStore = (
           COMPUTER_DEBOUNCE
         );
 
+        const reporter = createEditorReporter(controller);
+
         const changeTitleNoDebounce = (title: string) => {
           const { destroyed } = get();
           if (!destroyed) {
