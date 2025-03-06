@@ -27,23 +27,23 @@ export type EnhancedPromise<T> = typeof Promise & {
 export type DataDrawerState = {
   // TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
   dataDrawerMode:
-  | {
-    type: 'edit';
-    variableId: string;
-  }
-  | {
-    type: 'create';
-  }
-  | {
-    type: 'integration-preview';
-  }
-  | {
-    type: 'workspace-number';
-    workspaceNumberId: string;
-  }
-  | {
-    type: 'closed';
-  };
+    | {
+        type: 'edit';
+        variableId: string;
+      }
+    | {
+        type: 'create';
+      }
+    | {
+        type: 'integration-preview';
+      }
+    | {
+        type: 'workspace-number';
+        workspaceNumberId: string;
+      }
+    | {
+        type: 'closed';
+      };
 
   // Specific boolean so we can know that the data drawer has been fully rendered to the DOM.
   isDataDrawerOpen: boolean;

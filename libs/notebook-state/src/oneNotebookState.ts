@@ -3,9 +3,7 @@ import { getComputer } from '@decipad/computer';
 import { type Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
-import {
-  MyPlatePlugin,
-} from '@decipad/editor-types';
+import { MyPlatePlugin } from '@decipad/editor-types';
 import {
   BlockProcessor,
   createEditorReporter,
@@ -126,11 +124,7 @@ export const createNotebookStore = (
     subscribeWithSelector<NotebookState>((set, get) => ({
       ...initialState(),
       computer: createComputer(notebookId),
-      initEditor: ({
-        notebookId: _notebookId,
-        options,
-        getSession,
-      }) => {
+      initEditor: ({ notebookId: _notebookId, options, getSession }) => {
         const { docsync, plugins, onChangeTitle } = options;
         // verify that if we have a matching connected docsync instance
         const { editor: oldEditor, syncClientState, computer } = get();

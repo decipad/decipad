@@ -177,10 +177,7 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
                   containerRef={containerRef}
                   children={children}
                 />
-                <UploadFile
-                  workspaceId={workspaceId}
-                  notebookId={notebookId}
-                />
+                <UploadFile workspaceId={workspaceId} notebookId={notebookId} />
               </Plate>
             </div>
           </EditorLayout>

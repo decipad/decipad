@@ -112,16 +112,19 @@ export const Notebook: FC = memo(() => {
 
   const { onNotebookTitleChange } = useNotebookTitleChange(
     notebookId,
-    notebookMetaData?.getPadById?.name,
+    notebookMetaData?.getPadById?.name
   );
 
   // TODO: Move this block out into it's own component
   // ============================================
-  const [docsync, initEditor, computer] = useNotebookWithIdState(s => [s.editor, s.initEditor, s.computer!] as const);
-  const { padConnectionParams, initialState } = notebookMetaData?.getPadById ?? {};
+  const [docsync, initEditor, computer] = useNotebookWithIdState(
+    (s) => [s.editor, s.initEditor, s.computer!] as const
+  );
+  const { padConnectionParams, initialState } =
+    notebookMetaData?.getPadById ?? {};
 
   useEditorEvents(docsync);
-  useNotebookWarning()
+  useNotebookWarning();
   useLocalBackupNotice();
 
   useEffect(() => {
@@ -131,11 +134,11 @@ export const Notebook: FC = memo(() => {
 
     const editorPlugins = plugins({
       computer,
-    })
+    });
 
     initEditor({
       notebookId,
-      getSession: () => (session ?? undefined),
+      getSession: () => session ?? undefined,
       options: {
         plugins: editorPlugins,
         onChangeTitle: onNotebookTitleChange,
@@ -145,10 +148,17 @@ export const Notebook: FC = memo(() => {
           connectionParams: padConnectionParams,
           initialState,
           protocolVersion: 2,
-        }
-      }
+        },
+      },
     });
-  }, [notebookId, initEditor, computer, padConnectionParams, initialState, onNotebookTitleChange]);
+  }, [
+    notebookId,
+    initEditor,
+    computer,
+    padConnectionParams,
+    initialState,
+    onNotebookTitleChange,
+  ]);
   // ============================================
 
   const onRecordPadEvent = useCallback(
@@ -164,7 +174,6 @@ export const Notebook: FC = memo(() => {
     },
     [notebookId, recordPadEvent, aliasId]
   );
-
 
   // TODO: fix all this stuffs
   useEffect(() => {
@@ -262,11 +271,9 @@ export const Notebook: FC = memo(() => {
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
               <Editor />
-              {
-                isReadOnly && !inLocalDev && (
-                  <NotebookLogs notebookId={notebookId} />
-                )
-              }
+              {isReadOnly && !inLocalDev && (
+                <NotebookLogs notebookId={notebookId} />
+              )}
             </Suspense>
           }
           /* even if this logic seems redundant please
@@ -294,9 +301,7 @@ export const Notebook: FC = memo(() => {
           tabs={
             !isEmbed && docsync ? (
               <Suspense fallback={<></>}>
-                <Tabs
-                  isReadOnly={isReadOnly}
-                />
+                <Tabs isReadOnly={isReadOnly} />
               </Suspense>
             ) : null
           }

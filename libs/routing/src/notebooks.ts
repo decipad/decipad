@@ -41,7 +41,7 @@ const notebook = route(
     FilterLastPeriod: stringParser,
   },
   {
-    dataTab
+    dataTab,
   }
 );
 

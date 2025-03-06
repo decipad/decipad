@@ -14,9 +14,10 @@ export const useNotebookWarning = () => {
   const warning: string | false =
     editor != null &&
     (editor.isReadOnly || false) &&
-    `Changes to this notebook are not saved${(session?.user &&
-      '. Please duplicate to customize and make it your own.') ||
-    ''
+    `Changes to this notebook are not saved${
+      (session?.user &&
+        '. Please duplicate to customize and make it your own.') ||
+      ''
     }`;
   const [toastedWarning, setToastedWarning] = useState(false);
 

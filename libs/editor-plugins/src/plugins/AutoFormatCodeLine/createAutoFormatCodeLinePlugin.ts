@@ -22,7 +22,7 @@ export const createAutoFormatCodeLinePlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: Computer,
+  computer: Computer
 ) =>
   createOnKeyDownPluginFactory<TV, TE>({
     name: pluginName,

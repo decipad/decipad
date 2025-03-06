@@ -40,7 +40,9 @@ const HasNotSavedRemotelyInAWhileWarning: FC<
 
 export const useLocalBackupNotice = () => {
   const toast = useToast();
-  const [editor, hasNotSavedRemotelyInAWhile] = useNotebookWithIdState(s => [s.editor, s.hasNotSavedRemotelyInAWhile] as const);
+  const [editor, hasNotSavedRemotelyInAWhile] = useNotebookWithIdState(
+    (s) => [s.editor, s.hasNotSavedRemotelyInAWhile] as const
+  );
 
   const onDownloadNotebook = useCallback(() => {
     if (editor) {

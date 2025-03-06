@@ -38,17 +38,17 @@ const makeParagraph = (text = ''): MyElement[] =>
   ] as MyElement[];
 
 const makeCodeLine = (): MyElement =>
-({
-  type: ELEMENT_CODE_LINE_V2,
-  children: [
-    {
-      type: ELEMENT_STRUCTURED_VARNAME,
-    },
-    {
-      type: ELEMENT_CODE_LINE_V2_CODE,
-    },
-  ],
-} as MyElement);
+  ({
+    type: ELEMENT_CODE_LINE_V2,
+    children: [
+      {
+        type: ELEMENT_STRUCTURED_VARNAME,
+      },
+      {
+        type: ELEMENT_CODE_LINE_V2_CODE,
+      },
+    ],
+  } as MyElement);
 
 const renderEditorParagraph = (text: string) => {
   editor.children = makeParagraph(text) as never;

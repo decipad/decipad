@@ -93,7 +93,7 @@ import { createVariableDefPlugin } from '@decipad/editor-components';
 
 type PluginOptions = {
   computer: Computer;
-}
+};
 
 export const plugins = ({ computer }: PluginOptions) =>
   createMyPlugins(

@@ -3,10 +3,7 @@ import { EditorAssistantChat } from '@decipad/editor-ai-assistant';
 import { useNotebookStateAndActions } from '../hooks';
 import type { SidebarComponentProps } from './types';
 
-const AssistantChat: FC<SidebarComponentProps> = ({
-  notebookId,
-  editor,
-}) => {
+const AssistantChat: FC<SidebarComponentProps> = ({ notebookId, editor }) => {
   const actions = useNotebookStateAndActions();
 
   return (

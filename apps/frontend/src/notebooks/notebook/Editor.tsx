@@ -39,7 +39,7 @@ const AppEditor: FC = () => {
 
   const { isEmbed } = useNotebookRoute();
 
-  const controller = useNotebookWithIdState(s => s.editor);
+  const controller = useNotebookWithIdState((s) => s.editor);
 
   //
   // Ugly hack.

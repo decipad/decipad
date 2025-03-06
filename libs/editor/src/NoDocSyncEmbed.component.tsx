@@ -4,9 +4,7 @@ import type { ReactEditor } from 'slate-react';
 import { Subject } from 'rxjs';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { EditorLayout, LoadingFilter } from '@decipad/ui';
-import {
-  EditorReadOnlyContext,
-} from '@decipad/react-contexts';
+import { EditorReadOnlyContext } from '@decipad/react-contexts';
 import type { MyValue } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
 import { plugins } from '@decipad/editor-config';

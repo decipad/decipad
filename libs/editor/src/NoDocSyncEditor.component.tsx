@@ -92,8 +92,8 @@ export const NoDocSyncEditorInternal: FC = () => {
                 } as any,
               ]}
               readOnly={isWritingLocked}
-              onUndo={() => { }}
-              onRedo={() => { }}
+              onUndo={() => {}}
+              onRedo={() => {}}
             />
             <div ref={containerRef}>
               <Plate<MyValue>

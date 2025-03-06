@@ -5,15 +5,15 @@ import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export type TabsProps = {
   isReadOnly: boolean;
-}
+};
 
 const Tabs: FC<TabsProps> = ({ isReadOnly }) => {
   const { navigateToTab, tabs, tab, embed } = useTabNavigate(isReadOnly);
   const defaultTabId = tabs.at(0)?.id;
 
-  const controller = useNotebookWithIdState(s => s.controller);
+  const controller = useNotebookWithIdState((s) => s.controller);
 
-  if (tabs.length === 1 && isReadOnly || controller == null) {
+  if ((tabs.length === 1 && isReadOnly) || controller == null) {
     return null;
   }
 
