@@ -1,6 +1,4 @@
 import { expect, test } from './manager/decipad-tests';
-import type { Page } from './manager/decipad-tests';
-import { snapshot } from '../utils/src';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
 
 test('basic inline results', async ({ testUser }) => {

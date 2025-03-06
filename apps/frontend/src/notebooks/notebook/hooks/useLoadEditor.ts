@@ -65,5 +65,8 @@ export const useLoadEditor = () => {
     padConnectionParams,
     initialState,
     onNotebookTitleChange,
+    isReadOnly,
+    secret,
+    session,
   ]);
 };
