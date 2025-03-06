@@ -315,8 +315,7 @@ export const createNotebookStore = (
       },
 
       destroy: () => {
-        const { syncClientState, editor, reporter } =
-          get();
+        const { syncClientState, editor, reporter } = get();
 
         reporter?.onClose();
 
