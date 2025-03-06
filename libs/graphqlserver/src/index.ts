@@ -84,7 +84,7 @@ export default function createHandler(): Handler {
       if (p) {
         p.then((result) => {
           debug('result: %j', result);
-          callback(null, result);
+          return callback(null, result);
         }).catch((err) => callback(err));
       }
     }
