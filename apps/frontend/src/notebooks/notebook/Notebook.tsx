@@ -23,7 +23,6 @@ import {
   useSetCssVarWidth,
   NotebookListPlaceholder,
 } from '@decipad/ui';
-import { useNotebookTitleChange } from './Editor.helpers';
 import { getAnonUserMetadata } from '@decipad/utils';
 import {
   FC,
@@ -38,7 +37,7 @@ import { createPortal } from 'react-dom';
 import { useInitializeResourceUsage } from '../../hooks';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
-import { useIsReadOnlyPermission } from './hooks';
+import { useIsReadOnlyPermission, useLoadEditor } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,
@@ -49,10 +48,6 @@ import {
 } from './LoadComponents';
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
-import { plugins } from '@decipad/editor-config';
-import { useEditorEvents } from './hooks/useEditorEvents';
-import { useNotebookWarning } from './hooks/useNotebookWarning';
-import { useLocalBackupNotice } from './hooks/useLocalBackupNotice';
 import { NotebookLogs } from './NotebookLogs';
 
 const inLocalDev =
@@ -67,15 +62,15 @@ const inLocalDev =
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = memo(() => {
-  const { notebookId, isEmbed, aliasId, secret } = useNotebookRoute();
+  const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
 
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
-  const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
-    (s) => [s.setPermission, s.isDataDrawerOpen] as const
+  const [setPermission, isDataDrawerOpen, docsync] = useNotebookWithIdState(
+    (s) => [s.setPermission, s.isDataDrawerOpen, s.editor] as const
   );
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
@@ -108,58 +103,7 @@ export const Notebook: FC = memo(() => {
 
   const [, recordPadEvent] = useRecordPadEventMutation();
 
-  // TODO: Change computer to remove the `undefined`.
-
-  const { onNotebookTitleChange } = useNotebookTitleChange(
-    notebookId,
-    notebookMetaData?.getPadById?.name
-  );
-
-  // TODO: Move this block out into it's own component
-  // ============================================
-  const [docsync, initEditor, computer] = useNotebookWithIdState(
-    (s) => [s.editor, s.initEditor, s.computer!] as const
-  );
-  const { padConnectionParams, initialState } =
-    notebookMetaData?.getPadById ?? {};
-
-  useEditorEvents(docsync);
-  useNotebookWarning();
-  useLocalBackupNotice();
-
-  useEffect(() => {
-    if (padConnectionParams == null || initialState == null) {
-      return;
-    }
-
-    const editorPlugins = plugins({
-      computer,
-    });
-
-    initEditor({
-      notebookId,
-      getSession: () => session ?? undefined,
-      options: {
-        plugins: editorPlugins,
-        onChangeTitle: onNotebookTitleChange,
-        docsync: {
-          readOnly: isReadOnly,
-          authSecret: secret,
-          connectionParams: padConnectionParams,
-          initialState,
-          protocolVersion: 2,
-        },
-      },
-    });
-  }, [
-    notebookId,
-    initEditor,
-    computer,
-    padConnectionParams,
-    initialState,
-    onNotebookTitleChange,
-  ]);
-  // ============================================
+  useLoadEditor();
 
   const onRecordPadEvent = useCallback(
     async (name: string, meta: string) => {
