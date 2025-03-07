@@ -48,10 +48,6 @@ import {
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
-import { plugins } from '@decipad/editor-config';
-import { useEditorEvents } from './hooks/useEditorEvents';
-import { useNotebookWarning } from './hooks/useNotebookWarning';
-import { useLocalBackupNotice } from './hooks/useLocalBackupNotice';
 import { Outlet } from 'react-router-dom';
 
 const inLocalDev =
@@ -218,7 +214,6 @@ export const Notebook: FC = memo(() => {
           articleRef={articleRef}
           notebook={
             <Suspense fallback={<EditorPlaceholder />}>
-              <Editor />
               {isReadOnly && !inLocalDev && (
                 <NotebookLogs notebookId={notebookId} />
               )}

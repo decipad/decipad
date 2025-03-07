@@ -1,11 +1,12 @@
 import { notebooks } from '@decipad/routing';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import { ErrorPage, RequireSession, RouteEvents } from '../meta';
 import Notebook from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
 import { Editor } from './notebook/LoadComponents';
-import { DataMode } from './notebook/DataMode';
+import { DataMode, IntegrationRoute } from './notebook/DataMode';
+import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
@@ -23,7 +24,17 @@ const Notebooks: React.FC = () => {
         <Route index element={
           <Editor />
         } />
-        <Route path="data-tab" element={<DataMode />} />
+        <Route path="data-tab" element={
+          <div css={{
+            display: 'grid',
+            gridTemplateColumns: `64px 1fr ${slimBlockWidth}px 1fr 64px`,
+          }}>
+            <Outlet />
+          </div>
+        }>
+          <Route index element={<DataMode />} />
+          <Route path=":integration" element={<IntegrationRoute />} />
+        </Route>
       </Route>
       <Route
         path={routeDefs.acceptInvite.template}
@@ -47,7 +58,7 @@ const Notebooks: React.FC = () => {
           </RequireSession>
         }
       />
-    </Routes>
+    </Routes >
   );
 };
 export default Notebooks;

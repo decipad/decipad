@@ -25,7 +25,8 @@ if (typeof window !== 'undefined') {
   })(window.history);
 }
 
-const dataTab = route('/data-tab', {}, {});
+export const dataTabIntegration = route('/:integration', { integration: stringParser }, {});
+const dataTab = route('/data-tab', {}, { dataTabIntegration });
 
 const notebook = route(
   `/:notebook/:tab?&:${SECRET_URL_PARAM}?&:embed?&:scenario?&:alias?&:FilterStartDate?&:FilterInterval?&:FilterLastPeriod?`,
