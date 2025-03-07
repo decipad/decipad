@@ -32,21 +32,23 @@ export const IntegrationRoute: FC = () => {
   const [varName, ...formulas] = integrationBlock.children;
 
   return (
-    <IntegrationBlock
-      formulas={formulas.length > 0 && <FormulasDrawer>bruh</FormulasDrawer>}
-      meta={[]}
-      text="Something"
-      result={result}
-      resultPreview={
-        <ConnectionTable type='allow-changes' isReadOnly={false} tableResult={result as Result.Result<'table'>} onAddFormula={() => { }} hiddenColumns={[]} formulaColumns={[]} onDeleteFormula={() => { }} onChangeColumnName={() => { }} onChangeColumnType={() => { }} onToggleHideColumn={() => { }} onChangeFormulaName={() => { }} />
+    <EditorBlock blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}>
+      <IntegrationBlock
+        formulas={formulas.length > 0 && <FormulasDrawer>bruh</FormulasDrawer>}
+        meta={[]}
+        text="Something"
+        result={result}
+        resultPreview={
+          <ConnectionTable type='allow-changes' isReadOnly={false} tableResult={result as Result.Result<'table'>} onAddFormula={() => { }} hiddenColumns={[]} formulaColumns={[]} onDeleteFormula={() => { }} onChangeColumnName={() => { }} onChangeColumnType={() => { }} onToggleHideColumn={() => { }} onChangeFormulaName={() => { }} />
 
-      }
-      buttons={[]}
-    >
-      <CodeVariableDefinition empty={false} contentEditable={false} onCancelGenerateName={() => { }} onGenerateName={async () => { }} type={result.type}>
-        {getNodeString(varName)}
-      </CodeVariableDefinition>
-    </IntegrationBlock>
+        }
+        buttons={[]}
+      >
+        <CodeVariableDefinition empty={false} contentEditable={false} onCancelGenerateName={() => { }} onGenerateName={async () => { }} type={result.type}>
+          {getNodeString(varName)}
+        </CodeVariableDefinition>
+      </IntegrationBlock>
+    </EditorBlock>
   )
 }
 
