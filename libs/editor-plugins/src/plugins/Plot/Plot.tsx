@@ -101,7 +101,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       blockKind="plot"
       slateAttributes={attributes}
     >
-      <ConditionalResult kind={plot.plotParams.sourceType?.kind}>
+      <ConditionalResult kind={plot.plotParams.sourceType?.kind || ''}>
         {plot != null && (
           <PlotBlock
             readOnly={readOnly}
