@@ -245,7 +245,7 @@ export const Notebook: FC = memo(() => {
           tabs={
             !isEmbed && docsync ? (
               <Suspense fallback={<></>}>
-                <Tabs isReadOnly={Boolean(docsync.isReadOnly)} />
+                <Tabs isReadOnly={notebookMetaData?.getPadById?.myPermissionType == null || notebookMetaData.getPadById.myPermissionType === 'READ'} />
               </Suspense>
             ) : null
           }
