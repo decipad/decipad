@@ -24,14 +24,7 @@ const Notebooks: React.FC = () => {
         <Route index element={
           <Editor />
         } />
-        <Route path="data-tab" element={
-          <div css={{
-            display: 'grid',
-            gridTemplateColumns: `64px 1fr ${slimBlockWidth}px 1fr 64px`,
-          }}>
-            <Outlet />
-          </div>
-        }>
+        <Route path="data-tab">
           <Route index element={<DataMode />} />
           <Route path=":integration" element={<IntegrationRoute />} />
         </Route>
