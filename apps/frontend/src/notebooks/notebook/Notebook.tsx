@@ -96,10 +96,8 @@ const WithTopbar: FC = () => {
     return null;
   }
 
-  console.log(shouldRenderNavigationSidebar);
-
   return (
-    <AppWrapper isEmbed={isEmbed}>
+    <>
       <Topbar toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)} isNavBarVisible={isNavBarVisible} shouldRenderNavigationSidebar={shouldRenderNavigationSidebar} />
 
       <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
@@ -115,7 +113,7 @@ const WithTopbar: FC = () => {
         </Suspense>
         <Outlet />
       </MainWrapper>
-    </AppWrapper>
+    </>
   )
 }
 
@@ -186,7 +184,7 @@ export const NotebookEditor: FC = () => {
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = memo(() => {
-  const { notebookId, aliasId } = useNotebookRoute();
+  const { notebookId, aliasId, isEmbed } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
@@ -275,23 +273,25 @@ export const Notebook: FC = memo(() => {
   return (
     <NotebookErrorBoundary>
       <CategoriesContextProvider>
-        <WithTopbar />
-        <Suspense>
-          {isBuyCreditsModalOpen && (
-            <AddCreditsModal
-              closeAction={() => setIsBuyCreditsModalOpen(false)}
-            />
-          )}
-          {isUpgradeWorkspaceModalOpen && (
-            <PaywallModal
-              onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-              workspaceId={workspaceInfo.id ?? ''}
-              hasFreeWorkspaceSlot={false}
-              currentPlan={workspaceInfo.plan ?? undefined}
-              isCreatingNewWorkspace={false}
-            />
-          )}
-        </Suspense>
+        <AppWrapper isEmbed={isEmbed}>
+          <WithTopbar />
+          <Suspense>
+            {isBuyCreditsModalOpen && (
+              <AddCreditsModal
+                closeAction={() => setIsBuyCreditsModalOpen(false)}
+              />
+            )}
+            {isUpgradeWorkspaceModalOpen && (
+              <PaywallModal
+                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+                workspaceId={workspaceInfo.id ?? ''}
+                hasFreeWorkspaceSlot={false}
+                currentPlan={workspaceInfo.plan ?? undefined}
+                isCreatingNewWorkspace={false}
+              />
+            )}
+          </Suspense>
+        </AppWrapper>
       </CategoriesContextProvider>
       {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}

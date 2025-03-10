@@ -3,11 +3,12 @@ import { useComputer } from "@decipad/editor-hooks";
 import { ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
 import { useNotebookWithIdState } from "@decipad/notebook-state";
-import { CodeVariableDefinition, EditorBlock, IntegrationBlock } from "@decipad/ui";
+import { CodeVariableDefinition, cssVar, EditorBlock, IntegrationBlock } from "@decipad/ui";
 import { getNodeString } from "@udecode/plate-common";
 import { ConnectionTable } from "libs/editor-integrations/src/integration/ConnectionTable/ConnectionTable";
 import { dataTabIntegration } from "libs/routing/src/notebooks";
 import { FormulasDrawer } from "libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer";
+import { MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
 import { FC } from "react";
 import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
@@ -69,13 +70,17 @@ const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({ i
 export const DataMode: FC = () => {
   const controller = useNotebookWithIdState(s => s.controller);
 
+  console.log("hello?");
+
   if (controller == null) {
     return null;
   }
 
   const integrations = controller.children[1].children.filter(c => c.type === ELEMENT_INTEGRATION);
 
-  return <>
+  // TODO: Common component for the background colour.
+  // Right now it's bound to the editor (PaddingEditor I believe).
+  return <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '32px' }}>
     {integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}
-  </>
+  </div>
 }
