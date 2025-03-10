@@ -1,5 +1,5 @@
 import { DraggableBlock } from "@decipad/editor-components";
-import { useComputer } from "@decipad/editor-hooks";
+import { useActiveEditor, useComputer } from "@decipad/editor-hooks";
 import { ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
 import { useNotebookWithIdState } from "@decipad/notebook-state";
@@ -12,6 +12,10 @@ import { MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
 import { FC } from "react";
 import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
+import IntegrationsSidebar from "./sidebar/IntegrationsSidebar";
+import { useNotebookRoute } from "@decipad/routing";
+import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
+import { Integrations } from "@decipad/editor-integrations";
 
 export const IntegrationRoute: FC = () => {
   const { integration } = useRouteParams(dataTabIntegration)
@@ -70,9 +74,15 @@ const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({ i
 export const DataMode: FC = () => {
   const controller = useNotebookWithIdState(s => s.controller);
 
+  const { notebookId } = useNotebookRoute();
+
   console.log("hello?");
 
-  if (controller == null) {
+  const [{ data: notebookMeta }] = useGetNotebookMetaQuery({ variables: { id: notebookId } });
+
+  const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+
+  if (controller == null || workspaceId == null) {
     return null;
   }
 
@@ -80,7 +90,12 @@ export const DataMode: FC = () => {
 
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
-  return <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '32px' }}>
-    {integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}
+  return <div css={{ width: '100%', display: 'flex', gap: '32px' }}>
+    <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px' }}>
+      {integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}
+    </div>
+    <aside>
+      <Integrations type="create" workspaceId={workspaceId} />
+    </aside>
   </div>
 }
