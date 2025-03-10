@@ -90,20 +90,20 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
 
 const ImporterOptions: {
   [kind: string]:
-    | FC<{
-        conn: ConnectionProps;
-        value: any;
-        label: string;
-        placeholder?: string;
-        /* eslint-disable unused-imports/no-unused-vars */
-        onChange: (
-          val: any,
-          newRunnerOptions?: Record<string, any>,
-          valid?: boolean
-        ) => void;
-        /* eslint-enable unused-imports/no-unused-vars */
-      }>
-    | undefined;
+  | FC<{
+    conn: ConnectionProps;
+    value: any;
+    label: string;
+    placeholder?: string;
+    /* eslint-disable unused-imports/no-unused-vars */
+    onChange: (
+      val: any,
+      newRunnerOptions?: Record<string, any>,
+      valid?: boolean
+    ) => void;
+    /* eslint-enable unused-imports/no-unused-vars */
+  }>
+  | undefined;
 } = {
   boolean: ({ onChange, value, label }) => {
     return (
@@ -244,14 +244,6 @@ const Preview: FC<ConnectionProps> = (props) => {
         ) && (
           <PortalledPreview
             {...props}
-            // varNameInput={
-            //  <LiveCode type="table" meta={[]}>
-            //    <ContentEditableInput
-            //      value={props.varName}
-            //      onChange={props.onChangeVarName}
-            //    />
-            //  </LiveCode>
-            // }
           />
         ),
         document.getElementById('data-drawer-content')!
@@ -298,11 +290,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       />
     </WrapperIntegrationModalDialog>
   );
-  // <PortalledDataDrawerButtons
-  //  type={props.type}
-  //  onContinue={onContinue}
-  //  onBack={onBack}
-  /// >
 };
 
 const EmptyWrapper: FC<{ children: ReactNode }> = ({ children }) => {
@@ -370,11 +357,10 @@ const ActiveDataSets: FC<{
             }
             enabled={true}
             onExecute={() => onSelectDataset(set)}
-            description={`Size: ${
-              set.type === 'attachment'
-                ? Math.round(set.dataset.fileSize / 100_000) / 10
-                : '0'
-            }MB`}
+            description={`Size: ${set.type === 'attachment'
+              ? Math.round(set.dataset.fileSize / 100_000) / 10
+              : '0'
+              }MB`}
           />
         ))}
       </div>
