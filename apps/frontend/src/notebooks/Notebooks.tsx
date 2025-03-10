@@ -1,12 +1,10 @@
 import { notebooks } from '@decipad/routing';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { ErrorPage, RequireSession, RouteEvents } from '../meta';
-import Notebook from './notebook/Notebook';
+import Notebook, { NotebookEditor } from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
-import { Editor } from './notebook/LoadComponents';
 import { DataMode, IntegrationRoute } from './notebook/DataMode';
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
@@ -22,7 +20,7 @@ const Notebooks: React.FC = () => {
         }
       >
         <Route index element={
-          <Editor />
+          <NotebookEditor />
         } />
         <Route path="data-tab">
           <Route index element={<DataMode />} />

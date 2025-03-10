@@ -1,6 +1,5 @@
 /* eslint-disable camelcase */
 import { analytics } from '@decipad/client-events';
-import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useClaimNotebookMutation,
   useGetNotebookMetaQuery,
@@ -31,10 +30,9 @@ import {
   usePublishedVersionState,
 } from './hooks';
 import { Link } from 'react-router-dom';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export interface TopbarProps {
-  readonly notebookId: string;
-  readonly docsync: DocSyncEditor | undefined;
   readonly isNavBarVisible?: boolean;
   readonly toggleNavBarVisibility: () => void;
   readonly shouldRenderNavigationSidebar?: boolean;
@@ -61,12 +59,13 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  */
 const Topbar: FC<TopbarProps> = memo(
   ({
-    notebookId,
-    docsync,
     isNavBarVisible,
     toggleNavBarVisibility,
     shouldRenderNavigationSidebar,
   }) => {
+
+    const { notebookId } = useNotebookRoute();
+    const docsync = useNotebookWithIdState(s => s.editor);
     const actions = useNotebookMetaActions();
 
     const sidebarData = useNotebookMetaData((state) => ({

@@ -19,9 +19,9 @@ import {
   NotebookPage,
   PaywallModal,
   Toolbar,
-  TopbarPlaceholder,
   useSetCssVarWidth,
   NotebookListPlaceholder,
+  useScrollToHash,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
 import {
@@ -40,6 +40,7 @@ import { NotebookErrorBoundary } from './Errors';
 import { useIsReadOnlyPermission, useLoadEditor } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
+  Editor,
   NavigationSidebar,
   Sidebar,
   Tabs,
@@ -50,8 +51,131 @@ import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
 import { Outlet } from 'react-router-dom';
 
+// TODO: fix this import.
+import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
+import { SidebarExtra } from 'libs/ui/src/pages/NotebookPage/NotebookPage';
+
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
+
+const WithTopbar: FC = () => {
+  const { isEmbed, notebookId } = useNotebookRoute();
+
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
+
+  const isDataDrawerOpen = useNotebookWithIdState(s => s.isDataDrawerOpen);
+
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+  const workspaces = notebookMetaData?.workspaces;
+
+  const scrollToRef = useScrollToHash();
+
+  // This is silly...
+  // We shouldn't have some weird flag. Readonly mode just shouldn't conditionally render so much stuff.
+  // We should have a somewhat seperate notebook page, so we don't even need to include these components
+  // in the readonly bundle if we don't want to.
+  const shouldRenderNavigationSidebar = useMemo(() => {
+    if (!notebookMetaData?.getPadById) {
+      return false;
+    }
+    return (
+      isFlagEnabled('NAV_SIDEBAR') &&
+      ['ADMIN', 'WRITE'].includes(
+        notebookMetaData.getPadById.myPermissionType || ''
+      ) &&
+      isNavBarVisible &&
+      !isEmbed
+    );
+  }, [isEmbed, notebookMetaData, isNavBarVisible]);
+
+  if (workspaceId == null || workspaces == null) {
+    return null;
+  }
+
+  console.log(shouldRenderNavigationSidebar);
+
+  return (
+    <AppWrapper isEmbed={isEmbed}>
+      <Topbar toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)} isNavBarVisible={isNavBarVisible} shouldRenderNavigationSidebar={shouldRenderNavigationSidebar} />
+
+      <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
+        <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
+          <SidebarExtra
+            isDataDrawerOpen={isDataDrawerOpen}
+            showSidebar={shouldRenderNavigationSidebar}
+            sidebarComponent={{ type: 'navigation-sidebar' }}
+            position="left"
+          >
+            <NavigationSidebar workspaceId={workspaceId} workspaces={workspaces} />
+          </SidebarExtra>
+        </Suspense>
+        <Outlet />
+      </MainWrapper>
+    </AppWrapper>
+  )
+}
+
+export const NotebookEditor: FC = () => {
+  const articleRef = useSetCssVarWidth('editorWidth');
+  const isReadOnly = useIsReadOnlyPermission();
+
+  const { notebookId, isEmbed } = useNotebookRoute();
+
+  const [docsync, isDataDrawerOpen] = useNotebookWithIdState(s => [s.editor, s.isDataDrawerOpen] as const);
+
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+  const workspaces = notebookMetaData?.workspaces;
+
+  if (workspaceId == null || workspaces == null) {
+    return null;
+  }
+
+  return (
+    <NotebookPage
+      articleRef={articleRef}
+      notebook={
+        <Suspense fallback={<EditorPlaceholder />}>
+          {isReadOnly && !inLocalDev && (
+            <NotebookLogs notebookId={notebookId} />
+          )}
+          <Editor />
+        </Suspense>
+      }
+      sidebar={
+        <Suspense >
+          <Sidebar workspaceId={workspaceId} />
+        </Suspense >
+      }
+      tabs={
+        !isEmbed && docsync ? (
+          <Suspense fallback={<></>}>
+            <Tabs
+              isReadOnly={
+                notebookMetaData?.getPadById?.myPermissionType == null ||
+                notebookMetaData.getPadById.myPermissionType === 'READ'
+              }
+            />
+          </Suspense>
+        ) : null
+      }
+      dataDrawer={
+        < DataDrawer workspaceId={workspaceId} />
+      }
+      isDataDrawerOpen={isDataDrawerOpen}
+      isEmbed={isEmbed}
+      isReadOnly={docsync?.isReadOnly}
+      permission={notebookMetaData?.getPadById?.myPermissionType}
+    />
+  )
+}
 
 /**
  * Entire Application Wrapper.
@@ -62,25 +186,19 @@ const inLocalDev =
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = memo(() => {
-  const { notebookId, isEmbed, aliasId } = useNotebookRoute();
+  const { notebookId, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
 
-  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
-  const [setPermission, isDataDrawerOpen, docsync] = useNotebookWithIdState(
-    (s) => [s.setPermission, s.isDataDrawerOpen, s.editor] as const
+  const setPermission = useNotebookWithIdState(
+    (s) => s.setPermission
   );
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
-
-  const isNavigationSidebarEnabled = useMemo(
-    () => isFlagEnabled('NAV_SIDEBAR'),
-    []
-  );
 
   useEffect(() => {
     setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
@@ -154,116 +272,10 @@ export const Notebook: FC = memo(() => {
     workspaceInfo,
   } = useCurrentWorkspaceStore();
 
-  const articleRef = useSetCssVarWidth('editorWidth');
-
-  const props = useMemo(() => {
-    return {
-      notebookId,
-      docsync,
-      workspaceId: workspaceInfo.id ?? '',
-    };
-  }, [notebookId, docsync, workspaceInfo.id]);
-
-  const notebookSideBarProps = useMemo(() => {
-    return {
-      notebookId,
-      workspaceId: workspaceInfo.id ?? '',
-      workspaces: notebookMetaData?.workspaces ?? [],
-    };
-  }, [workspaceInfo.id, notebookMetaData?.workspaces, notebookId]);
-
-  const shouldRenderNavigationSidebar = useMemo(() => {
-    if (!notebookMetaData?.getPadById) {
-      return false;
-    }
-    return (
-      isNavigationSidebarEnabled &&
-      ['ADMIN', 'WRITE'].includes(
-        notebookMetaData.getPadById.myPermissionType || ''
-      ) &&
-      isNavBarVisible &&
-      !isEmbed
-    );
-  }, [isEmbed, notebookMetaData, isNavBarVisible, isNavigationSidebarEnabled]);
-
-  const toggleNavBarVisibility = useCallback(
-    () => setIsNavBarVisible((v) => !v),
-    []
-  );
-
-  const topBarProps = useMemo(() => {
-    return {
-      notebookId,
-      docsync,
-      isNavBarVisible,
-      shouldRenderNavigationSidebar: isNavigationSidebarEnabled,
-      toggleNavBarVisibility,
-    };
-  }, [
-    notebookId,
-    docsync,
-    isNavBarVisible,
-    isNavigationSidebarEnabled,
-    toggleNavBarVisibility,
-  ]);
-
   return (
     <NotebookErrorBoundary>
       <CategoriesContextProvider>
-        <NotebookPage
-          articleRef={articleRef}
-          notebook={
-            <Suspense fallback={<EditorPlaceholder />}>
-              {isReadOnly && !inLocalDev && (
-                <NotebookLogs notebookId={notebookId} />
-              )}
-              <Outlet />
-            </Suspense>
-          }
-          /* even if this logic seems redundant please
-           * do not remove it because otherwise this will
-           * break newly created notebooks
-           */
-          shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
-          leftSidebar={
-            <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
-              {shouldRenderNavigationSidebar && (
-                <NavigationSidebar {...notebookSideBarProps} />
-              )}
-            </Suspense>
-          }
-          topbar={
-            <Suspense fallback={<TopbarPlaceholder />}>
-              <Topbar {...topBarProps} />
-            </Suspense>
-          }
-          sidebar={
-            <Suspense>
-              <Sidebar {...props} />
-            </Suspense>
-          }
-          tabs={
-            !isEmbed && docsync ? (
-              <Suspense fallback={<></>}>
-                <Tabs
-                  isReadOnly={
-                    notebookMetaData?.getPadById?.myPermissionType == null ||
-                    notebookMetaData.getPadById.myPermissionType === 'READ'
-                  }
-                />
-              </Suspense>
-            ) : null
-          }
-          dataDrawer={
-            workspaceInfo.id != null && (
-              <DataDrawer workspaceId={workspaceInfo.id} />
-            )
-          }
-          isDataDrawerOpen={isDataDrawerOpen}
-          isEmbed={isEmbed}
-          isReadOnly={docsync?.isReadOnly}
-          permission={notebookMetaData?.getPadById?.myPermissionType}
-        />
+        <WithTopbar />
         <Suspense>
           {isBuyCreditsModalOpen && (
             <AddCreditsModal

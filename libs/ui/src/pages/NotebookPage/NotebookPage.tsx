@@ -9,7 +9,6 @@ import { useSetDataDrawerVar } from './hooks';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
-  readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
   readonly leftSidebar?: ReactNode;
   readonly tabs: ReactNode;
@@ -55,15 +54,12 @@ function getShowSidebar(
 
 export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   const {
-    topbar,
     notebook,
     sidebar,
-    leftSidebar,
     tabs,
     isEmbed = false,
     articleRef,
     dataDrawer,
-    shouldRenderNavigationSidebar = false,
     isDataDrawerOpen,
   } = props;
 
@@ -71,7 +67,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
     (state) => state.sidebarComponent
   );
 
-  const scrollToRef = useScrollToHash();
   const {
     ref: overflowingDiv,
     onDragEnd,
@@ -84,58 +79,45 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
   const isInEditorSidebar = sidebarComponent.type === 'annotations';
 
   return (
-    <S.AppWrapper isEmbed={isEmbed}>
-      {topbar && <header>{topbar}</header>}
-      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
-        {leftSidebar && (
-          <SidebarExtra
-            isDataDrawerOpen={isDataDrawerOpen}
-            showSidebar={shouldRenderNavigationSidebar}
-            sidebarComponent={{ type: 'navigation-sidebar' }}
-            position="left"
+    <>
+      <S.ArticleWrapper
+        isEmbed={isEmbed}
+        ref={articleRef}
+        onDragEnd={onDragEnd}
+        onDragOver={onDragOver}
+      >
+        <S.EditorAndTabWrapper>
+          <S.NotebookSpacingWrapper
+            ref={overflowingDiv}
+            id="overflowing-editor"
           >
-            {leftSidebar}
-          </SidebarExtra>
-        )}
-        <S.ArticleWrapper
-          isEmbed={isEmbed}
-          ref={articleRef}
-          onDragEnd={onDragEnd}
-          onDragOver={onDragOver}
-        >
-          <S.EditorAndTabWrapper>
-            <S.NotebookSpacingWrapper
-              ref={overflowingDiv}
-              id="overflowing-editor"
-            >
-              <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
-                <S.PaddingEditor>{notebook}</S.PaddingEditor>
-                <S.InEditorSidebar
-                  id={IN_EDITOR_SIDEBAR_ID}
-                ></S.InEditorSidebar>
-              </S.OverflowingEditor>
-            </S.NotebookSpacingWrapper>
-            {tabs != null && (
-              <S.TabWrapper isInEditorSidebar={isInEditorSidebar}>
-                {tabs}
-              </S.TabWrapper>
-            )}
-          </S.EditorAndTabWrapper>
-          {dataDrawer}
-        </S.ArticleWrapper>
-        <SidebarExtra
-          showSidebar={showSidebar}
-          sidebarComponent={sidebarComponent}
-          isDataDrawerOpen={isDataDrawerOpen}
-        >
-          {sidebar}
-        </SidebarExtra>
-      </S.MainWrapper>
-    </S.AppWrapper>
+            <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
+              <S.PaddingEditor>{notebook}</S.PaddingEditor>
+              <S.InEditorSidebar
+                id={IN_EDITOR_SIDEBAR_ID}
+              ></S.InEditorSidebar>
+            </S.OverflowingEditor>
+          </S.NotebookSpacingWrapper>
+          {tabs != null && (
+            <S.TabWrapper isInEditorSidebar={isInEditorSidebar}>
+              {tabs}
+            </S.TabWrapper>
+          )}
+        </S.EditorAndTabWrapper>
+        {dataDrawer}
+      </S.ArticleWrapper>
+      <SidebarExtra
+        showSidebar={showSidebar}
+        sidebarComponent={sidebarComponent}
+        isDataDrawerOpen={isDataDrawerOpen}
+      >
+        {sidebar}
+      </SidebarExtra>
+    </>
   );
 };
 
-const SidebarExtra: FC<{
+export const SidebarExtra: FC<{
   showSidebar: boolean;
   sidebarComponent: SidebarComponent;
   isDataDrawerOpen: boolean;
@@ -148,21 +130,21 @@ const SidebarExtra: FC<{
   position = 'right',
   isDataDrawerOpen,
 }) => {
-  if (!showSidebar) {
-    return null;
-  }
+    if (!showSidebar) {
+      return null;
+    }
 
-  if (sidebarComponent.type === 'annotations') {
-    return <>{children}</>;
-  }
+    if (sidebarComponent.type === 'annotations') {
+      return <>{children}</>;
+    }
 
-  return (
-    <S.AsideWrapper
-      sidebarComponent={sidebarComponent}
-      position={position}
-      isDataDrawerOpen={isDataDrawerOpen}
-    >
-      {children}
-    </S.AsideWrapper>
-  );
-};
+    return (
+      <S.AsideWrapper
+        sidebarComponent={sidebarComponent}
+        position={position}
+        isDataDrawerOpen={isDataDrawerOpen}
+      >
+        {children}
+      </S.AsideWrapper>
+    );
+  };

@@ -13,6 +13,7 @@ import Publishing from './Publishing';
 import type { SidebarComponentProps } from './types';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import FormulaHelper from './FormulaHelper';
+import { useNotebookRoute } from '@decipad/routing';
 
 const SidebarComponents: Record<
   SidebarComponentsWithoutClosed['type'],
@@ -30,13 +31,16 @@ const SidebarComponents: Record<
  * Renders the various components on the sidebar
  * Deciding which one to show to the user.
  */
-const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
+const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const [component, setSidebar] = useNotebookMetaData((s) => [
     s.sidebarComponent,
     s.setSidebar,
   ]);
 
-  const dataDrawerMode = useNotebookWithIdState((s) => s.dataDrawerMode);
+
+  const { notebookId } = useNotebookRoute();
+
+  const [dataDrawerMode, docsync] = useNotebookWithIdState((s) => [s.dataDrawerMode, s.editor] as const);
 
   const editor = useActiveEditor();
 
@@ -61,7 +65,7 @@ const Sidebar: FC<Omit<SidebarComponentProps, 'editor'>> = (props) => {
   return (
     <>
       <Suspense>
-        <SidebarComp {...props} editor={editor} />
+        <SidebarComp docsync={docsync} notebookId={notebookId} editor={editor} workspaceId={workspaceId} />
       </Suspense>
     </>
   );
