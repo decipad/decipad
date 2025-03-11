@@ -4,7 +4,6 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
-  useGetSubscriptionsPlansQuery,
   useGetWorkspacesWithSharedNotebooksQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
@@ -163,20 +162,9 @@ const Workspace: FC = () => {
     [allWorkspaces, workspaceId]
   );
 
-  const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
-
-  const getWorkspacePlan = useCallback(
-    (workspacePlan: string | undefined | null) => {
-      const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
-
-      return plans.find((p) => p?.key === workspacePlan);
-    },
-    [subscriptionPlans.data?.getSubscriptionsPlans]
-  );
-
   const currentSubscriptionPlan = useMemo(() => {
-    return getWorkspacePlan(currentWorkspace?.plan);
-  }, [currentWorkspace, getWorkspacePlan]);
+    return currentWorkspace?.workspaceSubscription
+  }, [currentWorkspace]);
 
   const hasFreeWorkspaceSlot = useMemo(
     () => allWorkspaces.filter((w) => !w.isPremium).length < 1,
@@ -291,7 +279,7 @@ const Workspace: FC = () => {
                   <WorkspaceHero
                     name={currentWorkspace.name}
                     isPremium={!!currentWorkspace.isPremium}
-                    planName={currentSubscriptionPlan?.title ?? ''}
+                    planName={currentSubscriptionPlan?.id ?? ''}
                     membersCount={currentWorkspace.membersCount ?? 1}
                     onCreateNotebook={handleCreateNotebook}
                     aiCreditsLeft={ai.quotaLimit - ai.usage}
@@ -445,9 +433,8 @@ const Workspace: FC = () => {
           />
 
           <Route
-            path={`${currentWorkspaceRoute.dataLake.template}/${
-              currentWorkspaceRoute.dataLake({}).newConnection.template
-            }`}
+            path={`${currentWorkspaceRoute.dataLake.template}/${currentWorkspaceRoute.dataLake({}).newConnection.template
+              }`}
             element={
               <LazyRoute>
                 <NewDataLakeConnectionModal
@@ -466,9 +453,8 @@ const Workspace: FC = () => {
           />
 
           <Route
-            path={`${currentWorkspaceRoute.dataLake.template}/${
-              currentWorkspaceRoute.dataLake({}).editConnection.template
-            }`}
+            path={`${currentWorkspaceRoute.dataLake.template}/${currentWorkspaceRoute.dataLake({}).editConnection.template
+              }`}
             element={
               <LazyRoute>
                 <EditDataLakeConnectionModal
