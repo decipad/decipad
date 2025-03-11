@@ -21,7 +21,7 @@ const IntegrationsSidebar: FC<SidebarComponentProps> = (props) => {
 
   if (sidebar.blockId)
     return <IntegrationEditSidebar {...props} workspaceId={workspaceId} />;
-  return <Integrations workspaceId={workspaceId} type="create" />;
+  return <Integrations workspaceId={workspaceId} type="create" portalId='data-drawer-content' />;
 };
 
 export default IntegrationsSidebar;

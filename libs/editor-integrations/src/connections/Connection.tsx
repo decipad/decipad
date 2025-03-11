@@ -27,7 +27,7 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
   }
 };
 
-const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
+const ConnectionDataDrawerPortal: FC<ConnectionProps & { portalId: string }> = ({ portalId, ...props }) => {
   const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
   if (!isDataDrawerOpen) {
@@ -36,7 +36,7 @@ const ConnectionDataDrawerPortal: FC<ConnectionProps> = (props) => {
 
   return createPortal(
     <ConnectionDataDrawer {...props} />,
-    document.getElementById('data-drawer-content')!
+    document.getElementById(portalId)!
   );
 };
 
@@ -64,11 +64,11 @@ const ConnectionSidebar: FC<ConnectionProps> = (props) => {
 };
 
 // Component used for different types of connection. A bridge.
-export const Connection: FC<ConnectionProps> = (props) => {
+export const Connection: FC<ConnectionProps & { portalId: string }> = ({ portalId, ...props }) => {
   return (
     <>
       <ConnectionSidebar {...props} />
-      <ConnectionDataDrawerPortal {...props} />
+      <ConnectionDataDrawerPortal {...props} portalId={portalId} />
     </>
   );
 };

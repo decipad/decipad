@@ -90,12 +90,12 @@ export const DataMode: FC = () => {
 
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
-  return <div css={{ width: '100%', display: 'flex', gap: '32px' }}>
-    <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px' }}>
+  return <div css={{ width: '100%', display: 'flex', gap: '32px', overflow: 'auto' }}>
+    <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px', overflow: 'auto' }} id="data-mode">
       {integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}
     </div>
     <aside>
-      <Integrations type="create" workspaceId={workspaceId} />
+      <Integrations type="create" workspaceId={workspaceId} portalId="data-mode" />
     </aside>
   </div>
 }

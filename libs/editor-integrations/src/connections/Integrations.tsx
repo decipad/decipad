@@ -224,13 +224,7 @@ const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
   );
 };
 
-const Preview: FC<ConnectionProps> = (props) => {
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
-  if (!isDataDrawerOpen) {
-    return null;
-  }
-
+const Preview: FC<ConnectionProps & { portalId: string }> = (props) => {
   return (
     <>
       <SidebarPreviewActions {...props} />
@@ -246,13 +240,13 @@ const Preview: FC<ConnectionProps> = (props) => {
             {...props}
           />
         ),
-        document.getElementById('data-drawer-content')!
+        document.getElementById(props.portalId)!
       )}
     </>
   );
 };
 
-const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
+const ConcreteIntegration: FC<ConcreteIntegrationProps & { portalId: string }> = (props) => {
   const { connectionProps, onContinue } = useConcreteIntegration(props);
 
   useOpenDataDrawer();
@@ -274,8 +268,8 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps> = (props) => {
       onClose={props.onReset}
       onBack={props.onReset}
     >
-      <Connection {...connectionProps} />
-      <Preview {...connectionProps} />
+      <Connection {...connectionProps} portalId={props.portalId} />
+      <Preview {...connectionProps} portalId={props.portalId} />
       <DataDrawerButtons
         canContinue={
           lastLog?.status !== 'run' &&
@@ -371,7 +365,7 @@ const ActiveDataSets: FC<{
 /**
  * Entry component for creating a new integration.
  */
-export const Integrations: FC<IntegrationProps> = (props) => {
+export const Integrations: FC<IntegrationProps & { portalId: string }> = (props) => {
   const [connectionType, setConnectionType] = useState<
     ImportElementSource | undefined
   >(props.type === 'edit' ? props.connectionType : undefined);
