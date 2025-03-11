@@ -1,6 +1,6 @@
 import { DraggableBlock } from "@decipad/editor-components";
 import { useActiveEditor, useComputer } from "@decipad/editor-hooks";
-import { ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
+import { DATA_TAB_INDEX, ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
 import { useNotebookWithIdState } from "@decipad/notebook-state";
 import { CodeVariableDefinition, cssVar, EditorBlock, IntegrationBlock } from "@decipad/ui";
@@ -9,13 +9,14 @@ import { ConnectionTable } from "libs/editor-integrations/src/integration/Connec
 import { dataTabIntegration } from "libs/routing/src/notebooks";
 import { FormulasDrawer } from "libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer";
 import { MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
-import { FC } from "react";
+import { FC, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
-import IntegrationsSidebar from "./sidebar/IntegrationsSidebar";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
 import { Integrations } from "@decipad/editor-integrations";
+import { assert, noop } from "@decipad/utils";
+import { filter } from "rxjs";
 
 export const IntegrationRoute: FC = () => {
   const { integration } = useRouteParams(dataTabIntegration)
@@ -71,22 +72,42 @@ const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({ i
   )
 }
 
-export const DataMode: FC = () => {
+const useControllerIntegrations = (): Array<IntegrationTypes.IntegrationBlock> => {
   const controller = useNotebookWithIdState(s => s.controller);
 
+  //
+  // ok ok, hear me out.
+  //
+  // JSON.stringify??? Yeah probably not good. HOWEVER. mapping over controller children like this does mean we get a unique
+  // array each time, and we need some way to memoise.
+  //
+  // This is probably a job for simple useEffect and useState combined. But this isn't _that_ bad.
+  // Otherwise I'd need a more clever memo. Which you know, should be developed.
+  //
+
+  const integrations = useSyncExternalStore((listener) => {
+    if (controller == null) {
+      return noop;
+    }
+
+    const sub = controller.events.pipe(filter(e => e.type === 'any-change' && e.op?.type !== 'set_selection' && e.op?.path.at(0) === DATA_TAB_INDEX)).subscribe(listener);
+    return () => sub.unsubscribe();
+  }, () => JSON.stringify(controller?.children[DATA_TAB_INDEX].children.filter(c => c.type === ELEMENT_INTEGRATION)));
+
+  return JSON.parse(integrations);
+}
+
+export const DataMode: FC = () => {
   const { notebookId } = useNotebookRoute();
 
-  console.log("hello?");
-
   const [{ data: notebookMeta }] = useGetNotebookMetaQuery({ variables: { id: notebookId } });
-
   const workspaceId = notebookMeta?.getPadById?.workspace?.id;
 
-  if (controller == null || workspaceId == null) {
+  if (workspaceId == null) {
     return null;
   }
 
-  const integrations = controller.children[1].children.filter(c => c.type === ELEMENT_INTEGRATION);
+  const integrations = useControllerIntegrations();
 
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
