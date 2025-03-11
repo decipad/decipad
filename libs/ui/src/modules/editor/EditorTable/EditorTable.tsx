@@ -301,7 +301,6 @@ export const EditorTable: FC<EditorTableProps> = ({
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onClick={onClick}
-          contentEditable={false}
         >
           <Table
             isReadOnly={false}
