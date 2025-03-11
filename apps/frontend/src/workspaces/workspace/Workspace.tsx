@@ -1,4 +1,5 @@
 import {
+  SubscriptionPlan,
   useCreateNotebookMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
@@ -163,7 +164,10 @@ const Workspace: FC = () => {
   );
 
   const currentSubscriptionPlan = useMemo(() => {
-    return currentWorkspace?.workspaceSubscription;
+    return {
+      ...currentWorkspace?.workspaceSubscription,
+      key: currentWorkspace?.workspaceSubscription?.id,
+    };
   }, [currentWorkspace]);
 
   const hasFreeWorkspaceSlot = useMemo(
@@ -402,7 +406,9 @@ const Workspace: FC = () => {
                   <EditMembersModal
                     onClose={() => navigate(currentWorkspaceRoute.$)}
                     currentWorkspace={currentWorkspace}
-                    currentSubscriptionPlan={currentSubscriptionPlan}
+                    currentSubscriptionPlan={
+                      currentSubscriptionPlan as SubscriptionPlan
+                    }
                   />
                 </LazyRoute>
               </RequirePaidPlanRoute>
