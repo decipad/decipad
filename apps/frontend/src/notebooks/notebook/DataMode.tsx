@@ -37,7 +37,7 @@ export const IntegrationRoute: FC = () => {
   const [varName, ...formulas] = integrationBlock.children;
 
   return (
-    <div css={{ width: '100%', display: 'flex', flexDirection: 'column', paddingLeft: '16px', paddingRight: '16px', gap: '8px' }}>
+    <div css={{ width: '100%', display: 'flex', flexDirection: 'column', paddingLeft: '16px', paddingRight: '16px', gap: '8px', overflow: 'auto', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px' }}>
       <div>
         <CodeVariableDefinition empty={false} contentEditable={false} onCancelGenerateName={() => { }} onGenerateName={async () => { }} type={result.type}>
           {getNodeString(varName)}
