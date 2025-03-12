@@ -1,10 +1,9 @@
 import { Dataset } from "@decipad/interfaces";
 import { create } from "zustand"
 import { isCsv } from "./utils";
-import { getRunner, Runner } from "@decipad/notebook-tabs";
+import { CSVRunner, getRunner, Runner } from "@decipad/notebook-tabs";
 import { getNotebookStore } from "@decipad/notebook-state";
-import { matchPath } from "react-router-dom";
-import { assert } from "@decipad/utils";
+import { assert, assertInstanceOf } from "@decipad/utils";
 import { nanoid } from "nanoid";
 import { getExprRef } from "@decipad/computer";
 
@@ -34,10 +33,14 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>((s
   type: 'unset' as const,
 
   onStart(dataset) {
-    const matchedPath = matchPath("/n/:notebookId", window.location.pathname);
-    const notebookId = matchedPath?.params.notebookId;
+    // TODO: fix this.
+    const hackyRegex = /:([^\/]*)\//i;
+    const match = window.location.pathname.match(hackyRegex);
+    assert(match != null);
 
-    assert(matchedPath != null && notebookId != null, "TODO: this could happen outside the notebook.")
+    const [, notebookId] = match;
+
+    assert(notebookId != null, "TODO: this could happen outside the notebook.")
 
     const { computer } = getNotebookStore(notebookId).getState();
     assert(computer != null);
@@ -47,6 +50,10 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>((s
 
     if (isCsv(dataset)) {
       const runner = getRunner({ id, name: tempName, computer, notebookId, types: {}, integrationType: 'csv', filters: [], integration: undefined });
+      assertInstanceOf(runner, CSVRunner);
+
+      runner.setOptions({ runner: { csvUrl: dataset.type === 'attachment' ? dataset.dataset.url : dataset.dataset.dataUrl! } });
+      runner.import(computer);
 
       set({
         type: 'set',

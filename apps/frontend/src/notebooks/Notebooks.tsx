@@ -24,9 +24,7 @@ const Notebooks: React.FC = () => {
         } />
         <Route path="data-tab">
           <Route path=":integration" element={<IntegrationRoute />} />
-          <Route path="" element={<DataMode />}>
-            <Route index element={<DataModeIntegrationList />} />
-          </Route>
+          <Route index element={<DataMode />} />
         </Route>
       </Route>
       <Route

@@ -1,5 +1,4 @@
-import { DraggableBlock } from "@decipad/editor-components";
-import { useActiveEditor, useComputer } from "@decipad/editor-hooks";
+import { useComputer } from "@decipad/editor-hooks";
 import { DATA_TAB_INDEX, ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
 import { useNotebookWithIdState } from "@decipad/notebook-state";
@@ -8,16 +7,14 @@ import { getNodeString } from "@udecode/plate-common";
 import { ConnectionTable } from "libs/editor-integrations/src/integration/ConnectionTable/ConnectionTable";
 import { dataTabIntegration } from "libs/routing/src/notebooks";
 import { FormulasDrawer } from "libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer";
-import { MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
 import { FC, useSyncExternalStore } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
-import { IntegrationConnectionList, Integrations } from "@decipad/editor-integrations";
+import { IntegrationConnectionList, useIntegration } from "@decipad/editor-integrations";
 import { assert, noop } from "@decipad/utils";
 import { filter } from "rxjs";
-import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
 
 export const IntegrationRoute: FC = () => {
   const { integration } = useRouteParams(dataTabIntegration)
@@ -104,11 +101,39 @@ export const DataModeIntegrationList: FC = () => {
   return <>{integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}</>
 }
 
+const StartedIntegration: FC = () => {
+  const integration = useIntegration();
+  assert(integration.type === 'set');
+
+  const computer = useComputer();
+
+  const result = computer.getBlockIdResult$.use(integration.id);
+  if (result == null || result.type === 'identified-error') {
+    return <>loading or error</>
+  } else {
+    return <ConnectionTable type="static" isReadOnly={false} tableResult={result.result as Result.Result<'table'>} onAddFormula={noop} hiddenColumns={[]} formulaColumns={[]} onDeleteFormula={noop} onChangeFormulaName={noop} />
+  }
+
+}
+
+const PreviewIntegration: FC = () => {
+  const integration = useIntegration();
+
+  if (integration.type === 'unset') {
+    return <>Bruh</>
+  } else {
+    return <StartedIntegration />
+  }
+}
+
 export const DataMode: FC = () => {
   const { notebookId } = useNotebookRoute();
 
   const [{ data: notebookMeta }] = useGetNotebookMetaQuery({ variables: { id: notebookId } });
   const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+
+  const integration = useIntegration();
+  console.log(integration);
 
   if (workspaceId == null) {
     return null;
@@ -118,7 +143,7 @@ export const DataMode: FC = () => {
   // Right now it's bound to the editor (PaddingEditor I believe).
   return <div css={{ width: '100%', display: 'flex', gap: '24px', overflow: 'auto' }}>
     <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px', overflow: 'auto' }} id="data-mode">
-      <Outlet />
+      {integration.type === 'unset' ? <DataModeIntegrationList /> : <PreviewIntegration />}
     </div>
     <IntegrationConnectionList workspaceId={workspaceId} />
   </div>
