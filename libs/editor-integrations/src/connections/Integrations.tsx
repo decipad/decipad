@@ -48,6 +48,8 @@ import { GSheetRunner } from '@decipad/notebook-tabs';
 import { DataSets } from './DataSets';
 import { WorkspaceConenctions } from './WorkspaceConnections';
 import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
+import { useIntegration } from '../state';
+import { isCsv } from '../utils';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -340,16 +342,18 @@ type IntegrationConnectionListProps = {
 }
 
 export const IntegrationConnectionList: FC<IntegrationConnectionListProps> = ({ workspaceId }) => {
+  const onStart = useIntegration(s => s.onStart);
 
   return (
     <aside css={sidebarWrapperStyles}>
-      <DataSets workspaceId={workspaceId} onSelectDataset={() => { }} />
+      <DataSets workspaceId={workspaceId} onSelectDataset={onStart} />
     </aside>
   )
 }
 
 /**
  * Entry component for creating a new integration.
+ * @deprecated
  */
 export const Integrations: FC<IntegrationProps & { portalId: string }> = (props) => {
   const [connectionType, setConnectionType] = useState<

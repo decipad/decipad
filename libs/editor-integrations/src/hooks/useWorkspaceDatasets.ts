@@ -4,6 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { Dataset } from '@decipad/interfaces';
 import { useMemo } from 'react';
+import { isCsv } from '../utils';
 
 /**
  * Returns all workspace datasets. These include.
@@ -46,7 +47,7 @@ export const useWorkspaceDatasets = (workspaceId: string): [Dataset[], Dataset[]
     return mixedData.reduce((prev, next) => {
       const [cons, sets] = prev;
 
-      if (next.type === 'data-source' && next.dataset.provider !== 'csv') {
+      if (isCsv(next)) {
         cons.push(next);
       } else {
         sets.push(next);
