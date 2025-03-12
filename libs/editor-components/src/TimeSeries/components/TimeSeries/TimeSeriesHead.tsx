@@ -28,7 +28,8 @@ export const TimeSeriesHead = ({
       <tr>
         {categoricalColumns?.map(
           (header, index) =>
-            path && (
+            path &&
+            isElement(header) && (
               <TableHeadSimple
                 css={[
                   stickyLeftColumn,
@@ -43,7 +44,7 @@ export const TimeSeriesHead = ({
                 key={header.label}
                 style={{ zIndex: index ? 2 : 1 }}
               >
-                {isElement(header) ? (
+                {
                   <TimeSeriesColumnHeader
                     element={header}
                     attributes={{
@@ -58,7 +59,7 @@ export const TimeSeriesHead = ({
                       !numericalColumns.length
                     }
                   />
-                ) : null}
+                }
               </TableHeadSimple>
             )
         )}
