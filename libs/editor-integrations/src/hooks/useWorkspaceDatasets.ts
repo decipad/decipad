@@ -10,7 +10,12 @@ import { useMemo } from 'react';
  * - Attachments to the workspace (CSV files).
  * - CSVs imported through a link.
  */
-export const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
+export const useWorkspaceDatasets = (workspaceId: string): [Dataset[], Dataset[]] => {
+
+  // TODO:
+  // These requests will waterfall.
+  // Create graphql query to get them both together!.
+
   const [{ data: workspaceAttachmentsData }] = useGetWorkspaceAttachmentsQuery({
     variables: { workspaceId },
   });
@@ -27,7 +32,7 @@ export const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
     const workspaceDataSources =
       workspaceDataSourcesData?.getExternalDataSourcesWorkspace ?? [];
 
-    return [
+    const mixedData = [
       ...workspaceAttachments.map(
         (a): Dataset => ({
           type: 'attachment',
@@ -35,9 +40,20 @@ export const useWorkspaceDatasets = (workspaceId: string): Array<Dataset> => {
         })
       ),
       ...workspaceDataSources
-        .filter((source) => source.provider === 'csv')
         .map((source): Dataset => ({ type: 'data-source', dataset: source })),
     ];
+
+    return mixedData.reduce((prev, next) => {
+      const [cons, sets] = prev;
+
+      if (next.type === 'data-source' && next.dataset.provider !== 'csv') {
+        cons.push(next);
+      } else {
+        sets.push(next);
+      }
+
+      return prev;
+    }, [[], []] as [Dataset[], Dataset[]])
   }, [
     workspaceAttachmentsData?.getWorkspaceById?.attachments,
     workspaceDataSourcesData?.getExternalDataSourcesWorkspace,

@@ -1,7 +1,6 @@
 import { createPortal } from 'react-dom';
 import type { FC } from 'react';
 import { Logs } from '@decipad/ui';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 import type { ConnectionProps } from './types';
 import { CodeConnection } from './code';
 import { CSVConnection } from './csv';
@@ -28,12 +27,6 @@ const ConnectionDataDrawer: FC<ConnectionProps> = (props) => {
 };
 
 const ConnectionDataDrawerPortal: FC<ConnectionProps & { portalId: string }> = ({ portalId, ...props }) => {
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
-
-  if (!isDataDrawerOpen) {
-    return null;
-  }
-
   return createPortal(
     <ConnectionDataDrawer {...props} />,
     document.getElementById(portalId)!

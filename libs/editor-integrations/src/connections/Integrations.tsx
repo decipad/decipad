@@ -45,6 +45,9 @@ import type {
 } from 'libs/compute-backend-js/src/wasm/compute_backend';
 import { Loading } from './shared';
 import { GSheetRunner } from '@decipad/notebook-tabs';
+import { DataSets } from './DataSets';
+import { WorkspaceConenctions } from './WorkspaceConnections';
+import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -332,35 +335,18 @@ const useOpenDataDrawer = (): void => {
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
 
-const ActiveDataSets: FC<{
-  dataSets: Dataset[];
-  onSelectDataset: (_dataset: Dataset) => void;
-}> = ({ dataSets, onSelectDataset }) => {
+type IntegrationConnectionListProps = {
+  workspaceId: string;
+}
+
+export const IntegrationConnectionList: FC<IntegrationConnectionListProps> = ({ workspaceId }) => {
+
   return (
-    <ActiveDataSetsWrapper>
-      <p>Active Datasets</p>
-      <div>
-        {dataSets.map((set) => (
-          <InlineMenuItem
-            key={set.dataset.id}
-            icon={<ThumbnailCsv />}
-            title={
-              set.type === 'attachment'
-                ? set.dataset.fileName
-                : set.dataset.name
-            }
-            enabled={true}
-            onExecute={() => onSelectDataset(set)}
-            description={`Size: ${set.type === 'attachment'
-              ? Math.round(set.dataset.fileSize / 100_000) / 10
-              : '0'
-              }MB`}
-          />
-        ))}
-      </div>
-    </ActiveDataSetsWrapper>
-  );
-};
+    <aside css={sidebarWrapperStyles}>
+      <DataSets workspaceId={workspaceId} onSelectDataset={() => { }} />
+    </aside>
+  )
+}
 
 /**
  * Entry component for creating a new integration.
@@ -415,7 +401,7 @@ export const Integrations: FC<IntegrationProps & { portalId: string }> = (props)
           icon={<MagnifyingGlass />}
         />
         {filteredDataSets.length > 0 && (
-          <ActiveDataSets
+          <DataSets
             dataSets={filteredDataSets}
             onSelectDataset={(dataset) => {
               setExistingDataset(dataset);

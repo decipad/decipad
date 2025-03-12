@@ -174,6 +174,7 @@ const Topbar: FC<TopbarProps> = memo(
               onRevertChanges={() => docsync?.clearAll()}
             />
             <Link to="data-tab">Data Mode</Link>
+            <Link to="">Notebook</Link>
           </>
         }
         NotebookPublishing={

@@ -10,13 +10,14 @@ import { dataTabIntegration } from "libs/routing/src/notebooks";
 import { FormulasDrawer } from "libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer";
 import { MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
 import { FC, useSyncExternalStore } from "react";
-import { Link } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
-import { Integrations } from "@decipad/editor-integrations";
+import { IntegrationConnectionList, Integrations } from "@decipad/editor-integrations";
 import { assert, noop } from "@decipad/utils";
 import { filter } from "rxjs";
+import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
 
 export const IntegrationRoute: FC = () => {
   const { integration } = useRouteParams(dataTabIntegration)
@@ -92,9 +93,15 @@ const useControllerIntegrations = (): Array<IntegrationTypes.IntegrationBlock> =
 
     const sub = controller.events.pipe(filter(e => e.type === 'any-change' && e.op?.type !== 'set_selection' && e.op?.path.at(0) === DATA_TAB_INDEX)).subscribe(listener);
     return () => sub.unsubscribe();
-  }, () => JSON.stringify(controller?.children[DATA_TAB_INDEX].children.filter(c => c.type === ELEMENT_INTEGRATION)));
+  }, () => JSON.stringify(controller?.children[DATA_TAB_INDEX].children.filter(c => c.type === ELEMENT_INTEGRATION) ?? []));
 
   return JSON.parse(integrations);
+}
+
+export const DataModeIntegrationList: FC = () => {
+  const integrations = useControllerIntegrations();
+
+  return <>{integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}</>
 }
 
 export const DataMode: FC = () => {
@@ -107,16 +114,12 @@ export const DataMode: FC = () => {
     return null;
   }
 
-  const integrations = useControllerIntegrations();
-
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
-  return <div css={{ width: '100%', display: 'flex', gap: '32px', overflow: 'auto' }}>
+  return <div css={{ width: '100%', display: 'flex', gap: '24px', overflow: 'auto' }}>
     <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px', overflow: 'auto' }} id="data-mode">
-      {integrations.map(integration => <EditorBlock key={integration.id} blockKind="live" isReadOnly={false} AddNewLine={null} DragHandle={null} ContextualActions={null}><Integration integration={integration} /></EditorBlock>)}
+      <Outlet />
     </div>
-    <aside>
-      <Integrations type="create" workspaceId={workspaceId} portalId="data-mode" />
-    </aside>
+    <IntegrationConnectionList workspaceId={workspaceId} />
   </div>
 }

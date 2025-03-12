@@ -15,7 +15,6 @@ import { Play } from 'libs/ui/src/icons';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { assertInstanceOf } from '@decipad/utils';
-import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SplitPreview } from '../SplitPreview';
 import { SQLRunner } from '@decipad/notebook-tabs';
@@ -38,38 +37,9 @@ export const SQLConnectionPicker: FC<ConnectionProps> = ({
 }) => {
   assertInstanceOf(runner, SQLRunner);
 
-  const conn = useWorkspaceConnections(workspaceId, SQL);
   const nav = useNavigate();
 
-  return (
-    <div>
-      <OptionsList
-        name={externalData?.dataSourceName ?? undefined}
-        label="Select SQL Connection"
-        selections={conn.map((c) => ({
-          ...c,
-          name: c.dataSourceName ?? '',
-        }))}
-        onSelect={(c) => {
-          runner.setOptions({
-            runner: { url: c.dataUrl!, provider: c.provider },
-          });
-          setExternalData(c);
-        }}
-        extraOption={{
-          label: '+ SQL Connection',
-          callback() {
-            nav(
-              workspaces({})
-                .workspace({ workspaceId })
-                .connections({})
-                .sqlConnections({}).$
-            );
-          },
-        }}
-      />
-    </div>
-  );
+  return null;
 };
 
 export const SQLConnection: FC<ConnectionProps> = (props) => {
