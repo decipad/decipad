@@ -24,6 +24,7 @@ import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
 import {
+	Connection,
 	SidebarPreviewActions,
 	useIntegration,
 	useOnBeforeCreateIntegration,
@@ -32,6 +33,7 @@ import { assert, noop } from "@decipad/utils";
 import { filter } from "rxjs";
 import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
 import { DataSets } from "libs/editor-integrations/src/connections/DataSets";
+import { CSVRunner, SQLRunner } from "@decipad/notebook-tabs";
 
 export const IntegrationRoute: FC = () => {
 	const { integration } = useRouteParams(dataTabIntegration);
@@ -248,6 +250,16 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 						integration.runner.import(computer);
 					}}
 				/>
+
+				<Connection
+					type={integration.integration}
+					onRun={() => {
+						integration.runner.import(computer);
+					}}
+					runner={integration.runner as CSVRunner | SQLRunner}
+					info={[]}
+				/>
+
 				<div>
 					<Button
 						type="primary"
@@ -278,9 +290,6 @@ export const DataMode: FC = () => {
 		variables: { id: notebookId },
 	});
 	const workspaceId = notebookMeta?.getPadById?.workspace?.id;
-
-	const integration = useIntegration();
-	console.log(integration);
 
 	if (workspaceId == null) {
 		return null;

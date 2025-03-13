@@ -1,64 +1,40 @@
 import type {
-  ImportElementSource,
-  IntegrationTypes,
-} from '@decipad/editor-types';
-import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
-import { Dataset, TExecution } from '@decipad/interfaces';
-import { Runner } from '@decipad/notebook-tabs';
+	ImportElementSource,
+	IntegrationTypes,
+} from "@decipad/editor-types";
+import { Dataset, TExecution } from "@decipad/interfaces";
+import { CSVRunner, SQLRunner } from "@decipad/notebook-tabs";
+import { SetIntegrationState } from "../state";
 
-export interface ConnectionProps {
-  workspaceId: string;
-  notebookId: string;
-
-  connectionType: ImportElementSource;
-
-  runner: Runner;
-  onRun: () => void;
-
-  externalData?: ExternalDataSourceFragmentFragment;
-  setExternalData: (_: ExternalDataSourceFragmentFragment | undefined) => void;
-
-  type: 'create' | 'edit';
-
-  id: string;
-
-  onChangeVarName: (varName: string) => void;
-  varName: string;
-
-  info: Array<TExecution>;
-  onExecute: (_: Array<TExecution>) => void;
-
-  onChangeColumnName: (originalColumnName: string, columnName: string) => void;
-
-  formulaColumns: Array<[string, number]>;
-
-  hiddenColumns: Array<string>;
-  onToggleHideColumn: (columnName: string) => void;
-}
-
-export type IntegrationProps =
-  | {
-      type: 'create';
-      workspaceId: string;
-      integrationBlock?: undefined;
-    }
-  | {
-      type: 'edit';
-      integrationBlock: IntegrationTypes.IntegrationBlock;
-      connectionType: ImportElementSource;
-      workspaceId: string;
-    };
-
-export type UseConcreteIntegrationReturn = {
-  onClose: () => void;
-  connectionProps: ConnectionProps;
-  onContinue: () => void;
-  onBack: () => void;
+type CommonConnectionsProps = {
+	onRun: () => void;
+	info: Array<TExecution>;
 };
 
-export type ConcreteIntegrationProps = IntegrationProps & {
-  onReset: () => void;
+type RunnerConnectionProps<T extends SetIntegrationState["integration"]> = {
+	type: T;
+	runner: T extends "mysql" ? SQLRunner : T extends "csv" ? CSVRunner : never;
+};
 
-  connectionType: ImportElementSource;
-  existingDataset: Dataset | undefined;
+export type ConnectionProps<T extends SetIntegrationState["integration"]> =
+	CommonConnectionsProps & RunnerConnectionProps<T>;
+
+export type IntegrationProps =
+	| {
+			type: "create";
+			workspaceId: string;
+			integrationBlock?: undefined;
+	  }
+	| {
+			type: "edit";
+			integrationBlock: IntegrationTypes.IntegrationBlock;
+			connectionType: ImportElementSource;
+			workspaceId: string;
+	  };
+
+export type ConcreteIntegrationProps = IntegrationProps & {
+	onReset: () => void;
+
+	connectionType: ImportElementSource;
+	existingDataset: Dataset | undefined;
 };

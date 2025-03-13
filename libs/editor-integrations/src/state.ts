@@ -6,6 +6,7 @@ import {
 	EditorController,
 	getRunner,
 	Runner,
+	SQLRunner,
 } from "@decipad/notebook-tabs";
 import { getNotebookStore } from "@decipad/notebook-state";
 import { assert, assertInstanceOf } from "@decipad/utils";
@@ -39,28 +40,30 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 	}
 };
 
-type IntegrationsState =
+export type SetIntegrationState = {
+	type: "set";
+	dataset: Dataset;
+
+	id: string;
+	name: string;
+
+	runner: Runner;
+
+	hiddenColumns: Array<string>;
+
+	typeMap: IntegrationTypes.TypeMap;
+
+	_tempName: string;
+} & ConcreteIntegrations;
+
+export type IntegrationsState =
 	| {
 			type: "unset";
 	  }
-	| ({
-			type: "set";
-			dataset: Dataset;
-
-			id: string;
-			name: string;
-
-			runner: Runner;
-
-			hiddenColumns: Array<string>;
-
-			typeMap: IntegrationTypes.TypeMap;
-
-			_tempName: string;
-	  } & ConcreteIntegrations);
+	| SetIntegrationState;
 
 type ConcreteIntegrations = {
-	integration: "csv";
+	integration: "csv" | "mysql";
 };
 
 type IntegrationCommands = {
@@ -210,6 +213,8 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 		},
 
 		onStart(dataset) {
+			debugger;
+
 			// TODO: fix this.
 			const hackyRegex = /:([^\/]*)\//i;
 			const match = window.location.pathname.match(hackyRegex);
@@ -228,17 +233,27 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 			const id = nanoid();
 			const tempName = getExprRef(id);
 
+			let integrationType: "csv" | "mysql" = "csv";
+
+			// TODO: this is bad.
 			if (isCsv(dataset)) {
-				const runner = getRunner({
-					id,
-					name: tempName,
-					computer,
-					notebookId,
-					types: {},
-					integrationType: "csv",
-					filters: [],
-					integration: undefined,
-				});
+				integrationType = "csv";
+			} else {
+				integrationType = "mysql";
+			}
+
+			const runner = getRunner({
+				id,
+				name: tempName,
+				computer,
+				notebookId,
+				types: {},
+				integrationType,
+				filters: [],
+				integration: undefined,
+			});
+
+			if (isCsv(dataset)) {
 				assertInstanceOf(runner, CSVRunner);
 
 				runner.setOptions({
@@ -249,26 +264,30 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 								: dataset.dataset.dataUrl!,
 					},
 				});
-				runner.import(computer);
-
-				set({
-					type: "set",
-					integration: "csv",
-					dataset,
-
-					id,
-					name: "",
-
-					runner,
-					typeMap: {},
-
-					hiddenColumns: [],
-
-					_tempName: tempName,
-				} satisfies Extract<IntegrationsState, { type: "set" }>);
 			} else {
-				// TODO
+				assertInstanceOf(runner, SQLRunner);
+				assert(dataset.type === "data-source");
+
+				runner.setOptions({ runner: { url: dataset.dataset.dataUrl! } });
 			}
+
+			runner.import(computer);
+
+			set({
+				type: "set",
+				integration: integrationType,
+				dataset,
+
+				id,
+				name: "",
+
+				runner,
+				typeMap: {},
+
+				hiddenColumns: [],
+
+				_tempName: tempName,
+			} satisfies Extract<IntegrationsState, { type: "set" }>);
 		},
 
 		async onCreate(
