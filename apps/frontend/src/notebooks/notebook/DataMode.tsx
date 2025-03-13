@@ -12,9 +12,11 @@ import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
-import { IntegrationConnectionList, useIntegration } from "@decipad/editor-integrations";
+import { IntegrationConnectionList, SidebarPreviewActions, useIntegration } from "@decipad/editor-integrations";
 import { assert, noop } from "@decipad/utils";
 import { filter } from "rxjs";
+import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
+import { DataSets } from "libs/editor-integrations/src/connections/DataSets";
 
 export const IntegrationRoute: FC = () => {
   const { integration } = useRouteParams(dataTabIntegration)
@@ -126,6 +128,31 @@ const PreviewIntegration: FC = () => {
   }
 }
 
+const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+  const integration = useIntegration();
+  const computer = useComputer();
+
+  if (integration.type === 'unset') {
+    return (
+      <DataSets workspaceId={workspaceId} onSelectDataset={integration.onStart} />
+    )
+  } else {
+    return <SidebarPreviewActions runner={integration.runner} onRun={() => {
+      integration.runner.import(computer);
+    }} />
+  }
+}
+
+const DataModeMain: FC = () => {
+  const type = useIntegration(s => s.type);
+
+  if (type === 'unset') {
+    return <DataModeIntegrationList />
+  } else {
+    return <PreviewIntegration />
+  }
+}
+
 export const DataMode: FC = () => {
   const { notebookId } = useNotebookRoute();
 
@@ -143,8 +170,10 @@ export const DataMode: FC = () => {
   // Right now it's bound to the editor (PaddingEditor I believe).
   return <div css={{ width: '100%', display: 'flex', gap: '24px', overflow: 'auto' }}>
     <div css={{ width: '100%', backgroundColor: cssVar('backgroundMain'), borderRadius: '16px', overflow: 'auto' }} id="data-mode">
-      {integration.type === 'unset' ? <DataModeIntegrationList /> : <PreviewIntegration />}
+      <DataModeMain />
     </div>
-    <IntegrationConnectionList workspaceId={workspaceId} />
+    <aside css={sidebarWrapperStyles}>
+      <DataModeSidebar workspaceId={workspaceId} />
+    </aside>
   </div>
 }

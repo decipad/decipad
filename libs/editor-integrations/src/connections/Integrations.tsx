@@ -1,15 +1,13 @@
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import {
   Button,
-  Input,
   S,
   SearchFieldWithDropdown,
   SelectIntegration,
-  Toggle,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import type { FC, ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDataLake, useWorkspaceDatasets } from '../hooks';
 import { ImportElementSource } from '@decipad/editor-types';
 import { UpgradeWarningBlock } from '@decipad/editor-components';
@@ -18,38 +16,17 @@ import { ArrowBack2, Close, MagnifyingGlass } from 'libs/ui/src/icons';
 import { useComputer } from '@decipad/editor-hooks';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { Connection } from './Connection';
-import { createPortal } from 'react-dom';
 import {
   ConcreteIntegrationProps,
-  ConnectionProps,
   IntegrationProps,
 } from './types';
 import {
-  ActiveDataSetsWrapper,
   AllServicesWrapper,
   DataDrawerButtonWrapper,
 } from './styles';
 import { Dataset } from '@decipad/interfaces';
-import { ThumbnailCsv } from 'libs/ui/src/icons/thumbnail-icons';
 import { useConcreteIntegration } from './useCreateIntegration';
-import { InlineMenuItem } from 'libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem';
-import { PortalledPreview } from './ResultPreview';
-import { debounce } from 'lodash';
-
-import type {
-  Code,
-  Csv,
-  GSheets,
-  MySql,
-  Notion,
-} from 'libs/compute-backend-js/src/wasm/compute_backend';
-import { Loading } from './shared';
-import { GSheetRunner } from '@decipad/notebook-tabs';
 import { DataSets } from './DataSets';
-import { WorkspaceConenctions } from './WorkspaceConnections';
-import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
-import { useIntegration } from '../state';
-import { isCsv } from '../utils';
 
 type DataDrawerButtonProps = {
   type: 'create' | 'edit';
@@ -93,164 +70,6 @@ const DataDrawerButtons: FC<DataDrawerButtonProps> = ({
   }
 };
 
-const ImporterOptions: {
-  [kind: string]:
-  | FC<{
-    conn: ConnectionProps;
-    value: any;
-    label: string;
-    placeholder?: string;
-    /* eslint-disable unused-imports/no-unused-vars */
-    onChange: (
-      val: any,
-      newRunnerOptions?: Record<string, any>,
-      valid?: boolean
-    ) => void;
-    /* eslint-enable unused-imports/no-unused-vars */
-  }>
-  | undefined;
-} = {
-  boolean: ({ onChange, value, label }) => {
-    return (
-      <Toggle
-        variant="small-switch"
-        active={value}
-        label={label}
-        onChange={onChange}
-      />
-    );
-  },
-  string: ({ onChange, value, label, placeholder }) => {
-    return (
-      <Input
-        variant="small"
-        value={value}
-        label={label}
-        placeholder={placeholder}
-        onChange={onChange}
-      />
-    );
-  },
-  range: ({ onChange, value, conn, label, placeholder }) => {
-    return (
-      <Input
-        variant="small"
-        value={conn.runner.options.runner.range}
-        label={label}
-        placeholder={placeholder}
-        pattern="([A-z]+\d+):([A-z]+\d+)"
-        onChange={(e) => {
-          const newValue = e.currentTarget.value.toUpperCase();
-          const range = GSheetRunner.parseRange(newValue);
-          onChange(
-            range ?? value,
-            { range: newValue },
-            e.currentTarget.checkValidity()
-          );
-        }}
-      />
-    );
-  },
-} as const;
-
-type OptionUnion = Csv & MySql & Code & Notion & GSheets;
-const ImportKeyNames: {
-  [K in keyof OptionUnion]: string | { label: string; placeholder: string };
-} = {
-  isFirstHeaderRow: 'Use first row as header',
-  range: { label: 'Input cell range (optional)', placeholder: 'e.g. A1:D40' },
-};
-const ImportKeyTypes: { [K in keyof OptionUnion]: string } = {
-  isFirstHeaderRow: 'boolean',
-  range: 'range',
-};
-const ImportKeyOrder: { [K in keyof OptionUnion]: number } = {
-  range: 1,
-  isFirstHeaderRow: 5,
-};
-
-const SidebarPreviewActions: FC<ConnectionProps> = (conn) => {
-  const [options, setOptions] = useState(conn.runner.options.importer);
-
-  // TODO (alan): not sure what's wrong with this
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const reload = useCallback(
-    debounce(() => {
-      conn.onRun();
-    }, 500),
-    [conn.onRun, options]
-  );
-
-  const computer = useComputer();
-  const result = computer.getBlockIdResult$.use(conn.id);
-  if (result?.type !== 'computer-result') {
-    return <></>;
-  }
-
-  return (
-    <>
-      {Object.entries(options)
-        .sort(
-          ([k1, _v1], [k2, _v2]) =>
-            ImportKeyOrder[k1 as keyof OptionUnion] -
-            ImportKeyOrder[k2 as keyof OptionUnion]
-        )
-        .map(([k, v]) => {
-          const InputComponent =
-            ImporterOptions[ImportKeyTypes[k as keyof OptionUnion]];
-          if (!InputComponent) return <></>;
-          const txt = ImportKeyNames[k as keyof typeof ImportKeyNames] ?? k;
-          const label = typeof txt === 'string' ? txt : txt.label;
-          const placeholder =
-            typeof txt === 'string' ? undefined : txt.placeholder;
-          return (
-            <InputComponent
-              key={k}
-              conn={conn}
-              label={label}
-              placeholder={placeholder}
-              value={v}
-              onChange={(importerVal, runnerVal, valid = true) => {
-                const newImporter = { ...options, [k]: importerVal };
-                setOptions(newImporter);
-                conn.runner.setOptions({
-                  importer: newImporter,
-                  runner: runnerVal && {
-                    ...conn.runner.options.runner,
-                    ...runnerVal,
-                  },
-                });
-                if (valid) reload();
-              }}
-            />
-          );
-        })}
-    </>
-  );
-};
-
-const Preview: FC<ConnectionProps & { portalId: string }> = (props) => {
-  return (
-    <>
-      <SidebarPreviewActions {...props} />
-      <span style={{ flexGrow: '1' }} />
-      <Loading info={props.info} />
-      {createPortal(
-        !(
-          props.runner.type === 'code' ||
-          props.runner.type === 'mySql' ||
-          props.runner.type === 'datalake'
-        ) && (
-          <PortalledPreview
-            {...props}
-          />
-        ),
-        document.getElementById(props.portalId)!
-      )}
-    </>
-  );
-};
-
 const ConcreteIntegration: FC<ConcreteIntegrationProps & { portalId: string }> = (props) => {
   const { connectionProps, onContinue } = useConcreteIntegration(props);
 
@@ -274,7 +93,6 @@ const ConcreteIntegration: FC<ConcreteIntegrationProps & { portalId: string }> =
       onBack={props.onReset}
     >
       <Connection {...connectionProps} portalId={props.portalId} />
-      <Preview {...connectionProps} portalId={props.portalId} />
       <DataDrawerButtons
         canContinue={
           lastLog?.status !== 'run' &&
@@ -336,20 +154,6 @@ const useOpenDataDrawer = (): void => {
     return onCloseDataDrawer;
   }, [onSetIntegration, onSetHeight, onCloseDataDrawer]);
 };
-
-type IntegrationConnectionListProps = {
-  workspaceId: string;
-}
-
-export const IntegrationConnectionList: FC<IntegrationConnectionListProps> = ({ workspaceId }) => {
-  const onStart = useIntegration(s => s.onStart);
-
-  return (
-    <aside css={sidebarWrapperStyles}>
-      <DataSets workspaceId={workspaceId} onSelectDataset={onStart} />
-    </aside>
-  )
-}
 
 /**
  * Entry component for creating a new integration.

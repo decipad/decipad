@@ -3,7 +3,6 @@ import type { FC } from 'react';
 import { Logs } from '@decipad/ui';
 import type { ConnectionProps } from './types';
 import { CodeConnection } from './code';
-import { CSVConnection } from './csv';
 import { SQLConnection, SQLConnectionPicker } from './sql';
 import { NotionConnection } from './notion';
 import { GoogleSheetConnection } from './gsheet';
