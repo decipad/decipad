@@ -1,130 +1,311 @@
 import { Dataset } from "@decipad/interfaces";
-import { create } from "zustand"
+import { create } from "zustand";
 import { getNewIntegration, isCsv } from "./utils";
-import { CSVRunner, EditorController, getRunner, Runner } from "@decipad/notebook-tabs";
+import {
+	CSVRunner,
+	EditorController,
+	getRunner,
+	Runner,
+} from "@decipad/notebook-tabs";
 import { getNotebookStore } from "@decipad/notebook-state";
 import { assert, assertInstanceOf } from "@decipad/utils";
 import { nanoid } from "nanoid";
 import { getExprRef } from "@decipad/computer";
-import { DATA_TAB_INDEX, IntegrationTypes } from "@decipad/editor-types";
+import {
+	DATA_TAB_INDEX,
+	IntegrationTypes,
+	SimpleTableCellType,
+} from "@decipad/editor-types";
 import { analytics } from "@decipad/client-events";
 
-type IntegrationsState = {
-  type: 'unset';
-} | ({
-  type: 'set';
-  dataset: Dataset;
+type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
-  id: string;
-  name: string;
+const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
+	typeObject: DefinedTypeObject | undefined,
+	key: T,
+	value: DefinedTypeObject[T],
+) => {
+	const newTypeObject: IntegrationTypes.TypeObject = {
+		[key]: value,
+	};
 
-  runner: Runner;
+	if (typeObject == null) {
+		return newTypeObject;
+	} else {
+		return {
+			...typeObject,
+			...newTypeObject,
+		};
+	}
+};
 
-  _tempName: string;
-} & ConcreteIntegrations)
+type IntegrationsState =
+	| {
+			type: "unset";
+	  }
+	| ({
+			type: "set";
+			dataset: Dataset;
+
+			id: string;
+			name: string;
+
+			runner: Runner;
+
+			hiddenColumns: Array<string>;
+
+			typeMap: IntegrationTypes.TypeMap;
+
+			_tempName: string;
+	  } & ConcreteIntegrations);
 
 type ConcreteIntegrations = {
-  integration: 'csv';
+	integration: "csv";
 };
 
 type IntegrationCommands = {
-  onStart: (dataset: Dataset) => void;
-  onCreate: (controller: EditorController, onBeforeCreateIntegration: (block: IntegrationTypes.IntegrationBlock) => Promise<IntegrationTypes.IntegrationBlock>) => Promise<void>;
-  onSetName: (name: string) => void
-  onReset: () => void;
-}
+	onStart: (dataset: Dataset) => void;
+	onCreate: (
+		controller: EditorController,
+		onBeforeCreateIntegration: (
+			block: IntegrationTypes.IntegrationBlock,
+		) => Promise<IntegrationTypes.IntegrationBlock>,
+	) => Promise<void>;
+	onSetName: (name: string) => void;
+	onReset: () => void;
+
+	onChangeColumnName: (columnName: string, newName: string) => void;
+	onChangeColumnType: (
+		columnName: string,
+		type: SimpleTableCellType | undefined,
+	) => void;
+	onChangeColumnHidden: (columnName: string, isHidden: boolean) => void;
+
+	_onTypeObjectChange: <T extends keyof DefinedTypeObject>(
+		columnName: string,
+		key: T,
+		value: DefinedTypeObject[T],
+	) => void;
+};
 
 // TODO: migrate this over to `useNotebookState`;
-export const useIntegration = create<IntegrationsState & IntegrationCommands>((set, get) => ({
-  type: 'unset' as const,
+export const useIntegration = create<IntegrationsState & IntegrationCommands>(
+	(set, get) => ({
+		type: "unset" as const,
 
-  onReset() {
-    const { onStart, onCreate, onSetName, onReset } = get();
+		onReset() {
+			const {
+				onStart,
+				onCreate,
+				onSetName,
+				onReset,
+				onChangeColumnName,
+				onChangeColumnType,
+				onChangeColumnHidden,
+				_onTypeObjectChange,
+			} = get();
 
-    // Zustand's `set` with a `true` replace option, deletes everything that isn't present.
-    // Therefore, we must keep the actions present, otherwise they too disappear.
-    // We keep this object so Typescript shouts at us if we forget to add anything.
-    const toKeep: IntegrationCommands & Extract<IntegrationsState, { type: 'unset' }> = {
-      type: 'unset', onStart, onCreate, onSetName, onReset
-    };
+			// Zustand's `set` with a `true` replace option, deletes everything that isn't present.
+			// Therefore, we must keep the actions present, otherwise they too disappear.
+			// We keep this object so Typescript shouts at us if we forget to add anything.
+			const toKeep: IntegrationCommands &
+				Extract<IntegrationsState, { type: "unset" }> = {
+				type: "unset",
+				onStart,
+				onCreate,
+				onSetName,
+				onReset,
+				onChangeColumnName,
+				onChangeColumnType,
+				onChangeColumnHidden,
+				_onTypeObjectChange,
+			};
 
-    set(toKeep, true);
-  },
+			set(toKeep, true);
+		},
 
-  onSetName(name) {
-    const { type } = get();
-    assert(type === 'set');
+		_onTypeObjectChange(columnName, key, value) {
+			const state = get();
+			assert(state.type === "set");
 
-    // TODO: validation on name.
-    set({ name });
-  },
+			const newTypeObject = getChangeTypeObject(
+				state.typeMap[columnName],
+				key,
+				value,
+			);
 
-  onStart(dataset) {
-    // TODO: fix this.
-    const hackyRegex = /:([^\/]*)\//i;
-    const match = window.location.pathname.match(hackyRegex);
-    assert(match != null);
+			const newTypeMap: IntegrationTypes.TypeMap = {
+				...state.typeMap,
+				[columnName]: newTypeObject,
+			};
 
-    const [, notebookId] = match;
+			set({
+				typeMap: newTypeMap,
+			});
 
-    assert(notebookId != null, "TODO: this could happen outside the notebook.")
+			const withoutHiddenColumnsMap = Object.entries(newTypeMap).reduce(
+				(map, [columnName, type]) => {
+					map[columnName] = {
+						...type,
+						isHidden: false,
+					};
 
-    const { computer } = getNotebookStore(notebookId).getState();
-    assert(computer != null);
+					return map;
+				},
+				{} as IntegrationTypes.TypeMap,
+			);
 
-    const id = nanoid();
-    const tempName = getExprRef(id);
+			state.runner.setTypes(withoutHiddenColumnsMap);
 
-    if (isCsv(dataset)) {
-      const runner = getRunner({ id, name: tempName, computer, notebookId, types: {}, integrationType: 'csv', filters: [], integration: undefined });
-      assertInstanceOf(runner, CSVRunner);
+			// TODO: fix this.
+			const hackyRegex = /:([^\/]*)\//i;
+			const match = window.location.pathname.match(hackyRegex);
+			assert(match != null);
 
-      runner.setOptions({ runner: { csvUrl: dataset.type === 'attachment' ? dataset.dataset.url : dataset.dataset.dataUrl! } });
-      runner.import(computer);
+			const [, notebookId] = match;
 
-      set({
-        type: 'set',
-        integration: 'csv',
-        dataset,
+			assert(
+				notebookId != null,
+				"TODO: this could happen outside the notebook.",
+			);
 
-        id,
-        name: "",
+			const { computer } = getNotebookStore(notebookId).getState();
+			assert(computer != null);
 
-        runner,
+			// TODO: the running here should be up to each specific function.
+			// You probably don't need to reimport for each little thing.
+			state.runner.import(computer);
+		},
 
-        _tempName: tempName,
-      });
-    } else {
-      // TODO
-    }
-  },
+		onChangeColumnName(columnName, newName) {
+			get()._onTypeObjectChange(columnName, "desiredName", newName);
+		},
 
-  async onCreate(controller: EditorController, onBeforeCreateIntegration: (block: IntegrationTypes.IntegrationBlock) => Promise<IntegrationTypes.IntegrationBlock>) {
-    const state = get();
-    // TODO: error handling states.
-    assert(state.type === 'set');
+		onChangeColumnType(columnName, columnType) {
+			get()._onTypeObjectChange(columnName, "type", columnType);
+		},
 
-    // TODO: validation for name. It must have
-    assert(state.name.length > 0);
+		onChangeColumnHidden(columnName, isHidden) {
+			get()._onTypeObjectChange(columnName, "isHidden", isHidden);
 
-    const newIntegration = getNewIntegration(state.name, state.runner);
-    const newBlock = await onBeforeCreateIntegration(newIntegration);
+			const state = get();
+			assert(state.type === "set");
 
-    controller.apply({
-      type: 'insert_node',
-      path: [DATA_TAB_INDEX, 0],
-      node: newBlock,
-    })
+			const hiddenColumnsSet = new Set(state.hiddenColumns);
+			if (isHidden) {
+				hiddenColumnsSet.add(columnName);
+			} else {
+				hiddenColumnsSet.delete(columnName);
+			}
 
-    analytics.track({
-      type: 'action',
-      action: 'Notebook Integration Created',
-      props: {
-        integration_type: state.integration as any,
-        analytics_source: 'frontend',
-      },
-    });
+			set({ hiddenColumns: Array.from(hiddenColumnsSet.values()) });
+		},
 
-    get().onReset();
-  },
-}));
+		onSetName(name) {
+			const { type } = get();
+			assert(type === "set");
+
+			// TODO: validation on name.
+			set({ name });
+		},
+
+		onStart(dataset) {
+			// TODO: fix this.
+			const hackyRegex = /:([^\/]*)\//i;
+			const match = window.location.pathname.match(hackyRegex);
+			assert(match != null);
+
+			const [, notebookId] = match;
+
+			assert(
+				notebookId != null,
+				"TODO: this could happen outside the notebook.",
+			);
+
+			const { computer } = getNotebookStore(notebookId).getState();
+			assert(computer != null);
+
+			const id = nanoid();
+			const tempName = getExprRef(id);
+
+			if (isCsv(dataset)) {
+				const runner = getRunner({
+					id,
+					name: tempName,
+					computer,
+					notebookId,
+					types: {},
+					integrationType: "csv",
+					filters: [],
+					integration: undefined,
+				});
+				assertInstanceOf(runner, CSVRunner);
+
+				runner.setOptions({
+					runner: {
+						csvUrl:
+							dataset.type === "attachment"
+								? dataset.dataset.url
+								: dataset.dataset.dataUrl!,
+					},
+				});
+				runner.import(computer);
+
+				set({
+					type: "set",
+					integration: "csv",
+					dataset,
+
+					id,
+					name: "",
+
+					runner,
+					typeMap: {},
+
+					hiddenColumns: [],
+
+					_tempName: tempName,
+				} satisfies Extract<IntegrationsState, { type: "set" }>);
+			} else {
+				// TODO
+			}
+		},
+
+		async onCreate(
+			controller: EditorController,
+			onBeforeCreateIntegration: (
+				block: IntegrationTypes.IntegrationBlock,
+			) => Promise<IntegrationTypes.IntegrationBlock>,
+		) {
+			debugger;
+
+			const state = get();
+			// TODO: error handling states.
+			assert(state.type === "set");
+
+			// TODO: validation for name. It must have
+			assert(state.name.length > 0);
+
+			state.runner.setTypes(state.typeMap);
+			const newIntegration = getNewIntegration(state.name, state.runner);
+			const newBlock = await onBeforeCreateIntegration(newIntegration);
+
+			controller.apply({
+				type: "insert_node",
+				path: [DATA_TAB_INDEX, 0],
+				node: newBlock,
+			});
+
+			analytics.track({
+				type: "action",
+				action: "Notebook Integration Created",
+				props: {
+					integration_type: state.integration as any,
+					analytics_source: "frontend",
+				},
+			});
+
+			get().onReset();
+		},
+	}),
+);
