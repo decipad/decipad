@@ -1,11 +1,13 @@
 import { Dataset } from "@decipad/interfaces";
 import { create } from "zustand"
-import { isCsv } from "./utils";
-import { CSVRunner, getRunner, Runner } from "@decipad/notebook-tabs";
+import { getNewIntegration, isCsv } from "./utils";
+import { CSVRunner, EditorController, getRunner, Runner } from "@decipad/notebook-tabs";
 import { getNotebookStore } from "@decipad/notebook-state";
 import { assert, assertInstanceOf } from "@decipad/utils";
 import { nanoid } from "nanoid";
 import { getExprRef } from "@decipad/computer";
+import { DATA_TAB_INDEX, IntegrationTypes } from "@decipad/editor-types";
+import { analytics } from "@decipad/client-events";
 
 type IntegrationsState = {
   type: 'unset';
@@ -27,9 +29,10 @@ type ConcreteIntegrations = {
 
 type IntegrationCommands = {
   onStart: (dataset: Dataset) => void;
+  onCreate: (controller: EditorController, onBeforeCreateIntegration: (block: IntegrationTypes.IntegrationBlock) => Promise<IntegrationTypes.IntegrationBlock>) => Promise<void>;
 }
 
-export const useIntegration = create<IntegrationsState & IntegrationCommands>((set) => ({
+export const useIntegration = create<IntegrationsState & IntegrationCommands>((set, get) => ({
   type: 'unset' as const,
 
   onStart(dataset) {
@@ -70,5 +73,30 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>((s
     } else {
       // TODO
     }
+  },
+
+  async onCreate(controller: EditorController, onBeforeCreateIntegration: (block: IntegrationTypes.IntegrationBlock) => Promise<IntegrationTypes.IntegrationBlock>) {
+    const state = get();
+    // TODO: error handling states.
+    assert(state.type === 'set');
+
+    // TODO: add input field for name.
+    const newIntegration = getNewIntegration("Somename", state.runner);
+    const newBlock = await onBeforeCreateIntegration(newIntegration);
+
+    controller.apply({
+      type: 'insert_node',
+      path: [DATA_TAB_INDEX, 0],
+      node: newBlock,
+    })
+
+    analytics.track({
+      type: 'action',
+      action: 'Notebook Integration Created',
+      props: {
+        integration_type: state.integration as any,
+        analytics_source: 'frontend',
+      },
+    });
   },
 }));

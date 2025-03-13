@@ -7,7 +7,6 @@ import { Suspense } from 'react';
 import Annotations from './Annotations';
 import AssistantChat from './AssistantChat';
 import EditorSidebar from './EditorSidebar';
-import IntegrationsSidebar from './IntegrationsSidebar';
 import Publishing from './Publishing';
 
 import type { SidebarComponentProps } from './types';
@@ -23,7 +22,7 @@ const SidebarComponents: Record<
   'default-sidebar': EditorSidebar,
   publishing: Publishing,
   annotations: Annotations,
-  integrations: IntegrationsSidebar,
+  integrations: () => <>null</>,
   'formula-helper': FormulaHelper,
 };
 
