@@ -30,10 +30,34 @@ type ConcreteIntegrations = {
 type IntegrationCommands = {
   onStart: (dataset: Dataset) => void;
   onCreate: (controller: EditorController, onBeforeCreateIntegration: (block: IntegrationTypes.IntegrationBlock) => Promise<IntegrationTypes.IntegrationBlock>) => Promise<void>;
+  onSetName: (name: string) => void
+  onReset: () => void;
 }
 
+// TODO: migrate this over to `useNotebookState`;
 export const useIntegration = create<IntegrationsState & IntegrationCommands>((set, get) => ({
   type: 'unset' as const,
+
+  onReset() {
+    const { onStart, onCreate, onSetName, onReset } = get();
+
+    // Zustand's `set` with a `true` replace option, deletes everything that isn't present.
+    // Therefore, we must keep the actions present, otherwise they too disappear.
+    // We keep this object so Typescript shouts at us if we forget to add anything.
+    const toKeep: IntegrationCommands & Extract<IntegrationsState, { type: 'unset' }> = {
+      type: 'unset', onStart, onCreate, onSetName, onReset
+    };
+
+    set(toKeep, true);
+  },
+
+  onSetName(name) {
+    const { type } = get();
+    assert(type === 'set');
+
+    // TODO: validation on name.
+    set({ name });
+  },
 
   onStart(dataset) {
     // TODO: fix this.
@@ -80,8 +104,10 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>((s
     // TODO: error handling states.
     assert(state.type === 'set');
 
-    // TODO: add input field for name.
-    const newIntegration = getNewIntegration("Somename", state.runner);
+    // TODO: validation for name. It must have
+    assert(state.name.length > 0);
+
+    const newIntegration = getNewIntegration(state.name, state.runner);
     const newBlock = await onBeforeCreateIntegration(newIntegration);
 
     controller.apply({
@@ -98,5 +124,7 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>((s
         analytics_source: 'frontend',
       },
     });
+
+    get().onReset();
   },
 }));

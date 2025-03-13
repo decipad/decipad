@@ -2,7 +2,7 @@ import { useComputer } from "@decipad/editor-hooks";
 import { DATA_TAB_INDEX, ELEMENT_INTEGRATION, IntegrationTypes } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
 import { useNotebookWithIdState } from "@decipad/notebook-state";
-import { Button, CodeVariableDefinition, cssVar, EditorBlock, IntegrationBlock } from "@decipad/ui";
+import { Button, CodeVariableDefinition, cssVar, EditorBlock, InputField, IntegrationBlock } from "@decipad/ui";
 import { getNodeString } from "@udecode/plate-common";
 import { ConnectionTable } from "libs/editor-integrations/src/integration/ConnectionTable/ConnectionTable";
 import { dataTabIntegration } from "libs/routing/src/notebooks";
@@ -12,7 +12,7 @@ import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
-import { IntegrationConnectionList, SidebarPreviewActions, useIntegration, useOnBeforeCreateIntegration } from "@decipad/editor-integrations";
+import { SidebarPreviewActions, useIntegration, useOnBeforeCreateIntegration } from "@decipad/editor-integrations";
 import { assert, noop } from "@decipad/utils";
 import { filter } from "rxjs";
 import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
@@ -118,16 +118,6 @@ const StartedIntegration: FC = () => {
 
 }
 
-const PreviewIntegration: FC = () => {
-  const integration = useIntegration();
-
-  if (integration.type === 'unset') {
-    return <>Bruh</>
-  } else {
-    return <StartedIntegration />
-  }
-}
-
 const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const integration = useIntegration();
   const computer = useComputer();
@@ -135,15 +125,17 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const controller = useNotebookWithIdState(s => s.controller);
   assert(controller != null);
 
-
   if (integration.type === 'unset') {
     return (
       <DataSets workspaceId={workspaceId} onSelectDataset={integration.onStart} />
     )
   } else {
-    return <><SidebarPreviewActions runner={integration.runner} onRun={() => {
-      integration.runner.import(computer);
-    }} />
+    return <>
+      <InputField type="text" placeholder="Dataset Name" value={integration.name} onChange={integration.onSetName} />
+
+      <SidebarPreviewActions runner={integration.runner} onRun={() => {
+        integration.runner.import(computer);
+      }} />
       <div>
         <Button type="primary" onClick={() => integration.onCreate(controller, onBeforeCreate)}>Add</Button>
       </div>
@@ -157,7 +149,7 @@ const DataModeMain: FC = () => {
   if (type === 'unset') {
     return <DataModeIntegrationList />
   } else {
-    return <PreviewIntegration />
+    return <StartedIntegration />
   }
 }
 
