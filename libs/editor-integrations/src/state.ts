@@ -1,6 +1,6 @@
 import { Dataset } from "@decipad/interfaces";
 import { create } from "zustand";
-import { getNewIntegration, isCsv } from "./utils";
+import { getNewIntegration } from "./utils";
 import {
 	CSVRunner,
 	EditorController,
@@ -9,17 +9,74 @@ import {
 	SQLRunner,
 } from "@decipad/notebook-tabs";
 import { getNotebookStore } from "@decipad/notebook-state";
-import { assert, assertInstanceOf } from "@decipad/utils";
+import { assert } from "@decipad/utils";
 import { nanoid } from "nanoid";
 import { getExprRef } from "@decipad/computer";
 import {
 	DATA_TAB_INDEX,
+	ELEMENT_INTEGRATION,
 	IntegrationTypes,
 	SimpleTableCellType,
 } from "@decipad/editor-types";
 import { analytics } from "@decipad/client-events";
+import { getNodeString, isElement } from "@udecode/plate-common";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
+
+const isIntegrationBlock = (
+	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+): dataset is IntegrationTypes.IntegrationBlock => {
+	return isElement(dataset) && dataset.type === ELEMENT_INTEGRATION;
+};
+
+const isCsv = (
+	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+): dataset is Dataset | IntegrationTypes.IntegrationBlock<"csv"> =>
+	isIntegrationBlock(dataset)
+		? dataset.integrationType.type === "csv"
+		: dataset.type === "attachment" || dataset.dataset.provider === "csv";
+
+const getCsvOptions = (
+	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+): Partial<CSVRunner["options"]>["runner"] => {
+	if (isIntegrationBlock(dataset)) {
+		assert(dataset.integrationType.type === "csv");
+
+		return dataset.integrationType;
+	} else if (dataset.type === "attachment") {
+		return { csvUrl: dataset.dataset.url };
+	} else {
+		return { csvUrl: dataset.dataset.dataUrl! };
+	}
+};
+
+const getSqlOptions = (
+	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+): Partial<SQLRunner["options"]>["runner"] => {
+	if (isIntegrationBlock(dataset)) {
+		assert(dataset.integrationType.type === "mysql");
+
+		return dataset.integrationType;
+	} else if (dataset.type === "attachment") {
+		return { url: dataset.dataset.url };
+	} else {
+		return { url: dataset.dataset.dataUrl! };
+	}
+};
+
+const getRunnerOptions = (
+	runnerType: Runner["type"],
+	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+): Partial<Runner["options"]>["runner"] => {
+	switch (runnerType) {
+		case "csv":
+			return getCsvOptions(dataset);
+		case "mySql":
+			return getSqlOptions(dataset);
+		default:
+			throw new Error("Not implemented");
+	}
+};
 
 const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 	typeObject: DefinedTypeObject | undefined,
@@ -42,7 +99,7 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 
 export type SetIntegrationState = {
 	type: "set";
-	dataset: Dataset;
+	dataset: Dataset | IntegrationTypes.IntegrationBlock;
 
 	id: string;
 	name: string;
@@ -67,7 +124,7 @@ type ConcreteIntegrations = {
 };
 
 type IntegrationCommands = {
-	onStart: (dataset: Dataset) => void;
+	onStart: (dataset: Dataset | IntegrationTypes.IntegrationBlock) => void;
 	onCreate: (
 		controller: EditorController,
 		onBeforeCreateIntegration: (
@@ -213,8 +270,6 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 		},
 
 		onStart(dataset) {
-			debugger;
-
 			// TODO: fix this.
 			const hackyRegex = /:([^\/]*)\//i;
 			const match = window.location.pathname.match(hackyRegex);
@@ -230,16 +285,19 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 			const { computer } = getNotebookStore(notebookId).getState();
 			assert(computer != null);
 
-			const id = nanoid();
-			const tempName = getExprRef(id);
-
-			let integrationType: "csv" | "mysql" = "csv";
+			let id = nanoid();
+			let tempName = getExprRef(id);
 
 			// TODO: this is bad.
-			if (isCsv(dataset)) {
-				integrationType = "csv";
+			let integrationType: "csv" | "mysql" = "csv";
+			if (isIntegrationBlock(dataset)) {
+				integrationType = dataset.integrationType.type as "csv" | "mysql";
 			} else {
-				integrationType = "mysql";
+				if (isCsv(dataset)) {
+					integrationType = "csv";
+				} else {
+					integrationType = "mysql";
+				}
 			}
 
 			const runner = getRunner({
@@ -253,24 +311,7 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 				integration: undefined,
 			});
 
-			if (isCsv(dataset)) {
-				assertInstanceOf(runner, CSVRunner);
-
-				runner.setOptions({
-					runner: {
-						csvUrl:
-							dataset.type === "attachment"
-								? dataset.dataset.url
-								: dataset.dataset.dataUrl!,
-					},
-				});
-			} else {
-				assertInstanceOf(runner, SQLRunner);
-				assert(dataset.type === "data-source");
-
-				runner.setOptions({ runner: { url: dataset.dataset.dataUrl! } });
-			}
-
+			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
 			runner.import(computer);
 
 			set({
@@ -279,7 +320,9 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 				dataset,
 
 				id,
-				name: "",
+				name: isIntegrationBlock(dataset)
+					? getNodeString(dataset.children[0])
+					: "",
 
 				runner,
 				typeMap: {},
