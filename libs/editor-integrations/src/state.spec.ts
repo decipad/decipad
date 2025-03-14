@@ -24,6 +24,25 @@ const defaultDataset: Dataset = {
 	},
 };
 
+const defaultBlock: IntegrationTypes.IntegrationBlock = {
+	type: ELEMENT_INTEGRATION,
+	id: "id",
+	children: [
+		{
+			type: ELEMENT_STRUCTURED_VARNAME,
+			id: "id-2",
+			children: [{ text: "name" }],
+		},
+	],
+	typeMappings: {},
+	timeOfLastRun: undefined,
+	integrationType: {
+		type: "csv",
+		csvUrl: "https://csv.com",
+	},
+	isFirstRowHeader: true,
+};
+
 beforeEach(() => {
 	store = createIntegrationStore();
 	computer = getComputer();
@@ -121,24 +140,7 @@ describe("Starting/Editing the integration", () => {
 	});
 
 	it("can edit a CSV integration", async () => {
-		const tempId = await store.getState().onStart("id", computer, {
-			type: ELEMENT_INTEGRATION,
-			id: "id",
-			children: [
-				{
-					type: ELEMENT_STRUCTURED_VARNAME,
-					id: "id-2",
-					children: [{ text: "name" }],
-				},
-			],
-			typeMappings: {},
-			timeOfLastRun: undefined,
-			integrationType: {
-				type: "csv",
-				csvUrl: "https://csv.com",
-			},
-			isFirstRowHeader: true,
-		});
+		const tempId = await store.getState().onStart("id", computer, defaultBlock);
 
 		expect(store.getState()).toMatchObject({
 			_tempName: expect.any(String),
@@ -255,6 +257,42 @@ describe("Creating/Saving the integration", () => {
 				},
 				path: [1, 0],
 				type: "insert_node",
+			},
+		]);
+	});
+
+	it("can edit a CSV integration", async () => {
+		store.getState().onStart("id", computer, defaultBlock);
+
+		const editor = createTestAppliable(defaultBlock);
+		await store.getState().onCreate(editor, identity);
+
+		expect(editor.operations).toMatchObject([
+			{
+				newProperties: {
+					id: "id",
+					integrationType: {
+						csvUrl: "https://csv.com",
+						type: "csv",
+					},
+					isFirstRowHeader: true,
+					timeOfLastRun: null,
+					type: "integration-block",
+					typeMappings: {},
+				},
+				path: [0],
+				properties: {
+					id: "id",
+					integrationType: {
+						csvUrl: "https://csv.com",
+						type: "csv",
+					},
+					isFirstRowHeader: true,
+					timeOfLastRun: undefined,
+					type: "integration-block",
+					typeMappings: {},
+				},
+				type: "set_node",
 			},
 		]);
 	});
