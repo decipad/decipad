@@ -3,18 +3,18 @@ import {
 	DATA_TAB_INDEX,
 	ELEMENT_INTEGRATION,
 	IntegrationTypes,
+	MyNodeEntry,
 	SimpleTableCellType,
 } from "@decipad/editor-types";
 import { Dataset } from "@decipad/interfaces";
 import {
 	CSVRunner,
-	EditorController,
 	Runner,
 	SQLRunner,
 	getRunner,
 } from "@decipad/notebook-tabs";
 import { assert } from "@decipad/utils";
-import { getNodeString } from "@udecode/plate-common";
+import { getNodeString, isElement, TOperation } from "@udecode/plate-common";
 import { omit } from "lodash";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
@@ -126,6 +126,17 @@ type ConcreteIntegrations = {
 	integration: "csv" | "mysql";
 };
 
+export interface Appliable {
+	apply: (op: TOperation) => void;
+	getEntryFromId: (id: string) => MyNodeEntry;
+}
+
+export class EmptyNameException extends Error {
+	constructor() {
+		super();
+	}
+}
+
 type IntegrationCommands = {
 	onStart: (
 		notebookId: string,
@@ -133,7 +144,7 @@ type IntegrationCommands = {
 		dataset: Dataset | IntegrationTypes.IntegrationBlock,
 	) => Promise<string>;
 	onCreate: (
-		controller: EditorController,
+		editor: Appliable,
 		onBeforeCreateIntegration: (
 			block: IntegrationTypes.IntegrationBlock,
 		) => Promise<IntegrationTypes.IntegrationBlock>,
@@ -311,18 +322,16 @@ export const createIntegrationStore = () =>
 			return runner.import(computer);
 		},
 
-		async onCreate(
-			controller: EditorController,
-			onBeforeCreateIntegration: (
-				block: IntegrationTypes.IntegrationBlock,
-			) => Promise<IntegrationTypes.IntegrationBlock>,
-		) {
-			// TODO: error handling states.
+		/**
+		 * @throws EmptyNameException
+		 */
+		async onCreate(controller, onBeforeCreateIntegration) {
 			const state = get();
 			assert(state.type === "set");
 
-			// TODO: validation for name. It must have
-			assert(state.name.length > 0);
+			if (state.name.length === 0) {
+				throw new EmptyNameException();
+			}
 
 			if (isDatasetBlock(state.dataset)) {
 				const entry = controller.getEntryFromId(state.dataset.id);
@@ -332,7 +341,10 @@ export const createIntegrationStore = () =>
 				);
 
 				const [node, path] = entry;
-				assert(node.type === ELEMENT_INTEGRATION, "same as above.");
+				assert(
+					isElement(node) && node.type === ELEMENT_INTEGRATION,
+					"same as above.",
+				);
 
 				const childlessNode = omit(node, "children");
 
