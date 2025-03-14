@@ -1,4 +1,3 @@
-import { analytics } from "@decipad/client-events";
 import { getExprRef } from "@decipad/computer";
 import {
 	DATA_TAB_INDEX,
@@ -7,7 +6,6 @@ import {
 	SimpleTableCellType,
 } from "@decipad/editor-types";
 import { Dataset } from "@decipad/interfaces";
-import { getNotebookStore } from "@decipad/notebook-state";
 import {
 	CSVRunner,
 	EditorController,
@@ -16,31 +14,31 @@ import {
 	getRunner,
 } from "@decipad/notebook-tabs";
 import { assert } from "@decipad/utils";
-import { getNodeString, isElement } from "@udecode/plate-common";
-import omit from "lodash.omit";
+import { getNodeString } from "@udecode/plate-common";
+import { omit } from "lodash";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
 import { getNewIntegration } from "./utils";
+import { Computer } from "@decipad/computer-interfaces";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
-const isIntegrationBlock = (
+const isDatasetBlock = (
 	dataset: Dataset | IntegrationTypes.IntegrationBlock,
-): dataset is IntegrationTypes.IntegrationBlock => {
-	return isElement(dataset) && dataset.type === ELEMENT_INTEGRATION;
-};
+): dataset is IntegrationTypes.IntegrationBlock =>
+	dataset.type === ELEMENT_INTEGRATION;
 
 const isCsv = (
 	dataset: Dataset | IntegrationTypes.IntegrationBlock,
 ): dataset is Dataset | IntegrationTypes.IntegrationBlock<"csv"> =>
-	isIntegrationBlock(dataset)
+	isDatasetBlock(dataset)
 		? dataset.integrationType.type === "csv"
 		: dataset.type === "attachment" || dataset.dataset.provider === "csv";
 
 const getCsvOptions = (
 	dataset: Dataset | IntegrationTypes.IntegrationBlock,
 ): Partial<CSVRunner["options"]>["runner"] => {
-	if (isIntegrationBlock(dataset)) {
+	if (isDatasetBlock(dataset)) {
 		assert(dataset.integrationType.type === "csv");
 
 		return dataset.integrationType;
@@ -54,7 +52,7 @@ const getCsvOptions = (
 const getSqlOptions = (
 	dataset: Dataset | IntegrationTypes.IntegrationBlock,
 ): Partial<SQLRunner["options"]>["runner"] => {
-	if (isIntegrationBlock(dataset)) {
+	if (isDatasetBlock(dataset)) {
 		assert(dataset.integrationType.type === "mysql");
 
 		return dataset.integrationType;
@@ -100,6 +98,10 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 
 export type SetIntegrationState = {
 	type: "set";
+
+	notebookId: string;
+	computer: Computer;
+
 	dataset: Dataset | IntegrationTypes.IntegrationBlock;
 
 	id: string;
@@ -125,7 +127,11 @@ type ConcreteIntegrations = {
 };
 
 type IntegrationCommands = {
-	onStart: (dataset: Dataset | IntegrationTypes.IntegrationBlock) => void;
+	onStart: (
+		notebookId: string,
+		computer: Computer,
+		dataset: Dataset | IntegrationTypes.IntegrationBlock,
+	) => Promise<string>;
 	onCreate: (
 		controller: EditorController,
 		onBeforeCreateIntegration: (
@@ -150,8 +156,8 @@ type IntegrationCommands = {
 };
 
 // TODO: migrate this over to `useNotebookState`;
-export const useIntegration = create<IntegrationsState & IntegrationCommands>(
-	(set, get) => ({
+export const createIntegrationStore = () =>
+	create<IntegrationsState & IntegrationCommands>((set, get) => ({
 		type: "unset" as const,
 
 		onReset() {
@@ -218,24 +224,9 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 
 			state.runner.setTypes(withoutHiddenColumnsMap);
 
-			// TODO: fix this.
-			const hackyRegex = /:([^\/]*)\//i;
-			const match = window.location.pathname.match(hackyRegex);
-			assert(match != null);
-
-			const [, notebookId] = match;
-
-			assert(
-				notebookId != null,
-				"TODO: this could happen outside the notebook.",
-			);
-
-			const { computer } = getNotebookStore(notebookId).getState();
-			assert(computer != null);
-
 			// TODO: the running here should be up to each specific function.
 			// You probably don't need to reimport for each little thing.
-			state.runner.import(computer);
+			state.runner.import(state.computer);
 		},
 
 		onChangeColumnName(columnName, newName) {
@@ -270,28 +261,13 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 			set({ name });
 		},
 
-		onStart(dataset) {
-			// TODO: fix this.
-			const hackyRegex = /:([^\/]*)\//i;
-			const match = window.location.pathname.match(hackyRegex);
-			assert(match != null);
-
-			const [, notebookId] = match;
-
-			assert(
-				notebookId != null,
-				"TODO: this could happen outside the notebook.",
-			);
-
-			const { computer } = getNotebookStore(notebookId).getState();
-			assert(computer != null);
-
+		onStart(notebookId, computer, dataset) {
 			let id = nanoid();
 			let tempName = getExprRef(id);
 
 			// TODO: this is bad.
 			let integrationType: "csv" | "mysql" = "csv";
-			if (isIntegrationBlock(dataset)) {
+			if (isDatasetBlock(dataset)) {
 				integrationType = dataset.integrationType.type as "csv" | "mysql";
 			} else {
 				if (isCsv(dataset)) {
@@ -312,18 +288,16 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 				integration: undefined,
 			});
 
-			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
-			runner.import(computer);
-
 			set({
 				type: "set",
 				integration: integrationType,
 				dataset,
 
+				notebookId,
+				computer,
+
 				id,
-				name: isIntegrationBlock(dataset)
-					? getNodeString(dataset.children[0])
-					: "",
+				name: isDatasetBlock(dataset) ? getNodeString(dataset.children[0]) : "",
 
 				runner,
 				typeMap: {},
@@ -332,6 +306,9 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 
 				_tempName: tempName,
 			} satisfies Extract<IntegrationsState, { type: "set" }>);
+
+			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
+			return runner.import(computer);
 		},
 
 		async onCreate(
@@ -347,7 +324,7 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 			// TODO: validation for name. It must have
 			assert(state.name.length > 0);
 
-			if (isIntegrationBlock(state.dataset)) {
+			if (isDatasetBlock(state.dataset)) {
 				const entry = controller.getEntryFromId(state.dataset.id);
 				assert(
 					entry != null,
@@ -392,5 +369,6 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 
 			get().onReset();
 		},
-	}),
-);
+	}));
+
+export const useIntegration = createIntegrationStore();
