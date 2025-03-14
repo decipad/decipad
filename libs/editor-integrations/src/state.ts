@@ -1,16 +1,4 @@
-import { Dataset } from "@decipad/interfaces";
-import { create } from "zustand";
-import { getNewIntegration } from "./utils";
-import {
-	CSVRunner,
-	EditorController,
-	getRunner,
-	Runner,
-	SQLRunner,
-} from "@decipad/notebook-tabs";
-import { getNotebookStore } from "@decipad/notebook-state";
-import { assert } from "@decipad/utils";
-import { nanoid } from "nanoid";
+import { analytics } from "@decipad/client-events";
 import { getExprRef } from "@decipad/computer";
 import {
 	DATA_TAB_INDEX,
@@ -18,8 +6,21 @@ import {
 	IntegrationTypes,
 	SimpleTableCellType,
 } from "@decipad/editor-types";
-import { analytics } from "@decipad/client-events";
+import { Dataset } from "@decipad/interfaces";
+import { getNotebookStore } from "@decipad/notebook-state";
+import {
+	CSVRunner,
+	EditorController,
+	Runner,
+	SQLRunner,
+	getRunner,
+} from "@decipad/notebook-tabs";
+import { assert } from "@decipad/utils";
 import { getNodeString, isElement } from "@udecode/plate-common";
+import omit from "lodash.omit";
+import { nanoid } from "nanoid";
+import { create } from "zustand";
+import { getNewIntegration } from "./utils";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
@@ -339,31 +340,55 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 				block: IntegrationTypes.IntegrationBlock,
 			) => Promise<IntegrationTypes.IntegrationBlock>,
 		) {
-			const state = get();
 			// TODO: error handling states.
+			const state = get();
 			assert(state.type === "set");
 
 			// TODO: validation for name. It must have
 			assert(state.name.length > 0);
 
-			state.runner.setTypes(state.typeMap);
-			const newIntegration = getNewIntegration(state.name, state.runner);
-			const newBlock = await onBeforeCreateIntegration(newIntegration);
+			if (isIntegrationBlock(state.dataset)) {
+				const entry = controller.getEntryFromId(state.dataset.id);
+				assert(
+					entry != null,
+					"Could not find the integration. Better error here? The user could have lost their integration...",
+				);
 
-			controller.apply({
-				type: "insert_node",
-				path: [DATA_TAB_INDEX, 0],
-				node: newBlock,
-			});
+				const [node, path] = entry;
+				assert(node.type === ELEMENT_INTEGRATION, "same as above.");
 
-			analytics.track({
-				type: "action",
-				action: "Notebook Integration Created",
-				props: {
-					integration_type: state.integration as any,
-					analytics_source: "frontend",
-				},
-			});
+				const childlessNode = omit(node, "children");
+
+				controller.apply({
+					type: "set_node",
+					path,
+					properties: childlessNode,
+					newProperties: {
+						...childlessNode,
+						integrationType: state.runner.intoIntegrationType(),
+						isFirstRowHeader:
+							"isFirstHeaderRow" in state.runner.options.importer &&
+							typeof state.runner.options.importer.isFirstHeaderRow ===
+								"boolean"
+								? state.runner.options.importer.isFirstHeaderRow
+								: false,
+						typeMappings: state.runner.types,
+						timeOfLastRun: null,
+					} satisfies Omit<IntegrationTypes.IntegrationBlock, "children">,
+				});
+
+				// TODO Add analytics;
+			} else {
+				state.runner.setTypes(state.typeMap);
+				const newIntegration = getNewIntegration(state.name, state.runner);
+				const newBlock = await onBeforeCreateIntegration(newIntegration);
+
+				controller.apply({
+					type: "insert_node",
+					path: [DATA_TAB_INDEX, 0],
+					node: newBlock,
+				});
+			}
 
 			get().onReset();
 		},
