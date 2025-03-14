@@ -1,6 +1,10 @@
 import { vi, it, expect, beforeEach, afterEach } from "vitest";
 import { createIntegrationStore } from "./state";
 import { getComputer } from "@decipad/computer";
+import {
+	ELEMENT_INTEGRATION,
+	ELEMENT_STRUCTURED_VARNAME,
+} from "@decipad/editor-types";
 
 let store = createIntegrationStore();
 let computer = getComputer();
@@ -62,6 +66,95 @@ it("can start a new CSV integration", async () => {
 				},
 				runner: {
 					csvUrl: "https://someurl.com",
+				},
+			},
+			padId: "id",
+			resourceName: undefined,
+			type: "csv",
+		},
+		type: "set",
+		typeMap: {},
+	});
+
+	expect(computer.getBlockIdResult$.get(tempId)).toMatchObject({
+		id: expect.any(String),
+		result: {
+			type: {
+				columnNames: [],
+				columnTypes: [],
+				delegatesIndexTo: undefined,
+				indexName: expect.any(String),
+				kind: "table",
+				rowCount: undefined,
+			},
+			value: [],
+		},
+		type: "computer-result",
+	});
+});
+
+it("can edit a CSV integration", async () => {
+	const tempId = await store.getState().onStart("id", computer, {
+		type: ELEMENT_INTEGRATION,
+		id: "id",
+		children: [
+			{
+				type: ELEMENT_STRUCTURED_VARNAME,
+				id: "id-2",
+				children: [{ text: "name" }],
+			},
+		],
+		typeMappings: {},
+		timeOfLastRun: undefined,
+		integrationType: {
+			type: "csv",
+			csvUrl: "https://csv.com",
+		},
+		isFirstRowHeader: true,
+	});
+
+	expect(store.getState()).toMatchObject({
+		_tempName: expect.any(String),
+		dataset: {
+			children: [
+				{
+					children: [
+						{
+							text: "name",
+						},
+					],
+					id: "id-2",
+					type: "structured_varname",
+				},
+			],
+			id: "id",
+			integrationType: {
+				csvUrl: "https://csv.com",
+				type: "csv",
+			},
+			isFirstRowHeader: true,
+			timeOfLastRun: undefined,
+			type: "integration-block",
+			typeMappings: {},
+		},
+		hiddenColumns: [],
+		id: expect.any(String),
+		integration: "csv",
+		name: "name",
+		notebookId: "id",
+		runner: {
+			_id: expect.any(String),
+			_nameToColumnId: {},
+			_types: {},
+			filters: [],
+			name: expect.any(String),
+			options: {
+				importer: {
+					isFirstHeaderRow: true,
+				},
+				runner: {
+					csvUrl: "https://csv.com",
+					type: "csv",
 				},
 			},
 			padId: "id",
