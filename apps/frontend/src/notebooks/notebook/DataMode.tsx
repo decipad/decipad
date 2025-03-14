@@ -185,6 +185,7 @@ export const DataModeIntegrationList: FC = () => {
 					DragHandle={null}
 					ContextualActions={null}
 				>
+					<Button>Edit</Button>
 					<Integration integration={integration} />
 				</EditorBlock>
 			))}

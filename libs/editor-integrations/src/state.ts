@@ -296,8 +296,6 @@ export const useIntegration = create<IntegrationsState & IntegrationCommands>(
 				block: IntegrationTypes.IntegrationBlock,
 			) => Promise<IntegrationTypes.IntegrationBlock>,
 		) {
-			debugger;
-
 			const state = get();
 			// TODO: error handling states.
 			assert(state.type === "set");
