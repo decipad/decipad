@@ -320,7 +320,6 @@ export const createIntegrationStore = () =>
 
 			let integrationType: SetIntegrationState["integration"] | undefined;
 
-			debugger;
 			if (isDatasetBlock(dataset)) {
 				integrationType = dataset.integrationType.type as any;
 			} else {

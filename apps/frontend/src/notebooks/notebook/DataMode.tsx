@@ -173,6 +173,9 @@ const useControllerIntegrations =
 
 export const DataModeIntegrationList: FC = () => {
 	const integrations = useControllerIntegrations();
+	const onStart = useIntegration((s) => s.onStart);
+	const { notebookId } = useNotebookRoute();
+	const computer = useComputer();
 
 	return (
 		<>
@@ -185,7 +188,9 @@ export const DataModeIntegrationList: FC = () => {
 					DragHandle={null}
 					ContextualActions={null}
 				>
-					<Button>Edit</Button>
+					<Button onClick={() => onStart(notebookId, computer, integration)}>
+						Edit
+					</Button>
 					<Integration integration={integration} />
 				</EditorBlock>
 			))}
