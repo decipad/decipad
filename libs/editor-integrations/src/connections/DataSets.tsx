@@ -6,6 +6,8 @@ import { InlineMenuItem } from "libs/ui/src/modules/editor/InlineMenuItem/Inline
 import {
 	ThumbnailCsv,
 	ThumbnailGoogleSheet,
+	ThumbnailNotion,
+	ThumbnailSql,
 } from "libs/ui/src/icons/thumbnail-icons";
 import { ExternalProvider } from "@decipad/graphql-client";
 
@@ -16,7 +18,9 @@ const getTypeIcon = (provider: ExternalProvider) => {
 		case "gsheets":
 			return <ThumbnailGoogleSheet />;
 		case "mysql":
-			return <>sql</>;
+			return <ThumbnailSql />;
+		case "notion":
+			return <ThumbnailNotion />;
 		default:
 			return <>idk</>;
 	}
@@ -28,6 +32,8 @@ const getTitle = (provider: ExternalProvider): string => {
 			return "SQL Connection";
 		case "gsheets":
 			return "GSheets Connection";
+		case "notion":
+			return "Notion Connection";
 		default:
 			return "idk this one";
 	}

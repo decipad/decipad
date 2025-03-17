@@ -10,6 +10,7 @@ import {
 	CSVRunner,
 	EditorController,
 	GSheetRunner,
+	NotionRunner,
 	Runner,
 	SQLRunner,
 	getRunner,
@@ -65,16 +66,19 @@ const getSqlOptions: GetOptionsFn<SQLRunner> = (dataset) => {
 	return { url: dataset.dataset.dataUrl! };
 };
 
-const getGsheetOptions: GetOptionsFn<GSheetRunner> = (dataset) => {
+const getOAuthOptions: GetOptionsFn<GSheetRunner> = (dataset) => {
 	if (isDatasetBlock(dataset)) {
-		assert(dataset.integrationType.type === "gsheets");
+		assert(
+			dataset.integrationType.type === "gsheets" ||
+				dataset.integrationType.type === "notion",
+		);
 
 		return dataset.integrationType;
 	}
 
 	assert(
 		dataset.type === "data-source",
-		"unreachable. GSheets should never be an attachment",
+		"unreachable. GSheets/Notion should never be an attachment",
 	);
 
 	return {
@@ -91,8 +95,9 @@ const getRunnerOptions = (
 			return getCsvOptions(dataset);
 		case "mySql":
 			return getSqlOptions(dataset);
+		case "notion":
 		case "gSheets":
-			return getGsheetOptions(dataset);
+			return getOAuthOptions(dataset);
 		default:
 			throw new Error("Not implemented");
 	}
