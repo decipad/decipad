@@ -28,44 +28,44 @@ export const OAuthConnections: FC<
   externalData,
   setExternalData,
 }) => {
-    // const conn = useWorkspaceConnections(workspaceId, provider);
+  // const conn = useWorkspaceConnections(workspaceId, provider);
 
-    const [, createDataSource] = useCreateExternalDataSourceMutation();
+  const [, createDataSource] = useCreateExternalDataSourceMutation();
 
-    async function onConnectIntegration() {
-      const res = await createDataSource({
-        dataSource: {
-          externalId: nanoid(),
+  async function onConnectIntegration() {
+    const res = await createDataSource({
+      dataSource: {
+        externalId: nanoid(),
 
-          provider,
-          workspaceId,
+        provider,
+        workspaceId,
 
-          name: TEMP_CONNECTION_NAME,
-        },
-      });
+        name: TEMP_CONNECTION_NAME,
+      },
+    });
 
-      const newExternalData = res.data?.createExternalDataSource;
+    const newExternalData = res.data?.createExternalDataSource;
 
-      if (newExternalData == null) {
-        throw new Error('External data returned null');
-      }
-
-      onAuth(newExternalData.id);
+    if (newExternalData == null) {
+      throw new Error('External data returned null');
     }
 
-    return (
-      <>
-        <label css={labelStyle}>{label}</label>
-        <OptionsList
-          name={externalData?.name}
-          label={placeholder}
-          selections={[]}
-          extraOption={{
-            callback: onConnectIntegration,
-            label: '+ Add New Connection',
-          }}
-          onSelect={() => { }}
-        />
-      </>
-    );
-  };
+    onAuth(newExternalData.id);
+  }
+
+  return (
+    <>
+      <label css={labelStyle}>{label}</label>
+      <OptionsList
+        name={externalData?.name}
+        label={placeholder}
+        selections={[]}
+        extraOption={{
+          callback: onConnectIntegration,
+          label: '+ Add New Connection',
+        }}
+        onSelect={() => {}}
+      />
+    </>
+  );
+};

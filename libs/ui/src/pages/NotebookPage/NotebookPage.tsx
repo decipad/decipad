@@ -93,9 +93,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
           >
             <S.OverflowingEditor id={OVERFLOWING_EDITOR_ID}>
               <S.PaddingEditor>{notebook}</S.PaddingEditor>
-              <S.InEditorSidebar
-                id={IN_EDITOR_SIDEBAR_ID}
-              ></S.InEditorSidebar>
+              <S.InEditorSidebar id={IN_EDITOR_SIDEBAR_ID}></S.InEditorSidebar>
             </S.OverflowingEditor>
           </S.NotebookSpacingWrapper>
           {tabs != null && (
@@ -130,21 +128,21 @@ export const SidebarExtra: FC<{
   position = 'right',
   isDataDrawerOpen,
 }) => {
-    if (!showSidebar) {
-      return null;
-    }
+  if (!showSidebar) {
+    return null;
+  }
 
-    if (sidebarComponent.type === 'annotations') {
-      return <>{children}</>;
-    }
+  if (sidebarComponent.type === 'annotations') {
+    return <>{children}</>;
+  }
 
-    return (
-      <S.AsideWrapper
-        sidebarComponent={sidebarComponent}
-        position={position}
-        isDataDrawerOpen={isDataDrawerOpen}
-      >
-        {children}
-      </S.AsideWrapper>
-    );
-  };
+  return (
+    <S.AsideWrapper
+      sidebarComponent={sidebarComponent}
+      position={position}
+      isDataDrawerOpen={isDataDrawerOpen}
+    >
+      {children}
+    </S.AsideWrapper>
+  );
+};

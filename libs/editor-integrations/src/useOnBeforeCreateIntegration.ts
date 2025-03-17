@@ -1,7 +1,7 @@
-import { IntegrationTypes } from "@decipad/editor-types";
-import { useAddAttachmentToNotebookMutation } from "@decipad/graphql-client";
-import { useNotebookRoute } from "@decipad/routing";
-import { useCallback } from "react";
+import { IntegrationTypes } from '@decipad/editor-types';
+import { useAddAttachmentToNotebookMutation } from '@decipad/graphql-client';
+import { useNotebookRoute } from '@decipad/routing';
+import { useCallback } from 'react';
 
 /**
  * Returns the attachment ID from a file handle

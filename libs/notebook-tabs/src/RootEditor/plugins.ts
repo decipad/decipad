@@ -596,14 +596,14 @@ export const normalizers = <T extends Value = Value>(
   editor: TEditor<T>,
   idGenerator: () => string = nanoid
 ): Array<NormalizePlugin> => [
-    findOrInsertTitlePlugin(editor),
-    ensureDataTab(editor),
-    ensureOneTabPlugin(editor),
-    migrateOlderNodes(editor),
-    ensureParagraphInTab(editor),
-    emptyTitleNodes(editor),
-    removeExtraTitles(editor),
-    normalizeDataTab(editor),
-    migrateInlineNumbers(editor, idGenerator),
-    preventDuplicateWorkspaceNumber(editor),
-  ];
+  findOrInsertTitlePlugin(editor),
+  ensureDataTab(editor),
+  ensureOneTabPlugin(editor),
+  migrateOlderNodes(editor),
+  ensureParagraphInTab(editor),
+  emptyTitleNodes(editor),
+  removeExtraTitles(editor),
+  normalizeDataTab(editor),
+  migrateInlineNumbers(editor, idGenerator),
+  preventDuplicateWorkspaceNumber(editor),
+];

@@ -25,7 +25,11 @@ if (typeof window !== 'undefined') {
   })(window.history);
 }
 
-export const dataTabIntegration = route('/:integration', { integration: stringParser }, {});
+export const dataTabIntegration = route(
+  '/:integration',
+  { integration: stringParser },
+  {}
+);
 const dataTab = route('/data-tab', {}, { dataTabIntegration });
 
 const notebook = route(

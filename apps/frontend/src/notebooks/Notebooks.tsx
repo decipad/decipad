@@ -4,7 +4,11 @@ import { ErrorPage, RequireSession, RouteEvents } from '../meta';
 import Notebook, { NotebookEditor } from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
-import { DataMode, DataModeIntegrationList, IntegrationRoute } from './notebook/DataMode';
+import {
+  DataMode,
+  DataModeIntegrationList,
+  IntegrationRoute,
+} from './notebook/DataMode';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
@@ -19,9 +23,7 @@ const Notebooks: React.FC = () => {
           </RouteEvents>
         }
       >
-        <Route index element={
-          <NotebookEditor />
-        } />
+        <Route index element={<NotebookEditor />} />
         <Route path="data-tab">
           <Route path=":integration" element={<IntegrationRoute />} />
           <Route index element={<DataMode />} />
@@ -49,7 +51,7 @@ const Notebooks: React.FC = () => {
           </RequireSession>
         }
       />
-    </Routes >
+    </Routes>
   );
 };
 export default Notebooks;

@@ -11,8 +11,9 @@ import { isCsv } from '../utils';
  * - Attachments to the workspace (CSV files).
  * - CSVs imported through a link.
  */
-export const useWorkspaceDatasets = (workspaceId: string): [Dataset[], Dataset[]] => {
-
+export const useWorkspaceDatasets = (
+  workspaceId: string
+): [Dataset[], Dataset[]] => {
   // TODO:
   // These requests will waterfall.
   // Create graphql query to get them both together!.
@@ -40,21 +41,25 @@ export const useWorkspaceDatasets = (workspaceId: string): [Dataset[], Dataset[]
           dataset: a,
         })
       ),
-      ...workspaceDataSources
-        .map((source): Dataset => ({ type: 'data-source', dataset: source })),
+      ...workspaceDataSources.map(
+        (source): Dataset => ({ type: 'data-source', dataset: source })
+      ),
     ];
 
-    return mixedData.reduce((prev, next) => {
-      const [cons, sets] = prev;
+    return mixedData.reduce(
+      (prev, next) => {
+        const [cons, sets] = prev;
 
-      if (isCsv(next)) {
-        cons.push(next);
-      } else {
-        sets.push(next);
-      }
+        if (isCsv(next)) {
+          cons.push(next);
+        } else {
+          sets.push(next);
+        }
 
-      return prev;
-    }, [[], []] as [Dataset[], Dataset[]])
+        return prev;
+      },
+      [[], []] as [Dataset[], Dataset[]]
+    );
   }, [
     workspaceAttachmentsData?.getWorkspaceById?.attachments,
     workspaceDataSourcesData?.getExternalDataSourcesWorkspace,

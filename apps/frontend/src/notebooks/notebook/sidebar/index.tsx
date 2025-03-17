@@ -36,10 +36,11 @@ const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
     s.setSidebar,
   ]);
 
-
   const { notebookId } = useNotebookRoute();
 
-  const [dataDrawerMode, docsync] = useNotebookWithIdState((s) => [s.dataDrawerMode, s.editor] as const);
+  const [dataDrawerMode, docsync] = useNotebookWithIdState(
+    (s) => [s.dataDrawerMode, s.editor] as const
+  );
 
   const editor = useActiveEditor();
 
@@ -64,7 +65,12 @@ const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   return (
     <>
       <Suspense>
-        <SidebarComp docsync={docsync} notebookId={notebookId} editor={editor} workspaceId={workspaceId} />
+        <SidebarComp
+          docsync={docsync}
+          notebookId={notebookId}
+          editor={editor}
+          workspaceId={workspaceId}
+        />
       </Suspense>
     </>
   );

@@ -1,3 +1,4 @@
-import { Dataset } from "@decipad/interfaces";
+import { Dataset } from '@decipad/interfaces';
 
-export const isCsv = (dataset: Dataset) => dataset.type === 'attachment' || dataset.dataset.provider === 'csv';
+export const isCsv = (dataset: Dataset) =>
+  dataset.type === 'attachment' || dataset.dataset.provider === 'csv';

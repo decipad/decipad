@@ -67,7 +67,7 @@ const WithTopbar: FC = () => {
 
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
-  const isDataDrawerOpen = useNotebookWithIdState(s => s.isDataDrawerOpen);
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
   const workspaces = notebookMetaData?.workspaces;
@@ -98,7 +98,11 @@ const WithTopbar: FC = () => {
 
   return (
     <>
-      <Topbar toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)} isNavBarVisible={isNavBarVisible} shouldRenderNavigationSidebar={shouldRenderNavigationSidebar} />
+      <Topbar
+        toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)}
+        isNavBarVisible={isNavBarVisible}
+        shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
+      />
 
       <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
         <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
@@ -108,14 +112,17 @@ const WithTopbar: FC = () => {
             sidebarComponent={{ type: 'navigation-sidebar' }}
             position="left"
           >
-            <NavigationSidebar workspaceId={workspaceId} workspaces={workspaces} />
+            <NavigationSidebar
+              workspaceId={workspaceId}
+              workspaces={workspaces}
+            />
           </SidebarExtra>
         </Suspense>
         <Outlet />
       </MainWrapper>
     </>
-  )
-}
+  );
+};
 
 export const NotebookEditor: FC = () => {
   const articleRef = useSetCssVarWidth('editorWidth');
@@ -123,7 +130,9 @@ export const NotebookEditor: FC = () => {
 
   const { notebookId, isEmbed } = useNotebookRoute();
 
-  const [docsync, isDataDrawerOpen] = useNotebookWithIdState(s => [s.editor, s.isDataDrawerOpen] as const);
+  const [docsync, isDataDrawerOpen] = useNotebookWithIdState(
+    (s) => [s.editor, s.isDataDrawerOpen] as const
+  );
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -148,9 +157,9 @@ export const NotebookEditor: FC = () => {
         </Suspense>
       }
       sidebar={
-        <Suspense >
+        <Suspense>
           <Sidebar workspaceId={workspaceId} />
-        </Suspense >
+        </Suspense>
       }
       tabs={
         !isEmbed && docsync ? (
@@ -164,16 +173,14 @@ export const NotebookEditor: FC = () => {
           </Suspense>
         ) : null
       }
-      dataDrawer={
-        < DataDrawer workspaceId={workspaceId} />
-      }
+      dataDrawer={<DataDrawer workspaceId={workspaceId} />}
       isDataDrawerOpen={isDataDrawerOpen}
       isEmbed={isEmbed}
       isReadOnly={docsync?.isReadOnly}
       permission={notebookMetaData?.getPadById?.myPermissionType}
     />
-  )
-}
+  );
+};
 
 /**
  * Entire Application Wrapper.
@@ -189,10 +196,7 @@ export const Notebook: FC = memo(() => {
   const canUseDom = useCanUseDom();
   const { data: session } = useSession();
 
-
-  const setPermission = useNotebookWithIdState(
-    (s) => s.setPermission
-  );
+  const setPermission = useNotebookWithIdState((s) => s.setPermission);
 
   const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },

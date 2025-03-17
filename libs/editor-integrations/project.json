@@ -1,40 +1,40 @@
 {
-	"name": "editor-integrations",
-	"$schema": "../../node_modules/nx/schemas/project-schema.json",
-	"sourceRoot": "libs/editor-integrations/src",
-	"projectType": "library",
-	"targets": {
-		"lint": {
-			"executor": "@nx/linter:eslint",
-			"options": {
-				"lintFilePatterns": [
-					"libs/editor-integrations/**/*.ts",
-					"libs/editor-integrations/**/*.tsx"
-				],
-				"maxWarnings": 0
-			}
-		},
-		"test": {
-			"executor": "nx:run-commands",
-			"outputs": ["{workspaceRoot}/coverage/libs/editor-integrations"],
-			"options": {
-				"command": "npx vitest --run --config ../../vitest.web.config.ts",
-				"cwd": "libs/editor-integrations"
-			}
-		},
-		"typecheck": {
-			"executor": "nx:run-commands",
-			"options": {
-				"command": "yarn tsc -b libs/editor-integrations"
-			}
-		},
-		"depcheck": {
-			"executor": "nx:run-commands",
-			"options": {
-				"command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
-				"cwd": "libs/editor-integrations"
-			}
-		}
-	},
-	"tags": []
+  "name": "editor-integrations",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/editor-integrations/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/editor-integrations/**/*.ts",
+          "libs/editor-integrations/**/*.tsx"
+        ],
+        "maxWarnings": 0
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/libs/editor-integrations"],
+      "options": {
+        "command": "npx vitest --run --config ../../vitest.web.config.ts",
+        "cwd": "libs/editor-integrations"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "yarn tsc -b libs/editor-integrations"
+      }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
+        "cwd": "libs/editor-integrations"
+      }
+    }
+  },
+  "tags": []
 }
