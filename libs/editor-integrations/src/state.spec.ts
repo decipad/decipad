@@ -1,4 +1,12 @@
-import { vi, it, expect, beforeEach, afterEach, describe } from "vitest";
+import {
+	vi,
+	it,
+	expect,
+	beforeEach,
+	afterEach,
+	describe,
+	beforeAll,
+} from "vitest";
 import { Appliable, createIntegrationStore, EmptyNameException } from "./state";
 import { getComputer } from "@decipad/computer";
 import {
@@ -9,6 +17,7 @@ import {
 import { TOperation } from "@udecode/plate-common";
 import { identity } from "lodash";
 import { Dataset } from "@decipad/interfaces";
+import { SET_COMPUTE_BACKEND_FOR_TESTS } from "@decipad/compute-backend-js";
 
 let store = createIntegrationStore();
 let computer = getComputer();
@@ -24,7 +33,9 @@ const defaultDataset: Dataset = {
 	},
 };
 
-const defaultBlock: IntegrationTypes.IntegrationBlock = {
+const getDefaultBlock = (
+	integrationType: IntegrationTypes.IntegrationBlock["integrationType"],
+): IntegrationTypes.IntegrationBlock => ({
 	type: ELEMENT_INTEGRATION,
 	id: "id",
 	children: [
@@ -36,12 +47,11 @@ const defaultBlock: IntegrationTypes.IntegrationBlock = {
 	],
 	typeMappings: {},
 	timeOfLastRun: undefined,
-	integrationType: {
-		type: "csv",
-		csvUrl: "https://csv.com",
-	},
+	integrationType,
 	isFirstRowHeader: true,
-};
+});
+
+beforeAll(SET_COMPUTE_BACKEND_FOR_TESTS);
 
 beforeEach(() => {
 	store = createIntegrationStore();
@@ -51,6 +61,7 @@ beforeEach(() => {
 		Promise.resolve({
 			json: () => Promise.resolve(),
 			arrayBuffer: () => Promise.resolve(),
+			ok: true,
 		}),
 	) as any;
 });
@@ -78,7 +89,7 @@ const createTestAppliable = (
 };
 
 describe("Starting/Editing the integration", () => {
-	it("can start a new CSV integration", async () => {
+	it("can start a new CSV integration from dataset", async () => {
 		const tempId = await store
 			.getState()
 			.onStart("id", computer, defaultDataset);
@@ -139,77 +150,88 @@ describe("Starting/Editing the integration", () => {
 		});
 	});
 
-	it("can edit a CSV integration", async () => {
-		const tempId = await store.getState().onStart("id", computer, defaultBlock);
-
-		expect(store.getState()).toMatchObject({
-			_tempName: expect.any(String),
-			dataset: {
-				children: [
-					{
-						children: [
-							{
-								text: "name",
-							},
-						],
-						id: "id-2",
-						type: "structured_varname",
-					},
-				],
-				id: "id",
-				integrationType: {
-					csvUrl: "https://csv.com",
-					type: "csv",
-				},
-				isFirstRowHeader: true,
-				timeOfLastRun: undefined,
-				type: "integration-block",
-				typeMappings: {},
-			},
-			hiddenColumns: [],
-			id: expect.any(String),
-			integration: "csv",
-			name: "name",
-			notebookId: "id",
-			runner: {
-				_id: expect.any(String),
-				_nameToColumnId: {},
-				_types: {},
-				filters: [],
-				name: expect.any(String),
-				options: {
-					importer: {
-						isFirstHeaderRow: true,
-					},
-					runner: {
-						csvUrl: "https://csv.com",
-						type: "csv",
-					},
-				},
-				padId: "id",
-				resourceName: undefined,
+	it.each([
+		[
+			{
 				type: "csv",
+				csvUrl: "https://csv.com",
 			},
-			type: "set",
-			typeMap: {},
-		});
+		],
+		[
+			{
+				type: "mysql",
+				url: "https://mysql.com",
+				query: "",
+			},
+		],
+	] satisfies Array<[IntegrationTypes.IntegrationBlock["integrationType"]]>)(
+		"can edit a $type integration",
+		async (block) => {
+			const tempId = await store
+				.getState()
+				.onStart("id", computer, getDefaultBlock(block));
 
-		expect(computer.getBlockIdResult$.get(tempId)).toMatchObject({
-			id: expect.any(String),
-			result: {
-				type: {
-					columnNames: [],
-					columnTypes: [],
-					delegatesIndexTo: undefined,
-					indexName: expect.any(String),
-					kind: "table",
-					rowCount: undefined,
+			expect(store.getState()).toMatchObject({
+				_tempName: expect.any(String),
+				dataset: {
+					children: [
+						{
+							children: [
+								{
+									text: "name",
+								},
+							],
+							id: "id-2",
+							type: "structured_varname",
+						},
+					],
+					id: "id",
+					integrationType: block,
+					isFirstRowHeader: true,
+					timeOfLastRun: undefined,
+					type: "integration-block",
+					typeMappings: {},
 				},
-				value: [],
-			},
-			type: "computer-result",
-		});
-	});
+				hiddenColumns: [],
+				id: expect.any(String),
+				integration: block.type,
+				name: "name",
+				notebookId: "id",
+				runner: {
+					_id: expect.any(String),
+					_nameToColumnId: {},
+					_types: {},
+					filters: [],
+					name: expect.any(String),
+					options: {
+						importer: expect.anything(),
+						runner: block,
+					},
+					padId: "id",
+					resourceName: undefined,
+					type: expect.stringMatching(new RegExp(block.type, "i")),
+				},
+				type: "set",
+				typeMap: {},
+			});
+
+			expect(computer.getBlockIdResult$.get(tempId)).toMatchObject({
+				id: expect.any(String),
+				result: {
+					type: {
+						columnNames: [],
+						columnTypes: [],
+						delegatesIndexTo: undefined,
+						indexName: expect.any(String),
+						kind: "table",
+						rowCount: undefined,
+					},
+					value: [],
+				},
+				type: "computer-result",
+			});
+		},
+	);
 });
 
 describe("Creating/Saving the integration", () => {
@@ -247,8 +269,8 @@ describe("Creating/Saving the integration", () => {
 						},
 					],
 					integrationType: {
-						csvUrl: "https://someurl.com",
 						type: "csv",
+						csvUrl: "https://someurl.com",
 					},
 					isFirstRowHeader: true,
 					timeOfLastRun: "initial-value",
@@ -262,9 +284,17 @@ describe("Creating/Saving the integration", () => {
 	});
 
 	it("can edit a CSV integration", async () => {
-		store.getState().onStart("id", computer, defaultBlock);
+		store
+			.getState()
+			.onStart(
+				"id",
+				computer,
+				getDefaultBlock({ type: "csv", csvUrl: "https://csv.com" }),
+			);
 
-		const editor = createTestAppliable(defaultBlock);
+		const editor = createTestAppliable(
+			getDefaultBlock({ type: "csv", csvUrl: "https://csv.com" }),
+		);
 		await store.getState().onCreate(editor, identity);
 
 		expect(editor.operations).toMatchObject([
