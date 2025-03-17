@@ -1,9 +1,15 @@
-import { useComputer, useFilteredTabs } from '@decipad/editor-hooks';
+import {
+  useComputer,
+  useFilteredTabs,
+  useNavigateToDefinition,
+} from '@decipad/editor-hooks';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_DATA_VIEW,
   ELEMENT_PLOT,
   ELEMENT_TABLE,
+  ELEMENT_TIME_SERIES,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
   MyElement,
@@ -62,6 +68,7 @@ import {
   Move,
   Show,
   Trash,
+  Table,
   DragHandle as UIDragHandle,
 } from 'libs/ui/src/icons';
 import { BlockDragHandle } from 'libs/ui/src/modules/editor/BlockDragHandle/BlockDragHandle';
@@ -70,11 +77,16 @@ import { Path } from 'slate';
 import copyToClipboard from 'copy-to-clipboard';
 import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import { useToast } from '@decipad/toast';
-import { materializeResult, Result } from '@decipad/remote-computer';
+import {
+  getExprRef,
+  materializeResult,
+  Result,
+} from '@decipad/remote-computer';
 import { exportCsv } from '@decipad/export';
 import { handleExportSVGUsingHtml2Canvas } from './download-chart';
 import { ConnectDragSource } from 'react-dnd';
 import { analytics } from '@decipad/client-events';
+import { useResults } from '../hooks';
 
 const handleButtonStyle = css({
   borderRadius: '6px',
@@ -228,6 +240,57 @@ const DeleteButton = ({ element }: DragHandleProps) => {
     return <DeleteButtonWithDeps element={element} onDelete={onDelete} />;
   } else {
     return <BasicDeleteButton onDelete={onDelete} />;
+  }
+};
+
+const GoToDefinitionButton = ({ element }: DragHandleProps) => {
+  const allResults = useResults({ enabled: true });
+  const setEditingVariable = useNotebookWithIdState(
+    (s) => s.setEditingVariable
+  );
+  const sourceVarId: string | undefined = (() => {
+    if (element.type === ELEMENT_PLOT) {
+      const result = allResults.find(
+        (r) => getExprRef(r.blockId ?? '') === element.sourceVarName
+      );
+      return result?.id;
+    }
+
+    if (
+      element.type === ELEMENT_DATA_VIEW ||
+      element.type === ELEMENT_TIME_SERIES
+    ) {
+      return element.varName;
+    }
+
+    return undefined;
+  })();
+
+  const navigateToDefinition = useNavigateToDefinition(sourceVarId);
+
+  const handleGoToDefinition = () => {
+    if (!sourceVarId) return;
+
+    if (navigateToDefinition) {
+      navigateToDefinition();
+    } else {
+      setEditingVariable(sourceVarId);
+    }
+  };
+
+  if (
+    (element.type === ELEMENT_PLOT ||
+      element.type === ELEMENT_DATA_VIEW ||
+      element.type === ELEMENT_TIME_SERIES) &&
+    sourceVarId
+  ) {
+    return (
+      <MenuItem icon={<Table />} onSelect={handleGoToDefinition}>
+        {navigateToDefinition ? 'Go to definition' : 'Edit definition'}
+      </MenuItem>
+    );
+  } else {
+    return null;
   }
 };
 
@@ -562,6 +625,7 @@ export const DragHandle = ({ element, dragSource }: DragHandleProps) => {
       onChangeMenuOpen={setIsOpen}
       dragSource={dragSource}
     >
+      <GoToDefinitionButton element={element} />
       <ShowHideButton element={element} />
       <DuplicateButton element={element} />
       <CopyHrefButton element={element} />

@@ -78,6 +78,13 @@ const containerStyles = css({
   `,
 });
 
+const dropdownFieldLabelWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  justifyContent: 'space-between',
+});
+
 interface DropdownFieldProps {
   readonly label?: ReactNode;
   readonly icon?: ReactNode;
@@ -130,18 +137,32 @@ export const DropdownField = ({
   );
 };
 
+interface DropdownFieldLabelButtonProps {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
 export interface DropdownFieldLabelProps {
   readonly id: string;
   readonly children: ReactNode;
+  readonly button?: DropdownFieldLabelButtonProps;
 }
 
 export const DropdownFieldLabel = ({
   id,
   children,
+  button,
 }: DropdownFieldLabelProps) => (
-  <label htmlFor={id} css={[inputLabel, { display: 'block' }]}>
-    {children}
-  </label>
+  <div css={dropdownFieldLabelWrapperStyles}>
+    <label htmlFor={id} css={[inputLabel, { display: 'block' }]}>
+      {children}
+    </label>
+    {button && (
+      <button css={inputLabel} onClick={button.onClick}>
+        {button.label} &rarr;
+      </button>
+    )}
+  </div>
 );
 
 export interface DropdownFieldTriggerProps {

@@ -3,13 +3,21 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { useTabs } from './useTabs';
 
-export const useNavigateToDefinition = () => {
-  const controller = useEditorController();
-  const routeParams = useRouteParams(notebooks({}).notebook);
+type useNavigateToDefinitionType = (
+  defBlockId: string | null | undefined
+) => (() => void) | undefined;
+
+export const useNavigateToDefinition: useNavigateToDefinitionType = (
+  defBlockId
+) => {
+  const notebookNav = notebooks({}).notebook;
+  const routeParams = useRouteParams(notebookNav);
   const navigate = useNavigate();
   const tabs = useTabs(false);
 
-  return (defBlockId: string | null | undefined) => {
+  try {
+    const controller = useEditorController();
+
     if (!defBlockId) return;
 
     const entry = controller.getEntryFromId(defBlockId);
@@ -18,11 +26,15 @@ export const useNavigateToDefinition = () => {
 
     if (!tabId) return;
 
-    const notebookNav = notebooks({}).notebook;
     const url = `${
       notebookNav({ ...routeParams, tab: tabId }).$
     }#${defBlockId}`;
 
-    navigate(url);
-  };
+    return () => {
+      navigate(url);
+    };
+  } catch (error) {
+    console.error(error);
+    return undefined;
+  }
 };
