@@ -67,10 +67,7 @@ post /api/ai/names/:padid
 post /api/feature/feedback
 
 # Image endpoints
-any /api/image/generate
-any /api/image/gif
-any /api/image/stock
-any /api/image/unsplash/tracking
+any /api/image/*
 
 # Server-side rendering
 # get /n/:notebookid
