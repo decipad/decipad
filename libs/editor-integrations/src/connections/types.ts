@@ -3,7 +3,7 @@ import type {
 	IntegrationTypes,
 } from "@decipad/editor-types";
 import { Dataset, TExecution } from "@decipad/interfaces";
-import { CSVRunner, SQLRunner } from "@decipad/notebook-tabs";
+import { CSVRunner, GSheetRunner, SQLRunner } from "@decipad/notebook-tabs";
 import { SetIntegrationState } from "../state";
 
 type CommonConnectionsProps = {
@@ -13,7 +13,13 @@ type CommonConnectionsProps = {
 
 type RunnerConnectionProps<T extends SetIntegrationState["integration"]> = {
 	type: T;
-	runner: T extends "mysql" ? SQLRunner : T extends "csv" ? CSVRunner : never;
+	runner: T extends "mysql"
+		? SQLRunner
+		: T extends "csv"
+			? CSVRunner
+			: T extends "gsheets"
+				? GSheetRunner
+				: never;
 };
 
 export type ConnectionProps<T extends SetIntegrationState["integration"]> =
