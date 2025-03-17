@@ -92,6 +92,7 @@ export const SidebarPreviewActions: FC<{
 	onRun: () => void;
 }> = ({ runner, onRun }) => {
 	const [options, setOptions] = useState(runner.options.importer);
+	debugger;
 
 	return (
 		<>

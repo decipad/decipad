@@ -4,6 +4,7 @@ import { useWorkspaceDatasets } from "../hooks";
 import { ActiveDataSetsWrapper } from "./styles";
 import { InlineMenuItem } from "libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem";
 import {
+	ThumbnailCode,
 	ThumbnailCsv,
 	ThumbnailGoogleSheet,
 	ThumbnailNotion,
@@ -11,7 +12,7 @@ import {
 } from "libs/ui/src/icons/thumbnail-icons";
 import { ExternalProvider } from "@decipad/graphql-client";
 
-const getTypeIcon = (provider: ExternalProvider) => {
+const getTypeIcon = (provider: ExternalProvider | "codeconnection") => {
 	switch (provider) {
 		case "csv":
 			return <ThumbnailCsv />;
@@ -21,12 +22,14 @@ const getTypeIcon = (provider: ExternalProvider) => {
 			return <ThumbnailSql />;
 		case "notion":
 			return <ThumbnailNotion />;
+		case "codeconnection":
+			return <ThumbnailCode />;
 		default:
 			return <>idk</>;
 	}
 };
 
-const getTitle = (provider: ExternalProvider): string => {
+const getTitle = (provider: ExternalProvider | "codeconnection"): string => {
 	switch (provider) {
 		case "mysql":
 			return "SQL Connection";
@@ -34,6 +37,8 @@ const getTitle = (provider: ExternalProvider): string => {
 			return "GSheets Connection";
 		case "notion":
 			return "Notion Connection";
+		case "codeconnection":
+			return "Code Connection";
 		default:
 			return "idk this one";
 	}
@@ -89,11 +94,13 @@ const SingleDataSet: FC<SingleDataSetProps> = ({
 type DataSetsProps = {
 	workspaceId: string;
 	onSelectDataset: (_dataset: Dataset) => void;
+	onSelectJavascript: () => void;
 };
 
 export const DataSets: FC<DataSetsProps> = ({
 	workspaceId,
 	onSelectDataset,
+	onSelectJavascript,
 }) => {
 	const [connections, sets] = useWorkspaceDatasets(workspaceId);
 
@@ -118,6 +125,15 @@ export const DataSets: FC<DataSetsProps> = ({
 					/>
 				))}
 			</div>
+
+			<p>Code Connection</p>
+			<InlineMenuItem
+				icon={getTypeIcon("codeconnection")}
+				title="JavaScript"
+				enabled={true}
+				onExecute={onSelectJavascript}
+				description=""
+			/>
 		</ActiveDataSetsWrapper>
 	);
 };

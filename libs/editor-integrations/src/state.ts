@@ -8,6 +8,7 @@ import {
 import { Dataset } from "@decipad/interfaces";
 import {
 	CSVRunner,
+	CodeRunner,
 	EditorController,
 	GSheetRunner,
 	NotionRunner,
@@ -26,7 +27,7 @@ import { Computer } from "@decipad/computer-interfaces";
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
 const isDatasetBlock = (
-	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+	dataset: SetIntegrationState["dataset"],
 ): dataset is IntegrationTypes.IntegrationBlock =>
 	dataset.type === ELEMENT_INTEGRATION;
 
@@ -66,7 +67,9 @@ const getSqlOptions: GetOptionsFn<SQLRunner> = (dataset) => {
 	return { url: dataset.dataset.dataUrl! };
 };
 
-const getOAuthOptions: GetOptionsFn<GSheetRunner> = (dataset) => {
+const getOAuthOptions: GetOptionsFn<GSheetRunner | NotionRunner> = (
+	dataset,
+) => {
 	if (isDatasetBlock(dataset)) {
 		assert(
 			dataset.integrationType.type === "gsheets" ||
@@ -86,20 +89,43 @@ const getOAuthOptions: GetOptionsFn<GSheetRunner> = (dataset) => {
 	};
 };
 
+const getCodeOptions = (
+	dataset:
+		| Dataset
+		| IntegrationTypes.IntegrationBlock
+		| { type: "codeconnection " },
+): ReturnType<GetOptionsFn<CodeRunner>> => {
+	if (dataset.type === ELEMENT_INTEGRATION) {
+		assert(dataset.integrationType.type === "codeconnection");
+
+		return dataset.integrationType;
+	}
+
+	return {
+		code: "",
+	};
+};
+
 const getRunnerOptions = (
 	runnerType: Runner["type"],
-	dataset: Dataset | IntegrationTypes.IntegrationBlock,
+	dataset: SetIntegrationState["dataset"],
 ): Partial<Runner["options"]>["runner"] => {
-	switch (runnerType) {
-		case "csv":
-			return getCsvOptions(dataset);
-		case "mySql":
-			return getSqlOptions(dataset);
-		case "notion":
-		case "gSheets":
-			return getOAuthOptions(dataset);
-		default:
-			throw new Error("Not implemented");
+	if (dataset.type === "codeconnection") {
+		return getCodeOptions(dataset as any);
+	} else {
+		switch (runnerType) {
+			case "csv":
+				return getCsvOptions(dataset);
+			case "mySql":
+				return getSqlOptions(dataset);
+			case "notion":
+			case "gSheets":
+				return getOAuthOptions(dataset);
+			case "code":
+				return getCodeOptions(dataset);
+			default:
+				throw new Error("Not implemented");
+		}
 	}
 };
 
@@ -128,7 +154,10 @@ export type SetIntegrationState = {
 	notebookId: string;
 	computer: Computer;
 
-	dataset: Dataset | IntegrationTypes.IntegrationBlock;
+	dataset:
+		| Dataset
+		| IntegrationTypes.IntegrationBlock
+		| { type: "codeconnection" };
 
 	id: string;
 	name: string;
@@ -167,7 +196,7 @@ type IntegrationCommands = {
 	onStart: (
 		notebookId: string,
 		computer: Computer,
-		dataset: Dataset | IntegrationTypes.IntegrationBlock,
+		dataset: SetIntegrationState["dataset"],
 	) => Promise<string>;
 	onCreate: (
 		editor: Appliable,
@@ -299,12 +328,16 @@ export const createIntegrationStore = () =>
 		},
 
 		onStart(notebookId, computer, dataset) {
+			debugger;
+
 			let id = nanoid();
 			let tempName = getExprRef(id);
 
 			let integrationType: SetIntegrationState["integration"] | undefined;
 
-			if (isDatasetBlock(dataset)) {
+			if (dataset.type === "codeconnection") {
+				integrationType = "codeconnection";
+			} else if (isDatasetBlock(dataset)) {
 				integrationType = dataset.integrationType.type as any;
 			} else {
 				if (isCsv(dataset)) {

@@ -18,7 +18,6 @@ import { TOperation } from "@udecode/plate-common";
 import { identity } from "lodash";
 import { Dataset } from "@decipad/interfaces";
 import { SET_COMPUTE_BACKEND_FOR_TESTS } from "@decipad/compute-backend-js";
-import { assert } from "@decipad/utils";
 
 let store = createIntegrationStore();
 let computer = getComputer();
@@ -63,6 +62,7 @@ beforeEach(() => {
 			json: () => Promise.resolve(),
 			arrayBuffer: () => Promise.resolve(),
 			ok: true,
+			status: 200,
 		}),
 	) as any;
 });
@@ -172,6 +172,12 @@ describe("Starting/Editing the integration", () => {
 					"https://docs.google.com/spreadsheets/d/1ZQmBXhPEFylXQQLGJPT3emscyqKbwTRN09n9Rsd6cL0/edit?gid=0#gid=0",
 			},
 		],
+		[
+			{
+				type: "notion",
+				notionUrl: "https://notion.com",
+			},
+		],
 	] satisfies Array<[IntegrationTypes.IntegrationBlock["integrationType"]]>)(
 		"can edit a $type integration",
 		async (block) => {
@@ -241,27 +247,38 @@ describe("Starting/Editing the integration", () => {
 		},
 	);
 
-	//it.each([
-	//	[
-	//		{
-	//			type: "gsheets",
-	//			spreadsheetUrl:
-	//				"https://docs.google.com/spreadsheets/d/1ZQmBXhPEFylXQQLGJPT3emscyqKbwTRN09n9Rsd6cL0/edit?gid=0#gid=0",
-	//		},
-	//	],
-	//] satisfies Array<[IntegrationTypes.IntegrationBlock["integrationType"]]>)(
-	//	"can use data url for $type",
-	//	async (block) => {
-	//		await store.getState().onStart("id", computer, getDefaultBlock(block));
-	//
-	//		store.getState().onSetDataUrl("https://google.com");
-	//
-	//		const state = store.getState();
-	//		assert(state.type === "set" && state.integration === "gsheets");
-	//
-	//		expect(state.dataUrl).toBe("https://google.com");
-	//	},
-	//);
+	it("can start a code connection", async () => {
+		store.getState().onStart("id", computer, { type: "codeconnection" });
+
+		expect(store.getState()).toMatchObject({
+			_tempName: expect.any(String),
+			dataset: {
+				type: "codeconnection",
+			},
+			hiddenColumns: [],
+			id: expect.any(String),
+			name: "",
+			notebookId: "id",
+			runner: {
+				_id: expect.any(String),
+				_nameToColumnId: {},
+				_types: {},
+				filters: [],
+				name: expect.any(String),
+				options: {
+					importer: expect.anything(),
+					runner: {
+						code: "",
+					},
+				},
+				padId: "id",
+				resourceName: undefined,
+				type: "code",
+			},
+			type: "set",
+			typeMap: {},
+		});
+	});
 });
 
 describe("Creating/Saving the integration", () => {

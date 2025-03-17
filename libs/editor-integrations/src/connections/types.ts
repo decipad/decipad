@@ -4,6 +4,7 @@ import type {
 } from "@decipad/editor-types";
 import { Dataset, TExecution } from "@decipad/interfaces";
 import {
+	CodeRunner,
 	CSVRunner,
 	GSheetRunner,
 	NotionRunner,
@@ -18,7 +19,7 @@ type CommonConnectionsProps = {
 
 type RunnerConnectionProps<T extends SetIntegrationState["integration"]> = {
 	type: T;
-	externalDataId: T extends "gsheets" | "notion" ? string : never;
+	externalDataId: T extends "gsheets" | "notion" ? string : undefined;
 	runner: T extends "mysql"
 		? SQLRunner
 		: T extends "csv"
@@ -27,7 +28,9 @@ type RunnerConnectionProps<T extends SetIntegrationState["integration"]> = {
 				? GSheetRunner
 				: T extends "notion"
 					? NotionRunner
-					: never;
+					: T extends "codeconnection"
+						? CodeRunner
+						: never;
 };
 
 export type ConnectionProps<T extends SetIntegrationState["integration"]> =

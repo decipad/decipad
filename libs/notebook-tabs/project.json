@@ -1,40 +1,40 @@
 {
-  "name": "notebook-tabs",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/notebook-tabs",
-  "projectType": "library",
-  "targets": {
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/notebook-tabs/**/*.ts",
-          "libs/notebook-tabs/**/*.tsx"
-        ],
-        "maxWarnings": 0
-      }
-    },
-    "test": {
-      "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/coverage/libs/notebook-tabs"],
-      "options": {
-        "command": "npx vitest --run --config ../../vitest.base.config.ts",
-        "cwd": "libs/notebook-tabs"
-      }
-    },
-    "typecheck": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "yarn tsc -b libs/notebook-tabs"
-      }
-    },
-    "depcheck": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
-        "cwd": "libs/notebook-tabs"
-      }
-    }
-  },
-  "tags": []
+	"name": "notebook-tabs",
+	"$schema": "../../node_modules/nx/schemas/project-schema.json",
+	"sourceRoot": "libs/notebook-tabs",
+	"projectType": "library",
+	"targets": {
+		"lint": {
+			"executor": "@nx/linter:eslint",
+			"options": {
+				"lintFilePatterns": [
+					"libs/notebook-tabs/**/*.ts",
+					"libs/notebook-tabs/**/*.tsx"
+				],
+				"maxWarnings": 0
+			}
+		},
+		"test": {
+			"executor": "nx:run-commands",
+			"outputs": ["{workspaceRoot}/coverage/libs/notebook-tabs"],
+			"options": {
+				"command": "npx vitest --run --config ../../vitest.base.config.ts",
+				"cwd": "libs/notebook-tabs"
+			}
+		},
+		"typecheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "yarn tsc -b libs/notebook-tabs"
+			}
+		},
+		"depcheck": {
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "../../node_modules/.bin/depcruise --config ../../.dependency-cruiser.js src",
+				"cwd": "libs/notebook-tabs"
+			}
+		}
+	},
+	"tags": []
 }

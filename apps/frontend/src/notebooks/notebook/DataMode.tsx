@@ -244,6 +244,9 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 				onSelectDataset={(dataset) =>
 					integration.onStart(notebookId, computer, dataset)
 				}
+				onSelectJavascript={() =>
+					integration.onStart(notebookId, computer, { type: "codeconnection" })
+				}
 			/>
 		);
 	} else {
@@ -266,8 +269,9 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 				<Connection
 					type={integration.integration}
 					externalDataId={
-						(integration.dataset.dataset as ExternalDataSourceFragmentFragment)
-							.id
+						integration.dataset.type === "data-source"
+							? integration.dataset.dataset.id
+							: undefined
 					}
 					onRun={() => {
 						integration.runner.import(computer);

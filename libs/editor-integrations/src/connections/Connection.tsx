@@ -4,19 +4,22 @@ import { SetIntegrationState } from "../state";
 import { SQLConnection } from "./SQLConnection";
 import { GSheetUrl } from "./GSheetUrl";
 import { NotionConnection } from "./NotionConnection";
+import { CodeConnection } from "./CodeConnection";
 
 export const Connection = <T extends SetIntegrationState["integration"]>(
 	props: ConnectionProps<T>,
 ): ReturnType<FC> => {
-	console.log(props);
 	switch (props.type) {
 		case "mysql":
-			// TODO: why isn't this narrowing?
 			return <SQLConnection {...(props as ConnectionProps<"mysql">)} />;
 		case "gsheets":
 			return <GSheetUrl {...(props as ConnectionProps<"gsheets">)} />;
 		case "notion":
 			return <NotionConnection {...(props as ConnectionProps<"notion">)} />;
+		case "codeconnection":
+			return (
+				<CodeConnection {...(props as ConnectionProps<"codeconnection">)} />
+			);
 		default:
 			return null;
 	}
