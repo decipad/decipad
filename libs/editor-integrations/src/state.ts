@@ -143,18 +143,9 @@ export type IntegrationsState =
 	  }
 	| SetIntegrationState;
 
-// IntegrationTypes.IntegrationTypes["type"];
-type ConcreteIntegrations =
-	| {
-			integration: "csv" | "mysql";
-	  }
-	| {
-			integration: "gsheets";
-
-			// GSheets connection is set before hand. But you can still select
-			// whichever spreadsheet you want.
-			dataUrl: string;
-	  };
+type ConcreteIntegrations = {
+	integration: IntegrationTypes.IntegrationTypes["type"];
+};
 
 export interface Appliable {
 	apply: (op: TOperation) => void;
@@ -180,7 +171,6 @@ type IntegrationCommands = {
 		) => Promise<IntegrationTypes.IntegrationBlock>,
 	) => Promise<void>;
 	onSetName: (name: string) => void;
-	onSetDataUrl: (url: string) => void;
 	onReset: () => void;
 
 	onChangeColumnName: (columnName: string, newName: string) => void;
@@ -207,7 +197,6 @@ export const createIntegrationStore = () =>
 				onStart,
 				onCreate,
 				onSetName,
-				onSetDataUrl,
 				onReset,
 				onChangeColumnName,
 				onChangeColumnType,
@@ -224,7 +213,6 @@ export const createIntegrationStore = () =>
 				onStart,
 				onCreate,
 				onSetName,
-				onSetDataUrl,
 				onReset,
 				onChangeColumnName,
 				onChangeColumnType,
@@ -303,15 +291,6 @@ export const createIntegrationStore = () =>
 
 			// TODO: validation on name.
 			set({ name });
-		},
-
-		onSetDataUrl(dataUrl) {
-			const state = get();
-			assert(state.type === "set");
-			assert(state.integration === "gsheets");
-
-			// TODO: url validation
-			set({ dataUrl });
 		},
 
 		onStart(notebookId, computer, dataset) {

@@ -3,6 +3,7 @@ import type { ConnectionProps } from "./types";
 import { SetIntegrationState } from "../state";
 import { SQLConnection } from "./SQLConnection";
 import { GSheetUrl } from "./GSheetUrl";
+import { NotionConnection } from "./NotionConnection";
 
 export const Connection = <T extends SetIntegrationState["integration"]>(
 	props: ConnectionProps<T>,
@@ -14,6 +15,8 @@ export const Connection = <T extends SetIntegrationState["integration"]>(
 			return <SQLConnection {...(props as ConnectionProps<"mysql">)} />;
 		case "gsheets":
 			return <GSheetUrl {...(props as ConnectionProps<"gsheets">)} />;
+		case "notion":
+			return <NotionConnection {...(props as ConnectionProps<"notion">)} />;
 		default:
 			return null;
 	}

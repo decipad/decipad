@@ -22,7 +22,10 @@ import { FC, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
-import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
+import {
+	ExternalDataSourceFragmentFragment,
+	useGetNotebookMetaQuery,
+} from "@decipad/graphql-client";
 import {
 	Connection,
 	SidebarPreviewActions,
@@ -262,6 +265,10 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 
 				<Connection
 					type={integration.integration}
+					externalDataId={
+						(integration.dataset.dataset as ExternalDataSourceFragmentFragment)
+							.id
+					}
 					onRun={() => {
 						integration.runner.import(computer);
 					}}
