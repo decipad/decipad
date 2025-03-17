@@ -226,13 +226,16 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 	const computer = useComputer();
 	const onBeforeCreate = useOnBeforeCreateIntegration();
 	const controller = useNotebookWithIdState((s) => s.controller);
+	const { notebookId } = useNotebookRoute();
 	assert(controller != null);
 
 	if (integration.type === "unset") {
 		return (
 			<DataSets
 				workspaceId={workspaceId}
-				onSelectDataset={integration.onStart}
+				onSelectDataset={(dataset) =>
+					integration.onStart(notebookId, computer, dataset)
+				}
 			/>
 		);
 	} else {

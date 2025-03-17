@@ -3,12 +3,13 @@ import {
 	DATA_TAB_INDEX,
 	ELEMENT_INTEGRATION,
 	IntegrationTypes,
-	MyNodeEntry,
 	SimpleTableCellType,
 } from "@decipad/editor-types";
 import { Dataset } from "@decipad/interfaces";
 import {
 	CSVRunner,
+	EditorController,
+	GSheetRunner,
 	Runner,
 	SQLRunner,
 	getRunner,
@@ -28,16 +29,16 @@ const isDatasetBlock = (
 ): dataset is IntegrationTypes.IntegrationBlock =>
 	dataset.type === ELEMENT_INTEGRATION;
 
-const isCsv = (
-	dataset: Dataset | IntegrationTypes.IntegrationBlock,
-): dataset is Dataset | IntegrationTypes.IntegrationBlock<"csv"> =>
+const isCsv = (dataset: Dataset | IntegrationTypes.IntegrationBlock) =>
 	isDatasetBlock(dataset)
 		? dataset.integrationType.type === "csv"
 		: dataset.type === "attachment" || dataset.dataset.provider === "csv";
 
-const getCsvOptions = (
+type GetOptionsFn<T extends Runner> = (
 	dataset: Dataset | IntegrationTypes.IntegrationBlock,
-): Partial<CSVRunner["options"]>["runner"] => {
+) => Partial<T["options"]>["runner"];
+
+const getCsvOptions: GetOptionsFn<CSVRunner> = (dataset) => {
 	if (isDatasetBlock(dataset)) {
 		assert(dataset.integrationType.type === "csv");
 
@@ -49,18 +50,36 @@ const getCsvOptions = (
 	}
 };
 
-const getSqlOptions = (
-	dataset: Dataset | IntegrationTypes.IntegrationBlock,
-): Partial<SQLRunner["options"]>["runner"] => {
+const getSqlOptions: GetOptionsFn<SQLRunner> = (dataset) => {
 	if (isDatasetBlock(dataset)) {
 		assert(dataset.integrationType.type === "mysql");
 
 		return dataset.integrationType;
-	} else if (dataset.type === "attachment") {
-		return { url: dataset.dataset.url };
-	} else {
-		return { url: dataset.dataset.dataUrl! };
 	}
+
+	assert(
+		dataset.type === "data-source",
+		"unreachable. MySQL should never be an attachment",
+	);
+
+	return { url: dataset.dataset.dataUrl! };
+};
+
+const getGsheetOptions: GetOptionsFn<GSheetRunner> = (dataset) => {
+	if (isDatasetBlock(dataset)) {
+		assert(dataset.integrationType.type === "gsheets");
+
+		return dataset.integrationType;
+	}
+
+	assert(
+		dataset.type === "data-source",
+		"unreachable. GSheets should never be an attachment",
+	);
+
+	return {
+		externalDataId: dataset.dataset.id,
+	};
 };
 
 const getRunnerOptions = (
@@ -72,6 +91,8 @@ const getRunnerOptions = (
 			return getCsvOptions(dataset);
 		case "mySql":
 			return getSqlOptions(dataset);
+		case "gSheets":
+			return getGsheetOptions(dataset);
 		default:
 			throw new Error("Not implemented");
 	}
@@ -122,13 +143,22 @@ export type IntegrationsState =
 	  }
 	| SetIntegrationState;
 
-type ConcreteIntegrations = {
-	integration: "csv" | "mysql";
-};
+// IntegrationTypes.IntegrationTypes["type"];
+type ConcreteIntegrations =
+	| {
+			integration: "csv" | "mysql";
+	  }
+	| {
+			integration: "gsheets";
+
+			// GSheets connection is set before hand. But you can still select
+			// whichever spreadsheet you want.
+			dataUrl: string;
+	  };
 
 export interface Appliable {
 	apply: (op: TOperation) => void;
-	getEntryFromId: (id: string) => MyNodeEntry;
+	getEntryFromId: EditorController["getEntryFromId"];
 }
 
 export class EmptyNameException extends Error {
@@ -150,6 +180,7 @@ type IntegrationCommands = {
 		) => Promise<IntegrationTypes.IntegrationBlock>,
 	) => Promise<void>;
 	onSetName: (name: string) => void;
+	onSetDataUrl: (url: string) => void;
 	onReset: () => void;
 
 	onChangeColumnName: (columnName: string, newName: string) => void;
@@ -176,6 +207,7 @@ export const createIntegrationStore = () =>
 				onStart,
 				onCreate,
 				onSetName,
+				onSetDataUrl,
 				onReset,
 				onChangeColumnName,
 				onChangeColumnType,
@@ -192,6 +224,7 @@ export const createIntegrationStore = () =>
 				onStart,
 				onCreate,
 				onSetName,
+				onSetDataUrl,
 				onReset,
 				onChangeColumnName,
 				onChangeColumnType,
@@ -272,19 +305,37 @@ export const createIntegrationStore = () =>
 			set({ name });
 		},
 
+		onSetDataUrl(dataUrl) {
+			const state = get();
+			assert(state.type === "set");
+			assert(state.integration === "gsheets");
+
+			// TODO: url validation
+			set({ dataUrl });
+		},
+
 		onStart(notebookId, computer, dataset) {
 			let id = nanoid();
 			let tempName = getExprRef(id);
 
-			// TODO: this is bad.
-			let integrationType: "csv" | "mysql" = "csv";
+			let integrationType: SetIntegrationState["integration"] | undefined;
+
+			debugger;
 			if (isDatasetBlock(dataset)) {
-				integrationType = dataset.integrationType.type as "csv" | "mysql";
+				integrationType = dataset.integrationType.type as any;
 			} else {
 				if (isCsv(dataset)) {
 					integrationType = "csv";
 				} else {
-					integrationType = "mysql";
+					assert(
+						dataset.type === "data-source",
+						"Only CSV should be attachments.",
+					);
+
+					// TODO: should parse instead of using `as` here.
+
+					integrationType = dataset.dataset
+						.provider as SetIntegrationState["integration"];
 				}
 			}
 
@@ -294,14 +345,14 @@ export const createIntegrationStore = () =>
 				computer,
 				notebookId,
 				types: {},
-				integrationType,
+				integrationType: integrationType!,
 				filters: [],
 				integration: undefined,
 			});
 
 			set({
 				type: "set",
-				integration: integrationType,
+				integration: integrationType as any,
 				dataset,
 
 				notebookId,

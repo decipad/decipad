@@ -3,13 +3,18 @@ import { FC } from "react";
 import { useWorkspaceDatasets } from "../hooks";
 import { ActiveDataSetsWrapper } from "./styles";
 import { InlineMenuItem } from "libs/ui/src/modules/editor/InlineMenuItem/InlineMenuItem";
-import { ThumbnailCsv } from "libs/ui/src/icons/thumbnail-icons";
+import {
+	ThumbnailCsv,
+	ThumbnailGoogleSheet,
+} from "libs/ui/src/icons/thumbnail-icons";
 import { ExternalProvider } from "@decipad/graphql-client";
 
 const getTypeIcon = (provider: ExternalProvider) => {
 	switch (provider) {
 		case "csv":
 			return <ThumbnailCsv />;
+		case "gsheets":
+			return <ThumbnailGoogleSheet />;
 		case "mysql":
 			return <>sql</>;
 		default:
@@ -17,9 +22,37 @@ const getTypeIcon = (provider: ExternalProvider) => {
 	}
 };
 
+const getTitle = (provider: ExternalProvider): string => {
+	switch (provider) {
+		case "mysql":
+			return "SQL Connection";
+		case "gsheets":
+			return "GSheets Connection";
+		default:
+			return "idk this one";
+	}
+};
+
 type SingleDataSetProps = {
 	dataset: Dataset;
 	onSelectDataset: () => void;
+};
+
+const DataSourceItem: FC<
+	SingleDataSetProps & { dataset: Extract<Dataset, { type: "data-source" }> }
+> = ({ dataset, onSelectDataset }) => {
+	return (
+		<InlineMenuItem
+			key={dataset.dataset.id}
+			icon={getTypeIcon(dataset.dataset.provider)}
+			title={
+				dataset.dataset.dataSourceName ?? getTitle(dataset.dataset.provider)
+			}
+			enabled={true}
+			onExecute={onSelectDataset}
+			description=""
+		/>
+	);
 };
 
 const SingleDataSet: FC<SingleDataSetProps> = ({
@@ -42,14 +75,7 @@ const SingleDataSet: FC<SingleDataSetProps> = ({
 			);
 		case "data-source":
 			return (
-				<InlineMenuItem
-					key={dataset.dataset.id}
-					icon={getTypeIcon("mysql")}
-					title={dataset.dataset.dataSourceName ?? "SQL Connection"}
-					enabled={true}
-					onExecute={onSelectDataset}
-					description=""
-				/>
+				<DataSourceItem dataset={dataset} onSelectDataset={onSelectDataset} />
 			);
 	}
 };
