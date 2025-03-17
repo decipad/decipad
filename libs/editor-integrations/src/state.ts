@@ -378,14 +378,16 @@ export const createIntegrationStore = () =>
 				computer,
 				notebookId,
 				types: {},
-				integrationType: integrationType!,
+				integrationType:
+					integrationType === "postgresql" ? "mysql" : integrationType!, //pls change me :(
 				filters: [],
 				integration: undefined,
 			});
 
 			set({
 				type: "set",
-				integration: integrationType as any,
+				integration:
+					integrationType === "postgresql" ? "mysql" : integrationType!, // pls also change me
 				dataset,
 
 				notebookId,
