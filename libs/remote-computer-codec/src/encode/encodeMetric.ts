@@ -12,6 +12,7 @@ export const encodeMetric = async (
   if (type.kind !== 'metric') {
     throw new TypeError('Metric: Expected metric type');
   }
+  // we piggyback on the table encoder for now
   return encodeTable(
     {
       type: {

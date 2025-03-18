@@ -26,7 +26,7 @@ export const metricOperators: Record<string, BuiltinSpec> = {
             t.columnTypes[0].isDate(),
             t.columnTypes[1].isScalar('number')
           )
-        ).mapType((t) => metric(getDefined(t.date), t));
+        ).mapType((t2) => metric(getDefined(t.columnTypes?.[0].date), t2));
       });
     },
     fnValuesNoAutomap: async ([value1, value2]) => {

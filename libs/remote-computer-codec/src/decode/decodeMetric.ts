@@ -13,6 +13,7 @@ export const decodeMetric: RecursiveDecoder = async (
     throw new TypeError('Metric: Expected metric type');
   }
 
+  // we piggyback on the table encoder for now
   return decodeTable(
     {
       kind: 'table',
