@@ -15,7 +15,7 @@ export class Metric implements Value.Value {
   }
 
   async getData(): Promise<OneResult> {
-    return Promise.all([this.dates.getData(), this.values.getData()]);
+    return [await this.dates.getData(), await this.values.getData()];
   }
 }
 

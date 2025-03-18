@@ -1,4 +1,7 @@
-import type { SerializedType } from '@decipad/language-interfaces';
+import type {
+  SerializedType,
+  SerializedTypes,
+} from '@decipad/language-interfaces';
 import { getDefined } from '@decipad/utils';
 import {
   Type,
@@ -129,6 +132,18 @@ export function serializeType(type: Type | SerializedType): SerializedType {
       return {
         kind: 'trend',
         trendOf: serializeType(type.trendOf),
+      };
+    }
+    if (type.metricness) {
+      return {
+        kind: 'metric',
+        granularity: getDefined(
+          type.metricGranularity,
+          'metric should have a granularity'
+        ),
+        valueType: serializeType(
+          getDefined(type.metricValueType, 'metric should have a value type')
+        ) as SerializedTypes.Number,
       };
     }
     if (type.errorCause) {

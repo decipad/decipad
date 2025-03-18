@@ -1,5 +1,6 @@
-import { Result, SerializedTypes } from '@decipad/language-interfaces';
+import { SerializedType } from '@decipad/language-interfaces';
 import type { RecursiveDecoder } from './types';
+import { decodeTable } from './decodeTable';
 
 export const decodeMetric: RecursiveDecoder = async (
   type,
@@ -7,22 +8,24 @@ export const decodeMetric: RecursiveDecoder = async (
   _offset,
   decoders
 ) => {
-  let offset = _offset;
+  const offset = _offset;
   if (type.kind !== 'metric') {
     throw new TypeError('Metric: Expected metric type');
   }
 
-  const types = [
-    { kind: 'date', date: type.granularity } satisfies SerializedTypes.Date,
-    type.valueType,
-  ];
-  const values: Result.OneResult[] = [];
-  for (const subType of types) {
-    const decoder = decoders[subType.kind];
-    // eslint-disable-next-line no-await-in-loop
-    const [value, newOffset] = await decoder(subType, buffer, offset, decoders);
-    values.push(value);
-    offset = newOffset;
-  }
-  return [values, offset];
+  return decodeTable(
+    {
+      kind: 'table',
+      indexName: null,
+      delegatesIndexTo: null,
+      columnTypes: [
+        { kind: 'date', date: type.granularity } satisfies SerializedType,
+        type.valueType,
+      ],
+      columnNames: ['date', 'value'],
+    },
+    buffer,
+    offset,
+    decoders
+  );
 };
