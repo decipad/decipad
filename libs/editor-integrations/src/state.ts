@@ -224,18 +224,21 @@ type IntegrationCommands = {
 	onSetName: (name: string) => void;
 	onReset: () => void;
 
-	onChangeColumnName: (columnName: string, newName: string) => void;
+	onChangeColumnName: (columnName: string, newName: string) => Promise<string>;
 	onChangeColumnType: (
 		columnName: string,
 		type: SimpleTableCellType | undefined,
-	) => void;
-	onChangeColumnHidden: (columnName: string, isHidden: boolean) => void;
+	) => Promise<string>;
+	onChangeColumnHidden: (
+		columnName: string,
+		isHidden: boolean,
+	) => Promise<string>;
 
 	_onTypeObjectChange: <T extends keyof DefinedTypeObject>(
 		columnName: string,
 		key: T,
 		value: DefinedTypeObject[T],
-	) => void;
+	) => Promise<string>;
 };
 
 // TODO: migrate this over to `useNotebookState`;
@@ -309,19 +312,23 @@ export const createIntegrationStore = () =>
 
 			// TODO: the running here should be up to each specific function.
 			// You probably don't need to reimport for each little thing.
-			state.runner.import(state.computer);
+			return state.runner.import(state.computer);
 		},
 
 		onChangeColumnName(columnName, newName) {
-			get()._onTypeObjectChange(columnName, "desiredName", newName);
+			return get()._onTypeObjectChange(columnName, "desiredName", newName);
 		},
 
 		onChangeColumnType(columnName, columnType) {
-			get()._onTypeObjectChange(columnName, "type", columnType);
+			return get()._onTypeObjectChange(columnName, "type", columnType);
 		},
 
 		onChangeColumnHidden(columnName, isHidden) {
-			get()._onTypeObjectChange(columnName, "isHidden", isHidden);
+			const returnPromise = get()._onTypeObjectChange(
+				columnName,
+				"isHidden",
+				isHidden,
+			);
 
 			const state = get();
 			assert(state.type === "set");
@@ -334,6 +341,8 @@ export const createIntegrationStore = () =>
 			}
 
 			set({ hiddenColumns: Array.from(hiddenColumnsSet.values()) });
+
+			return returnPromise;
 		},
 
 		onSetName(name) {
