@@ -24,6 +24,7 @@ export type ResultColumn = ResultGenerator;
 export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
+export type ResultMetric = [ResultColumn, ResultColumn];
 export type ResultTree = Value.Tree;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
@@ -59,6 +60,7 @@ export type OneResult =
   | ResultMaterializedColumn
   | ResultRow
   | ResultTable
+  | ResultMetric
   | ResultTree
   | ResultMaterializedTable
   | ResultUnknown
@@ -93,6 +95,8 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultMaterializedColumn
     : T extends 'table'
     ? ResultTable
+    : T extends 'metric'
+    ? ResultMetric
     : T extends 'materialized-table'
     ? ResultMaterializedTable
     : T extends 'row'

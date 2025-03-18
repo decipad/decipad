@@ -15,6 +15,7 @@ import {
   impossible,
   row,
   trend,
+  metric,
 } from './Type';
 import { InferError } from '../InferError';
 
@@ -182,6 +183,8 @@ export function deserializeType(type: Type | SerializedType): Type {
             type.indexedBy,
             type.atParentIndex
           );
+        case 'metric':
+          return metric(type.granularity, deserializeType(type.valueType));
         case 'materialized-table':
         case 'table': {
           const { columnTypes, columnNames, delegatesIndexTo } = type;
