@@ -344,6 +344,11 @@ datalakes
   createdAt Number
   state String
 
+datasets
+  id *String # workspace_id
+  seq **String # dataset id
+  
+  
 @tables-indexes
 workspacesubscriptions
   workspace_id *String

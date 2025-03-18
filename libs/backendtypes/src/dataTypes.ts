@@ -736,6 +736,25 @@ export interface DatalakeRecord extends TableRecordBase {
   connections?: DataLakeDataConnection[];
 }
 
+export interface DatasetRecordBase extends TableRecordBase {
+  id: ID; // workspace_id
+  seq: string; // dataset id
+  query?: string;
+}
+
+export interface DatasetRecordForDatalake extends DatasetRecordBase {
+  datalake: true;
+}
+
+export interface DatasetRecordForExternalDataSource extends DatasetRecordBase {
+  datalake: false;
+  external_data_source_id: string;
+}
+
+export type DatasetRecord =
+  | DatasetRecordForDatalake
+  | DatasetRecordForExternalDataSource;
+
 type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
 type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
 
@@ -818,6 +837,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  datasets: DataTable<DatasetRecord>;
 }
 
 export type ConcreteRecord =
@@ -844,7 +864,8 @@ export type ConcreteRecord =
   | SecretRecord
   | WorkspaceSubscriptionRecord
   | ResourceUsageRecord
-  | DatalakeRecord;
+  | DatalakeRecord
+  | DatasetRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
