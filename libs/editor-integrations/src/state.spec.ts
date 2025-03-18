@@ -395,4 +395,79 @@ describe("Creating & saving the integration (after starting/creating)", () => {
 			},
 		]);
 	});
+
+	it("edits type map correctly", async () => {
+		const firstColumnId = "col-1";
+		const firstColumnName = "col-1-name";
+
+		testComputeBackendSingleton.setReturnColumns([
+			{
+				id: firstColumnId,
+				name: firstColumnName,
+				free: noop,
+				column_type: Kind.Number,
+			},
+		]);
+
+		await store.getState().onStart("id", computer, defaultDataset);
+		await store
+			.getState()
+			.onChangeColumnType(firstColumnName, { kind: "string" });
+		store.getState().onSetName("name");
+
+		let editor = createTestAppliable();
+		await store.getState().onCreate(editor, identity);
+
+		const block = editor.operations[0]
+			.node as IntegrationTypes.IntegrationBlock;
+
+		await store.getState().onStart("id", computer, block);
+
+		await store
+			.getState()
+			.onChangeColumnType(firstColumnName, { kind: "number" });
+
+		editor = createTestAppliable(block);
+
+		await store.getState().onCreate(editor, identity);
+
+		expect(editor.operations[0]).toMatchObject({
+			newProperties: {
+				integrationType: {
+					csvUrl: "https://someurl.com",
+					type: "csv",
+				},
+				isFirstRowHeader: true,
+				timeOfLastRun: null,
+				type: "integration-block",
+				typeMappings: {
+					"col-1-name": {
+						isHidden: false,
+						type: {
+							kind: "number",
+							unit: null,
+						},
+					},
+				},
+			},
+			path: [0],
+			properties: {
+				integrationType: {
+					csvUrl: "https://someurl.com",
+					type: "csv",
+				},
+				isFirstRowHeader: true,
+				timeOfLastRun: "initial-value",
+				type: "integration-block",
+				typeMappings: {
+					"col-1-name": {
+						type: {
+							kind: "string",
+						},
+					},
+				},
+			},
+			type: "set_node",
+		});
+	});
 });
