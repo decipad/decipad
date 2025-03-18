@@ -48,7 +48,8 @@ export type OneMaterializedResult =
   | ResultMaterializedTable
   | ResultUnknown
   | ResultFunction
-  | ResultTrend;
+  | ResultTrend
+  | ResultMetric;
 
 export type OneResult =
   | ResultNumber
@@ -65,7 +66,8 @@ export type OneResult =
   | ResultMaterializedTable
   | ResultUnknown
   | ResultFunction
-  | ResultTrend;
+  | ResultTrend
+  | ResultMetric;
 
 export interface ResultMetadataColumn {
   labels?: Promise<Array<Array<string>>> | undefined;
