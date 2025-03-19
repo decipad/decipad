@@ -272,7 +272,12 @@ const StartedIntegration: FC = () => {
 					hiddenColumns={integration.hiddenColumns}
 					formulaColumns={[]}
 					onDeleteFormula={noop}
-					onChangeFormulaName={noop}
+					onChangeFormulaName={(i, varName) =>
+						integration.formulaEditor.setNodes<TableColumnFormulaElement>(
+							{ varName },
+							{ at: [i] },
+						)
+					}
 					onChangeColumnName={integration.onChangeColumnName}
 					onChangeColumnType={integration.onChangeColumnType}
 					onChangeHideColumn={integration.onChangeColumnHidden}

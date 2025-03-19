@@ -18,6 +18,8 @@ import {
 	Runner,
 	SQLRunner,
 	getRunner,
+	pushFormulas,
+	pushIntegrationFormulas,
 } from "@decipad/notebook-tabs";
 import { assert, dequal } from "@decipad/utils";
 import {
@@ -27,7 +29,7 @@ import {
 	PlateEditor,
 	TOperation,
 } from "@udecode/plate-common";
-import { omit } from "lodash";
+import { debounce, omit } from "lodash";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
 import { getNewIntegration } from "./utils";
@@ -403,7 +405,15 @@ export const createIntegrationStore = () =>
 			} else if (isDatasetBlock(dataset)) {
 				integrationType = dataset.integrationType.type as any;
 
-				formulaEditor.insertNodes(dataset.children.slice(1));
+				const children = dataset.children.slice(
+					1,
+				) as Array<TableColumnFormulaElement>;
+
+				const diffIdChildren = children.map((c) => ({ ...c, id: nanoid() }));
+
+				debugger;
+
+				formulaEditor.insertNodes(diffIdChildren);
 			} else {
 				if (isCsv(dataset as Dataset)) {
 					integrationType = "csv";
@@ -453,8 +463,22 @@ export const createIntegrationStore = () =>
 				formulaEditor,
 			} satisfies Extract<IntegrationsState, { type: "set" }>);
 
+			const { apply } = formulaEditor;
+
+			const debouncedImport = debounce(() => {
+				debugger;
+				pushFormulas(computer, tempName, formulaEditor.children);
+			}, 500);
+
+			formulaEditor.apply = (op) => {
+				apply(op);
+				// debouncedImport();
+			};
+
 			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
-			return runner.import(computer);
+			return runner.import(computer).then(() => {
+				pushFormulas(computer, tempName, formulaEditor.children);
+			});
 		},
 
 		/**
