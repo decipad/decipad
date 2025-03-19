@@ -539,4 +539,131 @@ describe("Creating & saving the integration (after starting/creating)", () => {
 			},
 		]);
 	});
+
+	it("can edit formulas in existing integrations", async () => {
+		const block: IntegrationTypes.IntegrationBlock = {
+			children: [
+				{
+					children: [
+						{
+							text: "name",
+						},
+					],
+					id: "var-name",
+					type: "structured_varname",
+				},
+				{
+					id: "id",
+					varName: "formula",
+					columnId: "",
+					type: ELEMENT_TABLE_COLUMN_FORMULA,
+					children: [{ text: "" }],
+				},
+			],
+			integrationType: {
+				csvUrl: "https://someurl.com",
+				type: "csv",
+			},
+			isFirstRowHeader: true,
+			timeOfLastRun: "initial-value",
+			type: "integration-block",
+			typeMappings: {},
+			id: "integration",
+		};
+
+		await store.getState().onStart("id", computer, block);
+
+		const state = store.getState();
+		assert(state.type === "set");
+
+		expect(state.formulaEditor.children).toMatchInlineSnapshot(`
+			[
+			  {
+			    "children": [
+			      {
+			        "text": "",
+			      },
+			    ],
+			    "columnId": "",
+			    "id": "id",
+			    "type": "table-column-formula",
+			    "varName": "formula",
+			  },
+			]
+		`);
+
+		state.formulaEditor.insertText("formula", { at: [0, 0] });
+
+		const editor = createTestAppliable(block);
+		await store.getState().onCreate(editor, identity);
+
+		expect(editor.operations).toMatchInlineSnapshot(`
+			[
+			  {
+			    "newProperties": {
+			      "id": "integration",
+			      "integrationType": {
+			        "csvUrl": "https://someurl.com",
+			        "type": "csv",
+			      },
+			      "isFirstRowHeader": true,
+			      "timeOfLastRun": null,
+			      "type": "integration-block",
+			      "typeMappings": {},
+			    },
+			    "path": [
+			      0,
+			    ],
+			    "properties": {
+			      "id": "integration",
+			      "integrationType": {
+			        "csvUrl": "https://someurl.com",
+			        "type": "csv",
+			      },
+			      "isFirstRowHeader": true,
+			      "timeOfLastRun": "initial-value",
+			      "type": "integration-block",
+			      "typeMappings": {},
+			    },
+			    "type": "set_node",
+			  },
+			  {
+			    "node": {
+			      "children": [
+			        {
+			          "text": "",
+			        },
+			      ],
+			      "columnId": "",
+			      "id": "id",
+			      "type": "table-column-formula",
+			      "varName": "formula",
+			    },
+			    "path": [
+			      0,
+			      1,
+			    ],
+			    "type": "remove_node",
+			  },
+			  {
+			    "node": {
+			      "children": [
+			        {
+			          "text": "formula",
+			        },
+			      ],
+			      "columnId": "",
+			      "id": "id",
+			      "type": "table-column-formula",
+			      "varName": "formula",
+			    },
+			    "path": [
+			      0,
+			      1,
+			    ],
+			    "type": "insert_node",
+			  },
+			]
+		`);
+	});
 });

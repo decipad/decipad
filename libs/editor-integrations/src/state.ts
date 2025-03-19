@@ -19,7 +19,7 @@ import {
 	SQLRunner,
 	getRunner,
 } from "@decipad/notebook-tabs";
-import { assert } from "@decipad/utils";
+import { assert, dequal } from "@decipad/utils";
 import {
 	createPlateEditor,
 	getNodeString,
@@ -391,17 +391,19 @@ export const createIntegrationStore = () =>
 		},
 
 		onStart(notebookId, computer, dataset) {
-			debugger;
-
 			let id = nanoid();
 			let tempName = getExprRef(id);
 
 			let integrationType: SetIntegrationState["integration"] | undefined;
 
+			const formulaEditor = createFormulaEditor(computer);
+
 			if (dataset.type === "codeconnection" || dataset.type === "datalake") {
 				integrationType = dataset.type;
 			} else if (isDatasetBlock(dataset)) {
 				integrationType = dataset.integrationType.type as any;
+
+				formulaEditor.insertNodes(dataset.children.slice(1));
 			} else {
 				if (isCsv(dataset as Dataset)) {
 					integrationType = "csv";
@@ -448,7 +450,7 @@ export const createIntegrationStore = () =>
 				hiddenColumns: [],
 
 				_tempName: tempName,
-				formulaEditor: createFormulaEditor(computer),
+				formulaEditor,
 			} satisfies Extract<IntegrationsState, { type: "set" }>);
 
 			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
@@ -498,6 +500,27 @@ export const createIntegrationStore = () =>
 						timeOfLastRun: null,
 					} satisfies Omit<IntegrationTypes.IntegrationBlock, "children">,
 				});
+
+				if (!dequal(state.formulaEditor.children, node.children.slice(1))) {
+					const operations: Array<TOperation> = [];
+					for (let i = 0; i < node.children.slice(1).length; i++) {
+						operations.push({
+							type: "remove_node",
+							path: [...path, 1],
+							node: node.children[i + 1],
+						});
+					}
+
+					for (let i = 0; i < state.formulaEditor.children.length; i++) {
+						operations.push({
+							type: "insert_node",
+							path: [...path, 1],
+							node: state.formulaEditor.children[i],
+						});
+					}
+
+					operations.forEach(controller.apply.bind(controller));
+				}
 
 				// TODO Add analytics;
 			} else {
