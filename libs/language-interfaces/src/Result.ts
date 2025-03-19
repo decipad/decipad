@@ -24,7 +24,10 @@ export type ResultColumn = ResultGenerator;
 export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
-export type ResultMetric = [ResultColumn, ResultColumn];
+export type ResultMetric = [
+  ResultColumn | ResultMaterializedColumn,
+  ResultColumn | ResultMaterializedColumn
+];
 export type ResultTree = Value.Tree;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
