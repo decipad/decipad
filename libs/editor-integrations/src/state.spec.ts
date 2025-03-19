@@ -6,13 +6,16 @@ import {
 	afterEach,
 	describe,
 	beforeAll,
+	assert,
 } from "vitest";
 import { Appliable, createIntegrationStore, EmptyNameException } from "./state";
 import { getComputer } from "@decipad/computer";
 import {
 	ELEMENT_INTEGRATION,
 	ELEMENT_STRUCTURED_VARNAME,
+	ELEMENT_TABLE_COLUMN_FORMULA,
 	IntegrationTypes,
+	TableColumnFormulaElement,
 } from "@decipad/editor-types";
 import { TOperation } from "@udecode/plate-common";
 import { identity } from "lodash";
@@ -469,5 +472,71 @@ describe("Creating & saving the integration (after starting/creating)", () => {
 			},
 			type: "set_node",
 		});
+	});
+
+	it("allows user to add formulas", async () => {
+		const firstColumnId = "col-1";
+		const firstColumnName = "col-1-name";
+
+		testComputeBackendSingleton.setReturnColumns([
+			{
+				id: firstColumnId,
+				name: firstColumnName,
+				free: noop,
+				column_type: Kind.Number,
+			},
+		]);
+
+		await store.getState().onStart("id", computer, defaultDataset);
+
+		const state = store.getState();
+		assert(state.type === "set");
+
+		state.onSetName("name");
+
+		state.formulaEditor.insertNode({
+			id: "id",
+			varName: "formula",
+			columnId: "",
+			type: ELEMENT_TABLE_COLUMN_FORMULA,
+			children: [{ text: "" }],
+		} satisfies TableColumnFormulaElement);
+
+		const editor = createTestAppliable();
+		await store.getState().onCreate(editor, identity);
+
+		expect(editor.operations).toMatchObject([
+			{
+				node: {
+					children: [
+						{
+							children: [
+								{
+									text: "name",
+								},
+							],
+							type: "structured_varname",
+						},
+						{
+							id: "id",
+							varName: "formula",
+							columnId: "",
+							type: ELEMENT_TABLE_COLUMN_FORMULA,
+							children: [{ text: "" }],
+						},
+					],
+					integrationType: {
+						csvUrl: "https://someurl.com",
+						type: "csv",
+					},
+					isFirstRowHeader: true,
+					timeOfLastRun: "initial-value",
+					type: "integration-block",
+					typeMappings: {},
+				},
+				path: [1, 0],
+				type: "insert_node",
+			},
+		]);
 	});
 });

@@ -2,8 +2,10 @@ import { getExprRef } from "@decipad/computer";
 import {
 	DATA_TAB_INDEX,
 	ELEMENT_INTEGRATION,
+	ELEMENT_TABLE_COLUMN_FORMULA,
 	IntegrationTypes,
 	SimpleTableCellType,
+	TableColumnFormulaElement,
 } from "@decipad/editor-types";
 import { Dataset } from "@decipad/interfaces";
 import {
@@ -18,12 +20,24 @@ import {
 	getRunner,
 } from "@decipad/notebook-tabs";
 import { assert } from "@decipad/utils";
-import { getNodeString, isElement, TOperation } from "@udecode/plate-common";
+import {
+	createPlateEditor,
+	getNodeString,
+	isElement,
+	PlateEditor,
+	TOperation,
+} from "@udecode/plate-common";
 import { omit } from "lodash";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
 import { getNewIntegration } from "./utils";
 import { Computer } from "@decipad/computer-interfaces";
+import { TableColumnFormula } from "libs/editor-table/src/components";
+import { decorateCode } from "@decipad/editor-utils";
+import {
+	createAutoCompleteMenuPlugin,
+	createSmartRefPlugin,
+} from "@decipad/editor-plugins";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
@@ -165,6 +179,27 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 	}
 };
 
+type FormulaEditorValue = Array<TableColumnFormulaElement>;
+
+const createFormulaEditor = (
+	computer: Computer,
+): PlateEditor<FormulaEditorValue> => {
+	return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
+		{
+			plugins: [
+				{
+					key: ELEMENT_TABLE_COLUMN_FORMULA,
+					isElement: true,
+					component: TableColumnFormula,
+					decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
+				},
+				createAutoCompleteMenuPlugin(),
+				createSmartRefPlugin(),
+			],
+		},
+	);
+};
+
 export type SetIntegrationState = {
 	type: "set";
 
@@ -178,6 +213,8 @@ export type SetIntegrationState = {
 
 	id: string;
 	name: string;
+
+	formulaEditor: PlateEditor<FormulaEditorValue>;
 
 	runner: Runner;
 
@@ -411,6 +448,7 @@ export const createIntegrationStore = () =>
 				hiddenColumns: [],
 
 				_tempName: tempName,
+				formulaEditor: createFormulaEditor(computer),
 			} satisfies Extract<IntegrationsState, { type: "set" }>);
 
 			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
@@ -466,6 +504,8 @@ export const createIntegrationStore = () =>
 				state.runner.setTypes(state.typeMap);
 				const newIntegration = getNewIntegration(state.name, state.runner);
 				const newBlock = await onBeforeCreateIntegration(newIntegration);
+
+				newBlock.children.push(...state.formulaEditor.children);
 
 				controller.apply({
 					type: "insert_node",

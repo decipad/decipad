@@ -50,8 +50,6 @@ import {
 } from "@decipad/editor-plugins";
 import { nanoid } from "nanoid";
 
-type FormulaEditorValue = Array<TableColumnFormulaElement>;
-
 const createFormulaEditor = (
 	computer: Computer,
 ): PlateEditor<FormulaEditorValue> => {
