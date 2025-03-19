@@ -50,29 +50,10 @@ import {
 } from "@decipad/editor-plugins";
 import { nanoid } from "nanoid";
 
-const createFormulaEditor = (
-	computer: Computer,
-): PlateEditor<FormulaEditorValue> => {
-	return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
-		{
-			plugins: [
-				{
-					key: ELEMENT_TABLE_COLUMN_FORMULA,
-					isElement: true,
-					component: TableColumnFormula,
-					decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
-				},
-				createAutoCompleteMenuPlugin(),
-				createSmartRefPlugin(),
-			],
-		},
-	);
-};
-
 type FormulaEditorProps = {
 	isEditing?: boolean;
 	formulas: Array<TableColumnFormulaElement>;
-	editor: PlateEditor<FormulaEditorValue>;
+	editor?: PlateEditor<FormulaEditorValue>;
 };
 
 const FormulaEditor: FC<FormulaEditorProps> = ({
@@ -98,8 +79,6 @@ export const IntegrationRoute: FC = () => {
 	const controller = useNotebookWithIdState((s) => s.controller);
 
 	const result = computer.getBlockIdResult$.use(integration)?.result;
-
-	const [editor] = useState(createFormulaEditor(computer));
 
 	if (result == null || result.type.kind !== "table" || controller == null) {
 		return <>Not quite what we expected</>;
@@ -140,7 +119,7 @@ export const IntegrationRoute: FC = () => {
 					{getNodeString(varName)}
 				</CodeVariableDefinition>
 			</div>
-			<FormulaEditor formulas={formulas} editor={editor} />
+			<FormulaEditor formulas={formulas} />
 			<ConnectionTable
 				type="allow-changes"
 				isReadOnly={false}
@@ -257,22 +236,27 @@ const StartedIntegration: FC = () => {
 
 	const computer = useComputer();
 
-	// Potentially we could store this in `useIntegration`
-	// Specially if we want to store the children there.
-	const [editor] = useState(createFormulaEditor(computer));
-
 	const result = computer.getBlockIdResult$.use(integration.id);
 	if (result == null || result.type === "identified-error") {
 		return <>loading or error</>;
 	} else {
 		return (
 			<>
-				<FormulaEditor editor={editor} formulas={[]} isEditing />
+				<FormulaEditor
+					editor={integration.formulaEditor}
+					formulas={
+						integration.dataset.type === ELEMENT_INTEGRATION
+							? integration.dataset.children.slice(1)
+							: []
+					}
+					isEditing
+				/>
 				<Button
 					onClick={() =>
-						editor.insertNode({
+						integration.formulaEditor.insertNode({
 							id: nanoid(),
 							columnId: "",
+							varName: "bruh",
 							type: ELEMENT_TABLE_COLUMN_FORMULA,
 							children: [{ text: "" }],
 						} satisfies TableColumnFormulaElement)
