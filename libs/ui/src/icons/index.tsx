@@ -52,6 +52,7 @@ export { Code } from './Code';
 export { CohortChart } from './CohortChart';
 export { Command } from './Command';
 export { CreditCard } from './CreditCard';
+export { Dots } from './Dots';
 export { Database } from './Database';
 export { Deci } from './Deci';
 export { DeciAi } from './DeciAi';

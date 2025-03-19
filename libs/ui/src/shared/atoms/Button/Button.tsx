@@ -220,6 +220,11 @@ export const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
   square: {
     padding: '8px',
   },
+  icon: {
+    padding: '8px',
+    width: '32px',
+    height: '32px',
+  },
 };
 
 export const enabledStyles = css({ cursor: 'pointer' });
@@ -249,7 +254,8 @@ export type ButtonProps = {
     | 'extraLarge'
     | 'extraExtraSlim'
     | 'tag'
-    | 'square';
+    | 'square'
+    | 'icon';
   readonly testId?: string;
   readonly href?: string;
   readonly tabIndex?: number;

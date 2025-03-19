@@ -1,18 +1,11 @@
 import { css } from '@emotion/react';
 import { ReactNode, useMemo } from 'react';
-import { Loading, Tooltip } from '../../../shared/atoms';
-import {
-  Bolt,
-  Calendar,
-  CheckboxSelected,
-  Number,
-  TableSmall,
-  Text,
-  Warning,
-} from '../../../icons';
+import { Tooltip } from '../../../shared/atoms';
+
 import { cssVar, p10Medium } from '../../../primitives';
 import { codeBlock } from '../../../styles';
 import { CodeError } from '../CodeError/CodeError';
+import { getIconForType, Kind } from '../../../utils/icons';
 
 type Meta = {
   readonly label: string;
@@ -25,50 +18,6 @@ type LiveCodeProps = {
   readonly text?: string;
   readonly type?: Kind;
   readonly meta: Meta[];
-};
-
-type Kind =
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'function'
-  | 'column'
-  | 'materialized-column'
-  | 'table'
-  | 'materialized-table'
-  | 'row'
-  | 'tree'
-  | 'trend'
-  | 'metric'
-  | 'date'
-  | 'range'
-  | 'pending'
-  | 'nothing'
-  | 'anything'
-  | 'type-error';
-
-const getIconForType = (type?: Kind): ReactNode => {
-  switch (type) {
-    case 'number':
-      return <Number />;
-    case 'boolean':
-      return <CheckboxSelected />;
-    case 'string':
-      return <Text />;
-    case 'date':
-      return <Calendar />;
-    case 'materialized-column':
-    case 'materialized-table':
-    case 'column':
-    case 'table':
-      return <TableSmall />;
-    case 'type-error':
-      return <Warning />;
-    case 'pending':
-      return <Loading />;
-    default:
-      return <Bolt />;
-  }
 };
 
 export const LiveCode = ({

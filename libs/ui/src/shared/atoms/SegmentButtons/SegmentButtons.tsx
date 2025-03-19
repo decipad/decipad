@@ -147,7 +147,7 @@ const WrapperDiv = styled.div<{
   hideOnPrint
 );
 
-const FigureButton = styled.figure<{
+const FigureButton = styled.button<{
   variant: SegmentButtonsProps['variant'];
   padding: SegmentButtonsProps['padding'];
   iconSize: SegmentButtonsProps['iconSize'];
