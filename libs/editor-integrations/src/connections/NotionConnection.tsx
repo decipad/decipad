@@ -1,5 +1,5 @@
 import { FC, useEffect, useState } from 'react';
-import { LoadingIndicator, MenuItem, MenuList } from '@decipad/ui';
+import { LoadingIndicator, MenuItem, MenuList, cssVar } from '@decipad/ui';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
 import { importDatabases } from '@decipad/import';
 import { assertInstanceOf } from '@decipad/utils';
@@ -9,7 +9,6 @@ import {
   getExternalDataUrl,
   getNotionQueryDbLink,
 } from '@decipad/notebook-tabs';
-import { cssVar } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { ConnectionProps } from './types';
 

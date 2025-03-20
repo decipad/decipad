@@ -1,6 +1,9 @@
 /* eslint-disable camelcase */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable no-underscore-dangle */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable import/no-mutable-exports */
 // eslint-disable-next-line import/no-relative-packages, camelcase
 import {
   ComputeBackend,
@@ -46,14 +49,11 @@ class ComputeBackendSingleton {
   }
 }
 
-// This is only used for tests, so we don't need to implement the entire interface.
-// @ts-ignore
+// @ts-expect-error This is only used for tests, so we don't need to implement the entire interface.
 class TestComputeBackend implements ComputeBackend {
   public returnColumns: ColumnsWithSize['columns'] = [];
 
-  free(): void {
-    return;
-  }
+  free(): void {}
   import_external_data_from_u8_arr(
     _data: Uint8Array,
     _importer: Importer,
@@ -65,9 +65,7 @@ class TestComputeBackend implements ComputeBackend {
     };
   }
 
-  release_external_data(_id: string): void {
-    return;
-  }
+  release_external_data(_id: string): void {}
 }
 
 export class TestComputeBackendSingleton {

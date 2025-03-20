@@ -229,7 +229,6 @@ const StartedIntegration: FC = () => {
         />
         <Button
           onClick={() => {
-            console.log('Add formula button?');
             integration.formulaEditor.insertNode({
               id: nanoid(),
               columnId: '',

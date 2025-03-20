@@ -362,8 +362,9 @@ export const createIntegrationStore = () =>
       });
 
       const withoutHiddenColumnsMap = Object.entries(newTypeMap).reduce(
-        (map, [columnName, type]) => {
-          map[columnName] = {
+        (map, [colName, type]) => {
+          // eslint-disable-next-line no-param-reassign
+          map[colName] = {
             ...type,
             isHidden: false,
           };
@@ -419,8 +420,8 @@ export const createIntegrationStore = () =>
     },
 
     onStart(notebookId, computer, dataset) {
-      let id = nanoid();
-      let tempName = getExprRef(id);
+      const id = nanoid();
+      const tempName = getExprRef(id);
 
       let integrationType: SetIntegrationState['integration'] | undefined;
 
@@ -438,23 +439,20 @@ export const createIntegrationStore = () =>
         const diffIdChildren = children.map((c) => ({
           ...c,
           id: nanoid(),
-          varName: c.varName + '_copy',
         }));
 
         formulaEditor.insertNodes(diffIdChildren);
+      } else if (isCsv(dataset as Dataset)) {
+        integrationType = 'csv';
       } else {
-        if (isCsv(dataset as Dataset)) {
-          integrationType = 'csv';
-        } else {
-          assert(
-            dataset.type === 'data-source',
-            'Only CSV should be attachments.'
-          );
+        assert(
+          dataset.type === 'data-source',
+          'Only CSV should be attachments.'
+        );
 
-          integrationType = externalProviderToIntegrationProvider(
-            dataset.dataset.provider
-          );
-        }
+        integrationType = externalProviderToIntegrationProvider(
+          dataset.dataset.provider
+        );
       }
 
       const runner = getRunner({
@@ -491,7 +489,6 @@ export const createIntegrationStore = () =>
       const { apply } = formulaEditor;
 
       const debouncedImport = debounce(() => {
-        debugger;
         pushFormulas(computer, tempName, formulaEditor.children);
       }, 500);
 
@@ -501,10 +498,10 @@ export const createIntegrationStore = () =>
       };
 
       runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
-      return runner.import(computer).then(async (id) => {
-        await pushFormulas(computer, tempName, formulaEditor.children);
-        return id;
-      });
+      return runner
+        .import(computer)
+        .then(() => pushFormulas(computer, tempName, formulaEditor.children))
+        .then(() => id);
     },
 
     /**
