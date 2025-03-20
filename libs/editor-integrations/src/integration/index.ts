@@ -1,2 +1,2 @@
-export * from "./IntegrationBlock";
-export * from "./ConnectionTable/ConnectionTable";
+export * from './IntegrationBlock';
+export * from './ConnectionTable/ConnectionTable';
