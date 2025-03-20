@@ -16,22 +16,17 @@ import {
 	InputField,
 	IntegrationBlock,
 } from "@decipad/ui";
-import {
-	createPlateEditor,
-	getNodeString,
-	Plate,
-	PlateContent,
-	PlateEditor,
-} from "@udecode/plate-common";
+import { getNodeString, Plate, PlateContent } from "@udecode/plate-common";
 import { ConnectionTable } from "libs/editor-integrations/src/integration/ConnectionTable/ConnectionTable";
 import { dataTabIntegration } from "libs/routing/src/notebooks";
-import { FC, useState, useSyncExternalStore } from "react";
+import { FC, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useRouteParams } from "typesafe-routes/react-router";
 import { useNotebookRoute } from "@decipad/routing";
 import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
 import {
 	Connection,
+	SetIntegrationState,
 	SidebarPreviewActions,
 	useIntegration,
 	useOnBeforeCreateIntegration,
@@ -41,19 +36,12 @@ import { filter } from "rxjs";
 import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
 import { DataSets } from "libs/editor-integrations/src/connections/DataSets";
 import { CSVRunner, SQLRunner } from "@decipad/notebook-tabs";
-import { TableColumnFormula } from "libs/editor-table/src/components";
-import { decorateCode } from "@decipad/editor-utils";
-import { Computer } from "@decipad/computer-interfaces";
-import {
-	createAutoCompleteMenuPlugin,
-	createSmartRefPlugin,
-} from "@decipad/editor-plugins";
 import { nanoid } from "nanoid";
 
 type FormulaEditorProps = {
 	isEditing?: boolean;
 	formulas: Array<TableColumnFormulaElement>;
-	editor?: PlateEditor<FormulaEditorValue>;
+	editor?: SetIntegrationState["formulaEditor"];
 };
 
 const FormulaEditor: FC<FormulaEditorProps> = ({
@@ -62,11 +50,7 @@ const FormulaEditor: FC<FormulaEditorProps> = ({
 	formulas,
 }) => {
 	return (
-		<Plate<FormulaEditorValue>
-			readOnly={!isEditing}
-			editor={editor}
-			initialValue={formulas}
-		>
+		<Plate readOnly={!isEditing} editor={editor} initialValue={formulas}>
 			<PlateContent />
 		</Plate>
 	);
@@ -142,7 +126,7 @@ const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({
 }) => {
 	const computer = useComputer();
 
-	const [varName, ...formulas] = integration.children;
+	const [varName] = integration.children;
 	const result = computer.getBlockIdResult$.use(integration.id)?.result;
 
 	return (

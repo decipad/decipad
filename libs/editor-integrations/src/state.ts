@@ -181,7 +181,7 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 	}
 };
 
-type FormulaEditorValue = Array<TableColumnFormulaElement>;
+export type FormulaEditorValue = Array<TableColumnFormulaElement>;
 
 const createFormulaEditor = (
 	computer: Computer,
