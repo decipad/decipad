@@ -1,1 +1,2 @@
-export { Connection } from "./Connection";
+export { Connection } from './Connection';
+export { SidebarPreviewActions } from './ImporterOptions';

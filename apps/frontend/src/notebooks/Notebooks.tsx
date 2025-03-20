@@ -4,11 +4,7 @@ import { ErrorPage, RequireSession, RouteEvents } from '../meta';
 import Notebook, { NotebookEditor } from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
-import {
-  DataMode,
-  DataModeIntegrationList,
-  IntegrationRoute,
-} from './notebook/DataMode';
+import { DataMode, IntegrationRoute } from './notebook/DataMode';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});

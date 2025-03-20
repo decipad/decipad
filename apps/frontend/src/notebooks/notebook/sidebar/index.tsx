@@ -68,7 +68,6 @@ const Sidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
         <SidebarComp
           docsync={docsync}
           notebookId={notebookId}
-          editor={editor}
           workspaceId={workspaceId}
         />
       </Suspense>
