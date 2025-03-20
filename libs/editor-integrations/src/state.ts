@@ -192,7 +192,6 @@ const externalProviderToIntegrationProvider = (
     case 'gsheets':
       return 'gsheets';
     case 'bigquery':
-      return 'datalake';
     case 'mssql':
     case 'mysql':
     case 'postgresql':
