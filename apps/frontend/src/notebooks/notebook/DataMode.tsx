@@ -246,21 +246,22 @@ const StartedIntegration: FC = () => {
 					editor={integration.formulaEditor}
 					formulas={
 						integration.dataset.type === ELEMENT_INTEGRATION
-							? integration.dataset.children.slice(1)
+							? integration.formulaEditor.children
 							: []
 					}
 					isEditing
 				/>
 				<Button
-					onClick={() =>
+					onClick={() => {
+						console.log("Add formula button?");
 						integration.formulaEditor.insertNode({
 							id: nanoid(),
 							columnId: "",
 							varName: "bruh",
 							type: ELEMENT_TABLE_COLUMN_FORMULA,
 							children: [{ text: "" }],
-						} satisfies TableColumnFormulaElement)
-					}
+						} satisfies TableColumnFormulaElement);
+					}}
 				>
 					Add formula
 				</Button>

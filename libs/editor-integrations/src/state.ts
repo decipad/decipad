@@ -409,11 +409,14 @@ export const createIntegrationStore = () =>
 					1,
 				) as Array<TableColumnFormulaElement>;
 
-				const diffIdChildren = children.map((c) => ({ ...c, id: nanoid() }));
-
-				debugger;
+				const diffIdChildren = children.map((c) => ({
+					...c,
+					id: nanoid(),
+					varName: c.varName + "_copy",
+				}));
 
 				formulaEditor.insertNodes(diffIdChildren);
+				console.log(formulaEditor.children);
 			} else {
 				if (isCsv(dataset as Dataset)) {
 					integrationType = "csv";
@@ -472,12 +475,12 @@ export const createIntegrationStore = () =>
 
 			formulaEditor.apply = (op) => {
 				apply(op);
-				// debouncedImport();
+				debouncedImport();
 			};
 
 			runner.setOptions({ runner: getRunnerOptions(runner.type, dataset) });
 			return runner.import(computer).then(() => {
-				pushFormulas(computer, tempName, formulaEditor.children);
+				// pushFormulas(computer, tempName, formulaEditor.children);
 			});
 		},
 
