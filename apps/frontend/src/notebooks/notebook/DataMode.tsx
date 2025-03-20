@@ -294,6 +294,9 @@ const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
 				onSelectJavascript={() =>
 					integration.onStart(notebookId, computer, { type: "codeconnection" })
 				}
+				onSelectDataLake={() =>
+					integration.onStart(notebookId, computer, { type: "datalake" })
+				}
 			/>
 		);
 	} else {

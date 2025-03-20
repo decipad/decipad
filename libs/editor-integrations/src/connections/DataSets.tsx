@@ -103,12 +103,14 @@ type DataSetsProps = {
 	workspaceId: string;
 	onSelectDataset: (_dataset: Dataset) => void;
 	onSelectJavascript: () => void;
+	onSelectDataLake: () => void;
 };
 
 export const DataSets: FC<DataSetsProps> = ({
 	workspaceId,
 	onSelectDataset,
 	onSelectJavascript,
+	onSelectDataLake,
 }) => {
 	const [connections, sets] = useWorkspaceDatasets(workspaceId);
 
@@ -132,9 +134,9 @@ export const DataSets: FC<DataSetsProps> = ({
 
 					<InlineMenuItem
 						icon={getTypeIcon("datalake")}
-						title="JavaScript"
+						title="Data Lake"
 						enabled={true}
-						onExecute={() => onSelectDataset("")}
+						onExecute={onSelectDataLake}
 						description=""
 					/>
 				</>
