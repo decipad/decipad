@@ -1,237 +1,235 @@
-import type { Computer } from '@decipad/computer-interfaces';
-import { createIntegrationPlugin } from '@decipad/editor-integrations';
+import type { Computer } from "@decipad/computer-interfaces";
 import {
-  createCrossBlockSelection,
-  createAttachmentPlugin,
-  createAutoCompleteMenuPlugin,
-  createAutoPairsPlugin,
-  createBlockSelectionPlugin,
-  createCalloutPlugin,
-  createCodeLinePlugin,
-  createCodeVariableHighlightPlugin,
-  createDeduplicateElementIdsPlugin,
-  createDisplayPlugin,
-  createDividerPlugin,
-  createDndBlockPlugin,
-  createDndSmartRefPlugin,
-  createDragOverCursorPlugin,
-  createDrawPlugin,
-  createEditorApplyErrorReporterPlugin,
-  createEventInterceptionSuperHandlerPlugin,
-  createExitBreakPlugin,
-  createIframePlugin,
-  createSubmitFormPlugin,
-  createImagePlugin,
-  createLayoutPlugin,
-  createLinkPlugin,
-  createMarksPlugins,
-  createMediaEmbedPlugin,
-  createMetricPlugin,
-  createMigrateStructuredInputs,
-  createMigrateTableDropdownToId,
-  createNavigationPlugin,
-  createNormalizeLayoutPlugin,
-  createNormalizeLinkPlugin,
-  createNormalizeListPlugin,
-  createNormalizePlainTextBlockPlugin,
-  createNormalizeRichTextBlockPlugin,
-  createNormalizeTextPlugin,
-  createNormalizeVoidPlugin,
-  createPersistSelectionPlugin,
-  createPlotPlugin,
-  createPreventInvalidSelectionPlugin,
-  createRenderPerformanceStatsPlugin,
-  createSelectionShortcutPlugin,
-  createSmartRefPlugin,
-  createSoftBreakPlugin,
-  createSyntaxErrorHighlightPlugin,
-  createTrailingParagraphPlugin,
-  createTypeErrorHighlightPlugin,
-  createTabSelectionPlugin,
-  createMathPlugin,
-  createTransformH1,
-  createStructuredKeyboard,
-  createCodeLineRootPlugin,
-  createCodeLineVarnamePlugin,
-  createCodeLineCodeTextPlugin,
-  createAutoFormatCodeLinePlugin,
-  createCrashingBlock,
-  createDataViewPlugin,
-  createMigrateDisplayPlugin,
-  createTimeSeriesPlugin,
-  createNormalizeEditorPlugin,
-} from '@decipad/editor-plugins';
+	createCrossBlockSelection,
+	createAttachmentPlugin,
+	createAutoCompleteMenuPlugin,
+	createAutoPairsPlugin,
+	createBlockSelectionPlugin,
+	createCalloutPlugin,
+	createCodeLinePlugin,
+	createCodeVariableHighlightPlugin,
+	createDeduplicateElementIdsPlugin,
+	createDisplayPlugin,
+	createDividerPlugin,
+	createDndBlockPlugin,
+	createDndSmartRefPlugin,
+	createDragOverCursorPlugin,
+	createDrawPlugin,
+	createEditorApplyErrorReporterPlugin,
+	createEventInterceptionSuperHandlerPlugin,
+	createExitBreakPlugin,
+	createIframePlugin,
+	createSubmitFormPlugin,
+	createImagePlugin,
+	createLayoutPlugin,
+	createLinkPlugin,
+	createMarksPlugins,
+	createMediaEmbedPlugin,
+	createMetricPlugin,
+	createMigrateStructuredInputs,
+	createMigrateTableDropdownToId,
+	createNavigationPlugin,
+	createNormalizeLayoutPlugin,
+	createNormalizeLinkPlugin,
+	createNormalizeListPlugin,
+	createNormalizePlainTextBlockPlugin,
+	createNormalizeRichTextBlockPlugin,
+	createNormalizeTextPlugin,
+	createNormalizeVoidPlugin,
+	createPersistSelectionPlugin,
+	createPlotPlugin,
+	createPreventInvalidSelectionPlugin,
+	createRenderPerformanceStatsPlugin,
+	createSelectionShortcutPlugin,
+	createSmartRefPlugin,
+	createSoftBreakPlugin,
+	createSyntaxErrorHighlightPlugin,
+	createTrailingParagraphPlugin,
+	createTypeErrorHighlightPlugin,
+	createTabSelectionPlugin,
+	createMathPlugin,
+	createTransformH1,
+	createStructuredKeyboard,
+	createCodeLineRootPlugin,
+	createCodeLineVarnamePlugin,
+	createCodeLineCodeTextPlugin,
+	createAutoFormatCodeLinePlugin,
+	createCrashingBlock,
+	createDataViewPlugin,
+	createMigrateDisplayPlugin,
+	createTimeSeriesPlugin,
+	createNormalizeEditorPlugin,
+} from "@decipad/editor-plugins";
 import {
-  createCodeLineV2Plugin,
-  createNormalizeCodeLinePlugin,
-  createNormalizeElementIdPlugin,
-} from '@decipad/editor-plugin-factories';
-import { createTablePlugin } from '@decipad/editor-table';
+	createCodeLineV2Plugin,
+	createNormalizeCodeLinePlugin,
+	createNormalizeElementIdPlugin,
+} from "@decipad/editor-plugin-factories";
+import { createTablePlugin } from "@decipad/editor-table";
 import {
-  createMyAutoformatPlugin,
-  createMyPlugins,
-  ELEMENT_DRAW,
-  ELEMENT_IMAGE,
-  ELEMENT_MEDIA_EMBED,
-} from '@decipad/editor-types';
-import { createDndPlugin } from '@udecode/plate-dnd';
-import { createJuicePlugin } from '@udecode/plate-juice';
-import { autoformatRules } from './autoformat';
-import { components } from './components';
-import { exitBreakOptions } from './exitBreakOptions';
-import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { createParagraphPlugin } from '@udecode/plate-paragraph';
-import { createBlockquotePlugin } from '@udecode/plate-block-quote';
-import { createListPlugin } from '@udecode/plate-list';
-import { createHeadingPlugin } from '@udecode/plate-heading';
-import { createResetNodePlugin } from '@udecode/plate-reset-node';
-import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
-import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
-import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
-import { createCaptionPlugin } from '@udecode/plate-caption';
-import { createVariableDefPlugin } from '@decipad/editor-components';
+	createMyAutoformatPlugin,
+	createMyPlugins,
+	ELEMENT_DRAW,
+	ELEMENT_IMAGE,
+	ELEMENT_MEDIA_EMBED,
+} from "@decipad/editor-types";
+import { createDndPlugin } from "@udecode/plate-dnd";
+import { createJuicePlugin } from "@udecode/plate-juice";
+import { autoformatRules } from "./autoformat";
+import { components } from "./components";
+import { exitBreakOptions } from "./exitBreakOptions";
+import { resetBlockTypeOptions } from "./resetBlockTypeOptions";
+import { createParagraphPlugin } from "@udecode/plate-paragraph";
+import { createBlockquotePlugin } from "@udecode/plate-block-quote";
+import { createListPlugin } from "@udecode/plate-list";
+import { createHeadingPlugin } from "@udecode/plate-heading";
+import { createResetNodePlugin } from "@udecode/plate-reset-node";
+import { createSelectOnBackspacePlugin } from "@udecode/plate-select";
+import { createDeserializeDocxPlugin } from "@udecode/plate-serializer-docx";
+import { createDeserializeMdPlugin } from "@udecode/plate-serializer-md";
+import { createCaptionPlugin } from "@udecode/plate-caption";
+import { createVariableDefPlugin } from "@decipad/editor-components";
 
 type PluginOptions = {
-  computer: Computer;
+	computer: Computer;
 };
 
 export const plugins = ({ computer }: PluginOptions) =>
-  createMyPlugins(
-    [
-      // basic blocks
-      createParagraphPlugin(),
-      createBlockquotePlugin(),
-      createHeadingPlugin({ options: { levels: 3 } }),
-      createListPlugin(),
+	createMyPlugins(
+		[
+			// basic blocks
+			createParagraphPlugin(),
+			createBlockquotePlugin(),
+			createHeadingPlugin({ options: { levels: 3 } }),
+			createListPlugin(),
 
-      createCalloutPlugin(),
-      createDividerPlugin(),
+			createCalloutPlugin(),
+			createDividerPlugin(),
 
-      createDisplayPlugin(),
-      createMetricPlugin(),
-      createIframePlugin(),
-      createIntegrationPlugin(),
-      createCrossBlockSelection(),
-      createSubmitFormPlugin(),
+			createDisplayPlugin(),
+			createMetricPlugin(),
+			createIframePlugin(),
+			createCrossBlockSelection(),
+			createSubmitFormPlugin(),
 
-      // Layout blocks
-      createLayoutPlugin(),
+			// Layout blocks
+			createLayoutPlugin(),
 
-      // structure enforcement
-      createNormalizeEditorPlugin(),
-      createNormalizeVoidPlugin(),
-      createNormalizeRichTextBlockPlugin(),
-      createNormalizePlainTextBlockPlugin(),
-      createNormalizeCodeLinePlugin(computer),
-      createNormalizeListPlugin(),
-      createNormalizeLinkPlugin(),
-      createNormalizeElementIdPlugin()(),
-      createDeduplicateElementIdsPlugin()(),
-      createNormalizeTextPlugin(),
-      createTrailingParagraphPlugin(),
-      createNormalizeLayoutPlugin(),
+			// structure enforcement
+			createNormalizeEditorPlugin(),
+			createNormalizeVoidPlugin(),
+			createNormalizeRichTextBlockPlugin(),
+			createNormalizePlainTextBlockPlugin(),
+			createNormalizeCodeLinePlugin(computer),
+			createNormalizeListPlugin(),
+			createNormalizeLinkPlugin(),
+			createNormalizeElementIdPlugin()(),
+			createDeduplicateElementIdsPlugin()(),
+			createNormalizeTextPlugin(),
+			createTrailingParagraphPlugin(),
+			createNormalizeLayoutPlugin(),
 
-      // Drag and drop entities
-      createDndSmartRefPlugin(computer),
+			// Drag and drop entities
+			createDndSmartRefPlugin(computer),
 
-      // block manipulation
-      createExitBreakPlugin({ options: exitBreakOptions }),
-      createSoftBreakPlugin(),
-      createResetNodePlugin({ options: resetBlockTypeOptions }),
-      createDndPlugin({
-        options: {
-          enableScroller: true,
-          scrollerProps: { strengthMultiplier: 30 },
-        },
-      }),
-      createDndBlockPlugin(),
-      createAttachmentPlugin(),
-      createDragOverCursorPlugin(),
-      createBlockSelectionPlugin(),
+			// block manipulation
+			createExitBreakPlugin({ options: exitBreakOptions }),
+			createSoftBreakPlugin(),
+			createResetNodePlugin({ options: resetBlockTypeOptions }),
+			createDndPlugin({
+				options: {
+					enableScroller: true,
+					scrollerProps: { strengthMultiplier: 30 },
+				},
+			}),
+			createDndBlockPlugin(),
+			createAttachmentPlugin(),
+			createDragOverCursorPlugin(),
+			createBlockSelectionPlugin(),
 
-      // media elements
-      createSelectOnBackspacePlugin({
-        options: {
-          query: {
-            allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
-          },
-        },
-      }),
+			// media elements
+			createSelectOnBackspacePlugin({
+				options: {
+					query: {
+						allow: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED, ELEMENT_DRAW],
+					},
+				},
+			}),
 
-      // creating elements
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ...(createMarksPlugins() as any[]),
-      createLinkPlugin(),
-      createImagePlugin(),
-      createMediaEmbedPlugin(),
-      createCaptionPlugin({
-        options: { pluginKeys: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED] },
-      }),
-      createMyAutoformatPlugin({
-        options: { rules: autoformatRules(computer) },
-      }),
+			// creating elements
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			...(createMarksPlugins() as any[]),
+			createLinkPlugin(),
+			createImagePlugin(),
+			createMediaEmbedPlugin(),
+			createCaptionPlugin({
+				options: { pluginKeys: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED] },
+			}),
+			createMyAutoformatPlugin({
+				options: { rules: autoformatRules(computer) },
+			}),
 
-      // code editing
-      createCodeVariableHighlightPlugin(),
-      createAutoCompleteMenuPlugin(),
-      createSyntaxErrorHighlightPlugin(),
-      createTypeErrorHighlightPlugin(),
-      createAutoPairsPlugin(computer),
-      createNavigationPlugin(),
-      createSmartRefPlugin(),
-      createAutoFormatCodeLinePlugin(computer)(),
+			// code editing
+			createCodeVariableHighlightPlugin(),
+			createAutoCompleteMenuPlugin(),
+			createSyntaxErrorHighlightPlugin(),
+			createTypeErrorHighlightPlugin(),
+			createAutoPairsPlugin(computer),
+			createNavigationPlugin(),
+			createSmartRefPlugin(),
+			createAutoFormatCodeLinePlugin(computer)(),
 
-      // language
-      createCodeLinePlugin(computer),
-      createCodeLineV2Plugin(
-        computer,
-        createStructuredKeyboard(computer),
-        createCodeLineRootPlugin(computer),
-        createCodeLineVarnamePlugin(computer),
-        createCodeLineCodeTextPlugin(computer)
-      ),
-      createVariableDefPlugin(computer),
+			// language
+			createCodeLinePlugin(computer),
+			createCodeLineV2Plugin(
+				computer,
+				createStructuredKeyboard(computer),
+				createCodeLineRootPlugin(computer),
+				createCodeLineVarnamePlugin(computer),
+				createCodeLineCodeTextPlugin(computer),
+			),
+			createVariableDefPlugin(computer),
 
-      // tables
-      createTablePlugin(computer),
-      createDataViewPlugin(),
-      createTimeSeriesPlugin(),
+			// tables
+			createTablePlugin(computer),
+			createDataViewPlugin(),
+			createTimeSeriesPlugin(),
 
-      // plots
-      createPlotPlugin(),
+			// plots
+			createPlotPlugin(),
 
-      // error handling
-      createEditorApplyErrorReporterPlugin(),
+			// error handling
+			createEditorApplyErrorReporterPlugin(),
 
-      // deserializers
-      createDeserializeDocxPlugin(),
-      createDeserializeMdPlugin(),
-      createJuicePlugin({}),
+			// deserializers
+			createDeserializeDocxPlugin(),
+			createDeserializeMdPlugin(),
+			createJuicePlugin({}),
 
-      // shortcuts
-      createSelectionShortcutPlugin(),
-      createRenderPerformanceStatsPlugin(),
-      createTabSelectionPlugin(),
-      // selection
-      createPersistSelectionPlugin(),
+			// shortcuts
+			createSelectionShortcutPlugin(),
+			createRenderPerformanceStatsPlugin(),
+			createTabSelectionPlugin(),
+			// selection
+			createPersistSelectionPlugin(),
 
-      // drawings
-      createDrawPlugin(),
+			// drawings
+			createDrawPlugin(),
 
-      // event interception
-      createEventInterceptionSuperHandlerPlugin(),
+			// event interception
+			createEventInterceptionSuperHandlerPlugin(),
 
-      // Migrations
-      createMigrateStructuredInputs(),
-      createMigrateTableDropdownToId(),
-      createMigrateDisplayPlugin(),
-      createPreventInvalidSelectionPlugin(),
-      createTransformH1(),
-      createCrashingBlock(),
-      // math display
-      createMathPlugin(),
-    ],
-    {
-      components,
-    }
-  );
+			// Migrations
+			createMigrateStructuredInputs(),
+			createMigrateTableDropdownToId(),
+			createMigrateDisplayPlugin(),
+			createPreventInvalidSelectionPlugin(),
+			createTransformH1(),
+			createCrashingBlock(),
+			// math display
+			createMathPlugin(),
+		],
+		{
+			components,
+		},
+	);
