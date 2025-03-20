@@ -27,7 +27,7 @@ const getTypeIcon = (
 		case "codeconnection":
 			return <ThumbnailCode />;
 		case "datalake":
-			return <>Datalakeicon</>;
+			return <>Data Lake</>;
 		default:
 			return <>idk</>;
 	}
@@ -131,10 +131,10 @@ export const DataSets: FC<DataSetsProps> = ({
 					<p>Data Lake</p>
 
 					<InlineMenuItem
-						icon={getTypeIcon("codeconnection")}
+						icon={getTypeIcon("datalake")}
 						title="JavaScript"
 						enabled={true}
-						onExecute={onSelectJavascript}
+						onExecute={() => onSelectDataset("")}
 						description=""
 					/>
 				</>

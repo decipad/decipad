@@ -19,7 +19,6 @@ import {
 	SQLRunner,
 	getRunner,
 	pushFormulas,
-	pushIntegrationFormulas,
 } from "@decipad/notebook-tabs";
 import { assert, dequal } from "@decipad/utils";
 import {
@@ -40,6 +39,7 @@ import {
 	createAutoCompleteMenuPlugin,
 	createSmartRefPlugin,
 } from "@decipad/editor-plugins";
+import { ExternalProvider } from "@decipad/graphql-client";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
@@ -178,6 +178,32 @@ const getChangeTypeObject = <T extends keyof DefinedTypeObject>(
 			...typeObject,
 			...newTypeObject,
 		};
+	}
+};
+
+const externalProviderToIntegrationProvider = (
+	externalProvider: ExternalProvider,
+): IntegrationTypes.IntegrationBlock["integrationType"]["type"] => {
+	switch (externalProvider) {
+		case "csv":
+			return "csv";
+		case "notion":
+			return "notion";
+		case "gsheets":
+			return "gsheets";
+		case "bigquery":
+			return "datalake";
+		case "mssql":
+		case "mysql":
+		case "postgresql":
+		case "oracledb":
+		case "cockroachdb":
+		case "mariadb":
+			return "mysql";
+		case "json":
+		case "decipad":
+		case "redshift":
+			throw new Error("not implemented");
 	}
 };
 
@@ -403,7 +429,7 @@ export const createIntegrationStore = () =>
 			if (dataset.type === "codeconnection" || dataset.type === "datalake") {
 				integrationType = dataset.type;
 			} else if (isDatasetBlock(dataset)) {
-				integrationType = dataset.integrationType.type as any;
+				integrationType = dataset.integrationType.type;
 
 				const children = dataset.children.slice(
 					1,
@@ -416,7 +442,6 @@ export const createIntegrationStore = () =>
 				}));
 
 				formulaEditor.insertNodes(diffIdChildren);
-				console.log(formulaEditor.children);
 			} else {
 				if (isCsv(dataset as Dataset)) {
 					integrationType = "csv";
@@ -426,10 +451,9 @@ export const createIntegrationStore = () =>
 						"Only CSV should be attachments.",
 					);
 
-					// TODO: should parse instead of using `as` here.
-
-					integrationType = dataset.dataset
-						.provider as SetIntegrationState["integration"];
+					integrationType = externalProviderToIntegrationProvider(
+						dataset.dataset.provider,
+					);
 				}
 			}
 
@@ -439,16 +463,14 @@ export const createIntegrationStore = () =>
 				computer,
 				notebookId,
 				types: {},
-				integrationType:
-					integrationType === "postgresql" ? "mysql" : integrationType!, //pls change me :(
+				integrationType,
 				filters: [],
 				integration: undefined,
 			});
 
 			set({
 				type: "set",
-				integration:
-					integrationType === "postgresql" ? "mysql" : integrationType!, // pls also change me
+				integration: integrationType,
 				dataset,
 
 				notebookId,
