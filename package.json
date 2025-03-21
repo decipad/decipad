@@ -484,7 +484,7 @@
     "dependency-cruiser": "^16.6.0",
     "diff": "7.0.0",
     "esbuild": "0.24.0",
-    "eslint": "8.57.0",
+    "eslint": "9.23.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "9.1.0",
     "eslint-config-react-app": "^7.0.1",
