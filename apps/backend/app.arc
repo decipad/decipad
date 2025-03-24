@@ -553,7 +553,6 @@ volumeSize 50
 @plugins
 s3
 custom-domain
-nasa-gcn/architect-plugin-search
 nasa-gcn/architect-functions-search
 
 @aws
