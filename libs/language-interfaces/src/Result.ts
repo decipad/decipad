@@ -64,7 +64,6 @@ export type OneResult =
   | ResultMaterializedColumn
   | ResultRow
   | ResultTable
-  | ResultMetric
   | ResultTree
   | ResultMaterializedTable
   | ResultUnknown

@@ -617,7 +617,7 @@ export const getRangeOf = checker(
 );
 
 export const isMetric = checker(async (me: Type) => {
-  if (me.metricness != null) {
+  if (me.metricness) {
     return me;
   } else {
     return me.expected('metric');

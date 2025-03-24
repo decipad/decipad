@@ -147,10 +147,6 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type, variant }) => type.kind === 'metric' && variant === 'block',
   },
   {
-    component: MetricResult,
-    match: ({ type, variant }) => type.kind === 'metric' && variant === 'block',
-  },
-  {
     component: InlineMetricResult,
     match: ({ type, variant }) =>
       type.kind === 'metric' && variant === 'inline',
