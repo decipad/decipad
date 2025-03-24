@@ -116,9 +116,6 @@ export const execute = async ({
       case 'time-series':
         await insertTimeSeriesBelow(editor, path, computer);
         break;
-      case 'open-integration':
-        pushSidebar({ type: 'integrations' });
-        break;
       case 'pie-chart':
         insertPlotBelow(editor, path, 'arc');
         break;
