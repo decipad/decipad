@@ -84,6 +84,7 @@ export interface Type {
   isFunction(): Promise<Type>;
   isTable(): Promise<Type>;
   isTableOrRow(): Promise<Type>;
+  isMetric(): Promise<Type>;
   reduced(): Promise<Type>;
   reducedToLowest(): Promise<Type>;
   withAtParentIndex(): Promise<Type>;

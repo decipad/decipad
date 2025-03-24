@@ -214,6 +214,10 @@ export class Type implements TypeInterface {
     return isRange(this);
   }
 
+  async isMetric(): Promise<Type> {
+    return isMetric(this);
+  }
+
   async getRangeOf(): Promise<Type> {
     return getRangeOf(this);
   }
@@ -611,6 +615,14 @@ export const isRange = checker(async (me: Type) => {
 export const getRangeOf = checker(
   async (me: Type) => me.rangeOf ?? me.expected('range')
 );
+
+export const isMetric = checker(async (me: Type) => {
+  if (me.metricness != null) {
+    return me;
+  } else {
+    return me.expected('metric');
+  }
+});
 
 export const sameRangenessAs = checker(async (me: Type, other: Type) => {
   if (me.rangeOf != null && other.rangeOf != null) {

@@ -8,24 +8,23 @@ export const MetricResult: FC<CodeResultProps<'metric'>> = ({
   type,
   ...props
 }) => {
-  return (
-    <TableResult
-      {...props}
-      type={useMemo(
-        () =>
-          ({
-            kind: isResultGenerator(props.value[0])
-              ? 'table'
-              : 'materialized-table',
-            columnNames: ['Date', 'Value'],
-            columnTypes: [
-              { kind: 'date', date: type.granularity },
-              type.valueType,
-            ],
-            indexName: null,
-          } satisfies MaterializedTable | Table),
-        [props.value, type.granularity, type.valueType]
-      )}
-    />
+  const isTable = isResultGenerator(props.value[0]);
+  const tableType = useMemo(
+    (): Table | MaterializedTable => ({
+      kind: isTable ? 'table' : 'materialized-table',
+      columnNames: ['Date', 'Value'],
+      columnTypes: [{ kind: 'date', date: type.granularity }, type.valueType],
+      indexName: null,
+    }),
+    [isTable, type.granularity, type.valueType]
   );
+  const result = useMemo(
+    () =>
+      ({
+        ...props,
+        type: tableType,
+      } as CodeResultProps<'table'>),
+    [props, tableType]
+  );
+  return <TableResult {...result} />;
 };

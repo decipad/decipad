@@ -43,4 +43,75 @@ export const metricOperators: Record<string, BuiltinSpec> = {
       );
     },
   },
+  // groubBy: {
+  //   argCount: [3],
+  //   functorNoAutomap: async (
+  //     [metricType, dateGranularityType, reducerType],
+  //     _,
+  //     utils
+  //   ) => {
+  //     return (
+  //       await Type.combine(
+  //         getDefined(metricType.metricValueType).isMetric(),
+  //         metricType.isMetric(),
+  //         dateGranularityType.isScalar('number'),
+  //         reducerType.isScalar('number')
+  //       )
+  //     ).mapType(async (t) => {
+  //       const [resultType, dateGranularity] =
+  //         timeUnitFromNumberType(dateGranularityType);
+  //       if (resultType.errorCause) {
+  //         return resultType;
+  //       }
+  //       const [reducerTypeResult, reducerFuncName] =
+  //         simpleUnitFromNumberType(reducerType);
+  //       if (reducerTypeResult.errorCause) {
+  //         return reducerTypeResult;
+  //       }
+  //       const reducedType = await (
+  //         await utils.callBuiltinFunctor(
+  //           utils,
+  //           getDefined(reducerFuncName, 'groubBy: reducer function not found'),
+  //           [buildType.column(t)],
+  //           []
+  //         )
+  //       ).isScalar('number'); // result also has to be a number
+  //       if (reducedType.errorCause) {
+  //         return reducedType;
+  //       }
+  //       return buildType.metric(
+  //         getDefined(dateGranularity, 'groubBy: date granularity not found'),
+  //         reducedType
+  //       );
+  //     });
+  //   },
+  //   fnValuesNoAutomap: async (
+  //     [_metric],
+  //     [metricType, dateGranularityType, reducerType],
+  //     utils
+  //   ) => {
+  //     const metric = getDefined(
+  //       Value.getMetricValue(_metric),
+  //       'groubBy: metric not found'
+  //     );
+  //     const [resultType, _dateGranularity] =
+  //       timeUnitFromNumberType(dateGranularityType);
+  //     if (resultType.errorCause) {
+  //       return resultType;
+  //     }
+  //     const dateGranularity = getDefined(
+  //       _dateGranularity,
+  //       'groubBy: date granularity not found'
+  //     );
+  //     const [reducerTypeResult, reducerFuncName] =
+  //       simpleUnitFromNumberType(reducerType);
+  //     if (reducerTypeResult.errorCause) {
+  //       return reducerTypeResult;
+  //     }
+  //     const dates = await all(
+  //       (await getResultGenerator(await metric.dates.getData()))()
+  //     );
+  //     const sorted = sortMap(dates, compare);
+  //   },
+  // },
 };
