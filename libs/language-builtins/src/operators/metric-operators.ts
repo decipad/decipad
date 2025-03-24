@@ -117,7 +117,7 @@ export const metricOperators: Record<string, BuiltinSpec> = {
       const [resultType, _dateGranularity] =
         timeUnitFromNumberType(dateGranularityType);
       if (resultType.errorCause) {
-        return resultType;
+        throw new Error(resultType.errorCause.message);
       }
       const dateGranularity = getDefined(
         _dateGranularity,
@@ -126,7 +126,7 @@ export const metricOperators: Record<string, BuiltinSpec> = {
       const [reducerTypeResult, reducerFuncName] =
         simpleUnitFromNumberType(reducerType);
       if (reducerTypeResult.errorCause) {
-        return reducerTypeResult;
+        throw new Error(reducerTypeResult.errorCause.message);
       }
 
       // to simplify implementation, we materialize the dates and values
