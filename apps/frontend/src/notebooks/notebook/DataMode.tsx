@@ -32,7 +32,7 @@ import {
   useIntegration,
   useOnBeforeCreateIntegration,
 } from '@decipad/editor-integrations';
-import { noop } from '@decipad/utils';
+import { assert, noop } from '@decipad/utils';
 import { filter } from 'rxjs';
 import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
@@ -209,15 +209,14 @@ export const DataModeIntegrationList: FC = () => {
   );
 };
 
-export const StartedIntegration: FC = () => {
+const SetStartedIntegration: FC = () => {
   const integration = useIntegration();
+  assert(integration.type === 'set');
+
   const computer = useComputer();
-
-  if (integration.type === 'unset') {
-    return <Navigate to=".." />
-  }
-
   const result = computer.getBlockIdResult$.use(integration.id);
+
+
   if (result == null || result.type === 'identified-error') {
     return <>loading or error</>;
   } else {
@@ -262,6 +261,16 @@ export const StartedIntegration: FC = () => {
           /></>) : <CodeResult {...result.result} />}
       </>
     );
+  }
+}
+
+export const StartedIntegration: FC = () => {
+  const type = useIntegration(s => s.type);
+
+  if (type === 'unset') {
+    return <Navigate to=".." />
+  } else {
+    return <SetStartedIntegration />
   }
 };
 

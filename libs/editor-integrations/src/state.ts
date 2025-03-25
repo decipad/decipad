@@ -143,9 +143,9 @@ const getRunnerOptions = (
   dataset: SetIntegrationState['dataset']
 ): Partial<Runner['options']>['runner'] => {
   // TODO: fix all the `anys` in this function
-  if (dataset.type === 'codeconnection') {
+  if (dataset.type === 'codeconnection' || isDatasetBlock(dataset)) {
     return getCodeOptions(dataset as any);
-  } else if (dataset.type === 'datalake') {
+  } else if (dataset.type === 'datalake' || isDatasetBlock(dataset)) {
     return getDatalakeOptions(dataset as any);
   } else {
     switch (runnerType) {
@@ -156,6 +156,7 @@ const getRunnerOptions = (
       case 'notion':
       case 'gSheets':
         return getOAuthOptions(dataset as any);
+      case 'code':
       default:
         throw new Error('Not implemented');
     }
