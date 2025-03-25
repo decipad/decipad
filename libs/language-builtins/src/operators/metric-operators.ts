@@ -70,7 +70,6 @@ export const metricOperators: Record<string, BuiltinSpec> = {
       _,
       utils
     ) => {
-      console.log('metricType', metricType);
       return (
         await Type.combine(
           metricType.isMetric(),
