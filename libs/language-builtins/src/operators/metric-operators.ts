@@ -70,10 +70,11 @@ export const metricOperators: Record<string, BuiltinSpec> = {
       _,
       utils
     ) => {
+      console.log('metricType', metricType);
       return (
         await Type.combine(
-          getDefined(metricType.metricValueType).isMetric(),
           metricType.isMetric(),
+          getDefined(metricType.metricValueType).isScalar('number'),
           dateGranularityType.isScalar('number'),
           reducerType.isScalar('number')
         )
