@@ -91,7 +91,10 @@ export const metricOperators: Record<string, BuiltinSpec> = {
         const reducedType = await (
           await utils.callBuiltinFunctor(
             utils,
-            getDefined(reducerFuncName, 'groubBy: reducer function not found'),
+            getDefined(
+              reducerFuncName,
+              `groubBy: reducer function not found: ${reducerFuncName}`
+            ),
             [buildType.column(getDefined(metricType.metricValueType))],
             []
           )
