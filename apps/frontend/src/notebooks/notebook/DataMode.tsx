@@ -187,6 +187,7 @@ export const DataModeIntegrationList: FC = () => {
   const onStart = useIntegration((s) => s.onStart);
   const { notebookId } = useNotebookRoute();
   const computer = useComputer();
+  const nav = useNavigate();
 
   return (
     <>
@@ -199,7 +200,7 @@ export const DataModeIntegrationList: FC = () => {
           DragHandle={null}
           ContextualActions={null}
         >
-          <Button onClick={() => onStart(notebookId, computer, integration)}>
+          <Button onClick={() => { onStart(notebookId, computer, integration); nav("create") }}>
             Edit
           </Button>
           <Integration integration={integration} />
