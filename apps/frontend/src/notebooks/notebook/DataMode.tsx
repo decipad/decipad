@@ -99,8 +99,8 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => {}}
-          onGenerateName={async () => {}}
+          onCancelGenerateName={() => { }}
+          onGenerateName={async () => { }}
           type={result.type}
         >
           {getNodeString(varName)}
@@ -313,6 +313,7 @@ export const DataModeCreateSidebar: FC = () => {
         placeholder="Dataset Name"
         value={integration.name}
         onChange={integration.onSetName}
+        testId="dataset-name"
       />
 
       <SidebarPreviewActions
@@ -345,6 +346,7 @@ export const DataModeCreateSidebar: FC = () => {
         <Button
           type="primary"
           onClick={() => integration.onCreate(controller, onBeforeCreate)}
+          testId="add-integration"
         >
           Add
         </Button>
