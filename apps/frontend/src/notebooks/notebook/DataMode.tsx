@@ -99,19 +99,25 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => { }}
-          onGenerateName={async () => { }}
+          onCancelGenerateName={() => {}}
+          onGenerateName={async () => {}}
           type={result.type}
         >
           {getNodeString(varName)}
         </CodeVariableDefinition>
       </div>
-      {result.type.kind === 'table' ? (<><FormulaEditor formulas={formulas} />
-        <ConnectionTable
-          type="static"
-          tableResult={result as Result.Result<'table'>}
-          hiddenColumns={[]}
-        /></>) : <CodeResult {...result} />}
+      {result.type.kind === 'table' ? (
+        <>
+          <FormulaEditor formulas={formulas} />
+          <ConnectionTable
+            type="static"
+            tableResult={result as Result.Result<'table'>}
+            hiddenColumns={[]}
+          />
+        </>
+      ) : (
+        <CodeResult {...result} />
+      )}
     </div>
   );
 };
@@ -200,7 +206,12 @@ export const DataModeIntegrationList: FC = () => {
           DragHandle={null}
           ContextualActions={null}
         >
-          <Button onClick={() => { onStart(notebookId, computer, integration); nav("create") }}>
+          <Button
+            onClick={() => {
+              onStart(notebookId, computer, integration);
+              nav('create');
+            }}
+          >
             Edit
           </Button>
           <Integration integration={integration} />
@@ -217,7 +228,6 @@ const SetStartedIntegration: FC = () => {
   const computer = useComputer();
   const result = computer.getBlockIdResult$.use(integration.id);
 
-
   if (result == null || result.type === 'identified-error') {
     return <>loading or error</>;
   } else {
@@ -232,46 +242,53 @@ const SetStartedIntegration: FC = () => {
           }
           isEditing
         />
-        {result.result.type.kind === 'table' ? (<> <Button
-          onClick={() => {
-            integration.formulaEditor.insertNode({
-              id: nanoid(),
-              columnId: '',
-              varName: 'bruh',
-              type: ELEMENT_TABLE_COLUMN_FORMULA,
-              children: [{ text: '' }],
-            } satisfies TableColumnFormulaElement);
-          }}
-        >
-          Add formula
-        </Button>
-          <ConnectionTable
-            type="allow-changes"
-            tableResult={result.result as Result.Result<'table'>}
-            hiddenColumns={integration.hiddenColumns}
-            formulaColumns={[]}
-            onChangeFormulaName={(i, varName) =>
-              integration.formulaEditor.setNodes<TableColumnFormulaElement>(
-                { varName },
-                { at: [i] }
-              )
-            }
-            onChangeColumnName={integration.onChangeColumnName}
-            onChangeColumnType={integration.onChangeColumnType}
-            onChangeHideColumn={integration.onChangeColumnHidden}
-          /></>) : <CodeResult {...result.result} />}
+        {result.result.type.kind === 'table' ? (
+          <>
+            {' '}
+            <Button
+              onClick={() => {
+                integration.formulaEditor.insertNode({
+                  id: nanoid(),
+                  columnId: '',
+                  varName: 'bruh',
+                  type: ELEMENT_TABLE_COLUMN_FORMULA,
+                  children: [{ text: '' }],
+                } satisfies TableColumnFormulaElement);
+              }}
+            >
+              Add formula
+            </Button>
+            <ConnectionTable
+              type="allow-changes"
+              tableResult={result.result as Result.Result<'table'>}
+              hiddenColumns={integration.hiddenColumns}
+              formulaColumns={[]}
+              onChangeFormulaName={(i, varName) =>
+                integration.formulaEditor.setNodes<TableColumnFormulaElement>(
+                  { varName },
+                  { at: [i] }
+                )
+              }
+              onChangeColumnName={integration.onChangeColumnName}
+              onChangeColumnType={integration.onChangeColumnType}
+              onChangeHideColumn={integration.onChangeColumnHidden}
+            />
+          </>
+        ) : (
+          <CodeResult {...result.result} />
+        )}
       </>
     );
   }
-}
+};
 
 export const StartedIntegration: FC = () => {
-  const type = useIntegration(s => s.type);
+  const type = useIntegration((s) => s.type);
 
   if (type === 'unset') {
-    return <Navigate to=".." />
+    return <Navigate to=".." />;
   } else {
-    return <SetStartedIntegration />
+    return <SetStartedIntegration />;
   }
 };
 
@@ -315,7 +332,10 @@ export const DataModeCreateSidebar: FC = () => {
         onRun={() => {
           integration.onClearLogs();
           integration.runner.import(computer);
-          integration.onPushLog({ status: 'log', log: "Code successfully run" })
+          integration.onPushLog({
+            status: 'log',
+            log: 'Code successfully run',
+          });
         }}
         runner={integration.runner as CSVRunner | SQLRunner}
         info={integration.logs}

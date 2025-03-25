@@ -90,7 +90,7 @@ const getOAuthOptions: GetOptionsFn<GSheetRunner | NotionRunner> = (
   if (isDatasetBlock(dataset)) {
     assert(
       dataset.integrationType.type === 'gsheets' ||
-      dataset.integrationType.type === 'notion'
+        dataset.integrationType.type === 'notion'
     );
 
     return dataset.integrationType;
@@ -235,9 +235,9 @@ export type SetIntegrationState = {
   computer: Computer;
 
   dataset:
-  | Dataset
-  | IntegrationTypes.IntegrationBlock
-  | { type: 'codeconnection' | 'datalake' };
+    | Dataset
+    | IntegrationTypes.IntegrationBlock
+    | { type: 'codeconnection' | 'datalake' };
 
   id: string;
   name: string;
@@ -257,8 +257,8 @@ export type SetIntegrationState = {
 
 export type IntegrationsState =
   | {
-    type: 'unset';
-  }
+      type: 'unset';
+    }
   | SetIntegrationState;
 
 type ConcreteIntegrations = {
@@ -549,7 +549,7 @@ export const createIntegrationStore = () =>
             integrationType: state.runner.intoIntegrationType(),
             isFirstRowHeader:
               'isFirstHeaderRow' in state.runner.options.importer &&
-                typeof state.runner.options.importer.isFirstHeaderRow ===
+              typeof state.runner.options.importer.isFirstHeaderRow ===
                 'boolean'
                 ? state.runner.options.importer.isFirstHeaderRow
                 : false,
@@ -600,11 +600,11 @@ export const createIntegrationStore = () =>
       const state = get();
       assert(state.type === 'set');
 
-      set({ logs: [...state.logs, log] })
+      set({ logs: [...state.logs, log] });
     },
 
     onClearLogs() {
-      set({ logs: [] })
+      set({ logs: [] });
     },
   }));
 

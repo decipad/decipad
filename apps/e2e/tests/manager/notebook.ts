@@ -1135,11 +1135,11 @@ export class Notebook {
     // eslint-disable-next-line no-unused-expressions
     options.typeManually
       ? await this.page
-        .getByPlaceholder('Paste the embed link here')
-        .pressSequentially(link)
+          .getByPlaceholder('Paste the embed link here')
+          .pressSequentially(link)
       : await this.page
-        .getByPlaceholder('Paste the embed link here')
-        .fill(link);
+          .getByPlaceholder('Paste the embed link here')
+          .fill(link);
     await this.page.getByRole('button', { name: 'insert embed' }).click();
   }
 
@@ -1244,7 +1244,7 @@ export class Notebook {
   }
 
   async openIntegrations(): Promise<void> {
-    return this.page.getByTestId("data-mode-link").click()
+    return this.page.getByTestId('data-mode-link').click();
   }
 
   /**

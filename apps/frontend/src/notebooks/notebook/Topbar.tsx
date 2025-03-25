@@ -172,7 +172,9 @@ const Topbar: FC<TopbarProps> = memo(
               onUndo={() => docsync?.undoManager?.undo() || noop}
               onRevertChanges={() => docsync?.clearAll()}
             />
-            <Link to="data-tab" data-testid="data-mode-link">Data Mode</Link>
+            <Link to="data-tab" data-testid="data-mode-link">
+              Data Mode
+            </Link>
             <Link to="">Notebook</Link>
           </>
         }
@@ -237,10 +239,10 @@ const Topbar: FC<TopbarProps> = memo(
           onDuplicateNotebook: () =>
             workspaceForDuplicate
               ? actions.onDuplicateNotebook(
-                notebookId,
-                workspaceForDuplicate,
-                true
-              )
+                  notebookId,
+                  workspaceForDuplicate,
+                  true
+                )
               : noop,
           onToggleAnnotations: () => {
             sidebarData.toggleSidebar({ type: 'annotations' });
