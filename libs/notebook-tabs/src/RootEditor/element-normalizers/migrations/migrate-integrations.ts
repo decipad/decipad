@@ -51,12 +51,9 @@ export const migrateIntegration: Normalizer = ([oldIntegration, path]) => {
 };
 
 export const migrateMoveIntegrations: Normalizer = ([oldIntegration, path]) => {
-  console.log('bruh?');
   if (!isElement(oldIntegration)) {
     return;
   }
-
-  console.log(path);
 
   const tabIndex = path.at(0);
   if (tabIndex == null || tabIndex === DATA_TAB_INDEX) {

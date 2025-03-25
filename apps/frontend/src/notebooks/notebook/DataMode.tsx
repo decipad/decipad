@@ -98,8 +98,8 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => { }}
-          onGenerateName={async () => { }}
+          onCancelGenerateName={() => {}}
+          onGenerateName={async () => {}}
           type={result.type}
         >
           {getNodeString(varName)}
@@ -265,11 +265,11 @@ export const StartedIntegration: FC = () => {
 export const DataModeCreateSidebar: FC = () => {
   const integration = useIntegration();
   const computer = useComputer();
-  const controller = useNotebookWithIdState(s => s.controller);
+  const controller = useNotebookWithIdState((s) => s.controller);
   const onBeforeCreate = useOnBeforeCreateIntegration();
 
   if (integration.type === 'unset') {
-    return <Navigate to=".." />
+    return <Navigate to=".." />;
   }
 
   if (controller == null) {
@@ -314,8 +314,9 @@ export const DataModeCreateSidebar: FC = () => {
           Add
         </Button>
       </div>
-    </>)
-}
+    </>
+  );
+};
 
 export const DataModeListSidebar: FC = () => {
   const integration = useIntegration();
@@ -338,19 +339,19 @@ export const DataModeListSidebar: FC = () => {
       workspaceId={workspaceId}
       onSelectDataset={(dataset) => {
         integration.onStart(notebookId, computer, dataset);
-        nav("create");
+        nav('create');
       }}
       onSelectJavascript={() => {
-        integration.onStart(notebookId, computer, { type: 'codeconnection' })
-        nav("create");
+        integration.onStart(notebookId, computer, { type: 'codeconnection' });
+        nav('create');
       }}
       onSelectDataLake={() => {
-        integration.onStart(notebookId, computer, { type: 'datalake' })
-        nav("create");
+        integration.onStart(notebookId, computer, { type: 'datalake' });
+        nav('create');
       }}
     />
   );
-}
+};
 
 export const DataMode: FCWithChildren = ({ children }) => {
   const { notebookId } = useNotebookRoute();
