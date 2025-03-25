@@ -99,8 +99,8 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => { }}
-          onGenerateName={async () => { }}
+          onCancelGenerateName={() => {}}
+          onGenerateName={async () => {}}
           type={result.type}
         >
           {getNodeString(varName)}

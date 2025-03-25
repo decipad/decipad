@@ -154,12 +154,9 @@ return this.${generatedVarName};`;
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.tableDelay);
 
-    await page
-      .getByTestId('dataset-name').fill("MyCode")
+    await page.getByTestId('dataset-name').fill('MyCode');
 
-    expect(
-      await page.getByTestId('dataset-name').inputValue()
-    ).toBe("MyCode")
+    expect(await page.getByTestId('dataset-name').inputValue()).toBe('MyCode');
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
