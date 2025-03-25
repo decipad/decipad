@@ -56,8 +56,6 @@ export const execute = async ({
   deleteBlock = true,
 }: ExecuteProps): Promise<void> => {
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
-  const { pushSidebar } = useNotebookMetaData.getState();
-
   // eslint-disable-next-line complexity
   await withoutNormalizingAsync(editor, async () => {
     switch (command) {

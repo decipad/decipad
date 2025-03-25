@@ -7,7 +7,7 @@ import {
   SimpleTableCellType,
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
-import { Dataset } from '@decipad/interfaces';
+import { Dataset, TExecution } from '@decipad/interfaces';
 import {
   CSVRunner,
   CodeRunner,
@@ -90,7 +90,7 @@ const getOAuthOptions: GetOptionsFn<GSheetRunner | NotionRunner> = (
   if (isDatasetBlock(dataset)) {
     assert(
       dataset.integrationType.type === 'gsheets' ||
-        dataset.integrationType.type === 'notion'
+      dataset.integrationType.type === 'notion'
     );
 
     return dataset.integrationType;
@@ -234,9 +234,9 @@ export type SetIntegrationState = {
   computer: Computer;
 
   dataset:
-    | Dataset
-    | IntegrationTypes.IntegrationBlock
-    | { type: 'codeconnection' | 'datalake' };
+  | Dataset
+  | IntegrationTypes.IntegrationBlock
+  | { type: 'codeconnection' | 'datalake' };
 
   id: string;
   name: string;
@@ -250,12 +250,14 @@ export type SetIntegrationState = {
   typeMap: IntegrationTypes.TypeMap;
 
   _tempName: string;
+
+  logs: Array<TExecution>;
 } & ConcreteIntegrations;
 
 export type IntegrationsState =
   | {
-      type: 'unset';
-    }
+    type: 'unset';
+  }
   | SetIntegrationState;
 
 type ConcreteIntegrations = {
@@ -303,6 +305,9 @@ type IntegrationCommands = {
     key: T,
     value: DefinedTypeObject[T]
   ) => Promise<string>;
+
+  onPushLog: (log: TExecution) => void;
+  onClearLogs: () => void;
 };
 
 // TODO: migrate this over to `useNotebookState`;
@@ -320,6 +325,8 @@ export const createIntegrationStore = () =>
         onChangeColumnType,
         onChangeColumnHidden,
         _onTypeObjectChange,
+        onPushLog,
+        onClearLogs,
       } = get();
 
       // Zustand's `set` with a `true` replace option, deletes everything that isn't present.
@@ -336,6 +343,8 @@ export const createIntegrationStore = () =>
         onChangeColumnType,
         onChangeColumnHidden,
         _onTypeObjectChange,
+        onPushLog,
+        onClearLogs,
       };
 
       set(toKeep, true);
@@ -483,6 +492,7 @@ export const createIntegrationStore = () =>
 
         _tempName: tempName,
         formulaEditor,
+        logs: [],
       } satisfies Extract<IntegrationsState, { type: 'set' }>);
 
       const { apply } = formulaEditor;
@@ -538,7 +548,7 @@ export const createIntegrationStore = () =>
             integrationType: state.runner.intoIntegrationType(),
             isFirstRowHeader:
               'isFirstHeaderRow' in state.runner.options.importer &&
-              typeof state.runner.options.importer.isFirstHeaderRow ===
+                typeof state.runner.options.importer.isFirstHeaderRow ===
                 'boolean'
                 ? state.runner.options.importer.isFirstHeaderRow
                 : false,
@@ -584,6 +594,16 @@ export const createIntegrationStore = () =>
       }
 
       get().onReset();
+    },
+    onPushLog(log) {
+      const state = get();
+      assert(state.type === 'set');
+
+      set({ logs: [...state.logs, log] })
+    },
+
+    onClearLogs() {
+      set({ logs: [] })
     },
   }));
 

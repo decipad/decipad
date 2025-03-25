@@ -16,7 +16,6 @@ export const ANNOTATIONS_WIDTH = 320;
 export const SIDEBAR_WIDTH = '320px';
 const NAVIGATION_SIDEBAR_WIDTH = '222px';
 const ASSISTANT_WIDTH = '640px';
-const INTEGRATIONS_WIDTH = '320px';
 const HEADER_HEIGHT = '64px';
 
 /**
@@ -32,8 +31,8 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
 
   ...(!isE2E &&
     props.isEmbed && {
-      border: `1px solid ${cssVar('borderDefault')}`,
-    }),
+    border: `1px solid ${cssVar('borderDefault')}`,
+  }),
 
   // This is because Percy is funny with the snapshots.
   ...(isE2E && {
@@ -105,7 +104,6 @@ const ComponentWidths: Record<
   ai: { default: ASSISTANT_WIDTH },
   closed: { default: '0px' },
   annotations: { default: '0px', tablet: '0px' },
-  integrations: { default: INTEGRATIONS_WIDTH },
   'navigation-sidebar': { default: NAVIGATION_SIDEBAR_WIDTH },
   'formula-helper': { default: SIDEBAR_WIDTH },
 };
@@ -252,10 +250,9 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
           sidebarComponent.type === 'publishing'
             ? undefined
             : isDataDrawerOpen
-            ? `max(calc(100vh - 80px - ${cssVar('dataDrawerHeight')}), ${
-                MIN_DATA_DRAWER_HEIGHT * 2
+              ? `max(calc(100vh - 80px - ${cssVar('dataDrawerHeight')}), ${MIN_DATA_DRAWER_HEIGHT * 2
               }px)`
-            : 'calc(100vh - 80px)',
+              : 'calc(100vh - 80px)',
       },
     },
 
@@ -266,20 +263,20 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     [tabletScreenQuery]:
       position === 'right'
         ? {
-            position: 'absolute',
-            background: cssVar('backgroundMain'),
-            ...(ComponentWidths[sidebarComponent.type].tablet && {
-              width: ComponentWidths[sidebarComponent.type].tablet,
-            }),
+          position: 'absolute',
+          background: cssVar('backgroundMain'),
+          ...(ComponentWidths[sidebarComponent.type].tablet && {
+            width: ComponentWidths[sidebarComponent.type].tablet,
+          }),
 
-            border: `solid 1px ${cssVar('borderDefault')}`,
-            borderRight: 'none',
-            boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-            padding: 0,
-          }
+          border: `solid 1px ${cssVar('borderDefault')}`,
+          borderRight: 'none',
+          boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+          padding: 0,
+        }
         : {
-            display: 'none',
-          },
+          display: 'none',
+        },
 
     ...(position === 'left' && {
       order: -1,

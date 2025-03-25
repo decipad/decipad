@@ -10,6 +10,7 @@ import { Result } from '@decipad/language-interfaces';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
   Button,
+  CodeResult,
   CodeVariableDefinition,
   cssVar,
   EditorBlock,
@@ -31,7 +32,7 @@ import {
   useIntegration,
   useOnBeforeCreateIntegration,
 } from '@decipad/editor-integrations';
-import { assert, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { filter } from 'rxjs';
 import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
@@ -66,7 +67,7 @@ export const IntegrationRoute: FC = () => {
 
   const result = computer.getBlockIdResult$.use(integration)?.result;
 
-  if (result == null || result.type.kind !== 'table' || controller == null) {
+  if (result == null || controller == null) {
     return <>Not quite what we expected</>;
   }
 
@@ -105,12 +106,12 @@ export const IntegrationRoute: FC = () => {
           {getNodeString(varName)}
         </CodeVariableDefinition>
       </div>
-      <FormulaEditor formulas={formulas} />
-      <ConnectionTable
-        type="static"
-        tableResult={result as Result.Result<'table'>}
-        hiddenColumns={[]}
-      />
+      {result.type.kind === 'table' ? (<><FormulaEditor formulas={formulas} />
+        <ConnectionTable
+          type="static"
+          tableResult={result as Result.Result<'table'>}
+          hiddenColumns={[]}
+        /></>) : <CodeResult {...result} />}
     </div>
   );
 };
@@ -231,7 +232,7 @@ export const StartedIntegration: FC = () => {
           }
           isEditing
         />
-        <Button
+        {result.result.type.kind === 'table' ? (<> <Button
           onClick={() => {
             integration.formulaEditor.insertNode({
               id: nanoid(),
@@ -244,21 +245,21 @@ export const StartedIntegration: FC = () => {
         >
           Add formula
         </Button>
-        <ConnectionTable
-          type="allow-changes"
-          tableResult={result.result as Result.Result<'table'>}
-          hiddenColumns={integration.hiddenColumns}
-          formulaColumns={[]}
-          onChangeFormulaName={(i, varName) =>
-            integration.formulaEditor.setNodes<TableColumnFormulaElement>(
-              { varName },
-              { at: [i] }
-            )
-          }
-          onChangeColumnName={integration.onChangeColumnName}
-          onChangeColumnType={integration.onChangeColumnType}
-          onChangeHideColumn={integration.onChangeColumnHidden}
-        />
+          <ConnectionTable
+            type="allow-changes"
+            tableResult={result.result as Result.Result<'table'>}
+            hiddenColumns={integration.hiddenColumns}
+            formulaColumns={[]}
+            onChangeFormulaName={(i, varName) =>
+              integration.formulaEditor.setNodes<TableColumnFormulaElement>(
+                { varName },
+                { at: [i] }
+              )
+            }
+            onChangeColumnName={integration.onChangeColumnName}
+            onChangeColumnType={integration.onChangeColumnType}
+            onChangeHideColumn={integration.onChangeColumnHidden}
+          /></>) : <CodeResult {...result.result} />}
       </>
     );
   }
@@ -302,10 +303,12 @@ export const DataModeCreateSidebar: FC = () => {
             : undefined
         }
         onRun={() => {
+          integration.onClearLogs();
           integration.runner.import(computer);
+          integration.onPushLog({ status: 'log', log: "Code successfully run" })
         }}
         runner={integration.runner as CSVRunner | SQLRunner}
-        info={[]}
+        info={integration.logs}
       />
 
       <div>

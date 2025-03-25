@@ -16,7 +16,7 @@ import { getDefined } from '@decipad/utils';
 
 const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
-    await user.notebook.addBlockSlashCommand('open-integration', true);
+    // await user.notebook.addBlockSlashCommand('open-integration', true);
 
     await page.getByTestId('select-integration:Code').click();
 
@@ -129,15 +129,11 @@ test('reuse variables in JS codeblock and duplicate integrations', async ({
 return this.${generatedVarName};`;
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-
     await page.getByTestId('paragraph-content').last().click({ delay: 100 });
 
-    await randomFreeUser.notebook.addBlockSlashCommand(
-      'open-integration',
-      true
-    );
+    await randomFreeUser.notebook.openIntegrations();
 
-    await page.getByTestId('select-integration:Code').click();
+    await page.getByText('JavaScript').click();
 
     // First line of the CodeMirror
     await page
