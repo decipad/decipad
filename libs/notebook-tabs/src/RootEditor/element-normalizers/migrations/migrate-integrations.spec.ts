@@ -93,7 +93,7 @@ describe('Adding structured var name', () => {
   });
 });
 
-describe.only('Moving integrations to the data tab', () => {
+describe('Moving integrations to the data tab', () => {
   let editor = createPlateEditor();
 
   beforeEach(() => {
