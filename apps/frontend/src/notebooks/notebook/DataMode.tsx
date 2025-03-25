@@ -98,8 +98,8 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => {}}
-          onGenerateName={async () => {}}
+          onCancelGenerateName={() => { }}
+          onGenerateName={async () => { }}
           type={result.type}
         >
           {getNodeString(varName)}
@@ -210,9 +210,11 @@ export const DataModeIntegrationList: FC = () => {
 
 export const StartedIntegration: FC = () => {
   const integration = useIntegration();
-  assert(integration.type === 'set');
-
   const computer = useComputer();
+
+  if (integration.type === 'unset') {
+    return <Navigate to=".." />
+  }
 
   const result = computer.getBlockIdResult$.use(integration.id);
   if (result == null || result.type === 'identified-error') {
