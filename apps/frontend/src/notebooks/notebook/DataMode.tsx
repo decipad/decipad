@@ -18,8 +18,8 @@ import {
 } from '@decipad/ui';
 import { getNodeString, Plate, PlateContent } from '@udecode/plate-common';
 import { dataTabIntegration } from 'libs/routing/src/notebooks';
-import { FC, useSyncExternalStore } from 'react';
-import { Link } from 'react-router-dom';
+import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
@@ -43,6 +43,8 @@ type FormulaEditorProps = {
   formulas: Array<TableColumnFormulaElement>;
   editor?: SetIntegrationState['formulaEditor'];
 };
+
+type FCWithChildren = FC<{ children?: ReactNode }>;
 
 const FormulaEditor: FC<FormulaEditorProps> = ({
   editor,
@@ -96,8 +98,8 @@ export const IntegrationRoute: FC = () => {
         <CodeVariableDefinition
           empty={false}
           contentEditable={false}
-          onCancelGenerateName={() => {}}
-          onGenerateName={async () => {}}
+          onCancelGenerateName={() => { }}
+          onGenerateName={async () => { }}
           type={result.type}
         >
           {getNodeString(varName)}
@@ -206,7 +208,7 @@ export const DataModeIntegrationList: FC = () => {
   );
 };
 
-const StartedIntegration: FC = () => {
+export const StartedIntegration: FC = () => {
   const integration = useIntegration();
   assert(integration.type === 'set');
 
@@ -260,94 +262,105 @@ const StartedIntegration: FC = () => {
   }
 };
 
-const DataModeSidebar: FC<{ workspaceId: string }> = ({ workspaceId }) => {
+export const DataModeCreateSidebar: FC = () => {
   const integration = useIntegration();
   const computer = useComputer();
+  const controller = useNotebookWithIdState(s => s.controller);
   const onBeforeCreate = useOnBeforeCreateIntegration();
-  const controller = useNotebookWithIdState((s) => s.controller);
-  const { notebookId } = useNotebookRoute();
-  // assert(controller != null);
+
+  if (integration.type === 'unset') {
+    return <Navigate to=".." />
+  }
 
   if (controller == null) {
     return null;
   }
 
-  if (integration.type === 'unset') {
-    return (
-      <DataSets
-        workspaceId={workspaceId}
-        onSelectDataset={(dataset) =>
-          integration.onStart(notebookId, computer, dataset)
-        }
-        onSelectJavascript={() =>
-          integration.onStart(notebookId, computer, { type: 'codeconnection' })
-        }
-        onSelectDataLake={() =>
-          integration.onStart(notebookId, computer, { type: 'datalake' })
-        }
+  return (
+    <>
+      <InputField
+        type="text"
+        placeholder="Dataset Name"
+        value={integration.name}
+        onChange={integration.onSetName}
       />
-    );
-  } else {
-    return (
-      <>
-        <InputField
-          type="text"
-          placeholder="Dataset Name"
-          value={integration.name}
-          onChange={integration.onSetName}
-        />
 
-        <SidebarPreviewActions
-          runner={integration.runner}
-          onRun={() => {
-            integration.runner.import(computer);
-          }}
-        />
+      <SidebarPreviewActions
+        runner={integration.runner}
+        onRun={() => {
+          integration.runner.import(computer);
+        }}
+      />
 
-        <Connection
-          type={integration.integration}
-          externalDataId={
-            integration.dataset.type === 'data-source'
-              ? integration.dataset.dataset.id
-              : undefined
-          }
-          onRun={() => {
-            integration.runner.import(computer);
-          }}
-          runner={integration.runner as CSVRunner | SQLRunner}
-          info={[]}
-        />
+      <Connection
+        type={integration.integration}
+        externalDataId={
+          integration.dataset.type === 'data-source'
+            ? integration.dataset.dataset.id
+            : undefined
+        }
+        onRun={() => {
+          integration.runner.import(computer);
+        }}
+        runner={integration.runner as CSVRunner | SQLRunner}
+        info={[]}
+      />
 
-        <div>
-          <Button
-            type="primary"
-            onClick={() => integration.onCreate(controller, onBeforeCreate)}
-          >
-            Add
-          </Button>
-        </div>
-      </>
-    );
+      <div>
+        <Button
+          type="primary"
+          onClick={() => integration.onCreate(controller, onBeforeCreate)}
+        >
+          Add
+        </Button>
+      </div>
+    </>)
+}
+
+export const DataModeListSidebar: FC = () => {
+  const integration = useIntegration();
+  const computer = useComputer();
+  const { notebookId } = useNotebookRoute();
+
+  const nav = useNavigate();
+
+  const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+  const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+
+  if (workspaceId == null) {
+    return null;
   }
-};
 
-const DataModeMain: FC = () => {
-  const type = useIntegration((s) => s.type);
+  return (
+    <DataSets
+      workspaceId={workspaceId}
+      onSelectDataset={(dataset) => {
+        integration.onStart(notebookId, computer, dataset);
+        nav("create");
+      }}
+      onSelectJavascript={() => {
+        integration.onStart(notebookId, computer, { type: 'codeconnection' })
+        nav("create");
+      }}
+      onSelectDataLake={() => {
+        integration.onStart(notebookId, computer, { type: 'datalake' })
+        nav("create");
+      }}
+    />
+  );
+}
 
-  if (type === 'unset') {
-    return <DataModeIntegrationList />;
-  } else {
-    return <StartedIntegration />;
-  }
-};
-
-export const DataMode: FC = () => {
+export const DataMode: FCWithChildren = ({ children }) => {
   const { notebookId } = useNotebookRoute();
 
   const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
   const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+
+  const [main, sidebar] = Children.toArray(children);
 
   if (workspaceId == null) {
     return null;
@@ -368,10 +381,10 @@ export const DataMode: FC = () => {
         }}
         id="data-mode"
       >
-        <DataModeMain />
+        {main}
       </div>
-      <aside css={sidebarWrapperStyles}>
-        <DataModeSidebar workspaceId={workspaceId} />
+      <aside css={sidebarWrapperStyles} id="data-mode-sidebar">
+        {sidebar}
       </aside>
     </div>
   );
