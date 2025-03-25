@@ -156,7 +156,7 @@ return this.${generatedVarName};`;
 
     await page.getByTestId('dataset-name').fill('MyCode');
 
-    expect(await page.getByTestId('dataset-name').inputValue()).toBe('MyCode');
+    await expect(page.getByTestId('dataset-name')).toHaveValue('MyCode');
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
