@@ -52,7 +52,7 @@ export PATH=./node_modules/.bin:$PATH;
 # arc env staging DECI_FROM_EMAIL_ADDRESS "$DECI_FROM_EMAIL_ADDRESS"
 # arc env staging NEXTAUTH_URL "${DECI_APP_URL_BASE}/api/auth"
 # arc env staging JWT_SECRET "$JWT_SECRET"
-# arc env staging OPENAI_API_KEY "$OPENAI_API_KEY"
+arc env staging OPENAI_API_KEY "$OPENAI_API_KEY"
 # arc env staging GIPHY_API_KEY "$GIPHY_API_KEY"
 # arc env staging UNSPLASH_API_KEY "$UNSPLASH_API_KEY"
 # arc env staging REPLICATE_API_KEY "$REPLICATE_API_KEY"
