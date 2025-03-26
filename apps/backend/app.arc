@@ -56,7 +56,8 @@ any /api/notebook/:action
 any /api/datalakes/*
 
 # AI endpoints
-ANY /api/ai/chat
+GET /api/ai/chat
+ANY /api/ai/chat-stream
 any /api/ai/*
 
 # Feature Feedback
@@ -547,7 +548,7 @@ chat-agent-message
 
 
 @lambda-urls
-any /api/ai/chat
+any /api/ai/chat-stream
 
 @plugins
 s3

@@ -8,23 +8,20 @@ const getChatLambdaURL = async () => {
     lambda_urls: Record<string, string>;
   };
   return getDefined(
-    lambda_urls.AnyApiAiChatHTTPLambda,
+    lambda_urls.AnyApiAiChatStreamHTTPLambda,
     'Could not find chat lambda URL in the services definitions'
   );
 };
 
-export const handler = handle(async (event) => {
-  const isFromAPIGateway = event.requestContext.apiId !== undefined;
-  if (!isFromAPIGateway) {
-    const chatURL = await getChatLambdaURL();
-    return {
-      statusCode: 200,
-      body: chatURL,
-    };
-  }
-
+export const handler = handle(async () => {
+  const chatStreamingURL = await getChatLambdaURL();
   return {
     statusCode: 200,
-    body: 'Hey from the function URL!',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      chatStreamingURL,
+    }),
   };
 });

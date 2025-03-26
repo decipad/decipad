@@ -25,11 +25,6 @@ const getLambdaURLLogicalId = (lambdaDef) => {
   return `${lambdaLogicalId}URL`
 }
 
-const getLambdaResourcePermissionLogicalId = (lambdaDef) => {
-  const lambdaLogicalId = getLambdaLogicalId(lambdaDef);
-  return `${lambdaLogicalId}Permission`
-}
-
 const lambdaUrl = (lambdaDef, stage) => {
   if (stage !== 'testing') {
     return {
@@ -66,13 +61,11 @@ const createURLLambdaResource = (cloudformation, lambdaDef) => {
 
 const deploy = {
   start: async ({arc, inventory, cloudformation}) => {
-    console.log('cloudformation', cloudformation);
     const lambdas = getConfig({arc, inventory});
     for (const [, lambdaDef] of Object.entries(lambdas)) {
       createURLLambdaResource(cloudformation, lambdaDef);
       // createResourceBasedPolicyToEnableInvokingLambdaURLs(cloudformation, lambdaDef);
     }
-    console.log('cloudformation', cloudformation);
     return cloudformation;
   },
   services: ({arc, inventory, stage }) => {
