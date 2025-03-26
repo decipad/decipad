@@ -25,6 +25,11 @@ const getLambdaURLLogicalId = (lambdaDef) => {
   return `${lambdaLogicalId}URL`
 }
 
+const getLambdaResourcePermissionLogicalId = (lambdaDef) => {
+  const lambdaLogicalId = getLambdaLogicalId(lambdaDef);
+  return `${lambdaLogicalId}Permission`
+}
+
 const lambdaUrl = (lambdaDef, stage) => {
   if (stage !== 'testing') {
     return {
@@ -34,32 +39,38 @@ const lambdaUrl = (lambdaDef, stage) => {
   return `https://${getLambdaName(lambdaDef.path)}-${stage}.decipad.com`;
 }
 
+const createURLLambdaResource = (cloudformation, lambdaDef) => {
+  const lambdaLogicalId = getLambdaLogicalId(lambdaDef);
+  const lambdaURLLogicalId = getLambdaURLLogicalId(lambdaDef);
+  cloudformation.Resources[lambdaURLLogicalId] = {
+    Type: 'AWS::Lambda::Url',
+    DependsOn: 'Role',
+    Properties: {
+      AuthType: 'NONE',
+      Cors: {
+        AllowCredentials: true,
+        // TODO: FIX THIS, do not allow all headers from all origins
+        AllowHeaders: ['*'],
+        AllowMethods: ['*'],
+        AllowOrigins: ['*'],
+        MaxAge: 6000
+      },
+      InvokeMode: 'RESPONSE_STREAM',
+      TargetFunctionArn: {
+        'Fn::GetAtt': [lambdaLogicalId, 'Arn']
+      }
+    }
+  };
+  return cloudformation;
+}
 
 const deploy = {
   start: async ({arc, inventory, cloudformation}) => {
     console.log('cloudformation', cloudformation);
     const lambdas = getConfig({arc, inventory});
     for (const [, lambdaDef] of Object.entries(lambdas)) {
-      const lambdaLogicalId = getLambdaLogicalId(lambdaDef);
-      const lambdaURLLogicalId = getLambdaURLLogicalId(lambdaDef);
-      cloudformation.Resources[lambdaURLLogicalId] = {
-        Type: 'AWS::Lambda::Url',
-        Properties: {
-          AuthType: 'NONE',
-          Cors: {
-            AllowCredentials: true,
-            // TODO: FIX THIS, do not allow all headers from all origins
-            AllowHeaders: ['*'],
-            AllowMethods: ['*'],
-            AllowOrigins: ['*'],
-            MaxAge: 6000
-          },
-          InvokeMode: 'RESPONSE_STREAM',
-          TargetFunctionArn: {
-            'Fn::GetAtt': [lambdaLogicalId, 'Arn']
-          }
-        }
-      }
+      createURLLambdaResource(cloudformation, lambdaDef);
+      // createResourceBasedPolicyToEnableInvokingLambdaURLs(cloudformation, lambdaDef);
     }
     console.log('cloudformation', cloudformation);
     return cloudformation;
