@@ -1,14 +1,16 @@
 import { describe, it, beforeEach, expect } from "vitest";
 import { createSerializer } from "./serializer";
 import { Computer, parseBlockOrThrow } from "@decipad/computer";
+import { EditorController } from "../EditorController";
 
 describe("Serializer", () => {
 	let computer = new Computer();
-	let serializer = createSerializer(computer);
+	const controller = new EditorController("id", []);
+	let serializer = createSerializer(computer, controller);
 
 	beforeEach(() => {
 		computer = new Computer();
-		serializer = createSerializer(computer);
+		serializer = createSerializer(computer, controller);
 	});
 
 	it("Can serialize notebook variable", async () => {
