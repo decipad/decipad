@@ -45,6 +45,7 @@ const getHeaders = (headers: APIGatewayProxyEventV2['headers']) => {
 const getSignedURL = async (event: APIGatewayProxyEventV2, apiUrl: URL) => {
   console.log('sigining event', event);
   return sigv4.sign({
+    ...event,
     method: event.requestContext.http.method,
     headers: {
       ...getHeaders(event.headers),
