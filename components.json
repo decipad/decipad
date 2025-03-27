@@ -3,8 +3,8 @@
   "rsc": true,
   "tailwind": {
     "config": "tailwind.config.js",
-    "css": "libs/ui/src/styles/globals.css",
-    "baseColor": "slate",
+    "css": "libs/ui/src/global-styles/globals.css",
+    "baseColor": "stone",
     "cssVariables": true
   },
   "aliases": {
