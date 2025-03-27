@@ -46,6 +46,7 @@ const createURLLambdaResource = (cloudformation, lambdaDef) => {
         AllowCredentials: true,
         // TODO: FIX THIS, do not allow all headers from all origins
         AllowHeaders: ['*'],
+        ExposeHeaders: ['*'],
         AllowMethods: ['*'],
         AllowOrigins: ['*'],
         MaxAge: 6000
