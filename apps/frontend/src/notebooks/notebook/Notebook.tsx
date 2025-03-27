@@ -58,6 +58,12 @@ import { Outlet } from 'react-router-dom';
 // TODO: fix this import.
 import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
 import { SidebarExtra } from 'libs/ui/src/pages/NotebookPage/NotebookPage';
+import {
+  ResizablePanel,
+  ResizablePanelGroup,
+  ResizableHandle,
+} from 'libs/ui/src/ui/resizable';
+import { AppSidebar } from 'libs/ui/src/components/app-sidebar';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -110,28 +116,41 @@ const WithTopbar: FC = () => {
 
   return (
     <>
-      <Topbar
-        toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)}
-        isNavBarVisible={isNavBarVisible}
-        shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
-      />
-
-      <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
-        <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
-          <SidebarExtra
-            isDataDrawerOpen={isDataDrawerOpen}
-            showSidebar={shouldRenderNavigationSidebar}
-            sidebarComponent={{ type: 'navigation-sidebar' }}
-            position="left"
-          >
-            <NavigationSidebar
-              workspaceId={workspaceId}
-              workspaces={workspaces}
+      <ResizablePanelGroup direction="horizontal">
+        <ResizablePanel minSize={15} maxSize={30}>
+          <div className="flex flex-col h-[12px] bg-white border-b border-border border-solid">
+            Header
+          </div>
+          <AppSidebar />
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel>
+          <div className="flex flex-col h-full">
+            <Topbar
+              toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)}
+              isNavBarVisible={isNavBarVisible}
+              shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
             />
-          </SidebarExtra>
-        </Suspense>
-        <Outlet />
-      </MainWrapper>
+
+            <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
+              {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
+                <SidebarExtra
+                  isDataDrawerOpen={isDataDrawerOpen}
+                  showSidebar={shouldRenderNavigationSidebar}
+                  sidebarComponent={{ type: 'navigation-sidebar' }}
+                  position="left"
+                >
+                  <NavigationSidebar
+                    workspaceId={workspaceId}
+                    workspaces={workspaces}
+                  />
+                </SidebarExtra>
+              </Suspense> */}
+              <Outlet />
+            </MainWrapper>
+          </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </>
   );
 };
