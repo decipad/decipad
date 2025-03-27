@@ -121,7 +121,7 @@ const createStreamingLambdaServer = (lambdas) => {
       await handler(lambdaEvent, responseStream);
       // wait for res to end
       await new Promise((resolve) => {
-        res.once('end', resolve);
+        res.once('finish', resolve);
       });
     } catch (error) {
       console.error(`Lambda ${lambdaName} error:`, error);
