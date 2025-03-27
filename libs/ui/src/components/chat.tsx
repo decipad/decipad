@@ -10,12 +10,38 @@ import {
   ChatMessageContent,
 } from 'libs/ui/src/ui/chat-message';
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
-import type { ComponentPropsWithoutRef } from 'react';
+import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { useChat } from '@ai-sdk/react';
 
 export function Chat({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
-  const { messages, input, setInput, append, isLoading, stop } = useChat({
-    api: 'https://i3quaiqsqx3fupsblasxu3proy0rvasc.lambda-url.eu-west-2.on.aws/?provider=openai&model=gpt-4o-mini',
+  const [apiRouteURL, setApiRouteURL] = useState('');
+  const [bearerToken, setBearerToken] = useState('');
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch('/api/auth/token?for=ai');
+
+      const token = await res.text();
+
+      setBearerToken(token);
+
+      const { chatStreamingURL } = await (await fetch('/api/ai/chat')).json();
+
+      setApiRouteURL(chatStreamingURL);
+    })();
+  }, []);
+
+  const { messages, input, setInput, append, status, stop } = useChat({
+    api: apiRouteURL + '?provider=openai&model=gpt-4o-mini',
+    fetch: (url, options) => {
+      return fetch(url, {
+        ...options,
+        headers: {
+          ...options?.headers,
+          Authorization: `Bearer ${bearerToken}`,
+        },
+      });
+    },
     initialMessages: [
       {
         id: '2',
@@ -27,7 +53,7 @@ export function Chat({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
   });
 
   const handleSubmitMessage = () => {
-    if (isLoading) {
+    if (status === 'streaming') {
       return;
     }
     append({ content: input, role: 'user' });
@@ -67,7 +93,7 @@ export function Chat({ className, ...props }: ComponentPropsWithoutRef<'div'>) {
             setInput(event.target.value);
           }}
           onSubmit={handleSubmitMessage}
-          loading={isLoading}
+          loading={status === 'streaming'}
           onStop={stop}
         >
           <ChatInputTextArea placeholder="Type a message..." />
