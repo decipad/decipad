@@ -6,6 +6,8 @@
 const http = require('http');
 const {getLambdaName, toLogicalID } = require('@architect/utils');
 const { ResponseStream } = require('lambda-stream');
+const getPort = require('get-port');
+const {once} = require('ramda');
 
 const getConfig = ({arc, inventory}) => {
   const lambdaUrls = (arc['lambda-urls'] ?? []).map((lambda) => lambda.join(' '));
@@ -29,17 +31,17 @@ const getLambdaURLLogicalId = (lambdaDef) => {
   return `${lambdaLogicalId}URL`
 }
 
-const getStreamingLambdaServerPort = () => {
-  return Number(process.env.STREAMING_LAMBDA_SERVER_PORT) || 9102;
-}
+const getStreamingLambdaServerPort = once(() => {
+  return getPort({port:(Number(process.env.STREAMING_LAMBDA_SERVER_PORT) || 9102) + Number(process.env.VITEST_WORKER_ID ?? '0')})
+})
 
-const lambdaUrl = (lambdaDef, stage) => {
+const lambdaUrl = async (lambdaDef, stage) => {
   if (stage !== 'testing') {
     return {
       'Fn::GetAtt': [getLambdaURLLogicalId(lambdaDef), 'FunctionUrl']
     }
   }
-  return `http://localhost:${getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
+  return `http://localhost:${await getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
 }
 
 const loadLambdaHandler = (lambdaDef) => {
@@ -134,7 +136,7 @@ const createStreamingLambdaServer = (lambdas) => {
     start: (port) => {
       return new Promise((resolve) => {
         server.listen(port, () => {
-          console.log(`Streaming lambda server listening on port ${port}`);
+          console.error(`Streaming lambda server listening on port ${port}`);
           resolve();
         });
       });
@@ -184,10 +186,10 @@ const deploy = {
     }
     return cloudformation;
   },
-  services: ({arc, inventory, stage }) => {
+  services: async ({arc, inventory, stage }) => {
     const lambdas = getConfig({arc, inventory});
-    const services = Object.fromEntries(Object.values(lambdas).map((lambdaDef) => {
-      return [getLambdaLogicalId(lambdaDef), lambdaUrl(lambdaDef, stage)];
+    const services = Object.fromEntries(Object.values(lambdas).map(async (lambdaDef) => {
+      return [getLambdaLogicalId(lambdaDef), await lambdaUrl(lambdaDef, stage)];
     }));
     return services;
   }
@@ -200,7 +202,7 @@ const sandbox = {
     if (!server) {
       const lambdas = Object.values(getConfig({arc, inventory}));
       server = createStreamingLambdaServer(lambdas);
-      await server.start(getStreamingLambdaServerPort());
+      await server.start(await getStreamingLambdaServerPort());
     }
   },
   async end() {
