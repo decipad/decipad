@@ -22,7 +22,6 @@ const SidebarComponents: Record<
   'default-sidebar': EditorSidebar,
   publishing: Publishing,
   annotations: Annotations,
-  integrations: () => <>null</>,
   'formula-helper': FormulaHelper,
 };
 
