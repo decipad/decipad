@@ -7,7 +7,13 @@ import {
 	TableColumnFormulaElement,
 } from "@decipad/editor-types";
 import { Result } from "@decipad/language-interfaces";
-import { useNotebookWithIdState } from "@decipad/notebook-state";
+import {
+	FormulaEditorValue,
+	SetIntegrationState,
+	useIntegration,
+	useIntegrationSelector,
+	useNotebookWithIdState,
+} from "@decipad/notebook-state";
 import {
 	Button,
 	CodeResult,
@@ -220,7 +226,7 @@ const useControllerIntegrations =
 
 export const DataModeIntegrationList: FC = () => {
 	const integrations = useControllerIntegrations();
-	const onStart = useIntegration((s) => s.onStart);
+	const onStart = useIntegrationSelector((s) => s.onStart);
 	const { notebookId } = useNotebookRoute();
 	const computer = useComputer();
 	const nav = useNavigate();
@@ -318,7 +324,7 @@ const SetStartedIntegration: FC = () => {
 };
 
 export const StartedIntegration: FC = () => {
-	const type = useIntegration((s) => s.type);
+	const type = useIntegrationSelector((s) => s.type);
 
 	if (type === "unset") {
 		return <Navigate to=".." />;
@@ -410,15 +416,30 @@ export const DataModeListSidebar: FC = () => {
 		<DataSets
 			workspaceId={workspaceId}
 			onSelectDataset={(dataset) => {
-				integration.onStart(notebookId, computer, dataset);
+				integration.onStart(
+					notebookId,
+					computer,
+					dataset,
+					createFormulaEditor(computer),
+				);
 				nav("create");
 			}}
 			onSelectJavascript={() => {
-				integration.onStart(notebookId, computer, { type: "codeconnection" });
+				integration.onStart(
+					notebookId,
+					computer,
+					{ type: "codeconnection" },
+					createFormulaEditor(computer),
+				);
 				nav("create");
 			}}
 			onSelectDataLake={() => {
-				integration.onStart(notebookId, computer, { type: "datalake" });
+				integration.onStart(
+					notebookId,
+					computer,
+					{ type: "datalake" },
+					createFormulaEditor(computer),
+				);
 				nav("create");
 			}}
 		/>

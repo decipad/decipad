@@ -1,438 +1,438 @@
 /* eslint-disable no-labels */
-import { getComputer } from '@decipad/computer';
-import { type Computer } from '@decipad/computer-interfaces';
-import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
-import { createDocSyncEditor } from '@decipad/docsync';
-import { MyPlatePlugin } from '@decipad/editor-types';
+import { getComputer } from "@decipad/computer";
+import { type Computer } from "@decipad/computer-interfaces";
+import type { DocSyncEditor, OnLoadedCallback } from "@decipad/docsync";
+import { createDocSyncEditor } from "@decipad/docsync";
+import { MyPlatePlugin } from "@decipad/editor-types";
 import {
-  BlockProcessor,
-  createEditorReporter,
-  EditorController,
-  elementNormalizersDataTab,
-  generalEditorNormalizers,
-} from '@decipad/notebook-tabs';
-import { createRemoteComputerClient } from '@decipad/remote-computer';
-import { isServerSideRendering } from '@decipad/support';
-import { captureException } from '@sentry/react';
-import * as idb from 'lib0/indexeddb';
-import debounce from 'lodash/debounce';
-import { Subject, take } from 'rxjs';
-import { createStore } from 'zustand';
-import { subscribeWithSelector } from 'zustand/middleware';
-import { cursorAwareness } from './cursors';
-import { closeDataDrawerAnimation } from './dataDrawer';
-import { isNewNotebook } from './isNewNotebook';
-import type { EnhancedPromise, NotebookState } from './state';
-import { once } from '@decipad/utils';
+	BlockProcessor,
+	createEditorReporter,
+	EditorController,
+	elementNormalizersDataTab,
+	generalEditorNormalizers,
+} from "@decipad/notebook-tabs";
+import { createRemoteComputerClient } from "@decipad/remote-computer";
+import { isServerSideRendering } from "@decipad/support";
+import { captureException } from "@sentry/react";
+import * as idb from "lib0/indexeddb";
+import debounce from "lodash/debounce";
+import { Subject, take } from "rxjs";
+import { createStore } from "zustand";
+import { subscribeWithSelector } from "zustand/middleware";
+import { cursorAwareness } from "./cursors";
+import { closeDataDrawerAnimation } from "./dataDrawer";
+import { isNewNotebook } from "./isNewNotebook";
+import type { EnhancedPromise, NotebookState } from "./state";
+import { once } from "@decipad/utils";
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const COMPUTER_DEBOUNCE = 1000;
 
 const initialState = (): Omit<
-  NotebookState,
-  | 'initEditor'
-  | 'destroy'
-  | 'setInitialFocusDone'
-  | 'computer'
-  | 'isAddingOrEditingVariable'
-  | 'editingVariableId'
-  | 'setAddVariable'
-  | 'setEditingVariable'
-  | 'closeDataDrawer'
-  | 'handleExpandedBlockId'
-  | 'setPermission'
-  | 'setAnnotations'
-  | 'permission'
-  | 'expandedBlockId'
-  | 'annotations'
-  | 'height'
-  | 'setHeight'
-  | 'isClosing'
-  | 'setIntegration'
-  | 'setWorkspaceNumber'
-  | 'isDataDrawerOpen'
-  | 'setIsDataDrawerOpen'
+	NotebookState,
+	| "initEditor"
+	| "destroy"
+	| "setInitialFocusDone"
+	| "computer"
+	| "isAddingOrEditingVariable"
+	| "editingVariableId"
+	| "setAddVariable"
+	| "setEditingVariable"
+	| "closeDataDrawer"
+	| "handleExpandedBlockId"
+	| "setPermission"
+	| "setAnnotations"
+	| "permission"
+	| "expandedBlockId"
+	| "annotations"
+	| "height"
+	| "setHeight"
+	| "isClosing"
+	| "setIntegration"
+	| "setWorkspaceNumber"
+	| "isDataDrawerOpen"
+	| "setIsDataDrawerOpen"
 > => {
-  let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
-  const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
-    new Promise<DocSyncEditor>((r) => {
-      resolveNotebookLoadedPromise = (e: DocSyncEditor) => {
-        // setTimeout(() => {
-        notebookLoadedPromise.resolved = e;
-        r(e);
-        // }, 0);
-      };
-    }) as unknown as EnhancedPromise<DocSyncEditor>;
-  return {
-    blockProcessor: undefined,
-    controller: undefined,
-    syncClientState: 'idle',
-    editor: undefined,
-    loadedFromLocal: false,
-    loadedFromRemote: false,
-    timedOutLoadingFromRemote: false,
-    hasLocalChanges: false,
-    initialFocusDone: false,
-    isNewNotebook: true,
-    hasNotSavedRemotelyInAWhile: false,
-    notebookLoadedPromise,
-    resolveNotebookLoadedPromise: () => {
-      return resolveNotebookLoadedPromise;
-    },
-    reporter: undefined,
-    editorChanges: new Subject(),
-    dataDrawerMode: {
-      type: 'closed',
-    },
-  };
+	let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
+	const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
+		new Promise<DocSyncEditor>((r) => {
+			resolveNotebookLoadedPromise = (e: DocSyncEditor) => {
+				// setTimeout(() => {
+				notebookLoadedPromise.resolved = e;
+				r(e);
+				// }, 0);
+			};
+		}) as unknown as EnhancedPromise<DocSyncEditor>;
+	return {
+		blockProcessor: undefined,
+		controller: undefined,
+		syncClientState: "idle",
+		editor: undefined,
+		loadedFromLocal: false,
+		loadedFromRemote: false,
+		timedOutLoadingFromRemote: false,
+		hasLocalChanges: false,
+		initialFocusDone: false,
+		isNewNotebook: true,
+		hasNotSavedRemotelyInAWhile: false,
+		notebookLoadedPromise,
+		resolveNotebookLoadedPromise: () => {
+			return resolveNotebookLoadedPromise;
+		},
+		reporter: undefined,
+		editorChanges: new Subject(),
+		dataDrawerMode: {
+			type: "closed",
+		},
+	};
 };
 
 const isSafari = once(() => {
-  // Primary check using newer API
-  if ('userAgentData' in navigator) {
-    return (navigator as any).userAgentData.brands.some(
-      (brand: { brand: string }) => brand.brand.includes('Safari')
-    );
-  }
-  // Fallback to feature detection
-  return (
-    !('chrome' in window) &&
-    /Safari/.test(navigator.userAgent) &&
-    !/Chrome/.test(navigator.userAgent)
-  );
+	// Primary check using newer API
+	if ("userAgentData" in navigator) {
+		return (navigator as any).userAgentData.brands.some(
+			(brand: { brand: string }) => brand.brand.includes("Safari"),
+		);
+	}
+	// Fallback to feature detection
+	return (
+		!("chrome" in window) &&
+		/Safari/.test(navigator.userAgent) &&
+		!/Chrome/.test(navigator.userAgent)
+	);
 });
 
 const createComputer = (notebookId: string): Computer => {
-  if (isSafari()) {
-    console.warn('notebook store: Using local computer in Safari');
-    return getComputer();
-  }
-  return createRemoteComputerClient(notebookId, (err) => {
-    if (err) {
-      console.error('notebook store: Error in remote computer client', err);
-      captureException(err);
-    }
-  });
+	if (isSafari()) {
+		console.warn("notebook store: Using local computer in Safari");
+		return getComputer();
+	}
+	return createRemoteComputerClient(notebookId, (err) => {
+		if (err) {
+			console.error("notebook store: Error in remote computer client", err);
+			captureException(err);
+		}
+	});
 };
 
 export const createNotebookStore = (
-  notebookId: string,
-  onDestroy: () => void
+	notebookId: string,
+	onDestroy: () => void,
 ) =>
-  createStore(
-    subscribeWithSelector<NotebookState>((set, get) => ({
-      ...initialState(),
-      computer: createComputer(notebookId),
-      initEditor: ({ notebookId: _notebookId, options, getSession }) => {
-        const { docsync, plugins, onChangeTitle } = options;
-        // verify that if we have a matching connected docsync instance
-        const { editor: oldEditor, syncClientState, computer } = get();
-        if (oldEditor) {
-          if (
-            syncClientState === 'created' &&
-            oldEditor.id === notebookId &&
-            oldEditor.isReadOnly === docsync.readOnly &&
-            !oldEditor.destroyed
-          ) {
-            // the one we have is just fine
-            return;
-          }
-          try {
-            oldEditor.disconnect();
-            oldEditor.destroy();
-          } catch (err) {
-            console.error('error destroying old docsync instance', err);
-          }
-        }
+	createStore(
+		subscribeWithSelector<NotebookState>((set, get) => ({
+			...initialState(),
+			computer: createComputer(notebookId),
+			initEditor: ({ notebookId: _notebookId, options, getSession }) => {
+				const { docsync, plugins, onChangeTitle } = options;
+				// verify that if we have a matching connected docsync instance
+				const { editor: oldEditor, syncClientState, computer } = get();
+				if (oldEditor) {
+					if (
+						syncClientState === "created" &&
+						oldEditor.id === notebookId &&
+						oldEditor.isReadOnly === docsync.readOnly &&
+						!oldEditor.destroyed
+					) {
+						// the one we have is just fine
+						return;
+					}
+					try {
+						oldEditor.disconnect();
+						oldEditor.destroy();
+					} catch (err) {
+						console.error("error destroying old docsync instance", err);
+					}
+				}
 
-        if (!computer) {
-          throw new Error('Where is my computer');
-        }
+				if (!computer) {
+					throw new Error("Where is my computer");
+				}
 
-        const controller = new EditorController(
-          notebookId,
-          [generalEditorNormalizers as MyPlatePlugin, ...plugins],
-          elementNormalizersDataTab
-        );
-        const blockProcessor = new BlockProcessor(
-          controller,
-          computer,
-          notebookId,
-          COMPUTER_DEBOUNCE
-        );
+				const controller = new EditorController(
+					notebookId,
+					[generalEditorNormalizers as MyPlatePlugin, ...plugins],
+					elementNormalizersDataTab,
+				);
+				const blockProcessor = new BlockProcessor(
+					controller,
+					computer,
+					notebookId,
+					COMPUTER_DEBOUNCE,
+				);
 
-        const reporter = createEditorReporter(controller);
+				const reporter = createEditorReporter(controller);
 
-        const changeTitleNoDebounce = (title: string) => {
-          const { destroyed } = get();
-          if (!destroyed) {
-            onChangeTitle(title);
-          }
-        };
+				const changeTitleNoDebounce = (title: string) => {
+					const { destroyed } = get();
+					if (!destroyed) {
+						onChangeTitle(title);
+					}
+				};
 
-        const changeTitle = debounce(changeTitleNoDebounce, 1000);
+				const changeTitle = debounce(changeTitleNoDebounce, 1000);
 
-        const { onChange } = controller;
+				const { onChange } = controller;
 
-        let oldTitle: string | undefined;
-        controller.onChange = () => {
-          onChange();
+				let oldTitle: string | undefined;
+				controller.onChange = () => {
+					onChange();
 
-          const title = controller.getTitle();
+					const title = controller.getTitle();
 
-          if (title == null) {
-            return;
-          }
+					if (title == null) {
+						return;
+					}
 
-          if (oldTitle == null) {
-            oldTitle = title;
-            changeTitleNoDebounce(title);
-            return;
-          }
+					if (oldTitle == null) {
+						oldTitle = title;
+						changeTitleNoDebounce(title);
+						return;
+					}
 
-          if (title !== oldTitle) {
-            oldTitle = title;
-            changeTitle(oldTitle);
-          }
-        };
+					if (title !== oldTitle) {
+						oldTitle = title;
+						changeTitle(oldTitle);
+					}
+				};
 
-        const newNotebook =
-          docsync.initialState != null && isNewNotebook(docsync.initialState);
+				const newNotebook =
+					docsync.initialState != null && isNewNotebook(docsync.initialState);
 
-        const docSyncEditor = createDocSyncEditor(
-          notebookId,
-          {
-            ...docsync,
-            editor: controller,
-            onError: captureException,
-          },
-          getSession
-        );
+				const docSyncEditor = createDocSyncEditor(
+					notebookId,
+					{
+						...docsync,
+						editor: controller,
+						onError: captureException,
+					},
+					getSession,
+				);
 
-        //
-        // Only to be used in read mode.
-        // It clears all the current read mode changes and resets notebook
-        // back to the latest published versions state.
-        //
-        docSyncEditor.clearAll = function overridenClearAll() {
-          const isReadOnly = Boolean(docSyncEditor.isReadOnly);
-          if (!isReadOnly) {
-            throw new Error(
-              'Dont call this when not isReadOnly, youll destroy your notebook'
-            );
-          }
+				//
+				// Only to be used in read mode.
+				// It clears all the current read mode changes and resets notebook
+				// back to the latest published versions state.
+				//
+				docSyncEditor.clearAll = function overridenClearAll() {
+					const isReadOnly = Boolean(docSyncEditor.isReadOnly);
+					if (!isReadOnly) {
+						throw new Error(
+							"Dont call this when not isReadOnly, youll destroy your notebook",
+						);
+					}
 
-          idb.deleteDB(`${docSyncEditor.id}:readonly`).then(() => {
-            docSyncEditor.destroy();
-            // Forces us to get a new editor.
-            set(() => ({
-              editor: undefined,
-            }));
-          });
-        };
+					idb.deleteDB(`${docSyncEditor.id}:readonly`).then(() => {
+						docSyncEditor.destroy();
+						// Forces us to get a new editor.
+						set(() => ({
+							editor: undefined,
+						}));
+					});
+				};
 
-        // ==== Cursor awareness ====
+				// ==== Cursor awareness ====
 
-        cursorAwareness(docSyncEditor);
+				cursorAwareness(docSyncEditor);
 
-        // ==== End Cursor awareness ====
+				// ==== End Cursor awareness ====
 
-        // Its here.
-        const loadTimeout = setTimeout(() => {
-          set({ timedOutLoadingFromRemote: true });
-          const { resolveNotebookLoadedPromise, editor } = get();
-          if (editor) {
-            resolveNotebookLoadedPromise()(editor);
-          }
-        }, LOAD_TIMEOUT_MS);
+				// Its here.
+				const loadTimeout = setTimeout(() => {
+					set({ timedOutLoadingFromRemote: true });
+					const { resolveNotebookLoadedPromise, editor } = get();
+					if (editor) {
+						resolveNotebookLoadedPromise()(editor);
+					}
+				}, LOAD_TIMEOUT_MS);
 
-        const onDocSyncEditorLoaded: OnLoadedCallback = (source) => {
-          if (source === 'local') {
-            set({ loadedFromLocal: true });
-          } else if (source === 'remote') {
-            clearTimeout(loadTimeout);
-            set({ loadedFromRemote: true });
-            docSyncEditor.offLoaded(onDocSyncEditorLoaded);
-            const { resolveNotebookLoadedPromise } = get();
-            resolveNotebookLoadedPromise()(docSyncEditor);
-          }
-        };
+				const onDocSyncEditorLoaded: OnLoadedCallback = (source) => {
+					if (source === "local") {
+						set({ loadedFromLocal: true });
+					} else if (source === "remote") {
+						clearTimeout(loadTimeout);
+						set({ loadedFromRemote: true });
+						docSyncEditor.offLoaded(onDocSyncEditorLoaded);
+						const { resolveNotebookLoadedPromise } = get();
+						resolveNotebookLoadedPromise()(docSyncEditor);
+					}
+				};
 
-        docSyncEditor.onLoaded(onDocSyncEditorLoaded);
-        docSyncEditor
-          .hasLocalChanges()
-          .pipe(take(1))
-          .subscribe(() => {
-            set({ hasLocalChanges: true });
-          });
+				docSyncEditor.onLoaded(onDocSyncEditorLoaded);
+				docSyncEditor
+					.hasLocalChanges()
+					.pipe(take(1))
+					.subscribe(() => {
+						set({ hasLocalChanges: true });
+					});
 
-        // ------------ Not saved remotely timeout
-        // Populates the `hasNotSavedRemotelyInAWhile` flag if enough time has passed
-        // since the last time the notebook was saved remotely.
+				// ------------ Not saved remotely timeout
+				// Populates the `hasNotSavedRemotelyInAWhile` flag if enough time has passed
+				// since the last time the notebook was saved remotely.
 
-        if (!docSyncEditor.isReadOnly) {
-          const notSavedTimeoutReached = () => {
-            if (!docSyncEditor.isSavedRemotely().value) {
-              set({ hasNotSavedRemotelyInAWhile: true });
-            }
-            scheduleNotSavedTimeout();
-          };
-          let notSavedTimeout: ReturnType<typeof setTimeout> | undefined;
-          const scheduleNotSavedTimeout = () => {
-            clearTimeout(notSavedTimeout);
-            notSavedTimeout = setTimeout(
-              notSavedTimeoutReached,
-              HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS
-            );
-          };
-          scheduleNotSavedTimeout();
-          docSyncEditor.onSaved((source) => {
-            if (source === 'remote') {
-              if (get().hasNotSavedRemotelyInAWhile) {
-                set({ hasNotSavedRemotelyInAWhile: false });
-              }
-              scheduleNotSavedTimeout();
-            }
-          });
-        }
+				if (!docSyncEditor.isReadOnly) {
+					const notSavedTimeoutReached = () => {
+						if (!docSyncEditor.isSavedRemotely().value) {
+							set({ hasNotSavedRemotelyInAWhile: true });
+						}
+						scheduleNotSavedTimeout();
+					};
+					let notSavedTimeout: ReturnType<typeof setTimeout> | undefined;
+					const scheduleNotSavedTimeout = () => {
+						clearTimeout(notSavedTimeout);
+						notSavedTimeout = setTimeout(
+							notSavedTimeoutReached,
+							HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS,
+						);
+					};
+					scheduleNotSavedTimeout();
+					docSyncEditor.onSaved((source) => {
+						if (source === "remote") {
+							if (get().hasNotSavedRemotelyInAWhile) {
+								set({ hasNotSavedRemotelyInAWhile: false });
+							}
+							scheduleNotSavedTimeout();
+						}
+					});
+				}
 
-        set({
-          editor: docSyncEditor,
-          controller,
-          reporter,
-          notebookHref: isServerSideRendering() ? '' : window.location.pathname,
-          syncClientState: 'created',
-          loadedFromLocal: false,
-          loadedFromRemote: false,
-          timedOutLoadingFromRemote: false,
-          hasLocalChanges: false,
-          destroyed: false,
-          isNewNotebook: newNotebook,
-          blockProcessor,
-        });
-      },
-      setInitialFocusDone: () => {
-        set({ initialFocusDone: true });
-      },
+				set({
+					editor: docSyncEditor,
+					controller,
+					reporter,
+					notebookHref: isServerSideRendering() ? "" : window.location.pathname,
+					syncClientState: "created",
+					loadedFromLocal: false,
+					loadedFromRemote: false,
+					timedOutLoadingFromRemote: false,
+					hasLocalChanges: false,
+					destroyed: false,
+					isNewNotebook: newNotebook,
+					blockProcessor,
+				});
+			},
+			setInitialFocusDone: () => {
+				set({ initialFocusDone: true });
+			},
 
-      destroy: () => {
-        const { syncClientState, editor, reporter } = get();
+			destroy: () => {
+				const { syncClientState, editor, reporter } = get();
 
-        reporter?.onClose();
+				reporter?.onClose();
 
-        if (syncClientState === 'created') {
-          editor?.disconnect();
-          editor?.destroy();
-          set({ ...initialState(), destroyed: true });
-          onDestroy();
-        }
-      },
+				if (syncClientState === "created") {
+					editor?.disconnect();
+					editor?.destroy();
+					set({ ...initialState(), destroyed: true });
+					onDestroy();
+				}
+			},
 
-      // Data Drawer
+			// Data Drawer
 
-      isAddingOrEditingVariable: undefined,
-      editingVariableId: undefined,
+			isAddingOrEditingVariable: undefined,
+			editingVariableId: undefined,
 
-      setAddVariable() {
-        set(() => ({
-          dataDrawerMode: {
-            type: 'create',
-          },
-        }));
-      },
+			setAddVariable() {
+				set(() => ({
+					dataDrawerMode: {
+						type: "create",
+					},
+				}));
+			},
 
-      setEditingVariable(id) {
-        set(() => ({
-          dataDrawerMode: {
-            type: 'edit',
-            variableId: id,
-          },
-        }));
-      },
+			setEditingVariable(id) {
+				set(() => ({
+					dataDrawerMode: {
+						type: "edit",
+						variableId: id,
+					},
+				}));
+			},
 
-      setIntegration() {
-        set(() => ({ dataDrawerMode: { type: 'integration-preview' } }));
-      },
+			setIntegration() {
+				set(() => ({ dataDrawerMode: { type: "integration-preview" } }));
+			},
 
-      closeDataDrawer() {
-        set(() => ({
-          dataDrawerMode: {
-            type: 'closed',
-          },
-        }));
-      },
+			closeDataDrawer() {
+				set(() => ({
+					dataDrawerMode: {
+						type: "closed",
+					},
+				}));
+			},
 
-      setWorkspaceNumber(workspaceNumberId) {
-        set(() => ({
-          dataDrawerMode: { type: 'workspace-number', workspaceNumberId },
-        }));
-      },
+			setWorkspaceNumber(workspaceNumberId) {
+				set(() => ({
+					dataDrawerMode: { type: "workspace-number", workspaceNumberId },
+				}));
+			},
 
-      // Annotations
+			// Annotations
 
-      annotations: [],
-      expandedBlockId: undefined,
-      permission: undefined,
+			annotations: [],
+			expandedBlockId: undefined,
+			permission: undefined,
 
-      handleExpandedBlockId(id) {
-        set(() => ({ expandedBlockId: id }));
-      },
+			handleExpandedBlockId(id) {
+				set(() => ({ expandedBlockId: id }));
+			},
 
-      setPermission(permission) {
-        set(() => ({ permission }));
-      },
+			setPermission(permission) {
+				set(() => ({ permission }));
+			},
 
-      setAnnotations(annotations) {
-        set(() => ({ annotations }));
-      },
+			setAnnotations(annotations) {
+				set(() => ({ annotations }));
+			},
 
-      isDataDrawerOpen: false,
-      setIsDataDrawerOpen(isDataDrawerOpen) {
-        set(() => ({
-          isDataDrawerOpen,
-        }));
-      },
+			isDataDrawerOpen: false,
+			setIsDataDrawerOpen(isDataDrawerOpen) {
+				set(() => ({
+					isDataDrawerOpen,
+				}));
+			},
 
-      isClosing: false,
-      height: INITIAL_DATA_DRAWER_HEIGHT,
-      setHeight(h) {
-        const { isClosing, closeDataDrawer, height: dataDrawerHeight } = get();
+			isClosing: false,
+			height: INITIAL_DATA_DRAWER_HEIGHT,
+			setHeight(h) {
+				const { isClosing, closeDataDrawer, height: dataDrawerHeight } = get();
 
-        if (isClosing) {
-          return;
-        }
+				if (isClosing) {
+					return;
+				}
 
-        if (h < 80) {
-          set(() => ({ isClosing: true }));
-          closeDataDrawerAnimation(
-            dataDrawerHeight,
-            (newHeight) => set(() => ({ height: newHeight })),
-            () => {
-              closeDataDrawer();
-              setTimeout(
-                () =>
-                  set(() => ({
-                    height: INITIAL_DATA_DRAWER_HEIGHT,
-                    isClosing: false,
-                  })),
-                100
-              );
-            }
-          );
-          return;
-        }
+				if (h < 80) {
+					set(() => ({ isClosing: true }));
+					closeDataDrawerAnimation(
+						dataDrawerHeight,
+						(newHeight) => set(() => ({ height: newHeight })),
+						() => {
+							closeDataDrawer();
+							setTimeout(
+								() =>
+									set(() => ({
+										height: INITIAL_DATA_DRAWER_HEIGHT,
+										isClosing: false,
+									})),
+								100,
+							);
+						},
+					);
+					return;
+				}
 
-        let height = h;
+				let height = h;
 
-        if (height < MIN_DATA_DRAWER_HEIGHT) {
-          height = MIN_DATA_DRAWER_HEIGHT;
-        }
+				if (height < MIN_DATA_DRAWER_HEIGHT) {
+					height = MIN_DATA_DRAWER_HEIGHT;
+				}
 
-        set(() => ({ height }));
-      },
-    }))
-  );
+				set(() => ({ height }));
+			},
+		})),
+	);
 
 const MIN_DATA_DRAWER_HEIGHT = 200;
 const INITIAL_DATA_DRAWER_HEIGHT = MIN_DATA_DRAWER_HEIGHT;

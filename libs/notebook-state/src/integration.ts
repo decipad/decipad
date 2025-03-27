@@ -1,11 +1,12 @@
+import { Computer } from "@decipad/computer-interfaces";
 import {
 	DATA_TAB_INDEX,
 	ELEMENT_INTEGRATION,
-	ELEMENT_TABLE_COLUMN_FORMULA,
 	IntegrationTypes,
 	SimpleTableCellType,
 	TableColumnFormulaElement,
 } from "@decipad/editor-types";
+import { ExternalProvider } from "@decipad/graphql-client";
 import { Dataset, TExecution } from "@decipad/interfaces";
 import {
 	CSVRunner,
@@ -19,20 +20,18 @@ import {
 	getRunner,
 	pushFormulas,
 } from "@decipad/notebook-tabs";
+import { getExprRef } from "@decipad/remote-computer";
 import { assert, dequal } from "@decipad/utils";
 import {
-	getNodeString,
-	isElement,
 	PlateEditor,
 	TOperation,
+	getNodeString,
+	isElement,
 } from "@udecode/plate-common";
 import { debounce, omit } from "lodash";
 import { nanoid } from "nanoid";
 import { create } from "zustand";
 import { getNewIntegration } from "./getNewIntegrationBlock";
-import { Computer } from "@decipad/computer-interfaces";
-import { ExternalProvider } from "@decipad/graphql-client";
-import { getExprRef } from "@decipad/remote-computer";
 
 type DefinedTypeObject = Exclude<IntegrationTypes.TypeObject, undefined>;
 
@@ -297,9 +296,12 @@ type IntegrationCommands = {
 	onClearLogs: () => void;
 };
 
+export type IntegrationStateAndActions = IntegrationsState &
+	IntegrationCommands;
+
 // TODO: migrate this over to `useNotebookState`;
 export const createIntegrationStore = () =>
-	create<IntegrationsState & IntegrationCommands>((set, get) => ({
+	create<IntegrationStateAndActions>((set, get) => ({
 		type: "unset" as const,
 
 		onReset() {
@@ -615,5 +617,3 @@ export const createIntegrationStore = () =>
 			set({ logs: [] });
 		},
 	}));
-
-export const useIntegration = createIntegrationStore();
