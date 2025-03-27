@@ -87,5 +87,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     httpResponseMetadata.statusCode = 500;
     httpResponseMetadata.statusMessage = 'Internal Server Error';
     responseStream.write(`3:${JSON.stringify(error as Error)}\n`);
+    responseStream.end();
   }
 });
