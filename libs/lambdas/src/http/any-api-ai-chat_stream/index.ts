@@ -56,7 +56,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     // get messages
     let messages: Array<CoreMessage> = [];
     if (event.body) {
-      const body = JSON.parse(event.body);
+      const body = JSON.parse(
+        event.isBase64Encoded
+          ? Buffer.from(event.body, 'base64').toString()
+          : event.body
+      );
       if (body.messages) {
         messages = body.messages;
       }
