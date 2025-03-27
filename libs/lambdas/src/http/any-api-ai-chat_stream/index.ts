@@ -5,6 +5,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { getDefined } from '@decipad/utils';
 import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, notFound } from '@hapi/boom';
+import { HttpResponseStream } from './HttpResponseStream';
 
 const providers = {
   openai: () =>
@@ -32,7 +33,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     headers: {},
   };
 
-  responseStream = awslambda.HttpResponseStream.from(
+  responseStream = HttpResponseStream.from(
     responseStream,
     httpResponseMetadata
   );
