@@ -1,7 +1,11 @@
+/* eslint-disable global-require */
+/* eslint-disable import/no-dynamic-require */
 /* eslint-disable no-console */
 /* eslint-disable no-param-reassign */
 
+const http = require('http');
 const {getLambdaName, toLogicalID } = require('@architect/utils');
+const { ResponseStream } = require('lambda-stream');
 
 const getConfig = ({arc, inventory}) => {
   const lambdaUrls = (arc['lambda-urls'] ?? []).map((lambda) => lambda.join(' '));
@@ -25,14 +29,126 @@ const getLambdaURLLogicalId = (lambdaDef) => {
   return `${lambdaLogicalId}URL`
 }
 
+const getStreamingLambdaServerPort = () => {
+  return Number(process.env.STREAMING_LAMBDA_SERVER_PORT) || 9102;
+}
+
 const lambdaUrl = (lambdaDef, stage) => {
   if (stage !== 'testing') {
     return {
       'Fn::GetAtt': [getLambdaURLLogicalId(lambdaDef), 'FunctionUrl']
     }
   }
-  return `https://${getLambdaName(lambdaDef.path)}-${stage}.decipad.com`;
+  return `http://localhost:${getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
 }
+
+const loadLambdaHandler = (lambdaDef) => {
+  const { handlerFile } = lambdaDef;
+  // Delete the module from require cache to force reload
+  delete require.cache[require.resolve(handlerFile)];
+  // Require the handler file again
+  const { handler } = require(handlerFile);
+  if (!handler) {
+    throw new Error(`Handler for lambda ${lambdaDef.path} not found: ${handlerFile}`);
+  }
+  return handler;
+}
+
+const createStreamingLambdaServer = (lambdas) => {
+  const server = http.createServer(async (req, res) => {
+    // get the lambda name from the url
+    let lambdaName = req.url.slice(1); // Remove leading slash
+    // also remove any query params
+    [lambdaName] = lambdaName.split('?');
+    const lambdaDef = Object.values(lambdas).find(
+      (l) => getLambdaLogicalId(l) === lambdaName
+    );
+
+    if (!lambdaDef) {
+      console.error(`Lambda ${lambdaName} not found`);
+      res.statusCode = 404;
+      res.end(`Lambda not found: ${lambdaName}`);
+      return;
+    }
+
+    const handler = loadLambdaHandler(lambdaDef);
+
+    // construct a fake lambda event from the request
+    const lambdaEvent = {
+      body: await new Promise((resolve) => {
+        req.setEncoding('utf-8');
+        let body = '';
+        req.on('data', (chunk) => {
+          body += chunk.toString();
+        });
+        req.on('end', () => {
+          resolve(body);
+        });
+      }),
+      isBase64Encoded: false,
+      rawPath: req.url,
+      requestContext: {
+        http: {
+          method: req.method
+        }
+      },
+      headers: Object.fromEntries(
+        Object.entries(req.headers).map(([key, value]) => [
+          key.toLowerCase(),
+          value
+        ])
+      ),
+      queryStringParameters: Object.fromEntries(
+        new URL(req.url, 'http://localhost').searchParams.entries()
+      )
+    };
+
+    // invoke the lambda and let it stream the response
+    try {
+      const responseStream = new ResponseStream();
+      // poor-mans pipe
+      responseStream.write = (data) => {
+        res.write(data);
+      }
+      responseStream.end = (data) => {
+        res.end(data);
+      }
+      responseStream.on('error', (error) => {
+        console.error('responseStream.error', error);
+        res.statusCode = 500;
+        res.end('Internal Server Error');
+      });
+      await handler(lambdaEvent, responseStream);
+      // wait for res to end
+      await new Promise((resolve) => {
+        res.once('end', resolve);
+      });
+    } catch (error) {
+      console.error(`Lambda ${lambdaName} error:`, error);
+      res.statusCode = 500;
+      res.end('Internal Server Error');
+    }
+  });
+
+  return {
+    start: (port) => {
+      return new Promise((resolve) => {
+        server.listen(port, () => {
+          console.log(`Streaming lambda server listening on port ${port}`);
+          resolve();
+        });
+      });
+    },
+    stop: () => {
+      return new Promise((resolve) => {
+        server.close(() => {
+          console.log('Streaming lambda server stopped');
+          resolve();
+        });
+      });
+    },
+  };
+};
 
 const createURLLambdaResource = (cloudformation, lambdaDef) => {
   const lambdaLogicalId = getLambdaLogicalId(lambdaDef);
@@ -65,25 +181,33 @@ const deploy = {
     const lambdas = getConfig({arc, inventory});
     for (const [, lambdaDef] of Object.entries(lambdas)) {
       createURLLambdaResource(cloudformation, lambdaDef);
-      // createResourceBasedPolicyToEnableInvokingLambdaURLs(cloudformation, lambdaDef);
     }
     return cloudformation;
   },
   services: ({arc, inventory, stage }) => {
     const lambdas = getConfig({arc, inventory});
-    console.log(lambdas);
-    return Object.fromEntries(Object.values(lambdas).map((lambdaDef) => {
+    const services = Object.fromEntries(Object.values(lambdas).map((lambdaDef) => {
       return [getLambdaLogicalId(lambdaDef), lambdaUrl(lambdaDef, stage)];
     }));
+    return services;
   }
 }
 
+let server = null;
+
 const sandbox = {
-  start() {
-    return Promise.resolve();
+  async start({arc, inventory}) {
+    if (!server) {
+      const lambdas = Object.values(getConfig({arc, inventory}));
+      server = createStreamingLambdaServer(lambdas);
+      await server.start(getStreamingLambdaServerPort());
+    }
   },
-  end() {
-    return Promise.resolve();
+  async end() {
+    if (server) {
+      await server.stop();
+      server = null;
+    }
   }
 }
 
