@@ -32,16 +32,18 @@ const getLambdaURLLogicalId = (lambdaDef) => {
 }
 
 const getStreamingLambdaServerPort = once(() => {
-  return getPort({port:(Number(process.env.STREAMING_LAMBDA_SERVER_PORT) || 9102) + Number(process.env.VITEST_WORKER_ID ?? '0')})
+  const portPrefix = process.env.STREAMING_LAMBDA_SERVER_PORT_PREFIX || '91';
+  const portSuffix = process.env.VITEST_WORKER_ID ?? '1';
+  return Number(`${portPrefix}${portSuffix.padStart(2, '0')}`);
 })
 
-const lambdaUrl = async (lambdaDef, stage) => {
+const lambdaUrl = (lambdaDef, stage) => {
   if (stage !== 'testing') {
     return {
       'Fn::GetAtt': [getLambdaURLLogicalId(lambdaDef), 'FunctionUrl']
     }
   }
-  return `http://localhost:${await getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
+  return `http://localhost:${getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
 }
 
 const loadLambdaHandler = (lambdaDef) => {
@@ -188,8 +190,8 @@ const deploy = {
   },
   services: async ({arc, inventory, stage }) => {
     const lambdas = getConfig({arc, inventory});
-    const services = Object.fromEntries(Object.values(lambdas).map(async (lambdaDef) => {
-      return [getLambdaLogicalId(lambdaDef), await lambdaUrl(lambdaDef, stage)];
+    const services = Object.fromEntries(Object.values(lambdas).map((lambdaDef) => {
+      return [getLambdaLogicalId(lambdaDef), lambdaUrl(lambdaDef, stage)];
     }));
     return services;
   }
@@ -202,7 +204,7 @@ const sandbox = {
     if (!server) {
       const lambdas = Object.values(getConfig({arc, inventory}));
       server = createStreamingLambdaServer(lambdas);
-      await server.start(await getStreamingLambdaServerPort());
+      await server.start(getStreamingLambdaServerPort());
     }
   },
   async end() {
