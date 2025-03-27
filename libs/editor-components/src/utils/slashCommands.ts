@@ -17,10 +17,7 @@ import {
   insertStructuredCodeLineBelow,
   withoutNormalizingAsync,
 } from '@decipad/editor-utils';
-import {
-  useFileUploadStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useFileUploadStore } from '@decipad/react-contexts';
 import { deleteText, removeNodes } from '@udecode/plate-common';
 import type { Location, Path } from 'slate';
 import { insertDataViewBelow } from './data-view';

@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 import type { ConnectionProps } from './types';
-import { SetIntegrationState } from '../state';
 import { SQLConnection } from './SQLConnection';
 import { GSheetUrl } from './GSheetUrl';
 import { NotionConnection } from './NotionConnection';
 import { CodeConnection } from './CodeConnection';
+import { SetIntegrationState } from '@decipad/notebook-state';
 
 export const Connection = <T extends SetIntegrationState['integration']>(
   props: ConnectionProps<T>

@@ -1,485 +1,485 @@
-import { useComputer } from "@decipad/editor-hooks";
+import { useComputer } from '@decipad/editor-hooks';
 import {
-	DATA_TAB_INDEX,
-	ELEMENT_INTEGRATION,
-	ELEMENT_TABLE_COLUMN_FORMULA,
-	IntegrationTypes,
-	TableColumnFormulaElement,
-} from "@decipad/editor-types";
-import { Result } from "@decipad/language-interfaces";
+  DATA_TAB_INDEX,
+  ELEMENT_INTEGRATION,
+  ELEMENT_TABLE_COLUMN_FORMULA,
+  IntegrationTypes,
+  TableColumnFormulaElement,
+} from '@decipad/editor-types';
+import { Result } from '@decipad/language-interfaces';
 import {
-	FormulaEditorValue,
-	SetIntegrationState,
-	useIntegration,
-	useIntegrationSelector,
-	useNotebookWithIdState,
-} from "@decipad/notebook-state";
+  FormulaEditorValue,
+  SetIntegrationState,
+  useIntegration,
+  useIntegrationSelector,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
 import {
-	Button,
-	CodeResult,
-	CodeVariableDefinition,
-	cssVar,
-	EditorBlock,
-	InputField,
-	IntegrationBlock,
-} from "@decipad/ui";
+  Button,
+  CodeResult,
+  CodeVariableDefinition,
+  cssVar,
+  EditorBlock,
+  InputField,
+  IntegrationBlock,
+} from '@decipad/ui';
 import {
-	createPlateEditor,
-	getNodeString,
-	Plate,
-	PlateContent,
-	PlateEditor,
-} from "@udecode/plate-common";
-import { dataTabIntegration } from "libs/routing/src/notebooks";
-import { Children, FC, ReactNode, useSyncExternalStore } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useRouteParams } from "typesafe-routes/react-router";
-import { useNotebookRoute } from "@decipad/routing";
-import { useGetNotebookMetaQuery } from "@decipad/graphql-client";
+  createPlateEditor,
+  getNodeString,
+  Plate,
+  PlateContent,
+  PlateEditor,
+} from '@udecode/plate-common';
+import { dataTabIntegration } from 'libs/routing/src/notebooks';
+import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { useNotebookRoute } from '@decipad/routing';
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import {
-	Connection,
-	ConnectionTable,
-	SidebarPreviewActions,
-	useOnBeforeCreateIntegration,
-} from "@decipad/editor-integrations";
-import { assert, noop } from "@decipad/utils";
-import { filter } from "rxjs";
-import { sidebarWrapperStyles } from "libs/ui/src/modules/sidebar/EditorSidebar/styles";
-import { DataSets } from "libs/editor-integrations/src/connections/DataSets";
-import { CSVRunner, SQLRunner } from "@decipad/notebook-tabs";
-import { nanoid } from "nanoid";
-import { TableColumnFormula } from "libs/editor-table/src/components";
-import { decorateCode } from "@decipad/editor-utils";
+  Connection,
+  ConnectionTable,
+  SidebarPreviewActions,
+  useOnBeforeCreateIntegration,
+} from '@decipad/editor-integrations';
+import { assert, noop } from '@decipad/utils';
+import { filter } from 'rxjs';
+import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
+import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
+import { CSVRunner, SQLRunner } from '@decipad/notebook-tabs';
+import { nanoid } from 'nanoid';
+import { TableColumnFormula } from 'libs/editor-table/src/components';
+import { decorateCode } from '@decipad/editor-utils';
 import {
-	createAutoCompleteMenuPlugin,
-	createSmartRefPlugin,
-} from "@decipad/editor-plugins";
-import { Computer } from "@decipad/computer-interfaces";
+  createAutoCompleteMenuPlugin,
+  createSmartRefPlugin,
+} from '@decipad/editor-plugins';
+import { Computer } from '@decipad/computer-interfaces';
 
 type FormulaEditorProps = {
-	isEditing?: boolean;
-	formulas: Array<TableColumnFormulaElement>;
-	editor?: SetIntegrationState["formulaEditor"];
+  isEditing?: boolean;
+  formulas: Array<TableColumnFormulaElement>;
+  editor?: SetIntegrationState['formulaEditor'];
 };
 
 type FCWithChildren = FC<{ children?: ReactNode }>;
 
 const createFormulaEditor = (
-	computer: Computer,
+  computer: Computer
 ): PlateEditor<FormulaEditorValue> => {
-	return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
-		{
-			plugins: [
-				{
-					key: ELEMENT_TABLE_COLUMN_FORMULA,
-					isElement: true,
-					component: TableColumnFormula,
-					decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
-				},
-				createAutoCompleteMenuPlugin(),
-				createSmartRefPlugin(),
-			],
-		},
-	);
+  return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
+    {
+      plugins: [
+        {
+          key: ELEMENT_TABLE_COLUMN_FORMULA,
+          isElement: true,
+          component: TableColumnFormula,
+          decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
+        },
+        createAutoCompleteMenuPlugin(),
+        createSmartRefPlugin(),
+      ],
+    }
+  );
 };
 
 const FormulaEditor: FC<FormulaEditorProps> = ({
-	editor,
-	isEditing = false,
-	formulas,
+  editor,
+  isEditing = false,
+  formulas,
 }) => {
-	return (
-		<Plate readOnly={!isEditing} editor={editor} initialValue={formulas}>
-			<PlateContent />
-		</Plate>
-	);
+  return (
+    <Plate readOnly={!isEditing} editor={editor} initialValue={formulas}>
+      <PlateContent />
+    </Plate>
+  );
 };
 
 export const IntegrationRoute: FC = () => {
-	const { integration } = useRouteParams(dataTabIntegration);
+  const { integration } = useRouteParams(dataTabIntegration);
 
-	const computer = useComputer();
-	const controller = useNotebookWithIdState((s) => s.controller);
+  const computer = useComputer();
+  const controller = useNotebookWithIdState((s) => s.controller);
 
-	const result = computer.getBlockIdResult$.use(integration)?.result;
+  const result = computer.getBlockIdResult$.use(integration)?.result;
 
-	if (result == null || controller == null) {
-		return <>Not quite what we expected</>;
-	}
+  if (result == null || controller == null) {
+    return <>Not quite what we expected</>;
+  }
 
-	const integrationBlock = controller.findNodeById(integration);
-	if (
-		integrationBlock == null ||
-		integrationBlock.type !== ELEMENT_INTEGRATION
-	) {
-		return <>Could not find this integraiton block</>;
-	}
+  const integrationBlock = controller.findNodeById(integration);
+  if (
+    integrationBlock == null ||
+    integrationBlock.type !== ELEMENT_INTEGRATION
+  ) {
+    return <>Could not find this integraiton block</>;
+  }
 
-	const [varName, ...formulas] = integrationBlock.children;
+  const [varName, ...formulas] = integrationBlock.children;
 
-	return (
-		<div
-			css={{
-				width: "100%",
-				display: "flex",
-				flexDirection: "column",
-				paddingLeft: "16px",
-				paddingRight: "16px",
-				gap: "8px",
-				overflow: "auto",
-				backgroundColor: cssVar("backgroundMain"),
-				borderRadius: "16px",
-			}}
-		>
-			<div>
-				<CodeVariableDefinition
-					empty={false}
-					contentEditable={false}
-					onCancelGenerateName={() => {}}
-					onGenerateName={async () => {}}
-					type={result.type}
-				>
-					{getNodeString(varName)}
-				</CodeVariableDefinition>
-			</div>
-			{result.type.kind === "table" ? (
-				<>
-					<FormulaEditor formulas={formulas} />
-					<ConnectionTable
-						type="static"
-						tableResult={result as Result.Result<"table">}
-						hiddenColumns={[]}
-					/>
-				</>
-			) : (
-				<CodeResult {...result} />
-			)}
-		</div>
-	);
+  return (
+    <div
+      css={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        paddingLeft: '16px',
+        paddingRight: '16px',
+        gap: '8px',
+        overflow: 'auto',
+        backgroundColor: cssVar('backgroundMain'),
+        borderRadius: '16px',
+      }}
+    >
+      <div>
+        <CodeVariableDefinition
+          empty={false}
+          contentEditable={false}
+          onCancelGenerateName={() => {}}
+          onGenerateName={async () => {}}
+          type={result.type}
+        >
+          {getNodeString(varName)}
+        </CodeVariableDefinition>
+      </div>
+      {result.type.kind === 'table' ? (
+        <>
+          <FormulaEditor formulas={formulas} />
+          <ConnectionTable
+            type="static"
+            tableResult={result as Result.Result<'table'>}
+            hiddenColumns={[]}
+          />
+        </>
+      ) : (
+        <CodeResult {...result} />
+      )}
+    </div>
+  );
 };
 
 const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({
-	integration,
+  integration,
 }) => {
-	const computer = useComputer();
+  const computer = useComputer();
 
-	const [varName] = integration.children;
-	const result = computer.getBlockIdResult$.use(integration.id)?.result;
+  const [varName] = integration.children;
+  const result = computer.getBlockIdResult$.use(integration.id)?.result;
 
-	return (
-		<IntegrationBlock
-			formulas={null}
-			meta={[]}
-			text="Something"
-			result={result}
-			resultPreview={null}
-			buttons={[]}
-		>
-			{getNodeString(varName)}
-			<Link to={`${integration.id}`}>Go</Link>
-		</IntegrationBlock>
-	);
+  return (
+    <IntegrationBlock
+      formulas={null}
+      meta={[]}
+      text="Something"
+      result={result}
+      resultPreview={null}
+      buttons={[]}
+    >
+      {getNodeString(varName)}
+      <Link to={`${integration.id}`}>Go</Link>
+    </IntegrationBlock>
+  );
 };
 
 const useControllerIntegrations =
-	(): Array<IntegrationTypes.IntegrationBlock> => {
-		const controller = useNotebookWithIdState((s) => s.controller);
+  (): Array<IntegrationTypes.IntegrationBlock> => {
+    const controller = useNotebookWithIdState((s) => s.controller);
 
-		//
-		// ok ok, hear me out.
-		//
-		// JSON.stringify??? Yeah probably not good. HOWEVER. mapping over controller children like this does mean we get a unique
-		// array each time, and we need some way to memoise.
-		//
-		// This is probably a job for simple useEffect and useState combined. But this isn't _that_ bad.
-		// Otherwise I'd need a more clever memo. Which you know, should be developed.
-		//
+    //
+    // ok ok, hear me out.
+    //
+    // JSON.stringify??? Yeah probably not good. HOWEVER. mapping over controller children like this does mean we get a unique
+    // array each time, and we need some way to memoise.
+    //
+    // This is probably a job for simple useEffect and useState combined. But this isn't _that_ bad.
+    // Otherwise I'd need a more clever memo. Which you know, should be developed.
+    //
 
-		const integrations = useSyncExternalStore(
-			(listener) => {
-				if (controller == null) {
-					return noop;
-				}
+    const integrations = useSyncExternalStore(
+      (listener) => {
+        if (controller == null) {
+          return noop;
+        }
 
-				const sub = controller.events
-					.pipe(
-						filter(
-							(e) =>
-								e.type === "any-change" &&
-								e.op?.type !== "set_selection" &&
-								e.op?.path.at(0) === DATA_TAB_INDEX,
-						),
-					)
-					.subscribe(listener);
-				return () => sub.unsubscribe();
-			},
-			() =>
-				JSON.stringify(
-					controller?.children[DATA_TAB_INDEX].children.filter(
-						(c) => c.type === ELEMENT_INTEGRATION,
-					) ?? [],
-				),
-		);
+        const sub = controller.events
+          .pipe(
+            filter(
+              (e) =>
+                e.type === 'any-change' &&
+                e.op?.type !== 'set_selection' &&
+                e.op?.path.at(0) === DATA_TAB_INDEX
+            )
+          )
+          .subscribe(listener);
+        return () => sub.unsubscribe();
+      },
+      () =>
+        JSON.stringify(
+          controller?.children[DATA_TAB_INDEX].children.filter(
+            (c) => c.type === ELEMENT_INTEGRATION
+          ) ?? []
+        )
+    );
 
-		return JSON.parse(integrations);
-	};
+    return JSON.parse(integrations);
+  };
 
 export const DataModeIntegrationList: FC = () => {
-	const integrations = useControllerIntegrations();
-	const onStart = useIntegrationSelector((s) => s.onStart);
-	const { notebookId } = useNotebookRoute();
-	const computer = useComputer();
-	const nav = useNavigate();
+  const integrations = useControllerIntegrations();
+  const onStart = useIntegrationSelector((s) => s.onStart);
+  const { notebookId } = useNotebookRoute();
+  const computer = useComputer();
+  const nav = useNavigate();
 
-	return (
-		<>
-			{integrations.map((integration) => (
-				<EditorBlock
-					key={integration.id}
-					blockKind="live"
-					isReadOnly={false}
-					AddNewLine={null}
-					DragHandle={null}
-					ContextualActions={null}
-				>
-					<Button
-						onClick={() => {
-							onStart(
-								notebookId,
-								computer,
-								integration,
-								createFormulaEditor(computer),
-							);
-							nav("create");
-						}}
-					>
-						Edit
-					</Button>
-					<Integration integration={integration} />
-				</EditorBlock>
-			))}
-		</>
-	);
+  return (
+    <>
+      {integrations.map((integration) => (
+        <EditorBlock
+          key={integration.id}
+          blockKind="live"
+          isReadOnly={false}
+          AddNewLine={null}
+          DragHandle={null}
+          ContextualActions={null}
+        >
+          <Button
+            onClick={() => {
+              onStart(
+                notebookId,
+                computer,
+                integration,
+                createFormulaEditor(computer)
+              );
+              nav('create');
+            }}
+          >
+            Edit
+          </Button>
+          <Integration integration={integration} />
+        </EditorBlock>
+      ))}
+    </>
+  );
 };
 
 const SetStartedIntegration: FC = () => {
-	const integration = useIntegration();
-	assert(integration.type === "set");
+  const integration = useIntegration();
+  assert(integration.type === 'set');
 
-	const computer = useComputer();
-	const result = computer.getBlockIdResult$.use(integration.id);
+  const computer = useComputer();
+  const result = computer.getBlockIdResult$.use(integration.id);
 
-	if (result == null || result.type === "identified-error") {
-		return <>loading or error</>;
-	} else {
-		return (
-			<>
-				<FormulaEditor
-					editor={integration.formulaEditor}
-					formulas={
-						integration.dataset.type === ELEMENT_INTEGRATION
-							? integration.formulaEditor.children
-							: []
-					}
-					isEditing
-				/>
-				{result.result.type.kind === "table" ? (
-					<>
-						{" "}
-						<Button
-							onClick={() => {
-								integration.formulaEditor.insertNode({
-									id: nanoid(),
-									columnId: "",
-									varName: "bruh",
-									type: ELEMENT_TABLE_COLUMN_FORMULA,
-									children: [{ text: "" }],
-								} satisfies TableColumnFormulaElement);
-							}}
-						>
-							Add formula
-						</Button>
-						<ConnectionTable
-							type="allow-changes"
-							tableResult={result.result as Result.Result<"table">}
-							hiddenColumns={integration.hiddenColumns}
-							formulaColumns={[]}
-							onChangeFormulaName={(i, varName) =>
-								integration.formulaEditor.setNodes<TableColumnFormulaElement>(
-									{ varName },
-									{ at: [i] },
-								)
-							}
-							onChangeColumnName={integration.onChangeColumnName}
-							onChangeColumnType={integration.onChangeColumnType}
-							onChangeHideColumn={integration.onChangeColumnHidden}
-						/>
-					</>
-				) : (
-					<CodeResult {...result.result} />
-				)}
-			</>
-		);
-	}
+  if (result == null || result.type === 'identified-error') {
+    return <>loading or error</>;
+  } else {
+    return (
+      <>
+        <FormulaEditor
+          editor={integration.formulaEditor}
+          formulas={
+            integration.dataset.type === ELEMENT_INTEGRATION
+              ? integration.formulaEditor.children
+              : []
+          }
+          isEditing
+        />
+        {result.result.type.kind === 'table' ? (
+          <>
+            {' '}
+            <Button
+              onClick={() => {
+                integration.formulaEditor.insertNode({
+                  id: nanoid(),
+                  columnId: '',
+                  varName: 'bruh',
+                  type: ELEMENT_TABLE_COLUMN_FORMULA,
+                  children: [{ text: '' }],
+                } satisfies TableColumnFormulaElement);
+              }}
+            >
+              Add formula
+            </Button>
+            <ConnectionTable
+              type="allow-changes"
+              tableResult={result.result as Result.Result<'table'>}
+              hiddenColumns={integration.hiddenColumns}
+              formulaColumns={[]}
+              onChangeFormulaName={(i, varName) =>
+                integration.formulaEditor.setNodes<TableColumnFormulaElement>(
+                  { varName },
+                  { at: [i] }
+                )
+              }
+              onChangeColumnName={integration.onChangeColumnName}
+              onChangeColumnType={integration.onChangeColumnType}
+              onChangeHideColumn={integration.onChangeColumnHidden}
+            />
+          </>
+        ) : (
+          <CodeResult {...result.result} />
+        )}
+      </>
+    );
+  }
 };
 
 export const StartedIntegration: FC = () => {
-	const type = useIntegrationSelector((s) => s.type);
+  const type = useIntegrationSelector((s) => s.type);
 
-	if (type === "unset") {
-		return <Navigate to=".." />;
-	} else {
-		return <SetStartedIntegration />;
-	}
+  if (type === 'unset') {
+    return <Navigate to=".." />;
+  } else {
+    return <SetStartedIntegration />;
+  }
 };
 
 export const DataModeCreateSidebar: FC = () => {
-	const integration = useIntegration();
-	const computer = useComputer();
-	const controller = useNotebookWithIdState((s) => s.controller);
-	const onBeforeCreate = useOnBeforeCreateIntegration();
+  const integration = useIntegration();
+  const computer = useComputer();
+  const controller = useNotebookWithIdState((s) => s.controller);
+  const onBeforeCreate = useOnBeforeCreateIntegration();
 
-	if (integration.type === "unset") {
-		return <Navigate to=".." />;
-	}
+  if (integration.type === 'unset') {
+    return <Navigate to=".." />;
+  }
 
-	if (controller == null) {
-		return null;
-	}
+  if (controller == null) {
+    return null;
+  }
 
-	return (
-		<>
-			<InputField
-				type="text"
-				placeholder="Dataset Name"
-				value={integration.name}
-				onChange={integration.onSetName}
-				testId="dataset-name"
-			/>
+  return (
+    <>
+      <InputField
+        type="text"
+        placeholder="Dataset Name"
+        value={integration.name}
+        onChange={integration.onSetName}
+        testId="dataset-name"
+      />
 
-			<SidebarPreviewActions
-				runner={integration.runner}
-				onRun={() => {
-					integration.runner.import(computer);
-				}}
-			/>
+      <SidebarPreviewActions
+        runner={integration.runner}
+        onRun={() => {
+          integration.runner.import(computer);
+        }}
+      />
 
-			<Connection
-				type={integration.integration}
-				externalDataId={
-					integration.dataset.type === "data-source"
-						? integration.dataset.dataset.id
-						: undefined
-				}
-				onRun={() => {
-					integration.onClearLogs();
-					integration.runner.import(computer);
-					integration.onPushLog({
-						status: "log",
-						log: "Code successfully run",
-					});
-				}}
-				runner={integration.runner as CSVRunner | SQLRunner}
-				info={integration.logs}
-			/>
+      <Connection
+        type={integration.integration}
+        externalDataId={
+          integration.dataset.type === 'data-source'
+            ? integration.dataset.dataset.id
+            : undefined
+        }
+        onRun={() => {
+          integration.onClearLogs();
+          integration.runner.import(computer);
+          integration.onPushLog({
+            status: 'log',
+            log: 'Code successfully run',
+          });
+        }}
+        runner={integration.runner as CSVRunner | SQLRunner}
+        info={integration.logs}
+      />
 
-			<div>
-				<Button
-					type="primary"
-					onClick={() => integration.onCreate(controller, onBeforeCreate)}
-					testId="add-integration"
-				>
-					Add
-				</Button>
-			</div>
-		</>
-	);
+      <div>
+        <Button
+          type="primary"
+          onClick={() => integration.onCreate(controller, onBeforeCreate)}
+          testId="add-integration"
+        >
+          Add
+        </Button>
+      </div>
+    </>
+  );
 };
 
 export const DataModeListSidebar: FC = () => {
-	const integration = useIntegration();
-	const computer = useComputer();
-	const { notebookId } = useNotebookRoute();
+  const integration = useIntegration();
+  const computer = useComputer();
+  const { notebookId } = useNotebookRoute();
 
-	const nav = useNavigate();
+  const nav = useNavigate();
 
-	const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
-		variables: { id: notebookId },
-	});
-	const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+  const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+  const workspaceId = notebookMeta?.getPadById?.workspace?.id;
 
-	if (workspaceId == null) {
-		return null;
-	}
+  if (workspaceId == null) {
+    return null;
+  }
 
-	return (
-		<DataSets
-			workspaceId={workspaceId}
-			onSelectDataset={(dataset) => {
-				integration.onStart(
-					notebookId,
-					computer,
-					dataset,
-					createFormulaEditor(computer),
-				);
-				nav("create");
-			}}
-			onSelectJavascript={() => {
-				integration.onStart(
-					notebookId,
-					computer,
-					{ type: "codeconnection" },
-					createFormulaEditor(computer),
-				);
-				nav("create");
-			}}
-			onSelectDataLake={() => {
-				integration.onStart(
-					notebookId,
-					computer,
-					{ type: "datalake" },
-					createFormulaEditor(computer),
-				);
-				nav("create");
-			}}
-		/>
-	);
+  return (
+    <DataSets
+      workspaceId={workspaceId}
+      onSelectDataset={(dataset) => {
+        integration.onStart(
+          notebookId,
+          computer,
+          dataset,
+          createFormulaEditor(computer)
+        );
+        nav('create');
+      }}
+      onSelectJavascript={() => {
+        integration.onStart(
+          notebookId,
+          computer,
+          { type: 'codeconnection' },
+          createFormulaEditor(computer)
+        );
+        nav('create');
+      }}
+      onSelectDataLake={() => {
+        integration.onStart(
+          notebookId,
+          computer,
+          { type: 'datalake' },
+          createFormulaEditor(computer)
+        );
+        nav('create');
+      }}
+    />
+  );
 };
 
 export const DataMode: FCWithChildren = ({ children }) => {
-	const { notebookId } = useNotebookRoute();
+  const { notebookId } = useNotebookRoute();
 
-	const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
-		variables: { id: notebookId },
-	});
-	const workspaceId = notebookMeta?.getPadById?.workspace?.id;
+  const [{ data: notebookMeta }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+  const workspaceId = notebookMeta?.getPadById?.workspace?.id;
 
-	const [main, sidebar] = Children.toArray(children);
+  const [main, sidebar] = Children.toArray(children);
 
-	if (workspaceId == null) {
-		return null;
-	}
+  if (workspaceId == null) {
+    return null;
+  }
 
-	// TODO: Common component for the background colour.
-	// Right now it's bound to the editor (PaddingEditor I believe).
-	return (
-		<div
-			css={{ width: "100%", display: "flex", gap: "24px", overflow: "auto" }}
-		>
-			<div
-				css={{
-					width: "100%",
-					backgroundColor: cssVar("backgroundMain"),
-					borderRadius: "16px",
-					overflow: "auto",
-				}}
-				id="data-mode"
-			>
-				{main}
-			</div>
-			<aside css={sidebarWrapperStyles} id="data-mode-sidebar">
-				{sidebar}
-			</aside>
-		</div>
-	);
+  // TODO: Common component for the background colour.
+  // Right now it's bound to the editor (PaddingEditor I believe).
+  return (
+    <div
+      css={{ width: '100%', display: 'flex', gap: '24px', overflow: 'auto' }}
+    >
+      <div
+        css={{
+          width: '100%',
+          backgroundColor: cssVar('backgroundMain'),
+          borderRadius: '16px',
+          overflow: 'auto',
+        }}
+        id="data-mode"
+      >
+        {main}
+      </div>
+      <aside css={sidebarWrapperStyles} id="data-mode-sidebar">
+        {sidebar}
+      </aside>
+    </div>
+  );
 };

@@ -3,6 +3,7 @@ import type {
   IntegrationTypes,
 } from '@decipad/editor-types';
 import { Dataset, TExecution } from '@decipad/interfaces';
+import { SetIntegrationState } from '@decipad/notebook-state';
 import {
   CodeRunner,
   CSVRunner,
@@ -10,7 +11,6 @@ import {
   NotionRunner,
   SQLRunner,
 } from '@decipad/notebook-tabs';
-import { SetIntegrationState } from '../state';
 
 type CommonConnectionsProps = {
   onRun: () => void;
