@@ -14,7 +14,6 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_DATA_TAB_WORKSPACE_RESULT,
   ELEMENT_DATA_VIEW,
-  ELEMENT_INTEGRATION,
   ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TABLE,
@@ -370,9 +369,6 @@ export const useEditingDataDrawer = (
       htmlElement.scrollIntoView();
     } else if (node.type === ELEMENT_DATA_TAB_WORKSPACE_RESULT) {
       onSetWorkspaceNumber(node.workspaceResultId);
-      return;
-    } else if (node.type === ELEMENT_INTEGRATION) {
-      setSidebar({ type: 'integrations', blockId: node.id });
       return;
     }
 
