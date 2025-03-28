@@ -2,7 +2,7 @@
   "style": "default",
   "rsc": true,
   "tailwind": {
-    "css": "libs/ui/src/global-styles/globals.css",
+    "css": "apps/frontend/tailwind.css",
     "baseColor": "stone",
     "cssVariables": true
   },

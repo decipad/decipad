@@ -64,6 +64,7 @@ import {
 } from 'libs/ui/src/ui/resizable';
 
 import { ChatPanel } from './chat/chat-panel';
+import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -119,20 +120,24 @@ const WithTopbar: FC = () => {
       <ResizablePanelGroup direction="horizontal">
         <ResizablePanel minSize={15} maxSize={30}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
-            <div className="flex flex-col h-12 border-b border-border border-solid"></div>
+            <ToolbarContainer />
             <ChatPanel />
           </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel>
           <div className="flex flex-col h-full">
-            <Topbar
-              toggleNavBarVisibility={() => setIsNavBarVisible(isNavBarVisible)}
-              isNavBarVisible={isNavBarVisible}
-              shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
-            />
+            <ToolbarContainer>
+              <Topbar
+                toggleNavBarVisibility={() =>
+                  setIsNavBarVisible(isNavBarVisible)
+                }
+                isNavBarVisible={isNavBarVisible}
+                shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
+              />
+            </ToolbarContainer>
 
-            <MainWrapper isEmbed={isEmbed} hasTabs={!isEmbed} ref={scrollToRef}>
+            <MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
               {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
                 <SidebarExtra
                   isDataDrawerOpen={isDataDrawerOpen}
