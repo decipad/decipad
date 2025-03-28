@@ -1,12 +1,13 @@
 /* eslint-disable camelcase */
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import { CoreMessage, streamText } from 'ai';
+import { CoreMessage, streamText, tool } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { getDefined } from '@decipad/utils';
 import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
 import { expectAuthenticated } from '@decipad/services/authentication';
+import { z } from 'zod';
 
 const providers = {
   openai: () =>
@@ -84,6 +85,22 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     const result = streamText({
       model: provider(model),
       messages,
+      tools: {
+        // TODO: Remove this and apply proper tools abstraction see: https://sdk.vercel.ai/cookbook/next/human-in-the-loop#create-utility-functions
+        weather: tool({
+          description: 'Get the weather in a location',
+          parameters: z.object({
+            location: z
+              .string()
+              .describe('The location to get the weather for'),
+          }),
+          execute: async ({ location }) => ({
+            location,
+            temperature: 72 + Math.floor(Math.random() * 21) - 10,
+          }),
+        }),
+      },
+
       onError: ({ error }) => {
         console.error(error);
         replyWithError(responseStream, error as Error);

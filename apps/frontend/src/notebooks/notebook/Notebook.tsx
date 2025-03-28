@@ -57,13 +57,13 @@ import { Outlet } from 'react-router-dom';
 
 // TODO: fix this import.
 import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
-import { SidebarExtra } from 'libs/ui/src/pages/NotebookPage/NotebookPage';
 import {
   ResizablePanel,
   ResizablePanelGroup,
   ResizableHandle,
 } from 'libs/ui/src/ui/resizable';
-import { AppSidebar } from 'libs/ui/src/components/app-sidebar';
+
+import { ChatPanel } from './chat/chat-panel';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -118,10 +118,10 @@ const WithTopbar: FC = () => {
     <>
       <ResizablePanelGroup direction="horizontal">
         <ResizablePanel minSize={15} maxSize={30}>
-          <div className="flex flex-col h-[12px] bg-white border-b border-border border-solid">
-            Header
+          <div className="flex flex-col h-full bg-white max-h-[100vh]">
+            <div className="flex flex-col h-12 border-b border-border border-solid"></div>
+            <ChatPanel />
           </div>
-          <AppSidebar />
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel>
