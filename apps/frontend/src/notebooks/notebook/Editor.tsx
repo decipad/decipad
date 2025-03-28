@@ -10,7 +10,6 @@ import {
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
 import { useSetWorkspaceQuota } from './Editor.helpers';
-import { notebookErrorFactory } from './Errors';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { TabEditorComponent } from '@decipad/editor';
@@ -33,17 +32,10 @@ export interface EditorProps {
 const AppEditor: FC = () => {
   const actions = useNotebookStateAndActions();
 
-  useEffect(() => {
-    if (actions.error) {
-      throw notebookErrorFactory(actions.error.message);
-    }
-  }, [actions.error]);
+  const { isEmbed, notebookId } = useNotebookRoute();
+  const controller = useNotebookWithIdState((s) => s.editor);
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
-
-  const { isEmbed, notebookId } = useNotebookRoute();
-
-  const controller = useNotebookWithIdState((s) => s.editor);
 
   //
   // Ugly hack.

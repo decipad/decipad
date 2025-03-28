@@ -36,8 +36,12 @@ import {
 import { createPortal } from 'react-dom';
 import { useInitializeResourceUsage } from '../../hooks';
 import { DataDrawer } from './data-drawer';
-import { NotebookErrorBoundary } from './Errors';
-import { useIsReadOnlyPermission, useLoadEditor } from './hooks';
+import { NotebookErrorBoundary, notebookErrorFactory } from './Errors';
+import {
+  useIsReadOnlyPermission,
+  useLoadEditor,
+  useNotebookStateAndActions,
+} from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,
@@ -71,6 +75,14 @@ const WithTopbar: FC = () => {
 
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
   const workspaces = notebookMetaData?.workspaces;
+
+  const actions = useNotebookStateAndActions();
+
+  useEffect(() => {
+    if (actions.error) {
+      throw notebookErrorFactory(actions.error.message);
+    }
+  }, [actions.error]);
 
   const scrollToRef = useScrollToHash();
 
