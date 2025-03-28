@@ -14,11 +14,11 @@ export const sidebarWrapperStyles = css(
   {
     position: 'relative',
     overflowX: 'hidden',
-    width: 320,
+    width: '320px',
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-    padding: '16px 8px 16px 16px',
+    padding: '16px',
     backgroundColor: cssVar('backgroundMain'),
     borderRadius: 16,
   },

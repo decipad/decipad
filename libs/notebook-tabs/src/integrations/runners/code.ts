@@ -23,10 +23,7 @@ export class CodeRunner extends Runner<T, O> {
   public logs: Subject<ResultMessageType | ErrorMessageType> = new Subject();
 
   public assertedOptions(): Pick<Options<T, O>, 'runner' | 'importer'> {
-    assert(
-      this.options.importer.isFirstHeaderRow !== undefined &&
-        this.options.runner.code !== undefined
-    );
+    assert(this.options.runner.code !== undefined);
 
     return this.options as Pick<Options<T, O>, 'runner' | 'importer'>;
   }

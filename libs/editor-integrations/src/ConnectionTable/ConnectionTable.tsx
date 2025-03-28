@@ -4,27 +4,24 @@ import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import {
   HideColumn,
-  MenuItem,
-  MenuList,
   PaginationSizeControl,
-  Tooltip,
   VariableTypeMenu,
   getTypeIcon,
 } from '@decipad/ui';
 import { FC, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
-import { Add, CaretDown, Formula, Trash } from 'libs/ui/src/icons';
+import { CaretDown, Formula } from 'libs/ui/src/icons';
 import { SimpleTableCellType } from '@decipad/editor-types';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export type ChangableTableOptions = {
   formulaColumns: Array<[string, number]>;
+  onChangeFormulaName: (formulaIndex: number, formulaName: string) => void;
 
   onChangeColumnType: (
     columnName: string,
     type: SimpleTableCellType | undefined
   ) => void;
-  onToggleHideColumn: (columnName: string) => void;
+  onChangeHideColumn: (columnName: string, isHidden: boolean) => void;
   onChangeColumnName: (originalColumnName: string, columnName: string) => void;
 };
 
@@ -35,13 +32,6 @@ export type ChangableVariableOptions = {
 type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;
-
-  formulaColumns: Array<[string, number]>;
-  onAddFormula: () => void;
-  onChangeFormulaName: (formulaIndex: number, formulaName: string) => void;
-  onDeleteFormula: (formulaIndex: number) => void;
-
-  isReadOnly: boolean;
 };
 
 export type ConnectionTableProps =
@@ -86,55 +76,15 @@ const getHtmlRows = (
 
 const StaticTableHeader: FC<
   Extract<ConnectionTableProps, { type: 'static' }>
-> = ({
-  tableResult,
-  hiddenColumns,
-  formulaColumns,
-  onChangeFormulaName,
-  onDeleteFormula,
-}) => {
+> = ({ tableResult }) => {
   return (
     <thead>
       <tr>
         {tableResult.type.columnNames.map((colName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
-          // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
-
-          const isColumnHidden = hiddenColumns.some((c) => c === colName);
-          const columnFormula = formulaColumns.find(
-            ([name]) => name === colName
-          );
-
-          if (columnFormula != null) {
-            const [columnName, index] = columnFormula;
-            return (
-              <th key={columnName} scope="col">
-                <span>
-                  <Formula />
-                  <ToggleInput
-                    text={columnName}
-                    onChangeText={(formulaName) =>
-                      onChangeFormulaName(index, formulaName)
-                    }
-                  />
-                  <MenuList root dropdown caret trigger={null}>
-                    <MenuItem
-                      icon={<Trash />}
-                      css={{
-                        minWidth: '132px',
-                      }}
-                      onSelect={() => onDeleteFormula(index)}
-                    >
-                      Remove Column
-                    </MenuItem>
-                  </MenuList>
-                </span>
-              </th>
-            );
-          }
 
           return (
-            <th key={colName} scope="col" data-hidden={isColumnHidden}>
+            <th key={colName} scope="col">
               <span>
                 <Icon /> <span>{colName}</span>
               </span>
@@ -208,7 +158,7 @@ const ChangableTableHeader: FC<
   formulaColumns,
   onChangeColumnType,
   onChangeColumnName,
-  onToggleHideColumn,
+  onChangeHideColumn,
 }) => {
   return (
     <thead>
@@ -254,7 +204,9 @@ const ChangableTableHeader: FC<
                 >
                   <HideColumn
                     isColumnHidden={isColumnHidden}
-                    onToggleColumn={() => onToggleHideColumn(columnName)}
+                    onToggleColumn={() =>
+                      onChangeHideColumn(columnName, !isColumnHidden)
+                    }
                   />
                 </VariableTypeMenu>
               </span>
@@ -353,22 +305,6 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
           </StyledFooter>
         )}
       </StyledTable>
-      {isFlagEnabled('INTEGRATION_FORMULAS') &&
-        props.type === 'static' &&
-        !props.isReadOnly && (
-          <Tooltip
-            side="left"
-            trigger={
-              <div>
-                <button onClick={props.onAddFormula}>
-                  <Add />
-                </button>
-              </div>
-            }
-          >
-            Add Column Formula
-          </Tooltip>
-        )}
     </TableWrapper>
   );
 };

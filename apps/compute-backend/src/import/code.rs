@@ -8,9 +8,7 @@ use super::{Import, ImportOptions, ImportResult};
 #[derive(Copy, Clone, Debug, Serialize, Deserialize, Tsify)]
 #[tsify(into_wasm_abi, from_wasm_abi)]
 #[serde(rename_all = "camelCase")]
-pub struct Code {
-    pub is_first_header_row: bool,
-}
+pub struct Code {}
 impl Import for Code {
     type From = [u8];
 

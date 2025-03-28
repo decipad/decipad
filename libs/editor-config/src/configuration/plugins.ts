@@ -1,5 +1,4 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
   createCrossBlockSelection,
   createAttachmentPlugin,
@@ -110,7 +109,6 @@ export const plugins = ({ computer }: PluginOptions) =>
       createDisplayPlugin(),
       createMetricPlugin(),
       createIframePlugin(),
-      createIntegrationPlugin(),
       createCrossBlockSelection(),
       createSubmitFormPlugin(),
 

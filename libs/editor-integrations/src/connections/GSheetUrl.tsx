@@ -1,10 +1,12 @@
 import { Button, cssVar, Input, isValidURL, sanitizeInput } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { FC, useMemo, useState } from 'react';
-import { ConnectionProps } from '../types';
-import { isRunnerOfType } from '@decipad/notebook-tabs';
+import { ConnectionProps } from './types';
 
-export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
+export const GSheetUrl: FC<ConnectionProps<'gsheets'>> = ({
+  runner,
+  onRun,
+}) => {
   const [url, setUrl] = useState<string>(
     runner.options.runner.spreadsheetUrl ?? ''
   );
@@ -16,10 +18,7 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
   const onImportUrl = async () => {
     if (url == null || !isValidURL(url)) {
       console.error('Url is invalid or not provided');
-      return;
-    }
-    if (!isRunnerOfType(runner, 'gSheets')) {
-      console.error('runner is not gsheets!');
+      // TODO: we need to add error here.
       return;
     }
     const sanitizedUrl = sanitizeInput({ input: url, isURL: true });

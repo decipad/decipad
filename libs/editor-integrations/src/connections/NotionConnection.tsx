@@ -1,10 +1,6 @@
-/* eslint-disable no-param-reassign */
 import { FC, useEffect, useState } from 'react';
-import { ConnectionProps } from '../types';
-import { LoadingIndicator, MenuItem, MenuList } from '@decipad/ui';
-import { Styles } from './styles';
+import { LoadingIndicator, MenuItem, MenuList, cssVar } from '@decipad/ui';
 import { CaretDown, CaretUp } from 'libs/ui/src/icons';
-import { ExternalDataSourceFragmentFragment } from '@decipad/graphql-client';
 import { importDatabases } from '@decipad/import';
 import { assertInstanceOf } from '@decipad/utils';
 import {
@@ -13,20 +9,47 @@ import {
   getExternalDataUrl,
   getNotionQueryDbLink,
 } from '@decipad/notebook-tabs';
+import styled from '@emotion/styled';
+import { ConnectionProps } from './types';
 
 const DATABASES_CACHE = new Map<string, Array<{ id: string; name: string }>>();
 
-const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
-  externalData: _externalData,
+export const Styles = {
+  OuterWrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
+  }),
+
+  Wrapper: styled.div({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+  }),
+
+  Trigger: styled.div({
+    display: 'flex',
+    justifyContent: 'space-between',
+    borderRadius: '6px',
+    height: '32px',
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    padding: '8px',
+    svg: { width: '16px', height: '16px' },
+  }),
+
+  Link: styled.span({
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  }),
+};
+
+const NotionPrivateDatabasesSelector: FC<ConnectionProps<'notion'>> = ({
+  externalDataId,
   runner,
   onRun,
 }) => {
   assertInstanceOf(runner, NotionRunner);
-  if (_externalData == null) {
-    throw new Error('Checked in comp above');
-  }
-  const externalData = _externalData as ExternalDataSourceFragmentFragment;
-
   const [open, setOpen] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
 
@@ -34,25 +57,25 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
     async function getDatabases() {
       setIsFetching(true);
 
-      const hasCachedDatabase = DATABASES_CACHE.has(externalData.id);
+      const hasCachedDatabase = DATABASES_CACHE.has(externalDataId);
       if (hasCachedDatabase) {
         setIsFetching(false);
         return;
       }
 
       const notionDatabaseResponse = await fetch(
-        getExternalDataReqUrl(externalData.id, 'getAllDatabases')
+        getExternalDataReqUrl(externalDataId, 'getAllDatabases')
       );
 
       const notionDatabases = await notionDatabaseResponse.json();
-      DATABASES_CACHE.set(externalData.id, importDatabases(notionDatabases));
+      DATABASES_CACHE.set(externalDataId, importDatabases(notionDatabases));
       setIsFetching(false);
     }
 
     getDatabases();
-  }, [externalData.id]);
+  }, [externalDataId]);
 
-  const databases = DATABASES_CACHE.get(externalData.id);
+  const databases = DATABASES_CACHE.get(externalDataId);
 
   const getTriggerChildren = () => {
     if (isFetching) {
@@ -101,7 +124,7 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
             runner.setResourceName(db.name);
             runner.setOptions({
               runner: {
-                notionUrl: getExternalDataUrl(externalData.id, {
+                notionUrl: getExternalDataUrl(externalDataId, {
                   url: encodeURI(getNotionQueryDbLink(db.id)),
                   method: 'POST',
                 }),
@@ -117,10 +140,6 @@ const NotionPrivateDatabasesSelector: FC<ConnectionProps> = ({
   );
 };
 
-export const NotionPrivateDatabases: FC<ConnectionProps> = (props) => {
-  if (props.externalData == null) {
-    return null;
-  }
-
+export const NotionConnection: FC<ConnectionProps<'notion'>> = (props) => {
   return <NotionPrivateDatabasesSelector {...props} />;
 };

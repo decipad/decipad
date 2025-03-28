@@ -3,6 +3,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { useMemo, type FC } from 'react';
 import type { SidebarComponentProps } from './types';
 import { useNotebookStateAndActions } from '../hooks';
+import { useActiveEditor } from '@decipad/editor-hooks';
 
 const EditorSidebar: FC<SidebarComponentProps> = (props) => {
   const actions = useNotebookStateAndActions();
@@ -15,7 +16,9 @@ const EditorSidebar: FC<SidebarComponentProps> = (props) => {
     [actions.numberFormatting, actions.setNumberFormatting]
   );
 
-  if (props.docsync == null) {
+  const editor = useActiveEditor();
+
+  if (props.docsync == null || editor == null) {
     return null;
   }
 
@@ -24,6 +27,7 @@ const EditorSidebar: FC<SidebarComponentProps> = (props) => {
       {...props}
       controller={props.docsync as unknown as EditorController}
       formattingTabProps={formattingTabProps}
+      editor={editor}
     />
   );
 };

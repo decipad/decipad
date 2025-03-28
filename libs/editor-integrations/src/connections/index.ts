@@ -1,5 +1,2 @@
-export * from './Connection';
-export * from './Integrations';
-export * from './IntegrationList';
-export * from './ResultPreview';
-export * from './types';
+export { Connection } from './Connection';
+export { SidebarPreviewActions } from './ImporterOptions';

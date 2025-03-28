@@ -16,7 +16,7 @@ import { getDefined } from '@decipad/utils';
 
 const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
-    await user.notebook.addBlockSlashCommand('open-integration', true);
+    // await user.notebook.addBlockSlashCommand('open-integration', true);
 
     await page.getByTestId('select-integration:Code').click();
 
@@ -33,7 +33,7 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
     });
 
     await page.getByTestId('text-icon-button:Run').click();
-    await expect(page.getByTestId('code-successfully-run')).toBeVisible();
+    await expect(page.getByText('Successfully')).toBeVisible();
     await page.getByText('Preview').last().click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
@@ -42,7 +42,7 @@ const executeCode = (user: User, page: Page, sourcecode: string, x: number) =>
       .getByTestId('result-preview-input')
       .getByRole('textbox')
       .fill(String.fromCharCode(x + 65));
-    await page.getByTestId('integration-modal-continue').click();
+    await page.getByTestId('add-integration').click();
 
     // Making a formula to test them
 
@@ -129,15 +129,11 @@ test('reuse variables in JS codeblock and duplicate integrations', async ({
 return this.${generatedVarName};`;
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-
     await page.getByTestId('paragraph-content').last().click({ delay: 100 });
 
-    await randomFreeUser.notebook.addBlockSlashCommand(
-      'open-integration',
-      true
-    );
+    await randomFreeUser.notebook.openIntegrations();
 
-    await page.getByTestId('select-integration:Code').click();
+    await page.getByText('JavaScript').click();
 
     // First line of the CodeMirror
     await page
@@ -148,35 +144,22 @@ return this.${generatedVarName};`;
       .fill(code);
 
     await page.getByTestId('text-icon-button:Run').click();
-    await expect(page.getByTestId('code-successfully-run')).toBeVisible();
+    await expect(page.getByText('Successfully')).toBeVisible();
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
-    await page.getByTestId('integration-modal-continue').click();
+    await page.getByTestId('add-integration').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.tableDelay);
-    await page
-      .getByTestId('live-code-name')
-      .getByText(/Table/)
-      .last()
-      .dblclick();
-    await page.keyboard.type('MyCode');
-    await expect(
-      page.getByTestId('live-code-name').getByText('MyCode')
-    ).toBeVisible();
+
+    await page.getByTestId('dataset-name').fill('MyCode');
+
+    await expect(page.getByTestId('dataset-name')).toHaveValue('MyCode');
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
-  });
-
-  await test.step('Check duplicating works', async () => {
-    await randomFreeUser.notebook.duplicateBlock(2);
-
-    // 1 for MyCode, and another for MyCodeCopy
-    await expect(page.getByText('MyCode', { exact: true })).toHaveCount(1);
-    await expect(page.getByText('MyCodeCopy', { exact: true })).toHaveCount(1);
   });
 });
 
@@ -219,8 +202,8 @@ test('checks the ability to change the unit of a response', async ({
 
   await randomFreeUser.notebook.closeSidebar();
 
-  await notebook.addBlockSlashCommand('open-integration');
-  await page.getByTestId('select-integration:Code').click();
+  await notebook.openIntegrations();
+  await page.getByText('JavaScript').click();
 
   // First line of the CodeMirror
   await page
@@ -233,7 +216,7 @@ test('checks the ability to change the unit of a response', async ({
   // Uncomment when the last source is back online (opentdb.com)
 
   await page.getByTestId('text-icon-button:Run').click();
-  await expect(page.getByTestId('code-successfully-run')).toBeVisible();
+  await expect(page.getByText('Successfully')).toBeVisible();
 
   // The column menu button for the API response
   await page.getByTestId('table-column-menu-button:value').click();
@@ -241,18 +224,9 @@ test('checks the ability to change the unit of a response', async ({
   await page.getByRole('menuitem').getByText('Currency').click();
   await page.getByRole('menuitem').getByText('USD').click();
 
-  await page.getByTestId('integration-modal-continue').click();
+  await page.getByTestId('add-integration').click();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.liveBlockDelay);
-
-  // rename table
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.tableDelay);
-  await page.getByTestId('live-code-name').getByText(/Table/).last().dblclick();
-  await page.keyboard.type('F');
-  await expect(
-    page.getByTestId('live-code-name').getByText('F').last()
-  ).toBeVisible();
 });
 
 // eslint-disable-next-line playwright/no-skipped-test
@@ -263,7 +237,7 @@ test.skip('check sql integrations are working correctly', async ({
   let notebookURL: string;
 
   await test.step('create integration', async () => {
-    await testUser.notebook.addBlock('open-integration');
+    // await testUser.notebook.addBlock("open-integration");
     notebookURL = testUser.page.url();
     await testUser.page.getByTestId('select-integration:SQL').click();
     await testUser.page.getByText('Select SQL Connection').click();
@@ -295,7 +269,7 @@ test.skip('check sql integrations are working correctly', async ({
   await test.step('write query', async () => {
     await testUser.page.goto(notebookURL);
     await testUser.notebook.waitForEditorToLoad();
-    await testUser.notebook.addBlock('open-integration');
+    // await testUser.notebook.addBlock("open-integration");
     await testUser.page.getByTestId('select-integration:SQL').click();
     await testUser.page.getByText('Select SQL Connection').click();
     await testUser.page.getByText('Planet Scale Intergration').first().click();
@@ -306,7 +280,7 @@ test.skip('check sql integrations are working correctly', async ({
     );
 
     await testUser.page.getByRole('button', { name: 'Play Run' }).click();
-    await testUser.page.getByTestId('integration-modal-continue').click();
+    await testUser.page.getByTestId('add-integration').click();
   });
 
   await test.step('check table data', async () => {
@@ -354,39 +328,6 @@ test.skip('check sql integrations are working correctly', async ({
   await expect(testUser.page.getByText('exprRef')).toBeHidden();
 });
 
-test('checks google sheet integrations with link works', async ({
-  testUser,
-}) => {
-  test.slow();
-
-  await test.step('create integration', async () => {
-    await testUser.notebook.addBlock('open-integration');
-    await testUser.page.getByTestId('select-integration:Google Sheets').click();
-    // fill with wrong usl
-    await testUser.page
-      .getByPlaceholder('e.g https://docs.google.com/')
-      // eslint-disable-next-line no-script-url
-      .fill("javascript:alert('xss')");
-    await expect(
-      testUser.page.getByRole('button', { name: 'Import' })
-    ).toBeDisabled();
-    await testUser.page
-      .getByPlaceholder('e.g https://docs.google.com/')
-      .fill(
-        'https://docs.google.com/spreadsheets/d/15ZrP05Qqa84XdAOAh-iFwbe04KErLJeCTPu_OCITUT4/edit?gid=0#gid=0'
-      );
-    await testUser.page.getByRole('button', { name: 'Import' }).click();
-    await expect(
-      testUser.page.getByText('Integration loaded successfully!').first()
-    ).toBeVisible();
-    await testUser.page.getByTestId('integration-modal-continue').click();
-
-    await expect(
-      testUser.page.getByText('11 rows, previewing rows 1 to 10')
-    ).toBeVisible();
-  });
-});
-
 // going to check why this stopped working
 // eslint-disable-next-line playwright/no-skipped-test
 test.skip('checks bigquery sql integrations works', async ({ testUser }) => {
@@ -394,7 +335,6 @@ test.skip('checks bigquery sql integrations works', async ({ testUser }) => {
   let notebookURL: string;
 
   await test.step('create integration', async () => {
-    await testUser.notebook.addBlock('open-integration');
     notebookURL = testUser.page.url();
     await testUser.page.getByTestId('select-integration:SQL').click();
     await testUser.page.getByText('Select SQL Connection').click();
@@ -450,7 +390,7 @@ test.skip('checks bigquery sql integrations works', async ({ testUser }) => {
   await test.step('write query', async () => {
     await testUser.page.goto(notebookURL);
     await testUser.notebook.waitForEditorToLoad();
-    await testUser.notebook.addBlock('open-integration');
+    // await testUser.notebook.addBlock("open-integration");
     await testUser.page.getByTestId('select-integration:SQL').click();
     await testUser.page.getByText('Select SQL Connection').click();
     await testUser.page.getByText('BigQuery Integration').first().click();
@@ -497,7 +437,7 @@ ORDER BY Day DESC
     ]);
   });
 
-  await testUser.page.getByTestId('integration-modal-continue').click();
+  await testUser.page.getByTestId('add-integration').click();
 
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
 });

@@ -4,7 +4,10 @@ import {
   ELEMENT_METRIC,
   ELEMENT_PLOT,
 } from '@decipad/editor-types';
-import { migrateIntegration } from './migrations/migrate-integrations';
+import {
+  migrateIntegration,
+  migrateMoveIntegrations,
+} from './migrations/migrate-integrations';
 import { integrationColumnNameNormalizer, metricNormalizer } from './special';
 import {
   PlatePlugin,
@@ -15,6 +18,7 @@ import {
 
 const editorMigrations = [
   createNormalizer(ELEMENT_INTEGRATION, migrateIntegration),
+  createNormalizer(ELEMENT_INTEGRATION, migrateMoveIntegrations),
 ];
 
 const editorNormalizers = [

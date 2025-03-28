@@ -10,11 +10,14 @@ import {
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 import { useNotebookStateAndActions } from './hooks';
 import { useSetWorkspaceQuota } from './Editor.helpers';
-import { notebookErrorFactory } from './Errors';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { TabEditorComponent } from '@decipad/editor';
 import { isServerSideRendering } from '@decipad/support';
+import { NotebookLogs } from './NotebookLogs';
+
+const inLocalDev =
+  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
 
 export interface EditorProps {
   readonly notebookId: string;
@@ -29,17 +32,10 @@ export interface EditorProps {
 const AppEditor: FC = () => {
   const actions = useNotebookStateAndActions();
 
-  useEffect(() => {
-    if (actions.error) {
-      throw notebookErrorFactory(actions.error.message);
-    }
-  }, [actions.error]);
+  const { isEmbed, notebookId } = useNotebookRoute();
+  const controller = useNotebookWithIdState((s) => s.editor);
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
-
-  const { isEmbed } = useNotebookRoute();
-
-  const controller = useNotebookWithIdState((s) => s.editor);
 
   //
   // Ugly hack.
@@ -93,6 +89,9 @@ const AppEditor: FC = () => {
             controller={controller}
           />
         </div>
+        {actions.isReadOnly && !inLocalDev && (
+          <NotebookLogs notebookId={notebookId} />
+        )}
       </EditorStylesContext.Provider>
     </ExternalDataSourcesContextProvider>
   );

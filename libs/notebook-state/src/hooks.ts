@@ -1,13 +1,22 @@
-import { getNotebookStore } from './notebookState';
+import { getNotebookIntegrationStore, getNotebookStore } from './notebookState';
 import { useStoreWithEqualityFn } from 'zustand/traditional';
 import { NotebookState, AnnotationsState } from './state';
 import { useNotebookRoute } from '@decipad/routing';
 import { EditorController } from '@decipad/notebook-tabs';
 import { getDefined } from '@decipad/utils';
 import { shallow } from 'zustand/shallow';
+import { IntegrationStateAndActions } from './integration';
+import { useStore } from 'zustand';
 
 type StateSelectorType<U> = Parameters<
   typeof useStoreWithEqualityFn<ReturnType<typeof getNotebookStore>, U>
+>[1];
+
+type IntegrationStateSelectorType<U> = Parameters<
+  typeof useStoreWithEqualityFn<
+    ReturnType<typeof getNotebookIntegrationStore>,
+    U
+  >
 >[1];
 
 export const useNotebookState = <U = NotebookState>(
@@ -26,6 +35,24 @@ export const useNotebookWithIdState = <U = NotebookState>(
   const { notebookId } = useNotebookRoute();
 
   return useNotebookState(notebookId, selector);
+};
+
+export const useIntegration = () => {
+  const { notebookId } = useNotebookRoute();
+
+  const integrationStore = getNotebookIntegrationStore(notebookId);
+
+  return useStore(integrationStore);
+};
+
+export const useIntegrationSelector = <U = IntegrationStateAndActions>(
+  selector: IntegrationStateSelectorType<U>
+) => {
+  const { notebookId } = useNotebookRoute();
+
+  const integrationStore = getNotebookIntegrationStore(notebookId);
+
+  return useStoreWithEqualityFn(integrationStore, selector, shallow);
 };
 
 // ==================================================

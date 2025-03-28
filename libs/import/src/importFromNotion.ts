@@ -8,9 +8,13 @@ import type {
 } from '@notionhq/client/build/src/api-endpoints';
 
 export function importFromNotion(
-  source: QueryDatabaseResponse
+  source: QueryDatabaseResponse | undefined
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): [Record<string, Array<any>>, Array<TableCellType | undefined>] {
+  if (source == null) {
+    return [{}, []];
+  }
+
   const cleanResponse = filterNotionQuery(source);
 
   // Turns a parsed notion response into a json object

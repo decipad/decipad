@@ -34,7 +34,7 @@ const genericTopbarStyles = css({
   },
 });
 
-export const DefaultTopbarWrapper = styled.div(
+export const DefaultTopbarWrapper = styled.header(
   hideOnPrint,
   deciOverflowXStyles,
   genericTopbarStyles,
