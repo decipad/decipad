@@ -6,5 +6,6 @@ module.exports = {
   content: [
     '../../libs/editor-components/src/**/*.{ts,tsx}',
     '../../libs/ui/src/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
   ],
 };
