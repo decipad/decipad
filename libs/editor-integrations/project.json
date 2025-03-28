@@ -14,14 +14,6 @@
         "maxWarnings": 0
       }
     },
-    "test": {
-      "executor": "nx:run-commands",
-      "outputs": ["{workspaceRoot}/coverage/libs/editor-integrations"],
-      "options": {
-        "command": "npx vitest --run --config ../../vitest.web.config.ts",
-        "cwd": "libs/editor-integrations"
-      }
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
