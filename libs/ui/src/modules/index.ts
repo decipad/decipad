@@ -9,3 +9,4 @@ export * from './assistant';
 export * from './integrations';
 export * from './toolbar';
 export * from './topbar';
+export * from './DataItem/DataItem';

@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
-import { TableSmall } from 'libs/ui/src/icons';
-import { cssVar } from 'libs/ui/src/primitives';
-import { HStack, Stack, type StackProps } from 'libs/ui/src/shared';
-import { getIconComponentForType, Kind } from 'libs/ui/src/utils/icons';
+import { TableSmall } from '../../icons';
+import { cssVar } from '../../primitives';
+import { HStack, Stack, type StackProps } from '../../shared/atoms/Stack/Stack';
+import { getIconComponentForType, Kind } from '../../utils/icons';
 
 type DataItemProps = {
   icon?: React.ReactNode;
@@ -44,22 +44,6 @@ export const DataItem = ({
   );
 };
 
-export const ColumnSubdued = ({
-  type,
-  children,
-}: {
-  type: Kind;
-  children: React.ReactNode;
-}) => {
-  const Icon = getIconComponentForType(type);
-  return (
-    <HStack justify="center" align="center" gap={2}>
-      <ColumnIconWrapper>{<Icon width={16} height={16} />}</ColumnIconWrapper>
-      <ColumnText>{children}</ColumnText>
-    </HStack>
-  );
-};
-
 const DataItemWrapper = styled(HStack)<
   React.ButtonHTMLAttributes<HTMLButtonElement>
 >({
@@ -79,6 +63,22 @@ const DataItemWrapper = styled(HStack)<
     outline: `2px solid ${cssVar('backgroundAccent')}`,
   },
 });
+
+export const ColumnSubdued = ({
+  type,
+  children,
+}: {
+  type: Kind;
+  children: React.ReactNode;
+}) => {
+  const Icon = getIconComponentForType(type);
+  return (
+    <HStack justify="center" align="center" gap={2}>
+      <ColumnIconWrapper>{<Icon width={16} height={16} />}</ColumnIconWrapper>
+      <ColumnText>{children}</ColumnText>
+    </HStack>
+  );
+};
 
 const Description = styled.div({
   fontSize: 13,
