@@ -59,6 +59,7 @@ export function ChatMessageArea({
       <div ref={containerRef}>
         <div className={cn(className, 'min-h-0')}>{children}</div>
       </div>
+
       {showScrollButton && (
         <ScrollButton
           onClick={scrollToBottom}
