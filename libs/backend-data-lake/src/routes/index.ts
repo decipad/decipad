@@ -75,7 +75,6 @@ export const routes = (): Route[] => [
     handler: async (_, user, params) => {
       const { workspaceId: _workspaceId } = params;
       const workspaceId = await protectWorkspace(user, _workspaceId);
-
       const dataLake = await getDataLake(workspaceId);
       if (!dataLake) {
         throw notFound('Data lake not found');
@@ -126,7 +125,11 @@ export const routes = (): Route[] => [
       const { notebookId } = requestBody;
 
       const [, workspaceId] = await protectNotebook(user, notebookId, 'READ');
-      return queryWorkspace(workspaceId, requestBody);
+
+      const overrideWorkspaceId =
+        process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
+
+      return queryWorkspace(overrideWorkspaceId, requestBody);
     },
   },
   {
