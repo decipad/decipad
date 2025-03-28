@@ -43,6 +43,7 @@ const lambdaUrl = (lambdaDef, stage) => {
       'Fn::GetAtt': [getLambdaURLLogicalId(lambdaDef), 'FunctionUrl']
     }
   }
+  // for the sandbox, we need to return a url that is unique for each worker
   return `http://localhost:${getStreamingLambdaServerPort()}/${getLambdaLogicalId(lambdaDef)}`;
 }
 
@@ -67,6 +68,12 @@ const createStreamingLambdaServer = (lambdas) => {
     const lambdaDef = Object.values(lambdas).find(
       (l) => getLambdaLogicalId(l) === lambdaName
     );
+
+    // add CORS headers to the response
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', '*');
+    res.setHeader('Access-Control-Allow-Headers', '*');
+    res.setHeader('Access-Control-Max-Age', '60');
 
     if (!lambdaDef) {
       console.error(`Lambda ${lambdaName} not found`);
