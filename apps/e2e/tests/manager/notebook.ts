@@ -1963,7 +1963,7 @@ export class Notebook {
     comment: string
   ): Promise<void> {
     await this.page.getByTestId('drag-handle').nth(block).hover();
-    await this.page.getByRole('button', { name: 'Chat' }).nth(block).click();
+    await this.page.getByTestId('block-action-comment').nth(block).click();
     await this.addCommentToOpenThread(comment);
   }
 
