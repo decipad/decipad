@@ -54,6 +54,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     await expectAuthenticated(event);
   } catch (error) {
     replyWithError(responseStream, error as Error);
+    return;
   }
 
   try {
