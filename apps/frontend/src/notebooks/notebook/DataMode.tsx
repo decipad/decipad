@@ -55,6 +55,8 @@ import {
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer-interfaces';
+import { DataItem } from 'libs/ui/src/ui/data-item';
+import { LineChart } from 'libs/ui/src/icons';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -112,7 +114,7 @@ export const IntegrationRoute: FC = () => {
     integrationBlock == null ||
     integrationBlock.type !== ELEMENT_INTEGRATION
   ) {
-    return <>Could not find this integraiton block</>;
+    return <>Could not find this integration block</>;
   }
 
   const [varName, ...formulas] = integrationBlock.children;
@@ -167,17 +169,18 @@ const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({
   const result = computer.getBlockIdResult$.use(integration.id)?.result;
 
   return (
-    <IntegrationBlock
-      formulas={null}
-      meta={[]}
-      text="Something"
-      result={result}
-      resultPreview={null}
-      buttons={[]}
-    >
-      {getNodeString(varName)}
-      <Link to={`${integration.id}`}>Go</Link>
-    </IntegrationBlock>
+    <>
+      <IntegrationBlock
+        formulas={null}
+        meta={[]}
+        text="Something"
+        result={result}
+        resultPreview={null}
+        buttons={[]}
+      >
+        {''}
+      </IntegrationBlock>
+    </>
   );
 };
 
@@ -242,20 +245,30 @@ export const DataModeIntegrationList: FC = () => {
           DragHandle={null}
           ContextualActions={null}
         >
-          <Button
-            onClick={() => {
-              onStart(
-                notebookId,
-                computer,
-                integration,
-                createFormulaEditor(computer)
-              );
-              nav('create');
-            }}
-          >
-            Edit
-          </Button>
-          <Integration integration={integration} />
+          <Link to={`${integration.id}`}>
+            <DataItem
+              className="w-full"
+              title={getNodeString(integration.children[0])}
+              description={''}
+              icon={<LineChart />}
+              columns={<Integration integration={integration} />}
+              actions={
+                <Button
+                  onClick={() => {
+                    onStart(
+                      notebookId,
+                      computer,
+                      integration,
+                      createFormulaEditor(computer)
+                    );
+                    nav('create');
+                  }}
+                >
+                  Edit
+                </Button>
+              }
+            />
+          </Link>
         </EditorBlock>
       ))}
     </>
@@ -463,18 +476,8 @@ export const DataMode: FCWithChildren = ({ children }) => {
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
   return (
-    <div
-      css={{ width: '100%', display: 'flex', gap: '24px', overflow: 'auto' }}
-    >
-      <div
-        css={{
-          width: '100%',
-          backgroundColor: cssVar('backgroundMain'),
-          borderRadius: '16px',
-          overflow: 'auto',
-        }}
-        id="data-mode"
-      >
+    <div className="flex flex-row justify-between size-full bg-background">
+      <div className="flex-1" id="data-mode">
         {main}
       </div>
       <aside css={sidebarWrapperStyles} id="data-mode-sidebar">

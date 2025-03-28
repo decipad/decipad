@@ -80,6 +80,6 @@ const innerStyles = css({
 
 const dragPreviewStyles = css({
   display: 'grid',
-  gridTemplateColumns: `64px 1fr ${slimBlockWidth}px 1fr 64px`,
+  gridTemplateColumns: `4px 1fr ${slimBlockWidth}px 1fr 64px`,
   width: cssVar('editorWidth'),
 });

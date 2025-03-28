@@ -89,7 +89,7 @@ export function ChatPanel({
           })}
         </div>
       </ChatMessageArea>
-      <div className="px-2 py-4 max-w-2xl mx-auto w-full">
+      <div className="px-2 py-2 max-w-2xl mx-auto w-full">
         <ChatInput
           value={input}
           onChange={(event) => {

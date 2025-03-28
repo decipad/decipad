@@ -139,7 +139,6 @@ export const Editor: FC<PropsWithChildren<EditorProps>> = (props) => {
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
           <EditorLayout>
-            <GlobalFilters />
             {props.titleEditor}
             <div
               ref={containerRef}

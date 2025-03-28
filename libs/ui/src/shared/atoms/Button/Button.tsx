@@ -19,7 +19,6 @@ import {
 import { Anchor, useCancelingEvent } from '../../../utils';
 
 export const styles = css(p13Bold, {
-  flexGrow: 1,
   lineHeight: '1rem',
   display: 'flex',
   justifyContent: 'center',
@@ -226,6 +225,7 @@ export const enabledStyles = css({ cursor: 'pointer' });
 export const disabledStyles = css({ cursor: 'not-allowed' });
 
 export type ButtonProps = {
+  readonly className?: string;
   readonly type?:
     | 'minimal'
     | 'ghost'
@@ -265,6 +265,7 @@ export type ButtonProps = {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
+      className,
       type = 'secondary',
       size = 'normal',
       submit = type === 'primary' || type === 'primaryBrand',
@@ -314,6 +315,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         tabIndex={tabIndex}
         onClick={submit ? onClick : onButtonClick}
         data-testid={testId}
+        className={className}
       >
         {children}
       </button>
