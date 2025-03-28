@@ -23,7 +23,6 @@ export type SidebarComponentsWithoutClosed =
   | { type: 'ai' }
   | { type: 'publishing' }
   | { type: 'annotations' }
-  | { type: 'integrations'; blockId?: string }
   | FormulaHelperType;
 
 export type SidebarPublishingTab = 'collaborators' | 'publishing' | 'embed';
@@ -159,7 +158,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
     },
     {
       name: 'notebook-ui-meta',
-      version: 4,
+      version: 5,
       migrate: (state, version) => {
         const finalState = { ...(state as NotebookMetaDataType) };
         // move from string sidebar components, to {type: string, ..} components
@@ -180,15 +179,17 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           finalState.sidebarHistory = [];
         }
         // merge edit-integrations and integrations sidebar types
-        if (version < 4) {
+        if (version < 5) {
           const replaceEditIntegrations = (
             sidebarComponent: SidebarComponent
           ): SidebarComponent => {
             if (
-              (finalState.sidebarComponent.type as any) === 'edit-integrations'
+              (finalState.sidebarComponent.type as any) ===
+                'edit-integrations' ||
+              (finalState.sidebarComponent.type as any) === 'integrations'
             ) {
               return {
-                type: 'integrations',
+                type: 'closed',
               };
             }
             return sidebarComponent;

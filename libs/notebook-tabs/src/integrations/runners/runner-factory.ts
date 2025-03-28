@@ -28,9 +28,7 @@ export type RunnerFactoryParams = {
     }
   | {
       integration: undefined;
-      integrationType:
-        | IntegrationTypes.IntegrationBlock['integrationType']['type']
-        | 'datalake';
+      integrationType: IntegrationTypes.IntegrationBlock['integrationType']['type'];
     }
 );
 
@@ -94,9 +92,7 @@ export function getRunner(options: RunnerFactoryParams): Runner {
       return new CodeRunner(options.id, {
         padId: options.notebookId,
         name: options.name,
-        importer: {
-          isFirstHeaderRow: options.integration?.isFirstRowHeader ?? false,
-        },
+        importer: {},
         runner: { code: integrationType.code },
         types: options.types,
         filters: options.filters,

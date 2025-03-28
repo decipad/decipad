@@ -1,16 +1,9 @@
 /* eslint-disable no-labels */
-import { getComputer, getExprRef } from '@decipad/computer';
+import { getComputer } from '@decipad/computer';
 import { type Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
-import {
-  DataTabChildrenElement,
-  ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_DATA_TAB_CHILDREN,
-  ELEMENT_STRUCTURED_VARNAME,
-  MARK_MAGICNUMBER,
-  MyPlatePlugin,
-} from '@decipad/editor-types';
+import { MyPlatePlugin } from '@decipad/editor-types';
 import {
   BlockProcessor,
   createEditorReporter,
@@ -22,9 +15,7 @@ import { createRemoteComputerClient } from '@decipad/remote-computer';
 import { isServerSideRendering } from '@decipad/support';
 import { captureException } from '@sentry/react';
 import * as idb from 'lib0/indexeddb';
-import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import debounce from 'lodash/debounce';
-import { nanoid } from 'nanoid';
 import { Subject, take } from 'rxjs';
 import { createStore } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
@@ -91,7 +82,6 @@ const initialState = (): Omit<
     },
     reporter: undefined,
     editorChanges: new Subject(),
-    interactionsSubscription: undefined,
     dataDrawerMode: {
       type: 'closed',
     },
@@ -134,12 +124,7 @@ export const createNotebookStore = (
     subscribeWithSelector<NotebookState>((set, get) => ({
       ...initialState(),
       computer: createComputer(notebookId),
-      initEditor: ({
-        notebookId: _notebookId,
-        options,
-        getSession,
-        interactions,
-      }) => {
+      initEditor: ({ notebookId: _notebookId, options, getSession }) => {
         const { docsync, plugins, onChangeTitle } = options;
         // verify that if we have a matching connected docsync instance
         const { editor: oldEditor, syncClientState, computer } = get();
@@ -178,53 +163,6 @@ export const createNotebookStore = (
         );
 
         const reporter = createEditorReporter(controller);
-
-        const interactionsSubscription = interactions.subscribe((i) => {
-          if (i.type !== 'inline-equal') {
-            return;
-          }
-
-          const dataTabVarId = nanoid();
-
-          controller.apply({
-            type: 'insert_node',
-            path: [
-              DATA_TAB_INDEX,
-              controller.children[DATA_TAB_INDEX].children.length,
-            ],
-            node: {
-              type: ELEMENT_DATA_TAB_CHILDREN,
-              id: dataTabVarId,
-              children: [
-                {
-                  type: ELEMENT_STRUCTURED_VARNAME,
-                  id: nanoid(),
-                  children: [{ text: '' }],
-                },
-                {
-                  type: ELEMENT_CODE_LINE_V2_CODE,
-                  id: nanoid(),
-                  children: [{ text: '' }],
-                },
-              ],
-            } satisfies DataTabChildrenElement,
-          });
-
-          const childPath = [...i.path];
-          childPath[childPath.length - 1] += 1;
-
-          controller.apply({
-            type: 'insert_node',
-            path: [controller.activeEditorIndex, ...childPath],
-            node: {
-              text: getExprRef(dataTabVarId),
-              [MARK_MAGICNUMBER]: true,
-            },
-          });
-
-          const { setEditingVariable } = get();
-          setEditingVariable(dataTabVarId);
-        });
 
         const changeTitleNoDebounce = (title: string) => {
           const { destroyed } = get();
@@ -372,7 +310,6 @@ export const createNotebookStore = (
           destroyed: false,
           isNewNotebook: newNotebook,
           blockProcessor,
-          interactionsSubscription,
         });
       },
       setInitialFocusDone: () => {
@@ -380,8 +317,7 @@ export const createNotebookStore = (
       },
 
       destroy: () => {
-        const { syncClientState, editor, interactionsSubscription, reporter } =
-          get();
+        const { syncClientState, editor, reporter } = get();
 
         reporter?.onClose();
 
@@ -390,7 +326,6 @@ export const createNotebookStore = (
           editor?.destroy();
           set({ ...initialState(), destroyed: true });
           onDestroy();
-          interactionsSubscription?.unsubscribe();
         }
       },
 

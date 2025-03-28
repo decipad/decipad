@@ -4,7 +4,6 @@ import { createMyPlateEditor } from '@decipad/editor-types';
 import {
   EditorIdContext,
   EditorReadOnlyContext,
-  useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
 import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import { Plate, PlateContent } from '@udecode/plate-common';
@@ -29,19 +28,16 @@ import { useComputer } from '@decipad/editor-hooks';
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
 
-  const interactions = useEditorUserInteractionsContext();
-
   const containerRef = useRef<HTMLDivElement>(null);
 
   const editorPlugins = useMemo(
     () => [
       ...plugins({
         computer,
-        interactions,
       }),
       createUpdateComputerPlugin(computer),
     ],
-    [computer, interactions]
+    [computer]
   );
 
   const [editor] = useState(() =>

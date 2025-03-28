@@ -1,6 +1,9 @@
 /* eslint-disable camelcase */
 /* eslint-disable import/no-relative-packages */
 /* eslint-disable no-underscore-dangle */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable import/no-mutable-exports */
 // eslint-disable-next-line import/no-relative-packages, camelcase
 import {
   ComputeBackend,
@@ -9,6 +12,9 @@ import {
   DateSpecificity,
   DeciType,
   Kind,
+  ColumnsWithSize,
+  Importer,
+  ImportOptions,
 } from './wasm/compute_backend';
 import {
   serializeResult,
@@ -43,7 +49,50 @@ class ComputeBackendSingleton {
   }
 }
 
-const computeBackendSingleton = new ComputeBackendSingleton();
+// @ts-expect-error This is only used for tests, so we don't need to implement the entire interface.
+class TestComputeBackend implements ComputeBackend {
+  public returnColumns: ColumnsWithSize['columns'] = [];
+
+  free(): void {}
+  import_external_data_from_u8_arr(
+    _data: Uint8Array,
+    _importer: Importer,
+    _options: ImportOptions
+  ): ColumnsWithSize {
+    return {
+      free() {},
+      columns: this.returnColumns,
+    };
+  }
+
+  release_external_data(_id: string): void {}
+}
+
+export class TestComputeBackendSingleton {
+  public _computeBackend: TestComputeBackend | undefined;
+
+  get computeBackend() {
+    if (!this._computeBackend) {
+      this._computeBackend = new TestComputeBackend();
+    }
+    return this._computeBackend;
+  }
+
+  public setReturnColumns(columns: ColumnsWithSize['columns']): void {
+    this.computeBackend.returnColumns = columns;
+  }
+}
+
+let computeBackendSingleton = new ComputeBackendSingleton();
+
+/**
+ * only use this method for setting a dummy compute backend.
+ */
+export const SET_COMPUTE_BACKEND_FOR_TESTS = (
+  testComputeBackend: any = new TestComputeBackendSingleton()
+) => {
+  computeBackendSingleton = testComputeBackend;
+};
 
 export {
   computeBackendSingleton,

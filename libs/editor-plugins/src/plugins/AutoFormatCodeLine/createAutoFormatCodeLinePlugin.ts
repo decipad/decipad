@@ -9,15 +9,12 @@ import {
 import type { EElement, Value } from '@udecode/plate-common';
 import {
   getBlockAbove,
-  getNodeString,
   isCollapsed,
   removeNodes,
   select,
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugin-factories';
-import { UserInteraction } from '@decipad/react-contexts';
-import { Subject } from 'rxjs';
 
 const pluginName = 'AUTO_FORMAT_CODE_LINE_PLUGIN';
 
@@ -25,8 +22,7 @@ export const createAutoFormatCodeLinePlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >(
-  computer: Computer,
-  interactions: Subject<UserInteraction> | undefined
+  computer: Computer
 ) =>
   createOnKeyDownPluginFactory<TV, TE>({
     name: pluginName,
@@ -52,18 +48,6 @@ export const createAutoFormatCodeLinePlugin = <
       }
 
       event.preventDefault();
-
-      const nodeText = `${getNodeString(node)}=`;
-
-      if (nodeText.trim() !== '=') {
-        interactions?.next({
-          type: 'inline-equal',
-          blockId: node.id!,
-          path: selection.anchor.path,
-          offset: selection.anchor.offset,
-        });
-        return;
-      }
 
       const autoVarName = computer.getAvailableIdentifier(generateVarName());
       const newCodeLine = createStructuredCodeLine({

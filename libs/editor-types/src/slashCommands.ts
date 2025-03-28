@@ -12,7 +12,6 @@ export type SlashCommand =
   | 'table'
   | 'data-view'
   | 'time-series'
-  | 'open-integration'
   | 'pie-chart'
   | 'line-chart'
   | 'bar-chart'

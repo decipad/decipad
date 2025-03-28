@@ -1,13 +1,10 @@
 import type { FC } from 'react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { ReactEditor } from 'slate-react';
 import { Subject } from 'rxjs';
 import { Plate, PlateContent } from '@udecode/plate-common';
 import { EditorLayout, LoadingFilter } from '@decipad/ui';
-import {
-  EditorReadOnlyContext,
-  useEditorUserInteractionsContext,
-} from '@decipad/react-contexts';
+import { EditorReadOnlyContext } from '@decipad/react-contexts';
 import type { MyValue } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
 import { plugins } from '@decipad/editor-config';
@@ -19,18 +16,10 @@ import { useComputer } from '@decipad/editor-hooks';
 export const NoDocSyncEmbedInternal: FC = () => {
   const computer = useComputer();
 
-  const interactions = useEditorUserInteractionsContext();
-
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const editorPlugins = useMemo(
-    () =>
-      plugins({
-        computer,
-        interactions,
-      }),
-    [computer, interactions]
-  );
+  const editorPlugins = plugins({
+    computer,
+  });
 
   const [editor] = useState(() =>
     createMyPlateEditor({ plugins: editorPlugins })

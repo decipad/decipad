@@ -42,6 +42,9 @@
     },
     {
       "path": "../notebook-tabs"
+    },
+    {
+      "path": "../editor-table"
     }
   ]
 }

@@ -1,4 +1,5 @@
 import {
+  DATA_TAB_INDEX,
   ELEMENT_STRUCTURED_VARNAME,
   StructuredVarnameElement,
 } from '@decipad/editor-types';
@@ -47,4 +48,21 @@ export const migrateIntegration: Normalizer = ([oldIntegration, path]) => {
       } satisfies StructuredVarnameElement,
     },
   ];
+};
+
+export const migrateMoveIntegrations: Normalizer = ([oldIntegration, path]) => {
+  if (!isElement(oldIntegration)) {
+    return;
+  }
+
+  const tabIndex = path.at(0);
+  if (tabIndex == null || tabIndex === DATA_TAB_INDEX) {
+    return;
+  }
+
+  return {
+    type: 'move_node',
+    path,
+    newPath: [DATA_TAB_INDEX, ...path.slice(1)],
+  };
 };

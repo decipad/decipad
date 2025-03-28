@@ -1,4 +1,3 @@
 export * from './connections';
+export * from './ConnectionTable/ConnectionTable';
 export * from './hooks';
-export * from './plugins';
-export * from './utils';

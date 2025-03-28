@@ -17,7 +17,7 @@ type EditDataConnectionsModalProps = ComponentProps<
 const SuspendedDatasets: FC<{ workspaceId: string }> = ({ workspaceId }) => {
   const datasets = useWorkspaceDatasets(workspaceId);
 
-  return <Datasets workspaceId={workspaceId} datasets={datasets} />;
+  return <Datasets workspaceId={workspaceId} datasets={datasets.flat()} />;
 };
 
 const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {

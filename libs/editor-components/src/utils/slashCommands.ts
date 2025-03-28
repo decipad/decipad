@@ -17,10 +17,7 @@ import {
   insertStructuredCodeLineBelow,
   withoutNormalizingAsync,
 } from '@decipad/editor-utils';
-import {
-  useFileUploadStore,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useFileUploadStore } from '@decipad/react-contexts';
 import { deleteText, removeNodes } from '@udecode/plate-common';
 import type { Location, Path } from 'slate';
 import { insertDataViewBelow } from './data-view';
@@ -56,8 +53,6 @@ export const execute = async ({
   deleteBlock = true,
 }: ExecuteProps): Promise<void> => {
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
-  const { pushSidebar } = useNotebookMetaData.getState();
-
   // eslint-disable-next-line complexity
   await withoutNormalizingAsync(editor, async () => {
     switch (command) {
@@ -115,9 +110,6 @@ export const execute = async ({
         break;
       case 'time-series':
         await insertTimeSeriesBelow(editor, path, computer);
-        break;
-      case 'open-integration':
-        pushSidebar({ type: 'integrations' });
         break;
       case 'pie-chart':
         insertPlotBelow(editor, path, 'arc');

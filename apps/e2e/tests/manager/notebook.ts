@@ -1244,11 +1244,7 @@ export class Notebook {
   }
 
   async openIntegrations(): Promise<void> {
-    if (await this.page.getByTestId('integration-wrapper').isVisible()) {
-      return;
-    }
-
-    await this.addBlockSlashCommand('open-integration');
+    return this.page.getByTestId('data-mode-link').click();
   }
 
   /**

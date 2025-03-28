@@ -91,7 +91,7 @@ export const pushIntegration =
     runner.clean();
   };
 
-const pushFormulas = async (
+export const pushFormulas = async (
   computer: Computer,
   name: string,
   formulaElements: Array<TableColumnFormulaElement>,

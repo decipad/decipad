@@ -47,7 +47,7 @@ export class GSheetRunner extends Runner<T, O> {
   private getDataURL(
     sheetId: string,
     gid: number,
-    sheetMeta: SheetMeta
+    sheetMeta: SheetMeta | undefined
   ): string {
     const { googleSheets } = thirdParty();
     const queryString = stringify({
@@ -58,8 +58,8 @@ export class GSheetRunner extends Runner<T, O> {
     });
 
     const subSheet =
-      sheetMeta.sheets?.find((sheet) => sheet.properties.sheetId === gid) ??
-      sheetMeta.sheets?.[gid];
+      sheetMeta?.sheets?.find((sheet) => sheet.properties.sheetId === gid) ??
+      sheetMeta?.sheets?.[gid];
 
     const subSheetName =
       (subSheet?.properties.title &&

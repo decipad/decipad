@@ -4,8 +4,8 @@ import {
   EditorPlaceholder,
   GlobalThemeStyles,
   NotebookPage,
-  PlaygroundTopBar,
   useSetCssVarWidth,
+  PlaygroundTopBar,
 } from '@decipad/ui';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
@@ -28,34 +28,36 @@ const Playground: React.FC = () => {
   const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
-    <NotebookPage
-      articleRef={articleRef}
-      topbar={<PlaygroundTopBar />}
-      isDataDrawerOpen={false}
-      notebook={
-        <div data-editorloaded data-hydrated={!isServerSideRendering()}>
-          <Frame
-            Heading="h1"
-            title={null}
-            suspenseFallback={<EditorPlaceholder />}
-          >
-            <GlobalThemeStyles color={iconColor} />
-            <EditorIcon
-              icon={icon}
-              color={iconColor}
-              onChangeIcon={setIcon}
-              onChangeColor={setIconColor}
-            />
-            <Editor />
-          </Frame>
-        </div>
-      }
-      sidebar={null}
-      tabs={null}
-      dataDrawer={null}
-      isEmbed={false}
-      isReadOnly={false}
-    />
+    <div>
+      <PlaygroundTopBar />
+      <NotebookPage
+        articleRef={articleRef}
+        isDataDrawerOpen={false}
+        notebook={
+          <div data-editorloaded data-hydrated={!isServerSideRendering()}>
+            <Frame
+              Heading="h1"
+              title={null}
+              suspenseFallback={<EditorPlaceholder />}
+            >
+              <GlobalThemeStyles color={iconColor} />
+              <EditorIcon
+                icon={icon}
+                color={iconColor}
+                onChangeIcon={setIcon}
+                onChangeColor={setIconColor}
+              />
+              <Editor />
+            </Frame>
+          </div>
+        }
+        sidebar={null}
+        tabs={null}
+        dataDrawer={null}
+        isEmbed={false}
+        isReadOnly={false}
+      />
+    </div>
   );
 };
 export default Playground;

@@ -40,7 +40,10 @@
       "path": "../../libs/toast"
     },
     {
-      "path": "../../libs/notebook"
+      "path": "../../libs/editor-attachments"
+    },
+    {
+      "path": "../../libs/editor"
     },
     {
       "path": "../../libs/notebook-tabs"
