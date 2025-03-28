@@ -52,12 +52,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
   try {
     await expectAuthenticated(event);
-  } catch (error) {
-    replyWithError(responseStream, error as Error);
-    return;
-  }
-
-  try {
     // get provider
     const providerName = event.queryStringParameters?.provider;
     const providerConstructor =
