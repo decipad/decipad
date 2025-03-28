@@ -109,7 +109,7 @@ export const Draw: DrawComponent = ({
       slateAttributes={attributes}
     >
       <div
-        className="block-figure [&_.App-toolbar-content>button:first-child]:!hidden"
+        className="block-figure [&_.App-toolbar-content>button:first-child]:hidden!"
         onClick={stopClickPropagation}
       >
         <ExcalidrawElementWithRef
