@@ -184,6 +184,20 @@ const createURLLambdaResource = (cloudformation, lambdaDef) => {
       }
     }
   };
+
+  // Add resource-based policy to allow public invocation
+  cloudformation.Resources[`${lambdaLogicalId}URLPolicy`] = {
+    Type: 'AWS::Lambda::Permission',
+    Properties: {
+      Action: 'lambda:InvokeFunctionUrl',
+      FunctionName: {
+        'Fn::GetAtt': [lambdaLogicalId, 'Arn']
+      },
+      Principal: '*',
+      FunctionUrlAuthType: 'NONE'
+    }
+  };
+
   return cloudformation;
 }
 
