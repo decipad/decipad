@@ -25,6 +25,8 @@ const replyWithError = (responseStream: ResponseStream, _error: Error) => {
     responseStream,
     httpResponseMetadata
   );
+  responseStream.write(`3:${JSON.stringify(err.output.payload.message)}\n`);
+  responseStream.end();
 };
 
 // Declare awslambda as a global object
