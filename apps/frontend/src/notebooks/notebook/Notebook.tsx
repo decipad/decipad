@@ -20,7 +20,7 @@ import {
   PaywallModal,
   Toolbar,
   useSetCssVarWidth,
-  NotebookListPlaceholder,
+  // NotebookListPlaceholder,
   useScrollToHash,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
