@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* eslint-disable global-require */
 /* eslint-disable import/no-dynamic-require */
 /* eslint-disable no-console */
@@ -8,6 +9,12 @@ const {getLambdaName, toLogicalID } = require('@architect/utils');
 const { ResponseStream } = require('lambda-stream');
 const getPort = require('get-port');
 const {once} = require('ramda');
+=======
+/* eslint-disable no-console */
+/* eslint-disable no-param-reassign */
+
+const {getLambdaName, toLogicalID } = require('@architect/utils');
+>>>>>>> main
 
 const getConfig = ({arc, inventory}) => {
   const lambdaUrls = (arc['lambda-urls'] ?? []).map((lambda) => lambda.join(' '));
