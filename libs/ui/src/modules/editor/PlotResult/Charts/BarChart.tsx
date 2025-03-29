@@ -14,7 +14,6 @@ import { RadiusProps } from '../Components/types';
 import {
   calculateGrowth,
   chartHeight,
-  defaultChartMargins,
   renderLineTooltipWithData,
   renderPieLegend,
   renderShapeLabel,
@@ -22,6 +21,9 @@ import {
 } from '../helpers';
 import { tooltipCursorStyle } from './styles';
 import { BarChartProps } from './types';
+import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
+import { useChartMargins } from '../hooks/useChartMargins';
 
 const radiusSize = 4;
 export const roundedEndsHorizontal = [
@@ -52,6 +54,7 @@ export const BarChart = ({
   setXAxisLabel,
   setYAxisLabel,
   isExporting,
+  size = 'medium',
 }: BarChartProps) => {
   const stackId = barVariant && barVariant !== 'grouped' ? '1' : undefined;
   const [isDarkTheme] = useThemeFromStore();
@@ -79,6 +82,7 @@ export const BarChart = ({
         yAxisLabel,
         setYAxisLabel,
         tickFormatter,
+        customTick,
         isExporting,
       }),
     [
@@ -93,29 +97,28 @@ export const BarChart = ({
     ]
   );
 
-  const yxAxis = useMemo(
-    () =>
-      verticalAxis({
-        startFromZero,
-        xColumnName,
-        xAxisLabel,
-        setXAxisLabel,
-        yAxisLabel,
-        setYAxisLabel,
-        tickFormatter,
-        isExporting,
-      }),
-    [
-      setXAxisLabel,
-      setYAxisLabel,
+  const yxAxis = useMemo(() => {
+    return verticalAxis({
       startFromZero,
-      xAxisLabel,
       xColumnName,
+      xAxisLabel,
+      setXAxisLabel,
       yAxisLabel,
+      setYAxisLabel,
       tickFormatter,
+      customTick,
       isExporting,
-    ]
-  );
+    });
+  }, [
+    setXAxisLabel,
+    setYAxisLabel,
+    startFromZero,
+    xAxisLabel,
+    xColumnName,
+    yAxisLabel,
+    tickFormatter,
+    isExporting,
+  ]);
 
   const maxAbsoluteValue = useMemo(() => {
     return yColumnNames.reduce((maxAcc, columnName) => {
@@ -133,6 +136,13 @@ export const BarChart = ({
       return sumAcc + columnSum;
     }, 0);
   }, [table, yColumnNames]);
+
+  const dynamicChartMargins = useChartMargins({
+    table,
+    yColumnNames,
+    xColumnName,
+    orientation,
+  });
 
   const renderBarLabel = useMemo(
     () =>
@@ -166,10 +176,13 @@ export const BarChart = ({
         : roundedEndsVertical
       : [0, 0, 0, 0];
   return (
-    <ResponsiveContainer width={'100%'} height={chartHeight}>
+    <ResponsiveContainer
+      width={'100%'}
+      height={calculateChartHeight(size, chartHeight)}
+    >
       <ReBarChart
         data={table}
-        margin={defaultChartMargins}
+        margin={dynamicChartMargins}
         layout={orientation}
         barGap={2}
         stackOffset={
