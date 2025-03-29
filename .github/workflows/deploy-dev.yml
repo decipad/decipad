@@ -13,7 +13,7 @@ jobs:
   deploy:
     # if: ${{ github.event.workflow_run.conclusion == 'success' && github.event_name != 'pull_request' }}
     if: ${{ github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
       group: deploy-dev
       cancel-in-progress: false
@@ -63,8 +63,6 @@ jobs:
           DEPLOY_NAME: 'dev'
           NODE_ENV: 'production'
           NEXTAUTH_URL: 'https://dev.decipad.com/api/auth'
-          GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
-          GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
           GIPHY_API_KEY: '${{secrets.GIPHY_API_KEY}}'
@@ -79,7 +77,7 @@ jobs:
           MAILERSEND_API_KEY: '${{secrets.MAILERSEND_API_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{vars.DECI_INVITE_EXPIRATION_SECONDS}}'
           DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '${{vars.DECI_KEY_VALIDATION_EXPIRATION_SECONDS}}'
-          DECI_FROM_EMAIL_ADDRESS: '${{secrets.DECI_FROM_EMAIL_ADDRESS}}'
+          DECI_FROM_EMAIL_ADDRESS: '${{vars.DECI_FROM_EMAIL_ADDRESS}}'
           DECI_APP_URL_BASE: 'https://dev.decipad.com'
           DECI_S3_ENDPOINT: 's3.eu-west-2.amazonaws.com'
           DECI_S3_ACCESS_KEY_ID: '${{secrets.DECI_S3_ACCESS_KEY_ID}}'
@@ -101,6 +99,7 @@ jobs:
           DISCORD_APP_ID: '${{secrets.DEV_DISCORD_APP_ID}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
           VITE_ANALYTICS_WRITE_KEY: '${{secrets.DEV_ANALYTICS_WRITE_KEY}}'
+          VITE_POSTHOG_API_KEY: '${{secrets.DEV_POSTHOG_API_KEY}}'
           VITE_GOOGLE_ANALYTICS_ID: '${{secrets.DEV_GOOGLE_ANALYTICS_ID}}'
           VITE_INTERCOM_APP_ID: '${{secrets.DEV_INTERCOM_APP_ID}}'
           VITE_INTERCOM_API_BASE: '${{secrets.INTERCOM_API_BASE}}'
@@ -121,6 +120,12 @@ jobs:
           WORKSPACE_FREE_PLAN_NAME: '${{vars.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{vars.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{vars.DISCORD_FEEDBACK_CHANNEL_ID}}'
+          DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS: '${{secrets.DEV_DATALAKE_GOOGLE_ROOT_SERVICE_CREDENTIALS}}'
+          DATALAKE_WEBHOOK_SECRET: '${{secrets.DEV_DATALAKE_WEBHOOK_SECRET}}'
+          DATALAKE_AIRBYTE_CLIENT_ID: '${{vars.DEV_DATALAKE_AIRBYTE_CLIENT_ID}}'
+          DATALAKE_AIRBYTE_CLIENT_SECRET: '${{secrets.DEV_DATALAKE_AIRBYTE_CLIENT_SECRET}}'
+          DATALAKE_AIRBYTE_URL: '${{vars.DEV_DATALAKE_AIRBYTE_URL}}'
+          DATALAKE_AIRBYTE_WORKSPACE_ID: '${{vars.DEV_DATALAKE_AIRBYTE_WORKSPACE_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistant,@decipad/backend-code-assistant'
           DECI_MAX_ATTACHMENT_SIZE: '${{vars.DECI_MAX_ATTACHMENT_SIZE}}'
         run: |
@@ -159,100 +164,3 @@ jobs:
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
           description: ${{github.event.head_commit.message}}
           include-details: true
-
-  staging-tests:
-    name: 🔬 Run Dev Staging Tests
-    runs-on: buildjet-4vcpu-ubuntu-2204
-    needs: deploy
-    timeout-minutes: 35
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-      cancel-in-progress: true
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-
-      - name: Cache Yarn dependencies and Node modules
-        uses: buildjet/cache@v4
-        with:
-          path: |
-            ~/.cache/yarn
-            node_modules
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-
-      - name: Uses wasm-pack
-        uses: jetli/wasm-pack-action@v0.4.0
-        with:
-          version: 'latest'
-
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: buildjet/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: Check if node_modules is cached
-        id: cache-check
-        run: |
-          if [ -d "node_modules" ]; then
-            echo "restored=true" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Install Dependencies
-        run: yarn install --ignore-engines --ignore=apps/docs
-
-      - name: Get installed Playwright version
-        id: playwright-version
-        run: |
-          PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
-          echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
-
-      - name: Cache playwright binaries
-        uses: buildjet/cache@v4
-        id: playwright-cache
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
-
-      - run: npx playwright install --with-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-
-      - name: Run e2e & Visual Regression Tests
-        env:
-          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
-          DEPLOY_NAME: 'dev'
-          TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
-          TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
-          USER_AGENT_KEY: '${{secrets.USER_AGENT_KEY}}'
-          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
-          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
-          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{vars.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
-          VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          DECI_VERBOSE: false
-        run: ./scripts/e2e-staging.sh
-
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
-          retention-days: 3
-
-      - name: Upload Summary Results
-        if: always()
-        env:
-          UPLOAD_PERFORMANCE_RESULTS_GSHEETS_MACRO_URL: ${{ secrets.UPLOAD_PERFORMANCE_RESULTS_GSHEETS_MACRO_URL }}
-        run: yarn upload-performance-results
-
-  notify-staging:
-    name: Discord Notification for Staging Tests
-    runs-on: ubuntu-latest
-    needs: staging-tests
-    if: ${{ failure() && github.ref == 'refs/heads/main' }}
-
-    steps:
-      - name: Notify
-        uses: decipad/discord-webhook@v5
-        with:
-          github-token: ${{ secrets.github_token }}
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}

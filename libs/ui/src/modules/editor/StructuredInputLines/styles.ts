@@ -14,6 +14,7 @@ export const structuredInputContainerStyles = css({
 
 export const siChildrenStyles = css({
   gridArea: 'children',
+  padding: '2px 0',
 });
 
 export const borderStyles = (pos: 'top' | 'bot') =>
@@ -24,6 +25,7 @@ export const borderStyles = (pos: 'top' | 'bot') =>
     left: 0,
     right: 0,
     borderTop: `1px solid ${cssVar('borderSubdued')}`,
+    zIndex: 2,
   });
 
 export const borderTopStyles = borderStyles('top');

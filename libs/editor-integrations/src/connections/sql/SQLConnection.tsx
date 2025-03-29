@@ -6,9 +6,9 @@ import { useState } from 'react';
 import {
   CodeEditor,
   OptionsList,
-  SegmentButtons,
   StatusLine,
   TextAndIconButton,
+  VoidBlock,
 } from '@decipad/ui';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { Play } from 'libs/ui/src/icons';
@@ -18,7 +18,7 @@ import { assertInstanceOf } from '@decipad/utils';
 import { useWorkspaceConnections } from '../../hooks/useWorkspaceConnections';
 import styled from '@emotion/styled';
 import { SplitPreview } from '../SplitPreview';
-import { SQLRunner, varIdentifierRegex } from '@decipad/notebook-tabs';
+import { SQLRunner } from '@decipad/notebook-tabs';
 
 const SQL: Array<ExternalProvider> = [
   'mysql',
@@ -79,41 +79,31 @@ export const SQLConnection: FC<ConnectionProps> = (props) => {
   const { queries } = useResourceUsage();
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
 
-  const [_, setVarIdentifiers] = useState<RegExpMatchArray[]>([]);
-
   return (
     <SQLConnectionWrapper>
       <SplitPreview conn={props}>
-        <header>
-          <SegmentButtons
-            buttons={[
-              {
-                children: (
-                  <TextAndIconButton
-                    text="Run"
-                    size="fit"
-                    color="default"
-                    iconPosition="left"
-                    disabled={queries.hasReachedLimit}
-                  >
-                    <Play />
-                  </TextAndIconButton>
-                ),
-                onClick: onRun,
-              },
-            ]}
+        <StyledHeader>
+          <TextAndIconButton
+            text="Run"
+            size="fit"
+            color="default"
+            iconPosition="left"
+            disabled={queries.hasReachedLimit}
+            onClick={onRun}
+          >
+            <Play />
+          </TextAndIconButton>
+        </StyledHeader>
+        <VoidBlock dontPreventDefault>
+          <CodeEditor
+            code={query}
+            setCode={(q) => {
+              runner.setOptions({ runner: { query: q } });
+              setQuery(q);
+            }}
+            lang="sql"
           />
-        </header>
-        <CodeEditor
-          code={query}
-          setCode={(q) => {
-            const identifiers = q.matchAll(varIdentifierRegex);
-            setVarIdentifiers([...identifiers]);
-            runner.setOptions({ runner: { query: q } });
-            setQuery(q);
-          }}
-          lang="sql"
-        />
+        </VoidBlock>
         <footer>
           <StatusLine type="javascript" logs={props.info} />
         </footer>
@@ -140,4 +130,8 @@ const SQLConnectionWrapper = styled.div({
     flexDirection: 'row',
     justifyContent: 'end',
   },
+});
+
+const StyledHeader = styled.header({
+  padding: '8px',
 });

@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer-interfaces';
+import { Computer, IdentifiedResult } from '@decipad/computer-interfaces';
 import {
   Filter,
   IntegrationTypes,
@@ -21,13 +21,28 @@ import {
   statementToIdentifiedBlock,
 } from '@decipad/remote-computer';
 import { nanoid } from 'nanoid';
+import {
+  distinctUntilChanged,
+  filter,
+  merge,
+  Observable,
+  skip,
+  Subscription,
+  switchMap,
+  tap,
+  timer,
+} from 'rxjs';
 
 const WAIT_BEFORE_CHECKING_RESULT = 3000;
 
 const hasValidResult = (computer: Computer, resultId: string): boolean => {
   const result = computer.getBlockIdResult(resultId);
 
-  return result != null && result.type === 'computer-result';
+  return (
+    result != null &&
+    result.type === 'computer-result' &&
+    result.result.type.kind !== 'pending'
+  );
 };
 
 type IntegrationProcessFunc = (
@@ -36,47 +51,45 @@ type IntegrationProcessFunc = (
   block: IntegrationTypes.IntegrationBlock
 ) => Promise<void>;
 
-export const pushIntegrationsAndFormulas: IntegrationProcessFunc = (
-  ...props
-) => {
-  return pushIntegration(...props).then(() =>
-    pushIntegrationFormulas(...props)
-  );
-};
+export const pushIntegrationsAndFormulas =
+  (abortController?: AbortController): IntegrationProcessFunc =>
+  (...props) => {
+    return pushIntegration(abortController)(...props).then(() =>
+      pushIntegrationFormulas(...props)
+    );
+  };
 
-export const pushIntegration: IntegrationProcessFunc = async (
-  notebookId,
-  computer,
-  block
-) => {
-  const variableName = getNodeString(block.children[0]);
-  const { id, typeMappings, filters } = block;
+export const pushIntegration =
+  (abortController?: AbortController): IntegrationProcessFunc =>
+  async (notebookId, computer, block) => {
+    const variableName = getNodeString(block.children[0]);
+    const { id, typeMappings, filters } = block;
 
-  const hydratedFilters = (filters ?? []).map((filter): Filter => {
-    if (filter.type === 'number') {
-      return { ...filter, value: new DeciNumber(filter.value) };
-    }
-    return filter;
-  });
+    const hydratedFilters = (filters ?? []).map((f): Filter => {
+      if (f.type === 'number') {
+        return { ...f, value: new DeciNumber(f.value) };
+      }
+      return f;
+    });
 
-  const runner = getRunner({
-    id,
-    computer,
-    notebookId,
-    integration: block,
-    integrationType: undefined,
-    name: variableName,
-    types: typeMappings,
-    filters: hydratedFilters,
-  });
+    const runner = getRunner({
+      id,
+      computer,
+      notebookId,
+      integration: block,
+      integrationType: undefined,
+      name: variableName,
+      types: typeMappings,
+      filters: hydratedFilters,
+    });
 
-  await runner.import(computer).catch((err) => {
-    console.error('error importing:', err);
-    // TODO: error handling in the runner
-    throw err;
-  });
-  runner.clean();
-};
+    await runner.import(computer, abortController).catch((err) => {
+      console.error('error importing:', err);
+      // TODO: error handling in the runner
+      throw err;
+    });
+    runner.clean();
+  };
 
 const pushFormulas = async (
   computer: Computer,
@@ -150,7 +163,7 @@ export const renameResultInComputer =
     ) {
       // Try to push the result again if we have an error.
       // Or if we have a simple result (like a single value, or column).
-      await pushIntegration(notebookId, computer, block);
+      await pushIntegration()(notebookId, computer, block);
       return;
     }
 
@@ -189,8 +202,8 @@ export const withControllerSideEffects = (
 
     controller.apply({
       type: 'set_node',
-      properties: omit(block, 'children'),
-      newProperties: { ...omit(block, 'children'), timeOfLastRun },
+      properties: { timeOfLastRun: block.timeOfLastRun },
+      newProperties: { timeOfLastRun },
       path,
     });
 
@@ -257,21 +270,29 @@ type SavedIntegration = {
 };
 
 type IntegrationManagerReturn = {
-  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
 };
 
-export const createIntegrationManager = (
-  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => string,
-  renameIntegration: (block: IntegrationTypes.IntegrationBlock) => void,
-  updateFormulas: (block: IntegrationTypes.IntegrationBlock) => void,
-  updateColumns: (block: IntegrationTypes.IntegrationBlock) => void,
-  deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void
-): IntegrationManagerReturn => {
+type IntegrationManagerParameters = {
+  insertIntegration: (block: IntegrationTypes.IntegrationBlock) => string;
+  renameIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  updateFormulas: (block: IntegrationTypes.IntegrationBlock) => void;
+  updateColumns: (block: IntegrationTypes.IntegrationBlock) => void;
+  deleteIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+};
+
+export const createIntegrationManager = ({
+  insertIntegration,
+  renameIntegration,
+  updateFormulas,
+  updateColumns,
+  deleteIntegration,
+}: IntegrationManagerParameters): IntegrationManagerReturn => {
   const integrationIdToSavedIntegration = new Map<string, SavedIntegration>();
 
   return {
-    insertIntegration(block: IntegrationTypes.IntegrationBlock) {
+    upsertIntegration(block: IntegrationTypes.IntegrationBlock) {
       const savedIntegration = integrationIdToSavedIntegration.get(block.id);
 
       const [varName, ...formulas] = block.children;
@@ -325,6 +346,162 @@ export const createIntegrationManager = (
       integrationIdToSavedIntegration.delete(block.id);
 
       deleteIntegration(block);
+    },
+  };
+};
+
+const setIntersection = <T>(a: Set<T>, b: Set<T>): Set<T> => {
+  const intersection = new Set<T>();
+
+  for (const value of a.values()) {
+    if (b.has(value)) {
+      intersection.add(value);
+    }
+  }
+
+  return intersection;
+};
+
+const areSetsEqual = <T>(a: Set<T>, b: Set<T>): boolean =>
+  a.size === b.size && setIntersection(a, b).size === a.size;
+
+export const getUsedVariables =
+  (computer: Computer, notebookId: string) =>
+  (block: IntegrationTypes.IntegrationBlock) => {
+    const runner = getRunner({
+      id: block.id,
+      computer,
+      notebookId,
+      integration: block,
+      integrationType: undefined,
+      name: getNodeString(block.children[0]),
+      types: block.typeMappings,
+      filters: [],
+    });
+
+    return runner.getUsedVariableIds(computer);
+  };
+
+export const getVariableChangeObservable =
+  (
+    getUsedVariablesCallback: (
+      block: IntegrationTypes.IntegrationBlock
+    ) => Array<string>,
+    computer: Computer
+  ) =>
+  (block: IntegrationTypes.IntegrationBlock): Observable<IdentifiedResult> => {
+    const usedVariables = getUsedVariablesCallback(block);
+
+    const usedVariableObservables = usedVariables.map(
+      computer.getVarResult$.observe
+    );
+
+    const pipedVariableObservables = usedVariableObservables.map((usedVar) =>
+      usedVar.pipe(
+        skip(1),
+        filter((i) => i != null && i.type === 'computer-result'),
+        distinctUntilChanged((prev, next) => {
+          const prevValue = (prev as IdentifiedResult).result!;
+          const nextValue = (next as IdentifiedResult).result!;
+
+          return dequal(omit(prevValue, 'meta'), omit(nextValue, 'meta'));
+        })
+      )
+    );
+
+    const observable = merge(
+      ...pipedVariableObservables
+    ) as Observable<IdentifiedResult>;
+
+    return observable.pipe(
+      distinctUntilChanged((prev, next) => prev.epoch === next.epoch)
+    );
+  };
+
+export const debounceWithLeading = <T>(time: number) => {
+  return (source: Observable<T>) =>
+    new Observable<T>((observer) => {
+      let allowLeading = true;
+
+      return source
+        .pipe(
+          switchMap((value) => {
+            if (allowLeading) {
+              // Emit immediately and start debounce timer
+              allowLeading = false;
+              observer.next(value);
+              return timer(time).pipe(
+                tap(() => {
+                  allowLeading = true;
+                }) // Reset after debounce time
+              );
+            }
+            return timer(time).pipe(
+              tap(() => {
+                observer.next(value);
+                allowLeading = true;
+              })
+            );
+          })
+        )
+        .subscribe();
+    });
+};
+
+type VariableDependencyParams<T> = {
+  upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  getDependencyObservable: (
+    block: IntegrationTypes.IntegrationBlock
+  ) => Observable<T>;
+  getVariablesUsed: (block: IntegrationTypes.IntegrationBlock) => Set<string>;
+};
+
+export const withVariableDependencies = <T>({
+  upsertIntegration,
+  getDependencyObservable,
+  getVariablesUsed,
+}: VariableDependencyParams<T>) => {
+  const integrationIdToSubscriptions = new Map<
+    string,
+    { variablesUsed: Set<string>; subscription: Subscription }
+  >();
+
+  return {
+    // Used only for testing.
+    _integrationToSubscriptions: integrationIdToSubscriptions,
+    updateIntegration(
+      updatedBlock: IntegrationTypes.IntegrationBlock
+    ): boolean {
+      const existingSubscription = integrationIdToSubscriptions.get(
+        updatedBlock.id
+      );
+
+      const variablesUsed = getVariablesUsed(updatedBlock);
+
+      if (variablesUsed.size === 0) {
+        integrationIdToSubscriptions.delete(updatedBlock.id);
+        return false;
+      }
+
+      if (
+        existingSubscription != null &&
+        areSetsEqual(existingSubscription.variablesUsed, variablesUsed)
+      ) {
+        return false;
+      }
+
+      const varChangeSubscription = getDependencyObservable(
+        updatedBlock
+      ).subscribe(() => {
+        upsertIntegration(updatedBlock);
+      });
+
+      integrationIdToSubscriptions.set(updatedBlock.id, {
+        variablesUsed: new Set(variablesUsed),
+        subscription: varChangeSubscription,
+      });
+
+      return true;
     },
   };
 };
