@@ -53,23 +53,18 @@ get /api/ws
 get /api/import/url
 get /api/clear
 any /api/notebook/:action
+any /api/datalakes/*
 
 # AI endpoints
-any /api/ai/generate-sql
-any /api/ai/rewrite-paragraph
-any /api/ai/generate-fetch-js
-any /api/ai/complete-column
-post /api/ai/feedback
-post /api/ai/names/:padid
+GET /api/ai/chat
+ANY /api/ai/chat-stream
+any /api/ai/*
 
 # Feature Feedback
 post /api/feature/feedback
 
 # Image endpoints
-any /api/image/generate
-any /api/image/gif
-any /api/image/stock
-any /api/image/unsplash/tracking
+any /api/image/*
 
 # Server-side rendering
 # get /n/:notebookid
@@ -337,6 +332,12 @@ resourceusages
 resourceusagehistory
   id *String
 
+# Composite key: /workspaces/:workspace_id
+datalakes
+  id *String
+  createdAt Number
+  state String
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -545,16 +546,14 @@ sync-after-connect
 docsyncsnapshots-changes
 chat-agent-message
 
-@search
-availabilityZoneCount 1
-instanceCount 1
-instanceType t3.small.search
-volumeSize 50
+
+@lambda-urls
+any /api/ai/chat-stream
 
 @plugins
 s3
 custom-domain
-nasa-gcn/architect-plugin-search
+lambda-urls
 nasa-gcn/architect-functions-search
 
 @aws

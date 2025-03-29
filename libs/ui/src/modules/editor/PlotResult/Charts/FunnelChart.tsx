@@ -12,7 +12,6 @@ import { horizontalAxis, verticalAxis } from '../Components/axis';
 import {
   calculateGrowth,
   chartHeight,
-  defaultChartMargins,
   renderFunnelLabel,
   renderLineTooltipWithData,
   renderShapeLabel,
@@ -20,6 +19,9 @@ import {
 import { roundedEndsHorizontal, roundedEndsVertical } from './BarChart';
 import { tooltipCursorStyle } from './styles';
 import { FunnelChartProps } from './types';
+import { calculateChartHeight } from '../helpers/calculateChartHeight';
+import { customTick } from '../Components/CustomTick';
+import { useChartMargins } from '../hooks/useChartMargins';
 
 export const FunnelChart = ({
   table,
@@ -29,6 +31,7 @@ export const FunnelChart = ({
   orientation = 'horizontal',
   mirrorYAxis,
   showDataLabel = false,
+  size = 'medium',
 }: FunnelChartProps) => {
   const [isDarkTheme] = useThemeFromStore();
   const [chartDimensions, setChartDimensions] = useState({
@@ -95,6 +98,7 @@ export const FunnelChart = ({
         startFromZero: true,
         xAxisOffset: -barGap,
         reverseY: mirrorYAxis,
+        customTick,
       }),
     [barGap, mirrorYAxis, xColumnName]
   );
@@ -106,6 +110,7 @@ export const FunnelChart = ({
         xColumnName,
         yAxisOffset: -barGap,
         reverseY: mirrorYAxis,
+        customTick,
       }),
     [barGap, mirrorYAxis, xColumnName]
   );
@@ -130,10 +135,18 @@ export const FunnelChart = ({
 
   const radiusFor = (): [number, number, number, number] =>
     orientation === 'horizontal' ? roundedEndsHorizontal : roundedEndsVertical;
+
+  const dynamicChartMargins = useChartMargins({
+    table,
+    yColumnNames,
+    xColumnName,
+    orientation,
+  });
+
   return (
     <ResponsiveContainer
       width={'100%'}
-      height={chartHeight}
+      height={calculateChartHeight(size, chartHeight)}
       onResize={(width, height) => {
         if (width && height) {
           setChartDimensions({
@@ -146,9 +159,9 @@ export const FunnelChart = ({
       <ComposedChart
         data={table}
         margin={{
-          ...defaultChartMargins,
+          ...dynamicChartMargins,
           ...(orientation === 'horizontal'
-            ? { left: -barGap, right: -barGap }
+            ? { left: -barGap, right: dynamicChartMargins.right - barGap }
             : { top: -barGap, bottom: -barGap }),
         }}
         layout={orientation}

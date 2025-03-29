@@ -4,7 +4,7 @@
 
 import debounce from 'lodash/debounce';
 import type { EElement, TOperation } from '@udecode/plate-common';
-import { isElement } from '@udecode/plate-common';
+import { getNodeString, isElement } from '@udecode/plate-common';
 import type { Computer } from '@decipad/computer-interfaces';
 import {
   type MyElement,
@@ -22,14 +22,22 @@ import { allBlockIds } from './allBlockIds';
 import type { RootEditorController } from './types';
 import {
   createIntegrationManager,
+  debounceWithLeading,
+  getUsedVariables,
+  getVariableChangeObservable,
   pushIntegrationFormulas,
   pushIntegrationsAndFormulas,
   removeFromComputer,
   renameResultInComputer,
   withComputerCacheIntegration,
   withControllerSideEffects,
+  withVariableDependencies,
 } from './integrations';
 import { EditorController } from './EditorController';
+import { handleQueryParamsChanges } from './params/handleQueryParamsChanges';
+import { astNode } from '@decipad/remote-computer';
+import { Result, Unknown } from '@decipad/language-interfaces';
+import { withAbortController } from '@decipad/utils';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
@@ -43,7 +51,7 @@ export class BlockProcessor {
 
   private sendQueue = fnQueue();
 
-  private insertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
+  private upsertIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
   private removeIntegration: (block: IntegrationTypes.IntegrationBlock) => void;
 
   constructor(
@@ -58,26 +66,60 @@ export class BlockProcessor {
 
     this.DirtyBlocksSet = new Map();
 
-    const { insertIntegration, removeIntegration } = createIntegrationManager(
-      withControllerSideEffects(
-        rootEditor as EditorController,
-        withComputerCacheIntegration(
-          notebookId,
-          computer,
-          pushIntegrationsAndFormulas
-        )
-      ),
-      renameResultInComputer(notebookId, computer),
+    const usedVariablesGetter = getUsedVariables(computer, notebookId);
+    const dependencyObservableGetter = getVariableChangeObservable(
+      usedVariablesGetter,
+      computer
+    );
+
+    const pushIntegrationsWithAbort = withAbortController(
+      pushIntegrationsAndFormulas
+    );
+
+    const pushIntegrationWithBlock = (
+      block: IntegrationTypes.IntegrationBlock
+    ) => {
+      pushIntegrationsWithAbort(notebookId, computer, block).catch(() => {
+        /* Do nothing. We aborted the request. */
+      });
+    };
+
+    const sideEffectsUpsertFunc = withControllerSideEffects(
+      rootEditor as EditorController,
       withComputerCacheIntegration(
+        notebookId,
+        computer,
+        pushIntegrationsWithAbort
+      )
+    );
+
+    const { updateIntegration: variableChangeUpdateIntegration } =
+      withVariableDependencies({
+        getDependencyObservable: (block) => {
+          const source = dependencyObservableGetter(block);
+          return source.pipe(debounceWithLeading(1_000));
+        },
+        getVariablesUsed: (block) => new Set(usedVariablesGetter(block)),
+        upsertIntegration: pushIntegrationWithBlock,
+      });
+
+    const { upsertIntegration, removeIntegration } = createIntegrationManager({
+      insertIntegration: (block) => {
+        variableChangeUpdateIntegration(block);
+
+        return sideEffectsUpsertFunc(block);
+      },
+      renameIntegration: renameResultInComputer(notebookId, computer),
+      updateFormulas: withComputerCacheIntegration(
         notebookId,
         computer,
         pushIntegrationFormulas
       ),
-      (block) => pushIntegrationsAndFormulas(notebookId, computer, block),
-      removeFromComputer(computer)
-    );
+      updateColumns: pushIntegrationWithBlock,
+      deleteIntegration: removeFromComputer(computer),
+    });
 
-    this.insertIntegration = insertIntegration;
+    this.upsertIntegration = upsertIntegration;
     this.removeIntegration = removeIntegration;
 
     this.DebouncedComputeCompute = debounce(
@@ -103,6 +145,12 @@ export class BlockProcessor {
       onChange.bind(rootEditor)();
       this.DebouncedComputeCompute();
     };
+
+    handleQueryParamsChanges((queryBlocks) => {
+      this.Computer.pushComputeDelta({
+        program: { upsert: queryBlocks },
+      });
+    });
   }
 
   /**
@@ -125,6 +173,12 @@ export class BlockProcessor {
     this.DirtyBlocksSet.clear();
     this.SetAllBlocksDirty();
 
+    // We process special first so that we don't get "unknown-reference" errors.
+    // This will set the blocks to "pending" and the computer does the rest.
+    await this.processSpecialWithPending(
+      Array.from(this.DirtyBlocksSet.values())
+    );
+
     let wholeProgram = await editorToProgram(
       this.rootEditor,
       this.DirtyBlocksSet.values() as Iterable<AnyElement>,
@@ -140,6 +194,7 @@ export class BlockProcessor {
     );
 
     await this.Computer.pushComputeDelta({ program: { upsert: wholeProgram } });
+
     this.processSpecial(Array.from(this.DirtyBlocksSet.values()), []);
 
     this.DirtyBlocksSet.clear();
@@ -158,17 +213,31 @@ export class BlockProcessor {
     }
   }
 
-  private processSpecial(
-    blocksToProcess: Array<EElement<NotebookValue>>,
-    blocksToRemoveIds: Array<string>
-  ): void {
-    blocksToProcess
+  private async processSpecialWithPending(
+    blocksToProcess: Array<EElement<NotebookValue>>
+  ): Promise<void> {
+    const blocks = blocksToProcess
       .filter(isElement)
       .filter(
         (block): block is IntegrationTypes.IntegrationBlock =>
           block.type === ELEMENT_INTEGRATION
-      )
-      .forEach(this.insertIntegration);
+      );
+
+    await setIntegrationsPending(blocks, this.Computer);
+  }
+
+  private processSpecial(
+    blocksToProcess: Array<EElement<NotebookValue>>,
+    blocksToRemoveIds: Array<string>
+  ): void {
+    const blocks = blocksToProcess
+      .filter(isElement)
+      .filter(
+        (block): block is IntegrationTypes.IntegrationBlock =>
+          block.type === ELEMENT_INTEGRATION
+      );
+
+    blocks.forEach(this.upsertIntegration);
 
     const blocksToRemove = blocksToRemoveIds
       .map((id) => this.rootEditor.findNodeById(id))
@@ -202,14 +271,14 @@ export class BlockProcessor {
         this.Computer
       );
 
-      this.processSpecial(dirtyOnes, removedOnes);
-
       await this.Computer.pushComputeDelta({
         program: {
           upsert: changedProgram,
           remove: removedOnes,
         },
       });
+
+      this.processSpecial(dirtyOnes, removedOnes);
     });
   }
 
@@ -322,4 +391,40 @@ export class BlockProcessor {
       }
     }
   }
+}
+
+async function setIntegrationsPending(
+  blocks: IntegrationTypes.IntegrationBlock[],
+  computer: Computer
+): Promise<void> {
+  return computer.pushComputeDelta({
+    program: {
+      upsert: blocks.map((block) => ({
+        id: block.id,
+        type: 'identified-block',
+        block: {
+          id: block.id,
+          type: 'block',
+          args: [
+            astNode(
+              'assign',
+              astNode('def', getNodeString(block.children[0])),
+              astNode('externalref', block.id)
+            ),
+          ],
+        },
+      })),
+    },
+    external: {
+      upsert: blocks.reduce((prev, next) => {
+        // eslint-disable-next-line no-param-reassign
+        prev[next.id] = {
+          type: { kind: 'pending' },
+          value: Unknown,
+          meta: undefined,
+        };
+        return prev;
+      }, {} as Record<string, Result.AnyResult>),
+    },
+  });
 }

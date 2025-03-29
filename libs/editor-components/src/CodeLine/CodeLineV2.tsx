@@ -10,7 +10,6 @@ import {
 } from '@decipad/editor-hooks';
 import type {
   CodeLineV2Element,
-  MyElement,
   PlateComponent,
   StructuredVarnameElement,
 } from '@decipad/editor-types';
@@ -21,11 +20,7 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  getCodeLineSource,
-  isStructuredElement,
-} from '@decipad/editor-utils';
+import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
 import {
   useInsideLayoutContext,
   useIsEditorReadOnly,
@@ -47,7 +42,6 @@ import { css } from '@emotion/react';
 import {
   findNodePath,
   getNodeString,
-  getPreviousNode,
   insertText,
   isElement,
   useElement,
@@ -64,7 +58,6 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { DraggableBlock } from '../block-management';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 import { getSyntaxError } from './getSyntaxError';
@@ -75,8 +68,6 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 
 export type Variant = 'error' | 'calculation' | 'value';
-
-const codeLineDebounceResultMs = 500;
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -103,12 +94,9 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const { id: lineId } = element;
-  const [syntaxError, lineResult] =
-    computer.getBlockIdResult$.useWithSelectorDebounced(
-      codeLineDebounceResultMs,
-      (line) => [getSyntaxError(line), line] as const,
-      lineId
-    );
+
+  const lineResult = computer.getBlockIdResult$.use(lineId);
+  const syntaxError = getSyntaxError(lineResult);
 
   const variableName = getNodeString(
     element.children[0] satisfies StructuredVarnameElement
@@ -140,8 +128,6 @@ export const CodeLineV2: PlateComponent = ({
   }
 
   const path = findNodePath(editor, element);
-  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-
   const setShowResult = usePathMutatorCallback<CodeLineV2Element, 'showResult'>(
     editor,
     path,
@@ -171,8 +157,6 @@ export const CodeLineV2: PlateComponent = ({
       blockKind="structured"
       element={element}
       slateAttributes={attributes}
-      isCentered={true}
-      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
       <CodeLineStructured
         highlight={selected}
@@ -295,29 +279,24 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
           data-testid="codeline-varname"
           spellCheck={false}
         >
-          <BlockLengthSynchronizationReceiver
-            syncGroupName="variableNameColumn"
-            topLevelBlockId={varResult?.id}
+          <CodeVariableDefinition
+            empty={empty}
+            type={
+              varResult?.type === 'identified-error'
+                ? { kind: 'number', unit: null }
+                : varResult?.result.type
+            }
+            formulaIcon={simpleValue == null && !insideLayout}
+            contentEditable={contentEditable}
+            readOnly={isReadOnly}
+            onClick={handleCodeVariableDefinitionClick}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onGenerateName={generate}
+            onCancelGenerateName={cancel}
           >
-            <CodeVariableDefinition
-              empty={empty}
-              type={
-                varResult?.type === 'identified-error'
-                  ? { kind: 'number', unit: null }
-                  : varResult?.result.type
-              }
-              formulaIcon={simpleValue == null && !insideLayout}
-              contentEditable={contentEditable}
-              readOnly={isReadOnly}
-              onClick={handleCodeVariableDefinitionClick}
-              onDragStartInlineResult={handleDragStartInlineResult}
-              onGenerateName={generate}
-              onCancelGenerateName={cancel}
-            >
-              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
-              {props.children}
-            </CodeVariableDefinition>
-          </BlockLengthSynchronizationReceiver>
+            <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
+            {props.children}
+          </CodeVariableDefinition>
         </span>
       }
       open={errorMessage != null}

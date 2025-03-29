@@ -1,5 +1,5 @@
 /* eslint-disable decipad/css-prop-named-variable */
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import { markTypes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { Formula, Hide, Show, Source, Table } from 'libs/ui/src/icons';
@@ -17,14 +17,10 @@ import {
   TableToolbar,
   TextAndIconButton,
 } from '../../../shared';
-import { slimBlockWidth, wideBlockWidth } from '../../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
-
-const tableCaptionWideStyles = css({
-  maxWidth: `${wideBlockWidth}px`,
-});
 
 const tableCaptionSlimStyles = css({
   maxWidth: `${slimBlockWidth}px`,
@@ -44,7 +40,6 @@ const toggleFormulaStyles = (
 export type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
   onAddChartViewButtonPress?: (_type: typeof markTypes[number]) => void;
-  isForWideTable?: boolean;
   empty?: boolean;
   readOnly?: boolean;
   formulaEditor?: boolean;
@@ -58,7 +53,6 @@ export const shouldShowFormulaDrawer = (
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
-  isForWideTable = false,
   readOnly = false,
   onAddDataViewButtonPress,
   onAddChartViewButtonPress,
@@ -79,8 +73,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
 
   const Icon = userIcons[icon] || userIcons.Deci;
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
-
-  const clientEvent = useContext(ClientEventsContext);
 
   const onPivotViewButtonPress = useCallback(
     () => onAddDataViewButtonPress(),
@@ -123,15 +115,13 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 onClick: () => {
                   if (tableFormulaEditors.length !== 0) {
                     setHideFormulas(!hideFormulas);
-                    clientEvent({
-                      segmentEvent: {
-                        type: 'action',
-                        action: hideFormulas
-                          ? 'Show Table Formulas Button Clicked'
-                          : 'Hide Table Formulas Button Clicked',
-                        props: {
-                          analytics_source: 'frontend',
-                        },
+                    analytics.track({
+                      type: 'action',
+                      action: hideFormulas
+                        ? 'Show Table Formulas Button Clicked'
+                        : 'Hide Table Formulas Button Clicked',
+                      props: {
+                        analytics_source: 'frontend',
                       },
                     });
                   }
@@ -155,7 +145,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     <>
       <TableToolbar
         actions={actions}
-        isForWideTable={isForWideTable}
         readOnly={readOnly}
         icon={icon}
         color={color}
@@ -176,9 +165,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         }
       />
 
-      <div
-        css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}
-      >
+      <div css={tableCaptionSlimStyles}>
         <div
           css={toggleFormulaStyles(
             !!hideFormulas,

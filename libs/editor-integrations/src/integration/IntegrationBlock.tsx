@@ -1,13 +1,11 @@
 import {
   getNodeString,
-  getPreviousNode,
   insertNodes,
   removeNodes,
   setNodes,
 } from '@udecode/plate-common';
 import type { ComponentProps } from 'react';
 import { Children, useCallback } from 'react';
-import { useClientEvents } from '@decipad/client-events';
 import {
   DraggableBlock,
   UpgradeWarningBlock,
@@ -17,7 +15,6 @@ import {
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
 import type {
   MarkType,
-  MyElement,
   PlateComponent,
   TableColumnFormulaElement,
 } from '@decipad/editor-types';
@@ -27,7 +24,7 @@ import {
   ImportElementSourcePretty,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import {
   useIsEditorReadOnly,
   useNotebookMetaData,
@@ -37,6 +34,7 @@ import { Result, getExprRef } from '@decipad/remote-computer';
 import {
   AnimatedIcon,
   CodeResult,
+  ConditionalResult,
   IntegrationBlock as UIIntegrationBlock,
   icons,
 } from '@decipad/ui';
@@ -44,6 +42,8 @@ import { assert } from '@decipad/utils';
 import { getBlockFormulas, isRectangularTable } from '../utils';
 import { ConnectionTable } from './ConnectionTable/ConnectionTable';
 import { nanoid } from 'nanoid';
+import { FormulasDrawer } from 'libs/ui/src/modules/editor/FormulasDrawer/FormulasDrawer';
+import { analytics } from '@decipad/client-events';
 
 function canBePlotted(result: Result.Result | undefined): boolean {
   return (
@@ -65,7 +65,6 @@ export const IntegrationBlock: PlateComponent = ({
 
   const editor = useMyEditorRef();
   const path = useNodePath(element);
-  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
   const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
 
@@ -130,7 +129,6 @@ export const IntegrationBlock: PlateComponent = ({
         ]),
   ];
 
-  const track = useClientEvents();
   const { queries } = useResourceUsage();
 
   const handleClick = async () => {
@@ -138,14 +136,12 @@ export const IntegrationBlock: PlateComponent = ({
 
     onRefresh();
 
-    track({
-      segmentEvent: {
-        type: 'action',
-        action: 'Notebook Integration Query Submitted',
-        props: {
-          integration_type: element.integrationType.type,
-          analytics_source: 'frontend',
-        },
+    analytics.track({
+      type: 'action',
+      action: 'Notebook Integration Query Submitted',
+      props: {
+        integration_type: element.integrationType.type,
+        analytics_source: 'frontend',
       },
     });
   };
@@ -223,12 +219,17 @@ export const IntegrationBlock: PlateComponent = ({
   return (
     <DraggableBlock
       element={element}
-      blockKind="live"
-      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      blockKind="editorTable"
       slateAttributes={attributes}
     >
       <UIIntegrationBlock
-        formulas={formulaChildren.length > 0 ? formulas : null}
+        formulas={
+          formulaChildren.length > 0 ? (
+            <FormulasDrawer>{formulas}</FormulasDrawer>
+          ) : (
+            formulas
+          )
+        }
         meta={
           element.timeOfLastRun
             ? [
@@ -276,21 +277,22 @@ export const IntegrationBlock: PlateComponent = ({
         ]}
         result={result}
         resultPreview={
-          !displayResult ? null : isRectangularResult ? (
-            <ConnectionTable
-              type="static"
-              tableResult={result as Result.Result<'table'>}
-              hiddenColumns={[]}
-              onAddFormula={addFormula}
-              formulaColumns={columnFormulas}
-              onChangeFormulaName={renameFormula}
-              onDeleteFormula={deleteFormula}
-              fullWidth
-              isReadOnly={readOnly}
-            />
-          ) : (
-            <CodeResult {...result!} isLiveResult />
-          )
+          <ConditionalResult kind={result?.type.kind ?? 'pending'}>
+            {!displayResult ? null : isRectangularResult ? (
+              <ConnectionTable
+                type="static"
+                tableResult={result as Result.Result<'table'>}
+                hiddenColumns={[]}
+                onAddFormula={addFormula}
+                formulaColumns={columnFormulas}
+                onChangeFormulaName={renameFormula}
+                onDeleteFormula={deleteFormula}
+                isReadOnly={readOnly}
+              />
+            ) : (
+              <CodeResult {...result!} isLiveResult />
+            )}
+          </ConditionalResult>
         }
       >
         {varName}
