@@ -8,8 +8,11 @@ import { Check } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
+  p14Regular,
   shortAnimationDuration,
 } from '../../../primitives';
+import { AvailableSwatchColor } from '@decipad/editor-types';
+import { useSwatchColor } from 'libs/ui/src/utils';
 
 const CheckSVGString = encodeURIComponent(
   renderToStaticMarkup(<Check color={cssVar('iconColorMain')} />)
@@ -17,185 +20,168 @@ const CheckSVGString = encodeURIComponent(
 
 const CheckSVGStringDataURI = `url("data:image/svg+xml,${CheckSVGString}")`;
 
-const makeCheckbox = css({
-  backgroundColor: cssVar('backgroundSubdued'),
-  border: `1px solid ${cssVar('borderDefault')}`,
-  width: '16px',
-  height: '16px',
-  display: 'flex',
-  borderRadius: '4px',
-  alignItems: 'center',
-  position: 'relative',
-  backgroundRepeat: 'no-repeat',
-  '&[aria-checked="true"]': {
-    backgroundColor: cssVar('iconColorHeavy'),
-    borderColor: cssVar('iconColorHeavy'),
-  },
-  '&[aria-disabled="true"]': {
-    backgroundColor: cssVar('backgroundDefault'),
-    borderColor: cssVar('borderDefault'),
-  },
-  span: {
-    width: '14px',
-    height: '14px',
+const checkboxStyle = css({
+  '> span': {
+    backgroundColor: cssVar('backgroundSubdued'),
+    border: `1px solid ${cssVar('borderDefault')}`,
+    width: '16px',
+    height: '16px',
     display: 'flex',
+    borderRadius: '4px',
     alignItems: 'center',
     position: 'relative',
     backgroundRepeat: 'no-repeat',
     '&[aria-checked="true"]': {
-      background: CheckSVGStringDataURI,
+      backgroundColor: cssVar('iconColorHeavy'),
+      borderColor: cssVar('iconColorHeavy'),
+    },
+    '&[aria-disabled="true"]': {
+      backgroundColor: cssVar('backgroundDefault'),
+      borderColor: cssVar('borderDefault'),
+    },
+    '> span': {
+      width: '14px',
+      height: '14px',
+      display: 'flex',
+      alignItems: 'center',
+      position: 'relative',
+      backgroundRepeat: 'no-repeat',
+      '&[aria-checked="true"]': {
+        background: CheckSVGStringDataURI,
+      },
     },
   },
 });
 
-const makeToggle = css({
-  backgroundColor: componentCssVars('ToggleOffBackgroundColor'),
-  borderRadius: '100vmax',
+const baseSwitchStyle = css({
   display: 'flex',
+  flexDirection: 'row',
+  width: '100%',
+  gap: '8px',
   alignItems: 'center',
-  padding: '2px',
-  transition: `background-color ${shortAnimationDuration} ease-in-out`,
-  position: 'relative',
-  '&[aria-checked="true"]': {
-    backgroundColor: componentCssVars('ToggleOnBackgroundColor'),
+  '> p': {
+    ...p14Regular,
+    flexGrow: '1',
+    textAlign: 'left',
   },
-  '&[aria-disabled="true"]': {
-    backgroundColor: cssVar('backgroundMain'),
-  },
-  span: {
+  '> span': {
+    backgroundColor: componentCssVars('ToggleOffBackgroundColor'),
     borderRadius: '100vmax',
-    position: 'absolute',
-    left: '2px',
-    transition: `left ${shortAnimationDuration} ease-out`,
-    backgroundColor: cssVar('backgroundMain'),
+    display: 'flex',
+    flexShrink: 0,
+    alignItems: 'center',
+    padding: '2px',
+    transition: `background-color ${shortAnimationDuration} ease-in-out`,
+    position: 'relative',
     '&[aria-checked="true"]': {
+      backgroundColor: componentCssVars('ToggleOnBackgroundColor'),
+    },
+    '&[aria-disabled="true"]': {
       backgroundColor: cssVar('backgroundMain'),
-      left: `calc(100% - 20px)`,
+    },
+    '> span': {
+      borderRadius: '100vmax',
+      position: 'absolute',
+      left: '2px',
+      transition: `left ${shortAnimationDuration} ease-out`,
+      backgroundColor: cssVar('backgroundMain'),
+      '&[aria-checked="true"]': {
+        backgroundColor: cssVar('backgroundMain'),
+        left: `calc(100% - 20px)`,
+      },
     },
   },
 });
 
-const makeNormalToggle = css(makeToggle, {
-  width: '46px',
-  height: '24px',
-  span: {
-    width: '18px',
+const switchStyle = css(baseSwitchStyle, {
+  '> span': {
+    width: '46px',
+    height: '24px',
+    '> span': {
+      width: '18px',
+      height: '18px',
+      '&[aria-checked="true"]': {
+        left: `calc(100% - 20px)`,
+      },
+    },
+  },
+});
+
+const smallSwitchStyle = css(baseSwitchStyle, {
+  '> span': {
+    width: '34px',
     height: '18px',
-    '&[aria-checked="true"]': {
-      left: `calc(100% - 20px)`,
+    '> span': {
+      width: '14px',
+      height: '14px',
+      '&[aria-checked="true"]': {
+        left: `calc(100% - 16px)`,
+      },
     },
   },
 });
 
-const makeSmallToggle = css(makeToggle, {
-  width: '34px',
-  height: '18px',
-  span: {
-    width: '14px',
-    height: '14px',
-    '&[aria-checked="true"]': {
-      left: `calc(100% - 16px)`,
+type ToggleVariant = 'checkbox' | 'switch' | 'small-switch';
+
+const toggleStyle = (variant: ToggleVariant) =>
+  ({
+    checkbox: checkboxStyle,
+    switch: switchStyle,
+    'small-switch': smallSwitchStyle,
+  }[variant]);
+
+const getSwatchColorStyles = (color: string) =>
+  css({
+    '> span': {
+      '&[aria-checked="true"]': {
+        backgroundColor: color,
+      },
     },
-  },
-});
+  });
 
 export interface ToggleProps {
-  active?: boolean;
+  active?: boolean | 'mixed';
   onChange?: (newActive: boolean) => void;
   ariaRoleDescription?: string;
   disabled?: boolean;
-  variant?: 'checkbox' | 'toggle' | 'small-toggle';
+  label?: string;
+  variant?: ToggleVariant;
   testId?: string;
+  color?: AvailableSwatchColor;
 }
 
-const CheckboxToggle: FC<Omit<ToggleProps, 'variant'>> = ({
+export const Toggle: FC<ToggleProps> = ({
+  variant = 'switch',
   ariaRoleDescription,
   active,
   onChange = noop,
   disabled = false,
+  label,
+  color = 'Catskill',
 }) => {
+  const swatchColor = useSwatchColor(color, 'vivid', 'base');
+
   return (
     <button
       aria-roledescription={ariaRoleDescription}
-      css={makeCheckbox}
+      css={[toggleStyle(variant), getSwatchColorStyles(swatchColor.hex)]}
       onClick={() => {
-        onChange(!active);
+        /**
+         * Clicking when the toggle is 'mixed' sets it to true, as per standard
+         * browser behaviour for indeterminate checkboxes. Otherwise, toggle
+         * between true and false. A toggle can't be set to 'mixed' by
+         * clicking, so onChange only accepts true or false.
+         */
+        onChange(active !== true);
       }}
       disabled={disabled}
       aria-checked={active}
       data-testid="toggle-cell-editor"
     >
-      <span role="checkbox" aria-checked={active} />
+      {label && <p>{label}</p>}
+      <span aria-checked={active}>
+        <span role="checkbox" aria-checked={active} />
+      </span>
     </button>
   );
-};
-
-const NormalToggle: FC<ToggleProps> = ({
-  ariaRoleDescription,
-  active,
-  onChange = noop,
-  disabled = false,
-}) => {
-  return (
-    <button
-      aria-roledescription={ariaRoleDescription}
-      css={makeNormalToggle}
-      onClick={() => {
-        onChange(!active);
-      }}
-      disabled={disabled}
-      aria-checked={active}
-      data-testid="toggle-cell-editor"
-    >
-      <span role="checkbox" aria-checked={active} />
-    </button>
-  );
-};
-
-const SmallToggle: FC<ToggleProps> = ({
-  ariaRoleDescription,
-  active,
-  onChange = noop,
-  disabled = false,
-}) => {
-  return (
-    <button
-      aria-roledescription={ariaRoleDescription}
-      css={makeSmallToggle}
-      onClick={() => {
-        onChange(!active);
-      }}
-      disabled={disabled}
-      aria-checked={active}
-      data-testid="toggle-cell-editor"
-    >
-      <span role="checkbox" aria-checked={active} />
-    </button>
-  );
-};
-
-/**
- * Multipurpose component.
- *
- * props `variant` can be used to return different styles
- * of checkbox with differing styles.
- *
- */
-export const Toggle = (props: ToggleProps): ReturnType<FC> => {
-  const variant: NonNullable<ToggleProps['variant']> =
-    props.variant ?? 'toggle';
-
-  if (variant === 'toggle') {
-    return <NormalToggle {...props} />;
-  }
-
-  if (variant === 'small-toggle') {
-    return <SmallToggle {...props} />;
-  }
-
-  if (variant === 'checkbox') {
-    return <CheckboxToggle {...props} />;
-  }
-
-  throw new Error('Impossible branch');
 };

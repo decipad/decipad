@@ -16,10 +16,12 @@ import { ProxyFactoryConfig, ProxyFormProps } from './types';
 import { FC } from 'react';
 import { FormWrapper } from '../FormWrapper';
 import {
+  ColorOption,
+  ColorOptionWithTrend,
   ProxyColorDropdownField,
-  ColorSwatchOrAuto,
   ProxyDropdownField,
   ProxyStringField,
+  ProxyTrendColorDropdownField,
 } from '../proxy-fields';
 import { ProxyVariableDropdownField } from '../proxy-fields/ProxyVariableDropdownField';
 import { SerializedType } from '@decipad/language-interfaces';
@@ -29,7 +31,7 @@ import {
   availableAggregations,
   getAggregationShortName,
 } from '@decipad/language-aggregations';
-import { Button } from '@decipad/ui';
+import { Button, InputFieldTextArea } from '@decipad/ui';
 import { Trash } from 'libs/ui/src/icons';
 import { capitalize } from 'lodash';
 import { useMetricAggregation } from '@decipad/editor-hooks';
@@ -46,17 +48,26 @@ export const metricConfig = {
       comparisonAggregation: node.comparisonAggregation,
       comparisonDescription: node.comparisonDescription,
       formatting: node.formatting,
-      color: (node.color ?? 'auto') as ColorSwatchOrAuto,
+      color: node.color ?? 'auto',
+      trendColor: node.trendColor ?? 'trend',
+      description: node.description ?? '',
     }),
     actions: {
       setCaption: (node: MetricElement, editor: MyEditor, caption: string) =>
         setNodeProperty(editor, node, 'caption', caption),
-      setBlockId: (node: MetricElement, editor: MyEditor, blockId: string) =>
-        setNodeProperty(editor, node, 'blockId', blockId),
+      setBlockId: (
+        node: MetricElement,
+        editor: MyEditor,
+        blockId: string,
+        name?: string
+      ) => {
+        setNodeProperty(editor, node, 'blockId', blockId);
+        name && setNodeProperty(editor, node, 'caption', name);
+      },
       setAggregation: (
         node: MetricElement,
         editor: MyEditor,
-        aggregation: string
+        aggregation?: string
       ) => setNodeProperty(editor, node, 'aggregation', aggregation),
       setComparisonBlockId: (
         node: MetricElement,
@@ -66,7 +77,7 @@ export const metricConfig = {
       setComparisonAggregation: (
         node: MetricElement,
         editor: MyEditor,
-        aggregation: string
+        aggregation?: string
       ) => setNodeProperty(editor, node, 'comparisonAggregation', aggregation),
       setComparisonDescription: (
         node: MetricElement,
@@ -81,17 +92,18 @@ export const metricConfig = {
         ),
       setFormatting: (node, editor: MyEditor, formatting: NumberFormatting) =>
         setNodeProperty(editor, node, 'formatting', formatting),
-      setColor: (
+      setColor: (node: MetricElement, editor: MyEditor, color: ColorOption) =>
+        setNodeProperty(editor, node, 'color', color),
+      setTrendColor: (
         node: MetricElement,
         editor: MyEditor,
-        color: ColorSwatchOrAuto
-      ) =>
-        setNodeProperty(
-          editor,
-          node,
-          'color',
-          color === 'auto' ? undefined : color
-        ),
+        color: ColorOptionWithTrend
+      ) => setNodeProperty(editor, node, 'trendColor', color),
+      setDescription: (
+        node: MetricElement,
+        editor: MyEditor,
+        description: string
+      ) => setNodeProperty(editor, node, 'description', description),
     },
   }),
 } satisfies ProxyFactoryConfig<any, any>;
@@ -132,8 +144,9 @@ interface MetricValueFieldProps {
   blockIdProperty: MultipleNodeProxyProperty<string>;
   aggregationIdProperty: MultipleNodeProxyProperty<string>;
   aggregationOptions: AggregationType[];
-  onSetBlockId: (editor: MyEditor, blockId: string) => void;
+  onSetBlockId: (editor: MyEditor, blockId: string, name?: string) => void;
   onSetAggregationId: (editor: MyEditor, aggregationId: string) => void;
+  onSetAggregation: (editor: MyEditor, aggregation?: string) => void;
 }
 
 const MetricValueField = ({
@@ -145,6 +158,7 @@ const MetricValueField = ({
   aggregationOptions,
   onSetBlockId,
   onSetAggregationId,
+  onSetAggregation,
 }: MetricValueFieldProps) => {
   return (
     <div
@@ -172,7 +186,7 @@ const MetricValueField = ({
             property={aggregationIdProperty}
             onChange={onSetAggregationId}
             options={aggregationOptions.map(({ id }) => id)}
-            labelForValue={(id) => getAggregationShortName(id) ?? ''}
+            labelForValue={(id) => getAggregationShortName(id) ?? 'Select'}
           />
         </div>
       )}
@@ -182,7 +196,10 @@ const MetricValueField = ({
           <Button
             size="square"
             type="ghost"
-            onClick={() => onSetBlockId(editor, '')}
+            onClick={() => {
+              onSetBlockId(editor, '');
+              onSetAggregation(editor, undefined);
+            }}
           >
             <div css={{ width: 16, height: 16, display: 'grid' }}>
               <Trash />
@@ -206,10 +223,12 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
   const aggregationIdProperty = mapProperty(
     properties.aggregation,
-    () => safeAggregationId!
+    () => safeAggregationId ?? 'Select'
   );
 
   const comparable = resultType?.kind === 'number';
+  const hasComparison =
+    comparable && !!ifVaries(properties.comparisonBlockId, 'true');
 
   const {
     safeAggregationId: safeComparisonAggregationId,
@@ -221,7 +240,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
   const comparisonAggregationIdProperty = mapProperty(
     properties.comparisonAggregation,
-    () => safeComparisonAggregationId!
+    () => safeComparisonAggregationId ?? 'Select'
   );
 
   return (
@@ -229,6 +248,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
       <ProxyStringField
         editor={editor}
         label="Label"
+        placeholder="Enter label..."
         property={properties.caption}
         onChange={actions.setCaption}
       />
@@ -241,6 +261,7 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
         aggregationOptions={aggregationOptions}
         onSetBlockId={actions.setBlockId}
         onSetAggregationId={actions.setAggregation}
+        onSetAggregation={actions.setAggregation}
       />
 
       {comparable && (
@@ -254,15 +275,16 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
             aggregationOptions={comparisonAggregationOptions}
             onSetBlockId={actions.setComparisonBlockId}
             onSetAggregationId={actions.setComparisonAggregation}
+            onSetAggregation={actions.setComparisonAggregation}
           />
 
-          {(properties.comparisonBlockId === 'varies' ||
-            properties.comparisonBlockId.value !== '') && (
+          {hasComparison && (
             <ProxyStringField
               editor={editor}
               label="Comparison description"
               property={properties.comparisonDescription}
               onChange={actions.setComparisonDescription}
+              placeholder="Add description..."
             />
           )}
         </>
@@ -279,9 +301,27 @@ export const MetricForm: FC<ProxyFormProps<typeof metricConfig>> = ({
 
       <ProxyColorDropdownField
         editor={editor}
-        label="Metric color"
+        label="Value color"
         property={properties.color}
         onChange={actions.setColor}
+      />
+
+      {hasComparison && (
+        <ProxyTrendColorDropdownField
+          editor={editor}
+          label="Trend color"
+          property={properties.trendColor}
+          onChange={actions.setTrendColor}
+        />
+      )}
+
+      <ProxyStringField
+        editor={editor}
+        label="Description"
+        property={properties.description}
+        onChange={actions.setDescription}
+        placeholder="Add description..."
+        as={InputFieldTextArea}
       />
     </FormWrapper>
   );

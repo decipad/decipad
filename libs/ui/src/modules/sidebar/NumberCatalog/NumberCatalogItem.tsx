@@ -15,6 +15,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   ImportElementSource,
   ImportElementSourcePretty,
+  DRAG_BLOCK_ID,
 } from '@decipad/editor-types';
 import { FC, HTMLProps, ReactNode } from 'react';
 import { assert } from '@decipad/utils';
@@ -144,6 +145,7 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
       onDragStart={
         onDragStart &&
         onDragStart({
+          dragType: DRAG_BLOCK_ID,
           blockId,
           asText,
           result,
@@ -155,12 +157,14 @@ const NumberCatalogItemWithResult: FC<NumberCatalogItemWithResultProps> = ({
     >
       <span css={nameGroupStyles}>
         <span css={combinedStyles}>
-          {name}
-          {!isSelected && (
-            <span css={pencilIconStyles}>
-              <Pencil />
-            </span>
-          )}
+          <span className="catalog-item-name">{name}</span>
+          <span>
+            {!isSelected && (
+              <span css={pencilIconStyles}>
+                <Pencil />
+              </span>
+            )}
+          </span>
         </span>
       </span>
       {isSelected ? (
@@ -305,8 +309,8 @@ const contentWrapper = css(p14Medium, {
   minWidth: 0,
   justifyContent: 'space-between',
 
-  '> span:first-of-type': {
-    maxWidth: '200px',
+  '.catalog-item-name': {
+    maxWidth: '95px',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     display: 'inline-block',
@@ -323,5 +327,6 @@ const contentWrapperStatic = css(contentWrapper, {
 const contentWrapperDraggable = css(contentWrapper, {
   '> span:last-of-type': {
     color: cssVar('textSubdued'),
+    display: 'inline-grid',
   },
 });

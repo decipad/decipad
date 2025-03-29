@@ -199,6 +199,11 @@ export const PaddingEditor = styled.div({
   paddingBottom: '200px',
 
   position: 'relative',
+
+  '@media (max-width: 475px)': {
+    paddingRight: '16px',
+    paddingLeft: '16px',
+  },
 });
 
 export const InEditorSidebar = styled.div({

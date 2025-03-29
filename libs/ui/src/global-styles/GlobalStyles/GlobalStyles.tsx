@@ -6,6 +6,8 @@ import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
 import { FC } from 'react';
 import {
+  boldOpacity,
+  componentCssVars,
   cssVar,
   darkTheme,
   GlobalComponentStyles,
@@ -13,7 +15,6 @@ import {
   lightTheme,
   mediumShadow,
   p13Medium,
-  strongOpacity,
 } from '../../primitives';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
@@ -131,6 +132,10 @@ const DatePickerStyles: FC = () => {
             ...p13Medium,
             color: cssVar('textSubdued'),
           },
+          '& &__month-wrapper, & &__quarter-wrapper': {
+            display: 'flex',
+            gap: '2px',
+          },
 
           '& &__day-name': {
             ...p13Medium,
@@ -138,7 +143,16 @@ const DatePickerStyles: FC = () => {
             margin: '2px',
           },
 
-          '& &__day, & &__month-text, & &__year-text': {
+          '& &__week-container, & &__month-container, & &__year-container': {
+            minWidth: '200px',
+          },
+
+          '& &__quarter-text': {
+            width: '50%',
+            margin: '0',
+          },
+
+          '& &__day, & &__quarter-text, & &__month-text, & &__year-text': {
             ...p13Medium,
             color: cssVar('textDefault'),
             lineHeight: '28px',
@@ -278,9 +292,14 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         },
 
         '.slate-selection-area': {
-          background: cssVar('backgroundHeavy'),
+          background: componentCssVars('SelectionAreaColor'),
           borderRadius: 8,
-          opacity: strongOpacity,
+          opacity: boldOpacity,
+          position: 'relative',
+        },
+
+        '.slate-selected': {
+          boxShadow: `0 0 0 1px ${componentCssVars('SelectedBlockColor')}`,
         },
 
         // further resets

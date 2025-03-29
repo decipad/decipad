@@ -46,22 +46,23 @@ export const ProxyVariableDropdownField = ({
 
   const onExecute = useCallback(
     (item: SelectItems) => {
-      onChange(editor, item.blockId ?? '');
+      onChange(editor, item.blockId ?? '', item.item);
       setOpen(false);
     },
     [editor, onChange]
   );
 
   return (
-    <div>
+    <div data-testid="proxy-variable-dropdown-field">
       <DropdownFieldLabel id={id}>{label}</DropdownFieldLabel>
       <DropdownMenu
         open={open}
         setOpen={setOpen}
         onExecute={onExecute}
-        groups={filteredResults}
-        selectedIndex={result?.index}
+        items={filteredResults}
+        selectedId={result?.id}
         renderEmpty="No variables"
+        isCombobox
       >
         <DropdownFieldTrigger id={id} icon={result?.icon}>
           {triggerText}

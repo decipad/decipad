@@ -1,4 +1,3 @@
-import { ClientEventsContext } from '@decipad/client-events';
 import {
   type ColumnDesc,
   type MaterializedColumnDesc,
@@ -27,6 +26,7 @@ import uniqBy from 'lodash.uniqby';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { analytics } from '@decipad/client-events';
 
 interface UseDropdownResult {
   dropdownOpen: boolean;
@@ -44,7 +44,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
   const editorChanges = useNotebookWithIdState((s) => s.editorChanges);
   const path = useNodePath(element);
   const readOnly = useIsEditorReadOnly();
-  const userEvents = useContext(ClientEventsContext);
   const parent = useGlobalParentNode(element);
 
   const preSelectedOptionText = element.children[0].text;
@@ -54,6 +53,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<SelectItems>({
+    id: preSelectedBlockId ?? '',
     blockId: preSelectedBlockId ?? '',
     item: preSelectedOptionText ?? 'Selected',
   });
@@ -61,6 +61,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
   const dropdownIds: Array<SelectItems> = useMemo(
     () =>
       element.options.map((n) => ({
+        id: n.id,
         item: n.value,
         blockId: n.id,
         focused: n.value === selectedOption.item,
@@ -161,19 +162,12 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         setSelectedOption(option);
         changeOptions(option.item);
 
-        userEvents({
-          segmentEvent: {
-            type: 'action',
-            action: 'widget value updated',
-            props: {
-              variant: 'dropdown',
-              isReadOnly: readOnly,
-            },
-          },
-          gaEvent: {
-            category: 'widget',
-            action: 'value updated',
-            label: 'dropdown',
+        analytics.track({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: 'dropdown',
+            isReadOnly: readOnly,
           },
         });
         setDropdownOpen(false);
@@ -183,7 +177,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
       elementChangeColumn,
       element.selectedColumn,
       onChangeTypeMutator,
-      userEvents,
       readOnly,
       changeOptions,
     ]
@@ -243,27 +236,30 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
             ? `${c.readableTableName}.${c.columnName}`
             : `${c.tableName}.${c.columnName}`;
           return {
+            id: c.blockId ?? '',
             group: 'Table column',
             item: `${c.tableName}.${c.columnName}`,
             itemName,
             blockType: c.result.type.cellType,
             blockId: c.blockId,
             type: 'column',
-            focused:
-              element.selectedColumn === `${c.tableName}.${c.columnName}`,
             icon: <icons.TableSmall />,
-          };
+          } satisfies SelectItems;
         }),
       ...(colValues
         ? uniqBy(
             [
-              ...colValues.result.value.map((v) => ({
-                group: 'Values',
-                blockId: v?.toString(),
-                item: formatResultPreview(
-                  buildResult(colValues.result.type.cellType, v)
-                ),
-              })),
+              ...colValues.result.value.map(
+                (v) =>
+                  ({
+                    id: v?.toString() ?? '',
+                    group: 'Values',
+                    blockId: v?.toString(),
+                    item: formatResultPreview(
+                      buildResult(colValues.result.type.cellType, v)
+                    ),
+                  } satisfies SelectItems)
+              ),
             ],
             'item'
           )

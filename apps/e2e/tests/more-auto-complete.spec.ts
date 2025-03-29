@@ -32,7 +32,8 @@ test('Make sure auto-complete works', async ({ testUser }) => {
 
   await test.step('Checks if the revenue variable is linked properly', async () => {
     await testUser.notebook.addFormula('Another', '100');
-    await page.getByTestId('codeline-code').last().fill('Revenue');
+    await page.getByTestId('codeline-code').last().fill('');
+    await page.keyboard.type('Revenue', { delay: 50 });
     await page
       .getByTestId('autocomplete-group:Variables')
       .getByTestId('autocomplete-item:Revenue')
@@ -105,14 +106,18 @@ test('Make sure auto-complete works', async ({ testUser }) => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 
-    await page.getByRole('menuitem', { name: 'Number RevenueNew' }).click();
+    await page
+      .getByTestId('autocomplete-group:Variables')
+      .getByRole('menuitem', { name: 'RevenueNew' })
+      .click();
+
     await page.keyboard.type('/ previous(0, RevenueNew');
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 
     await page
-      .getByRole('menuitem', { name: 'TableSmall Table2.Table2.' })
+      .getByRole('menuitem', { name: 'Table2.Table2.' })
       .click({ timeout: Timeouts.maxSelectorWaitTime });
     await page.keyboard.type(')) - 1 in %');
     // eslint-disable-next-line playwright/no-wait-for-timeout

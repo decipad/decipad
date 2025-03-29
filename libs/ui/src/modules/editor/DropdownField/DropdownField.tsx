@@ -16,28 +16,56 @@ const iconWrapperStyles = (squareIcon: boolean) =>
     alignItems: 'center',
     width: squareIcon ? '16px' : undefined,
     height: '16px',
+    flexShrink: 0,
   });
 
-const triggerStyles = (noValueSelected?: boolean) =>
-  css([
-    p13Medium,
-    noValueSelected ? { color: cssVar('textDisabled') } : {},
-    {
-      width: '100%',
-      height: '32px',
-      padding: '10px 12px',
-      display: 'flex',
-      alignItems: 'center',
-      gap: '6px',
-      border: `1px solid ${cssVar('borderSubdued')}`,
-      borderRadius: '6px',
-      backgroundColor: cssVar('backgroundMain'),
+const triggerStyles = css([
+  p13Medium,
+  {
+    width: '100%',
+    height: '32px',
+    padding: '10px 12px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    borderRadius: '6px',
+    backgroundColor: cssVar('backgroundMain'),
+    textOverflow: 'ellipsis',
 
-      ':hover, :focus-visible': {
-        backgroundColor: cssVar('backgroundSubdued'),
-      },
+    ':hover, :focus-visible': {
+      backgroundColor: cssVar('backgroundSubdued'),
     },
-  ]);
+
+    '&[data-no-value-selected="true"]': {
+      color: cssVar('textDisabled'),
+    },
+
+    '&[aria-disabled="true"]': {
+      backgroundColor: cssVar('backgroundSubdued'),
+      color: cssVar('textDisabled'),
+      cursor: 'not-allowed',
+    },
+
+    '&[data-size="small"]': {
+      height: '24px',
+      padding: '6px 8px',
+    },
+  },
+]);
+
+const triggerTextStyles = css({
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  textWrap: 'nowrap',
+  textAlign: 'left',
+  /**
+   * flexGrow: 1 and width: 0 prevents the parent container from resizing when
+   * the text is too long.
+   */
+  flexGrow: 1,
+  width: 0,
+});
 
 const containerStyles = css({
   display: 'grid',
@@ -54,7 +82,7 @@ interface DropdownFieldProps {
   readonly label?: ReactNode;
   readonly icon?: ReactNode;
   readonly squareIcon?: boolean;
-  readonly triggerText: ReactNode;
+  readonly triggerText: string;
   readonly children: ReactNode;
   readonly error?: string;
   readonly noValueSelected?: boolean;
@@ -120,8 +148,10 @@ export interface DropdownFieldTriggerProps {
   readonly id: string;
   readonly icon?: ReactNode;
   readonly squareIcon?: boolean;
-  readonly children: ReactNode;
+  readonly children: string;
   readonly noValueSelected?: boolean;
+  readonly disabled?: boolean;
+  readonly size?: 'small' | 'medium';
 }
 
 export const DropdownFieldTrigger = ({
@@ -130,10 +160,21 @@ export const DropdownFieldTrigger = ({
   squareIcon = true,
   children,
   noValueSelected,
+  disabled = false,
+  size = 'medium',
 }: DropdownFieldTriggerProps) => (
-  <button id={id} type="button" css={triggerStyles(noValueSelected)}>
+  <button
+    id={id}
+    type="button"
+    css={triggerStyles}
+    aria-disabled={disabled}
+    data-size={size}
+    data-no-value-selected={noValueSelected || undefined}
+  >
     {icon && <span css={iconWrapperStyles(squareIcon)}>{icon}</span>}
-    {children}
-    <CaretDown css={{ width: '12px', marginLeft: 'auto' }} />
+    <span css={triggerTextStyles} title={children}>
+      {children}
+    </span>
+    <CaretDown css={{ width: '12px', marginLeft: 'auto', flexShrink: 0 }} />
   </button>
 );

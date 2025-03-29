@@ -8,12 +8,13 @@ import type { SerializedType } from '@decipad/language-interfaces';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate-common';
 import { useComputer, useNodePath } from '@decipad/editor-hooks';
-import { useContext, useRef, useEffect, useMemo } from 'react';
+import { useRef, useEffect, useMemo } from 'react';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { docs } from '@decipad/routing';
 import { useDelayedTrue } from '@decipad/react-utils';
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
+import { useVariableEditorContext } from './VariableEditorContext';
 
 const getPlaceHolder = (type: SerializedType | undefined) => {
   if (!type) return '100$';
@@ -54,7 +55,6 @@ export const Expression: PlateComponent = ({
     () => path && getParentNode<VariableDefinitionElement>(editor, path)?.[0],
     [editor, path]
   );
-  const userEvents = useContext(ClientEventsContext);
   const isReadOnly = useIsEditorReadOnly();
 
   const computer = useComputer();
@@ -84,6 +84,8 @@ export const Expression: PlateComponent = ({
   const nodeText = getNodeString(element);
   const oldStr = useRef(nodeText);
 
+  const { color } = useVariableEditorContext();
+
   // Not focused because we don't want to update every time the user types,
   // just when they are done typing, which we assume is when they click away.
   // Sliders can be spammy, so they are handled separately.
@@ -91,24 +93,17 @@ export const Expression: PlateComponent = ({
     if (nodeText !== oldStr.current && !focused) {
       oldStr.current = nodeText;
       if (parent && parent.variant !== 'slider') {
-        userEvents({
-          segmentEvent: {
-            type: 'action',
-            action: 'widget value updated',
-            props: {
-              variant: parent.variant,
-              isReadOnly,
-            },
-          },
-          gaEvent: {
-            category: 'widget',
-            action: 'widget value updated',
-            label: parent.variant,
+        analytics.track({
+          type: 'action',
+          action: 'widget value updated',
+          props: {
+            variant: parent.variant,
+            isReadOnly,
           },
         });
       }
     }
-  }, [focused, isReadOnly, nodeText, parent, userEvents]);
+  }, [focused, isReadOnly, nodeText, parent]);
 
   return (
     <div {...attributes}>
@@ -123,6 +118,7 @@ export const Expression: PlateComponent = ({
             ? getPlaceHolder(result?.type)
             : ''
         }
+        color={color}
       >
         {children}
       </UIExpression>

@@ -4,16 +4,22 @@ import { useActiveElement, useResolved } from '@decipad/react-utils';
 import { Result } from '@decipad/remote-computer';
 import {
   HideColumn,
-  PaginationControl,
+  MenuItem,
+  MenuList,
+  PaginationSizeControl,
+  Tooltip,
   VariableTypeMenu,
   getTypeIcon,
 } from '@decipad/ui';
 import { FC, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyledFooter, StyledInput, StyledTable, TableWrapper } from './styles';
-import { CaretDown } from 'libs/ui/src/icons';
+import { Add, CaretDown, Formula, Trash } from 'libs/ui/src/icons';
 import { SimpleTableCellType } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export type ChangableTableOptions = {
+  formulaColumns: Array<[string, number]>;
+
   onChangeColumnType: (
     columnName: string,
     type: SimpleTableCellType | undefined
@@ -29,6 +35,13 @@ export type ChangableVariableOptions = {
 type CommonTableProps = {
   tableResult: Result.Result<'table'>;
   hiddenColumns: Array<string>;
+
+  formulaColumns: Array<[string, number]>;
+  onAddFormula: () => void;
+  onChangeFormulaName: (formulaIndex: number, formulaName: string) => void;
+  onDeleteFormula: (formulaIndex: number) => void;
+
+  isReadOnly: boolean;
 };
 
 export type ConnectionTableProps =
@@ -73,16 +86,57 @@ const getHtmlRows = (
 
 const StaticTableHeader: FC<
   Extract<ConnectionTableProps, { type: 'static' }>
-> = ({ tableResult }) => {
+> = ({
+  tableResult,
+  hiddenColumns,
+  formulaColumns,
+  onChangeFormulaName,
+  onDeleteFormula,
+}) => {
   return (
     <thead>
       <tr>
-        {tableResult.type.columnNames.map((columnName, i) => {
+        {tableResult.type.columnNames.map((colName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+          // TODO: use a map instead of various arrays [ColumnName -> 'formula' | 'hidden' | 'any-future-state']
+
+          const isColumnHidden = hiddenColumns.some((c) => c === colName);
+          const columnFormula = formulaColumns.find(
+            ([name]) => name === colName
+          );
+
+          if (columnFormula != null) {
+            const [columnName, index] = columnFormula;
+            return (
+              <th key={columnName} scope="col">
+                <span>
+                  <Formula />
+                  <ToggleInput
+                    text={columnName}
+                    onChangeText={(formulaName) =>
+                      onChangeFormulaName(index, formulaName)
+                    }
+                  />
+                  <MenuList root dropdown caret trigger={null}>
+                    <MenuItem
+                      icon={<Trash />}
+                      css={{
+                        minWidth: '132px',
+                      }}
+                      onSelect={() => onDeleteFormula(index)}
+                    >
+                      Remove Column
+                    </MenuItem>
+                  </MenuList>
+                </span>
+              </th>
+            );
+          }
+
           return (
-            <th key={columnName} scope="col" data-hidden={i === 3}>
+            <th key={colName} scope="col" data-hidden={isColumnHidden}>
               <span>
-                <Icon /> <span>{columnName}</span>
+                <Icon /> <span>{colName}</span>
               </span>
             </th>
           );
@@ -92,7 +146,7 @@ const StaticTableHeader: FC<
   );
 };
 
-const ToggleInput: FC<{
+export const ToggleInput: FC<{
   text: string;
   onChangeText: (_text: string) => void;
 }> = ({ text, onChangeText }) => {
@@ -151,6 +205,7 @@ const ChangableTableHeader: FC<
 > = ({
   tableResult,
   hiddenColumns,
+  formulaColumns,
   onChangeColumnType,
   onChangeColumnName,
   onToggleHideColumn,
@@ -160,7 +215,21 @@ const ChangableTableHeader: FC<
       <tr>
         {tableResult.type.columnNames.map((columnName, i) => {
           const Icon = getTypeIcon(tableResult.type.columnTypes[i]);
+
           const isColumnHidden = hiddenColumns.some((c) => c === columnName);
+          const columnFormula = formulaColumns.find(
+            ([name]) => name === columnName
+          );
+
+          if (columnFormula != null) {
+            return (
+              <th key={columnName} scope="col" data-hidden={isColumnHidden}>
+                <span>
+                  <Formula /> <span>{columnName}</span>
+                </span>
+              </th>
+            );
+          }
 
           return (
             <th key={columnName} scope="col" data-hidden={isColumnHidden}>
@@ -216,17 +285,18 @@ const TableHeader: FC<ConnectionTableProps> = (props) => {
 const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   const { tableResult, hiddenColumns } = props;
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
 
   const htmlRows = useResolved(
     useMemo(async () => {
       const rows = await Promise.all(
         tableResult.value.map((column) =>
-          all(column((page - 1) * PAGE_SIZE, page * PAGE_SIZE))
+          all(column((page - 1) * pageSize, page * pageSize))
         )
       );
 
       return getHtmlRows(tableResult, rows);
-    }, [page, tableResult])
+    }, [page, pageSize, tableResult])
   );
 
   const rowCount = useResolved(
@@ -250,7 +320,7 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
   }
 
   return (
-    <TableWrapper>
+    <TableWrapper padLeft={props.type === 'static'}>
       <StyledTable contentEditable={false}>
         <TableHeader {...props} />
         <tbody>
@@ -267,25 +337,38 @@ const UnmemoedConnectionTable: FC<ConnectionTableProps> = (props) => {
             </tr>
           ))}
         </tbody>
-        <StyledFooter>
-          <tr>
-            <td colSpan={tableResult.value.length}>
-              <div>
-                <PaginationControl
-                  startAt={1}
-                  maxPages={Math.ceil(rowCount / PAGE_SIZE)}
-                  page={page}
+        {rowCount > 10 && (
+          <StyledFooter>
+            <tr>
+              <td colSpan={tableResult.value.length}>
+                <PaginationSizeControl
+                  currentPage={page}
                   onPageChange={setPage}
+                  pageSize={pageSize}
+                  onChangePageSize={setPageSize}
+                  rowCount={rowCount}
                 />
-                <span>
-                  {rowCount} rows, previewing rows {(page - 1) * PAGE_SIZE + 1}{' '}
-                  to {Math.min(page * PAGE_SIZE, rowCount)}
-                </span>
-              </div>
-            </td>
-          </tr>
-        </StyledFooter>
+              </td>
+            </tr>
+          </StyledFooter>
+        )}
       </StyledTable>
+      {isFlagEnabled('INTEGRATION_FORMULAS') &&
+        props.type === 'static' &&
+        !props.isReadOnly && (
+          <Tooltip
+            side="left"
+            trigger={
+              <div>
+                <button onClick={props.onAddFormula}>
+                  <Add />
+                </button>
+              </div>
+            }
+          >
+            Add Column Formula
+          </Tooltip>
+        )}
     </TableWrapper>
   );
 };

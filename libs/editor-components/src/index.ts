@@ -1,8 +1,6 @@
 export * from './AIPanel';
 export * from './block-management';
 export * from './BlockErrorBoundary';
-export * from './BlockLengthSynchronization/BlockLengthSynchronizationProvider';
-export * from './BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 export * from './BlockSelection/BlockSelectable';
 export * from './CodeLine';
 export * from './Display';
@@ -23,5 +21,6 @@ export * from './plate-ui';
 export * from './SubmitForm/SubmitForm';
 export * from './Widgets';
 export * from './DataView';
+export * from './TimeSeries';
 export * from './text';
 export * from './utils';

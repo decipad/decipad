@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC, ReactNode, useCallback, useState } from 'react';
+import { FC, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
 import {
   componentCssVars,
@@ -9,74 +9,22 @@ import {
   p14Medium,
   shortAnimationDuration,
 } from '../../../primitives';
-import { AvailableSwatchColor } from '../../../utils';
+import { AvailableSwatchColor, useSwatchColor } from '../../../utils';
 import { ArrowUp2, ArrowDown2, Settings2 } from 'libs/ui/src/icons';
 import { ResultType } from '@decipad/computer-interfaces';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { Result } from '@decipad/language-interfaces';
 import { N, ZERO } from '@decipad/number';
 import { NumberFormatting } from '@decipad/editor-types';
-
-const bottomBarSize = 2;
-
-const initialFontSize = 24;
-const initialFontSizeHeight = 110;
-const initialLineHeight = 33;
-const finalFontSize = 48;
-const finalFontSizeHeight = 186;
-const finalLineHeight = 65;
-
-const fontSizeGradient =
-  (finalFontSize - initialFontSize) /
-  (finalFontSizeHeight - initialFontSizeHeight);
-const fontSizeForHeight = (height: number) =>
-  Math.max(
-    initialFontSize,
-    Math.min(
-      finalFontSize,
-      initialFontSize + (height - initialFontSizeHeight) * fontSizeGradient
-    )
-  );
-
-const lineHeightGradient =
-  (finalLineHeight - initialLineHeight) /
-  (finalFontSizeHeight - initialFontSizeHeight);
-const lineHeightForHeight = (height: number) =>
-  Math.max(
-    initialLineHeight,
-    Math.min(
-      finalLineHeight,
-      initialLineHeight + (height - initialFontSizeHeight) * lineHeightGradient
-    )
-  );
-
-const wrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  padding: 16,
-
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  borderRadius: '16px',
-
-  // Bottom side color bar.
-  boxShadow: `0px ${bottomBarSize}px ${cssVar('borderSubdued')}`,
-  marginBottom: `${bottomBarSize}px`,
-
-  '--metric-hover': 0,
-
-  '&:hover': {
-    '--metric-hover': 1,
-  },
-});
-
-const selectedStyles = css({ backgroundColor: cssVar('backgroundAccent') });
+import { WidgetWrapper } from '../WidgetWrapper/WidgetWrapper';
+import { OpaqueColor } from '@decipad/utils';
+import ConditionalResult from '../ConditionalResult/ConditionalResult';
 
 const headerStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
-  marginBottom: '8px',
+  minHeight: '24px',
 });
 
 const captionStyles = css([
@@ -89,35 +37,34 @@ const captionStyles = css([
 const formatButtonStyles = css({
   display: 'grid',
   alignItems: 'start',
-  height: '20px',
-  width: '20px',
+  height: '24px',
+  width: '24px',
   flexShrink: 0,
-  padding: '2px',
+  padding: '4px',
   ':hover': {
     backgroundColor: cssVar('backgroundHeavy'),
-    borderRadius: '50%',
+    borderRadius: '4px',
   },
   // Always visible on devices that cannot hover
   '@media (hover: hover)': {
-    opacity: 'var(--metric-hover)',
+    opacity: 'var(--widget-hover)',
     transition: `opacity ${shortAnimationDuration}`,
   },
 });
 
-const valueStyles = (height: number) =>
-  css({
-    color: cssVar('textHeavy'),
-    fontWeight: 500, // Medium
-    fontSize: `${fontSizeForHeight(height)}px`,
-    lineHeight: `${lineHeightForHeight(height)}px`,
-    transitionProperty: 'font-size, line-height',
-    transitionDuration: shortAnimationDuration,
-  });
+const valueStyles = css({
+  fontWeight: 500, // Medium
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  transitionProperty: 'font-size, line-height',
+  transitionDuration: shortAnimationDuration,
+  fontSize: 'var(--widget-calculated-font-size)',
+  lineHeight: 'var(--widget-calculated-line-height)',
+});
 
 const comparisonStyles = css([
   p14Medium,
   {
-    color: cssVar('textHeavy'),
     display: 'flex',
   },
 ]);
@@ -126,7 +73,11 @@ const hiddenChildrenStyles = css({
   display: 'none',
 });
 
-interface MetricProps {
+const widgetWrapperOverrideStyles = css({
+  padding: '10px 10px 16px 16px',
+});
+
+export interface MetricProps {
   readonly children?: ReactNode;
   readonly readOnly?: boolean;
   readonly caption: string;
@@ -134,8 +85,9 @@ interface MetricProps {
   readonly trendResult?: ResultType;
   readonly comparisonDescription?: string;
   readonly formatting?: NumberFormatting;
-  // TODO: Do something with color
   readonly color?: AvailableSwatchColor;
+  readonly trendColor?: AvailableSwatchColor | 'trend';
+  readonly maxWidth?: boolean;
   readonly fullHeight?: boolean;
   readonly onClickEdit?: () => void;
 }
@@ -148,81 +100,80 @@ export const Metric = ({
   trendResult,
   comparisonDescription,
   formatting,
-  fullHeight,
+  color: colorProp = 'Catskill',
+  trendColor: trendColorProp = 'trend',
+  maxWidth = true,
+  fullHeight = false,
   onClickEdit,
 }: MetricProps): ReturnType<FC> => {
+  const color = useSwatchColor(colorProp, 'vivid', 'base');
+  const trendColor = useSwatchColor<'trend'>(trendColorProp, 'vivid', 'base');
   const selected = useSelected();
 
-  // In full height mode, scale font size and line height with widget height
-  const [height, setHeight] = useState(initialFontSizeHeight);
-  const [resizeObserver] = useState(
-    () =>
-      new ResizeObserver(([entry]) => {
-        if (entry) {
-          setHeight(entry.borderBoxSize[0].blockSize);
-        }
-      })
-  );
-
-  const connectResizeObserver = useCallback(
-    (el: HTMLElement | null) => {
-      if (el) {
-        resizeObserver.observe(el);
-      } else {
-        resizeObserver.disconnect();
-      }
-    },
-    [resizeObserver]
-  );
-
   return (
-    <div
-      ref={fullHeight ? connectResizeObserver : undefined}
-      aria-roledescription="column-content"
-      css={[
-        wrapperStyles,
-        selected && selectedStyles,
-        fullHeight && { height: '100%' },
-      ]}
+    <WidgetWrapper
+      fullHeight={fullHeight}
+      maxWidth={maxWidth}
+      selected={selected}
+      readOnly={readOnly}
+      css={widgetWrapperOverrideStyles}
+      contentEditable={false}
     >
       <div css={headerStyles}>
         <div css={captionStyles}>{caption || '\u00a0'}</div>
         {!readOnly && onClickEdit && (
-          <button type="button" css={formatButtonStyles} onClick={onClickEdit}>
+          <button
+            type="button"
+            css={formatButtonStyles}
+            data-testid="metric-widget-settings-button"
+            onClick={onClickEdit}
+          >
             <Settings2 />
           </button>
         )}
       </div>
-      <div>
-        <div css={valueStyles(fullHeight ? height : 0)}>
-          {mainResult?.type.kind !== 'type-error' && mainResult ? (
-            <CodeResult {...mainResult} formatting={formatting} />
-          ) : (
-            '0'
-          )}
-        </div>
-        {/* TODO: Handle case error case */}
-        {trendResult?.type.kind === 'trend' && (
+
+      <div
+        css={[valueStyles, { color: color.hex }]}
+        data-testid="metric-widget"
+      >
+        {mainResult?.type.kind !== 'type-error' &&
+        (mainResult?.type.kind === 'number' ||
+          mainResult?.type.kind === 'string' ||
+          mainResult?.type.kind === 'boolean' ||
+          mainResult?.type.kind === 'pending') &&
+        mainResult ? (
+          <CodeResult {...mainResult} formatting={formatting} />
+        ) : (
+          '-'
+        )}
+      </div>
+      {/* TODO: Handle case error case */}
+      {mainResult?.type.kind !== 'type-error' && trendResult ? (
+        <ConditionalResult kind={trendResult.type.kind}>
           <MetricComparison
             trendResult={trendResult as any}
             comparisonDescription={comparisonDescription}
+            color={trendColor}
           />
-        )}
-      </div>
+        </ConditionalResult>
+      ) : null}
 
       <div css={hiddenChildrenStyles}>{children}</div>
-    </div>
+    </WidgetWrapper>
   );
 };
 
 interface MetricComparisonProps {
   readonly trendResult: Result.Result<'trend'>;
   readonly comparisonDescription?: string;
+  readonly color: OpaqueColor | 'trend';
 }
 
 const MetricComparison = ({
   trendResult,
   comparisonDescription,
+  color: colorProp,
 }: MetricComparisonProps) => {
   const { first, diff } = trendResult.value;
   if (!first || !diff) return null;
@@ -231,20 +182,27 @@ const MetricComparison = ({
   const zero = diff.isZero();
   const positive = diff.compare(ZERO) > 0;
 
-  const trendColor = zero
-    ? cssVar('textSubdued')
-    : componentCssVars(positive ? 'TrendUpGreenColor' : 'TrendDownRedColor');
+  const color = (() => {
+    if (colorProp !== 'trend') return colorProp.hex;
+    if (zero) return cssVar('textSubdued');
+    return componentCssVars(
+      positive ? 'TrendUpGreenColor' : 'TrendDownRedColor'
+    );
+  })();
 
   const Icon = positive ? ArrowUp2 : ArrowDown2;
 
   return (
     <div css={comparisonStyles}>
       {!zero && (
-        <span css={{ color: trendColor, width: 16, height: 16 }}>
+        <span css={{ color, width: 16, height: 16 }}>
           <Icon />
         </span>
       )}
-      <span css={{ color: trendColor }}>{percentageChange}%</span>
+      <span css={{ color }}>
+        {!positive && !zero && '-'}
+        {percentageChange}%
+      </span>
       {comparisonDescription && ` ${comparisonDescription.trim()}`}
     </div>
   );

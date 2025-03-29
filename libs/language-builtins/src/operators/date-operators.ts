@@ -47,10 +47,13 @@ export const dateOperators: Record<string, BuiltinSpec> = {
         throw new RuntimeError('undefined date');
       }
       const luxonDate = DateTime.fromMillis(Number(d), { zone: 'UTC' });
+      if (unitName === 'week') {
+        return Value.NumberValue.fromValue(luxonDate.weekNumber);
+      }
       return Value.NumberValue.fromValue(luxonDate.get(unitName));
     },
     explanation:
-      'Extracts a component from a date (year, month, day, hour, etc.)',
+      'Extracts a component from a date (year, month, week, weekday, day, hour, etc.)',
     syntax: 'pick(Date, Precision)',
     example: 'pick(date(2020-03-15), day)',
     formulaGroup: 'Dates',

@@ -1,6 +1,7 @@
 export * from './CodeLine';
 export * from './CodeLineV2';
 export * from './DataView';
+export * from './TimeSeries';
 export * from './TextElements';
 export * from './Table';
 export * from './Column';
@@ -8,3 +9,4 @@ export * from './VariableDef';
 export * from './Tabs';
 export * from './DataTab';
 export * from './DataTabChild';
+export * from './Metrics';

@@ -3,24 +3,21 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
 import { MenuItem, MenuList, Tooltip } from '../../../shared';
-import { editorLayout } from '../../../styles';
 import { hideOnPrint } from '../../../styles/editor-layout';
+import { ConnectDragSource } from 'react-dnd';
 
 const gridStyles = css(hideOnPrint, {
-  display: 'grid',
-  gridTemplateAreas: `
-      ". plus handle"
-      "menu . ."
-    `,
-  gridTemplateRows: `
-      ${editorLayout.gutterHandleHeight()}
-      auto
-    `,
-  gridTemplateColumns: `
-      minmax(max-content, 144px)
-      ${editorLayout.gutterHandleWidth()}
-    `,
+  paddingRight: '16px',
+
+  display: 'flex',
   justifyContent: 'end',
+  alignItems: 'center',
+
+  '&[data-layout=true]': {
+    position: 'absolute',
+    top: '4px',
+    left: '4px',
+  },
 });
 
 const handleButtonStyle = css({
@@ -38,7 +35,6 @@ export const handleStyle = css(handleButtonStyle, {
   width: '20px',
   padding: '1px',
   color: cssVar('iconColorHeavy'),
-  marginLeft: '2px',
 
   '> svg': {
     height: '100%',
@@ -61,6 +57,8 @@ const eyeLabelStyles = css(handleButtonStyle, {
 
 const handleSpanWrapper = css({
   gridArea: 'handle',
+  height: '20px',
+  width: '20px',
 });
 
 const tooltipTextStyles = css(p12Medium, {
@@ -77,7 +75,10 @@ export interface BlockDragHandleProps {
   readonly children?: ReactNode;
 
   readonly menuOpen: boolean;
+  readonly insideLayout?: boolean;
   readonly onChangeMenuOpen: (newMenuOpen: boolean) => void;
+
+  readonly dragSource?: ConnectDragSource;
 
   /**
    * The primary button.
@@ -90,6 +91,8 @@ export interface BlockDragHandleProps {
   readonly LeftButton: ReactNode;
 }
 
+export const DRAG_HANDLE_CLASS = 'drag-handle';
+
 // eslint-disable-next-line complexity
 export const BlockDragHandle = ({
   children,
@@ -97,8 +100,11 @@ export const BlockDragHandle = ({
 
   MainButton,
   LeftButton,
+  insideLayout = true,
 
   onChangeMenuOpen = noop,
+
+  dragSource,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
   assert(childrenArray.length > 0, 'Must have at least one child.');
@@ -119,8 +125,14 @@ export const BlockDragHandle = ({
    */
   if (menuOpen) {
     return (
-      <div css={gridStyles}>
-        <div css={eyeLabelStyles}>{LeftButton}</div>
+      <div
+        ref={dragSource}
+        css={gridStyles}
+        className={DRAG_HANDLE_CLASS}
+        contentEditable={false}
+        data-layout={insideLayout}
+      >
+        {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <MenuList
           root
@@ -132,6 +144,7 @@ export const BlockDragHandle = ({
               onClick={() => onChangeMenuOpen(!menuOpen)}
               css={handleStyle}
               tabIndex={-1}
+              data-layout={insideLayout}
             >
               {MainButton}
             </button>
@@ -149,8 +162,14 @@ export const BlockDragHandle = ({
     );
   } else {
     return (
-      <div css={gridStyles}>
-        <div css={eyeLabelStyles}>{LeftButton}</div>
+      <div
+        ref={dragSource}
+        css={gridStyles}
+        className={DRAG_HANDLE_CLASS}
+        contentEditable={false}
+        data-layout={insideLayout}
+      >
+        {!insideLayout && <div css={eyeLabelStyles}>{LeftButton}</div>}
 
         <Tooltip
           trigger={
@@ -167,6 +186,7 @@ export const BlockDragHandle = ({
           }
           side="bottom"
           hoverOnly
+          offset={1}
         >
           <span css={tooltipTextStyles}>
             <strong>Drag</strong> to move

@@ -52,6 +52,15 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     }),
   });
 
+const resultStyles = css([
+  p24Medium,
+  {
+    color: cssVar('textHeavy'),
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+]);
+
 const textWrapperStyles = css({
   display: 'flex',
   flexWrap: 'wrap',
@@ -147,18 +156,16 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         open={openMenu}
         setOpen={!readOnly ? onChangeOpen : noop}
         onExecute={onExecute}
-        groups={allResults}
+        items={allResults}
         isReadOnly={readOnly}
-        selectedIndex={allResults.findIndex(
-          (i) => i.blockId === lineResult?.id
-        )}
+        selectedId={lineResult?.id}
       >
         <div
           css={triggerStyles(readOnly, openMenu)}
           onClick={() => !readOnly && onChangeOpen(!openMenu)}
           data-testid="result-widget"
         >
-          <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
+          <span css={resultStyles}>
             {lineResult?.result?.type.kind !== 'type-error' &&
             lineResult?.result ? (
               <CodeResult {...lineResult.result} formatting={formatting} />

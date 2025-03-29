@@ -57,6 +57,10 @@ const DataDrawerResizer: FC<DataDrawerResizerProps> = ({
   parentRef,
   onCommitNewHeight,
 }) => {
+  if (parentRef == null) {
+    return null;
+  }
+
   return (
     <DragPill
       onMouseDown={(e) => {
@@ -194,9 +198,9 @@ const DataDrawerVariableButtons: FC<
   return (
     <>
       <DataDrawerFormulaHelperWrapper>
-        Formula Helper
         <Toggle
           active={sidebarComponent.type === 'formula-helper'}
+          label="Formula Helper"
           onChange={(v) => {
             if (v) {
               pushSidebar({
@@ -208,7 +212,7 @@ const DataDrawerVariableButtons: FC<
               popSidebar();
             }
           }}
-          variant="small-toggle"
+          variant="small-switch"
         />
       </DataDrawerFormulaHelperWrapper>
       <SegmentButtons

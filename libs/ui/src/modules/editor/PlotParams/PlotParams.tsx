@@ -1,6 +1,7 @@
 /* eslint-disable complexity */
 import {
   PlotDefaultColorScheme,
+  PlotSize,
   markTypes,
   markTypesThatCanFlip,
 } from '@decipad/editor-types';
@@ -12,6 +13,7 @@ import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import _ from 'lodash';
 import {
   Add,
+  ArrowVertical,
   BarChart,
   Brush,
   Hashtag,
@@ -73,6 +75,8 @@ export const PlotParams = ({
   setShowDataLabel,
   startFromZero,
   setStartFromZero,
+  size,
+  setSize,
   groupByX,
   setGroupByX,
   lineVariant,
@@ -94,6 +98,7 @@ export const PlotParams = ({
   setYAxisLabel,
   yColumnChartTypes,
 }: PlotParamsProps): ReturnType<FC> => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [open, setOpen] = useState<SubMenuKey | null>(null);
   const [initValues, setInitValues] = useState(false);
   const [initValuesForFlipping, setInitValuesForFlipping] = useState(false);
@@ -226,7 +231,6 @@ export const PlotParams = ({
     tableVarName,
     xColumnName,
     yColumnNames,
-    yColumnNames.length,
   ]);
 
   const onToggleValue = useCallback(
@@ -454,7 +458,9 @@ export const PlotParams = ({
       <MenuList
         root
         dropdown
+        open={isMenuOpen}
         onChangeOpen={(isOpen) => {
+          setIsMenuOpen(isOpen);
           if (!isOpen) {
             setOpen(null);
           }
@@ -462,7 +468,11 @@ export const PlotParams = ({
         styles={css({ width: '290px' })}
         dataTestid="chart-settings-menu"
         trigger={
-          <button css={buttonStyles} data-testid="chart-settings-button">
+          <button
+            css={buttonStyles}
+            className="chart-settings-button"
+            data-testid="chart-settings-button"
+          >
             <span css={iconStyles}>{<Settings />}</span>
           </button>
         }
@@ -784,6 +794,29 @@ export const PlotParams = ({
                 onChange={onToggleStartFromZero}
               />
             )}
+
+            <MenuList
+              key="size"
+              open={open === 'size'}
+              onChangeOpen={onChangeOpen('size')}
+              itemTrigger={
+                <TriggerMenuItem
+                  icon={<ArrowVertical />}
+                  selectedPreview={size}
+                >
+                  Size
+                </TriggerMenuItem>
+              }
+            >
+              {(['small', 'medium', 'large'] as PlotSize[]).map((s) => {
+                const menuName = s.charAt(0).toUpperCase() + s.slice(1);
+                return (
+                  <MenuItem key={s} onSelect={() => setSize(s)}>
+                    <div css={constMenuMinWidth}>{menuName}</div>
+                  </MenuItem>
+                );
+              })}
+            </MenuList>
           </>
         )}
       </MenuList>

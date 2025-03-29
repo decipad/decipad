@@ -16,7 +16,7 @@ import {
   ELEMENT_SMART_REF,
   MARK_MAGICNUMBER,
 } from '@decipad/editor-types';
-import { assert, last } from '@decipad/utils';
+import { assert, generatedNames, last } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { Point } from 'slate';
 import {
@@ -41,6 +41,7 @@ const magicNumberAllowedTypes = [
 export type InsertSmartRefOptions = {
   computer: Computer;
   at: Point;
+  variableName?: string;
   // For testing only
   convertExpressionToSmartRef?: typeof actualConvertExpressionToSmartRef;
 } & (
@@ -56,6 +57,7 @@ export const insertSmartRef = (
     convertExpressionToSmartRef = actualConvertExpressionToSmartRef,
     expression,
     blockId,
+    variableName,
   }: InsertSmartRefOptions
 ) => {
   const [blockAbove, blockAbovePath] =
@@ -103,6 +105,8 @@ export const insertSmartRef = (
 
   let safeBlockId = blockId;
 
+  const getAvailableIdentifier = computer.getAvailableIdentifier.bind(computer);
+
   // Convert expression to block ID
   if (!safeBlockId) {
     assert(!!expression);
@@ -110,6 +114,7 @@ export const insertSmartRef = (
     const tabEditor = editor as MyTabEditor;
     safeBlockId = convertExpressionToSmartRef(tabEditor.rootEditor, {
       expression,
+      variableName: getAvailableIdentifier(variableName ?? generatedNames(), 1),
     });
   }
 
@@ -140,7 +145,7 @@ export const insertSmartRef = (
         blockId: safeBlockId,
         comparisonBlockId: '',
         comparisonDescription: '',
-        caption: 'Metric',
+        caption: variableName || 'Metric',
         children: [{ text: '' }],
       };
 

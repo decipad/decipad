@@ -1,5 +1,5 @@
 /* eslint-disable no-labels */
-import { getExprRef } from '@decipad/computer';
+import { getComputer, getExprRef } from '@decipad/computer';
 import { type Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
 import { createDocSyncEditor } from '@decipad/docsync';
@@ -9,13 +9,18 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_STRUCTURED_VARNAME,
   MARK_MAGICNUMBER,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
-import { createWorker as createLiveConnectWorker } from '@decipad/live-connect';
-import { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import {
+  BlockProcessor,
+  createEditorReporter,
+  EditorController,
+  elementNormalizersDataTab,
+  generalEditorNormalizers,
+} from '@decipad/notebook-tabs';
 import { createRemoteComputerClient } from '@decipad/remote-computer';
 import { isServerSideRendering } from '@decipad/support';
-import { once } from '@decipad/utils';
-import { captureException } from '@sentry/browser';
+import { captureException } from '@sentry/react';
 import * as idb from 'lib0/indexeddb';
 import { DATA_TAB_INDEX } from 'libs/notebook-tabs/src/constants';
 import debounce from 'lodash/debounce';
@@ -27,6 +32,7 @@ import { cursorAwareness } from './cursors';
 import { closeDataDrawerAnimation } from './dataDrawer';
 import { isNewNotebook } from './isNewNotebook';
 import type { EnhancedPromise, NotebookState } from './state';
+import { once } from '@decipad/utils';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -83,7 +89,7 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
-    liveConnectionWorker: once(() => createLiveConnectWorker()),
+    reporter: undefined,
     editorChanges: new Subject(),
     interactionsSubscription: undefined,
     dataDrawerMode: {
@@ -92,13 +98,33 @@ const initialState = (): Omit<
   };
 };
 
-const createComputer = (notebookId: string): Computer =>
-  createRemoteComputerClient(notebookId, (err) => {
+const isSafari = once(() => {
+  // Primary check using newer API
+  if ('userAgentData' in navigator) {
+    return (navigator as any).userAgentData.brands.some(
+      (brand: { brand: string }) => brand.brand.includes('Safari')
+    );
+  }
+  // Fallback to feature detection
+  return (
+    !('chrome' in window) &&
+    /Safari/.test(navigator.userAgent) &&
+    !/Chrome/.test(navigator.userAgent)
+  );
+});
+
+const createComputer = (notebookId: string): Computer => {
+  if (isSafari()) {
+    console.warn('notebook store: Using local computer in Safari');
+    return getComputer();
+  }
+  return createRemoteComputerClient(notebookId, (err) => {
     if (err) {
       console.error('notebook store: Error in remote computer client', err);
       captureException(err);
     }
   });
+};
 
 export const createNotebookStore = (
   notebookId: string,
@@ -139,12 +165,19 @@ export const createNotebookStore = (
           throw new Error('Where is my computer');
         }
 
-        const controller = new EditorController(notebookId, plugins);
+        const controller = new EditorController(
+          notebookId,
+          [generalEditorNormalizers as MyPlatePlugin, ...plugins],
+          elementNormalizersDataTab
+        );
         const blockProcessor = new BlockProcessor(
           controller,
           computer,
+          notebookId,
           COMPUTER_DEBOUNCE
         );
+
+        const reporter = createEditorReporter(controller);
 
         const interactionsSubscription = interactions.subscribe((i) => {
           if (i.type !== 'inline-equal') {
@@ -329,6 +362,7 @@ export const createNotebookStore = (
         set({
           editor: docSyncEditor,
           controller,
+          reporter,
           notebookHref: isServerSideRendering() ? '' : window.location.pathname,
           syncClientState: 'created',
           loadedFromLocal: false,
@@ -346,14 +380,12 @@ export const createNotebookStore = (
       },
 
       destroy: () => {
-        const {
-          syncClientState,
-          editor,
-          liveConnectionWorker,
-          interactionsSubscription,
-        } = get();
+        const { syncClientState, editor, interactionsSubscription, reporter } =
+          get();
+
+        reporter?.onClose();
+
         if (syncClientState === 'created') {
-          liveConnectionWorker().terminate();
           editor?.disconnect();
           editor?.destroy();
           set({ ...initialState(), destroyed: true });

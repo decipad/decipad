@@ -61,7 +61,11 @@ function isDate(type: SerializedType) {
   return type.kind === 'date';
 }
 
-const validTypes = [isNumber, isBoolean, isString, isDate];
+function isRange(type: SerializedType) {
+  return type.kind === 'range';
+}
+
+const validTypes = [isNumber, isBoolean, isString, isDate, isRange];
 
 function isValidType(type: SerializedType) {
   return validTypes.some((guard) => guard(type));
@@ -154,6 +158,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     editor,
     path,
     'startFromZero',
+    'usePlot'
+  );
+  const setSize = usePathMutatorCallback<PlotElement>(
+    editor,
+    path,
+    'size',
     'usePlot'
   );
   const setMirrorYAxis = usePathMutatorCallback<PlotElement>(
@@ -255,6 +265,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setXAxisLabel,
       setYAxisLabel,
       setStartFromZero,
+      setSize,
       setGroupByX,
       setMirrorYAxis,
       setFlipTable,
@@ -266,6 +277,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setLabelColumnName,
       ...mergedElement,
       setShape: setMarkType,
+      sourceType,
     }),
     [
       tableNames,
@@ -282,6 +294,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setXAxisLabel,
       setYAxisLabel,
       setStartFromZero,
+      setSize,
       setGroupByX,
       setMirrorYAxis,
       setFlipTable,
@@ -292,6 +305,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setBarVariant,
       setLabelColumnName,
       mergedElement,
+      sourceType,
     ]
   );
 

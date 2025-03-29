@@ -2,14 +2,10 @@
 import { MarkType } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import type { Result } from '@decipad/language-interfaces';
-import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { cssVar, p12Medium } from '../../../primitives';
+import { cssVar, gridShiftScreenQuery, p12Medium } from '../../../primitives';
 import { SegmentButtons, TextAndIconButton } from '../../../shared';
-import {
-  hideOnPrint,
-  integrationBlockStyles,
-} from '../../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { Height } from '../../../styles/spacings';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
@@ -33,6 +29,7 @@ type IntegrationBlockProps = {
   readonly error?: string;
   readonly result?: Result.Result;
   readonly resultPreview: ReactNode;
+  readonly formulas: ReactNode;
 } & LiveCodePartialProps &
   SegmentButtonsProps;
 
@@ -55,16 +52,13 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   actionButtons = [],
   result,
   resultPreview,
+  formulas,
 }) => {
   const readOnly = useIsEditorReadOnly();
 
   return (
-    <div
-      className={'block-table'}
-      css={integrationBlockStyles}
-      data-testid={'integration-block'}
-    >
-      <div css={css(hideOnPrint, { display: 'flex', alignItems: 'center' })}>
+    <>
+      <CaptionWrapper>
         <LiveCode
           meta={meta}
           error={typeof error === 'string' ? new Error(error) : undefined}
@@ -104,10 +98,14 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
             iconSize="integrations"
           />
         </ControlButtonsDiv>
-      </div>
+      </CaptionWrapper>
 
-      <div contentEditable={false}>{resultPreview}</div>
-    </div>
+      {formulas}
+
+      <ResultPreviewWrapper contentEditable={false}>
+        {resultPreview}
+      </ResultPreviewWrapper>
+    </>
   );
 };
 
@@ -120,4 +118,18 @@ const ControlButtonsDiv = styled.div(p12Medium, hideOnPrint, {
   gap: '6px',
   color: cssVar('textDefault'),
   height: Height.Bubble,
+});
+
+const CaptionWrapper = styled.div({
+  gridColumn: '3 / span 1',
+  display: 'flex',
+  alignItems: 'center',
+
+  [gridShiftScreenQuery]: {
+    gridColumn: '2 / span 1',
+  },
+});
+
+const ResultPreviewWrapper = styled.div({
+  gridColumn: '1 / span 5',
 });

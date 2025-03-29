@@ -1,8 +1,8 @@
 import { css, CSSObject } from '@emotion/react';
-import { code, cssVar, p14Regular } from '../primitives';
+import { code, cssVar, p13Regular } from '../primitives';
 import { Height } from './spacings';
 
-export const lineHeight = '36px';
+export const lineHeight = '2';
 
 export const variableStyles: CSSObject = {
   ...code,
@@ -12,10 +12,10 @@ export const variableStyles: CSSObject = {
 };
 
 export const varStyles = css(variableStyles, {
-  padding: '4px 8px',
+  padding: '2px 4px',
   borderRadius: '6px',
   fontSize: '13px',
-  maxWidth: 'min(30vw, 174px)',
+  whiteSpace: 'nowrap',
   '@media print': {
     background: 'unset',
     color: cssVar('textDefault'),
@@ -23,13 +23,13 @@ export const varStyles = css(variableStyles, {
 });
 
 export const structuredVariableStyles: CSSObject = {
-  ...p14Regular,
+  ...p13Regular,
   lineHeight: '1.6',
   minHeight: Height.Bubble,
 };
 
 export const pAdvCalcStyles = css(structuredVariableStyles, {
-  padding: '4px 8px',
+  padding: '4px 6px',
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -37,11 +37,14 @@ export const pAdvCalcStyles = css(structuredVariableStyles, {
 });
 
 export const pIconStyles = css({
+  position: 'relative',
+  top: -1,
+  left: -1,
   display: 'inline-flex',
   verticalAlign: 'text-top',
   height: '16px',
   width: '16px',
-  marginRight: '4px',
+  marginRight: '2px',
   pointerEvents: 'none',
   userSelect: 'none',
 });

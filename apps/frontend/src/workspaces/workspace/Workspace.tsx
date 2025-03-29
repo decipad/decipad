@@ -1,10 +1,10 @@
 import {
+  SubscriptionPlan,
   useCreateNotebookMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
-  useGetSubscriptionsPlansQuery,
   useGetWorkspacesWithSharedNotebooksQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
@@ -33,7 +33,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, Suspense, useCallback, useMemo, useState } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -55,6 +55,10 @@ import { initNewDocument } from '@decipad/docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookList } from './NotebookList';
 import { useInitializeResourceUsage } from '../../hooks';
+import { DataLakeModal } from './datalake/DataLakeModal';
+import { NewDataLakeConnectionModal } from './datalake/NewDataLakeConnectionModal';
+import { EditDataLakeConnectionModal } from './datalake/EditDataLakeConnectionModal';
+import { analytics } from '@decipad/client-events';
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -81,6 +85,17 @@ const Workspace: FC = () => {
 
   const { data: session } = useSession();
   const toast = useToast();
+
+  useEffect(() => {
+    if (session == null || session.user == null) {
+      return;
+    }
+
+    analytics.identify(session.user.id, {
+      email: session.user.email!,
+      workspaceId,
+    });
+  }, [session, workspaceId]);
 
   const { setIsUpgradeWorkspaceModalOpen, isUpgradeWorkspaceModalOpen } =
     useCurrentWorkspaceStore();
@@ -148,20 +163,12 @@ const Workspace: FC = () => {
     [allWorkspaces, workspaceId]
   );
 
-  const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
-
-  const getWorkspacePlan = useCallback(
-    (workspacePlan: string | undefined | null) => {
-      const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
-
-      return plans.find((p) => p?.key === workspacePlan);
-    },
-    [subscriptionPlans.data?.getSubscriptionsPlans]
-  );
-
   const currentSubscriptionPlan = useMemo(() => {
-    return getWorkspacePlan(currentWorkspace?.plan);
-  }, [currentWorkspace, getWorkspacePlan]);
+    return {
+      ...currentWorkspace?.workspaceSubscription,
+      key: currentWorkspace?.workspaceSubscription?.id,
+    };
+  }, [currentWorkspace]);
 
   const hasFreeWorkspaceSlot = useMemo(
     () => allWorkspaces.filter((w) => !w.isPremium).length < 1,
@@ -276,7 +283,7 @@ const Workspace: FC = () => {
                   <WorkspaceHero
                     name={currentWorkspace.name}
                     isPremium={!!currentWorkspace.isPremium}
-                    planName={currentSubscriptionPlan?.title ?? ''}
+                    planName={currentSubscriptionPlan?.id ?? ''}
                     membersCount={currentWorkspace.membersCount ?? 1}
                     onCreateNotebook={handleCreateNotebook}
                     aiCreditsLeft={ai.quotaLimit - ai.usage}
@@ -399,7 +406,9 @@ const Workspace: FC = () => {
                   <EditMembersModal
                     onClose={() => navigate(currentWorkspaceRoute.$)}
                     currentWorkspace={currentWorkspace}
-                    currentSubscriptionPlan={currentSubscriptionPlan}
+                    currentSubscriptionPlan={
+                      currentSubscriptionPlan as SubscriptionPlan
+                    }
                   />
                 </LazyRoute>
               </RequirePaidPlanRoute>
@@ -428,7 +437,76 @@ const Workspace: FC = () => {
               </LazyRoute>
             }
           />
+
+          <Route
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).newConnection.template
+            }`}
+            element={
+              <LazyRoute>
+                <NewDataLakeConnectionModal
+                  closeAction={() =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                  workspaceId={currentWorkspace.id}
+                  createdNewConnectionAction={async () => {
+                    // eslint-disable-next-line no-console
+                    console.log('createdNewConnectionAction');
+                    navigate(currentWorkspaceRoute.dataLake({}).$);
+                  }}
+                />
+              </LazyRoute>
+            }
+          />
+
+          <Route
+            path={`${currentWorkspaceRoute.dataLake.template}/${
+              currentWorkspaceRoute.dataLake({}).editConnection.template
+            }`}
+            element={
+              <LazyRoute>
+                <EditDataLakeConnectionModal
+                  closeAction={() =>
+                    navigate(currentWorkspaceRoute.dataLake({}).$)
+                  }
+                  workspaceId={currentWorkspace.id}
+                  editedConnectionAction={async () => {
+                    // eslint-disable-next-line no-console
+                    console.log('editedConnectionAction');
+                    navigate(currentWorkspaceRoute.dataLake({}).$);
+                  }}
+                />
+              </LazyRoute>
+            }
+          />
+
+          <Route
+            path={currentWorkspaceRoute.dataLake.template}
+            element={
+              <LazyRoute>
+                <DataLakeModal
+                  closeAction={() => navigate(currentWorkspaceRoute.$)}
+                  workspaceId={currentWorkspace.id}
+                  newConnectionAction={async (connType: string) =>
+                    navigate(
+                      currentWorkspaceRoute
+                        .dataLake({})
+                        .newConnection({ connType }).$
+                    )
+                  }
+                  editConnectionAction={async (connection: string) =>
+                    navigate(
+                      currentWorkspaceRoute
+                        .dataLake({})
+                        .editConnection({ connType: connection }).$
+                    )
+                  }
+                />
+              </LazyRoute>
+            }
+          ></Route>
         </Route>
+
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
       <LazyRoute>

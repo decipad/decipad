@@ -30,6 +30,8 @@ export async function createWithSlashCommand(
     );
   } else {
     await page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
   }
 }
 
@@ -118,7 +120,7 @@ export async function createDateBelow(page: Page, identifier: string) {
   await createWithSlashCommand(page, '/date');
 
   await page
-    .locator('[data-testid="widget-caption"] >> text=/Input/')
+    .locator('[data-testid="widget-caption"] >> text=/Date/')
     .last()
     .dblclick();
 

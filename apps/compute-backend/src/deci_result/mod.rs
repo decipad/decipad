@@ -293,9 +293,7 @@ pub fn serialize_result_iter(
                 // Serialize columns
                 for column in &tree.columns {
                     next_results.push(Some(DeciResult::String(column.name.clone())));
-                    next_results.push(Some(
-                        column.aggregation.clone().unwrap_or(DeciResult::Pending),
-                    ));
+                    next_results.push(column.aggregation.clone());
                 }
 
                 // Serialize child count
@@ -472,11 +470,12 @@ pub fn deserialize_data_iter(
                 1 => DateSpecificity::Year,
                 2 => DateSpecificity::Quarter,
                 3 => DateSpecificity::Month,
-                4 => DateSpecificity::Day,
-                5 => DateSpecificity::Hour,
-                6 => DateSpecificity::Minute,
-                7 => DateSpecificity::Second,
-                8 => DateSpecificity::Millisecond,
+                4 => DateSpecificity::Week,
+                5 => DateSpecificity::Day,
+                6 => DateSpecificity::Hour,
+                7 => DateSpecificity::Minute,
+                8 => DateSpecificity::Second,
+                9 => DateSpecificity::Millisecond,
                 _ => return Err(JsValue::from_str("Invalid DateSpecificity value")),
             };
 

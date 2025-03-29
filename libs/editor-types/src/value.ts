@@ -2,6 +2,7 @@ import type {
   Constant,
   SerializedType,
   SerializedTypes,
+  Time,
   Unit,
 } from '@decipad/language-interfaces';
 import type { TElement } from '@udecode/plate-common';
@@ -20,6 +21,11 @@ import type {
   DataViewHeaderRowElement,
   DataViewNameElement,
 } from './data-view';
+import type {
+  TimeSeriesElement,
+  TimeSeriesHeader,
+  TimeSeriesHeaderRowElement,
+} from './time-series';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_INPUT,
@@ -70,6 +76,7 @@ import {
   ELEMENT_UL,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_DATA_VIEW,
+  ELEMENT_TIME_SERIES,
   ELEMENT_DISPLAY,
   ELEMENT_DRAW,
   ELEMENT_IFRAME,
@@ -93,18 +100,34 @@ import {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  PlotSize,
 } from './plot-kinds';
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
-import { ElementKind, markKinds } from '.';
+import { AvailableSwatchColor, ElementKind, markKinds } from '.';
 import DeciNumber from '@decipad/number';
 
 export type Filter = {
   id: string;
   filterName: string;
   columnId: string;
-  value: string | DeciNumber;
-};
+} & (
+  | {
+      type: 'string';
+      value: string;
+    }
+  | {
+      type: 'number';
+      value: DeciNumber;
+    }
+  | {
+      type: 'date';
+      value: {
+        time: number;
+        specificity: Time.Specificity;
+      };
+    }
+);
 
 export type SeriesType = 'date' | 'number';
 
@@ -169,6 +192,7 @@ export interface TableData {
 export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
   columnId: string;
+  varName?: string;
   children: (PlainText | SmartRefElement)[];
 }
 
@@ -240,7 +264,8 @@ export type ImportElementSource =
   | 'mssql'
   | 'mariadb'
   | 'notion'
-  | 'bigquery';
+  | 'bigquery'
+  | 'datalake';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -257,6 +282,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mariadb: 'MariaDB',
   notion: 'Notion',
   bigquery: 'BigQuery',
+  datalake: 'Data Lake',
 };
 
 export interface ImportElement extends BaseElement {
@@ -321,6 +347,7 @@ export interface BasePlotProps {
   readonly grid: boolean;
   readonly startFromZero: boolean;
   readonly mirrorYAxis: boolean;
+  readonly size?: PlotSize;
   readonly flipTable: boolean;
   readonly groupByX: boolean;
   readonly showDataLabel: boolean;
@@ -386,7 +413,10 @@ export interface MetricElement extends BaseElement {
   comparisonAggregation?: string;
   comparisonDescription: string;
   formatting?: NumberFormatting;
-  color?: string;
+  color?: AvailableSwatchColor | 'auto';
+  trendColor?: AvailableSwatchColor | 'auto' | 'trend';
+  migratedFromDisplayElement?: DisplayElement;
+  description?: string;
 }
 
 /**
@@ -742,6 +772,9 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
+  | TimeSeriesElement
+  | TimeSeriesHeaderRowElement
+  | TimeSeriesHeader
   | DropdownElement
   | StructuredInputElement
   | StructuredInputElementChildren
@@ -811,6 +844,7 @@ export type TopLevelValue =
   | LayoutElement
   | InteractiveElement
   | DataViewElement
+  | TimeSeriesElement
   | IframeEmbedElement
   | SubmitForm
   | IntegrationBlock;
@@ -857,7 +891,9 @@ export type AnyElement =
   | CodeLineV2ElementCode
   | StructuredVarnameElement
   | DataViewCaptionElement
-  | DataViewNameElement;
+  | DataViewNameElement
+  | TimeSeriesHeader
+  | TimeSeriesHeaderRowElement;
 
 export type FilterableElement =
   | TableElement
@@ -882,6 +918,7 @@ export const topLevelBlockKinds: string[] = [
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
   ELEMENT_DATA_VIEW,
+  ELEMENT_TIME_SERIES,
   ELEMENT_PLOT,
   ELEMENT_LAYOUT,
   ELEMENT_VARIABLE_DEF,

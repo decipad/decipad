@@ -1,4 +1,3 @@
-import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useFinishOnboarding,
@@ -7,6 +6,7 @@ import {
 } from '@decipad/graphql-client';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
+  CategoriesContextProvider,
   useAiCreditsStore,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
@@ -24,13 +24,17 @@ import {
   NotebookListPlaceholder,
 } from '@decipad/ui';
 import { getAnonUserMetadata } from '@decipad/utils';
-import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import {
-  useInitializeResourceUsage,
-  useNotebookMetaActions,
-} from '../../hooks';
-import { useEditorClientEvents } from '../../hooks/useEditorClientEvents';
+  FC,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useInitializeResourceUsage } from '../../hooks';
 import { DataDrawer } from './data-drawer';
 import { NotebookErrorBoundary } from './Errors';
 import { useIsReadOnlyPermission } from './hooks';
@@ -42,6 +46,8 @@ import {
   Tabs,
   Topbar,
 } from './LoadComponents';
+import { analytics } from '@decipad/client-events';
+import { useSession } from 'next-auth/react';
 
 /**
  * Entire Application Wrapper.
@@ -51,11 +57,13 @@ import {
  *
  * This is the only component that should contain suspend barriers.
  */
-export const Notebook: FC = () => {
+export const Notebook: FC = memo(() => {
   const { notebookId, isEmbed, aliasId } = useNotebookRoute();
   const { setWorkspacePlan } = useNotebookMetaData();
   const canUseDom = useCanUseDom();
-  const actions = useNotebookMetaActions();
+  const { data: session } = useSession();
+
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
   const [setPermission, isDataDrawerOpen] = useNotebookWithIdState(
     (s) => [s.setPermission, s.isDataDrawerOpen] as const
@@ -65,9 +73,27 @@ export const Notebook: FC = () => {
     variables: { id: notebookId },
   });
 
+  const isNavigationSidebarEnabled = useMemo(
+    () => isFlagEnabled('NAV_SIDEBAR'),
+    []
+  );
+
   useEffect(() => {
     setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
   }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
+
+  useEffect(() => {
+    const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+
+    if (workspaceId == null || session == null || session.user == null) {
+      return;
+    }
+
+    analytics.identify(session.user.id, {
+      email: session.user.email!,
+      workspaceId,
+    });
+  }, [session, notebookMetaData]);
 
   const isReadOnly = useIsReadOnlyPermission();
 
@@ -124,31 +150,60 @@ export const Notebook: FC = () => {
   const docsync = useNotebookWithIdState((s) => s.editor);
 
   const articleRef = useSetCssVarWidth('editorWidth');
-  const props = {
-    notebookId,
-    docsync,
-    workspaceId: workspaceInfo.id ?? '',
-    workspaces: notebookMetaData?.workspaces ?? [],
-    actions,
-  };
 
-  const editorClientEvents = useEditorClientEvents(notebookId);
+  const props = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      workspaceId: workspaceInfo.id ?? '',
+    };
+  }, [notebookId, docsync, workspaceInfo.id]);
+
+  const notebookSideBarProps = useMemo(() => {
+    return {
+      notebookId,
+      workspaceId: workspaceInfo.id ?? '',
+      workspaces: notebookMetaData?.workspaces ?? [],
+    };
+  }, [workspaceInfo.id, notebookMetaData?.workspaces, notebookId]);
 
   const shouldRenderNavigationSidebar = useMemo(() => {
     if (!notebookMetaData?.getPadById) {
       return false;
     }
     return (
-      isFlagEnabled('NAV_SIDEBAR') &&
+      isNavigationSidebarEnabled &&
       ['ADMIN', 'WRITE'].includes(
         notebookMetaData.getPadById.myPermissionType || ''
-      )
+      ) &&
+      isNavBarVisible &&
+      !isEmbed
     );
-  }, [notebookMetaData]);
+  }, [isEmbed, notebookMetaData, isNavBarVisible, isNavigationSidebarEnabled]);
+  const toggleNavBarVisibility = useCallback(
+    () => setIsNavBarVisible((v) => !v),
+    []
+  );
+
+  const topBarProps = useMemo(() => {
+    return {
+      notebookId,
+      docsync,
+      isNavBarVisible,
+      shouldRenderNavigationSidebar: isNavigationSidebarEnabled,
+      toggleNavBarVisibility,
+    };
+  }, [
+    notebookId,
+    docsync,
+    isNavBarVisible,
+    isNavigationSidebarEnabled,
+    toggleNavBarVisibility,
+  ]);
 
   return (
     <NotebookErrorBoundary>
-      <ClientEventsContext.Provider value={editorClientEvents}>
+      <CategoriesContextProvider>
         <NotebookPage
           articleRef={articleRef}
           notebook={
@@ -162,15 +217,15 @@ export const Notebook: FC = () => {
            */
           shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
           leftSidebar={
-            <Suspense fallback={<NotebookListPlaceholder />}>
+            <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
               {shouldRenderNavigationSidebar && (
-                <NavigationSidebar {...props} />
+                <NavigationSidebar {...notebookSideBarProps} />
               )}
             </Suspense>
           }
           topbar={
             <Suspense fallback={<TopbarPlaceholder />}>
-              <Topbar {...props} />
+              <Topbar {...topBarProps} />
             </Suspense>
           }
           sidebar={
@@ -215,7 +270,7 @@ export const Notebook: FC = () => {
             />
           )}
         </Suspense>
-      </ClientEventsContext.Provider>
+      </CategoriesContextProvider>
       {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}
       {canUseDom &&
@@ -223,6 +278,6 @@ export const Notebook: FC = () => {
         createPortal(<Toolbar />, document.getElementById('root')!)}
     </NotebookErrorBoundary>
   );
-};
+});
 
 export default Notebook;
