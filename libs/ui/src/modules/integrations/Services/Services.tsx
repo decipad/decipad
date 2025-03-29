@@ -16,13 +16,13 @@ import {
   IntegrationActionItem,
   IntegrationItem,
 } from '../IntegrationItem/IntegrationItem';
-import { useClientEvents } from '@decipad/client-events';
 import {
   ThumbnailGoogleSheet,
   ThumbnailNotion,
 } from '../../../icons/thumbnail-icons';
 import { TEMP_CONNECTION_NAME } from '@decipad/frontend-config';
 import * as Styled from './styles';
+import { analytics } from '@decipad/client-events';
 
 interface ServicesProps {
   readonly workspaceId: string;
@@ -65,7 +65,6 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
   );
 
   const toast = useToast();
-  const track = useClientEvents();
 
   useEffect(() => {
     if (connected != null) {
@@ -100,15 +99,14 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         icon={<ThumbnailNotion />}
         title="Notion"
         description="Work with Notion Databases at the speed of thought!"
+        variant="modal"
         onClick={() => {
-          track({
-            segmentEvent: {
-              type: 'action',
-              action: 'Integration Set Up',
-              props: {
-                integration_type: 'notion',
-                analytics_source: 'frontend',
-              },
+          analytics.track({
+            type: 'action',
+            action: 'Integration Set Up',
+            props: {
+              integration_type: 'notion',
+              analytics_source: 'frontend',
             },
           });
           OnConnectIntegration('notion');
@@ -118,6 +116,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
         icon={<ThumbnailGoogleSheet />}
         title="Google Sheets"
         description="Effortlessly use your spreadsheet inside Decipad!"
+        variant="modal"
         onClick={() => {
           OnConnectIntegration('gsheets');
         }}
@@ -130,6 +129,7 @@ export const Services: FC<ServicesProps> = ({ workspaceId }) => {
               icon={IconMap[externalDataSource.provider]}
               title={externalDataSource.name}
               description={''}
+              variant="modal"
               onClick={() => {}}
               onEdit={() => {
                 OnAuth(externalDataSource);

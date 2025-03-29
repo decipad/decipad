@@ -1,17 +1,13 @@
-import { Button, cssVar, isValidURL, sanitizeInput } from '@decipad/ui';
+import { Button, cssVar, Input, isValidURL, sanitizeInput } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { FC, useCallback, useMemo, useRef, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { ConnectionProps } from '../types';
-import { isRunnerOfType } from '../../runners';
+import { isRunnerOfType } from '@decipad/notebook-tabs';
 
 export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
-  const inputUrlRef = useRef<HTMLInputElement>(null);
-  const [url, setUrl] = useState<string>('');
-
-  const handleInputChange = useCallback(() => {
-    const newUrl = inputUrlRef.current?.value || '';
-    setUrl(newUrl);
-  }, []);
+  const [url, setUrl] = useState<string>(
+    runner.options.runner.spreadsheetUrl ?? ''
+  );
 
   const isValidUrl = useMemo(() => {
     return url != null && isValidURL(url);
@@ -34,11 +30,13 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
 
   return (
     <Wrapper>
-      <input
-        ref={inputUrlRef}
-        onChange={handleInputChange}
+      <Input
+        variant="small"
+        value={url}
+        onChangeValue={setUrl}
         type="text"
-        placeholder="Google Sheet URL"
+        label="Paste public or private URL"
+        placeholder="e.g https://docs.google.com/spreadsheets/d/..."
       />
       <Button type="primary" onClick={onImportUrl} disabled={!isValidUrl}>
         Import
@@ -48,15 +46,18 @@ export const FromUrl: FC<ConnectionProps> = ({ runner, onRun }) => {
 };
 
 const Wrapper = styled.div({
-  display: 'flex',
+  display: 'grid',
   gap: '8px',
+  paddingTop: '8px',
 
   button: {
+    gridColumn: '2/3',
     width: '120px',
   },
 
   input: {
     width: '100%',
+    gridColumn: '1/2',
 
     backgroundColor: cssVar('backgroundDefault'),
     borderRadius: '6px',

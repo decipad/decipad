@@ -55,7 +55,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
   it('Computes the program from an editor change', async () => {
     const computer = getComputer();
     const controller = new EditorController('id', []);
-    new BlockProcessor(controller, computer, 0);
+    new BlockProcessor(controller, computer, 'id', 0);
 
     const getResult = promisifyBlockId(computer);
 
@@ -92,7 +92,7 @@ describe('Integrations between BlockProcessor and EditorController', () => {
   it('Computes the program from the data tab', async () => {
     const computer = getComputer();
     const controller = new EditorController('id', []);
-    new BlockProcessor(controller, computer, 0);
+    new BlockProcessor(controller, computer, 'id', 0);
 
     const getResult = promisifyBlockId(computer);
 
@@ -106,10 +106,12 @@ describe('Integrations between BlockProcessor and EditorController', () => {
         type: ELEMENT_DATA_TAB_CHILDREN,
         children: [
           {
+            id: 'calc-name-1',
             type: ELEMENT_STRUCTURED_VARNAME,
             children: [{ text: 'My Var Name' }],
           },
           {
+            id: 'calc-code-1',
             type: ELEMENT_CODE_LINE_V2_CODE,
             children: [{ text: '5' }],
           },

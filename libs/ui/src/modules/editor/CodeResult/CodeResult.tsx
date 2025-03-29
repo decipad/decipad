@@ -21,6 +21,8 @@ import TextResult from '../TextResult/TextResult';
 import { memo, useMemo } from 'react';
 import { isColumn, isTable } from '@decipad/computer-utils';
 import { TrendResult } from '../TrendResult/TrendResult';
+import { ConditionalResult } from '../ConditionalResult/ConditionalResult';
+import { MetricResult } from '../MetricResult/MetricResult';
 
 // Simple result components
 
@@ -36,6 +38,9 @@ const InlineTableResult: CodeResultComponentType<'table'> = () => (
 );
 const InlineTreeResult: CodeResultComponentType<'tree'> = () => (
   <span>Tree</span>
+);
+const InlineMetricResult: CodeResultComponentType<'metric'> = () => (
+  <span>Metric</span>
 );
 
 // Result matchers
@@ -137,6 +142,15 @@ const getResultMatchers = (): ResultMatcher[] => [
     component: TrendResult,
     match: ({ type }) => type.kind === 'trend',
   },
+  {
+    component: MetricResult,
+    match: ({ type, variant }) => type.kind === 'metric' && variant === 'block',
+  },
+  {
+    component: InlineMetricResult,
+    match: ({ type, variant }) =>
+      type.kind === 'metric' && variant === 'inline',
+  },
 ];
 
 function getResultComponent<T extends SerializedTypeKind>(
@@ -187,7 +201,11 @@ function UnmemoedCodeResult<T extends SerializedTypeKind>(
     return <></>;
   }
 
-  return <ResultComponent {...props} />;
+  return (
+    <ConditionalResult kind={type.kind}>
+      <ResultComponent {...props} />
+    </ConditionalResult>
+  );
 }
 
 export const CodeResult = memo(UnmemoedCodeResult);

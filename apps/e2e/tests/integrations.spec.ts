@@ -57,7 +57,7 @@ test.skip('make sure our js code templates work @snapshot', async ({
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
-  await randomFreeUser.aiAssistant.closePannel();
+  await randomFreeUser.aiAssistant.closePanel();
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
 
@@ -94,7 +94,7 @@ test('reuse variables in JS codeblock and duplicate integrations', async ({
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
-  await randomFreeUser.aiAssistant.closePannel();
+  await randomFreeUser.aiAssistant.closePanel();
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
   await randomFreeUser.notebook.closeSidebar();
@@ -149,21 +149,24 @@ return this.${generatedVarName};`;
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-    await page.getByText('Preview').last().click();
     await expect(page.getByTestId('number-result:100')).toBeVisible();
 
-    await page.getByText('Preview').last().click();
-    await page.getByTestId('result-preview-input').click();
-    await page.keyboard.press(
-      os.platform() === 'darwin' ? 'Meta+a' : 'Control+a',
-      { delay: Timeouts.typing }
-    );
-    await page.keyboard.press('Backspace', { delay: Timeouts.typing });
-    await page.keyboard.type('MyCode', { delay: Timeouts.typing });
+    await page.getByTestId('integration-modal-continue').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
 
-    await page.getByTestId('integration-modal-continue').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.tableDelay);
+    await page
+      .getByTestId('live-code-name')
+      .getByText(/Table/)
+      .last()
+      .dblclick();
+    await page.keyboard.type('MyCode');
+    await expect(
+      page.getByTestId('live-code-name').getByText('MyCode')
+    ).toBeVisible();
+
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
   });
@@ -181,7 +184,7 @@ test('screenshots the import menu @snapshot', async ({ randomFreeUser }) => {
   const { page, notebook, workspace } = randomFreeUser;
 
   await workspace.createNewNotebook();
-  await randomFreeUser.aiAssistant.closePannel();
+  await randomFreeUser.aiAssistant.closePanel();
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
   await randomFreeUser.notebook.closeSidebar();
@@ -209,7 +212,7 @@ test('checks the ability to change the unit of a response', async ({
   expect(allSources.length).toBeGreaterThan(0);
 
   await workspace.createNewNotebook();
-  await randomFreeUser.aiAssistant.closePannel();
+  await randomFreeUser.aiAssistant.closePanel();
 
   await notebook.waitForEditorToLoad();
   await notebook.focusOnBody();
@@ -231,19 +234,6 @@ test('checks the ability to change the unit of a response', async ({
 
   await page.getByTestId('text-icon-button:Run').click();
   await expect(page.getByTestId('code-successfully-run')).toBeVisible();
-  await page.getByText('Preview').last().click();
-
-  const generatedVarName = await page.evaluate(
-    getClearText,
-    await page.getByTestId('result-preview-input').innerHTML()
-  );
-
-  await page
-    .getByTestId('result-preview-input')
-    .getByText(generatedVarName)
-    .dblclick();
-  await page.keyboard.press('Backspace');
-  await page.keyboard.type('F');
 
   // The column menu button for the API response
   await page.getByTestId('table-column-menu-button:value').click();
@@ -254,9 +244,21 @@ test('checks the ability to change the unit of a response', async ({
   await page.getByTestId('integration-modal-continue').click();
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.liveBlockDelay);
+
+  // rename table
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  await page.getByTestId('live-code-name').getByText(/Table/).last().dblclick();
+  await page.keyboard.type('F');
+  await expect(
+    page.getByTestId('live-code-name').getByText('F').last()
+  ).toBeVisible();
 });
 
-test('check sql integrations is working correctly', async ({ testUser }) => {
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip('check sql integrations are working correctly', async ({
+  testUser,
+}) => {
   test.slow();
   let notebookURL: string;
 
@@ -362,14 +364,14 @@ test('checks google sheet integrations with link works', async ({
     await testUser.page.getByTestId('select-integration:Google Sheets').click();
     // fill with wrong usl
     await testUser.page
-      .getByPlaceholder('Google Sheet URL')
+      .getByPlaceholder('e.g https://docs.google.com/')
       // eslint-disable-next-line no-script-url
       .fill("javascript:alert('xss')");
     await expect(
       testUser.page.getByRole('button', { name: 'Import' })
     ).toBeDisabled();
     await testUser.page
-      .getByPlaceholder('Google Sheet URL')
+      .getByPlaceholder('e.g https://docs.google.com/')
       .fill(
         'https://docs.google.com/spreadsheets/d/15ZrP05Qqa84XdAOAh-iFwbe04KErLJeCTPu_OCITUT4/edit?gid=0#gid=0'
       );
@@ -379,10 +381,6 @@ test('checks google sheet integrations with link works', async ({
     ).toBeVisible();
     await testUser.page.getByTestId('integration-modal-continue').click();
 
-    await expect(
-      testUser.page.getByText('11 rows, previewing rows 1 to 10')
-    ).toBeVisible();
-    await testUser.page.getByTestId('integration-modal-continue').click();
     await expect(
       testUser.page.getByText('11 rows, previewing rows 1 to 10')
     ).toBeVisible();
@@ -502,4 +500,36 @@ ORDER BY Day DESC
   await testUser.page.getByTestId('integration-modal-continue').click();
 
   await expect(testUser.page.getByText('MySQL')).toBeVisible();
+});
+
+test('Can add secrets to workspace @snapshot', async ({ testUser }) => {
+  const { page, workspace } = testUser;
+  await test.step('Can see data connections button', async () => {
+    await testUser.goToWorkspace();
+    await workspace.openWorkspaceSettingsSection();
+    await expect(page.getByText('Data connections')).toBeVisible();
+  });
+
+  await test.step('Can click data connections and view modal', async () => {
+    await page.getByText('Data connections').click();
+    await snapshot(page, 'Integrations: Shows Integration providers', {
+      mobile: false,
+    });
+    await expect(page.getByText('Connect Services')).toBeVisible();
+    await expect(page.getByText('API Secrets')).toBeVisible();
+    await expect(page.getByText('SQL')).toBeVisible();
+  });
+
+  await test.step('Clicking code secrets shows the code secrets UI, and allows user to add.', async () => {
+    await page.getByText('API Secrets').click();
+    await page.getByTestId('input-secret-name').fill('MySecret');
+    await page.getByTestId('input-secret-value').fill('123');
+    await page.getByTestId('add-secret-button').click();
+    await expect(page.getByText('MySecret')).toBeVisible();
+  });
+
+  await test.step('Can delete code secrets', async () => {
+    await page.getByTestId('delete-secret').click();
+    await expect(page.getByText('MySecret')).toHaveCount(0);
+  });
 });

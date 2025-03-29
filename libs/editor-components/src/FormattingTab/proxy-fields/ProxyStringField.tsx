@@ -1,8 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { identity } from '@decipad/utils';
-import { InputField, InputFieldHorizontal } from '@decipad/ui';
+import {
+  InputField,
+  InputFieldHorizontal,
+  InputFieldTextArea,
+} from '@decipad/ui';
 import { useStableCallback } from '@decipad/react-utils';
 import { ProxyFieldProps } from './types';
+import { ifVaries } from '../proxy/utils';
 
 /**
  * Certain element properties are slow to update, and may be normalized when
@@ -69,9 +74,13 @@ export const useWriteOnBlur = <T,>(
 };
 
 export interface ProxyStringFieldProps extends ProxyFieldProps<string> {
-  as?: typeof InputField | typeof InputFieldHorizontal;
+  as?:
+    | typeof InputField
+    | typeof InputFieldHorizontal
+    | typeof InputFieldTextArea;
   error?: string;
   disabled?: boolean;
+  placeholder?: string;
   normalizeValue?: (value: string) => string;
 }
 
@@ -80,15 +89,14 @@ export const ProxyStringField = ({
   as: Component = InputField,
   label,
   property,
+  placeholder,
   onChange,
   normalizeValue = identity,
   disabled,
   error,
 }: ProxyStringFieldProps) => {
-  const varies = property === 'varies';
-
   const [value, setValue, { onFocus, onBlur, onSubmit }] = useWriteOnBlur(
-    varies ? '' : property.value,
+    ifVaries(property, ''),
     (newValue) => onChange(editor, newValue)
   );
 
@@ -99,7 +107,7 @@ export const ProxyStringField = ({
       label={label}
       value={value}
       error={error}
-      placeholder={varies ? 'Multiple' : ''}
+      placeholder={property === 'varies' ? 'Multiple' : placeholder}
       disabled={disabled}
       onChange={(newValue) => setValue(normalizeValue(newValue))}
       onFocus={onFocus}

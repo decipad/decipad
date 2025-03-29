@@ -21,14 +21,11 @@ export class Notebook {
   readonly notebookPlusBlockCommand: Locator;
   readonly formulaBlock: Locator;
   readonly advancedFomulaBlock: Locator;
-  readonly formulaBlockUnitPicker: Locator;
   readonly formulaBlockCode: Locator;
   readonly notebookActions: Locator;
-  readonly notebookStatus: Locator;
   readonly notebookIconButton: Locator;
   readonly notebookHelpButton: Locator;
   readonly archiveNotebook: Locator;
-  readonly changeStatusMenu: Locator;
   readonly downloadNotebook: Locator;
   readonly restoreArchiveNotebook: Locator;
   readonly duplicateNotebook: Locator;
@@ -50,10 +47,8 @@ export class Notebook {
     this.notebookPlusBlockCommand = page.getByTestId('plus-block-button');
     this.formulaBlock = page.getByTestId('codeline-varname');
     this.advancedFomulaBlock = page.getByTestId('code-line');
-    this.formulaBlockUnitPicker = page.getByTestId('unit-picker-button');
     this.formulaBlockCode = page.getByTestId('codeline-code');
     this.notebookActions = page.getByTestId('notebook-actions');
-    this.notebookStatus = page.getByTestId('notebook-status');
     this.notebookIconButton = page.getByTestId('notebook-icon');
     this.notebookHelpButton = page.getByTestId(
       'segment-button-trigger-top-bar-help'
@@ -70,9 +65,6 @@ export class Notebook {
     this.resultWidget = page.getByTestId('result-widget');
     this.republishNotification = page.getByTestId('publish-notification');
     this.publishingSidebar = page.getByTestId('publishing-sidebar');
-    this.changeStatusMenu = page.getByRole('menuitem', {
-      name: 'Change Status',
-    });
 
     this.dataDrawer = page.getByTestId('data-drawer');
     this.dataDrawerWrapper = page.getByTestId('data-drawer-wrapper');
@@ -458,7 +450,8 @@ export class Notebook {
     if (await this.page.getByTestId('editor-sidebar').isHidden()) {
       await this.page
         .getByTestId('segment-button-trigger-top-bar-sidebar')
-        .click();
+        // eslint-disable-next-line playwright/no-force-option
+        .click({ force: true });
       await this.checkSidebarIsOpen();
     }
   }
@@ -542,9 +535,9 @@ export class Notebook {
 
     // check topbar title also updated
     await expect(async () => {
-      expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
-        2
-      );
+      expect(
+        await this.page.getByTestId('notebook-name-topbar').textContent()
+      ).toContain(title.substring(0, 20));
     }).toPass();
   }
 
@@ -807,7 +800,7 @@ export class Notebook {
 
     if (name) {
       await this.page
-        .locator('[data-testid="widget-caption"] >> text=/Input/')
+        .locator('[data-testid="widget-caption"] >> text=/Date/')
         .last()
         .dblclick();
 
@@ -953,6 +946,23 @@ export class Notebook {
       .getByTestId('widget-editor')
       .filter({ hasText: widgetName })
       .getByTestId('result-widget')
+      .innerText();
+  }
+
+  /**
+   * Get Result Widget Display Value Option
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getResultWidgetValue('Hello')
+   * ```
+   */
+  async getMetricWidgetValue(widgetName: string) {
+    return this.page
+      .getByTestId('widget-editor')
+      .filter({ hasText: widgetName })
+      .getByTestId('metric-widget')
       .innerText();
   }
 
@@ -1184,33 +1194,37 @@ export class Notebook {
         });
     }
 
-    // uploading the file
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(5_000);
-    await this.page.getByTestId('integration-modal-continue').click();
-
     await expect(this.page.getByTestId('result-preview')).toBeVisible();
 
     if (option.firstRowHeader != null && !option.firstRowHeader) {
-      await this.page.getByTestId('toggle-cell-editor').click();
-
+      await this.page.getByText('Use first row as header').click();
+      await expect(
+        this.page.getByText('Integration loaded successfully!').first()
+      ).toBeVisible();
       // importing
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await this.page.waitForTimeout(5_000);
-    }
-
-    if (option.varName != null) {
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await this.page.waitForTimeout(Timeouts.tableDelay);
-      await this.page.getByTestId('result-preview-input').dblclick();
-      await this.page.keyboard.type(option.varName, { delay: 100 });
-      await expect(this.page.getByText(option.varName).first()).toBeVisible();
+      await expect(this.page.getByText('A', { exact: true })).toBeVisible();
     }
 
     // A request is made before creating the integration. Which has to be waited for
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(2_000);
     await this.page.getByTestId('integration-modal-continue').click();
+
+    // rename table
+    if (option.varName != null) {
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await this.page.waitForTimeout(2_000);
+      await this.page
+        .getByTestId('live-code-name')
+        .getByText(/Table/)
+        .last()
+        .fill(option.varName);
+      await expect(
+        this.page.getByTestId('live-code-name').getByText(option.varName)
+      ).toBeVisible();
+    }
   }
 
   /**
@@ -1276,7 +1290,7 @@ export class Notebook {
     await this.addBlock('toggle');
 
     await this.page
-      .locator('[data-testid="widget-caption"] >> text=/Input/')
+      .locator('[data-testid="widget-caption"] >> text=/Toggle/')
       .last()
       .dblclick();
 
@@ -1306,12 +1320,12 @@ export class Notebook {
     await this.page.waitForTimeout(Timeouts.typing);
     await this.page.keyboard.press('Tab');
     if (formulaExpression) {
-      await this.page.keyboard.type(formulaExpression);
+      await this.page.keyboard.type(formulaExpression, { delay: 100 });
     }
     await this.formulaBlock.last().click();
     await this.formulaBlock.last().dblclick();
     if (variableName) {
-      await this.page.keyboard.type(variableName);
+      await this.page.keyboard.type(variableName, { delay: 100 });
     }
   }
 
@@ -1502,7 +1516,7 @@ export class Notebook {
     const p = await this.page.waitForSelector(
       `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
     );
-    await p.click();
+    await p.click({ position: { y: 10, x: 10 } });
     return this.page.getByTestId('paragraph-wrapper').count();
   }
 
@@ -1516,30 +1530,18 @@ export class Notebook {
    * ```
    */
   async selectBlocks(startBlock: number, endBlock: number) {
-    const [startBoxLocation, endBoxLocation] = await Promise.all([
-      this.page
-        .locator(`[data-testid="drag-handle"] >> nth=${startBlock}`)
-        .boundingBox(),
-      this.page
-        .locator(`[data-testid="drag-handle"] >> nth=${endBlock}`)
-        .boundingBox(),
-    ]);
+    // First draggable-block-div is the EditorTitle.
+    const firstBlock = this.page.locator(
+      `[data-testid="draggable-block-div"] >> nth=${startBlock + 1}`
+    );
+    const lastBlock = this.page.locator(
+      `[data-testid="draggable-block-div"] >> nth=${endBlock + 1}`
+    );
 
-    const width = this.page.viewportSize()?.width;
-    const startMousePosition = {
-      x: startBoxLocation!.x / 2,
-      y: startBoxLocation!.y,
-    };
-
-    const endMouseLocation = {
-      x: endBoxLocation!.x + width! / 2,
-      y: endBoxLocation!.y,
-    };
-
-    await this.page.mouse.move(startMousePosition.x, startMousePosition.y);
-    await this.page.mouse.down();
-    await this.page.mouse.move(endMouseLocation.x, endMouseLocation.y);
-    await this.page.mouse.up();
+    return firstBlock.dragTo(lastBlock, {
+      sourcePosition: { x: 10, y: 10 },
+      targetPosition: { x: 10, y: 10 },
+    });
   }
 
   async selectLastParagraph() {
@@ -1577,22 +1579,7 @@ export class Notebook {
     // TODO: we don't use zero-width spaces in magic numbers, so we can remove this
     return content?.replace(/\u2060/gi, '');
   }
-  /**
-   *Returns contents of infline result (magic number)
-   *
-   * **Usage**
-   *
-   * ```js
-   * await notebook.changeStatus('Review');
-   * ```
-   */
-  async changeStatus(newSatus: 'Draft' | 'Review' | 'Approval' | 'Done') {
-    await this.notebookActions.click();
-    await this.changeStatusMenu.click();
-    await this.page.getByRole('menuitem', { name: newSatus }).click();
-    // check menu closed
-    await expect(this.changeStatusMenu).toBeHidden();
-  }
+
   /**
    * Achive notebook using options menu.
    *
@@ -1881,6 +1868,12 @@ export class Notebook {
         await expect(
           this.page.getByTestId('error-block'),
           `broken blocks visible`
+        ).toBeHidden();
+
+        // check for error screen
+        await expect(
+          this.page.getByText('Sorry, we did something wrong'),
+          `error page visible`
         ).toBeHidden();
 
         // check for results that didn't load or magic errors, the code base uses loading-results & loading-animation

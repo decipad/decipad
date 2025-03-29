@@ -1,15 +1,19 @@
 import type { Session } from 'next-auth';
 import type { Computer } from '@decipad/computer-interfaces';
 import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
-import type { BlockProcessor, EditorController } from '@decipad/notebook-tabs';
+import type {
+  BlockProcessor,
+  EditorController,
+  Reporter,
+} from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
-import type { LiveConnectionWorker } from '@decipad/live-connect';
 import { Subject, Subscription } from 'rxjs';
 import {
   GetNotebookAnnotationsQuery,
   PermissionType,
 } from '@decipad/graphql-client';
 import { UserInteraction } from '@decipad/react-contexts';
+import { TOperation } from '@udecode/plate-common';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
@@ -22,6 +26,7 @@ export type EnhancedPromise<T> = typeof Promise & {
 };
 
 export type DataDrawerState = {
+  // TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
   dataDrawerMode:
     | {
         type: 'edit';
@@ -32,6 +37,10 @@ export type DataDrawerState = {
       }
     | {
         type: 'integration-preview';
+      }
+    | {
+        type: 'workspace-number';
+        workspaceNumberId: string;
       }
     | {
         type: 'closed';
@@ -45,6 +54,7 @@ export type DataDrawerState = {
   setEditingVariable: (id: string) => void;
   closeDataDrawer: () => void;
   setIntegration: () => void;
+  setWorkspaceNumber: (workspaceNumberId: string) => void;
 
   // cosmetics
   height: number;
@@ -80,7 +90,6 @@ export type EditorState = {
   controller: EditorController | undefined;
   editor?: DocSyncEditor | undefined;
   computer: Computer | undefined;
-  liveConnectionWorker: () => LiveConnectionWorker;
   initEditor: (props: {
     notebookId: string;
     options: InitNotebookStateOptions;
@@ -100,6 +109,7 @@ export type EditorState = {
   isNewNotebook: boolean;
 
   editorChanges: Subject<undefined>;
+  reporter: Reporter<TOperation> | undefined;
 
   interactionsSubscription: Subscription | undefined;
 };

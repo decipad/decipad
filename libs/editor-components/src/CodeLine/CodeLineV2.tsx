@@ -5,24 +5,22 @@ import {
   useIsBeingComputed,
   useNodePath,
   useNodeText,
+  useParentNode,
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import type {
   CodeLineV2Element,
-  MyElement,
   PlateComponent,
+  StructuredVarnameElement,
 } from '@decipad/editor-types';
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
   useMyEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  getCodeLineSource,
-  isStructuredElement,
-} from '@decipad/editor-utils';
+import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
 import {
   useInsideLayoutContext,
   useIsEditorReadOnly,
@@ -44,7 +42,6 @@ import { css } from '@emotion/react';
 import {
   findNodePath,
   getNodeString,
-  getPreviousNode,
   insertText,
   isElement,
   useElement,
@@ -61,7 +58,6 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { DraggableBlock } from '../block-management';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 import { getSyntaxError } from './getSyntaxError';
@@ -70,11 +66,8 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
-import { useTurnIntoProps } from './useTurnIntoProps';
 
 export type Variant = 'error' | 'calculation' | 'value';
-
-const codeLineDebounceResultMs = 500;
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -84,7 +77,7 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
-  const computing = useIsBeingComputed(element.id ?? '');
+  const computing = useIsBeingComputed(element.id);
   const editor = useMyEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
 
@@ -101,12 +94,13 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const { id: lineId } = element;
-  const [syntaxError, lineResult] =
-    computer.getBlockIdResult$.useWithSelectorDebounced(
-      codeLineDebounceResultMs,
-      (line) => [getSyntaxError(line), line] as const,
-      lineId
-    );
+
+  const lineResult = computer.getBlockIdResult$.use(lineId);
+  const syntaxError = getSyntaxError(lineResult);
+
+  const variableName = getNodeString(
+    element.children[0] satisfies StructuredVarnameElement
+  );
 
   const isReadOnly = useIsEditorReadOnly();
   const insideLayout = useInsideLayoutContext();
@@ -122,12 +116,11 @@ export const CodeLineV2: PlateComponent = ({
         ? undefined
         : onDragStartInlineResult(editor, {
             element,
+            variableName,
             result: lineResult?.result as any,
           }),
-    [editor, element, isReadOnly, lineResult]
+    [editor, element, variableName, isReadOnly, lineResult]
   );
-
-  const turnIntoProps = useTurnIntoProps(element, computer, lineId ?? '');
 
   const childrenArray = Children.toArray(children);
   if (childrenArray.length !== 2) {
@@ -135,8 +128,6 @@ export const CodeLineV2: PlateComponent = ({
   }
 
   const path = findNodePath(editor, element);
-  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-
   const setShowResult = usePathMutatorCallback<CodeLineV2Element, 'showResult'>(
     editor,
     path,
@@ -165,11 +156,7 @@ export const CodeLineV2: PlateComponent = ({
     <DraggableBlock
       blockKind="structured"
       element={element}
-      {...turnIntoProps}
-      {...attributes}
-      dependencyId={lineId}
-      isCentered={true}
-      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      slateAttributes={attributes}
     >
       <CodeLineStructured
         highlight={selected}
@@ -210,6 +197,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const isReadOnly = useIsEditorReadOnly();
   const path = useNodePath(props.element);
   const insideLayout = useInsideLayoutContext();
+  const parentElement = useParentNode(element);
 
   const setLabel = useCallback(
     (newOption: string) => {
@@ -228,10 +216,20 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const { id: lineId } = element;
   const lineResult = computer.getBlockIdResult$.use(lineId);
 
-  const errorMessage = useEnsureValidVariableName(props.element, [
-    varResult?.id,
-  ]);
-  const empty = getNodeString(props.element).trim() === '';
+  const isIntegration =
+    parentElement &&
+    isElement(parentElement) &&
+    parentElement.type === ELEMENT_INTEGRATION;
+
+  const errorMessage = useEnsureValidVariableName(
+    props.element,
+    [varResult?.id],
+    undefined,
+    !isIntegration
+  );
+
+  const variableName = getNodeString(props.element);
+  const empty = variableName.trim() === '';
 
   const blurred = useEventEditorSelectors.blur();
   useEffect(() => {
@@ -246,19 +244,16 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
         ? undefined
         : onDragStartInlineResult(editor, {
             element,
+            variableName,
             result: lineResult?.result as any,
           }),
-    [editor, element, isReadOnly, lineResult]
+    [editor, element, variableName, isReadOnly, lineResult]
   );
 
   const onEditorChange = useCallback(() => {
     const shouldReset =
       isElement(props.element) &&
-      shouldResetContentEditable(
-        editor,
-        props.element.id ?? '',
-        contentEditable
-      );
+      shouldResetContentEditable(editor, props.element.id, contentEditable);
     if (shouldReset !== null) {
       setContentEditable(shouldReset);
     }
@@ -272,6 +267,10 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     [editor, element]
   );
 
+  if (isIntegration) {
+    return <div {...props.attributes}>{props.children}</div>;
+  }
+
   return (
     <Tooltip
       trigger={
@@ -280,29 +279,24 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
           data-testid="codeline-varname"
           spellCheck={false}
         >
-          <BlockLengthSynchronizationReceiver
-            syncGroupName="variableNameColumn"
-            topLevelBlockId={varResult?.id}
+          <CodeVariableDefinition
+            empty={empty}
+            type={
+              varResult?.type === 'identified-error'
+                ? { kind: 'number', unit: null }
+                : varResult?.result.type
+            }
+            formulaIcon={simpleValue == null && !insideLayout}
+            contentEditable={contentEditable}
+            readOnly={isReadOnly}
+            onClick={handleCodeVariableDefinitionClick}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onGenerateName={generate}
+            onCancelGenerateName={cancel}
           >
-            <CodeVariableDefinition
-              empty={empty}
-              type={
-                varResult?.type === 'identified-error'
-                  ? { kind: 'number', unit: null }
-                  : varResult?.result.type
-              }
-              formulaIcon={simpleValue == null && !insideLayout}
-              contentEditable={contentEditable}
-              readOnly={isReadOnly}
-              onClick={handleCodeVariableDefinitionClick}
-              onDragStartInlineResult={handleDragStartInlineResult}
-              onGenerateName={generate}
-              onCancelGenerateName={cancel}
-            >
-              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
-              {props.children}
-            </CodeVariableDefinition>
-          </BlockLengthSynchronizationReceiver>
+            <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
+            {props.children}
+          </CodeVariableDefinition>
         </span>
       }
       open={errorMessage != null}

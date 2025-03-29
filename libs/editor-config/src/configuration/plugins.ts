@@ -1,6 +1,4 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import { ClientEventContextType } from '@decipad/client-events';
-import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
   createCrossBlockSelection,
@@ -33,7 +31,6 @@ import {
   createMigrateTableDropdownToId,
   createNavigationPlugin,
   createNormalizeLayoutPlugin,
-  createNormalizeEditorPlugin,
   createNormalizeLinkPlugin,
   createNormalizeListPlugin,
   createNormalizePlainTextBlockPlugin,
@@ -50,7 +47,6 @@ import {
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
-  createUserEventPlugin,
   createTabSelectionPlugin,
   createMathPlugin,
   createTransformH1,
@@ -60,6 +56,10 @@ import {
   createCodeLineCodeTextPlugin,
   createAutoFormatCodeLinePlugin,
   createCrashingBlock,
+  createDataViewPlugin,
+  createMigrateDisplayPlugin,
+  createTimeSeriesPlugin,
+  createNormalizeEditorPlugin,
 } from '@decipad/editor-plugins';
 import {
   createCodeLineV2Plugin,
@@ -74,8 +74,6 @@ import {
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
 } from '@decipad/editor-types';
-import { noopPromise } from '@decipad/editor-utils';
-import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import type { UserInteraction } from '@decipad/react-contexts';
 
 import { createDndPlugin } from '@udecode/plate-dnd';
@@ -94,18 +92,14 @@ import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
 import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
 import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
+import { createVariableDefPlugin } from '@decipad/editor-components';
 
 interface PluginOptions {
   computer: Computer;
-  events?: ClientEventContextType;
   interactions?: Subject<UserInteraction>;
 }
 
-export const plugins = ({
-  computer,
-  events = noopPromise,
-  interactions,
-}: PluginOptions) =>
+export const plugins = ({ computer, interactions }: PluginOptions) =>
   createMyPlugins(
     [
       // basic blocks
@@ -205,6 +199,7 @@ export const plugins = ({
       // tables
       createTablePlugin(computer),
       createDataViewPlugin(),
+      createTimeSeriesPlugin(),
 
       // plots
       createPlotPlugin(),
@@ -216,8 +211,6 @@ export const plugins = ({
       createDeserializeDocxPlugin(),
       createDeserializeMdPlugin(),
       createJuicePlugin({}),
-
-      createUserEventPlugin(events),
 
       // shortcuts
       createSelectionShortcutPlugin(),
@@ -235,6 +228,7 @@ export const plugins = ({
       // Migrations
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
+      createMigrateDisplayPlugin(),
       createPreventInvalidSelectionPlugin(),
       createTransformH1(),
       createCrashingBlock(),

@@ -114,6 +114,10 @@ export class DeciNumber implements TDeciNumber {
       }
     }
     if (tof === 'number' || tof === 'string' || tof === 'bigint') {
+      if (typeof f === 'string') {
+        // HACK: remove commas
+        f = f.replaceAll(',', '');
+      }
       const n = F(f as number | string | bigint);
       this.n = n.n as bigint;
       this.d = n.d as bigint;
@@ -256,7 +260,7 @@ export class DeciNumber implements TDeciNumber {
       const resultNumber = this.valueOf() ** b.valueOf();
       if (Number.isNaN(resultNumber)) {
         throw new TypeError(
-          `**: result of raising to ${b.toString()} is not rational`
+          `**: result of raising ${this.valueOf()} to ${b.valueOf()} is not rational`
         );
       }
       return N(resultNumber) as unknown as Fraction;
@@ -412,6 +416,13 @@ export class DeciNumber implements TDeciNumber {
     return N({ infinite: true, s });
   }
 }
+
+export const getDeciNumber = (n: unknown): TDeciNumber => {
+  if (n instanceof DeciNumber) {
+    return n;
+  }
+  throw new Error(`Could not convert ${n} of type ${typeof n} to DeciNumber`);
+};
 
 export const UNDEFINED = N(undefined);
 export const ZERO = N(0);

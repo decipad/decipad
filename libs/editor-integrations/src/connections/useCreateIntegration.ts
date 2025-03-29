@@ -7,16 +7,24 @@ import { TExecution } from '@decipad/interfaces';
 import { useNotebookMetaData, useResourceUsage } from '@decipad/react-contexts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotebookRoute } from '@decipad/routing';
-import { useClientEvents } from '@decipad/client-events';
 import { useComputer } from '@decipad/editor-hooks';
 import { nanoid } from 'nanoid';
 import { getExprRef } from '@decipad/computer';
-import { CSVRunner, RunnerFactoryParams, useRunner } from '../runners';
 import { useCreateIntegration } from '../hooks';
 import { assertInstanceOf } from '@decipad/utils';
 import { TypeMap } from 'libs/editor-types/src/integrations';
 import { pushDeleteExternalData } from '@decipad/computer-utils';
 import { useToast } from '@decipad/toast';
+import {
+  CSVRunner,
+  CodeRunner,
+  GSheetRunner,
+  RunnerFactoryParams,
+  pushIntegrationFormulasWithName,
+  useRunner,
+} from '@decipad/notebook-tabs';
+import { getBlockFormulas } from '../utils';
+import { analytics } from '@decipad/client-events';
 
 export const useConcreteIntegration = (
   props: ConcreteIntegrationProps
@@ -28,27 +36,19 @@ export const useConcreteIntegration = (
 
   const { notebookId } = useNotebookRoute();
 
-  const track = useClientEvents();
-
   useEffect(() => {
-    track({
-      segmentEvent: {
-        type: 'action',
-        action: 'Notebook Integrations Modal Viewed',
-        props: {
-          integration_type: connectionType as any,
-          analytics_source: 'backend',
-        },
+    analytics.track({
+      type: 'action',
+      action: 'Notebook Integrations Modal Viewed',
+      props: {
+        integration_type: connectionType as any,
+        analytics_source: 'backend',
       },
     });
-  }, [connectionType, track]);
+  }, [connectionType]);
 
   const [externalData, setExternalData] =
     useState<ConnectionProps['externalData']>(undefined);
-
-  const [stage, setStage] = useState<ConnectionProps['stage']>(
-    props.type === 'create' && existingDataset == null ? 'connect' : 'map'
-  );
 
   const computer = useComputer();
 
@@ -87,6 +87,7 @@ export const useConcreteIntegration = (
       props.type === 'create' ? (props.connectionType as any) : undefined,
     types: {},
     hiddenColumns: [],
+    filters: [],
   } as RunnerFactoryParams);
 
   const onCreateIntegration = useCreateIntegration(runner, props);
@@ -95,11 +96,27 @@ export const useConcreteIntegration = (
   const run = useCallback(async () => {
     if (queries.hasReachedLimit) return;
 
+    const logSub =
+      runner instanceof CodeRunner
+        ? runner.logs.subscribe((m) => {
+            onExecute((v) => [
+              ...v,
+              ...m.logs.map((log) => ({ status: 'log' as const, log })),
+            ]);
+          })
+        : undefined;
+
     onExecute([]);
     onExecute((v) => [...v, { status: 'run' }]);
 
+    if (externalData != null && runner instanceof GSheetRunner) {
+      runner.setOptions({
+        runner: { externalDataId: externalData.id ?? undefined },
+      });
+    }
+
     await runner
-      .import()
+      .import(computer)
       .then(() => {
         onExecute((v) => [...v, { status: 'success', ok: true }]);
         toast.success('Integration loaded successfully!');
@@ -108,19 +125,36 @@ export const useConcreteIntegration = (
         console.error('error importing:', err);
         onExecute((v) => [...v, { status: 'error', err: err.message }]);
         toast.error('Error importing integration!');
+      })
+      .finally(() => {
+        logSub?.unsubscribe();
       });
-  }, [queries, runner, toast]);
 
-  useEffect(() => {
-    runner.name = varName;
-  }, [runner, varName]);
-
-  useEffect(() => {
-    if (existingDataset === undefined) {
-      return;
+    if (props.integrationBlock != null) {
+      await pushIntegrationFormulasWithName(
+        [notebookId, computer, props.integrationBlock],
+        varName
+      );
     }
+  }, [
+    notebookId,
+    queries,
+    runner,
+    toast,
+    externalData,
+    computer,
+    props.integrationBlock,
+    varName,
+  ]);
 
-    if (existingDataset.type !== 'attachment') {
+  useEffect(() => {
+    const name = varName.trim();
+    if (name.length === 0 || /\s/.test(name)) return;
+    runner.rename(computer, name);
+  }, [runner, computer, varName]);
+
+  useEffect(() => {
+    if (existingDataset?.type !== 'attachment') {
       return;
     }
 
@@ -131,23 +165,43 @@ export const useConcreteIntegration = (
   }, [run, existingDataset, runner]);
 
   useEffect(() => {
-    if (type === 'edit') {
-      //
-      // Delete the hidden type from the types.
-      // Because on edit we want to show the user the columns that they hid.
-      //
-
-      const types: TypeMap = {};
-      for (const [k, v] of Object.entries(
-        props.integrationBlock.typeMappings
-      )) {
-        types[k] = { ...v, isHidden: false };
-      }
-
-      runner.setTypes(types);
-      runner.import();
+    if (type !== 'edit') {
+      return;
     }
-  }, [type, runner, props.integrationBlock]);
+
+    //
+    // Delete the hidden type from the types.
+    // Because on edit we want to show the user the columns that they hid.
+    //
+
+    const types: TypeMap = {};
+    for (const [k, v] of Object.entries(props.integrationBlock.typeMappings)) {
+      types[k] = { ...v, isHidden: false };
+    }
+
+    runner.setTypes(types);
+    (async () => {
+      try {
+        await runner.import(computer);
+        await pushIntegrationFormulasWithName(
+          [notebookId, computer, props.integrationBlock],
+          varName
+        );
+        onExecute((logs) => [...logs, { status: 'success', ok: true }]);
+      } catch (err) {
+        console.error('error importing:', err);
+        toast.error(`Error importing integration: ${(err as Error).message}`);
+      }
+    })();
+  }, [
+    type,
+    runner,
+    props.integrationBlock,
+    computer,
+    toast,
+    notebookId,
+    varName,
+  ]);
 
   //
   // If we are creating an integration and the user decides to
@@ -170,53 +224,61 @@ export const useConcreteIntegration = (
 
   const onBack = () => {
     if (type === 'create') {
-      if (stage === 'map' && existingDataset == null) {
-        setStage('connect');
-      } else {
-        onReset();
-      }
+      onReset();
     } else {
       throw new Error('Unreachable');
     }
   };
 
-  const onContinue = () => {
-    if (
-      type === 'create' &&
-      stage === 'connect' &&
-      existingDataset == null &&
-      connectionType !== 'mysql' &&
-      connectionType !== 'codeconnection'
-    ) {
-      setStage('map');
-    } else {
-      shouldDelete.current = false;
+  const onContinue = async () => {
+    shouldDelete.current = false;
 
-      const newTypes: TypeMap = {};
-      for (const [k, v] of Object.entries(runner.types)) {
-        newTypes[k] = v;
-      }
-
-      for (const column of hiddenColumns) {
-        if (column in newTypes) {
-          newTypes[column] = { ...newTypes[column], isHidden: true };
-        } else {
-          newTypes[column] = { isHidden: true };
-        }
-      }
-
-      for (const [k, v] of Object.entries(newTypes)) {
-        if (!hiddenColumns.includes(k) && v?.isHidden) {
-          newTypes[k] = { ...v, isHidden: false };
-        }
-      }
-
-      runner.setTypes(newTypes);
-
-      run().then(() => {
-        onCreateIntegration(connectionProps);
-      });
+    const newTypes: TypeMap = {};
+    for (const [k, v] of Object.entries(runner.types)) {
+      newTypes[k] = v;
     }
+
+    for (const column of hiddenColumns) {
+      if (column in newTypes) {
+        newTypes[column] = { ...newTypes[column], isHidden: true };
+      } else {
+        newTypes[column] = { isHidden: true };
+      }
+    }
+
+    for (const [k, v] of Object.entries(newTypes)) {
+      if (!hiddenColumns.includes(k) && v?.isHidden) {
+        newTypes[k] = { ...v, isHidden: false };
+      }
+    }
+
+    runner.setTypes(newTypes);
+
+    onCreateIntegration(connectionProps);
+
+    // TODO: for some reason this is merging columns with the last result we had??
+    // const result = computer.getBlockIdResult(blockId);
+    // if (
+    //  type === 'create' ||
+    //  result === undefined ||
+    //  result.type === 'identified-error' ||
+    //  result.result.type.kind === 'pending' ||
+    //  result.result.type.kind === 'type-error'
+    // ) {
+    //  return;
+    // }
+    // await pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  { type: { kind: 'pending' }, value: undefined }
+    // );
+    // pushResultToComputer(
+    //  computer,
+    //  props.integrationBlock.id,
+    //  getNodeString(props.integrationBlock.children[0]),
+    //  result.result
+    // );
   };
 
   const connectionProps: ConnectionProps = {
@@ -234,16 +296,16 @@ export const useConcreteIntegration = (
     externalData,
     setExternalData,
 
-    stage,
-
     varName,
 
     info,
     onExecute,
     onChangeVarName: setVarName,
 
+    formulaColumns: getBlockFormulas(props.integrationBlock),
+
     onChangeColumnName(originalColumnName, desiredColumnName) {
-      runner.renameColumn(originalColumnName, desiredColumnName);
+      runner.renameColumn(computer, originalColumnName, desiredColumnName);
     },
 
     onToggleHideColumn(columnName) {
@@ -256,7 +318,6 @@ export const useConcreteIntegration = (
   };
 
   return {
-    stage,
     onClose: () => {
       setSidebar({ type: 'integrations' });
     },

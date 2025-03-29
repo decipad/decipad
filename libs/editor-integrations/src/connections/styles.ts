@@ -24,16 +24,21 @@ export const ResultPreviewTableWrapper = styled.div(
   {
     padding: 0,
     borderRadius: 0,
-    width: '100%',
+    maxWidth: '100%',
     flexDirection: 'column',
-    height: '100%',
+    maxHeight: '100%',
   }
 );
 
 export const ResultPreviewVariableWrapper = styled.div(
   deciOverflowStyles,
   commonWrapper,
-  { flexDirection: 'row' }
+  {
+    flexDirection: 'row',
+    height: 'min-content',
+    borderRadius: '16px',
+    border: `1px solid ${cssVar('borderDefault')}`,
+  }
 );
 
 export const ChangeVariableTypeButton = styled.button(p12Medium, hideOnPrint, {
@@ -58,15 +63,10 @@ export const ChangeVariableTypeButton = styled.button(p12Medium, hideOnPrint, {
   },
 });
 
-export const PreviewActionsWrapper = styled.div({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-  div: {
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-    justifyContent: 'space-between',
+export const PreviewActionsWrapper = styled.ul({
+  display: 'contents',
+  li: {
+    display: 'contents',
   },
 });
 

@@ -36,8 +36,10 @@ export interface NotebookMetaDataType {
   readonly pushSidebar: (component: SidebarComponent) => void;
   readonly popSidebar: () => void;
 
-  readonly isSidebarOpen: () => boolean;
-
+  readonly isDefaultSidebarOpen: () => boolean;
+  readonly isAiOpen: () => boolean;
+  readonly isSidebarClosed: () => boolean;
+  readonly isAnnotationsOpen: () => boolean;
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
   readonly canEdit: boolean;
@@ -48,6 +50,10 @@ export interface NotebookMetaDataType {
 
   readonly workspacePlan: string;
   readonly setWorkspacePlan: (workspacePlan: string) => void;
+
+  readonly addFilterSymbol: Symbol | undefined;
+  readonly addFilter: () => void;
+  readonly resetAddFilterSymbol: () => void;
 }
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
@@ -59,9 +65,24 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         sidebarComponent: { type: isE2E() ? 'closed' : 'default-sidebar' },
         sidebarHistory: [],
 
-        isSidebarOpen() {
+        isDefaultSidebarOpen() {
           const { sidebarComponent } = get();
-          return sidebarComponent.type !== 'closed';
+          return sidebarComponent.type === 'default-sidebar';
+        },
+
+        isAnnotationsOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'annotations';
+        },
+
+        isSidebarClosed() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'closed';
+        },
+
+        isAiOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent.type === 'ai';
         },
 
         toggleSidebar(sidebarComponent) {
@@ -117,6 +138,22 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         workspacePlan: 'free',
         setWorkspacePlan(workspacePlan) {
           set(() => ({ workspacePlan }));
+        },
+
+        addFilterSymbol: undefined,
+        resetAddFilterSymbol() {
+          set(() => ({
+            addFilterSymbol: undefined,
+          }));
+        },
+        addFilter() {
+          set(() => ({
+            addFilterSymbol: Symbol('add-filter'),
+            sidebarComponent: {
+              type: 'default-sidebar',
+              selectedTab: 'format',
+            },
+          }));
         },
       };
     },

@@ -13,12 +13,30 @@ export type FormulaGroup =
   | 'Tables or Columns'
   | 'Tables'
   | 'Trigonometric'
-  | 'Units';
+  | 'Units'
+  | 'Strings';
+
+export type ImportElementSource =
+  | 'decipad'
+  | 'codeconnection'
+  | 'gsheets'
+  | 'csv'
+  | 'json'
+  | 'postgresql'
+  | 'mysql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mssql'
+  | 'mariadb'
+  | 'notion'
+  | 'bigquery'
+  | 'datalake';
 
 export interface AutocompleteName<
   Kind extends SerializedType['kind'] = SerializedType['kind']
 > {
-  autocompleteGroup: 'function' | 'variable' | 'column';
+  autocompleteGroup: 'function' | 'variable' | 'column' | 'calculation';
   syntax?: string;
   example?: string;
   formulaGroup?: FormulaGroup;
@@ -29,6 +47,8 @@ export interface AutocompleteName<
   blockId?: string;
   columnId?: string;
   isLocal?: boolean;
+  blockType?: string;
+  integrationProvider?: ImportElementSource;
 }
 
 export interface AutocompleteNameWithSerializedType<

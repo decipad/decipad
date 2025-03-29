@@ -1,4 +1,4 @@
-import { ClientEventsContext } from '@decipad/client-events';
+import { analytics } from '@decipad/client-events';
 import {
   NotebookMetaDataFragment,
   WorkspaceSwitcherWorkspaceFragment,
@@ -7,9 +7,9 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { useToast } from '@decipad/toast';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import format from 'date-fns/format';
+import { format } from 'date-fns';
 import { Section } from 'libs/ui/src/types';
-import { FC, ReactNode, useContext, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import {
   Archive,
   Download,
@@ -40,9 +40,6 @@ export interface NotebookOptionsProps {
   readonly sections?: Section[];
   readonly popupSide?: 'bottom' | 'left' | 'right' | 'top';
   readonly popupAlign?: 'center' | 'end' | 'start';
-
-  // Custom onDuplicate for redirecting purposes.
-  readonly onDuplicate: (workspaceId: string) => void;
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */
@@ -67,12 +64,10 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   canDelete = true,
   actions,
   sections,
-  onDuplicate,
   popupSide = 'bottom',
   popupAlign = 'end',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const clientEvent = useContext(ClientEventsContext);
   const toast = useToast();
 
   const downloadPDF = (_: string) => {
@@ -111,7 +106,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 <MenuItem
                   key={workspace.id}
                   onSelect={() => {
-                    onDuplicate(workspace.id);
+                    actions.onDuplicateNotebook(id, workspace.id, false);
                     setIsOpen(false);
                   }}
                 >
@@ -123,7 +118,11 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuItem
               icon={<Duplicate />}
               onSelect={() => {
-                onDuplicate(workspaceForDuplicate ?? workspaceId);
+                actions.onDuplicateNotebook(
+                  id,
+                  workspaceForDuplicate ?? workspaceId,
+                  false
+                );
                 setIsOpen(false);
               }}
             >
@@ -188,14 +187,12 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 onSelect={() => {
                   try {
                     downloadPDF(`${workspaceId}-${id}`);
-                    clientEvent({
-                      segmentEvent: {
-                        type: 'action',
-                        action: 'Notebook Downloaded',
-                        props: {
-                          analytics_source: 'frontend',
-                          format: 'pdf',
-                        },
+                    analytics.track({
+                      type: 'action',
+                      action: 'Notebook Downloaded',
+                      props: {
+                        analytics_source: 'frontend',
+                        format: 'pdf',
                       },
                     });
                   } catch (error) {
@@ -212,14 +209,12 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 onSelect={() => {
                   actions.onDownloadNotebook(id);
                   setIsOpen(false);
-                  clientEvent({
-                    segmentEvent: {
-                      type: 'action',
-                      action: 'Notebook Downloaded',
-                      props: {
-                        analytics_source: 'frontend',
-                        format: 'json',
-                      },
+                  analytics.track({
+                    type: 'action',
+                    action: 'Notebook Downloaded',
+                    props: {
+                      analytics_source: 'frontend',
+                      format: 'json',
                     },
                   });
                 }}
@@ -233,13 +228,11 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
               onSelect={() => {
                 actions.onDownloadNotebookHistory(id);
                 setIsOpen(false);
-                clientEvent({
-                  segmentEvent: {
-                    type: 'action',
-                    action: 'Exported Notebook History',
-                    props: {
-                      analytics_source: 'frontend',
-                    },
+                analytics.track({
+                  type: 'action',
+                  action: 'Exported Notebook History',
+                  props: {
+                    analytics_source: 'frontend',
                   },
                 });
               }}

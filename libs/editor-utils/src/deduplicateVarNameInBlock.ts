@@ -6,6 +6,7 @@ import type {
   CodeLineV2Element,
   IntegrationTypes,
   StructuredInputElement,
+  StructuredVarnameElement,
   TableElement,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
@@ -18,6 +19,7 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { getNodeString } from '@udecode/plate-common';
+import { nanoid } from 'nanoid';
 
 function deduplicateVarNameInDef(
   computer: Computer,
@@ -26,6 +28,14 @@ function deduplicateVarNameInDef(
   e.children[0].children[0].text = computer.getAvailableIdentifier(
     `${getNodeString(e.children[0])}Copy`
   );
+
+  if (e.variant !== 'dropdown') {
+    return;
+  }
+
+  for (const option of e.children[1].options) {
+    option.id = nanoid();
+  }
 }
 
 function deduplicateAssignmentVarName(computer: Computer, e: CodeLineElement) {
@@ -62,15 +72,28 @@ function deduplicateTableVarName(computer: Computer, e: TableElement) {
   e.children[0].children[0].children[0].text = computer.getAvailableIdentifier(
     `${varName}Copy`
   );
+
+  for (const tableHeader of e.children[1].children) {
+    if (tableHeader.categoryValues == null) {
+      continue;
+    }
+
+    for (const categoryValue of tableHeader.categoryValues) {
+      categoryValue.id = nanoid();
+    }
+  }
 }
 
 function deduplicateIntegrationVarName(
   computer: Computer,
   e: IntegrationTypes.IntegrationBlock
 ): void {
-  const varName = getNodeString(e.children[0]);
+  const structuredVarName: StructuredVarnameElement = e.children[0];
+  const varName = getNodeString(structuredVarName);
 
-  e.children[0].text = computer.getAvailableIdentifier(`${varName}Copy`);
+  structuredVarName.children[0].text = computer.getAvailableIdentifier(
+    `${varName}Copy`
+  );
 }
 
 export const deduplicateVarNameInBlock = <T extends AnyElement>(

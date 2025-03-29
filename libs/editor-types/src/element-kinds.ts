@@ -61,6 +61,11 @@ export const ELEMENT_DATA_VIEW_NAME = 'data-view-name';
 export const ELEMENT_DATA_VIEW_TR = 'data-view-tr';
 export const ELEMENT_DATA_VIEW_TH = 'data-view-th';
 
+// time series
+export const ELEMENT_TIME_SERIES = 'time-series';
+export const ELEMENT_TIME_SERIES_TR = 'time-series-tr';
+export const ELEMENT_TIME_SERIES_TH = 'time-series-th';
+
 // Master integration block
 export const ELEMENT_INTEGRATION = 'integration-block';
 
@@ -93,6 +98,7 @@ export const ELEMENT_SUBMIT_FORM = 'submit-form';
 // Tabs
 export const ELEMENT_TAB = 'tab';
 export const ELEMENT_DATA_TAB = 'data-tab';
+export const ELEMENT_DATA_TAB_WORKSPACE_RESULT = 'data-tab-workspace-result';
 export const ELEMENT_DATA_TAB_CHILDREN = 'data-tab-children';
 export const ELEMENT_TITLE = 'title';
 

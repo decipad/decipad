@@ -6,7 +6,15 @@ import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { slateYjsSymbol } from './docsync';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { starterNotebook } from './initialNotebook';
-import type { MyValue } from '@decipad/editor-types';
+import {
+  DATA_TAB_INDEX,
+  ELEMENT_DATA_TAB,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  TITLE_INDEX,
+  FIRST_TAB_INDEX,
+  type MyValue,
+} from '@decipad/editor-types';
 
 export interface InitDocumentResult {
   id: string;
@@ -31,20 +39,30 @@ export async function initNewDocument(
     [
       {
         type: 'insert_node',
-        path: [0],
+        path: [TITLE_INDEX],
         node: {
-          type: 'title',
+          type: ELEMENT_TITLE,
           id: nanoid(),
           children: [{ text: name }],
         },
       },
       {
         type: 'insert_node',
-        path: [1],
+        path: [DATA_TAB_INDEX],
         node: {
-          type: 'tab',
+          type: ELEMENT_DATA_TAB,
+          id: nanoid(),
+          name: 'Data Tab',
+          children: [],
+        },
+      },
+      {
+        type: 'insert_node',
+        path: [FIRST_TAB_INDEX],
+        node: {
+          type: ELEMENT_TAB,
           id: firstTabId,
-          children: getTabContent(),
+          children: [...getTabContent()],
           name: 'New Tab',
         },
       },

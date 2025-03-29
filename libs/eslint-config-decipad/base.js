@@ -23,6 +23,7 @@ module.exports = {
   ],
   rules: {
     'require-await': 'off',
+    'no-else-return': 'off',
     'import/prefer-default-export': 'off',
     'no-plusplus': 'off',
     'import/extensions': [
@@ -76,6 +77,14 @@ module.exports = {
     ],
 
     'import/order': 'off',
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'data',
+        property: 'docsyncupdates',
+        message: 'Use @decipad/services/pad-content instead',
+      },
+    ],
     'no-restricted-imports': [
       'error',
       {

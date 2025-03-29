@@ -32,9 +32,11 @@ import {
   fullTransparent,
   grey100,
   grey200,
+  grey200Transparent,
   grey300,
   grey400,
   grey600,
+  grey600Transparent,
   grey700,
   offBlack,
   offWhite,
@@ -415,6 +417,7 @@ export interface ComponentCssVariables {
   ButtonTertiaryHoverText: string;
   ButtonTertiaryDisabledBackground: string;
   ButtonTertiaryDisabledText: string;
+  ButtonTertiaryAltSelectedBackground: string;
 
   ButtonTertiaryAltDefaultBackground: string;
   ButtonTertiaryAltDefaultText: string;
@@ -544,6 +547,11 @@ export interface ComponentCssVariables {
   TrendUpGreenColor: string;
   TrendDownRedColor: string;
   // --------------- End Trends ---------------
+
+  // ----------------- Selection -----------------
+  SelectionAreaColor: string;
+  SelectedBlockColor: string;
+  // --------------- End Selection ---------------
 }
 
 /**
@@ -580,6 +588,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonTertiaryAltHoverText: grey600.hex,
       ButtonTertiaryAltDisabledBackground: grey200.hex,
       ButtonTertiaryAltDisabledText: grey400.hex,
+      ButtonTertiaryAltSelectedBackground: white.hex,
 
       ButtonBorderlessDefaultBackground: fullTransparent.rgba,
       ButtonBorderlessDefaultText: blackWhiteBlack.hex,
@@ -671,6 +680,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       TrendUpGreenColor: brand700.hex,
       TrendDownRedColor: red600.hex,
+
+      SelectionAreaColor: grey200Transparent.rgba,
+      SelectedBlockColor: grey200Transparent.rgba,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -700,6 +712,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonTertiaryAltHoverText: dark400.hex,
       ButtonTertiaryAltDisabledBackground: dark400.hex,
       ButtonTertiaryAltDisabledText: dark500.hex,
+      ButtonTertiaryAltSelectedBackground: dark700.hex,
 
       ButtonBorderlessDefaultBackground: fullTransparent.rgba,
       ButtonBorderlessDefaultText: dark400.hex,
@@ -791,6 +804,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       TrendUpGreenColor: brand600.hex,
       TrendDownRedColor: red500.hex,
+
+      SelectionAreaColor: grey600Transparent.rgba,
+      SelectedBlockColor: grey600Transparent.rgba,
     },
   } as const;
 

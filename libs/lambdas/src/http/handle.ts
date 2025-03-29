@@ -10,7 +10,7 @@ import type {
   Handler,
 } from 'aws-lambda';
 import chalk from 'chalk';
-import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
+import { setUser } from '@sentry/aws-serverless';
 import { captureException, trace } from '@decipad/backend-trace';
 import { analyticsClient } from '@decipad/backend-analytics';
 import type { Handler as MyHandler } from '@decipad/backendtypes';
@@ -57,7 +57,7 @@ const wrapHandler = (
 
         const user = await getAuthenticatedUser(req);
         if (user) {
-          SentryAWSLambda.setUser({
+          setUser({
             id: user.id,
             email: user.email ?? undefined,
           });
@@ -104,17 +104,21 @@ const wrapHandler = (
             )
           );
         }
+        const body = sanitizeErrorPayload(err.output.payload);
+        if (err.data) {
+          body.data = err.data;
+        }
         const reply = {
           statusCode: err.output.statusCode,
           headers: getErrorHeaders(err.output.headers, options),
-          body: stringify(sanitizeErrorPayload(err.output.payload)),
+          body: stringify(body),
         };
         console.error('Replying with', reply);
         return reply;
       } finally {
         const client = analyticsClient(req);
         if (client) {
-          await client.closeAndFlush({ timeout: 2000 });
+          await client.closeAndFlush(2000);
         }
       }
     }
@@ -158,8 +162,10 @@ export const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
       }
 
       if (user) {
-        client.myIdentify({ userId: user.id });
-        client.identify({ userId: user.id });
+        client.identify(user.id, {
+          email: user.email,
+          name: user.name,
+        });
       }
     }
     return handler(event, ctx, cb);

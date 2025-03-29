@@ -13,11 +13,23 @@ export const filterFunctorNoAutomap: FullBuiltinSpec['functorNoAutomap'] =
         subject.isTable(),
         produce((table) => {
           table.indexName = null;
+          table.rowCount = undefined;
+          table.columnTypes = table.columnTypes.map(
+            produce((type: Type) => {
+              type.cellCount = undefined;
+              return type;
+            })
+          );
+          return table;
         })
       ),
       Type.combine(
         (await (await column.isColumn()).reduced()).isScalar('boolean'),
-        subject.isColumn()
+        subject.isColumn(),
+        produce((column) => {
+          column.cellCount = undefined;
+          return column;
+        })
       )
     );
 
@@ -26,7 +38,7 @@ export const filterValuesNoAutomap: FullBuiltinSpec['fnValuesNoAutomap'] =
     const filterMap = (await all(
       map(Value.getColumnLike(_column).values(), valueToResultValue)
     )) as boolean[];
-    if (subject instanceof Value.Column) {
+    if (Value.isColumnLike(subject)) {
       return applyFilterMap(subject, filterMap);
     }
     const table = Value.getTableValue(subject);

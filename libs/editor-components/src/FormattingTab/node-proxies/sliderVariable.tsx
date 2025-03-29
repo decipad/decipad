@@ -65,6 +65,14 @@ export const SliderVariableForm: FC<
 
   return (
     <VariableForm editor={editor} proxy={proxy}>
+      <ProxyStringField
+        editor={editor}
+        label="Value"
+        property={properties.value}
+        onChange={actions.setValue}
+        placeholder="Enter value..."
+      />
+
       <InputFieldHorizontalGroup>
         <ProxyStringField
           editor={editor}
@@ -74,6 +82,7 @@ export const SliderVariableForm: FC<
           onChange={actions.setMin}
           normalizeValue={normalizeRationalNumber}
           error={validationErrors.min}
+          placeholder="Enter value..."
         />
 
         <ProxyStringField
@@ -84,6 +93,7 @@ export const SliderVariableForm: FC<
           onChange={actions.setMax}
           normalizeValue={normalizeRationalNumber}
           error={validationErrors.max}
+          placeholder="Enter value..."
         />
 
         <ProxyStringField
@@ -94,6 +104,7 @@ export const SliderVariableForm: FC<
           onChange={actions.setStep}
           normalizeValue={normalizeNonNegativeNumber}
           error={validationErrors.step}
+          placeholder="Enter value..."
         />
       </InputFieldHorizontalGroup>
     </VariableForm>

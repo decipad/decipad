@@ -53,23 +53,18 @@ get /api/ws
 get /api/import/url
 get /api/clear
 any /api/notebook/:action
+any /api/datalakes/*
 
 # AI endpoints
-any /api/ai/generate-sql
-any /api/ai/rewrite-paragraph
-any /api/ai/generate-fetch-js
-any /api/ai/complete-column
-post /api/ai/feedback
-post /api/ai/names/:padid
+GET /api/ai/chat
+ANY /api/ai/chat-stream
+any /api/ai/*
 
 # Feature Feedback
 post /api/feature/feedback
 
 # Image endpoints
-any /api/image/generate
-any /api/image/gif
-any /api/image/stock
-any /api/image/unsplash/tracking
+any /api/image/*
 
 # Server-side rendering
 # get /n/:notebookid
@@ -99,11 +94,6 @@ users
   hide_checklist Boolean
   onboarded Boolean
 
-userprofiles
-  user_id *String
-  github_login String
-  encrypt true
-
 userkeys
   id *String
   user_id String
@@ -123,12 +113,6 @@ connections
   user_id String
   encrypt true
   expires_at TTL
-
-collabs
-  id *String
-  user_id String
-  room String
-  encrypt true
 
 permissions
   id *String
@@ -174,6 +158,12 @@ verificationrequests
 workspaces
   id *String
   name String
+  encrypt true
+
+workspacenumbers
+  id *String
+  name String
+  encoding String
   encrypt true
 
 workspaceroles
@@ -332,12 +322,6 @@ anonusers
   username String
   pad_id String
 
-scenarios
-  id *String
-  scenario_name String
-  pad_id String
-  user_id String
-
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
 # /openai/gpt-4-1106/users
@@ -347,6 +331,12 @@ resourceusages
 
 resourceusagehistory
   id *String
+
+# Composite key: /workspaces/:workspace_id
+datalakes
+  id *String
+  createdAt Number
+  state String
 
 @tables-indexes
 workspacesubscriptions
@@ -369,12 +359,6 @@ connections
   room *String
   name byRoom
 
-collabs
-  room *String
-
-collabs
-  conn *String
-
 invites
   resource_uri *String
   name byResource
@@ -382,6 +366,10 @@ invites
 invites
   user_id *String
   name byUser
+
+workspacenumbers
+  workspace_id *String
+  name byWorkspace
 
 pads
   workspace_id *String
@@ -540,14 +528,6 @@ annotations
   alias_id *String
   name byAliasId
 
-scenarios
-  pad_id *String
-  name byPadId
-
-scenarios
-  pad_id *String
-  scenario_name **String
-  name byPadIdAndName
 resourceusagehistory
   resource_uri *String
   name byResource
@@ -566,16 +546,14 @@ sync-after-connect
 docsyncsnapshots-changes
 chat-agent-message
 
-@search
-availabilityZoneCount 1
-instanceCount 1
-instanceType t3.small.search
-volumeSize 50
+
+@lambda-urls
+any /api/ai/chat-stream
 
 @plugins
 s3
 custom-domain
-nasa-gcn/architect-plugin-search
+lambda-urls
 nasa-gcn/architect-functions-search
 
 @aws

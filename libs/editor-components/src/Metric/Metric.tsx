@@ -6,50 +6,59 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { Metric as UIMetric } from '@decipad/ui';
 import { DraggableBlock } from '../block-management';
-import { useInsideLayoutContext } from '@decipad/react-contexts';
-import { useComputer } from '@decipad/editor-hooks';
-import { useEffect, useState } from 'react';
-import { ResultType } from '@decipad/computer-interfaces';
+import {
+  useEditorStylesContext,
+  useInsideLayoutContext,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { useComputer, useEditElement } from '@decipad/editor-hooks';
 
 export const Metric: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_METRIC);
-  const { id, blockId, comparisonBlockId, color } = element;
-
-  const insideLayout = useInsideLayoutContext();
 
   const computer = useComputer();
-  const mainResult = computer.getBlockIdResult$.use(blockId);
-  const [trendResult, setTrendResult] = useState<ResultType | null>(null);
+  const insideLayout = useInsideLayoutContext();
+  const readOnly = useIsEditorReadOnly();
+  const onEdit = useEditElement(element);
 
-  useEffect(() => {
-    const observable = computer.expressionResultFromText$(
-      `trend([exprRef_${comparisonBlockId}, exprRef_${blockId}])`
-    );
-    const sub = observable.subscribe(setTrendResult);
-    return () => sub.unsubscribe();
-  }, [computer, blockId, comparisonBlockId]);
+  const mainResultId = element.id;
+  const trendResultId = `${element.id}-trend`;
+
+  const mainResult = computer.getBlockIdResult$.use(mainResultId)?.result;
+
+  const trendResult = computer.getBlockIdResult$.use(trendResultId)?.result;
+
+  const { color: defaultColor } = useEditorStylesContext();
+  const { color: elementColor = 'auto' } = element;
+  const { trendColor: elementTrendColor = 'trend' } = element;
+
+  const color = elementColor === 'auto' ? defaultColor : elementColor;
+  const trendColor =
+    elementTrendColor === 'auto' ? defaultColor : elementTrendColor;
+
+  // TODO: conditional result still needs to render the slate children.
 
   return (
-    <div
-      {...attributes}
-      contentEditable={false}
-      id={id}
-      css={{ height: '100%' }}
+    <DraggableBlock
+      blockKind="interactive"
+      element={element}
+      slateAttributes={attributes}
     >
-      <DraggableBlock
-        blockKind="interactive"
-        element={element}
+      <UIMetric
+        readOnly={readOnly}
+        caption={element.caption}
+        mainResult={mainResult ?? undefined}
+        trendResult={trendResult ?? undefined}
+        comparisonDescription={element.comparisonDescription}
+        formatting={element.formatting}
+        color={color as AvailableSwatchColor}
+        trendColor={trendColor as AvailableSwatchColor | 'trend'}
+        maxWidth={!insideLayout}
         fullHeight={insideLayout}
+        onClickEdit={onEdit}
       >
-        <UIMetric
-          mainResult={mainResult}
-          trendResult={trendResult ?? undefined}
-          color={color as AvailableSwatchColor | undefined}
-          fullHeight={insideLayout}
-        >
-          {children}
-        </UIMetric>
-      </DraggableBlock>
-    </div>
+        {children}
+      </UIMetric>
+    </DraggableBlock>
   );
 };

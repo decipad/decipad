@@ -1,30 +1,11 @@
-import type { IntegrationTypes } from '@decipad/editor-types';
-import { ELEMENT_INTEGRATION } from '@decipad/editor-types';
-import { Runner } from '../runners/runner';
+import {
+  IntegrationTypes,
+  ELEMENT_INTEGRATION,
+  ELEMENT_STRUCTURED_VARNAME,
+} from '@decipad/editor-types';
+import { Runner } from '@decipad/notebook-tabs';
+import { nanoid } from 'nanoid';
 
-export function getNotionDbLink(url: string): string | undefined {
-  const parsedUrl = url.match(/notion.so\/.*\?v=/);
-  if (parsedUrl == null || parsedUrl.length !== 1) {
-    return undefined;
-  }
-
-  return parsedUrl[0].slice(
-    'notion.so/'.length,
-    parsedUrl[0].length - '?v='.length
-  );
-}
-
-export function getNotionDataLink(notionDatabaseId: string): string {
-  return `${window.location.origin}/api/externaldatasources/notion/${notionDatabaseId}/data`;
-}
-
-/**
- * Helper function to return the correct new integration,
- * with the correct state.
- *
- * Zustand stores can be accessed outside react so this makes the whole process
- * much nicer.
- */
 export function getNewIntegration(
   varName: string,
   runner: Runner
@@ -32,9 +13,15 @@ export function getNewIntegration(
   return {
     id: runner.id,
     type: ELEMENT_INTEGRATION,
-    children: [{ text: varName }],
+    children: [
+      {
+        type: ELEMENT_STRUCTURED_VARNAME,
+        id: nanoid(),
+        children: [{ text: varName }],
+      },
+    ],
     typeMappings: runner.types,
-    timeOfLastRun: null,
+    timeOfLastRun: IntegrationTypes.NEW_INTEGRATION_TIME_OF_LAST_RUN,
     isFirstRowHeader:
       'isFirstHeaderRow' in runner.options.importer &&
       typeof runner.options.importer.isFirstHeaderRow === 'boolean'

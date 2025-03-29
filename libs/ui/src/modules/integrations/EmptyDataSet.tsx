@@ -9,8 +9,8 @@ export const EmptyDataSet: FC = () => {
       <div>
         <DataSet />
       </div>
-      <p>No selected data sets</p>
-      <p>When you select a dataset or CSV they will show up here</p>
+      <p>No data set to preview</p>
+      <p>Query a data set or upload a CSV</p>
     </EmptyDataSetStyled>
   );
 };
@@ -24,6 +24,7 @@ const EmptyDataSetStyled = styled.div({
 
   justifyContent: 'center',
   alignItems: 'center',
+  textAlign: 'center',
 
   borderRadius: '16px',
   border: `1px solid ${cssVar('borderDefault')}`,
@@ -43,5 +44,6 @@ const EmptyDataSetStyled = styled.div({
 
   'p:last-child': {
     color: cssVar('textSubdued'),
+    padding: '0 10%',
   },
 });

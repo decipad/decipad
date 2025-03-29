@@ -3,6 +3,7 @@ import { ReactNode, type FC } from 'react';
 import {
   CodeResult,
   EmptyDataSet,
+  LoadingFilter,
   LoadingIndicator,
   VariableTypeMenu,
 } from '@decipad/ui';
@@ -18,8 +19,11 @@ import {
   ChangableVariableOptions,
   ConnectionTable,
 } from '../integration/ConnectionTable/ConnectionTable';
-import { useComputer } from '@decipad/editor-hooks';
 import { ConnectionProps } from './types';
+import {
+  UseDelayedResultReturn,
+  useDelayedResult,
+} from '@decipad/editor-hooks';
 
 type ResultPreviewCommonProps = {
   id: string;
@@ -39,6 +43,7 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
   result,
   varNameInput,
 
+  formulaColumns,
   hiddenColumns,
 
   onChangeColumnType,
@@ -55,9 +60,14 @@ const ResultPreviewTable: FC<ConcreteResultPreview & ChangableTableOptions> = ({
         type="allow-changes"
         tableResult={result as Result.Result<'table'>}
         hiddenColumns={hiddenColumns}
+        formulaColumns={formulaColumns}
+        onAddFormula={() => {}}
+        onDeleteFormula={() => {}}
+        onChangeFormulaName={() => {}}
         onChangeColumnType={onChangeColumnType}
         onToggleHideColumn={onToggleHideColumn}
         onChangeColumnName={onChangeColumnName}
+        isReadOnly={false}
       />
     </ResultPreviewTableWrapper>
   );
@@ -104,46 +114,60 @@ const isRectangularTable = (result: Result.Result): boolean => {
   );
 };
 
-export const ResultPreview: FC<
-  ResultPreviewCommonProps & ChangableVariableOptions & ChangableTableOptions
-> = (props) => {
-  const computer = useComputer();
-  const result = computer.getBlockIdResult$.use(props.id);
-
-  if (result?.result == null) {
+const ResultPreviewWithResult: FC<
+  ResultPreviewCommonProps &
+    ChangableVariableOptions &
+    ChangableTableOptions &
+    UseDelayedResultReturn
+> = ({ result, ...props }) => {
+  if (result == null) {
     return null;
   }
 
-  switch (result.result.type.kind) {
+  switch (result.type.kind) {
     case 'pending':
       return <ResultPreviewPending />;
     case 'table':
-      return isRectangularTable(result.result) ? (
-        <ResultPreviewTable {...props} result={result?.result} />
+      return isRectangularTable(result) ? (
+        <ResultPreviewTable {...props} result={result} />
       ) : (
         <>Non rectangular table</>
       );
     default:
-      return <ResultPreviewVariable {...props} result={result?.result} />;
+      return <ResultPreviewVariable {...props} result={result} />;
   }
 };
 
+export const ResultPreview: FC<
+  ResultPreviewCommonProps & ChangableVariableOptions & ChangableTableOptions
+> = (props) => {
+  const resultState = useDelayedResult(props.id);
+
+  return (
+    <LoadingFilter
+      loading={resultState.state === 'loading'}
+      variant="fullWidth"
+    >
+      <ResultPreviewWithResult {...props} {...resultState} />
+    </LoadingFilter>
+  );
+};
+
 export const PortalledPreview: FC<
-  ConnectionProps & { varNameInput: ReactNode }
+  ConnectionProps & { varNameInput?: ReactNode }
 > = ({
   varName,
   id,
+  info,
   runner,
   onRun,
   onChangeColumnName,
   onToggleHideColumn,
+  formulaColumns,
   hiddenColumns,
   varNameInput,
 }) => {
-  const computer = useComputer();
-  const res = computer.getBlockIdResult$.use(id);
-
-  if (res == null || id == null) {
+  if (id == null || info.length === 0) {
     return <EmptyDataSet />;
   }
 
@@ -155,6 +179,7 @@ export const PortalledPreview: FC<
         runner.setColumnType(colName, t);
         onRun();
       }}
+      formulaColumns={formulaColumns}
       hiddenColumns={hiddenColumns}
       onToggleHideColumn={onToggleHideColumn}
       onChangeColumnName={onChangeColumnName}

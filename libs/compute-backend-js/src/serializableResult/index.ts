@@ -1,3 +1,5 @@
+/* eslint-disable no-use-before-define */
+/* eslint-disable no-restricted-imports */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-bitwise */
@@ -21,6 +23,7 @@ const FULL_BYTE = 0xff;
 const FULL_NIBBLE = 0x80;
 
 // Warning: if you want to add values to this, you must update their corresponding values in Rust too!
+// eslint-disable-next-line no-shadow
 enum ResultType {
   Boolean = 0,
   Fraction = 1,
@@ -33,6 +36,7 @@ enum ResultType {
   TypeError = 8,
   Pending = 9,
   BigFraction = 10,
+  // eslint-disable-next-line no-shadow
   Tree = 11,
   Function = 12,
   Undefined = 13,
@@ -452,8 +456,7 @@ export const serializeResultIter = async <T extends Result>(
           rangeResult.value[0] instanceof DeciNumber &&
           rangeResult.value[1] instanceof DeciNumber
         ) {
-          startDeciNumber = rangeResult.value[0];
-          endDeciNumber = rangeResult.value[1];
+          [startDeciNumber, endDeciNumber] = rangeResult.value;
         } else {
           throw new Error('Invalid range value');
         }
@@ -671,16 +674,18 @@ const timeSpecificityToNumber = (specificity: Specificity): number => {
       return 2;
     case 'month':
       return 3;
-    case 'day':
+    case 'week':
       return 4;
-    case 'hour':
+    case 'day':
       return 5;
-    case 'minute':
+    case 'hour':
       return 6;
-    case 'second':
+    case 'minute':
       return 7;
-    case 'millisecond':
+    case 'second':
       return 8;
+    case 'millisecond':
+      return 9;
   }
 };
 
@@ -695,14 +700,16 @@ const numberToTimeSpecificity = (number: number): Specificity => {
     case 3:
       return 'month';
     case 4:
-      return 'day';
+      return 'week';
     case 5:
-      return 'hour';
+      return 'day';
     case 6:
-      return 'minute';
+      return 'hour';
     case 7:
-      return 'second';
+      return 'minute';
     case 8:
+      return 'second';
+    case 9:
       return 'millisecond';
     default:
       throw new Error(`Invalid time specificity number: ${number}`);
@@ -772,7 +779,7 @@ const deserializeResultIter = (
 
     case ResultType.Column: {
       const resultTypeNumber = typeDescription[3];
-      const isCompressed =
+      const isCompressed2 =
         resultTypeNumber !== undefined
           ? decodeNumber(resultTypeNumber)[0]
           : false;
@@ -781,11 +788,14 @@ const deserializeResultIter = (
       const dataTypeLength = length;
 
       let generator: ResultGenerator;
-      if (!isCompressed) {
-        generator = async function* () {
+      if (!isCompressed2) {
+        generator = async function* generateUncompressed(
+          start = 0,
+          end = Infinity
+        ) {
           for (
-            let i = dataTypeOffset;
-            i < dataTypeOffset + dataTypeLength;
+            let i = dataTypeOffset + start;
+            i <= end && i < dataTypeOffset + dataTypeLength;
             i++
           ) {
             yield (deserializeResultIter(data, typeDescription, i) as AnyResult)
@@ -793,10 +803,13 @@ const deserializeResultIter = (
           }
         };
       } else {
-        generator = async function* () {
+        generator = async function* generateCompressed(
+          start = 0,
+          end = Infinity
+        ) {
           const itemCount = Number(typeDescription[4]);
           const itemLength = Number(typeDescription[5]);
-          for (let i = 0; i < itemCount; i++) {
+          for (let i = start; i <= end && i < itemCount; i++) {
             const newOffset = offset + i * itemLength;
             const typeDescriptionSlice = [...typeDescription.slice(3)];
             typeDescriptionSlice[0] &= (BigInt(1) << BigInt(63)) - BigInt(1);
@@ -842,19 +855,18 @@ const deserializeResultIter = (
     }
 
     case ResultType.Range: {
-      deserializeUint8ArrayToBigInt;
       const bigints: bigint[] = [];
 
       let ptr = offset;
       for (let i = 0; i < 4; i++) {
-        const length =
+        const length2 =
           data[ptr] |
           (data[ptr + 1] << 8) |
           (data[ptr + 2] << 16) |
           (data[ptr + 3] << 24);
         ptr += 4;
-        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length));
-        ptr += length;
+        bigints.push(deserializeUint8ArrayToBigInt(data, ptr, length2));
+        ptr += length2;
       }
 
       const start = new DeciNumber({
@@ -988,7 +1000,7 @@ const deserializeResultIter = (
       }
 
       let i = 0;
-      let columns: TreeColumn[] = [];
+      const columns: TreeColumn[] = [];
       const l = Number(columnLength.value.n);
       while (i < l) {
         tdp += 1;
@@ -1003,13 +1015,13 @@ const deserializeResultIter = (
         }
 
         tdp += 1;
-        let aggregation = deserializeResultIter(data, typeDescription, tdp);
-        columns.push({ name: columnName.value, aggregation: aggregation });
+        const aggregation = deserializeResultIter(data, typeDescription, tdp);
+        columns.push({ name: columnName.value, aggregation });
         i += 1;
       }
 
       tdp += 1;
-      let childCountDeciNum = deserializeResultIter(
+      const childCountDeciNum = deserializeResultIter(
         data,
         typeDescription,
         tdp
@@ -1224,10 +1236,27 @@ const deserializeResultIter = (
   }
 };
 
-export const deserializeResult = (val: {
+export interface DeserializeResultArg {
   type: BigUint64Array;
   data: Uint8Array;
-}): Result => {
+}
+
+export const isDeserializeResultArg = (o: unknown): o is DeserializeResultArg =>
+  o != null &&
+  typeof o === 'object' &&
+  'type' in o &&
+  'data' in o &&
+  o.type instanceof BigUint64Array &&
+  o.data instanceof Uint8Array;
+
+export const getDeserializeResultArg = (o: unknown): DeserializeResultArg => {
+  if (!isDeserializeResultArg(o)) {
+    throw new TypeError('Expected deserialize result arg');
+  }
+  return o;
+};
+
+export const deserializeResult = (val: DeserializeResultArg): Result => {
   const typeDescription = Array.from(val.type); // TODO consider passing BigUint64Array directly
   const result = deserializeResultIter(val.data, typeDescription);
   // should never be undefined at the top level
@@ -1236,4 +1265,3 @@ export const deserializeResult = (val: {
   }
   return result;
 };
-

@@ -14,7 +14,9 @@ import { compoundOperators } from './compound-operators';
 import { enrichOperators } from './enrichOperators';
 import { roundOperators } from './round-operators';
 import { dateOperators } from './date-operators';
+import { stringOperators } from './string-operators';
 import * as trendOperators from './trend';
+import { metricOperators } from './metric-operators';
 
 export const operators: { [fname: string]: BuiltinSpec } = enrichOperators({
   ...mathOperators,
@@ -32,4 +34,6 @@ export const operators: { [fname: string]: BuiltinSpec } = enrichOperators({
   ...roundOperators,
   ...dateOperators,
   ...trendOperators,
+  ...stringOperators,
+  ...metricOperators,
 });

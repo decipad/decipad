@@ -5,7 +5,6 @@ import {
 } from '@decipad/editor-hooks';
 import {
   type AnyElement,
-  type AvailableSwatchColor,
   type MyNode,
   type PlateComponent,
   useMyEditorRef,
@@ -14,16 +13,14 @@ import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { exportProgramByVarname } from '@decipad/import';
 import {
   useCurrentWorkspaceStore,
-  useEditorStylesContext,
   useIsEditorReadOnly,
   useNotebookId,
-  useThemeFromStore,
 } from '@decipad/react-contexts';
 import { workspaces } from '@decipad/routing';
 import { type ToastContextType, useToast } from '@decipad/toast';
 import { BackendUrl } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Close, Add, Email, Send } from '../../../icons';
 import { brand200, cssVar, p13Medium } from '../../../primitives';
@@ -35,8 +32,8 @@ import {
   TextAndIconButton,
   Tooltip,
 } from '../../../shared';
-import { swatchesThemed } from '../../../utils';
-import { wrapperStyles } from '../VariableEditor/VariableEditor';
+import { WidgetWrapper } from '../WidgetWrapper/WidgetWrapper';
+import { useSelected } from 'slate-react';
 
 const configContainerStyles = css({
   display: 'grid',
@@ -66,15 +63,9 @@ const Config = ({
   const navigate = useNavigate();
 
   const onNavigateToSecrets = useCallback(() => {
-    setTimeout(() => {
-      navigate(
-        workspaces({}).workspace({ workspaceId }).connections({}).webhooks({})
-          .$,
-        {
-          replace: true,
-        }
-      );
-    }, 0);
+    navigate(
+      workspaces({}).workspace({ workspaceId }).connections({}).webhooks({}).$
+    );
   }, [navigate, workspaceId]);
 
   return (
@@ -128,7 +119,7 @@ const baseFormContainerStyles = css({
 });
 
 const innerFormContainerStyles = {
-  margin: 8,
+  marginLeft: 6,
   display: 'grid',
   gridTemplateColumns: '13px 1fr auto',
   alignItems: 'center',
@@ -189,14 +180,13 @@ const Form = ({
   resetForm: () => void;
   toast: ToastContextType;
 }) => {
-  const { color } = useEditorStylesContext();
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
-  const formContainerStyles = [
-    wrapperStyles({ color: baseSwatches[color as AvailableSwatchColor].rgb }),
+  const formContainerStyles = css([
     baseFormContainerStyles,
     formStatus.status === 'error' && formContainerErrorStyles,
-  ];
+  ]);
+
+  const readOnly = useIsEditorReadOnly();
+  const selected = useSelected();
 
   useEffect(() => {
     if (formStatus.status === 'error') {
@@ -225,34 +215,50 @@ const Form = ({
 
   return (
     <>
-      <form
+      <WidgetWrapper
         css={formContainerStyles}
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit();
-        }}
+        readOnly={readOnly}
+        selected={selected}
+        maxWidth={false}
+        fullHeight={false}
       >
-        <div css={innerFormContainerStyles}>
-          <Email />
-          <InputField
-            type="email"
-            size="small"
-            value={email}
-            placeholder="Email"
-            onChange={setEmail}
-            disabled={formStatus.status === 'loading'}
-          />
+        <form
+          css={formContainerStyles}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          <div css={innerFormContainerStyles}>
+            <div css={iconWrapperStyles}>
+              <Email />
+            </div>
+            <InputField
+              type="email"
+              size="small"
+              value={email}
+              placeholder="Email"
+              onChange={setEmail}
+              disabled={formStatus.status === 'loading'}
+              inputCss={{
+                backgroundColor: 'transparent',
+                ':hover': {
+                  backgroundColor: cssVar('backgroundHeavy'),
+                },
+              }}
+            />
 
-          <TextAndIconButton
-            onClick={onSubmit}
-            text="Submit"
-            iconPosition="left"
-            color={formStatus.status === 'loading' ? 'grey' : 'black'}
-          >
-            {formStatus.status === 'loading' ? <Spinner /> : <Send />}
-          </TextAndIconButton>
-        </div>
-      </form>
+            <TextAndIconButton
+              onClick={onSubmit}
+              text="Submit"
+              iconPosition="left"
+              color={formStatus.status === 'loading' ? 'grey' : 'black'}
+            >
+              {formStatus.status === 'loading' ? <Spinner /> : <Send />}
+            </TextAndIconButton>
+          </div>
+        </form>
+      </WidgetWrapper>
     </>
   );
 };

@@ -5,6 +5,7 @@ export type TrackedIntegrations =
   | 'notion'
   | 'codeconnection'
   | 'mysql'
+  | 'datalake'
   | 'gsheets'
   | 'csv';
 
@@ -37,6 +38,13 @@ type Action =
       props: {
         notebook_id?: string;
         format: 'json' | 'pdf';
+        analytics_source: 'frontend' | 'backend';
+      };
+    }
+  | {
+      action: 'Notebook Created';
+      props: {
+        notebook_id?: string;
         analytics_source: 'frontend' | 'backend';
       };
     }
@@ -202,7 +210,6 @@ type Action =
   | { action: 'notebook duplicated'; props?: undefined }
   | { action: 'notebook shared'; props?: undefined }
   | { action: 'notebook deleted'; props?: undefined }
-  | { action: 'notebook created'; props?: undefined }
   | { action: 'notebook icon changed'; props?: undefined }
   | { action: 'notebook icon color changed'; props?: undefined }
   | { action: 'notebook local changes removed'; props?: undefined }

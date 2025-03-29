@@ -25,6 +25,7 @@ export const OptionsList = <T extends BasicSelector>({
 
   extraOption,
   onSelect,
+  disabled,
 }: UISelectConnectionProps<T>): ReturnType<FC> => {
   const [open, setOpen] = useState(false);
 
@@ -34,6 +35,7 @@ export const OptionsList = <T extends BasicSelector>({
     <MenuList
       root
       dropdown
+      disabled={disabled}
       open={open}
       onChangeOpen={setOpen}
       sideOffset={6}
@@ -78,4 +80,9 @@ const Trigger = styled.div(p14Regular, {
   padding: '8px 12px',
   overflow: 'hidden',
   svg: { width: '16px', height: '16px' },
+  span: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
 });

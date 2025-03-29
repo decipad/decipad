@@ -1,141 +1,126 @@
-/* eslint decipad/css-prop-named-variable: 0 */
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
-import { hideOnPrint, slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
-import { forwardRef, ReactNode } from 'react';
-import { cssVar, p16Regular } from '../../../primitives';
+import { FC, ReactNode, Ref } from 'react';
 import { blockAlignment } from '../../../styles';
+import { ElementAttributes } from '@decipad/editor-types';
+import {
+  DRAGGABLE_BLOCK_DIV,
+  editableEditorBlock,
+  readOnlyEditorBlock,
+} from './block-styling';
+import { useMergedRef } from 'libs/ui/src/hooks';
 
-// Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
-const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;
+export type EditorBlockProps = {
+  blockKind: keyof typeof blockAlignment;
+  children: ReactNode;
+  isHidden?: boolean;
+  fullWidth?: boolean;
+  elementId?: string;
 
-// Here lies the main responsability of this block, to define the edge cases of spacings between
-// different components.
-const spacingStyles = css({
-  paddingTop: defaultVerticalSpacing,
-  // Headings
-  '&[data-type^=heading] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
-  },
-  '&[data-type^=heading] + [data-type=divider] + *': {
-    paddingTop: `calc(${defaultVerticalSpacing} / 2)`,
-  },
+  isReadOnly: boolean;
+  isSelected?: boolean;
 
-  // Paragraphs
-  '&[data-type=paragraph] + [data-type=list]': {
-    paddingTop: `8px`,
-  },
+  'data-testId'?: string;
 
-  // Live integrations
-  '&[data-type=live] + *': {
-    paddingTop: `40px`,
-  },
+  layoutDirection?: 'rows' | 'columns';
+  contentEditable?: boolean;
+  slateAttributes?: ElementAttributes;
 
-  '&[data-type=live]': {
-    paddingTop: `8px`,
-  },
+  blockRef?: Ref<HTMLDivElement>;
+  previewHtmlRef?: Ref<HTMLDivElement>;
 
-  // Lists
-  '&[data-type=list] [data-type=list]': {
-    paddingTop: 0,
-  },
+  AddNewLine: ReactNode;
+  DragHandle: ReactNode;
+  ContextualActions: ReactNode;
+};
 
-  // Code Lines
-  '&[data-type=codeLine] + [data-type=codeLine]': {
-    paddingTop: 0,
-  },
+export const EditorBlock: FC<EditorBlockProps> = ({
+  blockKind,
+  children,
+  isHidden,
+  fullWidth,
+  elementId,
+  'data-testId': dataTestId,
+  layoutDirection,
+  contentEditable,
+  slateAttributes,
+  isReadOnly,
 
-  // Code Lines
-  '&[data-type=structured] + [data-type=structured]': {
-    paddingTop: 0,
-  },
+  isSelected = false,
 
-  // Tables
-  '&[data-type$=Table]': {
-    paddingTop: '40px',
-  },
-  '&[data-type$=Table] + *': {
-    paddingTop: '40px',
-  },
+  blockRef,
+  previewHtmlRef,
 
-  // Layout
+  AddNewLine,
+  DragHandle,
+  ContextualActions,
+}) => {
+  const additionalHtmlProps: { [key: string]: any } = slateAttributes ?? {};
+  if (dataTestId != null) {
+    additionalHtmlProps['data-testid'] = dataTestId;
+  }
 
-  // Remove paddingTop on layout element
-  // '&[data-type$=layout]': {
-  //   paddingTop: 0,
-  // },
+  if (contentEditable != null) {
+    additionalHtmlProps.contentEditable = contentEditable;
+  }
 
-  // Remove paddingTop on children of layout
-  '[data-type$=layout] &': {
-    paddingTop: 0,
-  },
-});
+  if (elementId != null) {
+    additionalHtmlProps['data-element-id'] = elementId;
+  }
 
-const isHiddenStyles = css({
-  display: 'none',
-});
-
-export interface EditorBlockProps {
-  readonly blockKind: keyof typeof blockAlignment;
-  readonly children: ReactNode;
-  readonly isHidden?: boolean;
-  readonly fullWidth?: boolean;
-  readonly fullHeight?: boolean;
-  // This component is one of the main points of contact when integrating between editor and UI. As
-  // such, we'll allow it to receive an arbitrary amount of props in order to facilitate said
-  // integration.
-  readonly [prop: string]: unknown;
-  readonly onAnnotation?: () => void;
-}
-
-const editorBlockOffset = 30;
-const fullWidthPadding = 60;
-
-// editorBlockOffset contributes additional padding on the right
-const fullWidthPaddingLeft = fullWidthPadding;
-const fullWidthPaddingRight = fullWidthPadding - editorBlockOffset;
-
-const fullWidthStyles = css({
-  transform: `translateX(min(
-    ${fullWidthPaddingLeft}px -
-    (
-      ${cssVar('editorWidth')} -
-      ${slimBlockWidth}px
-    ) / 2,
-    0px
-  ))`,
-  minWidth: `calc(
-    ${cssVar('editorWidth')} -
-    ${fullWidthPaddingLeft + fullWidthPaddingRight}px
-  )`,
-});
-
-export const EditorBlock: React.FC<EditorBlockProps> = forwardRef<
-  HTMLDivElement,
-  EditorBlockProps
->(({ blockKind, children, isHidden, fullWidth, fullHeight, ...props }, ref) => {
-  const readOnly = useIsEditorReadOnly();
-
-  return (
-    <div
-      {...props}
-      css={[
-        readOnly && isHidden && isHiddenStyles,
-        isHidden && hideOnPrint,
-        {
-          position: 'relative',
-          marginLeft: -editorBlockOffset,
-          paddingLeft: editorBlockOffset,
-          transition: 'all 0.2s ease-out',
-        },
-        spacingStyles,
-        fullWidth && fullWidthStyles,
-        fullHeight && { height: '100%' },
-      ]}
-      data-type={blockKind}
-      ref={ref}
-    >
-      {children}
-    </div>
+  const mergedRef = useMergedRef(
+    previewHtmlRef,
+    blockRef ?? slateAttributes?.ref
   );
-});
+
+  if (isReadOnly && isHidden) {
+    return null;
+  }
+
+  if (!isReadOnly) {
+    return (
+      <div
+        {...additionalHtmlProps}
+        data-readonly={isReadOnly}
+        data-hidden={isHidden}
+        data-fullwidth={fullWidth}
+        data-type={blockKind}
+        data-layout={layoutDirection}
+        data-selected={isSelected}
+        css={editableEditorBlock}
+        ref={mergedRef}
+        id={elementId}
+      >
+        {AddNewLine}
+        {DragHandle}
+        <div
+          className={DRAGGABLE_BLOCK_DIV}
+          data-draggable-inside
+          data-testid="draggable-block-div"
+        >
+          {children}
+        </div>
+        {ContextualActions}
+      </div>
+    );
+  } else {
+    return (
+      <div
+        {...additionalHtmlProps}
+        data-readonly={isReadOnly}
+        data-hidden={isHidden}
+        data-fullwidth={fullWidth}
+        data-type={blockKind}
+        data-layout={layoutDirection}
+        css={readOnlyEditorBlock}
+        ref={mergedRef}
+      >
+        <div
+          className={DRAGGABLE_BLOCK_DIV}
+          data-draggable-inside
+          data-testid="draggable-block-div"
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+};

@@ -42,6 +42,7 @@ export type IdentifiedError =
       errorKind: 'dependency-cycle';
       source?: undefined;
       error?: undefined;
+      explanation: string[];
     });
 
 /** Contains the result */
@@ -161,6 +162,7 @@ export type ResultType = Result.Result<
   | 'materialized-table'
   | 'tree'
   | 'trend'
+  | 'metric'
   | 'row'
   | 'date'
   | 'range'

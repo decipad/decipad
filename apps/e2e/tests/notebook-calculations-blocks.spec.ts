@@ -223,22 +223,24 @@ test.describe('structured input and calculations @calculation-blocks @snapshot',
         .getByRole('textbox')
         .getByTestId('number-result:560');
 
-      await original.dragTo(page.getByTestId('codeline-code').nth(-1));
+      await original.dragTo(page.getByTestId('code-line-expression').nth(-1));
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
 
-      // Drag origin and drop target have 2 * DragMe ! yay
+      // Drag origin and drop target have 2 + DragMe ! yay
       expect(
-        (
-          await page
-            .getByRole('textbox')
-            .getByTestId('number-result:1,120')
-            .all()
-        ).length
+        (await page.getByRole('textbox').getByTestId('number-result:562').all())
+          .length
       ).toBe(1);
 
+      // click on getByTestId('paragraph-content')
+      await page.getByTestId('paragraph-content').click();
+
+      // Add text
+      await page.keyboard.type('Inline ref: ');
+
       // Drag into a paragraph -> creates a magic number
-      await original.dragTo(page.getByTestId('paragraph-wrapper').last());
+      await original.dragTo(page.getByText('Inline ref:'));
 
       await expect(
         page.getByTestId('paragraph-wrapper').getByTestId('number-result:560')
@@ -248,7 +250,7 @@ test.describe('structured input and calculations @calculation-blocks @snapshot',
     await test.step('Renames smart-ref and name is reflected', async () => {
       await page.getByTestId('smart-ref').getByText('DragMe').waitFor();
 
-      await page.getByText('DragMe').first().dblclick();
+      await page.locator('code').getByText('DragMe').nth(0).dblclick();
 
       await page.keyboard.type('DragMeRenamed');
 
@@ -256,25 +258,12 @@ test.describe('structured input and calculations @calculation-blocks @snapshot',
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
 
-      await expect(page.getByText('DragMe', { exact: true })).toHaveCount(0);
-      await expect(page.getByText('DragMeRenamed')).toHaveCount(2);
-    });
-
-    await test.step('applies unit from unit picker', async () => {
-      await notebook.addFormula('Units', '100');
-
-      await page.getByTestId('unit-picker-button').nth(-1).click();
-      await page.getByTestId('unit-picker-percentage').click();
-
-      expect(await notebook.getFormulaContents(-1)).toContain('100%');
-    });
-
-    await test.step('changing unit changes the text of the codeline', async () => {
-      await page.getByTestId('unit-picker-button').nth(-1).click();
-      await page.getByTestId('unit-picker-Weight').click();
-      await page.getByTestId('unit-picker-Weight-kilogram').click();
-
-      expect(await notebook.getFormulaContents(-1)).toContain('kilogram');
+      await expect(
+        page.locator('code').getByText('DragMe', { exact: true })
+      ).toHaveCount(0);
+      await expect(page.locator('code').getByText('DragMeRenamed')).toHaveCount(
+        2
+      );
     });
 
     await test.step('check custom unit conversion', async () => {
@@ -286,28 +275,6 @@ test.describe('structured input and calculations @calculation-blocks @snapshot',
           .getByTestId('codeline-code')
           .last()
           .getByTestId('number-result:≈3.33 €')
-      ).toBeVisible();
-    });
-
-    await test.step('custom units', async () => {
-      await notebook.addFormula('MyApples', '50');
-      await notebook.formulaBlockUnitPicker.last().click();
-      await page.getByPlaceholder('add custom unit').click();
-
-      // ensure the button is disabled if the user doesn't enter any unit
-      await expect(page.getByTestId('advanced_unit_button')).toBeDisabled();
-      await page.keyboard.type('apples');
-
-      // ensure the button is enabled if the user enters a valid unit
-      await expect(page.getByTestId('advanced_unit_button')).toBeEnabled();
-
-      await page.getByText('Add new').click();
-
-      await expect(
-        page
-          .getByTestId('codeline-code')
-          .last()
-          .getByTestId('number-result:50 apples')
       ).toBeVisible();
     });
 

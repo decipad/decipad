@@ -6,11 +6,14 @@ import {
   ELEMENT_DATA_TAB_CHILDREN,
   ELEMENT_H1,
   ELEMENT_H2,
+  ELEMENT_LAYOUT,
   ELEMENT_PARAGRAPH,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  LayoutElement,
   MyValue,
+  ParagraphElement,
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
@@ -19,7 +22,7 @@ import { nanoid } from 'nanoid';
 import { IsTab } from './utils';
 import { createTrailingParagraphPlugin } from './testPlugins';
 import { DATA_TAB_INDEX, FIRST_TAB_INDEX, TITLE_INDEX } from './constants';
-import { controllerActionsFactory } from './actions';
+import { onMoveToTab } from './actions';
 
 describe.sequential('EditorController', () => {
   vi.mock('nanoid', () => {
@@ -1428,10 +1431,12 @@ describe.sequential('EditorController', () => {
           type: ELEMENT_DATA_TAB_CHILDREN,
           children: [
             {
+              id: 'calc-name-1',
               type: ELEMENT_STRUCTURED_VARNAME,
               children: [{ text: 'My Var Name' }],
             },
             {
+              id: 'calc-code-1',
               type: ELEMENT_CODE_LINE_V2_CODE,
               children: [{ text: '5' }],
             },
@@ -1591,12 +1596,10 @@ describe('Actions', () => {
     });
   });
 
-  it('can move blocks between tabs even if a sub editor normalizes as a side effect', () => {
+  it('can move blocks between tabs even if a sub editor normalizes as a side effect (last element is empty paragraph)', () => {
     controller = new EditorController('id', [createTrailingParagraphPlugin()]);
     controller.forceNormalize();
     controller.insertTab('tab-2');
-
-    const actions = controllerActionsFactory(controller);
 
     expect(controller.children).toHaveLength(4);
     expect(controller.children[FIRST_TAB_INDEX].children).toHaveLength(1);
@@ -1612,10 +1615,15 @@ describe('Actions', () => {
       },
     });
 
-    actions.onMoveToTab('h2', 'tab-2');
+    onMoveToTab(controller, 'h2', 'tab-2');
 
     expect(controller.children[FIRST_TAB_INDEX].children).toHaveLength(1);
-    expect(controller.children[FIRST_TAB_INDEX + 1].children).toHaveLength(3);
+
+    // We expect 2 instead of 3 because:
+    // - The only element before the move is an empty parapraph.
+    // - Therefore, we move it into the empty paragraph's position
+    // - Instead of below it, as this is more expected behavior.
+    expect(controller.children[FIRST_TAB_INDEX + 1].children).toHaveLength(2);
     expect(controller.children[FIRST_TAB_INDEX + 1].children).toContainEqual({
       children: [
         {
@@ -1625,5 +1633,73 @@ describe('Actions', () => {
       id: 'h2',
       type: 'h2',
     });
+  });
+});
+
+describe('findNodeEntry', () => {
+  let controller = new EditorController('id', []);
+  beforeEach(() => {
+    controller = new EditorController('id', []);
+    controller.forceNormalize();
+  });
+
+  it('returns undefined when it cannot find the node', () => {
+    expect(controller.findNodeEntryById('wrong')).toBeUndefined();
+  });
+
+  it('returns the correct entry for an element', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'my-id',
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: 'some-text' }],
+      } satisfies ParagraphElement,
+    });
+
+    expect(controller.findNodeEntryById('my-id')).toMatchObject([
+      {
+        children: [
+          {
+            text: 'some-text',
+          },
+        ],
+        id: 'my-id',
+        type: 'p',
+      },
+      [2, 0],
+    ]);
+  });
+
+  it('returns the correct entry inside ELEMENT_LAYOUT', () => {
+    controller.apply({
+      type: 'insert_node',
+      path: [FIRST_TAB_INDEX, 0],
+      node: {
+        id: 'my-id',
+        type: ELEMENT_LAYOUT,
+        children: [
+          {
+            id: 'my-id2',
+            type: ELEMENT_PARAGRAPH,
+            children: [{ text: 'some-text' }],
+          } satisfies ParagraphElement,
+        ],
+      } satisfies LayoutElement,
+    });
+
+    expect(controller.findNodeEntryById('my-id2')).toMatchObject([
+      {
+        children: [
+          {
+            text: 'some-text',
+          },
+        ],
+        id: 'my-id2',
+        type: 'p',
+      },
+      [2, 0, 0],
+    ]);
   });
 });

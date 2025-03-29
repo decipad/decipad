@@ -14,8 +14,8 @@ import { useNotebookRoute } from '@decipad/routing';
 import { ConnectionProps, IntegrationProps } from '../connections';
 import { useNotebookWithIdState } from '@decipad/notebook-state';
 import omit from 'lodash/omit';
-import { useClientEvents } from '@decipad/client-events';
-import { Runner } from '../runners';
+import { Runner } from '@decipad/notebook-tabs';
+import { analytics } from '@decipad/client-events';
 
 /**
  * Returns the attachment ID from a file handle
@@ -87,7 +87,6 @@ export const useCreateIntegration = (
   props: IntegrationProps
 ): ((state: ConnectionProps) => void) => {
   const setSidebar = useNotebookMetaData((s) => s.setSidebar);
-  const track = useClientEvents();
 
   const editor = useActiveEditor();
   assert(editor != null, 'editor cannot be null when creating an integration');
@@ -129,12 +128,14 @@ export const useCreateIntegration = (
         properties: childlessNode,
         newProperties: {
           ...childlessNode,
+          integrationType: runner.intoIntegrationType(),
           isFirstRowHeader:
             'isFirstHeaderRow' in runner.options.importer &&
             typeof runner.options.importer.isFirstHeaderRow === 'boolean'
               ? runner.options.importer.isFirstHeaderRow
               : false,
           typeMappings: runner.types,
+          timeOfLastRun: null,
         } satisfies Omit<IntegrationTypes.IntegrationBlock, 'children'>,
       });
     },
@@ -166,18 +167,17 @@ export const useCreateIntegration = (
       }
 
       onCreateIntegration();
-      track({
-        segmentEvent: {
-          type: 'action',
-          action: 'Notebook Integration Created',
-          props: {
-            integration_type: state.connectionType as any,
-            analytics_source: 'frontend',
-          },
+
+      analytics.track({
+        type: 'action',
+        action: 'Notebook Integration Created',
+        props: {
+          integration_type: state.connectionType as any,
+          analytics_source: 'frontend',
         },
       });
     },
-    [editor, onBeforeCreateIntegration, runner, setSidebar, track]
+    [editor, onBeforeCreateIntegration, runner, setSidebar]
   );
 
   return props.type === 'create'

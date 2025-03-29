@@ -61,15 +61,16 @@ export type MyGenericEditor<TV extends Value> = PlateEditor<TV> & {
   previewRef?: RefObject<HTMLDivElement>;
 } & UndoEditor;
 
+export type RootEditor = MyGenericEditor<NotebookValue>;
+
 export type MyEditor = MyGenericEditor<MyValue>;
 export type MyTabEditor = MyEditor & {
   tabName: string;
   icon?: UserIconKey;
   isHidden?: boolean;
+  rootEditor: RootEditor;
 };
 export type MyReactEditor = TReactEditor<MyValue>;
-
-export type RootEditor = MyGenericEditor<NotebookValue>;
 
 export type MinimalRootEditor = Pick<
   TEditor<NotebookValue>,
@@ -100,6 +101,14 @@ interface WithTabs {
 
   isMoving: boolean;
   whileMoving: (callback: () => void) => void;
+}
+
+interface WithFilters {
+  insertFilter: (filter: {
+    filterName: string;
+    column: string;
+    value: string;
+  }) => string;
 }
 
 export interface ObservableRootEditorNewTabEvent {
@@ -149,8 +158,12 @@ export type MinimalRootEditorWithEventsAndTabs =
 export type MinimalRootEditorWithEventsAndTabsAndUndo =
   MinimalRootEditorWithEventsAndTabs & WithUndo;
 
-export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor =
-  MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor;
+export type MinimalRootEditorWithEventsAndTabsAndUndoAndFilters =
+  MinimalRootEditorWithEventsAndTabsAndUndo & WithFilters;
+
+export type MinimalRootEditorWithEventsAndTabsAndUndoAndFiltersAndTitleEditor =
+  MinimalRootEditorWithEventsAndTabsAndUndoAndFilters & WithTitleEditor;
+
 /**
  * Element
  */

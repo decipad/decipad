@@ -11,8 +11,6 @@ import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { TabEditorComponent } from '@decipad/editor';
-import { useNotebookRoute } from '@decipad/routing';
-import { OutsideTabHiddenLanguageElements } from './OutsideTabHiddenLanguageElements';
 import { useEditorEvents } from './useEditorEvents';
 
 type NotebookLoaderProps = Omit<
@@ -131,8 +129,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     throw lastValueFrom(computer.results);
   }
 
-  const { tabId } = useNotebookRoute();
-
   if (editor) {
     return (
       <Suspense fallback={<EditorPlaceholder />}>
@@ -146,9 +142,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             loaded={loaded}
             controller={readOrSuspendEditor.read()}
             readOnly={readOnly}
-          >
-            <OutsideTabHiddenLanguageElements editor={editor} tabId={tabId} />
-          </TabEditorComponent>
+          ></TabEditorComponent>
         </div>
       </Suspense>
     );

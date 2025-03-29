@@ -86,7 +86,7 @@ We have some Rust code, which needs to be compiled to WASM, this uses two tools.
 
 Here is how to install both of them:
 
-```
+```sh
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs/ | sh
 
 curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
@@ -96,6 +96,18 @@ This should work, but here is the website for both of these tools, in case you n
 
 1. https://www.rust-lang.org/tools/install
 2. https://rustwasm.github.io/wasm-pack/installer/
+
+If there are some errors with missing wasm installation run:
+
+```sh
+cargo install wasm-pack
+```
+
+then:
+
+```sh
+yarn build:wasm
+```
 
 ### (Optional) Git hooks
 
@@ -217,6 +229,16 @@ You will see a message like this:
 
 2. Then re-run the deployment github action.
 
+## Persisting the database
+
+To persist the database, you need to set the `ARC_DB_PATH` environment variable to a path where the database can be persisted.
+
+```bash
+export ARC_DB_PATH=/tmp/decipad-db
+```
+
+If you run the sandbox like this, the database will be persisted in the `/tmp/decipad-db` directory. You can remove the database data between server runs by running `rm -rf /tmp/decipad-db`.
+
 ## Private deploys and fast client updates
 
 You can deploy your own private instance by following these instructions:
@@ -329,6 +351,10 @@ Once added, to build the icons into React components, run `nx run ui:build-icons
 
 ![Software Architecture](docs/software_architecture.png)
 
+## Data Lake
+
+Check out the [Data Lake](docs/DATALAKE.md) documentation for more information on how the data lake works and how to set up a Decipad development environment with it.
+
 ## Further resources
 
 - [Development cycle](docs/DEVELOPMENT.md)
@@ -345,6 +371,7 @@ There is also documentation available for larger areas of the codebase that span
 - [Backend](docs/BACKEND.md)
 - [Auth](docs/AUTH.md)
 - [Sync](docs/SYNC.md)
+- [Data Lake](docs/DATALAKE.md)
 
 # Feature flags
 
@@ -367,3 +394,4 @@ yarn build:backend:ssr
 ```bash
 yarn serve:all:ssr
 ```
+

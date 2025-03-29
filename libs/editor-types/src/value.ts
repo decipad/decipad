@@ -2,6 +2,7 @@ import type {
   Constant,
   SerializedType,
   SerializedTypes,
+  Time,
   Unit,
 } from '@decipad/language-interfaces';
 import type { TElement } from '@udecode/plate-common';
@@ -20,6 +21,11 @@ import type {
   DataViewHeaderRowElement,
   DataViewNameElement,
 } from './data-view';
+import type {
+  TimeSeriesElement,
+  TimeSeriesHeader,
+  TimeSeriesHeaderRowElement,
+} from './time-series';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_INPUT,
@@ -70,6 +76,7 @@ import {
   ELEMENT_UL,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_DATA_VIEW,
+  ELEMENT_TIME_SERIES,
   ELEMENT_DISPLAY,
   ELEMENT_DRAW,
   ELEMENT_IFRAME,
@@ -82,6 +89,7 @@ import {
   ELEMENT_LAYOUT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_METRIC,
+  ELEMENT_DATA_TAB_WORKSPACE_RESULT,
 } from './element-kinds';
 import { UNCOLUMNABLE_KINDS } from './uncolumnable-kinds';
 import {
@@ -92,10 +100,34 @@ import {
   PlotBarVariant,
   PlotLineVariant,
   PlotOrientation,
+  PlotSize,
 } from './plot-kinds';
 import { UserIconKey } from './icons';
 import { IntegrationBlock } from './integrations';
-import { ElementKind, markKinds } from '.';
+import { AvailableSwatchColor, ElementKind, markKinds } from '.';
+import DeciNumber from '@decipad/number';
+
+export type Filter = {
+  id: string;
+  filterName: string;
+  columnId: string;
+} & (
+  | {
+      type: 'string';
+      value: string;
+    }
+  | {
+      type: 'number';
+      value: DeciNumber;
+    }
+  | {
+      type: 'date';
+      value: {
+        time: number;
+        specificity: Time.Specificity;
+      };
+    }
+);
 
 export type SeriesType = 'date' | 'number';
 
@@ -160,6 +192,7 @@ export interface TableData {
 export interface TableColumnFormulaElement extends BaseElement {
   type: typeof ELEMENT_TABLE_COLUMN_FORMULA;
   columnId: string;
+  varName?: string;
   children: (PlainText | SmartRefElement)[];
 }
 
@@ -207,6 +240,7 @@ export interface TableElement extends BaseElement {
   isCollapsed?: boolean;
   hideFormulas?: boolean;
   hideCellFormulas?: boolean;
+  filters?: Filter[];
 }
 
 // legacy
@@ -230,7 +264,8 @@ export type ImportElementSource =
   | 'mssql'
   | 'mariadb'
   | 'notion'
-  | 'bigquery';
+  | 'bigquery'
+  | 'datalake';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -247,6 +282,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mariadb: 'MariaDB',
   notion: 'Notion',
   bigquery: 'BigQuery',
+  datalake: 'Data Lake',
 };
 
 export interface ImportElement extends BaseElement {
@@ -311,6 +347,7 @@ export interface BasePlotProps {
   readonly grid: boolean;
   readonly startFromZero: boolean;
   readonly mirrorYAxis: boolean;
+  readonly size?: PlotSize;
   readonly flipTable: boolean;
   readonly groupByX: boolean;
   readonly showDataLabel: boolean;
@@ -369,9 +406,17 @@ export interface DisplayElement extends BaseElement {
 export interface MetricElement extends BaseElement {
   type: typeof ELEMENT_METRIC;
   children: [EmptyText];
+  caption: string;
   blockId: string;
+  aggregation?: string;
   comparisonBlockId: string;
-  color?: string;
+  comparisonAggregation?: string;
+  comparisonDescription: string;
+  formatting?: NumberFormatting;
+  color?: AvailableSwatchColor | 'auto';
+  trendColor?: AvailableSwatchColor | 'auto' | 'trend';
+  migratedFromDisplayElement?: DisplayElement;
+  description?: string;
 }
 
 /**
@@ -509,7 +554,8 @@ export interface DrawElement extends BaseElement {
 
 export interface BaseElement extends TElement {
   type: ElementKind;
-  id?: string;
+  id: string;
+
   isHidden?: boolean;
   endpointUrlSecretName?: string;
 }
@@ -550,14 +596,17 @@ export interface DividerElement extends BaseElement {
 
 // Media Blocks
 export interface ImageElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IMAGE;
   children: [EmptyText];
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_MEDIA_EMBED;
   children: [EmptyText];
 }
 export interface IframeEmbedElement extends TImageElement, BaseElement {
+  id: string;
   type: typeof ELEMENT_IFRAME;
   url: string;
   children: [EmptyText];
@@ -572,6 +621,7 @@ export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
+  filters?: Filter[];
 }
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;
@@ -722,6 +772,9 @@ export type BlockElement =
   | DataViewElement
   | DataViewHeaderRowElement
   | DataViewHeader
+  | TimeSeriesElement
+  | TimeSeriesHeaderRowElement
+  | TimeSeriesHeader
   | DropdownElement
   | StructuredInputElement
   | StructuredInputElementChildren
@@ -759,7 +812,14 @@ export interface DataTabChildrenElement extends BaseElement {
 export interface DataTabElement extends BaseElement {
   type: typeof ELEMENT_DATA_TAB;
   id: string;
-  children: Array<DataTabChildrenElement>;
+  children: DataTabValue;
+}
+
+export interface DataTabWorkspaceResultElement extends BaseElement {
+  type: typeof ELEMENT_DATA_TAB_WORKSPACE_RESULT;
+  id: string;
+  workspaceResultId: string;
+  children: [{ text: string }];
 }
 
 export type TopLevelValue =
@@ -784,9 +844,14 @@ export type TopLevelValue =
   | LayoutElement
   | InteractiveElement
   | DataViewElement
+  | TimeSeriesElement
   | IframeEmbedElement
   | SubmitForm
   | IntegrationBlock;
+
+export const TITLE_INDEX = 0;
+export const DATA_TAB_INDEX = 1;
+export const FIRST_TAB_INDEX = 2;
 
 export type NotebookValue = [
   TitleElement,
@@ -794,7 +859,9 @@ export type NotebookValue = [
   ...Array<TabElement>
 ];
 
-export type DataTabValue = Array<DataTabChildrenElement>;
+export type DataTabValue = Array<
+  DataTabChildrenElement | DataTabWorkspaceResultElement
+>;
 
 export type TitleValue = [TitleElement];
 
@@ -818,12 +885,20 @@ export type AnyElement =
   | TabElement
   | DataTabElement
   | DataTabChildrenElement
+  | DataTabWorkspaceResultElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
   | StructuredVarnameElement
   | DataViewCaptionElement
-  | DataViewNameElement;
+  | DataViewNameElement
+  | TimeSeriesHeader
+  | TimeSeriesHeaderRowElement;
+
+export type FilterableElement =
+  | TableElement
+  | IntegrationBlock
+  | CodeLineV2Element;
 
 export const topLevelBlockKinds: string[] = [
   ELEMENT_H1,
@@ -843,6 +918,7 @@ export const topLevelBlockKinds: string[] = [
   DEPRECATED_ELEMENT_TABLE_INPUT,
   ELEMENT_TABLE,
   ELEMENT_DATA_VIEW,
+  ELEMENT_TIME_SERIES,
   ELEMENT_PLOT,
   ELEMENT_LAYOUT,
   ELEMENT_VARIABLE_DEF,

@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ReactEditor } from 'slate-react';
 import { Subject } from 'rxjs';
 import { Plate, PlateContent } from '@udecode/plate-common';
@@ -10,8 +10,6 @@ import {
 } from '@decipad/react-contexts';
 import type { MyValue } from '@decipad/editor-types';
 import { createMyPlateEditor } from '@decipad/editor-types';
-import { BlockLengthSynchronizationProvider } from '@decipad/editor-components';
-import { ClientEventsContext } from '@decipad/client-events';
 import { plugins } from '@decipad/editor-config';
 import { Tooltip } from './components';
 import { embedNotebook } from './exampleNotebooks';
@@ -20,7 +18,6 @@ import { useComputer } from '@decipad/editor-hooks';
 
 export const NoDocSyncEmbedInternal: FC = () => {
   const computer = useComputer();
-  const events = useContext(ClientEventsContext);
 
   const interactions = useEditorUserInteractionsContext();
 
@@ -30,10 +27,9 @@ export const NoDocSyncEmbedInternal: FC = () => {
     () =>
       plugins({
         computer,
-        events,
         interactions,
       }),
-    [computer, events, interactions]
+    [computer, interactions]
   );
 
   const [editor] = useState(() =>
@@ -54,17 +50,15 @@ export const NoDocSyncEmbedInternal: FC = () => {
     <EditorReadOnlyContext.Provider value={{ readOnly: true, lockWriting }}>
       <LoadingFilter loading={isWritingLocked}>
         <EditorLayout ref={containerRef}>
-          <BlockLengthSynchronizationProvider editor={editor}>
-            <Plate<MyValue>
-              editor={editor}
-              onChange={onChange}
-              initialValue={embedNotebook()}
-              readOnly={true}
-            >
-              <PlateContent />
-              <Tooltip />
-            </Plate>
-          </BlockLengthSynchronizationProvider>
+          <Plate<MyValue>
+            editor={editor}
+            onChange={onChange}
+            initialValue={embedNotebook()}
+            readOnly={true}
+          >
+            <PlateContent />
+            <Tooltip />
+          </Plate>
         </EditorLayout>
       </LoadingFilter>
     </EditorReadOnlyContext.Provider>

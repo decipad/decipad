@@ -1,10 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Add } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
-import { table } from '../../../styles';
+import {
+  smartRowHorizontalPadding,
+  tdHorizontalPadding,
+} from 'libs/ui/src/styles/table';
 
 const buttonStyles = css(p13Medium, {
   cursor: 'pointer',
@@ -12,15 +14,15 @@ const buttonStyles = css(p13Medium, {
   alignItems: 'center',
   gap: '6px',
   width: 'auto',
-  padding: `6px ${table.tdHorizontalPadding}px`,
-  marginTop: `${table.smartRowHorizontalPadding}px`,
+  padding: `6px ${tdHorizontalPadding}px`,
+  marginTop: `${smartRowHorizontalPadding}px`,
   borderRadius: '6px',
 
   backgroundColor: cssVar('backgroundDefault'),
 });
 
-const hiddenStyles = css({
-  visibility: 'hidden',
+const heightStyles = css({
+  height: '36px',
 });
 
 const iconWrapperStyles = css({
@@ -28,21 +30,19 @@ const iconWrapperStyles = css({
   width: '16px',
 });
 
-export interface AddTableRowButtonProps {
-  readonly onAddRow?: () => void;
-  readonly mouseOver?: boolean;
-}
+export type AddTableRowButtonProps = {
+  onAddRow: () => void;
+};
 
 export const AddTableRowButton = ({
-  onAddRow = noop,
-  mouseOver = false,
+  onAddRow,
 }: AddTableRowButtonProps): ReturnType<FC> => {
   return (
     <>
       <th></th>
-      <th key="firstcol" css={css({ height: '36px' })}>
+      <th key="firstcol" css={heightStyles}>
         <button
-          css={[buttonStyles, !mouseOver && hiddenStyles]}
+          css={buttonStyles}
           onClick={onAddRow}
           data-testid="editor-table-add-row"
         >
