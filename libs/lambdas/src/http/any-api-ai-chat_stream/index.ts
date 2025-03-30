@@ -2,6 +2,7 @@
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
 import { CoreMessage, streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
+import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { getDefined } from '@decipad/utils';
 import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, boomify, notFound } from '@hapi/boom';
@@ -14,6 +15,13 @@ const providers = {
       apiKey: getDefined(
         process.env.OPENAI_API_KEY,
         'OPENAI_API_KEY is not defined'
+      ),
+    }),
+  deepinfra: () =>
+    createDeepInfra({
+      apiKey: getDefined(
+        process.env.DEEPINFRA_API_KEY,
+        'DEEPINFRA_API_KEY is not defined'
       ),
     }),
 };
