@@ -33,8 +33,9 @@ const providers = {
             getDefined(
               process.env.GOOGLE_VERTEX_API_KEY,
               'GOOGLE_VERTEX_API_KEY is not defined'
-            )
-          ).toString('base64')
+            ),
+            'base64'
+          ).toString('utf-8')
         ),
       },
     }),
