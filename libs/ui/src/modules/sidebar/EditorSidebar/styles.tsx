@@ -14,7 +14,7 @@ export const sidebarWrapperStyles = css(
   {
     position: 'relative',
     overflowX: 'hidden',
-    width: '320px',
+    width: '420px',
     height: '100%',
     display: 'flex',
     flexDirection: 'column',

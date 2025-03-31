@@ -28,7 +28,14 @@ const Notebooks: React.FC = () => {
       >
         <Route index element={<NotebookEditor />} />
         <Route path="data-tab">
-          <Route path=":integration" element={<IntegrationRoute />} />
+          <Route
+            path=":integration"
+            element={
+              <DataMode>
+                <IntegrationRoute />
+              </DataMode>
+            }
+          />
           <Route
             path=""
             element={

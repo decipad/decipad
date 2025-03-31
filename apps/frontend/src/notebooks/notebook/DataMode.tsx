@@ -21,7 +21,6 @@ import {
   cssVar,
   EditorBlock,
   InputField,
-  IntegrationBlock,
 } from '@decipad/ui';
 import {
   createPlateEditor,
@@ -32,7 +31,7 @@ import {
 } from '@udecode/plate-common';
 import { dataTabIntegration } from 'libs/routing/src/notebooks';
 import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useNotebookRoute } from '@decipad/routing';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
@@ -55,8 +54,10 @@ import {
   createSmartRefPlugin,
 } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer-interfaces';
-import { DataItem } from 'libs/ui/src/ui/data-item';
+import { DataItem, DataItemColumn } from 'libs/ui/src/ui/data-item';
 import { LineChart } from 'libs/ui/src/icons';
+import { getIconComponentForType } from 'libs/ui/src/utils/icons';
+import { GlobalFilters } from '@decipad/editor';
 
 type FormulaEditorProps = {
   isEditing?: boolean;
@@ -160,26 +161,46 @@ export const IntegrationRoute: FC = () => {
   );
 };
 
-const Integration: FC<{ integration: IntegrationTypes.IntegrationBlock }> = ({
-  integration,
-}) => {
+const Integration: FC<
+  { integration: IntegrationTypes.IntegrationBlock } & {
+    actions?: ReactNode;
+  }
+> = ({ integration, actions }) => {
   const computer = useComputer();
 
   const [varName] = integration.children;
   const result = computer.getBlockIdResult$.use(integration.id)?.result;
 
+  const columnTypes =
+    result?.type.kind === 'table' ? result.type.columnTypes : [];
+
+  const Icon = getIconComponentForType(result?.type.kind);
+
   return (
     <>
-      <IntegrationBlock
-        formulas={null}
-        meta={[]}
-        text="Something"
-        result={result}
-        resultPreview={null}
-        buttons={[]}
-      >
-        {''}
-      </IntegrationBlock>
+      <DataItem
+        className="w-full"
+        title={getNodeString(varName)}
+        description={''}
+        icon={<Icon width={16} height={16} />}
+        columns={
+          result?.type.kind === 'table' ? (
+            result?.type.columnNames.map((columnName, index) => (
+              <DataItemColumn key={columnName} type={columnTypes[index].kind}>
+                {columnName}
+              </DataItemColumn>
+            ))
+          ) : (
+            <DataItemColumn
+              key={result?.type.kind}
+              type={result?.type.kind || 'anything'}
+            >
+              {result?.type.kind}
+            </DataItemColumn>
+          )
+        }
+        actions={actions}
+      />
     </>
   );
 };
@@ -245,13 +266,25 @@ export const DataModeIntegrationList: FC = () => {
           DragHandle={null}
           ContextualActions={null}
         >
-          <Link to={`${integration.id}`}>
-            <DataItem
+          <button
+            className="w-full cursor-pointer"
+            onClick={() => {
+              onStart(
+                notebookId,
+                computer,
+                integration,
+                createFormulaEditor(computer)
+              );
+              nav('create');
+            }}
+          >
+            <Integration integration={integration} />
+            {/* <DataItem
               className="w-full"
               title={getNodeString(integration.children[0])}
               description={''}
-              icon={<LineChart />}
-              columns={<Integration integration={integration} />}
+              icon={<LineChart width={16} height={16} />}
+              columns={}
               actions={
                 <Button
                   onClick={() => {
@@ -267,8 +300,8 @@ export const DataModeIntegrationList: FC = () => {
                   Edit
                 </Button>
               }
-            />
-          </Link>
+            /> */}
+          </button>
         </EditorBlock>
       ))}
     </>
@@ -394,15 +427,17 @@ export const DataModeCreateSidebar: FC = () => {
         }}
         runner={integration.runner as CSVRunner | SQLRunner}
         info={integration.logs}
+        onSave={() => integration.onCreate(controller, onBeforeCreate)}
       />
 
       <div>
         <Button
-          type="primary"
+          className="w-full"
+          type="secondary"
           onClick={() => integration.onCreate(controller, onBeforeCreate)}
           testId="add-integration"
         >
-          Add
+          Save
         </Button>
       </div>
     </>
@@ -476,13 +511,16 @@ export const DataMode: FCWithChildren = ({ children }) => {
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
   return (
-    <div className="flex flex-row justify-between size-full bg-background">
-      <div className="flex-1" id="data-mode">
-        {main}
+    <div className="flex flex-col size-full">
+      {/* <GlobalFilters /> */}
+      <div className="flex flex-row justify-between size-full bg-background p-4">
+        <div className="flex-1" id="data-mode">
+          {main}
+        </div>
+        <aside css={sidebarWrapperStyles} id="data-mode-sidebar">
+          {sidebar}
+        </aside>
       </div>
-      <aside css={sidebarWrapperStyles} id="data-mode-sidebar">
-        {sidebar}
-      </aside>
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
 
 type CommonConnectionsProps = {
   onRun: () => void;
+  onSave: () => void;
   info: Array<TExecution>;
 };
 
