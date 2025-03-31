@@ -65,6 +65,7 @@ import {
 
 import { ChatPanel } from './chat/chat-panel';
 import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
+import { GlobalFilters } from '@decipad/editor';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -117,7 +118,7 @@ const WithTopbar: FC = () => {
 
   return (
     <>
-      <ResizablePanelGroup direction="horizontal">
+      <ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
         <ResizablePanel minSize={15} maxSize={30}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
             <ToolbarContainer />
@@ -186,6 +187,7 @@ export const NotebookEditor: FC = () => {
       articleRef={articleRef}
       notebook={
         <Suspense fallback={<EditorPlaceholder />}>
+          <GlobalFilters />
           {isReadOnly && !inLocalDev && (
             <NotebookLogs notebookId={notebookId} />
           )}

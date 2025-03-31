@@ -118,19 +118,23 @@ export const DataSets: FC<DataSetsProps> = ({
 
   return (
     <ActiveDataSetsWrapper>
-      <p>Workspace Connections</p>
-      <div>
-        {connections.map((dataset) => (
-          <SingleDataSet
-            dataset={dataset}
-            onSelectDataset={() => onSelectDataset(dataset)}
-          />
-        ))}
-      </div>
+      {connections.length > 0 && (
+        <>
+          <h2 className="text-sm text-slate-400">Connections</h2>
+          <div>
+            {connections.map((dataset) => (
+              <SingleDataSet
+                dataset={dataset}
+                onSelectDataset={() => onSelectDataset(dataset)}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       {dataLake != null && (
         <>
-          <p>Data Lake</p>
+          <h2 className="text-sm text-slate-400">Data Lake</h2>
 
           <InlineMenuItem
             icon={getTypeIcon('datalake')}
@@ -142,17 +146,21 @@ export const DataSets: FC<DataSetsProps> = ({
         </>
       )}
 
-      <p>Workspace Datasets</p>
-      <div>
-        {sets.map((dataset) => (
-          <SingleDataSet
-            dataset={dataset}
-            onSelectDataset={() => onSelectDataset(dataset)}
-          />
-        ))}
-      </div>
+      {sets.length > 0 && (
+        <>
+          <h2 className="text-sm text-slate-400">Datasets</h2>
+          <div>
+            {sets.map((dataset) => (
+              <SingleDataSet
+                dataset={dataset}
+                onSelectDataset={() => onSelectDataset(dataset)}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
-      <p>Code Connection</p>
+      <h2 className="text-sm text-slate-400">Code Connection</h2>
       <InlineMenuItem
         icon={getTypeIcon('codeconnection')}
         title="JavaScript"

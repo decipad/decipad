@@ -17,6 +17,7 @@ import { ConnectionProps } from './types';
 export const CodeConnection: FC<ConnectionProps<'codeconnection'>> = ({
   runner,
   onRun,
+  onSave,
   info,
 }) => {
   const [code, setCode] = useState(
@@ -54,6 +55,8 @@ export const CodeConnection: FC<ConnectionProps<'codeconnection'>> = ({
             runner.setOptions({ runner: { code: newCode } });
             setCode(newCode);
           }}
+          onRun={onRun}
+          onSave={onSave}
         />
       </VoidBlock>
       <footer>

@@ -34,6 +34,7 @@ export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
           setQuery(q);
         }}
         lang="sql"
+        onRun={onRun}
       />
       <footer>
         <StatusLine type="javascript" logs={info} />
