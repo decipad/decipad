@@ -116,10 +116,7 @@ const getCodeOptions = (
 };
 
 const getDatalakeOptions = (
-  dataset:
-    | Dataset
-    | IntegrationTypes.IntegrationBlock
-    | { type: 'codeconnection' | 'datalake' }
+  dataset: SetIntegrationState['dataset']
 ): ReturnType<GetOptionsFn<DataLakeRunner>> => {
   if (dataset.type === ELEMENT_INTEGRATION) {
     assert(dataset.integrationType.type === 'datalake');
@@ -127,7 +124,11 @@ const getDatalakeOptions = (
     return dataset.integrationType;
   }
 
-  return {};
+  assert(dataset.type === 'datalake');
+
+  return {
+    query: dataset.query,
+  };
 };
 
 const getRunnerOptions = (
@@ -217,7 +218,8 @@ export type SetIntegrationState = {
   dataset:
     | Dataset
     | IntegrationTypes.IntegrationBlock
-    | { type: 'codeconnection' | 'datalake' };
+    | { type: 'codeconnection' }
+    | { type: 'datalake'; query: string };
 
   id: string;
   name: string;

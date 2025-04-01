@@ -67,7 +67,7 @@ type FormulaEditorProps = {
 
 type FCWithChildren = FC<{ children?: ReactNode }>;
 
-const createFormulaEditor = (
+export const createFormulaEditor = (
   computer: Computer
 ): PlateEditor<FormulaEditorValue> => {
   return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
@@ -446,6 +446,7 @@ export const DataModeCreateSidebar: FC = () => {
 
 export const DataModeListSidebar: FC = () => {
   const integration = useIntegration();
+  console.log('🚀 ~ integration:', integration);
   const computer = useComputer();
   const { notebookId } = useNotebookRoute();
 

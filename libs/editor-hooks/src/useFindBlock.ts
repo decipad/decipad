@@ -21,7 +21,7 @@ export const useFindBlock = (blockType: ElementKind) => {
       return () => sub.unsubscribe();
     },
     () => {
-      return controller.findNode(
+      return controller?.findNode(
         (node) => isElement(node) && node.type === blockType
       );
     }

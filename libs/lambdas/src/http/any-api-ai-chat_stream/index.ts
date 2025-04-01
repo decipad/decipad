@@ -108,8 +108,19 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     const result = streamText({
       model: provider(model),
       messages,
+      system: `When the user asks for data, you should use the getData tool.`,
       tools: {
         // TODO: Remove this and apply proper tools abstraction see: https://sdk.vercel.ai/cookbook/next/human-in-the-loop#create-utility-functions
+        getData: tool({
+          parameters: z.object({
+            varName: z.string().describe('The name of the variable'),
+          }),
+          // ,
+          // execute: async ({ varName }) => {
+          //   const data = await getDataSource(varName);
+          //   return data;
+          // },
+        }),
         weather: tool({
           description: 'Get the weather in a location',
           parameters: z.object({

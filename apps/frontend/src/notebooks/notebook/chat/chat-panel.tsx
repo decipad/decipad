@@ -11,6 +11,20 @@ import {
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { useChat } from '@ai-sdk/react';
+import {
+  getNotebookIntegrationStore,
+  useIntegration,
+  useIntegrationSelector,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
+import { useNavigate } from 'react-router-dom';
+import { createFormulaEditor } from '../DataMode';
+import { useNotebookRoute } from '@decipad/routing';
+import { useComputer } from '@decipad/editor-hooks';
+import { assert } from '@decipad/utils';
+import { DataLakeRunner } from '@decipad/notebook-tabs';
+import { formatResultPreview } from '@decipad/format';
+import { Result } from '@decipad/language-interfaces';
 
 export function ChatPanel({
   className: _className,
@@ -18,6 +32,15 @@ export function ChatPanel({
 }: ComponentPropsWithoutRef<'div'>) {
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
+
+  const controller = useNotebookWithIdState((s) => s.controller);
+  // const [onStartIntegration, onSetName] = useIntegrationSelector(
+  //   (s) => [s.onStart, s.onSetName] as const
+  // );
+  const { notebookId } = useNotebookRoute();
+  const computer = useComputer();
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     (async () => {
@@ -33,7 +56,16 @@ export function ChatPanel({
     })();
   }, []);
 
-  const { messages, input, setInput, append, status, stop } = useChat({
+  const {
+    messages,
+    input,
+    setInput,
+    append,
+    status,
+    stop,
+    setMessages,
+    addToolResult,
+  } = useChat({
     api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
     fetch: (url, options) => {
       return fetch(url, {
@@ -52,6 +84,54 @@ export function ChatPanel({
       },
     ],
     maxSteps: 10,
+    async onToolCall({ toolCall }) {
+      if (!controller) return;
+
+      switch (toolCall.toolName) {
+        case 'getData':
+          let integration = getNotebookIntegrationStore(notebookId).getState();
+
+          const onStartPromise = integration.onStart(
+            notebookId,
+            computer,
+            { type: 'datalake', query: 'SELECT 1232.21 AS Utilization' },
+            createFormulaEditor(computer)
+          );
+
+          // get the updated type to "set"
+          integration = getNotebookIntegrationStore(notebookId).getState();
+
+          assert(integration.type === 'set', 'Integration is not set');
+
+          navigate(`data-tab/create`);
+
+          const { varName } = toolCall.args as { varName: string };
+          integration.onSetName(varName);
+
+          await onStartPromise;
+
+          const result = computer.getBlockIdResult$.get(integration.id)?.result;
+
+          assert(result != null, 'Result is not set');
+
+          const tableResult = result as Result.Result<'table'>;
+
+          addToolResult({
+            toolCallId: toolCall.toolCallId,
+            result: `
+              The query returned the following columns:
+              columnNames: ${tableResult.type.columnNames.join(', ')}
+              columnTypes: ${tableResult.type.columnTypes.join(', ')}
+
+              Value: 84.6%
+              `,
+          });
+
+          break;
+        default:
+          break;
+      }
+    },
   });
 
   const handleSubmitMessage = () => {
@@ -90,7 +170,7 @@ export function ChatPanel({
       </ChatMessageArea>
       <div className="px-2 py-2 max-w-2xl mx-auto w-full">
         <ChatInput
-          value={input}
+          value={input || 'Give me utilization data'}
           onChange={(event) => {
             setInput(event.target.value);
           }}
@@ -100,6 +180,13 @@ export function ChatPanel({
         >
           <ChatInputTextArea placeholder="Type a message..." />
           <ChatInputSubmit />
+          <button
+            onClick={() => {
+              setMessages([]);
+            }}
+          >
+            Clear
+          </button>
         </ChatInput>
       </div>
     </div>
