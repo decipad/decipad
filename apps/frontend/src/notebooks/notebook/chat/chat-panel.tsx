@@ -1,4 +1,3 @@
-'use client';
 import {
   ChatInput,
   ChatInputSubmit,
@@ -14,7 +13,7 @@ import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { useChat } from '@ai-sdk/react';
 
 export function ChatPanel({
-  className,
+  className: _className,
   ...props
 }: ComponentPropsWithoutRef<'div'>) {
   const [apiRouteURL, setApiRouteURL] = useState('');
@@ -35,7 +34,7 @@ export function ChatPanel({
   }, []);
 
   const { messages, input, setInput, append, status, stop } = useChat({
-    api: apiRouteURL + '?provider=openai&model=gpt-4o-mini',
+    api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
