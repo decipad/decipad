@@ -10,8 +10,6 @@ import { Height } from '../../../styles/spacings';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { LiveCode } from '../LiveCode/LiveCode';
 import styled from '@emotion/styled';
-import { DataItem } from 'libs/ui/src/ui/data-item';
-import { LineChart } from 'libs/ui/src/icons';
 
 type IntegrationButton =
   | {
