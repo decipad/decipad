@@ -27,9 +27,6 @@ module.exports = {
 
     'no-console': ['error', { allow: ['error', 'warn', 'info'] }],
 
-    'tailwindcss/no-unnecessary-arbitrary-value': 'off',
-    'tailwindcss/enforces-shorthand': 'off',
-
     // false positives from testing-lib matchers
     'playwright/missing-playwright-await': 'off',
     'array-callback-return': 'off',
@@ -42,4 +39,3 @@ module.exports = {
     },
   ],
 };
-
