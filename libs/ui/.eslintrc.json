@@ -5,7 +5,9 @@
     "!**/*",
     ".babelrc.js",
     "jest-browser.config.js",
-    "jest.config.js"
+    "jest.config.js",
+    "hooks/*",
+    "src/ui/*"
   ],
   "rules": {
     "import/no-extraneous-dependencies": ["off"],
