@@ -860,7 +860,7 @@ export type NotebookValue = [
 ];
 
 export type DataTabValue = Array<
-  DataTabChildrenElement | DataTabWorkspaceResultElement
+  DataTabChildrenElement | DataTabWorkspaceResultElement | IntegrationBlock
 >;
 
 export type TitleValue = [TitleElement];

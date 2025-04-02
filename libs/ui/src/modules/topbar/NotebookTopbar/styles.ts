@@ -22,7 +22,7 @@ const genericTopbarStyles = css({
   alignItems: 'center',
   rowGap: '8px',
   width: '100%',
-  height: '100%',
+  // height: '100%',
 
   [smallScreenQuery]: {
     padding: 0,
@@ -34,7 +34,7 @@ const genericTopbarStyles = css({
   },
 });
 
-export const DefaultTopbarWrapper = styled.div(
+export const DefaultTopbarWrapper = styled.header(
   hideOnPrint,
   deciOverflowXStyles,
   genericTopbarStyles,

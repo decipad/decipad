@@ -1,9 +1,14 @@
 import type { TableColumnFormulaElement } from '@decipad/editor-types';
 import { ELEMENT_TABLE } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { useEditorChange } from '@decipad/editor-hooks';
 import { useCallback } from 'react';
-import { findNodePath, getNode, getNodeString } from '@udecode/plate-common';
+import {
+  findNodePath,
+  getNode,
+  getNodeString,
+  isElement,
+} from '@udecode/plate-common';
+import { assertElementType } from '@decipad/editor-utils';
 
 export const useTableColumnHeaderOfTableAbove = (
   element: TableColumnFormulaElement,
@@ -20,8 +25,13 @@ export const useTableColumnHeaderOfTableAbove = (
         if (path) {
           const tablePath = path.slice(0, -2);
           const table = getNode(editor, tablePath);
-          if (table) {
+          if (table && isElement(table)) {
+            if (table.type !== ELEMENT_TABLE) {
+              return undefined;
+            }
+
             assertElementType(table, ELEMENT_TABLE);
+
             const firstRow = table.children[1];
             const header = firstRow.children.find((th) => th.id === columnId);
             return header && getNodeString(header);

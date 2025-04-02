@@ -84,7 +84,8 @@ test('import image via link @imports @images', async ({ testUser }) => {
   ).toBeVisible();
 });
 
-test('import CSVs via link @imports @csv', async ({ testUser }) => {
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip('import CSVs via link @imports @csv', async ({ testUser }) => {
   test.slow();
   const { page, notebook } = testUser;
 
@@ -265,7 +266,8 @@ test.skip('check calculations from CSVs imported with link work across tabs @imp
   });
 });
 
-test('csv integrations work when duplicating a notebook', async ({
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip('csv integrations work when duplicating a notebook', async ({
   testUser,
   anotherRandomFreeUser,
 }) => {

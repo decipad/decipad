@@ -131,6 +131,7 @@ export const InlineMenuItem = ({
 
   const menuItem = (
     <button
+      className="cursor-pointer"
       role="menuitem"
       data-testid={testId}
       css={inlineMenuStyles}

@@ -33,9 +33,9 @@ import { ErrorBoundary } from '@sentry/react';
 import { WorkspaceNumbers } from './WorkspaceNumbers';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useNotebookMetaActions } from '../../hooks';
+import { useNotebookRoute } from '@decipad/routing';
 
 type NavigationSidebarProps = {
-  notebookId: string;
   workspaceId: string;
   workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
 };
@@ -58,14 +58,9 @@ type DefinedNavigationSidebarProps = NavigationSidebarProps & {
 //
 
 const DefinedNavigationSidebar: FC<DefinedNavigationSidebarProps> = memo(
-  ({
-    notebookId,
-    workspaceId,
-    workspaces,
-    controller,
-    editor,
-    workspaceNumbers,
-  }) => {
+  ({ workspaceId, workspaces, controller, editor, workspaceNumbers }) => {
+    const { notebookId } = useNotebookRoute();
+
     const [result] = useGetWorkspacesWithSharedNotebooksQuery();
     const { data, fetching } = result;
     const isFetching = fetching || !data;
@@ -201,8 +196,10 @@ const NavigationSidebar: FC<NavigationSidebarProps> = memo((props) => {
   const editor = useActiveEditor();
   const controller = useNotebookWithIdState((s) => s.controller);
 
+  const { notebookId } = useNotebookRoute();
+
   const [{ data }] = useGetNotebookByIdQuery({
-    variables: { id: props.notebookId },
+    variables: { id: notebookId },
   });
 
   const workspaceNumbers = data?.getPadById?.workspace?.workspaceNumbers;

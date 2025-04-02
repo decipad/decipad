@@ -1244,11 +1244,7 @@ export class Notebook {
   }
 
   async openIntegrations(): Promise<void> {
-    if (await this.page.getByTestId('integration-wrapper').isVisible()) {
-      return;
-    }
-
-    await this.addBlockSlashCommand('open-integration');
+    return this.page.getByTestId('data-mode-link').click();
   }
 
   /**
@@ -1963,6 +1959,7 @@ export class Notebook {
     comment: string
   ): Promise<void> {
     await this.page.getByTestId('drag-handle').nth(block).hover();
+    await this.page.getByTestId('block-action-comment').nth(block).click();
     await this.page.getByRole('button', { name: 'Chat' }).nth(block).click();
     await this.addCommentToOpenThread(comment);
   }

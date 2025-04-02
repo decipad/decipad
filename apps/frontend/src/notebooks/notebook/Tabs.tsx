@@ -1,25 +1,19 @@
-import type { DocSyncEditor } from '@decipad/docsync';
-import type { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { type FC } from 'react';
-import { useNotebookStateAndActions, useTabNavigate } from './hooks';
+import { useTabNavigate } from './hooks';
 import { NotebookTabs } from '@decipad/ui';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 
-export interface TabsProps {
-  readonly notebookId: string;
-  readonly docsync: DocSyncEditor | undefined;
-  readonly controller: MinimalRootEditorWithEventsAndTabs;
-}
+export type TabsProps = {
+  isReadOnly: boolean;
+};
 
-const Tabs: FC<TabsProps> = ({ notebookId, docsync, controller }) => {
-  const { isReadOnly } = useNotebookStateAndActions({
-    notebookId,
-    docsync,
-  });
-
+const Tabs: FC<TabsProps> = ({ isReadOnly }) => {
   const { navigateToTab, tabs, tab, embed } = useTabNavigate(isReadOnly);
   const defaultTabId = tabs.at(0)?.id;
 
-  if (tabs.length === 1 && isReadOnly) {
+  const controller = useNotebookWithIdState((s) => s.controller);
+
+  if ((tabs.length === 1 && isReadOnly) || controller == null) {
     return null;
   }
 

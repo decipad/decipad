@@ -2,9 +2,8 @@
   "style": "default",
   "rsc": true,
   "tailwind": {
-    "config": "tailwind.config.js",
-    "css": "libs/ui/src/styles/globals.css",
-    "baseColor": "slate",
+    "css": "apps/frontend/tailwind.css",
+    "baseColor": "stone",
     "cssVariables": true
   },
   "aliases": {

@@ -1,5 +1,4 @@
 import type { Computer } from '@decipad/computer-interfaces';
-import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
   createCrossBlockSelection,
   createAttachmentPlugin,
@@ -74,11 +73,8 @@ import {
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
 } from '@decipad/editor-types';
-import type { UserInteraction } from '@decipad/react-contexts';
-
 import { createDndPlugin } from '@udecode/plate-dnd';
 import { createJuicePlugin } from '@udecode/plate-juice';
-import { Subject } from 'rxjs';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -94,12 +90,11 @@ import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
 import { createVariableDefPlugin } from '@decipad/editor-components';
 
-interface PluginOptions {
+type PluginOptions = {
   computer: Computer;
-  interactions?: Subject<UserInteraction>;
-}
+};
 
-export const plugins = ({ computer, interactions }: PluginOptions) =>
+export const plugins = ({ computer }: PluginOptions) =>
   createMyPlugins(
     [
       // basic blocks
@@ -114,7 +109,6 @@ export const plugins = ({ computer, interactions }: PluginOptions) =>
       createDisplayPlugin(),
       createMetricPlugin(),
       createIframePlugin(),
-      createIntegrationPlugin(),
       createCrossBlockSelection(),
       createSubmitFormPlugin(),
 
@@ -183,7 +177,7 @@ export const plugins = ({ computer, interactions }: PluginOptions) =>
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
-      createAutoFormatCodeLinePlugin(computer, interactions)(),
+      createAutoFormatCodeLinePlugin(computer)(),
 
       // language
       createCodeLinePlugin(computer),

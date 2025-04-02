@@ -2,7 +2,10 @@
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
 import { css } from '@emotion/react';
-import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
+import CodeMirror, {
+  useCodeMirror,
+  type ReactCodeMirrorProps,
+} from '@uiw/react-codemirror';
 import { ComponentProps, FC, useCallback, useEffect, useRef } from 'react';
 import { Code } from '../../../icons';
 import {
@@ -15,13 +18,17 @@ import {
 import { defaultScrollbarWidth } from '../../../styles/scrollbars';
 import { themeStore } from '@decipad/utils';
 import { TExecution } from '@decipad/interfaces';
+import { EditorView } from '@codemirror/view';
 
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-interface CodeEditorProps {
+type CodeMirrorProps = ReactCodeMirrorProps;
+interface CodeEditorProps extends Pick<CodeMirrorProps, 'theme'> {
   code: string;
   setCode: (newCode: string) => void;
   lang: 'javascript' | 'sql';
+  onRun?: () => void;
+  onSave?: () => void;
 }
 
 const logDetailHeight = 120;
@@ -136,7 +143,14 @@ export const StatusLine: FC<{
     </div>
   );
 };
-export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
+
+export const CodeEditor: FC<CodeEditorProps> = ({
+  code,
+  setCode,
+  lang,
+  onRun,
+  onSave,
+}) => {
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
   >(
@@ -148,16 +162,36 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 
   const editor = useRef<HTMLDivElement | null>(null);
 
+  const domKeydownExt = EditorView.domEventHandlers({
+    keydown: (e) => {
+      if (e.key === 'Enter' && e.metaKey) {
+        onRun?.();
+
+        return true;
+      }
+      if (e.key === 's' && e.metaKey) {
+        e.preventDefault();
+        onSave?.();
+
+        return true;
+      }
+      return false;
+    },
+  });
+
   const { setContainer } = useCodeMirror({
     container: editor.current,
     value: isE2E ? '' : code,
-    extensions: [lang === 'sql' ? sql() : javascript()],
+    extensions: [
+      lang === 'sql' ? sql() : javascript(),
+      ...(onRun ? [domKeydownExt] : []),
+    ],
     lang,
     theme: themeStore().theme ? 'dark' : 'light',
     onChange: handleCode,
     height: '100%',
     maxHeight: '100%',
-    minHeight: '100%',
+    minHeight: '420px',
     basicSetup: isE2E
       ? false
       : {
@@ -182,9 +216,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ code, setCode, lang }) => {
 
 const mainStyles = css(jsCode, {
   width: '100%',
-
   height: '100%',
-
   '> div:first-of-type': {
     height: '100%',
   },
@@ -227,7 +259,6 @@ const innerWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
-
   'div:first-child': {
     display: 'flex',
     left: -2,

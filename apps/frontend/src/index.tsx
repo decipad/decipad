@@ -13,6 +13,7 @@ import AppLoader from './AppLoader';
 import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
 import { Buffer } from 'buffer';
+import { ThemeProvider } from 'libs/ui/src/components/theme-provider';
 // import { registerSW } from 'virtual:pwa-register';
 
 suppressWarnings();
@@ -44,15 +45,17 @@ const container = document.getElementById('root');
 if (container) {
   const app = (
     <StrictMode>
-      <SessionProvider session={(window as WindowWithSession).__SESSION__}>
-        <CacheProvider value={cache}>
-          <BrowserRouter>
-            <GraphqlProvider>
-              <AppLoader />
-            </GraphqlProvider>
-          </BrowserRouter>
-        </CacheProvider>
-      </SessionProvider>
+      <ThemeProvider>
+        <SessionProvider session={(window as WindowWithSession).__SESSION__}>
+          <CacheProvider value={cache}>
+            <BrowserRouter>
+              <GraphqlProvider>
+                <AppLoader />
+              </GraphqlProvider>
+            </BrowserRouter>
+          </CacheProvider>
+        </SessionProvider>
+      </ThemeProvider>
     </StrictMode>
   );
   if (requiresHydration()) {

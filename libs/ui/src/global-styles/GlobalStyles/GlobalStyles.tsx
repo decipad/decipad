@@ -1,9 +1,5 @@
-import '../globals.css';
-import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { Global } from '@emotion/react';
-import emotionNormalize from 'emotion-normalize';
-import emotionReset from 'emotion-reset';
 import { FC } from 'react';
 import {
   boldOpacity,
@@ -255,9 +251,6 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
 }) => (
   <>
-    <Global styles={emotionNormalize} />
-    <Global styles={emotionReset} />
-    <ChakraCssReset />
     <Global
       styles={{
         '*': {

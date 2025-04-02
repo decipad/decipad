@@ -52,7 +52,7 @@ export const seriesLabelStyle = css(p12Regular, {
 
 export const nameValueContainerStyle = css`
   display: flex;
-  flex-grow: 1;
+  grow: 1;
 `;
 
 export const nameStyle = css({

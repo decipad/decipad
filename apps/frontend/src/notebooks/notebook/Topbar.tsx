@@ -1,6 +1,5 @@
 /* eslint-disable camelcase */
 import { analytics } from '@decipad/client-events';
-import type { DocSyncEditor } from '@decipad/docsync';
 import {
   useClaimNotebookMutation,
   useGetNotebookMetaQuery,
@@ -30,10 +29,11 @@ import {
   useEditorUndoState,
   usePublishedVersionState,
 } from './hooks';
+import { Link, useLocation } from 'react-router-dom';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
+import { Tabs, TabsList, TabsTrigger } from 'libs/ui/src/ui/tabs';
 
 export interface TopbarProps {
-  readonly notebookId: string;
-  readonly docsync: DocSyncEditor | undefined;
   readonly isNavBarVisible?: boolean;
   readonly toggleNavBarVisibility: () => void;
   readonly shouldRenderNavigationSidebar?: boolean;
@@ -60,12 +60,12 @@ export const MenuItemButton = styled.div<{ isReadOnly?: boolean }>(
  */
 const Topbar: FC<TopbarProps> = memo(
   ({
-    notebookId,
-    docsync,
     isNavBarVisible,
     toggleNavBarVisibility,
     shouldRenderNavigationSidebar,
   }) => {
+    const { notebookId } = useNotebookRoute();
+    const docsync = useNotebookWithIdState((s) => s.editor);
     const actions = useNotebookMetaActions();
 
     const sidebarData = useNotebookMetaData((state) => ({
@@ -124,141 +124,187 @@ const Topbar: FC<TopbarProps> = memo(
     const showTrigger =
       data?.myPermissionType === 'WRITE' || data?.myPermissionType === 'ADMIN';
 
+    const location = useLocation();
+    const currentTab = location.pathname.includes('data-tab')
+      ? 'data-mode'
+      : 'notebook';
+
     if (!meta.data?.getPadById) {
       return <TopbarPlaceholder />;
     }
 
     return (
-      <NotebookTopbar
-        isNavBarVisible={isNavBarVisible}
-        shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
-        toggleNavBarVisibility={toggleNavBarVisibility}
-        workspaceName={data?.workspace?.name}
-        notebookName={notebookName}
-        NotebookOptions={
-          <NotebookOptions
-            notebookId={notebookId}
-            canDelete={false}
-            permissionType={data?.myPermissionType}
-            isArchived={Boolean(data?.archived)}
-            workspaces={userWorkspaces}
-            trigger={
-              <MenuItemButton
-                data-testId="notebook-actions"
-                isReadOnly={isReadOnly}
-              >
-                {showTrigger && <Ellipsis />}
-              </MenuItemButton>
-            }
-            notebookStatus={
-              <NotebookStatusDropdown
-                status={(data?.status ?? 'Draft') as TColorStatus}
-                onChangeStatus={(s) => actions.onChangeStatus(notebookId, s)}
-                permissionType={data?.myPermissionType}
-              />
-            }
-            actions={actions}
-            creationDate={new Date(data?.createdAt)}
-            workspaceId={data?.workspace?.id ?? ''}
-            workspaceForDuplicate={workspaceForDuplicate}
-          />
-        }
-        UndoButtons={
-          <UndoButtons
-            canUndo={canUndo}
-            canRedo={canRedo}
-            isEmbed={isEmbed}
-            onRedo={() => docsync?.undoManager?.redo() || noop}
-            onUndo={() => docsync?.undoManager?.undo() || noop}
-            onRevertChanges={() => docsync?.clearAll()}
-          />
-        }
-        NotebookPublishing={
-          <Button
-            type="primaryBrand"
-            onClick={() => {
-              sidebarData.toggleSidebar({ type: 'publishing' });
-              if (needsUpdate) {
-                sidebarData.setPublishingTab('publishing');
-              }
-            }}
-            testId="publish-button"
-          >
-            {needsUpdate && data?.myPermissionType === 'ADMIN' ? (
-              <span
-                css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                data-testId="publish-notification"
-              >
-                <Dot size={8} noBorder position="relative" />
-                Share
-              </span>
-            ) : (
-              'Share'
-            )}
-          </Button>
-        }
-        access={{
-          isAuthenticated: sessionStatus === 'authenticated',
-          isSharedNotebook: data?.myPermissionType == null,
-          hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
-          permissionType: data?.myPermissionType ?? undefined,
-          isGPTGenerated,
-          isDuplicateAllowed: data?.canPublicDuplicate ?? true,
-        }}
-        actions={{
-          onBack,
-          onGalleryClick: () => {
-            analytics.track({
-              type: 'action',
-              action: 'Templates Button Clicked',
-              props: {
-                analytics_source: 'frontend',
-              },
-            });
-          },
-          onToggleAI: () => {
-            sidebarData.toggleSidebar({ type: 'ai' });
-          },
-          isAiOpen: sidebarData.component.type === 'ai',
-          onToggleSidebar: () =>
-            sidebarData.toggleSidebar({ type: 'default-sidebar' }),
-          onTryDecipadClick: () => {
-            analytics.track({
-              type: 'action',
-              action: 'try decipad',
-            });
-          },
-          onClaimNotebook: () => {
-            claimNotebook({ notebookId });
-          },
-          onDuplicateNotebook: () =>
-            workspaceForDuplicate
-              ? actions.onDuplicateNotebook(
-                  notebookId,
-                  workspaceForDuplicate,
-                  true
-                )
-              : noop,
-          onToggleAnnotations: () => {
-            sidebarData.toggleSidebar({ type: 'annotations' });
-          },
+      <>
+        <Tabs value={currentTab} className="mr-auto">
+          <TabsList>
+            <TabsTrigger asChild value="notebook">
+              <Link to="">Notebook</Link>
+            </TabsTrigger>
+            <TabsTrigger asChild value="data-mode">
+              <Link to="data-tab" data-testid="data-mode-link">
+                Data
+              </Link>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="flex-1" />
 
-          isDefaultSidebarOpen:
-            sidebarData.component.type === 'default-sidebar',
-          closeSideBar: sidebarData.closeSideBar,
-          isSidebarClosed: sidebarData.isSidebarClosed(),
-          isAnnotationsOpen: sidebarData.isAnnotationsOpen(),
-        }}
-        authors={{
-          adminName: data?.access.users.find((u) => u.permission === 'ADMIN')
-            ?.user?.name,
-          invitedUsers: data?.access.users ?? [],
-          isWriter:
-            data?.myPermissionType === 'WRITE' ||
-            data?.myPermissionType === 'ADMIN',
-        }}
-        isEmbed={isEmbed}
-      />
+        <Button
+          className="grow-0"
+          type="primaryBrand"
+          onClick={() => {
+            sidebarData.toggleSidebar({ type: 'publishing' });
+            if (needsUpdate) {
+              sidebarData.setPublishingTab('publishing');
+            }
+          }}
+          testId="publish-button"
+        >
+          {needsUpdate && data?.myPermissionType === 'ADMIN' ? (
+            <span
+              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              data-testId="publish-notification"
+            >
+              <Dot size={8} noBorder position="relative" />
+              Share
+            </span>
+          ) : (
+            'Share'
+          )}
+        </Button>
+        {/* <NotebookTopbar
+          isNavBarVisible={isNavBarVisible}
+          shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
+          toggleNavBarVisibility={toggleNavBarVisibility}
+          workspaceName={data?.workspace?.name}
+          notebookName={notebookName}
+          NotebookOptions={
+            <NotebookOptions
+              notebookId={notebookId}
+              canDelete={false}
+              permissionType={data?.myPermissionType}
+              isArchived={Boolean(data?.archived)}
+              workspaces={userWorkspaces}
+              trigger={
+                <MenuItemButton
+                  data-testId="notebook-actions"
+                  isReadOnly={isReadOnly}
+                >
+                  {showTrigger && <Ellipsis />}
+                </MenuItemButton>
+              }
+              notebookStatus={
+                <NotebookStatusDropdown
+                  status={(data?.status ?? 'Draft') as TColorStatus}
+                  onChangeStatus={(s) => actions.onChangeStatus(notebookId, s)}
+                  permissionType={data?.myPermissionType}
+                />
+              }
+              actions={actions}
+              creationDate={new Date(data?.createdAt)}
+              workspaceId={data?.workspace?.id ?? ''}
+              workspaceForDuplicate={workspaceForDuplicate}
+            />
+          }
+          UndoButtons={
+            <>
+              <UndoButtons
+                canUndo={canUndo}
+                canRedo={canRedo}
+                isEmbed={isEmbed}
+                onRedo={() => docsync?.undoManager?.redo() || noop}
+                onUndo={() => docsync?.undoManager?.undo() || noop}
+                onRevertChanges={() => docsync?.clearAll()}
+              />
+            </>
+          }
+          NotebookPublishing={
+            <Button
+              type="primaryBrand"
+              onClick={() => {
+                sidebarData.toggleSidebar({ type: 'publishing' });
+                if (needsUpdate) {
+                  sidebarData.setPublishingTab('publishing');
+                }
+              }}
+              testId="publish-button"
+            >
+              {needsUpdate && data?.myPermissionType === 'ADMIN' ? (
+                <span
+                  css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                  data-testId="publish-notification"
+                >
+                  <Dot size={8} noBorder position="relative" />
+                  Share
+                </span>
+              ) : (
+                'Share'
+              )}
+            </Button>
+          }
+          access={{
+            isAuthenticated: sessionStatus === 'authenticated',
+            isSharedNotebook: data?.myPermissionType == null,
+            hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
+            permissionType: data?.myPermissionType ?? undefined,
+            isGPTGenerated,
+            isDuplicateAllowed: data?.canPublicDuplicate ?? true,
+          }}
+          actions={{
+            onBack,
+            onGalleryClick: () => {
+              analytics.track({
+                type: 'action',
+                action: 'Templates Button Clicked',
+                props: {
+                  analytics_source: 'frontend',
+                },
+              });
+            },
+            onToggleAI: () => {
+              sidebarData.toggleSidebar({ type: 'ai' });
+            },
+            isAiOpen: sidebarData.component.type === 'ai',
+            onToggleSidebar: () =>
+              sidebarData.toggleSidebar({ type: 'default-sidebar' }),
+            onTryDecipadClick: () => {
+              analytics.track({
+                type: 'action',
+                action: 'try decipad',
+              });
+            },
+            onClaimNotebook: () => {
+              claimNotebook({ notebookId });
+            },
+            onDuplicateNotebook: () =>
+              workspaceForDuplicate
+                ? actions.onDuplicateNotebook(
+                    notebookId,
+                    workspaceForDuplicate,
+                    true
+                  )
+                : noop,
+            onToggleAnnotations: () => {
+              sidebarData.toggleSidebar({ type: 'annotations' });
+            },
+
+            isDefaultSidebarOpen:
+              sidebarData.component.type === 'default-sidebar',
+            closeSideBar: sidebarData.closeSideBar,
+            isSidebarClosed: sidebarData.isSidebarClosed(),
+            isAnnotationsOpen: sidebarData.isAnnotationsOpen(),
+          }}
+          authors={{
+            adminName: data?.access.users.find((u) => u.permission === 'ADMIN')
+              ?.user?.name,
+            invitedUsers: data?.access.users ?? [],
+            isWriter:
+              data?.myPermissionType === 'WRITE' ||
+              data?.myPermissionType === 'ADMIN',
+          }}
+          isEmbed={isEmbed}
+        /> */}
+      </>
     );
   }
 );

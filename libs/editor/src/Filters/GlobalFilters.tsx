@@ -38,6 +38,7 @@ export const GlobalFilters = ({ ...props }: {}) => {
       lastPeriod: LastPeriod;
     }) => {
       const newParams = {
+        ...query,
         FilterStartDate: startDate?.toISOString().split('T')[0],
         FilterInterval: interval,
         FilterLastPeriod: lastPeriod,
@@ -118,7 +119,7 @@ const EditorContainer = styled.div({
   zIndex: 11,
   width: slimBlockWidth,
   margin: '0 auto',
-  marginTop: '-28px',
+  // marginTop: '-28px',
 });
 
 const FiltersContainer = styled(FiltersButtonGroup)`

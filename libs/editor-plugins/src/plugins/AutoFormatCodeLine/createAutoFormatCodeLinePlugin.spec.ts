@@ -18,7 +18,7 @@ let editor: MyEditor;
 let plugin: MyPlatePlugin;
 beforeEach(() => {
   const computer = getComputer();
-  plugin = createAutoFormatCodeLinePlugin(computer, undefined)();
+  plugin = createAutoFormatCodeLinePlugin(computer)();
   editor = createMyPlateEditor({
     plugins: [
       plugin,

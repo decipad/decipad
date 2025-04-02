@@ -7,12 +7,11 @@ import type {
   Reporter,
 } from '@decipad/notebook-tabs';
 import type { MyPlatePlugin } from '@decipad/editor-types';
-import { Subject, Subscription } from 'rxjs';
+import { Subject } from 'rxjs';
 import {
   GetNotebookAnnotationsQuery,
   PermissionType,
 } from '@decipad/graphql-client';
-import { UserInteraction } from '@decipad/react-contexts';
 import { TOperation } from '@udecode/plate-common';
 
 interface InitNotebookStateOptions {
@@ -94,7 +93,6 @@ export type EditorState = {
     notebookId: string;
     options: InitNotebookStateOptions;
     getSession: () => Session | undefined;
-    interactions: Subject<UserInteraction>;
   }) => void;
   destroy: () => void;
   loadedFromLocal: boolean;
@@ -110,8 +108,6 @@ export type EditorState = {
 
   editorChanges: Subject<undefined>;
   reporter: Reporter<TOperation> | undefined;
-
-  interactionsSubscription: Subscription | undefined;
 };
 
 export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
