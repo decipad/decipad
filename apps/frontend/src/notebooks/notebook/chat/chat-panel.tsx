@@ -10,7 +10,7 @@ import {
 } from 'libs/ui/src/ui/chat-message';
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
-import { useChat } from '@ai-sdk/react';
+import { Message, useChat } from '@ai-sdk/react';
 import {
   getNotebookIntegrationStore,
   useIntegration,
@@ -26,6 +26,11 @@ import { DataLakeRunner } from '@decipad/notebook-tabs';
 import { formatResultPreview } from '@decipad/format';
 import { Result } from '@decipad/language-interfaces';
 import { all } from '@decipad/generator-utils';
+import {
+  APPROVAL,
+  getToolsRequiringConfirmation,
+} from 'libs/ai-shared/src/utils';
+import { toolsRequiringConfirmation } from 'libs/ai-shared/src/tools';
 
 export function ChatPanel({
   className: _className,
@@ -90,6 +95,7 @@ export function ChatPanel({
     maxSteps: 10,
     async onToolCall({ toolCall }) {
       if (!controller) return;
+      console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
 
       switch (toolCall.toolName) {
         case 'getData':
@@ -100,6 +106,10 @@ export function ChatPanel({
             computer,
             { type: 'datalake', query: toolCall.args.query },
             createFormulaEditor(computer)
+          );
+          console.log(
+            '🚀 ~ onToolCall ~ toolCall.args.query:',
+            toolCall.args.query
           );
 
           // get the updated type to "set"
@@ -153,9 +163,11 @@ export function ChatPanel({
               });
             }, 500);
           } catch (error) {
-            const result = `Error fix the query and call the tool again: ${JSON.stringify(
-              error
-            )} \n\n Error: ${error}`;
+            const result =
+              `Error fix the query and call the tool again.` +
+              `Error: ${error}` +
+              `\n\n Query used: ${toolCall.args.query}`;
+
             console.log('🚀 ~ onToolCall ~ result:', result);
             addToolResult({
               toolCallId: toolCall.toolCallId,
@@ -169,6 +181,20 @@ export function ChatPanel({
       }
     },
   });
+
+  const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
+    toolsRequiringConfirmation
+  );
+
+  // To disable input while confirmation is pending
+  const pendingToolCallConfirmation = messages.some((m: Message) =>
+    m.parts?.some(
+      (part) =>
+        part.type === 'tool-invocation' &&
+        part.toolInvocation.state === 'call' &&
+        toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
+    )
+  );
 
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
@@ -185,10 +211,84 @@ export function ChatPanel({
           {messages.map((message) => {
             if (message.role !== 'user') {
               return (
-                <ChatMessage key={message.id} id={message.id}>
-                  <ChatMessageAvatar />
-                  <ChatMessageContent content={message.content} />
-                </ChatMessage>
+                <>
+                  {message.parts?.map((part, i) => {
+                    switch (part.type) {
+                      case 'tool-invocation':
+                        const toolInvocation = part.toolInvocation;
+                        console.log(
+                          '🚀 ~ {message.parts?.map ~ part.toolInvocation:',
+                          part.toolInvocation
+                        );
+                        const toolCallId = toolInvocation.toolCallId;
+                        const dynamicInfoStyles =
+                          'font-mono bg-gray-100 p-1 text-sm';
+
+                        // render confirmation tool (client-side tool with user interaction)
+                        if (
+                          toolsRequiringConfirmationKeys.includes(
+                            toolInvocation.toolName
+                          ) &&
+                          toolInvocation.state === 'call'
+                        ) {
+                          return (
+                            <div key={toolCallId} className="text-gray-500">
+                              Run{' '}
+                              <span className={dynamicInfoStyles}>
+                                {toolInvocation.toolName}
+                              </span>{' '}
+                              with args:{' '}
+                              <span className={dynamicInfoStyles}>
+                                {JSON.stringify(toolInvocation.args)}
+                              </span>
+                              <div className="flex gap-2 pt-2">
+                                <button
+                                  className="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
+                                  onClick={() =>
+                                    addToolResult({
+                                      toolCallId,
+                                      result: APPROVAL.YES,
+                                    })
+                                  }
+                                >
+                                  Yes
+                                </button>
+                                <button
+                                  className="px-4 py-2 font-bold text-white bg-red-500 rounded hover:bg-red-700"
+                                  onClick={() =>
+                                    addToolResult({
+                                      toolCallId,
+                                      result: APPROVAL.NO,
+                                    })
+                                  }
+                                >
+                                  No
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        } else {
+                          return (
+                            <ChatMessage key={toolCallId} id={toolCallId}>
+                              <ChatMessageAvatar />
+                              <div className="rounded border p-2 bg-gray-50">
+                                <div className="text-gray-500 text-sm">
+                                  Tool Called: {toolInvocation.toolName}
+                                </div>
+                                <div className="text-gray-500 text-xs">
+                                  Params: {JSON.stringify(toolInvocation.args)}
+                                </div>
+                              </div>
+                            </ChatMessage>
+                          );
+                        }
+                    }
+                  })}
+                  <ChatMessage key={message.id} id={message.id}>
+                    <ChatMessageAvatar />
+                    <ChatMessageContent content={message.content} />
+                  </ChatMessage>
+                </>
               );
             }
             return (
@@ -211,7 +311,7 @@ export function ChatPanel({
             setInput(event.target.value);
           }}
           onSubmit={handleSubmitMessage}
-          loading={status === 'streaming'}
+          loading={pendingToolCallConfirmation || status === 'streaming'}
           onStop={stop}
         >
           <ChatInputTextArea placeholder="Type a message..." />

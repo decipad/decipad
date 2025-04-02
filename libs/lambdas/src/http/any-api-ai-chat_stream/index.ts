@@ -1,6 +1,12 @@
 /* eslint-disable camelcase */
+import { Message } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import { CoreMessage, streamText, tool } from 'ai';
+import {
+  createDataStreamResponse,
+  pipeDataStreamToResponse,
+  streamText,
+  tool,
+} from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
@@ -15,6 +21,13 @@ import {
   getWorkspaceQuery,
 } from 'libs/backend-data-lake/src/utils/workspace';
 import { User } from '@decipad/backendtypes';
+import { processToolCalls } from 'libs/ai-shared/src/utils';
+import {
+  toolsRequiringConfirmation,
+  system,
+  toolsFrontendAutomatic,
+  tools,
+} from 'libs/ai-shared/src/tools';
 
 const providers = {
   openai: () =>
@@ -48,7 +61,7 @@ const providers = {
 };
 
 type RequestBody = {
-  messages: Array<CoreMessage>;
+  messages: Array<Message>;
   notebookId: string;
 };
 
@@ -102,7 +115,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     }
 
     // get messages
-    let messages: Array<CoreMessage> = [];
+    let messages: Array<Message> = [];
 
     let body: RequestBody = {
       messages: [],
@@ -124,87 +137,118 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
     const provider = providerConstructor();
 
+    const allTools = {
+      ...tools,
+      ...toolsRequiringConfirmation,
+    };
+    const [processedMessages, processedTools] = await processToolCalls(
+      {
+        messages,
+        dataStream: {
+          // TODO use pipeDataStreamToResponse instead see: https://sdk.vercel.ai/docs/reference/ai-sdk-ui/pipe-data-stream-to-response#example
+          writeData: (data: any) => {
+            console.log('🚀 ~ dataStream writeData:', data);
+          },
+          writeMessageAnnotation: (data: any) => {
+            console.log('🚀 ~ dataStream writeMessageAnnotation:', data);
+          },
+          writeSource: (data: any) => {
+            console.log('🚀 ~ dataStream writeSource:', data);
+          },
+          merge: () => {},
+          onError: (error) => {
+            console.error(error);
+            replyWithError(responseStream, error as Error);
+            return 'Error';
+          },
+          write: () => {},
+        },
+        tools: allTools,
+      },
+      {
+        // Tools that require confirmation
+        getWeatherInformation: async ({ city }) => {
+          const conditions = ['sunny', 'cloudy', 'rainy', 'snowy'];
+          return `The weather in ${city} is ${
+            conditions[Math.floor(Math.random() * conditions.length)]
+          }.`;
+        },
+      },
+      {
+        // Tools that are automatically executed in the backend
+        getSchema: async ({ tableNames }) => {
+          console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+          const data = await getTableSchema(
+            tableNames,
+            body.notebookId,
+            'workspaces_' +
+              (await getWorkspace(body.notebookId, authUser.user)),
+            authUser.user
+          );
+          return data;
+        },
+      }
+    );
+
     const result = streamText({
       model: provider(model),
-      messages,
+      messages: processedMessages,
+      tools: processedTools,
+      system,
       seed: 42,
-      system: `When the user asks for data, you should use the getData tool.
-
-      ## The following tables are available:
-      accounting_bank_transactions
-      accounting_bank_transfers
-      accounting_contacts
-      accounting_invoices
-      accounting_payments
-      accounting_users
-      crm_campaigns
-      crm_companies
-      crm_contacts
-      crm_deals
-      crm_users
-      timetracking_clients
-      timetracking_estimate_line_items
-      timetracking_estimates
-      timetracking_expense_categories
-      timetracking_expenses
-      timetracking_invoice_line_items
-      timetracking_invoices
-      timetracking_projects
-      timetracking_tasks
-      timetracking_time_entries
-      timetracking_user_project_assignments
-      timetracking_users
-
-
-      ## SQL best practices
-      - Only retrieval queries are allowed.
-      - To know the schema of a table, use the getSchema tool. It will return the column names and data types.
-      - You can pass multiple tables to the getSchema tool to make sure you have all the information you need.
-      - Don't make assumptions about schema or column names! Only use the information returned by the getSchema tool call.
-
-
-      You don't need to display the returned data on your replies, because the user will see it on the data tab.
-      `,
-      tools: {
-        // TODO: Remove this and apply proper tools abstraction see: https://sdk.vercel.ai/cookbook/next/human-in-the-loop#create-utility-functions
-        getData: tool({
-          description:
-            "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
-          parameters: z.object({
-            query: z
-              .string()
-              .describe(
-                'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
-              ),
-            varName: z.string().describe('The name of the variable'),
-          }),
-        }),
-        getSchema: tool({
-          description: 'Get the schema of the tables',
-          parameters: z.object({
-            tableNames: z
-              .array(z.string())
-              .describe('The name of the tables to get the schema for'),
-          }),
-          execute: async ({ tableNames }) => {
-            console.log('🚀 ~ execute: ~ getSchema:', tableNames);
-            const data = await getTableSchema(
-              tableNames,
-              body.notebookId,
-              'workspaces_' +
-                (await getWorkspace(body.notebookId, authUser.user)),
-              authUser.user
-            );
-            return data;
-          },
-        }),
-      },
-
       onError: ({ error }) => {
         console.error(error);
         replyWithError(responseStream, error as Error);
       },
     });
+
+    // const result = textResult.mergeIntoDataStream(dataStream);
+
+    // const result = streamText({
+    //   model: provider(model),
+    //   messages,
+    //   seed: 42,
+    //   system,
+    //   tools: {
+    //     // TODO: Remove this and apply proper tools abstraction see: https://sdk.vercel.ai/cookbook/next/human-in-the-loop#create-utility-functions
+    //     getData: tool({
+    //       description:
+    //         "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
+    //       parameters: z.object({
+    //         query: z
+    //           .string()
+    //           .describe(
+    //             'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+    //           ),
+    //         varName: z.string().describe('The name of the variable'),
+    //       }),
+    //     }),
+    //     getSchema: tool({
+    //       description: 'Get the schema of the tables',
+    //       parameters: z.object({
+    //         tableNames: z
+    //           .array(z.string())
+    //           .describe('The name of the tables to get the schema for'),
+    //       }),
+    //       execute: async ({ tableNames }) => {
+    //         console.log('🚀 ~ execute: ~ getSchema:', tableNames);
+    //         const data = await getTableSchema(
+    //           tableNames,
+    //           body.notebookId,
+    //           'workspaces_' +
+    //             (await getWorkspace(body.notebookId, authUser.user)),
+    //           authUser.user
+    //         );
+    //         return data;
+    //       },
+    //     }),
+    //   },
+
+    //   onError: ({ error }) => {
+    //     console.error(error);
+    //     replyWithError(responseStream, error as Error);
+    //   },
+    // });
 
     // pipe result to response stream
     result.pipeDataStreamToResponse(

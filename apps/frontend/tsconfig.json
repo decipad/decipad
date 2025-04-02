@@ -68,6 +68,9 @@
     },
     {
       "path": "../../libs/client-env"
+    },
+    {
+      "path": "../../libs/ai-shared"
     }
   ]
 }
