@@ -1,145 +1,145 @@
-import { isFlagEnabled } from "@decipad/feature-flags";
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
-	useFinishOnboarding,
-	useGetNotebookMetaQuery,
-	useRecordPadEventMutation,
-} from "@decipad/graphql-client";
-import { useNotebookWithIdState } from "@decipad/notebook-state";
+  useFinishOnboarding,
+  useGetNotebookMetaQuery,
+  useRecordPadEventMutation,
+} from '@decipad/graphql-client';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import {
-	CategoriesContextProvider,
-	useAiCreditsStore,
-	useCurrentWorkspaceStore,
-	useNotebookMetaData,
-} from "@decipad/react-contexts";
-import { useCanUseDom } from "@decipad/react-utils";
-import { useNotebookRoute } from "@decipad/routing";
+  CategoriesContextProvider,
+  useAiCreditsStore,
+  useCurrentWorkspaceStore,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
+import { useCanUseDom } from '@decipad/react-utils';
+import { useNotebookRoute } from '@decipad/routing';
 import {
-	AddCreditsModal,
-	EditorPlaceholder,
-	NotebookPage,
-	PaywallModal,
-	Toolbar,
-	useSetCssVarWidth,
-	// NotebookListPlaceholder,
-	useScrollToHash,
-} from "@decipad/ui";
-import { getAnonUserMetadata } from "@decipad/utils";
+  AddCreditsModal,
+  EditorPlaceholder,
+  NotebookPage,
+  PaywallModal,
+  Toolbar,
+  useSetCssVarWidth,
+  // NotebookListPlaceholder,
+  useScrollToHash,
+} from '@decipad/ui';
+import { getAnonUserMetadata } from '@decipad/utils';
 import {
-	FC,
-	memo,
-	Suspense,
-	useCallback,
-	useEffect,
-	useMemo,
-	useState,
-} from "react";
-import { createPortal } from "react-dom";
-import { useInitializeResourceUsage } from "../../hooks";
-import { DataDrawer } from "./data-drawer";
-import { NotebookErrorBoundary, notebookErrorFactory } from "./Errors";
+  FC,
+  memo,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useInitializeResourceUsage } from '../../hooks';
+import { DataDrawer } from './data-drawer';
+import { NotebookErrorBoundary, notebookErrorFactory } from './Errors';
 import {
-	useIsReadOnlyPermission,
-	useLoadEditor,
-	useNotebookStateAndActions,
-} from "./hooks";
-import { useAnimateMutations } from "./hooks/useAnimateMutations";
+  useIsReadOnlyPermission,
+  useLoadEditor,
+  useNotebookStateAndActions,
+} from './hooks';
+import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
-	Editor,
-	NavigationSidebar,
-	Sidebar,
-	Tabs,
-	Topbar,
-} from "./LoadComponents";
-import { analytics } from "@decipad/client-events";
-import { useSession } from "next-auth/react";
-import { NotebookLogs } from "./NotebookLogs";
-import { Outlet } from "react-router-dom";
+  Editor,
+  NavigationSidebar,
+  Sidebar,
+  Tabs,
+  Topbar,
+} from './LoadComponents';
+import { analytics } from '@decipad/client-events';
+import { useSession } from 'next-auth/react';
+import { NotebookLogs } from './NotebookLogs';
+import { Outlet } from 'react-router-dom';
 
 // TODO: fix this import.
-import { AppWrapper, MainWrapper } from "libs/ui/src/pages/NotebookPage/styles";
+import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
 import {
-	ResizablePanel,
-	ResizablePanelGroup,
-	ResizableHandle,
-} from "libs/ui/src/ui/resizable";
+  ResizablePanel,
+  ResizablePanelGroup,
+  ResizableHandle,
+} from 'libs/ui/src/ui/resizable';
 
-import { ChatPanel } from "./chat/chat-panel";
-import { ToolbarContainer } from "libs/ui/src/ui/toolbar-container";
-import { GlobalFilters } from "@decipad/editor";
+import { ChatPanel } from './chat/chat-panel';
+import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
+import { GlobalFilters } from '@decipad/editor';
 
 const inLocalDev =
-	"location" in globalThis && /localhost/.test(globalThis.location.hostname);
+  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
 
 const WithTopbar: FC = () => {
-	const { isEmbed, notebookId } = useNotebookRoute();
+  const { isEmbed, notebookId } = useNotebookRoute();
 
-	const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
-		variables: { id: notebookId },
-	});
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
-	const [isNavBarVisible, setIsNavBarVisible] = useState(true);
+  const [isNavBarVisible, setIsNavBarVisible] = useState(true);
 
-	const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
+  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
-	const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
-	const workspaces = notebookMetaData?.workspaces;
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+  const workspaces = notebookMetaData?.workspaces;
 
-	const actions = useNotebookStateAndActions();
+  const actions = useNotebookStateAndActions();
 
-	useEffect(() => {
-		if (actions.error) {
-			throw notebookErrorFactory(actions.error.message);
-		}
-	}, [actions.error]);
+  useEffect(() => {
+    if (actions.error) {
+      throw notebookErrorFactory(actions.error.message);
+    }
+  }, [actions.error]);
 
-	const scrollToRef = useScrollToHash();
+  const scrollToRef = useScrollToHash();
 
-	// This is silly...
-	// We shouldn't have some weird flag. Readonly mode just shouldn't conditionally render so much stuff.
-	// We should have a somewhat seperate notebook page, so we don't even need to include these components
-	// in the readonly bundle if we don't want to.
-	const shouldRenderNavigationSidebar = useMemo(() => {
-		if (!notebookMetaData?.getPadById) {
-			return false;
-		}
-		return (
-			isFlagEnabled("NAV_SIDEBAR") &&
-			["ADMIN", "WRITE"].includes(
-				notebookMetaData.getPadById.myPermissionType || "",
-			) &&
-			isNavBarVisible &&
-			!isEmbed
-		);
-	}, [isEmbed, notebookMetaData, isNavBarVisible]);
+  // This is silly...
+  // We shouldn't have some weird flag. Readonly mode just shouldn't conditionally render so much stuff.
+  // We should have a somewhat seperate notebook page, so we don't even need to include these components
+  // in the readonly bundle if we don't want to.
+  const shouldRenderNavigationSidebar = useMemo(() => {
+    if (!notebookMetaData?.getPadById) {
+      return false;
+    }
+    return (
+      isFlagEnabled('NAV_SIDEBAR') &&
+      ['ADMIN', 'WRITE'].includes(
+        notebookMetaData.getPadById.myPermissionType || ''
+      ) &&
+      isNavBarVisible &&
+      !isEmbed
+    );
+  }, [isEmbed, notebookMetaData, isNavBarVisible]);
 
-	if (workspaceId == null || workspaces == null) {
-		return null;
-	}
+  if (workspaceId == null || workspaces == null) {
+    return null;
+  }
 
-	return (
-		<>
-			<ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
-				<ResizablePanel minSize={15} maxSize={30}>
-					<div className="flex flex-col h-full bg-white max-h-[100vh]">
-						<ToolbarContainer />
-						<ChatPanel />
-					</div>
-				</ResizablePanel>
-				<ResizableHandle />
-				<ResizablePanel>
-					<div className="flex flex-col h-full">
-						<ToolbarContainer>
-							<Topbar
-								toggleNavBarVisibility={() =>
-									setIsNavBarVisible(isNavBarVisible)
-								}
-								isNavBarVisible={isNavBarVisible}
-								shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
-							/>
-						</ToolbarContainer>
+  return (
+    <>
+      <ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
+        <ResizablePanel minSize={15} maxSize={30}>
+          <div className="flex flex-col h-full bg-white max-h-[100vh]">
+            <ToolbarContainer />
+            <ChatPanel />
+          </div>
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel>
+          <div className="flex flex-col h-full">
+            <ToolbarContainer>
+              <Topbar
+                toggleNavBarVisibility={() =>
+                  setIsNavBarVisible(isNavBarVisible)
+                }
+                isNavBarVisible={isNavBarVisible}
+                shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
+              />
+            </ToolbarContainer>
 
-						<MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
-							{/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
+            <MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
+              {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
                 <SidebarExtra
                   isDataDrawerOpen={isDataDrawerOpen}
                   showSidebar={shouldRenderNavigationSidebar}
@@ -152,72 +152,72 @@ const WithTopbar: FC = () => {
                   />
                 </SidebarExtra>
               </Suspense> */}
-							<Outlet />
-						</MainWrapper>
-					</div>
-				</ResizablePanel>
-			</ResizablePanelGroup>
-		</>
-	);
+              <Outlet />
+            </MainWrapper>
+          </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    </>
+  );
 };
 
 export const NotebookEditor: FC = () => {
-	const articleRef = useSetCssVarWidth("editorWidth");
-	const isReadOnly = useIsReadOnlyPermission();
+  const articleRef = useSetCssVarWidth('editorWidth');
+  const isReadOnly = useIsReadOnlyPermission();
 
-	const { notebookId, isEmbed } = useNotebookRoute();
+  const { notebookId, isEmbed } = useNotebookRoute();
 
-	const [docsync, isDataDrawerOpen] = useNotebookWithIdState(
-		(s) => [s.editor, s.isDataDrawerOpen] as const,
-	);
+  const [docsync, isDataDrawerOpen] = useNotebookWithIdState(
+    (s) => [s.editor, s.isDataDrawerOpen] as const
+  );
 
-	const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
-		variables: { id: notebookId },
-	});
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
-	const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
-	const workspaces = notebookMetaData?.workspaces;
+  const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+  const workspaces = notebookMetaData?.workspaces;
 
-	if (workspaceId == null || workspaces == null) {
-		return null;
-	}
+  if (workspaceId == null || workspaces == null) {
+    return null;
+  }
 
-	return (
-		<NotebookPage
-			articleRef={articleRef}
-			notebook={
-				<Suspense fallback={<EditorPlaceholder />}>
-					<GlobalFilters />
-					{isReadOnly && !inLocalDev && (
-						<NotebookLogs notebookId={notebookId} />
-					)}
-					<Editor />
-				</Suspense>
-			}
-			sidebar={
-				<Suspense>
-					<Sidebar workspaceId={workspaceId} />
-				</Suspense>
-			}
-			tabs={
-				!isEmbed && docsync ? (
-					<Suspense fallback={<></>}>
-						<Tabs
-							isReadOnly={
-								notebookMetaData?.getPadById?.myPermissionType == null ||
-								notebookMetaData.getPadById.myPermissionType === "READ"
-							}
-						/>
-					</Suspense>
-				) : null
-			}
-			dataDrawer={<DataDrawer workspaceId={workspaceId} />}
-			isDataDrawerOpen={isDataDrawerOpen}
-			isEmbed={isEmbed}
-			isReadOnly={docsync?.isReadOnly}
-			permission={notebookMetaData?.getPadById?.myPermissionType}
-		/>
-	);
+  return (
+    <NotebookPage
+      articleRef={articleRef}
+      notebook={
+        <Suspense fallback={<EditorPlaceholder />}>
+          <GlobalFilters />
+          {isReadOnly && !inLocalDev && (
+            <NotebookLogs notebookId={notebookId} />
+          )}
+          <Editor />
+        </Suspense>
+      }
+      sidebar={
+        <Suspense>
+          <Sidebar workspaceId={workspaceId} />
+        </Suspense>
+      }
+      tabs={
+        !isEmbed && docsync ? (
+          <Suspense fallback={<></>}>
+            <Tabs
+              isReadOnly={
+                notebookMetaData?.getPadById?.myPermissionType == null ||
+                notebookMetaData.getPadById.myPermissionType === 'READ'
+              }
+            />
+          </Suspense>
+        ) : null
+      }
+      dataDrawer={<DataDrawer workspaceId={workspaceId} />}
+      isDataDrawerOpen={isDataDrawerOpen}
+      isEmbed={isEmbed}
+      isReadOnly={docsync?.isReadOnly}
+      permission={notebookMetaData?.getPadById?.myPermissionType}
+    />
+  );
 };
 
 /**
@@ -229,119 +229,119 @@ export const NotebookEditor: FC = () => {
  * This is the only component that should contain suspend barriers.
  */
 export const Notebook: FC = memo(() => {
-	const { notebookId, aliasId, isEmbed } = useNotebookRoute();
-	const { setWorkspacePlan } = useNotebookMetaData();
-	const canUseDom = useCanUseDom();
-	const { data: session } = useSession();
+  const { notebookId, aliasId, isEmbed } = useNotebookRoute();
+  const { setWorkspacePlan } = useNotebookMetaData();
+  const canUseDom = useCanUseDom();
+  const { data: session } = useSession();
 
-	const setPermission = useNotebookWithIdState((s) => s.setPermission);
+  const setPermission = useNotebookWithIdState((s) => s.setPermission);
 
-	const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
-		variables: { id: notebookId },
-	});
+  const [{ data: notebookMetaData }] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
-	useEffect(() => {
-		setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
-	}, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
+  useEffect(() => {
+    setPermission(notebookMetaData?.getPadById?.myPermissionType ?? undefined);
+  }, [notebookMetaData?.getPadById?.myPermissionType, setPermission]);
 
-	useEffect(() => {
-		const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
+  useEffect(() => {
+    const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
 
-		if (workspaceId == null || session == null || session.user == null) {
-			return;
-		}
+    if (workspaceId == null || session == null || session.user == null) {
+      return;
+    }
 
-		analytics.identify(session.user.id, {
-			email: session.user.email!,
-			workspaceId,
-		});
-	}, [session, notebookMetaData]);
+    analytics.identify(session.user.id, {
+      email: session.user.email!,
+      workspaceId,
+    });
+  }, [session, notebookMetaData]);
 
-	const isReadOnly = useIsReadOnlyPermission();
+  const isReadOnly = useIsReadOnlyPermission();
 
-	const [, recordPadEvent] = useRecordPadEventMutation();
+  const [, recordPadEvent] = useRecordPadEventMutation();
 
-	useLoadEditor();
+  useLoadEditor();
 
-	const onRecordPadEvent = useCallback(
-		async (name: string, meta: string) => {
-			if (aliasId) {
-				await recordPadEvent({
-					padId: notebookId,
-					aliasId,
-					name,
-					meta,
-				});
-			}
-		},
-		[notebookId, recordPadEvent, aliasId],
-	);
+  const onRecordPadEvent = useCallback(
+    async (name: string, meta: string) => {
+      if (aliasId) {
+        await recordPadEvent({
+          padId: notebookId,
+          aliasId,
+          name,
+          meta,
+        });
+      }
+    },
+    [notebookId, recordPadEvent, aliasId]
+  );
 
-	// TODO: fix all this stuffs
-	useEffect(() => {
-		const onRecordReaderLoadPad = async () => {
-			const meta = (await getAnonUserMetadata()).join(", ");
-			if (isReadOnly) {
-				return;
-			}
-			await onRecordPadEvent("notebook_load", meta);
-		};
+  // TODO: fix all this stuffs
+  useEffect(() => {
+    const onRecordReaderLoadPad = async () => {
+      const meta = (await getAnonUserMetadata()).join(', ');
+      if (isReadOnly) {
+        return;
+      }
+      await onRecordPadEvent('notebook_load', meta);
+    };
 
-		onRecordReaderLoadPad();
-	}, [isReadOnly, onRecordPadEvent]);
+    onRecordReaderLoadPad();
+  }, [isReadOnly, onRecordPadEvent]);
 
-	useInitializeResourceUsage(notebookMetaData?.getPadById?.workspace);
+  useInitializeResourceUsage(notebookMetaData?.getPadById?.workspace);
 
-	useEffect(() => {
-		setWorkspacePlan(notebookMetaData?.getPadById?.workspace?.plan || "free");
-	}, [
-		notebookId,
-		notebookMetaData?.getPadById?.workspace?.plan,
-		setWorkspacePlan,
-	]);
+  useEffect(() => {
+    setWorkspacePlan(notebookMetaData?.getPadById?.workspace?.plan || 'free');
+  }, [
+    notebookId,
+    notebookMetaData?.getPadById?.workspace?.plan,
+    setWorkspacePlan,
+  ]);
 
-	useAnimateMutations();
-	useFinishOnboarding();
+  useAnimateMutations();
+  useFinishOnboarding();
 
-	const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
-		useAiCreditsStore();
+  const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
+    useAiCreditsStore();
 
-	const {
-		setIsUpgradeWorkspaceModalOpen,
-		isUpgradeWorkspaceModalOpen,
-		workspaceInfo,
-	} = useCurrentWorkspaceStore();
+  const {
+    setIsUpgradeWorkspaceModalOpen,
+    isUpgradeWorkspaceModalOpen,
+    workspaceInfo,
+  } = useCurrentWorkspaceStore();
 
-	return (
-		<NotebookErrorBoundary>
-			<CategoriesContextProvider>
-				<AppWrapper isEmbed={isEmbed}>
-					<WithTopbar />
-					<Suspense>
-						{isBuyCreditsModalOpen && (
-							<AddCreditsModal
-								closeAction={() => setIsBuyCreditsModalOpen(false)}
-							/>
-						)}
-						{isUpgradeWorkspaceModalOpen && (
-							<PaywallModal
-								onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
-								workspaceId={workspaceInfo.id ?? ""}
-								hasFreeWorkspaceSlot={false}
-								currentPlan={workspaceInfo.plan ?? undefined}
-								isCreatingNewWorkspace={false}
-							/>
-						)}
-					</Suspense>
-				</AppWrapper>
-			</CategoriesContextProvider>
-			{/* Feature flagging the feature flag switcher makes it unreacheable in
+  return (
+    <NotebookErrorBoundary>
+      <CategoriesContextProvider>
+        <AppWrapper isEmbed={isEmbed}>
+          <WithTopbar />
+          <Suspense>
+            {isBuyCreditsModalOpen && (
+              <AddCreditsModal
+                closeAction={() => setIsBuyCreditsModalOpen(false)}
+              />
+            )}
+            {isUpgradeWorkspaceModalOpen && (
+              <PaywallModal
+                onClose={() => setIsUpgradeWorkspaceModalOpen(false)}
+                workspaceId={workspaceInfo.id ?? ''}
+                hasFreeWorkspaceSlot={false}
+                currentPlan={workspaceInfo.plan ?? undefined}
+                isCreatingNewWorkspace={false}
+              />
+            )}
+          </Suspense>
+        </AppWrapper>
+      </CategoriesContextProvider>
+      {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}
-			{canUseDom &&
-				isFlagEnabled("DEVELOPER_TOOLBAR") &&
-				createPortal(<Toolbar />, document.getElementById("root")!)}
-		</NotebookErrorBoundary>
-	);
+      {canUseDom &&
+        isFlagEnabled('DEVELOPER_TOOLBAR') &&
+        createPortal(<Toolbar />, document.getElementById('root')!)}
+    </NotebookErrorBoundary>
+  );
 });
 
 export default Notebook;

@@ -28,6 +28,7 @@ import {
   getToolsRequiringConfirmation,
 } from 'libs/ai-shared/src/utils';
 import { toolsRequiringConfirmation } from 'libs/ai-shared/src/tools';
+import { useToolCalls } from './useToolCalls';
 
 export function ChatPanel({
   className: _className,
@@ -36,14 +37,10 @@ export function ChatPanel({
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
 
-  const [controller, stringifyAiContext] = useNotebookWithIdState(
-    (s) => [s.controller, s.stringifyContext] as const
-  );
+  const stringifyAiContext = useNotebookWithIdState((s) => s.stringifyContext);
 
   const { notebookId } = useNotebookRoute();
-  const computer = useComputer();
-
-  const navigate = useNavigate();
+  const handleToolCall = useToolCalls();
 
   useEffect(() => {
     (async () => {
@@ -89,94 +86,8 @@ export function ChatPanel({
         role: 'assistant',
       },
     ],
-    maxSteps: 10,
-    async onToolCall({ toolCall }) {
-      if (!controller) return;
-      console.info('🚀 ~ onToolCall ~ toolCall.toolName:', toolCall);
-
-      switch (toolCall.toolName) {
-        case 'getData':
-          let integration = getNotebookIntegrationStore(notebookId).getState();
-
-          const onStartPromise = integration.onStart(
-            notebookId,
-            computer,
-            { type: 'datalake', query: toolCall.args.query },
-            createFormulaEditor(computer)
-          );
-          console.log(
-            '🚀 ~ onToolCall ~ toolCall.args.query:',
-            toolCall.args.query
-          );
-
-          // get the updated type to "set"
-          integration = getNotebookIntegrationStore(notebookId).getState();
-
-          assert(integration.type === 'set', 'Integration is not set');
-
-          navigate(`data-tab/create`);
-
-          const { varName } = toolCall.args as { varName: string };
-          integration.onSetName(varName);
-
-          try {
-            await onStartPromise;
-
-            setTimeout(async () => {
-              const result = computer.getBlockIdResult$.get(
-                integration.id
-              )?.result;
-
-              assert(result != null, 'Result is not set');
-
-              const tableResult = result as Result.Result<'table'>;
-
-              const values = await Promise.all(
-                tableResult.value.map((v) => all(v(0, 3)))
-              );
-
-              const value = values.map((v) => v.join(', ')).join('\n');
-
-              const stringResult = `
-                  Here's a sample of 3 rows of the table for your context. Don't need to display this in your reply.
-                  The user will see the full table in the data tab.
-
-                  ## Columns
-                  Names: ${tableResult.type.columnNames.join(', ')}
-                  Types: ${tableResult.type.columnTypes
-                    .map((t) => t.kind)
-                    .join(', ')}
-
-                  ## Value:
-                  ${value}
-
-                  ## Query used:
-                  ${toolCall.args.query}
-                  `;
-
-              addToolResult({
-                toolCallId: toolCall.toolCallId,
-                result: stringResult,
-              });
-            }, 500);
-          } catch (error) {
-            const result =
-              `Error fix the query and call the tool again.` +
-              `Error: ${error}` +
-              `\n\n Query used: ${toolCall.args.query}`;
-
-            console.log('🚀 ~ onToolCall ~ result:', result);
-            addToolResult({
-              toolCallId: toolCall.toolCallId,
-              result,
-            });
-          }
-
-          break;
-        default:
-          break;
-      }
-    },
+    maxSteps: 5,
+    onToolCall: handleToolCall,
   });
 
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
