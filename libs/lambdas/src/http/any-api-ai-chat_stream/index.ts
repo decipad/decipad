@@ -63,6 +63,9 @@ const providers = {
 type RequestBody = {
   messages: Array<Message>;
   notebookId: string;
+  data?: {
+    context?: string;
+  };
 };
 
 const replyWithError = (responseStream: ResponseStream, _error: Error) => {
@@ -125,18 +128,39 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     let body: RequestBody = {
       messages: [],
       notebookId: '',
+      data: {
+        context: '',
+      },
     };
+
     if (event.body) {
       body = JSON.parse(
         event.isBase64Encoded
           ? Buffer.from(event.body, 'base64').toString()
           : event.body
       );
+
       if (body.messages) {
         messages = body.messages;
       }
     }
 
+    console.log(body);
+    if (body.data?.context?.length) {
+      const messagesWithContext: Array<Message> = [
+        ...messages.slice(0, -1),
+        {
+          role: 'system',
+          content: body.data.context,
+          id: 'context-system-message',
+        },
+        ...messages.slice(-1),
+      ];
+
+      messages = messagesWithContext;
+    }
+
+    console.log('Full messages: ', messages);
     // log last message
     console.log('🚀 ~ messages:', messages[messages.length - 1]);
 

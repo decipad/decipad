@@ -1,113 +1,122 @@
-import type { Session } from 'next-auth';
-import type { Computer } from '@decipad/computer-interfaces';
-import type { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
+import type { Session } from "next-auth";
+import type { Computer } from "@decipad/computer-interfaces";
+import type { DocSyncEditor, DocSyncOptions } from "@decipad/docsync";
 import type {
-  BlockProcessor,
-  EditorController,
-  Reporter,
-} from '@decipad/notebook-tabs';
-import type { MyPlatePlugin } from '@decipad/editor-types';
-import { Subject } from 'rxjs';
+	BlockProcessor,
+	EditorController,
+	Reporter,
+} from "@decipad/notebook-tabs";
+import type { MyPlatePlugin } from "@decipad/editor-types";
+import { Subject } from "rxjs";
 import {
-  GetNotebookAnnotationsQuery,
-  PermissionType,
-} from '@decipad/graphql-client';
-import { TOperation } from '@udecode/plate-common';
+	GetNotebookAnnotationsQuery,
+	PermissionType,
+} from "@decipad/graphql-client";
+import { TOperation } from "@udecode/plate-common";
 
 interface InitNotebookStateOptions {
-  docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
-  plugins: MyPlatePlugin[];
-  onChangeTitle: (title: string) => void;
+	docsync: Omit<DocSyncOptions, "editor" | "controller">;
+	plugins: MyPlatePlugin[];
+	onChangeTitle: (title: string) => void;
 }
 
 export type EnhancedPromise<T> = typeof Promise & {
-  resolved?: T;
+	resolved?: T;
+};
+
+export type AiContextState = {
+	aiContext: Map<"data-lake-query", string>; // 'data-lake-query' -> SELECT...
+
+	stringifyContext: () => string;
 };
 
 export type DataDrawerState = {
-  // TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
-  dataDrawerMode:
-    | {
-        type: 'edit';
-        variableId: string;
-      }
-    | {
-        type: 'create';
-      }
-    | {
-        type: 'integration-preview';
-      }
-    | {
-        type: 'workspace-number';
-        workspaceNumberId: string;
-      }
-    | {
-        type: 'closed';
-      };
+	// TODO: Tie these types to the data-drawer/data-drawer.tsx switch statements instead of duplicating.
+	dataDrawerMode:
+		| {
+				type: "edit";
+				variableId: string;
+		  }
+		| {
+				type: "create";
+		  }
+		| {
+				type: "integration-preview";
+		  }
+		| {
+				type: "workspace-number";
+				workspaceNumberId: string;
+		  }
+		| {
+				type: "closed";
+		  };
 
-  // Specific boolean so we can know that the data drawer has been fully rendered to the DOM.
-  isDataDrawerOpen: boolean;
+	// Specific boolean so we can know that the data drawer has been fully rendered to the DOM.
+	isDataDrawerOpen: boolean;
 
-  setIsDataDrawerOpen: (isOpen: boolean) => void;
-  setAddVariable: () => void;
-  setEditingVariable: (id: string) => void;
-  closeDataDrawer: () => void;
-  setIntegration: () => void;
-  setWorkspaceNumber: (workspaceNumberId: string) => void;
+	setIsDataDrawerOpen: (isOpen: boolean) => void;
+	setAddVariable: () => void;
+	setEditingVariable: (id: string) => void;
+	closeDataDrawer: () => void;
+	setIntegration: () => void;
+	setWorkspaceNumber: (workspaceNumberId: string) => void;
 
-  // cosmetics
-  height: number;
-  setHeight: (h: number) => void;
-  isClosing: boolean;
+	// cosmetics
+	height: number;
+	setHeight: (h: number) => void;
+	isClosing: boolean;
 };
 
 export type AnnotationsState = {
-  annotations: NonNullable<
-    GetNotebookAnnotationsQuery['getAnnotationsByPadId']
-  >;
-  setAnnotations: (
-    annotations: NonNullable<
-      GetNotebookAnnotationsQuery['getAnnotationsByPadId']
-    >
-  ) => void;
+	annotations: NonNullable<
+		GetNotebookAnnotationsQuery["getAnnotationsByPadId"]
+	>;
+	setAnnotations: (
+		annotations: NonNullable<
+			GetNotebookAnnotationsQuery["getAnnotationsByPadId"]
+		>,
+	) => void;
 
-  expandedBlockId: string | undefined;
+	expandedBlockId: string | undefined;
 
-  handleExpandedBlockId: (id: string | undefined) => void;
+	handleExpandedBlockId: (id: string | undefined) => void;
 
-  permission: PermissionType | undefined;
-  setPermission: (permissionType: PermissionType | undefined) => void;
+	permission: PermissionType | undefined;
+	setPermission: (permissionType: PermissionType | undefined) => void;
 };
 
 export type EditorState = {
-  notebookLoadedPromise: EnhancedPromise<DocSyncEditor>;
-  resolveNotebookLoadedPromise: () => (e: DocSyncEditor) => void;
-  blockProcessor: BlockProcessor | undefined;
-  notebookId?: string | undefined;
-  syncClientState: 'idle' | 'created';
+	notebookLoadedPromise: EnhancedPromise<DocSyncEditor>;
+	resolveNotebookLoadedPromise: () => (e: DocSyncEditor) => void;
+	blockProcessor: BlockProcessor | undefined;
+	notebookId?: string | undefined;
+	syncClientState: "idle" | "created";
 
-  controller: EditorController | undefined;
-  editor?: DocSyncEditor | undefined;
-  computer: Computer | undefined;
-  initEditor: (props: {
-    notebookId: string;
-    options: InitNotebookStateOptions;
-    getSession: () => Session | undefined;
-  }) => void;
-  destroy: () => void;
-  loadedFromLocal: boolean;
-  loadedFromRemote: boolean;
-  timedOutLoadingFromRemote: boolean;
-  hasLocalChanges: boolean;
-  notebookHref?: string;
-  hasNotSavedRemotelyInAWhile: boolean;
-  setInitialFocusDone: () => void;
-  initialFocusDone: boolean;
-  destroyed?: boolean;
-  isNewNotebook: boolean;
+	controller: EditorController | undefined;
+	editor?: DocSyncEditor | undefined;
+	computer: Computer | undefined;
+	initEditor: (props: {
+		notebookId: string;
+		options: InitNotebookStateOptions;
+		getSession: () => Session | undefined;
+	}) => void;
+	destroy: () => void;
+	loadedFromLocal: boolean;
+	loadedFromRemote: boolean;
+	timedOutLoadingFromRemote: boolean;
+	hasLocalChanges: boolean;
+	notebookHref?: string;
+	hasNotSavedRemotelyInAWhile: boolean;
+	setInitialFocusDone: () => void;
+	initialFocusDone: boolean;
+	destroyed?: boolean;
+	isNewNotebook: boolean;
 
-  editorChanges: Subject<undefined>;
-  reporter: Reporter<TOperation> | undefined;
+	editorChanges: Subject<undefined>;
+	reporter: Reporter<TOperation> | undefined;
 };
 
-export type NotebookState = EditorState & DataDrawerState & AnnotationsState;
+export type NotebookState = EditorState &
+	DataDrawerState &
+	AnnotationsState &
+	AiContextState;

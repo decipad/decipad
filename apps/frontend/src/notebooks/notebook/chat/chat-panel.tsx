@@ -13,8 +13,6 @@ import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { Message, useChat } from '@ai-sdk/react';
 import {
   getNotebookIntegrationStore,
-  useIntegration,
-  useIntegrationSelector,
   useNotebookWithIdState,
 } from '@decipad/notebook-state';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +21,6 @@ import { useNotebookRoute } from '@decipad/routing';
 import { useComputer } from '@decipad/editor-hooks';
 import { assert } from '@decipad/utils';
 import { DataLakeRunner } from '@decipad/notebook-tabs';
-import { formatResultPreview } from '@decipad/format';
 import { Result } from '@decipad/language-interfaces';
 import { all } from '@decipad/generator-utils';
 import {
@@ -39,10 +36,10 @@ export function ChatPanel({
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
 
-  const controller = useNotebookWithIdState((s) => s.controller);
-  // const [onStartIntegration, onSetName] = useIntegrationSelector(
-  //   (s) => [s.onStart, s.onSetName] as const
-  // );
+  const [controller, stringifyAiContext] = useNotebookWithIdState(
+    (s) => [s.controller, s.stringifyContext] as const
+  );
+
   const { notebookId } = useNotebookRoute();
   const computer = useComputer();
 
@@ -213,7 +210,12 @@ export function ChatPanel({
     if (status === 'streaming') {
       return;
     }
-    append({ content: input, role: 'user' });
+
+    append(
+      { content: input, role: 'user' },
+      { data: { context: stringifyAiContext() } }
+    );
+
     setInput('');
   };
 
