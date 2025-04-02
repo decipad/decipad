@@ -11,18 +11,8 @@ import {
 import { ChatMessageArea } from 'libs/ui/src/ui/chat-message-area';
 import { useEffect, useState, type ComponentPropsWithoutRef } from 'react';
 import { Message, useChat } from '@ai-sdk/react';
-import {
-  getNotebookIntegrationStore,
-  useNotebookWithIdState,
-} from '@decipad/notebook-state';
-import { useNavigate } from 'react-router-dom';
-import { createFormulaEditor } from '../DataMode';
+import { useNotebookWithIdState } from '@decipad/notebook-state';
 import { useNotebookRoute } from '@decipad/routing';
-import { useComputer } from '@decipad/editor-hooks';
-import { assert } from '@decipad/utils';
-import { DataLakeRunner } from '@decipad/notebook-tabs';
-import { Result } from '@decipad/language-interfaces';
-import { all } from '@decipad/generator-utils';
 import {
   APPROVAL,
   getToolsRequiringConfirmation,
@@ -82,7 +72,7 @@ export function ChatPanel({
     initialMessages: [
       {
         id: '2',
-        content: "I'd be happy to help you. What's the question?",
+        content: 'Hi, how can I help you?',
         role: 'assistant',
       },
     ],
@@ -103,19 +93,6 @@ export function ChatPanel({
         toolsRequiringConfirmationKeys.includes(part.toolInvocation.toolName)
     )
   );
-
-  const [systemMessage, setSystemMessages] = useState<Message>();
-
-  useEffect(() => {
-    if (!systemMessage) return;
-
-    setMessages((m) => {
-      if (m[m.length - 1].role !== 'system') {
-        return [...m.slice(0, -1), systemMessage];
-      }
-      return m;
-    });
-  }, [setMessages, systemMessage]);
 
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
@@ -138,7 +115,7 @@ export function ChatPanel({
             if (message.role !== 'user') {
               return (
                 <>
-                  {message.parts?.map((part, i) => {
+                  {message.parts?.map((part) => {
                     switch (part.type) {
                       case 'tool-invocation':
                         const toolInvocation = part.toolInvocation;
@@ -244,31 +221,6 @@ export function ChatPanel({
             }}
           >
             Clear
-          </button>
-          <button
-            onClick={() => {
-              console.log('🚀 ~ onClick ~ notebookId:', notebookId);
-              const integration =
-                getNotebookIntegrationStore(notebookId).getState();
-
-              assert(integration.type === 'set', 'Integration is not set');
-
-              assert(
-                integration.runner instanceof DataLakeRunner,
-                'Integration is not a DataLakeRunner'
-              );
-
-              setSystemMessages({
-                id: '1',
-                role: 'system',
-                content: `
-The user is seeing this in the UI:
-## Query
-${integration.runner.options.runner.query}`,
-              });
-            }}
-          >
-            Set system message
           </button>
         </ChatInput>
       </div>

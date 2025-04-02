@@ -9,7 +9,7 @@ export const useFindBlock = (blockType: ElementKind) => {
 
   const hasBlock = useSyncExternalStore(
     (onStoreChange) => {
-      const sub = controller.events.subscribe({
+      const sub = controller?.events.subscribe({
         next: (e) => {
           if (e.type !== 'any-change') return;
           if (e.op?.type !== 'insert_node' && e.op?.type !== 'remove_node')

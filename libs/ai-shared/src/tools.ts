@@ -42,49 +42,53 @@ timetracking_users
 - To know the schema of a table, use the getSchema tool. It will return the column names and data types.
 - You can pass multiple tables to the getSchema tool to make sure you have all the information you need.
 - Don't make assumptions about schema or column names! Only use the information returned by the getSchema tool call.
+- The user is more interested in the data from getData than in SQL queries assume you need to run getData when asking for data.
 
 
-You don't need to display the returned data on your replies, because the user will see it on the data tab.`;
+You don't need to display the returned data on your replies, because the user will see it on the data tab.
 
-const getWeatherInformation = tool({
-  description: 'show the weather in a given city to the user',
-  parameters: z.object({ city: z.string() }),
-  // no execute function, we want human in the loop
-});
+When a confirmation is not granted you should not proceed, but don't make a big deal out of it, just say something like "ok I won't [action]".
+`;
 
-const getLocalTime = tool({
-  description: 'get the local time for a specified location',
-  parameters: z.object({ location: z.string() }),
-});
-
-export const getData = tool({
-  description:
-    "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
-  parameters: z.object({
-    query: z
-      .string()
-      .describe(
-        'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
-      ),
-    varName: z.string().describe('The name of the variable'),
-  }),
-});
-
-export const getSchema = tool({
-  description: 'Get the schema of the tables',
-  parameters: z.object({
-    tableNames: z
-      .array(z.string())
-      .describe('The name of the tables to get the schema for'),
-  }),
-});
-
+// Tools
 export const tools = {
-  getSchema,
-  getData,
+  getData: tool({
+    description:
+      "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
+    parameters: z.object({
+      query: z
+        .string()
+        .describe(
+          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+        ),
+      varName: z.string().describe('The name of the variable'),
+    }),
+  }),
+
+  saveData: tool({
+    description:
+      'To save data. Alway call confirmSaveData before calling this tool and only call it if the user confirms!',
+    parameters: z.object({
+      varName: z.string().describe('The name of the variable'),
+    }),
+  }),
+
+  getSchema: tool({
+    description: 'Get the schema of the tables',
+    parameters: z.object({
+      tableNames: z
+        .array(z.string())
+        .describe('The name of the tables to get the schema for'),
+    }),
+  }),
 };
 
+// Tools that require confirmation
 export const toolsRequiringConfirmation = {
-  getWeatherInformation,
-  getLocalTime,
+  confirmSaveData: tool({
+    description: 'To confirm the data',
+    parameters: z.object({
+      varName: z.string().describe('The name of the variable'),
+    }),
+  }),
 };

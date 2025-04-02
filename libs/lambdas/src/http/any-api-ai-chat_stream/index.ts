@@ -1,12 +1,7 @@
 /* eslint-disable camelcase */
 import { Message } from '@ai-sdk/ui-utils';
 import { ResponseStream, streamifyResponse } from 'lambda-stream';
-import {
-  createDataStreamResponse,
-  pipeDataStreamToResponse,
-  streamText,
-  tool,
-} from 'ai';
+import { streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createDeepInfra } from '@ai-sdk/deepinfra';
 import { createVertex } from '@ai-sdk/google-vertex';
@@ -15,7 +10,7 @@ import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
 import { expectAuthenticated } from '@decipad/services/authentication';
-import { z } from 'zod';
+
 import {
   getWorkspace,
   getWorkspaceQuery,
@@ -25,7 +20,6 @@ import { processToolCalls } from 'libs/ai-shared/src/utils';
 import {
   toolsRequiringConfirmation,
   system,
-  toolsFrontendAutomatic,
   tools,
 } from 'libs/ai-shared/src/tools';
 
@@ -196,12 +190,8 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       },
       {
         // Tools that require confirmation
-        getWeatherInformation: async ({ city }) => {
-          const conditions = ['sunny', 'cloudy', 'rainy', 'snowy'];
-          return `The weather in ${city} is ${
-            conditions[Math.floor(Math.random() * conditions.length)]
-          }.`;
-        },
+        confirmSaveData: async ({ varName }) =>
+          `You may now safely call saveData with varName=${varName}`,
       },
       {
         // Tools that are automatically executed in the backend
@@ -231,54 +221,6 @@ export const handler = streamifyResponse(async (event, responseStream) => {
         replyWithError(responseStream, error as Error);
       },
     });
-
-    // const result = textResult.mergeIntoDataStream(dataStream);
-
-    // const result = streamText({
-    //   model: provider(model),
-    //   messages,
-    //   seed: 42,
-    //   system,
-    //   tools: {
-    //     // TODO: Remove this and apply proper tools abstraction see: https://sdk.vercel.ai/cookbook/next/human-in-the-loop#create-utility-functions
-    //     getData: tool({
-    //       description:
-    //         "Get data from a table. Always call getSchema before calling this tool if you don't have all the schema information you need. This may return an error in this case fix the query and call this tool again.",
-    //       parameters: z.object({
-    //         query: z
-    //           .string()
-    //           .describe(
-    //             'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
-    //           ),
-    //         varName: z.string().describe('The name of the variable'),
-    //       }),
-    //     }),
-    //     getSchema: tool({
-    //       description: 'Get the schema of the tables',
-    //       parameters: z.object({
-    //         tableNames: z
-    //           .array(z.string())
-    //           .describe('The name of the tables to get the schema for'),
-    //       }),
-    //       execute: async ({ tableNames }) => {
-    //         console.log('🚀 ~ execute: ~ getSchema:', tableNames);
-    //         const data = await getTableSchema(
-    //           tableNames,
-    //           body.notebookId,
-    //           'workspaces_' +
-    //             (await getWorkspace(body.notebookId, authUser.user)),
-    //           authUser.user
-    //         );
-    //         return data;
-    //       },
-    //     }),
-    //   },
-
-    //   onError: ({ error }) => {
-    //     console.error(error);
-    //     replyWithError(responseStream, error as Error);
-    //   },
-    // });
 
     // pipe result to response stream
     result.pipeDataStreamToResponse(
