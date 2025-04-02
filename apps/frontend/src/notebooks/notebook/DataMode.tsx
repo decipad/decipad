@@ -513,15 +513,15 @@ export const DataMode: FCWithChildren = ({ children }) => {
   // TODO: Common component for the background colour.
   // Right now it's bound to the editor (PaddingEditor I believe).
   return (
-    <div className="flex flex-col size-full">
+    <div className="flex flex-col size-full overflow-y-auto">
       {/* <GlobalFilters /> */}
       <div className="flex flex-col gap-4 size-full bg-background p-4">
-        <div className="flex-1 min-h-[50vh] overflow-x-auto" id="data-mode">
+        <div className="flex-1 min-h-[40vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
-        <aside className="flex flex-col size-full" id="data-mode-sidebar">
+        <section className="flex flex-col size-full" id="data-mode-sidebar">
           {sidebar}
-        </aside>
+        </section>
       </div>
     </div>
   );

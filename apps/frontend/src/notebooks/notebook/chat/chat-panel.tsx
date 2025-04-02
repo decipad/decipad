@@ -196,6 +196,19 @@ export function ChatPanel({
     )
   );
 
+  const [systemMessage, setSystemMessages] = useState<Message>();
+
+  useEffect(() => {
+    if (!systemMessage) return;
+
+    setMessages((m) => {
+      if (m[m.length - 1].role !== 'system') {
+        return [...m.slice(0, -1), systemMessage];
+      }
+      return m;
+    });
+  }, [setMessages, systemMessage]);
+
   const handleSubmitMessage = () => {
     if (status === 'streaming') {
       return;
@@ -216,10 +229,6 @@ export function ChatPanel({
                     switch (part.type) {
                       case 'tool-invocation':
                         const toolInvocation = part.toolInvocation;
-                        console.log(
-                          '🚀 ~ {message.parts?.map ~ part.toolInvocation:',
-                          part.toolInvocation
-                        );
                         const toolCallId = toolInvocation.toolCallId;
                         const dynamicInfoStyles =
                           'font-mono bg-gray-100 p-1 text-sm';
@@ -322,6 +331,31 @@ export function ChatPanel({
             }}
           >
             Clear
+          </button>
+          <button
+            onClick={() => {
+              console.log('🚀 ~ onClick ~ notebookId:', notebookId);
+              const integration =
+                getNotebookIntegrationStore(notebookId).getState();
+
+              assert(integration.type === 'set', 'Integration is not set');
+
+              assert(
+                integration.runner instanceof DataLakeRunner,
+                'Integration is not a DataLakeRunner'
+              );
+
+              setSystemMessages({
+                id: '1',
+                role: 'system',
+                content: `
+The user is seeing this in the UI:
+## Query
+${integration.runner.options.runner.query}`,
+              });
+            }}
+          >
+            Set system message
           </button>
         </ChatInput>
       </div>

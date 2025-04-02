@@ -101,7 +101,7 @@ const CodeBlock = ({
     <code
       {...props}
       className={cn(
-        'bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm whitespace-pre-wrap inline-block w-full',
+        'bg-muted p-3 font-mono text-sm whitespace-pre-wrap inline-block w-full',
         className
       )}
     >
