@@ -4,6 +4,8 @@ import type * as React from 'react';
 import { Suspense, isValidElement, memo, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 const DEFAULT_PRE_BLOCK_CLASS =
   'my-4 overflow-x-auto w-fit rounded-xl bg-zinc-950 text-zinc-50 dark:bg-zinc-900 border border-border p-4';
@@ -252,7 +254,7 @@ const components: Partial<Components> = {
     return (
       <code
         className={cn(
-          'rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm',
+          'bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm whitespace-pre-wrap rounded-sm inline-block',
           className
         )}
         {...props}
@@ -279,10 +281,27 @@ interface MarkdownBlockProps {
 
 const MemoizedMarkdownBlock = memo(
   ({ content, className }: MarkdownBlockProps) => {
+    const preprocessMarkdown = (markdownText: string) => {
+      // Replace \[ with $$ and \] with $$ to ensure compatibility
+      const processedText = markdownText
+        .replace(/\\\[/g, '$$$') // Replace all occurrences of \[ with $$
+        .replace(/\\\]/g, '$$$'); // Replace all occurrences of \] with $$
+
+      return processedText;
+    };
+
+    const remarkMathOptions = {
+      singleDollarTextMath: false,
+    };
+
     return (
       <div className={className}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-          {content}
+        <ReactMarkdown
+          remarkPlugins={[[remarkMath, remarkMathOptions], remarkGfm]} // Pass options as the second element of the array
+          rehypePlugins={[rehypeKatex]} // Include rehypeRaw for HTML, rehypeKatex for LaTeX
+          components={components}
+        >
+          {preprocessMarkdown(content)}
         </ReactMarkdown>
       </div>
     );
@@ -313,7 +332,6 @@ export const MarkdownContent = memo(function MarkdownContent({
     [content]
   );
 
-  console.log('🚀 ~ blocks:', blocks);
   return blocks.map((block, index) => (
     <MemoizedMarkdownBlock
       content={block}

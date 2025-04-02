@@ -1,12 +1,4 @@
-import {
-  badRequest,
-  forbidden,
-  internal,
-  notFound,
-  unauthorized,
-} from '@hapi/boom';
-import { resource } from '@decipad/backend-resources';
-import type { PermissionType, User } from '@decipad/backendtypes';
+import { badRequest, forbidden, internal, notFound } from '@hapi/boom';
 import { parseBody } from '@decipad/backend-utils';
 import type { Route } from '../utils/router';
 import { createDataLake } from '../services/createDataLake';
@@ -18,55 +10,8 @@ import { getSource } from '../types';
 import { getConnectionConfig } from '../utils/getConnectionConfig';
 import { checkConnection } from '../services/checkConnection';
 import { processCustomSyncNotification } from '../services/processCustomSyncNotification';
-import { queryWorkspace } from '../services/queryWorkspace';
-import tables from '@decipad/tables';
 import { getWorkspaceSchema } from '../services/getWorkspaceSchema';
-
-const workspaces = resource('workspace');
-
-const protectWorkspace = async (
-  user: User | undefined,
-  workspaceId: unknown,
-  minimumPermissionType: PermissionType = 'READ'
-): Promise<string> => {
-  if (!user) {
-    throw unauthorized('Unauthorized');
-  }
-  if (typeof workspaceId !== 'string') {
-    throw badRequest('Invalid workspaceId');
-  }
-  await workspaces.expectAuthorized({
-    recordId: workspaceId,
-    minimumPermissionType,
-    user,
-  });
-
-  return workspaceId;
-};
-
-const protectNotebook = async (
-  user: User | undefined,
-  notebookId: unknown,
-  minimumPermissionType: PermissionType = 'READ'
-): Promise<[notebookId: string, workspaceId: string]> => {
-  if (!user) {
-    throw unauthorized('Unauthorized');
-  }
-  if (typeof notebookId !== 'string') {
-    throw badRequest('Invalid notebookId');
-  }
-  const data = await tables();
-  const notebook = await data.pads.get({ id: notebookId });
-  if (!notebook) {
-    throw notFound('Notebook not found');
-  }
-  const workspaceId = notebook.workspace_id;
-  if (!workspaceId) {
-    throw badRequest('Notebook has no workspace');
-  }
-  await protectWorkspace(user, workspaceId, minimumPermissionType);
-  return [notebookId, workspaceId];
-};
+import { getWorkspaceQuery, protectWorkspace } from '../utils/workspace';
 
 export const routes = (): Route[] => [
   {
@@ -122,14 +67,9 @@ export const routes = (): Route[] => [
     path: '/api/datalakes/query',
     handler: async (req, user) => {
       const requestBody = await parseBody(req);
-      const { notebookId } = requestBody;
+      const { notebookId } = requestBody as { notebookId: string };
 
-      const [, workspaceId] = await protectNotebook(user, notebookId, 'READ');
-
-      const overrideWorkspaceId =
-        process.env.DATALAKE_OVERRIDE_DECI_WORKSPACE_ID ?? workspaceId;
-
-      return queryWorkspace(overrideWorkspaceId, requestBody);
+      return getWorkspaceQuery(notebookId, requestBody, user);
     },
   },
   {

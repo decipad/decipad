@@ -25,6 +25,7 @@ import { assert } from '@decipad/utils';
 import { DataLakeRunner } from '@decipad/notebook-tabs';
 import { formatResultPreview } from '@decipad/format';
 import { Result } from '@decipad/language-interfaces';
+import { all } from '@decipad/generator-utils';
 
 export function ChatPanel({
   className: _className,
@@ -76,6 +77,9 @@ export function ChatPanel({
         },
       });
     },
+    body: {
+      notebookId,
+    },
     initialMessages: [
       {
         id: '2',
@@ -94,7 +98,7 @@ export function ChatPanel({
           const onStartPromise = integration.onStart(
             notebookId,
             computer,
-            { type: 'datalake', query: 'SELECT 1232.21 AS Utilization' },
+            { type: 'datalake', query: toolCall.args.query },
             createFormulaEditor(computer)
           );
 
@@ -108,24 +112,56 @@ export function ChatPanel({
           const { varName } = toolCall.args as { varName: string };
           integration.onSetName(varName);
 
-          await onStartPromise;
+          try {
+            await onStartPromise;
 
-          const result = computer.getBlockIdResult$.get(integration.id)?.result;
+            setTimeout(async () => {
+              const result = computer.getBlockIdResult$.get(
+                integration.id
+              )?.result;
 
-          assert(result != null, 'Result is not set');
+              assert(result != null, 'Result is not set');
 
-          const tableResult = result as Result.Result<'table'>;
+              const tableResult = result as Result.Result<'table'>;
 
-          addToolResult({
-            toolCallId: toolCall.toolCallId,
-            result: `
-              The query returned the following columns:
-              columnNames: ${tableResult.type.columnNames.join(', ')}
-              columnTypes: ${tableResult.type.columnTypes.join(', ')}
+              const values = await Promise.all(
+                tableResult.value.map((v) => all(v(0, 3)))
+              );
 
-              Value: 84.6%
-              `,
-          });
+              const value = values.map((v) => v.join(', ')).join('\n');
+
+              const stringResult = `
+                  Here's a sample of 3 rows of the table for your context. Don't need to display this in your reply.
+                  The user will see the full table in the data tab.
+
+                  ## Columns
+                  Names: ${tableResult.type.columnNames.join(', ')}
+                  Types: ${tableResult.type.columnTypes
+                    .map((t) => t.kind)
+                    .join(', ')}
+
+                  ## Value:
+                  ${value}
+
+                  ## Query used:
+                  ${toolCall.args.query}
+                  `;
+
+              addToolResult({
+                toolCallId: toolCall.toolCallId,
+                result: stringResult,
+              });
+            }, 500);
+          } catch (error) {
+            const result = `Error fix the query and call the tool again: ${JSON.stringify(
+              error
+            )} \n\n Error: ${error}`;
+            console.log('🚀 ~ onToolCall ~ result:', result);
+            addToolResult({
+              toolCallId: toolCall.toolCallId,
+              result,
+            });
+          }
 
           break;
         default:
@@ -170,7 +206,7 @@ export function ChatPanel({
       </ChatMessageArea>
       <div className="px-2 py-2 max-w-2xl mx-auto w-full">
         <ChatInput
-          value={input || 'Give me utilization data'}
+          value={input}
           onChange={(event) => {
             setInput(event.target.value);
           }}

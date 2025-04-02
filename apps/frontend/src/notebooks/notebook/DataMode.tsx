@@ -55,7 +55,7 @@ import {
 } from '@decipad/editor-plugins';
 import { Computer } from '@decipad/computer-interfaces';
 import { DataItem, DataItemColumn } from 'libs/ui/src/ui/data-item';
-import { LineChart } from 'libs/ui/src/icons';
+import { Add, LineChart } from 'libs/ui/src/icons';
 import { getIconComponentForType } from 'libs/ui/src/utils/icons';
 import { GlobalFilters } from '@decipad/editor';
 
@@ -330,21 +330,7 @@ const SetStartedIntegration: FC = () => {
           isEditing
         />
         {result.result.type.kind === 'table' ? (
-          <>
-            {' '}
-            <Button
-              onClick={() => {
-                integration.formulaEditor.insertNode({
-                  id: nanoid(),
-                  columnId: '',
-                  varName: 'bruh',
-                  type: ELEMENT_TABLE_COLUMN_FORMULA,
-                  children: [{ text: '' }],
-                } satisfies TableColumnFormulaElement);
-              }}
-            >
-              Add formula
-            </Button>
+          <div className="flex flex-row" contentEditable={false}>
             <ConnectionTable
               type="allow-changes"
               tableResult={result.result as Result.Result<'table'>}
@@ -360,7 +346,22 @@ const SetStartedIntegration: FC = () => {
               onChangeColumnType={integration.onChangeColumnType}
               onChangeHideColumn={integration.onChangeColumnHidden}
             />
-          </>
+
+            <Button
+              size="extraExtraSlim"
+              onClick={() => {
+                integration.formulaEditor.insertNode({
+                  id: nanoid(),
+                  columnId: '',
+                  varName: 'bruh',
+                  type: ELEMENT_TABLE_COLUMN_FORMULA,
+                  children: [{ text: '' }],
+                } satisfies TableColumnFormulaElement);
+              }}
+            >
+              <Add width={16} />
+            </Button>
+          </div>
         ) : (
           <CodeResult {...result.result} />
         )}
@@ -394,7 +395,7 @@ export const DataModeCreateSidebar: FC = () => {
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-4 size-full">
       <InputField
         type="text"
         placeholder="Dataset Name"
@@ -440,7 +441,7 @@ export const DataModeCreateSidebar: FC = () => {
           Save
         </Button>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -514,11 +515,11 @@ export const DataMode: FCWithChildren = ({ children }) => {
   return (
     <div className="flex flex-col size-full">
       {/* <GlobalFilters /> */}
-      <div className="flex flex-row justify-between size-full bg-background p-4">
-        <div className="flex-1" id="data-mode">
+      <div className="flex flex-col gap-4 size-full bg-background p-4">
+        <div className="flex-1 min-h-[50vh] overflow-x-auto" id="data-mode">
           {main}
         </div>
-        <aside css={sidebarWrapperStyles} id="data-mode-sidebar">
+        <aside className="flex flex-col size-full" id="data-mode-sidebar">
           {sidebar}
         </aside>
       </div>

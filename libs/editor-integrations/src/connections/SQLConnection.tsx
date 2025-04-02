@@ -17,7 +17,7 @@ export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
     <SQLConnectionWrapper>
       <StyledHeader>
         <TextAndIconButton
-          text="Run"
+          text="Run (⌘ ⇧ Enter)"
           size="fit"
           color="default"
           iconPosition="left"

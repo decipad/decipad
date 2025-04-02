@@ -152,12 +152,12 @@ const chatMessageContentVariants = cva('flex flex-col gap-2', {
     {
       variant: 'bubble',
       type: 'incoming',
-      className: 'bg-secondary text-secondary-foreground',
+      className: 'bg-brand-disabled text-brand-foreground',
     },
     {
       variant: 'bubble',
       type: 'outgoing',
-      className: 'bg-primary text-primary-foreground',
+      className: 'bg-brand-disabled text-brand-foreground',
     },
   ],
   defaultVariants: {
