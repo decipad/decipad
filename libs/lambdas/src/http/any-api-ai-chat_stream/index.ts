@@ -97,9 +97,14 @@ export const handler = streamifyResponse(async (event, responseStream) => {
     httpResponseMetadata
   );
 
-  try {
-    const [authUser] = await expectAuthenticated(event);
+  if (event.requestContext.http.method === 'OPTIONS') {
+    responseStream.write('OK');
+    responseStream.end();
 
+    return;
+  }
+
+  try {
     // get provider
     const providerName = event.queryStringParameters?.provider;
     const providerConstructor =
@@ -177,6 +182,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       {
         // Tools that are automatically executed in the backend
         getSchema: async ({ tableNames }) => {
+          const [authUser] = await expectAuthenticated(event);
           console.log('🚀 ~ execute: ~ getSchema:', tableNames);
           const data = await getTableSchema(
             tableNames,
