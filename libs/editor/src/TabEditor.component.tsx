@@ -22,9 +22,7 @@ import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import type { ComponentProps, FC, PropsWithChildren } from 'react';
 import { useEffect, useMemo } from 'react';
 import { useIntercom } from 'react-use-intercom';
-import { withReact } from 'slate-react';
 import { Editor } from './Editor.component';
-import { TitleEditor } from './TitleEditor.component';
 import { useRecoverNotebook } from './hooks';
 import { useUndo } from './hooks/useUndo';
 
@@ -59,11 +57,6 @@ export const TabEditorComponent: FC<
     return tabs.at(0);
   }, [tabId, tabs]);
 
-  const titleEditor = useMemo(
-    () => withReact(controller.getTitleEditor()),
-    [controller]
-  );
-
   const tabEditorContextValue: TabEditorContextValue = useMemo(
     () => ({
       tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
@@ -94,16 +87,6 @@ export const TabEditorComponent: FC<
           workspaceId={workspaceId}
           readOnly={readOnly}
           editor={subEditor}
-          titleEditor={
-            <TitleEditor
-              tab={tab.id}
-              editor={titleEditor}
-              initialValue={titleEditor.children}
-              readOnly={readOnly}
-              onUndo={controller.undo}
-              onRedo={controller.redo}
-            />
-          }
           children={children}
         />
       </TabEditorContext.Provider>
