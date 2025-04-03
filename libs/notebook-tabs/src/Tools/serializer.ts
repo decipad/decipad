@@ -12,32 +12,96 @@ import {
   ELEMENT_TITLE,
   ELEMENT_UL,
 } from '@decipad/editor-types';
+import { Result } from '@decipad/language-interfaces';
+import { all } from '@decipad/generator-utils';
+
+export const formatComplexResults = (
+  result: Result.Result,
+  columnLimit: number = 10,
+): Promise<string> => {
+  const loop = async (
+    acc: Array<string>,
+    res: Result.Result,
+  ): Promise<Array<string>> => {
+    switch (res.type.kind) {
+      case 'string':
+      case 'number':
+      case 'boolean':
+        return [...acc, formatResultPreview(res, { quoteStrings: true })];
+      case 'column':
+        const columnResult = res as Result.Result<'column'>;
+        const values = await all(columnResult.value(0, columnLimit)).then((r) =>
+          r
+            .map((v) =>
+              formatResultPreview({
+                type: columnResult.type.cellType,
+                value: v,
+              }),
+            )
+            .join(','),
+        );
+        return [...acc, `[${values}]`];
+      case 'table':
+        const tableResult = res as Result.Result<'table'>;
+        const stringColumns = await Promise.all(
+          tableResult.value.map(
+            async (v, i) =>
+              `${tableResult.type.columnNames[i]} = [${await all(
+                v(0, columnLimit),
+              ).then((r) =>
+                r
+                  .map((v) =>
+                    formatResultPreview({
+                      type: tableResult.type.columnTypes[i],
+                      value: v,
+                    }),
+                  )
+                  .join(','),
+              )}]`,
+          ),
+        );
+
+        return [
+          ...acc,
+          `{
+${stringColumns.join('\n')}
+}`,
+        ];
+      default:
+        return [...acc, res.type.kind];
+    }
+  };
+
+  return loop([], result).then((v) => v.join('\n'));
+};
 
 export type Serializer = {
-  getVariables: () => Array<string>;
+  getVariables: () => Promise<Array<string>>;
   getTextBlocks: () => Array<string>;
   getFullDoc: () => Array<string>;
 };
 
 export const createSerializer = (
   computer: Computer,
-  controller: EditorController
+  controller: EditorController,
 ): Serializer => {
   return {
-    getVariables() {
+    async getVariables() {
       const variables = computer.results$.get();
-      return Object.entries(variables.blockResults)
-        .map(([blockId, result]) => {
-          const varName = computer.getSymbolDefinedInBlock(blockId);
-          if (varName == null || result.result == null) {
-            return undefined;
-          }
+      const stringResults = await Promise.all(
+        Object.entries(variables.blockResults).map(
+          async ([blockId, result]) => {
+            const varName = computer.getSymbolDefinedInBlock(blockId);
+            if (varName == null || result.result == null) {
+              return undefined;
+            }
 
-          return `${varName} = ${formatResultPreview(result.result, {
-            quoteStrings: true,
-          })}`;
-        })
-        .filter((v): v is string => v != null);
+            return `${varName} = ${await formatComplexResults(result.result)}`;
+          },
+        ),
+      );
+
+      return stringResults.filter((r): r is string => r != null);
     },
     getTextBlocks() {
       return verbalizeDoc(
@@ -52,12 +116,12 @@ export const createSerializer = (
           ELEMENT_LI,
           ELEMENT_UL,
           ELEMENT_OL,
-        ])
+        ]),
       ).verbalized.map((v) => v.verbalized);
     },
     getFullDoc() {
       return verbalizeDoc(controller, computer).verbalized.map(
-        (v) => v.verbalized
+        (v) => v.verbalized,
       );
     },
   };
