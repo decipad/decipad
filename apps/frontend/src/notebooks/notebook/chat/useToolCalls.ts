@@ -39,12 +39,12 @@ export const useToolCalls = (): UseToolCallsReturn => {
             notebookId,
             computer,
             { type: 'datalake', query: toolCall.args.query },
-            createFormulaEditor(computer)
+            createFormulaEditor(computer),
           );
 
           console.log(
             '🚀 ~ onToolCall ~ toolCall.args.query:',
-            toolCall.args.query
+            toolCall.args.query,
           );
 
           // get the updated type to "set"
@@ -61,7 +61,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
             await timeout(500);
             const result = computer.getBlockIdResult$.get(
-              integration.id
+              integration.id,
             )?.result;
 
             assert(result != null, 'Result is not set');
@@ -69,7 +69,7 @@ export const useToolCalls = (): UseToolCallsReturn => {
             const tableResult = result as Result.Result<'table'>;
 
             const values = await Promise.all(
-              tableResult.value.map((v) => all(v(0, 3)))
+              tableResult.value.map((v) => all(v(0, 3))),
             );
 
             const value = values.map((v) => v.join(', ')).join('\n');
@@ -116,10 +116,15 @@ export const useToolCalls = (): UseToolCallsReturn => {
 
           return `Data saved to \`${varName}\`!`;
         }
+
+        case 'createChart': {
+          debugger;
+          break;
+        }
         default:
           return undefined;
       }
     },
-    [computer, controller, navigate, notebookId, onBeforeCreate]
+    [computer, controller, navigate, notebookId, onBeforeCreate],
   );
 };

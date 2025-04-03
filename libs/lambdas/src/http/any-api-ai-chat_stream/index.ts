@@ -10,7 +10,6 @@ import { enhanceResponseStream } from './enhanceResponseStream';
 import { badRequest, boomify, notFound } from '@hapi/boom';
 import { HttpResponseStream } from './HttpResponseStream';
 import { expectAuthenticated } from '@decipad/services/authentication';
-
 import {
   getWorkspace,
   getWorkspaceQuery,
@@ -28,14 +27,14 @@ const providers = {
     createOpenAI({
       apiKey: getDefined(
         process.env.OPENAI_API_KEY,
-        'OPENAI_API_KEY is not defined'
+        'OPENAI_API_KEY is not defined',
       ),
     }),
   deepinfra: () =>
     createDeepInfra({
       apiKey: getDefined(
         process.env.DEEPINFRA_API_KEY,
-        'DEEPINFRA_API_KEY is not defined'
+        'DEEPINFRA_API_KEY is not defined',
       ),
     }),
   googleVertex: () =>
@@ -45,10 +44,10 @@ const providers = {
           Buffer.from(
             getDefined(
               process.env.GOOGLE_VERTEX_API_KEY,
-              'GOOGLE_VERTEX_API_KEY is not defined'
+              'GOOGLE_VERTEX_API_KEY is not defined',
             ),
-            'base64'
-          ).toString('utf-8')
+            'base64',
+          ).toString('utf-8'),
         ),
       },
     }),
@@ -67,7 +66,7 @@ const replyWithError = (responseStream: ResponseStream, _error: Error) => {
   const httpResponseMetadata = err.output.payload;
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata
+    httpResponseMetadata,
   );
   responseStream.write(`3:${JSON.stringify(err.output.payload.message)}\n`);
   responseStream.end();
@@ -91,7 +90,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
   responseStream = HttpResponseStream.from(
     responseStream,
-    httpResponseMetadata
+    httpResponseMetadata,
   );
 
   if (event.requestContext.http.method === 'OPTIONS') {
@@ -131,7 +130,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
       body = JSON.parse(
         event.isBase64Encoded
           ? Buffer.from(event.body, 'base64').toString()
-          : event.body
+          : event.body,
       );
 
       if (body.messages) {
@@ -203,11 +202,11 @@ export const handler = streamifyResponse(async (event, responseStream) => {
             body.notebookId,
             'workspaces_' +
               (await getWorkspace(body.notebookId, authUser.user)),
-            authUser.user
+            authUser.user,
           );
           return data;
         },
-      }
+      },
     );
 
     const result = streamText({
@@ -224,7 +223,7 @@ export const handler = streamifyResponse(async (event, responseStream) => {
 
     // pipe result to response stream
     result.pipeDataStreamToResponse(
-      enhanceResponseStream(responseStream, httpResponseMetadata)
+      enhanceResponseStream(responseStream, httpResponseMetadata),
     );
   } catch (error) {
     console.error(error);
@@ -241,7 +240,7 @@ export const getTableSchema = async (
   tableName: string[],
   notebookId: string,
   dataset: string,
-  user: User
+  user: User,
 ) => {
   const tableConditions = tableName
     .map((table) => `table_name LIKE '${table.split('.')[1] || table}'`)
@@ -264,7 +263,7 @@ export const getTableSchema = async (
         ordinal_position`,
       time: +new Date(),
     },
-    user
+    user,
   );
 
   // get string from result

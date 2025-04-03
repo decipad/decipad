@@ -1,5 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
+import { plotParams } from '@decipad/notebook-open-api';
 
 export const system = `
 You are Deci, an AI assistant that can answer questions related to data and numbers.
@@ -59,7 +60,7 @@ export const tools = {
       query: z
         .string()
         .describe(
-          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.'
+          'A formatted query to execute. Add a small description as SQL comment at the beginning of the query, you are allowed to use SQL comments.',
         ),
       varName: z.string().describe('The name of the variable'),
     }),
@@ -80,6 +81,12 @@ export const tools = {
         .array(z.string())
         .describe('The name of the tables to get the schema for'),
     }),
+  }),
+
+  createChart: tool({
+    description:
+      'Create a chart. You should only use this when you know the parameters.',
+    parameters: plotParams(),
   }),
 };
 
