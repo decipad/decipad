@@ -4,7 +4,10 @@ import {
   useGetNotebookMetaQuery,
   useRecordPadEventMutation,
 } from '@decipad/graphql-client';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
+import {
+  useEditorController,
+  useNotebookWithIdState,
+} from '@decipad/notebook-state';
 import {
   CategoriesContextProvider,
   useAiCreditsStore,
@@ -45,7 +48,7 @@ import {
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import {
   Editor,
-  NavigationSidebar,
+  // NavigationSidebar,
   Sidebar,
   Tabs,
   Topbar,
@@ -54,6 +57,7 @@ import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
 import { Outlet } from 'react-router-dom';
+import { createSerializer } from '@decipad/notebook-tabs';
 
 // TODO: fix this import.
 import { AppWrapper, MainWrapper } from 'libs/ui/src/pages/NotebookPage/styles';
@@ -66,6 +70,7 @@ import {
 import { ChatPanel } from './chat/chat-panel';
 import { ToolbarContainer } from 'libs/ui/src/ui/toolbar-container';
 import { GlobalFilters } from '@decipad/editor';
+import { useComputer } from 'libs/editor-hooks/src/useComputer';
 
 const inLocalDev =
   'location' in globalThis && /localhost/.test(globalThis.location.hostname);
@@ -119,7 +124,7 @@ const WithTopbar: FC = () => {
   return (
     <>
       <ResizablePanelGroup direction="horizontal" autoSaveId="main-layout">
-        <ResizablePanel minSize={15} maxSize={30}>
+        <ResizablePanel minSize={15} maxSize={40}>
           <div className="flex flex-col h-full bg-white max-h-[100vh]">
             <ToolbarContainer />
             <ChatPanel />

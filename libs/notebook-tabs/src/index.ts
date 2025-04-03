@@ -13,3 +13,4 @@ export * from './Reporter';
 
 export * from './params/types';
 export * from './params/getPeriodComparison';
+export * from './Tools/serializer';

@@ -24,10 +24,13 @@ export type EnhancedPromise<T> = typeof Promise & {
   resolved?: T;
 };
 
+export type AiContextItemKey = 'data-mode' | 'notebook-context';
 export type AiContextState = {
-  aiContext: Map<'data-lake-query', string>; // 'data-lake-query' -> SELECT...
+  aiContext: Map<AiContextItemKey, string>; // 'data-mode' -> SELECT...
 
   stringifyContext: () => string;
+  setContextItem: (key: AiContextItemKey, value: string) => void;
+  deleteContextItem: (key: AiContextItemKey) => void;
 };
 
 export type DataDrawerState = {

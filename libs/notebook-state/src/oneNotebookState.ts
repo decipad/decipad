@@ -22,7 +22,7 @@ import { subscribeWithSelector } from 'zustand/middleware';
 import { cursorAwareness } from './cursors';
 import { closeDataDrawerAnimation } from './dataDrawer';
 import { isNewNotebook } from './isNewNotebook';
-import type { EnhancedPromise, NotebookState } from './state';
+import type { AiContextItemKey, EnhancedPromise, NotebookState } from './state';
 import { once } from '@decipad/utils';
 
 const LOAD_TIMEOUT_MS = 5000;
@@ -54,6 +54,8 @@ const initialState = (): Omit<
   | 'isDataDrawerOpen'
   | 'setIsDataDrawerOpen'
   | 'stringifyContext'
+  | 'deleteContextItem'
+  | 'setContextItem'
 > => {
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
@@ -440,13 +442,27 @@ export const createNotebookStore = (
         let stringContext = '';
         for (const [k, v] of aiContext.entries()) {
           switch (k) {
-            case 'data-lake-query':
-              stringContext += `The user can see the query:\n${v}`;
+            case 'data-mode':
+              stringContext += `The user can see this in the UI:\n${v}`;
           }
         }
 
         return stringContext;
       },
+
+      setContextItem: (key: AiContextItemKey, value: string) =>
+        set((state) => {
+          const newMap = new Map(state.aiContext); // clone the map
+          newMap.set(key, value);
+          return { aiContext: newMap }; // replace with new instance
+        }),
+
+      deleteContextItem: (key: AiContextItemKey) =>
+        set((state) => {
+          const newMap = new Map(state.aiContext);
+          newMap.delete(key);
+          return { aiContext: newMap };
+        }),
     }))
   );
 

@@ -19,6 +19,10 @@ import {
 } from 'libs/ai-shared/src/utils';
 import { toolsRequiringConfirmation } from 'libs/ai-shared/src/tools';
 import { useToolCalls } from './useToolCalls';
+import { ChatAIContext } from './chat-ai-context';
+import { Button } from 'libs/ui/src/ui/button';
+import { Card } from 'libs/ui/src/ui/card';
+import { Check } from 'lucide-react';
 
 export function ChatPanel({
   className: _className,
@@ -56,7 +60,7 @@ export function ChatPanel({
     setMessages,
     addToolResult,
   } = useChat({
-    api: `${apiRouteURL}?provider=openai&model=gpt-4o-mini`,
+    api: `${apiRouteURL}?provider=openai&model=gpt-4o`,
     fetch: (url, options) => {
       return fetch(url, {
         ...options,
@@ -66,20 +70,13 @@ export function ChatPanel({
         },
       });
     },
-    body: {
-      notebookId,
-    },
+    body: { notebookId },
     initialMessages: [
-      {
-        id: '2',
-        content: 'Hi, how can I help you?',
-        role: 'assistant',
-      },
+      { id: '2', content: 'Hi, how can I help you?', role: 'assistant' },
     ],
     maxSteps: 5,
     onToolCall: handleToolCall,
   });
-
   const toolsRequiringConfirmationKeys = getToolsRequiringConfirmation(
     toolsRequiringConfirmation
   );
@@ -110,79 +107,131 @@ export function ChatPanel({
   return (
     <div className="flex-1 flex flex-col flex-1 overflow-y-auto" {...props}>
       <ChatMessageArea scrollButtonAlignment="center">
-        <div className="max-w-2xl mx-auto w-full px-4 py-8 space-y-4">
+        <div className="w-full px-4 py-8 space-y-4">
           {messages.map((message) => {
             if (message.role !== 'user') {
               return (
                 <>
-                  {message.parts?.map((part) => {
-                    switch (part.type) {
-                      case 'tool-invocation':
-                        const toolInvocation = part.toolInvocation;
-                        const toolCallId = toolInvocation.toolCallId;
-                        const dynamicInfoStyles =
-                          'font-mono bg-gray-100 p-1 text-sm';
+                  {!!message.parts.filter((p) => p.type !== 'text').length && (
+                    <Card className="p-4 gap-1 bg-gray-50">
+                      {message.parts.map((part) => {
+                        switch (part.type) {
+                          case 'tool-invocation':
+                            const { toolInvocation } = part;
+                            const { toolCallId, toolName, state, args } =
+                              toolInvocation;
 
-                        // render confirmation tool (client-side tool with user interaction)
-                        if (
-                          toolsRequiringConfirmationKeys.includes(
-                            toolInvocation.toolName
-                          ) &&
-                          toolInvocation.state === 'call'
-                        ) {
-                          return (
-                            <div key={toolCallId} className="text-gray-500">
-                              Run{' '}
-                              <span className={dynamicInfoStyles}>
-                                {toolInvocation.toolName}
-                              </span>{' '}
-                              with args:{' '}
-                              <span className={dynamicInfoStyles}>
-                                {JSON.stringify(toolInvocation.args)}
-                              </span>
-                              <div className="flex gap-2 pt-2">
-                                <button
-                                  className="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
-                                  onClick={() =>
-                                    addToolResult({
-                                      toolCallId,
-                                      result: APPROVAL.YES,
-                                    })
-                                  }
-                                >
-                                  Yes
-                                </button>
-                                <button
-                                  className="px-4 py-2 font-bold text-white bg-red-500 rounded hover:bg-red-700"
-                                  onClick={() =>
-                                    addToolResult({
-                                      toolCallId,
-                                      result: APPROVAL.NO,
-                                    })
-                                  }
-                                >
-                                  No
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        } else {
-                          return (
-                            <ChatMessage key={toolCallId} id={toolCallId}>
-                              <ChatMessageAvatar />
-                              <div className="rounded border p-2 bg-gray-50">
-                                <div className="text-gray-500 text-sm">
-                                  Tool Called: {toolInvocation.toolName}
+                            // render confirmation tool (client-side tool with user interaction)
+                            if (
+                              toolsRequiringConfirmationKeys.includes(
+                                toolName
+                              ) &&
+                              state === 'call'
+                            ) {
+                              let confirmationMessage;
+
+                              switch (toolName) {
+                                case 'confirmSaveData':
+                                default:
+                                  confirmationMessage = (
+                                    <div className="flex flex-col gap-2">
+                                      <div>
+                                        Do you confirm the action{' '}
+                                        <code className="font-mono text-xs bg-gray-100 p-1 rounded">
+                                          {toolName}
+                                        </code>{' '}
+                                        with the following arguments?
+                                      </div>
+                                      <div className="flex flex-col gap-2 text-xs">
+                                        {Object.entries(args).map(
+                                          ([key, value]) => (
+                                            <div key={key}>
+                                              <strong>{key}</strong>: {value}
+                                            </div>
+                                          )
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                              }
+
+                              return (
+                                <div className="flex flex-col gap-2">
+                                  <div>{confirmationMessage}</div>
+                                  <div className="flex gap-2 pt-2">
+                                    <Button
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.YES,
+                                        })
+                                      }
+                                    >
+                                      Yes
+                                    </Button>
+                                    <Button
+                                      variant="destructive"
+                                      onClick={() =>
+                                        addToolResult({
+                                          toolCallId,
+                                          result: APPROVAL.NO,
+                                        })
+                                      }
+                                    >
+                                      No
+                                    </Button>
+                                  </div>
                                 </div>
-                                <div className="text-gray-500 text-xs">
-                                  Params: {JSON.stringify(toolInvocation.args)}
-                                </div>
-                              </div>
-                            </ChatMessage>
-                          );
+                              );
+                            } else {
+                              switch (toolName) {
+                                case 'getData':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Check className="size-4" /> Got the data
+                                      for
+                                      <code className="font-mono text-xs px-1 border rounded-sm">
+                                        {args.varName}
+                                      </code>
+                                    </div>
+                                  );
+
+                                case 'getSchema':
+                                  return (
+                                    <div className="flex items-center gap-2 text-sm">
+                                      <Check className="size-4" /> Got the
+                                      schema for
+                                      {args.tableNames.map((x: string) => (
+                                        <code
+                                          className="font-mono text-xs px-1 border rounded-sm"
+                                          key={x}
+                                        >
+                                          {x}
+                                        </code>
+                                      ))}
+                                    </div>
+                                  );
+
+                                default:
+                                  return (
+                                    <div>
+                                      <div className="flex items-center gap-2 text-sm">
+                                        <Check className="size-4" />
+                                        Calling {toolName}
+                                      </div>
+                                      <div className="text-gray-500 text-sm ml-8">
+                                        Params: {JSON.stringify(args)}
+                                      </div>
+                                    </div>
+                                  );
+                              }
+                            }
                         }
-                    }
-                  })}
+
+                        return null;
+                      })}
+                    </Card>
+                  )}
                   <ChatMessage key={message.id} id={message.id}>
                     <ChatMessageAvatar />
                     <ChatMessageContent content={message.content} />
@@ -203,7 +252,7 @@ export function ChatPanel({
           })}
         </div>
       </ChatMessageArea>
-      <div className="px-2 py-2 max-w-2xl mx-auto w-full">
+      <div className="flex flex-col gap-2 px-2 py-2 max-w-2xl mx-auto w-full">
         <ChatInput
           value={input}
           onChange={(event) => {
@@ -213,6 +262,8 @@ export function ChatPanel({
           loading={pendingToolCallConfirmation || status === 'streaming'}
           onStop={stop}
         >
+          <ChatAIContext />
+
           <ChatInputTextArea placeholder="Type a message..." />
           <ChatInputSubmit />
           <button

@@ -12,7 +12,6 @@ import { useNavigate } from 'react-router-dom';
 import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
-import { createSerializer } from 'libs/notebook-tabs/src/Tools/serializer';
 
 type UseToolCallsReturn = (args: {
   toolCall: ToolCall<string, unknown>;
@@ -94,9 +93,15 @@ export const useToolCalls = (): UseToolCallsReturn => {
             return stringResult;
           } catch (error) {
             const result =
-              `Error fix the query and call the tool again.` +
-              `Error: ${error}` +
-              `\n\n Query used: ${toolCall.args.query}`;
+              `Error fix the query and call the tool again. Use valid BigQuery SQL syntax. \n` +
+              `Error: ${String(error).replace(
+                /\[(\d+):(\d+)\]/g,
+                (_, p1, p2) => `[${Number(p1) - 21}:${p2}]` // TODO: remove the hardcoded WITH offset. get it from the datalake query builder
+              )} \n\n` +
+              `Query used:\n\n${toolCall.args.query
+                .split('\n')
+                .map((line, index) => `${index + 1}: ${line}`)
+                .join('\n')}`;
 
             console.log('🚀 ~ onToolCall ~ result:', result);
             return result;

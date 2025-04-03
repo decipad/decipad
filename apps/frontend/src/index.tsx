@@ -14,6 +14,7 @@ import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
 import { Buffer } from 'buffer';
 import { ThemeProvider } from 'libs/ui/src/components/theme-provider';
+import { TooltipProvider } from 'libs/ui/src/ui/tooltip';
 // import { registerSW } from 'virtual:pwa-register';
 
 suppressWarnings();
@@ -50,7 +51,9 @@ if (container) {
           <CacheProvider value={cache}>
             <BrowserRouter>
               <GraphqlProvider>
-                <AppLoader />
+                <TooltipProvider>
+                  <AppLoader />
+                </TooltipProvider>
               </GraphqlProvider>
             </BrowserRouter>
           </CacheProvider>

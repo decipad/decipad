@@ -1,7 +1,14 @@
 import { cn } from 'libs/lib/utils';
 import { marked } from 'marked';
 import type * as React from 'react';
-import { Suspense, isValidElement, memo, useMemo } from 'react';
+import {
+  Suspense,
+  isValidElement,
+  memo,
+  useMemo,
+  useState,
+  useEffect,
+} from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -28,11 +35,38 @@ interface HighlightedPreProps extends React.HTMLAttributes<HTMLPreElement> {
 }
 
 const HighlightedPre = memo(
-  async ({ children, className, language, ...props }: HighlightedPreProps) => {
-    const { codeToTokens, bundledLanguages } = await import('shiki');
-    const code = extractTextContent(children);
+  ({ children, className, language, ...props }: HighlightedPreProps) => {
+    const [tokens, setTokens] = useState<
+      Awaited<ReturnType<typeof import('shiki').codeToTokens>>['tokens']
+    >([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    if (!(language in bundledLanguages)) {
+    useEffect(() => {
+      const loadTokens = async () => {
+        const { codeToTokens, bundledLanguages } = await import('shiki');
+        const code = extractTextContent(children);
+
+        if (!(language in bundledLanguages)) {
+          setIsLoading(false);
+          return;
+        }
+
+        const { tokens } = await codeToTokens(code, {
+          lang: language as keyof typeof bundledLanguages,
+          themes: {
+            light: 'github-dark',
+            dark: 'github-dark',
+          },
+        });
+
+        setTokens(tokens);
+        setIsLoading(false);
+      };
+
+      loadTokens();
+    }, [children, language]);
+
+    if (isLoading) {
       return (
         <pre {...props} className={cn(DEFAULT_PRE_BLOCK_CLASS, className)}>
           <code className="whitespace-pre-wrap">{children}</code>
@@ -40,25 +74,25 @@ const HighlightedPre = memo(
       );
     }
 
-    const { tokens } = await codeToTokens(code, {
-      lang: language as keyof typeof bundledLanguages,
-      themes: {
-        light: 'github-dark',
-        dark: 'github-dark',
-      },
-    });
+    if (tokens.length === 0) {
+      return (
+        <pre {...props} className={cn(DEFAULT_PRE_BLOCK_CLASS, className)}>
+          <code className="whitespace-pre-wrap">{children}</code>
+        </pre>
+      );
+    }
 
     return (
       <pre {...props} className={cn(DEFAULT_PRE_BLOCK_CLASS, className)}>
         <code className="whitespace-pre-wrap">
-          {tokens.map((line, lineIndex) => (
+          {tokens.map((line: typeof tokens[0], lineIndex: number) => (
             <span
               key={`line-${
                 // biome-ignore lint/suspicious/noArrayIndexKey: Needed for react key
                 lineIndex
               }`}
             >
-              {line.map((token, tokenIndex) => {
+              {line.map((token: typeof line[0], tokenIndex: number) => {
                 const style =
                   typeof token.htmlStyle === 'string'
                     ? undefined
@@ -101,7 +135,7 @@ const CodeBlock = ({
     <code
       {...props}
       className={cn(
-        'bg-muted p-3 font-mono text-sm whitespace-pre-wrap inline-block w-full',
+        'bg-muted mb-[1px] p-3 font-mono text-sm whitespace-pre-wrap inline-block w-full border rounded-md',
         className
       )}
     >
@@ -254,7 +288,7 @@ const components: Partial<Components> = {
     return (
       <code
         className={cn(
-          'bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm whitespace-pre-wrap rounded-sm inline-block',
+          'bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm whitespace-pre-wrap rounded-sm inline-block border',
           className
         )}
         {...props}
@@ -332,13 +366,17 @@ export const MarkdownContent = memo(function MarkdownContent({
     [content]
   );
 
-  return blocks.map((block, index) => (
-    <MemoizedMarkdownBlock
-      content={block}
-      className={className}
-      key={`${id}-block_${index}`}
-    />
-  ));
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <MemoizedMarkdownBlock
+          content={block}
+          className={className}
+          key={`${id}-block_${index}`}
+        />
+      ))}
+    </>
+  );
 });
 
 MarkdownContent.displayName = 'MarkdownContent';

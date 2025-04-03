@@ -5,7 +5,6 @@ import { CodeEditor, StatusLine, TextAndIconButton } from '@decipad/ui';
 import { Play } from 'libs/ui/src/icons';
 import styled from '@emotion/styled';
 import { ConnectionProps } from './types';
-import { useNotebookWithIdState } from '@decipad/notebook-state';
 
 export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
   runner,
@@ -13,18 +12,6 @@ export const SQLConnection: FC<ConnectionProps<'mysql' | 'datalake'>> = ({
   info,
 }) => {
   const [query, setQuery] = useState(runner.options.runner.query ?? '');
-
-  const aiContext = useNotebookWithIdState((s) => s.aiContext);
-
-  useEffect(() => {
-    return () => {
-      aiContext.delete('data-lake-query');
-    };
-  }, [aiContext]);
-
-  useEffect(() => {
-    aiContext.set('data-lake-query', query);
-  }, [query, aiContext]);
 
   useEffect(() => {
     setQuery(runner.options.runner.query ?? '');
