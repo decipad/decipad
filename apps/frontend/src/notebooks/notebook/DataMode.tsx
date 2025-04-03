@@ -30,7 +30,13 @@ import {
   PlateEditor,
 } from '@udecode/plate-common';
 import { dataTabIntegration } from 'libs/routing/src/notebooks';
-import { Children, FC, ReactNode, useSyncExternalStore } from 'react';
+import {
+  Children,
+  FC,
+  ReactNode,
+  useEffect,
+  useSyncExternalStore,
+} from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { useNotebookRoute } from '@decipad/routing';
@@ -45,7 +51,7 @@ import { assert, noop } from '@decipad/utils';
 import { filter } from 'rxjs';
 import { sidebarWrapperStyles } from 'libs/ui/src/modules/sidebar/EditorSidebar/styles';
 import { DataSets } from 'libs/editor-integrations/src/connections/DataSets';
-import { CSVRunner, SQLRunner } from '@decipad/notebook-tabs';
+import { createSerializer, CSVRunner, SQLRunner } from '@decipad/notebook-tabs';
 import { nanoid } from 'nanoid';
 import { TableColumnFormula } from 'libs/editor-table/src/components';
 import { decorateCode } from '@decipad/editor-utils';
@@ -68,7 +74,7 @@ type FormulaEditorProps = {
 type FCWithChildren = FC<{ children?: ReactNode }>;
 
 export const createFormulaEditor = (
-  computer: Computer
+  computer: Computer,
 ): PlateEditor<FormulaEditorValue> => {
   return createPlateEditor<FormulaEditorValue, PlateEditor<FormulaEditorValue>>(
     {
@@ -82,7 +88,7 @@ export const createFormulaEditor = (
         createAutoCompleteMenuPlugin(),
         createSmartRefPlugin(),
       ],
-    }
+    },
   );
 };
 
@@ -231,8 +237,8 @@ const useControllerIntegrations =
               (e) =>
                 e.type === 'any-change' &&
                 e.op?.type !== 'set_selection' &&
-                e.op?.path.at(0) === DATA_TAB_INDEX
-            )
+                e.op?.path.at(0) === DATA_TAB_INDEX,
+            ),
           )
           .subscribe(listener);
         return () => sub.unsubscribe();
@@ -240,9 +246,9 @@ const useControllerIntegrations =
       () =>
         JSON.stringify(
           controller?.children[DATA_TAB_INDEX].children.filter(
-            (c) => c.type === ELEMENT_INTEGRATION
-          ) ?? []
-        )
+            (c) => c.type === ELEMENT_INTEGRATION,
+          ) ?? [],
+        ),
     );
 
     return JSON.parse(integrations);
@@ -254,6 +260,22 @@ export const DataModeIntegrationList: FC = () => {
   const { notebookId } = useNotebookRoute();
   const computer = useComputer();
   const nav = useNavigate();
+
+  const [aiContext, controller] = useNotebookWithIdState(
+    (s) => [s.aiContext, s.controller] as const,
+  );
+
+  useEffect(() => {
+    if (controller == null) {
+      return;
+    }
+
+    const serializer = createSerializer(computer, controller);
+
+    serializer.getVariables().then((s) => {
+      aiContext.set('data-sets', s.join('\n'));
+    });
+  }, [computer, controller, aiContext]);
 
   return (
     <>
@@ -273,7 +295,7 @@ export const DataModeIntegrationList: FC = () => {
                 notebookId,
                 computer,
                 integration,
-                createFormulaEditor(computer)
+                createFormulaEditor(computer),
               );
               nav('create');
             }}
@@ -339,7 +361,7 @@ const SetStartedIntegration: FC = () => {
               onChangeFormulaName={(i, varName) =>
                 integration.formulaEditor.setNodes<TableColumnFormulaElement>(
                   { varName },
-                  { at: [i] }
+                  { at: [i] },
                 )
               }
               onChangeColumnName={integration.onChangeColumnName}
@@ -470,7 +492,7 @@ export const DataModeListSidebar: FC = () => {
           notebookId,
           computer,
           dataset,
-          createFormulaEditor(computer)
+          createFormulaEditor(computer),
         );
         nav('create');
       }}
@@ -479,7 +501,7 @@ export const DataModeListSidebar: FC = () => {
           notebookId,
           computer,
           { type: 'codeconnection' },
-          createFormulaEditor(computer)
+          createFormulaEditor(computer),
         );
         nav('create');
       }}
@@ -488,7 +510,7 @@ export const DataModeListSidebar: FC = () => {
           notebookId,
           computer,
           { type: 'datalake' },
-          createFormulaEditor(computer)
+          createFormulaEditor(computer),
         );
         nav('create');
       }}

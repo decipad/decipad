@@ -25,7 +25,7 @@ export type EnhancedPromise<T> = typeof Promise & {
 };
 
 export type AiContextState = {
-  aiContext: Map<'data-lake-query', string>; // 'data-lake-query' -> SELECT...
+  aiContext: Map<'data-lake-query' | 'data-sets', string>; // 'data-lake-query' -> SELECT...
 
   stringifyContext: () => string;
 };
@@ -74,7 +74,7 @@ export type AnnotationsState = {
   setAnnotations: (
     annotations: NonNullable<
       GetNotebookAnnotationsQuery['getAnnotationsByPadId']
-    >
+    >,
   ) => void;
 
   expandedBlockId: string | undefined;
