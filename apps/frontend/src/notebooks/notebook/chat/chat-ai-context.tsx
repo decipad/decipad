@@ -10,17 +10,22 @@ import {
 import { ScrollArea, ScrollBar } from 'libs/ui/src/ui/scroll-area';
 import { MarkdownContent } from 'libs/ui/src/ui/markdown-content';
 import { css } from '@emotion/react';
+import { cn } from 'libs/lib/utils';
 
 type ChatAIContextProps = ComponentPropsWithoutRef<'div'>;
 
-export const ChatAIContext: FC<ChatAIContextProps> = (props) => {
+export const ChatAIContext: FC<ChatAIContextProps> = ({
+  className,
+  ...props
+}) => {
   const [deleteContextItem, aiContext] = useNotebookWithIdState(
     (s) => [s.deleteContextItem, s.aiContext] as const
   );
 
-  return (
-    <div className="flex flex-wrap gap-2 w-full" {...props}>
-      {Array.from(aiContext.entries()).map(([key, value]) => (
+  const entries = Array.from(aiContext.entries());
+  return entries.length > 0 ? (
+    <div className={cn('flex flex-wrap gap-2', className)} {...props}>
+      {entries.map(([key, value]) => (
         <Pill
           variant="secondary"
           key={key}
@@ -28,7 +33,7 @@ export const ChatAIContext: FC<ChatAIContextProps> = (props) => {
           onClose={() => deleteContextItem(key)}
         >
           <TooltipProvider>
-            <Tooltip>
+            <Tooltip delayDuration={200}>
               <TooltipTrigger>{key}</TooltipTrigger>
               <TooltipContent className="mx-2">
                 <ScrollArea className="w-sm h-[300px] text-muted-foreground">
@@ -46,7 +51,7 @@ export const ChatAIContext: FC<ChatAIContextProps> = (props) => {
         </Pill>
       ))}
     </div>
-  );
+  ) : null;
 };
 
 const tooltipMarkdownStyles = css`

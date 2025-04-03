@@ -2,12 +2,6 @@ import { X } from 'lucide-react';
 import { Badge, BadgeProps } from './badge';
 import { Button } from './button';
 import { cn } from '../utils/cn';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from './tooltip';
 
 export function Pill({
   children,

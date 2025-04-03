@@ -439,11 +439,12 @@ export const createNotebookStore = (
       stringifyContext() {
         const { aiContext } = get();
 
-        let stringContext = '';
+        let stringContext = 'The user can see this in the UI:\n\n';
+
         for (const [k, v] of aiContext.entries()) {
           switch (k) {
-            case 'data-mode':
-              stringContext += `The user can see this in the UI:\n${v}`;
+            default:
+              stringContext += `${k}: ${v}`;
           }
         }
 

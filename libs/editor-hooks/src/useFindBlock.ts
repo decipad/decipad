@@ -6,7 +6,7 @@ import { ElementKind } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 
 export const useFindBlock = (blockType: ElementKind) => {
-  const controller = useNotebookWithIdState((s) => s.controller!);
+  const controller = useNotebookWithIdState((s) => s.controller);
 
   const hasBlock = useSyncExternalStore(
     (onStoreChange) => {
@@ -19,7 +19,7 @@ export const useFindBlock = (blockType: ElementKind) => {
         },
       });
 
-      return () => sub.unsubscribe();
+      return () => sub?.unsubscribe();
     },
     () => {
       return controller?.findNode(

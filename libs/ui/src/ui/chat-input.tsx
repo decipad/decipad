@@ -113,7 +113,7 @@ function ChatInputTextArea({
       onChange={onChange}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-[400px] min-h-0 resize-none overflow-x-hidden',
+        'max-h-[400px] min-h-0 resize-none overflow-x-hidden py-1 -my-9 pt-10',
         variant === 'unstyled' &&
           'border-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none',
         className
@@ -147,10 +147,9 @@ function ChatInputSubmit({
     return (
       <Button
         onClick={onStop}
-        className={cn(
-          'shrink-0 rounded-full p-1.5 h-fit border dark:border-zinc-600',
-          className
-        )}
+        variant="secondary"
+        size="iconSm"
+        className={cn('shrink-0 rounded-full', className)}
         {...props}
       >
         <svg
@@ -177,10 +176,9 @@ function ChatInputSubmit({
 
   return (
     <Button
-      className={cn(
-        'shrink-0 rounded-full p-1.5 h-fit border dark:border-zinc-600',
-        className
-      )}
+      variant="secondary"
+      size="iconSm"
+      className={cn('shrink-0 rounded-full', className)}
       disabled={isDisabled}
       onClick={(event) => {
         event.preventDefault();

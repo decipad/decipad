@@ -22,7 +22,7 @@ import { useToolCalls } from './useToolCalls';
 import { ChatAIContext } from './chat-ai-context';
 import { Button } from 'libs/ui/src/ui/button';
 import { Card } from 'libs/ui/src/ui/card';
-import { Check } from 'lucide-react';
+import { Check, Pen } from 'lucide-react';
 
 export function ChatPanel({
   className: _className,
@@ -31,7 +31,7 @@ export function ChatPanel({
   const [apiRouteURL, setApiRouteURL] = useState('');
   const [bearerToken, setBearerToken] = useState('');
 
-  const stringifyAiContext = useNotebookWithIdState((s) => s.stringifyContext);
+  const stringifyContext = useNotebookWithIdState((s) => s.stringifyContext);
 
   const { notebookId } = useNotebookRoute();
   const handleToolCall = useToolCalls();
@@ -98,10 +98,14 @@ export function ChatPanel({
 
     append(
       { content: input, role: 'user' },
-      { data: { context: stringifyAiContext() } }
+      { data: { context: stringifyContext() } }
     );
 
     setInput('');
+  };
+
+  const handleClearChat = () => {
+    setMessages([]);
   };
 
   return (
@@ -262,17 +266,22 @@ export function ChatPanel({
           loading={pendingToolCallConfirmation || status === 'streaming'}
           onStop={stop}
         >
-          <ChatAIContext />
+          <ChatAIContext className="self-start mb-2 relative z-10 " />
 
-          <ChatInputTextArea placeholder="Type a message..." />
-          <ChatInputSubmit />
-          <button
-            onClick={() => {
-              setMessages([]);
-            }}
-          >
-            Clear
-          </button>
+          <div className="flex w-full">
+            <div className="border rounded-full size-6 flex items-center justify-center mt-0.5">
+              <Pen className="size-3 text-muted-foreground" />
+            </div>
+
+            <ChatInputTextArea placeholder="Type a message..." />
+          </div>
+
+          <div className="flex gap-0 flex-row-reverse">
+            <ChatInputSubmit />
+            <Button variant="link" size="sm" onClick={handleClearChat}>
+              Clear
+            </Button>
+          </div>
         </ChatInput>
       </div>
     </div>
