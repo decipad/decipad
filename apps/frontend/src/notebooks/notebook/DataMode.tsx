@@ -273,6 +273,7 @@ export const DataModeIntegrationList: FC = () => {
     const serializer = createSerializer(computer, controller);
 
     serializer.getVariables().then((s) => {
+      console.log(s);
       aiContext.set('data-sets', s.join('\n'));
     });
   }, [computer, controller, aiContext]);

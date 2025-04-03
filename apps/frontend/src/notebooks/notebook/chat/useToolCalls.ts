@@ -13,6 +13,8 @@ import { Result } from '@decipad/remote-computer';
 import { all } from '@decipad/generator-utils';
 import { useOnBeforeCreateIntegration } from 'libs/editor-integrations/src/hooks/useOnBeforeCreateIntegration';
 import { createSerializer } from 'libs/notebook-tabs/src/Tools/serializer';
+import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 
 type UseToolCallsReturn = (args: {
   toolCall: ToolCall<string, unknown>;
@@ -118,7 +120,18 @@ export const useToolCalls = (): UseToolCallsReturn => {
         }
 
         case 'createChart': {
-          debugger;
+          //navigate('..');
+          controller?.apply({
+            type: 'insert_node',
+            path: [2, 0],
+            node: {
+              id: nanoid(),
+              type: ELEMENT_PLOT,
+              schema: 'jun-2024',
+              children: [{ text: '' }],
+              ...(toolCall.args as any),
+            } satisfies PlotElement,
+          });
           break;
         }
         default:
