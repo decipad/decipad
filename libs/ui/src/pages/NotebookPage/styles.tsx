@@ -115,7 +115,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  padding: '16px',
+  padding: '6px 12px 12px 12px',
 
   [tabletScreenQuery]: {
     width: '100%',
@@ -141,6 +141,7 @@ export const EditorAndTabWrapper = styled.div({
   flexDirection: 'column',
 
   borderRadius: '16px',
+  border: `1px solid ${cssVar('borderDefault')}`,
   overflow: 'hidden',
   '@media print': {
     overflow: 'visible',
@@ -239,9 +240,10 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
     overflow: 'visible',
     // this is needed to fix the left side bar for reader mode (hidden)
     marginLeft: '-8px',
-    padding: '16px 16px 16px 0',
+    padding: '6px 16px 16px 0',
 
     '& > :first-child': {
+      borderRadius: '8px',
       width: ComponentWidths[sidebarComponent.type].default,
       height:
         sidebarComponent.type === 'publishing'
@@ -268,7 +270,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>(
       position === 'right'
         ? {
             position: 'absolute',
-            top: 16,
+            top: 6,
             right: 8,
             bottom: 16,
             overflow: 'hidden',

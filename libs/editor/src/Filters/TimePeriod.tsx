@@ -221,17 +221,20 @@ export const FiltersButtonGroup = styled.div({
   position: 'relative',
   display: 'flex',
   alignItems: 'center',
-  gap: '2px',
-  borderRadius: '4px',
+  gap: '1px',
+  borderRadius: '8px',
   width: 'fit-content',
 
-  '&>:first-child': {
-    borderTopLeftRadius: '4px',
-    borderBottomLeftRadius: '4px',
+  border: `1px solid ${cssVar('borderDefault')}`,
+  backgroundColor: cssVar('borderDefault'),
+
+  '& > *:first-child': {
+    borderTopLeftRadius: '7px',
+    borderBottomLeftRadius: '7px',
   },
-  '&>:last-child': {
-    borderTopRightRadius: '4px',
-    borderBottomRightRadius: '4px',
+  '& > *:last-child': {
+    borderTopRightRadius: '7px',
+    borderBottomRightRadius: '7px',
   },
 });
 export const FilterDropdown = styled.select({
@@ -241,7 +244,7 @@ export const FilterDropdown = styled.select({
   height: '24px',
   padding: '6px 8px',
   appearance: 'none',
-  backgroundColor: cssVar('backgroundDefault'),
+  backgroundColor: cssVar('backgroundMain'),
   cursor: 'pointer',
   '&:hover': {
     backgroundColor: cssVar('backgroundHeavy'),
@@ -254,7 +257,7 @@ export const FilterInput = styled.input<{ isInvalid?: boolean }>(
     textAlign: 'center',
     paddingLeft: 20,
     height: '24px',
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundMain'),
     '&:focus': {
       backgroundColor: cssVar('backgroundHeavy'),
       outline: 'none',
@@ -279,17 +282,20 @@ export const FilterInput = styled.input<{ isInvalid?: boolean }>(
 export const FilterLabel = styled.div({
   ...p13Regular,
   height: '24px',
-  padding: '6px 8px',
+  padding: '0px 8px',
   textAlign: 'center',
   color: cssVar('textSubdued'),
-  backgroundColor: cssVar('backgroundDefault'),
+  backgroundColor: cssVar('backgroundMain'),
+  display: 'flex',
+  alignItems: 'center',
 });
 
 export const FiltersButton = styled.button({
   background: 'transparent',
   textAlign: 'center',
   padding: '4px',
-  backgroundColor: cssVar('backgroundDefault'),
+  backgroundColor: cssVar('backgroundMain'),
+  cursor: 'pointer',
   '&:focus-visible': {
     outline: `2px solid ${cssVar('focusOutline')}`,
     outlineOffset: '-2px',
@@ -301,6 +307,9 @@ export const FiltersButton = styled.button({
 
 const Relative = styled.div({
   position: 'relative',
+  cursor: 'pointer',
+  // TODO: Workaround for weird positioning issue
+  marginTop: '-2px',
 });
 
 const IconWrapper = styled.div({
@@ -322,13 +331,14 @@ const DatePickerWrapper = styled.div({
   position: 'relative',
   display: 'flex',
   alignItems: 'center',
-  gap: '2px',
+  gap: '1px',
   width: 'auto',
 });
 
 const SelectWrapper = styled.div({
   position: 'relative',
   padding: '2px 8px',
+  cursor: 'pointer',
 
   [`${IconWrapper}`]: {
     position: 'absolute',

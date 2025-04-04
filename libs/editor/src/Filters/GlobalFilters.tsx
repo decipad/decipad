@@ -1,13 +1,9 @@
-import { slimBlockWidth } from 'libs/ui/src/styles/editor-layout';
 import styled from '@emotion/styled';
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 
 import { cssVar } from '@decipad/ui';
-import { ListFilterIcon } from 'lucide-react';
-import { TimePeriod, FiltersButton, FiltersButtonGroup } from './TimePeriod';
+import { TimePeriod } from './TimePeriod';
 import { useHasBlock } from '@decipad/editor-hooks';
-import { useTabNavigate } from '@decipad/frontend/src/notebooks/notebook/hooks/useTabNavigate';
-import { Bullet } from 'libs/ui/src/icons/Bullet';
 import { notebooks } from '@decipad/routing';
 import {
   DEFAULT_INTERVAL,
@@ -19,13 +15,11 @@ import {
 } from '@decipad/notebook-tabs';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { isValid } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
 
-export const GlobalFilters = ({ ...props }: {}) => {
-  const [isFiltersOpen, setIsFiltersOpen] = useState(true);
-
+export const GlobalFilters = () => {
   const query = useRouteParams(notebooks({}).notebook);
-
-  const { navigateTo } = useTabNavigate(false);
+  const navigate = useNavigate();
 
   const handleOnChange = useCallback(
     ({
@@ -37,29 +31,25 @@ export const GlobalFilters = ({ ...props }: {}) => {
       interval: Interval;
       lastPeriod: LastPeriod;
     }) => {
-      const newParams = {
-        ...query,
-        FilterStartDate: startDate?.toISOString().split('T')[0],
-        FilterInterval: interval,
-        FilterLastPeriod: lastPeriod,
-      };
+      if (!startDate) return;
+
+      const formattedDate = startDate.toISOString().split('T')[0];
 
       if (
-        newParams.FilterStartDate &&
-        // Only navigate if any filter values have changed
-        (query.FilterStartDate !== newParams.FilterStartDate ||
-          query.FilterInterval !== newParams.FilterInterval ||
-          query.FilterLastPeriod !== newParams.FilterLastPeriod)
+        query.FilterStartDate !== formattedDate ||
+        query.FilterInterval !== interval ||
+        query.FilterLastPeriod !== lastPeriod
       ) {
-        navigateTo(newParams);
+        const searchParams = new URLSearchParams();
+        searchParams.set('FilterStartDate', formattedDate);
+        searchParams.set('FilterInterval', interval);
+        searchParams.set('FilterLastPeriod', lastPeriod);
+
+        navigate(`${window.location.pathname}?${searchParams.toString()}`);
       }
     },
-    [query, navigateTo]
+    [navigate, query]
   );
-
-  const handleFilterToggle = () => {
-    setIsFiltersOpen(!isFiltersOpen);
-  };
 
   const hasBlock = useHasBlock('integration-block');
 
@@ -86,59 +76,28 @@ export const GlobalFilters = ({ ...props }: {}) => {
   const interval = intervalEnum ?? DEFAULT_INTERVAL;
   const lastPeriod = lastPeriodEnum ?? DEFAULT_LAST_PERIOD;
 
-  return (
-    <EditorContainer {...props}>
-      <FiltersContainer>
-        <TimePeriod
-          startDate={startDate}
-          interval={interval}
-          lastPeriod={lastPeriod}
-          onChange={handleOnChange}
-          style={{
-            transform: isFiltersOpen ? 'translateX(0)' : 'translateX(10px)',
-            opacity: isFiltersOpen ? 1 : 0,
-            visibility: isFiltersOpen ? 'visible' : 'hidden',
-            transition:
-              'transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease',
-          }}
-        />
+  const currentPath = window.location.pathname;
+  const isDataMode = currentPath.includes('data-tab');
 
-        <FiltersButtonGroup>
-          <FiltersButton onClick={handleFilterToggle}>
-            <NotificationBullet isFiltersOpen={isFiltersOpen} />
-            <ListFilterIcon size={16} />
-          </FiltersButton>
-        </FiltersButtonGroup>
-      </FiltersContainer>
-    </EditorContainer>
+  return (
+    <FiltersContainer data-mode={isDataMode ? 'data-mode' : 'notebook'}>
+      <TimePeriod
+        startDate={startDate}
+        interval={interval}
+        lastPeriod={lastPeriod}
+        onChange={handleOnChange}
+      />
+    </FiltersContainer>
   );
 };
 
-const EditorContainer = styled.div({
-  position: 'relative',
-  zIndex: 11,
-  width: slimBlockWidth,
-  margin: '0 auto',
-  // marginTop: '-28px',
+const FiltersContainer = styled.div({
+  display: 'flex',
+  width: '100%',
+  gap: '12px',
+  padding: '8px 12px',
+
+  '&[data-mode="data-mode"]': {
+    borderBottom: `1px solid ${cssVar('borderDefault')}`,
+  },
 });
-
-const FiltersContainer = styled(FiltersButtonGroup)`
-  display: flex;
-  width: 100%;
-  justify-content: end;
-  gap: 12px;
-`;
-
-const NotificationBullet = styled(Bullet, {
-  shouldForwardProp: (prop) => prop !== 'isFiltersOpen',
-})<{ isFiltersOpen: boolean }>`
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: ${cssVar('stateDangerBackground')};
-  transition: opacity 0.2s ease;
-  opacity: ${({ isFiltersOpen }) => (isFiltersOpen ? 0 : 1)};
-`;

@@ -43,13 +43,7 @@ import {
   useNotebookStateAndActions,
 } from './hooks';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import {
-  Editor,
-  NavigationSidebar,
-  Sidebar,
-  Tabs,
-  Topbar,
-} from './LoadComponents';
+import { Editor, Sidebar, Tabs, Topbar } from './LoadComponents';
 import { analytics } from '@decipad/client-events';
 import { useSession } from 'next-auth/react';
 import { NotebookLogs } from './NotebookLogs';
@@ -78,8 +72,6 @@ const WithTopbar: FC = () => {
   });
 
   const [isNavBarVisible, setIsNavBarVisible] = useState(true);
-
-  const isDataDrawerOpen = useNotebookWithIdState((s) => s.isDataDrawerOpen);
 
   const workspaceId = notebookMetaData?.getPadById?.workspace?.id;
   const workspaces = notebookMetaData?.workspaces;
@@ -137,7 +129,7 @@ const WithTopbar: FC = () => {
                 shouldRenderNavigationSidebar={shouldRenderNavigationSidebar}
               />
             </ToolbarContainer>
-
+            <GlobalFilters />
             <MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
               {/* <Suspense fallback={<NotebookListPlaceholder bgColour="heavy" />}>
                 <SidebarExtra
@@ -187,7 +179,6 @@ export const NotebookEditor: FC = () => {
       articleRef={articleRef}
       notebook={
         <Suspense fallback={<EditorPlaceholder />}>
-          <GlobalFilters />
           {isReadOnly && !inLocalDev && (
             <NotebookLogs notebookId={notebookId} />
           )}
